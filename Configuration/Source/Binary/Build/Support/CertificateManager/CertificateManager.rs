@@ -12,12 +12,6 @@
 //! - Server certificates are self-signed, not signed by the stored CA.
 //! - The server certificate cache is in memory only.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-
-use super::ServerCertData::Struct as ServerCertData;
-
 /// CA load/generate, keyring load/save and construction.
 pub mod Lifecycle;
 
@@ -57,3 +51,9 @@ pub struct Struct {
 	/// Cached server certificates (hostname -> cert data)
 	server_certs:Arc<BBTreeMap<String, ServerCertData>>,
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+
+use super::ServerCertData::Struct as ServerCertData;

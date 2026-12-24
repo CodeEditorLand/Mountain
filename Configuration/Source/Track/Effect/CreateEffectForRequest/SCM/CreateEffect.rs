@@ -26,26 +26,6 @@
 //!   handles before dispatching: the ext host answers `undefined` for an
 //!   unknown source control or group, and the helpers log unknown providers.
 
-use std::sync::Arc;
-
-use Common::{Environment::Requires::Trait as _, SourceControlManagement};
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct,
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{
-			Flag::BoolAt::Fn as BoolAt,
-			Number::I64At::Fn as I64At,
-			Text::StringAt::Fn as StringAt,
-			Value::ValAt::Fn as ValAt,
-		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-	dev_log,
-};
-
 /// Builds the source-control effect for `MethodName`, or returns `None` for a
 /// method this module does not handle.
 ///
@@ -787,3 +767,23 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{Environment::Requires::Trait as _, SourceControlManagement};
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct,
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::{
+			Flag::BoolAt::Fn as BoolAt,
+			Number::I64At::Fn as I64At,
+			Text::StringAt::Fn as StringAt,
+			Value::ValAt::Fn as ValAt,
+		},
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+	dev_log,
+};

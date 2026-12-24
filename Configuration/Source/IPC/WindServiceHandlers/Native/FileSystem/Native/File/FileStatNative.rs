@@ -16,19 +16,6 @@
 //!   still returned on every call.
 //! - Metadata shape belongs to `MetadataEncoding`.
 
-use serde_json::Value;
-
-use crate::{
-	IPC::{
-		DevLog,
-		WindServiceHandlers::Shared::Utilities::{
-	Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	Wire::MetadataEncoding::Fn as metadata_to_istat,
-},
-	},
-	dev_log,
-};
-
 /// Stats a path without following symlinks and returns VS Code `IStat`.
 ///
 /// # Errors
@@ -78,3 +65,16 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(metadata_to_istat(&Metadata))
 }
+
+use serde_json::Value;
+
+use crate::{
+	IPC::{
+		DevLog,
+		WindServiceHandlers::Shared::Utilities::{
+	Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+	Wire::MetadataEncoding::Fn as metadata_to_istat,
+},
+	},
+	dev_log,
+};

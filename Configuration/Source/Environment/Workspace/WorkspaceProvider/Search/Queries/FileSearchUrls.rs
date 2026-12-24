@@ -1,5 +1,33 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::FileSearchUrls: leaf
 
+/// Flattens the streamed `$handleFileMatch` batches into deduplicated file
+/// URIs.
+pub(crate) fn Fn(Batches:&[Value]) -> Vec<Url> {
+	let mut Seen = HashSet::new();
+
+	let mut URLs = Vec::new();
+
+	for Batch in Batches {
+		let Items:Vec<&Value> = match Batch {
+			Value::Array(Items) => Items.iter().collect(),
+
+			Value::Null => Vec::new(),
+
+			Other => vec![Other],
+		};
+
+		for Item in Items {
+			if let Some(URL) = UrlFromSearchResource(Item) {
+				if Seen.insert(URL.to_string()) {
+					URLs.push(URL);
+				}
+			}
+		}
+	}
+
+	URLs
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -38,30 +66,3 @@ use crate::{
 };
 
 use super::UrlFromSearchResource::Fn as UrlFromSearchResource;
-/// Flattens the streamed `$handleFileMatch` batches into deduplicated file
-/// URIs.
-pub(crate) fn Fn(Batches:&[Value]) -> Vec<Url> {
-	let mut Seen = HashSet::new();
-
-	let mut URLs = Vec::new();
-
-	for Batch in Batches {
-		let Items:Vec<&Value> = match Batch {
-			Value::Array(Items) => Items.iter().collect(),
-
-			Value::Null => Vec::new(),
-
-			Other => vec![Other],
-		};
-
-		for Item in Items {
-			if let Some(URL) = UrlFromSearchResource(Item) {
-				if Seen.insert(URL.to_string()) {
-					URLs.push(URL);
-				}
-			}
-		}
-	}
-
-	URLs
-}

@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::TerminalProviderPhaseMap: leaf
 
+/// Returns the process-wide provider phase map.
+pub(crate) fn Fn() -> &'static BBTreeMap<String, String> {
+	TerminalProviderPhaseStore.get_or_init(BBTreeMap::new)
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,7 +40,3 @@ use crate::{
 };
 
 use super::TerminalProviderPhaseStore::Const as TerminalProviderPhaseStore;
-/// Returns the process-wide provider phase map.
-pub(crate) fn Fn() -> &'static BBTreeMap<String, String> {
-	TerminalProviderPhaseStore.get_or_init(BBTreeMap::new)
-}

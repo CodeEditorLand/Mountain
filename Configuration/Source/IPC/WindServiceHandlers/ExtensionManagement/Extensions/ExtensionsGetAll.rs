@@ -15,13 +15,6 @@
 //! - Does not filter, paginate or reshape extensions; it logs a 300-character
 //!   preview of the first manifest only for diagnostics.
 
-use std::sync::Arc;
-
-use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
-use serde_json::{Value, json};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Returns every scanned extension's raw manifest as a JSON array.
 ///
 /// # Errors
@@ -58,3 +51,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 	Ok(json!(Extensions))
 }
+
+use std::sync::Arc;
+
+use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
+use serde_json::{Value, json};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

@@ -13,10 +13,6 @@
 //! - Reports only the last observed exit.
 //! - Never returns `Err` and ignores `_Arguments`.
 
-use serde_json::{Value, json};
-
-use crate::ProcessManagement::CocoonManagement::State::Last_Exit::Fn as Last_Exit;
-
 /// Returns the last observed Cocoon exit code and signal, or nulls.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	dev_log!("exthost", "extensionHostStarter:getExitInfo");
@@ -32,3 +28,7 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		None => Ok(json!({ "code": null, "signal": null })),
 	}
 }
+
+use serde_json::{Value, json};
+
+use crate::ProcessManagement::CocoonManagement::State::Last_Exit::Fn as Last_Exit;

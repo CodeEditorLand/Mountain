@@ -1,12 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugServiceReload::Lifecycle::EmitReloadPhase: emit reload lifecycle phase
 //!
 
-use serde_json::Value;
-use tauri::{AppHandle, Emitter};
-use Common::IPC::SkyEvent;
-
-use crate::dev_log;
-
 /// Emits one `sky://exthost/debug-reload` lifecycle phase; emit failures are
 /// logged only.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugService::DebugServiceReload) fn Fn<R:tauri::Runtime>(
@@ -28,3 +22,9 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::Debu
 		Ok(_) => {},
 	}
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Emitter};
+use Common::IPC::SkyEvent;
+
+use crate::dev_log;

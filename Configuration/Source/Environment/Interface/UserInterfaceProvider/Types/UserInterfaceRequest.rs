@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Types::UserInterfaceRequest: leaf
 
+#[derive(Serialize, Clone)]
+/// Wire envelope pairing a UI request id with its payload.
+pub(crate) struct Struct<TPayload:Serialize + Clone> {
+	/// UUID of this request.
+	pub RequestIdentifier:String,
+
+	/// Event payload sent with the request.
+	pub Payload:TPayload,
+}
+
 use std::path::PathBuf;
 use Common::{
 	Error::Common as Error_Common,
@@ -25,12 +35,3 @@ use tokio::time::{Duration, timeout};
 use uuid::Uuid;
 use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-#[derive(Serialize, Clone)]
-/// Wire envelope pairing a UI request id with its payload.
-pub(crate) struct Struct<TPayload:Serialize + Clone> {
-	/// UUID of this request.
-	pub RequestIdentifier:String,
-
-	/// Event payload sent with the request.
-	pub Payload:TPayload,
-}

@@ -9,8 +9,6 @@
 //!
 //! - Pure string predicate; no filesystem access.
 
-use super::PosixAbsoluteRoots::Const as PosixAbsoluteRoots;
-
 /// True when `CleanPath` is a filesystem-absolute path with its leading
 /// separator stripped: a known POSIX root, or on Windows a drive-letter path
 /// (`C:/...` / `c:/...`).
@@ -34,3 +32,5 @@ pub(super) fn Fn(CleanPath:&str) -> bool {
 		false
 	}
 }
+
+use super::PosixAbsoluteRoots::Const as PosixAbsoluteRoots;

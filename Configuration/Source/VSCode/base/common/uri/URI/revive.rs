@@ -19,10 +19,6 @@
 //!   added and extra fields are kept.
 //! - The `value` wrapper is unwrapped one level only.
 
-use serde_json::Value;
-
-use crate::VSCode::base::common::uri::URI::{file, parse, toJSON};
-
 /// Normalises `Raw` into a tagged URI payload, falling back to
 /// `file:///extensions/unknown`.
 pub fn Fn(Raw:Option<&Value>) -> Value {
@@ -51,3 +47,7 @@ pub fn Fn(Raw:Option<&Value>) -> Value {
 /// Surface id constant.
 #[path = "revive/Surface.rs"]
 pub mod Surface;
+
+use serde_json::Value;
+
+use crate::VSCode::base::common::uri::URI::{file, parse, toJSON};

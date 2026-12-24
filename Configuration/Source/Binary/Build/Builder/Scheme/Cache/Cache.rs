@@ -9,10 +9,6 @@
 //!
 //! - In-memory only; cleared on process exit.
 
-use std::{collections::HashMap, sync::RwLock};
-
-use super::CacheEntry::Struct as CacheEntry;
-
 /// Simple in-memory cache for static assets
 ///
 /// Uses a HashMap to store cached responses by URL path with a TTL and a
@@ -20,3 +16,7 @@ use super::CacheEntry::Struct as CacheEntry;
 /// and the oldest entry is evicted when the cache is full.
 pub(super) static Static:RwLock<Option<HashMap<String, CacheEntry>>> =
 	RwLock::new(None);
+
+use std::{collections::HashMap, sync::RwLock};
+
+use super::CacheEntry::Struct as CacheEntry;

@@ -17,19 +17,6 @@
 //! - The URI is unique even when two folders share a display name, so the
 //!   picker carries it as `detail` for the reply lookup.
 
-use std::{future::Future, pin::Pin, sync::Arc};
-
-use Common::{
-	Effect::RunTime::Trait as _,
-	Environment::Requires::Trait as _,
-	IPC::SkyEvent,
-};
-use serde_json::{Value, json};
-use tauri::{AppHandle, WebviewWindow, Wry};
-
-use super::{PickWorkspaceFolderOptions, WorkspaceFolderParent};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Native implementation of VS Code's `_workbench.pickWorkspaceFolder`.
 ///
 /// Reads the open folders from `ApplicationState.Workspace`, asks Sky for a
@@ -191,3 +178,16 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		}
 	})
 }
+
+use std::{future::Future, pin::Pin, sync::Arc};
+
+use Common::{
+	Effect::RunTime::Trait as _,
+	Environment::Requires::Trait as _,
+	IPC::SkyEvent,
+};
+use serde_json::{Value, json};
+use tauri::{AppHandle, WebviewWindow, Wry};
+
+use super::{PickWorkspaceFolderOptions, WorkspaceFolderParent};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

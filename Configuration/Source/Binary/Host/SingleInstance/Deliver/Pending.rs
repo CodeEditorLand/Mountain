@@ -9,10 +9,10 @@
 //!
 //! - In-memory only; drained by `Start::Fn`.
 
+pub(super) static Static:OnceLock<Mutex<Vec<Target>>> = OnceLock::new();
+
 use std::sync::OnceLock;
 
 use parking_lot::Mutex;
 
 use crate::Binary::Host::DeepLink::Parse::Target::Enum as Target;
-
-pub(super) static Static:OnceLock<Mutex<Vec<Target>>> = OnceLock::new();

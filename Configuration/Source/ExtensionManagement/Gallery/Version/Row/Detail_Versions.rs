@@ -1,27 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Version::Row::Detail_Versions: Detail_Versions
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Candidate_Accepted;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Engine_String;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Primary_Candidate;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Assets;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidates;
-use crate::ExtensionManagement::Gallery::Version::Row::Sort_Versions;
-use crate::ExtensionManagement::Gallery::Version::Row::Version_Row;
-
 /// The `versions` array of a detail entry: the primary version (with the
 /// selected platform download) first, then every other version named by
 /// `allVersions` with its own platform and download URL when the registry
@@ -111,3 +89,25 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Rows
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Options::Query_Options;
+use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Candidate_Accepted;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Engine_String;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Primary_Candidate;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Assets;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidates;
+use crate::ExtensionManagement::Gallery::Version::Row::Sort_Versions;
+use crate::ExtensionManagement::Gallery::Version::Row::Version_Row;

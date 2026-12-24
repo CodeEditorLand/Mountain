@@ -60,20 +60,6 @@
 //!   frames through `ExtHostDebugService.$sendDAMessage` with the handle
 //!   allocated here.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
-};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 
 
 
@@ -82,7 +68,6 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 #[cfg(test)]
 mod Test {
-	use super::StripJsonc;
 
 	/// JSONC comments and trailing commas are stripped before launch.json is
 	/// parsed.
@@ -106,6 +91,8 @@ mod Test {
 
 		assert_eq!(Parsed["configurations"][0]["name"], "Run");
 	}
+
+	use super::StripJsonc;
 }
 
 /// StripJsonc.
@@ -116,3 +103,17 @@ pub mod ResolveNamedConfiguration;
 
 /// Fn.
 pub mod Fn;
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

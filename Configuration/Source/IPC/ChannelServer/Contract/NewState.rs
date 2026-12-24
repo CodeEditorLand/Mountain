@@ -1,4 +1,8 @@
 
+
+/// Builds a fresh shared channel server state.
+pub fn Fn() -> Shared { Arc::new(Mutex::new(State::new())) }
+
 use std::sync::Arc;
 
 
@@ -24,7 +28,3 @@ use crate::IPC::ChannelServer::Server::{
 };
 
 use crate::IPC::ChannelServer::Contract::Shared::Type as Shared;
-
-
-/// Builds a fresh shared channel server state.
-pub fn Fn() -> Shared { Arc::new(Mutex::new(State::new())) }

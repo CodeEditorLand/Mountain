@@ -13,11 +13,6 @@
 //! - Only affects the window named `main`.
 //! - Does not confirm focus changed; always returns `null` and never `Err`.
 
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-
-use crate::dev_log;
-
 /// Focuses the main window after logging the command name.
 pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
@@ -32,3 +27,8 @@ pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:FocusWindow"))
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+
+use crate::dev_log;

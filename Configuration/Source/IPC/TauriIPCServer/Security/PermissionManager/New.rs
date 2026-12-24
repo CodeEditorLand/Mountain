@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	pub fn new() -> Self {
@@ -12,3 +10,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

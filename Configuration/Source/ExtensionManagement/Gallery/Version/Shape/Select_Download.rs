@@ -1,20 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Version::Shape::Select_Download: Select_Download
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
-use crate::ExtensionManagement::Gallery::Platform::Target::Preferred_Platform;
-
 /// Selects the download URL for `Wanted` (or the host platform) from a detail
 /// response: the registry's `downloads` map names platform-specific assets and
 /// `files.download` is the universal fallback.
@@ -55,3 +40,18 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Ok((URL.to_string(), Platform.to_string()))
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
+use crate::ExtensionManagement::Gallery::Platform::Target::Preferred_Platform;

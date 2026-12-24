@@ -13,8 +13,6 @@
 //! - Does not impose a timeout; it assumes `--version` returns promptly.
 //! - Does not validate the reported version format.
 
-use std::path::Path;
-
 /// Returns the version reported by `NodePath --version`, or `None` on failure.
 pub fn Fn(NodePath:&Path) -> Option<String> {
 	let Output =
@@ -28,3 +26,5 @@ pub fn Fn(NodePath:&Path) -> Option<String> {
 
 	if Reported.is_empty() { None } else { Some(Reported) }
 }
+
+use std::path::Path;

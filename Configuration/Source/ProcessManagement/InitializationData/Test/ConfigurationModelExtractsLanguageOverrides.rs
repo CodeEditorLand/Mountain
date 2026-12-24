@@ -9,10 +9,6 @@
 //!
 //! - Test-only leaf.
 
-use serde_json::json;
-
-use crate::ProcessManagement::InitializationData::Configuration::ConfigurationModelOf;
-
 /// `[<language>]` blocks stay in `contents` (nested) and produce a vanilla
 /// override entry with `identifiers`, `keys` and `contents`.
 #[test]
@@ -52,3 +48,7 @@ fn ConfigurationModelExtractsLanguageOverrides() {
 
 	assert_eq!(Combined["contents"], json!({ "editor": { "tabSize": 4 } }));
 }
+
+use serde_json::json;
+
+use crate::ProcessManagement::InitializationData::Configuration::ConfigurationModelOf;

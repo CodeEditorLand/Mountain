@@ -11,10 +11,6 @@
 //!   server never answers; poll interval is
 //!   `HealthIntervalMilliseconds::Const`.
 
-use std::time::{Duration, Instant};
-
-use super::HealthIntervalMilliseconds;
-
 /// Polls `URL` until a 2xx/3xx response or the timeout.
 ///
 /// # Errors
@@ -59,3 +55,7 @@ pub async fn Fn(URL:&str, Timeout:Duration) -> Result<(), String> {
 		LastError
 	))
 }
+
+use std::time::{Duration, Instant};
+
+use super::HealthIntervalMilliseconds;

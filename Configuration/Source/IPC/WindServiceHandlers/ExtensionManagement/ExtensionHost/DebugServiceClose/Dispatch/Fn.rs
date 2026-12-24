@@ -1,28 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugServiceClose::Dispatch::Fn: extensionhostdebugservice close handler
 //!
 
-use std::{sync::Arc, time::Duration};
-
-use serde_json::{Value, json};
-use tauri::AppHandle;
-
-use crate::{
-	ProcessManagement::CocoonManagement::{
-		Lifecycle::{
-			AllowRestart::Fn as AllowRestart,
-			HardKillCocoon::Fn as HardKillCocoon,
-			PollCocoonExit::Fn as PollCocoonExit,
-			SuppressRestart::Fn as SuppressRestart,
-		},
-		State::{
-			GetCocoonPID::Fn as GetCocoonPID,
-			Last_Exit::Fn as Last_Exit,
-		},
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Emits the debug-close event and tells Cocoon to close its extension host.
 ///
 /// # Errors
@@ -171,3 +149,25 @@ pub async fn Fn(
 		"ExtensionHost:DebugServiceClose",
 	))
 }
+
+use std::{sync::Arc, time::Duration};
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+
+use crate::{
+	ProcessManagement::CocoonManagement::{
+		Lifecycle::{
+			AllowRestart::Fn as AllowRestart,
+			HardKillCocoon::Fn as HardKillCocoon,
+			PollCocoonExit::Fn as PollCocoonExit,
+			SuppressRestart::Fn as SuppressRestart,
+		},
+		State::{
+			GetCocoonPID::Fn as GetCocoonPID,
+			Last_Exit::Fn as Last_Exit,
+		},
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

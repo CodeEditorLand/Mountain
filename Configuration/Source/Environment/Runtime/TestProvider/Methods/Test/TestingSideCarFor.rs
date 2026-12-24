@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::TestingSideCarFor: leaf
 
-use std::sync::Arc;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
-	Testing,
-	Testing::Trait as _,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
-use super::super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 impl MountainEnvironment {
 /// Resolves the sidecar that owns the controller/run named by a testing
 	/// callback payload, falling back to `cocoon-main`.
@@ -67,3 +54,17 @@ impl MountainEnvironment {
 		"cocoon-main".to_string()
 	}
 }
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	Testing,
+	Testing::Trait as _,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use super::super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

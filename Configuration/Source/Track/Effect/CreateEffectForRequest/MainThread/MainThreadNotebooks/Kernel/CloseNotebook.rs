@@ -1,19 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Kernel::CloseNotebook: close-notebook effect
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use Common::IPC::SkyEvent;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
-use super::super::super::super::Utilities::{
-	KeyText::Fn as KeyText,
-	ValueAt::Fn as ValueAt,
-};
-
 /// Close-notebook effect: evicts the document, its editors, its cell and
 /// notebook executions, tells the ext host (`removedDocuments`/
 /// `removedEditors`) and emits `sky://notebook/closed`.
@@ -137,3 +123,17 @@ pub async fn Fn(
 
 	Ok(json!(null))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use Common::IPC::SkyEvent;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
+use super::super::super::super::Utilities::{
+	KeyText::Fn as KeyText,
+	ValueAt::Fn as ValueAt,
+};

@@ -16,9 +16,6 @@
 //! - Deserialise-only: the type does not implement `Serialize`.
 //! - `New` never returns `Err`; its `Result` return is retained for callers.
 
-use serde::Deserialize;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
-
 /// A single text change operation, including the range to replace and the new
 /// text to insert; part of the collection sent when a document is edited.
 #[derive(Deserialize, Debug, Clone)]
@@ -35,3 +32,6 @@ pub mod New;
 pub mod IsDeletion;
 pub mod IsInsertion;
 pub mod IsReplacement;
+
+use serde::Deserialize;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;

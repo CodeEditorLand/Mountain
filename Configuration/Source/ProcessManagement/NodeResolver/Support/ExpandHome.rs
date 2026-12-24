@@ -12,8 +12,6 @@
 //! - Does not expand `~` alone or `~user` prefixes.
 //! - Does not normalize the result or verify that the path exists.
 
-use std::path::PathBuf;
-
 /// Expands a leading `~/` against `$HOME`, returning `Raw` unchanged otherwise.
 pub fn Fn(Raw:&str) -> PathBuf {
 	match Raw.strip_prefix("~/") {
@@ -32,3 +30,5 @@ pub fn Fn(Raw:&str) -> PathBuf {
 
 	PathBuf::from(Raw)
 }
+
+use std::path::PathBuf;

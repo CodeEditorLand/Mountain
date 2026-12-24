@@ -1,24 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileWatch::Fn::Fn: registers a filesystem watcher
 //!
 
-use std::{
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::Ordering,
-	},
-};
-
-use Common::FileSystem::{Watcher, Watcher::Trait as _};
-use serde_json::{Value, json};
-
-use super::WatchHandleSequence::Const as WatchHandleSequence;
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Registers a filesystem watcher and returns its handle.
 ///
 /// # Errors
@@ -114,3 +96,21 @@ pub async fn Fn(
 
 	Ok(json!(Handle))
 }
+
+use std::{
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::Ordering,
+	},
+};
+
+use Common::FileSystem::{Watcher, Watcher::Trait as _};
+use serde_json::{Value, json};
+
+use super::WatchHandleSequence::Const as WatchHandleSequence;
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

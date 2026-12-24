@@ -20,12 +20,6 @@
 //! Because: the window must exist before the close intercept and reveal timers
 //! can attach to it.
 
-use crate::{Binary::Build::Support::AppMenu::SetAppMenu, dev_log};
-#[cfg(debug_assertions)]
-use crate::Binary::Host::Debug::WebKitServer;
-#[cfg(feature = "RouteWindow")]
-use crate::Binary::Build::Builder::WindowBuild::WindowBuild::Fn as WindowBuild;
-
 /// Builds the main window for the route and installs its reveal and debug
 /// hooks.
 pub fn Fn(
@@ -265,3 +259,9 @@ pub fn Fn(
 
 	Ok(MainWindow)
 }
+
+use crate::{Binary::Build::Support::AppMenu::SetAppMenu, dev_log};
+#[cfg(debug_assertions)]
+use crate::Binary::Host::Debug::WebKitServer;
+#[cfg(feature = "RouteWindow")]
+use crate::Binary::Build::Builder::WindowBuild::WindowBuild::Fn as WindowBuild;

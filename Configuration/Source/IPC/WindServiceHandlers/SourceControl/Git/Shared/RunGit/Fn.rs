@@ -1,17 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit::Fn::Fn: run one git subprocess
 //!
 
-use tokio::process::Command;
-
-use super::GitExecTimeout::Const as GitExecTimeout;
-use super::super::{
-	ClearPID::Fn as ClearPID,
-	RegisterPID::Fn as RegisterPID,
-	ResolveCwd::Fn as ResolveCwd,
-	TakePID::Fn as TakePID,
-};
-use crate::dev_log;
-
 /// Runs `git` with `<Args>` in `<Cwd>` and returns `(exit_code, stdout,
 /// stderr)`.
 ///
@@ -128,3 +117,14 @@ pub async fn Fn(
 
 	Ok((ExitCode, Stdout, Stderr))
 }
+
+use tokio::process::Command;
+
+use super::GitExecTimeout::Const as GitExecTimeout;
+use super::super::{
+	ClearPID::Fn as ClearPID,
+	RegisterPID::Fn as RegisterPID,
+	ResolveCwd::Fn as ResolveCwd,
+	TakePID::Fn as TakePID,
+};
+use crate::dev_log;

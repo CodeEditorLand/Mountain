@@ -1,19 +1,5 @@
 //! # LibraryMountain::Test::Wiring::Graph::Generated_Tables_Ground_The_Declaration: Generated_Tables_Ground_The_Declaration
 
-use Compositional::Graph::{
-	Structure::{Connection::Struct as Connection, Connective::Struct as Connective},
-	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
-};
-use Composite::Structure::Atlas::Atlas::Struct as Atlas;
-use LibraryMountain::{
-	AtlasNodes,
-	ExtHostRPC::MainThreadCommandsShape::executeCommand,
-	Generated,
-	Wiring,
-};
-use crate::Support::Assert_Edge::Fn as Assert_Edge;
-use crate::Support::Attribute::Fn as Attribute;
-
 /// The declaration is grounded in the generated RPC rows and the tile.
 #[test]
 fn Fn() {
@@ -73,3 +59,17 @@ fn Fn() {
 		"dispatch table carries the tile surface"
 	);
 }
+
+use Compositional::Graph::{
+	Structure::{Connection::Struct as Connection, Connective::Struct as Connective},
+	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
+};
+use Composite::Structure::Atlas::Atlas::Struct as Atlas;
+use LibraryMountain::{
+	AtlasNodes,
+	ExtHostRPC::MainThreadCommandsShape::executeCommand,
+	Generated,
+	Wiring,
+};
+use crate::Support::Assert_Edge::Fn as Assert_Edge;
+use crate::Support::Attribute::Fn as Attribute;

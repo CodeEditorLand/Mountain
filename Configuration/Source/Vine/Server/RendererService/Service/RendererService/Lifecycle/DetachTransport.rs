@@ -9,16 +9,6 @@
 //!
 //! - Subsequent detaches only decrement the stream counter.
 
-use std::sync::Arc;
-
-use super::super::Struct;
-
-use crate::Transport::RendererAdapter::{
-	Contract::RendererTransport::Trait as RendererTransport,
-	Operations::Install,
-	Transport::TauriRendererTransport,
-};
-
 impl Struct {
 	/// Detaches the emitter and restores the Tauri transport when the last
 	/// stream closes.
@@ -44,3 +34,13 @@ impl Struct {
 		);
 	}
 }
+
+use std::sync::Arc;
+
+use super::super::Struct;
+
+use crate::Transport::RendererAdapter::{
+	Contract::RendererTransport::Trait as RendererTransport,
+	Operations::Install,
+	Transport::TauriRendererTransport,
+};

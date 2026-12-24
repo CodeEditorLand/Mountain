@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Emits `vscode-ipc-Message` with `Message`.
@@ -20,3 +18,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

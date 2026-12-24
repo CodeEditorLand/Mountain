@@ -1,25 +1,5 @@
 //! # LibraryMountain::Test::ProviderLookup::Receipt::MountainParityReceiptIsWrittenAndDeterministic: MountainParityReceiptIsWrittenAndDeterministic
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use Common::LanguageFeature::Contract::DTO::ProviderType;
-use serde_json::{Value, json};
-use LibraryMountain::{
-	Environment::Language::LanguageFeatureProvider::ProviderLookup,
-	Generated,
-};
-use crate::{OverrideMatrix, OverrideSurfaces};
-use crate::Support::Digest::Fn as Digest;
-use crate::Support::Expected_Provider::Fn as Expected_Provider;
-use crate::Support::JSON::Fn as JSON;
-use crate::Support::MountainConfig::Fn as MountainConfig;
-use crate::Support::ReceiptValue::Fn as ReceiptValue;
-use crate::Support::WaterTarget::Fn as WaterTarget;
-
 /// Writes and pins `../Water/Target/receipts/Mountain.json` with parity counts
 /// and input digests; reruns must be byte-identical.
 #[test]
@@ -110,3 +90,23 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use Common::LanguageFeature::Contract::DTO::ProviderType;
+use serde_json::{Value, json};
+use LibraryMountain::{
+	Environment::Language::LanguageFeatureProvider::ProviderLookup,
+	Generated,
+};
+use crate::{OverrideMatrix, OverrideSurfaces};
+use crate::Support::Digest::Fn as Digest;
+use crate::Support::Expected_Provider::Fn as Expected_Provider;
+use crate::Support::JSON::Fn as JSON;
+use crate::Support::MountainConfig::Fn as MountainConfig;
+use crate::Support::ReceiptValue::Fn as ReceiptValue;
+use crate::Support::WaterTarget::Fn as WaterTarget;

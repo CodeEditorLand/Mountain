@@ -1,26 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Version::Row::Search_Versions: Search_Versions
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-use crate::ExtensionManagement::Gallery::Platform::Version::Compare_Version;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Candidate_Accepted;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Engine_String;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidates;
-use crate::ExtensionManagement::Gallery::Version::Row::Sort_Versions;
-use crate::ExtensionManagement::Gallery::Version::Row::Version_Row;
-
 /// The `versions` array of a search entry: every row of `allVersions` when the
 /// registry sent one (we request `includeAllVersions=true`), else the entry's
 /// own version. Only the newest accepted version's platform rows are
@@ -70,3 +49,24 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Rows
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Options::Query_Options;
+use crate::ExtensionManagement::Gallery::Platform::Version::Compare_Version;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Candidate_Accepted;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Engine_String;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidates;
+use crate::ExtensionManagement::Gallery::Version::Row::Sort_Versions;
+use crate::ExtensionManagement::Gallery::Version::Row::Version_Row;

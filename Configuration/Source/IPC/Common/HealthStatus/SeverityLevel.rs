@@ -10,8 +10,6 @@
 //! - Carries no numeric weight; `HealthMonitor::Recalculate` owns the penalty
 //!   table.
 
-use serde::{Deserialize, Serialize};
-
 /// Severity of a health issue, ordered from `Low` to `Critical`.
 #[derive(
 	Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
@@ -29,3 +27,5 @@ pub enum Enum {
 	/// Highest severity.
 	Critical,
 }
+
+use serde::{Deserialize, Serialize};

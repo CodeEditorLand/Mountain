@@ -9,8 +9,6 @@
 //!
 //! - Returns `None` for missing, empty or non-string values.
 
-use serde_json::Value;
-
 /// Reads a string or `{ value }` quoting DTO into a non-empty string.
 pub(super) fn Fn(Value:Option<&Value>) -> Option<String> {
 	match Value {
@@ -28,3 +26,5 @@ pub(super) fn Fn(Value:Option<&Value>) -> Option<String> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

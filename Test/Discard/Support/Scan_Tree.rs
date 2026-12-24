@@ -1,11 +1,5 @@
 //! # LibraryMountain::Test::Discard::Support::Scan_Tree: shared test helper
 
-use std::path::{Path, PathBuf};
-
-use Store::Foundation::Discard;
-use crate::Support::Files::Fn as Files;
-use crate::Support::SourceRoot::Fn as SourceRoot;
-
 /// Scans Mountain's source tree for raw null returns and typed acks.
 pub fn Fn() -> (usize, usize, Vec<(String, usize)>) {
 	let Root = SourceRoot();
@@ -44,3 +38,9 @@ pub fn Fn() -> (usize, usize, Vec<(String, usize)>) {
 
 	(Silent, Typed, SilentFiles)
 }
+
+use std::path::{Path, PathBuf};
+
+use Store::Foundation::Discard;
+use crate::Support::Files::Fn as Files;
+use crate::Support::SourceRoot::Fn as SourceRoot;

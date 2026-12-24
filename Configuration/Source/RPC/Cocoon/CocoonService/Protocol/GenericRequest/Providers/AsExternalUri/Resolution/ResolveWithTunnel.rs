@@ -10,13 +10,6 @@
 //! - Refuses a provider error string, a missing `localAddress` or a transport
 //!   failure with an explicit error.
 
-use serde_json::{Value, json};
-use url::Url;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
-use super::super::Tunnel;
-
 /// Resolves `URI`, opening a tunnel on demand through the extension tunnel
 /// provider when the URI is a loopback remote address and no tunnel exists.
 ///
@@ -96,3 +89,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use url::Url;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+
+use super::super::Tunnel;

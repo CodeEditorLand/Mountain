@@ -16,13 +16,6 @@
 //!
 //! Because: the webview's first `storage:getItems` must see the hydrated map.
 
-use std::sync::Arc;
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-
 /// Publishes the global memento path and hydrates the in-memory map.
 pub fn Fn(
 	app_state:&Arc<ApplicationState>,
@@ -67,3 +60,10 @@ pub fn Fn(
 		app_state.Configuration.SetGlobalMemento(LoadedGlobal);
 	}
 }
+
+use std::sync::Arc;
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

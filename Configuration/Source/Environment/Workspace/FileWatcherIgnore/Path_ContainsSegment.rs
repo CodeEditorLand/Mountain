@@ -1,7 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherIgnore::Path_ContainsSegment: fn
 
-use std::sync::OnceLock;
-
 /// Match a `/seg1/seg2` substring as a complete path segment so
 /// `target` matches `/target/...` but not `/get-target-info/...`.
 /// Slashes are platform-agnostic - matches both `/` and `\`. A
@@ -38,3 +36,5 @@ pub(crate) fn Fn(Path:&str, Needle:&str) -> bool {
 
 	Path.split(|C| C == '/' || C == '\\').any(|Segment| Segment == Needle)
 }
+
+use std::sync::OnceLock;

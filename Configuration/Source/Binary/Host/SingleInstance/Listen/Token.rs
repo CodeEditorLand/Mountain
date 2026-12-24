@@ -8,6 +8,6 @@
 //!
 //! - Set at most once; later `Set::Fn` calls ignore the new token.
 
-use std::sync::OnceLock;
-
 pub(super) static Static:OnceLock<String> = OnceLock::new();
+
+use std::sync::OnceLock;

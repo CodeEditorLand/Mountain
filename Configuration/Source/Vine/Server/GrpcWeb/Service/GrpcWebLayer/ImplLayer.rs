@@ -8,14 +8,14 @@
 //!
 //! - Constructs the wrapper only; no request adaptation happens here.
 
-use tower::Layer;
-
-use super::Struct;
-
-use super::super::GrpcWeb;
-
 impl<S> Layer<S> for Struct {
 	type Service = GrpcWeb::Struct<S>;
 
 	fn layer(&self, Inner:S) -> Self::Service { GrpcWeb::Struct { Inner } }
 }
+
+use tower::Layer;
+
+use super::Struct;
+
+use super::super::GrpcWeb;

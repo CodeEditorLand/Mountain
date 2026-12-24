@@ -10,8 +10,6 @@
 //!
 //! - Declaration only: does not enforce transitions or store state.
 
-use serde::{Deserialize, Serialize};
-
 /// Lifecycle state of a webview panel.
 ///
 /// Mirrors the VS Code webview state machine: Unloaded → Loading →
@@ -36,3 +34,5 @@ pub enum Enum {
 	/// Webview has been fully torn down and disposed.
 	Disposed,
 }
+
+use serde::{Deserialize, Serialize};

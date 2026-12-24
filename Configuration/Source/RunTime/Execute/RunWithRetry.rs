@@ -16,16 +16,6 @@
 //!   exit returns, so that branch is unreachable.
 //! - Does not cap the delay growth: `CurrentDelay` doubles without bound.
 
-use std::sync::Arc;
-
-use Common::{
-	Effect::{Action, RunTime::Trait},
-	Environment::Requires::{self, Trait as _},
-	Error::Common as Error_Common,
-};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 impl ApplicationRunTime {
 	/// Runs `Effect`, retrying up to `MaximumRetries` times with a delay that
 	/// starts at `InitialDelay` and doubles after each failed attempt.
@@ -97,3 +87,13 @@ impl ApplicationRunTime {
 		.into())
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Effect::{Action, RunTime::Trait},
+	Environment::Requires::{self, Trait as _},
+	Error::Common as Error_Common,
+};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

@@ -9,10 +9,6 @@
 //!
 //! - Idempotent; removing an unknown id is a no-op.
 
-use super::super::Struct;
-
-use crate::dev_log;
-
 impl Struct {
 
 	/// Unregisters an operation after completion.
@@ -30,3 +26,7 @@ impl Struct {
 		);
 	}
 }
+
+use super::super::Struct;
+
+use crate::dev_log;

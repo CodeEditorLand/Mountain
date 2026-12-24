@@ -13,8 +13,6 @@
 //! - Does not strip `file://` or decode percent escapes; a trailing `/` yields
 //!   an empty string.
 
-use serde_json::Value;
-
 /// Returns the last `/`-separated segment of the URI in slot 0.
 ///
 /// # Errors
@@ -30,3 +28,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(Value::String(Base.to_owned()))
 }
+
+use serde_json::Value;

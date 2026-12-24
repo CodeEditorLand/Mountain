@@ -1,8 +1,5 @@
 //! # TrackTest::Reachability::AnUnreadableEarlierClaimLeavesReachabilityUnresolved: Asserts an unreadable earlier claim yields `Unresolved`.
 
-use crate::TrackTest::Support::Fixture::Fixture::Fn as Fixture;
-use crate::Track::Predicate::Enum::Type as Predicate;
-
 /// Asserts an unreadable earlier claim yields `Unresolved`.
 #[test]
 fn Fn() {
@@ -19,3 +16,6 @@ fn Fn() {
 
 	assert_eq!(Rows[0].State, "Unresolved");
 }
+
+use crate::TrackTest::Support::Fixture::Fixture::Fn as Fixture;
+use crate::Track::Predicate::Enum::Type as Predicate;

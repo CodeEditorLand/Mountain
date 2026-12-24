@@ -20,8 +20,6 @@
 //! `dev_log!` is compiled out in release builds, so the hook puts panics on the
 //! same file stream every other diagnostic uses.
 
-use std::{backtrace::Backtrace, env, panic, thread};
-
 /// Installs the process-wide panic hook, chaining to the previously installed
 /// hook. Calling it again wraps the current hook, so it is meant to be called
 /// once at boot.
@@ -81,3 +79,5 @@ pub fn Install() {
 		Previous(Info);
 	}));
 }
+
+use std::{backtrace::Backtrace, env, panic, thread};

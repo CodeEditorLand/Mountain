@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Create a new configuration bridge
@@ -12,3 +10,5 @@ impl Struct {
 		Self { runtime }
 	}
 }
+
+use super::*;

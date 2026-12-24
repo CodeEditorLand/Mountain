@@ -1,7 +1,5 @@
 //! # TrackTest::Protocol::Wire::DerivesTheFileTypeContract: Asserts the four file-type values, or skips when the pinned Editor is absent.
 
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-
 /// Asserts the four file-type values, or skips when the pinned Editor is
 /// absent.
 #[test]
@@ -36,3 +34,5 @@ fn Fn() {
 	// elsewhere in the same file are not picked up.
 	assert_eq!(Rows.len(), 4);
 }
+
+use crate::TrackTest::Support::Model::Root::Fn as Root;

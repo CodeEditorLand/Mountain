@@ -19,9 +19,6 @@
 //!   which can misparse schemes without an authority.
 //! - The first matching wire shape wins.
 
-use url::Url;
-use Common::Error::Common as Error_Common;
-
 /// Parses a `serde_json::Value` into a `Url`, accepting three wire formats:
 /// - A plain URI string (e.g., `"file:///path/to/file"`)
 /// - A VS Code `URIComponents` object with an `"external"` convenience field
@@ -119,3 +116,6 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
 /// Surface id constant.
 #[path = "from/Surface.rs"]
 pub mod Surface;
+
+use url::Url;
+use Common::Error::Common as Error_Common;

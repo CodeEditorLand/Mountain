@@ -15,13 +15,6 @@
 //! - Does not follow symlinks; a symlink to a directory is reported as `64`.
 //! - Per-entry errors propagate as plain `io::Error` strings.
 
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	dev_log,
-};
-
 /// Lists a directory as `[name, fileType]` pairs.
 ///
 /// # Errors
@@ -80,3 +73,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			.collect::<Vec<_>>()
 	))
 }
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+	dev_log,
+};

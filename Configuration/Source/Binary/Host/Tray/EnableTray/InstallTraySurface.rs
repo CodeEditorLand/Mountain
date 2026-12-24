@@ -12,19 +12,6 @@
 //!
 //! - Window actions are best-effort; no uninstall or rebuild path.
 
-use tauri::{
-	AppHandle,
-	menu::{Menu, MenuItem, PredefinedMenuItem},
-	tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconEvent},
-};
-
-use super::HideMainWindow;
-use super::MenuHideID;
-use super::MenuQuitID;
-use super::MenuShowID;
-use super::RevealMainWindow;
-use crate::dev_log;
-
 /// Installs the Show/Hide/Quit menu and handlers on an existing tray icon.
 pub(super) fn Fn(
 	Tray:&TrayIcon,
@@ -106,3 +93,16 @@ pub(super) fn Fn(
 
 	Ok(())
 }
+
+use tauri::{
+	AppHandle,
+	menu::{Menu, MenuItem, PredefinedMenuItem},
+	tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconEvent},
+};
+
+use super::HideMainWindow;
+use super::MenuHideID;
+use super::MenuQuitID;
+use super::MenuShowID;
+use super::RevealMainWindow;
+use crate::dev_log;

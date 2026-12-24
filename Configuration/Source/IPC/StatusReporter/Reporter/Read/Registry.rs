@@ -12,11 +12,6 @@
 //!   is not reflected in the copy.
 //! - Always returns `Ok`; the `Result` matches the shared reader shape.
 
-use crate::IPC::StatusReporter::{
-	Reporter::Struct,
-	Health::ServiceRegistry::Struct as ServiceRegistry,
-};
-
 /// Returns a copy of the discovered-service registry.
 ///
 /// # Errors
@@ -26,3 +21,8 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<ServiceRegistry, String> {
 
 	Ok(Registry.clone())
 }
+
+use crate::IPC::StatusReporter::{
+	Reporter::Struct,
+	Health::ServiceRegistry::Struct as ServiceRegistry,
+};

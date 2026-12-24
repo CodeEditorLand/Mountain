@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::CustomEditorDocumentKey: leaf
 
+/// Returns the canonical state key for a view type and resource.
+pub fn Fn(ViewType:&str, Resource:&str) -> String {
+	format!("{}|{}", ViewType, Resource)
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -20,7 +25,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-/// Returns the canonical state key for a view type and resource.
-pub fn Fn(ViewType:&str, Resource:&str) -> String {
-	format!("{}|{}", ViewType, Resource)
-}

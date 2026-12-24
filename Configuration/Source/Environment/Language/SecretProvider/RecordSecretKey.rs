@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Language::SecretProvider::RecordSecretKey: fn
 
-use Common::{
-	Error::Common as Error_Common,
-	Secret,
-	Secret::Provider::Trait as _,
-};
-use async_trait::async_trait;
-use keyring_core::{Entry, Error as KeyringError};
-use serde_json::{Value, json};
-use super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-use super::Persist_Key;
-
 /// Records `Key` as known for `ExtensionIdentifier` in the session key
 /// registry. The OS keyring has no enumeration API, so this registry is the
 /// host's view of the keys read or written during the current process
@@ -43,3 +31,15 @@ pub(crate) fn Fn(
 
 	Persist_Key::Fn(ExtensionIdentifier, Key, true);
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	Secret,
+	Secret::Provider::Trait as _,
+};
+use async_trait::async_trait;
+use keyring_core::{Entry, Error as KeyringError};
+use serde_json::{Value, json};
+use super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;
+use super::Persist_Key;

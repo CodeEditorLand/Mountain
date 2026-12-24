@@ -1,11 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::URIToPath: URI to filesystem path
 
-use Vine::Generated::Uri;
-
-use crate::dev_log;
-
-use super::super::Struct;
-
 impl Struct {
 	/// Converts a `file://` URI or bare absolute path to a filesystem path.
 	///
@@ -98,3 +92,9 @@ impl Struct {
 		}))
 	}
 }
+
+use Vine::Generated::Uri;
+
+use crate::dev_log;
+
+use super::super::Struct;

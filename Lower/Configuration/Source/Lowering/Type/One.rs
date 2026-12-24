@@ -1,16 +1,5 @@
 //! # Lowering::Type::One: lower one type.
 
-use bbtree::unsync::BBTreeSet;
-use proc_macro2::{Ident, Literal, Span, TokenStream as Token};
-use quote::quote;
-use crate::Model::Operation::Kind::Enum as Kind;
-use crate::Model::Shape::Type::Struct as Type;
-use super::Rust::Fn as Rust;
-use super::Snake::Fn as Snake;
-use super::super::Contract::Context::Struct as Context;
-use super::super::Operation::Delegate::Fn as Delegate_;
-use super::super::Operation::Lower::Fn as Operation_;
-
 /// Lower one type.
 pub(crate) fn Fn(
 	Type:&Type,
@@ -250,3 +239,14 @@ pub(crate) fn Fn(
 		#Free
 	})
 }
+
+use bbtree::unsync::BBTreeSet;
+use proc_macro2::{Ident, Literal, Span, TokenStream as Token};
+use quote::quote;
+use crate::Model::Operation::Kind::Enum as Kind;
+use crate::Model::Shape::Type::Struct as Type;
+use super::Rust::Fn as Rust;
+use super::Snake::Fn as Snake;
+use super::super::Contract::Context::Struct as Context;
+use super::super::Operation::Delegate::Fn as Delegate_;
+use super::super::Operation::Lower::Fn as Operation_;

@@ -1,16 +1,5 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelLifecycle::DisposeChannel: fn
 
-use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-use serde_json::json;
-use tauri::Emitter;
-use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-	Environment::Utility,
-	dev_log,
-};
-use super::super::ChannelVisibility::Content::NotifyVisibleChannel::Fn as NotifyVisibleChannel;
-use super::super::ChannelVisibility::Operations::VisibleChannelOf::Fn as VisibleChannelOf;
-
 /// Disposes of an output channel permanently.
 pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -46,3 +35,14 @@ pub(crate) async fn Fn(
 			}
 		})
 }
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::json;
+use tauri::Emitter;
+use crate::{
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	Environment::Utility,
+	dev_log,
+};
+use super::super::ChannelVisibility::Content::NotifyVisibleChannel::Fn as NotifyVisibleChannel;
+use super::super::ChannelVisibility::Operations::VisibleChannelOf::Fn as VisibleChannelOf;

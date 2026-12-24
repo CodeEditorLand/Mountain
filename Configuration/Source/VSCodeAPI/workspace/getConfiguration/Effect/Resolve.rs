@@ -1,10 +1,5 @@
 //! # VSCodeAPI::workspace::getConfiguration::Effect::Resolve: tile function
 
-use serde_json::Value;
-use serde_json::json;
-use super::super::Contract::PROVIDER::Const as PROVIDER;
-use super::Key_Of::Fn as Key_Of;
-
 /// The pure configuration-read instruction for one call.
 ///
 /// # Errors
@@ -34,3 +29,8 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 		Some(_) => Err("Configuration key must be a string".to_string()),
 	}
 }
+
+use serde_json::Value;
+use serde_json::json;
+use super::super::Contract::PROVIDER::Const as PROVIDER;
+use super::Key_Of::Fn as Key_Of;

@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::Paths::ManagedFile::Fn: ManagedFile
 //!
 
-use std::path::PathBuf;
-
 /// The platform's well-known managed-settings file path.
 pub fn Fn() -> PathBuf {
 	#[cfg(target_os = "macos")]
@@ -35,3 +33,5 @@ pub fn Fn() -> PathBuf {
 		PathBuf::from(crate::Constants::ManagedSettingsLinux)
 	}
 }
+
+use std::path::PathBuf;

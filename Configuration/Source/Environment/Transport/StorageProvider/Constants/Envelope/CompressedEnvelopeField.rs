@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::CompressedEnvelopeField: leaf
 
+/// Field name of the compressed-value envelope.
+pub(crate) const Const:&str = "$land.compressed";
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,5 +30,3 @@ use tauri::Emitter;
 use tokio::fs;
 use crate::Environment::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Field name of the compressed-value envelope.
-pub(crate) const Const:&str = "$land.compressed";

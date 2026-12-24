@@ -1,9 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::DocumentDiff::DocumentDiffChanges: hunk changes from line pairs
 
-use serde_json::Value;
-
-use super::DocumentDiffChange::Fn as DocumentDiffChange;
-
 /// Turns matched line pairs into one change per hunk between matches.
 pub(crate) fn Fn(
 	Original:&[String],
@@ -48,3 +44,7 @@ pub(crate) fn Fn(
 
 	Changes
 }
+
+use serde_json::Value;
+
+use super::DocumentDiffChange::Fn as DocumentDiffChange;

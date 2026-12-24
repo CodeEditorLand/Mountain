@@ -1,18 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::AdvanceAndBroadcast: AdvanceAndBroadcast
 
-use std::sync::Arc;
-use parking_lot::Mutex;
-use tokio::sync::Notify;
-use Common::IPC::SkyEvent;
-use crate::IPC::SkyEmit::LogSkyEmit;
-use crate::Lifecycle::Eventually;
-use crate::Lifecycle::Ready;
-use crate::Lifecycle::Restored;
-use crate::Lifecycle::Starting;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Struct;
-use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::Type as Phase;
-
 impl Struct {
 	/// Advance the phase and emit a `sky://lifecycle/phaseChanged` Tauri
 	/// event so the workbench (subscribed via
@@ -70,3 +57,16 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::Arc;
+use parking_lot::Mutex;
+use tokio::sync::Notify;
+use Common::IPC::SkyEvent;
+use crate::IPC::SkyEmit::LogSkyEmit;
+use crate::Lifecycle::Eventually;
+use crate::Lifecycle::Ready;
+use crate::Lifecycle::Restored;
+use crate::Lifecycle::Starting;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::Type as Phase;

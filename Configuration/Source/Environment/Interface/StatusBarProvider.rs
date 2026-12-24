@@ -15,21 +15,8 @@
 //! - Holds no behaviour of its own; the per-operation invariants live in the
 //!   private child modules.
 
-use Common::{
-	Error::Common as Error_Common,
-	StatusBar::{DTO::Struct, Provider::Trait},
-};
-use async_trait::async_trait;
-use serde_json::Value;
-
-use super::super::MountainEnvironment::MountainEnvironment;
-
 // Private submodules containing the actual implementation
 pub(crate) mod EntryManagement;
-
-/// Replays the active status bar entries to a freshly connected extension
-/// host.
-pub(crate) use EntryManagement::ReplayStatusBarEntries::Fn as ReplayStatusBarEntries;
 
 mod MessageManagement;
 
@@ -85,3 +72,16 @@ impl Trait for MountainEnvironment {
 		Tooltip::ProvideTooltipImpl(self, entry_identifier).await
 	}
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	StatusBar::{DTO::Struct, Provider::Trait},
+};
+use async_trait::async_trait;
+use serde_json::Value;
+
+use super::super::MountainEnvironment::MountainEnvironment;
+
+/// Replays the active status bar entries to a freshly connected extension
+/// host.
+pub(crate) use EntryManagement::ReplayStatusBarEntries::Fn as ReplayStatusBarEntries;

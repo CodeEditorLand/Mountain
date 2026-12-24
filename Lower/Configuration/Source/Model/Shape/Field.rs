@@ -1,7 +1,5 @@
 //! # Model::Shape::Field: one owned field.
 
-use serde::Deserialize;
-
 /// One owned field.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
@@ -11,3 +9,5 @@ pub(crate) struct Struct {
 	/// The projected type.
 	pub(crate) Type:String,
 }
+
+use serde::Deserialize;

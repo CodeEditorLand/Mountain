@@ -12,18 +12,6 @@
 //! - Does not read or mutate keybindings; it only returns the provider's
 //!   resolved set.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Keybinding,
-	Keybinding::Trait as _,
-};
-use serde_json::Value;
-use tauri::Runtime;
-
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
-
 /// Builds the keybinding effect for `MethodName`, or returns `None` for a
 /// method this module does not handle.
 ///
@@ -51,3 +39,15 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Keybinding,
+	Keybinding::Trait as _,
+};
+use serde_json::Value;
+use tauri::Runtime;
+
+use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;

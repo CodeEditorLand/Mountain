@@ -20,25 +20,6 @@
 //!   holds the fields.
 
 
-use std::{
-	collections::{HashMap, HashSet},
-	sync::{Arc, Mutex, atomic::AtomicU32},
-	time::SystemTime,
-};
-
-use tokio::sync::RwLock;
-
-use crate::{
-	IPC::StatusReporter::{
-		HealthMonitor::Struct as HealthMonitor,
-		IPCStatusReport::Struct as IPCStatusReport,
-		PerformanceMetrics::Struct as PerformanceMetrics,
-		ServiceRegistry::Struct as ServiceRegistry,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 pub mod Alert;
 
 pub mod Attempt;
@@ -97,3 +78,22 @@ pub struct Struct {
 	/// Names of services found by discovery.
 	pub(super) discovered_services:Arc<RwLock<HashSet<String>>>,
 }
+
+use std::{
+	collections::{HashMap, HashSet},
+	sync::{Arc, Mutex, atomic::AtomicU32},
+	time::SystemTime,
+};
+
+use tokio::sync::RwLock;
+
+use crate::{
+	IPC::StatusReporter::{
+		HealthMonitor::Struct as HealthMonitor,
+		IPCStatusReport::Struct as IPCStatusReport,
+		PerformanceMetrics::Struct as PerformanceMetrics,
+		ServiceRegistry::Struct as ServiceRegistry,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

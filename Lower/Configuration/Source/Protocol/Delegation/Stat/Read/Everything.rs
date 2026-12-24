@@ -1,8 +1,5 @@
 //! # Protocol::Delegation::Stat::Read::Everything: every path segment named in one file.
 
-use bbtree::unsync::BBTreeSet;
-use super::super::Found::Struct::Struct as Found;
-
 /// Every path segment named in one file.
 pub(crate) fn Fn(Source:&syn::File) -> BBTreeSet<String> {
 	let mut Visitor = Found { Found:BBTreeSet::new() };
@@ -11,3 +8,6 @@ pub(crate) fn Fn(Source:&syn::File) -> BBTreeSet<String> {
 
 	Visitor.Found
 }
+
+use bbtree::unsync::BBTreeSet;
+use super::super::Found::Struct::Struct as Found;

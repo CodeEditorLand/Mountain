@@ -15,13 +15,6 @@
 //! - Does not fsync the temporary file or directory.
 //! - Error descriptions are for logs, not a stable machine-readable contract.
 
-use std::{collections::HashMap, fs, path::Path};
-
-use serde_json::Value;
-use Common::Error::Common as Error_Common;
-
-use crate::dev_log;
-
 /// Saves `<MementoData>` to `<StorageFilePath>` as pretty JSON through a
 /// temporary file and rename.
 ///
@@ -122,3 +115,10 @@ pub async fn Fn(
 
 	Ok(())
 }
+
+use std::{collections::HashMap, fs, path::Path};
+
+use serde_json::Value;
+use Common::Error::Common as Error_Common;
+
+use crate::dev_log;

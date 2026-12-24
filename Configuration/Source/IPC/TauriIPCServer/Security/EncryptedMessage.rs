@@ -1,4 +1,19 @@
 
+
+
+/// Encrypted IPC message payload.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// 12-byte AES-GCM nonce.
+	pub(in crate::IPC::TauriIPCServer) nonce:Vec<u8>,
+
+	/// Sealed message bytes including the authentication tag.
+	pub(in crate::IPC::TauriIPCServer) ciphertext:Vec<u8>,
+
+	/// HMAC-SHA256 tag over `ciphertext`.
+	pub(in crate::IPC::TauriIPCServer) hmac_tag:Vec<u8>,
+}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -36,18 +51,3 @@ use tokio::{
 use crate::dev_log;
 
 use crate::IPC::TauriIPCServer::Security::EncryptedMessage::Struct as EncryptedMessage;
-
-
-
-/// Encrypted IPC message payload.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
-	/// 12-byte AES-GCM nonce.
-	pub(in crate::IPC::TauriIPCServer) nonce:Vec<u8>,
-
-	/// Sealed message bytes including the authentication tag.
-	pub(in crate::IPC::TauriIPCServer) ciphertext:Vec<u8>,
-
-	/// HMAC-SHA256 tag over `ciphertext`.
-	pub(in crate::IPC::TauriIPCServer) hmac_tag:Vec<u8>,
-}

@@ -31,13 +31,6 @@
 //! - Does not await the adapter's `initialize` response; the session is
 //!   registered as soon as the adapter process/pipe is connected.
 //! - Does not roll back a session when the `sky://debug/start` emit fails.
-use Common::Debug::Trait as _;
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{StartDebuggingRequest, StartDebuggingResponse};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Starts a debug session, logging its type and emitting `sky://debug/start`.
 ///
@@ -105,3 +98,11 @@ pub async fn Fn(
 		},
 	}
 }
+
+use Common::Debug::Trait as _;
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{StartDebuggingRequest, StartDebuggingResponse};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

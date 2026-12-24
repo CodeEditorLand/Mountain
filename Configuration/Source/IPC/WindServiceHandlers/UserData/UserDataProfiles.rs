@@ -26,8 +26,6 @@
 //! - `cleanUp` removes transient profiles and leaves workspace associations
 //!   pointing at removed ids untouched.
 
-use serde_json::{Value, json};
-
 #[path = "UserDataProfiles/Registry.rs"]
 mod Registry;
 
@@ -48,8 +46,6 @@ mod Clear;
 
 #[path = "UserDataProfiles/Profile_Of.rs"]
 mod Profile_Of;
-
-pub use Clear::Fn as Clear;
 
 /// Dispatches one `userDataProfiles:*` command, or `None` when unknown.
 pub fn Route(
@@ -294,3 +290,7 @@ pub fn Route(
 #[cfg(test)]
 #[path = "UserDataProfiles/Test.rs"]
 mod Test;
+
+use serde_json::{Value, json};
+
+pub use Clear::Fn as Clear;

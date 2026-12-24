@@ -16,10 +16,6 @@
 //! - Does not remove the entry from `ActiveOperations`; unregistration is the
 //!   caller's job.
 //! - Never returns `Err`.
-use tonic::{Response, Status};
-use Vine::Generated::{CancelOperationRequest, Empty};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Cancel the operation registered under the request's id.
 pub async fn Fn(
@@ -60,3 +56,8 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use tonic::{Response, Status};
+use Vine::Generated::{CancelOperationRequest, Empty};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

@@ -1,4 +1,20 @@
 
+
+
+/// Security context for permission validation
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	pub user_id:String,
+
+	pub roles:Vec<String>,
+
+	pub permissions:Vec<String>,
+
+	pub ip_address:String,
+
+	pub timestamp:std::time::SystemTime,
+}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -36,19 +52,3 @@ use tokio::{
 use crate::dev_log;
 
 use crate::IPC::TauriIPCServer::Security::SecurityContext::Struct as SecurityContext;
-
-
-
-/// Security context for permission validation
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
-	pub user_id:String,
-
-	pub roles:Vec<String>,
-
-	pub permissions:Vec<String>,
-
-	pub ip_address:String,
-
-	pub timestamp:std::time::SystemTime,
-}

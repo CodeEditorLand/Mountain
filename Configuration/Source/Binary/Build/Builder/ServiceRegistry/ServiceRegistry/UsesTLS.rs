@@ -9,8 +9,6 @@
 //!
 //! - Reads the stored flag only; does not verify the certificate.
 
-use super::Struct;
-
 impl Struct {
 	/// Check if a service uses TLS
 	///
@@ -25,3 +23,5 @@ impl Struct {
 		self.lookup(name).map(|s| s.use_tls).unwrap_or(false)
 	}
 }
+
+use super::Struct;

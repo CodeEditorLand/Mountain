@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Session::TextField: fn
 
-use std::collections::BTreeMap;
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Window,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-
 /// Reads a string field from a stored JSON record, trying each alias.
 pub(crate) fn Fn(Stored:&Value, Names:&[&str]) -> Option<String> {
 	let Object = Stored.as_object()?;
@@ -25,3 +12,16 @@ pub(crate) fn Fn(Stored:&Value, Names:&[&str]) -> Option<String> {
 
 	None
 }
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};

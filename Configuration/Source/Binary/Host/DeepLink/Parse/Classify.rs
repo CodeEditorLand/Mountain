@@ -10,12 +10,6 @@
 //!
 //! - Relative paths resolve against the process CWD; no existence validation.
 
-use std::path::PathBuf;
-
-use super::super::Paths::IsUri;
-use super::super::Paths::LooksLikePath;
-use super::Target::Enum as Target;
-
 /// Classifies one positional token as a target, absolutising relative paths.
 pub(in super::super) fn Fn(Token:&str) -> Option<Target> {
 	if Token.is_empty() {
@@ -40,3 +34,9 @@ pub(in super::super) fn Fn(Token:&str) -> Option<Target> {
 
 	Some(Target::Path(Path))
 }
+
+use std::path::PathBuf;
+
+use super::super::Paths::IsUri;
+use super::super::Paths::LooksLikePath;
+use super::Target::Enum as Target;

@@ -1,32 +1,4 @@
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-	time::{Duration, SystemTime},
-};
-
-
-use bbtree::BBTreeMap;
-
-use tauri::Emitter;
-
-use tokio::time::interval;
-
-
-use crate::{
-	IPC::AdvancedFeatures::{
-		CachedMessage::Struct as CachedMessage,
-		CollaborationPermissions::Struct as CollaborationPermissions,
-		CollaborationSession::Struct as CollaborationSession,
-		MessageCache::Struct as MessageCache,
-		PerformanceStats::Struct as PerformanceStats,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-use crate::IPC::AdvancedFeatures::Features::SessionIdleTimeoutSeconds;
-
 
 /// Prunes sessions idle for `SessionIdleTimeoutSeconds` or more, then emits
 /// `collaboration-sessions-update` with the survivors.
@@ -73,3 +45,31 @@ where
 
 	Ok(Active.len())
 }
+
+use std::{
+	collections::HashMap,
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
+
+
+use bbtree::BBTreeMap;
+
+use tauri::Emitter;
+
+use tokio::time::interval;
+
+
+use crate::{
+	IPC::AdvancedFeatures::{
+		CachedMessage::Struct as CachedMessage,
+		CollaborationPermissions::Struct as CollaborationPermissions,
+		CollaborationSession::Struct as CollaborationSession,
+		MessageCache::Struct as MessageCache,
+		PerformanceStats::Struct as PerformanceStats,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+use crate::IPC::AdvancedFeatures::Features::SessionIdleTimeoutSeconds;

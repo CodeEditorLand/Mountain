@@ -15,8 +15,6 @@
 //! - Neither constructor validates `CorrelationID`; no matching against a
 //!   request happens here.
 
-use serde::{Deserialize, Serialize};
-
 
 pub mod Success;
 
@@ -42,3 +40,5 @@ pub struct Struct {
 	/// UTC timestamp in milliseconds.
 	pub Timestamp:u64,
 }
+
+use serde::{Deserialize, Serialize};

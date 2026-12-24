@@ -16,13 +16,6 @@
 //! - Delegates lookup and persistence to `Environment.DeleteSecret`; this
 //!   handler only maps its result.
 
-use serde_json::{Value, json};
-use tonic::Response;
-use Common::{Secret, Secret::Provider::Trait as _};
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Delete the secret under `extensionId` and `key`.
 pub async fn Fn(
 	RequestID:u64,
@@ -52,3 +45,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tonic::Response;
+use Common::{Secret, Secret::Provider::Trait as _};
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

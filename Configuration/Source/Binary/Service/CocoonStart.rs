@@ -14,12 +14,6 @@
 //!   the launch sequence.
 //! - Never returns `Err`; the `Result` return type is kept for callers.
 
-use crate::{
-	Environment::MountainEnvironment::MountainEnvironment,
-	ProcessManagement::CocoonManagement::Lifecycle::InitializeCocoon::Fn as InitializeCocoon,
-	dev_log,
-};
-
 /// Starts the Cocoon extension-host sidecar.
 ///
 /// Returns `Ok(())` on both success and failure; a failure is logged as a
@@ -50,3 +44,9 @@ pub async fn Fn(
 		},
 	}
 }
+
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	ProcessManagement::CocoonManagement::Lifecycle::InitializeCocoon::Fn as InitializeCocoon,
+	dev_log,
+};

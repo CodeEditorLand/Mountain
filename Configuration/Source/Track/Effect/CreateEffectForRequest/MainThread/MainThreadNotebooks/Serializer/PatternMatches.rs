@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Serializer::PatternMatches: filename-pattern matcher
 
-use serde_json::Value;
-
 /// Matches one notebook `filenamePattern` against a URI/path.
 pub(in super::super) fn Fn(Pattern:&Value, Candidate:&str) -> bool {
 	match Pattern {
@@ -30,3 +28,5 @@ pub(in super::super) fn Fn(Pattern:&Value, Candidate:&str) -> bool {
 		_ => false,
 	}
 }
+
+use serde_json::Value;

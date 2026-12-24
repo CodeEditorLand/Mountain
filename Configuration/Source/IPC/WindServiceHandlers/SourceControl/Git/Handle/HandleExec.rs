@@ -19,13 +19,6 @@
 //! - Non-string elements in the legacy argv array are dropped by
 //!   `AsStringArray`.
 
-use serde_json::{Value, json};
-
-use crate::IPC::WindServiceHandlers::SourceControl::Git::Shared::{
-	AsStringArray::Fn as AsStringArray,
-	RunGit::Fn::Fn as RunGit,
-};
-
 /// Runs the requested `git` argv and returns `{stdout, stderr, exitCode}`.
 ///
 /// # Errors
@@ -86,3 +79,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		"stdout": Stdout,
 	}))
 }
+
+use serde_json::{Value, json};
+
+use crate::IPC::WindServiceHandlers::SourceControl::Git::Shared::{
+	AsStringArray::Fn as AsStringArray,
+	RunGit::Fn::Fn as RunGit,
+};

@@ -11,12 +11,6 @@
 //! - A caught panic returns `500` with the panic text; the process is not
 //!   aborted.
 
-use std::panic::{AssertUnwindSafe, catch_unwind};
-
-use tauri::http::response::Response;
-
-use crate::dev_log;
-
 /// Handles `vscode-file://` custom protocol requests.
 ///
 /// VS Code's Electron workbench computes asset URLs as:
@@ -86,3 +80,9 @@ pub fn Fn<R:tauri::Runtime>(
 		)
 	}))
 }
+
+use std::panic::{AssertUnwindSafe, catch_unwind};
+
+use tauri::http::response::Response;
+
+use crate::dev_log;

@@ -9,8 +9,6 @@
 //!
 //! - Does not probe whether the port is listening.
 
-use super::Struct;
-
 impl Struct {
 	/// Returns the TLS port when `use_tls` is set, otherwise the HTTP port.
 	///
@@ -23,3 +21,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

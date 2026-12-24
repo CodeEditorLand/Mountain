@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Capture::ScreenCapture::Get_Screenshot::Fn: Get_Screenshot
 //!
 
-use serde_json::{Value, json};
-
 /// Captures the full screen or argument-0 rectangle and returns PNG bytes.
 ///
 /// Always returns `Ok`; failures and non-macOS hosts answer `null`.
@@ -29,3 +27,5 @@ pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 	super::Capture::Fn(Args).await
 }
+
+use serde_json::{Value, json};

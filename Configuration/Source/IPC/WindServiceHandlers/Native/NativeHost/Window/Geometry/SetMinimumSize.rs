@@ -13,11 +13,6 @@
 //! - Does not validate the size against the current window size or display.
 //! - Casts the `u64` arguments to `u32`, truncating values above `u32::MAX`.
 
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgU64Or::Fn as ArgU64Or;
-
 /// Sets the main window's minimum size from arguments 0 and 1.
 ///
 /// Always returns `Ok(Value::Null)`.
@@ -44,3 +39,8 @@ pub fn Fn(
 		"NativeHost:SetMinimumSize",
 	))
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgU64Or::Fn as ArgU64Or;

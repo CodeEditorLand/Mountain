@@ -19,9 +19,6 @@
 //!   `Arguments[0].data` and defaults to 0 when absent.
 //! - Never returns `Err`.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
 /// Relays one binary extension-host message to Cocoon as a fire-and-forget
 /// notification and returns `Value::Null` unconditionally.
 pub async fn Fn(
@@ -66,3 +63,6 @@ pub async fn Fn(
 		"Cocoon:ExtensionHostMessage",
 	))
 }
+
+use serde_json::Value;
+use tauri::AppHandle;

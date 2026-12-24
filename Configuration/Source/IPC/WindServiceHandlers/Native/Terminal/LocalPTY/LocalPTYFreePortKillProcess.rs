@@ -16,10 +16,6 @@
 //!   killed.
 //! - Never returns `Err`.
 
-use serde_json::{Value, json};
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgU64::Fn as ArgU64;
-
 /// Kills processes holding the TCP port in `Arguments[0]` on Unix; returns
 /// `null`.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
@@ -59,3 +55,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		"Terminal:LocalPTYFreePortKillProcess",
 	))
 }
+
+use serde_json::{Value, json};
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgU64::Fn as ArgU64;

@@ -20,14 +20,6 @@
 //! alone and own the key set, so they live here rather than at their own
 //! address.
 
-use std::{
-	collections::HashSet,
-	sync::{Mutex, OnceLock},
-};
-
-
-use crate::IPC::DevLog::{IsEnabled, Sink::WriteToFile};
-
 
 
 /// Emit `Line` once for `Key`, tagging the line with `Tag`.
@@ -58,3 +50,11 @@ pub mod DebugOnceCache;
 
 #[path = "DebugOnce/DebugOnceKeys.rs"]
 pub mod DebugOnceKeys;
+
+use std::{
+	collections::HashSet,
+	sync::{Mutex, OnceLock},
+};
+
+
+use crate::IPC::DevLog::{IsEnabled, Sink::WriteToFile};

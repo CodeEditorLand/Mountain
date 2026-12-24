@@ -23,8 +23,6 @@
 //! Cohesive mechanism: DefaultIgnoreSegments, IgnoreSegments, Fn and
 //! Path_ContainsSegment form one ignore matcher.
 
-use std::sync::OnceLock;
-
 
 
 
@@ -37,7 +35,6 @@ use std::sync::OnceLock;
 /// metadata and user sources alone.
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	/// `Target` segments are ignored in cargo build paths.
 	#[test]
@@ -78,6 +75,8 @@ mod Test {
 	fn UserSourceFileNotIgnored() {
 		assert!(!Fn::Fn("/repo/Source/Application/Foo.ts"));
 	}
+
+	use super::*;
 }
 
 /// DefaultIgnoreSegments.
@@ -91,3 +90,5 @@ pub mod Fn;
 
 /// Path_ContainsSegment.
 pub mod Path_ContainsSegment;
+
+use std::sync::OnceLock;

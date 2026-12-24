@@ -16,8 +16,6 @@
 //! - Does not reject extra fields on `position`; a non-object value is reported
 //!   as a missing `line`.
 
-use serde_json;
-
 /// Validates a language-feature request: a non-empty `uri` and a `position`
 /// whose `line` and `character` fields are `u64` numbers.
 ///
@@ -73,3 +71,5 @@ pub(in crate::Command::LanguageFeature) fn ValidateLanguageFeatureRequest(
 
 	Ok(())
 }
+
+use serde_json;

@@ -8,8 +8,8 @@
 //!
 //! - Single constant answer.
 
-use super::super::Struct;
-
 impl Vine::Host::ApplicationStateAccess::Trait for Struct {
 	fn EmbedderName(&self) -> &'static str { crate::TauriConfig::ProductName }
 }
+
+use super::super::Struct;

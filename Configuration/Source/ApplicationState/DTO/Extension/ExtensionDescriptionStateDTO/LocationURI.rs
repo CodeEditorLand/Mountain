@@ -1,10 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::LocationURI: LocationURI
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::LocationPath::Fn as LocationPath;
-
 /// Renders an `ExtensionLocation` value as a `file://` URL string.
 ///
 /// An existing `file://` string (the canonical producer form) is returned
@@ -55,3 +50,8 @@ pub fn Fn(Location:&Value) -> Option<String> {
 	LocationPath(Location)
 		.map(|Path| crate::VSCode::base::common::uri::URI::file::URL::Fn(&Path))
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::LocationPath::Fn as LocationPath;

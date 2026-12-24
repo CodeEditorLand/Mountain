@@ -1,9 +1,5 @@
 //! # Protocol::Source::FileType::Fn: the declared members, in source order.
 
-use std::path::Path;
-use super::Source::Const as SOURCE;
-use super::Struct::Struct;
-
 /// The declared members, in source order.
 pub fn Fn(Editor:&Path) -> Result<Vec<Struct>, Vec<String>> {
 	let Path = Editor.join(SOURCE);
@@ -64,3 +60,7 @@ pub fn Fn(Editor:&Path) -> Result<Vec<Struct>, Vec<String>> {
 		false => Ok(Out),
 	}
 }
+
+use std::path::Path;
+use super::Source::Const as SOURCE;
+use super::Struct::Struct;

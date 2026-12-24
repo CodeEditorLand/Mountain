@@ -14,8 +14,6 @@
 //! - Does not decode, fetch or extract images from web content.
 //! - Arguments are ignored.
 
-use serde_json::Value;
-
 /// Dispatches one `sharedWebContentExtractor:*` command, or `None` when
 /// unknown.
 pub fn Route(
@@ -36,7 +34,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	#[test]
 	fn SharedWebContentExtractor_Reports_No_Image() {
@@ -52,4 +49,8 @@ mod Test {
 
 		assert!(Route("sharedWebContentExtractor:unknown", &[]).is_none());
 	}
+
+	use super::*;
 }
+
+use serde_json::Value;

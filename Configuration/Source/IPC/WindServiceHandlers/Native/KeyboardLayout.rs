@@ -34,13 +34,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-	use serde_json::{json, Value};
-
-	use super::{
-	Info_From::Fn as Info_From,
-	Read_InputSource::Fn as Read_InputSource,
-	Route::Fn as Route,
-};
 
 	#[test]
 	fn Info_From_Maps_Input_Source_And_Lang() {
@@ -73,4 +66,12 @@ mod Test {
 			Value::Null
 		);
 	}
+
+	use serde_json::{json, Value};
+
+	use super::{
+	Info_From::Fn as Info_From,
+	Read_InputSource::Fn as Read_InputSource,
+	Route::Fn as Route,
+};
 }

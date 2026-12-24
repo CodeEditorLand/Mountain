@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Replace the lifecycle state and restart the state timer.
@@ -9,3 +7,5 @@ impl Struct {
 		self.StateSince = Instant::now();
 	}
 }
+
+use super::*;

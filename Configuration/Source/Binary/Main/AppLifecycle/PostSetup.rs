@@ -18,27 +18,6 @@
 //! Because: configuration, extension scan and sidecar startup are long-running
 //! and must not block the Tauri setup hook.
 
-use std::sync::Arc;
-
-use crate::{
-	Binary::{
-		Host::Extension::{
-			ExtensionPopulate::Fn as ExtensionPopulateFn,
-			ScanPathConfigure::Fn as ScanPathConfigureFn,
-		},
-		Service::{
-			AirStart::Start::Fn as AirStartFn,
-			CocoonStart::Fn as CocoonStartFn,
-			ConfigurationInitialize::Fn as ConfigurationInitializeFn,
-		},
-	},
-	Environment::MountainEnvironment::MountainEnvironment,
-	dev_log,
-};
-#[cfg(feature = "RouteCocoon")]
-use crate::Binary::Service::VineStart::Fn as VineStartFn;
-use super::super::Support::Gate;
-
 /// Spawns the async post-setup sequence and lifecycle phase fallbacks.
 pub fn Fn(
 	PostSetupAppHandle:tauri::AppHandle,
@@ -328,3 +307,24 @@ pub fn Fn(
 		);
 	});
 }
+
+use std::sync::Arc;
+
+use crate::{
+	Binary::{
+		Host::Extension::{
+			ExtensionPopulate::Fn as ExtensionPopulateFn,
+			ScanPathConfigure::Fn as ScanPathConfigureFn,
+		},
+		Service::{
+			AirStart::Start::Fn as AirStartFn,
+			CocoonStart::Fn as CocoonStartFn,
+			ConfigurationInitialize::Fn as ConfigurationInitializeFn,
+		},
+	},
+	Environment::MountainEnvironment::MountainEnvironment,
+	dev_log,
+};
+#[cfg(feature = "RouteCocoon")]
+use crate::Binary::Service::VineStart::Fn as VineStartFn;
+use super::super::Support::Gate;

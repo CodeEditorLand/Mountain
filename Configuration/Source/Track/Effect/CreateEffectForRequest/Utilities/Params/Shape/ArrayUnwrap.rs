@@ -1,7 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Utilities::Params::Shape::ArrayUnwrap: one-level array unwrap
 
-use serde_json::Value;
-
 /// Unwraps one level of outer array (`[payload]` becomes `payload`); returns
 /// the input unchanged otherwise.
 ///
@@ -10,3 +8,5 @@ use serde_json::Value;
 pub fn Fn(p:&Value) -> Value {
 	if p.is_array() { M!(p |> Key(0) |> Clone |> Null) } else { p.clone() }
 }
+
+use serde_json::Value;

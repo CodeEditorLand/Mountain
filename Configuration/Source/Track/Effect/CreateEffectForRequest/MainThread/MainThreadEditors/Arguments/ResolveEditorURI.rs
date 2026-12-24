@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadEditors::Arguments::ResolveEditorURI: editor id to URI resolver
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Resolves an editor id to a URI through the notebook and text editor
 /// registries, falling back to the id itself when it already looks like a URI.
 pub fn Fn(RunTime:&ApplicationRunTime, ID:&str) -> String {
@@ -41,3 +39,5 @@ pub fn Fn(RunTime:&ApplicationRunTime, ID:&str) -> String {
 
 	String::new()
 }
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

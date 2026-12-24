@@ -15,11 +15,6 @@
 //! - Does not validate that `target` or `subscriber` refers to an existing
 //!   entity.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
-use crate::dev_log;
-
 /// Registers a subscriber for updates on a target and returns `null`.
 ///
 /// # Errors
@@ -70,3 +65,8 @@ pub async fn MountainSubscribeToUpdates(
 	})
 	.map(|_| Value::Null)
 }
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+use crate::dev_log;

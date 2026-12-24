@@ -18,16 +18,6 @@
 //! External contract: the `#[tauri::command]` function name is the wire method
 //! name.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::AdvancedFeatures::{
-		CollaborationPermissions::Struct as CollaborationPermissions,
-		Features::Struct as Features,
-	},
-	dev_log,
-};
-
 /// Create a collaboration session under `session_id` with the given
 /// permissions.
 #[tauri::command]
@@ -50,3 +40,13 @@ pub async fn mountain_create_collaboration_session(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::AdvancedFeatures::{
+		CollaborationPermissions::Struct as CollaborationPermissions,
+		Features::Struct as Features,
+	},
+	dev_log,
+};

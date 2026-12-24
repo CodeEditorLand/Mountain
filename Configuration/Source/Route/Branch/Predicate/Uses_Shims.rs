@@ -1,8 +1,5 @@
 //! # LibraryMountain::Route::Branch::Predicate::Uses_Shims: Wind/Sky shim predicate
 
-use crate::Route::Dimension::Workbench;
-use crate::Route::Record::Struct;
-
 /// Whether the route uses the Wind/Sky shims (static/bundled/sky/embedded
 /// workbench). `Server`, `RemoteWeb` and `None` skip them.
 pub fn Fn(Route:&Struct) -> bool {
@@ -14,3 +11,6 @@ pub fn Fn(Route:&Struct) -> bool {
 			| Workbench::Enum::Enum::Embedded
 	)
 }
+
+use crate::Route::Dimension::Workbench;
+use crate::Route::Record::Struct;

@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtHostTerminalOwnerMap: leaf
 
+/// Returns the ext-host-id -> host-id ownership map.
+pub(crate) fn Fn() -> &'static BBTreeMap<String, u64> {
+	ExtHostTerminalOwners.get_or_init(BBTreeMap::new)
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,7 +40,3 @@ use crate::{
 };
 
 use super::ExtHostTerminalOwners::Const as ExtHostTerminalOwners;
-/// Returns the ext-host-id -> host-id ownership map.
-pub(crate) fn Fn() -> &'static BBTreeMap<String, u64> {
-	ExtHostTerminalOwners.get_or_init(BBTreeMap::new)
-}

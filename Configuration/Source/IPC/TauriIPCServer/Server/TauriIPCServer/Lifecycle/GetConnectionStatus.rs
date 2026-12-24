@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Returns the current connection flag.
@@ -7,3 +5,5 @@ impl Struct {
 		Ok(self.is_connected.load(Ordering::Acquire))
 	}
 }
+
+use super::*;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Emits `vscode-ipc-status` with the connection flag.
@@ -18,3 +16,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

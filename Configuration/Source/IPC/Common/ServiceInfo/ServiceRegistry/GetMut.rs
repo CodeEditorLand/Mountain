@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Mutably borrow a service by name without stamping `LastDiscovery`.
@@ -7,3 +5,5 @@ impl Struct {
 		self.Services.get_mut(Name)
 	}
 }
+
+use super::*;

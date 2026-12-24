@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Convert Wind configuration to Mountain format
@@ -50,3 +48,5 @@ impl Struct {
 		}))
 	}
 }
+
+use super::*;

@@ -17,11 +17,6 @@
 //!   reading, without re-checking after.
 //! - Never returns `Err`; the `Result` is the wire-handler signature.
 
-use serde_json::{Value, json};
-
-use super::{Normalize, Paths};
-use crate::dev_log;
-
 /// Returns the raw managed-settings object, or `{}` when unavailable.
 ///
 /// # Errors
@@ -81,3 +76,8 @@ pub async fn Fn() -> Result<Value, String> {
 		},
 	}
 }
+
+use serde_json::{Value, json};
+
+use super::{Normalize, Paths};
+use crate::dev_log;

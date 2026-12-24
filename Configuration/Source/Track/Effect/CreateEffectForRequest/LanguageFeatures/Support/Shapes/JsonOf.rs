@@ -10,9 +10,6 @@
 //!
 //! - Serialisation failures are converted to the error string.
 
-use serde::Serialize;
-use serde_json::Value;
-
 /// Serialises a provider outcome: `Ok(None)` becomes `null`, `Err` becomes the
 /// effect error string.
 pub fn Fn<T:Serialize>(
@@ -28,3 +25,6 @@ pub fn Fn<T:Serialize>(
 		Err(Error) => Err(Error.to_string()),
 	}
 }
+
+use serde::Serialize;
+use serde_json::Value;

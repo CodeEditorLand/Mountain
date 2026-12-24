@@ -21,8 +21,6 @@
 
 include!("../Generated/Rest/Environment.rs");
 
-use crate::dev_log;
-
 /// Emits one ISO-timestamped line at boot for every discovered tier. The
 /// runtime environment wins over the value baked at compile time, so a shell
 /// `export TierX=Node` at launch still overrides without a rebuild.
@@ -38,7 +36,6 @@ pub fn LogResolvedTiers() {
 /// leaves unknown references untouched.
 #[cfg(test)]
 mod Test {
-	use super::{Expand, Get, Resolve};
 
 	/// `Resolve` for `TierAuth` returns the generated table value.
 	#[test]
@@ -67,4 +64,8 @@ mod Test {
 
 		assert_eq!(Expand("${NoSuchKey}!", 0), "$NoSuchKey!");
 	}
+
+	use super::{Expand, Get, Resolve};
 }
+
+use crate::dev_log;

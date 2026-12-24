@@ -16,10 +16,6 @@
 //! - Does not remove buffered content; use `OutputDispose` to remove the
 //!   channel.
 //! - Ignores the result of `emit_to`.
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Mark an output channel hidden and ask the renderer to dismiss it.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
@@ -54,3 +50,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		json!({ "channel": Channel }),
 	);
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

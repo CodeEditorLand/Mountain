@@ -1,12 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Types::MutatorType: leaf
 
-use std::{collections::HashMap, sync::OnceLock};
-use bbtree::BBTreeMap;
-use serde_json::{Value, json};
-
-use super::super::Mutations::Replace::Fn as Replace;
-use super::super::Mutations::Append::Fn as Append;
-use super::super::Mutations::Prepend::Fn as Prepend;
 /// Supported environment variable mutation operations.
 ///
 /// Mirrors VS Code's `EnvironmentVariableMutatorType`:
@@ -23,3 +16,11 @@ pub enum Enum {
 	/// Prepends the value before the inherited variable value.
 	Prepend = 3,
 }
+
+use std::{collections::HashMap, sync::OnceLock};
+use bbtree::BBTreeMap;
+use serde_json::{Value, json};
+
+use super::super::Mutations::Replace::Fn as Replace;
+use super::super::Mutations::Append::Fn as Append;
+use super::super::Mutations::Prepend::Fn as Prepend;

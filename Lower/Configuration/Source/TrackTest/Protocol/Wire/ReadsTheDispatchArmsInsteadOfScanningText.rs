@@ -1,7 +1,5 @@
 //! # TrackTest::Protocol::Wire::ReadsTheDispatchArmsInsteadOfScanningText: Asserts the structural dispatch read finds literal and vocabulary-constant main-table channels.
 
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-
 /// Asserts the structural dispatch read finds literal and vocabulary-constant
 /// main-table channels.
 #[test]
@@ -34,3 +32,5 @@ fn Fn() {
 		Lexical.len()
 	);
 }
+
+use crate::TrackTest::Support::Model::Root::Fn as Root;

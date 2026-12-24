@@ -1,21 +1,5 @@
 //! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplProgress: leaf
 
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use Common::{
-	Decoration,
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-	Progress,
-	Terminal,
-	UriHandler,
-};
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
 #[async_trait]
 impl Progress::Trait for MountainEnvironment {
 	/// Begins a progress report and returns its handle.
@@ -124,3 +108,20 @@ impl Progress::Trait for MountainEnvironment {
 		Ok(())
 	}
 }
+
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use Common::{
+	Decoration,
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+	Progress,
+	Terminal,
+	UriHandler,
+};
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};

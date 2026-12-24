@@ -9,13 +9,6 @@
 //!
 //! - Maps the Tauri emit error to its string form.
 
-use serde_json::Value;
-use tauri::{AppHandle, Emitter};
-
-use super::Struct;
-
-use crate::Transport::RendererAdapter::Contract::RendererTransport::Trait;
-
 impl Trait for Struct {
 	fn Application_Handle(&self) -> Option<AppHandle> {
 		Some(self.Handle.clone())
@@ -25,3 +18,10 @@ impl Trait for Struct {
 		self.Handle.emit(Channel, Payload).map_err(|Error| Error.to_string())
 	}
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Emitter};
+
+use super::Struct;
+
+use crate::Transport::RendererAdapter::Contract::RendererTransport::Trait;

@@ -1,7 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::TabGroupSnapshotDto: vanilla IEditorTabGroupDto wire shape
 //!
-use serde_json::{Value, json};
-use super::{TabSnapshot::Struct as TabSnapshot, TabSnapshotDto::Fn as TabSnapshotDto};
 
 /// Vanilla `IEditorTabGroupDto` wire shape.
 pub(super) fn Fn(
@@ -20,3 +18,6 @@ pub(super) fn Fn(
 		"viewColumn": ViewColumn,
 	})
 }
+
+use serde_json::{Value, json};
+use super::{TabSnapshot::Struct as TabSnapshot, TabSnapshotDto::Fn as TabSnapshotDto};

@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyModelAdded: fn
 
-use std::sync::Arc;
-use Common::{
-	Environment::Requires::Trait as _,
-	IPC,
-	IPC::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use url::Url;
-use crate::dev_log;
-
 /// Notifies Cocoon that a new document model has been added.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -52,3 +42,13 @@ pub(crate) async fn Fn(
 		Ok(_) => {},
 	}
 }
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	IPC,
+	IPC::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use url::Url;
+use crate::dev_log;

@@ -1,12 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionZIP::Directory_To_VSIX::Fn: package an unpacked extension as VSIX
 //!
 
-use std::path::Path;
-
-use serde_json::Value;
-
-use super::Add_Directory::Fn as Add_Directory;
-
 /// Packages an unpacked extension directory as a `.vsix` (entries under
 /// `extension/`) under `~/.fcd/cache/extensions/<name>.vsix` and answers its
 /// file URI; the result installs through the same `VSIXInstaller` path as a
@@ -79,3 +73,9 @@ pub fn Fn(Source:&Path) -> Result<Value, String> {
 		Target.to_string_lossy().to_string(),
 	))
 }
+
+use std::path::Path;
+
+use serde_json::Value;
+
+use super::Add_Directory::Fn as Add_Directory;

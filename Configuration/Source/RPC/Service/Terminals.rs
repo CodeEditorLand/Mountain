@@ -24,8 +24,6 @@
 //!   the handle is shared across threads.
 //! - Nothing at this level when `terminals` is disabled: the type does not
 //!   exist.
-#[cfg(feature = "terminals")]
-use std::sync::Arc;
 
 /// Terminal-emulation service handle.
 #[cfg(feature = "terminals")]
@@ -40,3 +38,6 @@ pub mod Control;
 
 #[cfg(feature = "terminals")]
 pub mod Operation;
+
+#[cfg(feature = "terminals")]
+use std::sync::Arc;

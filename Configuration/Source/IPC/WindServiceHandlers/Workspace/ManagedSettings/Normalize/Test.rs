@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize::Test: managed settings normalization tests
 //!
 
-	use serde_json::json;
-
-	use super::Entry::{Managed, Raw};
-
 	/// Scalar leaves flatten into dot keys; structured keys become JSON
 	/// strings.
 	#[test]
@@ -45,3 +41,7 @@
 
 		assert_eq!(Raw::Fn(&json!("text")), json!({}));
 	}
+
+	use serde_json::json;
+
+	use super::Entry::{Managed, Raw};

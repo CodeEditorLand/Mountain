@@ -1,30 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::LanguageValueFor: leaf
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex, OnceLock},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::ReadFile::Fn as ReadFile,
-};
-use serde_json::{Map, Value};
-use tauri::Manager;
-use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-use super::LookupDottedMap::Fn as LookupDottedMap;
-use super::MatchingLanguageBlocks::Fn as MatchingLanguageBlocks;
-use super::super::Merge::MergeValues::Fn as MergeValues;
 /// Returns the language-specific value of `Key` for `Identifier` in `Layer`:
 /// every `[<a>][<b>]` block naming `Identifier` contributes, with matching
 /// blocks merged recursively (multi-identifier blocks first, the single
@@ -56,3 +31,29 @@ pub(crate) fn Fn(
 
 	Result
 }
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex, OnceLock},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::ReadFile::Fn as ReadFile,
+};
+use serde_json::{Map, Value};
+use tauri::Manager;
+use crate::{
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	Environment::Utility,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+use super::LookupDottedMap::Fn as LookupDottedMap;
+use super::MatchingLanguageBlocks::Fn as MatchingLanguageBlocks;
+use super::super::Merge::MergeValues::Fn as MergeValues;

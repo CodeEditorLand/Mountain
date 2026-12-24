@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::SchemaVersionField: leaf
 
+/// Persisted schema-version marker key.
+pub(crate) const Const:&str = "$land.schemaVersion";
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,5 +30,3 @@ use tauri::Emitter;
 use tokio::fs;
 use crate::Environment::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Persisted schema-version marker key.
-pub(crate) const Const:&str = "$land.schemaVersion";

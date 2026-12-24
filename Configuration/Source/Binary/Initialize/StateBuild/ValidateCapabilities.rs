@@ -10,10 +10,6 @@
 //!
 //! - Always returns `Ok(())`; never blocks startup.
 
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-use tauri::Manager;
-
 /// Validate required capabilities are available.
 ///
 /// Checks are best-effort: failures emit warnings but never propagate an
@@ -86,3 +82,7 @@ pub(super) fn Fn(
 
 	Ok(())
 }
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;
+use tauri::Manager;

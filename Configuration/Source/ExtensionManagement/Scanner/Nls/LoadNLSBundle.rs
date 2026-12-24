@@ -1,34 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Scanner::Nls::LoadNLSBundle: LoadNLSBundle
 
-use std::{cmp::Ordering, path::PathBuf, sync::Arc};
-
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::{
-		DTO::Type,
-		ReadDirectory::Fn as ReadDirectory,
-		ReadFile::Fn as ReadFile,
-	},
-	Probe::ExtensionScan,
-};
-use futures::future::join_all;
-use serde_json::{Map, Value};
-use tauri::Manager;
-
-use crate::{
-	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-		State::ApplicationState::Struct as ApplicationState,
-	},
-	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-use crate::ExtensionManagement::Scanner::Nls::Preferred_Locales;
-use crate::ExtensionManagement::Scanner::Nls::Read_NLS_File;
-
 /// Load an extension's NLS bundles into a `{key → string}` map: the English
 /// default `package.nls.json` overlaid with any `package.nls.<locale>.json` for
 /// the current display locale(s). Returns `None` when no bundle is readable;
@@ -105,3 +76,32 @@ pub(in crate::ExtensionManagement::Scanner) async fn Fn(
 
 	Some(Resolved)
 }
+
+use std::{cmp::Ordering, path::PathBuf, sync::Arc};
+
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::{
+		DTO::Type,
+		ReadDirectory::Fn as ReadDirectory,
+		ReadFile::Fn as ReadFile,
+	},
+	Probe::ExtensionScan,
+};
+use futures::future::join_all;
+use serde_json::{Map, Value};
+use tauri::Manager;
+
+use crate::{
+	ApplicationState::{
+		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+		State::ApplicationState::Struct as ApplicationState,
+	},
+	Environment::Utility,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+use crate::ExtensionManagement::Scanner::Nls::Preferred_Locales;
+use crate::ExtensionManagement::Scanner::Nls::Read_NLS_File;

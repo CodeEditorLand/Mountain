@@ -1,28 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::ExtensionHostRouter::route::Fn: route
 //!
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::{
-		ExtensionManagement::Cocoon::ExtensionHostMessage::Fn as CocoonExtensionHostMessage,
-		ExtensionManagement::ExtensionHost::{
-			DebugServiceClose::Dispatch::Fn::Fn as ExtensionHostDebugClose,
-			DebugServiceReload::Dispatch::Fn::Fn as ExtensionHostDebugReload,
-			StarterCreate::Fn::Fn as ExtensionHostStarterCreate,
-			StarterGetExitInfo::Fn as ExtensionHostStarterGetExitInfo,
-			StarterKill::Fn as ExtensionHostStarterKill,
-			StarterStart::Fn as ExtensionHostStarterStart,
-			StarterWaitForExit::Fn::Fn as ExtensionHostStarterWaitForExit,
-		},
-		Shared::Utilities::Wire::JSONValueHelpers::{ ArgString::Fn as ArgString, ArgStringOr::Fn as ArgStringOr, ArgU64::Fn as ArgU64 },
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes extension host commands, returning `Some(result)` for handled
 /// commands and `None` otherwise.
 pub(crate) async fn Fn(
@@ -228,3 +206,25 @@ pub(crate) async fn Fn(
 		Fallback: None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::{
+		ExtensionManagement::Cocoon::ExtensionHostMessage::Fn as CocoonExtensionHostMessage,
+		ExtensionManagement::ExtensionHost::{
+			DebugServiceClose::Dispatch::Fn::Fn as ExtensionHostDebugClose,
+			DebugServiceReload::Dispatch::Fn::Fn as ExtensionHostDebugReload,
+			StarterCreate::Fn::Fn as ExtensionHostStarterCreate,
+			StarterGetExitInfo::Fn as ExtensionHostStarterGetExitInfo,
+			StarterKill::Fn as ExtensionHostStarterKill,
+			StarterStart::Fn as ExtensionHostStarterStart,
+			StarterWaitForExit::Fn::Fn as ExtensionHostStarterWaitForExit,
+		},
+		Shared::Utilities::Wire::JSONValueHelpers::{ ArgString::Fn as ArgString, ArgStringOr::Fn as ArgStringOr, ArgU64::Fn as ArgU64 },
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

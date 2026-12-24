@@ -1,11 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::NotifyCocoonDeltaExtensions::Fn::Fn: post-install Cocoon notification
 //!
 
-use serde_json::{Value, json};
-
-use super::CocoonDeltaTimeoutMilliseconds::Const as CocoonDeltaTimeoutMilliseconds;
-use crate::dev_log;
-
 /// Notifies Cocoon of added/removed extensions, pushes the refreshed language
 /// registry and activates `onStartupFinished` without blocking the caller.
 pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>, LanguageIds:Vec<String>) {
@@ -91,3 +86,8 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>, LanguageIds:Vec<String>) {
 		}
 	});
 }
+
+use serde_json::{Value, json};
+
+use super::CocoonDeltaTimeoutMilliseconds::Const as CocoonDeltaTimeoutMilliseconds;
+use crate::dev_log;

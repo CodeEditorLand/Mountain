@@ -35,6 +35,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Lower::CLI;
-
 Hosted::CLI_Main!(CLI);
+
+use Lower::CLI;

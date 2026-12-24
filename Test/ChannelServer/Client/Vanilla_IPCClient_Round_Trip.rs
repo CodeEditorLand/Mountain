@@ -1,44 +1,5 @@
 //! # LibraryMountain::Test::ChannelServer::Client::Vanilla_IPCClient_Round_Trip: Vanilla_IPCClient_Round_Trip
 
-use std::{
-	io::{BufRead, BufReader, Write},
-	path::PathBuf,
-	process::{Command, Stdio},
-	sync::mpsc,
-	time::{Duration, Instant},
-};
-
-use serde_json::json;
-use LibraryMountain::IPC::ChannelServer::{
-	Protocol::{
-		Codec::Decode,
-		Encode::{
-			EncodeCancel, EncodeEventFire, EncodeInitialize, EncodePromiseSuccess,
-			EncodeRequest,
-		},
-		Shape::{
-			Frame::Enum as Frame,
-			RequestType, ResponseType,
-		},
-	},
-	Registry::{
-		Channels, HasChannel, KnownUnserved, Method, Prefix, RendererChannels,
-	},
-	Server::{
-		Begin::Enum as Begin, CallKind::Enum as CallKind, Server::Struct as Server,
-	},
-	VQL::{
-		Codec::WriteFrame,
-		Convert::{FromJSON, Header, Int, ToJSON},
-		Model::Value::Enum as Value,
-	},
-};
-use crate::Support::Bytes_Hex::Fn as Bytes_Hex;
-use crate::Support::Collect_Requested_Channels::Fn as Collect_Requested_Channels;
-use crate::Support::Hex_Bytes::Fn as Hex_Bytes;
-use crate::Support::Rest_IPC_Paths::Fn as Rest_IPC_Paths;
-use crate::Support::Rest_Vs_Out::Fn as Rest_Vs_Out;
-
 #[test]
 fn Fn() {
 	let Some((IPC_Path, Buffer_Path)) = Rest_IPC_Paths() else {
@@ -256,3 +217,42 @@ fn Fn() {
 		"fixture exit; stderr: {Stderr_Log}"
 	);
 }
+
+use std::{
+	io::{BufRead, BufReader, Write},
+	path::PathBuf,
+	process::{Command, Stdio},
+	sync::mpsc,
+	time::{Duration, Instant},
+};
+
+use serde_json::json;
+use LibraryMountain::IPC::ChannelServer::{
+	Protocol::{
+		Codec::Decode,
+		Encode::{
+			EncodeCancel, EncodeEventFire, EncodeInitialize, EncodePromiseSuccess,
+			EncodeRequest,
+		},
+		Shape::{
+			Frame::Enum as Frame,
+			RequestType, ResponseType,
+		},
+	},
+	Registry::{
+		Channels, HasChannel, KnownUnserved, Method, Prefix, RendererChannels,
+	},
+	Server::{
+		Begin::Enum as Begin, CallKind::Enum as CallKind, Server::Struct as Server,
+	},
+	VQL::{
+		Codec::WriteFrame,
+		Convert::{FromJSON, Header, Int, ToJSON},
+		Model::Value::Enum as Value,
+	},
+};
+use crate::Support::Bytes_Hex::Fn as Bytes_Hex;
+use crate::Support::Collect_Requested_Channels::Fn as Collect_Requested_Channels;
+use crate::Support::Hex_Bytes::Fn as Hex_Bytes;
+use crate::Support::Rest_IPC_Paths::Fn as Rest_IPC_Paths;
+use crate::Support::Rest_Vs_Out::Fn as Rest_Vs_Out;

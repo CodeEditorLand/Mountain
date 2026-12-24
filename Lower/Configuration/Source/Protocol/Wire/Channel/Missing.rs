@@ -1,8 +1,5 @@
 //! # Protocol::Wire::Channel::Missing: the difference between declared and dispatched channels.
 
-use std::path::Path;
-use super::Declared::Fn as Declared;
-
 /// The difference between what Common declares and what Mountain dispatches.
 ///
 /// # Errors
@@ -22,3 +19,6 @@ pub fn Fn(
 
 	Ok((Declared.len(), Dispatched, Undispatched))
 }
+
+use std::path::Path;
+use super::Declared::Fn as Declared;

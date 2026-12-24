@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Query::Manifest::Fn: Manifest
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// `getManifest`: the static product gallery object, a local VSIX manifest or
 /// a gallery extension's manifest read from its downloaded VSIX.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
@@ -74,3 +70,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	)
 	.map_err(|Error| format!("extensionGallery:getManifest: {Error}"))
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

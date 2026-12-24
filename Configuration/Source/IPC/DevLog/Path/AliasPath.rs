@@ -11,8 +11,6 @@
 //! - Pure string substitution: it does not verify that `Input` is a path and
 //!   does not resolve or normalise it.
 
-use crate::IPC::DevLog::Path::AppDataPrefix;
-
 /// Rewrite the known app-data prefix to `$APP`; pass through when unknown.
 pub fn Fn(Input:&str) -> String {
 	match AppDataPrefix::Fn() {
@@ -21,3 +19,5 @@ pub fn Fn(Input:&str) -> String {
 		None => Input.to_string(),
 	}
 }
+
+use crate::IPC::DevLog::Path::AppDataPrefix;

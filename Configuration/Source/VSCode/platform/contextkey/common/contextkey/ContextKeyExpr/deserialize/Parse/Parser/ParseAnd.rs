@@ -1,9 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseAnd: conjunction
 
-use super::Struct;
-use super::super::super::Contract::Token::Enum as Token;
-use super::super::super::Contract::WhenExpression::Enum as WhenExpression;
-
 impl Struct {
 	/// `andExpr := unary ('&&' unary)*`
 	pub(in super::super) fn ParseAnd(&mut self) -> Result<WhenExpression, String> {
@@ -22,3 +18,7 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;
+use super::super::super::Contract::Token::Enum as Token;
+use super::super::super::Contract::WhenExpression::Enum as WhenExpression;

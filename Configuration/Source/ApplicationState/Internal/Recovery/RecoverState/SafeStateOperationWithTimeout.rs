@@ -14,10 +14,6 @@
 //! - Does not stop the spawned thread; it may keep running after the timeout.
 //! - A panicked operation thread drops the sender and is reported as a timeout.
 
-use Common::Error::Common as Error_Common;
-
-use crate::dev_log;
-
 /// Runs `<Operation>` on a spawned thread and returns its result, or an error
 /// after `<TimeoutMs>`.
 ///
@@ -60,3 +56,7 @@ where
 		}
 	))
 }
+
+use Common::Error::Common as Error_Common;
+
+use crate::dev_log;

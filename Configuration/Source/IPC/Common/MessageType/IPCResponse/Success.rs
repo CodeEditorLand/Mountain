@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Build a success response for `CorrelationID` with `Data`.
@@ -21,3 +19,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

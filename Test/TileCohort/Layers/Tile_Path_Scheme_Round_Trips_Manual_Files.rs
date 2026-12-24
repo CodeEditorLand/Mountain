@@ -1,5 +1,14 @@
 //! # LibraryMountain::Test::TileCohort::Layers::Tile_Path_Scheme_Round_Trips_Manual_Files: Tile_Path_Scheme_Round_Trips_Manual_Files
 
+#[test]
+fn Fn() {
+	let Errors = LibraryMountain::Tile::Path_Errors::Fn(std::path::Path::new(
+		env!("CARGO_MANIFEST_DIR"),
+	));
+
+	assert!(Errors.is_empty(), "{Errors:?}");
+}
+
 use serde_json::{Value, json};
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
@@ -21,12 +30,3 @@ use LibraryMountain::{
 };
 use crate::OverrideSurfaces;
 use crate::Support::Parsed::Fn as Parsed;
-
-#[test]
-fn Fn() {
-	let Errors = LibraryMountain::Tile::Path_Errors::Fn(std::path::Path::new(
-		env!("CARGO_MANIFEST_DIR"),
-	));
-
-	assert!(Errors.is_empty(), "{Errors:?}");
-}

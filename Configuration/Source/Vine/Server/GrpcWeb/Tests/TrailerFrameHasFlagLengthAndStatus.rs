@@ -1,5 +1,3 @@
-use super::super::Framing::EncodeStatusTrailer;
-
 #[test]
 fn Trailer_Frame_Has_Flag_Length_And_Status() {
 	let Frame = EncodeStatusTrailer::Fn(0, "ok");
@@ -17,3 +15,5 @@ fn Trailer_Frame_Has_Flag_Length_And_Status() {
 
 	assert!(Text.contains("grpc-message: ok\r\n"));
 }
+
+use super::super::Framing::EncodeStatusTrailer;

@@ -24,22 +24,6 @@
 //! - The `pickFileAndOpen`, `pickFileFolderAndOpen` and `pickWorkspaceAndOpen`
 //!   wire names share this folder-picker path.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-
-use crate::{
-	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-		State::{
-			ApplicationState::Struct as ApplicationState,
-			WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast::Fn as UpdateWorkSpaceFoldersAndBroadcast,
-		},
-	},
-	dev_log,
-};
-
 /// Opens a Tauri picker and navigates the main window to the chosen folder.
 ///
 /// Always returns `Ok(Value::Null)`; selection work happens on a worker thread
@@ -49,10 +33,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use std::path::PathBuf;
-
-	use tauri_plugin_dialog::DialogExt;
-
 	// Electron passes `(windowID, options)`; `options` is the last element,
 	// so take the last object argument.
 	let Options = Arguments
@@ -222,5 +202,25 @@ pub async fn Fn(
 		}
 	});
 
+	use std::path::PathBuf;
+
+	use tauri_plugin_dialog::DialogExt;
+
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:PickFolder"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+
+use crate::{
+	ApplicationState::{
+		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		State::{
+			ApplicationState::Struct as ApplicationState,
+			WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast::Fn as UpdateWorkSpaceFoldersAndBroadcast,
+		},
+	},
+	dev_log,
+};

@@ -1,8 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Serializer::BytesOf: buffer-shaped value decoder
 
-use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use serde_json::Value;
-
 /// Decodes a buffer-shaped JSON value into bytes: padded base64 string, byte
 /// array, numeric-key map (JSON.stringify of a `Uint8Array`) or an envelope
 /// (`buffer`/`valueBytes`/`bytes`/`base64`/`data`/`value`).
@@ -97,3 +94,6 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Vec<u8>> {
 		_ => None,
 	}
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+use serde_json::Value;

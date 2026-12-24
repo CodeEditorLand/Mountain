@@ -1,8 +1,5 @@
 //! # TrackTest::Observation::KeepsTheStatRealisationsDistinct: Asserts four stat realisations with distinct link policies, authority checks and representations.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use bbtree::unsync::BBTreeSet;
-
 /// Asserts four stat realisations with distinct link policies, authority
 /// checks and representations.
 #[test]
@@ -54,3 +51,6 @@ fn Fn() {
 		"the four realisations must not share one policy"
 	);
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;
+use bbtree::unsync::BBTreeSet;

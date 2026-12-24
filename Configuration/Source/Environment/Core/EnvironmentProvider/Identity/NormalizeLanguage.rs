@@ -1,22 +1,5 @@
 //! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::NormalizeLanguage: fn
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-	sync::OnceLock,
-};
-use Common::{
-	Environment::Values::DTO::LogLevel::Enum as LogLevel,
-	Environment::Values::DTO::UiKind::Enum as UiKind,
-	Error::Common as Error_Common,
-};
-use async_trait::async_trait;
-use serde_json::Value;
-use tauri::Manager;
-use url::Url;
-use super::super::super::{MountainEnvironment, SubscriptionProvider};
-use crate::Environment::Terminal;
-
 /// Normalizes one locale identifier to the VS Code language-pack spelling used
 /// by `ExtHostInitData.environment.appLanguage`: strips the POSIX encoding and
 /// modifier (`de_DE.UTF-8@euro` -> `de`), lowercases, maps `_` to `-`,
@@ -59,3 +42,20 @@ pub fn Fn(Raw:&str) -> String {
 
 	Normalized.split('-').next().unwrap_or("en").to_string()
 }
+
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+	sync::OnceLock,
+};
+use Common::{
+	Environment::Values::DTO::LogLevel::Enum as LogLevel,
+	Environment::Values::DTO::UiKind::Enum as UiKind,
+	Error::Common as Error_Common,
+};
+use async_trait::async_trait;
+use serde_json::Value;
+use tauri::Manager;
+use url::Url;
+use super::super::super::{MountainEnvironment, SubscriptionProvider};
+use crate::Environment::Terminal;

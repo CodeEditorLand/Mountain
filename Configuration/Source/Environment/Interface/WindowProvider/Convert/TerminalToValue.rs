@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Convert::TerminalToValue: fn
 
-use std::collections::BTreeMap;
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Window,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-
 /// Converts a terminal record to the opaque terminal payload shape.
 pub(crate) fn Fn(
 	Terminal:&crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct,
@@ -38,3 +25,16 @@ pub(crate) fn Fn(
 		"shellType": Terminal.ShellType,
 	})
 }
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};

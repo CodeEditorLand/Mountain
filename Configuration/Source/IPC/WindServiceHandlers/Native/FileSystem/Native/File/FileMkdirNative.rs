@@ -18,16 +18,6 @@
 //! - The will-event request fails open (logged and swallowed) so a missing
 //!   extension host never blocks directory creation.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Creates a directory tree and notifies Cocoon that it was created.
 ///
 /// # Errors
@@ -83,3 +73,13 @@ pub async fn Fn(
 		"FileSystem:FileMkdirNative",
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

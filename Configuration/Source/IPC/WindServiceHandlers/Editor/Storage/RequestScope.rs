@@ -16,8 +16,6 @@
 //!   no `workspace` reads and writes global storage.
 //! - Does not inspect any other request field.
 
-use serde_json::Value;
-
 /// Whether the storage request in `Arguments` addresses global storage.
 pub(crate) fn Fn(Arguments:&[Value]) -> bool {
 	match Arguments.first().and_then(Value::as_object) {
@@ -39,9 +37,6 @@ pub(crate) fn Fn(Arguments:&[Value]) -> bool {
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::*;
 
 	/// A workspace request object selects workspace scope; every other shape
 	/// selects global scope.
@@ -61,4 +56,10 @@ mod Test {
 
 		assert!(!Fn(&[json!({ "workspace": { "id": "w" } })]));
 	}
+
+	use serde_json::json;
+
+	use super::*;
 }
+
+use serde_json::Value;

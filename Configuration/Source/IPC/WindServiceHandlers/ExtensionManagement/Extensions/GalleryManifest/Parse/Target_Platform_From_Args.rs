@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Parse::Target_Platform_From_Args::Fn: Target_Platform_From_Args
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// The requested target platform from the first envelope/options object that
 /// names one, else a bare third argument.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(Arguments:&[Value]) -> String {
@@ -22,3 +18,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Arguments.get(2).and_then(Value::as_str).unwrap_or("").to_string()
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

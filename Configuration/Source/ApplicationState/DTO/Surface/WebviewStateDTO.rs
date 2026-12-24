@@ -17,11 +17,6 @@
 //!
 //! - `UpdateHTML` does not validate or bound the HTML string.
 
-use Common::Webview::DTO;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-
 /// Holds the complete state for a single Webview panel instance, tracked in
 /// `ApplicationState`.
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -81,3 +76,8 @@ pub mod UpdateTitle;
 pub mod IsDisplayed;
 pub mod MarkReady;
 pub mod UpdateHTML;
+
+use Common::Webview::DTO;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;

@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Runtime::ImplProvider_TestingTrait: leaf
 
+// Test and Tree View
+impl_provider!(Testing::Trait);
+
 use std::sync::Arc;
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
@@ -80,5 +83,3 @@ use crate::impl_provider;
 
 use super::super::super::Types::MountainEnvironment::Struct as MountainEnvironment;
 use super::super::super::Helpers::ActivationNowMillis::Fn as ActivationNowMillis;
-// Test and Tree View
-impl_provider!(Testing::Trait);

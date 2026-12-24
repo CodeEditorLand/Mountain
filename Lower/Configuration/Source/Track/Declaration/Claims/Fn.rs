@@ -1,10 +1,5 @@
 //! # Track::Declaration::Claims::Fn: the claims one `Rows` table declares.
 
-use std::collections::{BTreeMap, BTreeSet};
-use super::Table::Type as Table;
-use super::Constant::Fn as Constant;
-use super::Text::Fn as Text;
-
 /// The claims one `Rows` table declares.
 ///
 /// # Errors
@@ -76,3 +71,8 @@ pub fn Fn(Source:&syn::File) -> Result<Table, String> {
 
 	Ok(Table)
 }
+
+use std::collections::{BTreeMap, BTreeSet};
+use super::Table::Type as Table;
+use super::Constant::Fn as Constant;
+use super::Text::Fn as Text;

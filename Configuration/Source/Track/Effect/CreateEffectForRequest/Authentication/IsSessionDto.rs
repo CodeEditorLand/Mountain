@@ -1,7 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Authentication::IsSessionDto: session DTO validator
 
-use serde_json::Value;
-
 /// Whether `Session` carries the fields `AuthenticationProvider::SessionsFor`
 /// requires to deserialize an `AuthenticationSession` (so a partial event
 /// payload can never poison the session registry).
@@ -24,3 +22,5 @@ pub(super) fn Fn(Session:&Value) -> bool {
 			.map(|Items| Items.iter().all(Value::is_string))
 			.unwrap_or(false)
 }
+
+use serde_json::Value;

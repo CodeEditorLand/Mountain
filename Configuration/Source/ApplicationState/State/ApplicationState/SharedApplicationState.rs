@@ -1,5 +1,8 @@
 //! # LibraryMountain::ApplicationState::State::ApplicationState::SharedApplicationState: SharedApplicationState
 
+/// Central, shared, thread-safe state for the entire Mountain application.
+pub type Type = Arc<ApplicationState>;
+
 use std::sync::Arc;
 use parking_lot::Mutex;
 use parking_lot::RwLock;
@@ -12,6 +15,3 @@ use crate::ApplicationState::State::UIState::Struct as UIState;
 use crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct as WorkspaceState;
 use crate::dev_log;
 use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-
-/// Central, shared, thread-safe state for the entire Mountain application.
-pub type Type = Arc<ApplicationState>;

@@ -1,5 +1,13 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Operations::Clear: leaf
 
+/// Drops every cached payload.
+#[allow(dead_code)]
+pub(crate) fn Fn() {
+	if let Ok(mut Guard) = Cache().lock() {
+		Guard.clear();
+	}
+}
+
 use std::{
 	collections::HashMap,
 	sync::{Mutex, OnceLock},
@@ -13,10 +21,3 @@ use super::KeyOf::Fn as KeyOf;
 use super::Get::Fn as Get;
 use super::Put::Fn as Put;
 use self::Fn as Clear;
-/// Drops every cached payload.
-#[allow(dead_code)]
-pub(crate) fn Fn() {
-	if let Ok(mut Guard) = Cache().lock() {
-		Guard.clear();
-	}
-}

@@ -1,17 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Version::Shape::Timestamp_Ms: Timestamp_Ms
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
 /// Milliseconds since the Unix epoch for a registry ISO-8601 timestamp, or
 /// `0` when the field is absent or unparseable.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(Value:&Value) -> u64 {
@@ -37,3 +25,15 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Value:&Value) -> u64 {
 		Err(_) => 0,
 	}
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};

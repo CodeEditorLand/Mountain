@@ -18,10 +18,6 @@
 //! - Matching is bounded to depth 3 and 4096 entries per folder.
 //! - Does not report activation success beyond logging send failures.
 
-use std::sync::Arc;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Fires `workspaceContains:` activation events matched by the workspace
 /// folders to the Cocoon sidecar.
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
@@ -112,3 +108,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

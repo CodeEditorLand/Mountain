@@ -1,9 +1,5 @@
 //! # TrackTest::Derivation::Registration::EmitsValidRustWithEveryRegistration: Asserts emitted Rust contains the chosen wires and `pub fn Provider(`.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-use crate::Track::Pipeline::Emit;
-
 /// Asserts emitted Rust contains the chosen wires and `pub fn Provider(` and
 /// the model still has 37 rows.
 #[test]
@@ -29,3 +25,7 @@ fn Fn() {
 	// enum path here would also count the special bodies, which mention it.
 	assert_eq!(Model().Provider.len(), 37);
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;
+use crate::TrackTest::Support::Model::Root::Fn as Root;
+use crate::Track::Pipeline::Emit;

@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Sky::ReplayTerminals: emit active terminals
 //!
 
-use serde_json::Value;
-
-use crate::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Struct as TerminalState;
-
 /// Emit `sky://terminal/create` for every active terminal.
 ///
 /// Same ordering as [`super::ReplaySCMGroups::Fn`]: the map is read under the
@@ -42,3 +38,7 @@ where
 
 	Count
 }
+
+use serde_json::Value;
+
+use crate::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Struct as TerminalState;

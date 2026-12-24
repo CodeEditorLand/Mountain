@@ -14,14 +14,6 @@
 //!   `null`.
 //! - Ignores `Parameters`.
 
-use serde_json::Value;
-use tauri::Runtime;
-
-use crate::{
-	Shim::SwallowMap,
-	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
-};
-
 /// Returns a null-ack effect when `SwallowMap` swallows `method`, otherwise
 /// `None` so the rest of the dispatcher chain can handle it.
 pub fn Fn<R:Runtime>(
@@ -51,3 +43,11 @@ pub fn Fn<R:Runtime>(
 		None // let other domain modules handle it
 	}
 }
+
+use serde_json::Value;
+use tauri::Runtime;
+
+use crate::{
+	Shim::SwallowMap,
+	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
+};

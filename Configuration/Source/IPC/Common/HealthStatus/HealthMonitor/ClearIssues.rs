@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Empty the issue list, reset the score to 100 and stamp `LastCheck`.
@@ -11,3 +9,5 @@ impl Struct {
 		self.LastCheck = Instant::now();
 	}
 }
+
+use super::*;

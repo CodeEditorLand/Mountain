@@ -9,12 +9,6 @@
 //!
 //! - UTF-8 and keyring write failures propagate as `anyhow::Error`.
 
-use anyhow::Result;
-use keyring_core::Entry;
-
-use super::super::Struct;
-use crate::dev_log;
-
 impl Struct {
 	/// Save CA certificate and key to keyring
 	pub(super) fn SaveCAToKeyring(&self, cert:&[u8], key:&[u8]) -> Result<()> {
@@ -54,3 +48,9 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use anyhow::Result;
+use keyring_core::Entry;
+
+use super::super::Struct;
+use crate::dev_log;

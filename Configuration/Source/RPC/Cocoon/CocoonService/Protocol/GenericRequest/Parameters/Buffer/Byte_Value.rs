@@ -1,8 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Parameters::Buffer::Byte_Value: raw value to bytes
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use serde_json::Value;
-
 /// Converts a raw value to bytes.
 pub(super) fn Fn(Raw:Option<&Value>) -> Vec<u8> {
 	match Raw {
@@ -37,3 +34,6 @@ pub(super) fn Fn(Raw:Option<&Value>) -> Vec<u8> {
 		_ => Vec::new(),
 	}
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use serde_json::Value;

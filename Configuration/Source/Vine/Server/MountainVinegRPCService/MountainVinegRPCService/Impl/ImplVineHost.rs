@@ -14,12 +14,6 @@
 //! - `EmitToRenderer` discards the emit result; `RegisterLanguageProvider`
 //!   answers `false` for an unknown provider type.
 
-use std::sync::Arc;
-
-use super::super::Struct;
-
-use super::super::super::VineIPCProvider;
-
 impl Vine::Host::VineHost::Trait for Struct {
 	fn ApplicationState(&self) -> &dyn Vine::Host::ApplicationStateAccess::Trait {
 		self
@@ -60,10 +54,6 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		SideCarIdentifier:&str,
 	) {
-		use tauri::Wry;
-
-		use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
-
 		self.RunTime
 			.Environment
 			.ApplicationState
@@ -76,6 +66,10 @@ impl Vine::Host::VineHost::Trait for Struct {
 					SideCarIdentifier:SideCarIdentifier.to_string(),
 				},
 			);
+
+		use tauri::Wry;
+
+		use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
 	}
 
 	fn UnregisterCommandInRegistry(&self, CommandID:&str) {
@@ -119,15 +113,15 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		Options:&'a serde_json::Value,
 	) -> futures::future::BoxFuture<'a, Option<serde_json::Value>> {
+		let Options = Options.clone();
+
+		let Environment = self.RunTime.Environment.clone();
+
 		use Common::{
 			Environment::Requires::Trait as _,
 			Terminal,
 			Terminal::Provider::Trait as _,
 		};
-
-		let Options = Options.clone();
-
-		let Environment = self.RunTime.Environment.clone();
 
 		Box::pin(async move {
 			let Provider:Arc<dyn Terminal::Provider::Trait> =
@@ -148,8 +142,6 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		_ExtID:&str,
 	) {
-		use Common::SourceControlManagement::DTO::Provider;
-
 		let Dto = Provider::Struct {
 			AcceptInputCommand:None,
 
@@ -176,6 +168,8 @@ impl Vine::Host::VineHost::Trait for Struct {
 			.Markers
 			.SourceControlManagementProviders
 			.insert(u64::from(Handle), Dto);
+
+		use Common::SourceControlManagement::DTO::Provider;
 	}
 
 	fn CreateSourceControl<'a>(
@@ -183,12 +177,12 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		Payload:serde_json::Value,
 	) -> futures::future::BoxFuture<'a, ()> {
+		let Environment = self.RunTime.Environment.clone();
+
 		use Common::{
 			Environment::Requires::Trait as _,
 			SourceControlManagement,
 		};
-
-		let Environment = self.RunTime.Environment.clone();
 
 		Box::pin(async move {
 			let Provider:Arc<dyn SourceControlManagement::Provider::Trait> =
@@ -205,12 +199,12 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		Payload:serde_json::Value,
 	) -> futures::future::BoxFuture<'a, ()> {
+		let Environment = self.RunTime.Environment.clone();
+
 		use Common::{
 			Environment::Requires::Trait as _,
 			SourceControlManagement,
 		};
-
-		let Environment = self.RunTime.Environment.clone();
 
 		Box::pin(async move {
 			let Provider:Arc<dyn SourceControlManagement::Provider::Trait> =
@@ -229,10 +223,6 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		Payload:&serde_json::Value,
 	) -> bool {
-		use Common::LanguageFeature::DTO::ProviderType;
-
-		use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-
 		let ProvType = Compositional::Lookup! {
 			Match: TypeName,
 
@@ -467,6 +457,10 @@ impl Vine::Host::VineHost::Trait for Struct {
 			.ProviderRegistration
 			.RegisterProvider(Handle, Dto);
 
+		use Common::LanguageFeature::DTO::ProviderType;
+
+		use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+
 		true
 	}
 
@@ -487,3 +481,9 @@ impl Vine::Host::VineHost::Trait for Struct {
 		);
 	}
 }
+
+use std::sync::Arc;
+
+use super::super::Struct;
+
+use super::super::super::VineIPCProvider;

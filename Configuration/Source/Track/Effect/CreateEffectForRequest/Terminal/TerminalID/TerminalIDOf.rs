@@ -9,8 +9,6 @@
 //!
 //! - Does not reject a missing or malformed id; callers fall back to `0`.
 
-use serde_json::Value;
-
 /// Parses a terminal id from a number or a `terminal:<id>` / `<prefix>:<id>`
 /// string; anything unparsable is `None`.
 pub(crate) fn Fn(Raw:&Value) -> Option<u64> {
@@ -24,3 +22,5 @@ pub(crate) fn Fn(Raw:&Value) -> Option<u64> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

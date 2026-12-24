@@ -8,9 +8,9 @@
 //!
 //! - Constant only.
 
-use super::super::Struct;
-
 impl Struct {
 	/// Certificate validity period for CA (10 years)
 	pub(crate) const CAValidityDays:i64 = 365 * 10;
 }
+
+use super::super::Struct;

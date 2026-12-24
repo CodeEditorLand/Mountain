@@ -12,12 +12,6 @@
 //! - Does not report whether a decoration existed.
 //! - Does not notify a provider; it only updates the in-memory map.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Clears the decoration for the URI in the first argument.
 ///
 /// # Errors
@@ -37,3 +31,9 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:DecorationsClear"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

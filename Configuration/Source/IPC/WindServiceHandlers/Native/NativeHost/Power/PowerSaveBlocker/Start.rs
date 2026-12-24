@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::PowerSaveBlocker::Start::Fn: Start
 //!
 
-use std::sync::{Mutex, OnceLock};
-
-use serde_json::{Value, json};
-
 /// `nativeHost:startPowerSaveBlocker`: spawns `caffeinate` and answers its
 /// blocker id (or `null` where the platform has no `caffeinate`).
 ///
@@ -46,3 +42,7 @@ pub fn Fn() -> Result<Value, String> {
 		))
 	}
 }
+
+use std::sync::{Mutex, OnceLock};
+
+use serde_json::{Value, json};

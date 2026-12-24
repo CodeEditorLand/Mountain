@@ -12,10 +12,6 @@
 //! - `Reporter::Check::Health` clamps `health_score` at zero and replaces
 //!   `issues_detected` on each check; this record does not enforce the range.
 
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::StatusReporter::Health::HealthIssue;
-
 /// Aggregated health snapshot with score, findings and recovery count.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -31,3 +27,7 @@ pub struct Struct {
 	/// Number of automatic recovery attempts recorded.
 	pub recovery_attempts:u32,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::StatusReporter::Health::HealthIssue;

@@ -5,8 +5,6 @@
 //! - `MUST` prove a TLS registration without an explicit TLS port resolves
 //!   `GetPort` to `port + 1000`.
 
-use super::super::Struct as ServiceRegistry;
-
 /// Proves the default TLS port fallback is `port + 1000`.
 #[test]
 fn Fn() {
@@ -26,3 +24,5 @@ fn Fn() {
 
 	assert_eq!(service.GetPort(), 9080); // But GetPort() returns default
 }
+
+use super::super::Struct as ServiceRegistry;

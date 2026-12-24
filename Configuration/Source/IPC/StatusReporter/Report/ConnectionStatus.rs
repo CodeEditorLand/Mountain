@@ -13,8 +13,6 @@
 //!   `connection_duration` and `last_heartbeat` are seconds, the latter since
 //!   the Unix epoch.
 
-use serde::{Deserialize, Serialize};
-
 /// Connectivity slice of the IPC status report.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -27,3 +25,5 @@ pub struct Struct {
 	/// Seconds the connection has been open since reporter start.
 	pub connection_duration:u64,
 }
+
+use serde::{Deserialize, Serialize};

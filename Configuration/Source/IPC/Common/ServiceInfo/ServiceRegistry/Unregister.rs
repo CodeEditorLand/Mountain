@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Remove a service by name; stamps `LastDiscovery` only on removal.
@@ -11,3 +9,5 @@ impl Struct {
 		})
 	}
 }
+
+use super::*;

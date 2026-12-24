@@ -1,5 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::ApplicationState::GetNextTerminalIdentifier: GetNextTerminalIdentifier
 
+impl Struct {
+	/// Gets the next available unique identifier for a terminal instance.
+	pub fn GetNextTerminalIdentifier(&self) -> u64 {
+		self.Feature.GetNextTerminalIdentifier()
+	}
+}
+
 use std::sync::Arc;
 use parking_lot::Mutex;
 use parking_lot::RwLock;
@@ -12,10 +19,3 @@ use crate::ApplicationState::State::UIState::Struct as UIState;
 use crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct as WorkspaceState;
 use crate::dev_log;
 use crate::ApplicationState::State::ApplicationState::Struct;
-
-impl Struct {
-	/// Gets the next available unique identifier for a terminal instance.
-	pub fn GetNextTerminalIdentifier(&self) -> u64 {
-		self.Feature.GetNextTerminalIdentifier()
-	}
-}

@@ -18,18 +18,6 @@
 //!   formatted date.
 //! - Does not validate that `Path` exists or is tracked; git's exit decides.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{State, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
-	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
-	dev_log,
-};
-
 #[command]
 /// Reads per-line blame for one file of the open repository.
 ///
@@ -108,3 +96,15 @@ pub async fn GetSCMBlame(
 
 	Ok(json!({ "lines": Lines, "path": Path }))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{State, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
+	dev_log,
+};

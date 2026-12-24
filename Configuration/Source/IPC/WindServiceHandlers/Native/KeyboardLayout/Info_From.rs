@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::KeyboardLayout::Info_From::Fn: Info_From
 //!
 
-use serde_json::{Value, json};
-
 /// Maps a macOS input source id or a `LANG` value onto layout info.
 pub fn Fn(InputSource:&str, Lang:&str) -> Value {
 	let Input = InputSource.trim().trim_matches('"');
@@ -38,3 +36,5 @@ pub fn Fn(InputSource:&str, Lang:&str) -> Value {
 		"keyboardMapping": {},
 	})
 }
+
+use serde_json::{Value, json};

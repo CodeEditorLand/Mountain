@@ -13,16 +13,6 @@
 //!   is dropped, which cancels it only at its next await point.
 //! - Does not convert the effect's own error: it propagates unchanged.
 
-use std::sync::Arc;
-
-use Common::{
-	Effect::{Action, RunTime::Trait},
-	Environment::Requires::{self, Trait as _},
-	Error::Common as Error_Common,
-};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 impl ApplicationRunTime {
 	/// Runs `Effect` through `Trait::Run`, failing when it exceeds `Timeout`.
 	///
@@ -60,3 +50,13 @@ impl ApplicationRunTime {
 		)?
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Effect::{Action, RunTime::Trait},
+	Environment::Requires::{self, Trait as _},
+	Error::Common as Error_Common,
+};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

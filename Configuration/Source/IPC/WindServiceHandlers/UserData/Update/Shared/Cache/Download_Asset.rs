@@ -1,15 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Cache::Download_Asset::Fn: Download_Asset
 //!
 
-use std::{
-	cmp::Ordering,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
-use sha2::Digest;
-
 /// Fetch `URL` into the cache directory under `Name`, returning the file path.
 ///
 /// The bytes are fetched whole before anything is written; the file name is
@@ -61,3 +52,12 @@ pub async fn Fn(Name:&str, URL:&str) -> Result<PathBuf, String> {
 
 	Ok(Target)
 }
+
+use std::{
+	cmp::Ordering,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;
+
+use sha2::Digest;

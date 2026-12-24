@@ -1,8 +1,5 @@
 //! # Providers::AsExternalUri::Resolution::Components: shared reply shape
 
-use serde_json::{Value, json};
-use url::Url;
-
 /// Renders a resolved URI as the shared `UriComponents`-shaped reply: the
 /// five `URI.revive()` fields plus the resolved `uri` string.
 pub fn Fn(Resolved:&Url) -> Value {
@@ -15,3 +12,6 @@ pub fn Fn(Resolved:&Url) -> Value {
 		"uri": Resolved.as_str(),
 	})
 }
+
+use serde_json::{Value, json};
+use url::Url;

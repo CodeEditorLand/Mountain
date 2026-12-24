@@ -20,18 +20,6 @@
 //!   repository resolved by `Support::RepositoryCwd::Cwd::Fn`.
 //! - Does not resolve upstream ahead/behind counts.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{State, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
-	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
-	dev_log,
-};
-
 #[command]
 /// Lists local and remote branches of the open repository.
 ///
@@ -113,3 +101,15 @@ pub async fn GetSCMBranches(
 
 	Ok(json!({ "branches": Branches }))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{State, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
+	dev_log,
+};

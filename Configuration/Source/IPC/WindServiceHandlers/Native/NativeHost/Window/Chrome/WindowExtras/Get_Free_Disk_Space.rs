@@ -1,17 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Get_Free_Disk_Space::Fn: Get_Free_Disk_Space
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Manager, Wry};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// `nativeHost:getFreeDiskSpace(path)`: available bytes on the disk holding
 /// `path` (the longest matching mount point), or `0` when none matches.
 /// An empty path matches every disk.
@@ -45,3 +34,14 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 	Ok(json!(Best.map(|(_, Space)| Space).unwrap_or(0)))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use tauri::{AppHandle, Manager, Wry};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

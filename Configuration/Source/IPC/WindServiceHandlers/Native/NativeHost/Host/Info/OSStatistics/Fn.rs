@@ -1,17 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::OSStatistics::Fn::Fn: returns memory and load averages
 //!
 
-use std::time::Instant;
-use std::sync::Mutex;
-
-use serde_json::Value;
-
-use super::{
-	CacheTTL::Const as CacheTTL,
-	ComputeOSStatistics::Fn as ComputeOSStatistics,
-	OSStatisticsCache::Const as OSStatisticsCache,
-};
-
 /// Returns cached OS statistics, recomputing after `CacheTTL` elapses.
 ///
 /// Always returns `Ok`; a poisoned mutex is ignored.
@@ -46,3 +35,14 @@ pub async fn Fn() -> Result<Value, String> {
 
 	Ok(Result)
 }
+
+use std::time::Instant;
+use std::sync::Mutex;
+
+use serde_json::Value;
+
+use super::{
+	CacheTTL::Const as CacheTTL,
+	ComputeOSStatistics::Fn as ComputeOSStatistics,
+	OSStatisticsCache::Const as OSStatisticsCache,
+};

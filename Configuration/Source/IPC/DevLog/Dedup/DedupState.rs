@@ -17,8 +17,6 @@
 //! Implementation detail: `Const` is the one slot the macro locks; it is read
 //! by `dev_log!` alone.
 
-use std::sync::Mutex;
-
 pub mod Record {
 	//! # LibraryMountain::IPC::DevLog::Dedup::DedupState::Record: one suppression slot
 	//!
@@ -44,3 +42,5 @@ pub mod Record {
 /// Shared dedup state locked by `dev_log!` and flushed by `FlushDedup`.
 pub static Const:Mutex<Record::Struct> =
 	Mutex::new(Record::Struct { Count:0, LastKey:String::new() });
+
+use std::sync::Mutex;

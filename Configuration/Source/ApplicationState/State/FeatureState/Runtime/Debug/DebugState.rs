@@ -1,17 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState: DebugState
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugConfigurationProviderRegistration::Struct as DebugConfigurationProviderRegistration;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct as BreakpointEntry;
-
 /// Debug state: provider registrations, sessions, breakpoints, focused
 /// session/stack item, console buffers and configuration caches.
 #[derive(Clone)]
@@ -112,3 +100,15 @@ pub mod SetProvidedConfigurations;
 pub mod GetProvidedConfigurations;
 pub mod SetResolvedConfiguration;
 pub mod GetResolvedConfiguration;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugConfigurationProviderRegistration::Struct as DebugConfigurationProviderRegistration;
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration;
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry;
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct as BreakpointEntry;

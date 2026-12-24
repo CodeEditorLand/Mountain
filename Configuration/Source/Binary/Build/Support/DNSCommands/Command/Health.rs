@@ -14,13 +14,6 @@
 //! - Reports the snapshot's string fields only; it does not probe DNS
 //!   resolution.
 
-use tauri::State;
-
-use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
-	Support::DNSCommands::Command::Status::dns_get_health_status,
-};
-
 /// Returns whether every DNS health component is healthy.
 ///
 /// # Errors
@@ -35,3 +28,10 @@ pub fn dns_health_check(dns_port:State<DNSPort>) -> Result<bool, String> {
 		&& health.forward_status == "active"
 		&& health.last_error.is_none())
 }
+
+use tauri::State;
+
+use crate::Binary::Build::{
+	Builder::Scheme::DNSPort::Struct as DNSPort,
+	Support::DNSCommands::Command::Status::dns_get_health_status,
+};

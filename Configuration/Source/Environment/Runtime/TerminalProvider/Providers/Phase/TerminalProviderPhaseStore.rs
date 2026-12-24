@@ -1,5 +1,17 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::TerminalProviderPhaseStore: leaf
 
+/// Process-wide lifecycle phases for the terminal provider callback families.
+///
+/// The state machine is `ProviderRegistered -> Requested -> Reply ->
+/// Activated`: registration is recorded by the `Terminal.Register*Provider` /
+/// `Terminal.StartLinkProvider` Track arms, `Requested` when a `$provide*`
+/// sender starts a Cocoon request, `Reply` when the ext host answers, and
+/// `Activated` for the callbacks that have a follow-up activation step
+/// (`$activateLink` and `$createContributedProfileTerminal`). Completion and
+/// quick-fix callbacks have no activation callback, so they end at `Reply`.
+pub(crate) static Const:OnceLock<BBTreeMap<String, String>> =
+	OnceLock::new();
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,14 +45,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-/// Process-wide lifecycle phases for the terminal provider callback families.
-///
-/// The state machine is `ProviderRegistered -> Requested -> Reply ->
-/// Activated`: registration is recorded by the `Terminal.Register*Provider` /
-/// `Terminal.StartLinkProvider` Track arms, `Requested` when a `$provide*`
-/// sender starts a Cocoon request, `Reply` when the ext host answers, and
-/// `Activated` for the callbacks that have a follow-up activation step
-/// (`$activateLink` and `$createContributedProfileTerminal`). Completion and
-/// quick-fix callbacks have no activation callback, so they end at `Reply`.
-pub(crate) static Const:OnceLock<BBTreeMap<String, String>> =
-	OnceLock::new();

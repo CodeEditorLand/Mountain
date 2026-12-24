@@ -13,8 +13,6 @@
 //! - An unknown command is indistinguishable from a command whose channel
 //!   priority is `Normal`.
 
-use Echo::Task::Priority::Enum as EchoPriority;
-
 /// Maps a wire command to its Echo scheduler priority.
 pub fn Fn(Command:&str) -> EchoPriority {
 	use std::str::FromStr;
@@ -37,3 +35,5 @@ pub fn Fn(Command:&str) -> EchoPriority {
 		Err(_) => EchoPriority::Normal,
 	}
 }
+
+use Echo::Task::Priority::Enum as EchoPriority;

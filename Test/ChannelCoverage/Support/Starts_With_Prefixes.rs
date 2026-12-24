@@ -1,11 +1,5 @@
 //! # LibraryMountain::Test::ChannelCoverage::Support::Starts_With_Prefixes: shared test helper
 
-use std::{collections::BTreeSet, path::Path};
-use LibraryMountain::IPC::ChannelServer::Registry;
-use crate::Support::Commands::Fn as Commands;
-use crate::Support::Handler_Sources::Fn as Handler_Sources;
-use crate::Support::Vocabulary::Fn as Vocabulary;
-
 /// Every prefix with a `starts_with("prefix:")` guard in `Text`.
 #[allow(dead_code)]
 pub fn Fn(Text:&str) -> BTreeSet<String> {
@@ -33,3 +27,9 @@ pub fn Fn(Text:&str) -> BTreeSet<String> {
 
 	Out
 }
+
+use std::{collections::BTreeSet, path::Path};
+use LibraryMountain::IPC::ChannelServer::Registry;
+use crate::Support::Commands::Fn as Commands;
+use crate::Support::Handler_Sources::Fn as Handler_Sources;
+use crate::Support::Vocabulary::Fn as Vocabulary;

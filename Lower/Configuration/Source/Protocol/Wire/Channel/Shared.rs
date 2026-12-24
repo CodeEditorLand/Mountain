@@ -1,8 +1,5 @@
 //! # Protocol::Wire::Channel::Shared: the channel names one operation set also declares.
 
-use std::path::Path;
-use super::Declared::Fn as Declared;
-
 /// The channel names one operation set also declares.
 ///
 /// # Errors
@@ -24,3 +21,6 @@ pub fn Fn(
 
 	Ok((Declared.len(), Shared))
 }
+
+use std::path::Path;
+use super::Declared::Fn as Declared;

@@ -10,8 +10,6 @@
 //!
 //! - Missing fields yield empty strings.
 
-use serde_json::Value;
-
 /// Reads `(source, languageId)` from the positional
 /// `[source, languageId]` or object `{ source, languageId | language }` shape.
 pub(crate) fn Fn(Parameters:&Value) -> (String, String) {
@@ -42,3 +40,5 @@ pub(crate) fn Fn(Parameters:&Value) -> (String, String) {
 		_ => (String::new(), String::new()),
 	}
 }
+
+use serde_json::Value;

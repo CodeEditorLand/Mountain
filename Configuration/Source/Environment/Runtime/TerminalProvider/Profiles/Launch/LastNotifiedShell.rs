@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::LastNotifiedShell: leaf
 
+/// Shell path last accepted by Cocoon through `$acceptDefaultProfile`.
+pub(crate) static Const:OnceLock<Mutex<Option<String>>> = OnceLock::new();
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,5 +36,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-/// Shell path last accepted by Cocoon through `$acceptDefaultProfile`.
-pub(crate) static Const:OnceLock<Mutex<Option<String>>> = OnceLock::new();

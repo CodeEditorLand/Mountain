@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Marker::MarkerDataDTO::New: New
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;
-use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct;
-use crate::ApplicationState::DTO::Marker::MarkerDataDTO::MaxMarkerMessageLength::Const as MaxMarkerMessageLength;
-
 impl Struct {
 	/// Creates a new `Struct` with validation.
 	///
@@ -73,3 +66,10 @@ impl Struct {
 		})
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;
+use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct;
+use crate::ApplicationState::DTO::Marker::MarkerDataDTO::MaxMarkerMessageLength::Const as MaxMarkerMessageLength;

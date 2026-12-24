@@ -1,5 +1,15 @@
 //! # LibraryMountain::Test::Depth::Support::Contains_All: shared test helper
 
+/// Asserts `Text` contains every marker in `Markers`.
+pub fn Fn(Text:&str, Label:&str, Markers:&[&str]) {
+	for Marker in Markers {
+		assert!(
+			Text.contains(Marker),
+			"{Label}: missing source marker {Marker:?}"
+		);
+	}
+}
+
 use std::path::PathBuf;
 
 use serde_json::json;
@@ -10,13 +20,3 @@ use LibraryMountain::ApplicationState::{
 use crate::Support::Read_Tree::Fn as Read_Tree;
 use crate::Support::Read::Fn as Read;
 use crate::Support::Root::Fn as Root;
-
-/// Asserts `Text` contains every marker in `Markers`.
-pub fn Fn(Text:&str, Label:&str, Markers:&[&str]) {
-	for Marker in Markers {
-		assert!(
-			Text.contains(Marker),
-			"{Label}: missing source marker {Marker:?}"
-		);
-	}
-}

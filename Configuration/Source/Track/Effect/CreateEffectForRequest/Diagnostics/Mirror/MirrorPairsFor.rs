@@ -12,14 +12,6 @@
 //! - Sorts owner keys for deterministic wire output; does not deduplicate
 //!   markers across owners.
 
-use std::collections::HashMap;
-
-use serde_json::{Value, json};
-
-use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
-use super::super::Origin::ExtHostOrigin;
-use super::super::URI::UriComponentsOf;
-
 /// Builds `[[uriComponents, markers], ...]` for `URIs` from every owner's
 /// post-update state, omitting markers whose origin is the reporting ext host.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostics) fn Fn(
@@ -57,3 +49,11 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 		})
 		.collect()
 }
+
+use std::collections::HashMap;
+
+use serde_json::{Value, json};
+
+use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
+use super::super::Origin::ExtHostOrigin;
+use super::super::URI::UriComponentsOf;

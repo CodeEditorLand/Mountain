@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Session::IdentifierList: fn
 
-use std::collections::BTreeMap;
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Window,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-
 /// Normalises a list of opaque item values to identifier strings.
 pub(crate) fn Fn(Value_:Option<&Value>) -> Vec<String> {
 	let mut Out = Vec::new();
@@ -42,3 +29,16 @@ pub(crate) fn Fn(Value_:Option<&Value>) -> Vec<String> {
 
 	Out
 }
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};

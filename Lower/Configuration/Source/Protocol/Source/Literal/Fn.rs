@@ -1,9 +1,5 @@
 //! # Protocol::Source::Literal::Fn: the literals of one file or directory.
 
-use std::path::Path;
-use super::Struct::Struct;
-use super::Collector::Struct::Struct as Collector;
-
 /// The literals of one file or directory.
 ///
 /// When `<Root>/<Relative>` is a directory, visits every `.rs` file under it
@@ -51,3 +47,7 @@ pub fn Fn(Root:&Path, Relative:&str) -> Result<Vec<Struct>, Vec<String>> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+use super::Struct::Struct;
+use super::Collector::Struct::Struct as Collector;

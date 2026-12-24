@@ -14,12 +14,6 @@
 //!   no-op.
 //! - `SetAll` and `Clear` remove keys one at a time through the shared map.
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
-use crate::dev_log;
-
 /// Scanned extensions containing discovered extension metadata.
 #[derive(Clone)]
 pub struct Struct {
@@ -36,3 +30,9 @@ pub mod Remove;
 pub mod Clear;
 pub mod Count;
 pub mod Contains;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
+use crate::dev_log;

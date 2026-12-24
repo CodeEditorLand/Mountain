@@ -11,16 +11,6 @@
 //! - Does not guarantee the child is healthy after launch; the health monitor
 //!   owns crash detection.
 
-use std::sync::Arc;
-
-use Common::Error::Common as Error_Common;
-use tauri::AppHandle;
-
-use crate::{
-	Environment::MountainEnvironment::MountainEnvironment,
-	dev_log,
-};
-
 /// Initializes the Cocoon sidecar manager unless spawning is disabled.
 ///
 /// Skips with `Ok(())` when `Spawn` is `0` or `false`, and when the
@@ -76,3 +66,13 @@ pub async fn Fn(
 		Ok(())
 	}
 }
+
+use std::sync::Arc;
+
+use Common::Error::Common as Error_Common;
+use tauri::AppHandle;
+
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	dev_log,
+};

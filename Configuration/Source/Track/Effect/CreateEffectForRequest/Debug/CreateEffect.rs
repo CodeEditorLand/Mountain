@@ -15,33 +15,6 @@
 //!   session execution state.
 //! - Does not report `debug.dap-response` emit failures.
 
-use std::sync::Arc;
-
-use Common::{
-	Debug,
-	Debug::Trait as _,
-	Environment::Requires::Trait as _,
-	IPC::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
-use url::Url;
-
-use crate::{
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{
-			Number::I64AtOr::Fn as I64AtOr,
-			Text::StrAt::Fn as StrAt,
-			Text::StringAt::Fn as StringAt,
-			Text::StringAtOr::Fn as StringAtOr,
-		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-	dev_log,
-};
-
-use super::Utilities::{AdapterSessionID, KeyText, NowMillis, URIText};
-
 /// Builds the debug effect for `MethodName`, or returns `None` for a method
 /// this module does not handle.
 ///
@@ -1183,3 +1156,30 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Debug,
+	Debug::Trait as _,
+	Environment::Requires::Trait as _,
+	IPC::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::{Emitter, Runtime};
+use url::Url;
+
+use crate::{
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::{
+			Number::I64AtOr::Fn as I64AtOr,
+			Text::StrAt::Fn as StrAt,
+			Text::StringAt::Fn as StringAt,
+			Text::StringAtOr::Fn as StringAtOr,
+		},
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+	dev_log,
+};
+
+use super::Utilities::{AdapterSessionID, KeyText, NowMillis, URIText};

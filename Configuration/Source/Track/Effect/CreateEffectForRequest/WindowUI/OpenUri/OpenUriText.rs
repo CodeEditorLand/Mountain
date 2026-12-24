@@ -5,8 +5,6 @@
 //! - `Fn(&Value) -> Option<String>`: renders a URI-shaped value (string, URI
 //!   components object or `{ uri }` wrapper) as a URI string.
 
-use serde_json::Value;
-
 /// Renders a URI-shaped value (string, URI components object or `{ uri }`
 /// wrapper) as a URI string.
 pub fn Fn(Value_:&Value) -> Option<String> {
@@ -95,3 +93,5 @@ pub fn Fn(Value_:&Value) -> Option<String> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

@@ -12,8 +12,6 @@
 //!
 //! - Does not validate the launch config; the provider owns that.
 
-use serde_json::{Value, json};
-
 /// Extracts `(extHostTerminalId, options)` from a terminal creation payload.
 ///
 /// Accepts the ext host's positional `[extHostTerminalId, launchConfig]`, a
@@ -66,3 +64,5 @@ pub(crate) fn Fn(Parameters:&Value) -> (Option<String>, Value) {
 
 	(ExtHostTerminalId, Options)
 }
+
+use serde_json::{Value, json};

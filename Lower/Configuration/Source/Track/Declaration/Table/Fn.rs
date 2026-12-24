@@ -1,9 +1,5 @@
 //! # Track::Declaration::Table::Fn: the rows of the registration leaf's `Const` table.
 
-use bbtree::unsync::BBTreeSet;
-use super::Constant::Fn as Constant;
-use crate::Track::Model::Provider;
-
 /// The rows of the `REGISTRATION` table, read from the registration leaf's
 /// `Const` const.
 ///
@@ -110,3 +106,7 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
 		false => Ok(Rows),
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+use super::Constant::Fn as Constant;
+use crate::Track::Model::Provider;

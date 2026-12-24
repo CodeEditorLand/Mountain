@@ -1,7 +1,5 @@
 //! # TrackTest::Derivation::Registration::DerivesAllThirtySevenRegistrationsInSourceOrder: Asserts 37 provider rows in source order, first Hover, last DocumentDropEdit.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-
 /// Asserts 37 provider rows in source order, first Hover, last
 /// DocumentDropEdit, all realised by `CreateProviderEffect`.
 #[test]
@@ -26,3 +24,5 @@ fn Fn() {
 		assert_eq!(Each.Realization, "CreateProviderEffect");
 	}
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;

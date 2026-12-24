@@ -1,4 +1,19 @@
 
+
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum Enum {
+	PermissionDenied,
+
+	AccessGranted,
+
+	ConfigurationChange,
+
+	SecurityViolation,
+
+	PerformanceAnomaly,
+}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -36,18 +51,3 @@ use tokio::{
 use crate::dev_log;
 
 use crate::IPC::TauriIPCServer::Security::SecurityEventType::Enum as SecurityEventType;
-
-
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum Enum {
-	PermissionDenied,
-
-	AccessGranted,
-
-	ConfigurationChange,
-
-	SecurityViolation,
-
-	PerformanceAnomaly,
-}

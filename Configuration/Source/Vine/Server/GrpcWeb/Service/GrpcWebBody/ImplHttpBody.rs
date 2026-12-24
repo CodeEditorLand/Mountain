@@ -11,21 +11,6 @@
 //!
 //! - Buffers only the trailer frame; data frames stream as they arrive.
 
-use std::{
-	pin::Pin,
-	task::{Context, Poll},
-};
-
-use bytes::Bytes;
-use http_body::{Body as HttpBody, Frame};
-
-use super::Struct;
-
-use super::super::super::Framing::{
-	EncodeStatusTrailer,
-	EncodeTrailerFrame,
-};
-
 impl HttpBody for Struct {
 	type Data = Bytes;
 
@@ -93,3 +78,18 @@ impl HttpBody for Struct {
 		}
 	}
 }
+
+use std::{
+	pin::Pin,
+	task::{Context, Poll},
+};
+
+use bytes::Bytes;
+use http_body::{Body as HttpBody, Frame};
+
+use super::Struct;
+
+use super::super::super::Framing::{
+	EncodeStatusTrailer,
+	EncodeTrailerFrame,
+};

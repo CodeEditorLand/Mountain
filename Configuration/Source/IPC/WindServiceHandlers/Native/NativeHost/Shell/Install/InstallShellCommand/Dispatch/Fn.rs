@@ -1,11 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Install::InstallShellCommand::Dispatch::Fn: install shell command
 //!
 
-use std::path::PathBuf;
-
-use serde_json::Value;
-
-use crate::dev_log;
 /// Installs the `/usr/local/bin/land` wrapper, elevating on macOS if needed.
 ///
 /// # Errors
@@ -89,3 +84,9 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		Err(E) => Err(format!("installShellCommand: {E}")),
 	}
 }
+
+use std::path::PathBuf;
+
+use serde_json::Value;
+
+use crate::dev_log;

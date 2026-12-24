@@ -16,18 +16,6 @@
 //! - The proxied reply is parsed as `Vec<Value>` and returns a serde error
 //!   otherwise.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
-};
-use serde_json::Value;
-
-use crate::dev_log;
-
 /// Gets the children for a given element.
 ///
 /// Dispatches to the view's native provider when present, otherwise proxies
@@ -112,3 +100,15 @@ pub(crate) async fn Fn(
 		ViewIdentifier:view_identifier,
 	})
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use serde_json::Value;
+
+use crate::dev_log;

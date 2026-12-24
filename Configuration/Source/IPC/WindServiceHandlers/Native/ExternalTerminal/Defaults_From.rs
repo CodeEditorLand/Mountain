@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::ExternalTerminal::Defaults_From::Fn: Defaults_From
 //!
 
-use serde_json::{Value, json};
-
-use Common::Probe::Terminal;
-
 /// Builds the `{ windows, linux, osx }` defaults from environment probes.
 pub fn Fn(
 	ComSpec:Option<&str>,
@@ -23,3 +19,7 @@ pub fn Fn(
 		.filter(|Value| !Value.is_empty())
 		.unwrap_or(Terminal::Command::DefaultLinuxCommand::Const), "osx": (if Has_ITerm { Terminal::Mac::ITermApp::Const } else { Terminal::Mac::TerminalApp::Const }), "windows": Windows })
 }
+
+use serde_json::{Value, json};
+
+use Common::Probe::Terminal;

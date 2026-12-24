@@ -9,10 +9,6 @@
 //!
 //! - Holds the owning service clone so cleanup runs on drop.
 
-use Vine::Generated::Envelope;
-
-use super::super::Service::RendererService::Struct as RendererService;
-
 pub mod ImplDrop;
 
 pub mod ImplStream;
@@ -29,3 +25,7 @@ pub(in super::super) struct Struct {
 	/// Channel id of the connection to remove on drop.
 	pub(in super::super) ChannelID:u64,
 }
+
+use Vine::Generated::Envelope;
+
+use super::super::Service::RendererService::Struct as RendererService;

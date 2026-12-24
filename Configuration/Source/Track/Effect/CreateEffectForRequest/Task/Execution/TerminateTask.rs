@@ -12,16 +12,6 @@
 //! - Does not validate the execution payload; a non-local execution with no
 //!   provider is refused by Cocoon with an explicit error.
 
-use std::sync::Arc;
-
-use Common::IPC::DTO::Target;
-use serde_json::{Value, json};
-
-use crate::{
-	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
-	dev_log,
-};
-
 /// Terminates a task: local pid tasks are killed directly, every other
 /// execution is forwarded to Cocoon's reverse `terminateTask`.
 pub async fn Fn(
@@ -119,3 +109,13 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use Common::IPC::DTO::Target;
+use serde_json::{Value, json};
+
+use crate::{
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+	dev_log,
+};

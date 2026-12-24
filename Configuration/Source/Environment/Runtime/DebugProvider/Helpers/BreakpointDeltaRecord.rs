@@ -1,26 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::BreakpointDeltaRecord: leaf
 
-use std::sync::Arc;
-use Common::{
-	Debug,
-	Debug::Trait as _,
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct as BreakpointEntry,
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry,
-	IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries,
-	dev_log,
-};
 /// Builds a Sky/Cocoon-facing breakpoint record from a parsed entry and its
 /// raw payload: normalizes `id`, `type`/`kind`, `uri`, 0-based `line`/
 /// `character` and 1-based `lineNumber`/`column` for source breakpoints and
@@ -121,3 +100,25 @@ pub(crate) fn Fn(Entry:&BreakpointEntry, Raw:&Value) -> Value {
 
 	Record
 }
+
+use std::sync::Arc;
+use Common::{
+	Debug,
+	Debug::Trait as _,
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct as BreakpointEntry,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry,
+	IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries,
+	dev_log,
+};

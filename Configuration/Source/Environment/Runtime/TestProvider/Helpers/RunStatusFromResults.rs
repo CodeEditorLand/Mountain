@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::RunStatusFromResults: leaf
 
-use std::sync::Arc;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
-	Testing,
-	Testing::Trait as _,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
-use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 /// Derives a run status from its per-test results map. Shared with
 /// `MainThreadTesting`, which used to carry an identical copy.
 pub fn Fn(Results:&Value) -> &'static str {
@@ -52,3 +39,17 @@ pub fn Fn(Results:&Value) -> &'static str {
 		"passed"
 	}
 }
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	Testing,
+	Testing::Trait as _,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

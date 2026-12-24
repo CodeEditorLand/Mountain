@@ -10,16 +10,6 @@
 //! - Refuses a missing/malformed payload or a poisoned registry lock through
 //!   the result object.
 
-use serde_json::Value;
-
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::NormalizeRegistration;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::NowMs;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::Payload;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Registered;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Registry;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::ResultOf;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::SweepExpired;
-
 /// `grove:registerService`: stores a new registration and assigns an id.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	let Some(Raw) = Payload::Fn(Arguments) else {
@@ -55,3 +45,13 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Argume
 
 	Ok(ResultOf::Fn(true, Some(Service_ID), None))
 }
+
+use serde_json::Value;
+
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::NormalizeRegistration;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::NowMs;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::Payload;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Registered;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Registry;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::ResultOf;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::SweepExpired;

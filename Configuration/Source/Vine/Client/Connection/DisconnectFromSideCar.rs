@@ -13,8 +13,6 @@
 //! - Does not implement pool, metadata or multiplexer removal; the canonical
 //!   Vine crate owns them.
 
-use Vine::Error::VineError::Enum as VineError;
-
 /// Disconnects the named sidecar by delegating to the canonical Vine client.
 ///
 /// # Errors
@@ -23,3 +21,5 @@ use Vine::Error::VineError::Enum as VineError;
 pub fn Fn(SideCarIdentifier:String) -> Result<(), VineError> {
 	Vine::Client::Connection::DisconnectFromSideCar::Fn(SideCarIdentifier)
 }
+
+use Vine::Error::VineError::Enum as VineError;

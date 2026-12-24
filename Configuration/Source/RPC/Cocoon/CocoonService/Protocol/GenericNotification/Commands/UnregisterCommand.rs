@@ -12,10 +12,6 @@
 //!
 //! - Does not report unregister failures: the awaited result is discarded (`let
 //!   _ =`).
-use serde_json::Value;
-use Common::Command::{Executor, Executor::Trait as _};
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 /// Unregisters a command from notification parameters, discarding the result.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
@@ -26,3 +22,8 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		)
 		.await;
 }
+
+use serde_json::Value;
+use Common::Command::{Executor, Executor::Trait as _};
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

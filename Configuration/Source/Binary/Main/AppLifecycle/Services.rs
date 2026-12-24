@@ -18,23 +18,6 @@
 //! Because: the runtime must be managed and the IPC registries populated before
 //! the async post-setup sequence starts.
 
-use std::sync::Arc;
-
-use tauri::Manager;
-use Echo::Scheduler::Struct as Scheduler;
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Binary::Register::{
-		AdvancedFeaturesRegister::AdvancedFeaturesRegister,
-		StatusReporterRegister::StatusReporterRegister,
-		WindSyncRegister::WindSyncRegister,
-	},
-	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Creates the environment/runtime and registers lifecycle IPC services.
 pub fn Fn(
 	app_handle:&tauri::AppHandle,
@@ -130,3 +113,20 @@ pub fn Fn(
 
 	Environment
 }
+
+use std::sync::Arc;
+
+use tauri::Manager;
+use Echo::Scheduler::Struct as Scheduler;
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Binary::Register::{
+		AdvancedFeaturesRegister::AdvancedFeaturesRegister,
+		StatusReporterRegister::StatusReporterRegister,
+		WindSyncRegister::WindSyncRegister,
+	},
+	Environment::MountainEnvironment::MountainEnvironment,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

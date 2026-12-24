@@ -14,13 +14,6 @@
 //! - Returns raw `(name, type)` pairs from `Reader::ReadDirectory`, not VS Code
 //!   `FileType` numbers.
 
-use std::{path::PathBuf, sync::Arc};
-
-use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
-use serde_json::{Value, json};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Lists `Arguments[0]` through the run time's `Reader`.
 ///
 /// # Errors
@@ -54,3 +47,10 @@ pub async fn Fn(
 
 	Ok(json!(entries))
 }
+
+use std::{path::PathBuf, sync::Arc};
+
+use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
+use serde_json::{Value, json};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

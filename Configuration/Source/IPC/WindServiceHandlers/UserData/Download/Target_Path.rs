@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Download::Target_Path::Fn: Target_Path
 //!
 
-use serde_json::Value;
-
 /// Returns the destination path from a string, `file:` URI or `{ path }`
 /// object.
 pub(super) fn Fn(Value:&Value) -> Option<std::path::PathBuf> {
@@ -23,3 +21,5 @@ pub(super) fn Fn(Value:&Value) -> Option<std::path::PathBuf> {
 		_ => Some(std::path::PathBuf::from(Raw)),
 	}
 }
+
+use serde_json::Value;

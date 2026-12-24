@@ -10,8 +10,6 @@
 //!
 //! - Does not include `vscode`; no dedupe beyond `land`.
 
-use super::IsScheme;
-
 /// Returns the schemes to register: `land` plus the product URL protocol.
 pub(super) fn Fn() -> Vec<String> {
 	let mut Schemes = vec!["land".to_string()];
@@ -27,3 +25,5 @@ pub(super) fn Fn() -> Vec<String> {
 
 	Schemes
 }
+
+use super::IsScheme;

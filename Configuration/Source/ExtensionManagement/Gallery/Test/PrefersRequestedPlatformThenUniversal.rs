@@ -1,7 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Test::PrefersRequestedPlatformThenUniversal: PrefersRequestedPlatformThenUniversal
 
-use crate::ExtensionManagement::Gallery::Platform::Target::Platform_Rank;
-
 
 	/// The exact platform wins, universal is the fallback, other platforms
 	/// lose.
@@ -13,3 +11,5 @@ use crate::ExtensionManagement::Gallery::Platform::Target::Platform_Rank;
 
 		assert_eq!(Platform_Rank::Fn("linux-x64", "win32-x64"), 2);
 	}
+
+use crate::ExtensionManagement::Gallery::Platform::Target::Platform_Rank;

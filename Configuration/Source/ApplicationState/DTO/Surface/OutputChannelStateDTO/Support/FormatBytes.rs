@@ -1,8 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::Support::FormatBytes: FormatBytes
 
-use serde::Deserialize;
-use serde::Serialize;
-
 /// Formats a byte count into a human-readable string.
 pub(crate) fn Fn(Bytes:usize) -> String {
 	const Units:&[&str] = &["B", "KB", "MB", "GB"];
@@ -23,3 +20,6 @@ pub(crate) fn Fn(Bytes:usize) -> String {
 
 	format!("{:.2} {}", Size, Units[MutIndex])
 }
+
+use serde::Deserialize;
+use serde::Serialize;

@@ -13,14 +13,6 @@
 //! - `InitializeStatusReporter` currently returns `Ok(())` unconditionally, so
 //!   the error branch is latent.
 
-use std::sync::Arc;
-
-use crate::{
-	IPC::StatusReporter::Report::InitializeStatusReporter::InitializeStatusReporter,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Initialises the IPC status reporter with the `ApplicationRunTime`.
 ///
 /// # Errors
@@ -54,3 +46,11 @@ pub fn StatusReporterRegister(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use crate::{
+	IPC::StatusReporter::Report::InitializeStatusReporter::InitializeStatusReporter,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

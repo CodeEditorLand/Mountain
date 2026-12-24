@@ -36,21 +36,6 @@
 //! - Only a string `tooltip` and a string/`{ id }` `command` are forwarded;
 //!   markdown tooltips and other command shapes are omitted from the DTO.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
-	StatusBar::DTO::Struct,
-};
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-
 /// StaticEntryDTOOf.
 pub mod StaticEntryDTOOf;
 
@@ -71,3 +56,18 @@ pub mod TooltipTextOf;
 
 /// DisposeStatusBarEntryImpl.
 pub mod DisposeStatusBarEntryImpl;
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	StatusBar::DTO::Struct,
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;

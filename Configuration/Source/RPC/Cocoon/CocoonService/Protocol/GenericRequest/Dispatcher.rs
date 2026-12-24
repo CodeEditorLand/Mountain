@@ -88,30 +88,9 @@
 //! Cocoon methods over one generic envelope.
 
 
-use serde_json::{Value, json};
-use tonic::{Request, Response, Status};
-use url::Url;
-use Common::{
-	LanguageFeature::{DTO::Position, Registry::Trait as _},
-	UserInterface::DTO::Severity,
-};
-use Vine::Generated::{GenericRequest as GenericRequestMsg, GenericResponse};
-
-use super::{
-	Commands,
-	FileSystem,
-	Passthrough,
-	Providers,
-	Secrets,
-	WindowDialogs,
-};
-use crate::{RPC::CocoonService::Struct, dev_log};
-
 mod Route;
 
 mod Routes;
-
-use self::Route::Enum;
 
 /// Dispatch one `GenericRequest` by method name to its handler atom.
 pub async fn Fn(
@@ -733,3 +712,24 @@ pub async fn Fn(
 
 	Response
 }
+
+use serde_json::{Value, json};
+use tonic::{Request, Response, Status};
+use url::Url;
+use Common::{
+	LanguageFeature::{DTO::Position, Registry::Trait as _},
+	UserInterface::DTO::Severity,
+};
+use Vine::Generated::{GenericRequest as GenericRequestMsg, GenericResponse};
+
+use super::{
+	Commands,
+	FileSystem,
+	Passthrough,
+	Providers,
+	Secrets,
+	WindowDialogs,
+};
+use crate::{RPC::CocoonService::Struct, dev_log};
+
+use self::Route::Enum;

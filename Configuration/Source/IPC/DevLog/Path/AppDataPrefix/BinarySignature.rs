@@ -1,8 +1,4 @@
 
-use std::sync::{Mutex, OnceLock};
-
-use crate::IPC::DevLog::Path::AppDataPrefix::SplitPascalCaseIntoWords::Fn as SplitPascalCaseIntoWords;
-
 
 /// Build the lowercase dot-joined signature from the last up-to-four
 /// underscore-separated segments of `CARGO_PKG_NAME`.
@@ -22,3 +18,7 @@ pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn() -> String {
 		.join(".")
 		.to_ascii_lowercase()
 }
+
+use std::sync::{Mutex, OnceLock};
+
+use crate::IPC::DevLog::Path::AppDataPrefix::SplitPascalCaseIntoWords::Fn as SplitPascalCaseIntoWords;

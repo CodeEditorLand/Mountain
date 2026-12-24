@@ -23,18 +23,6 @@
 //! - The asset match is a case-insensitive substring test on the asset name
 //!   (`Platform_Asset`), not a manifest lookup; the first match wins.
 
-use std::cmp::Ordering;
-
-use serde_json::{Value, json};
-
-use super::Shared::{
-	Cache::Download_Asset::Fn as Download_Asset,
-	Contract::Current_Version::Fn as Current_Version,
-	Version::Compare_Version::Fn as Compare_Version,
-	Version::Latest_Release::Fn as Latest_Release,
-	Version::Platform_Asset::Fn as Platform_Asset,
-};
-
 /// Returns the `downloaded` state with the cached installer path, or an
 /// `idle` state carrying the error.
 ///
@@ -117,3 +105,15 @@ pub async fn Fn() -> Result<Value, String> {
 		},
 	}
 }
+
+use std::cmp::Ordering;
+
+use serde_json::{Value, json};
+
+use super::Shared::{
+	Cache::Download_Asset::Fn as Download_Asset,
+	Contract::Current_Version::Fn as Current_Version,
+	Version::Compare_Version::Fn as Compare_Version,
+	Version::Latest_Release::Fn as Latest_Release,
+	Version::Platform_Asset::Fn as Platform_Asset,
+};

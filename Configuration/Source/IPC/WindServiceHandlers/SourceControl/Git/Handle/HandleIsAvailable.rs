@@ -15,13 +15,6 @@
 //!   per-process and never expires once `true`.
 //! - `<Arguments>` is ignored.
 
-use std::sync::OnceLock;
-
-use serde_json::{Value, json};
-use tokio::process::Command;
-
-use crate::dev_log;
-
 /// Probes `git --version` and returns whether it succeeded.
 ///
 /// # Errors
@@ -53,3 +46,10 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(json!(Available))
 }
+
+use std::sync::OnceLock;
+
+use serde_json::{Value, json};
+use tokio::process::Command;
+
+use crate::dev_log;

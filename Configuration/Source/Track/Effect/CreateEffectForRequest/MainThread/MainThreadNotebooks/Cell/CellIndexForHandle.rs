@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Cell::CellIndexForHandle: cell handle index lookup
 
-use serde_json::Value;
-
 /// Finds the index of the stored cell addressed by `CellHandle`, preferring an
 /// explicit `handle` match and falling back to treating the handle as a cell
 /// index when no stored cell carries an explicit `handle`.
@@ -22,3 +20,5 @@ pub(in super::super) fn Fn(Cells:&[Value], CellHandle:&str) -> Option<usize> {
 
 	CellHandle.parse::<usize>().ok().filter(|Index| *Index < Cells.len())
 }
+
+use serde_json::Value;

@@ -28,15 +28,6 @@
 //!   refused as missing.
 //! - Does not deserialise the reply; the caller owns the DTO shape.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::Value;
-use url::Url;
-
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-
 /// TextOf.
 #[path = "Hierarchy/TextOf.rs"]
 pub mod TextOf;
@@ -48,3 +39,12 @@ pub mod UrlOf;
 /// Request.
 #[path = "Hierarchy/Request.rs"]
 pub mod Request;
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::Value;
+use url::Url;
+
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;

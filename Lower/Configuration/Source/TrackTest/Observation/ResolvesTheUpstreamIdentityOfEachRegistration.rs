@@ -1,8 +1,5 @@
 //! # TrackTest::Observation::ResolvesTheUpstreamIdentityOfEachRegistration: Asserts capability lookup resolves the 37 wires against the pinned Editor, or skips when absent.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-
 /// Asserts capability lookup resolves the 37 wires against the pinned Editor,
 /// or skips when absent.
 #[test]
@@ -55,3 +52,6 @@ fn Fn() {
 		"only {Resolved} of 37 resolved to an upstream API"
 	);
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;
+use crate::TrackTest::Support::Model::Root::Fn as Root;

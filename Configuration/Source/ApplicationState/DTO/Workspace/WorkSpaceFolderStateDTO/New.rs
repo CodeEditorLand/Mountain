@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::New: New
 
-use serde::Deserialize;
-use serde::Serialize;
-use url::Url;
-use Common::Utility::URLSerializationHelper;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Support::MaxFolderNameLength::Const as MaxFolderNameLength;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Support::MaxWorkspaceFolders::Const as MaxWorkspaceFolders;
-
 impl Struct {
 	/// Creates a new `Struct` with validation.
 	///
@@ -40,3 +32,11 @@ impl Struct {
 		Ok(Self { Index, Name, URI })
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use url::Url;
+use Common::Utility::URLSerializationHelper;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Support::MaxFolderNameLength::Const as MaxFolderNameLength;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Support::MaxWorkspaceFolders::Const as MaxWorkspaceFolders;

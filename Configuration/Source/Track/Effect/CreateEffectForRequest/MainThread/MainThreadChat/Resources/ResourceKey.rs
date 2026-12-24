@@ -1,9 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadChat::Resources::ResourceKey: chat resource key
 
-use serde_json::Value;
-
-use super::super::super::super::Utilities::KeyText::Fn as KeyText;
-
 /// Returns the registry key for one provided chat resource (URI first, then
 /// name, then id); `None` when the value is not a resource record.
 pub(in super::super) fn Fn(Item:&Value) -> Option<String> {
@@ -17,3 +13,7 @@ pub(in super::super) fn Fn(Item:&Value) -> Option<String> {
 
 	if Key.is_empty() { None } else { Some(Key) }
 }
+
+use serde_json::Value;
+
+use super::super::super::super::Utilities::KeyText::Fn as KeyText;

@@ -1,15 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Version::Platform_Asset::Fn: Platform_Asset
 //!
 
-use std::{
-	cmp::Ordering,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
-use sha2::Digest;
-
 /// The first asset whose lowercased name contains a token for this machine's
 /// OS and architecture: `(name, url)`, or `None` when the release ships
 /// nothing for it.
@@ -55,3 +46,12 @@ pub fn Fn(Assets:&[Value]) -> Option<(String, String)> {
 		})
 		.next()
 }
+
+use std::{
+	cmp::Ordering,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;
+
+use sha2::Digest;

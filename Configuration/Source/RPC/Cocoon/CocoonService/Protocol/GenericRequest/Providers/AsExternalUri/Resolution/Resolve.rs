@@ -9,12 +9,6 @@
 //! - Refuses an unusable matching tunnel address with
 //!   `TunnelAddressInvalid:<host>:<port>`.
 
-use url::Url;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
-use super::super::Tunnel;
-
 /// Resolves `Parsed` against the existing tunnel/remote state.
 ///
 /// # Errors
@@ -57,3 +51,9 @@ pub fn Fn(
 		},
 	}
 }
+
+use url::Url;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+
+use super::super::Tunnel;

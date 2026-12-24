@@ -1,10 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::DecodeBytes: fn
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use serde_json::{Value, json};
-use Common::FileSystem::DTO::{Stat, Type};
-use crate::Environment::Workspace::FileSystemProvider::Registry::{self, Registration};
-
 /// Decodes a `fs.readFile` reply into raw bytes.
 ///
 /// # Errors
@@ -77,3 +72,8 @@ pub fn Fn(Reply:&Value) -> Result<Vec<u8>, String> {
 		_ => Err("reply is not a buffer".to_string()),
 	}
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use serde_json::{Value, json};
+use Common::FileSystem::DTO::{Stat, Type};
+use crate::Environment::Workspace::FileSystemProvider::Registry::{self, Registration};

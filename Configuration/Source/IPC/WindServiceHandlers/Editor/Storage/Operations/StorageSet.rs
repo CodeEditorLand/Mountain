@@ -19,17 +19,6 @@
 //! - Per-key serialization is the provider's responsibility, not this
 //!   handler's.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-use serde_json::Value;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Writes one workspace-scoped storage value and returns `null`.
 ///
 /// # Errors
@@ -62,3 +51,14 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Storage:StorageSet"))
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Storage,
+	Storage::Provider::Trait as _,
+};
+use serde_json::Value;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

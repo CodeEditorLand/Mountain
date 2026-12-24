@@ -1,9 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Types::ResolvedProfile: leaf
 
-use std::path::{Path, PathBuf};
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-use crate::dev_log;
 /// A terminal profile resolved from configuration or platform defaults.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Struct {
@@ -16,3 +12,8 @@ pub struct Struct {
 	/// Extra arguments configured for the profile.
 	pub Args:Vec<String>,
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+use crate::dev_log;

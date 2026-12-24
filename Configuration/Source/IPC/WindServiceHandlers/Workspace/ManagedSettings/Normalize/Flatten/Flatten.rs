@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize::Flatten::Flatten: flatten scalar leaves
 //!
 
-use serde_json::{Map, Value};
-
 /// Flatten scalar leaves into dot-separated keys.
 pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn(Value:&Value, Prefix:Option<&str>, Out:&mut Map<String, Value>) {
 	match Value {
@@ -31,3 +29,5 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 		_ => {},
 	}
 }
+
+use serde_json::{Map, Value};

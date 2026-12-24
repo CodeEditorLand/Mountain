@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Registry::IsCustomEditorProviderRegistered: leaf
 
+/// Returns whether `ViewType` has a registered custom editor provider.
+pub fn Fn(ViewType:&str) -> bool {
+	GetRegistry().contains_key(&ViewType.to_string())
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -22,7 +27,3 @@ use crate::{
 };
 
 use super::super::State::GetRegistry::Fn as GetRegistry;
-/// Returns whether `ViewType` has a registered custom editor provider.
-pub fn Fn(ViewType:&str) -> bool {
-	GetRegistry().contains_key(&ViewType.to_string())
-}

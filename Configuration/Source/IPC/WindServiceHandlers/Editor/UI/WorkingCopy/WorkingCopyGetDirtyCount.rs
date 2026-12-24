@@ -12,12 +12,6 @@
 //!
 //! - Counts only URIs marked through `SetDirty`; in-memory state only.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns the number of dirty working copies.
 ///
 /// # Errors
@@ -33,3 +27,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 			.GetDirtyCount()
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

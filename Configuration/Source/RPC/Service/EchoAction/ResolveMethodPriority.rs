@@ -20,7 +20,6 @@
 //! - The file's shape is a read contract: `Lower::Protocol::Source::Priority` parses
 //!   `Fn`'s outer `match Method` arms, so renaming `Fn` or adding a non-path
 //!   arm breaks that reader.
-use Echo::Task::Priority::Enum as EchoPriority;
 
 /// Maps a gRPC wire method name to an Echo scheduler priority lane.
 pub fn Fn(Method:&str) -> EchoPriority {
@@ -41,3 +40,5 @@ pub fn Fn(Method:&str) -> EchoPriority {
 		_ => EchoPriority::Normal,
 	}
 }
+
+use Echo::Task::Priority::Enum as EchoPriority;

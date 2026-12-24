@@ -3,8 +3,6 @@
 //! Router for construction, initialization and task-control methods; each
 //! child owns one method group.
 
-use super::super::*;
-
 #[path = "New.rs"]
 pub mod New;
 
@@ -22,3 +20,5 @@ pub mod RegisterCommands;
 
 #[path = "CloneSync.rs"]
 pub mod CloneSync;
+
+use super::super::*;

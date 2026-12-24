@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Apply a state transition; ignored when `new_state` equals the current
@@ -50,3 +48,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

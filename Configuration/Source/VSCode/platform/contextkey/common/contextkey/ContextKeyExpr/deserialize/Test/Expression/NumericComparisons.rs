@@ -1,9 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Expression::NumericComparisons: numeric comparisons
 
-use serde_json::json;
-
-use crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Evaluate::EvaluateClause::Fn as EvaluateClause;
-
 /// Asserts numeric `<`, `<=`, `>` and `>=` comparisons, including a
 /// missing key.
 #[test]
@@ -18,3 +14,7 @@ fn NumericComparisons() {
 
 	assert!(!EvaluateClause(Some("missing > 0"), &Context));
 }
+
+use serde_json::json;
+
+use crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Evaluate::EvaluateClause::Fn as EvaluateClause;

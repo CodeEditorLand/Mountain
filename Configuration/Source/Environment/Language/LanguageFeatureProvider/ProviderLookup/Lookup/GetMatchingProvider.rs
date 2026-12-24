@@ -1,21 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::GetMatchingProvider: leaf
 
-use std::collections::BTreeSet;
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use url::Url;
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::LanguageFeatureProvider::Lifecycle,
-	dev_log,
-};
-
-use super::super::Resolution::Resolution::Struct as Resolution;
-use super::super::Resolution::ResolveFeature::Fn as ResolveFeature;
-use super::super::Native::Handle::Fn as Handle;
-use super::ReconcileLifecycle::Fn as ReconcileLifecycle;
 /// Returns the first registered provider of `feature_type` whose selector
 /// accepts the document's language.
 ///
@@ -132,3 +116,20 @@ pub(crate) async fn Fn(
 
 	Ok(None)
 }
+
+use std::collections::BTreeSet;
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use url::Url;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::LanguageFeatureProvider::Lifecycle,
+	dev_log,
+};
+
+use super::super::Resolution::Resolution::Struct as Resolution;
+use super::super::Resolution::ResolveFeature::Fn as ResolveFeature;
+use super::super::Native::Handle::Fn as Handle;
+use super::ReconcileLifecycle::Fn as ReconcileLifecycle;

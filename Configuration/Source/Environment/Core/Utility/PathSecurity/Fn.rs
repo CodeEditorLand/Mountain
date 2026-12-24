@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Core::Utility::PathSecurity::Fn: fn
 
-use std::path::{Path, PathBuf};
-use Common::Error::Common as Error_Common;
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-use super::IsTrustedSystemPath;
-
 /// A critical security helper that checks if a given filesystem path is
 /// allowed for access.
 ///
@@ -147,3 +139,11 @@ pub fn Fn(
 		})
 	}
 }
+
+use std::path::{Path, PathBuf};
+use Common::Error::Common as Error_Common;
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};
+use super::IsTrustedSystemPath;

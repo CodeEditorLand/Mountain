@@ -1,25 +1,5 @@
 //! # LibraryMountain::Test::RouteSmoke::Server::Static_No_Extension_Host_Smoke_R4: Static_No_Extension_Host_Smoke_R4
 
-use std::{
-	io::{BufRead, BufReader},
-	process::{Child, Command, Stdio},
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
-use LibraryMountain::{
-	ProcessManagement::ServerManagement,
-	Route::{
-		self,
-		Dimension::{ExtensionHost, Shell, Transport, Workbench},
-		Lookup::Preset,
-		Resolution::{self, From_Pairs, Validate},
-		Url::{self, Initial_URL, Initial_URL_With},
-	},
-};
-use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
-use crate::Support::Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths;
-use crate::Support::Rest_File::Fn as Rest_File;
-
 #[test]
 fn Fn() {
 	let Route = Resolution::From_Pairs::Fn(&[("LandRoute", "Static")]).expect("static route");
@@ -79,3 +59,23 @@ fn Fn() {
 
 	assert!(Route::Branch::Predicate::Uses_Localhost::Fn(&Variant));
 }
+
+use std::{
+	io::{BufRead, BufReader},
+	process::{Child, Command, Stdio},
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
+use LibraryMountain::{
+	ProcessManagement::ServerManagement,
+	Route::{
+		self,
+		Dimension::{ExtensionHost, Shell, Transport, Workbench},
+		Lookup::Preset,
+		Resolution::{self, From_Pairs, Validate},
+		Url::{self, Initial_URL, Initial_URL_With},
+	},
+};
+use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
+use crate::Support::Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths;
+use crate::Support::Rest_File::Fn as Rest_File;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Insert a new session under `session_id` with empty participants and
@@ -30,3 +28,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

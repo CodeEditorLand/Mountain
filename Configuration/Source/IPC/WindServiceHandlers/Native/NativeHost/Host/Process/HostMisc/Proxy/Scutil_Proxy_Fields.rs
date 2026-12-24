@@ -1,19 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Scutil_Proxy_Fields::Fn: Scutil_Proxy_Fields
 //!
 
-use std::{
-	collections::BTreeMap,
-	io::Write,
-	path::PathBuf,
-	sync::{Mutex, OnceLock},
-};
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Manager};
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-
 /// Parses `scutil --proxy` output into `Key -> Value` rows
 /// (`HTTPEnable : 1` -> `("HTTPEnable", "1")`).
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
@@ -37,3 +24,16 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 
 	Fields
 }
+
+use std::{
+	collections::BTreeMap,
+	io::Write,
+	path::PathBuf,
+	sync::{Mutex, OnceLock},
+};
+
+use serde_json::{Value, json};
+
+use tauri::{AppHandle, Manager};
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };

@@ -14,14 +14,6 @@
 //!   `Command::ComprehensiveStatus`); `timestamp` is milliseconds since the
 //!   Unix epoch.
 
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::StatusReporter::{
-	Health::HealthMonitor,
-	Report::IPCStatusReport,
-	Report::PerformanceMetrics,
-};
-
 /// Combined status report: basic IPC slice, performance metrics, health
 /// snapshot and assembly timestamp.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -38,3 +30,11 @@ pub struct Struct {
 	/// Unix epoch timestamp in milliseconds when the report was assembled.
 	pub timestamp:u64,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::StatusReporter::{
+	Health::HealthMonitor,
+	Report::IPCStatusReport,
+	Report::PerformanceMetrics,
+};

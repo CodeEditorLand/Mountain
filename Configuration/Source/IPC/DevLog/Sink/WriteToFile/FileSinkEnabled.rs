@@ -1,17 +1,4 @@
 
-use std::{
-	fs::{File, OpenOptions, create_dir_all},
-	io::{BufWriter, Write as IOWrite},
-	path::PathBuf,
-	sync::{Mutex, OnceLock},
-};
-
-
-use Common::Probe::Diagnostics;
-
-
-use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};
-
 
 /// Whether the `Record`/`Trace` environment enables the file sink.
 pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> bool {
@@ -27,3 +14,16 @@ pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> bool {
 		}
 	})
 }
+
+use std::{
+	fs::{File, OpenOptions, create_dir_all},
+	io::{BufWriter, Write as IOWrite},
+	path::PathBuf,
+	sync::{Mutex, OnceLock},
+};
+
+
+use Common::Probe::Diagnostics;
+
+
+use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};

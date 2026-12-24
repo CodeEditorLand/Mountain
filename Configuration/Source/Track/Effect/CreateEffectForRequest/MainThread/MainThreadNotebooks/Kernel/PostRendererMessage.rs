@@ -1,11 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Kernel::PostRendererMessage: renderer message forwarder
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Sends one renderer-to-extension message through
 /// `ExtHostNotebookRenderers$postRendererMessage(editorId, rendererId,
 /// message)`.
@@ -29,3 +23,9 @@ pub async fn Fn(
 
 	Ok(json!(null))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

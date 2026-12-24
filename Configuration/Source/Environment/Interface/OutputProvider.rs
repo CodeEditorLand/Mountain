@@ -13,9 +13,6 @@
 //! - Holds no behaviour of its own; the per-operation invariants live in the
 //!   three private child modules.
 
-use Common::{Output, Output::Manager::Trait as _};
-use async_trait::async_trait;
-
 // Private helper modules (not re-exported)
 mod ChannelLifecycle;
 
@@ -104,3 +101,6 @@ impl Output::Manager::Trait
 		ChannelLifecycle::DisposeChannel::Fn(self, channel_identifier).await
 	}
 }
+
+use Common::{Output, Output::Manager::Trait as _};
+use async_trait::async_trait;

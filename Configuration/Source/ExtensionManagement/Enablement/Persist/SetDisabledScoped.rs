@@ -1,18 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Persist::SetDisabledScoped: SetDisabledScoped
 
-use std::sync::Mutex;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
-use crate::ExtensionManagement::Enablement::Persist::SetScoped;
-
 /// Persist the disabled list for one scope: `Workspace = false` writes the
 /// global memento and global storage provider; `Workspace = true` writes the
 /// workspace memento and workspace storage provider.
@@ -31,3 +18,16 @@ pub async fn Fn(
 	)
 	.await;
 }
+
+use std::sync::Mutex;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Storage,
+	Storage::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
+use crate::ExtensionManagement::Enablement::Persist::SetScoped;

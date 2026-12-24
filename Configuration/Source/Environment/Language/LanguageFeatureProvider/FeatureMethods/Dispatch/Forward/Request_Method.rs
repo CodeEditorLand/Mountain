@@ -1,14 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Forward::Request_Method: fn
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-use url::Url;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-use super::Request_Registration;
-
 /// Resolves the matching provider and invokes `Method` with
 /// `[handle, Parameters...]`.
 pub(crate) async fn Fn(
@@ -38,3 +29,12 @@ pub(crate) async fn Fn(
 		None => Ok(None),
 	}
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use url::Url;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+use super::Request_Registration;

@@ -1,23 +1,5 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Content::RevealChannel: leaf
 
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
-};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-	Environment::Utility,
-	dev_log,
-};
-
-use super::NotifyVisibleChannel::Fn as NotifyVisibleChannel;
-use super::super::Operations::RevealChannel_With::Fn as RevealChannel_With;
 /// Reveals an output channel in the UI.
 pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -56,3 +38,22 @@ pub(crate) async fn Fn(
 
 	Result
 }
+
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use crate::{
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	Environment::Utility,
+	dev_log,
+};
+
+use super::NotifyVisibleChannel::Fn as NotifyVisibleChannel;
+use super::super::Operations::RevealChannel_With::Fn as RevealChannel_With;

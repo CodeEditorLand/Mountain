@@ -1,15 +1,5 @@
 //! # LibraryMountain::Test::Route::Presets::Every_Overlay_Is_Preserved: Every_Overlay_Is_Preserved
 
-use LibraryMountain::Route::{
-	self,
-	Dimension::{ExtensionHost, Shell, Transport, Workbench},
-	Lookup::{self, Overlay_Route, Preset, Profile_Route},
-	Resolution::{self, From_Pairs, Validate},
-	Url::{self, Initial_URL, Initial_URL_With_Dev},
-};
-
-use crate::Support::Find::Fn as Find;
-
 #[test]
 fn Fn() {
 	for (Overlay, Implication) in Route::Table::Overlays::Const {
@@ -55,3 +45,13 @@ fn Fn() {
 
 	assert!(Lookup::Overlay_Route::Fn("NoSuchOverlay").is_none());
 }
+
+use LibraryMountain::Route::{
+	self,
+	Dimension::{ExtensionHost, Shell, Transport, Workbench},
+	Lookup::{self, Overlay_Route, Preset, Profile_Route},
+	Resolution::{self, From_Pairs, Validate},
+	Url::{self, Initial_URL, Initial_URL_With_Dev},
+};
+
+use crate::Support::Find::Fn as Find;

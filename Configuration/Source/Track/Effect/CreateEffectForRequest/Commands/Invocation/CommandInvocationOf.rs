@@ -11,8 +11,6 @@
 //! - Falls back to an empty instruction and `null` fields when the tile or
 //!   JSON parse fails.
 
-use serde_json::{Value, json};
-
 /// Extracts the command invocation from `Parameters` through the shared
 /// `VSCodeAPI/commands/executeCommand` tile.
 pub(crate) fn Fn(Parameters:&Value) -> super::super::CommandInvocation::Struct {
@@ -61,3 +59,5 @@ pub(crate) fn Fn(Parameters:&Value) -> super::super::CommandInvocation::Struct {
 		FallbackTimeout,
 	}
 }
+
+use serde_json::{Value, json};

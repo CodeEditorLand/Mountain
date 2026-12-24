@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Whether `DiscoveryInterval` has elapsed since `LastDiscovery`.
@@ -7,3 +5,5 @@ impl Struct {
 		self.LastDiscovery.elapsed() >= self.DiscoveryInterval
 	}
 }
+
+use super::*;

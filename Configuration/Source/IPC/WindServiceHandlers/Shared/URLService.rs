@@ -31,12 +31,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::{
-	Local_Route::Fn as Local_Route,
-	Route::Fn as Route,
-};
 
 	#[test]
 	fn Local_Route_Creates_And_Registers() {
@@ -66,4 +60,11 @@ mod Test {
 
 		assert!(Local_Route("url:other", &[]).is_none());
 	}
+
+	use serde_json::json;
+
+	use super::{
+	Local_Route::Fn as Local_Route,
+	Route::Fn as Route,
+};
 }

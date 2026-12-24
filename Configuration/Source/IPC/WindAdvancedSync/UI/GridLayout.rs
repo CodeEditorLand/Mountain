@@ -1,4 +1,22 @@
 
+
+
+/// Grid layout
+#[derive(Clone, Debug)]
+pub struct Struct {
+	/// Grid row count.
+	pub rows:u32,
+
+	/// Grid column count.
+	pub columns:u32,
+
+	/// Cell width in pixels.
+	pub cell_width:u32,
+
+	/// Cell height in pixels.
+	pub cell_height:u32,
+}
+
 use std::{
 	collections::HashMap,
 	sync::{Arc, Mutex},
@@ -20,21 +38,3 @@ use crate::{
 };
 
 use crate::IPC::WindAdvancedSync::UI::GridLayout::Struct as GridLayout;
-
-
-
-/// Grid layout
-#[derive(Clone, Debug)]
-pub struct Struct {
-	/// Grid row count.
-	pub rows:u32,
-
-	/// Grid column count.
-	pub columns:u32,
-
-	/// Cell width in pixels.
-	pub cell_width:u32,
-
-	/// Cell height in pixels.
-	pub cell_height:u32,
-}

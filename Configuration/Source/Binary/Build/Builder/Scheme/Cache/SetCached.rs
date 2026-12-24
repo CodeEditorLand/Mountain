@@ -9,11 +9,6 @@
 //!
 //! - Keyed only by path; a poisoned lock or unset cache is a no-op.
 
-use super::Cache::Static as Cache;
-use super::CacheEntry::Struct as CacheEntry;
-use super::CacheTTL::Const as CacheTTL;
-use super::MaxCacheEntries::Const as MaxCacheEntries;
-
 /// Store a response in the cache
 pub(crate) fn Fn(path:&str, entry:CacheEntry) {
 	let Ok(mut cache) = Cache.write() else {
@@ -42,3 +37,8 @@ pub(crate) fn Fn(path:&str, entry:CacheEntry) {
 		None => {},
 	}
 }
+
+use super::Cache::Static as Cache;
+use super::CacheEntry::Struct as CacheEntry;
+use super::CacheTTL::Const as CacheTTL;
+use super::MaxCacheEntries::Const as MaxCacheEntries;

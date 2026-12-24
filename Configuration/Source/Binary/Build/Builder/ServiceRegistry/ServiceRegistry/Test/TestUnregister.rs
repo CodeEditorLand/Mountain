@@ -4,8 +4,6 @@
 //!
 //! - `MUST` prove `unregister` removes a registered service from lookup.
 
-use super::super::Struct as ServiceRegistry;
-
 /// Proves `unregister` removes the service.
 #[test]
 fn Fn() {
@@ -19,3 +17,5 @@ fn Fn() {
 
 	assert!(registry.lookup("test.service.land").is_none());
 }
+
+use super::super::Struct as ServiceRegistry;

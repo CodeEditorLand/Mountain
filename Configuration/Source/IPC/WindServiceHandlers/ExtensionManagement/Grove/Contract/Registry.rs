@@ -9,13 +9,6 @@
 //!
 //! - In-memory only; initialized once.
 
-use std::{
-	collections::BTreeMap,
-	sync::{Mutex, OnceLock},
-};
-
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Registered;
-
 /// Process-wide Grove service registry keyed by `service_id`.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn() -> &'static Mutex<BTreeMap<String, Registered::Struct>> {
 	static Services:OnceLock<Mutex<BTreeMap<String, Registered::Struct>>> =
@@ -23,3 +16,10 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn() -> &
 
 	Services.get_or_init(|| Mutex::new(BTreeMap::new()))
 }
+
+use std::{
+	collections::BTreeMap,
+	sync::{Mutex, OnceLock},
+};
+
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Registered;

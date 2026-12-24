@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::FileWatcher::Watch::WatchOptions: watch options parser
 
-use serde_json::Value;
-
 /// Parses the options for `FileWatcher.Watch` into `(recursive, pattern)`.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(Parameters:&Value) -> (bool, Option<String>) {
 	match Parameters.get(1) {
@@ -53,3 +51,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher
 		_ => (true, None),
 	}
 }
+
+use serde_json::Value;

@@ -1,5 +1,25 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::SendEnvironmentVariableCollections: leaf
 
+/// Seeds the extension host with the registered environment-variable
+/// collections (`$initEnvironmentVariableCollections`) when any exist.
+pub(crate) async fn Fn(
+	Provider:&Arc<dyn IPC::Provider::Trait>,
+) {
+	let Collections = super::super::super::super::super::TerminalEnvironmentCollection::Apply::Serialize::Fn();
+
+	let HasEntries =
+		Collections.as_array().map(|Items| !Items.is_empty()).unwrap_or(false);
+
+	if HasEntries {
+		SendCocoonNotification(
+			Provider,
+			"$initEnvironmentVariableCollections",
+			Collections,
+		)
+		.await;
+	}
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,22 +55,3 @@ use crate::{
 };
 
 use super::super::Default::SendCocoonNotification::Fn as SendCocoonNotification;
-/// Seeds the extension host with the registered environment-variable
-/// collections (`$initEnvironmentVariableCollections`) when any exist.
-pub(crate) async fn Fn(
-	Provider:&Arc<dyn IPC::Provider::Trait>,
-) {
-	let Collections = super::super::super::super::super::TerminalEnvironmentCollection::Apply::Serialize::Fn();
-
-	let HasEntries =
-		Collections.as_array().map(|Items| !Items.is_empty()).unwrap_or(false);
-
-	if HasEntries {
-		SendCocoonNotification(
-			Provider,
-			"$initEnvironmentVariableCollections",
-			Collections,
-		)
-		.await;
-	}
-}

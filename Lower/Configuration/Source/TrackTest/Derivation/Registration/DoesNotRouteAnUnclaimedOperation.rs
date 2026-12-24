@@ -1,7 +1,5 @@
 //! # TrackTest::Derivation::Registration::DoesNotRouteAnUnclaimedOperation: Asserts every unclaimed handler is absent from the provider table.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-
 /// Asserts every unclaimed handler is absent from the provider table.
 #[test]
 fn Fn() {
@@ -23,3 +21,5 @@ fn Fn() {
 		);
 	}
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;

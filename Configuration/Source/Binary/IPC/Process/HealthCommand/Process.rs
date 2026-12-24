@@ -16,16 +16,6 @@
 //! - Does not check that the memento file itself exists, only its parent
 //!   directory.
 
-use std::sync::Arc;
-
-use tauri::Manager;
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Binary::IPC::Process::HealthCommand::Search::cocoon_search_service_health,
-	IPC::WindServiceHandlers::UserData::Update::Shared,
-};
-
 /// Reports readiness for a named shared-process service (`storage`, `update`
 /// or `search`).
 ///
@@ -70,3 +60,13 @@ pub async fn shared_process_service_health(
 		_ => Ok(false),
 	}
 }
+
+use std::sync::Arc;
+
+use tauri::Manager;
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Binary::IPC::Process::HealthCommand::Search::cocoon_search_service_health,
+	IPC::WindServiceHandlers::UserData::Update::Shared,
+};

@@ -5,8 +5,6 @@
 //! - `Fn(&[Value], &Value) -> Option<usize>`: finds the index of a selected
 //!   quick-pick item in `Items` by label.
 
-use serde_json::Value;
-
 /// Finds the index of a selected quick-pick item in `Items` by label.
 pub fn Fn(Items:&[Value], Selected:&Value) -> Option<usize> {
 	let Label = Selected.get("label").and_then(Value::as_str);
@@ -22,3 +20,5 @@ pub fn Fn(Items:&[Value], Selected:&Value) -> Option<usize> {
 		}
 	})
 }
+
+use serde_json::Value;

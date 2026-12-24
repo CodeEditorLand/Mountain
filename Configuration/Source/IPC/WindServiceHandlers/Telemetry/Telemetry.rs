@@ -22,10 +22,6 @@
 //! - Payloads are serialised to JSON text for the log line and truncated by
 //!   `dev_log!` filtering like every other dev-log tag.
 
-use serde_json::Value;
-
-use crate::dev_log;
-
 /// Dispatches one telemetry appender command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
@@ -83,9 +79,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::*;
 
 	#[test]
 	fn Telemetry_Appender_Forwards_To_Log() {
@@ -118,4 +111,12 @@ mod Test {
 
 		assert!(Route("customEndpointTelemetry:unknown", &[]).is_none());
 	}
+
+	use serde_json::json;
+
+	use super::*;
 }
+
+use serde_json::Value;
+
+use crate::dev_log;

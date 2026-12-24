@@ -17,13 +17,6 @@
 //! - `Interval` is in seconds (`Duration::from_secs`).
 //! - Panics when called outside a Tokio runtime (`tokio::spawn`).
 
-use std::time::Duration;
-
-use crate::{
-	IPC::StatusReporter::Reporter::{Clone, Emit, Struct},
-	dev_log,
-};
-
 /// Spawns the periodic status-emit task and returns immediately.
 ///
 /// # Errors
@@ -59,3 +52,10 @@ pub(crate) async fn Fn(Reporter:&Struct, Interval:u64) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::time::Duration;
+
+use crate::{
+	IPC::StatusReporter::Reporter::{Clone, Emit, Struct},
+	dev_log,
+};

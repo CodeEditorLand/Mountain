@@ -1,36 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Routing::route::Fn: route
 //!
 
-use std::sync::Arc;
-
-use Common::ExtensionManagement::Trait as _;
-
-use serde_json::{Value, json};
-
-
-use crate::{
-	ApplicationState::State::FeatureState::ExtensionMetadata,
-	IPC::WindServiceHandlers::{
-		ExtensionManagement::Extension::{
-			ExtensionGetManifest,
-			ExtensionInstall,
-			ExtensionUninstall,
-		},
-		ExtensionManagement::Extensions::{
-			ExtensionsGet::Fn as ExtensionsGet,
-			ExtensionsGetAll::Fn as ExtensionsGetAll,
-			ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
-			ExtensionsIsActive::Fn as ExtensionsIsActive,
-		},
-		Shared::Utilities::{
-	Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	Path::PathExtraction,
-},
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes extensions commands. Returns Some(result) for handled commands,
 /// None otherwise (caller falls through to next dispatch arm).
 pub(crate) async fn Fn(
@@ -1419,3 +1389,33 @@ pub(crate) async fn Fn(
 		Fallback: None,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::ExtensionManagement::Trait as _;
+
+use serde_json::{Value, json};
+
+
+use crate::{
+	ApplicationState::State::FeatureState::ExtensionMetadata,
+	IPC::WindServiceHandlers::{
+		ExtensionManagement::Extension::{
+			ExtensionGetManifest,
+			ExtensionInstall,
+			ExtensionUninstall,
+		},
+		ExtensionManagement::Extensions::{
+			ExtensionsGet::Fn as ExtensionsGet,
+			ExtensionsGetAll::Fn as ExtensionsGetAll,
+			ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
+			ExtensionsIsActive::Fn as ExtensionsIsActive,
+		},
+		Shared::Utilities::{
+	Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+	Path::PathExtraction,
+},
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

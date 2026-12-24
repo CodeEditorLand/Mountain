@@ -1,10 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Theme::Classify: fn
 
-use Common::Configuration::{DTO::Overrides, Provider::Trait as _};
-use serde_json::Value;
-use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-
 /// Classifies a color-theme id into the workbench's theme-kind vocabulary.
 pub(crate) fn Fn(ID:&str) -> &'static str {
 	let Lower = ID.to_lowercase();
@@ -19,3 +14,8 @@ pub(crate) fn Fn(ID:&str) -> &'static str {
 		"dark"
 	}
 }
+
+use Common::Configuration::{DTO::Overrides, Provider::Trait as _};
+use serde_json::Value;
+use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;

@@ -1,9 +1,5 @@
 //! # TrackTest::Protocol::Source::LocatesEveryUndeclaredFeature: Asserts no undeclared feature occurs in this tree, while a fixture occurrence is located.
 
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-use crate::TrackTest::Support::Fixture::Scratch::Fn as Scratch;
-use crate::TrackTest::Support::Fixture::Write::Fn as Write;
-
 /// Asserts no undeclared feature occurs in this tree, while a fixture
 /// occurrence is located with its source and a positive line.
 #[test]
@@ -53,3 +49,7 @@ fn Fn() {
 
 	assert!(Found[0].Line > 0);
 }
+
+use crate::TrackTest::Support::Model::Root::Fn as Root;
+use crate::TrackTest::Support::Fixture::Scratch::Fn as Scratch;
+use crate::TrackTest::Support::Fixture::Write::Fn as Write;

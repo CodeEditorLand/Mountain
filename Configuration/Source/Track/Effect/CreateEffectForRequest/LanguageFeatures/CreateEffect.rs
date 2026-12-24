@@ -10,11 +10,6 @@
 //!
 //! - A wire with no row returns `None` before an effect is built.
 
-use serde_json::Value;
-use tauri::Runtime;
-
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
-
 /// Builds the effect for a snake-case `register_*_provider` wire, or returns
 /// `None` when the method has no row in `Registration::Const`.
 ///
@@ -32,3 +27,8 @@ pub fn Fn<R:Runtime>(
 		super::Support::CreateProviderEffect::Fn(&Parameters, ProviderKind)
 	})
 }
+
+use serde_json::Value;
+use tauri::Runtime;
+
+use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;

@@ -15,12 +15,6 @@
 //! - Ignores non-string elements in the URI array.
 //! - Never returns `Err`.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Reads cached decorations for the URI array in the first argument.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
@@ -55,3 +49,9 @@ pub async fn Fn(
 
 	Ok(Value::Object(Result))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

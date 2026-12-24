@@ -17,10 +17,6 @@
 //! - Truncates argument 0 to `u32` and does not wait for termination.
 //! - Always `Ok`, never `Err`.
 
-use serde_json::Value;
-
-use crate::dev_log;
-
 /// Force-kills the argument-0 PID and returns `null`.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let PID =
@@ -37,19 +33,23 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	#[cfg(unix)]
 	{
-		use std::process::Command;
-
 		let _ = Command::new("kill").args(["-9", &PID.to_string()]).status();
+
+		use std::process::Command;
 	}
 
 	#[cfg(windows)]
 	{
-		use std::process::Command;
-
 		let _ = Command::new("taskkill")
 			.args(["/F", "/PID", &PID.to_string()])
 			.status();
+
+		use std::process::Command;
 	}
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:KillProcess"))
 }
+
+use serde_json::Value;
+
+use crate::dev_log;

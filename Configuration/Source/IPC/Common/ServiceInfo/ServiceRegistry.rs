@@ -23,14 +23,6 @@
 //!   map iteration order.
 //! - Unknown names return `None`; there is no error type.
 
-use std::{
-	collections::HashMap,
-	time::{Duration, Instant},
-};
-
-
-use crate::IPC::Common::ServiceInfo::ServiceInfo;
-
 
 pub mod New;
 
@@ -65,3 +57,11 @@ pub struct Struct {
 	/// Minimum time between discovery passes.
 	pub DiscoveryInterval:Duration,
 }
+
+use std::{
+	collections::HashMap,
+	time::{Duration, Instant},
+};
+
+
+use crate::IPC::Common::ServiceInfo::ServiceInfo;

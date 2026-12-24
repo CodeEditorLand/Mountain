@@ -1,10 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState: NavigationHistoryState
 
-use std::sync::Arc;
-use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;
-
 /// Tracks the editor navigation history stack (back/forward).
 /// Implements a cursor-based navigation stack where `Index` points to the
 /// current position. GoBack decrements the index; GoForward increments it.
@@ -31,3 +26,8 @@ impl Struct {
 		&self.Inner
 	}
 }
+
+use std::sync::Arc;
+use parking_lot::Mutex;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;

@@ -1,9 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Test::ComparesVersionsInSemverOrder: ComparesVersionsInSemverOrder
 
-use std::cmp::Ordering;
-
-use crate::ExtensionManagement::Gallery::Platform::Version::Compare_Version;
-
 
 	/// Numeric cores compare numerically, prereleases sort below their release.
 	#[test]
@@ -19,3 +15,7 @@ use crate::ExtensionManagement::Gallery::Platform::Version::Compare_Version;
 
 		assert_eq!(Compare_Version::Fn("1.0.0", "1.0.0"), Ordering::Equal);
 	}
+
+use std::cmp::Ordering;
+
+use crate::ExtensionManagement::Gallery::Platform::Version::Compare_Version;

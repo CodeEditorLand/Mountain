@@ -13,10 +13,6 @@
 //!   milliseconds since the Unix epoch, `uptime` is seconds since reporter
 //!   start.
 
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::StatusReporter::Health::{ServiceMetrics, ServiceStatus};
-
 /// One discovered service and its last measured state.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -47,3 +43,7 @@ pub struct Struct {
 	/// Optional port assigned by discovery.
 	pub port:Option<u16>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::StatusReporter::Health::{ServiceMetrics, ServiceStatus};

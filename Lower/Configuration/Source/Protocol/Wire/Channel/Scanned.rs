@@ -1,9 +1,5 @@
 //! # Protocol::Wire::Channel::Scanned: the channel names Mountain's IPC dispatch matches on.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use super::Dispatch::Const as DISPATCH;
-
 /// The channel names Mountain's IPC dispatch matches on, read as text.
 ///
 /// This is the candidate set: it sees every quoted `namespace:name` in the
@@ -48,3 +44,7 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 		false => Ok(Names),
 	}
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use super::Dispatch::Const as DISPATCH;

@@ -1,12 +1,5 @@
 //! # CreateEffectForRequest::Configuration::Request::InspectRequestOf: inspect request parser
 
-use Common::Configuration::DTO::Overrides;
-use serde_json::Value;
-
-use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt;
-
-use super::super::Overrides::OverridesOf::Fn as OverridesOf;
-
 /// Parses an inspect request (`config.get` / `Configuration.Inspect`) from the
 /// object `{ key | section, overrides? }` or positional `[key, overrides?]`
 /// shape.
@@ -30,3 +23,10 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 
 	(StringAt(Parameters, 0), OverridesOf(Parameters.get(1)))
 }
+
+use Common::Configuration::DTO::Overrides;
+use serde_json::Value;
+
+use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt;
+
+use super::super::Overrides::OverridesOf::Fn as OverridesOf;

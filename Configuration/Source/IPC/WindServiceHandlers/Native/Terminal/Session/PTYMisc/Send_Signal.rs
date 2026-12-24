@@ -1,12 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Send_Signal::Fn: Send_Signal
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// `localPty:sendSignal(id, signal)`: send `signal` (a name like `SIGINT` or a
 /// number) to the terminal's process.
 pub fn Fn(
@@ -53,3 +47,9 @@ pub fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

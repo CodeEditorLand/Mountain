@@ -1,42 +1,5 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Events::UpdateStorageValueInternal: leaf
 
-use std::{
-	collections::{HashMap, HashSet},
-	io::{Read, Write},
-	path::PathBuf,
-	sync::{
-		Arc,
-		Mutex,
-		OnceLock,
-		atomic::{AtomicBool, AtomicU64, Ordering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use bbtree::BBTreeMap;
-use Common::{
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-use async_trait::async_trait;
-use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use tokio::fs;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-
-use super::super::Constants::Limits::MaximumValueBytes::Const as MaximumValueBytes;
-use super::super::Compression::EncodedSize::Fn as EncodedSize;
-use super::super::Validation::ValidateStorageKey::Fn as ValidateStorageKey;
-use super::super::Sealing::PrepareStoredValue::Fn as PrepareStoredValue;
-use super::super::Migration::MigrateStorageMap::Fn as MigrateStorageMap;
-use super::super::Quota::CheckSingleWriteQuota::Fn as CheckSingleWriteQuota;
-use super::super::Debouncer::QueueStorageWrite::Fn as QueueStorageWrite;
-use super::EmitStorageChanged::Fn as EmitStorageChanged;
-use super::NotifyExtHostStorageValue::Fn as NotifyExtHostStorageValue;
 /// Shared implementation of `UpdateStorageValue` and
 /// `UpdateStorageValueWithExpiry`: validates, seals, compresses, checks the
 /// scope and per-owner quotas, mutates the live map, queues one debounced
@@ -139,3 +102,41 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use std::{
+	collections::{HashMap, HashSet},
+	io::{Read, Write},
+	path::PathBuf,
+	sync::{
+		Arc,
+		Mutex,
+		OnceLock,
+		atomic::{AtomicBool, AtomicU64, Ordering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+use bbtree::BBTreeMap;
+use Common::{
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Storage,
+	Storage::Provider::Trait as _,
+};
+use async_trait::async_trait;
+use flate2::{Compression, read::GzDecoder, write::GzEncoder};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use tokio::fs;
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
+
+use super::super::Constants::Limits::MaximumValueBytes::Const as MaximumValueBytes;
+use super::super::Compression::EncodedSize::Fn as EncodedSize;
+use super::super::Validation::ValidateStorageKey::Fn as ValidateStorageKey;
+use super::super::Sealing::PrepareStoredValue::Fn as PrepareStoredValue;
+use super::super::Migration::MigrateStorageMap::Fn as MigrateStorageMap;
+use super::super::Quota::CheckSingleWriteQuota::Fn as CheckSingleWriteQuota;
+use super::super::Debouncer::QueueStorageWrite::Fn as QueueStorageWrite;
+use super::EmitStorageChanged::Fn as EmitStorageChanged;
+use super::NotifyExtHostStorageValue::Fn as NotifyExtHostStorageValue;

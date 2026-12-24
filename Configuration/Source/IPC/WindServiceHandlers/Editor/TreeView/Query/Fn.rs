@@ -1,13 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Query::Fn: tree child lookup
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::AppHandle;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Provides tree children for the requested view and item handle.
 ///
 /// # Errors
@@ -111,3 +104,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

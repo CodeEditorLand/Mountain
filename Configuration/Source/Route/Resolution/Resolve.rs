@@ -1,7 +1,5 @@
 //! # LibraryMountain::Route::Resolution::Resolve: env resolve plus validate
 
-use crate::Route::Record::Struct;
-
 /// Resolves and validates the route from the process environment.
 ///
 /// # Errors
@@ -14,3 +12,5 @@ pub fn Fn() -> Result<Struct, String> {
 
 	Ok(Route)
 }
+
+use crate::Route::Record::Struct;

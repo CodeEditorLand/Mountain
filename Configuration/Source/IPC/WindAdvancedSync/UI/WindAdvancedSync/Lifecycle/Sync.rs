@@ -3,8 +3,6 @@
 //! Router for the running synchronization loops; each child owns one method
 //! group.
 
-use super::super::*;
-
 #[path = "StartSynchronization.rs"]
 pub mod StartSynchronization;
 
@@ -16,3 +14,5 @@ pub mod SynchronizeUIState;
 
 #[path = "BroadcastRealTimeUpdates.rs"]
 pub mod BroadcastRealTimeUpdates;
+
+use super::super::*;

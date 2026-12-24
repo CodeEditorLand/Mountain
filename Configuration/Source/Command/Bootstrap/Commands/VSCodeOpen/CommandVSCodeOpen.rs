@@ -21,17 +21,6 @@
 //! - External-open and emit failures are logged and swallowed; the command
 //!   still answers.
 
-use std::{future::Future, pin::Pin, sync::Arc};
-
-use serde_json::{Value, json};
-use tauri::{AppHandle, WebviewWindow, Wry};
-
-use super::{
-	IsExternalVSCodeOpenScheme, VSCodeOpenScheme,
-	VSCodeOpenViewColumnFromPosition,
-};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// `vscode.open(uri, columnOrOptions?, label?)` - the built-in command every
 /// extension uses to jump to a file or open an external URL.
 ///
@@ -52,8 +41,6 @@ pub(in crate::Command::Bootstrap) fn Fn(
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
 	Box::pin(async move {
-		use tauri::Emitter;
-
 		let URIRaw = if Argument.is_array() {
 			M!(Argument |> Key(0) |> Clone |> Null)
 		} else {
@@ -199,6 +186,8 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 		let Scheme = VSCodeOpenScheme::Fn(&URIString);
 
+		use tauri::Emitter;
+
 		if IsExternalVSCodeOpenScheme::Fn(&Scheme) {
 			// Routed(External): mirrors `NativeHost.OpenExternal` (registered
 			// openers first, platform opener fallback).
@@ -259,3 +248,14 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		}
 	})
 }
+
+use std::{future::Future, pin::Pin, sync::Arc};
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, WebviewWindow, Wry};
+
+use super::{
+	IsExternalVSCodeOpenScheme, VSCodeOpenScheme,
+	VSCodeOpenViewColumnFromPosition,
+};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

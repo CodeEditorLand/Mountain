@@ -28,29 +28,6 @@
 //!
 //! Implementation detail: AlreadyOpenEvent is used only by OpenDocument.
 
-use std::sync::Arc;
-
-use Common::{
-	Effect::RunTime::Trait as _,
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::ReadFile::Fn as ReadFile,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-use tauri::Manager;
-use url::Url;
-
-use crate::{
-	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-	Environment::LanguageFeatureProvider::ProviderLookup,
-	IPC::SkyEmit::LogSkyEmit,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 
 
 
@@ -58,7 +35,6 @@ use crate::{
 /// Proves an already-open document focuses its tab instead of reopening.
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	/// Opening a document that is already open must focus its tab instead of
 	/// announcing it as newly opened.
@@ -82,6 +58,8 @@ mod Test {
 
 		assert_eq!(Payload["uri"], json!(URI.as_str()));
 	}
+
+	use super::*;
 }
 
 /// AlreadyOpenEvent.
@@ -89,3 +67,26 @@ pub mod AlreadyOpenEvent;
 
 /// OpenDocument.
 pub mod OpenDocument;
+
+use std::sync::Arc;
+
+use Common::{
+	Effect::RunTime::Trait as _,
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::ReadFile::Fn as ReadFile,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use tauri::Manager;
+use url::Url;
+
+use crate::{
+	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+	Environment::LanguageFeatureProvider::ProviderLookup,
+	IPC::SkyEmit::LogSkyEmit,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

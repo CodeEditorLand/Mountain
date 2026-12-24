@@ -12,10 +12,6 @@
 //! - Nothing at this level: in-memory container with no internal locking (the
 //!   caller holds the lock); completed runs are not pruned.
 
-use std::collections::HashMap;
-use crate::Environment::TestProvider::TestControllerState;
-use crate::Environment::TestProvider::TestRun;
-
 /// Aggregate state for the TestProvider.
 ///
 /// Holds the registry of test controllers and currently active test runs.
@@ -31,3 +27,7 @@ pub struct Struct {
 
 pub mod New;
 pub mod ImplDefault;
+
+use std::collections::HashMap;
+use crate::Environment::TestProvider::TestControllerState;
+use crate::Environment::TestProvider::TestRun;

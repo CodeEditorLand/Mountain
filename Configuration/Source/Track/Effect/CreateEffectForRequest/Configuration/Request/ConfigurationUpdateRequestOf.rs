@@ -1,13 +1,5 @@
 //! # CreateEffectForRequest::Configuration::Request::ConfigurationUpdateRequestOf: update shape detector
 
-use serde_json::Value;
-
-use super::{
-	ConfigurationRequest::Struct as ConfigurationRequest,
-	LegacyRequestOf::Fn as LegacyRequestOf,
-	MainThreadRequestOf::Fn as MainThreadRequestOf,
-};
-
 /// Parses `Configuration.Update` from either the MainThreadConfiguration or the
 /// legacy wire shape.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) fn Fn(Parameters:&Value) -> ConfigurationRequest {
@@ -59,3 +51,11 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 
 	MainThreadRequestOf(Parameters, Remove)
 }
+
+use serde_json::Value;
+
+use super::{
+	ConfigurationRequest::Struct as ConfigurationRequest,
+	LegacyRequestOf::Fn as LegacyRequestOf,
+	MainThreadRequestOf::Fn as MainThreadRequestOf,
+};

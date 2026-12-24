@@ -9,11 +9,6 @@
 //!
 //! - A status serialisation failure yields `null` rather than an error.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
-use crate::dev_log;
-
 /// Returns the current document synchronisation status as JSON.
 ///
 /// # Errors
@@ -36,3 +31,8 @@ pub async fn MountainGetSyncStatus(
 		})
 		.map(|Status| serde_json::to_value(Status).unwrap_or(Value::Null))
 }
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+use crate::dev_log;

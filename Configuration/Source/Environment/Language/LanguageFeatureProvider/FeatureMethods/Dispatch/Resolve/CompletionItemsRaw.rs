@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::CompletionItemsRaw: fn
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::{Position, ProviderType},
-};
-use serde_json::{Value, json};
-use url::Url;
-use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
-use super::Fn;
-use super::super::Annotation::RecordAndAnnotate;
-
 /// Forwards the raw `$provideCompletionItems` call and records the completion
 /// session under the provider handle.
 ///
@@ -44,3 +34,13 @@ pub(crate) async fn Fn(
 		RecordAndAnnotate::Fn(ProviderType::Enum::Completion, Handle, Reply)
 	}))
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{Position, ProviderType},
+};
+use serde_json::{Value, json};
+use url::Url;
+use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
+use super::Fn;
+use super::super::Annotation::RecordAndAnnotate;

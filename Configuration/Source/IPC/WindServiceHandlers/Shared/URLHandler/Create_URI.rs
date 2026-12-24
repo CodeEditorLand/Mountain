@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::URLHandler::Create_URI::Fn: Create_URI
 //!
 
-use serde_json::{Value, json};
-
-use crate::dev_log;
-
 /// Builds a URI string from a URI string or `{ scheme, authority, path,
 /// query, fragment }` options.
 pub fn Fn(Options:&Value) -> Option<String> {
@@ -51,3 +47,7 @@ pub fn Fn(Options:&Value) -> Option<String> {
 		_ => None,
 	}
 }
+
+use serde_json::{Value, json};
+
+use crate::dev_log;

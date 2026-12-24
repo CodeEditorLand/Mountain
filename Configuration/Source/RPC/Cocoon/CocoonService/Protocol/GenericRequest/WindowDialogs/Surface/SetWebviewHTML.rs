@@ -20,13 +20,6 @@
 //! - A missing `html` defaults to `""` (mechanism: `Or`).
 //! - Delivery only: does not check that the handle exists.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Emit `sky://webview/set-html` for the requested handle and HTML.
 pub fn Fn(
 	RequestID:u64,
@@ -69,3 +62,10 @@ pub fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

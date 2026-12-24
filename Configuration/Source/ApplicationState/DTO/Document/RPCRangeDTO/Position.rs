@@ -1,8 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::Position: Position
 
-use serde::Deserialize;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct;
-
 impl Struct {
 	/// Creates an empty range at a specific position.
 	///
@@ -14,3 +11,6 @@ impl Struct {
 		Self::New(LineNumber, Column, LineNumber, Column)
 	}
 }
+
+use serde::Deserialize;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct;

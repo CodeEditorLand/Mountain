@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Emit `ipc-performance-stats` every 10 seconds; an emit failure is
@@ -34,3 +32,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

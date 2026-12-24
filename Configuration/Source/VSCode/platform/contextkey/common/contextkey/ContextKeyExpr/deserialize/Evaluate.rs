@@ -17,11 +17,6 @@
 //! - The compiled-regex cache is unbounded and process-wide; compile failures
 //!   are not cached.
 
-use serde_json::Value;
-
-use super::Contract::CompareOperator::Enum as CompareOperator;
-use super::Contract::WhenExpression::Enum as WhenExpression;
-
 /// Evaluate a parsed expression against a context-key snapshot
 /// (a JSON object mapping key → value). Missing keys are `undefined`.
 pub(crate) fn Fn(Expression:&WhenExpression, Context:&Value) -> bool {
@@ -149,3 +144,8 @@ pub mod CompiledRegex;
 /// Clause evaluation helper.
 #[path = "Evaluate/EvaluateClause.rs"]
 pub mod EvaluateClause;
+
+use serde_json::Value;
+
+use super::Contract::CompareOperator::Enum as CompareOperator;
+use super::Contract::WhenExpression::Enum as WhenExpression;

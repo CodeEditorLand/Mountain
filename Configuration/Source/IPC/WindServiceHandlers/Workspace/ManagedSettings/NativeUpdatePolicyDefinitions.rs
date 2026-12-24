@@ -17,12 +17,6 @@
 //! - Does not validate setting values against their declared kind.
 //! - Returns `Ok`; the `Result` is the wire-handler signature.
 
-use std::collections::HashMap;
-
-use serde_json::Value;
-
-use super::State;
-
 /// Replaces the watched policy definition table and returns the current bag.
 ///
 /// # Errors
@@ -72,3 +66,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(State::Policy::Managed::Fn())
 }
+
+use std::collections::HashMap;
+
+use serde_json::Value;
+
+use super::State;

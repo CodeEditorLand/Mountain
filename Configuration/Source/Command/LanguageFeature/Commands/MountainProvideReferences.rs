@@ -15,11 +15,6 @@
 //! - Does not validate or parse arguments; `ProvideReferencesImpl` owns
 //!   validation and URI parsing.
 
-use serde_json::Value;
-use tauri::{AppHandle, Wry, command};
-
-use crate::{Command::LanguageFeature::Providers::References, dev_log};
-
 #[command]
 /// Tauri command returning reference locations for a URI and position.
 ///
@@ -50,3 +45,8 @@ pub async fn MountainProvideReferences(
 	)
 	.await
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Wry, command};
+
+use crate::{Command::LanguageFeature::Providers::References, dev_log};

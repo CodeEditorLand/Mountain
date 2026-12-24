@@ -20,9 +20,6 @@
 //! Implementation detail: `FormatBytes` is used only by
 //! `GetFormattedBufferSize`.
 
-use serde::Deserialize;
-use serde::Serialize;
-
 /// The complete state of a single output channel, including its buffered
 /// content and visibility status.
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
@@ -51,3 +48,6 @@ pub mod Clear;
 pub mod GetBufferSize;
 pub mod GetFormattedBufferSize;
 pub mod SetVisibility;
+
+use serde::Deserialize;
+use serde::Serialize;

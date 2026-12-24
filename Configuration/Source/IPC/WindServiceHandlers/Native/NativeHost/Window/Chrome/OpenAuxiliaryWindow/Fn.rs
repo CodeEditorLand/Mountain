@@ -1,13 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::OpenAuxiliaryWindow::Fn::Fn: opens an auxiliary window
 //!
 
-use std::sync::atomic::Ordering;
-
-use serde_json::{Value, json};
-use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, Wry};
-
-use super::NextAux::Const as NEXT_AUX;
-
 /// Opens an auxiliary window over the main window's URL and returns its label.
 ///
 /// # Errors
@@ -39,3 +32,10 @@ pub async fn Fn(
 
 	Ok(json!(Label))
 }
+
+use std::sync::atomic::Ordering;
+
+use serde_json::{Value, json};
+use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, Wry};
+
+use super::NextAux::Const as NEXT_AUX;

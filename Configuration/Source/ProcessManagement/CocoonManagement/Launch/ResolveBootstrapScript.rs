@@ -16,18 +16,6 @@
 //!   first hit wins.
 //! - Does not resolve symlinks or canonicalize paths.
 
-use std::path::PathBuf;
-
-use Common::Error::Common as Error_Common;
-use tauri::{
-	AppHandle,
-	Manager,
-	Wry,
-	path::{BaseDirectory, PathResolver},
-};
-
-use crate::dev_log;
-
 /// Resolves the compiled Cocoon sidecar entry script path.
 ///
 /// # Errors
@@ -111,3 +99,15 @@ pub(crate) fn Fn(
 
 	Ok(ScriptPath)
 }
+
+use std::path::PathBuf;
+
+use Common::Error::Common as Error_Common;
+use tauri::{
+	AppHandle,
+	Manager,
+	Wry,
+	path::{BaseDirectory, PathResolver},
+};
+
+use crate::dev_log;

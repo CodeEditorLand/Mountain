@@ -15,10 +15,6 @@
 //!   never returns one.
 //! - The file is read on every call; there is no cache.
 
-use serde_json::Value;
-
-use super::{FileGetRaw, Normalize};
-
 /// Returns the normalized dot-key bag of the managed settings file.
 ///
 /// # Errors
@@ -30,3 +26,7 @@ pub async fn Fn() -> Result<Value, String> {
 
 	Ok(Normalize::Entry::Managed::Fn(&Raw))
 }
+
+use serde_json::Value;
+
+use super::{FileGetRaw, Normalize};

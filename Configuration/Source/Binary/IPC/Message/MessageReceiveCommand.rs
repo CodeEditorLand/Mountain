@@ -12,9 +12,6 @@
 //!
 //! - Does not inspect or retry failed messages.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
 /// Parses a JSON message from Wind and delegates it to the Tauri IPC server;
 /// returns `null` on success.
 ///
@@ -38,3 +35,6 @@ pub async fn MountainIPCReceiveMessage(
 		"BinaryIPC:MessageReceiveCommand",
 	))
 }
+
+use serde_json::Value;
+use tauri::AppHandle;

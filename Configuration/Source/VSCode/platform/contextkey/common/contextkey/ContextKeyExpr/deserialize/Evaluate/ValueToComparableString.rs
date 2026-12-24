@@ -1,7 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Evaluate::ValueToComparableString: comparison string coercion
 
-use serde_json::Value;
-
 /// Coerce a context value to its string form for `==`/`!=` comparisons
 /// (VS Code compares loosely against the literal's source text).
 pub(super) fn Fn(ContextValue:&Value) -> String {
@@ -17,3 +15,5 @@ pub(super) fn Fn(ContextValue:&Value) -> String {
 		Other => Other.to_string(),
 	}
 }
+
+use serde_json::Value;

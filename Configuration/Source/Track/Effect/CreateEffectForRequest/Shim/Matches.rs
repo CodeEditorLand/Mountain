@@ -8,10 +8,10 @@
 //!
 //! - Reads the shim gate only; no effect construction.
 
-use crate::Shim::Gate;
-
 /// Returns whether the shim gate is enabled.
 ///
 /// True gives this module priority over every other domain module in the
 /// dispatcher chain.
 pub fn Fn(_method:&str) -> bool { Gate::Enabled::Fn() }
+
+use crate::Shim::Gate;

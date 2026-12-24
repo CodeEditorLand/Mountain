@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Writes `value` for `key` to user settings with default overrides.
@@ -31,3 +29,5 @@ impl Struct {
 			|> Text)
 	}
 }
+
+use super::*;

@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Search::FindInFiles::NormalizeGlobArgument: normalize include/exclude globs
 //!
 
-use serde_json::Value;
-
 /// Normalizes a positional include/exclude argument that arrives as either a
 /// single glob string or a `string[]` into a JSON array of non-empty glob
 /// strings. Returns `None` when nothing usable remains.
@@ -29,3 +27,5 @@ pub(super) fn Fn(Argument:Option<&Value>) -> Option<Vec<Value>> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

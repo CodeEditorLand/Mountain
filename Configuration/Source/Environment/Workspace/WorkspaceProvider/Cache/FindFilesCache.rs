@@ -1,5 +1,20 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCache: leaf
 
+/// Returns the process-wide find-files cache map.
+///
+/// `bbtree::unsync::BBTreeMap` accepts only inline keys and panics on heap
+/// keys (`FindFilesCacheKey` holds `Vec<PathBuf>`/`String`), so the map lives
+/// behind a `std::sync::Mutex` (the same class fixed in Grove/Cache/Air). The
+/// lock is never held across an `.await`.
+pub(crate) fn Fn()
+-> &'static Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>> {
+	static Cache:OnceLock<
+		Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>>,
+	> = OnceLock::new();
+
+	Cache.get_or_init(|| Mutex::new(BBTreeMap::new()))
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -39,17 +54,3 @@ use crate::{
 
 use super::FindFilesCacheKey::Struct as FindFilesCacheKey;
 use super::FindFilesCacheEntry::Struct as FindFilesCacheEntry;
-/// Returns the process-wide find-files cache map.
-///
-/// `bbtree::unsync::BBTreeMap` accepts only inline keys and panics on heap
-/// keys (`FindFilesCacheKey` holds `Vec<PathBuf>`/`String`), so the map lives
-/// behind a `std::sync::Mutex` (the same class fixed in Grove/Cache/Air). The
-/// lock is never held across an `.await`.
-pub(crate) fn Fn()
--> &'static Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>> {
-	static Cache:OnceLock<
-		Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>>,
-	> = OnceLock::new();
-
-	Cache.get_or_init(|| Mutex::new(BBTreeMap::new()))
-}

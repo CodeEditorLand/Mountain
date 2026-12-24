@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::State::DedupTable: leaf
 
+/// Returns the deduplication table, initialising it on first use.
+pub(crate) fn Fn() -> &'static Mutex<HashMap<String, DedupEntry>> {
+	DedupRequests.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
 use std::{
 	collections::HashMap,
 	sync::{
@@ -19,7 +24,3 @@ use crate::dev_log;
 
 use super::super::Types::DedupEntry::Struct as DedupEntry;
 use super::DedupRequests::Const as DedupRequests;
-/// Returns the deduplication table, initialising it on first use.
-pub(crate) fn Fn() -> &'static Mutex<HashMap<String, DedupEntry>> {
-	DedupRequests.get_or_init(|| Mutex::new(HashMap::new()))
-}

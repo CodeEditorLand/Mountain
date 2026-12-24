@@ -1,8 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseOperand: comparison operand
 
-use super::Struct;
-use super::super::super::Contract::Token::Enum as Token;
-
 impl Struct {
 	/// Comparison operands are string-coerced: quoted strings, bare words,
 	/// numbers, and booleans all compare via their string form.
@@ -29,3 +26,6 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;
+use super::super::super::Contract::Token::Enum as Token;

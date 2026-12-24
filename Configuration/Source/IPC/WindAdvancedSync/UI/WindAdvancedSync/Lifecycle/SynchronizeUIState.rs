@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Synchronize UI state
@@ -33,3 +31,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

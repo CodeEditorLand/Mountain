@@ -1,12 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::HostProbe::Toggle_Always_On_Top::Fn: Toggle_Always_On_Top
 //!
 
-use std::sync::atomic::{AtomicBool, Ordering};
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Manager};
-
 /// Toggle the main window's always-on-top flag and return the new value.
 pub fn Fn(
 	ApplicationHandle:&AppHandle,
@@ -23,3 +17,9 @@ pub fn Fn(
 
 	Ok(json!(Next))
 }
+
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use serde_json::{Value, json};
+
+use tauri::{AppHandle, Manager};

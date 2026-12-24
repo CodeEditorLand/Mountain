@@ -1,28 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderContainingResource: leaf
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex, OnceLock},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::ReadFile::Fn as ReadFile,
-};
-use serde_json::{Map, Value};
-use tauri::Manager;
-use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-use super::ResourceURLOf::Fn as ResourceURLOf;
 /// Returns the open folder that contains `Resource` (scheme, authority and
 /// path-boundary match), preferring the most specific (longest) folder path.
 /// `None` when the resource is absent, unparseable or outside every folder.
@@ -58,3 +35,27 @@ pub(crate) fn Fn(
 		.max_by_key(|Folder| Folder.URI.path().len())
 		.cloned()
 }
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex, OnceLock},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::ReadFile::Fn as ReadFile,
+};
+use serde_json::{Map, Value};
+use tauri::Manager;
+use crate::{
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	Environment::Utility,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+use super::ResourceURLOf::Fn as ResourceURLOf;

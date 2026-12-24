@@ -1,25 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::UpdateValue::UpdateMemoryConfiguration: fn
 
-use std::{path::PathBuf, sync::Arc};
-use Common::{
-	Configuration::DTO::{Overrides, Target},
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::{
-		ReadFile::Fn as ReadFile,
-		WriteFileBytes::Fn as WriteFileBytes,
-	},
-	IPC::SkyEvent,
-};
-use serde_json::{Map, Value, json};
-use tauri::Manager;
-use crate::{
-	Environment::Utility,
-	IPC::SkyEmit::LogSkyEmit,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Applies a `Memory` target update and releases the state lock before the
 /// async caller re-merges configuration.
 pub(crate) fn Fn(
@@ -61,3 +41,23 @@ pub(crate) fn Fn(
 
 	*Guard = Value::Object(Root);
 }
+
+use std::{path::PathBuf, sync::Arc};
+use Common::{
+	Configuration::DTO::{Overrides, Target},
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::{
+		ReadFile::Fn as ReadFile,
+		WriteFileBytes::Fn as WriteFileBytes,
+	},
+	IPC::SkyEvent,
+};
+use serde_json::{Map, Value, json};
+use tauri::Manager;
+use crate::{
+	Environment::Utility,
+	IPC::SkyEmit::LogSkyEmit,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

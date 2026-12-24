@@ -9,11 +9,11 @@
 //!
 //! - Does not resolve or create target documents.
 
-use url::Url;
-
 /// Parses `Text` as a URI, returning the labelled error string on failure.
 pub(in super::super) fn Fn(Text:&str, Label:&str) -> Result<Url, String> {
 	Url::parse(Text).map_err(|Error| {
 		format!("{}: invalid URI '{}': {}", Label, Text, Error)
 	})
 }
+
+use url::Url;

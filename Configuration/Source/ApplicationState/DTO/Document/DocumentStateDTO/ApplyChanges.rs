@@ -1,20 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::ApplyChanges: ApplyChanges
 
-use bbtree::unsync::BBTreeMap;
-use Common::Error::Common as Error_Common;
-use Common::Utility::URLSerializationHelper;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use url::Url;
-use crate::ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL;
-use crate::dev_log;
-use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::Enum as ApplyOutcome;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::Support::ApplyDeltaChanges::Fn as ApplyDeltaChanges;
-
 impl Struct {
 	/// Applies a set of changes to the document, as either a full-text
 	/// replacement or a collection of delta changes.
@@ -93,3 +78,18 @@ impl Struct {
 		Ok(ApplyOutcome::Applied)
 	}
 }
+
+use bbtree::unsync::BBTreeMap;
+use Common::Error::Common as Error_Common;
+use Common::Utility::URLSerializationHelper;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use url::Url;
+use crate::ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL;
+use crate::dev_log;
+use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::Enum as ApplyOutcome;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::Support::ApplyDeltaChanges::Fn as ApplyDeltaChanges;

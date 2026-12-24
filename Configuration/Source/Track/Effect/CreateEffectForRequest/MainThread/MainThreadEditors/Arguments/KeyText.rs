@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadEditors::Arguments::KeyText: handle-ish value reader
 
-use serde_json::Value;
-
 /// Reads a handle-ish value (string, number or `{ external/value/path/id }`)
 /// into its string form.
 pub fn Fn(Value:&Value) -> String {
@@ -28,3 +26,5 @@ pub fn Fn(Value:&Value) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

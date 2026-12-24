@@ -1,33 +1,5 @@
 //! # LibraryMountain::Environment::Transport::SourceControlManagementProvider::OnInputBoxValueChange: fn
 
-use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-	SourceControlManagement,
-	SourceControlManagement::{
-		DTO::{
-			Create,
-			Group,
-			GroupUpdate,
-			InputBox,
-			Provider,
-			QuickDiff,
-			Resource,
-			Update,
-		},
-		Provider::Trait as _,
-	},
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-use super::UpdateInputBoxValue;
-
 /// Updates the provider's stored input-box value and notifies the extension
 /// host that the workbench input box changed.
 ///
@@ -79,3 +51,31 @@ pub(crate) async fn Fn(
 		"value": Value,
 	}))
 }
+
+use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+	SourceControlManagement,
+	SourceControlManagement::{
+		DTO::{
+			Create,
+			Group,
+			GroupUpdate,
+			InputBox,
+			Provider,
+			QuickDiff,
+			Resource,
+			Update,
+		},
+		Provider::Trait as _,
+	},
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
+use super::UpdateInputBoxValue;

@@ -9,8 +9,6 @@
 //!
 //! - Length is measured in bytes.
 
-use super::super::Contract::ServiceConfig;
-
 /// Validates a parameter payload: at most `ServiceConfig::MaxParameterBytes`.
 pub(in super::super) fn Fn(Parameter:&[u8]) -> Result<(), String> {
 	if Parameter.len() > ServiceConfig::MaxParameterBytes::Const {
@@ -19,3 +17,5 @@ pub(in super::super) fn Fn(Parameter:&[u8]) -> Result<(), String> {
 
 	Ok(())
 }
+
+use super::super::Contract::ServiceConfig;

@@ -13,9 +13,6 @@
 //! - Does not implement any command itself; implementors own the transport and
 //!   callers own the id.
 
-use async_trait::async_trait;
-use serde_json::Value;
-
 /// A composition's ability to execute a command id on its UI side.
 ///
 /// Implementors own the transport. Callers own the id.
@@ -38,3 +35,6 @@ pub trait Trait: Send + Sync {
 	/// the reply times out.
 	async fn ExecuteAwait(&self, ID:&str, Args:Value) -> Result<Value, String>;
 }
+
+use async_trait::async_trait;
+use serde_json::Value;

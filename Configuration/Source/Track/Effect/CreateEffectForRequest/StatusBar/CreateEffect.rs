@@ -19,21 +19,6 @@
 //! - Does not validate `text` or optional fields; missing values become empty
 //!   strings, `false` or `None`.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	StatusBar::Provider::Trait,
-};
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
-	MappedEffectType::MappedEffect::Type as MappedEffect,
-};
-use super::Parameters::{EntryFromParameters, IDOf};
-
 /// Builds the effect for a status-bar method, or returns `None` when
 /// `MethodName` is not matched.
 ///
@@ -235,11 +220,6 @@ pub fn Fn<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::*;
-
-	use super::super::Parameters::{EntryFromParameters, IDOf};
 
 	#[test]
 	fn EntryFromParameters_Reads_Object_And_Positional_Shapes() {
@@ -291,4 +271,25 @@ mod Test {
 
 		assert!(IDOf::Fn(&json!({}), &["id"]).is_empty());
 	}
+
+	use serde_json::json;
+
+	use super::*;
+
+	use super::super::Parameters::{EntryFromParameters, IDOf};
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	StatusBar::Provider::Trait,
+};
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::Track::Effect::{
+	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
+	MappedEffectType::MappedEffect::Type as MappedEffect,
+};
+use super::Parameters::{EntryFromParameters, IDOf};

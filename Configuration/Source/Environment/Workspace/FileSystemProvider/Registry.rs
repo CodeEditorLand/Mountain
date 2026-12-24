@@ -67,6 +67,9 @@ pub mod Parameters;
 pub mod State;
 pub mod Types;
 
+#[cfg(test)]
+mod Test;
+
 pub use Types::Registration::Struct as Registration;
 
 pub use Lookup::Registration::Register::Fn as Register;
@@ -96,6 +99,3 @@ pub(crate) use Parameters::NumberValue::Fn as NumberValue;
 pub(crate) use Parameters::RegisterFromParams::Fn as RegisterFromParams;
 pub(crate) use Parameters::TextField::Fn as TextField;
 pub(crate) use Parameters::UnregisterFromParams::Fn as UnregisterFromParams;
-
-#[cfg(test)]
-mod Test;

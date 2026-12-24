@@ -50,10 +50,6 @@ pub mod Support;
 
 pub mod Output;
 
-pub use Support::*;
-
-pub use Output::*;
-
 #[cfg(feature = "DevLog")]
 #[path = "DevLog/Macro/Enabled.rs"]
 #[macro_use]
@@ -63,3 +59,7 @@ pub mod MacroEnabled;
 #[path = "DevLog/Macro/Stub.rs"]
 #[macro_use]
 pub mod MacroStub;
+
+pub use Support::*;
+
+pub use Output::*;

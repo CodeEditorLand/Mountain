@@ -1,8 +1,5 @@
 //! # LibraryMountain::Route::Lookup::Profile_Route: profile to preset mapping
 
-use crate::Route::Record::Struct;
-use crate::Route::Table::Profiles;
-
 /// Maps a build profile name onto its preset; `None` for an unknown profile.
 ///
 /// Consumes the Water-generated `Kind: "Profile"` rows when `Water_Generated`
@@ -24,5 +21,8 @@ pub fn Fn(Profile:&str) -> Option<Struct> {
 
 	Preset::Fn(Name)
 }
+
+use crate::Route::Record::Struct;
+use crate::Route::Table::Profiles;
 
 use super::Preset;

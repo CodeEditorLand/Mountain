@@ -1,13 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::OSProperties::Fn::Fn: returns host properties
 //!
 
-use serde_json::Value;
-
-use super::{
-	ComputeOSProperties::Fn as ComputeOSProperties,
-	OSPropertiesCache::Const as OSPropertiesCache,
-};
-
 /// Returns the cached Electron-shaped OS properties, computing them on first
 /// use.
 ///
@@ -27,3 +20,10 @@ pub async fn Fn() -> Result<Value, String> {
 
 	Ok(Result)
 }
+
+use serde_json::Value;
+
+use super::{
+	ComputeOSProperties::Fn as ComputeOSProperties,
+	OSPropertiesCache::Const as OSPropertiesCache,
+};

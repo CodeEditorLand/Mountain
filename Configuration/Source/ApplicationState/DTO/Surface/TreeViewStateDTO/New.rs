@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::New: New
 
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use Common::TreeView;
-use Common::TreeView::Provider::Trait as _;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxViewIdentifierLength::Const as MaxViewIdentifierLength;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength;
-
 impl Struct {
 	/// Creates a new `Struct` with validation.
 	///
@@ -67,3 +59,11 @@ impl Struct {
 		})
 	}
 }
+
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use Common::TreeView;
+use Common::TreeView::Provider::Trait as _;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxViewIdentifierLength::Const as MaxViewIdentifierLength;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength;

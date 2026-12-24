@@ -23,13 +23,6 @@
 //!
 //! - Does not report trait or emit failures to the caller: always returns `Ok`.
 //! - Does not validate the HTML or check that the handle exists.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Common::{Webview, Webview::Provider::Trait as _};
-use Vine::Generated::{Empty, SetWebviewHtmlRequest};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Sets the HTML content of the webview panel identified by `Request.handle`.
 pub async fn Fn(
@@ -67,3 +60,11 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Common::{Webview, Webview::Provider::Trait as _};
+use Vine::Generated::{Empty, SetWebviewHtmlRequest};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

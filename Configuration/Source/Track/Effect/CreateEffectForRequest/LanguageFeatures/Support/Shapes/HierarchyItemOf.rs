@@ -11,8 +11,6 @@
 //!
 //! - Copies only the known hierarchy keys; other fields are dropped.
 
-use serde_json::Value;
-
 /// Builds the hierarchy item DTO from either the positional
 /// `[handle, sessionId, itemId, token]` / `[handle, item]` shape or a named
 /// object, preserving the provider handle and any `uri` for lookup.
@@ -77,3 +75,5 @@ pub fn Fn(Parameters:&Value) -> Value {
 
 	Value::Object(Item)
 }
+
+use serde_json::Value;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Creates the factory over `runtime`.
@@ -9,3 +7,5 @@ impl Struct {
 		Self { runtime }
 	}
 }
+
+use super::*;

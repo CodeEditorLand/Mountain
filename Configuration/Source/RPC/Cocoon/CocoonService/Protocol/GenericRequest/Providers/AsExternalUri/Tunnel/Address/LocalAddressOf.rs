@@ -1,8 +1,5 @@
 //! # Providers::AsExternalUri::Tunnel::LocalAddressOf: tunnel local-address reader
 
-use serde_json::Value;
-use url::Url;
-
 /// Resolves a tunnel's local address from an object or a URL/`host:port`
 /// string.
 pub fn Fn(Tunnel:&Value) -> Option<(String, u16)> {
@@ -32,3 +29,6 @@ pub fn Fn(Tunnel:&Value) -> Option<(String, u16)> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;
+use url::Url;

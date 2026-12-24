@@ -1,5 +1,18 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::State::SettingsFileCache: leaf
 
+/// Returns the process-wide settings parse cache.
+///
+/// `bbtree::unsync::BBTreeMap` accepts only inline keys and panics on heap
+/// keys (`PathBuf`), so the map lives behind a `std::sync::Mutex` (the same
+/// class fixed in Grove/Cache/Air). The lock is never held across an `.await`.
+pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<PathBuf, CachedSettingsValue>>
+{
+	static Cache:OnceLock<Mutex<BBTreeMap<PathBuf, CachedSettingsValue>>> =
+		OnceLock::new();
+
+	Cache.get_or_init(|| Mutex::new(BBTreeMap::new()))
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -23,15 +36,3 @@ use crate::{
 };
 
 use super::CachedSettingsValue::Struct as CachedSettingsValue;
-/// Returns the process-wide settings parse cache.
-///
-/// `bbtree::unsync::BBTreeMap` accepts only inline keys and panics on heap
-/// keys (`PathBuf`), so the map lives behind a `std::sync::Mutex` (the same
-/// class fixed in Grove/Cache/Air). The lock is never held across an `.await`.
-pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<PathBuf, CachedSettingsValue>>
-{
-	static Cache:OnceLock<Mutex<BBTreeMap<PathBuf, CachedSettingsValue>>> =
-		OnceLock::new();
-
-	Cache.get_or_init(|| Mutex::new(BBTreeMap::new()))
-}

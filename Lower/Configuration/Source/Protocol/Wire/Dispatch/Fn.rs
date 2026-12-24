@@ -1,12 +1,5 @@
 //! # Protocol::Wire::Dispatch::Fn: the channels the dispatch table arms name.
 
-use std::{collections::BTreeMap, path::Path};
-use bbtree::unsync::BBTreeSet;
-use super::Source::Const as SOURCE;
-use super::Vocabulary::Const as VOCABULARY;
-use super::Collector::Struct::Struct as Collector;
-use super::Read::VocabularyAt::Fn as VocabularyAt;
-
 /// The channels the dispatch table arms name.
 ///
 /// # Errors
@@ -33,3 +26,10 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 		false => Ok(Found.Names),
 	}
 }
+
+use std::{collections::BTreeMap, path::Path};
+use bbtree::unsync::BBTreeSet;
+use super::Source::Const as SOURCE;
+use super::Vocabulary::Const as VOCABULARY;
+use super::Collector::Struct::Struct as Collector;
+use super::Read::VocabularyAt::Fn as VocabularyAt;

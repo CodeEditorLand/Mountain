@@ -16,13 +16,6 @@
 //! - Only movement of HEAD is reported; the handler does not report which
 //!   commits arrived.
 
-use serde_json::{Value, json};
-
-use crate::IPC::WindServiceHandlers::{
-	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
-	Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-};
-
 /// Pulls `--ff-only` in `<repoPath>` and reports whether HEAD moved.
 ///
 /// # Errors
@@ -73,3 +66,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(json!(Before.trim() != After.trim()))
 }
+
+use serde_json::{Value, json};
+
+use crate::IPC::WindServiceHandlers::{
+	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
+	Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+};

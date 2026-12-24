@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Language::LocalizationProvider::ReadExtensionBundle: fn
 
-use Common::{
-	Environment::Values::Trait as _,
-	Error::Common as Error_Common,
-	ExtensionManagement::Trait as _,
-	Localization,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use url::Url;
-use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
-use super::ExtensionLocation;
-
 /// Reads the `l10n` bundle file for `ExtensionID` in `Locale`, preferring the
 /// locale-specific file and falling back to the default bundle.
 pub(crate) async fn Fn(
@@ -81,3 +68,16 @@ pub(crate) async fn Fn(
 
 	Ok(None)
 }
+
+use Common::{
+	Environment::Values::Trait as _,
+	Error::Common as Error_Common,
+	ExtensionManagement::Trait as _,
+	Localization,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use url::Url;
+use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
+use super::ExtensionLocation;

@@ -1,23 +1,5 @@
 //! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::TelemetryLevelOf: fn
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-	sync::OnceLock,
-};
-use Common::{
-	Environment::Values::DTO::LogLevel::Enum as LogLevel,
-	Environment::Values::DTO::UiKind::Enum as UiKind,
-	Error::Common as Error_Common,
-};
-use async_trait::async_trait;
-use serde_json::Value;
-use tauri::Manager;
-use url::Url;
-use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::Environment::Terminal;
-use super::super::Lookup::ConfigurationLookupSync;
-
 /// Projects the configured telemetry setting into the vanilla
 /// `TelemetryLevel` enum (0 none, 1 crash, 2 error, 3 usage/all).
 pub fn Fn(Environment:&MountainEnvironment) -> u64 {
@@ -45,3 +27,21 @@ pub fn Fn(Environment:&MountainEnvironment) -> u64 {
 
 	0
 }
+
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+	sync::OnceLock,
+};
+use Common::{
+	Environment::Values::DTO::LogLevel::Enum as LogLevel,
+	Environment::Values::DTO::UiKind::Enum as UiKind,
+	Error::Common as Error_Common,
+};
+use async_trait::async_trait;
+use serde_json::Value;
+use tauri::Manager;
+use url::Url;
+use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::Environment::Terminal;
+use super::super::Lookup::ConfigurationLookupSync;

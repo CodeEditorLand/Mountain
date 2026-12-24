@@ -1,5 +1,3 @@
-use super::super::{Contract::ServiceConfig, Protocol::ValidateParameter};
-
 #[test]
 fn Parameter_Validation_Rejects_Over_Four_Megabytes() {
 	assert!(
@@ -15,3 +13,5 @@ fn Parameter_Validation_Rejects_Over_Four_Megabytes() {
 		.is_err()
 	);
 }
+
+use super::super::{Contract::ServiceConfig, Protocol::ValidateParameter};

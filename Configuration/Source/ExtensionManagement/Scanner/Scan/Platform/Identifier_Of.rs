@@ -1,5 +1,23 @@
 //! # LibraryMountain::ExtensionManagement::Scanner::Scan::Platform::Identifier_Of: Identifier_Of
 
+/// The canonical identifier string for one scanned description:
+/// `identifier.value` when present, else `publisher.name`, else `name`.
+pub(in crate::ExtensionManagement::Scanner) fn Fn(Description:&ExtensionDescriptionStateDTO) -> String {
+	Description
+		.Identifier
+		.get("value")
+		.and_then(Value::as_str)
+		.filter(|Each| !Each.is_empty())
+		.map(str::to_string)
+		.unwrap_or_else(|| {
+			if Description.Publisher.is_empty() {
+				Description.Name.clone()
+			} else {
+				format!("{}.{}", Description.Publisher, Description.Name)
+			}
+		})
+}
+
 use std::{cmp::Ordering, path::PathBuf, sync::Arc};
 
 use Common::{
@@ -25,21 +43,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// The canonical identifier string for one scanned description:
-/// `identifier.value` when present, else `publisher.name`, else `name`.
-pub(in crate::ExtensionManagement::Scanner) fn Fn(Description:&ExtensionDescriptionStateDTO) -> String {
-	Description
-		.Identifier
-		.get("value")
-		.and_then(Value::as_str)
-		.filter(|Each| !Each.is_empty())
-		.map(str::to_string)
-		.unwrap_or_else(|| {
-			if Description.Publisher.is_empty() {
-				Description.Name.clone()
-			} else {
-				format!("{}.{}", Description.Publisher, Description.Name)
-			}
-		})
-}

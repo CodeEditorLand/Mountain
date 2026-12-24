@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::Uri::UriOpenerExtensionIDOf: opener extension id reader
 
-use serde_json::Value;
-
 /// Reads an extension identifier (`"id"` or `{ "value": "id" }`) as text.
 pub(crate) fn Fn(Value_:&Value) -> String {
 	match Value_ {
@@ -19,3 +17,5 @@ pub(crate) fn Fn(Value_:&Value) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

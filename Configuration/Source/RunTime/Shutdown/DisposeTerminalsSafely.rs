@@ -15,17 +15,6 @@
 //!   discarded (`let _`), so a failed scan looks like zero terminals.
 //! - Does not retry a failed disposal.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	Terminal,
-	Terminal::Provider::Trait as _,
-};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 impl ApplicationRunTime {
 	/// Disposes every active terminal, collecting per-terminal errors.
 	///
@@ -93,3 +82,14 @@ impl ApplicationRunTime {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	Terminal,
+	Terminal::Provider::Trait as _,
+};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

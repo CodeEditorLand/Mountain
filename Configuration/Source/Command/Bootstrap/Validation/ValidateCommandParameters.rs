@@ -14,8 +14,6 @@
 //! - Unknown/proxied commands have no local parameter contract and are
 //!   accepted.
 
-use serde_json::Value;
-
 /// Validates the argument shape of a native command before its handler runs.
 ///
 /// `CommandProvider::ExecuteCommand` calls this for every `Native` handler and
@@ -135,3 +133,5 @@ pub(crate) fn Fn(
 		_ => Ok(()),
 	}
 }
+
+use serde_json::Value;

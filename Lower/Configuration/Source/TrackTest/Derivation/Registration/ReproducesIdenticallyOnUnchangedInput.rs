@@ -1,8 +1,5 @@
 //! # TrackTest::Derivation::Registration::ReproducesIdenticallyOnUnchangedInput: Asserts two emissions produce the same text and input list.
 
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-use crate::Track::Pipeline::Emit;
-
 /// Asserts two emissions produce the same text and input list, and the input
 /// list includes every declared source.
 #[test]
@@ -47,3 +44,6 @@ fn Fn() {
 		);
 	}
 }
+
+use crate::TrackTest::Support::Model::Root::Fn as Root;
+use crate::Track::Pipeline::Emit;

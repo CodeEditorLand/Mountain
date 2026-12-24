@@ -1,21 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::DiagnosticProvider::DiagnosticEntryOf: fn
 
-use std::collections::{HashMap, HashSet};
-use Common::{
-	Diagnostic,
-	Diagnostic::{DTO::DiagnosticCollection, Manager::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO,
-	IPC::SkyEmit::LogSkyEmit,
-	dev_log,
-};
-
 /// Extracts `(uri, markers, isTruncated)` from one entry in either the vanilla
 /// `[uri, markers, isTruncated]` shape or the `{ uri, markers }` object shape.
 /// Returns `None` for a malformed entry or a non-array `markers` value.
@@ -96,3 +80,19 @@ pub(crate) fn Fn(
 
 	Some((URIValue, MarkersOption, Truncated))
 }
+
+use std::collections::{HashMap, HashSet};
+use Common::{
+	Diagnostic,
+	Diagnostic::{DTO::DiagnosticCollection, Manager::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO,
+	IPC::SkyEmit::LogSkyEmit,
+	dev_log,
+};

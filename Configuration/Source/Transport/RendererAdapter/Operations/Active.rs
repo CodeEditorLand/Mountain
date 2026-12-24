@@ -9,11 +9,11 @@
 //!
 //! - Clones the `Arc`; returns `None` before any `Install::Fn` or `Bind::Fn`.
 
-use std::sync::Arc;
-
-use super::super::Contract::{PortSlot, RendererTransport};
-
 /// The active renderer transport, when one is installed.
 pub fn Fn() -> Option<Arc<dyn RendererTransport::Trait>> {
 	PortSlot::Fn().read().clone()
 }
+
+use std::sync::Arc;
+
+use super::super::Contract::{PortSlot, RendererTransport};

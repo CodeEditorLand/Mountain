@@ -18,8 +18,6 @@
 //!   HTTP variables.
 //! - A missing or non-string argument yields `"DIRECT"`.
 
-use serde_json::{Value, json};
-
 /// Resolves the proxy for argument 0 from the process environment.
 ///
 /// Always returns `Ok` with a PAC string or `"DIRECT"`.
@@ -57,3 +55,5 @@ pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		_ => Ok(json!("DIRECT")),
 	}
 }
+
+use serde_json::{Value, json};

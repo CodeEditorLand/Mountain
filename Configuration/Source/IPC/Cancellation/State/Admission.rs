@@ -9,13 +9,6 @@
 //!
 //! - Plain data: `None` fields mean nothing was registered.
 
-use std::sync::{
-	Arc,
-	atomic::AtomicBool,
-};
-
-use super::Registry;
-
 /// What the gate decided for one invoke.
 pub struct Struct {
 	/// The id that arrived on the wire, normalised (blank ids become `None`).
@@ -36,3 +29,10 @@ pub struct Struct {
 	/// the caller must not dispatch.
 	pub Refused:bool,
 }
+
+use std::sync::{
+	Arc,
+	atomic::AtomicBool,
+};
+
+use super::Registry;

@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::Internal::ExtensionScanner::LoadFromCache::CachedEntry: CachedEntry
 
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::time::Duration;
-use Common::Error::Common as Error_Common;
-use serde::Deserialize;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
-use crate::dev_log;
-
 /// One entry in the pre-baked cache file.
 #[derive(Debug, Deserialize)]
 pub(crate) struct Struct {
@@ -26,3 +17,12 @@ pub(crate) struct Struct {
 	/// Raw `package.json` manifest value.
 	pub(crate) manifest:Value,
 }
+
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::time::Duration;
+use Common::Error::Common as Error_Common;
+use serde::Deserialize;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
+use crate::dev_log;

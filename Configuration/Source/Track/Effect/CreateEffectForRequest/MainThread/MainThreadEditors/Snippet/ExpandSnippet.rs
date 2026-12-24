@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadEditors::Snippet::ExpandSnippet: snippet text expansion
 
-use super::super::SnippetContext;
-
 /// Expands a snippet string into plain text. Placeholders become their
 /// default text, choices their first option, known variables their value and
 /// unknown braced variables empty text. Escaped characters are emitted
@@ -91,3 +89,5 @@ pub fn Fn(Snippet:&str, Context:&SnippetContext::Struct) -> String {
 
 	Out
 }
+
+use super::super::SnippetContext;

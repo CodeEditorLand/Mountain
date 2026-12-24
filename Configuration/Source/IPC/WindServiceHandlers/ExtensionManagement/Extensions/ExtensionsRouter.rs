@@ -138,24 +138,6 @@ pub mod Envelope;
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::{
-		Envelope::Copy_Directory::Fn as Copy_Directory,
-		Envelope::Local_Envelope::Fn as Local_Envelope,
-		Envelope::Overlay_Metadata::Fn as Overlay_Metadata,
-		Envelope::Install_From_Gallery::Fn as Install_From_Gallery,
-		Identity::IDs_From_Args::Fn as IDs_From_Args,
-		Identity::Id_From_Value::Fn as Id_From_Value,
-		Identity::Version_From_Args::Fn as Version_From_Args,
-		Identity::Scope_Is_Workspace::Fn as Scope_Is_Workspace,
-		Query::Sort_Order_Text::Fn as Sort_Order_Text,
-		Query::Looks_Like_Platform::Fn as Looks_Like_Platform,
-		Query::Extract_Category::Fn as Extract_Category,
-		Query::Search_Arguments::Fn as Search_Arguments,
-		Query::Platform_Target::Fn as Platform_Target,
-		Routing::route::Fn as route,
-	};
 
 	/// A `category:` term moves out of the free-text query.
 	#[test]
@@ -215,4 +197,23 @@ mod Test {
 			]
 		);
 	}
+
+	use serde_json::json;
+
+	use super::{
+		Envelope::Copy_Directory::Fn as Copy_Directory,
+		Envelope::Local_Envelope::Fn as Local_Envelope,
+		Envelope::Overlay_Metadata::Fn as Overlay_Metadata,
+		Envelope::Install_From_Gallery::Fn as Install_From_Gallery,
+		Identity::IDs_From_Args::Fn as IDs_From_Args,
+		Identity::Id_From_Value::Fn as Id_From_Value,
+		Identity::Version_From_Args::Fn as Version_From_Args,
+		Identity::Scope_Is_Workspace::Fn as Scope_Is_Workspace,
+		Query::Sort_Order_Text::Fn as Sort_Order_Text,
+		Query::Looks_Like_Platform::Fn as Looks_Like_Platform,
+		Query::Extract_Category::Fn as Extract_Category,
+		Query::Search_Arguments::Fn as Search_Arguments,
+		Query::Platform_Target::Fn as Platform_Target,
+		Routing::route::Fn as route,
+	};
 }

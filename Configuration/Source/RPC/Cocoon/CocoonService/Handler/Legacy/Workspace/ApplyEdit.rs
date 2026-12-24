@@ -26,12 +26,6 @@
 //!
 //! - Does not guarantee the edits were applied: it only emits the event.
 //! - Does not reject an empty edit list: zero edits are emitted as `edits: []`.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{ApplyEditRequest, ApplyEditResponse};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits `sky://editor/applyEdits` for the requested document edits.
 ///
@@ -85,3 +79,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{ApplyEditRequest, ApplyEditResponse};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

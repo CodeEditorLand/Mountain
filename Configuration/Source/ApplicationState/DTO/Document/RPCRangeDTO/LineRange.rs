@@ -1,8 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::LineRange: LineRange
 
-use serde::Deserialize;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct;
-
 impl Struct {
 	/// Creates a range covering part of a single line.
 	///
@@ -20,3 +17,6 @@ impl Struct {
 		Self::New(LineNumber, StartColumn, LineNumber, EndColumn)
 	}
 }
+
+use serde::Deserialize;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct;

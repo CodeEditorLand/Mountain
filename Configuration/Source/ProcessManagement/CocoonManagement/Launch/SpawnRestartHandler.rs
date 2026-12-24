@@ -29,10 +29,6 @@
 //! - Does not guarantee a restart succeeds; failure is logged and the channel
 //!   remains open for later requests.
 
-use std::sync::Arc;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Installs the restart sender in `CocoonState` and starts the restart thread.
 pub(crate) async fn Fn(
 	ApplicationHandle:&tauri::AppHandle,
@@ -178,3 +174,7 @@ pub(crate) async fn Fn(
 		Ok(_) => {},
 	}
 }
+
+use std::sync::Arc;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

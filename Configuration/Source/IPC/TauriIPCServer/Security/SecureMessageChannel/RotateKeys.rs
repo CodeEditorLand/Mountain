@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Replaces both keys with a freshly generated pair.
@@ -11,3 +9,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

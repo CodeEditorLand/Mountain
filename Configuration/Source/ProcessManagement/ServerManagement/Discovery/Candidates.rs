@@ -9,17 +9,6 @@
 //!
 //! - Returns candidates without checking existence.
 
-use std::path::PathBuf;
-
-use tauri::{
-	AppHandle,
-	Manager,
-	Wry,
-	path::{BaseDirectory, PathResolver},
-};
-
-use super::ServerServeProbe;
-
 /// Candidate `serve.js` paths in probe order (resource, exe-relative, cwd).
 pub fn Fn(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 	let mut Candidates:Vec<PathBuf> = Vec::new();
@@ -92,3 +81,14 @@ pub fn Fn(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 
 	Candidates
 }
+
+use std::path::PathBuf;
+
+use tauri::{
+	AppHandle,
+	Manager,
+	Wry,
+	path::{BaseDirectory, PathResolver},
+};
+
+use super::ServerServeProbe;

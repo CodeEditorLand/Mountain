@@ -19,11 +19,6 @@
 //!   support.
 //! - An unset or empty `Trace` disables every tag.
 
-use std::sync::OnceLock;
-
-
-use Common::Probe::Diagnostics;
-
 
 
 
@@ -62,3 +57,8 @@ pub mod ShortModeMutedTags;
 
 #[path = "IsEnabled/EnabledTags.rs"]
 pub mod EnabledTags;
+
+use std::sync::OnceLock;
+
+
+use Common::Probe::Diagnostics;

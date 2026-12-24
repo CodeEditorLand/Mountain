@@ -1,7 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Authentication::Secrets::WriteSecret: keyring secret writer
 
-use Common::Secret::Provider::Trait as _;
-
 /// Writes one secret to the host keyring. The value is never logged.
 pub(in super::super) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -19,3 +17,5 @@ pub(in super::super) async fn Fn(
 		.await
 		.map_err(|Error| Error.to_string())
 }
+
+use Common::Secret::Provider::Trait as _;

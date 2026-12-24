@@ -14,15 +14,6 @@
 //! - Does not spawn a terminal itself; it delegates to `TerminalCreate`.
 //! - Does not repair or retry a missing id; it surfaces an error instead.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Native::Terminal::Session::TerminalCreate::Fn as TerminalCreate,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Creates a terminal and returns only its positive integer id.
 ///
 /// # Errors
@@ -67,3 +58,12 @@ pub async fn Fn(
 		Err(Error) => Err(Error),
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Native::Terminal::Session::TerminalCreate::Fn as TerminalCreate,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

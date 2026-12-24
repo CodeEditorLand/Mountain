@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Invokes every listener registered for the message's channel; listener
@@ -50,3 +48,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

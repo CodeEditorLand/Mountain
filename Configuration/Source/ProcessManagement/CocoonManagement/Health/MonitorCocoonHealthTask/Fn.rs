@@ -12,17 +12,6 @@
 //! - Does not restart the process itself; the check sends a backoff duration on
 //!   `RestartTx` when present.
 
-use std::{sync::Arc, time::Duration};
-
-use tokio::sync::Mutex;
-
-use crate::ProcessManagement::CocoonManagement::{
-	Contract::HealthCheckIntervalSeconds,
-	State::CocoonProcessState::Struct as CocoonProcessState,
-};
-
-use super::CheckOnce;
-
 /// Monitors the Cocoon child until it exits or the handle is absent, recording
 /// crashes and scheduling restarts.
 pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
@@ -37,3 +26,14 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 		}
 	}
 }
+
+use std::{sync::Arc, time::Duration};
+
+use tokio::sync::Mutex;
+
+use crate::ProcessManagement::CocoonManagement::{
+	Contract::HealthCheckIntervalSeconds,
+	State::CocoonProcessState::Struct as CocoonProcessState,
+};
+
+use super::CheckOnce;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Returns the number of queued messages.
@@ -13,3 +11,5 @@ impl Struct {
 		Ok(guard.len())
 	}
 }
+
+use super::*;

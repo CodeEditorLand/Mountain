@@ -1,17 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::URLService::Route::Fn: Route
 //!
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use super::super::URLHandler::Create_URI::Fn as Create_URI;
-
-use crate::{
-	IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Dispatches one `url:*` command, or `None` when unknown.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
@@ -38,3 +27,14 @@ pub async fn Fn(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use super::super::URLHandler::Create_URI::Fn as Create_URI;
+
+use crate::{
+	IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

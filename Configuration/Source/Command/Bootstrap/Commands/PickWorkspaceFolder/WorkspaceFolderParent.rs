@@ -9,8 +9,6 @@
 //!
 //! - Uses URI path segments only; does not normalise percent escapes.
 
-use url::Url;
-
 /// Returns the parent path of a folder URI for the quick-pick description.
 pub(in crate::Command::Bootstrap) fn Fn(
 	URI:&Url,
@@ -21,3 +19,5 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 	if Parent.is_empty() { None } else { Some(Parent.to_string()) }
 }
+
+use url::Url;

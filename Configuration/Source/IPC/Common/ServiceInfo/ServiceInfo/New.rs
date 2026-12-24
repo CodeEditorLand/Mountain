@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Build a service in `Starting` state with empty counters and no endpoint.
@@ -25,3 +23,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

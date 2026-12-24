@@ -5,8 +5,6 @@
 //! - `MUST` prove a registered service is returned by `lookup` with its name,
 //!   port and health-check path preserved.
 
-use super::super::Struct as ServiceRegistry;
-
 /// Proves a registered service round-trips through lookup.
 #[test]
 fn Fn() {
@@ -26,3 +24,5 @@ fn Fn() {
 
 	assert_eq!(service.HealthCheckPath, Some("/health".to_string()));
 }
+
+use super::super::Struct as ServiceRegistry;

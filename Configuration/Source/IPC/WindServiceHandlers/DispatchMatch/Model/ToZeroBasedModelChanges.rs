@@ -1,6 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::ToZeroBasedModelChanges: convert 1-based changes to 0-based
 //!
-use serde_json::{Value, json};
 
 /// Converts 1-based Monaco changes into the 0-based shape
 /// `DocumentStateDTO::ApplyChanges` expects.
@@ -36,3 +35,5 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(Changes:&[Value]) -
 			.collect(),
 	)
 }
+
+use serde_json::{Value, json};

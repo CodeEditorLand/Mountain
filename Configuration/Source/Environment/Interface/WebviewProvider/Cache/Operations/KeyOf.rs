@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Operations::KeyOf: leaf
 
+/// Builds the cache key for one `(extension, view type)` pair.
+pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str) -> String {
+	format!("{}\u{1f}{}", ExtensionIdentifier, ViewType)
+}
+
 use std::{
 	collections::HashMap,
 	sync::{Mutex, OnceLock},
@@ -13,7 +18,3 @@ use self::Fn as KeyOf;
 use super::Get::Fn as Get;
 use super::Put::Fn as Put;
 use super::Clear::Fn as Clear;
-/// Builds the cache key for one `(extension, view type)` pair.
-pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str) -> String {
-	format!("{}\u{1f}{}", ExtensionIdentifier, ViewType)
-}

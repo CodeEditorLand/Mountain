@@ -1,6 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::LoggerMessage: join logger message arguments
 //!
-use serde_json::Value;
 
 /// Joins `logger:*` message arguments into one string: the first argument is
 /// the logger id, the rest are the message parts; a single string argument is
@@ -28,3 +27,5 @@ pub(super) fn Fn(Arguments:&[Value]) -> String {
 			.unwrap_or_default()
 	}
 }
+
+use serde_json::Value;

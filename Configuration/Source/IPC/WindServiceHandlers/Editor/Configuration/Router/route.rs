@@ -1,30 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Configuration::Router::route::Fn: route
 //!
 
-use std::sync::Arc;
-
-use Common::{
-	Configuration,
-	Configuration::{
-		DTO::{Overrides, Overrides::Struct},
-		Inspector::Trait as _,
-	},
-	Environment::Requires::Trait as _,
-};
-
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Editor::Configuration::{
-		EnvironmentGet::Fn as EnvironmentGet,
-		Get::Fn as ConfigurationGet,
-		Update::Fn as ConfigurationUpdate,
-		Workbench::Fn as WorkbenchConfiguration,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes configuration, environment, and workbench-configuration commands.
 ///
 /// Returns `Some(result)` for handled commands, `None` otherwise.
@@ -146,3 +122,27 @@ pub(crate) async fn Fn(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Configuration,
+	Configuration::{
+		DTO::{Overrides, Overrides::Struct},
+		Inspector::Trait as _,
+	},
+	Environment::Requires::Trait as _,
+};
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Editor::Configuration::{
+		EnvironmentGet::Fn as EnvironmentGet,
+		Get::Fn as ConfigurationGet,
+		Update::Fn as ConfigurationUpdate,
+		Workbench::Fn as WorkbenchConfiguration,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

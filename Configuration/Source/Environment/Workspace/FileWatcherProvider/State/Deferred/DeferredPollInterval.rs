@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Deferred::DeferredPollInterval: leaf
 
+/// Interval at which a deferred registration re-checks whether its root path
+/// exists.
+pub(crate) const Const:Duration = Duration::from_millis(500);
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -20,6 +24,3 @@ use serde_json::json;
 use tokio::sync::mpsc as TokioMPSC;
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
-/// Interval at which a deferred registration re-checks whether its root path
-/// exists.
-pub(crate) const Const:Duration = Duration::from_millis(500);

@@ -16,13 +16,6 @@
 //! - A PID is consumed on cancel, so a second cancel for the same id is a
 //!   no-op.
 
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::SourceControl::Git::Shared::TakePID::Fn as TakePID,
-	dev_log,
-};
-
 /// Cancels the git operation named by `<Arguments>[0]`.
 ///
 /// # Errors
@@ -61,3 +54,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Git:HandleCancel"))
 }
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::SourceControl::Git::Shared::TakePID::Fn as TakePID,
+	dev_log,
+};

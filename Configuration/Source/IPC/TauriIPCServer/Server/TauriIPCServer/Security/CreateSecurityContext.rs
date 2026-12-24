@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Builds the loopback security context used for permission checks: the
@@ -25,3 +23,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

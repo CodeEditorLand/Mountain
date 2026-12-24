@@ -1,7 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Webview::Payload::RevealPayload: reveal payload
 
-use serde_json::{Value, json};
-
 /// Builds the `sky://webview/reveal` payload shared by `$reveal`, `reveal` and
 /// `$show`.
 pub fn Fn(Handle:Value, PreserveFocus:bool, ViewColumn:Value) -> Value {
@@ -11,3 +9,5 @@ pub fn Fn(Handle:Value, PreserveFocus:bool, ViewColumn:Value) -> Value {
 		"viewColumn": ViewColumn,
 	})
 }
+
+use serde_json::{Value, json};

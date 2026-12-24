@@ -6,8 +6,6 @@
 //! - `Peek`, `Advance`, `ParseOr`, `ParseAnd`, `ParseUnary`, `ParsePrimary`,
 //!   `ParseOperand`, `ParseNumber`: single-method impls in child modules.
 
-use super::super::Contract::Token::Enum as Token;
-
 /// Recursive-descent parser over a tokenized when clause.
 pub(super) struct Struct {
 	/// Token stream.
@@ -33,3 +31,5 @@ pub mod ParsePrimary;
 pub mod ParseUnary;
 #[path = "Parser/Peek.rs"]
 pub mod Peek;
+
+use super::super::Contract::Token::Enum as Token;

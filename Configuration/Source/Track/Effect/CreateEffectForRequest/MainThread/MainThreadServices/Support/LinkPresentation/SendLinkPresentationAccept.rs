@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::LinkPresentation::SendLinkPresentationAccept: accept presentation notification
 
-use serde_json::{Value, json};
-
 /// Sends `ExtHostDataChannels$acceptLinkPresentation` for one watcher.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -20,3 +18,5 @@ pub(crate) async fn Fn(
 	.await
 	.map_err(|Error| format!("{:?}", Error))
 }
+
+use serde_json::{Value, json};

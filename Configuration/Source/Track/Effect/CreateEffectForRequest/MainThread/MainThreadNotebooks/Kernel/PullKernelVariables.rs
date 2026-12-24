@@ -1,16 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Kernel::PullKernelVariables: kernel variable pull
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
-use super::super::super::super::Utilities::{
-	HandleValue::Fn as HandleValue,
-	ReverseRequest::Fn as ReverseRequest,
-};
-
 /// Pulls notebook variables for one kernel through
 /// `ExtHostNotebookKernels$provideVariables`; each variable arrives back
 /// through `receiveVariable` and is appended to
@@ -56,3 +45,14 @@ pub(in super::super) async fn Fn(
 		.and_then(|Stored| Stored.as_array().cloned())
 		.unwrap_or_default()
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
+use super::super::super::super::Utilities::{
+	HandleValue::Fn as HandleValue,
+	ReverseRequest::Fn as ReverseRequest,
+};

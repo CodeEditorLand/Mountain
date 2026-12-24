@@ -1,24 +1,5 @@
 //! # LibraryMountain::Test::RouteSmoke::Support::Rest_File: shared test helper
 
-use std::{
-	io::{BufRead, BufReader},
-	process::{Child, Command, Stdio},
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
-use LibraryMountain::{
-	ProcessManagement::ServerManagement,
-	Route::{
-		self,
-		Dimension::{ExtensionHost, Shell, Transport, Workbench},
-		Lookup::Preset,
-		Resolution::{self, From_Pairs, Validate},
-		Url::{self, Initial_URL, Initial_URL_With},
-	},
-};
-use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
-use crate::Support::Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths;
-
 /// Finds a file under Rest's compiled tree (`Rest/Target/Microsoft/VSCode`).
 pub fn Fn(Relative:&str) -> Option<std::path::PathBuf> {
 	let mut Roots:Vec<std::path::PathBuf> = Vec::new();
@@ -39,3 +20,22 @@ pub fn Fn(Relative:&str) -> Option<std::path::PathBuf> {
 
 	Roots.into_iter().map(|Root| Root.join(Relative)).find(|Path| Path.exists())
 }
+
+use std::{
+	io::{BufRead, BufReader},
+	process::{Child, Command, Stdio},
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
+use LibraryMountain::{
+	ProcessManagement::ServerManagement,
+	Route::{
+		self,
+		Dimension::{ExtensionHost, Shell, Transport, Workbench},
+		Lookup::Preset,
+		Resolution::{self, From_Pairs, Validate},
+		Url::{self, Initial_URL, Initial_URL_With},
+	},
+};
+use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
+use crate::Support::Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths;

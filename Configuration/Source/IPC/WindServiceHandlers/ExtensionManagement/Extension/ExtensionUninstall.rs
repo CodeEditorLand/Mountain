@@ -23,18 +23,6 @@
 //!   directory is deleted.
 //! - Emit failures are logged and do not fail the uninstall.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
-
-use crate::{
-	ExtensionManagement::VSIXInstaller,
-	IPC::WindServiceHandlers::ExtensionManagement::Extension::NotifyCocoonDeltaExtensions::Fn::Fn as NotifyCocoonDeltaExtensions,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Uninstalls the extension named by `Args[0]` and answers `true`.
 ///
 /// # Errors
@@ -186,3 +174,15 @@ pub async fn Fn(
 
 	Ok(Value::Bool(true))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter};
+
+use crate::{
+	ExtensionManagement::VSIXInstaller,
+	IPC::WindServiceHandlers::ExtensionManagement::Extension::NotifyCocoonDeltaExtensions::Fn::Fn as NotifyCocoonDeltaExtensions,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

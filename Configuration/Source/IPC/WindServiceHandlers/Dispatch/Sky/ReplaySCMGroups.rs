@@ -1,12 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Sky::ReplaySCMGroups: emit retained SCM resource groups
 //!
 
-use std::collections::HashMap;
-
-use bbtree::BBTreeMap;
-use serde_json::Value;
-use Common::SourceControlManagement::DTO::Group;
-
 /// Emit `sky://scm/registerGroup` for every retained group.
 ///
 /// `Emit` is the sink, `(event, payload) -> accepted`; `Fn::Fn` passes the
@@ -57,3 +51,9 @@ where
 
 	Count
 }
+
+use std::collections::HashMap;
+
+use bbtree::BBTreeMap;
+use serde_json::Value;
+use Common::SourceControlManagement::DTO::Group;

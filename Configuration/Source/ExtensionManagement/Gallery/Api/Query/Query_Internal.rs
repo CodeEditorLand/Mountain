@@ -1,25 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Api::Query::Query_Internal: Query_Internal
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
-use crate::ExtensionManagement::Gallery::Platform::Target::Preferred_Platform;
-use crate::ExtensionManagement::Gallery::Transport::Client;
-use crate::ExtensionManagement::Gallery::Transport::Select_Compatible_Body;
-use crate::ExtensionManagement::Gallery::Version::Shape::Detail_Extension;
-use crate::ExtensionManagement::Gallery::Version::Shape::Select_Download;
-
 /// Shared identifier query; `Include_All_Versions` controls whether each row
 /// lists the registry's full `allVersions` map or only the primary version.
 pub(in crate::ExtensionManagement::Gallery) async fn Fn(
@@ -151,3 +131,23 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Ok(Out)
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Options::Query_Options;
+use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
+use crate::ExtensionManagement::Gallery::Platform::Target::Preferred_Platform;
+use crate::ExtensionManagement::Gallery::Transport::Client;
+use crate::ExtensionManagement::Gallery::Transport::Select_Compatible_Body;
+use crate::ExtensionManagement::Gallery::Version::Shape::Detail_Extension;
+use crate::ExtensionManagement::Gallery::Version::Shape::Select_Download;

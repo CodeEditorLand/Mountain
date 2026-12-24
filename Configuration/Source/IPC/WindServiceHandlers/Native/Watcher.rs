@@ -25,13 +25,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::{
-	Verbose_Flag::Const as Verbose_Flag,
-	Verbose::Fn as Verbose,
-	Route::Fn as Route,
-};
 
 	#[test]
 	fn Set_Verbose_Logging_Toggles_Flag() {
@@ -49,4 +42,12 @@ mod Test {
 
 		assert!(Route("watcher:unknown", &[]).is_none());
 	}
+
+	use serde_json::json;
+
+	use super::{
+	Verbose_Flag::Const as Verbose_Flag,
+	Verbose::Fn as Verbose,
+	Route::Fn as Route,
+};
 }

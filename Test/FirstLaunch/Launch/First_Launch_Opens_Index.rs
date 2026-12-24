@@ -1,13 +1,5 @@
 //! # LibraryMountain::Test::FirstLaunch::Launch::First_Launch_Opens_Index: First_Launch_Opens_Index
 
-use std::{
-	path::PathBuf,
-	process::{Command, Stdio},
-	thread::sleep,
-	time::{Duration, Instant},
-};
-use crate::Support::Bundle_Binary::Fn as Bundle_Binary;
-
 #[test]
 fn Fn() {
 	let Some(Binary) = Bundle_Binary() else {
@@ -94,3 +86,11 @@ fn Fn() {
 
 	assert!(!Text.is_empty(), "first-launch log is empty");
 }
+
+use std::{
+	path::PathBuf,
+	process::{Command, Stdio},
+	thread::sleep,
+	time::{Duration, Instant},
+};
+use crate::Support::Bundle_Binary::Fn as Bundle_Binary;

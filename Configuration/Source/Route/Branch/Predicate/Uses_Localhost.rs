@@ -1,8 +1,5 @@
 //! # LibraryMountain::Route::Branch::Predicate::Uses_Localhost: localhost plugin predicate
 
-use crate::Route::Dimension::{Shell, Workbench};
-use crate::Route::Record::Struct;
-
 /// Whether the route needs Mountain's localhost HTTP plugin (`Shell=Tauri`
 /// with `Static`, `Sky` or `Bundled` workbench); `Embedded` loads Tauri assets,
 /// `Server` loads the Node server URL, and Browser/Node/Electron shells have no
@@ -16,3 +13,6 @@ pub fn Fn(Route:&Struct) -> bool {
 				| Workbench::Enum::Enum::Bundled
 		)
 }
+
+use crate::Route::Dimension::{Shell, Workbench};
+use crate::Route::Record::Struct;

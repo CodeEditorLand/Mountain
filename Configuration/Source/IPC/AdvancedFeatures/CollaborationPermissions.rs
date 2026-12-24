@@ -9,8 +9,6 @@
 //!
 //! - Plain data: no flag is checked or enforced by this module.
 
-use serde::{Deserialize, Serialize};
-
 /// Per-session capability flags for realtime collaboration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -26,3 +24,5 @@ pub struct Struct {
 	/// Whether the session may share the collaboration session.
 	pub can_share:bool,
 }
+
+use serde::{Deserialize, Serialize};

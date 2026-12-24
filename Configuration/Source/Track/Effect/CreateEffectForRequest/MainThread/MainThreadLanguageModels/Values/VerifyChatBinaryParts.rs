@@ -1,8 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Values::VerifyChatBinaryParts: chat binary envelope guard
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use serde_json::Value;
-
 /// Verifies the binary envelope of chat messages and response parts before
 /// Mountain stores or forwards them.
 ///
@@ -50,3 +47,6 @@ pub(in super::super) fn Fn(Raw:&Value, Path:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use serde_json::Value;

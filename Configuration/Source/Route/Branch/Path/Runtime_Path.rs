@@ -1,8 +1,5 @@
 //! # LibraryMountain::Route::Branch::Path::Runtime_Path: runtime path name
 
-use crate::Route::Dimension::{ExtensionHost, Shell, Transport, Workbench};
-use crate::Route::Record::Struct;
-
 /// The runtime path a build takes for `Route`, named after the variant
 /// campaign families:
 ///
@@ -27,10 +24,6 @@ use crate::Route::Record::Struct;
 ///   (`VineGRPC`, `VineGRPCWeb`), which talk gRPC instead of the R5 channel
 ///   server (`Uses_Channel_Server` is false).
 pub fn Fn(Route:&Struct) -> &'static str {
-	use crate::Route::Branch::Predicate::{
-		Embedded_Branch, Server_Branch, Uses_Channel_Server,
-	};
-
 	if Route.Shell == Shell::Enum::Enum::Electron {
 		return "electron-service";
 	}
@@ -75,5 +68,12 @@ pub fn Fn(Route:&Struct) -> &'static str {
 		return "ipc-window";
 	}
 
+	use crate::Route::Branch::Predicate::{
+		Embedded_Branch, Server_Branch, Uses_Channel_Server,
+	};
+
 	"window"
 }
+
+use crate::Route::Dimension::{ExtensionHost, Shell, Transport, Workbench};
+use crate::Route::Record::Struct;

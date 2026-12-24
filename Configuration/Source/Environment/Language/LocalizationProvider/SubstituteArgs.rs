@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Language::LocalizationProvider::SubstituteArgs: fn
 
-use Common::{
-	Environment::Values::Trait as _,
-	Error::Common as Error_Common,
-	ExtensionManagement::Trait as _,
-	Localization,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use url::Url;
-use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
-
 /// Substitutes `{0}`, `{1}`, ... in `Template` with `Args` in one pass.
 ///
 /// Only a `{` ... `}` group whose interior is entirely ASCII digits and names
@@ -58,3 +46,15 @@ pub(crate) fn Fn(Template:&str, Args:&[String]) -> String {
 
 	Result
 }
+
+use Common::{
+	Environment::Values::Trait as _,
+	Error::Common as Error_Common,
+	ExtensionManagement::Trait as _,
+	Localization,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use url::Url;
+use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;

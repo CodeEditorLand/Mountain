@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Acquires a permit within the timeout, records a new handle and starts
@@ -24,3 +22,5 @@ impl Struct {
 		Ok(Handle)
 	}
 }
+
+use super::*;

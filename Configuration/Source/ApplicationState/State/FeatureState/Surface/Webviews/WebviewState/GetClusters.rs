@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::GetClusters: GetClusters
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Struct;
-
 impl Struct {
 	/// Groups active panels by explicit cluster name or by
 	/// `ExtensionIdentifier::ViewType` when no cluster is assigned.
@@ -35,3 +27,11 @@ impl Struct {
 		Clusters
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Struct;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Subscribe to real-time updates
@@ -25,3 +23,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

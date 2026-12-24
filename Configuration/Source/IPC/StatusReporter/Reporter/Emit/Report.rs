@@ -19,18 +19,6 @@
 //!   `Update::Performance`, `Check::Health`, `Read::Performance` and
 //!   `Read::Health`.
 
-use std::time::SystemTime;
-
-use tauri::Emitter;
-
-use crate::{
-	IPC::StatusReporter::{
-		ComprehensiveStatusReport::Struct as ComprehensiveStatusReport,
-		Reporter::{Check, Generate, Read, Struct, Update},
-	},
-	dev_log,
-};
-
 /// Refreshes the snapshots and emits the comprehensive report and its slices.
 ///
 /// # Errors
@@ -117,3 +105,15 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::time::SystemTime;
+
+use tauri::Emitter;
+
+use crate::{
+	IPC::StatusReporter::{
+		ComprehensiveStatusReport::Struct as ComprehensiveStatusReport,
+		Reporter::{Check, Generate, Read, Struct, Update},
+	},
+	dev_log,
+};

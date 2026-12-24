@@ -1,18 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileWriteFd::Fn::Fn: writes a byte range to an open descriptor
 //!
 
-use serde_json::{Value, json};
-use tokio::io::{AsyncSeekExt, AsyncWriteExt};
-
-use super::ExtractBytes::Fn as ExtractBytes;
-use crate::{
-	IPC::WindServiceHandlers::{
-		Native::FileSystem::Native::Descriptor::FileOpenFd::Query::GetFdTable::Fn as GetFdTable,
-		Shared::Utilities::Wire::JSONValueHelpers::ArgU64::Fn as ArgU64,
-	},
-	dev_log,
-};
-
 /// Writes a byte slice to an open descriptor at a position.
 ///
 /// # Errors
@@ -80,3 +68,15 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(json!(Written))
 }
+
+use serde_json::{Value, json};
+use tokio::io::{AsyncSeekExt, AsyncWriteExt};
+
+use super::ExtractBytes::Fn as ExtractBytes;
+use crate::{
+	IPC::WindServiceHandlers::{
+		Native::FileSystem::Native::Descriptor::FileOpenFd::Query::GetFdTable::Fn as GetFdTable,
+		Shared::Utilities::Wire::JSONValueHelpers::ArgU64::Fn as ArgU64,
+	},
+	dev_log,
+};

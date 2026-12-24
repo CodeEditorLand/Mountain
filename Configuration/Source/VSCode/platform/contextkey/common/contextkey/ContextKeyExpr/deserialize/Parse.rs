@@ -16,8 +16,6 @@
 //! - Nothing at this level beyond the entry point; the children own the
 //!   tokenizer and the parser methods.
 
-use super::Contract::WhenExpression::Enum as WhenExpression;
-
 /// Parse a when-clause string into its expression tree.
 pub(crate) fn Fn(Source:&str) -> Result<WhenExpression, String> {
 	let Trimmed = Source.trim();
@@ -48,3 +46,5 @@ pub mod Parser;
 /// Tokenizer.
 #[path = "Parse/Tokenize.rs"]
 pub mod Tokenize;
+
+use super::Contract::WhenExpression::Enum as WhenExpression;

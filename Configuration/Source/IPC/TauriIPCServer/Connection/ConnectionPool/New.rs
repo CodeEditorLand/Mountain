@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Creates a pool with the given connection cap and acquire timeout.
@@ -19,3 +17,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

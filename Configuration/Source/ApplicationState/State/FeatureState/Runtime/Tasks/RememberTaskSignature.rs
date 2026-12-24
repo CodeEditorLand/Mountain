@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::RememberTaskSignature: RememberTaskSignature
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use bbtree::BBTreeMap;
-use serde_json::Value;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct;
-use crate::ApplicationState::State::FeatureState::Runtime::Tasks::MaxRetainedSignatures::Const as MaxRetainedSignatures;
-
 impl Struct {
 	/// Remembers the id minted for a canonical task signature.
 	pub fn RememberTaskSignature(&self, signature:String, id:u64) {
@@ -29,3 +20,12 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use bbtree::BBTreeMap;
+use serde_json::Value;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::Tasks::MaxRetainedSignatures::Const as MaxRetainedSignatures;

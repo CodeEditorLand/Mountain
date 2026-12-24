@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::SCM::Transport::Command: SCM Sky command helper
 
-use serde_json::{Value, json};
-
 /// Sends one `sky://scm/command` UI request for an operation without a
 /// dedicated channel.
 pub(in super::super) async fn Fn(
@@ -25,3 +23,5 @@ pub(in super::super) async fn Fn(
 	// `op` tagging here so every command arm shares one wire path.
 	super::SkyRequest::Fn(Environment, "sky://scm/command", Payload).await
 }
+
+use serde_json::{Value, json};

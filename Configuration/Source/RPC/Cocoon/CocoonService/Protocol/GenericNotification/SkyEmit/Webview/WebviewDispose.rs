@@ -12,11 +12,6 @@
 //! - Does not dispose the webview itself; the renderer owns the panel.
 //! - Ignores the result of `emit_to`.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Tear down a webview panel by emitting `sky://webview/dispose`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let PanelID = M!(Params |> Key("panelId") |> Texted |> Or("") |> Genic);
@@ -27,3 +22,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		json!({ "handle": PanelID, "panelId": PanelID }),
 	);
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

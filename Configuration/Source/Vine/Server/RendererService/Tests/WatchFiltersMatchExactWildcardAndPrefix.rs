@@ -1,5 +1,3 @@
-use super::super::Protocol::FilterMatches;
-
 #[test]
 fn Watch_Filters_Match_Exact_Wildcard_And_Prefix() {
 	assert!(FilterMatches::Fn("", "sky://output/append"));
@@ -16,3 +14,5 @@ fn Watch_Filters_Match_Exact_Wildcard_And_Prefix() {
 
 	assert!(!FilterMatches::Fn("sky://output", "sky://output/append"));
 }
+
+use super::super::Protocol::FilterMatches;

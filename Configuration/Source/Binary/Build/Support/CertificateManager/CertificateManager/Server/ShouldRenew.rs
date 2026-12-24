@@ -9,9 +9,6 @@
 //!
 //! - Unparseable validity forces renewal.
 
-use super::super::Struct;
-use crate::dev_log;
-
 impl Struct {
 	/// Check if a certificate should be renewed
 	///
@@ -34,3 +31,6 @@ impl Struct {
 		}
 	}
 }
+
+use super::super::Struct;
+use crate::dev_log;

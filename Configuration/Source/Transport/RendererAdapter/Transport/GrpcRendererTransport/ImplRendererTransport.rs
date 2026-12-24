@@ -11,13 +11,6 @@
 //! - Refuses with the `GrpcRendererTransport` error text when no emitter is
 //!   attached.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
-use super::Struct;
-
-use crate::Transport::RendererAdapter::Contract::RendererTransport::Trait;
-
 #[cfg(feature = "RouteCocoon")]
 impl Trait for Struct {
 	fn Application_Handle(&self) -> Option<AppHandle> {
@@ -37,3 +30,10 @@ impl Trait for Struct {
 		Emitter(Channel, Payload)
 	}
 }
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+use super::Struct;
+
+use crate::Transport::RendererAdapter::Contract::RendererTransport::Trait;

@@ -1,47 +1,9 @@
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-	time::{Duration, SystemTime},
-};
-
-
-use bbtree::BBTreeMap;
-
-use tauri::Emitter;
-
-use tokio::time::interval;
-
-
-use crate::{
-	IPC::AdvancedFeatures::{
-		CachedMessage::Struct as CachedMessage,
-		CollaborationPermissions::Struct as CollaborationPermissions,
-		CollaborationSession::Struct as CollaborationSession,
-		MessageCache::Struct as MessageCache,
-		PerformanceStats::Struct as PerformanceStats,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-
-use crate::IPC::AdvancedFeatures::Features::PublishActiveSessions::Fn as PublishActiveSessions;
-
 
 /// Proves `PublishActiveSessions` completes when its emit listener re-enters
 /// the session map; the wait is bounded so a block fails instead of hanging.
 #[cfg(test)]
 mod Test {
-	use std::{sync::Arc, time::Duration};
-
-	use bbtree::BBTreeMap;
-
-	use super::PublishActiveSessions;
-	use crate::IPC::AdvancedFeatures::{
-		CollaborationPermissions::Struct as CollaborationPermissions,
-		CollaborationSession::Struct as CollaborationSession,
-	};
 
 	/// Bound on the monitor thread's reply; a listener that blocked the emit
 	/// would hit this instead of hanging the suite.
@@ -111,4 +73,43 @@ mod Test {
 
 		assert!(Observer.contains_key("session-1"));
 	}
+
+	use std::{sync::Arc, time::Duration};
+
+	use bbtree::BBTreeMap;
+
+	use super::PublishActiveSessions;
+	use crate::IPC::AdvancedFeatures::{
+		CollaborationPermissions::Struct as CollaborationPermissions,
+		CollaborationSession::Struct as CollaborationSession,
+	};
 }
+
+use std::{
+	collections::HashMap,
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
+
+
+use bbtree::BBTreeMap;
+
+use tauri::Emitter;
+
+use tokio::time::interval;
+
+
+use crate::{
+	IPC::AdvancedFeatures::{
+		CachedMessage::Struct as CachedMessage,
+		CollaborationPermissions::Struct as CollaborationPermissions,
+		CollaborationSession::Struct as CollaborationSession,
+		MessageCache::Struct as MessageCache,
+		PerformanceStats::Struct as PerformanceStats,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+
+use crate::IPC::AdvancedFeatures::Features::PublishActiveSessions::Fn as PublishActiveSessions;

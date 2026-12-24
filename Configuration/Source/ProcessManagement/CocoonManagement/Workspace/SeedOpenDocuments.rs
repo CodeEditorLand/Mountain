@@ -13,10 +13,6 @@
 //! - Does not report send failures or confirm Cocoon accepted the documents.
 //! - Does not seed documents absent from `Documents.GetAll()`.
 
-use std::sync::Arc;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Seeds Cocoon's open-document state with documents already open in the
 /// workbench.
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
@@ -44,3 +40,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

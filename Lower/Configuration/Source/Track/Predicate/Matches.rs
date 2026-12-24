@@ -1,9 +1,5 @@
 //! # Track::Predicate::Matches: the predicate one domain states
 
-use crate::Track::Declaration::Claims::Table::Type as Table;
-use super::Enum::Type as Predicate;
-use super::Forms;
-
 
 /// The recursive form one `Matches::Fn` body states.
 pub fn Fn(
@@ -33,3 +29,7 @@ pub fn Fn(
 		},
 	}
 }
+
+use crate::Track::Declaration::Claims::Table::Type as Table;
+use super::Enum::Type as Predicate;
+use super::Forms;

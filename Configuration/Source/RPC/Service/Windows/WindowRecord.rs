@@ -1,7 +1,5 @@
 //! # LibraryMountain::RPC::Service::Windows::WindowRecord: tracked window metadata
 
-use serde::{Deserialize, Serialize};
-
 /// One tracked window's metadata.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct Struct {
@@ -17,3 +15,5 @@ pub struct Struct {
 	/// Whether the window currently holds focus.
 	pub Focused:bool,
 }
+
+use serde::{Deserialize, Serialize};

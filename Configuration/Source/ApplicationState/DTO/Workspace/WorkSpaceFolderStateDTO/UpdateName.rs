@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::UpdateName: UpdateName
 
-use serde::Deserialize;
-use serde::Serialize;
-use url::Url;
-use Common::Utility::URLSerializationHelper;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Support::MaxFolderNameLength::Const as MaxFolderNameLength;
-
 impl Struct {
 	/// Updates the name with validation.
 	///
@@ -26,3 +19,10 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use url::Url;
+use Common::Utility::URLSerializationHelper;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Support::MaxFolderNameLength::Const as MaxFolderNameLength;

@@ -10,8 +10,6 @@
 //! - Does not validate the DTO; unencodable values fall back through
 //!   `CanonicalJSON::Fn`.
 
-use serde_json::Value;
-
 /// Builds a canonical signature for a task DTO, ignoring its transient ids.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(Task:&Value) -> String {
 	let mut Copy = Task.clone();
@@ -24,3 +22,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 
 	super::CanonicalJSON::Fn(&Copy)
 }
+
+use serde_json::Value;

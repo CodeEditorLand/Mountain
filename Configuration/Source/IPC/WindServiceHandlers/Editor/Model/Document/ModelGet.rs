@@ -13,12 +13,6 @@
 //!
 //! - Reads only the in-memory document registry; it never touches disk.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns one open text model's snapshot, or `null` when it is not open.
 ///
 /// # Errors
@@ -52,3 +46,9 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

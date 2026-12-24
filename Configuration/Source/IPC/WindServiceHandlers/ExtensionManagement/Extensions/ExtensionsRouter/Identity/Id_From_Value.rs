@@ -1,6 +1,30 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Identity::Id_From_Value::Fn: Id_From_Value
 //!
 
+/// The extension identifier one value names: a string, its `id` field, its
+/// `identifier.id` envelope or an `extension` wrapper around any of those.
+pub(crate) fn Fn(Value:&Value) -> Option<String> {
+	match Value {
+		Value::String(ID) => Some(ID.clone()),
+
+		Other => {
+			if let Some(ID) = Other.get("id").and_then(Value::as_str) {
+				return Some(ID.to_string());
+			}
+
+			if let Some(ID) = Other
+				.get("identifier")
+				.and_then(|Identifier| Identifier.get("id"))
+				.and_then(Value::as_str)
+			{
+				return Some(ID.to_string());
+			}
+
+			Other.get("extension").and_then(Fn)
+		},
+	}
+}
+
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
@@ -30,27 +54,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// The extension identifier one value names: a string, its `id` field, its
-/// `identifier.id` envelope or an `extension` wrapper around any of those.
-pub(crate) fn Fn(Value:&Value) -> Option<String> {
-	match Value {
-		Value::String(ID) => Some(ID.clone()),
-
-		Other => {
-			if let Some(ID) = Other.get("id").and_then(Value::as_str) {
-				return Some(ID.to_string());
-			}
-
-			if let Some(ID) = Other
-				.get("identifier")
-				.and_then(|Identifier| Identifier.get("id"))
-				.and_then(Value::as_str)
-			{
-				return Some(ID.to_string());
-			}
-
-			Other.get("extension").and_then(Fn)
-		},
-	}
-}

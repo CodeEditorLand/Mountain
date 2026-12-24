@@ -1,8 +1,5 @@
 //! # LibraryMountain::Boundary::Check: hard boundary gate
 
-#[cfg(feature = "Water_Generated")]
-use std::path::Path;
-
 /// Hard boundary gate: returns the exact counts when green, refuses otherwise.
 ///
 /// # Errors
@@ -18,3 +15,6 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<String, String> {
 		Err(format!("mountain_boundary refused: {}", Summary.Detail()))
 	}
 }
+
+#[cfg(feature = "Water_Generated")]
+use std::path::Path;

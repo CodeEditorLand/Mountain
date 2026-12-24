@@ -1,9 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Model::Document::ModelUpdateContent::Test::ContentDeltaEventCarriesChangesWithoutContent: a delta event carries the 1-based changes and omits full `content`
 
-use serde_json::json;
-
-use super::super::ContentDeltaEventData::Fn as ContentDeltaEventData;
-
 /// A delta event carries the 1-based changes and omits full `content`.
 #[test]
 fn Fn() {
@@ -29,3 +25,7 @@ fn Fn() {
 
 	assert_eq!(Event["isDirty"], json!(true));
 }
+
+use serde_json::json;
+
+use super::super::ContentDeltaEventData::Fn as ContentDeltaEventData;

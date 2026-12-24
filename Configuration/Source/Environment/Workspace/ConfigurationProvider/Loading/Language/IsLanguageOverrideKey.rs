@@ -1,5 +1,12 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::IsLanguageOverrideKey: leaf
 
+/// Returns `true` for a `[<language>]` override block key (`[rust]`,
+/// `[typescript][javascript]`). Dotted keys inside such blocks are normalized
+/// like top-level settings keys.
+pub(crate) fn Fn(Key:&str) -> bool {
+	Key.starts_with('[') && Key.ends_with(']')
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -21,10 +28,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// Returns `true` for a `[<language>]` override block key (`[rust]`,
-/// `[typescript][javascript]`). Dotted keys inside such blocks are normalized
-/// like top-level settings keys.
-pub(crate) fn Fn(Key:&str) -> bool {
-	Key.starts_with('[') && Key.ends_with(']')
-}

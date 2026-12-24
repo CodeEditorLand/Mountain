@@ -1,17 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Platform::Version::Compare_Pre: Compare_Pre
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
 /// Compares the prerelease suffixes of two versions.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(Left:&str, Right:&str) -> Ordering {
 	let mut LeftParts = Left.split('.');
@@ -45,3 +33,15 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Left:&str, Right:&str) -> Orde
 		}
 	}
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};

@@ -59,11 +59,6 @@
 //! `workspace.fs` and `FileSystem.*` operations on a non-`file` scheme must
 //! call the ext-host provider proxy instead of touching local disk.
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use serde_json::{Value, json};
-
-use super::Registry::{self, Registration};
-
 
 
 
@@ -108,10 +103,6 @@ use super::Registry::{self, Registration};
 
 #[cfg(test)]
 mod Test {
-	use Common::FileSystem::DTO::{Stat, Type};
-	use serde_json::json;
-
-	use super::*;
 
 	/// `DecodeBytes` accepts base64 strings, byte arrays, `{buffer}`/`{data}`
 	/// wrappers and numeric-keyed byte objects, and refuses other shapes.
@@ -276,6 +267,11 @@ mod Test {
 
 		let _ = Registry::UnregisterByHandle(Entry.Handle);
 	}
+
+	use Common::FileSystem::DTO::{Stat, Type};
+	use serde_json::json;
+
+	use super::*;
 }
 
 pub mod Request;
@@ -285,6 +281,11 @@ pub mod Read;
 pub mod Write;
 
 pub mod Watch;
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use serde_json::{Value, json};
+
+use super::Registry::{self, Registration};
 
 pub use Request::*;
 

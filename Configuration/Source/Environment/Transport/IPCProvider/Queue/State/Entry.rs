@@ -1,12 +1,5 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::Queue::State::Entry: leaf
 
-use std::{
-	collections::{HashMap, VecDeque},
-	sync::{Mutex, OnceLock},
-};
-use serde_json::Value;
-use Vine::Client;
-use crate::dev_log;
 /// Queue plus its single-flusher flag for one sidecar.
 #[derive(Default)]
 pub(crate) struct Struct {
@@ -16,3 +9,11 @@ pub(crate) struct Struct {
 	/// Whether a flusher task is already running for this sidecar.
 	pub(crate) Flushing:bool,
 }
+
+use std::{
+	collections::{HashMap, VecDeque},
+	sync::{Mutex, OnceLock},
+};
+use serde_json::Value;
+use Vine::Client;
+use crate::dev_log;

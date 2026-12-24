@@ -15,13 +15,6 @@
 //! - Replies `null` rather than `{ "success": true }`, matching the MainThread
 //!   void contract.
 
-use serde_json::Value;
-use tonic::Response;
-use Common::{Secret, Secret::Provider::Trait as _};
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Store the password and reply `null`.
 pub async fn Fn(
 	RequestID:u64,
@@ -48,3 +41,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::Value;
+use tonic::Response;
+use Common::{Secret, Secret::Provider::Trait as _};
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

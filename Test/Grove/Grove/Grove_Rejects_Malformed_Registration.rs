@@ -1,10 +1,5 @@
 //! # LibraryMountain::Test::Grove::Grove::Grove_Rejects_Malformed_Registration: Grove_Rejects_Malformed_Registration
 
-use crate::Support::Call::Fn as Call;
-
-use LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Route;
-use serde_json::{Value, json};
-
 #[test]
 fn Fn() {
 	let Missing = Call("grove:registerService", &[]);
@@ -40,3 +35,8 @@ fn Fn() {
 			.is_some_and(|E| E.contains("unknown service_type"))
 	);
 }
+
+use crate::Support::Call::Fn as Call;
+
+use LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Route;
+use serde_json::{Value, json};

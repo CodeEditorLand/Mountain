@@ -1,10 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::DocumentProvider::Metadata::SetDocumentReadonly: fn
 
-use Common::Error::Common as Error_Common;
-use url::Url;
-
-use crate::dev_log;
-
 /// Updates the read-only flag of the open document at `URI` and notifies
 /// Cocoon via `$acceptReadonlyStateChanged`.
 ///
@@ -56,3 +51,8 @@ pub(crate) async fn Fn(
 
 	Ok(Changed)
 }
+
+use Common::Error::Common as Error_Common;
+use url::Url;
+
+use crate::dev_log;

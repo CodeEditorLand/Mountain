@@ -18,9 +18,6 @@
 //!   returned without a file check.
 //! - Never returns `Err`.
 
-use serde_json::{Value, json};
-use Common::Probe::Terminal;
-
 /// Returns the default shell path for the current platform.
 pub async fn Fn() -> Result<Value, String> {
 	#[cfg(unix)]
@@ -57,3 +54,6 @@ pub async fn Fn() -> Result<Value, String> {
 		Ok(json!(Terminal::Unix::UnixShellFallback::Const))
 	}
 }
+
+use serde_json::{Value, json};
+use Common::Probe::Terminal;

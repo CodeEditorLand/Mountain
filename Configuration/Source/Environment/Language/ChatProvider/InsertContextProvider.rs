@@ -1,14 +1,5 @@
 //! # LibraryMountain::Environment::Language::ChatProvider::InsertContextProvider: fn
 
-use Common::{Chat, Error::Common as Error_Common};
-use async_trait::async_trait;
-use serde::de::DeserializeOwned;
-use serde_json::{Value, json};
-use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
-use super::NowMillis;
-
 /// Inserts a chat context-provider record keyed by its ext-host handle.
 pub(crate) fn Fn(
 	State:&ChatState,
@@ -40,3 +31,12 @@ pub(crate) fn Fn(
 		}),
 	);
 }
+
+use Common::{Chat, Error::Common as Error_Common};
+use async_trait::async_trait;
+use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
+use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
+use super::NowMillis;

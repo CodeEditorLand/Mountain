@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Sync::SyncRegistryKey: leaf
 
+/// Builds the registry key for one scope and extension.
+pub(crate) fn Fn(IsGlobalScope:bool, ExtensionID:&str) -> String {
+	format!(
+		"{}\u{1f}{}",
+		if IsGlobalScope { "global" } else { "workspace" },
+		ExtensionID
+	)
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,11 +36,3 @@ use tauri::Emitter;
 use tokio::fs;
 use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Builds the registry key for one scope and extension.
-pub(crate) fn Fn(IsGlobalScope:bool, ExtensionID:&str) -> String {
-	format!(
-		"{}\u{1f}{}",
-		if IsGlobalScope { "global" } else { "workspace" },
-		ExtensionID
-	)
-}

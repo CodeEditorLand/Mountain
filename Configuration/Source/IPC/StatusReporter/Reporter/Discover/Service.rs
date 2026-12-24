@@ -25,22 +25,6 @@
 //! `Throughput`, `Memory` and `Processor` are read by `Fn` alone, so they stay
 //! here rather than taking an address of their own.
 
-use std::time::SystemTime;
-
-
-use tauri::Emitter;
-
-
-use crate::{
-	IPC::StatusReporter::{
-		Reporter::Struct,
-		ServiceInfo::Struct as ServiceInfo,
-		ServiceMetrics::Struct as ServiceMetrics,
-		ServiceStatus::Enum as ServiceStatus,
-	},
-	dev_log,
-};
-
 
 
 
@@ -159,3 +143,19 @@ pub mod Throughput;
 pub mod Memory;
 
 pub mod Processor;
+
+use std::time::SystemTime;
+
+
+use tauri::Emitter;
+
+
+use crate::{
+	IPC::StatusReporter::{
+		Reporter::Struct,
+		ServiceInfo::Struct as ServiceInfo,
+		ServiceMetrics::Struct as ServiceMetrics,
+		ServiceStatus::Enum as ServiceStatus,
+	},
+	dev_log,
+};

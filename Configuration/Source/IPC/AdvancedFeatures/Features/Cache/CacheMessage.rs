@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Insert or replace the cache entry under `message_id`, stamp it with now
@@ -33,3 +31,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

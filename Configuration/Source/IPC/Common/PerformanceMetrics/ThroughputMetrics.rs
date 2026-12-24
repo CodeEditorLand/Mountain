@@ -14,8 +14,6 @@
 //! - `StartTime` is fixed at construction; rates average over the whole
 //!   lifetime, not a sliding window.
 
-use std::time::Instant;
-
 
 pub mod New;
 
@@ -52,3 +50,5 @@ pub struct Struct {
 	/// Instant the counters started.
 	pub StartTime:Instant,
 }
+
+use std::time::Instant;

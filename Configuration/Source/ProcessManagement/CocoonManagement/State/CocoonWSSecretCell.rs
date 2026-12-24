@@ -9,8 +9,8 @@
 //!
 //! - Written once; later calls leave the cell unchanged.
 
-use std::sync::OnceLock;
-
 /// Per-spawn WebSocket shared-secret cell, filled once by
 /// `InitializeWsConfig`.
 pub(crate) static Const:OnceLock<String> = OnceLock::new();
+
+use std::sync::OnceLock;

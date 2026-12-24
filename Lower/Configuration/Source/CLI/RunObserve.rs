@@ -11,8 +11,6 @@
 //!
 //! - Does not create parent directories and does not write atomically.
 
-use std::path::Path;
-
 /// Derive the Track model and write one observation file.
 pub(super) fn Fn(
 	Root:&Path,
@@ -39,3 +37,5 @@ pub(super) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

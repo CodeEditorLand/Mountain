@@ -1,6 +1,5 @@
 //! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::State::Probe: leaf
 
-use std::time::Duration;
 /// In-flight `$SHELL -ilc env` capture started by [`Begin`]. The shell
 /// runs concurrently with the rest of the pre-runtime boot work (keyring
 /// init, log-sink open, `.env.Land` probing); [`Probe::Finish`] joins it
@@ -14,3 +13,5 @@ pub struct Struct {
 }
 
 pub mod Finish;
+
+use std::time::Duration;

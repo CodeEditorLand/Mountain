@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Language::LanguageModelProvider::SelectorText: fn
 
+/// Extracts a vendor/id/family selector value.
+pub(crate) fn Fn(Selector:&Value, Key:&str) -> String {
+	Selector.get(Key).and_then(Value::as_str).unwrap_or("").to_string()
+}
+
 use std::sync::Arc;
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -16,8 +21,3 @@ use crate::{
 	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 };
-
-/// Extracts a vendor/id/family selector value.
-pub(crate) fn Fn(Selector:&Value, Key:&str) -> String {
-	Selector.get(Key).and_then(Value::as_str).unwrap_or("").to_string()
-}

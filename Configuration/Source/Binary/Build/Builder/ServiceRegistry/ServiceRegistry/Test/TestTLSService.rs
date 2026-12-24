@@ -5,8 +5,6 @@
 //! - `MUST` prove a TLS registration stores the TLS port and `GetPort` returns
 //!   it.
 
-use super::super::Struct as ServiceRegistry;
-
 /// Proves a TLS service resolves its effective port to the TLS port.
 #[test]
 fn Fn() {
@@ -32,3 +30,5 @@ fn Fn() {
 
 	assert_eq!(service.GetPort(), 8443);
 }
+
+use super::super::Struct as ServiceRegistry;

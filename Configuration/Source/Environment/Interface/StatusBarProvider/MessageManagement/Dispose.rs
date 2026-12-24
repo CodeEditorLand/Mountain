@@ -12,12 +12,6 @@
 //! - Does not touch `ApplicationState`; the renderer retires the message.
 //! - Does not report whether a message with that id was shown.
 
-use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Emits `StatusBarDisposeMessage` for `message_identifier`.
 ///
 /// # Errors
@@ -45,3 +39,9 @@ pub(crate) async fn Fn(
 			}
 		})
 }
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

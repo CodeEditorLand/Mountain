@@ -12,13 +12,6 @@
 //! - Compiled only where `Capability/CommandRelay` is composed: the relay
 //!   handler variant does not exist in a headless build.
 
-use std::sync::Arc;
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Environment::CommandProvider::Types::CommandHandler,
-};
-
 /// Registers the workbench-internal commands that Sky's own command service
 /// owns as relay routes.
 ///
@@ -99,3 +92,10 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			);
 	}
 }
+
+use std::sync::Arc;
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Environment::CommandProvider::Types::CommandHandler,
+};

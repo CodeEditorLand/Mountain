@@ -17,11 +17,6 @@
 //! - `LastUpdated` is skipped by serde and is not serialised.
 //! - The average is a running mean over all requests; there is no time window.
 
-use std::time::Instant;
-
-
-use serde::Serialize;
-
 
 pub mod New;
 
@@ -50,3 +45,8 @@ pub struct Struct {
 	#[serde(skip)]
 	pub LastUpdated:Instant,
 }
+
+use std::time::Instant;
+
+
+use serde::Serialize;

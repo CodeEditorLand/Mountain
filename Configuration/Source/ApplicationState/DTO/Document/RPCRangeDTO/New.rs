@@ -1,10 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::New: New
 
-use serde::Deserialize;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::MaxLineNumber::Const as MaxLineNumber;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::MaxColumnNumber::Const as MaxColumnNumber;
-
 impl Struct {
 	/// Creates a new `Struct` with validation.
 	///
@@ -55,3 +50,8 @@ impl Struct {
 		Ok(Self { EndColumn, EndLineNumber, StartColumn, StartLineNumber })
 	}
 }
+
+use serde::Deserialize;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::MaxLineNumber::Const as MaxLineNumber;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::MaxColumnNumber::Const as MaxColumnNumber;

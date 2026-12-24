@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Computation::Compute: leaf
 
-use std::path::{Path, PathBuf};
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-use crate::dev_log;
-
-use super::super::Types::Injection::Struct as Injection;
-use super::super::Discovery::ScriptPath::Fn as ScriptPath;
-use super::super::Discovery::ShellName::Fn as ShellName;
 /// Computes the `Injection` for `shell_path`.
 ///
 /// Returns `None` if integration is disabled via `LAND_SHELL_INTEGRATION=0`,
@@ -166,3 +158,12 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 		},
 	}
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+use crate::dev_log;
+
+use super::super::Types::Injection::Struct as Injection;
+use super::super::Discovery::ScriptPath::Fn as ScriptPath;
+use super::super::Discovery::ShellName::Fn as ShellName;

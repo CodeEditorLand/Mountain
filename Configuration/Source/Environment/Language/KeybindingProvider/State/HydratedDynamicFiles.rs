@@ -1,5 +1,12 @@
 //! # LibraryMountain::Environment::Language::KeybindingProvider::State::HydratedDynamicFiles: leaf
 
+/// Dynamic files whose persisted user entries have already been hydrated into
+/// the in-memory `KeybindingState` during this process. Keyed by file path so
+/// environments and tests with different config directories stay independent.
+pub(crate) static Const:std::sync::OnceLock<
+	std::sync::Mutex<std::collections::HashSet<String>>,
+> = std::sync::OnceLock::new();
+
 use std::sync::Arc;
 use Common::{
 	Effect::RunTime::Trait as _,
@@ -20,9 +27,3 @@ use crate::{
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 	dev_log,
 };
-/// Dynamic files whose persisted user entries have already been hydrated into
-/// the in-memory `KeybindingState` during this process. Keyed by file path so
-/// environments and tests with different config directories stay independent.
-pub(crate) static Const:std::sync::OnceLock<
-	std::sync::Mutex<std::collections::HashSet<String>>,
-> = std::sync::OnceLock::new();

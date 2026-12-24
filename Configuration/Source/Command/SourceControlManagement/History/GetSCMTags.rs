@@ -20,18 +20,6 @@
 //!   the missing fields rather than an error.
 //! - Ordering is git's `-creatordate` ordering, not a re-sort here.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{State, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
-	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
-	dev_log,
-};
-
 #[command]
 /// Lists the tags of the open repository newest first as `{ tags: [...] }`.
 ///
@@ -87,3 +75,15 @@ pub async fn GetSCMTags(
 
 	Ok(json!({ "tags": Tags }))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{State, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
+	dev_log,
+};

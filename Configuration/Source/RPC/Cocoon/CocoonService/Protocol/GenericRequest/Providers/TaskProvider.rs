@@ -28,12 +28,6 @@
 //!   over the renderer/ext-host RPC. Mountain's local task resolver does not
 //!   use them.
 
-use serde_json::{Value, json};
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 mod HandleOf;
 
 /// Stores or removes the extHost task provider handle and acknowledges.
@@ -85,3 +79,9 @@ pub fn Fn(
 		}),
 	)
 }
+
+use serde_json::{Value, json};
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

@@ -24,19 +24,6 @@
 //!   spellings are external contracts; the spellings are owned by
 //!   `Common::Probe::Diagnostics`.
 
-use std::{
-	fs::{File, OpenOptions, create_dir_all},
-	io::{BufWriter, Write as IOWrite},
-	path::PathBuf,
-	sync::{Mutex, OnceLock},
-};
-
-
-use Common::Probe::Diagnostics;
-
-
-use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};
-
 
 
 /// Append `Line` to the session log if the sink is open.
@@ -75,3 +62,16 @@ pub mod FileSinkEnabled;
 
 #[path = "WriteToFile/ResolveLogDirectory.rs"]
 pub mod ResolveLogDirectory;
+
+use std::{
+	fs::{File, OpenOptions, create_dir_all},
+	io::{BufWriter, Write as IOWrite},
+	path::PathBuf,
+	sync::{Mutex, OnceLock},
+};
+
+
+use Common::Probe::Diagnostics;
+
+
+use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};

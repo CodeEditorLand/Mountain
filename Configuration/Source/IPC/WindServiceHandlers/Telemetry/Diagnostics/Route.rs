@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::Diagnostics::Route::Fn: Route
 //!
 
-use serde_json::{Value, json};
-
 /// Dispatches one `diagnostics:*` command, or `None` when unknown.
 pub fn Fn(
 	Command:&str,
@@ -79,3 +77,5 @@ pub fn Fn(
 		_ => None,
 	}
 }
+
+use serde_json::{Value, json};

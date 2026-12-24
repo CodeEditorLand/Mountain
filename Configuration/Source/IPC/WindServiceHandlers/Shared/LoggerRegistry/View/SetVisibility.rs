@@ -8,11 +8,11 @@
 //!
 //! - In-memory only; ignores a poisoned lock.
 
-use crate::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::VisibilityMap;
-
 /// Records `Visible` for the logger named `Name`.
 pub fn Fn(Name:String, Visible:bool) {
 	if let Ok(mut Map) = VisibilityMap::Fn().lock() {
 		let _ = Map.insert(Name, Visible);
 	}
 }
+
+use crate::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::VisibilityMap;

@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Identity_Overlay::Fn: Identity_Overlay
 //!
 
-use serde_json::{Map, Value, json};
-
 /// Resolves every identity field through the frozen descriptor, then the
 /// generated tier table.
 pub(super) fn Fn() -> Map<String, Value> {
@@ -19,3 +17,5 @@ pub(super) fn Fn() -> Map<String, Value> {
 
 	Fields
 }
+
+use serde_json::{Map, Value, json};

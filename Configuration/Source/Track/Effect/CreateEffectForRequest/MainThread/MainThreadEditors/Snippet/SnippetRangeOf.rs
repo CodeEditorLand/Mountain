@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadEditors::Snippet::SnippetRangeOf: snippet range reader
 
-use serde_json::{Value, json};
-
 /// Reads one 1-based range from a snippet range or a stored selection.
 pub fn Fn(Range:&Value) -> Option<Value> {
 	let StartLine =
@@ -41,3 +39,5 @@ pub fn Fn(Range:&Value) -> Option<Value> {
 		_ => None,
 	}
 }
+
+use serde_json::{Value, json};

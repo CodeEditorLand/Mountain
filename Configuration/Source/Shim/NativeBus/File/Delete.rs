@@ -9,13 +9,6 @@
 //!
 //! - Returns `Err` when the path is missing or invalid, or removal fails.
 
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path,
-	dev_log,
-};
-
 /// Deletes the file or directory tree at arg 0; a missing path succeeds
 /// silently.
 ///
@@ -49,3 +42,10 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 		Store::Foundation::Discard::Reason::Struct::New("Shim:NativeBus"),
 	)
 }
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path,
+	dev_log,
+};

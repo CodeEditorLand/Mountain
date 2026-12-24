@@ -21,12 +21,6 @@
 //! - Invalid UTF-8 is replaced with U+FFFD, not rejected.
 //! - Does not report emission failures: the result is discarded.
 //! - Does not preserve raw bytes or chunk boundaries.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{Empty, TerminalDataNotification};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits lossy-decoded terminal output on `sky://terminal/data`.
 pub async fn Fn(
@@ -49,3 +43,10 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{Empty, TerminalDataNotification};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

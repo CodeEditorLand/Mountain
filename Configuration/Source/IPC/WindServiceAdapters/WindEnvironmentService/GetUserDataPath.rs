@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Reads the `USER_DATA_PATH` environment variable.
@@ -12,3 +10,5 @@ impl Struct {
 		M!(std::env::var("USER_DATA_PATH") |> Text)
 	}
 }
+
+use super::*;

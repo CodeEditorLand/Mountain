@@ -1,5 +1,28 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::SendDefaultProfileChanged: leaf
 
+/// Re-resolves the default profile after a `terminal.integrated.*`
+/// configuration change and announces it when the shell changed.
+///
+/// The ext host's `$acceptDefaultProfile` fires `env.onDidChangeShell` for a
+/// changed default profile path. Returns whether a notification was sent.
+pub(crate) async fn Fn(
+	Environment:&MountainEnvironment,
+) -> bool {
+	let (DefaultProfile, AutomationProfile) =
+		super::super::super::super::super::MountainEnvironment::EnvironmentProvider::Identity::ResolveTerminalProfiles::Fn(
+			Environment,
+		)
+		.await;
+
+	AnnounceDefaultProfile(
+		Environment,
+		&DefaultProfile,
+		&AutomationProfile,
+		true,
+	)
+	.await
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,25 +58,3 @@ use crate::{
 };
 
 use super::AnnounceDefaultProfile::Fn as AnnounceDefaultProfile;
-/// Re-resolves the default profile after a `terminal.integrated.*`
-/// configuration change and announces it when the shell changed.
-///
-/// The ext host's `$acceptDefaultProfile` fires `env.onDidChangeShell` for a
-/// changed default profile path. Returns whether a notification was sent.
-pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
-) -> bool {
-	let (DefaultProfile, AutomationProfile) =
-		super::super::super::super::super::MountainEnvironment::EnvironmentProvider::Identity::ResolveTerminalProfiles::Fn(
-			Environment,
-		)
-		.await;
-
-	AnnounceDefaultProfile(
-		Environment,
-		&DefaultProfile,
-		&AutomationProfile,
-		true,
-	)
-	.await
-}

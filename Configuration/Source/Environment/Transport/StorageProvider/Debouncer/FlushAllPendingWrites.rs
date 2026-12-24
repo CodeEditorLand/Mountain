@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::FlushAllPendingWrites: leaf
 
+/// Flushes the pending debounced snapshot for both scopes immediately. Called
+/// from the shutdown save path before the final memento write so a workspace
+/// debounce window cannot be lost on exit.
+pub async fn Fn() {
+	GetGlobalDebouncer().FlushNow().await;
+
+	GetWorkSpaceDebouncer().FlushNow().await;
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -30,11 +39,3 @@ use crate::dev_log;
 
 use super::GetGlobalDebouncer::Fn as GetGlobalDebouncer;
 use super::GetWorkSpaceDebouncer::Fn as GetWorkSpaceDebouncer;
-/// Flushes the pending debounced snapshot for both scopes immediately. Called
-/// from the shutdown save path before the final memento write so a workspace
-/// debounce window cannot be lost on exit.
-pub async fn Fn() {
-	GetGlobalDebouncer().FlushNow().await;
-
-	GetWorkSpaceDebouncer().FlushNow().await;
-}

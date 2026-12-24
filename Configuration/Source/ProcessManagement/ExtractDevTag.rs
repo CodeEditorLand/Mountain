@@ -47,7 +47,6 @@ pub fn Fn(_Line:&str) -> Option<String> { None }
 /// malformed or empty tags.
 #[cfg(all(test, feature = "DevLog"))]
 mod Tests {
-	use super::Fn;
 
 	/// Asserts a `[DEV:BOOTSTRAP-STAGE]` prefix yields
 	/// `Some("bootstrap-stage")`.
@@ -75,4 +74,6 @@ mod Tests {
 
 		assert_eq!(Fn("[DEV:BOOT"), None);
 	}
+
+	use super::Fn;
 }

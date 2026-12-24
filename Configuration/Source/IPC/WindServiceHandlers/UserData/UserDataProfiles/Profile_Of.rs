@@ -1,11 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles::Profile_Of: build a profile object
 //!
 
-use serde_json::{Value, json};
-
-use super::Profile_Location;
-use super::Profiles_Root;
-
 /// Builds a profile object for `ID`.
 pub(super) fn Fn(ID:&str, Name:&str, Transient:bool) -> Value {
 	json!({
@@ -17,3 +12,8 @@ pub(super) fn Fn(ID:&str, Name:&str, Transient:bool) -> Value {
 		"workspaces": [],
 	})
 }
+
+use serde_json::{Value, json};
+
+use super::Profile_Location;
+use super::Profiles_Root;

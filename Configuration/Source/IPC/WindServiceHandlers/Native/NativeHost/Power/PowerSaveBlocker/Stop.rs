@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::PowerSaveBlocker::Stop::Fn: Stop
 //!
 
-use std::sync::{Mutex, OnceLock};
-
-use serde_json::{Value, json};
-
 /// `nativeHost:stopPowerSaveBlocker`: kills the blocker child named by
 /// argument 0 and answers whether one was running.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
@@ -30,3 +26,7 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 		None => Ok(json!(false)),
 	}
 }
+
+use std::sync::{Mutex, OnceLock};
+
+use serde_json::{Value, json};

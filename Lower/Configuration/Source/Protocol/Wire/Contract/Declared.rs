@@ -1,9 +1,5 @@
 //! # Protocol::Wire::Contract::Declared: the wire names the caller declares.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use super::Source::Const as SOURCE;
-
 /// The wire names the caller declares.
 ///
 /// # Errors
@@ -41,3 +37,7 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 		false => Ok(Names),
 	}
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use super::Source::Const as SOURCE;

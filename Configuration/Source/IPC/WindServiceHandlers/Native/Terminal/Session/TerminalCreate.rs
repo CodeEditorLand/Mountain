@@ -13,16 +13,6 @@
 //! - Does not validate the option object.
 //! - Does not strip the response to a bare id; `LocalPTYCreateProcess` does.
 
-use std::sync::Arc;
-
-use Common::{Terminal, Terminal::Provider::Trait as _};
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgVal::Fn as ArgVal,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Spawns a new terminal from the first argument and returns the provider
 /// response.
 ///
@@ -42,3 +32,13 @@ pub async fn Fn(
 		.await
 		|> Context("terminal:create failed"))
 }
+
+use std::sync::Arc;
+
+use Common::{Terminal, Terminal::Provider::Trait as _};
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgVal::Fn as ArgVal,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

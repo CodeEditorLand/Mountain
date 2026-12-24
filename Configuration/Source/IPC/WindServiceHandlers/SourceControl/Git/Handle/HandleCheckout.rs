@@ -17,13 +17,6 @@
 //! - `<stderr>` is interpolated untrimmed; the handler does not validate the
 //!   treeish beyond git's exit status.
 
-use serde_json::Value;
-
-use crate::IPC::WindServiceHandlers::{
-	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
-	Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString },
-};
-
 /// Checks out `<treeish>` in `<repoPath>` and returns `null`.
 ///
 /// # Errors
@@ -58,3 +51,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Git:HandleCheckout"))
 }
+
+use serde_json::Value;
+
+use crate::IPC::WindServiceHandlers::{
+	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
+	Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString },
+};

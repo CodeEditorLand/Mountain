@@ -18,11 +18,6 @@
 //!   `Track/Effect/CreateEffectForRequest/Webview/CreateEffect.rs`.
 //! - Ignores the result of `emit_to`; a failed emit is not reported.
 
-use serde_json::Value;
-use tauri::Emitter;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Forward a `webview.*` lifecycle notification to its Sky channel.
 pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 	let Suffix = Method.strip_prefix("webview.").unwrap_or(Method);
@@ -59,3 +54,8 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to("main", &EventName, &Params);
 }
+
+use serde_json::Value;
+use tauri::Emitter;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

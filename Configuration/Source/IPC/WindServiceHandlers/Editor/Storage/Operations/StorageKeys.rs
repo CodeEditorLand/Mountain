@@ -15,13 +15,6 @@
 //! - Does not guarantee key order.
 //! - Does not distinguish empty storage from non-object storage.
 
-use std::sync::Arc;
-
-use Common::{Storage, Storage::Provider::Trait as _};
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns all global storage keys as a JSON array; non-object storage yields
 /// an empty array.
 ///
@@ -42,3 +35,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 	Ok(json!(Keys))
 }
+
+use std::sync::Arc;
+
+use Common::{Storage, Storage::Provider::Trait as _};
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

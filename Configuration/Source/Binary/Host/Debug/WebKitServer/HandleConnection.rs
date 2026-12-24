@@ -14,19 +14,6 @@
 //! - `/eval` requires a `js` query parameter; `/execute` proxies to Cocoon for
 //!   `extension-host`/`eh`/`cocoon` targets.
 
-use std::collections::HashMap;
-use std::io::{self, BufRead, BufReader, Read};
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{WebviewWindow, Wry};
-use url::Url;
-use Common::Probe::DebugServer;
-
-use super::EvalJS;
-use super::ProxyToCocoon;
-use super::SendJSON;
-
 /// Handles a single HTTP connection, dispatches based on method and path.
 pub(super) fn Fn(
 	window_opt:&Option<Arc<WebviewWindow<Wry>>>,
@@ -317,3 +304,16 @@ pub(super) fn Fn(
 
 	SendJSON::Fn(stream, status, &response_json)
 }
+
+use std::collections::HashMap;
+use std::io::{self, BufRead, BufReader, Read};
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{WebviewWindow, Wry};
+use url::Url;
+use Common::Probe::DebugServer;
+
+use super::EvalJS;
+use super::ProxyToCocoon;
+use super::SendJSON;

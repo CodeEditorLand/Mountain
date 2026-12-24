@@ -1,23 +1,5 @@
 //! # LibraryMountain::FileSystem::Struct::ImplTreeViewProvider: TreeView provider impl
 
-use std::sync::Arc;
-
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::{DTO::Type, ReadDirectory::Fn as ReadDirectory},
-	TreeView::Provider::Trait as _,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Manager;
-use url::Url;
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct as Runtime,
-	dev_log,
-};
-
 #[async_trait]
 impl Common::TreeView::Provider::Trait for super::Struct {
 	// Push methods - no-ops for native providers.
@@ -268,3 +250,21 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 		Ok(self.CreateTreeItemDTO(&Name, &URI, FileType))
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::{DTO::Type, ReadDirectory::Fn as ReadDirectory},
+	TreeView::Provider::Trait as _,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Manager;
+use url::Url;
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct as Runtime,
+	dev_log,
+};

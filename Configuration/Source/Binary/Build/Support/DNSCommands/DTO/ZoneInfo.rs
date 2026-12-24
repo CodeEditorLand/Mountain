@@ -12,10 +12,6 @@
 //! - Does not check that `record_count` matches `records.len()`; the command
 //!   owns the values.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Binary::Build::Support::DNSCommands::DTO::ZoneRecord::Struct as ZoneRecord;
-
 /// Authoritative-zone snapshot returned by `dns_get_zone_info`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -31,3 +27,7 @@ pub struct Struct {
 	/// Whether the snapshot advertises DNSSEC records.
 	pub has_dnssec:bool,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Binary::Build::Support::DNSCommands::DTO::ZoneRecord::Struct as ZoneRecord;

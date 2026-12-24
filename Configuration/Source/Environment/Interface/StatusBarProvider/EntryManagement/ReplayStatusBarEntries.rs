@@ -1,5 +1,19 @@
 //! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::ReplayStatusBarEntries: fn
 
+/// Replays every active status bar entry to the extension host.
+pub(crate) async fn Fn(env:&MountainEnvironment) {
+	let Items:Vec<Value> = env
+		.ApplicationState
+		.Feature
+		.Markers
+		.GetStatusBarItems()
+		.values()
+		.map(StaticEntryDTOOf)
+		.collect();
+
+	SendStaticEntries::Fn(env, Items).await;
+}
+
 use std::sync::Arc;
 use Common::{
 	Environment::Requires::Trait as _,
@@ -14,17 +28,3 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 use super::SendStaticEntries;
 use super::StaticEntryDTOOf::Fn as StaticEntryDTOOf;
-
-/// Replays every active status bar entry to the extension host.
-pub(crate) async fn Fn(env:&MountainEnvironment) {
-	let Items:Vec<Value> = env
-		.ApplicationState
-		.Feature
-		.Markers
-		.GetStatusBarItems()
-		.values()
-		.map(StaticEntryDTOOf)
-		.collect();
-
-	SendStaticEntries::Fn(env, Items).await;
-}

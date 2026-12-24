@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Sync::SyncKeys: leaf
 
+/// Returns the sync-key registry, initialising it on first use.
+pub(crate) fn Fn() -> &'static Mutex<HashMap<String, Vec<String>>> {
+	SyncKeyRegistry.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -29,7 +34,3 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 
 use super::SyncKeyRegistry::Const as SyncKeyRegistry;
-/// Returns the sync-key registry, initialising it on first use.
-pub(crate) fn Fn() -> &'static Mutex<HashMap<String, Vec<String>>> {
-	SyncKeyRegistry.get_or_init(|| Mutex::new(HashMap::new()))
-}

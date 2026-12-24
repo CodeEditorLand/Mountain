@@ -10,11 +10,6 @@
 //!
 //! - Does not check that the resulting path exists.
 
-use std::path::Path;
-
-use super::IsUri;
-use super::LooksLikePath;
-
 /// Absolutises one token when it is a relative, path-shaped value.
 pub(in super::super) fn Fn(Token:&str, Cwd:Option<&Path>) -> String {
 	if IsUri::Fn(Token) {
@@ -33,3 +28,8 @@ pub(in super::super) fn Fn(Token:&str, Cwd:Option<&Path>) -> String {
 		None => Token.to_string(),
 	}
 }
+
+use std::path::Path;
+
+use super::IsUri;
+use super::LooksLikePath;

@@ -1,15 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Cache::Cached_Installer::Fn: Cached_Installer
 //!
 
-use std::{
-	cmp::Ordering,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
-use sha2::Digest;
-
 /// The cached installer with the highest version parsed from its file name.
 ///
 /// Versioned files win over unversioned ones; equal versions and unversioned
@@ -82,3 +73,12 @@ pub fn Fn() -> Option<PathBuf> {
 
 	Best.map(|(_, _, Path)| Path)
 }
+
+use std::{
+	cmp::Ordering,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;
+
+use sha2::Digest;

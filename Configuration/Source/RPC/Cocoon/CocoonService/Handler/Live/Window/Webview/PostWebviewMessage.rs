@@ -26,17 +26,6 @@
 //! - Does not validate the handle or message size.
 //! - A `stringMessage` is forwarded as the JSON string the caller sent; the
 //!   base64 buffer list is empty for that variant.
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{
-	Empty,
-	PostWebviewMessageRequest,
-	post_webview_message_request,
-};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits an extension-to-webview message on `sky://webview/post-message`.
 pub async fn Fn(
@@ -69,3 +58,15 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{
+	Empty,
+	PostWebviewMessageRequest,
+	post_webview_message_request,
+};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

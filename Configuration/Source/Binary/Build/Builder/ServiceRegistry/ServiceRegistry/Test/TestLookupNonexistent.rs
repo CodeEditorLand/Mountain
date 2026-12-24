@@ -4,8 +4,6 @@
 //!
 //! - `MUST` prove `lookup` returns `None` for an unregistered domain.
 
-use super::super::Struct as ServiceRegistry;
-
 /// Proves an unknown domain resolves to `None`.
 #[test]
 fn Fn() {
@@ -13,3 +11,5 @@ fn Fn() {
 		ServiceRegistry::new().lookup("nonexistent.service.land").is_none()
 	);
 }
+
+use super::super::Struct as ServiceRegistry;

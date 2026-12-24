@@ -1,6 +1,3 @@
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL::Codec::Deserialize::Fn as Deserialize;
-
 
 /// Reads a `(header, body)` frame; a missing body byte decodes as `Undefined`.
 ///
@@ -21,3 +18,6 @@ pub fn Fn(Bytes:&[u8]) -> Result<(Value, Value), String> {
 		},
 	))
 }
+
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+use crate::IPC::ChannelServer::VQL::Codec::Deserialize::Fn as Deserialize;

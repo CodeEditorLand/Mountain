@@ -10,8 +10,6 @@
 //! - The entry does not enforce expiry itself; the cache reader and
 //!   `Features::CleanupCache` own that decision.
 
-use serde::{Deserialize, Serialize};
-
 /// One TTL-bound cache entry.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -24,3 +22,5 @@ pub struct Struct {
 	/// Time to live, in seconds, counted from `timestamp`.
 	pub ttl:u64,
 }
+
+use serde::{Deserialize, Serialize};

@@ -21,23 +21,6 @@
 //!   provider's decision; this command does not check.
 //! - Nothing about the node's children is refreshed here.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	TreeView,
-	TreeView::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, State, Wry, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 #[command]
 /// Reports a tree node expansion or collapse to the tree-view provider.
 ///
@@ -89,3 +72,20 @@ pub async fn OnTreeViewExpansionChanged(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	TreeView,
+	TreeView::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, State, Wry, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Environment::MountainEnvironment::MountainEnvironment,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

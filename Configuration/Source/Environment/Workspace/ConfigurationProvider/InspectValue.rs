@@ -34,15 +34,6 @@
 //! - The underlying layer loaders currently always return `Ok`, so inspection
 //!   itself never returns `Err`.
 
-use Common::{
-	Configuration::DTO::{InspectResult, Overrides},
-	Error::Common as Error_Common,
-};
-use serde_json::Value;
-use tauri::Manager;
-
-use crate::{Environment::Utility, dev_log};
-
 /// Inspects a configuration key to get its value from all relevant scopes.
 ///
 /// # Errors
@@ -198,3 +189,12 @@ pub(crate) async fn InspectConfigurationValue(
 		Ok(None)
 	}
 }
+
+use Common::{
+	Configuration::DTO::{InspectResult, Overrides},
+	Error::Common as Error_Common,
+};
+use serde_json::Value;
+use tauri::Manager;
+
+use crate::{Environment::Utility, dev_log};

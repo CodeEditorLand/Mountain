@@ -26,6 +26,15 @@
 //! Cohesive mechanism: SaveDocument, SaveDocumentAs and SaveAllDocuments share
 //! the document save and notification flow.
 
+/// SaveDocument.
+pub mod SaveDocument;
+
+/// SaveDocumentAs.
+pub mod SaveDocumentAs;
+
+/// SaveAllDocuments.
+pub mod SaveAllDocuments;
+
 use std::{path::PathBuf, sync::Arc};
 
 use Common::{
@@ -44,12 +53,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// SaveDocument.
-pub mod SaveDocument;
-
-/// SaveDocumentAs.
-pub mod SaveDocumentAs;
-
-/// SaveAllDocuments.
-pub mod SaveAllDocuments;

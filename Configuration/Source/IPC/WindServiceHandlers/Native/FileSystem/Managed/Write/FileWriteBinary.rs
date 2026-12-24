@@ -21,21 +21,6 @@
 //!   `BufferBytes` truncates each entry to its low byte and drops non-unsigned
 //!   entries.
 
-use std::{path::PathBuf, sync::Arc};
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::Writer,
-};
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::BufferBytes::Fn as decode_content,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Writes `Arguments[1]` to `Arguments[0]` through the run time's `Writer`.
 ///
 /// # Errors
@@ -77,3 +62,18 @@ pub async fn Fn(
 		"FileSystem:FileWriteBinary",
 	))
 }
+
+use std::{path::PathBuf, sync::Arc};
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::Writer,
+};
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::BufferBytes::Fn as decode_content,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

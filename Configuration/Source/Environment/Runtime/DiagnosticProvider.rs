@@ -56,24 +56,6 @@
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
 //!   nothing; diagnostic changes fan out through `sky://diagnostics/changed`.
 
-use std::collections::{HashMap, HashSet};
-
-use Common::{
-	Diagnostic,
-	Diagnostic::{DTO::DiagnosticCollection::Struct as DiagnosticCollection, Manager::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-
-use super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO,
-	IPC::SkyEmit::LogSkyEmit,
-	dev_log,
-};
-
 // Quick fixes/code actions are not part of diagnostics storage: they are
 // served by the LanguageFeatures code-action provider route
 // (`language:provideCodeActions`, `MountainProvideCodeActions`). Still
@@ -627,3 +609,21 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 /// DiagnosticEntryOf.
 pub mod DiagnosticEntryOf;
+
+use std::collections::{HashMap, HashSet};
+
+use Common::{
+	Diagnostic,
+	Diagnostic::{DTO::DiagnosticCollection::Struct as DiagnosticCollection, Manager::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+
+use super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO,
+	IPC::SkyEmit::LogSkyEmit,
+	dev_log,
+};

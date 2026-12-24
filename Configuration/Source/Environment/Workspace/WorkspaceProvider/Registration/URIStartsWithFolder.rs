@@ -1,5 +1,27 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::URIStartsWithFolder: leaf
 
+/// Returns true when `Candidate` is `Folder` itself or a URI nested under it.
+///
+/// Matching by string prefix alone treats `file:///work/app2` as inside
+/// `file:///work/app`; requiring a `/` boundary (or an exact match) fixes
+/// that. Windows file URIs are compared case-insensitively because drive
+/// letters and path casing vary between producers.
+pub(crate) fn Fn(Candidate:&Url, Folder:&Url) -> bool {
+	if Candidate == Folder {
+		return true;
+	}
+
+	let FolderText = Folder.as_str().trim_end_matches('/');
+
+	let Prefix = format!("{}/", FolderText);
+
+	if cfg!(windows) {
+		Candidate.as_str().to_lowercase().starts_with(&Prefix.to_lowercase())
+	} else {
+		Candidate.as_str().starts_with(&Prefix)
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -36,24 +58,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Returns true when `Candidate` is `Folder` itself or a URI nested under it.
-///
-/// Matching by string prefix alone treats `file:///work/app2` as inside
-/// `file:///work/app`; requiring a `/` boundary (or an exact match) fixes
-/// that. Windows file URIs are compared case-insensitively because drive
-/// letters and path casing vary between producers.
-pub(crate) fn Fn(Candidate:&Url, Folder:&Url) -> bool {
-	if Candidate == Folder {
-		return true;
-	}
-
-	let FolderText = Folder.as_str().trim_end_matches('/');
-
-	let Prefix = format!("{}/", FolderText);
-
-	if cfg!(windows) {
-		Candidate.as_str().to_lowercase().starts_with(&Prefix.to_lowercase())
-	} else {
-		Candidate.as_str().starts_with(&Prefix)
-	}
-}

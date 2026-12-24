@@ -13,8 +13,6 @@
 //!   version or distribution state.
 //! - Always `Ok`, never `Err`.
 
-use serde_json::{Value, json};
-
 /// Reports whether `wsl.exe` exists on Windows, `false` elsewhere.
 pub async fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "windows")]
@@ -29,3 +27,5 @@ pub async fn Fn() -> Result<Value, String> {
 		Ok(json!(false))
 	}
 }
+
+use serde_json::{Value, json};

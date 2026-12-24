@@ -25,12 +25,6 @@
 //!   path emits the same shape for its own writes; this RPC handler is the
 //!   single emitter for the Cocoon-originated update path and does not send a
 //!   second legacy `configuration.change`.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{Empty, UpdateConfigurationRequest};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits one `sky://configuration/changed` with the changed key names under
 /// the canonical `keys` field.
@@ -52,3 +46,10 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{Empty, UpdateConfigurationRequest};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

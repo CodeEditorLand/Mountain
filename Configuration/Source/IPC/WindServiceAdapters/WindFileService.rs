@@ -19,16 +19,6 @@
 //! - `WriteFile` does not expose the create and overwrite flags and does not
 //!   guarantee parent directories exist.
 
-use std::{path::PathBuf, sync::Arc};
-
-
-use Common::{
-	Error::Common as Error_Common,
-	FileSystem::{Reader, Writer},
-};
-
-use serde_json::json;
-
 
 pub mod New;
 
@@ -47,3 +37,13 @@ pub struct Struct {
 	/// Writer provider used by `WriteFile`.
 	pub(in crate::IPC::WindServiceAdapters) writer:Arc<dyn Writer::Trait>,
 }
+
+use std::{path::PathBuf, sync::Arc};
+
+
+use Common::{
+	Error::Common as Error_Common,
+	FileSystem::{Reader, Writer},
+};
+
+use serde_json::json;

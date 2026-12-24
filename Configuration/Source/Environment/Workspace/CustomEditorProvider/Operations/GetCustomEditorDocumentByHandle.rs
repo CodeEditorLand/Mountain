@@ -1,5 +1,20 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::GetCustomEditorDocumentByHandle: leaf
 
+/// Returns the document state owning a live webview handle.
+pub fn Fn(
+	Handle:&str,
+) -> Option<CustomEditorDocumentState> {
+	WithDocuments(|Documents| {
+		let Entries:Vec<(String, CustomEditorDocumentState)> =
+			Documents.range_cloned::<String, _>(..).collect();
+
+		Entries
+			.into_iter()
+			.map(|(_, State)| State)
+			.find(|State| State.Handle.as_deref() == Some(Handle))
+	})
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -23,17 +38,3 @@ use crate::{
 
 use super::super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
 use super::super::super::State::WithDocuments::Fn as WithDocuments;
-/// Returns the document state owning a live webview handle.
-pub fn Fn(
-	Handle:&str,
-) -> Option<CustomEditorDocumentState> {
-	WithDocuments(|Documents| {
-		let Entries:Vec<(String, CustomEditorDocumentState)> =
-			Documents.range_cloned::<String, _>(..).collect();
-
-		Entries
-			.into_iter()
-			.map(|(_, State)| State)
-			.find(|State| State.Handle.as_deref() == Some(Handle))
-	})
-}

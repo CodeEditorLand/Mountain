@@ -1,7 +1,5 @@
 //! # TrackTest::Derivation::Chain::TheDispatchChainShadowsNothing: Asserts the real dispatch chain reports no `Shadowed` or `Unresolved` finding.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-
 /// Asserts the real dispatch chain reports no `Shadowed` or `Unresolved`
 /// finding.
 #[test]
@@ -20,3 +18,5 @@ fn Fn() {
 
 	assert!(Rows.is_empty(), "{Rows:#?}");
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;

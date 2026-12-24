@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::SetVisible: SetVisible
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Surface::TreeViews::Struct;
-
 impl Struct {
 	/// Updates the visibility state for a tree view by ID.
 	///
@@ -25,3 +18,10 @@ impl Struct {
 		);
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Surface::TreeViews::Struct;

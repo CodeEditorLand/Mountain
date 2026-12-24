@@ -1,4 +1,34 @@
 
+
+
+pub mod New;
+
+pub mod WithDefaults;
+
+pub mod SeedDefaults;
+
+pub mod ValidatePermission;
+
+pub mod RequiredPermissions;
+
+pub mod GetRolePermissions;
+
+pub mod LogSecurityEvent;
+
+pub mod GetAuditLog;
+
+pub mod InitializeDefaults;
+
+
+/// Permission manager for IPC operations
+pub struct Struct {
+	pub(in crate::IPC::TauriIPCServer) roles:Arc<BBTreeMap<String, Role>>,
+
+	pub(in crate::IPC::TauriIPCServer) permissions:Arc<BBTreeMap<String, Permission>>,
+
+	pub(in crate::IPC::TauriIPCServer) audit_log:Arc<RwLock<std::collections::VecDeque<SecurityEvent>>>,
+}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -44,33 +74,3 @@ use crate::IPC::TauriIPCServer::Security::Role::Struct as Role;
 use crate::IPC::TauriIPCServer::Security::Permission::Struct as Permission;
 
 use crate::IPC::TauriIPCServer::Security::PermissionManager::Struct as PermissionManager;
-
-
-
-pub mod New;
-
-pub mod WithDefaults;
-
-pub mod SeedDefaults;
-
-pub mod ValidatePermission;
-
-pub mod RequiredPermissions;
-
-pub mod GetRolePermissions;
-
-pub mod LogSecurityEvent;
-
-pub mod GetAuditLog;
-
-pub mod InitializeDefaults;
-
-
-/// Permission manager for IPC operations
-pub struct Struct {
-	pub(in crate::IPC::TauriIPCServer) roles:Arc<BBTreeMap<String, Role>>,
-
-	pub(in crate::IPC::TauriIPCServer) permissions:Arc<BBTreeMap<String, Permission>>,
-
-	pub(in crate::IPC::TauriIPCServer) audit_log:Arc<RwLock<std::collections::VecDeque<SecurityEvent>>>,
-}

@@ -11,12 +11,6 @@
 //!
 //! - Relative paths resolve against the process CWD at parse time.
 
-use std::ffi::OsString;
-
-use super::Classify;
-use super::Outcome::Struct as Outcome;
-use super::Target::Enum as Target;
-
 /// Splits argv into clap arguments and deep-link targets.
 pub fn Fn(Argv:&[OsString]) -> Outcome {
 	let mut CliArgs:Vec<OsString> = Vec::new();
@@ -96,3 +90,9 @@ pub fn Fn(Argv:&[OsString]) -> Outcome {
 
 	Outcome { CliArgs, Targets }
 }
+
+use std::ffi::OsString;
+
+use super::Classify;
+use super::Outcome::Struct as Outcome;
+use super::Target::Enum as Target;

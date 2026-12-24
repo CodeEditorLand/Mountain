@@ -1,15 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Installer::Verify_Installer::Fn: Verify_Installer
 //!
 
-use std::{
-	cmp::Ordering,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
-use sha2::Digest;
-
 /// Verify that `Path` is a non-empty file inside the update cache and, when a
 /// `<name>.sha256` sidecar exists next to it, that its SHA-256 digest matches
 /// the sidecar's first whitespace-separated token.
@@ -90,3 +81,12 @@ pub fn Fn(Path:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::{
+	cmp::Ordering,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;
+
+use sha2::Digest;

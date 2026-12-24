@@ -43,12 +43,6 @@
 //! Implementation detail: `SkyEmitHandler`, `SkyEmitHandlers` and
 //! `IsLanguageProviderNotification` are used by `Fn` alone, so they live in
 //! child modules beside it.
-use serde_json::Value;
-use tonic::{Request, Response, Status};
-use Vine::Generated::{Empty, GenericNotification as GenericNotificationMsg};
-
-use super::{Commands, LanguageProviders, SCM, SkyEmit, TerminalResize};
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 mod IsLanguageProviderNotification;
 
@@ -189,8 +183,6 @@ pub async fn Fn(
 
 		// ---- Secrets (fire-and-forget variants) ----
 		"storeSecret" => {
-			use Common::{Secret, Secret::Provider::Trait as _};
-
 			let ExtensionID =
 				M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
@@ -200,17 +192,19 @@ pub async fn Fn(
 
 			let _ =
 				Service.Environment.StoreSecret(ExtensionID, Key, Value).await;
+
+			use Common::{Secret, Secret::Provider::Trait as _};
 		},
 
 		"deleteSecret" => {
-			use Common::{Secret, Secret::Provider::Trait as _};
-
 			let ExtensionID =
 				M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
 			let Key = M!(Params |> Key("key") |> Texted |> Or("") |> Genic);
 
 			let _ = Service.Environment.DeleteSecret(ExtensionID, Key).await;
+
+			use Common::{Secret, Secret::Provider::Trait as _};
 		},
 
 		// ---- File system (fire-and-forget write) ----
@@ -248,3 +242,10 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::Value;
+use tonic::{Request, Response, Status};
+use Vine::Generated::{Empty, GenericNotification as GenericNotificationMsg};
+
+use super::{Commands, LanguageProviders, SCM, SkyEmit, TerminalResize};
+use crate::{RPC::CocoonService::Struct, dev_log};

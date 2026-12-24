@@ -11,9 +11,6 @@
 //! - Missing fields default to zero for zero-based input and one (which
 //!   saturates to zero after conversion) for one-based input.
 
-use Common::LanguageFeature::DTO::Position;
-use serde_json::Value;
-
 /// Reads a `{ line, character }` (or `_line`/`_character`) zero-based value or
 /// a `{ lineNumber, column }` one-based value into the zero-based DTO
 /// position.
@@ -57,3 +54,6 @@ pub fn Fn(Value:&Value) -> Position::Struct {
 
 	Position::Struct { Column:Character as u32, LineNumber:Line as u32 }
 }
+
+use Common::LanguageFeature::DTO::Position;
+use serde_json::Value;

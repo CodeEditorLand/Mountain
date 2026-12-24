@@ -1,10 +1,5 @@
 //! # Protocol::Wire::Contract::Fn: the two sides' difference, by wire name.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use super::Declared::Fn as Declared;
-use crate::Track::Model::Provider;
-
 /// The two sides' difference, by wire name.
 ///
 /// # Errors
@@ -36,3 +31,8 @@ pub fn Fn(
 		},
 	))
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use super::Declared::Fn as Declared;
+use crate::Track::Model::Provider;

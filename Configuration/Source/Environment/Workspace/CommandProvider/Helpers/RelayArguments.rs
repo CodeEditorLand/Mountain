@@ -1,19 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::CommandProvider::Helpers::RelayArguments: leaf
 
-use std::{future::Future, pin::Pin, sync::Arc};
-use Common::{
-	Command::{Executor, Executor::Trait as _},
-	Error::Common as Error_Common,
-	IPC::DTO::Target,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
-use Vine::Client;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-#[Rail::when("Capability/CommandRelay")]
-use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
 /// Normalizes one command argument into the positional argument array Sky's
 /// `ICommandService.executeCommand` expects.
 ///
@@ -31,3 +17,18 @@ pub(crate) fn Fn(Argument:Value) -> Value {
 		json!([Argument])
 	}
 }
+
+use std::{future::Future, pin::Pin, sync::Arc};
+use Common::{
+	Command::{Executor, Executor::Trait as _},
+	Error::Common as Error_Common,
+	IPC::DTO::Target,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
+use Vine::Client;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+#[Rail::when("Capability/CommandRelay")]
+use crate::Command::Relay::CommandRelay::Trait as CommandRelay;

@@ -16,8 +16,6 @@
 //! - Does not treat idleness as failure; the canonical crate decides health
 //!   from `IsHealthy` and the failure budget only.
 
-use Vine::Error::VineError::Enum as VineError;
-
 /// Checks the named sidecar's connection health by delegating to the canonical
 /// Vine client.
 ///
@@ -28,3 +26,5 @@ use Vine::Error::VineError::Enum as VineError;
 pub fn Fn(SideCarIdentifier:&str) -> Result<bool, VineError> {
 	Vine::Client::Connection::CheckSideCarHealth::Fn(SideCarIdentifier)
 }
+
+use Vine::Error::VineError::Enum as VineError;

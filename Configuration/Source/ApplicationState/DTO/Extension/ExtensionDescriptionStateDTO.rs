@@ -31,10 +31,6 @@
 //! - `Validate` does not check identifier shape, URI syntax or contribution
 //!   contents.
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-
 /// The deserialised content of an extension's `package.json`, augmented with
 /// location information and discovery metadata.
 ///
@@ -275,3 +271,7 @@ pub mod CreateMinimal;
 
 #[cfg(test)]
 mod Test;
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;

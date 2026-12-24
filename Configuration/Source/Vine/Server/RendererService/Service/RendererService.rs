@@ -11,21 +11,6 @@
 //! - Connection `0` is always the unary connection; no second connection
 //!   registry exists.
 
-use std::{
-	collections::HashMap,
-	sync::{
-		Arc,
-		atomic::{AtomicU64, AtomicUsize},
-	},
-};
-
-use parking_lot::{Mutex, RwLock};
-use tauri::AppHandle;
-
-use super::super::Contract::RendererConnection;
-
-use crate::Transport::RendererAdapter::Transport::GrpcRendererTransport;
-
 pub mod Dispatch;
 
 pub mod Impl;
@@ -58,3 +43,18 @@ pub struct Struct {
 	/// transport while a stream is still attached.
 	TransportLock:Arc<Mutex<()>>,
 }
+
+use std::{
+	collections::HashMap,
+	sync::{
+		Arc,
+		atomic::{AtomicU64, AtomicUsize},
+	},
+};
+
+use parking_lot::{Mutex, RwLock};
+use tauri::AppHandle;
+
+use super::super::Contract::RendererConnection;
+
+use crate::Transport::RendererAdapter::Transport::GrpcRendererTransport;

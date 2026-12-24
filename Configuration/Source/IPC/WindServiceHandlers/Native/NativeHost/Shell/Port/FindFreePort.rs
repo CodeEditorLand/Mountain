@@ -20,8 +20,6 @@
 //!   sentinel.
 //! - Always `Ok`, never `Err`.
 
-use serde_json::{Value, json};
-
 /// Finds the first bindable port in a 100-port loopback range, or `0`.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let StartPort = (Arguments)
@@ -37,3 +35,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(json!(0))
 }
+
+use serde_json::{Value, json};

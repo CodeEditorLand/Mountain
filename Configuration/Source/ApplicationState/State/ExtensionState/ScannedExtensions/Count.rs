@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Count: Count
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct;
-
 impl Struct {
 	/// Gets the count of scanned extensions.
 	pub fn Count(&self) -> usize {
@@ -21,3 +14,10 @@ impl Struct {
 		Count
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct;

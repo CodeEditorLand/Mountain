@@ -1,5 +1,14 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Transport::Unique: Unique
 
+/// A process-unique token for the atomic download temp file.
+pub(in crate::ExtensionManagement::Gallery) fn Fn() -> String {
+	format!(
+		"{}-{}",
+		std::process::id(),
+		Unique_Counter::Const.fetch_add(1, AtomicOrdering::Relaxed)
+	)
+}
+
 use std::{
 	cmp::Ordering,
 	path::PathBuf,
@@ -13,12 +22,3 @@ use std::{
 use serde_json::{Map, Value, json};
 
 use crate::ExtensionManagement::Gallery::Transport::Unique_Counter;
-
-/// A process-unique token for the atomic download temp file.
-pub(in crate::ExtensionManagement::Gallery) fn Fn() -> String {
-	format!(
-		"{}-{}",
-		std::process::id(),
-		Unique_Counter::Const.fetch_add(1, AtomicOrdering::Relaxed)
-	)
-}

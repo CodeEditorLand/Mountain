@@ -1,5 +1,16 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::GetCustomEditorDocument: leaf
 
+/// Returns one document state by view type and resource.
+pub fn Fn(
+	ViewType:&str,
+
+	Resource:&str,
+) -> Option<CustomEditorDocumentState> {
+	let Key = CustomEditorDocumentKey(ViewType, Resource);
+
+	WithDocuments(|Documents| Documents.get_cloned(&Key))
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -24,13 +35,3 @@ use crate::{
 use super::super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
 use super::super::super::State::WithDocuments::Fn as WithDocuments;
 use super::CustomEditorDocumentKey::Fn as CustomEditorDocumentKey;
-/// Returns one document state by view type and resource.
-pub fn Fn(
-	ViewType:&str,
-
-	Resource:&str,
-) -> Option<CustomEditorDocumentState> {
-	let Key = CustomEditorDocumentKey(ViewType, Resource);
-
-	WithDocuments(|Documents| Documents.get_cloned(&Key))
-}

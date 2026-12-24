@@ -1,32 +1,5 @@
 //! # LibraryMountain::Environment::Interface::UserInterfaceProvider::QuickPick::QuickPickSelection: leaf
 
-use std::path::PathBuf;
-use Common::{
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	UserInterface::{
-		DTO::{
-			InputBox,
-			OpenDialog,
-			QuickPick,
-			QuickPickItem,
-			SaveDialog,
-			Severity,
-		},
-		Provider,
-	},
-};
-use async_trait::async_trait;
-use serde::Serialize;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use tauri_plugin_dialog::{DialogExt, FilePath};
-use tokio::time::{Duration, timeout};
-use uuid::Uuid;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-
-use super::QuickPickLabel::Fn as QuickPickLabel;
 /// Normalizes one quick-pick reply into the selected label list.
 ///
 /// A `null` reply is a cancelled pick. A single label string or item object is
@@ -84,3 +57,31 @@ pub(crate) fn Fn(
 		Other => Err(Malformed(format!("unexpected value {}", Other))),
 	}
 }
+
+use std::path::PathBuf;
+use Common::{
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	UserInterface::{
+		DTO::{
+			InputBox,
+			OpenDialog,
+			QuickPick,
+			QuickPickItem,
+			SaveDialog,
+			Severity,
+		},
+		Provider,
+	},
+};
+use async_trait::async_trait;
+use serde::Serialize;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use tauri_plugin_dialog::{DialogExt, FilePath};
+use tokio::time::{Duration, timeout};
+use uuid::Uuid;
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
+
+use super::QuickPickLabel::Fn as QuickPickLabel;

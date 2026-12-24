@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::SetValueRecursive: SetValueRecursive
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::dev_log;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct;
-
 impl Struct {
 	/// Recursively navigates and sets values in nested structure.
 	pub(crate) fn SetValueRecursive(
@@ -49,3 +43,9 @@ impl Struct {
 		Self::SetValueRecursive(Nested, Keys, Index + 1, Value);
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::dev_log;
+use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct;

@@ -25,26 +25,6 @@
 //!   request.
 //! - Does not report deserialization fallbacks to the caller.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	UserInterface::{DTO::Severity, Provider},
-};
-use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
-
-use crate::{
-	RPC::Cocoon::CocoonService::Protocol::GenericRequest::WindowDialogs::Dialog::ShowMessage::{
-		ActionHandle,
-		ActionTitles,
-	},
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-};
-
 /// Builds the effect for a user-interface method, or returns `None` when
 /// `MethodName` is not matched.
 ///
@@ -308,9 +288,6 @@ pub fn Fn<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::*;
 
 	#[test]
 	fn DialogOptionsOf_Deserializes_And_Falls_Back_To_Default() {
@@ -358,4 +335,28 @@ mod Test {
 
 		assert!(super::super::Parameters::MessageCommandsOf::Fn(&json!({ "message": "m" })).is_empty());
 	}
+
+	use serde_json::json;
+
+	use super::*;
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	UserInterface::{DTO::Severity, Provider},
+};
+use serde_json::{Value, json};
+use tauri::{Emitter, Runtime};
+
+use crate::{
+	RPC::Cocoon::CocoonService::Protocol::GenericRequest::WindowDialogs::Dialog::ShowMessage::{
+		ActionHandle,
+		ActionTitles,
+	},
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+};

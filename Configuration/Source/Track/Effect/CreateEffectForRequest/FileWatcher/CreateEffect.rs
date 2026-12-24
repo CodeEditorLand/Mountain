@@ -17,39 +17,6 @@
 //!   carries them when a caller supplies the flags or the correlated `filter`
 //!   mask.
 
-use std::sync::{Arc, atomic::Ordering};
-
-use Common::{Environment::Requires::Trait as _, FileSystem::Watcher};
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use crate::{
-	Environment::FileSystemProvider::{Bridge, Registry},
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{
-			Flag::BoolAtTrue::Fn as BoolAtTrue,
-			Shape::StripFileURI::Fn as StripFileURI,
-			Text::StringAt::Fn as StringAt,
-		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-};
-
-use super::{
-	Handle::{HandleOf::Fn as HandleOf, NextWatchHandle::Static as NextWatchHandle},
-	Path::WatchResourceURI::Fn as WatchResourceURI,
-	Provider::{
-		NextProviderWatchSession::Static as NextProviderWatchSession,
-		ProviderWatch::Struct as ProviderWatch,
-		ProviderWatchMap::Fn as ProviderWatchMap,
-		SessionKey::Fn as SessionKey,
-	},
-	Watch::{
-		WatchFilterOf::Fn as WatchFilterOf, WatchOptions::Fn as WatchOptions,
-		WatchRegistrySnapshot::Fn as WatchRegistrySnapshot,
-	},
-};
-
 /// Builds the file-watcher effect for `MethodName`, or returns `None` for a
 /// method this module does not handle.
 ///
@@ -400,3 +367,36 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::sync::{Arc, atomic::Ordering};
+
+use Common::{Environment::Requires::Trait as _, FileSystem::Watcher};
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::{
+	Environment::FileSystemProvider::{Bridge, Registry},
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::{
+			Flag::BoolAtTrue::Fn as BoolAtTrue,
+			Shape::StripFileURI::Fn as StripFileURI,
+			Text::StringAt::Fn as StringAt,
+		},
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+};
+
+use super::{
+	Handle::{HandleOf::Fn as HandleOf, NextWatchHandle::Static as NextWatchHandle},
+	Path::WatchResourceURI::Fn as WatchResourceURI,
+	Provider::{
+		NextProviderWatchSession::Static as NextProviderWatchSession,
+		ProviderWatch::Struct as ProviderWatch,
+		ProviderWatchMap::Fn as ProviderWatchMap,
+		SessionKey::Fn as SessionKey,
+	},
+	Watch::{
+		WatchFilterOf::Fn as WatchFilterOf, WatchOptions::Fn as WatchOptions,
+		WatchRegistrySnapshot::Fn as WatchRegistrySnapshot,
+	},
+};

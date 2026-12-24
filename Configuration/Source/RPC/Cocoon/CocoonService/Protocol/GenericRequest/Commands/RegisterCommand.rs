@@ -17,13 +17,6 @@
 //! - A successful registration does not verify that the command was not already
 //!   registered.
 
-use serde_json::{Value, json};
-use tonic::Response;
-use Common::Command::{Executor, Executor::Trait as _};
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Register a sidecar command and report success or an error frame.
 pub async fn Fn(
 	RequestID:u64,
@@ -70,3 +63,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tonic::Response;
+use Common::Command::{Executor, Executor::Trait as _};
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

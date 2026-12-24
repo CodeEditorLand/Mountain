@@ -1,7 +1,5 @@
 //! # Protocol::Delegation::Service::Body::Shape: which delegation shape a body is.
 
-use super::Written::Fn as Written;
-
 /// Which delegation shape a body is, and the call it makes.
 ///
 /// The uniform body is one expression, optionally wrapped in `return`: an
@@ -83,3 +81,5 @@ pub(crate) fn Fn(Body:&syn::Block) -> (String, String) {
 		_ => Special,
 	}
 }
+
+use super::Written::Fn as Written;

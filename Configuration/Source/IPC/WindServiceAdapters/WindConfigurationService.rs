@@ -17,17 +17,6 @@
 //! - Does not select a target other than user or expose scope overrides.
 //! - Does not cache values or validate keys and values.
 
-use std::sync::Arc;
-
-
-use Common::{
-	Configuration,
-	Configuration::{
-		DTO::{Overrides, Target},
-		Provider::Trait as _,
-	},
-};
-
 
 pub mod New;
 
@@ -41,3 +30,14 @@ pub struct Struct {
 	/// Configuration provider used for reads and writes.
 	pub(in crate::IPC::WindServiceAdapters) provider:Arc<dyn Configuration::Provider::Trait>,
 }
+
+use std::sync::Arc;
+
+
+use Common::{
+	Configuration,
+	Configuration::{
+		DTO::{Overrides, Target},
+		Provider::Trait as _,
+	},
+};

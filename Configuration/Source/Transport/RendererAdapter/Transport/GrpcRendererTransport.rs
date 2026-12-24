@@ -14,13 +14,6 @@
 //!
 //! - `Emit` refuses until `RendererService` attaches its stream.
 
-use std::sync::Arc;
-
-use parking_lot::RwLock;
-use tauri::AppHandle;
-
-use super::super::Contract::GrpcEmitter;
-
 pub mod Attach;
 
 pub mod Detach;
@@ -41,3 +34,10 @@ pub struct Struct {
 	/// `Emit` refuses instead of silently dropping events.
 	Attached:Arc<RwLock<Option<GrpcEmitter::Type>>>,
 }
+
+use std::sync::Arc;
+
+use parking_lot::RwLock;
+use tauri::AppHandle;
+
+use super::super::Contract::GrpcEmitter;

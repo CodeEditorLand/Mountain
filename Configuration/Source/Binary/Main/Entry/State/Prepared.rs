@@ -8,12 +8,6 @@
 //!
 //! - Carries data only; no behaviour.
 
-use std::sync::Arc;
-
-use Echo::Scheduler::Struct as Scheduler;
-
-use crate::ApplicationState::State::ApplicationState::SharedApplicationState::Type as SharedApplicationState;
-
 /// The boot values prepared before Tauri builder construction.
 pub struct Struct {
 	/// Shared application state managed by Tauri.
@@ -32,3 +26,8 @@ pub struct Struct {
 	pub Route:crate::Route::Record::Struct,
 }
 
+use std::sync::Arc;
+
+use Echo::Scheduler::Struct as Scheduler;
+
+use crate::ApplicationState::State::ApplicationState::SharedApplicationState::Type as SharedApplicationState;

@@ -20,26 +20,6 @@
 //!   `$acceptDebugSessionTerminated` (`HandleAdapterExit`).
 //! - Malformed JSON bodies are emitted as `null`.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-};
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::{
-	Environment::{
-		DebugProvider::{
-			HandleAdapterExit::Fn as HandleAdapterExit,
-			ObserveDapMessage::Fn as ObserveDapMessage,
-		},
-		MountainEnvironment::MountainEnvironment,
-	},
-	dev_log,
-};
-
 /// Connects to a TCP debug adapter and returns the stdin frame sender.
 ///
 /// # Errors
@@ -99,9 +79,9 @@ pub(crate) async fn Fn(
 	let WriterSessionID = SessionID.to_string();
 
 	tokio::spawn(async move {
-		use tokio::io::AsyncWriteExt;
-
 		let mut Pipe = WriteHalf;
+
+		use tokio::io::AsyncWriteExt;
 
 		while let Some(Frame) = Receiver.recv().await {
 			match Pipe.write_all(&Frame).await {
@@ -139,8 +119,6 @@ pub(crate) async fn Fn(
 	let ReaderIPC:Arc<dyn Common::IPC::Provider::Trait> = Environment.Require();
 
 	tokio::spawn(async move {
-		use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
-
 		let mut Reader = BufReader::new(ReadHalf);
 
 		let mut Header = String::new();
@@ -262,6 +240,8 @@ pub(crate) async fn Fn(
 			&ReaderSessionID,
 		)
 		.await;
+
+		use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 	});
 
 	dev_log!(
@@ -273,3 +253,23 @@ pub(crate) async fn Fn(
 
 	Ok(Sender)
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::{
+	Environment::{
+		DebugProvider::{
+			HandleAdapterExit::Fn as HandleAdapterExit,
+			ObserveDapMessage::Fn as ObserveDapMessage,
+		},
+		MountainEnvironment::MountainEnvironment,
+	},
+	dev_log,
+};

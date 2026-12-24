@@ -1,5 +1,11 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::DefaultProfilePhase: leaf
 
+/// Returns the current default-profile phase, if any.
+pub(crate) fn Fn() -> Option<String> {
+	DefaultProfilePhaseMap()
+		.read(&"defaultProfile".to_string(), |_, Phase| Phase.clone())
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,8 +41,3 @@ use crate::{
 };
 
 use super::DefaultProfilePhaseMap::Fn as DefaultProfilePhaseMap;
-/// Returns the current default-profile phase, if any.
-pub(crate) fn Fn() -> Option<String> {
-	DefaultProfilePhaseMap()
-		.read(&"defaultProfile".to_string(), |_, Phase| Phase.clone())
-}

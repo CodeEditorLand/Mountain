@@ -1,31 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::State::LanguageIdsOf: leaf
 
-use Common::{
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	LanguageFeature::{
-		DTO::{
-			CompletionContext,
-			CompletionList,
-			HoverResult,
-			LanguageStatusItem,
-			Location,
-			Position,
-			ProviderType,
-			SyntaxHighlighting,
-			TextEdit,
-		},
-		Registry,
-		Registry::Trait as _,
-	},
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
-use super::BuiltinLanguageIds::Const as BuiltinLanguageIds;
 /// Returns the known language ids from one scanned-extension collection: the
 /// builtin baseline plus every `contributes.languages[].id`, sorted and
 /// deduplicated.
@@ -58,3 +32,30 @@ pub(crate) fn Fn(
 
 	Languages
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	LanguageFeature::{
+		DTO::{
+			CompletionContext,
+			CompletionList,
+			HoverResult,
+			LanguageStatusItem,
+			Location,
+			Position,
+			ProviderType,
+			SyntaxHighlighting,
+			TextEdit,
+		},
+		Registry,
+		Registry::Trait as _,
+	},
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
+use super::BuiltinLanguageIds::Const as BuiltinLanguageIds;

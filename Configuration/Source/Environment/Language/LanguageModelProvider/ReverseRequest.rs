@@ -1,23 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageModelProvider::ReverseRequest: fn
 
-use std::sync::Arc;
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Manager;
-use url::Url;
-use uuid::Uuid;
-use Common::{
-	Error::Common as Error_Common,
-	LanguageModel,
-	LanguageModel::DTO,
-};
-use super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-use super::RuntimeOf;
-
 /// Sends one reverse request to the extension host with a raw ext-host method
 /// name and maps transport failures to `IPCError`.
 pub(crate) async fn Fn(
@@ -54,3 +36,21 @@ pub(crate) async fn Fn(
 		}
 	})
 }
+
+use std::sync::Arc;
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Manager;
+use url::Url;
+use uuid::Uuid;
+use Common::{
+	Error::Common as Error_Common,
+	LanguageModel,
+	LanguageModel::DTO,
+};
+use super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};
+use super::RuntimeOf;

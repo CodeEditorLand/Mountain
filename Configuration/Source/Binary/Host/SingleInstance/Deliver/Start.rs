@@ -13,18 +13,6 @@
 //! - Polling (200 ms idle, 100 ms while waiting); failed emits are logged and
 //!   skipped; no deduplication.
 
-use std::sync::Arc;
-use std::sync::atomic::Ordering;
-use std::time::Duration;
-
-use tauri::Manager;
-
-use super::FocusPending::Static as FocusPending;
-use super::Queue;
-use super::Started::Static as Started;
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-use crate::dev_log;
-
 /// Starts the single background flusher. Waits for lifecycle phase `3`
 /// (Restored) before emitting; drains queued targets in batches.
 pub fn Fn(AppHandle:tauri::AppHandle, AppState:Arc<ApplicationState>) {
@@ -100,3 +88,15 @@ pub fn Fn(AppHandle:tauri::AppHandle, AppState:Arc<ApplicationState>) {
 		}
 	});
 }
+
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
+use std::time::Duration;
+
+use tauri::Manager;
+
+use super::FocusPending::Static as FocusPending;
+use super::Queue;
+use super::Started::Static as Started;
+use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+use crate::dev_log;

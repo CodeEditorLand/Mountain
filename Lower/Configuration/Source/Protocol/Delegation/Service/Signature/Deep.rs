@@ -1,9 +1,5 @@
 //! # Protocol::Delegation::Service::Signature::Deep: the name of the type one wrapper carries.
 
-use super::Argument::Fn as Argument;
-use super::Name::Fn as Name;
-use super::Text::Fn as Text;
-
 /// The name of the type one wrapper carries, or of the wrapper itself.
 pub(crate) fn Fn(Type:&syn::Type) -> Option<String> {
 	match Argument(Type) {
@@ -12,3 +8,7 @@ pub(crate) fn Fn(Type:&syn::Type) -> Option<String> {
 		None => Name(Type),
 	}
 }
+
+use super::Argument::Fn as Argument;
+use super::Name::Fn as Name;
+use super::Text::Fn as Text;

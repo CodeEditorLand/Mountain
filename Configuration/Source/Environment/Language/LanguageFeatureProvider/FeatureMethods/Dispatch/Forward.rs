@@ -32,15 +32,6 @@
 //! Because: every feature method repeated the lookup, invoke and null check;
 //! one owner keeps the provider dispatch and refusal shape in step.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-use url::Url;
-
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-
 /// Request.
 #[path = "Forward/Request.rs"]
 pub mod Request;
@@ -60,3 +51,12 @@ pub mod Request_With_Handle;
 /// Request_Method_With_Handle.
 #[path = "Forward/Request_Method_With_Handle.rs"]
 pub mod Request_Method_With_Handle;
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use url::Url;
+
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;

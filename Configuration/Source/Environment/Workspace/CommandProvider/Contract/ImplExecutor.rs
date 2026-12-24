@@ -1,24 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::CommandProvider::Contract::ImplExecutor: leaf
 
-use std::{future::Future, pin::Pin, sync::Arc};
-use Common::{
-	Command::{Executor, Executor::Trait as _},
-	Error::Common as Error_Common,
-	IPC::DTO::Target,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
-use Vine::Client;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-#[Rail::when("Capability/CommandRelay")]
-use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
-
-use super::super::Types::CommandHandler::Enum as CommandHandler;
-use super::super::Helpers::LookupCommandContributingExtension::Fn as LookupCommandContributingExtension;
-use super::super::Helpers::NativeArgument::Fn as NativeArgument;
-use super::super::Helpers::RelayArguments::Fn as RelayArguments;
 #[async_trait]
 impl Executor::Trait for MountainEnvironment {
 	/// Executes a registered command by dispatching it to the appropriate
@@ -269,8 +250,6 @@ impl Executor::Trait for MountainEnvironment {
 					|| CommandIdentifier.starts_with("vscode.preview")
 					|| CommandIdentifier.starts_with("vscode.openFolder")
 				{
-					use tauri::Emitter;
-
 					// Re-use Sky's existing `sky://command/execute` channel so
 					// the workbench's own `ICommandService.executeCommand` runs
 					// the command in the renderer. Shape matches what
@@ -305,6 +284,8 @@ impl Executor::Trait for MountainEnvironment {
 							"Environment:CommandProvider",
 						),
 					);
+
+					use tauri::Emitter;
 				}
 
 				// TOCTOU race: Cocoon's `registerCommand` notification is
@@ -576,3 +557,23 @@ impl Executor::Trait for MountainEnvironment {
 			.collect())
 	}
 }
+
+use std::{future::Future, pin::Pin, sync::Arc};
+use Common::{
+	Command::{Executor, Executor::Trait as _},
+	Error::Common as Error_Common,
+	IPC::DTO::Target,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
+use Vine::Client;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+#[Rail::when("Capability/CommandRelay")]
+use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
+
+use super::super::Types::CommandHandler::Enum as CommandHandler;
+use super::super::Helpers::LookupCommandContributingExtension::Fn as LookupCommandContributingExtension;
+use super::super::Helpers::NativeArgument::Fn as NativeArgument;
+use super::super::Helpers::RelayArguments::Fn as RelayArguments;

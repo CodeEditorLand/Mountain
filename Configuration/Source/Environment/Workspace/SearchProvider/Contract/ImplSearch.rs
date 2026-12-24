@@ -1,37 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::SearchProvider::Contract::ImplSearch: leaf
 
-use std::{
-	io,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-};
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
-use async_trait::async_trait;
-use bbtree::unsync::BBTreeMap;
-use globset::{Glob, GlobMatcher};
-use grep_matcher::{Captures as _, Matcher};
-use grep_regex::{RegexMatcher, RegexMatcherBuilder};
-use grep_searcher::{
-	Searcher,
-	SearcherBuilder,
-	Sink,
-	SinkContext,
-	SinkFinish,
-	SinkMatch,
-};
-use ignore::WalkBuilder;
-use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-
-use super::super::Types::TextSearchQuery::Struct as TextSearchQuery;
-use super::super::Types::TextSearchOptions::Struct as TextSearchOptions;
-use super::super::Helpers::Folder_Path::Fn as Folder_Path;
-use super::super::Types::FileMatch::Struct as FileMatch;
-use super::super::Types::SearchResults::Struct as SearchResults;
-use super::super::Types::PerFileSink::Struct as PerFileSink;
 #[async_trait]
 impl Search::Trait for MountainEnvironment {
 	/// Runs a text search over the open workspace folders and returns the
@@ -446,3 +414,36 @@ impl Search::Trait for MountainEnvironment {
 		Ok(json!(FinalMatches))
 	}
 }
+
+use std::{
+	io,
+	path::PathBuf,
+	sync::{Arc, Mutex},
+};
+use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use async_trait::async_trait;
+use bbtree::unsync::BBTreeMap;
+use globset::{Glob, GlobMatcher};
+use grep_matcher::{Captures as _, Matcher};
+use grep_regex::{RegexMatcher, RegexMatcherBuilder};
+use grep_searcher::{
+	Searcher,
+	SearcherBuilder,
+	Sink,
+	SinkContext,
+	SinkFinish,
+	SinkMatch,
+};
+use ignore::WalkBuilder;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
+
+use super::super::Types::TextSearchQuery::Struct as TextSearchQuery;
+use super::super::Types::TextSearchOptions::Struct as TextSearchOptions;
+use super::super::Helpers::Folder_Path::Fn as Folder_Path;
+use super::super::Types::FileMatch::Struct as FileMatch;
+use super::super::Types::SearchResults::Struct as SearchResults;
+use super::super::Types::PerFileSink::Struct as PerFileSink;

@@ -10,14 +10,8 @@
 //!
 //! - Test-only leaf.
 
-use serde_json::json;
-
-use crate::Command::Bootstrap::Validation::ValidateCommandParameters;
-
 #[test]
 fn Validate_Command_Parameters_Enforces_Argument_Shapes() {
-	use crate::Command::Registry::ID;
-
 	assert_eq!(
 		ValidateCommandParameters::Fn(ID::vscode_open, &json!("file:///tmp/a.rs")),
 		Ok(())
@@ -92,4 +86,10 @@ fn Validate_Command_Parameters_Enforces_Argument_Shapes() {
 		),
 		Ok(())
 	);
+
+	use crate::Command::Registry::ID;
 }
+
+use serde_json::json;
+
+use crate::Command::Bootstrap::Validation::ValidateCommandParameters;

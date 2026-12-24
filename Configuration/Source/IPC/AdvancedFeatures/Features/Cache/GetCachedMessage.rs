@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Return a clone of the payload cached under `message_id` and count a hit
@@ -25,3 +23,5 @@ impl Struct {
 		result
 	}
 }
+
+use super::*;

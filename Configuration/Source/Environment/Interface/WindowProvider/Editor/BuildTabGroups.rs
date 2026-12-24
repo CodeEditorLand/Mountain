@@ -1,21 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Editor::BuildTabGroups: fn
 
-use std::collections::BTreeMap;
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Window,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use super::super::StoredEditors;
-use super::super::TabFromEditor;
-use super::super::TabFromStored;
-
 /// Builds the complete tab/group state from the editor registry, deriving tabs
 /// from the tracked editors when the tab registry is empty.
 pub(crate) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::Tab::TabGroups::Struct {
@@ -138,3 +122,19 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::Tab::TabGroup
 
 	Window::DTO::Tab::TabGroups::Struct { All:Groups, ActiveTabGroup }
 }
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use super::super::StoredEditors;
+use super::super::TabFromEditor;
+use super::super::TabFromStored;

@@ -1,26 +1,4 @@
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-	time::{Duration, SystemTime},
-};
-
-
-use serde::{Deserialize, Serialize};
-
-use tokio::time::interval;
-
-use tauri::Manager;
-
-
-use crate::{
-	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-use crate::IPC::WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync;
-
 
 /// Tauri command to add document for synchronization
 ///
@@ -45,3 +23,25 @@ pub async fn mountain_add_document_for_sync(
 		},
 	}
 }
+
+use std::{
+	collections::HashMap,
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
+
+
+use serde::{Deserialize, Serialize};
+
+use tokio::time::interval;
+
+use tauri::Manager;
+
+
+use crate::{
+	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+use crate::IPC::WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync;

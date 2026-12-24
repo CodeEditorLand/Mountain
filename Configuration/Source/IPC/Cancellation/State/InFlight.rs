@@ -9,14 +9,6 @@
 //!
 //! - Plain data: the registry guards lifetime; `Bound` starts as `Unbound`.
 
-use std::sync::{
-	Arc,
-	Mutex,
-	atomic::AtomicBool,
-};
-
-use super::Target;
-
 /// One admitted request, keyed by correlation id.
 pub struct Struct {
 	/// Wire method that produced the request, kept for the cancel log line.
@@ -36,3 +28,11 @@ pub struct Struct {
 	/// id.
 	pub Bound:Arc<Mutex<Target::Enum>>,
 }
+
+use std::sync::{
+	Arc,
+	Mutex,
+	atomic::AtomicBool,
+};
+
+use super::Target;

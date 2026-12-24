@@ -31,8 +31,6 @@
 //! - Does not contact any sync store, sign in an account or persist machines.
 //! - Arguments are ignored.
 
-use serde_json::{Value, json};
-
 /// Dispatches one user-data-sync-family command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
@@ -183,7 +181,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	#[test]
 	fn UserDataSync_Reports_No_Provider() {
@@ -276,4 +273,8 @@ mod Test {
 
 		assert!(Route("userDataSyncAccount:unknown", &[]).is_none());
 	}
+
+	use super::*;
 }
+
+use serde_json::{Value, json};

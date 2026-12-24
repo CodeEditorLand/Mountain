@@ -1,9 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::CustomEditor::CustomEditorIntAt: relay integer reader
 
-use serde_json::Value;
-
-use super::CustomEditorParameterAt::Fn as CustomEditorParameterAt;
-
 /// Reads a custom-editor relay argument as an integer.
 pub(crate) fn Fn(Parameters:&Value, Index:usize, Key:&str) -> i64 {
 	match CustomEditorParameterAt(Parameters, Index, Key) {
@@ -19,3 +15,7 @@ pub(crate) fn Fn(Parameters:&Value, Index:usize, Key:&str) -> i64 {
 		_ => 0,
 	}
 }
+
+use serde_json::Value;
+
+use super::CustomEditorParameterAt::Fn as CustomEditorParameterAt;

@@ -1,9 +1,5 @@
 //! # Lowering::Contract::Context: what a lowering needs to know about the type being emitted.
 
-use bbtree::unsync::BBTreeSet;
-use crate::Model::Shape::Field::Struct as Field;
-use crate::Model::Shape::Type::Struct as Type;
-
 /// What a lowering needs to know about the type being emitted.
 pub(crate) struct Struct<'a> {
 	/// The selected type's name.
@@ -22,3 +18,7 @@ pub(crate) struct Struct<'a> {
 	/// colliding ones, so the ordinary API keeps its plain spelling.
 	pub(crate) Collide:&'a BBTreeSet<String>,
 }
+
+use bbtree::unsync::BBTreeSet;
+use crate::Model::Shape::Field::Struct as Field;
+use crate::Model::Shape::Type::Struct as Type;

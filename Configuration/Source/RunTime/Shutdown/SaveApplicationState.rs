@@ -21,14 +21,6 @@
 //! - Does not validate the memento path or contents beyond what `MementoSaver`
 //!   checks.
 
-use Common::Error::Common as Error_Common;
-
-use crate::{
-	ApplicationState::Internal::Persistence::MementoSaver,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 impl ApplicationRunTime {
 	/// Saves application state atomically through `MementoSaver`.
 	///
@@ -54,3 +46,11 @@ impl ApplicationRunTime {
 		MementoSaver::Fn(&GlobalMementoPath, &GlobalMemento).await
 	}
 }
+
+use Common::Error::Common as Error_Common;
+
+use crate::{
+	ApplicationState::Internal::Persistence::MementoSaver,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

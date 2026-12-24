@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Logs one performance record; no metrics are stored.
@@ -23,3 +21,5 @@ impl Struct {
 		);
 	}
 }
+
+use super::*;

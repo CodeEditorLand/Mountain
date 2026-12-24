@@ -136,41 +136,6 @@ pub mod System;
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::{
-		State::Live_Toasts::Fn as Live_Toasts,
-		State::Window_Folder_Locations::Fn as Window_Folder_Locations,
-		State::Window_Assignment_Contexts::Fn as Window_Assignment_Contexts,
-		State::Lock_Map::Fn as Lock_Map,
-		Notification::Dispatch_Toast::Fn as Dispatch_Toast,
-		Notification::Show_Toast::Fn as Show_Toast,
-		Notification::Clear_Toast::Fn as Clear_Toast,
-		Notification::Clear_Toasts::Fn as Clear_Toasts,
-		Platform::Xml_Escape::Fn as Xml_Escape,
-		Platform::Windows_Toast::Fn as Windows_Toast,
-		Window::Window_Key::Fn as Window_Key,
-		Window::Window_Payload::Fn as Window_Payload,
-		Window::Handle_Title_Double_Click::Fn as Handle_Title_Double_Click,
-		Window::Set_Window_Ignore_Mouse_Events::Fn as Set_Window_Ignore_Mouse_Events,
-		Window::Set_Window_Folder_Location::Fn as Set_Window_Folder_Location,
-		Window::Set_Window_Assignment_Context::Fn as Set_Window_Assignment_Context,
-		Zip::Path_From_Value::Fn as Path_From_Value,
-		Zip::Create_Zip_File::Fn as Create_Zip_File,
-		Zip::Cancel_Zip_File::Fn as Cancel_Zip_File,
-		Media::Get_Media_Access_Status::Fn as Get_Media_Access_Status,
-		Media::Windows_App_Windows::Fn as Windows_App_Windows,
-		Media::Get_App_Windows::Fn as Get_App_Windows,
-		Proxy::Read_Proxy_Config_With_Package::Fn as Read_Proxy_Config_With_Package,
-		Proxy::Scutil_Proxy_Fields::Fn as Scutil_Proxy_Fields,
-		Proxy::Proxy_Entries::Fn as Proxy_Entries,
-		Proxy::Resolve_Proxy_With_Package::Fn as Resolve_Proxy_With_Package,
-		Proxy::Reg_Query_Value::Fn as Reg_Query_Value,
-		Proxy::Windows_Get_String_Reg_Key::Fn as Windows_Get_String_Reg_Key,
-		System::Sync_System_Wide_Keybindings::Fn as Sync_System_Wide_Keybindings,
-		System::Tracing::Fn as Tracing,
-		System::Profile_Renderer::Fn as Profile_Renderer,
-	};
 
 	#[test]
 	fn Proxy_Fields_And_Entries_Resolve() {
@@ -212,4 +177,40 @@ mod Test {
 			vec![json!({ "kind": "DIRECT" })]
 		);
 	}
+
+	use serde_json::json;
+
+	use super::{
+		State::Live_Toasts::Fn as Live_Toasts,
+		State::Window_Folder_Locations::Fn as Window_Folder_Locations,
+		State::Window_Assignment_Contexts::Fn as Window_Assignment_Contexts,
+		State::Lock_Map::Fn as Lock_Map,
+		Notification::Dispatch_Toast::Fn as Dispatch_Toast,
+		Notification::Show_Toast::Fn as Show_Toast,
+		Notification::Clear_Toast::Fn as Clear_Toast,
+		Notification::Clear_Toasts::Fn as Clear_Toasts,
+		Platform::Xml_Escape::Fn as Xml_Escape,
+		Platform::Windows_Toast::Fn as Windows_Toast,
+		Window::Window_Key::Fn as Window_Key,
+		Window::Window_Payload::Fn as Window_Payload,
+		Window::Handle_Title_Double_Click::Fn as Handle_Title_Double_Click,
+		Window::Set_Window_Ignore_Mouse_Events::Fn as Set_Window_Ignore_Mouse_Events,
+		Window::Set_Window_Folder_Location::Fn as Set_Window_Folder_Location,
+		Window::Set_Window_Assignment_Context::Fn as Set_Window_Assignment_Context,
+		Zip::Path_From_Value::Fn as Path_From_Value,
+		Zip::Create_Zip_File::Fn as Create_Zip_File,
+		Zip::Cancel_Zip_File::Fn as Cancel_Zip_File,
+		Media::Get_Media_Access_Status::Fn as Get_Media_Access_Status,
+		Media::Windows_App_Windows::Fn as Windows_App_Windows,
+		Media::Get_App_Windows::Fn as Get_App_Windows,
+		Proxy::Read_Proxy_Config_With_Package::Fn as Read_Proxy_Config_With_Package,
+		Proxy::Scutil_Proxy_Fields::Fn as Scutil_Proxy_Fields,
+		Proxy::Proxy_Entries::Fn as Proxy_Entries,
+		Proxy::Resolve_Proxy_With_Package::Fn as Resolve_Proxy_With_Package,
+		Proxy::Reg_Query_Value::Fn as Reg_Query_Value,
+		Proxy::Windows_Get_String_Reg_Key::Fn as Windows_Get_String_Reg_Key,
+		System::Sync_System_Wide_Keybindings::Fn as Sync_System_Wide_Keybindings,
+		System::Tracing::Fn as Tracing,
+		System::Profile_Renderer::Fn as Profile_Renderer,
+	};
 }

@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::CanonicalUriRequestTimeoutMilliseconds: leaf
 
+/// Transport timeout for one `ExtHostWorkspace$provideCanonicalUri` request.
+pub(crate) const Const:u64 = 10_000;
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -36,5 +39,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Transport timeout for one `ExtHostWorkspace$provideCanonicalUri` request.
-pub(crate) const Const:u64 = 10_000;

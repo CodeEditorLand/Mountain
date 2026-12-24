@@ -21,8 +21,6 @@
 //! - Does not enforce field order or completeness in the type; those are
 //!   `Derive`'s obligations.
 
-use super::{Domain, Finding, Provider};
-
 /// One derived Track model.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -48,3 +46,5 @@ pub struct Struct {
 	/// waiting for a rebuild that never comes.
 	pub Input:Vec<String>,
 }
+
+use super::{Domain, Finding, Provider};

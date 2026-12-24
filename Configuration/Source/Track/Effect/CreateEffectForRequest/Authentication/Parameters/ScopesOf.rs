@@ -1,7 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Authentication::Parameters::ScopesOf: requested scopes reader
 
-use serde_json::{Value, json};
-
 /// Reads the requested scopes from positional index `1` (string array or
 /// `{ fallbackScopes }` WWW-Authenticate request) or a named `scopes` field.
 pub(in super::super) fn Fn(Parameters:&Value) -> Vec<String> {
@@ -30,3 +28,5 @@ pub(in super::super) fn Fn(Parameters:&Value) -> Vec<String> {
 		.filter_map(|Each| Each.as_str().map(str::to_string))
 		.collect()
 }
+
+use serde_json::{Value, json};

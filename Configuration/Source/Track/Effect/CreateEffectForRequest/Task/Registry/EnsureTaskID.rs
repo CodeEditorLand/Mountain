@@ -10,8 +10,6 @@
 //! - Reuses an earlier id for the same task signature; does not validate the
 //!   DTO.
 
-use serde_json::{Value, json};
-
 /// Assigns (or reuses) a stable run id and `_id` for a task DTO, storing it in
 /// the task registry.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(
@@ -41,3 +39,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 
 	ID
 }
+
+use serde_json::{Value, json};

@@ -1,7 +1,5 @@
 //! # LibraryMountain::Wiring::Topology::Nodes: every wiring graph node
 
-use Compositional::Graph::Vocabulary::Node::Enum as Node;
-
 /// Every node declared by the `$executeCommand` wiring graph.
 pub fn Fn() -> Vec<Node> {
 	vec![
@@ -16,3 +14,5 @@ pub fn Fn() -> Vec<Node> {
 		crate::Wiring::Node::Gate::Fn(),
 	]
 }
+
+use Compositional::Graph::Vocabulary::Node::Enum as Node;

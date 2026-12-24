@@ -19,27 +19,6 @@
 //! - Does not cover every method under the claimed prefixes; an unlisted
 //!   `$webview:*` or `webview.*` method fails in the dispatcher.
 
-use std::sync::Arc;
-
-use Common::{
-	CustomEditor,
-	CustomEditor::Trait as _,
-	Environment::Requires::Trait as _,
-	Webview,
-	Webview::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::Runtime;
-use url::Url;
-
-use crate::{
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{Text::StrAt::Fn as StrAt, Text::StringAt::Fn as StringAt},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-	dev_log,
-};
-
 /// Builds the effect for a webview method, or returns `None` when `MethodName`
 /// is not matched.
 ///
@@ -1355,15 +1334,6 @@ pub fn Fn<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::*;
-
-	use super::super::Params::WebviewViewIDOf::Fn as WebviewViewIDOf;
-
-	use super::super::Payload::PanelCreatePayload::Fn as PanelCreatePayload;
-
-	use super::super::Payload::PanelOptionsOf::Fn as PanelOptionsOf;
 
 	#[test]
 	fn PanelOptionsOf_Flattens_Option_Groups_And_Overlays_Extra() {
@@ -1429,4 +1399,35 @@ mod Test {
 
 		assert_eq!(Payload["options"]["enableFindWidget"], json!(true));
 	}
+
+	use serde_json::json;
+
+	use super::*;
+
+	use super::super::Params::WebviewViewIDOf::Fn as WebviewViewIDOf;
+
+	use super::super::Payload::PanelCreatePayload::Fn as PanelCreatePayload;
+
+	use super::super::Payload::PanelOptionsOf::Fn as PanelOptionsOf;
 }
+
+use std::sync::Arc;
+
+use Common::{
+	CustomEditor,
+	CustomEditor::Trait as _,
+	Environment::Requires::Trait as _,
+	Webview,
+	Webview::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::Runtime;
+use url::Url;
+
+use crate::{
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::{Text::StrAt::Fn as StrAt, Text::StringAt::Fn as StringAt},
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+	dev_log,
+};

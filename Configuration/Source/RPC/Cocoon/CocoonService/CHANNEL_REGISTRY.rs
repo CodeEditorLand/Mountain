@@ -1,9 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::CHANNEL_REGISTRY: process-wide channel registry
 
-use bbtree::BBTreeMap;
-use lazy_static::lazy_static;
-use tokio::sync::mpsc;
-
 lazy_static! {
 
 	/// Process-wide map from channel_id → outbound `Envelope` sender.
@@ -14,3 +10,7 @@ lazy_static! {
 		BBTreeMap<u64, mpsc::Sender<Vine::Generated::Envelope>> =
 		BBTreeMap::new();
 }
+
+use bbtree::BBTreeMap;
+use lazy_static::lazy_static;
+use tokio::sync::mpsc;

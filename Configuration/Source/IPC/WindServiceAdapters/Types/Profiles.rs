@@ -11,8 +11,6 @@
 //!
 //! - Does not validate profiles; `all` and `profile` stay opaque JSON.
 
-use serde::{Deserialize, Serialize};
-
 /// Wind profile-state slice.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -25,3 +23,5 @@ pub struct Struct {
 	/// Active profile descriptor as opaque JSON.
 	pub profile:serde_json::Value,
 }
+
+use serde::{Deserialize, Serialize};

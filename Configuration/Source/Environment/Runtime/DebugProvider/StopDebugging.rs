@@ -19,19 +19,6 @@
 //!   not retain the resolved configuration; the ext host reuses its cached
 //!   session for a known id.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
-};
-use serde_json::json;
-use tauri::Emitter;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Stops a debug session and emits termination notifications.
 ///
 /// Always returns `Ok(())`; failures are logged and tolerated.
@@ -200,3 +187,16 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use serde_json::json;
+use tauri::Emitter;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

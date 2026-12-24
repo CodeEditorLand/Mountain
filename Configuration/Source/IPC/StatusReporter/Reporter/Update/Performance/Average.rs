@@ -1,15 +1,4 @@
 
-use std::time::SystemTime;
-
-
-use crate::{
-	IPC::{
-		StatusReporter::Reporter::{Read, Struct},
-		TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats,
-	},
-	dev_log,
-};
-
 
 
 /// Mean processing time across the ten newest reports.
@@ -35,3 +24,14 @@ pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(Reporter
 
 	Total / Count.max(1) as f64
 }
+
+use std::time::SystemTime;
+
+
+use crate::{
+	IPC::{
+		StatusReporter::Reporter::{Read, Struct},
+		TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats,
+	},
+	dev_log,
+};

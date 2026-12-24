@@ -1,7 +1,5 @@
 //! # LibraryMountain::RPC::Service::Windows::Struct::Remove: remove a window record
 
-use super::super::Struct;
-
 impl Struct {
 	/// Removes a window record, reporting whether it existed.
 	pub fn Remove(&self, Label:&str) -> bool {
@@ -13,3 +11,5 @@ impl Struct {
 		Guard.remove(Label).is_some()
 	}
 }
+
+use super::super::Struct;

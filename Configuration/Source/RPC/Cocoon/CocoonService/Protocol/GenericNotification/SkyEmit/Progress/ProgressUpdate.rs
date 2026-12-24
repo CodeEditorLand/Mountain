@@ -12,11 +12,6 @@
 //! - Does not validate or retain report state; `increment` is not clamped.
 //! - Ignores the result of `emit_to`.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Advance a progress report by emitting `sky://progress/update`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
@@ -32,3 +27,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		json!({ "id": ID, "increment": M!(Option_Float(Params, "increment")), "message": Message }),
 	);
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

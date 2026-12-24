@@ -19,8 +19,6 @@
 //! - Reads the environment variables on every call, not once at startup.
 //! - Always `Ok`, never `Err`.
 
-use serde_json::{Value, json};
-
 /// Returns the Cocoon and Mountain WebSocket port/secret pairs.
 pub async fn Fn() -> Result<Value, String> {
 	use crate::ProcessManagement::CocoonManagement::WebSocket::{
@@ -37,3 +35,5 @@ pub async fn Fn() -> Result<Value, String> {
 		"secret": WSSecretHex(),
 	}))
 }
+
+use serde_json::{Value, json};

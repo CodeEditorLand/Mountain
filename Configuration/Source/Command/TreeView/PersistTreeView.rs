@@ -21,23 +21,6 @@
 //! - Persistence across process restarts is the provider's responsibility, not
 //!   guaranteed here.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	TreeView,
-	TreeView::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, State, Wry, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 #[command]
 /// Persists the state of one tree view and returns it as `state`.
 ///
@@ -74,3 +57,20 @@ pub async fn PersistTreeView(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	TreeView,
+	TreeView::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, State, Wry, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Environment::MountainEnvironment::MountainEnvironment,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

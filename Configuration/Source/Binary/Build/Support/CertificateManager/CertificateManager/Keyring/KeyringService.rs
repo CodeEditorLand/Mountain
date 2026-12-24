@@ -8,9 +8,9 @@
 //!
 //! - Constant only.
 
-use super::super::Struct;
-
 impl Struct {
 	/// Keyring service name for certificate storage
 	pub(crate) const KeyringService:&'static str = "CodeEditorLand-TLS";
 }
+
+use super::super::Struct;

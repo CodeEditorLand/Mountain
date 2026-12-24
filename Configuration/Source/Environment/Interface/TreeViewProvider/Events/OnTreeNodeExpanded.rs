@@ -14,12 +14,6 @@
 //! - Does not persist expansion state in `TreeViewStateDTO`.
 //! - Does not verify that the view exists before emitting.
 
-use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-use serde_json::json;
-use tauri::Emitter;
-
-use crate::dev_log;
-
 /// Handles tree node expansion/collapse events and emits
 /// `TreeViewNodeExpanded`.
 ///
@@ -59,3 +53,9 @@ pub(crate) async fn Fn(
 			}
 		})
 }
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::json;
+use tauri::Emitter;
+
+use crate::dev_log;

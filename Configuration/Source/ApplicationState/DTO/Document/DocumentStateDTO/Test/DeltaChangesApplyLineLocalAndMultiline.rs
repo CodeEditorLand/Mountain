@@ -1,20 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::Test::DeltaChangesApplyLineLocalAndMultiline: delta_changes_apply_line_local_and_multiline
 
-use bbtree::unsync::BBTreeMap;
-use Common::Error::Common as Error_Common;
-use Common::Utility::URLSerializationHelper;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use url::Url;
-use crate::ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL;
-use crate::dev_log;
-use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
-use serde_json::json;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::Enum as ApplyOutcome;
-
 /// Single-line deltas take the line-local path and multi-line deltas the
 /// join/re-split path; both must produce the same expected lines.
 #[test]
@@ -68,3 +53,18 @@ fn delta_changes_apply_line_local_and_multiline() {
 
 	assert_eq!(Document.Lines, vec!["alpha", "X", "gamma"]);
 }
+
+use bbtree::unsync::BBTreeMap;
+use Common::Error::Common as Error_Common;
+use Common::Utility::URLSerializationHelper;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use url::Url;
+use crate::ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL;
+use crate::dev_log;
+use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
+use serde_json::json;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::Enum as ApplyOutcome;

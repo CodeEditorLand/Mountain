@@ -1,13 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Document::ReadNotebookBytes: file notebook reader
 
-use std::{path::PathBuf, sync::Arc};
-
-use serde_json::Value;
-
-use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Reads the bytes behind a `file:` notebook URI through the file service.
 pub(in super::super) async fn Fn(
 	run_time:&Arc<ApplicationRunTime>,
@@ -51,3 +43,11 @@ pub(in super::super) async fn Fn(
 
 	FsReader.ReadFile(&Path).await.ok()
 }
+
+use std::{path::PathBuf, sync::Arc};
+
+use serde_json::Value;
+
+use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

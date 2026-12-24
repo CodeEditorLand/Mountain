@@ -1,5 +1,12 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Resolution::ResolveSurface: leaf
 
+/// Resolves the VS Code surface for a `ProviderType` from the generated
+/// `ILanguageFeaturesService` map.
+#[cfg(feature = "Water_Generated")]
+pub fn Fn(feature_type:ProviderType::Enum) -> Option<&'static str> {
+	crate::Generated::ILanguageFeaturesService(feature_type)
+}
+
 use std::collections::BTreeSet;
 use Common::{
 	Error::Common as Error_Common,
@@ -11,9 +18,3 @@ use crate::{
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
-/// Resolves the VS Code surface for a `ProviderType` from the generated
-/// `ILanguageFeaturesService` map.
-#[cfg(feature = "Water_Generated")]
-pub fn Fn(feature_type:ProviderType::Enum) -> Option<&'static str> {
-	crate::Generated::ILanguageFeaturesService(feature_type)
-}

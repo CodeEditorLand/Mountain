@@ -1,16 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Resolution::Resolution: leaf
 
-use std::collections::BTreeSet;
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use url::Url;
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::LanguageFeatureProvider::Lifecycle,
-	dev_log,
-};
 /// A resolved generated (or authored override) surface row.
 #[cfg(feature = "Water_Generated")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -30,3 +19,15 @@ pub struct Struct {
 	/// Row state (`ProductTile` or `Override`).
 	pub State:&'static str,
 }
+
+use std::collections::BTreeSet;
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use url::Url;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::LanguageFeatureProvider::Lifecycle,
+	dev_log,
+};

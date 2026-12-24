@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::DefaultProfilePhaseStore: leaf
 
+/// Process-wide phase of the default-profile state machine
+/// (`ShellResolved -> ProfileSelected -> ChangedNotified`).
+pub(crate) static Const:OnceLock<BBTreeMap<String, String>> =
+	OnceLock::new();
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,7 +38,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-/// Process-wide phase of the default-profile state machine
-/// (`ShellResolved -> ProfileSelected -> ChangedNotified`).
-pub(crate) static Const:OnceLock<BBTreeMap<String, String>> =
-	OnceLock::new();

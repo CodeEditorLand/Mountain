@@ -1,5 +1,19 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Archive::Read::ReadStringField: ReadStringField
 
+/// Returns a non-empty string field from a manifest value.
+pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
+	Manifest:&Value,
+
+	Field:&'static str,
+) -> Result<String, InstallError::Enum> {
+	Manifest
+		.get(Field)
+		.and_then(|Value| Value.as_str())
+		.filter(|Value| !Value.is_empty())
+		.map(str::to_owned)
+		.ok_or(InstallError::Enum::ManifestFieldMissing(Field))
+}
+
 use std::{
 	fs::{self, File},
 	io::{self, Read},
@@ -19,17 +33,3 @@ use crate::{
 };
 
 use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
-
-/// Returns a non-empty string field from a manifest value.
-pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
-	Manifest:&Value,
-
-	Field:&'static str,
-) -> Result<String, InstallError::Enum> {
-	Manifest
-		.get(Field)
-		.and_then(|Value| Value.as_str())
-		.filter(|Value| !Value.is_empty())
-		.map(str::to_owned)
-		.ok_or(InstallError::Enum::ManifestFieldMissing(Field))
-}

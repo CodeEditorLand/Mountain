@@ -21,8 +21,6 @@
 //! - Does not guarantee the multiplexer is open; unary remains the fallback,
 //!   and without the `multiplexer` feature the flag only logs.
 
-use Vine::Error::VineError::Enum as VineError;
-
 /// Connects once to a sidecar endpoint through the canonical Vine client.
 ///
 /// # Errors
@@ -37,3 +35,5 @@ pub async fn Fn(
 	Vine::Client::Connection::TryConnectSingle::Fn(SideCarIdentifier, Endpoint)
 		.await
 }
+
+use Vine::Error::VineError::Enum as VineError;

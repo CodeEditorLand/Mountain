@@ -10,9 +10,6 @@
 //! - Returns `None` for empty or unparseable values and non-string/object
 //!   shapes.
 
-use serde_json::Value;
-use url::Url;
-
 /// Reads a URI-shaped value (bare string or `UriComponents` object) into a
 /// parseable URL.
 pub(crate) fn Fn(Value:&Value) -> Option<Url> {
@@ -55,3 +52,6 @@ pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 		false => Url::parse(&Text).ok(),
 	}
 }
+
+use serde_json::Value;
+use url::Url;

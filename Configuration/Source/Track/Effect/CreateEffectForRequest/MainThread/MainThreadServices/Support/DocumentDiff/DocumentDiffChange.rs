@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::DocumentDiff::DocumentDiffChange: one document-diff change
 
-use serde_json::{Value, json};
-
 /// Builds one `IDocumentDiffLineChangeDto`-shaped change for the line ranges
 /// `[OriginalStart, OriginalEnd)` and `[ModifiedStart, ModifiedEnd)`. Inner
 /// changes are character ranges (UTF-16 columns) for the paired lines of the
@@ -109,3 +107,5 @@ pub(crate) fn Fn(
 		},
 	})
 }
+
+use serde_json::{Value, json};

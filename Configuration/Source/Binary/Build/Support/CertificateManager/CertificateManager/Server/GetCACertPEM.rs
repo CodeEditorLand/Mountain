@@ -9,8 +9,6 @@
 //!
 //! - Never exposes the CA private key.
 
-use super::super::Struct;
-
 impl Struct {
 	/// Get the CA certificate in PEM format
 	///
@@ -35,3 +33,5 @@ impl Struct {
 	/// ```
 	pub fn GetCACertPEM(&self) -> Option<Vec<u8>> { self.ca_cert.clone() }
 }
+
+use super::super::Struct;

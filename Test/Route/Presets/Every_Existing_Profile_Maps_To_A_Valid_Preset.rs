@@ -1,15 +1,5 @@
 //! # LibraryMountain::Test::Route::Presets::Every_Existing_Profile_Maps_To_A_Valid_Preset: Every_Existing_Profile_Maps_To_A_Valid_Preset
 
-use LibraryMountain::Route::{
-	self,
-	Dimension::{ExtensionHost, Shell, Transport, Workbench},
-	Lookup::{self, Overlay_Route, Preset, Profile_Route},
-	Resolution::{self, From_Pairs, Validate},
-	Url::{self, Initial_URL, Initial_URL_With_Dev},
-};
-
-use crate::Support::Find::Fn as Find;
-
 #[test]
 fn Fn() {
 	for (Profile, PresetName) in Route::Table::Profiles::Const {
@@ -50,3 +40,13 @@ fn Fn() {
 
 	assert!(Lookup::Profile_Route::Fn("no-such-profile").is_none());
 }
+
+use LibraryMountain::Route::{
+	self,
+	Dimension::{ExtensionHost, Shell, Transport, Workbench},
+	Lookup::{self, Overlay_Route, Preset, Profile_Route},
+	Resolution::{self, From_Pairs, Validate},
+	Url::{self, Initial_URL, Initial_URL_With_Dev},
+};
+
+use crate::Support::Find::Fn as Find;

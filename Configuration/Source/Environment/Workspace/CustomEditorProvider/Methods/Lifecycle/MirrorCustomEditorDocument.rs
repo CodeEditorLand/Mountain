@@ -1,5 +1,17 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::MirrorCustomEditorDocument: leaf
 
+impl MountainEnvironment {
+/// Mirrors one document state into `ApplicationState`.
+	pub(crate) fn MirrorCustomEditorDocument(&self, State:&CustomEditorDocumentState) {
+		if let Some(DTO) = CustomDocumentDTOOf(State) {
+			self.ApplicationState.Feature.Markers.AddOrUpdateCustomDocument(
+				CustomEditorDocumentKey(&State.ViewType, &State.Resource),
+				DTO,
+			);
+		}
+	}
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -24,14 +36,3 @@ use crate::{
 use super::super::super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
 use super::super::super::super::Operations::CustomEditorDocumentKey::Fn as CustomEditorDocumentKey;
 use super::super::super::super::Operations::CustomDocumentDTOOf::Fn as CustomDocumentDTOOf;
-impl MountainEnvironment {
-/// Mirrors one document state into `ApplicationState`.
-	pub(crate) fn MirrorCustomEditorDocument(&self, State:&CustomEditorDocumentState) {
-		if let Some(DTO) = CustomDocumentDTOOf(State) {
-			self.ApplicationState.Feature.Markers.AddOrUpdateCustomDocument(
-				CustomEditorDocumentKey(&State.ViewType, &State.Resource),
-				DTO,
-			);
-		}
-	}
-}

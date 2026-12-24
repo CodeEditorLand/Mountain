@@ -10,10 +10,6 @@
 //! - Refuses a non-object registration, an empty name, a non-string capability
 //!   entry and a non-array capabilities field.
 
-use serde_json::{Value, json};
-
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::NormalizeServiceType;
-
 /// Normalises a `ServiceRegistration` object into the Grove wire shape.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Raw:&Value) -> Result<Value, String> {
 	let Object = Raw
@@ -68,3 +64,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Raw:&V
 		"version": Version,
 	}))
 }
+
+use serde_json::{Value, json};
+
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::NormalizeServiceType;

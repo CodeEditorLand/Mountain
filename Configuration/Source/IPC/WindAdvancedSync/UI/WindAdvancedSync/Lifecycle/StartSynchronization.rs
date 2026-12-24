@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Spawns the document, UI-state and real-time update sync loops.
@@ -24,3 +22,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

@@ -11,8 +11,6 @@
 //! - Does not validate duplicate wires here; the build-time derivation owns
 //!   that check.
 
-use Common::LanguageFeature::DTO::ProviderType;
-
 /// The registration table: the single declaration of wire name to provider
 /// kind. Snake-case wires come from the legacy notification channel;
 /// camelCase wires are the MainThread `$register*` methods Relay forwards.
@@ -94,3 +92,5 @@ pub const Const:&[(&str, ProviderType::Enum)] = &[
 		ProviderType::Enum::DocumentDropEdit,
 	),
 ];
+
+use Common::LanguageFeature::DTO::ProviderType;

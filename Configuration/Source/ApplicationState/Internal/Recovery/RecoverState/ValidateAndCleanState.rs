@@ -12,10 +12,6 @@
 //! - Does not report which keys were removed or return the removal count.
 //! - Does not log when nothing is removed.
 
-use std::collections::HashMap;
-
-use crate::dev_log;
-
 /// Retains only the entries of `<StateData>` whose value satisfies
 /// `<Validator>`.
 pub fn Fn<T>(StateData:&mut HashMap<String, T>, Validator:impl Fn(&T) -> bool) {
@@ -35,3 +31,7 @@ pub fn Fn<T>(StateData:&mut HashMap<String, T>, Validator:impl Fn(&T) -> bool) {
 		);
 	}
 }
+
+use std::collections::HashMap;
+
+use crate::dev_log;

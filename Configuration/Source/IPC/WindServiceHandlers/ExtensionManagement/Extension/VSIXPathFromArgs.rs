@@ -13,10 +13,6 @@
 //! - Does not verify that the path exists or has a `.vsix` extension.
 //! - Non-`file` URL schemes pass through unchanged as path text.
 
-use std::path::PathBuf;
-
-use serde_json::Value;
-
 /// Returns the VSIX path named by `Args[0]`, or `None` when absent.
 pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
 	let Raw = Args.first()?;
@@ -39,3 +35,7 @@ pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
 
 	Some(crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&RawString))
 }
+
+use std::path::PathBuf;
+
+use serde_json::Value;

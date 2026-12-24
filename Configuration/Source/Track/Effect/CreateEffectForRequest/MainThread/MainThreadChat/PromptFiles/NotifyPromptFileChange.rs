@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadChat::PromptFiles::NotifyPromptFileChange: ext-host prompt-file change notification
 
-use serde_json::Value;
-
 /// Sends the ext-host change notification for one prompt-file type so the
 /// `ExtHostChatAgents2` cached `provide*` promise is cleared and the
 /// extension-facing `onDidChange*` event fires.
@@ -25,3 +23,5 @@ pub(in super::super) async fn Fn(Type:&str) {
 	)
 	.await;
 }
+
+use serde_json::Value;

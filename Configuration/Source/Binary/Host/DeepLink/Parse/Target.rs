@@ -9,8 +9,6 @@
 //!
 //! - Carries the parsed value only; the router decides how to open it.
 
-use std::path::PathBuf;
-
 /// One external target extracted from argv.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
@@ -20,3 +18,5 @@ pub enum Enum {
 	/// A URI with a `scheme://` prefix.
 	Uri(String),
 }
+
+use std::path::PathBuf;

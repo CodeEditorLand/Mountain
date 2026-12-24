@@ -26,13 +26,6 @@
 //!   array rather than the bare value. Callers that need the positional scalar
 //!   shape use the MainThread positional form.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Executes one command and broadcasts its completion to the renderer and
 /// Cocoon.
 ///
@@ -45,8 +38,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use Common::Command::{Executor, Executor::Trait as _};
-
 	let CommandID = match Arguments.first().and_then(Value::as_str) {
 		Some(Text) => {
 			{
@@ -112,5 +103,14 @@ pub async fn Fn(
 	)
 	.await;
 
+	use Common::Command::{Executor, Executor::Trait as _};
+
 	Result
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

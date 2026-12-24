@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Parse::Looks_Like_Platform::Fn: Looks_Like_Platform
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// Whether a string looks like a VS Code `TargetPlatform` value rather than a
 /// category name; lets a positional `[..., category, targetPlatform]` list
 /// also accept `[..., targetPlatform]` without the category slot.
@@ -16,3 +12,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 			.iter()
 			.any(|Prefix| Lower.starts_with(*Prefix))
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Operations::ReplaceChannel: leaf
 
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-	Environment::Utility,
-	dev_log,
-};
-
-use super::super::Types::ChannelsState::Type as ChannelsState;
 /// Replaces the buffer of the named channel, then emits `OutputReplace`.
 pub(crate) fn Fn<F>(
 	Channels:&ChannelsState,
@@ -52,3 +40,16 @@ where
 
 	Ok(())
 }
+
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use crate::{
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	Environment::Utility,
+	dev_log,
+};
+
+use super::super::Types::ChannelsState::Type as ChannelsState;

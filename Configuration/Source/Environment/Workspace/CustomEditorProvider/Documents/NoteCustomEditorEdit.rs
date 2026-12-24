@@ -1,35 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorEdit: leaf
 
-use std::sync::{Arc, Mutex, OnceLock};
-use bbtree::BBTreeMap;
-use Common::{
-	CustomEditor,
-	CustomEditor::Trait as _,
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
-use url::Url;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-use super::super::State::LookupSidecarForViewType::Fn as LookupSidecarForViewType;
-use super::super::Types::CustomEditorPhase::Enum as CustomEditorPhase;
-use super::super::Types::CustomEditorEdit::Struct as CustomEditorEdit;
-use super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
-use super::super::State::WithDocuments::Fn as WithDocuments;
-use super::super::Operations::CustomEditorDocumentKey::Fn as CustomEditorDocumentKey;
-use super::super::State::NowMillis::Fn as NowMillis;
-use super::super::Operations::NewDocumentState::Fn as NewDocumentState;
-use super::super::Operations::EmitSky::Fn as EmitSky;
 /// Records an edit, marks the document dirty and emits the Sky update.
 pub fn Fn(
 	ApplicationHandle:&tauri::AppHandle<tauri::Wry>,
@@ -90,3 +60,34 @@ pub fn Fn(
 
 	Some(State)
 }
+
+use std::sync::{Arc, Mutex, OnceLock};
+use bbtree::BBTreeMap;
+use Common::{
+	CustomEditor,
+	CustomEditor::Trait as _,
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use url::Url;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+use super::super::State::LookupSidecarForViewType::Fn as LookupSidecarForViewType;
+use super::super::Types::CustomEditorPhase::Enum as CustomEditorPhase;
+use super::super::Types::CustomEditorEdit::Struct as CustomEditorEdit;
+use super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
+use super::super::State::WithDocuments::Fn as WithDocuments;
+use super::super::Operations::CustomEditorDocumentKey::Fn as CustomEditorDocumentKey;
+use super::super::State::NowMillis::Fn as NowMillis;
+use super::super::Operations::NewDocumentState::Fn as NewDocumentState;
+use super::super::Operations::EmitSky::Fn as EmitSky;

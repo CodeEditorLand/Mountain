@@ -1,11 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::Embeddings::RefreshEmbeddingModelSet: embedding model-set refresh
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Recomputes the embedding-model set and notifies the ext host only when it
 /// changed.
 ///
@@ -46,3 +40,9 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 
 	super::NotifyEmbeddingModelsChanged::Fn(Ids).await;
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

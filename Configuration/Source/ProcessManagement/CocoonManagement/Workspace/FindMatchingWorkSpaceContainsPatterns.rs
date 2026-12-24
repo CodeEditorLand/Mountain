@@ -28,8 +28,6 @@ pub(crate) fn Fn(
 
 	Patterns:&[String],
 ) -> Vec<String> {
-	use std::collections::HashSet;
-
 	const MaxEntriesPerRoot:usize = 4096;
 
 	// Keep the caller's pattern order (a `HashSet` returned the patterns in
@@ -100,6 +98,8 @@ pub(crate) fn Fn(
 			}
 		}
 	}
+
+	use std::collections::HashSet;
 
 	Matched
 }

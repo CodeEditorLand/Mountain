@@ -10,13 +10,6 @@
 //! - Serialization failure logs and maps to `-32603` via
 //!   `CreateErrorResponse`.
 
-use serde_json::Value;
-use Vine::Generated::GenericResponse;
-
-use super::super::Struct;
-
-use crate::dev_log;
-
 impl Struct {
 
 	/// Creates a successful JSON-RPC response.
@@ -50,3 +43,10 @@ impl Struct {
 		}
 	}
 }
+
+use serde_json::Value;
+use Vine::Generated::GenericResponse;
+
+use super::super::Struct;
+
+use crate::dev_log;

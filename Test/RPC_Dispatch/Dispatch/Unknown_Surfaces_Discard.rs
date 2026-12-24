@@ -1,15 +1,5 @@
 //! # LibraryMountain::Test::RPC_Dispatch::Dispatch::Unknown_Surfaces_Discard: Unknown_Surfaces_Discard
 
-use LibraryMountain::{
-	Generated,
-	RPC::Dispatch::{
-		Outcome::Enum as Outcome,
-		Resolve::Fn as Resolve,
-		Resolve_Method::Fn as Resolve_Method,
-	},
-};
-use crate::Support::Assert_Handler::Fn as Assert_Handler;
-
 /// Asserts malformed and unknown surfaces are explicitly discarded.
 #[test]
 fn Fn() {
@@ -40,3 +30,13 @@ fn Fn() {
 		Other => panic!("expected Discard for unknown method: {Other:?}"),
 	}
 }
+
+use LibraryMountain::{
+	Generated,
+	RPC::Dispatch::{
+		Outcome::Enum as Outcome,
+		Resolve::Fn as Resolve,
+		Resolve_Method::Fn as Resolve_Method,
+	},
+};
+use crate::Support::Assert_Handler::Fn as Assert_Handler;

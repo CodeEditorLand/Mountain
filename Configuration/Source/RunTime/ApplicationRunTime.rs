@@ -18,12 +18,6 @@
 //! - Does not execute or shut down anything itself: `Execute` and `Shutdown`
 //!   own the method-per-file impls.
 
-use std::sync::Arc;
-
-use Echo::Scheduler::Struct as Scheduler;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 pub mod Create;
 
 pub mod ImplEnvironment;
@@ -40,3 +34,9 @@ pub struct Struct {
 	/// Shared handle to the `MountainEnvironment` capability provider.
 	pub Environment:Arc<MountainEnvironment>,
 }
+
+use std::sync::Arc;
+
+use Echo::Scheduler::Struct as Scheduler;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

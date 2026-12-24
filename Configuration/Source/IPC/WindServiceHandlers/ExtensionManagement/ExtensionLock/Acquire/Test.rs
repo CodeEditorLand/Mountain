@@ -3,11 +3,6 @@
 
 	//! Proves a second acquire waits for release and a dropped waiter releases
 	//! its place; no concurrent holder is granted.
-	use serde_json::json;
-
-	use super::super::Release;
-
-use super::Dispatch::Fn::Fn;
 
 	/// A second acquire for the same extension waits until the holder releases.
 	#[tokio::test]
@@ -43,8 +38,6 @@ use super::Dispatch::Fn::Fn;
 	/// request.
 	#[tokio::test]
 	async fn cancelled_waiter_releases_its_place() {
-		use std::future::Future;
-
 		assert!(Fn(vec![json!("req-c"), json!("ext.two")]).await.is_ok());
 
 		let mut Task = Box::pin(Fn(vec![json!("req-d"), json!("ext.two")]));
@@ -67,6 +60,8 @@ use super::Dispatch::Fn::Fn;
 		);
 
 		let _ = Release::Fn::Fn(vec![json!("req-e")]).await;
+
+		use std::future::Future;
 	}
 
 	/// The desktop workbench's proxy prepends the window id; acquire and
@@ -92,3 +87,9 @@ use super::Dispatch::Fn::Fn;
 
 		let _ = Release::Fn::Fn(vec![json!("req-window-2")]).await;
 	}
+
+	use serde_json::json;
+
+	use super::super::Release;
+
+use super::Dispatch::Fn::Fn;

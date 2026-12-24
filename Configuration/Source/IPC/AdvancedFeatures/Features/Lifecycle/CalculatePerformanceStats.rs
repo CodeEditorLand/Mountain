@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Set `connection_uptime` to the seconds since `last_update`, stamp
@@ -15,3 +13,5 @@ impl Struct {
 		stats.clone()
 	}
 }
+
+use super::*;

@@ -1,10 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::ImplDefault: ImplDefault
 
-use serde::Deserialize;
-use serde::Serialize;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Support::DefaultZoom::Const as DefaultZoom;
-
 impl Default for Struct {
 	/// The main window starts focused and active; `Close.rs` overwrites these
 	/// from the live window and Tauri `Focused` events.
@@ -20,3 +15,8 @@ impl Default for Struct {
 		}
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::Support::DefaultZoom::Const as DefaultZoom;

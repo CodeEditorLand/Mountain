@@ -15,8 +15,6 @@
 //! - Does not synchronize environment access; caller MUST invoke it on the boot
 //!   path before concurrent tasks read or write the environment.
 
-use crate::{Binary::Build::Support::Telemetry::Constants, dev_log};
-
 /// Hydrates unset telemetry environment variables from baked constants in
 /// debug builds.
 pub fn Fn() {
@@ -55,3 +53,5 @@ pub fn Fn() {
 		Constants::OTLP::Const,
 	);
 }
+
+use crate::{Binary::Build::Support::Telemetry::Constants, dev_log};

@@ -1,5 +1,17 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Compression::EncodedSize: leaf
 
+/// Returns the encoded JSON size of `Value` in bytes, or 0 when it cannot be
+/// serialised.
+pub(crate) fn Fn(Value:&Value) -> usize {
+	let mut Counter = CountingWriter(0);
+
+	match serde_json::to_writer(&mut Counter, Value) {
+		Ok(()) => Counter.0,
+
+		Err(_) => 0,
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -29,14 +41,3 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 
 use super::super::Debouncer::CountingWriter::Struct as CountingWriter;
-/// Returns the encoded JSON size of `Value` in bytes, or 0 when it cannot be
-/// serialised.
-pub(crate) fn Fn(Value:&Value) -> usize {
-	let mut Counter = CountingWriter(0);
-
-	match serde_json::to_writer(&mut Counter, Value) {
-		Ok(()) => Counter.0,
-
-		Err(_) => 0,
-	}
-}

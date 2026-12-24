@@ -1,9 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseOr: disjunction
 
-use super::Struct;
-use super::super::super::Contract::Token::Enum as Token;
-use super::super::super::Contract::WhenExpression::Enum as WhenExpression;
-
 impl Struct {
 	/// `orExpr := andExpr ('||' andExpr)*`
 	pub(in super::super) fn ParseOr(&mut self) -> Result<WhenExpression, String> {
@@ -22,3 +18,7 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;
+use super::super::super::Contract::Token::Enum as Token;
+use super::super::super::Contract::WhenExpression::Enum as WhenExpression;

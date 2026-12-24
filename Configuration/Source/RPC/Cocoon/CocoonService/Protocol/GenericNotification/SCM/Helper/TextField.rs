@@ -1,7 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericNotification::SCM::TextField: first present string field
 
-use serde_json::Value;
-
 /// Returns the first present string field among `Keys`, else `""`.
 pub(in super::super) fn Fn(Params:&Value, Keys:&[&str]) -> String {
 	for Key in Keys {
@@ -12,3 +10,5 @@ pub(in super::super) fn Fn(Params:&Value, Keys:&[&str]) -> String {
 
 	String::new()
 }
+
+use serde_json::Value;

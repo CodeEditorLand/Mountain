@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize::Contract::Structured: structured setting table
 //!
 
-use super::Encode::Enum as Encode;
-
 /// Structured managed-settings keys and their encoders, mirroring the
 /// upstream `STRUCTURED_MANAGED_SETTINGS` table.
 pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) const Const:&[(&str, Encode)] = &[
@@ -24,3 +22,5 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) c
 	("telemetry.resourceAttributes", Encode::StringMap),
 	("telemetry.headers", Encode::StringMap),
 ];
+
+use super::Encode::Enum as Encode;

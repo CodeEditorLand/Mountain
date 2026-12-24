@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Download::route::Fn: route
 //!
 
-use serde_json::Value;
-
 /// Handles `download:download`, returning `None` for any other command.
 ///
 /// # Errors
@@ -127,3 +125,5 @@ pub(crate) async fn Fn(
 		},
 	}
 }
+
+use serde_json::Value;

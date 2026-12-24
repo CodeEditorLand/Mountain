@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::Mcp::McpDefinitionSnapshot: stored MCP definition snapshot
 
-use serde_json::Value;
-
 /// Collects the stored MCP server definitions (objects carrying a `launch`)
 /// in registry order for `$onDidChangeMcpServerDefinitions`.
 pub(crate) fn Fn(
@@ -23,3 +21,5 @@ pub(crate) fn Fn(
 
 	Definitions
 }
+
+use serde_json::Value;

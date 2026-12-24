@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::State::PriorityStates: leaf
 
+/// Process-wide per-sidecar priority state.
+pub(crate) static Const:OnceLock<Mutex<HashMap<String, PriorityState>>> =
+	OnceLock::new();
+
 use std::{
 	collections::HashMap,
 	sync::{
@@ -18,6 +22,3 @@ use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 
 use super::super::Types::PriorityState::Struct as PriorityState;
-/// Process-wide per-sidecar priority state.
-pub(crate) static Const:OnceLock<Mutex<HashMap<String, PriorityState>>> =
-	OnceLock::new();

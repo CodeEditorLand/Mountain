@@ -1,9 +1,5 @@
 //! # LibraryMountain::RPC::Service::Terminals::ResizeTerminal: resize a terminal
 
-use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
-
-use super::super::Struct;
-
 impl Struct {
 	/// Resizes a terminal through the attached provider.
 	///
@@ -28,3 +24,7 @@ impl Struct {
 		}
 	}
 }
+
+use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
+
+use super::super::Struct;

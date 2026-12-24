@@ -17,13 +17,6 @@
 //! - Only surrounding whitespace is trimmed; the handler does not validate that
 //!   the output is a full object hash.
 
-use serde_json::{Value, json};
-
-use crate::IPC::WindServiceHandlers::{
-	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
-	Shared::Utilities::Wire::JSONValueHelpers::{ ArgString::Fn as ArgString, ArgStringOr::Fn as ArgStringOr },
-};
-
 /// Resolves `<ref>` (default `HEAD`) in `<repoPath>` to trimmed stdout.
 ///
 /// # Errors
@@ -52,3 +45,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(json!(Stdout.trim()))
 }
+
+use serde_json::{Value, json};
+
+use crate::IPC::WindServiceHandlers::{
+	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
+	Shared::Utilities::Wire::JSONValueHelpers::{ ArgString::Fn as ArgString, ArgStringOr::Fn as ArgStringOr },
+};

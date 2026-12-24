@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Get permissions for a role
@@ -10,3 +8,5 @@ impl Struct {
 			|> Default)
 	}
 }
+
+use super::*;

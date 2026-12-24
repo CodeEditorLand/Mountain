@@ -14,26 +14,6 @@
 //! - Does not cache; `ResolveNodeBinary::Fn::Fn` owns the process-lifetime cache.
 //! - Does not verify the chosen binary runs; each probe checks only existence.
 
-use std::path::PathBuf;
-
-use tauri::{AppHandle, Runtime};
-
-use crate::{
-	ProcessManagement::NodeResolver::{
-		Contract::{NodeSource, ResolvedNode},
-		Probe::{
-			TryAsdf,
-			TryFnm,
-			TryHomebrew,
-			TryNvm,
-			TryOverride,
-			TryShipped,
-			TryVolta,
-		},
-	},
-	dev_log,
-};
-
 /// Runs the Node probe ladder and returns the first hit or the PATH fallback.
 pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 	match TryOverride::Fn() {
@@ -104,3 +84,23 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 		Source:NodeSource::Enum::Path,
 	}
 }
+
+use std::path::PathBuf;
+
+use tauri::{AppHandle, Runtime};
+
+use crate::{
+	ProcessManagement::NodeResolver::{
+		Contract::{NodeSource, ResolvedNode},
+		Probe::{
+			TryAsdf,
+			TryFnm,
+			TryHomebrew,
+			TryNvm,
+			TryOverride,
+			TryShipped,
+			TryVolta,
+		},
+	},
+	dev_log,
+};

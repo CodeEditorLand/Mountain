@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::GetCustomEditorDocuments: leaf
 
+/// Returns every document state.
+pub fn Fn() -> Vec<CustomEditorDocumentState> {
+	WithDocuments(|Documents| {
+		Documents
+			.range_cloned::<String, _>(..)
+			.map(|(_, State)| State)
+			.collect()
+	})
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -23,12 +33,3 @@ use crate::{
 
 use super::super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
 use super::super::super::State::WithDocuments::Fn as WithDocuments;
-/// Returns every document state.
-pub fn Fn() -> Vec<CustomEditorDocumentState> {
-	WithDocuments(|Documents| {
-		Documents
-			.range_cloned::<String, _>(..)
-			.map(|(_, State)| State)
-			.collect()
-	})
-}

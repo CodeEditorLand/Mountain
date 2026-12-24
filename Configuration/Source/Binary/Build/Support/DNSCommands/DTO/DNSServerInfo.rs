@@ -12,8 +12,6 @@
 //! - Does not check that `port` and `is_running` agree; the command owns the
 //!   values.
 
-use serde::{Deserialize, Serialize};
-
 /// Basic DNS server information returned to the webview by
 /// `dns_get_server_info`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -27,3 +25,5 @@ pub struct Struct {
 	/// Recorded server bind instant, or `unknown`.
 	pub startup_time:String,
 }
+
+use serde::{Deserialize, Serialize};

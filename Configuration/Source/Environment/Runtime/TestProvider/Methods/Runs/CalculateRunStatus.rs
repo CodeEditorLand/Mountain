@@ -1,20 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::CalculateRunStatus: leaf
 
-use std::sync::Arc;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
-	Testing,
-	Testing::Trait as _,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
-use super::super::super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
-use super::super::super::super::TestRunStatus;
 impl MountainEnvironment {
 /// Derives a run's final status from its stored per-test results.
 	///
@@ -55,3 +40,19 @@ impl MountainEnvironment {
 		}
 	}
 }
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	Testing,
+	Testing::Trait as _,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use super::super::super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+
+use super::super::super::super::TestRunStatus;

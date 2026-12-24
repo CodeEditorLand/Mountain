@@ -1,5 +1,22 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::MergeSettingsTrees: leaf
 
+/// Merges every top-level entry of `Overlay` into `Base`.
+pub(crate) fn Fn(
+	Base:&mut Map<String, Value>,
+
+	Overlay:&Map<String, Value>,
+) {
+	for (Key, Entry) in Overlay {
+		match Base.get_mut(Key) {
+			Some(Existing) => MergeValues(Existing, Entry.clone()),
+
+			None => {
+				Base.insert(Key.clone(), Entry.clone());
+			},
+		}
+	}
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -23,19 +40,3 @@ use crate::{
 };
 
 use super::MergeValues::Fn as MergeValues;
-/// Merges every top-level entry of `Overlay` into `Base`.
-pub(crate) fn Fn(
-	Base:&mut Map<String, Value>,
-
-	Overlay:&Map<String, Value>,
-) {
-	for (Key, Entry) in Overlay {
-		match Base.get_mut(Key) {
-			Some(Existing) => MergeValues(Existing, Entry.clone()),
-
-			None => {
-				Base.insert(Key.clone(), Entry.clone());
-			},
-		}
-	}
-}

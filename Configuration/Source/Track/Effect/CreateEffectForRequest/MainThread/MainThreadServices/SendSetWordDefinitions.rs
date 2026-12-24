@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::SendSetWordDefinitions: word-definitions sender
 
-use serde_json::{Value, json};
-
 /// Sends `ExtHostLanguageFeatures$setWordDefinitions` and stores the last
 /// accepted list under `WordDefinitions`.
 ///
@@ -29,3 +27,5 @@ pub async fn Fn(
 	.await
 	.map_err(|Error| format!("{:?}", Error))
 }
+
+use serde_json::{Value, json};

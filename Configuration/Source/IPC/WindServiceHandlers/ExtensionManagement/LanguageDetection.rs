@@ -18,8 +18,6 @@
 //! - Does not run any language-detection model or extension mapping.
 //! - Arguments are ignored.
 
-use serde_json::{Value, json};
-
 /// Dispatches one `languageDetection:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
@@ -43,7 +41,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	#[test]
 	fn LanguageDetection_Reports_No_Model() {
@@ -63,4 +60,8 @@ mod Test {
 
 		assert!(Route("languageDetection:unknown", &[]).is_none());
 	}
+
+	use super::*;
 }
+
+use serde_json::{Value, json};

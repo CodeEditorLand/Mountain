@@ -1,31 +1,4 @@
 
-use Common::{
-	Environment::Requires::Trait as _,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-
-use serde_json::{Value, json};
-
-use tauri::Manager;
-
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	Transport::RendererAdapter::{
-		Operations::DispatchRendererMethod,
-		Contract::RendererTransport::Trait as RendererTransport,
-	},
-};
-
-use crate::IPC::ChannelServer::StorageChannel::Outcome::Struct as Outcome;
-
-use crate::IPC::ChannelServer::StorageChannel::GlobalScope::Fn as Global_Scope;
-
-use crate::IPC::ChannelServer::StorageChannel::ProviderOf::Fn as Provider_Of;
-
-use crate::IPC::ChannelServer::StorageChannel::KeyOf::Fn as Key_Of;
-
 
 /// Dispatches one vanilla `storage` channel command.
 ///
@@ -222,3 +195,30 @@ pub async fn Fn(
 		Other => Err(format!("Method not found: storage.{Other}")),
 	}
 }
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Storage,
+	Storage::Provider::Trait as _,
+};
+
+use serde_json::{Value, json};
+
+use tauri::Manager;
+
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Transport::RendererAdapter::{
+		Operations::DispatchRendererMethod,
+		Contract::RendererTransport::Trait as RendererTransport,
+	},
+};
+
+use crate::IPC::ChannelServer::StorageChannel::Outcome::Struct as Outcome;
+
+use crate::IPC::ChannelServer::StorageChannel::GlobalScope::Fn as Global_Scope;
+
+use crate::IPC::ChannelServer::StorageChannel::ProviderOf::Fn as Provider_Of;
+
+use crate::IPC::ChannelServer::StorageChannel::KeyOf::Fn as Key_Of;

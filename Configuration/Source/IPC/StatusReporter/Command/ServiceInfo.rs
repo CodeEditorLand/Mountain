@@ -15,16 +15,6 @@
 //!   service is not known.
 //! - The function name is a Tauri wire command pinned by Sky.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::StatusReporter::{
-		Reporter::{Read, Struct as Reporter},
-		ServiceInfo::Struct as ServiceInfo,
-	},
-	dev_log,
-};
-
 /// Tauri command that looks up one discovered service by name.
 ///
 /// # Errors
@@ -47,3 +37,13 @@ pub async fn mountain_get_service_info(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::StatusReporter::{
+		Reporter::{Read, Struct as Reporter},
+		ServiceInfo::Struct as ServiceInfo,
+	},
+	dev_log,
+};

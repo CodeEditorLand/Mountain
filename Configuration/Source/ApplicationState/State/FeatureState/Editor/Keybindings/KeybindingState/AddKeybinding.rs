@@ -1,15 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::AddKeybinding: AddKeybinding
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use parking_lot::Mutex;
-use serde::Deserialize;
-use serde::Serialize;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::Struct;
-use crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingEntry::Struct as KeybindingEntry;
-
 impl Struct {
 	/// Register a dynamic keybinding (replaces any existing entry for the same
 	/// command).
@@ -42,3 +32,13 @@ impl Struct {
 		);
 	}
 }
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use parking_lot::Mutex;
+use serde::Deserialize;
+use serde::Serialize;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingEntry::Struct as KeybindingEntry;

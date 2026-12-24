@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Serializer::NormalizeNotebookData: notebook data normalizer
 
-use serde_json::{Value, json};
-
 /// Normalizes a serializer `NotebookData` (cells/output items) to the
 /// canonical JSON shape: every output item's `valueBytes` is base64 text.
 pub(in super::super) fn Fn(Raw:&Value) -> Value {
@@ -70,3 +68,5 @@ pub(in super::super) fn Fn(Raw:&Value) -> Value {
 
 	Out
 }
+
+use serde_json::{Value, json};

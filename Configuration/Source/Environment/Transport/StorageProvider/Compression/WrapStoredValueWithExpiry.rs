@@ -1,5 +1,22 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Compression::WrapStoredValueWithExpiry: leaf
 
+/// Wraps a stored value in an expiry envelope when `ExpiresAt` is present.
+pub(crate) fn Fn(Stored:Value, ExpiresAt:Option<u64>) -> Value {
+	match ExpiresAt {
+		Some(ExpiresAt) => {
+			let mut Envelope = serde_json::Map::new();
+
+			Envelope.insert(ExpiryValueField.to_string(), Stored);
+
+			Envelope.insert(ExpiryEnvelopeField.to_string(), json!(ExpiresAt));
+
+			Value::Object(Envelope)
+		},
+
+		None => Stored,
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -30,19 +47,3 @@ use crate::dev_log;
 
 use super::super::Constants::Envelope::ExpiryEnvelopeField::Const as ExpiryEnvelopeField;
 use super::super::Constants::Envelope::ExpiryValueField::Const as ExpiryValueField;
-/// Wraps a stored value in an expiry envelope when `ExpiresAt` is present.
-pub(crate) fn Fn(Stored:Value, ExpiresAt:Option<u64>) -> Value {
-	match ExpiresAt {
-		Some(ExpiresAt) => {
-			let mut Envelope = serde_json::Map::new();
-
-			Envelope.insert(ExpiryValueField.to_string(), Stored);
-
-			Envelope.insert(ExpiryEnvelopeField.to_string(), json!(ExpiresAt));
-
-			Value::Object(Envelope)
-		},
-
-		None => Stored,
-	}
-}

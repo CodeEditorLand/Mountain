@@ -1,13 +1,5 @@
 //! # LibraryMountain::Boundary::Report: product-plane boundary report
 
-#[cfg(feature = "Water_Generated")]
-use std::path::{Path, PathBuf};
-
-#[cfg(feature = "Water_Generated")]
-use bbtree::unsync::BBTreeSet;
-
-use crate::Boundary::Summary::Struct;
-
 /// Builds the boundary report for `MountainRoot` against `WaterDir`.
 ///
 /// # Errors
@@ -17,8 +9,6 @@ use crate::Boundary::Summary::Struct;
 /// route partition or a source file is unreadable.
 #[cfg(feature = "Water_Generated")]
 pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
-	use crate::{Generated::Index::Surfaces::SURFACES, RPC::Gate};
-
 	let Configuration = MountainRoot.join("Configuration");
 
 	let mut Summary = Struct::default();
@@ -245,5 +235,15 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 
 	Summary.Silent = Gate::Scan_Tree::Fn(&Configuration.join("Source"))?.Silent;
 
+	use crate::{Generated::Index::Surfaces::SURFACES, RPC::Gate};
+
 	Ok(Summary)
 }
+
+#[cfg(feature = "Water_Generated")]
+use std::path::{Path, PathBuf};
+
+#[cfg(feature = "Water_Generated")]
+use bbtree::unsync::BBTreeSet;
+
+use crate::Boundary::Summary::Struct;

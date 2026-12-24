@@ -16,11 +16,6 @@
 //! capitalised `Window.ShowMessage` round-trip request stays on the request
 //! path.
 
-use serde_json::Value;
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Show a fire-and-forget notification through `sky://notification/show`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let _ = Environment.ApplicationHandle.emit_to(
@@ -29,3 +24,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		&Params,
 	);
 }
+
+use serde_json::Value;
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

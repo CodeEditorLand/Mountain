@@ -23,11 +23,6 @@
 //!
 //! Implementation detail: `ExtractFolderName` is used only by `FromPath`.
 
-use serde::Deserialize;
-use serde::Serialize;
-use url::Url;
-use Common::Utility::URLSerializationHelper;
-
 /// A single folder that is part of the current workspace, compatible with
 /// VS Code's WorkspaceFolder interface.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
@@ -55,3 +50,8 @@ pub mod ExtractFolderName;
 
 #[cfg(test)]
 mod Test;
+
+use serde::Deserialize;
+use serde::Serialize;
+use url::Url;
+use Common::Utility::URLSerializationHelper;

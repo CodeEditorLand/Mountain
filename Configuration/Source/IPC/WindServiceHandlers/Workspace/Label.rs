@@ -14,20 +14,6 @@
 //!   receive `Arguments`.
 //! - Each handled command is logged before dispatch.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Workspace::Navigation::Label::{
-		LabelGetBase::Fn as LabelGetBase,
-		LabelGetURI::Fn as LabelGetURI,
-		LabelGetWorkSpace::Fn as LabelGetWorkSpace,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes label commands, returning `Some(result)` for handled commands and
 /// `None` otherwise.
 ///
@@ -67,3 +53,17 @@ pub(crate) async fn route(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Workspace::Navigation::Label::{
+		LabelGetBase::Fn as LabelGetBase,
+		LabelGetURI::Fn as LabelGetURI,
+		LabelGetWorkSpace::Fn as LabelGetWorkSpace,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

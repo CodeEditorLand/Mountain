@@ -16,10 +16,6 @@
 //!
 //! - Does not report registration failures:
 //!   `Struct::RegisterProvider` returns `()`.
-use Common::LanguageFeature::DTO::ProviderType;
-use serde_json::Value;
-
-use crate::RPC::CocoonService::Struct;
 
 /// Registers a language feature provider with the Cocoon service.
 pub fn Fn(
@@ -49,3 +45,8 @@ pub fn Fn(
 		Options,
 	);
 }
+
+use Common::LanguageFeature::DTO::ProviderType;
+use serde_json::Value;
+
+use crate::RPC::CocoonService::Struct;

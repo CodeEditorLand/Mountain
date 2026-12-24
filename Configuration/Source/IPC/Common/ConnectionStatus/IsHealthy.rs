@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Check whether the state is `Connected` or `Connecting`.
@@ -10,3 +8,5 @@ impl Struct {
 		)
 	}
 }
+
+use super::*;

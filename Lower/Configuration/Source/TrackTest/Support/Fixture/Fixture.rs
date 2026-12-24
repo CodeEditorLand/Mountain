@@ -1,8 +1,5 @@
 //! # TrackTest::Support::Fixture::Fixture: one domain, for a reachability fixture.
 
-use crate::Track::Model::Domain;
-use crate::Track::Predicate::Enum::Type as Predicate;
-
 /// One domain, for a reachability fixture.
 pub(crate) fn Fn(
 	Name:&str,
@@ -35,3 +32,6 @@ pub(crate) fn Fn(
 		Unimplemented:Vec::new(),
 	}
 }
+
+use crate::Track::Model::Domain;
+use crate::Track::Predicate::Enum::Type as Predicate;

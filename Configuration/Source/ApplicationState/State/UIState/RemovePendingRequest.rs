@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::UIState::RemovePendingRequest: RemovePendingRequest
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use parking_lot::Mutex;
-use Common::Error::Common as Error_Common;
-use crate::dev_log;
-use crate::ApplicationState::State::UIState::Struct;
-
 impl Struct {
 	/// Removes a pending user interface request by its ID.
 	pub fn RemovePendingRequest(
@@ -25,3 +18,10 @@ impl Struct {
 		guard.remove(id)
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use parking_lot::Mutex;
+use Common::Error::Common as Error_Common;
+use crate::dev_log;
+use crate::ApplicationState::State::UIState::Struct;

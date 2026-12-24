@@ -11,8 +11,6 @@
 //! - Requires at least `[handle, argument, token]` so a two-argument call is
 //!   not mistaken for a cancellation token.
 
-use serde_json::Value;
-
 /// Extracts the cancellation token (renderer request id) from a `$provide*` /
 /// `$prepare*` wire's positional array or named object. The token is the last
 /// positional argument; a string is the request id and an object may carry
@@ -54,3 +52,5 @@ pub fn Fn(Parameters:&Value) -> Option<String> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

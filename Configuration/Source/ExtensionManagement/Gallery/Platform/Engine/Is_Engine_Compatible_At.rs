@@ -1,19 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Platform::Engine::Is_Engine_Compatible_At: Is_Engine_Compatible_At
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Platform::Engine::Engine_Range_Allows_At;
-
 /// `Is_Engine_Compatible` with a product date for `notBefore` engine suffixes.
 pub fn Fn(
 	Engines:&Value,
@@ -41,3 +27,17 @@ pub fn Fn(
 
 	Engine_Range_Allows_At::Fn(Range, Product, ProductDate)
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Platform::Engine::Engine_Range_Allows_At;

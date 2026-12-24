@@ -1,9 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Diagnostic::BootMarks::Dispatch::Respond: respond with boot marks
 //!
 
-use serde_json::Value;
-
-use crate::dev_log;
 /// Resolves the parked request named by `Arguments[0]` with `Arguments[1]`.
 ///
 /// Answers `Value::Null` when the request id is missing or unknown.
@@ -42,3 +39,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Diagnostic:BootMarks"))
 }
+
+use serde_json::Value;
+
+use crate::dev_log;

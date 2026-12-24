@@ -28,13 +28,6 @@
 //!   `variable`.
 //! - Does not distinguish an absent provider from a `null` reply.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-use url::Url;
-
 /// Provides range semantic tokens through the matching
 /// `DocumentRangeSemanticTokens` provider.
 ///
@@ -85,3 +78,10 @@ pub(crate) async fn Fn(
 		),
 	}))
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use url::Url;

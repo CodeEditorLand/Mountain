@@ -1,5 +1,21 @@
 //! # LibraryMountain::Environment::Workspace::SearchProvider::Types::SearchResults: leaf
 
+/// Shared result set the per-file sinks merge into.
+///
+/// `Files` keeps merge-completion order so the progressive
+/// `sky://search/progress` batches only ever append; `Index` maps each
+/// `resource` URI to its slot in `Files`, turning the per-file merge from a
+/// linear scan over every file already found into one tree lookup. Slots
+/// never move because `Files` only grows during a search.
+#[derive(Default)]
+pub(crate) struct Struct {
+	/// Matched files in merge-completion order.
+	pub(crate) Files:Vec<FileMatch>,
+
+	/// `resource` URI to slot in `Files`.
+	pub(crate) Index:BBTreeMap<String, usize>,
+}
+
 use std::{
 	io,
 	path::PathBuf,
@@ -27,18 +43,3 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 
 use super::FileMatch::Struct as FileMatch;
-/// Shared result set the per-file sinks merge into.
-///
-/// `Files` keeps merge-completion order so the progressive
-/// `sky://search/progress` batches only ever append; `Index` maps each
-/// `resource` URI to its slot in `Files`, turning the per-file merge from a
-/// linear scan over every file already found into one tree lookup. Slots
-/// never move because `Files` only grows during a search.
-#[derive(Default)]
-pub(crate) struct Struct {
-	/// Matched files in merge-completion order.
-	pub(crate) Files:Vec<FileMatch>,
-
-	/// `resource` URI to slot in `Files`.
-	pub(crate) Index:BBTreeMap<String, usize>,
-}

@@ -13,13 +13,6 @@
 //! - The handler does not select a remote or refspec and does not prune.
 //! - `<stderr>` is interpolated untrimmed.
 
-use serde_json::Value;
-
-use crate::IPC::WindServiceHandlers::{
-	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
-	Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-};
-
 /// Fetches the configured upstream in `<repoPath>` and returns `null`.
 ///
 /// # Errors
@@ -44,3 +37,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Git:HandleFetch"))
 }
+
+use serde_json::Value;
+
+use crate::IPC::WindServiceHandlers::{
+	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
+	Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+};

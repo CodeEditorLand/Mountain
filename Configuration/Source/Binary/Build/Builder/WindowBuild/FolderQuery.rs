@@ -9,8 +9,6 @@
 //!
 //! - Reads only the first resolvable workspace entry.
 
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::RecentlyOpened::Read::Fn as ReadRecentlyOpened;
-
 /// Builds the recent-folder query (`folder=<encoded>`), or `""` when
 /// `~/.fiddee/workspaces/RecentlyOpened.json` has no entry for the previous
 /// session's workspace, the file is missing/malformed, or the path is not a
@@ -123,3 +121,5 @@ pub(super) fn Fn() -> String {
 		.append_pair("folder", &Normalised)
 		.finish()
 }
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::RecentlyOpened::Read::Fn as ReadRecentlyOpened;

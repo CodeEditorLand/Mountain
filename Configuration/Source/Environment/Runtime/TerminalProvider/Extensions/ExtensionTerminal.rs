@@ -1,5 +1,12 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtensionTerminal: leaf
 
+/// One extension-owned pseudoterminal (no native PTY is spawned).
+#[derive(Clone)]
+pub(crate) struct Struct {
+	/// The extension host's UUID terminal id, when supplied.
+	pub(crate) ExtHostTerminalId:Option<String>,
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,9 +40,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-/// One extension-owned pseudoterminal (no native PTY is spawned).
-#[derive(Clone)]
-pub(crate) struct Struct {
-	/// The extension host's UUID terminal id, when supplied.
-	pub(crate) ExtHostTerminalId:Option<String>,
-}

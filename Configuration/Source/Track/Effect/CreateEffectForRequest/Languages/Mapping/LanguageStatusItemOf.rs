@@ -10,9 +10,6 @@
 //! - Missing fields fall back to empty/default values; `severity` defaults to
 //!   Information.
 
-use Common::LanguageFeature::DTO::LanguageStatusItem;
-use serde_json::Value;
-
 /// Maps the extension host's `ILanguageStatusDto` shape onto the common
 /// language status item DTO.
 ///
@@ -59,3 +56,6 @@ pub(crate) fn Fn(Status:&Value) -> LanguageStatusItem::Struct {
 			.to_string(),
 	}
 }
+
+use Common::LanguageFeature::DTO::LanguageStatusItem;
+use serde_json::Value;

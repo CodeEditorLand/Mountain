@@ -1,11 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadChat::Resources::ProvideResources: provide payload merge
 
-use serde_json::Value;
-
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
-
-use super::ResourceKey::Fn as ResourceKey;
-
 /// Merges any resource array carried by a `provide*` payload into `Registry`
 /// and returns the registry's current values.
 pub(in super::super) fn Fn(Registry:&Registry, Parameters:&Value) -> Value {
@@ -35,3 +29,9 @@ pub(in super::super) fn Fn(Registry:&Registry, Parameters:&Value) -> Value {
 
 	Value::Array(Registry.Values())
 }
+
+use serde_json::Value;
+
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
+
+use super::ResourceKey::Fn as ResourceKey;

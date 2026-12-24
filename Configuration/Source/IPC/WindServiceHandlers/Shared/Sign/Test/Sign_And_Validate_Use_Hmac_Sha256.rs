@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Sign::Test::Sign_And_Validate_Use_Hmac_Sha256: HMAC signing test
 //!
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-
-use super::super::{New_Message_With, Sign_With, Validate_With};
-
 #[test]
 fn Sign_And_Validate_Use_Hmac_Sha256() {
 	let Key = b"test-signing-key";
@@ -35,3 +31,7 @@ fn Sign_And_Validate_Use_Hmac_Sha256() {
 
 	assert_eq!(New_Message_With("value", "abc123"), "value:abc123");
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+
+use super::super::{New_Message_With, Sign_With, Validate_With};

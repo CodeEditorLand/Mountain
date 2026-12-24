@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::Fn: fn
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::{Position, ProviderType},
-};
-use serde_json::{Value, json};
-use url::Url;
-use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
-use super::super::Annotation::Annotate;
-use super::SessionIdOfArgument;
-
 /// Validates the registration and forwards one resolve callback.
 ///
 /// # Errors
@@ -95,3 +85,13 @@ pub(crate) async fn Fn(
 		false => Some(Annotate::Fn(Handle, Response)),
 	})
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{Position, ProviderType},
+};
+use serde_json::{Value, json};
+use url::Url;
+use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
+use super::super::Annotation::Annotate;
+use super::SessionIdOfArgument;

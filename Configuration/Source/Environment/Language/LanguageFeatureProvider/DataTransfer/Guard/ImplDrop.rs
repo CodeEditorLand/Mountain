@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Guard::ImplDrop: leaf
 
+impl Drop for RequestGuard {
+	fn drop(&mut self) { Release(self.RequestId); }
+}
+
 use std::{
 	collections::BTreeMap,
 	sync::{LazyLock, Mutex},
@@ -9,6 +13,3 @@ use serde_json::Value;
 
 use super::super::Data::Release::Fn as Release;
 use super::RequestGuard::Struct as RequestGuard;
-impl Drop for RequestGuard {
-	fn drop(&mut self) { Release(self.RequestId); }
-}

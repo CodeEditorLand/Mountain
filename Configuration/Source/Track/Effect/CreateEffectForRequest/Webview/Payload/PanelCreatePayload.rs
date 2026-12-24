@@ -1,7 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Webview::Payload::PanelCreatePayload: panel create payload
 
-use serde_json::{Value, json};
-
 /// Builds the `sky://webview/create` payload shared by the positional
 /// `$webview:create` and `$createWebviewPanel` arms.
 pub fn Fn(
@@ -40,3 +38,5 @@ pub fn Fn(
 		"viewType": ViewType,
 	})
 }
+
+use serde_json::{Value, json};

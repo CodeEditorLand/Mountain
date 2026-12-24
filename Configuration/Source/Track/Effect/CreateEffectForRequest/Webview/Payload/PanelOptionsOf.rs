@@ -1,7 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Webview::Payload::PanelOptionsOf: panel option flattening
 
-use serde_json::Value;
-
 /// Flattens the vanilla panel init-data option groups (`panelOptions`,
 /// `webviewOptions`, `options`) into the single `options` object Sky reads,
 /// then overlays any explicit `Extra` options object.
@@ -28,3 +26,5 @@ pub fn Fn(
 
 	Options
 }
+
+use serde_json::Value;

@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::Terminals: Terminals
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Surface::Terminals::AutoReplyRule::Struct as AutoReplyRule;
-
 /// State carried behind the single `TerminalState` mutex.
 pub struct Struct {
 	/// Active terminals organized by ID.
@@ -28,3 +20,11 @@ pub struct Struct {
 	/// Counter for generating unique terminal identifiers.
 	pub NextTerminalIdentifier:u64,
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Surface::Terminals::AutoReplyRule::Struct as AutoReplyRule;

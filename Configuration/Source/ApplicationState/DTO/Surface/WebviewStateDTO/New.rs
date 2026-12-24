@@ -1,16 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WebviewStateDTO::New: New
 
-use Common::Webview::DTO;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Support::MaxHandleLength::Const as MaxHandleLength;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Support::MaxViewTypeLength::Const as MaxViewTypeLength;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Support::MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Support::MaxExtensionIdentifierLength::Const as MaxExtensionIdentifierLength;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Support::MaxTitleLength::Const as MaxTitleLength;
-
 impl Struct {
 	/// Creates a new `Struct` with validation.
 	///
@@ -88,3 +77,14 @@ impl Struct {
 		})
 	}
 }
+
+use Common::Webview::DTO;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Support::MaxHandleLength::Const as MaxHandleLength;
+use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Support::MaxViewTypeLength::Const as MaxViewTypeLength;
+use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Support::MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength;
+use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Support::MaxExtensionIdentifierLength::Const as MaxExtensionIdentifierLength;
+use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Support::MaxTitleLength::Const as MaxTitleLength;

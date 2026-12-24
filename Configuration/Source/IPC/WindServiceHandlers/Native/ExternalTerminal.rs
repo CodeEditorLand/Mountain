@@ -27,12 +27,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::{
-		Defaults_From::Fn as Defaults_From,
-		Route::Fn as Route,
-	};
 
 	#[test]
 	fn Defaults_From_Uses_Env_Or_Falls_Back() {
@@ -52,4 +46,11 @@ mod Test {
 
 		assert_eq!(Defaults["osx"], json!("Terminal.app"));
 	}
+
+	use serde_json::json;
+
+	use super::{
+		Defaults_From::Fn as Defaults_From,
+		Route::Fn as Route,
+	};
 }

@@ -1,5 +1,11 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::GetRegistry: leaf
 
+/// Returns the process-wide custom editor registry, initializing it on first
+/// use.
+pub(crate) fn Fn() -> &'static BBTreeMap<String, String> {
+	CustomEditorRegistry.get_or_init(BBTreeMap::new)
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -22,8 +28,3 @@ use crate::{
 };
 
 use super::CustomEditorRegistry::Const as CustomEditorRegistry;
-/// Returns the process-wide custom editor registry, initializing it on first
-/// use.
-pub(crate) fn Fn() -> &'static BBTreeMap<String, String> {
-	CustomEditorRegistry.get_or_init(BBTreeMap::new)
-}

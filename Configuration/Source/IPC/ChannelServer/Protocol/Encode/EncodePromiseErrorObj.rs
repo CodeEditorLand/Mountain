@@ -1,7 +1,3 @@
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL;
-use crate::IPC::ChannelServer::Protocol::Shape::ResponseType;
-
 
 /// `ResponseType::PromiseErrorObj` frame `[203, ID]` + JSON body.
 pub fn Fn(ID:i64, Data:&serde_json::Value) -> Vec<u8> {
@@ -13,3 +9,7 @@ pub fn Fn(ID:i64, Data:&serde_json::Value) -> Vec<u8> {
 		&VQL::Convert::FromJSON::Fn(Data),
 	)
 }
+
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+use crate::IPC::ChannelServer::VQL;
+use crate::IPC::ChannelServer::Protocol::Shape::ResponseType;

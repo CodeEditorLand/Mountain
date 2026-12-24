@@ -11,11 +11,6 @@
 //!   later environment changes are ignored.
 //! Implementation detail: `Const` is the cached answer, read by `Fn` alone.
 
-use std::sync::OnceLock;
-
-
-use crate::IPC::DevLog::IsEnabled;
-
 
 
 /// Whether `Trace` includes the `short` mode.
@@ -25,3 +20,8 @@ pub fn Fn() -> bool {
 
 #[path = "IsShort/Const.rs"]
 pub mod Const;
+
+use std::sync::OnceLock;
+
+
+use crate::IPC::DevLog::IsEnabled;

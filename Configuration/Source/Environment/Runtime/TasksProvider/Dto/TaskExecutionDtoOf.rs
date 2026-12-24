@@ -1,25 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::TasksProvider::Dto::TaskExecutionDtoOf: leaf
 
-use std::sync::Arc;
-use Common::{
-	Error::Common as Error_Common,
-	Tasks,
-	Tasks::DTO::Execution::Task::Struct as TaskDTO,
-	Tasks::DTO::Execution::TaskExecution::Struct as TaskExecution,
-	Tasks::DTO::Option::TaskPresentationOptions::Struct as TaskPresentationOptions,
-	Tasks::DTO::Option::TaskScope::Enum as TaskScope,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Manager;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	Track::Effect::CreateEffectForRequest::Task as TaskFlow,
-	dev_log,
-};
-
-use super::TaskDtoOf::Fn as TaskDtoOf;
 /// Builds a `TaskExecution` DTO from one execution-state entry and its stored
 /// task definition.
 pub(crate) fn Fn(
@@ -67,3 +47,24 @@ pub(crate) fn Fn(
 
 	TaskExecution { ExitCode, ID, IsCompleted, ProcessID, Task }
 }
+
+use std::sync::Arc;
+use Common::{
+	Error::Common as Error_Common,
+	Tasks,
+	Tasks::DTO::Execution::Task::Struct as TaskDTO,
+	Tasks::DTO::Execution::TaskExecution::Struct as TaskExecution,
+	Tasks::DTO::Option::TaskPresentationOptions::Struct as TaskPresentationOptions,
+	Tasks::DTO::Option::TaskScope::Enum as TaskScope,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Manager;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Track::Effect::CreateEffectForRequest::Task as TaskFlow,
+	dev_log,
+};
+
+use super::TaskDtoOf::Fn as TaskDtoOf;

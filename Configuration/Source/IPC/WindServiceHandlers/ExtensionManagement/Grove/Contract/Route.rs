@@ -9,15 +9,6 @@
 //!
 //! - Only the six Grove Spine commands are recognised.
 
-use serde_json::Value;
-
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::GetAllServices;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::GetServiceInfo;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Heartbeat;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Register;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Unregister;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Update;
-
 /// Dispatches one `grove:*` command, or `None` for an unknown command.
 pub fn Fn(
 	Command:&str,
@@ -40,3 +31,12 @@ pub fn Fn(
 		_ => None,
 	}
 }
+
+use serde_json::Value;
+
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::GetAllServices;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::GetServiceInfo;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Heartbeat;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Register;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Unregister;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Update;

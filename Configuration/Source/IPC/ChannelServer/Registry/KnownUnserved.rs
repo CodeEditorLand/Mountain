@@ -1,4 +1,10 @@
 
+
+/// Channels the vanilla workbench requests that Mountain does not serve and
+/// that are not renderer-registered; empty now that `webview` and
+/// `profileStorageListener` are served.
+pub const Const:&[(&str, &str)] = &[];
+
 use serde_json::Value;
 
 
@@ -8,9 +14,3 @@ use crate::Transport::RendererAdapter::{
 };
 
 use crate::IPC::ChannelServer::StorageChannel;
-
-
-/// Channels the vanilla workbench requests that Mountain does not serve and
-/// that are not renderer-registered; empty now that `webview` and
-/// `profileStorageListener` are served.
-pub const Const:&[(&str, &str)] = &[];

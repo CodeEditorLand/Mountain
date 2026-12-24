@@ -8,6 +8,6 @@
 //!
 //! - Process-wide; never reset.
 
-use std::sync::atomic::AtomicBool;
-
 pub(super) static Static:AtomicBool = AtomicBool::new(false);
+
+use std::sync::atomic::AtomicBool;

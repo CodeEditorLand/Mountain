@@ -1,21 +1,5 @@
 //! # LibraryMountain::Environment::Core::NotebookProvider::NotebookDocumentOf: fn
 
-use std::sync::Arc;
-use Common::{
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Notebook,
-	Notebook::DTO::Cell::NotebookCell::Struct as NotebookCell,
-	Notebook::DTO::Cell::NotebookCellKind::Enum as NotebookCellKind,
-	Notebook::DTO::Document::NotebookDocument::Struct as NotebookDocument,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
-use url::Url;
-use super::super::{MountainEnvironment, SubscriptionProvider};
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Maps a stored notebook-document JSON value to the live DTO.
 pub(crate) fn Fn(Key:&str, Document:&Value) -> NotebookDocument {
 	let URI = Document
@@ -82,3 +66,19 @@ pub(crate) fn Fn(Key:&str, Document:&Value) -> NotebookDocument {
 
 	NotebookDocument { Cells, Metadata, NotebookType, URI, Version }
 }
+
+use std::sync::Arc;
+use Common::{
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Notebook,
+	Notebook::DTO::Cell::NotebookCell::Struct as NotebookCell,
+	Notebook::DTO::Cell::NotebookCellKind::Enum as NotebookCellKind,
+	Notebook::DTO::Document::NotebookDocument::Struct as NotebookDocument,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use url::Url;
+use super::super::{MountainEnvironment, SubscriptionProvider};
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

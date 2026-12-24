@@ -22,13 +22,6 @@
 //!   `Vec<TextEdit::Struct>`.
 //! - Does not distinguish an absent provider from a `null` reply.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::{ProviderType, TextEdit},
-};
-use serde_json::{Value, json};
-use url::Url;
-
 /// Provides range formatting edits through the matching
 /// `DocumentRangeFormatting` provider.
 ///
@@ -71,3 +64,10 @@ pub(crate) async fn Fn(
 		})
 		.map(Some)
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{ProviderType, TextEdit},
+};
+use serde_json::{Value, json};
+use url::Url;

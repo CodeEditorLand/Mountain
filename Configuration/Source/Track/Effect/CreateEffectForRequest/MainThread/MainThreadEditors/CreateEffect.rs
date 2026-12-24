@@ -12,14 +12,6 @@
 //!   notebook editor selections; the `MainThreadEditors` module contract owns
 //!   the full state machine.
 
-use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
-
-use crate::{
-	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
-	dev_log,
-};
-
 /// Builds the editor effect for `MethodName`, or `None` when not matched.
 pub fn Fn<R:Runtime>(
 	MethodName:&str,
@@ -988,3 +980,11 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::{Emitter, Runtime};
+
+use crate::{
+	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
+	dev_log,
+};

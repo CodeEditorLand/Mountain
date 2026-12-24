@@ -13,13 +13,6 @@
 //! - Closing means dropping the stored `File`; no explicit close call or flush
 //!   is performed.
 
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileOpenFd::Query::GetFdTable::Fn as GetFdTable,
-	dev_log,
-};
-
 /// Removes an open descriptor from the shared fd table.
 ///
 /// # Errors
@@ -41,3 +34,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("FileSystem:FileCloseFd"))
 }
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileOpenFd::Query::GetFdTable::Fn as GetFdTable,
+	dev_log,
+};

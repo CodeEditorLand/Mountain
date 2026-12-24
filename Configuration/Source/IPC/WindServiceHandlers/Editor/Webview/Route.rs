@@ -1,18 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Webview::Route::Fn: Route
 //!
 
-use std::sync::{
-	Mutex,
-	OnceLock,
-	atomic::{AtomicBool, Ordering},
-};
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Emitter, Wry};
-
-use crate::dev_log;
-
 /// Dispatches one `webview:*` command, or `None` for an unknown command.
 pub fn Fn(
 	ApplicationHandle:&AppHandle<Wry>,
@@ -57,3 +45,15 @@ pub fn Fn(
 		_ => None,
 	}
 }
+
+use std::sync::{
+	Mutex,
+	OnceLock,
+	atomic::{AtomicBool, Ordering},
+};
+
+use serde_json::{Value, json};
+
+use tauri::{AppHandle, Emitter, Wry};
+
+use crate::dev_log;

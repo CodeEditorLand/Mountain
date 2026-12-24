@@ -16,13 +16,6 @@
 //! - The operation id is a fresh random UUID, so the caller cannot cancel this
 //!   invocation by id.
 
-use serde_json::{Value, json};
-
-use crate::IPC::WindServiceHandlers::{
-	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
-	Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-};
-
 /// Counts commits in `<fromRef>..<toRef>` in `<repoPath>`.
 ///
 /// # Errors
@@ -57,3 +50,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(json!(Stdout.trim().parse::<u64>().unwrap_or(0)))
 }
+
+use serde_json::{Value, json};
+
+use crate::IPC::WindServiceHandlers::{
+	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
+	Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+};

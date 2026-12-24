@@ -18,12 +18,6 @@
 //!   extHost handle wins over the URI lookup.
 //! - Does not validate the reply; the sidecar JSON value is returned as-is.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::Value;
-
 /// Lists supertypes for a type-hierarchy item through its owning
 /// `TypeHierarchy` provider.
 ///
@@ -43,3 +37,9 @@ pub(crate) async fn Fn(
 	)
 	.await
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::Value;

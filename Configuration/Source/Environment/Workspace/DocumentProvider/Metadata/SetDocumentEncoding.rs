@@ -1,10 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::DocumentProvider::Metadata::SetDocumentEncoding: fn
 
-use Common::Error::Common as Error_Common;
-use url::Url;
-
-use crate::dev_log;
-
 /// Updates the encoding of the open document at `URI` and notifies Cocoon via
 /// `$acceptEncodingChanged`.
 ///
@@ -59,3 +54,8 @@ pub(crate) async fn Fn(
 
 	Ok(Changed)
 }
+
+use Common::Error::Common as Error_Common;
+use url::Url;
+
+use crate::dev_log;

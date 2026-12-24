@@ -17,8 +17,6 @@
 //! - Drops the listener immediately, so `true` is not a reservation.
 //! - Always `Ok`, never `Err`.
 
-use serde_json::{Value, json};
-
 /// Reports whether a loopback TCP port can be bound.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Port =
@@ -38,3 +36,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		))
 	}
 }
+
+use serde_json::{Value, json};

@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Test::MetadataFieldsDefaultFromMinimalManifest: metadata_fields_default_from_minimal_manifest
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use serde_json::json;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
-
 /// The discovery metadata defaults to absent/false/zero on a minimal
 /// package.json and round-trips when present.
 #[test]
@@ -41,3 +35,9 @@ fn metadata_fields_default_from_minimal_manifest() {
 
 	assert_eq!(Dto.Validations, None);
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use serde_json::json;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;

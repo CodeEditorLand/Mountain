@@ -1,5 +1,16 @@
 //! # LibraryMountain::Environment::Language::LanguageModelProvider::StringEntries: fn
 
+/// Returns the string entries of an array-valued field on one ignore entry.
+pub(crate) fn Fn(Entry:&Value, Field:&str) -> Vec<String> {
+	Entry
+		.get(Field)
+		.and_then(Value::as_array)
+		.map(|Items| {
+			Items.iter().filter_map(Value::as_str).map(str::to_string).collect()
+		})
+		.unwrap_or_default()
+}
+
 use std::sync::Arc;
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -16,14 +27,3 @@ use crate::{
 	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 };
-
-/// Returns the string entries of an array-valued field on one ignore entry.
-pub(crate) fn Fn(Entry:&Value, Field:&str) -> Vec<String> {
-	Entry
-		.get(Field)
-		.and_then(Value::as_array)
-		.map(|Items| {
-			Items.iter().filter_map(Value::as_str).map(str::to_string).collect()
-		})
-		.unwrap_or_default()
-}

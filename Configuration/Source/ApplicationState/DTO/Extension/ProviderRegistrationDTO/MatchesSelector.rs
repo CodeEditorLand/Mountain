@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ProviderRegistrationDTO::MatchesSelector: MatchesSelector
 
-use Common::LanguageFeature::DTO::ProviderType;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::SelectorEntryMatches::Fn as SelectorEntryMatches;
-
 impl Struct {
 	/// Checks whether this provider's selector accepts `DocumentURI` for
 	/// `LanguageIdentifier`.
@@ -43,3 +36,10 @@ impl Struct {
 		}
 	}
 }
+
+use Common::LanguageFeature::DTO::ProviderType;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::SelectorEntryMatches::Fn as SelectorEntryMatches;

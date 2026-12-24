@@ -13,8 +13,6 @@
 //!
 //! - In-memory state only; it does not synchronize access or reap processes.
 
-use tokio::process::Child;
-
 /// Mutable lifecycle state for the Cocoon child process.
 pub(crate) struct Struct {
 	/// Handle to the spawned Cocoon child process, when one is owned.
@@ -52,3 +50,5 @@ pub(crate) struct Struct {
 
 #[path = "CocoonProcessState/ImplDefault.rs"]
 pub mod ImplDefault;
+
+use tokio::process::Child;

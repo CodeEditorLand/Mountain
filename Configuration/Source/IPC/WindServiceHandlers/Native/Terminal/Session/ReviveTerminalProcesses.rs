@@ -20,13 +20,6 @@
 //! - Does not remove stale `RevivedIDMap` entries; the lookup path consumes
 //!   them.
 
-use std::sync::Arc;
-
-use Common::{Terminal, Terminal::Provider::Trait as _};
-use serde_json::{Value, json};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Respawns serialized terminals and records old-to-new id mappings.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
@@ -163,3 +156,10 @@ pub async fn Fn(
 		"Terminal:ReviveTerminalProcesses",
 	))
 }
+
+use std::sync::Arc;
+
+use Common::{Terminal, Terminal::Provider::Trait as _};
+use serde_json::{Value, json};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

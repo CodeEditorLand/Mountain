@@ -1,5 +1,28 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::HasTerminalProfileProvider: leaf
 
+/// Returns whether a terminal-profile provider is registered for `ProviderID`.
+pub(crate) fn Fn(
+	Environment:&MountainEnvironment,
+
+	ProviderID:&str,
+) -> bool {
+	Environment
+		.ApplicationState
+		.Extension
+		.ProviderRegistration
+		.GetProviders()
+		.values()
+		.any(|Dto| {
+			matches!(Dto.ProviderType, ProviderType::Enum::TerminalProfile)
+				&& Dto
+					.Options
+					.as_ref()
+					.and_then(|Options| Options.get("providerId"))
+					.and_then(Value::as_str)
+					== Some(ProviderID)
+		})
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,26 +56,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-
-/// Returns whether a terminal-profile provider is registered for `ProviderID`.
-pub(crate) fn Fn(
-	Environment:&MountainEnvironment,
-
-	ProviderID:&str,
-) -> bool {
-	Environment
-		.ApplicationState
-		.Extension
-		.ProviderRegistration
-		.GetProviders()
-		.values()
-		.any(|Dto| {
-			matches!(Dto.ProviderType, ProviderType::Enum::TerminalProfile)
-				&& Dto
-					.Options
-					.as_ref()
-					.and_then(|Options| Options.get("providerId"))
-					.and_then(Value::as_str)
-					== Some(ProviderID)
-		})
-}

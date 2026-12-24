@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::CustomEditorDocuments: leaf
 
+/// Process-global custom-editor document state keyed by `<viewType>|<uri>`.
+pub(crate) static Const:OnceLock<
+	Mutex<BBTreeMap<String, CustomEditorDocumentState>>,
+> = OnceLock::new();
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -22,7 +27,3 @@ use crate::{
 };
 
 use super::super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
-/// Process-global custom-editor document state keyed by `<viewType>|<uri>`.
-pub(crate) static Const:OnceLock<
-	Mutex<BBTreeMap<String, CustomEditorDocumentState>>,
-> = OnceLock::new();

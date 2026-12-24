@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Builds one `EventFire` frame per listener subscribed to `Channel.Event`.
@@ -21,3 +19,5 @@ impl Struct {
 			.collect()
 	}
 }
+
+use super::*;

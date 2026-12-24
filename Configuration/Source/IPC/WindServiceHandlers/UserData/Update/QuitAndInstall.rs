@@ -22,11 +22,6 @@
 //!   `.sha256` sidecar, not the platform's own signature (the release feed
 //!   carries no manifest checksum or signature).
 
-use serde_json::{Value, json};
-use tauri::AppHandle;
-
-use super::Shared::Installer::Open_Installer::Fn as Open_Installer;
-
 /// Verifies and opens the selected cached installer, then requests app exit.
 ///
 /// # Errors
@@ -45,3 +40,8 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 		"quitting": true,
 	}))
 }
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+
+use super::Shared::Installer::Open_Installer::Fn as Open_Installer;

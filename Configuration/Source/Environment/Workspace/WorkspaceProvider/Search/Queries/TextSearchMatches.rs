@@ -1,5 +1,40 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::TextSearchMatches: leaf
 
+/// Flattens the streamed `$handleTextMatch` batches into the returned
+/// `IFileMatch`-shaped array, normalising each `resource` to a URI string.
+pub(crate) fn Fn(Batches:Vec<Value>) -> Value {
+	let mut Matches = Vec::new();
+
+	for Batch in Batches {
+		match Batch {
+			Value::Array(Items) => {
+				for mut Item in Items {
+					if let Some(Object) = Item.as_object_mut() {
+						if let Some(Resource) = Object.get("resource").cloned()
+						{
+							if let Some(URL) = UrlFromSearchResource(&Resource)
+							{
+								Object.insert(
+									"resource".to_string(),
+									Value::String(URL.to_string()),
+								);
+							}
+						}
+					}
+
+					Matches.push(Item);
+				}
+			},
+
+			Value::Null => {},
+
+			Other => Matches.push(Other),
+		}
+	}
+
+	Value::Array(Matches)
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -38,37 +73,3 @@ use crate::{
 };
 
 use super::UrlFromSearchResource::Fn as UrlFromSearchResource;
-/// Flattens the streamed `$handleTextMatch` batches into the returned
-/// `IFileMatch`-shaped array, normalising each `resource` to a URI string.
-pub(crate) fn Fn(Batches:Vec<Value>) -> Value {
-	let mut Matches = Vec::new();
-
-	for Batch in Batches {
-		match Batch {
-			Value::Array(Items) => {
-				for mut Item in Items {
-					if let Some(Object) = Item.as_object_mut() {
-						if let Some(Resource) = Object.get("resource").cloned()
-						{
-							if let Some(URL) = UrlFromSearchResource(&Resource)
-							{
-								Object.insert(
-									"resource".to_string(),
-									Value::String(URL.to_string()),
-								);
-							}
-						}
-					}
-
-					Matches.push(Item);
-				}
-			},
-
-			Value::Null => {},
-
-			Other => Matches.push(Other),
-		}
-	}
-
-	Value::Array(Matches)
-}

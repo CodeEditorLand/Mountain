@@ -20,8 +20,6 @@
 //! - Matching is lowercase-only; uppercase extensions fall back to
 //!   `"plaintext"`.
 
-use std::{ffi::OsStr, path::Path};
-
 /// Infers a language identifier string from the extension of a file path.
 pub fn Fn(Path:&Path) -> String {
 	Compositional::Lookup! {
@@ -55,3 +53,5 @@ pub fn Fn(Path:&Path) -> String {
 /// Surface id constant.
 #[path = "getLanguageId/Surface.rs"]
 pub mod Surface;
+
+use std::{ffi::OsStr, path::Path};

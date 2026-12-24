@@ -1,4 +1,38 @@
 
+
+
+pub mod New;
+
+pub mod GetConnection;
+
+pub mod ReleaseConnection;
+
+pub mod GetStats;
+
+pub mod CleanUpStaleConnections;
+
+pub mod StartHealthMonitoring;
+
+
+/// Connection pool for IPC operations: tracks active handles and samples their
+/// health.
+pub struct Struct {
+	/// Semaphore capacity and the `max_connections` reported by `GetStats`.
+	pub(in crate::IPC::TauriIPCServer) MaxConnections:usize,
+
+	/// Timeout for acquiring a semaphore permit in `GetConnection`.
+	pub(in crate::IPC::TauriIPCServer) ConnectionTimeout:Duration,
+
+	/// Permit source; `GetConnection` acquires one per call.
+	pub(in crate::IPC::TauriIPCServer) Semaphore:Arc<Semaphore>,
+
+	/// Live connection handles keyed by handle id.
+	pub(in crate::IPC::TauriIPCServer) ActiveConnection:Arc<BBTreeMap<String, ConnectionHandle>>,
+
+	/// Health checker shared with the monitoring tasks.
+	pub(in crate::IPC::TauriIPCServer) HealthChecker:Arc<AsyncMutex<ConnectionHealthChecker>>,
+}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -42,37 +76,3 @@ use crate::IPC::TauriIPCServer::Connection::ConnectionHealthChecker::Struct as C
 use crate::IPC::TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats;
 
 use crate::IPC::TauriIPCServer::Connection::ConnectionPool::Struct as ConnectionPool;
-
-
-
-pub mod New;
-
-pub mod GetConnection;
-
-pub mod ReleaseConnection;
-
-pub mod GetStats;
-
-pub mod CleanUpStaleConnections;
-
-pub mod StartHealthMonitoring;
-
-
-/// Connection pool for IPC operations: tracks active handles and samples their
-/// health.
-pub struct Struct {
-	/// Semaphore capacity and the `max_connections` reported by `GetStats`.
-	pub(in crate::IPC::TauriIPCServer) MaxConnections:usize,
-
-	/// Timeout for acquiring a semaphore permit in `GetConnection`.
-	pub(in crate::IPC::TauriIPCServer) ConnectionTimeout:Duration,
-
-	/// Permit source; `GetConnection` acquires one per call.
-	pub(in crate::IPC::TauriIPCServer) Semaphore:Arc<Semaphore>,
-
-	/// Live connection handles keyed by handle id.
-	pub(in crate::IPC::TauriIPCServer) ActiveConnection:Arc<BBTreeMap<String, ConnectionHandle>>,
-
-	/// Health checker shared with the monitoring tasks.
-	pub(in crate::IPC::TauriIPCServer) HealthChecker:Arc<AsyncMutex<ConnectionHealthChecker>>,
-}

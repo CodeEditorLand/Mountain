@@ -1,11 +1,5 @@
 //! # Model::Operation::Operation: one member of the selected type.
 
-use serde::Deserialize;
-
-use super::Kind::Enum as Kind;
-use super::Instruction::Enum as Instruction;
-use crate::Model::Shape::Parameter::Struct as Parameter;
-
 /// One member of the selected type.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
@@ -34,3 +28,9 @@ pub(crate) struct Struct {
 	/// Why this member was not lowered.
 	pub(crate) Unsupported:Option<String>,
 }
+
+use serde::Deserialize;
+
+use super::Kind::Enum as Kind;
+use super::Instruction::Enum as Instruction;
+use crate::Model::Shape::Parameter::Struct as Parameter;

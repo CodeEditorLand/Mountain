@@ -23,9 +23,6 @@
 //!
 //! Because: one probe feeds both process memory queries and status metrics.
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
-use std::process::Command;
-
 /// Memory.
 pub mod Memory;
 
@@ -34,3 +31,6 @@ pub mod ResidentMegabytes;
 
 /// CPUPercent.
 pub mod CPUPercent;
+
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+use std::process::Command;

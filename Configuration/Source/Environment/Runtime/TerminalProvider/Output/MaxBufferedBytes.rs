@@ -1,5 +1,20 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::MaxBufferedBytes: leaf
 
+// Per-terminal recent-output buffer. The PTY reader task races SkyBridge's
+// `listen("sky://terminal/data", ...)` install: in the bundled-electron
+// profile, the shell's first prompt + any startup chatter (zsh's MOTD,
+// `direnv` exports, fish's greeting, ...) fires within ~50 ms of
+// `localPty:createProcess` while Sky's bundle is still parsing for ~1500 ms.
+// Without buffering, those bytes vanish and the user sees an empty pane
+// until they type something to coax fresh output. We buffer up to
+// `MaxBufferedBytes` per terminal and replay on `sky:replay-events`.
+// The buffer is bounded; on overflow we drop oldest bytes (keep the most
+// recent suffix). 64 KB is enough for ~600 lines of typical zsh/bash
+// startup; tail-cropping preserves the prompt the user actually needs to
+// see.
+/// Maximum bytes kept per terminal in the replay buffer.
+pub(crate) const Const:usize = 64 * 1024;
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,17 +48,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-// Per-terminal recent-output buffer. The PTY reader task races SkyBridge's
-// `listen("sky://terminal/data", ...)` install: in the bundled-electron
-// profile, the shell's first prompt + any startup chatter (zsh's MOTD,
-// `direnv` exports, fish's greeting, ...) fires within ~50 ms of
-// `localPty:createProcess` while Sky's bundle is still parsing for ~1500 ms.
-// Without buffering, those bytes vanish and the user sees an empty pane
-// until they type something to coax fresh output. We buffer up to
-// `MaxBufferedBytes` per terminal and replay on `sky:replay-events`.
-// The buffer is bounded; on overflow we drop oldest bytes (keep the most
-// recent suffix). 64 KB is enough for ~600 lines of typical zsh/bash
-// startup; tail-cropping preserves the prompt the user actually needs to
-// see.
-/// Maximum bytes kept per terminal in the replay buffer.
-pub(crate) const Const:usize = 64 * 1024;

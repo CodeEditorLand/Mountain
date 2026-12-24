@@ -18,12 +18,6 @@
 //! - Notification send failures are handled by `Notifications` (logged, not
 //!   propagated).
 
-use Common::Error::Common as Error_Common;
-use serde_json::Value;
-use url::Url;
-
-use crate::{Environment::Utility, dev_log};
-
 /// Applies a collection of content changes to a document.
 ///
 /// # Errors
@@ -109,3 +103,9 @@ pub(crate) async fn ApplyDocumentChanges(
 
 	Ok(())
 }
+
+use Common::Error::Common as Error_Common;
+use serde_json::Value;
+use url::Url;
+
+use crate::{Environment::Utility, dev_log};

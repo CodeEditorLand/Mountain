@@ -11,10 +11,6 @@
 //! - Nothing at this level: plain in-memory data; it holds no lock and records
 //!   no completion time.
 
-use std::collections::HashMap;
-
-use crate::Environment::TestProvider::{TestResult, TestRunStatus};
-
 /// Record of an active (or recently completed) test run.
 ///
 /// Tracks the run identifier, owning controller, current status, start
@@ -37,3 +33,7 @@ pub struct Struct {
 	/// Per-test outcomes keyed by test identifier.
 	pub Results:HashMap<String, TestResult::Struct>,
 }
+
+use std::collections::HashMap;
+
+use crate::Environment::TestProvider::{TestResult, TestRunStatus};

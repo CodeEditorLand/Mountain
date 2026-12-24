@@ -1,8 +1,3 @@
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL::Model::DataType;
-use crate::IPC::ChannelServer::VQL::Codec::ReadVarint::Fn as Read_Varint;
-use crate::IPC::ChannelServer::VQL::Codec::Deserialize::Fn as Deserialize;
-
 
 /// Deserializes one VQL value at `*Pos` (equivalent of `deserialize(reader)`).
 ///
@@ -91,3 +86,8 @@ pub fn Fn(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 		Other => Err(format!("vql: unknown data type {Other}")),
 	}
 }
+
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+use crate::IPC::ChannelServer::VQL::Model::DataType;
+use crate::IPC::ChannelServer::VQL::Codec::ReadVarint::Fn as Read_Varint;
+use crate::IPC::ChannelServer::VQL::Codec::Deserialize::Fn as Deserialize;

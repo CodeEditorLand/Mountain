@@ -13,13 +13,6 @@
 //! - Returns a hard-coded list; it does not query Mist or the running server.
 //! - `dns_port` is checked only for zero.
 
-use tauri::State;
-
-use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
-	Support::DNSCommands::DTO::ForwardAllowList::Struct as ForwardAllowList,
-};
-
 /// Returns the external domains the DNS forwarder may query.
 ///
 /// # Errors
@@ -35,3 +28,10 @@ pub fn dns_get_forward_allowlist(
 
 	Ok(ForwardAllowList { domains:vec!["update.editor.land.".to_string()] })
 }
+
+use tauri::State;
+
+use crate::Binary::Build::{
+	Builder::Scheme::DNSPort::Struct as DNSPort,
+	Support::DNSCommands::DTO::ForwardAllowList::Struct as ForwardAllowList,
+};

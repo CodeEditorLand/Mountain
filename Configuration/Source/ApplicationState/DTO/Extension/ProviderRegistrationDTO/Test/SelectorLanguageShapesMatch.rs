@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Test::SelectorLanguageShapesMatch: SelectorLanguageShapesMatch
 
-use Common::LanguageFeature::DTO::ProviderType;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use serde_json::json;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Test::Dto::Fn as Dto;
-
 #[test]
 fn SelectorLanguageShapesMatch() {
 	assert!(
@@ -37,3 +29,11 @@ fn SelectorLanguageShapesMatch() {
 			.MatchesSelector("file:///a.rs", "rust")
 	);
 }
+
+use Common::LanguageFeature::DTO::ProviderType;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use serde_json::json;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Test::Dto::Fn as Dto;

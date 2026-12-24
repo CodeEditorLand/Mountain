@@ -1,31 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Scanner::Nls::Read_NLS_File: Read_NLS_File
 
-use std::{cmp::Ordering, path::PathBuf, sync::Arc};
-
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::{
-		DTO::Type,
-		ReadDirectory::Fn as ReadDirectory,
-		ReadFile::Fn as ReadFile,
-	},
-	Probe::ExtensionScan,
-};
-use futures::future::join_all;
-use serde_json::{Map, Value};
-use tauri::Manager;
-
-use crate::{
-	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-		State::ApplicationState::Struct as ApplicationState,
-	},
-	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Parse one NLS JSON file into `{key → message}`. Entries can be bare strings
 /// or `{message, comment}` objects - only `message` is kept. Returns `None`
 /// when the file is absent, unreadable or not a JSON object.
@@ -80,3 +54,29 @@ pub(in crate::ExtensionManagement::Scanner) async fn Fn(
 
 	Some(Resolved)
 }
+
+use std::{cmp::Ordering, path::PathBuf, sync::Arc};
+
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::{
+		DTO::Type,
+		ReadDirectory::Fn as ReadDirectory,
+		ReadFile::Fn as ReadFile,
+	},
+	Probe::ExtensionScan,
+};
+use futures::future::join_all;
+use serde_json::{Map, Value};
+use tauri::Manager;
+
+use crate::{
+	ApplicationState::{
+		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+		State::ApplicationState::Struct as ApplicationState,
+	},
+	Environment::Utility,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

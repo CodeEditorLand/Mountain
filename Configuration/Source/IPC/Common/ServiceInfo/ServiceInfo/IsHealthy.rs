@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Whether the service is operational, heartbeating within 30 s and at
@@ -26,3 +24,5 @@ impl Struct {
 		true
 	}
 }
+
+use super::*;

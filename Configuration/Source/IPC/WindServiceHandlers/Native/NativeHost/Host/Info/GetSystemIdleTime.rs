@@ -18,14 +18,10 @@
 //! - On non-macOS, `0` is indistinguishable from immediate input.
 //! - Always `Ok`, never `Err`.
 
-use serde_json::{Value, json};
-
 /// Returns the platform idle time in milliseconds, or `0` off macOS.
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		use std::ffi::c_double;
-
 		unsafe extern "C" {
 			fn CGEventSourceSecondsSinceLastEventType(
 				eventSourceState:i32,
@@ -56,9 +52,13 @@ pub fn Fn() -> Result<Value, String> {
 			))
 		};
 
+		use std::ffi::c_double;
+
 		Ok(json!((Idle * 1000.0) as u64))
 	}
 
 	#[cfg(not(target_os = "macos"))]
 	Ok(json!(0))
 }
+
+use serde_json::{Value, json};

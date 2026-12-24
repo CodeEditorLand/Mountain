@@ -10,10 +10,6 @@
 //!
 //! - No-op when `Admission::Struct::Scope` is `None`.
 
-use std::sync::atomic::Ordering;
-
-use super::State::Admission;
-
 /// Remove the request from the in-flight table once the handler returned. Safe
 /// to call after [`super::Consume::Fn`] already removed it.
 pub fn Fn(Admission:&Admission::Struct) {
@@ -30,3 +26,7 @@ pub fn Fn(Admission:&Admission::Struct) {
 		}
 	}
 }
+
+use std::sync::atomic::Ordering;
+
+use super::State::Admission;

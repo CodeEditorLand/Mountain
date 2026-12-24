@@ -1,7 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Providers::TaskProvider::HandleOf: provider handle reader
 
-use serde_json::Value;
-
 /// Reads a numeric provider handle from a number, numeric string or
 /// `{ handle }` wrapper.
 pub(super) fn Fn(Value:Option<&Value>) -> Option<u32> {
@@ -21,3 +19,5 @@ pub(super) fn Fn(Value:Option<&Value>) -> Option<u32> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

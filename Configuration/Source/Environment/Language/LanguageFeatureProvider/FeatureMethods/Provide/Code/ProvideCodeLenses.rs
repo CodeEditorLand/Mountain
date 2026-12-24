@@ -19,13 +19,6 @@
 //! - Does not validate the reply; the sidecar JSON value is returned as-is.
 //! - Does not distinguish an absent provider from a `null` reply.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-use url::Url;
-
 /// Provides code lenses for the document through the matching `CodeLens`
 /// provider.
 ///
@@ -53,3 +46,10 @@ pub(crate) async fn Fn(
 		)
 	}))
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use url::Url;

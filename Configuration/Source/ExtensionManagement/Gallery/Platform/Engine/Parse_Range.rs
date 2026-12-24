@@ -1,20 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Platform::Engine::Parse_Range: Parse_Range
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Platform::Engine::Parse_NotBefore;
-use crate::ExtensionManagement::Gallery::Platform::Engine::Version_Range;
-
 /// Parses one `engines.vscode` range; `None` for a malformed range.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(Text:&str) -> Option<Version_Range::Struct> {
 	let Trimmed = Text.trim();
@@ -76,3 +61,18 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Text:&str) -> Option<Version_R
 		PatchEqual:Values[2].1,
 	})
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Platform::Engine::Parse_NotBefore;
+use crate::ExtensionManagement::Gallery::Platform::Engine::Version_Range;

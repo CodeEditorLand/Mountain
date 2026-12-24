@@ -13,12 +13,6 @@
 //! - Validation failures are currently unreachable; `enable_snapshots` is not
 //!   read.
 
-use super::StateBuildConfig::Struct as StateBuildConfig;
-use super::ValidateCapabilities;
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-
 /// Build application state with an explicit configuration.
 ///
 /// Optionally validates capabilities, creates `ApplicationState::default()` and
@@ -101,3 +95,9 @@ pub fn Fn(
 
 	Ok(state)
 }
+
+use super::StateBuildConfig::Struct as StateBuildConfig;
+use super::ValidateCapabilities;
+use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;

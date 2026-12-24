@@ -1,8 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Test::SignatureVerificationIsExplicitlyUnsupported: SignatureVerificationIsExplicitlyUnsupported
 
-use crate::ExtensionManagement::VSIXInstaller::Verify::Verify_Signature;
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
-
 
 	/// Signature verification is an explicit unsupported exit for an existing
 	/// VSIX and a missing-source error otherwise.
@@ -22,3 +19,6 @@ use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
 			Err(InstallError::Enum::SourceMissing(_))
 		));
 	}
+
+use crate::ExtensionManagement::VSIXInstaller::Verify::Verify_Signature;
+use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;

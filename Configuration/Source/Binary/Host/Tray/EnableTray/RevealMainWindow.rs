@@ -9,8 +9,6 @@
 //!
 //! - Best effort; no error channel.
 
-use tauri::Manager;
-
 /// Shows, unminimizes and focuses the `main` window when present.
 pub(super) fn Fn(AppHandle:&tauri::AppHandle) {
 	if let Some(Window) = AppHandle.get_webview_window("main") {
@@ -21,3 +19,5 @@ pub(super) fn Fn(AppHandle:&tauri::AppHandle) {
 		let _ = Window.set_focus();
 	}
 }
+
+use tauri::Manager;

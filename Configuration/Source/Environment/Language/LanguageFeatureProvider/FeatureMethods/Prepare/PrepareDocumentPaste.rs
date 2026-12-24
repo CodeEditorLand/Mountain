@@ -19,13 +19,6 @@
 //!   value is returned as-is.
 //! - Does not distinguish an absent provider from a `null` reply.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-use url::Url;
-
 /// Prepares a paste operation for the given ranges through the matching
 /// `DocumentPasteEdit` provider.
 ///
@@ -54,3 +47,10 @@ pub(crate) async fn Fn(
 	)
 	.await
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use url::Url;

@@ -1,8 +1,5 @@
 //! # TrackTest::Predicate::Exact::KeepsOnlyTheNamesThePredicateProves: Asserts `Exact` drops a name rejected by a `Not` conjunct.
 
-use crate::Track::Predicate::Enum::Type as Predicate;
-use crate::Track::Predicate::Exact;
-
 /// Asserts `Exact` drops a name rejected by a `Not` conjunct.
 #[test]
 fn Fn() {
@@ -17,3 +14,6 @@ fn Fn() {
 
 	assert_eq!(Exact::Fn::Fn(&Form), vec!["kept".to_string()]);
 }
+
+use crate::Track::Predicate::Enum::Type as Predicate;
+use crate::Track::Predicate::Exact;

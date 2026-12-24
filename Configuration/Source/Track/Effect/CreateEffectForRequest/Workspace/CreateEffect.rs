@@ -33,30 +33,6 @@
 //!   reverse canonical-URI and edit-session identity requests run from
 //!   `WorkspaceProvider::IsResourceTrusted` and the folder-addition paths.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	FileSystem::Reader,
-	Workspace::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct,
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{
-			Shape::ArrayUnwrap::Fn as ArrayUnwrap,
-			Text::StringAt::Fn as StringAt,
-			Shape::StripFileURI::Fn as StripFileURI,
-			Shape::URIFromParams::Fn as URIFromParams,
-		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-	dev_log,
-};
-
 /// Builds the effect for a workspace method, or returns `None` when
 /// `MethodName` is not matched.
 ///
@@ -761,3 +737,27 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	FileSystem::Reader,
+	Workspace::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct,
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::{
+			Shape::ArrayUnwrap::Fn as ArrayUnwrap,
+			Text::StringAt::Fn as StringAt,
+			Shape::StripFileURI::Fn as StripFileURI,
+			Shape::URIFromParams::Fn as URIFromParams,
+		},
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+	dev_log,
+};

@@ -1,11 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Theme::Kind: fn
 
-use Common::Configuration::{DTO::Overrides, Provider::Trait as _};
-use serde_json::Value;
-use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-use super::Classify;
-
 /// Returns the theme kind for a newly created webview panel.
 pub(crate) async fn Fn(env:&MountainEnvironment) -> String {
 	match env
@@ -30,3 +24,9 @@ pub(crate) async fn Fn(env:&MountainEnvironment) -> String {
 		},
 	}
 }
+
+use Common::Configuration::{DTO::Overrides, Provider::Trait as _};
+use serde_json::Value;
+use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;
+use super::Classify;

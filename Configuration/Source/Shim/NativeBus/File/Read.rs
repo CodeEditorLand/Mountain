@@ -9,14 +9,6 @@
 //!
 //! - Returns `Err` when the path is missing or invalid, or the read fails.
 
-use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path,
-	dev_log,
-};
-
 /// Reads the file at arg 0 and returns `{ "buffer": "<base64>" }`.
 ///
 /// # Errors
@@ -31,3 +23,11 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 		.await
 		.map_err(|e| format!("file:read failed for {}: {}", path, e))?) }))
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path,
+	dev_log,
+};

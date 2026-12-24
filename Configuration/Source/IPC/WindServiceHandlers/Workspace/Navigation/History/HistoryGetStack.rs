@@ -10,12 +10,6 @@
 //!
 //! - Never returns `Err`; does not report the active cursor index.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns every history URI oldest first as a JSON array of strings.
 ///
 /// Always returns `Ok`; the history is only read.
@@ -29,3 +23,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 	Ok(Value::Array(Stack.into_iter().map(Value::String).collect()))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

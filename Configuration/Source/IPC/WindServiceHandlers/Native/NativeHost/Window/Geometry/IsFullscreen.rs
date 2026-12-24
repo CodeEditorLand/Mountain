@@ -12,9 +12,6 @@
 //! - Cannot distinguish a missing window from a non-fullscreen window.
 //! - Read-only probe; always `Ok`, never `Err`.
 
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager};
-
 /// Reports whether the main window is fullscreen, `false` when unavailable.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	match ApplicationHandle.get_webview_window("main") {
@@ -23,3 +20,6 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 		None => Ok(json!(false)),
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager};

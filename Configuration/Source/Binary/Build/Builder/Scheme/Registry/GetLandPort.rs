@@ -9,8 +9,6 @@
 //!
 //! - Reads only the HTTP port field.
 
-use super::GetServiceRegistry;
-
 /// Get the port for a registered service
 ///
 /// # Parameters
@@ -24,3 +22,5 @@ use super::GetServiceRegistry;
 pub fn Fn(name:&str) -> Option<u16> {
 	GetServiceRegistry::Fn()?.lookup(name).map(|s| s.port)
 }
+
+use super::GetServiceRegistry;

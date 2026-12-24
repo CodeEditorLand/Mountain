@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ForgetExtHostTerminal: leaf
 
+/// Drops the ext-host-id ownership mapping for one terminal.
+pub(crate) fn Fn(ExtHostTerminalId:Option<&str>) {
+	if let Some(ExtHostTerminalId) = ExtHostTerminalId {
+		if !ExtHostTerminalId.is_empty() {
+			let _ = ExtHostTerminalOwnerMap()
+				.remove(&ExtHostTerminalId.to_string());
+		}
+	}
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,12 +45,3 @@ use crate::{
 };
 
 use super::super::Owners::ExtHostTerminalOwnerMap::Fn as ExtHostTerminalOwnerMap;
-/// Drops the ext-host-id ownership mapping for one terminal.
-pub(crate) fn Fn(ExtHostTerminalId:Option<&str>) {
-	if let Some(ExtHostTerminalId) = ExtHostTerminalId {
-		if !ExtHostTerminalId.is_empty() {
-			let _ = ExtHostTerminalOwnerMap()
-				.remove(&ExtHostTerminalId.to_string());
-		}
-	}
-}

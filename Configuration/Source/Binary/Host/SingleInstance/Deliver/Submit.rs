@@ -9,9 +9,6 @@
 //!
 //! - Does not deduplicate; safe before the Tauri app exists.
 
-use super::Queue;
-use crate::Binary::Host::DeepLink::Parse::Target::Enum as Target;
-
 /// Queues targets for delivery once the workbench is restored.
 pub fn Fn(Targets:Vec<Target>) {
 	if Targets.is_empty() {
@@ -20,3 +17,6 @@ pub fn Fn(Targets:Vec<Target>) {
 
 	Queue::Fn().lock().extend(Targets);
 }
+
+use super::Queue;
+use crate::Binary::Host::DeepLink::Parse::Target::Enum as Target;

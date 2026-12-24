@@ -1,15 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Installer::Open_Installer_Path::Fn: Open_Installer_Path
 //!
 
-use std::{
-	cmp::Ordering,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
-use sha2::Digest;
-
 /// Verify a specific cache path (without a version comparison) and open it.
 ///
 /// Used by `_applySpecificUpdate` after the caller's package is staged in the
@@ -29,3 +20,12 @@ pub fn Fn(Path:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::{
+	cmp::Ordering,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;
+
+use sha2::Digest;

@@ -40,24 +40,7 @@ pub mod MainThread;
 /// `<Root>/<Name>.rs` router.
 pub mod Domains;
 
-pub use Domains::Files::*;
-
-pub use Domains::Workspace::*;
-
-pub use Domains::Editor::*;
-
-pub use Domains::Interface::*;
-
-pub use Domains::Host::*;
-
-pub use Domains::Runtime::*;
-
 mod Finish;
-
-use serde_json::Value;
-use tauri::{AppHandle, Runtime};
-
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
 
 /// Maps a string-based method name (command or RPC) to its corresponding
 /// effect constructor, returning a boxed closure ([`MappedEffect`]) that can
@@ -234,3 +217,20 @@ pub fn Fn<R:Runtime>(
 		Err(format!("Unknown method: {}", MethodName)),
 	)
 }
+
+pub use Domains::Files::*;
+
+pub use Domains::Workspace::*;
+
+pub use Domains::Editor::*;
+
+pub use Domains::Interface::*;
+
+pub use Domains::Host::*;
+
+pub use Domains::Runtime::*;
+
+use serde_json::Value;
+use tauri::{AppHandle, Runtime};
+
+use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;

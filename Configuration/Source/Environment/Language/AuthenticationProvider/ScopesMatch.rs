@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Language::AuthenticationProvider::ScopesMatch: fn
 
+/// Reports whether `Session` grants every requested scope.
+pub(crate) fn Fn(
+	Session:&Authentication::DTO::Session::AuthenticationSession::Struct,
+
+	Requested:&[String],
+) -> bool {
+	Requested.iter().all(|Scope| Session.Scopes.contains(Scope))
+}
+
 use std::sync::Arc;
 use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
 use async_trait::async_trait;
@@ -11,12 +20,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 };
-
-/// Reports whether `Session` grants every requested scope.
-pub(crate) fn Fn(
-	Session:&Authentication::DTO::Session::AuthenticationSession::Struct,
-
-	Requested:&[String],
-) -> bool {
-	Requested.iter().all(|Scope| Session.Scopes.contains(Scope))
-}

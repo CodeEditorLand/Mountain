@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Sign::Test::Route_Answers_Sign_Methods: sign channel routing test
 //!
 
-use serde_json::json;
-
-use super::super::Route;
-
 #[test]
 fn Route_Answers_Sign_Methods() {
 	let Signed = Route("sign:sign", &[json!("payload")])
@@ -43,3 +39,7 @@ fn Route_Answers_Sign_Methods() {
 
 	assert!(Route("sign:sign", &[json!(42)]).expect("sign arm").is_err());
 }
+
+use serde_json::json;
+
+use super::super::Route;

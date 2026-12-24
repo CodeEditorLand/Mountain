@@ -18,13 +18,6 @@
 //! - A missing or non-integer `viewColumn` is sent as JSON `null` (mechanism:
 //!   `Signed`).
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Emit `sky://editor/openDocument` for the requested URI and view column.
 pub fn Fn(
 	RequestID:u64,
@@ -70,3 +63,10 @@ pub fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

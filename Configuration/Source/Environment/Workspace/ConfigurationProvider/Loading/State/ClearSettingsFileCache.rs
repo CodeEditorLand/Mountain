@@ -1,5 +1,13 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::State::ClearSettingsFileCache: leaf
 
+/// Drops every cached `settings.json` parse. Caller: `UpdateValue` after
+/// writing settings.
+pub(crate) fn Fn() {
+	if let Ok(mut Cache) = SettingsFileCache().lock() {
+		Cache.clear();
+	}
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -23,10 +31,3 @@ use crate::{
 };
 
 use super::SettingsFileCache::Fn as SettingsFileCache;
-/// Drops every cached `settings.json` parse. Caller: `UpdateValue` after
-/// writing settings.
-pub(crate) fn Fn() {
-	if let Ok(mut Cache) = SettingsFileCache().lock() {
-		Cache.clear();
-	}
-}

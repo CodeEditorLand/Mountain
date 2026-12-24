@@ -13,8 +13,6 @@
 //! - Resolution order is `dirs::home_dir()`, then `HOME`, then `USERPROFILE`;
 //!   the relative fallback depends on the process working directory.
 
-use std::path::PathBuf;
-
 pub mod Name {
 	//! # FiddeeRoot::Name: the dotfile directory name
 	//!
@@ -53,3 +51,5 @@ pub fn Fn() -> PathBuf {
 
 	PathBuf::from(Name::Const)
 }
+
+use std::path::PathBuf;

@@ -10,8 +10,6 @@
 //!
 //! - Falls back to `URI::parse::Fn` for an unparseable URL.
 
-use serde_json::{Value, json};
-
 /// Builds tagged URI components from a stored URI key, preserving query and
 /// fragment (unlike `parse::Fn`, which keeps them inside `path`).
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostics) fn Fn(
@@ -37,3 +35,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 		Err(_) => crate::VSCode::base::common::uri::URI::parse::Fn(URIKey),
 	}
 }
+
+use serde_json::{Value, json};

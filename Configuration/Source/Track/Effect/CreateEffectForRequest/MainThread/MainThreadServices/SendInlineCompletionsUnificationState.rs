@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::SendInlineCompletionsUnificationState: inline-completions unification state sender
 
-use serde_json::{Value, json};
-
 /// Sends `ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState` and
 /// stores the last accepted state under `InlineCompletionsUnificationState`.
 ///
@@ -30,3 +28,5 @@ pub async fn Fn(
 	.await
 	.map_err(|Error| format!("{:?}", Error))
 }
+
+use serde_json::{Value, json};

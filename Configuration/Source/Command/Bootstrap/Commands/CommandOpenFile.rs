@@ -14,20 +14,6 @@
 //! - Opens only the first selected path; cancelling or an empty selection
 //!   returns an acknowledgement without opening anything.
 
-use std::{future::Future, pin::Pin, sync::Arc};
-
-use Common::{
-	Document::Open,
-	Effect::RunTime::Trait as _,
-	Environment::Requires::Trait as _,
-	UserInterface::ShowOpenDialog,
-};
-use serde_json::{Value, json};
-use tauri::{AppHandle, WebviewWindow, Wry};
-use url::Url;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// A native command that orchestrates the "Open File" dialog flow.
 pub(in crate::Command::Bootstrap) fn Fn(
 	_ApplicationHandle:AppHandle<Wry>,
@@ -72,3 +58,17 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Command:Bootstrap"))
 	})
 }
+
+use std::{future::Future, pin::Pin, sync::Arc};
+
+use Common::{
+	Document::Open,
+	Effect::RunTime::Trait as _,
+	Environment::Requires::Trait as _,
+	UserInterface::ShowOpenDialog,
+};
+use serde_json::{Value, json};
+use tauri::{AppHandle, WebviewWindow, Wry};
+use url::Url;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

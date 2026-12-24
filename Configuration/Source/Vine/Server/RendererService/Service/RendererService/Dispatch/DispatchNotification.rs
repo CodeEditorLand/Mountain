@@ -9,20 +9,6 @@
 //!
 //! - Logs parse and dispatch failures; the caller gets no rejection.
 
-use Vine::Generated::GenericNotification;
-
-use super::super::Struct;
-
-use super::super::super::super::Protocol::ParseParameters;
-
-use crate::{
-	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
-		Operations::DispatchRendererMethod,
-	},
-	dev_log,
-};
-
 impl Struct {
 	/// Runs one validated notification through the shared renderer dispatch
 	/// seam as a fire-and-forget request.
@@ -67,3 +53,17 @@ impl Struct {
 		}
 	}
 }
+
+use Vine::Generated::GenericNotification;
+
+use super::super::Struct;
+
+use super::super::super::super::Protocol::ParseParameters;
+
+use crate::{
+	Transport::RendererAdapter::{
+		Contract::RendererTransport::Trait as RendererTransport,
+		Operations::DispatchRendererMethod,
+	},
+	dev_log,
+};

@@ -1,17 +1,5 @@
 //! # LibraryMountain::Test::Depth::Configuration::Configuration_SetValue_Writes_Nested_Leaves_And_Refuses_Empty: Configuration_SetValue_Writes_Nested_Leaves_And_Refuses_Empty
 
-use std::path::PathBuf;
-
-use serde_json::json;
-use LibraryMountain::ApplicationState::{
-	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	State::ConfigurationState::Struct as ConfigurationState,
-};
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Contains_All::Fn as Contains_All;
-use crate::Support::Read::Fn as Read;
-use crate::Support::Root::Fn as Root;
-
 #[test]
 fn Fn() {
 	let mut Dto = MergedConfigurationStateDTO::Create(json!({}));
@@ -44,3 +32,15 @@ fn Fn() {
 
 	assert_eq!(Scalar.GetValue(Some("editor")), json!({ "fontSize": 14 }));
 }
+
+use std::path::PathBuf;
+
+use serde_json::json;
+use LibraryMountain::ApplicationState::{
+	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+	State::ConfigurationState::Struct as ConfigurationState,
+};
+use crate::Support::Read_Tree::Fn as Read_Tree;
+use crate::Support::Contains_All::Fn as Contains_All;
+use crate::Support::Read::Fn as Read;
+use crate::Support::Root::Fn as Root;

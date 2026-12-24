@@ -1,5 +1,13 @@
 //! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::NowMillis: leaf
 
+/// Current wall-clock time in milliseconds since the Unix epoch.
+pub(crate) fn Fn() -> u64 {
+	std::time::SystemTime::now()
+		.duration_since(std::time::UNIX_EPOCH)
+		.map(|Duration| Duration.as_millis() as u64)
+		.unwrap_or(0)
+}
+
 use std::sync::Arc;
 use Common::{
 	Debug,
@@ -21,10 +29,3 @@ use crate::{
 	IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries,
 	dev_log,
 };
-/// Current wall-clock time in milliseconds since the Unix epoch.
-pub(crate) fn Fn() -> u64 {
-	std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map(|Duration| Duration.as_millis() as u64)
-		.unwrap_or(0)
-}

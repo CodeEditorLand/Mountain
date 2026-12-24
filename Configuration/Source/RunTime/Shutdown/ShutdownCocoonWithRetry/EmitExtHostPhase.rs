@@ -9,13 +9,6 @@
 //!
 //! - An emit failure is logged and never fails shutdown.
 
-use Common::IPC::SkyEvent;
-use tauri::Emitter;
-
-use super::SideCarIdentifier;
-
-use crate::dev_log;
-
 /// Emits one ext-host lifecycle phase on the existing
 /// `sky://exthost/debug-close` channel; an emit failure is logged and never
 /// fails shutdown.
@@ -43,3 +36,10 @@ pub(super) fn Fn<R:tauri::Runtime>(
 		);
 	}
 }
+
+use Common::IPC::SkyEvent;
+use tauri::Emitter;
+
+use super::SideCarIdentifier;
+
+use crate::dev_log;

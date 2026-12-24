@@ -14,11 +14,6 @@
 //!
 //! - Restores only the view-level fields listed by `RestoreTreeViewStateWith`.
 
-use Common::{Error::Common as Error_Common};
-use tauri::Emitter;
-
-use crate::dev_log;
-
 /// Restores `Title` and `Description` from a persisted state value and emits
 /// `TreeViewRestoreState`.
 ///
@@ -51,3 +46,8 @@ pub(crate) async fn Fn(
 		},
 	)
 }
+
+use Common::{Error::Common as Error_Common};
+use tauri::Emitter;
+
+use crate::dev_log;

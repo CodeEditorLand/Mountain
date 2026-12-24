@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry: DebugSessionEntry
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use crate::dev_log;
-
 /// Active debug session entry. Lives in the `DebugSessions` map keyed by
 /// session-id (`Uuid::new_v4()` allocated by `DebugProvider::StartDebugging`)
 /// so subsequent `SendCommand` calls can resolve the writer end of the
@@ -42,3 +34,11 @@ pub struct Struct {
 	/// stdout/stderr drain tasks treat as shutdown.
 	pub ChildPID:Option<u32>,
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use crate::dev_log;

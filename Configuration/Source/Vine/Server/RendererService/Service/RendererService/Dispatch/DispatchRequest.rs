@@ -16,32 +16,6 @@
 //! - Cancellation races the dispatch future; cooperative cancel verbs are not
 //!   invoked.
 
-use std::sync::Arc;
-
-use serde_json::json;
-use Vine::Generated::{GenericRequest, GenericResponse};
-
-use super::super::Struct;
-
-use super::super::super::super::{
-	Contract::RendererConnection,
-	Protocol::{
-		ErrorResponse,
-		ParseParameters,
-		SuccessResponse,
-		ValidateMethod,
-		ValidateParameter,
-	},
-};
-
-use crate::{
-	Transport::RendererAdapter::{
-		Contract::RendererTransport::Trait as RendererTransport,
-		Operations::DispatchRendererMethod,
-	},
-	dev_log,
-};
-
 impl Struct {
 	/// Runs one validated request through the shared renderer dispatch seam
 	/// and maps its outcome to a `GenericResponse`.
@@ -201,3 +175,29 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::json;
+use Vine::Generated::{GenericRequest, GenericResponse};
+
+use super::super::Struct;
+
+use super::super::super::super::{
+	Contract::RendererConnection,
+	Protocol::{
+		ErrorResponse,
+		ParseParameters,
+		SuccessResponse,
+		ValidateMethod,
+		ValidateParameter,
+	},
+};
+
+use crate::{
+	Transport::RendererAdapter::{
+		Contract::RendererTransport::Trait as RendererTransport,
+		Operations::DispatchRendererMethod,
+	},
+	dev_log,
+};

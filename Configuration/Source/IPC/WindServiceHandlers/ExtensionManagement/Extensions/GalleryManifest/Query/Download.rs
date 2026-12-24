@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Query::Download::Fn: Download
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// `download`: fetch the extension's VSIX and answer its `file://` URI.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	let Identifier =
@@ -30,3 +26,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	)
 	.await
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

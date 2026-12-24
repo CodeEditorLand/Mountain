@@ -9,12 +9,12 @@
 //!
 //! - In-memory only; no filesystem write.
 
-use std::path::PathBuf;
-
-use super::State::Owned::Struct as Owned;
-use super::State::OwnedSlot;
-
 /// Records the lockfile this process owns so `Release` can remove it later.
 pub fn Fn(LockPath:PathBuf, Token:String) {
 	*OwnedSlot::Fn().lock() = Some(Owned { Path:LockPath, Token });
 }
+
+use std::path::PathBuf;
+
+use super::State::Owned::Struct as Owned;
+use super::State::OwnedSlot;

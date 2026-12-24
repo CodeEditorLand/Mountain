@@ -32,12 +32,6 @@
 //! - A duplicate scheme silently replaces the previous registration (the ext
 //!   host is expected to reject duplicates before calling here).
 
-use serde_json::{Value, json};
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::FileSystemProvider::Registry;
-
 /// Records the provider registration and acknowledges it.
 pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let Handle = Registry::Parameters::NumberAt::Fn(&Params, "handle", 0);
@@ -119,3 +113,9 @@ pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		Err(Message) => super::super::Err::Fn(RequestID, -32000, Message),
 	}
 }
+
+use serde_json::{Value, json};
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::FileSystemProvider::Registry;

@@ -1,5 +1,18 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorEdit: leaf
 
+/// One edit recorded from the ext-host `$onDidEdit` relay.
+#[derive(Clone, Debug)]
+pub struct Struct {
+	/// Ext-host edit id (`entry.addEdit`).
+	pub EditID:u32,
+
+	/// Optional edit label from the extension.
+	pub Label:String,
+
+	/// Millisecond timestamp when Mountain observed the edit.
+	pub At:u64,
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -20,15 +33,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-/// One edit recorded from the ext-host `$onDidEdit` relay.
-#[derive(Clone, Debug)]
-pub struct Struct {
-	/// Ext-host edit id (`entry.addEdit`).
-	pub EditID:u32,
-
-	/// Optional edit label from the extension.
-	pub Label:String,
-
-	/// Millisecond timestamp when Mountain observed the edit.
-	pub At:u64,
-}

@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::DebugProvider::StartDebugging::Fn: fn
 
-use std::sync::Arc;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
-};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-use super::ResolveNamedConfiguration;
-
 /// Starts a debug session and returns its generated session id.
 ///
 /// # Errors
@@ -579,3 +566,16 @@ pub(crate) async fn Fn(
 
 	Ok(SessionID)
 }
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+use super::ResolveNamedConfiguration;

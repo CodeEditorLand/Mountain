@@ -14,10 +14,6 @@
 //!
 //! - Reports existence only; no metadata, type or permission detail.
 
-use serde_json::{Value, json};
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg;
-
 /// Reports whether `Arguments[0]` exists, propagating I/O errors.
 ///
 /// # Errors
@@ -36,3 +32,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		format!("file:exists I/O error for {}: {}", Path, E)
 	})?))
 }
+
+use serde_json::{Value, json};
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg;

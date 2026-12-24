@@ -1,21 +1,5 @@
 //! # LibraryMountain::Environment::Core::OrphanProvider::Reconnect::Clear_On_Reconnect: leaf
 
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use Common::{
-	Decoration,
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-	Progress,
-	Terminal,
-	UriHandler,
-};
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
 /// Drops the orphan-contract state when a new Cocoon channel opens.
 ///
 /// Called from `CocoonService::open_channel_from_mountain` after stale
@@ -79,3 +63,20 @@ pub fn Fn(Environment:&MountainEnvironment) {
 		Registration.UnregisterProvider(Handle as u32);
 	}
 }
+
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use Common::{
+	Decoration,
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+	Progress,
+	Terminal,
+	UriHandler,
+};
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};

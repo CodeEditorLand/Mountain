@@ -21,12 +21,6 @@
 //!
 //! - Does not report emission failures: the result is discarded.
 //! - Does not include a working directory or other terminal metadata.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{Empty, TerminalOpenedNotification};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits `sky://terminal/create` with the terminal ID, name and a zero PID.
 pub async fn Fn(
@@ -48,3 +42,10 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{Empty, TerminalOpenedNotification};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

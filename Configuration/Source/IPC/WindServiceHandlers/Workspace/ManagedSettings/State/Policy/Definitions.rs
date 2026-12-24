@@ -9,16 +9,6 @@
 //!
 //! - Initializes `Watched::Const` once; later calls return the same table.
 
-use std::collections::HashMap;
-
-use parking_lot::Mutex;
-
-use super::{
-	Controls,
-	Kind,
-	Watched,
-};
-
 /// The watched definition table, seeded with the upstream control definitions.
 pub fn Fn() -> &'static Mutex<HashMap<String, Kind::Enum>> {
 	Watched::Const.get_or_init(|| {
@@ -31,3 +21,13 @@ pub fn Fn() -> &'static Mutex<HashMap<String, Kind::Enum>> {
 		Mutex::new(Table)
 	})
 }
+
+use std::collections::HashMap;
+
+use parking_lot::Mutex;
+
+use super::{
+	Controls,
+	Kind,
+	Watched,
+};

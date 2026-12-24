@@ -1,21 +1,7 @@
 //! # Build::Transpile: compile one TypeScript script to JavaScript
 
-use std::path::Path;
-
 /// Compile one TypeScript script to JavaScript with the OXC pipeline.
 pub(super) fn Fn(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
-	use oxc_allocator::Allocator;
-	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
-	use oxc_semantic::SemanticBuilder;
-	use oxc_span::SourceType;
-	use oxc_transformer::{
-		EnvOptions,
-		Module as OxcModule,
-		TransformOptions,
-		Transformer,
-		TypeScriptOptions,
-	};
-
 	let Source = std::fs::read_to_string(File)?;
 
 	let FilePath = File.display().to_string();
@@ -96,6 +82,18 @@ pub(super) fn Fn(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 		.into());
 	}
 
+	use oxc_allocator::Allocator;
+	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
+	use oxc_semantic::SemanticBuilder;
+	use oxc_span::SourceType;
+	use oxc_transformer::{
+		EnvOptions,
+		Module as OxcModule,
+		TransformOptions,
+		Transformer,
+		TypeScriptOptions,
+	};
+
 	Ok(Codegen::new()
 		.with_options(CodegenOptions {
 			comments:CommentOptions {
@@ -114,3 +112,5 @@ pub(super) fn Fn(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 		.build(&Program)
 		.code)
 }
+
+use std::path::Path;

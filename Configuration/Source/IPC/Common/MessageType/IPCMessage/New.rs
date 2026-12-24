@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Build a message with a fresh UUID, `null` payload, no correlation id
@@ -20,3 +18,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

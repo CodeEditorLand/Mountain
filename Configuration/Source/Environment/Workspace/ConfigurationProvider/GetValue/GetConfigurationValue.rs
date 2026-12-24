@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::GetValue::GetConfigurationValue: fn
 
-use Common::{
-	Configuration::DTO::{Overrides, Overrides::Struct},
-	Error::Common as Error_Common,
-};
-use serde_json::Value;
-use crate::dev_log;
-use super::LookupDotted;
-
 /// Retrieves a configuration value from the cached, merged configuration.
 /// When `overrides.OverrideIdentifier` is set, language-scoped values
 /// from `[<language>]` blocks in settings.json take precedence over base
@@ -111,3 +103,11 @@ pub(crate) async fn Fn(
 
 	Ok(configuration_value)
 }
+
+use Common::{
+	Configuration::DTO::{Overrides, Overrides::Struct},
+	Error::Common as Error_Common,
+};
+use serde_json::Value;
+use crate::dev_log;
+use super::LookupDotted;

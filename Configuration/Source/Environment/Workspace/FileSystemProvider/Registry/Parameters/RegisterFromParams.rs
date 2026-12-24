@@ -1,19 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Parameters::RegisterFromParams: leaf
 
-use std::collections::HashMap;
-use once_cell::sync::Lazy;
-use parking_lot::RwLock;
-use serde_json::{Value, json};
-use crate::dev_log;
-
-use super::super::Constants::CapabilityFileReadWrite::Const as CapabilityFileReadWrite;
-use super::super::Constants::CapabilityPathCaseSensitive::Const as CapabilityPathCaseSensitive;
-use super::super::Constants::CapabilityReadonly::Const as CapabilityReadonly;
-use super::super::Constants::DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier;
-use super::super::Types::Registration::Struct as Registration;
-use super::super::Lookup::RegisterWithExtension::Fn as RegisterWithExtension;
-use super::NumberAt::Fn as NumberAt;
-use super::TextField::Fn as TextField;
 /// Registers a provider from a legacy notification payload object.
 ///
 /// # Errors
@@ -63,3 +49,18 @@ pub fn Fn(Params:&Value) -> Result<Registration, String> {
 		ExtensionIdentifier,
 	)
 }
+
+use std::collections::HashMap;
+use once_cell::sync::Lazy;
+use parking_lot::RwLock;
+use serde_json::{Value, json};
+use crate::dev_log;
+
+use super::super::Constants::CapabilityFileReadWrite::Const as CapabilityFileReadWrite;
+use super::super::Constants::CapabilityPathCaseSensitive::Const as CapabilityPathCaseSensitive;
+use super::super::Constants::CapabilityReadonly::Const as CapabilityReadonly;
+use super::super::Constants::DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier;
+use super::super::Types::Registration::Struct as Registration;
+use super::super::Lookup::RegisterWithExtension::Fn as RegisterWithExtension;
+use super::NumberAt::Fn as NumberAt;
+use super::TextField::Fn as TextField;

@@ -1,5 +1,13 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::LookupSidecarForViewType: leaf
 
+/// Return the sidecar identifier for a registered ViewType, or
+/// `"cocoon-main"` as the canonical fallback.
+pub fn Fn(ViewType:&str) -> String {
+	GetRegistry()
+		.get_cloned(ViewType)
+		.unwrap_or_else(|| "cocoon-main".to_string())
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -22,10 +30,3 @@ use crate::{
 };
 
 use super::super::Registry::GetRegistry::Fn as GetRegistry;
-/// Return the sidecar identifier for a registered ViewType, or
-/// `"cocoon-main"` as the canonical fallback.
-pub fn Fn(ViewType:&str) -> String {
-	GetRegistry()
-		.get_cloned(ViewType)
-		.unwrap_or_else(|| "cocoon-main".to_string())
-}

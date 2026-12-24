@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Session::URIText: fn
 
-use std::collections::BTreeMap;
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Window,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-
 /// Reads a URI-shaped JSON value into its string form.
 pub(crate) fn Fn(Value_:&Value) -> Option<String> {
 	match Value_ {
@@ -32,3 +19,16 @@ pub(crate) fn Fn(Value_:&Value) -> Option<String> {
 		_ => None,
 	}
 }
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};

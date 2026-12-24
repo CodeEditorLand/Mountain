@@ -1,8 +1,5 @@
 //! # Track::Predicate::Forms::Claim::ClaimForm: the predicate one EffectClaims lookup states for Domain.
 
-use crate::Track::Declaration::Claims::Table::Type as Table;
-use super::super::super::Enum::Type as Predicate;
-
 /// The predicate one `EffectClaims` lookup states for `Domain`.
 ///
 /// `ExactOnly` is the `Claims` lookup, which the generated table defines as the
@@ -48,3 +45,6 @@ pub(crate) fn Fn(
 
 	Predicate::Any(Forms)
 }
+
+use crate::Track::Declaration::Claims::Table::Type as Table;
+use super::super::super::Enum::Type as Predicate;

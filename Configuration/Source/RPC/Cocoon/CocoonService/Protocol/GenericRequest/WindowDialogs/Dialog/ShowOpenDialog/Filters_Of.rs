@@ -1,8 +1,5 @@
 //! # WindowDialogs::Dialog::ShowOpenDialog::Filters_Of: file-filter normaliser
 
-use serde_json::Value;
-use Common::UserInterface::DTO::FileFilter;
-
 /// Normalizes the ext-host `filters` map/array and the DTO `filterList` into
 /// `FileFilter` entries.
 pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::Struct>> {
@@ -75,3 +72,6 @@ pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::Struct>> {
 		false => Some(Filters),
 	}
 }
+
+use serde_json::Value;
+use Common::UserInterface::DTO::FileFilter;

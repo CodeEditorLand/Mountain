@@ -1,5 +1,23 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::SearchCacheKey: leaf
 
+/// Reads the ext-host cache key from the opaque `Session` option (a bare
+/// string or an object with `cacheKey`).
+pub(crate) fn Fn(Session:&Option<Value>) -> Option<String> {
+	match Session {
+		Some(Value::String(Text)) if !Text.is_empty() => Some(Text.clone()),
+
+		Some(Value::Object(Object)) => {
+			Object
+				.get("cacheKey")
+				.and_then(Value::as_str)
+				.filter(|Text| !Text.is_empty())
+				.map(str::to_string)
+		},
+
+		_ => None,
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -36,20 +54,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Reads the ext-host cache key from the opaque `Session` option (a bare
-/// string or an object with `cacheKey`).
-pub(crate) fn Fn(Session:&Option<Value>) -> Option<String> {
-	match Session {
-		Some(Value::String(Text)) if !Text.is_empty() => Some(Text.clone()),
-
-		Some(Value::Object(Object)) => {
-			Object
-				.get("cacheKey")
-				.and_then(Value::as_str)
-				.filter(|Text| !Text.is_empty())
-				.map(str::to_string)
-		},
-
-		_ => None,
-	}
-}

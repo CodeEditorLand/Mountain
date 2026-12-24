@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Legend::CanonicalTokenTypes: const
 
-use std::collections::BTreeSet;
-use serde_json::{Value, json};
-use Common::LanguageFeature::DTO::ProviderType;
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
-
 /// Canonical semantic-token types shared with Sky's `getLegend()`.
 pub(crate) const Const:&[&str] = &[
 	"namespace",
@@ -35,3 +27,11 @@ pub(crate) const Const:&[&str] = &[
 	"operator",
 	"member",
 ];
+
+use std::collections::BTreeSet;
+use serde_json::{Value, json};
+use Common::LanguageFeature::DTO::ProviderType;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};

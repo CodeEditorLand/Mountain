@@ -1,17 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::URLService::Local_Route::Fn: Local_Route
 //!
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use super::super::URLHandler::Create_URI::Fn as Create_URI;
-
-use crate::{
-	IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Sync subset of the `url` channel: `url:create` and `url:registerHandler`.
 pub(crate) fn Fn(
 	Command:&str,
@@ -42,3 +31,14 @@ pub(crate) fn Fn(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use super::super::URLHandler::Create_URI::Fn as Create_URI;
+
+use crate::{
+	IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

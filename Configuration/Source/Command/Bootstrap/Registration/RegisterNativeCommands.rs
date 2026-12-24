@@ -29,24 +29,6 @@
 //! - Native command registration only seeds the command registry; execution and
 //!   validation live in `Environment::CommandProvider`.
 
-use std::sync::Arc;
-
-use Common::Error::Common as Error_Common;
-use tauri::{AppHandle, Wry};
-
-use super::RegisterWorkbenchRelayCommands;
-use super::super::Commands::PickWorkspaceFolder::CommandPickWorkspaceFolder;
-use super::super::Commands::{
-	CommandFormatDocument, CommandHelloWorld, CommandOpenFile,
-	CommandReloadWindow, CommandSaveDocument,
-	CommandSetContext, VSCodeOpen,
-};
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Environment::CommandProvider::Types::CommandHandler,
-	dev_log,
-};
-
 /// Registers the native commands, generated routes and explorer tree-view
 /// provider with the application state.
 ///
@@ -199,3 +181,21 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::sync::Arc;
+
+use Common::Error::Common as Error_Common;
+use tauri::{AppHandle, Wry};
+
+use super::RegisterWorkbenchRelayCommands;
+use super::super::Commands::PickWorkspaceFolder::CommandPickWorkspaceFolder;
+use super::super::Commands::{
+	CommandFormatDocument, CommandHelloWorld, CommandOpenFile,
+	CommandReloadWindow, CommandSaveDocument,
+	CommandSetContext, VSCodeOpen,
+};
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Environment::CommandProvider::Types::CommandHandler,
+	dev_log,
+};

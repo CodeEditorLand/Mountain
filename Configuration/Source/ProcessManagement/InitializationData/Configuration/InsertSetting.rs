@@ -10,8 +10,6 @@
 //!
 //! - Overwrites a non-object intermediate node with an object.
 
-use serde_json::Value;
-
 /// Inserts one settings entry into `Tree`, splitting dotted keys into nested
 /// object nodes (mirrors vanilla `toValuesTree`).
 pub(crate) fn Fn(
@@ -49,3 +47,5 @@ pub(crate) fn Fn(
 
 	Current.insert(Last.to_string(), Entry);
 }
+
+use serde_json::Value;

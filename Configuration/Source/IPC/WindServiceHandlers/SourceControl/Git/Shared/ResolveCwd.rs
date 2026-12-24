@@ -12,8 +12,6 @@
 //! - The path is not canonicalized, checked for existence, or expanded (`~` is
 //!   not resolved).
 
-use std::path::PathBuf;
-
 /// Converts `<Raw>` to a path, falling back to the current directory.
 pub fn Fn(Raw:&str) -> PathBuf {
 	if Raw.is_empty() {
@@ -22,3 +20,5 @@ pub fn Fn(Raw:&str) -> PathBuf {
 		PathBuf::from(Raw)
 	}
 }
+
+use std::path::PathBuf;

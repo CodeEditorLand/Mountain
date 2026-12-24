@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Encodes the reply frame for a finished `Promise` request.
@@ -29,3 +27,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

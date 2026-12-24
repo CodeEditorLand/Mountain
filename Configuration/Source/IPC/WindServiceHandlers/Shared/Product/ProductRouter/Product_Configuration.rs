@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Product_Configuration::Fn: Product_Configuration
 //!
 
-use serde_json::{Map, Value, json};
-
 /// The application's product document with the frozen identity overlay.
 pub(super) fn Fn() -> Value {
 	let Overlay = super::Identity_Overlay::Fn();
@@ -38,3 +36,5 @@ pub(super) fn Fn() -> Value {
 
 	Value::Object(Fields)
 }
+
+use serde_json::{Map, Value, json};

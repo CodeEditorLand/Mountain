@@ -10,19 +10,6 @@
 //!
 //! - Subsequent attaches only bump the stream counter.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use super::super::Struct;
-
-use super::super::super::BroadcastToStreams;
-
-use crate::Transport::RendererAdapter::{
-	Contract::{GrpcEmitter, RendererTransport::Trait as RendererTransport},
-	Operations::Install,
-};
-
 impl Struct {
 	/// Installs the renderer transport in the emit port when the first stream
 	/// attaches and wires its emitter to this service's connection table.
@@ -53,3 +40,16 @@ impl Struct {
 		);
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use super::super::Struct;
+
+use super::super::super::BroadcastToStreams;
+
+use crate::Transport::RendererAdapter::{
+	Contract::{GrpcEmitter, RendererTransport::Trait as RendererTransport},
+	Operations::Install,
+};

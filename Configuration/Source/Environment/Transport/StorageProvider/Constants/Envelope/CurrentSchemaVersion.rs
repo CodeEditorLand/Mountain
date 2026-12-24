@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::CurrentSchemaVersion: leaf
 
+/// Current on-disk schema version. Version 1 was the plain map without a
+/// version marker; version 2 adds the marker and compressed large values.
+pub(crate) const Const:u64 = 2;
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,6 +31,3 @@ use tauri::Emitter;
 use tokio::fs;
 use crate::Environment::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Current on-disk schema version. Version 1 was the plain map without a
-/// version marker; version 2 adds the marker and compressed large values.
-pub(crate) const Const:u64 = 2;

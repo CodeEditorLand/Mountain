@@ -1,5 +1,33 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::CanonicalUriForTrust: leaf
 
+impl MountainEnvironment {
+/// Resolves `URI` through the canonical-URI provider registered for its
+	/// scheme; returns `URI` unchanged when no provider exists or the reverse
+	/// call fails. Plain `file` URIs are never resolved.
+	pub(crate) async fn CanonicalUriForTrust(&self, URI:&Url) -> Url {
+		let State = &self.ApplicationState.Feature.MainThread.Services;
+
+		if URI.scheme() == "file"
+			|| ProviderRegistration(&State.CanonicalUriProviders, URI.scheme())
+				.is_none()
+		{
+			return URI.clone();
+		}
+
+		match self.ProvideCanonicalUri(URI, URI.scheme()).await {
+			Some(Reply) => {
+				match UrlFromCanonicalValue(&Reply) {
+					Some(Canonical) => Canonical,
+
+					None => URI.clone(),
+				}
+			},
+
+			None => URI.clone(),
+		}
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -39,30 +67,3 @@ use crate::{
 
 use super::super::super::Registration::ProviderRegistration::Fn as ProviderRegistration;
 use super::super::super::Registration::UrlFromCanonicalValue::Fn as UrlFromCanonicalValue;
-impl MountainEnvironment {
-/// Resolves `URI` through the canonical-URI provider registered for its
-	/// scheme; returns `URI` unchanged when no provider exists or the reverse
-	/// call fails. Plain `file` URIs are never resolved.
-	pub(crate) async fn CanonicalUriForTrust(&self, URI:&Url) -> Url {
-		let State = &self.ApplicationState.Feature.MainThread.Services;
-
-		if URI.scheme() == "file"
-			|| ProviderRegistration(&State.CanonicalUriProviders, URI.scheme())
-				.is_none()
-		{
-			return URI.clone();
-		}
-
-		match self.ProvideCanonicalUri(URI, URI.scheme()).await {
-			Some(Reply) => {
-				match UrlFromCanonicalValue(&Reply) {
-					Some(Canonical) => Canonical,
-
-					None => URI.clone(),
-				}
-			},
-
-			None => URI.clone(),
-		}
-	}
-}

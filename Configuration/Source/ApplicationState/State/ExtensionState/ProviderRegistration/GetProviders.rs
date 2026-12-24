@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::GetProviders: GetProviders
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::ExtensionState::ProviderRegistration::Struct;
-
 impl Struct {
 	/// Gets all registered language providers.
 	pub fn GetProviders(&self) -> HashMap<u32, ProviderRegistrationDTO> {
@@ -16,3 +9,10 @@ impl Struct {
 			.collect()
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::ExtensionState::ProviderRegistration::Struct;

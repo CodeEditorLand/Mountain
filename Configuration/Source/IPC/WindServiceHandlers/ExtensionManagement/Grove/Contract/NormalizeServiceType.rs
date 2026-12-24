@@ -9,8 +9,6 @@
 //!
 //! - Unknown strings/numbers and non-string/non-number values are refused.
 
-use serde_json::Value;
-
 /// Normalises `service_type` (variant name string or numeric tag).
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Value:Option<&Value>) -> Result<String, String> {
 	match Value {
@@ -46,3 +44,5 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Value:
 		},
 	}
 }
+
+use serde_json::Value;

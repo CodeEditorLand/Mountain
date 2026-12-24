@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Capture::ScreenCapture::Capture::Fn: Capture
 //!
 
-use serde_json::{Value, json};
-
 /// Run `screencapture` with `Args` plus a temporary target and read the PNG.
 pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
@@ -55,3 +53,5 @@ pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
 		))
 	}
 }
+
+use serde_json::{Value, json};

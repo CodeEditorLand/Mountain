@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Fold one latency sample into the running mean and peak, increment
@@ -24,3 +22,5 @@ impl Struct {
 		self.LastUpdated = Instant::now();
 	}
 }
+
+use super::*;

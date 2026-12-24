@@ -1,14 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Endpoint: fn
 
-use Common::LanguageFeature::DTO::{
-	Location as LocationDTO,
-	Position as PositionDTO,
-	Range as RangeDTO,
-	TextEdit as TextEditDTO,
-};
-use serde_json::{Map, Value, json};
-use url::Url;
-
 /// Reads one endpoint object as one-based `(line, column)` wire values.
 pub(crate) fn Fn(Value:&Value) -> Option<(u64, u64)> {
 	let Object = Value.as_object()?;
@@ -43,3 +34,12 @@ pub(crate) fn Fn(Value:&Value) -> Option<(u64, u64)> {
 
 	None
 }
+
+use Common::LanguageFeature::DTO::{
+	Location as LocationDTO,
+	Position as PositionDTO,
+	Range as RangeDTO,
+	TextEdit as TextEditDTO,
+};
+use serde_json::{Map, Value, json};
+use url::Url;

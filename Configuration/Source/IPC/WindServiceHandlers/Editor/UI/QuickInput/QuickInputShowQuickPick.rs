@@ -21,12 +21,6 @@
 //!   DTO defaults.
 //! - `canPickMany` is read from argument 1 and defaults to `false`.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Shows a quick pick list built from arguments 0 and 1 and returns the
 /// selection.
 ///
@@ -38,11 +32,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use Common::UserInterface::{
-		DTO::{QuickPick, QuickPickItem},
-		Provider::Trait as _,
-	};
-
 	let Items:Vec<QuickPickItem::Struct> = M!(Arguments
 		.first()
 		.and_then(|V| V.as_array())
@@ -113,6 +102,11 @@ pub async fn Fn(
 	// Capture canPickMany before Options moves into ShowQuickPick.
 	let CanPickMany = Options.CanPickMany == Some(true);
 
+	use Common::UserInterface::{
+		DTO::{QuickPick, QuickPickItem},
+		Provider::Trait as _,
+	};
+
 	match RunTime
 		.Environment
 		.ShowQuickPick(Items, Some(Options))
@@ -141,3 +135,9 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

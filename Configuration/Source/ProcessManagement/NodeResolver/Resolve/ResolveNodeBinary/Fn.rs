@@ -13,19 +13,6 @@
 //! - Does not fail when the binary is missing or its version is unknown; it
 //!   logs `version=unknown`.
 
-use tauri::{AppHandle, Runtime};
-
-use super::Resolved;
-
-use crate::{
-	ProcessManagement::NodeResolver::{
-		Contract::ResolvedNode,
-		Resolve::ResolveUncached,
-		Support::{CheckMinMajor, QueryNodeVersion},
-	},
-	dev_log,
-};
-
 /// Returns the cached Node resolution, resolving and caching it on first call.
 pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 	match Resolved::Const.get() {
@@ -67,3 +54,16 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 
 	Found
 }
+
+use tauri::{AppHandle, Runtime};
+
+use super::Resolved;
+
+use crate::{
+	ProcessManagement::NodeResolver::{
+		Contract::ResolvedNode,
+		Resolve::ResolveUncached,
+		Support::{CheckMinMajor, QueryNodeVersion},
+	},
+	dev_log,
+};

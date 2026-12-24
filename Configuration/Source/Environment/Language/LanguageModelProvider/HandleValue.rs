@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Language::LanguageModelProvider::HandleValue: fn
 
+/// Converts a stored provider handle key into the numeric handle the vanilla
+/// ext-host maps expect, keeping the raw text when it is not numeric.
+pub(crate) fn Fn(Text:&str) -> Value {
+	match Text.parse::<u64>() {
+		Ok(Number) => json!(Number),
+
+		Err(_) => json!(Text),
+	}
+}
+
 use std::sync::Arc;
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -16,13 +26,3 @@ use crate::{
 	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 };
-
-/// Converts a stored provider handle key into the numeric handle the vanilla
-/// ext-host maps expect, keeping the raw text when it is not numeric.
-pub(crate) fn Fn(Text:&str) -> Value {
-	match Text.parse::<u64>() {
-		Ok(Number) => json!(Number),
-
-		Err(_) => json!(Text),
-	}
-}

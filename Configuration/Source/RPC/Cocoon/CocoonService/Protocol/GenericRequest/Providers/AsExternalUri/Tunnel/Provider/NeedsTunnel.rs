@@ -1,7 +1,5 @@
 //! # Providers::AsExternalUri::Tunnel::NeedsTunnel: remote tunnel requirement check
 
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Returns true when loopback addresses need a tunnel to be externally
 /// reachable.
 pub fn Fn(Environment:&MountainEnvironment) -> bool {
@@ -26,3 +24,5 @@ pub fn Fn(Environment:&MountainEnvironment) -> bool {
 		.Get("remote")
 		.is_some()
 }
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

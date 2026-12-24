@@ -1,42 +1,14 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherState::Get: leaf
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-};
-use async_trait::async_trait;
-use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-use serde_json::json;
-use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-
-use super::Struct as WatcherState;
-use super::super::super::Filters::FilterOf::Fn as FilterOf;
-use super::super::WatcherHandleKnown::Fn as WatcherHandleKnown;
-use super::super::super::Forwarding::SessionOfHandle::Fn as SessionOfHandle;
-use super::super::super::super::Events::PathWithinRoot::Fn as PathWithinRoot;
-use super::super::super::super::Events::CocoonFileEventPayload::Fn as CocoonFileEventPayload;
-
 impl WatcherState {
 /// Obtain (or create) the global WatcherState. The forwarder task is
 	/// spawned on first access. Must be called from within a tokio runtime.
 	pub fn Get(env:&MountainEnvironment) -> Arc<WatcherState> {
-		use std::sync::OnceLock;
-
 		// One WatcherState per process - the backing notify watchers are
 		// cheap and multiplex fine, and we want a single forwarder task.
 		static Global:OnceLock<Arc<WatcherState>> = OnceLock::new();
+
+		use std::sync::OnceLock;
 
 		Global
 			.get_or_init(|| {
@@ -293,3 +265,31 @@ impl WatcherState {
 			.clone()
 	}
 }
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::Watcher::Trait as _,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+};
+use async_trait::async_trait;
+use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+use serde_json::json;
+use tokio::sync::mpsc as TokioMPSC;
+use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;
+
+use super::Struct as WatcherState;
+use super::super::super::Filters::FilterOf::Fn as FilterOf;
+use super::super::WatcherHandleKnown::Fn as WatcherHandleKnown;
+use super::super::super::Forwarding::SessionOfHandle::Fn as SessionOfHandle;
+use super::super::super::super::Events::PathWithinRoot::Fn as PathWithinRoot;
+use super::super::super::super::Events::CocoonFileEventPayload::Fn as CocoonFileEventPayload;

@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadEditors::SnippetContext::FileBaseName: file name without extension
 
-use super::Struct;
-
 impl Struct {
 	/// The file name without its final extension.
 	pub(crate) fn FileBaseName(&self) -> String {
@@ -14,3 +12,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

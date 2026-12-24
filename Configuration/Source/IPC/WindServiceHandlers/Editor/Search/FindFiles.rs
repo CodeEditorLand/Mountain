@@ -21,16 +21,6 @@
 //!   as JSON.
 //! - Does not check that the provider returns sorted or deduplicated URIs.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgBoolTrue::Fn as ArgBoolTrue },
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	Track::Effect::CreateEffectForRequest::Search,
-};
-
 /// Finds workspace files for the include/exclude patterns in the argument
 /// slots and returns matching URIs as a JSON array of strings.
 ///
@@ -74,3 +64,13 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgBoolTrue::Fn as ArgBoolTrue },
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Track::Effect::CreateEffectForRequest::Search,
+};

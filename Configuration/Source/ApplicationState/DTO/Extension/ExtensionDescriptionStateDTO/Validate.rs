@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Validate: Validate
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Support::MaxExtensionNameLength::Const as MaxExtensionNameLength;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Support::MaxVersionLength::Const as MaxVersionLength;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Support::MaxPublisherLength::Const as MaxPublisherLength;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Support::MaxActivationEvents::Const as MaxActivationEvents;
-
 impl Struct {
 	/// Validates the extension description data.
 	///
@@ -58,3 +49,12 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Support::MaxExtensionNameLength::Const as MaxExtensionNameLength;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Support::MaxVersionLength::Const as MaxVersionLength;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Support::MaxPublisherLength::Const as MaxPublisherLength;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Support::MaxActivationEvents::Const as MaxActivationEvents;

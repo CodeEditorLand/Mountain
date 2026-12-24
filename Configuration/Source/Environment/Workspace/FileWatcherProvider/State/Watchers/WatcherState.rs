@@ -1,30 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherState: leaf
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-};
-use async_trait::async_trait;
-use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-use serde_json::json;
-use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-
-use super::super::Deferred::DeferredWatcher::Struct as DeferredWatcher;
-use super::WatcherEntry::Struct as WatcherEntry;
-use super::super::Filters::WatchFilter::Struct as WatchFilter;
-use super::DedupKey::Type as DedupKey;
 /// Lazily-initialised process-wide state for file watching. Instances of the
 /// event-forwarder task are singletons keyed on the MountainEnvironment
 /// handle. Access through `WatcherState::Get`.
@@ -63,3 +38,29 @@ pub struct Struct {
 }
 
 pub mod Get;
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::Watcher::Trait as _,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+};
+use async_trait::async_trait;
+use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+use serde_json::json;
+use tokio::sync::mpsc as TokioMPSC;
+use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;
+
+use super::super::Deferred::DeferredWatcher::Struct as DeferredWatcher;
+use super::WatcherEntry::Struct as WatcherEntry;
+use super::super::Filters::WatchFilter::Struct as WatchFilter;
+use super::DedupKey::Type as DedupKey;

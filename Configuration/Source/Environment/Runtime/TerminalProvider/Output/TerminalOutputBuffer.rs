@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::TerminalOutputBuffer: leaf
 
+/// Returns the initialised replay-buffer map.
+pub(crate) fn Fn() -> &'static BBTreeMap<u64, Vec<u8>> {
+	OutputBuffer.get_or_init(BBTreeMap::new)
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,7 +40,3 @@ use crate::{
 };
 
 use super::OutputBuffer::Const as OutputBuffer;
-/// Returns the initialised replay-buffer map.
-pub(crate) fn Fn() -> &'static BBTreeMap<u64, Vec<u8>> {
-	OutputBuffer.get_or_init(BBTreeMap::new)
-}

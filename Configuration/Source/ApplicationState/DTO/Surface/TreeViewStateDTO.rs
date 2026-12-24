@@ -20,11 +20,6 @@
 //! - Not serialisable: `Provider` holds `Arc<dyn Trait>`; state is in-memory
 //!   only.
 
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use Common::TreeView;
-use Common::TreeView::Provider::Trait as _;
-
 /// Holds the static options and provider for a tree view instance registered
 /// by an extension or natively, tracked in `ApplicationState`.
 ///
@@ -82,3 +77,8 @@ pub mod SetDescription;
 pub mod SetBadge;
 pub mod IsNative;
 pub mod IsProxy;
+
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use Common::TreeView;
+use Common::TreeView::Provider::Trait as _;

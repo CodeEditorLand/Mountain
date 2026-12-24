@@ -1,5 +1,21 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Install::InstallVSIX: InstallVSIX
 
+/// Open `VSIXPath` and install its payload under `InstallRoot`. On success the
+/// caller receives the new identifier, install directory, and a DTO ready
+/// for `ScannedExtensionCollection::AddOrUpdate`.
+///
+/// # Errors
+///
+/// Returns `InstallError::Enum` for a missing source, archive/manifest failure, a
+/// missing manifest field, a rejected zip-slip entry or a filesystem failure.
+pub fn Fn(
+	VSIXPath:&Path,
+
+	InstallRoot:&Path,
+) -> Result<InstallOutcome::Struct, InstallError::Enum> {
+	InstallVSIX_WithPlatform::Fn(VSIXPath, InstallRoot, None)
+}
+
 use std::{
 	fs::{self, File},
 	io::{self, Read},
@@ -21,19 +37,3 @@ use crate::{
 use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
 use crate::ExtensionManagement::VSIXInstaller::Contract::InstallOutcome;
 use crate::ExtensionManagement::VSIXInstaller::Install::InstallVSIX_WithPlatform;
-
-/// Open `VSIXPath` and install its payload under `InstallRoot`. On success the
-/// caller receives the new identifier, install directory, and a DTO ready
-/// for `ScannedExtensionCollection::AddOrUpdate`.
-///
-/// # Errors
-///
-/// Returns `InstallError::Enum` for a missing source, archive/manifest failure, a
-/// missing manifest field, a rejected zip-slip entry or a filesystem failure.
-pub fn Fn(
-	VSIXPath:&Path,
-
-	InstallRoot:&Path,
-) -> Result<InstallOutcome::Struct, InstallError::Enum> {
-	InstallVSIX_WithPlatform::Fn(VSIXPath, InstallRoot, None)
-}

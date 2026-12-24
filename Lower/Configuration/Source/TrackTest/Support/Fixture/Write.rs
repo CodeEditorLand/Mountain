@@ -1,7 +1,5 @@
 //! # TrackTest::Support::Fixture::Write: write one fixture file, creating its parents.
 
-use std::path::Path;
-
 /// Write one fixture file, creating its parents.
 pub(crate) fn Fn(Path:&Path, Text:&str) {
 	match Path.parent() {
@@ -15,3 +13,5 @@ pub(crate) fn Fn(Path:&Path, Text:&str) {
 
 	std::fs::write(Path, Text).expect("the fixture file must be writable");
 }
+
+use std::path::Path;

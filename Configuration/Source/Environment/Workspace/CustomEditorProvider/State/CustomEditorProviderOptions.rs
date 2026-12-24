@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::CustomEditorProviderOptions: leaf
 
+/// Process-global provider options keyed by view type.
+pub(crate) static Const:OnceLock<Mutex<BBTreeMap<String, Value>>> =
+	OnceLock::new();
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -20,6 +24,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-/// Process-global provider options keyed by view type.
-pub(crate) static Const:OnceLock<Mutex<BBTreeMap<String, Value>>> =
-	OnceLock::new();

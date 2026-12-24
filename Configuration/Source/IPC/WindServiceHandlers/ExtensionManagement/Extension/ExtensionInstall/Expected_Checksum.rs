@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Expected_Checksum: read a supplied SHA-256 digest
 //!
 
-use serde_json::Value;
-
 /// A SHA-256 digest supplied by the install argument object, when present.
 pub(super) fn Fn(Args:&[Value]) -> Option<String> {
 	let First = Args.first()?;
@@ -21,3 +19,5 @@ pub(super) fn Fn(Args:&[Value]) -> Option<String> {
 
 	None
 }
+
+use serde_json::Value;

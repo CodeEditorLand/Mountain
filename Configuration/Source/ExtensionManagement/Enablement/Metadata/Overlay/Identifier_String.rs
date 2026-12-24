@@ -1,15 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Metadata::Overlay::Identifier_String: Identifier_String
 
-use std::{fs, path::PathBuf, sync::OnceLock};
-
-use parking_lot::Mutex;
-use serde_json::{Map, Value, json};
-
-use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	dev_log,
-};
-
 /// The canonical identifier string of one description.
 pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(Description:&ExtensionDescriptionStateDTO) -> String {
 	Description
@@ -26,3 +16,13 @@ pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(Description:&Exte
 			}
 		})
 }
+
+use std::{fs, path::PathBuf, sync::OnceLock};
+
+use parking_lot::Mutex;
+use serde_json::{Map, Value, json};
+
+use crate::{
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	dev_log,
+};

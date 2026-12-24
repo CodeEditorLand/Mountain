@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Values::EstimateTokens: token estimate
 
-use serde_json::Value;
-
 /// Estimates a token count from the serialized size of a value.
 pub(in super::super) fn Fn(Value:&Value) -> u64 {
 	let Length = match Value {
@@ -12,3 +10,5 @@ pub(in super::super) fn Fn(Value:&Value) -> u64 {
 
 	((Length / 4) as u64).max(1)
 }
+
+use serde_json::Value;

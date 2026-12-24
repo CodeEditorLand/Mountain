@@ -1,9 +1,5 @@
 //! # Model::Shape::Parameter: one operation parameter.
 
-use serde::Deserialize;
-
-use crate::Model::Expression::Expression::Enum as Expression;
-
 /// One operation parameter.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
@@ -20,3 +16,7 @@ pub(crate) struct Struct {
 	#[serde(default)]
 	pub(crate) Mutable:bool,
 }
+
+use serde::Deserialize;
+
+use crate::Model::Expression::Expression::Enum as Expression;

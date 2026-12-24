@@ -1,7 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Key::KeyNormalisation: key normalisation
 
-use crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Key::NormalizeKeyExpression::Fn as NormalizeKeyExpression;
-
 /// Asserts modifier aliases, canonical ordering and chord spacing.
 #[test]
 fn KeyNormalisation() {
@@ -13,3 +11,5 @@ fn KeyNormalisation() {
 
 	assert_eq!(NormalizeKeyExpression("option+Tab"), "alt+tab");
 }
+
+use crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Key::NormalizeKeyExpression::Fn as NormalizeKeyExpression;

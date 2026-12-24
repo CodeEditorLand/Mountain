@@ -17,30 +17,6 @@
 //! - The cache is keyed only by path and has no TTL, eviction or size limit.
 //! - Only the listed important response headers are copied from upstream.
 
-use tauri::http::{
-	Method,
-	request::Request,
-	response::{Builder, Response},
-};
-
-use super::{Entry::ParseLandURI, ForwardHTTPRequest};
-use super::super::State::{
-	Cache::{
-		CacheEntry::Struct as CacheEntry,
-		GetCached,
-		InitCache,
-		SetCached,
-		ShouldCache,
-	},
-	Registry::GetServiceRegistry,
-	Response::{
-		BuildCORSPreflightResponse,
-		BuildCachedResponse,
-		BuildErrorResponse,
-	},
-};
-use crate::dev_log;
-
 /// Routes one `land://` request to its registered local service.
 ///
 /// Handles CORS preflight, cached static assets, asset-404 rewriting and
@@ -267,3 +243,27 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 		},
 	}
 }
+
+use tauri::http::{
+	Method,
+	request::Request,
+	response::{Builder, Response},
+};
+
+use super::{Entry::ParseLandURI, ForwardHTTPRequest};
+use super::super::State::{
+	Cache::{
+		CacheEntry::Struct as CacheEntry,
+		GetCached,
+		InitCache,
+		SetCached,
+		ShouldCache,
+	},
+	Registry::GetServiceRegistry,
+	Response::{
+		BuildCORSPreflightResponse,
+		BuildCachedResponse,
+		BuildErrorResponse,
+	},
+};
+use crate::dev_log;

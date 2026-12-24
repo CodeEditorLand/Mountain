@@ -1,7 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Parameters::Field::Text: field/index string reader
 
-use serde_json::Value;
-
 /// Returns the string at object field `Key` or positional index `Index`.
 pub fn Fn(Params:&Value, Key:&str, Index:usize) -> String {
 	super::At::Fn(Params, Key, Index)
@@ -10,3 +8,5 @@ pub fn Fn(Params:&Value, Key:&str, Index:usize) -> String {
 		.unwrap_or("")
 		.to_string()
 }
+
+use serde_json::Value;

@@ -25,14 +25,6 @@
 //!   same-version reinstall is allowed), does not verify the package type and
 //!   relies on the optional `.sha256` sidecar for checksum verification.
 
-use serde_json::{Value, json};
-
-use crate::IPC::WindServiceHandlers::UserData::Update::Shared::{
-	Cache::Cache_Directory::Fn as Cache_Directory,
-	Cache::Is_Cached::Fn as Is_Cached,
-	Installer::Open_Installer_Path::Fn as Open_Installer_Path,
-};
-
 /// Stages the package named by slot 0, verifies and opens it, and returns its
 /// cache path.
 ///
@@ -108,3 +100,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		"packagePath": Staged.to_string_lossy(),
 	}))
 }
+
+use serde_json::{Value, json};
+
+use crate::IPC::WindServiceHandlers::UserData::Update::Shared::{
+	Cache::Cache_Directory::Fn as Cache_Directory,
+	Cache::Is_Cached::Fn as Is_Cached,
+	Installer::Open_Installer_Path::Fn as Open_Installer_Path,
+};

@@ -1,19 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Transport::Fetch_Version_Body: Fetch_Version_Body
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Transport::Client;
-
 /// Fetches one explicit version's detail body, trying the generic version
 /// endpoint and then the platform-qualified endpoint.
 pub(in crate::ExtensionManagement::Gallery) async fn Fn(
@@ -53,3 +39,17 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Response.json::<Value>().await.ok()
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Transport::Client;

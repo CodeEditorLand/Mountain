@@ -1,5 +1,16 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::HasTerminalLinkProvider: leaf
 
+/// Returns whether any terminal-link provider is registered.
+pub(crate) fn Fn(Environment:&MountainEnvironment) -> bool {
+	Environment
+		.ApplicationState
+		.Extension
+		.ProviderRegistration
+		.GetProviders()
+		.values()
+		.any(|Dto| matches!(Dto.ProviderType, ProviderType::Enum::TerminalLink))
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,14 +44,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-
-/// Returns whether any terminal-link provider is registered.
-pub(crate) fn Fn(Environment:&MountainEnvironment) -> bool {
-	Environment
-		.ApplicationState
-		.Extension
-		.ProviderRegistration
-		.GetProviders()
-		.values()
-		.any(|Dto| matches!(Dto.ProviderType, ProviderType::Enum::TerminalLink))
-}

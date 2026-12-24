@@ -1,20 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Version::Row::Sort_Versions: Sort_Versions
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Platform::Target::Platform_Rank;
-use crate::ExtensionManagement::Gallery::Platform::Version::Compare_Version;
-
 /// Sorts version rows newest first and, within one version, preferred platform
 /// first, then removes duplicate `version@targetPlatform` rows.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(Rows:&mut Vec<Value>, Preferred:&str) {
@@ -55,3 +40,18 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Rows:&mut Vec<Value>, Preferre
 		Seen.insert(Key)
 	});
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Platform::Target::Platform_Rank;
+use crate::ExtensionManagement::Gallery::Platform::Version::Compare_Version;

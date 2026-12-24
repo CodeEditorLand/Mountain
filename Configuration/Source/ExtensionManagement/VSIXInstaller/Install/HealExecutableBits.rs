@@ -1,23 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Install::HealExecutableBits: HealExecutableBits
 
-use std::{
-	fs::{self, File},
-	io::{self, Read},
-	path::{Path, PathBuf},
-	sync::atomic::{AtomicU64, Ordering},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::Value;
-use sha2::{Digest as _, Sha256};
-use zip::ZipArchive;
-use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
-
-use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	dev_log,
-};
-
 /// Walk an installed extension directory and chmod +x any file that
 /// matches the same executable heuristic as fresh installs. Used on the
 /// idempotent reinstall path so users who installed extensions before
@@ -30,8 +12,6 @@ use crate::{
 /// EACCES it would have anyway.
 #[cfg(unix)]
 pub fn Fn(InstalledAt:&Path) {
-	use std::{io::Read, os::unix::fs::PermissionsExt};
-
 	fn IsBinSegment(Segment:&std::ffi::OsStr) -> bool {
 		matches!(
 			M!(Let_Some(Segment.to_str(), Name, {
@@ -135,6 +115,8 @@ pub fn Fn(InstalledAt:&Path) {
 
 	Walk(InstalledAt, InstalledAt, &mut Healed);
 
+	use std::{io::Read, os::unix::fs::PermissionsExt};
+
 	if Healed > 0 {
 		dev_log!(
 			"extensions",
@@ -144,3 +126,21 @@ pub fn Fn(InstalledAt:&Path) {
 		);
 	}
 }
+
+use std::{
+	fs::{self, File},
+	io::{self, Read},
+	path::{Path, PathBuf},
+	sync::atomic::{AtomicU64, Ordering},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::Value;
+use sha2::{Digest as _, Sha256};
+use zip::ZipArchive;
+use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
+
+use crate::{
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	dev_log,
+};

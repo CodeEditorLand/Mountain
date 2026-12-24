@@ -14,23 +14,6 @@
 //! - Does not match or route IPC task wires; `Matches::Fn` and
 //!   `RouteCommand::Fn` own those.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	IPC::{DTO::Target, Provider::Trait as _},
-};
-use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
-
-use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{
-		Text::StringAt::Fn as StringAt,
-		Value::ValAt::Fn as ValAt,
-	},
-	MappedEffectType::MappedEffect::Type as MappedEffect,
-};
-
 /// Builds the effect for a task method, or returns `None` when `MethodName`
 /// is not matched.
 ///
@@ -270,20 +253,6 @@ pub fn Fn<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::super::{
-		Commands::{
-			ExecutionID::Fn as ExecutionID,
-			HandlesCommand::Fn as HandlesCommand,
-			ProviderHandleOf::Fn as ProviderHandleOf,
-		},
-		Definition::{
-			ParseTask::Fn as ParseTask,
-			QuoteArg::Fn as QuoteArg,
-			ShellLine::Fn as ShellLine,
-		},
-	};
 
 	/// A shell task with command + args becomes a quoted shell line.
 	#[test]
@@ -398,4 +367,36 @@ mod Test {
 
 		assert_eq!(ProviderHandleOf(&json!({ "handle": "x" })), None);
 	}
+
+	use serde_json::json;
+
+	use super::super::{
+		Commands::{
+			ExecutionID::Fn as ExecutionID,
+			HandlesCommand::Fn as HandlesCommand,
+			ProviderHandleOf::Fn as ProviderHandleOf,
+		},
+		Definition::{
+			ParseTask::Fn as ParseTask,
+			QuoteArg::Fn as QuoteArg,
+			ShellLine::Fn as ShellLine,
+		},
+	};
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use serde_json::{Value, json};
+use tauri::{Emitter, Runtime};
+
+use crate::Track::Effect::{
+	CreateEffectForRequest::Utilities::Params::{
+		Text::StringAt::Fn as StringAt,
+		Value::ValAt::Fn as ValAt,
+	},
+	MappedEffectType::MappedEffect::Type as MappedEffect,
+};

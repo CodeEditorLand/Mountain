@@ -20,18 +20,6 @@
 //! - Does not retry or bound execution time: `RunWithRetry` and
 //!   `RunWithTimeout` own those.
 
-use std::sync::Arc;
-
-use Common::{
-	Effect::{Action, RunTime::Trait},
-	Environment::Requires::{self, Trait as _},
-	Error::Common as Error_Common,
-};
-use Echo::Task::Priority::Enum as Priority;
-use async_trait::async_trait;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 #[async_trait]
 impl Trait for ApplicationRunTime {
 	/// Applies `Effect` inline on an Echo worker, otherwise submits it to the
@@ -91,3 +79,15 @@ impl Trait for ApplicationRunTime {
 		}))
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Effect::{Action, RunTime::Trait},
+	Environment::Requires::{self, Trait as _},
+	Error::Common as Error_Common,
+};
+use Echo::Task::Priority::Enum as Priority;
+use async_trait::async_trait;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

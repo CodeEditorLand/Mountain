@@ -20,8 +20,6 @@
 //! - The struct file holds the declaration only; the methods live in the child
 //!   files.
 
-use std::path::PathBuf;
-
 /// Product-plane boundary report.
 #[cfg(feature = "Water_Generated")]
 #[derive(Clone, Debug, Default)]
@@ -83,3 +81,5 @@ pub struct Struct {
 pub mod Detail;
 #[cfg(feature = "Water_Generated")]
 pub mod Passed;
+
+use std::path::PathBuf;

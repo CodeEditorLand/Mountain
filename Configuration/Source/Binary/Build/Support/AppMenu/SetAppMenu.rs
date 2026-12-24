@@ -16,9 +16,6 @@
 //!   Cmd+Z may trigger native undo instead of Monaco undo.
 //! - Non-macOS builds expose a no-op `Fn`.
 
-#[cfg(target_os = "macos")]
-use crate::dev_log;
-
 /// Install a custom app menu on `App`, removing Undo/Redo from the Edit
 /// submenu so Cmd+Z reaches VS Code's Monaco keybinding handler.
 ///
@@ -76,3 +73,6 @@ pub fn Fn(App:&tauri::App) {
 /// No-op on non-macOS platforms - the Edit menu interception is macOS-specific.
 #[cfg(not(target_os = "macos"))]
 pub fn Fn(_App:&tauri::App) {}
+
+#[cfg(target_os = "macos")]
+use crate::dev_log;

@@ -14,11 +14,6 @@
 //! - A failed `is_fullscreen` query is treated as not fullscreen, so the toggle
 //!   sets fullscreen on.
 
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-
-use crate::dev_log;
-
 /// Toggles fullscreen on the `main` window.
 ///
 /// Always returns `Ok(Value::Null)`.
@@ -39,3 +34,8 @@ pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 		"NativeHost:ToggleFullScreen",
 	))
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+
+use crate::dev_log;

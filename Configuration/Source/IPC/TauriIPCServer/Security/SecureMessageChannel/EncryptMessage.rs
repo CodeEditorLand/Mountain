@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Serialises `Message`, seals it with a fresh 12-byte nonce and appends an
@@ -46,3 +44,5 @@ impl Struct {
 		})
 	}
 }
+
+use super::*;

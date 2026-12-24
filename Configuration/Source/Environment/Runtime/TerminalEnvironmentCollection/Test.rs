@@ -1,21 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Test: tests
 
-use std::{collections::HashMap, sync::OnceLock};
-use bbtree::BBTreeMap;
-use serde_json::{Value, json};
-
-use super::Mutations::Replace::Fn as Replace;
-use super::Mutations::Append::Fn as Append;
-use super::Mutations::Prepend::Fn as Prepend;
-use super::Mutations::Delete::Fn as Delete;
-use super::Mutations::Clear::Fn as Clear;
-use super::Apply::ApplyToEnvironment::Fn as ApplyToEnvironment;
-use super::Apply::ParsePayload::Fn as ParsePayload;
-use super::Apply::Serialize::Fn as Serialize;
-
-
-	use super::*;
-
 	/// `ParsePayload` extracts the three wire fields and defaults missing ones.
 	#[test]
 	fn parses_environment_collection_payload() {
@@ -101,3 +85,19 @@ use super::Apply::Serialize::Fn as Serialize;
 
 		Clear(Ext);
 	}
+
+use std::{collections::HashMap, sync::OnceLock};
+use bbtree::BBTreeMap;
+use serde_json::{Value, json};
+
+use super::Mutations::Replace::Fn as Replace;
+use super::Mutations::Append::Fn as Append;
+use super::Mutations::Prepend::Fn as Prepend;
+use super::Mutations::Delete::Fn as Delete;
+use super::Mutations::Clear::Fn as Clear;
+use super::Apply::ApplyToEnvironment::Fn as ApplyToEnvironment;
+use super::Apply::ParsePayload::Fn as ParsePayload;
+use super::Apply::Serialize::Fn as Serialize;
+
+
+	use super::*;

@@ -16,23 +16,6 @@
 //! - Dispatch matches the exact wire string; there is no prefix or alias
 //!   matching.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Editor::UI::Keybinding::{
-		KeybindingAdd::Fn as KeybindingAdd,
-		KeybindingEvaluateWhen::Fn as KeybindingEvaluateWhen,
-		KeybindingGetAll::Fn as KeybindingGetAll,
-		KeybindingLookup::Fn as KeybindingLookup,
-		KeybindingRemove::Fn as KeybindingRemove,
-		KeybindingResolve::Fn::Fn as KeybindingResolve,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes keybinding commands, returning `Some(result)` for handled commands
 /// and `None` otherwise.
 ///
@@ -70,3 +53,20 @@ pub(crate) async fn route(
 		Fallback: None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Editor::UI::Keybinding::{
+		KeybindingAdd::Fn as KeybindingAdd,
+		KeybindingEvaluateWhen::Fn as KeybindingEvaluateWhen,
+		KeybindingGetAll::Fn as KeybindingGetAll,
+		KeybindingLookup::Fn as KeybindingLookup,
+		KeybindingRemove::Fn as KeybindingRemove,
+		KeybindingResolve::Fn::Fn as KeybindingResolve,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

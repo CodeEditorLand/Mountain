@@ -14,13 +14,6 @@
 //! - Static snapshot keyed only on `dns_port`; it does not probe the DNS server
 //!   or zone.
 
-use tauri::State;
-
-use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
-	Support::DNSCommands::DTO::DNSHealthStatus::Struct as DNSHealthStatus,
-};
-
 /// Returns the aggregated DNS health snapshot for the current port.
 ///
 /// # Errors
@@ -46,3 +39,10 @@ pub fn dns_get_health_status(
 		zone_status:"active".to_string(),
 	})
 }
+
+use tauri::State;
+
+use crate::Binary::Build::{
+	Builder::Scheme::DNSPort::Struct as DNSPort,
+	Support::DNSCommands::DTO::DNSHealthStatus::Struct as DNSHealthStatus,
+};

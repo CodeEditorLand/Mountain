@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::ProviderHandleForType: ProviderHandleForType
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use bbtree::BBTreeMap;
-use serde_json::Value;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct;
-
 impl Struct {
 	/// Returns the handle registered for `task_type`, if any.
 	pub fn ProviderHandleForType(&self, task_type:&str) -> Option<u32> {
@@ -27,3 +19,11 @@ impl Struct {
 		)
 	}
 }
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use bbtree::BBTreeMap;
+use serde_json::Value;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct;

@@ -1,25 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::NormalizedPathText: leaf
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-};
-use async_trait::async_trait;
-use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-use serde_json::json;
-use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
 /// Normalizes a path for textual base-root comparison (separators, Windows
 /// extended-length prefixes and UNC spelling).
 pub(crate) fn Fn(Path:&std::path::Path) -> String {
@@ -40,3 +20,24 @@ pub(crate) fn Fn(Path:&std::path::Path) -> String {
 
 	Text
 }
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::Watcher::Trait as _,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+};
+use async_trait::async_trait;
+use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+use serde_json::json;
+use tokio::sync::mpsc as TokioMPSC;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;

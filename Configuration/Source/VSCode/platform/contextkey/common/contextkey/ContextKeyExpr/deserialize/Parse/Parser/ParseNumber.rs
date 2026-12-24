@@ -1,8 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseNumber: numeric comparison operand
 
-use super::Struct;
-use super::super::super::Contract::Token::Enum as Token;
-
 impl Struct {
 	/// Parses a numeric comparison operand.
 	pub(in super::super) fn ParseNumber(&mut self) -> Result<f64, String> {
@@ -25,3 +22,6 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;
+use super::super::super::Contract::Token::Enum as Token;

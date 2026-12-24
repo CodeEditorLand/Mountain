@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// True when `MessagesCount` is at least the configured batch size.
@@ -7,3 +5,5 @@ impl Struct {
 		MessagesCount >= self.BatchSize
 	}
 }
+
+use super::*;

@@ -9,8 +9,6 @@
 //!
 //! - Returns `None` when the handle cannot be resolved to a stored definition.
 
-use serde_json::{Value, json};
-
 /// Resolves a task handle or DTO to `{ id, task }`, storing the definition.
 pub fn Fn(
 	RunTime:&crate::RunTime::ApplicationRunTime::Struct,
@@ -26,3 +24,5 @@ pub fn Fn(
 		"task": TaskValue,
 	}))
 }
+
+use serde_json::{Value, json};

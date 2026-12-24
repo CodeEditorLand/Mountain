@@ -1,23 +1,5 @@
 //! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplTerminalShellIntegration: leaf
 
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use Common::{
-	Decoration,
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-	Progress,
-	Terminal,
-	UriHandler,
-};
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
-
-use super::super::Reconnect::ShellTypeOf::Fn as ShellTypeOf;
 #[async_trait]
 impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 	/// Registers a shell-integration provider for an existing terminal.
@@ -171,3 +153,22 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 		Ok(ShellTypeOf(&ShellType))
 	}
 }
+
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use Common::{
+	Decoration,
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+	Progress,
+	Terminal,
+	UriHandler,
+};
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};
+
+use super::super::Reconnect::ShellTypeOf::Fn as ShellTypeOf;

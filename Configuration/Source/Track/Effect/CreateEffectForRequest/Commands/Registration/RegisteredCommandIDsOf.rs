@@ -11,8 +11,6 @@
 //!
 //! - Returns an empty list for any other shape.
 
-use serde_json::Value;
-
 /// Reads the command ids from a `$registerCommand` payload: an object (or the
 /// first element of an array when it is an object) carrying `commands:
 /// [{ id | commandId }]` or a single `id`/`commandId`, or a positional string
@@ -65,3 +63,5 @@ pub(crate) fn Fn(Parameters:&Value) -> Vec<String> {
 		},
 	}
 }
+
+use serde_json::Value;

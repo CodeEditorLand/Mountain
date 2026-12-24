@@ -1,22 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::DocumentProvider::SaveOperations::SaveDocument: fn
 
-use std::{path::PathBuf, sync::Arc};
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::WriteFileBytes::Fn as WriteFileBytes,
-	IPC::SkyEvent,
-	UserInterface::{DTO::SaveDialog, ShowSaveDialog::Fn as ShowSaveDialog},
-};
-use serde_json::json;
-use tauri::{Emitter, Manager};
-use url::Url;
-use crate::{
-	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Saves the document at the given URI.
 ///
 /// # Errors
@@ -125,3 +108,20 @@ pub(crate) async fn Fn(
 
 	Ok(true)
 }
+
+use std::{path::PathBuf, sync::Arc};
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::WriteFileBytes::Fn as WriteFileBytes,
+	IPC::SkyEvent,
+	UserInterface::{DTO::SaveDialog, ShowSaveDialog::Fn as ShowSaveDialog},
+};
+use serde_json::json;
+use tauri::{Emitter, Manager};
+use url::Url;
+use crate::{
+	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

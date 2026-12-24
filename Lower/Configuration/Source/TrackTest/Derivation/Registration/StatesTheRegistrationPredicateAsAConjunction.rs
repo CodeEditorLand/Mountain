@@ -1,10 +1,5 @@
 //! # TrackTest::Derivation::Registration::StatesTheRegistrationPredicateAsAConjunction: Asserts `LanguageFeatures` matches `register_*_provider` as `All(Prefix, Suffix)`.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use crate::Track::Predicate::Enum::Type as Predicate;
-use crate::Track::Predicate::Evaluate;
-use crate::Track::Predicate::Evaluation::Type as Evaluation;
-
 /// Asserts `LanguageFeatures` matches `register_*_provider` as
 /// `All(Prefix, Suffix)`, extracts it and cannot enumerate it.
 #[test]
@@ -39,3 +34,8 @@ fn Fn() {
 		Evaluation::False
 	);
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;
+use crate::Track::Predicate::Enum::Type as Predicate;
+use crate::Track::Predicate::Evaluate;
+use crate::Track::Predicate::Evaluation::Type as Evaluation;

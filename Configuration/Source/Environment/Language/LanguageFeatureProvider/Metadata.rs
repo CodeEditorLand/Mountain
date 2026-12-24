@@ -46,6 +46,12 @@
 //!
 //! Cohesive mechanism: this module owns option parsing and legend translation.
 
+pub mod Legend;
+
+pub mod Registration;
+
+pub mod Reply;
+
 use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
@@ -55,12 +61,6 @@ use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
-
-pub mod Legend;
-
-pub mod Registration;
-
-pub mod Reply;
 
 pub use Legend::*;
 

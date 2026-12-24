@@ -11,11 +11,6 @@
 //!
 //! - Body is moved from the cache entry clone.
 
-use tauri::http::response::{Builder, Response};
-
-use super::BuildErrorResponse;
-use crate::Binary::Build::Builder::Scheme::Cache::CacheEntry::Struct as CacheEntry;
-
 /// Build a response from cached data
 pub(crate) fn Fn(entry:CacheEntry) -> Response<Vec<u8>> {
 	let mut builder = Builder::new()
@@ -44,3 +39,8 @@ pub(crate) fn Fn(entry:CacheEntry) -> Response<Vec<u8>> {
 		.body(entry.body)
 		.unwrap_or_else(|_| BuildErrorResponse::Fn(500, "Internal Server Error"))
 }
+
+use tauri::http::response::{Builder, Response};
+
+use super::BuildErrorResponse;
+use crate::Binary::Build::Builder::Scheme::Cache::CacheEntry::Struct as CacheEntry;

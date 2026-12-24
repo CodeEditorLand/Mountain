@@ -1,27 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::DocumentProvider::OpenDocument::OpenDocument: fn
 
-use std::sync::Arc;
-use Common::{
-	Effect::RunTime::Trait as _,
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::ReadFile::Fn as ReadFile,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-use tauri::Manager;
-use url::Url;
-use crate::{
-	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-	Environment::LanguageFeatureProvider::ProviderLookup,
-	IPC::SkyEmit::LogSkyEmit,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-use super::AlreadyOpenEvent;
-
 /// Opens a document. If the URI scheme is not native (`file`), it attempts to
 /// resolve the content from a registered sidecar provider
 /// (`TextDocumentContentProvider`), then from a registered `FileSystemProvider`
@@ -261,3 +239,25 @@ pub(crate) async fn Fn(
 
 	Ok(uri)
 }
+
+use std::sync::Arc;
+use Common::{
+	Effect::RunTime::Trait as _,
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::ReadFile::Fn as ReadFile,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use tauri::Manager;
+use url::Url;
+use crate::{
+	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+	Environment::LanguageFeatureProvider::ProviderLookup,
+	IPC::SkyEmit::LogSkyEmit,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+use super::AlreadyOpenEvent;

@@ -1,11 +1,4 @@
 
-use std::collections::HashMap;
-
-
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::WindServiceAdapters::MountainSandboxConfiguration::ProductConfiguration::Struct as ProductConfiguration;
-
 
 
 /// Product identity and packaging flags.
@@ -26,3 +19,10 @@ pub(in crate::IPC::WindServiceAdapters) struct Struct {
 	/// Whether the application is packaged.
 	pub is_packaged:bool,
 }
+
+use std::collections::HashMap;
+
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::WindServiceAdapters::MountainSandboxConfiguration::ProductConfiguration::Struct as ProductConfiguration;

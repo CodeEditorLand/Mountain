@@ -1,9 +1,5 @@
 //! # CreateEffectForRequest::FileWatcher::Watch::WatchFilterOf: watch ignore-flag reader
 
-use serde_json::Value;
-
-use crate::Environment::Workspace::FileWatcherProvider::State::Filters::WatchFilter::Struct as WatchFilter;
-
 /// Reads per-kind ignore flags from a watch options object. Accepts the
 /// ext-host camelCase flags and the correlated `filter` bitmask
 /// (`FileChangeFilter`: UPDATED=2, ADDED=4, DELETED=8). Absent flags mean
@@ -37,3 +33,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher
 
 	Filter
 }
+
+use serde_json::Value;
+
+use crate::Environment::Workspace::FileWatcherProvider::State::Filters::WatchFilter::Struct as WatchFilter;

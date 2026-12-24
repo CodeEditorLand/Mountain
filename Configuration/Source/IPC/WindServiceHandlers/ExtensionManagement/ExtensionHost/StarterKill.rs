@@ -13,17 +13,6 @@
 //!   none simply launches one.
 //! - Does not use the host id argument beyond logging.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	ProcessManagement::CocoonManagement,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Hard-kills Cocoon and relaunches it, answering `null` on success.
 ///
 /// # Errors
@@ -69,3 +58,14 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+	ProcessManagement::CocoonManagement,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

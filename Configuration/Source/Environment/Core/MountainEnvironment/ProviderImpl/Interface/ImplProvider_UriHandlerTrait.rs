@@ -1,5 +1,7 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_UriHandlerTrait: leaf
 
+impl_provider!(UriHandler::Trait);
+
 use std::sync::Arc;
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
@@ -80,4 +82,3 @@ use crate::impl_provider;
 
 use super::super::super::Types::MountainEnvironment::Struct as MountainEnvironment;
 use super::super::super::Helpers::ActivationNowMillis::Fn as ActivationNowMillis;
-impl_provider!(UriHandler::Trait);

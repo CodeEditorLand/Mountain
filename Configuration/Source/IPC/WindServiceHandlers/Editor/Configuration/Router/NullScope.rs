@@ -1,6 +1,18 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Configuration::Router::NullScope::Fn: NullScope
 //!
 
+/// Builds the all-null scope object answered when inspection fails.
+pub(super) fn Fn() -> Value {
+	json!({
+		"defaultValue": Value::Null,
+		"memoryValue": Value::Null,
+		"userValue": Value::Null,
+		"value": Value::Null,
+		"workspaceFolderValue": Value::Null,
+		"workspaceValue": Value::Null,
+	})
+}
+
 use std::sync::Arc;
 
 use Common::{
@@ -24,15 +36,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// Builds the all-null scope object answered when inspection fails.
-pub(super) fn Fn() -> Value {
-	json!({
-		"defaultValue": Value::Null,
-		"memoryValue": Value::Null,
-		"userValue": Value::Null,
-		"value": Value::Null,
-		"workspaceFolderValue": Value::Null,
-		"workspaceValue": Value::Null,
-	})
-}

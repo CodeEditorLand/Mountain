@@ -25,12 +25,6 @@
 //!   entry (mechanism: `while let Ok(Some(_))`).
 //! - A missing `uri` defaults to `""` (mechanism: `Parameters::Uri::Fn`).
 
-use serde_json::Value;
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::FileSystemProvider::{Bridge, Registry};
-
 /// List a directory by URI as bare entry names.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let Raw = super::super::ProviderForward::Text::Fn(&Params, true);
@@ -90,3 +84,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		},
 	}
 }
+
+use serde_json::Value;
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::FileSystemProvider::{Bridge, Registry};

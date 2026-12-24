@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Query::IconOf: tree child lookup helper
 //!
 
-use serde_json::Value;
-
 /// Reads a tree item's icon, accepting a string or a `{light, dark}` object.
 pub(super) fn Fn(Item:&Value) -> String {
 	match Item.get("icon") {
@@ -20,3 +18,5 @@ pub(super) fn Fn(Item:&Value) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

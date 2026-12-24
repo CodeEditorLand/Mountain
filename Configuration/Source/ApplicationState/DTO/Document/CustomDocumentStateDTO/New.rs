@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::CustomDocumentStateDTO::New: New
 
-use std::collections::HashMap;
-use serde::Deserialize;
-use serde::Serialize;
-use url::Url;
-use Common::Utility::URLSerializationHelper;
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct;
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::MaxViewTypeLength::Const as MaxViewTypeLength;
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength;
-
 impl Struct {
 	/// Creates a new `Struct` with validation.
 	///
@@ -56,3 +47,12 @@ impl Struct {
 		})
 	}
 }
+
+use std::collections::HashMap;
+use serde::Deserialize;
+use serde::Serialize;
+use url::Url;
+use Common::Utility::URLSerializationHelper;
+use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct;
+use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::MaxViewTypeLength::Const as MaxViewTypeLength;
+use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength;

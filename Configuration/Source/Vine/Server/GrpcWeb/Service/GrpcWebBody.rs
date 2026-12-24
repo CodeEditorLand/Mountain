@@ -9,9 +9,6 @@
 //!
 //! - Emits at most one trailer frame and then ends the stream.
 
-use bytes::Bytes;
-use tonic::body::Body as TonicBody;
-
 pub mod ImplHttpBody;
 
 pub mod New;
@@ -26,3 +23,6 @@ pub(super) struct Struct {
 
 	pub(super) Done:bool,
 }
+
+use bytes::Bytes;
+use tonic::body::Body as TonicBody;

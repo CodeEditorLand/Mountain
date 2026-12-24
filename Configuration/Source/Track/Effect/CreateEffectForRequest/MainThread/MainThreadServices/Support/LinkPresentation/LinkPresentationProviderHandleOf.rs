@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::LinkPresentation::LinkPresentationProviderHandleOf: provider handle lookup
 
-use serde_json::Value;
-
 /// Finds the registered link-presentation provider handle whose provider id
 /// (or registry key) matches `ProviderId`.
 pub(crate) fn Fn(
@@ -40,3 +38,5 @@ pub(crate) fn Fn(
 
 	None
 }
+
+use serde_json::Value;

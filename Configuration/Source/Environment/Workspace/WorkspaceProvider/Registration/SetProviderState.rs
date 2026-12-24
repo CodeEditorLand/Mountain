@@ -1,5 +1,24 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::SetProviderState: leaf
 
+/// Records one provider state transition on the entry keyed by `Scheme`.
+pub(crate) fn Fn(
+	Registry:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct,
+
+	Scheme:&str,
+
+	State:&str,
+
+	Field:&str,
+
+	Value:Value,
+) {
+	let _ = Registry.UpdateEntry(Scheme, |Entry| {
+		Entry.insert("state".to_string(), json!(State));
+
+		Entry.insert(Field.to_string(), Value);
+	});
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -36,21 +55,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Records one provider state transition on the entry keyed by `Scheme`.
-pub(crate) fn Fn(
-	Registry:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct,
-
-	Scheme:&str,
-
-	State:&str,
-
-	Field:&str,
-
-	Value:Value,
-) {
-	let _ = Registry.UpdateEntry(Scheme, |Entry| {
-		Entry.insert("state".to_string(), json!(State));
-
-		Entry.insert(Field.to_string(), Value);
-	});
-}

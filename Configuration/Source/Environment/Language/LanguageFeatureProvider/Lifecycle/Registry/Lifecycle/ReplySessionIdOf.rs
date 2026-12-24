@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::ReplySessionIdOf: leaf
 
-use std::{
-	collections::BTreeMap,
-	sync::{LazyLock, Mutex},
-};
-use Common::LanguageFeature::DTO::ProviderType;
-use serde_json::Value;
-use crate::dev_log;
-
-use super::super::super::Types::Kind::Enum as Kind;
-use super::SessionIdOf::Fn as SessionIdOf;
 /// Extracts the session id carried by a provide reply.
 pub(crate) fn Fn(Kind:Kind, Reply:&Value) -> Option<u64> {
 	match Reply {
@@ -52,3 +42,14 @@ pub(crate) fn Fn(Kind:Kind, Reply:&Value) -> Option<u64> {
 		_ => None,
 	}
 }
+
+use std::{
+	collections::BTreeMap,
+	sync::{LazyLock, Mutex},
+};
+use Common::LanguageFeature::DTO::ProviderType;
+use serde_json::Value;
+use crate::dev_log;
+
+use super::super::super::Types::Kind::Enum as Kind;
+use super::SessionIdOf::Fn as SessionIdOf;

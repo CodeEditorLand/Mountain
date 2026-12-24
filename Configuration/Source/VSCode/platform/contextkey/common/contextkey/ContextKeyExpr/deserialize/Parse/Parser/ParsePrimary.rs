@@ -1,10 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParsePrimary: primary expression
 
-use super::Struct;
-use super::super::super::Contract::CompareOperator::Enum as CompareOperator;
-use super::super::super::Contract::Token::Enum as Token;
-use super::super::super::Contract::WhenExpression::Enum as WhenExpression;
-
 impl Struct {
 	/// `primary := '(' orExpr ')' | 'true' | 'false' | key (operator operand)?`
 	pub(in super::super) fn ParsePrimary(&mut self) -> Result<WhenExpression, String> {
@@ -152,3 +147,8 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;
+use super::super::super::Contract::CompareOperator::Enum as CompareOperator;
+use super::super::super::Contract::Token::Enum as Token;
+use super::super::super::Contract::WhenExpression::Enum as WhenExpression;

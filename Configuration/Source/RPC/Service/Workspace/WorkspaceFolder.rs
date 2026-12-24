@@ -8,7 +8,6 @@
 //! ## Limits
 //!
 //! - Does not validate the URI or resolve the folder on disk.
-use serde::{Deserialize, Serialize};
 
 /// Workspace folder: identifies a workspace folder by URI and display name.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -19,3 +18,5 @@ pub struct Struct {
 	/// Folder display name.
 	pub name:String,
 }
+
+use serde::{Deserialize, Serialize};

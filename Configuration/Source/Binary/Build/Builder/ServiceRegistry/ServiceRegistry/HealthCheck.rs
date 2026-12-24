@@ -12,13 +12,6 @@
 //!
 //! - Plain HTTP only; no TLS or timeout beyond the Tokio defaults.
 
-use super::Struct;
-use crate::dev_log;
-use tokio::{
-	io::{AsyncReadExt, AsyncWriteExt},
-	net::TcpStream,
-};
-
 impl Struct {
 	/// Performs an HTTP health check against a registered service.
 	///
@@ -136,3 +129,10 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;
+use crate::dev_log;
+use tokio::{
+	io::{AsyncReadExt, AsyncWriteExt},
+	net::TcpStream,
+};

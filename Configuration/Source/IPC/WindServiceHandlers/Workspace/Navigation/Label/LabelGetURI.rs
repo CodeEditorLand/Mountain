@@ -14,12 +14,6 @@
 //! - Trims by string prefix, not path component; considers only the first
 //!   workspace folder; a non-boolean slot 1 is treated as `false`.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns the display label for the URI in slot 0, optionally trimmed to the
 /// first workspace folder.
 ///
@@ -79,3 +73,9 @@ pub async fn Fn(
 		},
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

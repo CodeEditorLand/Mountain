@@ -22,12 +22,6 @@
 //!   id containing neither `light` nor `high` is reported as Dark (2).
 //! - Does not verify that the Cocoon host consumes `$acceptActiveColorTheme`.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Persists the theme id, emits the theme-change event and notifies Cocoon.
 ///
 /// # Errors
@@ -40,16 +34,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use Common::{
-		Configuration,
-		Configuration::{
-			DTO::{Overrides, Target},
-			Provider::Trait as _,
-		},
-		IPC::SkyEvent,
-	};
-	use tauri::Emitter;
-
 	let ThemeID = Arguments
 		.first()
 		.and_then(|V| V.as_str())
@@ -96,5 +80,21 @@ pub async fn Fn(
 	)
 	.await;
 
+	use Common::{
+		Configuration,
+		Configuration::{
+			DTO::{Overrides, Target},
+			Provider::Trait as _,
+		},
+		IPC::SkyEvent,
+	};
+	use tauri::Emitter;
+
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:ThemesSet"))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

@@ -20,11 +20,6 @@
 //!   handle leaves the pool.
 //! - The first tick fires immediately rather than after 30 seconds.
 
-use std::time::Duration;
-
-use super::super::Connection::ConnectionPool::Struct as ConnectionPool;
-use crate::dev_log;
-
 /// Spawns the 30 s health monitor for `connection_id`.
 pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 	let health_checker = Pool.HealthChecker.clone();
@@ -74,3 +69,8 @@ pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 		}
 	});
 }
+
+use std::time::Duration;
+
+use super::super::Connection::ConnectionPool::Struct as ConnectionPool;
+use crate::dev_log;

@@ -1,12 +1,5 @@
 //! # Model::Shape::Type: one type the consumer emits.
 
-use serde::Deserialize;
-
-use super::Field::Struct as Field;
-use super::Variant::Struct as Variant;
-use super::Service::Struct as Service;
-use crate::Model::Operation::Operation::Struct as Operation;
-
 /// One type the consumer emits.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
@@ -30,3 +23,10 @@ pub(crate) struct Struct {
 	#[serde(default)]
 	pub(crate) Service:Option<Service>,
 }
+
+use serde::Deserialize;
+
+use super::Field::Struct as Field;
+use super::Variant::Struct as Variant;
+use super::Service::Struct as Service;
+use crate::Model::Operation::Operation::Struct as Operation;

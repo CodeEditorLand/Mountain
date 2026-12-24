@@ -15,14 +15,6 @@
 //!
 //! - Does not query `brew` or consider custom Homebrew prefixes.
 
-use Common::Probe::ToolInstall;
-
-use crate::ProcessManagement::NodeResolver::Contract::{
-	NodeExecutableName,
-	NodeSource,
-	ResolvedNode,
-};
-
 /// Returns the first existing Homebrew Node binary.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
 	for Row in
@@ -41,3 +33,11 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 
 	None
 }
+
+use Common::Probe::ToolInstall;
+
+use crate::ProcessManagement::NodeResolver::Contract::{
+	NodeExecutableName,
+	NodeSource,
+	ResolvedNode,
+};

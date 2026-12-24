@@ -35,17 +35,6 @@
 //! - URI components are built with `file::Fn`, so Windows drive paths become `{
 //!   scheme: "file", path: "/C:/..." }`.
 
-use serde_json::{Value, json};
-use tonic::Response;
-use Common::UserInterface::{
-	DTO::{Dialog, OpenDialog},
-	Provider,
-	Provider::Trait as _,
-};
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Returns the options object carried by `<Params>`.
 pub(crate) mod Options_Of;
 
@@ -158,3 +147,14 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tonic::Response;
+use Common::UserInterface::{
+	DTO::{Dialog, OpenDialog},
+	Provider,
+	Provider::Trait as _,
+};
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

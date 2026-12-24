@@ -8,10 +8,6 @@
 //!
 //! - Clears the stored child, pid and URL even when `start_kill` fails.
 
-use super::SharedState;
-
-use crate::dev_log;
-
 /// Kills the stored vanilla server child, if any.
 pub fn Fn() {
 	let Ok(mut State) = SharedState::Const.lock() else {
@@ -34,3 +30,7 @@ pub fn Fn() {
 
 	State.URL = None;
 }
+
+use super::SharedState;
+
+use crate::dev_log;

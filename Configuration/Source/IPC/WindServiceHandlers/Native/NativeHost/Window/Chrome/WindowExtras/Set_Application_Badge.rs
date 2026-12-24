@@ -1,17 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Set_Application_Badge::Fn: Set_Application_Badge
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Manager, Wry};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// `nativeHost:setApplicationBadge(badge?, options?)`: sets the dock badge
 /// count for a numeric badge or numeric string, the label for a non-numeric
 /// string, and clears both when the badge is absent, `null`, or unusable.
@@ -92,3 +81,14 @@ pub fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:WindowExtras"))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use tauri::{AppHandle, Manager, Wry};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

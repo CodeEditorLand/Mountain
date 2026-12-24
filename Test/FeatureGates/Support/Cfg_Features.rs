@@ -1,17 +1,5 @@
 //! # LibraryMountain::Test::FeatureGates::Support::Cfg_Features: shared test helper
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	fs,
-	path::{Path, PathBuf},
-};
-use LibraryMountain::Generated_Transport;
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Features::Fn as Features;
-use crate::Support::ROUTE_FEATURES::Const as ROUTE_FEATURES;
-use crate::Support::Rust_Files::Fn as Rust_Files;
-use crate::Support::UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST;
-
 /// Counts `feature = "..."` references per feature across
 /// `Configuration/Source`.
 pub fn Fn() -> BTreeMap<String, usize> {
@@ -52,3 +40,15 @@ pub fn Fn() -> BTreeMap<String, usize> {
 
 	Counts
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	fs,
+	path::{Path, PathBuf},
+};
+use LibraryMountain::Generated_Transport;
+use crate::Support::Read_Tree::Fn as Read_Tree;
+use crate::Support::Features::Fn as Features;
+use crate::Support::ROUTE_FEATURES::Const as ROUTE_FEATURES;
+use crate::Support::Rust_Files::Fn as Rust_Files;
+use crate::Support::UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST;

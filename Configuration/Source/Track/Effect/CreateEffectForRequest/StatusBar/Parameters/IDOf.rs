@@ -10,8 +10,6 @@
 //!
 //! - Never fails; a missing or mistyped id becomes `""`.
 
-use serde_json::Value;
-
 /// Reads an entry or message id from the named field aliases on an object, or
 /// the first positional string, or a bare string. Returns `""` when absent.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Interface::StatusBar) fn Fn(
@@ -36,3 +34,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Interface::StatusB
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

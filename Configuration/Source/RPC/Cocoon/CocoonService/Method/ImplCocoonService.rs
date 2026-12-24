@@ -1,32 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::ImplCocoonService: `CocoonService` for `Struct`
 
-use std::sync::atomic::Ordering;
-
-use async_trait::async_trait;
-use tokio::sync::mpsc;
-use tokio_stream::wrappers::ReceiverStream;
-use tonic::{Request, Response, Status};
-use Vine::Generated::cocoon_service_server::CocoonService;
-use Vine::Generated::{
-	CancelOperationRequest,
-	Empty,
-	GenericNotification as GenericNotificationMsg,
-	GenericRequest as GenericRequestMsg,
-	GenericResponse,
-};
-
-use crate::dev_log;
-
-use super::super::{
-	CHANNEL_REGISTRY,
-	GenericNotification,
-	GenericRequest,
-	Initialization,
-	NextChannelID,
-	SpawnChannelReadPump,
-	Struct,
-};
-
 #[async_trait]
 impl CocoonService for Struct {
 	/// Outbound stream of `Envelope` frames for `open_channel_from_mountain`.
@@ -49,8 +22,6 @@ impl CocoonService for Struct {
 		tonic::Response<Self::OpenChannelFromMountainStream>,
 		tonic::Status,
 	> {
-		use futures_util::StreamExt;
-
 		let ChannelID = NextChannelID::Const.fetch_add(1, Ordering::Relaxed);
 
 		let (OutTx, OutRx) = mpsc::channel::<Vine::Generated::Envelope>(1024);
@@ -108,6 +79,8 @@ impl CocoonService for Struct {
 			OutTx,
 		);
 
+		use futures_util::StreamExt;
+
 		Ok(tonic::Response::new(Box::pin(
 			ReceiverStream::new(OutRx).map(|E| Ok(E)),
 		)))
@@ -142,3 +115,30 @@ impl CocoonService for Struct {
 		Initialization::CancelOperation::Fn(self, request.into_inner()).await
 	}
 }
+
+use std::sync::atomic::Ordering;
+
+use async_trait::async_trait;
+use tokio::sync::mpsc;
+use tokio_stream::wrappers::ReceiverStream;
+use tonic::{Request, Response, Status};
+use Vine::Generated::cocoon_service_server::CocoonService;
+use Vine::Generated::{
+	CancelOperationRequest,
+	Empty,
+	GenericNotification as GenericNotificationMsg,
+	GenericRequest as GenericRequestMsg,
+	GenericResponse,
+};
+
+use crate::dev_log;
+
+use super::super::{
+	CHANNEL_REGISTRY,
+	GenericNotification,
+	GenericRequest,
+	Initialization,
+	NextChannelID,
+	SpawnChannelReadPump,
+	Struct,
+};

@@ -12,8 +12,6 @@
 //! - The fallback PID is Mountain's, not an extension host's.
 //! - Never returns `Err` and ignores `_Arguments`.
 
-use serde_json::{Value, json};
-
 /// Reports Cocoon's PID, or Mountain's PID when Cocoon has not spawned.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	let PID = crate::ProcessManagement::CocoonManagement::State::GetCocoonPID::Fn()
@@ -23,3 +21,5 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(json!({ "pid": PID }))
 }
+
+use serde_json::{Value, json};

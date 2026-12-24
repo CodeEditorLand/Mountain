@@ -1,5 +1,29 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::StartExtensionTerminal: leaf
 
+/// Sends `$startExtensionTerminal` and awaits the ext host's acknowledgement.
+pub(crate) async fn Fn(
+	Provider:&Arc<dyn IPC::Provider::Trait>,
+
+	TerminalID:u64,
+) {
+	if let Err(Error) = Provider
+		.SendRequestToSideCar(
+			"cocoon-main".to_string(),
+			"$startExtensionTerminal".to_string(),
+			json!([TerminalID]),
+			5000,
+		)
+		.await
+	{
+		dev_log!(
+			"terminal",
+			"warn: [TerminalProvider] $startExtensionTerminal failed ID={}: {}",
+			TerminalID,
+			Error
+		);
+	}
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,27 +57,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-
-/// Sends `$startExtensionTerminal` and awaits the ext host's acknowledgement.
-pub(crate) async fn Fn(
-	Provider:&Arc<dyn IPC::Provider::Trait>,
-
-	TerminalID:u64,
-) {
-	if let Err(Error) = Provider
-		.SendRequestToSideCar(
-			"cocoon-main".to_string(),
-			"$startExtensionTerminal".to_string(),
-			json!([TerminalID]),
-			5000,
-		)
-		.await
-	{
-		dev_log!(
-			"terminal",
-			"warn: [TerminalProvider] $startExtensionTerminal failed ID={}: {}",
-			TerminalID,
-			Error
-		);
-	}
-}

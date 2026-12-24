@@ -15,17 +15,6 @@
 //! - Does not validate `SideCarIdentifier`; it is used only in the verbose log.
 //! - Does not filter or rewrite `MethodName`.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-use tauri::{AppHandle, Runtime};
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	Track::Effect::CreateEffectForRequest::Fn as CreateEffectForRequest,
-	dev_log,
-};
-
 /// The primary dispatcher for requests originating from a `Cocoon` sidecar via
 /// gRPC. This routes RPC calls to the correct effect-based implementation.
 ///
@@ -90,3 +79,14 @@ pub async fn Fn<R:Runtime>(
 
 	Outcome
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+use tauri::{AppHandle, Runtime};
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Track::Effect::CreateEffectForRequest::Fn as CreateEffectForRequest,
+	dev_log,
+};

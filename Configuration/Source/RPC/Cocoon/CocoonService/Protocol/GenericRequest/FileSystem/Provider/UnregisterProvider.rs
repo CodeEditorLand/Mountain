@@ -44,15 +44,6 @@
 //!   by the string form of the handle and does not report how many sibling
 //!   registrations were removed.
 
-use serde_json::{Value, json};
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::{
-	FileSystemProvider::Registry,
-	MountainEnvironment::MountainEnvironment,
-};
-
 /// Removes the provider registration and acknowledges it.
 pub fn Fn(
 	RequestID:u64,
@@ -178,3 +169,12 @@ pub fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::{
+	FileSystemProvider::Registry,
+	MountainEnvironment::MountainEnvironment,
+};

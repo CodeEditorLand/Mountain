@@ -20,12 +20,6 @@
 //!
 //! - Does not report emission failures: the result is discarded.
 //! - Does not track terminal state.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{Empty, TerminalClosedNotification};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits `sky://terminal/exit` for `Request.terminal_id` and returns `Empty`.
 pub async fn Fn(
@@ -46,3 +40,10 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{Empty, TerminalClosedNotification};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::Power::PowerNotify::SubscribeParameters: notification registration payload
 
-use std::ffi::c_void;
-
 #[repr(C)]
 #[cfg(target_os = "windows")]
 pub(super) struct Struct {
@@ -11,3 +9,5 @@ pub(super) struct Struct {
 
 	pub(super) Context:*mut c_void,
 }
+
+use std::ffi::c_void;

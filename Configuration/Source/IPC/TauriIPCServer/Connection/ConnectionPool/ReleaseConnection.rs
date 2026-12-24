@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Removes the handle from the active map.
@@ -7,3 +5,5 @@ impl Struct {
 		self.ActiveConnection.remove(&Handle.id);
 	}
 }
+
+use super::*;

@@ -14,12 +14,6 @@
 //!   from "unknown".
 //! - Reads in-memory state only.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns whether the URI in argument 0 is marked dirty.
 ///
 /// # Errors
@@ -40,3 +34,9 @@ pub async fn Fn(
 		)
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Sends `data` on `channel`, queueing it while the connection is down.
@@ -17,3 +15,5 @@ impl Struct {
 		SendMessage::Fn(self, channel, data).await
 	}
 }
+
+use super::*;

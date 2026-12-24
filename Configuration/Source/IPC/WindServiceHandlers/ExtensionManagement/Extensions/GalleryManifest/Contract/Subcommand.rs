@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Contract::Subcommand::Fn: Subcommand
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// The subcommand after either gallery prefix.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(Command:&str) -> &str {
 	Command
@@ -12,3 +8,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		.or_else(|| Command.strip_prefix("extensionsGallery:"))
 		.unwrap_or("")
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

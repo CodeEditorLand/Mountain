@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Get Mountain's current configuration
@@ -20,3 +18,5 @@ impl Struct {
 			|> Context("Failed to get Mountain configuration"))?)
 	}
 }
+
+use super::*;

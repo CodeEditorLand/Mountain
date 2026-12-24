@@ -1,19 +1,3 @@
-use serde_json::json;
-
-use super::super::{
-	Table::{
-		Clear,
-		Deregister,
-		DeregisterFromArguments,
-		List,
-		RegisterFromArguments,
-	},
-	View::{
-		SetVisibilityFromArguments,
-		Visibility,
-	},
-};
-
 #[test]
 fn Logger_Registry_Registers_Lists_And_Deregisters() {
 	Clear::Fn();
@@ -71,3 +55,19 @@ fn Logger_Registry_Registers_Lists_And_Deregisters() {
 
 	assert_eq!(Visibility::Fn("window"), None);
 }
+
+use serde_json::json;
+
+use super::super::{
+	Table::{
+		Clear,
+		Deregister,
+		DeregisterFromArguments,
+		List,
+		RegisterFromArguments,
+	},
+	View::{
+		SetVisibilityFromArguments,
+		Visibility,
+	},
+};

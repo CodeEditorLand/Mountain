@@ -10,8 +10,8 @@
 //!
 //! - In-memory only; the value is not persisted across restarts.
 
-use once_cell::sync::OnceCell;
-
 /// Wall-clock instant (`T{HH}:{MM}:{SS}Z`) when the Hickory server bound its
 /// UDP socket; set once by `Init::Fn`.
 pub(crate) static Const:OnceCell<String> = OnceCell::new();
+
+use once_cell::sync::OnceCell;

@@ -1,12 +1,5 @@
 //! # LibraryMountain::Test::ChannelCoverage::Channel::Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler: Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler
 
-use std::{collections::BTreeSet, path::Path};
-use LibraryMountain::IPC::ChannelServer::Registry;
-use crate::Support::Commands::Fn as Commands;
-use crate::Support::Handler_Sources::Fn as Handler_Sources;
-use crate::Support::Starts_With_Prefixes::Fn as Starts_With_Prefixes;
-use crate::Support::Vocabulary::Fn as Vocabulary;
-
 #[test]
 fn Fn() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -107,3 +100,10 @@ fn Fn() {
 		Unhandled
 	);
 }
+
+use std::{collections::BTreeSet, path::Path};
+use LibraryMountain::IPC::ChannelServer::Registry;
+use crate::Support::Commands::Fn as Commands;
+use crate::Support::Handler_Sources::Fn as Handler_Sources;
+use crate::Support::Starts_With_Prefixes::Fn as Starts_With_Prefixes;
+use crate::Support::Vocabulary::Fn as Vocabulary;

@@ -1,7 +1,5 @@
 //! # TrackTest::Derivation::Chain::KeepsTheDispatchSequence: Asserts 29 domains in order, Shim first, SCM after Debug, MainThread last, and `Order` equal to position.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-
 /// Asserts 29 domains in order, Shim first, SCM after Debug, MainThread last,
 /// and `Order` equal to position.
 #[test]
@@ -25,3 +23,5 @@ fn Fn() {
 		);
 	}
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;

@@ -14,16 +14,6 @@
 //! - The monitor start is fire-and-forget; the caller cannot observe whether
 //!   monitoring started.
 
-use std::sync::Arc;
-
-use tauri::Manager;
-
-use crate::{
-	IPC::AdvancedFeatures::Features::Struct as Features,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Register the advanced-feature state and start its monitors in a spawned
 /// task.
 pub fn InitializeAdvancedFeatures(
@@ -55,3 +45,13 @@ pub fn InitializeAdvancedFeatures(
 
 	Ok(())
 }
+
+use std::sync::Arc;
+
+use tauri::Manager;
+
+use crate::{
+	IPC::AdvancedFeatures::Features::Struct as Features,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

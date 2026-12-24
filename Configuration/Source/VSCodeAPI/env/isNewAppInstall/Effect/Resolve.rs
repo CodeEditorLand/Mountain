@@ -1,8 +1,5 @@
 //! # VSCodeAPI::env::isNewAppInstall::Effect::Resolve: tile function
 
-use serde_json::Value;
-use serde_json::json;
-
 /// The pure decision for one call.
 ///
 /// Returns the constant `false`: the extension API `env.isNewAppInstall` is
@@ -18,3 +15,6 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 
 	Ok(json!(false).to_string())
 }
+
+use serde_json::Value;
+use serde_json::json;

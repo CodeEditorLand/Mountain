@@ -21,11 +21,6 @@
 //! - Does not guarantee at least one profile when no known shell exists.
 //! - Never returns `Err`.
 
-use serde_json::{Value, json};
-use Common::Probe::Terminal;
-
-use crate::dev_log;
-
 /// Discovers installed terminal profiles for the current platform.
 pub async fn Fn() -> Result<Value, String> {
 	let mut Profiles = Vec::new();
@@ -111,3 +106,8 @@ pub async fn Fn() -> Result<Value, String> {
 
 	Ok(json!(Profiles))
 }
+
+use serde_json::{Value, json};
+use Common::Probe::Terminal;
+
+use crate::dev_log;

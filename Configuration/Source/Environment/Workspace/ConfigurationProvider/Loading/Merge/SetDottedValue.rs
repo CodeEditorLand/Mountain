@@ -1,27 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::SetDottedValue: leaf
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex, OnceLock},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::ReadFile::Fn as ReadFile,
-};
-use serde_json::{Map, Value};
-use tauri::Manager;
-use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Writes `Value_` at the dotted path `Key` in the nested `Tree`, creating
 /// intermediate objects as needed.
 pub(crate) fn Fn(
@@ -57,3 +35,25 @@ pub(crate) fn Fn(
 
 	Current.insert((*Last).to_string(), Value_);
 }
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex, OnceLock},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::ReadFile::Fn as ReadFile,
+};
+use serde_json::{Map, Value};
+use tauri::Manager;
+use crate::{
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	Environment::Utility,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

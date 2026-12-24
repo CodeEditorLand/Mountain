@@ -11,9 +11,6 @@
 //!
 //! - Does not resolve or cache the main webview at construction time.
 
-use super::Struct;
-use tauri::{AppHandle, Wry};
-
 impl Struct {
 	/// Builds a relay over the composition's application handle.
 	///
@@ -23,3 +20,6 @@ impl Struct {
 		Self { ApplicationHandle }
 	}
 }
+
+use super::Struct;
+use tauri::{AppHandle, Wry};

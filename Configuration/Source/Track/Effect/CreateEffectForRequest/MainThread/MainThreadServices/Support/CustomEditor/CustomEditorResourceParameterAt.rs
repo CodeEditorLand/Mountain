@@ -1,9 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::CustomEditor::CustomEditorResourceParameterAt: relay resource reader
 
-use serde_json::Value;
-
-use super::CustomEditorParameterAt::Fn as CustomEditorParameterAt;
-
 /// Reads a custom-editor resource argument (`resource`, `resourceComponents` or
 /// `uri`) by array position or named key.
 pub(crate) fn Fn(Parameters:&Value, Index:usize) -> Value {
@@ -17,3 +13,7 @@ pub(crate) fn Fn(Parameters:&Value, Index:usize) -> Value {
 
 	Value::Null
 }
+
+use serde_json::Value;
+
+use super::CustomEditorParameterAt::Fn as CustomEditorParameterAt;

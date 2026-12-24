@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardPNG::Read_Chunks: parse PNG chunks
 //!
 
-use super::Chunk_View::Struct as Chunk_View;
-
 /// Parses PNG chunks into `(type, data)` views, or `None` when the signature
 /// or a chunk boundary is invalid.
 pub(super) fn Fn(Png:&[u8]) -> Option<Vec<Chunk_View>> {
@@ -39,3 +37,5 @@ pub(super) fn Fn(Png:&[u8]) -> Option<Vec<Chunk_View>> {
 
 	Some(Out)
 }
+
+use super::Chunk_View::Struct as Chunk_View;

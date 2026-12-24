@@ -9,10 +9,6 @@
 //!
 //! - Carries data only.
 
-use std::ffi::OsString;
-
-use super::Target::Enum as Target;
-
 /// The argv split consumed by `Entry::Parse::Run::Fn`.
 pub struct Struct {
 	/// Arguments kept for the clap parser (program name included).
@@ -21,3 +17,7 @@ pub struct Struct {
 	/// File and URI targets extracted from positional arguments.
 	pub Targets:Vec<Target>,
 }
+
+use std::ffi::OsString;
+
+use super::Target::Enum as Target;

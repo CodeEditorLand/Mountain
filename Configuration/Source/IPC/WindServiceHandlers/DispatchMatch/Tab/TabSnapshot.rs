@@ -1,6 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::TabSnapshot: one tab in the mirrored tab model
 //!
-use serde_json::Value;
 
 /// One tab in the mirrored tab model: the stable ext-host tab id plus the
 /// fields carried by vanilla `ITabDto`.
@@ -25,3 +24,5 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) struct Struct {
 	/// from `uri` (or `UnknownInput` when there is none).
 	pub(super) Input:Option<Value>,
 }
+
+use serde_json::Value;

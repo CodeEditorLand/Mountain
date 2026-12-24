@@ -1,5 +1,3 @@
-use super::*;
-
 impl Enum {
 
 	/// The existing correlation id carried by a `Cancel` variant.
@@ -11,3 +9,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::*;

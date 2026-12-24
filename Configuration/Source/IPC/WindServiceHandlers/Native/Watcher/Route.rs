@@ -1,12 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Watcher::Route::Fn: Route
 //!
 
-use std::sync::atomic::{AtomicBool, Ordering};
-
-use serde_json::Value;
-
-use crate::dev_log;
-
 /// Dispatches one `watcher:*` command, or `None` when unknown.
 pub fn Fn(
 	Command:&str,
@@ -30,3 +24,9 @@ pub fn Fn(
 		_ => None,
 	}
 }
+
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use serde_json::Value;
+
+use crate::dev_log;

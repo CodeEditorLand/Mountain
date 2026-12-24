@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::MaximumScopeBytes: leaf
 
+/// Maximum encoded size of one scope's whole memento map in bytes (64 MB).
+pub(crate) const Const:usize = 64 * 1024 * 1024;
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,5 +30,3 @@ use tauri::Emitter;
 use tokio::fs;
 use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Maximum encoded size of one scope's whole memento map in bytes (64 MB).
-pub(crate) const Const:usize = 64 * 1024 * 1024;

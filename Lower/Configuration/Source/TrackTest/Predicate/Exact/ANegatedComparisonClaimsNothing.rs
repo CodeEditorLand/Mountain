@@ -1,10 +1,5 @@
 //! # TrackTest::Predicate::Exact::ANegatedComparisonClaimsNothing: Asserts `!=` is `Unsupported` and claims no exact name.
 
-use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
-use crate::Track::Predicate::Enum::Type as Predicate;
-use crate::Track::Predicate::Exact;
-use crate::Track::Predicate::Forms;
-
 /// Asserts `!=` is `Unsupported` and claims no exact name.
 #[test]
 fn Fn() {
@@ -16,3 +11,8 @@ fn Fn() {
 
 	assert!(Exact::Fn::Fn(&Forms::Fn::Fn(&Expression)).is_empty());
 }
+
+use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
+use crate::Track::Predicate::Enum::Type as Predicate;
+use crate::Track::Predicate::Exact;
+use crate::Track::Predicate::Forms;

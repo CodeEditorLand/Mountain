@@ -10,14 +10,6 @@
 //! - Only keys in `Definitions::Fn()` are read; values that fail to parse as
 //!   the declared kind are omitted.
 
-use serde_json::{Map, Value};
-
-use super::{
-	Definitions,
-	Kind,
-	NativeValue,
-};
-
 /// Read every watched definition's value from the OS-native policy store.
 pub fn Fn() -> Value {
 	let Snapshot:Vec<(String, Kind::Enum)> = Definitions::Fn()
@@ -36,3 +28,11 @@ pub fn Fn() -> Value {
 
 	Value::Object(Out)
 }
+
+use serde_json::{Map, Value};
+
+use super::{
+	Definitions,
+	Kind,
+	NativeValue,
+};

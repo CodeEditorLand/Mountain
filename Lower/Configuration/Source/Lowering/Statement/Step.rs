@@ -1,14 +1,5 @@
 //! # Lowering::Statement::Step: lower one instruction.
 
-use proc_macro2::{Ident, Span, TokenStream as Token};
-use quote::quote;
-use crate::Model::Expression::Expression::Enum as Expression;
-use crate::Model::Operation::Instruction::Enum as Instruction;
-use super::super::Contract::Context::Struct as Context;
-use super::super::Type::Named::Fn as Named;
-use super::super::Type::Snake::Fn as Snake;
-use super::Value::Fn as Value_;
-
 /// Lower one instruction.
 pub(crate) fn Fn(
 	Instruction:&Instruction,
@@ -119,3 +110,12 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use proc_macro2::{Ident, Span, TokenStream as Token};
+use quote::quote;
+use crate::Model::Expression::Expression::Enum as Expression;
+use crate::Model::Operation::Instruction::Enum as Instruction;
+use super::super::Contract::Context::Struct as Context;
+use super::super::Type::Named::Fn as Named;
+use super::super::Type::Snake::Fn as Snake;
+use super::Value::Fn as Value_;

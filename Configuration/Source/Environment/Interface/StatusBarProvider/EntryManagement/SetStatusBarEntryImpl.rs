@@ -1,20 +1,5 @@
 //! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::SetStatusBarEntryImpl: fn
 
-use std::sync::Arc;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
-	StatusBar::DTO::Struct,
-};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-use super::SendStaticEntries;
-use super::StaticEntryDTOOf;
-
 /// Inserts or updates a status bar entry and emits `StatusBarSetEntry`.
 ///
 /// # Errors
@@ -67,3 +52,18 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	StatusBar::DTO::Struct,
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
+use super::SendStaticEntries;
+use super::StaticEntryDTOOf;

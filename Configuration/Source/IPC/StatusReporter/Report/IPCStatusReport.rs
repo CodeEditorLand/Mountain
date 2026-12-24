@@ -12,10 +12,6 @@
 //!   or clamped.
 //! - Units and snapshot contents belong to `Reporter::Generate::Report`.
 
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::StatusReporter::Report::{ConnectionStatus, MessageStats};
-
 /// Single-tick basic IPC status report.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -40,3 +36,7 @@ pub struct Struct {
 	/// Seconds since the reporter started.
 	pub uptime_seconds:u64,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::StatusReporter::Report::{ConnectionStatus, MessageStats};

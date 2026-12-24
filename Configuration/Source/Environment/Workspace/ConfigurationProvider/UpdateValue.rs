@@ -70,6 +70,15 @@
 //!   retried before the original error is returned. A notification failure
 //!   after a successful re-merge is still not rolled back.
 
+/// EmitSkyConfigurationChanged.
+pub mod EmitSkyConfigurationChanged;
+
+/// UpdateMemoryConfiguration.
+pub mod UpdateMemoryConfiguration;
+
+/// UpdateConfigurationValue.
+pub mod UpdateConfigurationValue;
+
 use std::{path::PathBuf, sync::Arc};
 
 use Common::{
@@ -91,12 +100,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// EmitSkyConfigurationChanged.
-pub mod EmitSkyConfigurationChanged;
-
-/// UpdateMemoryConfiguration.
-pub mod UpdateMemoryConfiguration;
-
-/// UpdateConfigurationValue.
-pub mod UpdateConfigurationValue;

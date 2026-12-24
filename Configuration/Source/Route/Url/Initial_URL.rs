@@ -1,7 +1,5 @@
 //! # LibraryMountain::Route::Url::Initial_URL: webview URL for a route
 
-use crate::Route::Record::Struct;
-
 /// Builds the webview URL for `Route` using `LandRemoteURL` for `RemoteWeb`.
 ///
 /// When `LandDevURL` (`Dev_URL()`) is non-empty, returns that dev URL directly
@@ -36,3 +34,5 @@ pub fn Fn(
 		Query,
 	)
 }
+
+use crate::Route::Record::Struct;

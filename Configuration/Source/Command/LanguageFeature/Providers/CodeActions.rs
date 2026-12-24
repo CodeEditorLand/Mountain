@@ -17,20 +17,6 @@
 //!   as raw `Value`.
 //! - Does not create or forward a cancellation token.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::Registry::Trait as _,
-};
-use serde_json::Value;
-use tauri::{AppHandle, Wry};
-use url::Url;
-
-use crate::Command::LanguageFeature::Support::{
-	InvokeProvider::InvokeProvider,
-	Validation::ValidateLanguageFeatureRequest,
-};
-use crate::dev_log;
-
 /// Validates the request, parses `uri`, and delegates to the provider's
 /// `ProvideCodeActions` with the raw range-or-selection `position` and
 /// `context` values.
@@ -75,3 +61,17 @@ pub(in crate::Command::LanguageFeature) async fn ProvideCodeActionsImpl(
 	})
 	.await
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::Registry::Trait as _,
+};
+use serde_json::Value;
+use tauri::{AppHandle, Wry};
+use url::Url;
+
+use crate::Command::LanguageFeature::Support::{
+	InvokeProvider::InvokeProvider,
+	Validation::ValidateLanguageFeatureRequest,
+};
+use crate::dev_log;

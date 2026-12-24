@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::State::CachedSettingsValue: leaf
 
+/// One cached parse and the instant it was stored.
+pub(crate) struct Struct {
+	/// When `Parsed` was read.
+	pub(crate) StoredAt:Instant,
+
+	/// Parsed JSON content of the settings file.
+	pub(crate) Parsed:Value,
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -21,11 +30,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-/// One cached parse and the instant it was stored.
-pub(crate) struct Struct {
-	/// When `Parsed` was read.
-	pub(crate) StoredAt:Instant,
-
-	/// Parsed JSON content of the settings file.
-	pub(crate) Parsed:Value,
-}

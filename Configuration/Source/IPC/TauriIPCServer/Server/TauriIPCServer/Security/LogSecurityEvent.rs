@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Appends `event` to the permission manager's audit log.
@@ -7,3 +5,5 @@ impl Struct {
 		self.permission_manager.LogSecurityEvent(event).await;
 	}
 }
+
+use super::*;

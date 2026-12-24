@@ -1,7 +1,5 @@
 //! # TrackTest::Derivation::Findings::ReportsTheFindingsItCanProve: Asserts the named findings, the closed finding-kind set and the unchecked stat atoms.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-
 /// Asserts the named findings, the closed finding-kind set, no shadowing and
 /// the two unchecked stat atoms.
 #[test]
@@ -78,3 +76,5 @@ fn Fn() {
 
 	assert_eq!(Unchecked, vec!["NativeIPC", "CocoonRPC"]);
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;

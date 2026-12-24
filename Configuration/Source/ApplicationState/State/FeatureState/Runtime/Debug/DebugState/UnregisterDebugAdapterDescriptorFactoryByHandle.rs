@@ -1,15 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::UnregisterDebugAdapterDescriptorFactoryByHandle: UnregisterDebugAdapterDescriptorFactoryByHandle
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration;
-
 impl Struct {
 	/// Removes the adapter descriptor factory whose handle matches.
 	pub fn UnregisterDebugAdapterDescriptorFactoryByHandle(
@@ -39,3 +29,13 @@ impl Struct {
 		Removed
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration;

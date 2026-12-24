@@ -1,10 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Types::Mutator: leaf
 
-use std::{collections::HashMap, sync::OnceLock};
-use bbtree::BBTreeMap;
-use serde_json::{Value, json};
-
-use super::MutatorType::Enum as MutatorType;
 /// A single environment variable mutation registered by an extension.
 ///
 /// Carries the variable name, the value to apply, and the mutation strategy.
@@ -19,3 +14,9 @@ pub struct Struct {
 	/// The mutation strategy (Replace, Append, or Prepend).
 	pub Kind:MutatorType,
 }
+
+use std::{collections::HashMap, sync::OnceLock};
+use bbtree::BBTreeMap;
+use serde_json::{Value, json};
+
+use super::MutatorType::Enum as MutatorType;

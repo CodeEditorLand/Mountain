@@ -10,8 +10,6 @@
 //!
 //! - Path defaults to `/` when absent; the domain is not validated further.
 
-use crate::dev_log;
-
 /// Parse a land:// URI to extract domain and path
 ///
 /// # Parameters
@@ -67,3 +65,5 @@ pub fn Fn(uri:&str) -> Result<(String, String), String> {
 
 	Ok((domain, path))
 }
+
+use crate::dev_log;

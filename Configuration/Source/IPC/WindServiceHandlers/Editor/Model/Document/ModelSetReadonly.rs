@@ -18,12 +18,6 @@
 //! - The reply reports the requested flag; `changed` is whether the stored flag
 //!   actually differed.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Sets or clears the read-only flag of an open document.
 ///
 /// # Errors
@@ -61,3 +55,9 @@ pub async fn Fn(
 		"uri": URI,
 	}))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

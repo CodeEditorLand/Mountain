@@ -23,12 +23,6 @@
 //!   `Clear` ignore the removed value.
 //! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;
-use crate::dev_log;
-
 /// Active tree views state containing tree views by ID.
 #[derive(Clone)]
 pub struct Struct {
@@ -45,3 +39,9 @@ pub mod Clear;
 pub mod Count;
 pub mod Contains;
 pub mod SetVisible;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;
+use crate::dev_log;

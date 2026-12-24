@@ -15,8 +15,6 @@
 //!   `memory_usage`/`cpu_usage` with process-wide samples; no per-service
 //!   counter exists yet.
 
-use serde::{Deserialize, Serialize};
-
 /// Performance counters for one discovered service.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -38,3 +36,5 @@ pub struct Struct {
 	/// Unix epoch timestamp in milliseconds of the last update.
 	pub last_updated:u64,
 }
+
+use serde::{Deserialize, Serialize};

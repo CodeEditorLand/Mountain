@@ -14,11 +14,6 @@
 //! - Does not verify the window was actually maximized before unmaximizing.
 //! - An `emit` failure is ignored.
 
-use serde_json::Value;
-use tauri::{AppHandle, Emitter, Manager};
-
-use crate::dev_log;
-
 /// Unmaximizes the `main` window and emits `sky://window/maximize-changed`.
 ///
 /// Always returns `Ok(Value::Null)`.
@@ -39,3 +34,8 @@ pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 		"NativeHost:UnmaximizeWindow",
 	))
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Emitter, Manager};
+
+use crate::dev_log;

@@ -16,13 +16,6 @@
 //!   `Parameters::Text::Fn`).
 //! - Delivery only: the item id is echoed back without renderer confirmation.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Emit `sky://statusbar/set-entry` and echo the item id.
 pub fn Fn(
 	RequestID:u64,
@@ -57,3 +50,10 @@ pub fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

@@ -13,21 +13,6 @@
 //! - Does not run a problem-matcher engine; matcher notifications report the
 //!   start/end markers and `hasErrors` is the process exit code.
 
-use std::process::Stdio;
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	IPC::{DTO::Target, Provider::Trait as _},
-	Output,
-	Output::Manager::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use tokio::io::{AsyncBufReadExt, BufReader};
-
-use crate::dev_log;
-
 /// Spawns `Spec` locally, streams its output and wires lifecycle events.
 pub(super) async fn Fn(
 	RunTime:&crate::RunTime::ApplicationRunTime::Struct,
@@ -371,3 +356,18 @@ pub(super) async fn Fn(
 		"taskId": super::super::Commands::TaskEventID::Fn(TaskID),
 	}))
 }
+
+use std::process::Stdio;
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	IPC::{DTO::Target, Provider::Trait as _},
+	Output,
+	Output::Manager::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use tokio::io::{AsyncBufReadExt, BufReader};
+
+use crate::dev_log;

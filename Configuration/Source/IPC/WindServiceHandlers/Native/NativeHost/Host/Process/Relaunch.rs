@@ -13,11 +13,6 @@
 //! - `_Arguments` is ignored; argv preservation is Tauri's, not this handler's.
 //! - Does not report restart failures.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
-use crate::dev_log;
-
 /// Restarts the process through `AppHandle::restart`; never returns.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
@@ -30,3 +25,8 @@ pub async fn Fn(
 	// which coerces to Result<Value, String>, so no Ok() needed.
 	ApplicationHandle.restart()
 }
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+use crate::dev_log;

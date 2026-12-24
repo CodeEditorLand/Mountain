@@ -9,10 +9,6 @@
 //!
 //! - Test-only leaf.
 
-use serde_json::{Value, json};
-
-use crate::ProcessManagement::InitializationData::Configuration::BuildConfigurationInitData;
-
 /// Empty/missing settings yield empty models rather than missing scopes.
 #[test]
 fn BuildConfigurationInitDataEmptySettingsYieldEmptyModels() {
@@ -42,3 +38,7 @@ fn BuildConfigurationInitDataEmptySettingsYieldEmptyModels() {
 
 	assert_eq!(Data["configurationScopes"], json!([]));
 }
+
+use serde_json::{Value, json};
+
+use crate::ProcessManagement::InitializationData::Configuration::BuildConfigurationInitData;

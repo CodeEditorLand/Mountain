@@ -1,5 +1,3 @@
-use super::*;
-
 impl Enum {
 
 	/// Return the description carried by the variant.
@@ -15,3 +13,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::*;

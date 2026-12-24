@@ -1,5 +1,3 @@
-use super::*;
-
 impl Enum {
 
 	/// Return the fixed severity of this issue tag.
@@ -21,3 +19,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::*;

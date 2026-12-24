@@ -1,5 +1,40 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::ProvideTerminalCompletions: leaf
 
+/// Forwards `$provideTerminalCompletions(providerId, options)` to the
+/// extension host.
+pub(crate) async fn Fn(
+	Environment:&MountainEnvironment,
+
+	ProviderID:String,
+
+	Options:Value,
+) -> Result<Value, Error_Common::Enum> {
+	if !HasTerminalCompletionProvider(Environment, &ProviderID) {
+		return Err(Error_Common::Enum::InvalidArgument {
+			ArgumentName:"TerminalCompletionProvider".into(),
+			Reason:format!(
+				"no terminal completion provider is registered for id '{}'",
+				ProviderID
+			),
+		});
+	}
+
+	let Key = TerminalProviderPhaseKey("completion", &ProviderID);
+
+	MarkTerminalProviderPhase(&Key, "Requested");
+
+	let Reply = SendTerminalProviderRequest(
+		Environment,
+		"$provideTerminalCompletions",
+		json!([ProviderID, Options]),
+	)
+	.await?;
+
+	MarkTerminalProviderPhase(&Key, "Reply");
+
+	Ok(Reply)
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -38,37 +73,3 @@ use super::super::super::Phase::TerminalProviderPhaseKey::Fn as TerminalProvider
 use super::super::super::Phase::MarkTerminalProviderPhase::Fn as MarkTerminalProviderPhase;
 use super::super::Providers::HasTerminalCompletionProvider::Fn as HasTerminalCompletionProvider;
 use super::super::Providers::SendTerminalProviderRequest::Fn as SendTerminalProviderRequest;
-/// Forwards `$provideTerminalCompletions(providerId, options)` to the
-/// extension host.
-pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
-
-	ProviderID:String,
-
-	Options:Value,
-) -> Result<Value, Error_Common::Enum> {
-	if !HasTerminalCompletionProvider(Environment, &ProviderID) {
-		return Err(Error_Common::Enum::InvalidArgument {
-			ArgumentName:"TerminalCompletionProvider".into(),
-			Reason:format!(
-				"no terminal completion provider is registered for id '{}'",
-				ProviderID
-			),
-		});
-	}
-
-	let Key = TerminalProviderPhaseKey("completion", &ProviderID);
-
-	MarkTerminalProviderPhase(&Key, "Requested");
-
-	let Reply = SendTerminalProviderRequest(
-		Environment,
-		"$provideTerminalCompletions",
-		json!([ProviderID, Options]),
-	)
-	.await?;
-
-	MarkTerminalProviderPhase(&Key, "Reply");
-
-	Ok(Reply)
-}

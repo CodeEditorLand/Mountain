@@ -14,19 +14,6 @@
 //! - Does not check that the entry exists.
 //! - Requires `Arc<ApplicationRunTime>` in Tauri state; its absence panics.
 
-use std::sync::Arc;
-
-use Common::{Error::Common as Error_Common, IPC::DTO::Target};
-use tauri::Manager;
-use serde_json::{Value, json};
-
-use super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
-	dev_log,
-};
-
 /// Resolves a dynamic tooltip for `entry_identifier` through Cocoon
 /// reverse-RPC.
 ///
@@ -70,3 +57,16 @@ pub(crate) async fn ProvideTooltipImpl(
 	)
 	.unwrap_or(None))
 }
+
+use std::sync::Arc;
+
+use Common::{Error::Common as Error_Common, IPC::DTO::Target};
+use tauri::Manager;
+use serde_json::{Value, json};
+
+use super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+	dev_log,
+};

@@ -13,12 +13,6 @@
 //!   `Result`.
 //! - Does not clone `run_time`; the closure consumes the `Arc`.
 
-use std::{future::Future, pin::Pin, sync::Arc};
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// A boxed, runnable effect: the type-erased unit of work that the dispatch
 /// logic can execute.
 pub type Type = Box<
@@ -28,3 +22,9 @@ pub type Type = Box<
 			-> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>>
 		+ Send,
 >;
+
+use std::{future::Future, pin::Pin, sync::Arc};
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

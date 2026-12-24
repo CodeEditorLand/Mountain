@@ -1,5 +1,13 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Types::State: leaf
 
+/// Registry state keyed in both directions so unregister-by-handle works.
+#[derive(Default)]
+pub(crate) struct Struct {
+	pub(crate) ByScheme:HashMap<String, Registration>,
+
+	pub(crate) ByHandle:HashMap<u64, String>,
+}
+
 use std::collections::HashMap;
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;
@@ -8,10 +16,3 @@ use crate::dev_log;
 
 use super::Registration::Struct as Registration;
 use super::super::State::Registry::Const as Registry;
-/// Registry state keyed in both directions so unregister-by-handle works.
-#[derive(Default)]
-pub(crate) struct Struct {
-	pub(crate) ByScheme:HashMap<String, Registration>,
-
-	pub(crate) ByHandle:HashMap<u64, String>,
-}

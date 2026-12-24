@@ -12,9 +12,6 @@
 //! - The 60-second interval is hard-coded and not configurable through this
 //!   command.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
 /// Starts periodic IPC status reporting at the fixed 60-second interval.
 ///
 /// # Errors
@@ -27,3 +24,6 @@ pub async fn MountainStartIPCStatusReporting(
 	crate::IPC::StatusReporter::Command::Start::Report::mountain_start_ipc_status_reporting(app_handle, 60)
 		.await
 }
+
+use serde_json::Value;
+use tauri::AppHandle;

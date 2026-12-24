@@ -11,25 +11,6 @@
 //! - The handler forwards inbound `Payload::Request` frames through
 //!   `process_cocoon_request`; `Status` errors become `GenericResponse` errors.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use tauri::AppHandle;
-use tonic::{Request, Status};
-use Vine::Generated::{
-	GenericRequest,
-	GenericResponse,
-	RpcError as RPCError,
-	mountain_service_server::MountainService as _,
-};
-
-use super::super::Struct;
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 impl Struct {
 
 	/// Creates a new service and installs its reverse-RPC request handler on
@@ -85,3 +66,22 @@ impl Struct {
 		Service
 	}
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use tauri::AppHandle;
+use tonic::{Request, Status};
+use Vine::Generated::{
+	GenericRequest,
+	GenericResponse,
+	RpcError as RPCError,
+	mountain_service_server::MountainService as _,
+};
+
+use super::super::Struct;
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

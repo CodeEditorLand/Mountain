@@ -1,12 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::NormalizeURIPath: percent-decode and remap URI paths
 //!
 
-use super::{
-	PercentDecode::Fn as PercentDecode,
-	ResolveStaticApplicationPath::Fn as ResolveStaticApplicationPath,
-	ResolveUserdataPath::Fn as ResolveUserdataPath,
-};
-
 /// Percent-decodes, remaps userdata/static prefixes and normalises Windows
 /// drive paths.
 pub(super) fn Fn(Path:&str) -> String {
@@ -35,3 +29,9 @@ pub(super) fn Fn(Path:&str) -> String {
 		Resolved
 	}
 }
+
+use super::{
+	PercentDecode::Fn as PercentDecode,
+	ResolveStaticApplicationPath::Fn as ResolveStaticApplicationPath,
+	ResolveUserdataPath::Fn as ResolveUserdataPath,
+};

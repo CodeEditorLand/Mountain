@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Creates a storage service over `provider`.
@@ -7,3 +5,5 @@ impl Struct {
 		Self { provider }
 	}
 }
+
+use super::*;

@@ -1,5 +1,30 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::SendCocoonNotification: leaf
 
+/// Sends one reverse notification to Cocoon through the IPC provider.
+pub(crate) async fn Fn(
+	Provider:&Arc<dyn IPC::Provider::Trait>,
+
+	Method:&str,
+
+	Payload:Value,
+) {
+	if let Err(Error) = Provider
+		.SendNotificationToSideCar(
+			"cocoon-main".to_string(),
+			Method.to_string(),
+			Payload,
+		)
+		.await
+	{
+		dev_log!(
+			"terminal",
+			"warn: [TerminalProvider] {} notify failed: {}",
+			Method,
+			Error
+		);
+	}
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,28 +58,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-
-/// Sends one reverse notification to Cocoon through the IPC provider.
-pub(crate) async fn Fn(
-	Provider:&Arc<dyn IPC::Provider::Trait>,
-
-	Method:&str,
-
-	Payload:Value,
-) {
-	if let Err(Error) = Provider
-		.SendNotificationToSideCar(
-			"cocoon-main".to_string(),
-			Method.to_string(),
-			Payload,
-		)
-		.await
-	{
-		dev_log!(
-			"terminal",
-			"warn: [TerminalProvider] {} notify failed: {}",
-			Method,
-			Error
-		);
-	}
-}

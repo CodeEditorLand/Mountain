@@ -12,10 +12,6 @@
 //! - Returns an error when `Params` is not a valid array, when the transport
 //!   has no application handle, or when the delegated handler fails.
 
-use serde_json::Value;
-
-use super::super::Contract::RendererTransport;
-
 /// Central renderer dispatch path shared by `MountainIPCInvoke`, the channel
 /// server and the future `RendererService::Call`.
 ///
@@ -50,3 +46,7 @@ pub async fn Fn(
 	)
 	.await
 }
+
+use serde_json::Value;
+
+use super::super::Contract::RendererTransport;

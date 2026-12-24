@@ -1,17 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Version::Row::Version_Row: Version_Row
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
 /// One row of the gallery `versions` array.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Version:&str,
@@ -59,3 +47,15 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		"version": Version,
 	})
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};

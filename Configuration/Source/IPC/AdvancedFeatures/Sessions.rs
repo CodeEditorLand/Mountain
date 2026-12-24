@@ -16,16 +16,6 @@
 //! External contract: the `#[tauri::command]` function name is the wire method
 //! name.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::AdvancedFeatures::{
-		CollaborationSession::Struct as CollaborationSession,
-		Features::Struct as Features,
-	},
-	dev_log,
-};
-
 /// Return every collaboration session from the managed `Features` state.
 #[tauri::command]
 pub async fn mountain_get_collaboration_sessions(
@@ -41,3 +31,13 @@ pub async fn mountain_get_collaboration_sessions(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::AdvancedFeatures::{
+		CollaborationSession::Struct as CollaborationSession,
+		Features::Struct as Features,
+	},
+	dev_log,
+};

@@ -1,31 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Routing::Route::Fn: Route
 //!
 
-use std::sync::Arc;
-
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::{
-		DTO::{Position, ProviderType},
-		Registry::Trait as _,
-	},
-};
-
-use serde::Serialize;
-
-use serde_json::{Value, json};
-
-use url::Url;
-
-use crate::{
-	Environment::Language::LanguageFeatureProvider::{
-		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
-		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes one language-feature IPC call.
 ///
 /// # Errors
@@ -1398,3 +1373,28 @@ pub async fn Fn(
 		})
 		.await
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::{
+		DTO::{Position, ProviderType},
+		Registry::Trait as _,
+	},
+};
+
+use serde::Serialize;
+
+use serde_json::{Value, json};
+
+use url::Url;
+
+use crate::{
+	Environment::Language::LanguageFeatureProvider::{
+		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
+		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

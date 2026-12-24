@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::PowerSaveBlocker::On_Battery::Fn: On_Battery
 //!
 
-use std::sync::{Mutex, OnceLock};
-
-use serde_json::{Value, json};
-
 /// `nativeHost:isOnBatteryPower`: on macOS the answer is `pmset -g batt`
 /// naming `Battery Power`; elsewhere `false`.
 pub fn Fn() -> Result<Value, String> {
@@ -30,3 +26,7 @@ pub fn Fn() -> Result<Value, String> {
 		Ok(json!(false))
 	}
 }
+
+use std::sync::{Mutex, OnceLock};
+
+use serde_json::{Value, json};

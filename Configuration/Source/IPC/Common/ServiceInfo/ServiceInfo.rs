@@ -22,18 +22,6 @@
 //! - `IsHealthy` checks only state, heartbeat age and error rate; it does not
 //!   probe the endpoint or dependencies.
 
-use std::time::{Duration, Instant};
-
-
-use serde::Serialize;
-
-
-use crate::IPC::Common::ServiceInfo::{
-	ServiceEndpoint,
-	ServicePerformance,
-	ServiceState,
-};
-
 
 pub mod New;
 
@@ -78,3 +66,15 @@ pub struct Struct {
 	/// Optional network endpoint.
 	pub Endpoint:Option<ServiceEndpoint::Struct>,
 }
+
+use std::time::{Duration, Instant};
+
+
+use serde::Serialize;
+
+
+use crate::IPC::Common::ServiceInfo::{
+	ServiceEndpoint,
+	ServicePerformance,
+	ServiceState,
+};

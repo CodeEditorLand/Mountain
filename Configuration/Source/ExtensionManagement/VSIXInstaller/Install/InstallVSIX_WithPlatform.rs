@@ -1,34 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Install::InstallVSIX_WithPlatform: InstallVSIX_WithPlatform
 
-use std::{
-	fs::{self, File},
-	io::{self, Read},
-	path::{Path, PathBuf},
-	sync::atomic::{AtomicU64, Ordering},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::Value;
-use sha2::{Digest as _, Sha256};
-use zip::ZipArchive;
-use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
-
-use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	dev_log,
-};
-
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::ExtractPayload;
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Normalise_Platform;
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Platform_From_VSIX_Name;
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Sibling_Name;
-use crate::ExtensionManagement::VSIXInstaller::Archive::Read::ReadManifestFacts;
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallOutcome;
-use crate::ExtensionManagement::VSIXInstaller::Install::BuildDescription;
-use crate::ExtensionManagement::VSIXInstaller::Install::CreateParent;
-use crate::ExtensionManagement::VSIXInstaller::Install::HealExecutableBits;
-
 /// Open `VSIXPath` and install its payload under `InstallRoot` for one target
 /// platform. See `InstallVSIX`; a concrete platform selects the
 /// `<publisher>.<name>-<version>-<platform>` directory and is stamped on the
@@ -216,3 +187,32 @@ pub fn Fn(
 		Version:Facts.Version,
 	})
 }
+
+use std::{
+	fs::{self, File},
+	io::{self, Read},
+	path::{Path, PathBuf},
+	sync::atomic::{AtomicU64, Ordering},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::Value;
+use sha2::{Digest as _, Sha256};
+use zip::ZipArchive;
+use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
+
+use crate::{
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	dev_log,
+};
+
+use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::ExtractPayload;
+use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Normalise_Platform;
+use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Platform_From_VSIX_Name;
+use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Sibling_Name;
+use crate::ExtensionManagement::VSIXInstaller::Archive::Read::ReadManifestFacts;
+use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
+use crate::ExtensionManagement::VSIXInstaller::Contract::InstallOutcome;
+use crate::ExtensionManagement::VSIXInstaller::Install::BuildDescription;
+use crate::ExtensionManagement::VSIXInstaller::Install::CreateParent;
+use crate::ExtensionManagement::VSIXInstaller::Install::HealExecutableBits;

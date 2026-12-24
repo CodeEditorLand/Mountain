@@ -1,27 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled::Dispatch::Fn: return workbench-shaped installed extensions
 //!
 
-use std::{
-	sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	},
-	time::Duration,
-};
-
-use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
-use serde_json::{Value, json};
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	VSCode::base::common::uri::URI::revive::Fn as NormalizeURI,
-	dev_log,
-};
-
-use super::super::Cache::CacheIndex;
-use super::super::Contract::{ExtensionTypeSystem, ExtensionTypeUser, ScanWaitCapMilliseconds};
-use super::super::Size::Directory_Size;
-use super::super::State::{InstalledCache, ScanGeneration};
 /// Returns scanned extensions as `ILocalExtension[]`, optionally filtered by
 /// type.
 ///
@@ -383,3 +362,25 @@ pub async fn Fn(
 
 	Ok(Response)
 }
+
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicU64, Ordering},
+	},
+	time::Duration,
+};
+
+use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
+use serde_json::{Value, json};
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	VSCode::base::common::uri::URI::revive::Fn as NormalizeURI,
+	dev_log,
+};
+
+use super::super::Cache::CacheIndex;
+use super::super::Contract::{ExtensionTypeSystem, ExtensionTypeUser, ScanWaitCapMilliseconds};
+use super::super::Size::Directory_Size;
+use super::super::State::{InstalledCache, ScanGeneration};

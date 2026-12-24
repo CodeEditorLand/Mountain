@@ -1,5 +1,16 @@
 //! # LibraryMountain::Test::OpenTextDocument::Tile::Relay_Acks_Null_For_Empty_Or_Missing_Uri: Relay_Acks_Null_For_Empty_Or_Missing_Uri
 
+#[test]
+fn Fn() {
+	assert_eq!(Relay(r#"[""]"#).expect("empty uri"), "null");
+
+	assert_eq!(Relay(r#"[]"#).expect("empty array"), "null");
+
+	assert_eq!(Relay(r#"[42]"#).expect("non-string"), "null");
+
+	assert_eq!(Relay(r#"{}"#).expect("empty object"), "null");
+}
+
 use crate::Support::Instruction::Fn as Instruction;
 
 use LibraryMountain::{
@@ -15,14 +26,3 @@ use LibraryMountain::{
 		Struct as Tile,
 	},
 };
-
-#[test]
-fn Fn() {
-	assert_eq!(Relay(r#"[""]"#).expect("empty uri"), "null");
-
-	assert_eq!(Relay(r#"[]"#).expect("empty array"), "null");
-
-	assert_eq!(Relay(r#"[42]"#).expect("non-string"), "null");
-
-	assert_eq!(Relay(r#"{}"#).expect("empty object"), "null");
-}

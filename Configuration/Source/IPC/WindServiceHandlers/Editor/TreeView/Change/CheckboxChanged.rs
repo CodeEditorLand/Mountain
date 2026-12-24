@@ -1,13 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Change::CheckboxChanged: tree checkbox mirror
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::AppHandle;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Mirrors workbench checkbox toggles into `ActiveTreeViews` and forwards
 /// `$treeView:checkboxChanged` to Cocoon.
 ///
@@ -96,3 +89,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

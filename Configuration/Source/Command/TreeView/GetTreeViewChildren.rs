@@ -22,23 +22,6 @@
 //!   reshape or validate it.
 //! - An unknown `ViewID` is not rejected here; the provider decides.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	TreeView,
-	TreeView::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, State, Wry, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 #[command]
 /// Fetches the children of one tree node, or of the root when `ElementHandle`
 /// is `None`.
@@ -85,3 +68,20 @@ pub async fn GetTreeViewChildren(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	TreeView,
+	TreeView::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, State, Wry, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Environment::MountainEnvironment::MountainEnvironment,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

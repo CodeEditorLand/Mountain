@@ -16,22 +16,6 @@
 //! - Fires the family cancel verb only for `Target::Enum::Search` and
 //!   `Target::Enum::Git`; `Unbound` only logs.
 
-use std::sync::{
-	Arc,
-	atomic::Ordering,
-};
-
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-
-use super::State::Target;
-
-use crate::{
-	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Envelope side: stop the in-flight handler named by `ID`, if there is one.
 ///
 /// Returns `true` when a request was in flight for this id (whether or not it
@@ -152,3 +136,19 @@ pub async fn Fn(
 
 	true
 }
+
+use std::sync::{
+	Arc,
+	atomic::Ordering,
+};
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+
+use super::State::Target;
+
+use crate::{
+	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

@@ -23,15 +23,6 @@
 //!   does not resolve symlinks beyond best-effort canonicalisation, and its
 //!   rows live in `Common::Probe`.
 
-use std::path::{Path, PathBuf};
-
-use Common::Error::Common as Error_Common;
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-
 /// Fn.
 pub mod Fn;
 
@@ -43,3 +34,12 @@ pub mod ContainsLandEditorSegment;
 
 /// ContainsPathSegments.
 pub mod ContainsPathSegments;
+
+use std::path::{Path, PathBuf};
+
+use Common::Error::Common as Error_Common;
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

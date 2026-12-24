@@ -28,16 +28,6 @@
 //! - Rows gated by `#[Rail::when("Capability/Window")]` are compiled only when
 //!   that capability is on.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Native::NativeHost,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes nativeHost commands. Returns `Some(result)` for handled commands,
 /// `None` otherwise.
 #[Rail::gated]
@@ -649,3 +639,13 @@ pub(crate) async fn route(
 		Fallback: None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Native::NativeHost,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

@@ -1,4 +1,25 @@
 
+
+
+/// Snapshot of connection pool counters.
+#[derive(Debug, Clone, Default)]
+pub struct Struct {
+	/// Number of handles currently in the active map.
+	pub total_connections:usize,
+
+	/// Number of active handles reporting healthy.
+	pub healthy_connections:usize,
+
+	/// Configured pool capacity.
+	pub max_connections:usize,
+
+	/// Semaphore permits currently available.
+	pub available_permits:usize,
+
+	/// Configured acquire timeout.
+	pub connection_timeout:Duration,
+}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -36,24 +57,3 @@ use tokio::{
 use crate::dev_log;
 
 use crate::IPC::TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats;
-
-
-
-/// Snapshot of connection pool counters.
-#[derive(Debug, Clone, Default)]
-pub struct Struct {
-	/// Number of handles currently in the active map.
-	pub total_connections:usize,
-
-	/// Number of active handles reporting healthy.
-	pub healthy_connections:usize,
-
-	/// Configured pool capacity.
-	pub max_connections:usize,
-
-	/// Semaphore permits currently available.
-	pub available_permits:usize,
-
-	/// Configured acquire timeout.
-	pub connection_timeout:Duration,
-}

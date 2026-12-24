@@ -1,5 +1,3 @@
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-
 
 /// Extracts an int from a header element.
 pub(in crate::IPC::ChannelServer::Protocol) fn Fn(Header:&Value, Index:usize) -> Result<i64, String> {
@@ -15,3 +13,5 @@ pub(in crate::IPC::ChannelServer::Protocol) fn Fn(Header:&Value, Index:usize) ->
 		_ => Err("protocol: header must be an array".to_string()),
 	}
 }
+
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;

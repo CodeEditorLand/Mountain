@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::GetValue: GetValue
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::dev_log;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Support::MaxConfigurationDepth::Const as MaxConfigurationDepth;
-
 impl Struct {
 	/// Gets a specific value from the configuration using a dot-separated path.
 	/// If the section is `None`, returns the entire configuration object.
@@ -37,3 +30,10 @@ impl Struct {
 		}
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::dev_log;
+use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct;
+use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Support::MaxConfigurationDepth::Const as MaxConfigurationDepth;

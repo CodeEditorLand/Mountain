@@ -1,22 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Version::Shape::Detail_Extension: Detail_Extension
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
-use crate::ExtensionManagement::Gallery::Version::Row::Detail_Versions;
-use crate::ExtensionManagement::Gallery::Version::Shape::Extension_Shape;
-
 /// One detail entry mapped to the same shape; the primary version carries the
 /// platform-selected download.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
@@ -51,3 +34,20 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Some(Extension_Shape::Fn(Namespace, Name, Meta, Versions))
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Options::Query_Options;
+use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
+use crate::ExtensionManagement::Gallery::Version::Row::Detail_Versions;
+use crate::ExtensionManagement::Gallery::Version::Shape::Extension_Shape;

@@ -13,13 +13,6 @@
 //!
 //! - Wind/Sky owns the actual context-key service; Mountain only logs.
 
-use std::{future::Future, pin::Pin, sync::Arc};
-
-use serde_json::Value;
-use tauri::{AppHandle, WebviewWindow, Wry};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Native no-op for VS Code's built-in `setContext` command.
 ///
 /// Extensions call `vscode.commands.executeCommand('setContext', key, value)`
@@ -50,3 +43,10 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Command:Bootstrap"))
 	})
 }
+
+use std::{future::Future, pin::Pin, sync::Arc};
+
+use serde_json::Value;
+use tauri::{AppHandle, WebviewWindow, Wry};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

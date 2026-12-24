@@ -1,23 +1,5 @@
 //! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::ResolveLanguage: fn
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-	sync::OnceLock,
-};
-use Common::{
-	Environment::Values::DTO::LogLevel::Enum as LogLevel,
-	Environment::Values::DTO::UiKind::Enum as UiKind,
-	Error::Common as Error_Common,
-};
-use async_trait::async_trait;
-use serde_json::Value;
-use tauri::Manager;
-use url::Url;
-use super::super::super::{MountainEnvironment, SubscriptionProvider};
-use crate::Environment::Terminal;
-use super::super::NormalizeLanguage;
-
 /// Resolves the UI language: an explicit configured `locale` wins, then
 /// `VSCODE_NLS_CONFIG` (`resolvedLanguage`, `userLocale`, `locale`), then
 /// `VSLANG`, `LC_ALL` and `LANG`; every candidate is normalized through
@@ -51,3 +33,21 @@ pub fn Fn(Configured:Option<&str>) -> String {
 
 	"en".to_string()
 }
+
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+	sync::OnceLock,
+};
+use Common::{
+	Environment::Values::DTO::LogLevel::Enum as LogLevel,
+	Environment::Values::DTO::UiKind::Enum as UiKind,
+	Error::Common as Error_Common,
+};
+use async_trait::async_trait;
+use serde_json::Value;
+use tauri::Manager;
+use url::Url;
+use super::super::super::{MountainEnvironment, SubscriptionProvider};
+use crate::Environment::Terminal;
+use super::super::NormalizeLanguage;

@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::Finish: Finish
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use bbtree::BBTreeMap;
-use serde_json::Value;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct;
-
 impl Struct {
 	/// Marks an execution as ended while keeping its state readable.
 	pub fn Finish(&self, id:u64, exit_code:Option<i64>) {
@@ -66,3 +58,11 @@ impl Struct {
 		self.PruneEndedExecutions();
 	}
 }
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use bbtree::BBTreeMap;
+use serde_json::Value;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct;

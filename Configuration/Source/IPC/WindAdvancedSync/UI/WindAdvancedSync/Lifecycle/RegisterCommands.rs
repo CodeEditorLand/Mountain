@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Logs the registration call; registers no commands.
@@ -11,3 +9,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

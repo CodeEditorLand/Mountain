@@ -20,12 +20,6 @@
 //! - Does not validate the query or the reply; the sidecar JSON value is
 //!   returned as-is.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-
 /// Provides workspace symbols for the query through the first registered
 /// `WorkspaceSymbol` provider.
 ///
@@ -84,3 +78,9 @@ pub(crate) async fn Fn(
 		None => Ok(None),
 	}
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};

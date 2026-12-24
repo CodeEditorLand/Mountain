@@ -52,13 +52,6 @@
 //! - Provider handles are the numeric handles the extHost sends; the registry
 //!   does not verify that a handle is still alive on the extHost side.
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use bbtree::BBTreeMap;
-use serde_json::Value;
-use crate::dev_log;
-
 /// Registry of in-flight task executions.
 #[derive(Clone)]
 pub struct Struct {
@@ -99,3 +92,10 @@ pub mod HasProviders;
 pub mod ProviderHandleForType;
 pub mod RememberTaskSignature;
 pub mod TaskIDForSignature;
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use bbtree::BBTreeMap;
+use serde_json::Value;
+use crate::dev_log;

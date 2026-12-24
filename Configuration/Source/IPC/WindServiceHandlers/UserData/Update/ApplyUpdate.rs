@@ -28,10 +28,6 @@
 //! Because: the opener is detached so the handler can answer `{ applied: true
 //! }` before the app is replaced.
 
-use serde_json::{Value, json};
-
-use super::Shared::Installer::Open_Installer::Fn as Open_Installer;
-
 /// Verifies and opens the selected cached installer.
 ///
 /// # Errors
@@ -47,3 +43,7 @@ pub async fn Fn() -> Result<Value, String> {
 		"packagePath": Installer.to_string_lossy(),
 	}))
 }
+
+use serde_json::{Value, json};
+
+use super::Shared::Installer::Open_Installer::Fn as Open_Installer;

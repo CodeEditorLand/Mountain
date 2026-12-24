@@ -53,24 +53,6 @@
 //!   `SpawnRestartHandler`'s re-check, but a launch already in progress can
 //!   still complete; the settle reap covers that window.
 
-use std::{sync::Arc, time::Duration};
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::Provider::Trait as _,
-};
-
-use crate::{
-	ProcessManagement::CocoonManagement::{
-		Lifecycle::{HardKillCocoon, PollCocoonExit, SuppressRestart},
-		State::{GetCocoonPID, Last_Exit},
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 mod EmitExtHostPhase;
 
 mod ExitPollMilliseconds;
@@ -254,3 +236,21 @@ impl ApplicationRunTime {
 		}
 	}
 }
+
+use std::{sync::Arc, time::Duration};
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::Provider::Trait as _,
+};
+
+use crate::{
+	ProcessManagement::CocoonManagement::{
+		Lifecycle::{HardKillCocoon, PollCocoonExit, SuppressRestart},
+		State::{GetCocoonPID, Last_Exit},
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

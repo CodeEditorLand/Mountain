@@ -1,7 +1,5 @@
 //! # TrackTest::Protocol::Wire::InventoriesTheStaticValuesOfAFile: Asserts the literal inventory finds 37 registration wires and every row has an owner and line.
 
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-
 /// Asserts the literal inventory finds 37 registration wires and every row has
 /// an owner and line.
 #[test]
@@ -34,3 +32,5 @@ fn Fn() {
 
 	assert!(Rows.iter().all(|Each| !Each.Owner.is_empty() && Each.Line > 0));
 }
+
+use crate::TrackTest::Support::Model::Root::Fn as Root;

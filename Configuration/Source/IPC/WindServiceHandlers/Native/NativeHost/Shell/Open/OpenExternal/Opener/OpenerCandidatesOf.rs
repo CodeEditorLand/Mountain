@@ -1,14 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Opener::OpenerCandidatesOf: opener candidates for a scheme
 //!
 
-use super::super::Contract::{OpenerCandidate};
-use super::super::Uri::{ExtensionIDOf, SchemesOf};
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Lists the external-URI-opener candidates for `Scheme` from the unified
 /// `MainThread.Services.UriOpeners` registry, then adds a legacy
 /// `Feature.ExternalURIOpeners` row for the scheme not already listed.
@@ -110,3 +102,11 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 	Candidates
 }
+
+use super::super::Contract::{OpenerCandidate};
+use super::super::Uri::{ExtensionIDOf, SchemesOf};
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

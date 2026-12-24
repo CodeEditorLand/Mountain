@@ -1,5 +1,12 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Api::Download::Sha256_Hex: Sha256_Hex
 
+/// Lowercase hexadecimal SHA-256 of a byte slice.
+pub(in crate::ExtensionManagement::Gallery) fn Fn(Bytes:&[u8]) -> String {
+	use sha2::{Digest as _, Sha256};
+
+	hex::encode(Sha256::digest(Bytes))
+}
+
 use std::{
 	cmp::Ordering,
 	path::PathBuf,
@@ -11,10 +18,3 @@ use std::{
 };
 
 use serde_json::{Map, Value, json};
-
-/// Lowercase hexadecimal SHA-256 of a byte slice.
-pub(in crate::ExtensionManagement::Gallery) fn Fn(Bytes:&[u8]) -> String {
-	use sha2::{Digest as _, Sha256};
-
-	hex::encode(Sha256::digest(Bytes))
-}

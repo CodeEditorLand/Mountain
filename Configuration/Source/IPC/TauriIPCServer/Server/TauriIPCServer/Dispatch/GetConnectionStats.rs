@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Returns statistics from a freshly constructed `ConnectionPool`.
@@ -13,3 +11,5 @@ impl Struct {
 		Ok(pool.GetStats().await)
 	}
 }
+
+use super::*;

@@ -16,8 +16,6 @@
 //! - Does not scan workspaces, executables or configuration for extension tips.
 //! - Arguments are ignored.
 
-use serde_json::{Value, json};
-
 /// Dispatches one `extensionTipsService:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
@@ -39,7 +37,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	#[test]
 	fn ExtensionTipsService_Reports_No_Tips() {
@@ -60,4 +57,8 @@ mod Test {
 
 		assert!(Route("extensionTipsService:unknown", &[]).is_none());
 	}
+
+	use super::*;
 }
+
+use serde_json::{Value, json};

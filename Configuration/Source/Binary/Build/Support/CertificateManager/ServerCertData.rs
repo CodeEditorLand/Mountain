@@ -9,13 +9,6 @@
 //!
 //! - In-memory only; the private key PEM is never logged.
 
-use std::sync::Arc;
-
-use chrono::{DateTime, Utc};
-use rustls::ServerConfig;
-
-use crate::Binary::Build::Support::CertificateManager::CertificateInfo::Struct as CertificateInfo;
-
 /// Server certificate data including PEM formats and rustls configuration
 #[derive(Clone)]
 pub(crate) struct Struct {
@@ -34,3 +27,10 @@ pub(crate) struct Struct {
 	/// Validity end time
 	pub(crate) valid_until:DateTime<Utc>,
 }
+
+use std::sync::Arc;
+
+use chrono::{DateTime, Utc};
+use rustls::ServerConfig;
+
+use crate::Binary::Build::Support::CertificateManager::CertificateInfo::Struct as CertificateInfo;

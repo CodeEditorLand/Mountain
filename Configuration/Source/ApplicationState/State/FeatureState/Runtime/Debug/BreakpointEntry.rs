@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry: BreakpointEntry
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use crate::dev_log;
-
 /// A single breakpoint stored in Mountain's debug state. Mirrors the
 /// shape VS Code's `debug:addBreakpoints` IPC argument carries.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -40,3 +32,11 @@ pub struct Struct {
 	#[serde(skip)]
 	pub raw:serde_json::Value,
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use crate::dev_log;

@@ -15,16 +15,6 @@
 //!   happen to share the same source string.
 //! - Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, Wry, command};
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct as Runtime,
-	dev_log,
-};
-
 #[command]
 /// Removes the dynamic keybindings tagged with an extension id.
 ///
@@ -51,3 +41,13 @@ pub async fn UnregisterExtensionKeybindings(
 		.RemoveKeybindingsBySource(&ExtensionIdentifier), "success": true }),
 	)
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, Wry, command};
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct as Runtime,
+	dev_log,
+};

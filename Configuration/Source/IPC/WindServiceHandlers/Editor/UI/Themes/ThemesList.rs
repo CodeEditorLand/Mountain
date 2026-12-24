@@ -15,12 +15,6 @@
 //! - Ignores the run time (`_runtime`); no configuration or disk access.
 //! - Entries carry no `type` or `semanticHighlighting` fields.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns the built-in theme entries.
 ///
 /// # Errors
@@ -36,3 +30,9 @@ pub async fn Fn(_runtime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		json!({ "id": "High Contrast Light", "kind": "highContrastLight", "label": "High Contrast Light" }),
 	]))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

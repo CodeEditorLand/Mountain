@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkSpaceDelta::PersistRecentlyOpened: PersistRecentlyOpened
 
-use Common::IPC::SkyEvent;
-use serde_json::Value;
-use serde_json::json;
-use Vine::Client;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-use crate::IPC::SkyEmit::LogSkyEmit;
-use crate::dev_log;
-
 /// Append every folder in `Added` to
 /// `~/.fiddee/workspaces/RecentlyOpened.json`, deduping by URI and capping at
 /// 50 entries (the VS Code default). Swallows every error - a failed write
@@ -81,3 +73,11 @@ pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
 		Err(_) => {},
 	}
 }
+
+use Common::IPC::SkyEvent;
+use serde_json::Value;
+use serde_json::json;
+use Vine::Client;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+use crate::IPC::SkyEmit::LogSkyEmit;
+use crate::dev_log;

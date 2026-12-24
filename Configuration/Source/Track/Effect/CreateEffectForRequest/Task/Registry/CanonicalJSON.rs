@@ -10,8 +10,6 @@
 //! - Best-effort serialization: unencodable values fall back to an empty
 //!   string.
 
-use serde_json::Value;
-
 /// Serializes a JSON value with object keys sorted so equal task DTOs always
 /// produce the same signature.
 pub(super) fn Fn(Value:&Value) -> String {
@@ -47,3 +45,5 @@ pub(super) fn Fn(Value:&Value) -> String {
 		_ => serde_json::to_string(Value).unwrap_or_default(),
 	}
 }
+
+use serde_json::Value;

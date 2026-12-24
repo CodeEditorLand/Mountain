@@ -1,21 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Debug::route::Fn: route
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use Common::Debug::Trait as _;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::{
-	Wire::CocoonPayload,
-	Wire::JSONValueHelpers::{ ArgStringOr::Fn as ArgStringOr, ArgVal::Fn as ArgVal },
-},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes debug commands, returning `Some(result)` for handled commands and
 /// `None` otherwise.
 pub(crate) async fn Fn(
@@ -516,3 +501,18 @@ pub(crate) async fn Fn(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use Common::Debug::Trait as _;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::{
+	Wire::CocoonPayload,
+	Wire::JSONValueHelpers::{ ArgStringOr::Fn as ArgStringOr, ArgVal::Fn as ArgVal },
+},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

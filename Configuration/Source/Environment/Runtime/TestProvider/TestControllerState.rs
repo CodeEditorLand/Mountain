@@ -11,8 +11,6 @@
 //! - Nothing at this level: plain serializable data; it validates no
 //!   identifiers and no test-type tags.
 
-use serde::{Deserialize, Serialize};
-
 /// Registration record for a single test controller.
 ///
 /// Stores the extension-provided identifier, user-facing label, owning
@@ -35,3 +33,5 @@ pub struct Struct {
 	/// `"integration"`).
 	pub SupportedTestTypes:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};

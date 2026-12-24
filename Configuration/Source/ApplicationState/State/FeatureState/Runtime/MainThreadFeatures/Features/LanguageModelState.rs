@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState: LanguageModelState
 
-use std::collections::BTreeMap;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use parking_lot::Mutex;
-use serde_json::Value;
-use serde_json::json;
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
-
 /// Language-model and tool registries.
 pub struct Struct {
 	/// Vendor -> provider registration.
@@ -60,3 +52,11 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
+use std::collections::BTreeMap;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use parking_lot::Mutex;
+use serde_json::Value;
+use serde_json::json;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;

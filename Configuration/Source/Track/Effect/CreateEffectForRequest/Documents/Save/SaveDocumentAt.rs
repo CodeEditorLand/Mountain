@@ -9,16 +9,6 @@
 //!
 //! - Does not resolve or create target documents; the provider owns saving.
 
-use std::sync::Arc;
-
-use Common::{
-	Document,
-	Document::Provider::Trait as _,
-	Environment::Requires::Trait as _,
-};
-use serde_json::{Value, json};
-use url::Url;
-
 /// Saves the document at `URI` through the document provider.
 pub(in super::super) async fn Fn(
 	run_time:&std::sync::Arc<
@@ -36,3 +26,13 @@ pub(in super::super) async fn Fn(
 		.map(|success| json!(success))
 		|> Text)
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Document,
+	Document::Provider::Trait as _,
+	Environment::Requires::Trait as _,
+};
+use serde_json::{Value, json};
+use url::Url;

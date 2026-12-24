@@ -9,8 +9,6 @@
 //!
 //! - Test-only leaf.
 
-use crate::ProcessManagement::InitializationData::Configuration::OverrideIdentifiers;
-
 /// The override-key recognizer mirrors vanilla
 /// `OVERRIDE_PROPERTY_REGEX` + `overrideIdentifiersFromKey`.
 #[test]
@@ -33,3 +31,5 @@ fn OverrideIdentifiersMatchesVanillaPattern() {
 
 	assert_eq!(OverrideIdentifiers::Fn(""), None);
 }
+
+use crate::ProcessManagement::InitializationData::Configuration::OverrideIdentifiers;

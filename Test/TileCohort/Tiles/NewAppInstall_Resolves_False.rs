@@ -1,27 +1,5 @@
 //! # LibraryMountain::Test::TileCohort::Tiles::NewAppInstall_Resolves_False: NewAppInstall_Resolves_False
 
-use serde_json::{Value, json};
-use LibraryMountain::{
-	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
-	Generated::Index::Contract::Surface,
-	VSCodeAPI::{
-		commands::{executeCommand as Command_Tile, getCommands as GetCommands_Tile},
-		env::isNewAppInstall as NewInstall_Tile,
-		window::{
-			showErrorMessage as Error_Tile,
-			showInformationMessage as Info_Tile,
-			showWarningMessage as Warning_Tile,
-		},
-		workspace::{
-			applyEdit as ApplyEdit_Tile,
-			getConfiguration as Config_Tile,
-			saveAll as SaveAll_Tile,
-		},
-	},
-};
-use crate::OverrideSurfaces;
-use crate::Support::Parsed::Fn as Parsed;
-
 #[test]
 fn Fn() {
 	assert_eq!(NewInstall_Tile::Effect::Resolve::Fn("[]").expect("empty args"), "false");
@@ -81,3 +59,25 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use serde_json::{Value, json};
+use LibraryMountain::{
+	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
+	Generated::Index::Contract::Surface,
+	VSCodeAPI::{
+		commands::{executeCommand as Command_Tile, getCommands as GetCommands_Tile},
+		env::isNewAppInstall as NewInstall_Tile,
+		window::{
+			showErrorMessage as Error_Tile,
+			showInformationMessage as Info_Tile,
+			showWarningMessage as Warning_Tile,
+		},
+		workspace::{
+			applyEdit as ApplyEdit_Tile,
+			getConfiguration as Config_Tile,
+			saveAll as SaveAll_Tile,
+		},
+	},
+};
+use crate::OverrideSurfaces;
+use crate::Support::Parsed::Fn as Parsed;

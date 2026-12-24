@@ -1,14 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Attempt::RecordAttempt: record open attempt
 //!
 
-use super::super::Contract::{OpenerCandidate, OpenerEvaluation};
-use super::super::Uri::{NowMillis};
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Records the latest open attempt for `URI` in `Services.UriOpenAttempts`.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
 	RunTime:&Arc<ApplicationRunTime>,
@@ -70,3 +62,11 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		}),
 	);
 }
+
+use super::super::Contract::{OpenerCandidate, OpenerEvaluation};
+use super::super::Uri::{NowMillis};
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

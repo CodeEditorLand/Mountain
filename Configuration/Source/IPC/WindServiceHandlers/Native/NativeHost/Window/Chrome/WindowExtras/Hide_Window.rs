@@ -1,6 +1,16 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Hide_Window::Fn: Hide_Window
 //!
 
+/// `nativeHost:hideWindow`: hides the main window and returns `null`; no-op
+/// when no `main` window exists.
+pub fn Fn(ApplicationHandle:&AppHandle) -> Result<Value, String> {
+	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
+		let _ = Window.hide();
+	}
+
+	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:WindowExtras"))
+}
+
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -11,13 +21,3 @@ use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 };
-
-/// `nativeHost:hideWindow`: hides the main window and returns `null`; no-op
-/// when no `main` window exists.
-pub fn Fn(ApplicationHandle:&AppHandle) -> Result<Value, String> {
-	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
-		let _ = Window.hide();
-	}
-
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:WindowExtras"))
-}

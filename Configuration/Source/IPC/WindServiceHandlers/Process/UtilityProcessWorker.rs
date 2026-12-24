@@ -16,8 +16,6 @@
 //! - Does not spawn a child utility process; there is no worker registry.
 //! - Arguments are ignored.
 
-use serde_json::{Value, json};
-
 /// Dispatches one `utilityProcessWorker:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
@@ -41,7 +39,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	#[test]
 	fn UtilityProcessWorker_Acks() {
@@ -60,4 +57,8 @@ mod Test {
 
 		assert!(Route("utilityProcessWorker:unknown", &[]).is_none());
 	}
+
+	use super::*;
 }
+
+use serde_json::{Value, json};

@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SearchInvocationTimeoutMilliseconds: leaf
 
+/// Per-invocation timeout for one reverse-bridged search provider request.
+pub(crate) const Const:u64 = 30_000;
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -36,5 +39,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Per-invocation timeout for one reverse-bridged search provider request.
-pub(crate) const Const:u64 = 30_000;

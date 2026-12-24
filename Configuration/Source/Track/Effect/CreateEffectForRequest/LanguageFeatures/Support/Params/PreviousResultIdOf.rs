@@ -10,8 +10,6 @@
 //!
 //! - Accepts numeric ids as their decimal string; empty strings are ignored.
 
-use serde_json::Value;
-
 /// Reads an optional semantic-token previous result id as a string from either
 /// the positional MainThread array or a named object.
 pub fn Fn(Parameters:&Value, Index:usize) -> Option<String> {
@@ -53,3 +51,5 @@ pub fn Fn(Parameters:&Value, Index:usize) -> Option<String> {
 
 	TextOf(&Raw)
 }
+
+use serde_json::Value;

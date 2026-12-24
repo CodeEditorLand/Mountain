@@ -1,5 +1,25 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::LanguageLayerFor: leaf
 
+/// Merges every `[<a>][<b>]` override block in `Layer` that names `Identifier`
+/// into one settings map (multi-identifier blocks first, the single
+/// `[<Identifier>]` block last). Used by `GetConfigurationValue` to overlay
+/// language values on the effective base.
+pub(crate) fn Fn(
+	Layer:&Value,
+
+	Identifier:&str,
+) -> Map<String, Value> {
+	let mut Merged = Map::new();
+
+	for (_, Block) in MatchingLanguageBlocks(Layer, Identifier) {
+		if let Some(BlockObject) = Block.as_object() {
+			MergeSettingsTrees(&mut Merged, BlockObject);
+		}
+	}
+
+	Merged
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -24,22 +44,3 @@ use crate::{
 
 use super::MatchingLanguageBlocks::Fn as MatchingLanguageBlocks;
 use super::super::Merge::MergeSettingsTrees::Fn as MergeSettingsTrees;
-/// Merges every `[<a>][<b>]` override block in `Layer` that names `Identifier`
-/// into one settings map (multi-identifier blocks first, the single
-/// `[<Identifier>]` block last). Used by `GetConfigurationValue` to overlay
-/// language values on the effective base.
-pub(crate) fn Fn(
-	Layer:&Value,
-
-	Identifier:&str,
-) -> Map<String, Value> {
-	let mut Merged = Map::new();
-
-	for (_, Block) in MatchingLanguageBlocks(Layer, Identifier) {
-		if let Some(BlockObject) = Block.as_object() {
-			MergeSettingsTrees(&mut Merged, BlockObject);
-		}
-	}
-
-	Merged
-}

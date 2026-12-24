@@ -12,12 +12,6 @@
 //! - Does not touch `ApplicationState`; the renderer owns the visible message.
 //! - Does not validate `message_identifier` or deduplicate repeated ids.
 
-use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Emits `StatusBarSetMessage` with `message_identifier` and `text`.
 ///
 /// # Errors
@@ -48,3 +42,9 @@ pub(crate) async fn Fn(
 			}
 		})
 }
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

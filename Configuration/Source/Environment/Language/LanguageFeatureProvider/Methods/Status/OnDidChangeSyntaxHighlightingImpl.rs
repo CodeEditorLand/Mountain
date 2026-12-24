@@ -1,5 +1,22 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::OnDidChangeSyntaxHighlightingImpl: leaf
 
+impl MountainEnvironment {
+/// Subscribes to syntax-highlighting changes.
+	pub(crate) async fn OnDidChangeSyntaxHighlightingImpl(
+		&self,
+
+		ListenerHandle:u32,
+	) -> Result<(), Error_Common::Enum> {
+		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
+			"languages.onDidChangeSyntaxHighlighting",
+
+			ListenerHandle,
+		);
+
+		Ok(())
+	}
+}
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
@@ -24,19 +41,3 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-impl MountainEnvironment {
-/// Subscribes to syntax-highlighting changes.
-	pub(crate) async fn OnDidChangeSyntaxHighlightingImpl(
-		&self,
-
-		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
-		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
-			"languages.onDidChangeSyntaxHighlighting",
-
-			ListenerHandle,
-		);
-
-		Ok(())
-	}
-}

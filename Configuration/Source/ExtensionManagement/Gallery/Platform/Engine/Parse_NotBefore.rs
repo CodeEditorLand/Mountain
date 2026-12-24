@@ -1,17 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Platform::Engine::Parse_NotBefore: Parse_NotBefore
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
 /// Parses a `-YYYYMMDD[HH[MM]]` engine pre-release suffix into
 /// `(year, month, day, hour, minute)`; `None` for any other suffix.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(Suffix:&str) -> Option<(u16, u8, u8, u8, u8)> {
@@ -41,3 +29,15 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Suffix:&str) -> Option<(u16, u
 
 	Some((Year, Month, Day, Hour, Minute))
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};

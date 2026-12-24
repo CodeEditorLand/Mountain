@@ -13,8 +13,6 @@
 //!
 //! - `new` does not validate `Protocol`; any string is stored.
 
-use serde::{Deserialize, Serialize};
-
 
 pub mod New;
 
@@ -36,3 +34,5 @@ pub struct Struct {
 	/// Optional Unix domain socket path.
 	pub Path:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

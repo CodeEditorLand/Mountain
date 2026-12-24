@@ -1,7 +1,5 @@
 //! # GenericRequest::FileSystem::Provider::ProviderForward::DirectoryRecords: directory record mapping
 
-use serde_json::{Value, json};
-
 /// Maps directory entries to sorted `{name, type}` records.
 pub fn Fn(mut Entries:Vec<(String, u8)>) -> Vec<Value> {
 	Entries.sort_by(|A, B| A.0.cmp(&B.0));
@@ -16,3 +14,5 @@ pub fn Fn(mut Entries:Vec<(String, u8)>) -> Vec<Value> {
 		})
 		.collect()
 }
+
+use serde_json::{Value, json};

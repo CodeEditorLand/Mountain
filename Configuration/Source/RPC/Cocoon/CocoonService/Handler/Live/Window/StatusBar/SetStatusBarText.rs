@@ -28,13 +28,6 @@
 //!   to left and extension ID to empty.
 //! - Does not report trait or emit failures to the caller: always returns `Ok`.
 //! - Does not verify that the item was created first.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Common::StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _};
-use Vine::Generated::{Empty, SetStatusBarTextRequest};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Re-issues the status-bar entry for `Request.item_id` with new text.
 pub async fn Fn(
@@ -98,3 +91,11 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Common::StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _};
+use Vine::Generated::{Empty, SetStatusBarTextRequest};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

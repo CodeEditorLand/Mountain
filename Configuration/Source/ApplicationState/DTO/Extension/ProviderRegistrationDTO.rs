@@ -29,11 +29,6 @@
 //! - When `DocumentURI` is empty the `scheme` and `pattern` constraints are
 //!   skipped so language-only queries still resolve.
 
-use Common::LanguageFeature::DTO::ProviderType;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-
 /// Stores the registration details for a single language feature provider
 /// contributed by an extension. This is stored in `ApplicationState` to track
 /// all active providers.
@@ -71,3 +66,8 @@ pub mod MatchesSelector;
 
 #[cfg(test)]
 mod Test;
+
+use Common::LanguageFeature::DTO::ProviderType;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;

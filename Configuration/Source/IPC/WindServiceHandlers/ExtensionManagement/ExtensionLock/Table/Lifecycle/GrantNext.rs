@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Lifecycle::GrantNext: hand a free lock to the next waiter
 //!
 
-use super::super::Contract::ExtensionState;
-
 /// Hand a free lock to the first waiter whose receiver is still alive.
 pub fn Fn(State:&mut ExtensionState::Struct) {
 	while let Some(Waiter) = State.Waiters.pop_front() {
@@ -25,3 +23,5 @@ pub fn Fn(State:&mut ExtensionState::Struct) {
 
 	State.HeldWindow = None;
 }
+
+use super::super::Contract::ExtensionState;

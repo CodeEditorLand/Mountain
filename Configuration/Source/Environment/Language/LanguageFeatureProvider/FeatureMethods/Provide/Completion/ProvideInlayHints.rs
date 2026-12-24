@@ -20,13 +20,6 @@
 //!   as-is.
 //! - Does not distinguish an absent provider from a `null` reply.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-use url::Url;
-
 /// Provides inlay hints for the given range through the matching `InlayHint`
 /// provider.
 ///
@@ -59,3 +52,10 @@ pub(crate) async fn Fn(
 		)
 	}))
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use url::Url;

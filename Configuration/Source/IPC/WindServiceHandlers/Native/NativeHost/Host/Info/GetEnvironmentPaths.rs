@@ -27,10 +27,6 @@
 //! - `devLog` reads the `Trace` environment variable at call time.
 //! - Always `Ok` except the two path-resolver failures.
 
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager};
-use Common::Probe::Diagnostics;
-
 /// Returns the resolved boot paths and creates the session log directory.
 ///
 /// # Errors
@@ -113,3 +109,7 @@ pub async fn Fn(
 		"userDataDir": AppDataDir.to_string_lossy(),
 	}))
 }
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager};
+use Common::Probe::Diagnostics;

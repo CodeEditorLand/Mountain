@@ -21,15 +21,6 @@
 //! - The requested phase is truncated to `u8` (`as u8`), so values above 255
 //!   wrap.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgU64Or::Fn as ArgU64Or,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Waits for the requested lifecycle phase, bounded at 30 seconds.
 ///
 /// # Errors
@@ -65,3 +56,12 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:LifecycleWhenPhase"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgU64Or::Fn as ArgU64Or,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

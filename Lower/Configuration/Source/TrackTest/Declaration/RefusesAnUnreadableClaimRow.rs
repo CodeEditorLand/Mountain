@@ -1,7 +1,5 @@
 //! # TrackTest::Declaration::RefusesAnUnreadableClaimRow: Asserts malformed claim rows, unknown kinds, duplicates and a missing table are refused.
 
-use crate::TrackTest::Support::Parse::ClaimError::Fn as ClaimError;
-
 /// Asserts malformed claim rows, unknown kinds, duplicates and a missing table
 /// are refused.
 #[test]
@@ -31,3 +29,5 @@ fn Fn() {
 		ClaimError("pub fn Matches() {}").contains("no `Rows` claim table")
 	);
 }
+
+use crate::TrackTest::Support::Parse::ClaimError::Fn as ClaimError;

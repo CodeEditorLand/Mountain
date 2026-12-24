@@ -14,16 +14,6 @@
 //! - Returns the cached metrics only; it does not sample host resources.
 //! - The function name is a Tauri wire command pinned by Sky.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::StatusReporter::{
-		PerformanceMetrics::Struct as PerformanceMetrics,
-		Reporter::{Read, Struct as Reporter},
-	},
-	dev_log,
-};
-
 /// Tauri command that returns the cached IPC performance metrics.
 ///
 /// # Errors
@@ -43,3 +33,13 @@ pub async fn mountain_get_performance_metrics(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::StatusReporter::{
+		PerformanceMetrics::Struct as PerformanceMetrics,
+		Reporter::{Read, Struct as Reporter},
+	},
+	dev_log,
+};

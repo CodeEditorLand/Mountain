@@ -9,8 +9,6 @@
 //! - Fixed flag order; includes `--without-connection-token` and
 //!   `--accept-server-license-terms`.
 
-use std::path::Path;
-
 /// Vanilla server command-line arguments.
 pub fn Fn(Port:u16, DataDir:&Path) -> Vec<String> {
 	vec![
@@ -25,3 +23,5 @@ pub fn Fn(Port:u16, DataDir:&Path) -> Vec<String> {
 		DataDir.display().to_string(),
 	]
 }
+
+use std::path::Path;

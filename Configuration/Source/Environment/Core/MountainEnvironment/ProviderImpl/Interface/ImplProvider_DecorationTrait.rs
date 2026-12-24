@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_DecorationTrait: leaf
 
+// Decoration, URI handler, progress and terminal shell integration
+impl_provider!(Decoration::Trait);
+
 use std::sync::Arc;
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
@@ -80,5 +83,3 @@ use crate::impl_provider;
 
 use super::super::super::Types::MountainEnvironment::Struct as MountainEnvironment;
 use super::super::super::Helpers::ActivationNowMillis::Fn as ActivationNowMillis;
-// Decoration, URI handler, progress and terminal shell integration
-impl_provider!(Decoration::Trait);

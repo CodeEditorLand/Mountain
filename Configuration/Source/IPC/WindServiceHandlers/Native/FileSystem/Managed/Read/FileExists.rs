@@ -14,13 +14,6 @@
 //! - Not routed by `DispatchMatch` today.
 //! - A permission or I/O error reads as `false`; metadata is discarded.
 
-use std::{path::PathBuf, sync::Arc};
-
-use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
-use serde_json::{Value, json};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Reports whether `Arguments[0]` exists by probing the run time's `Reader`.
 ///
 /// # Errors
@@ -46,3 +39,10 @@ pub async fn Fn(
 
 	Ok(json!(exists))
 }
+
+use std::{path::PathBuf, sync::Arc};
+
+use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
+use serde_json::{Value, json};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

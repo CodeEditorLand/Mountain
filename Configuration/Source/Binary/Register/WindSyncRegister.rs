@@ -14,14 +14,6 @@
 //! - `InitializeWindAdvancedSync` currently returns `Ok(())` unconditionally,
 //!   so the error branch is latent.
 
-use std::sync::Arc;
-
-use crate::{
-	IPC::WindAdvancedSync::Commands::InitializeWindAdvancedSync::Fn as InitializeWindAdvancedSync,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Initialises Wind advanced sync with the `ApplicationRunTime`.
 ///
 /// # Errors
@@ -54,3 +46,11 @@ pub fn WindSyncRegister(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use crate::{
+	IPC::WindAdvancedSync::Commands::InitializeWindAdvancedSync::Fn as InitializeWindAdvancedSync,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

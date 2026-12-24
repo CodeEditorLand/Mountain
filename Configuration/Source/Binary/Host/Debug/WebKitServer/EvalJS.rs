@@ -12,12 +12,6 @@
 //!
 //! - Serializes on a sync channel of capacity 1; no cancellation.
 
-use std::sync::Arc;
-use std::time::Duration;
-
-use serde_json::Value;
-use tauri::{WebviewWindow, Wry};
-
 /// Evaluates JavaScript in the webview and returns the result as a
 /// `serde_json::Value`.
 ///
@@ -42,3 +36,9 @@ pub(super) fn Fn(
 
 	M!(serde_json::from_str(&result_str) |> Text)
 }
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use serde_json::Value;
+use tauri::{WebviewWindow, Wry};

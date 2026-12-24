@@ -1,6 +1,9 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Routing::Matches::Fn: Matches
 //!
 
+/// Returns true when `Command` is owned by this bridge.
+pub fn Fn(Command:&str) -> bool { super::Channels::Const.contains(&Command) }
+
 use std::sync::Arc;
 
 use Common::{
@@ -25,6 +28,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// Returns true when `Command` is owned by this bridge.
-pub fn Fn(Command:&str) -> bool { super::Channels::Const.contains(&Command) }

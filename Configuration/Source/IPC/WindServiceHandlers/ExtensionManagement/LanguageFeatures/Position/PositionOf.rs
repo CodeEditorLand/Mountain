@@ -1,6 +1,13 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Position::PositionOf::Fn: PositionOf
 //!
 
+/// Reads the payload position, defaulting to line 0 / column 0.
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Payload:&Value) -> Position::Struct {
+	let Raw = Payload.get("position").cloned().unwrap_or(Value::Null);
+
+	super::PositionFrom::Fn(&Raw)
+}
+
 use std::sync::Arc;
 
 use Common::{
@@ -25,10 +32,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// Reads the payload position, defaulting to line 0 / column 0.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Payload:&Value) -> Position::Struct {
-	let Raw = Payload.get("position").cloned().unwrap_or(Value::Null);
-
-	super::PositionFrom::Fn(&Raw)
-}

@@ -24,18 +24,6 @@
 //! Cohesive mechanism: `PtyMasterHandle` aliases the master handle type stored
 //! by `Struct`.
 
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::sync::Arc;
-use parking_lot::Mutex;
-use portable_pty::MasterPty;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use tokio::sync::Mutex as TokioMutex;
-use tokio::sync::mpsc as TokioMPSC;
-use tokio::task::JoinHandle;
-
 /// Holds the complete state and runtime resources for a single pseudo-terminal
 /// (PTY) instance. This includes configuration, process identifiers, and
 /// handles for I/O tasks.
@@ -114,3 +102,15 @@ pub mod HasInputChannel;
 pub mod GetWorkingDirectory;
 pub mod ClearHandles;
 pub mod ImplDebug;
+
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::Arc;
+use parking_lot::Mutex;
+use portable_pty::MasterPty;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::sync::Mutex as TokioMutex;
+use tokio::sync::mpsc as TokioMPSC;
+use tokio::task::JoinHandle;

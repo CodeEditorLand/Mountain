@@ -1,7 +1,5 @@
 //! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::Environment::IsTty: leaf
 
-use std::time::Duration;
-
 /// Returns true when stdin is a terminal, meaning the parent shell already
 /// exported its environment.
 pub(crate) fn Fn() -> bool {
@@ -13,3 +11,5 @@ pub(crate) fn Fn() -> bool {
 
 	std::io::stdin().is_terminal()
 }
+
+use std::time::Duration;

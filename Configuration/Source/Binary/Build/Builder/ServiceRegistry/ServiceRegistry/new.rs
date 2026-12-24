@@ -9,13 +9,6 @@
 //!
 //! - Logs the creation; cannot fail.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-
-use super::Struct;
-use crate::dev_log;
-
 impl Struct {
 	/// Creates an empty HTTP-only registry.
 	pub fn new() -> Self {
@@ -24,3 +17,10 @@ impl Struct {
 		Self { cert_manager:None, services:Arc::new(BBTreeMap::new()) }
 	}
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+
+use super::Struct;
+use crate::dev_log;

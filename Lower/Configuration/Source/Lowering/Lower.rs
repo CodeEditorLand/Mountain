@@ -1,13 +1,5 @@
 //! # Lowering::Lower: deserialise one projection and lower it.
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream as Token;
-use crate::Model::Operation::Kind::Enum as Kind;
-use crate::Model::Shape::Projection::Struct as Projection;
-use super::Contract::Schema::Const as SCHEMA;
-use super::Type::One::Fn as One;
-use super::Type::Snake::Fn as Snake;
-
 /// Deserialise one projection and lower it.
 pub(crate) fn Fn(JSON:&str) -> Result<Token, String> {
 	let Projection:Projection = serde_json::from_str(JSON)
@@ -47,3 +39,11 @@ pub(crate) fn Fn(JSON:&str) -> Result<Token, String> {
 
 	Ok(Out)
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream as Token;
+use crate::Model::Operation::Kind::Enum as Kind;
+use crate::Model::Shape::Projection::Struct as Projection;
+use super::Contract::Schema::Const as SCHEMA;
+use super::Type::One::Fn as One;
+use super::Type::Snake::Fn as Snake;

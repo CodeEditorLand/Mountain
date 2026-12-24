@@ -1,5 +1,3 @@
-use serde::Serialize;
-
 
 /// Serialised size of `Payload`, where measurement is not compiled.
 ///
@@ -12,3 +10,5 @@ pub(in crate::IPC::SkyEmit) fn Fn<P:Serialize>(Payload:&P) -> usize {
 
 	0
 }
+
+use serde::Serialize;

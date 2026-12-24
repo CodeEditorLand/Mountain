@@ -1,8 +1,5 @@
 //! # Track::Syntax::Order::Collect: collect the steps of one statement list.
 
-use crate::Track::Model::Step;
-use super::CollectExpr::Fn as CollectExpr;
-
 /// Collects the steps of one statement list, descending into `if` and block
 /// bodies.
 pub(crate) fn Fn(
@@ -47,3 +44,6 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use crate::Track::Model::Step;
+use super::CollectExpr::Fn as CollectExpr;

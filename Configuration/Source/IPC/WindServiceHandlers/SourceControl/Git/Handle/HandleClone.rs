@@ -16,13 +16,6 @@
 //! - The handler does not create the parent of `<targetPath>` or inspect
 //!   `<stderr>` beyond reporting it on failure.
 
-use serde_json::Value;
-
-use crate::IPC::WindServiceHandlers::{
-	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
-	Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-};
-
 /// Clones `<cloneUrl>` into `<targetPath>` and returns `null`.
 ///
 /// # Errors
@@ -66,3 +59,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Git:HandleClone"))
 }
+
+use serde_json::Value;
+
+use crate::IPC::WindServiceHandlers::{
+	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
+	Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+};

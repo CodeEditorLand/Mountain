@@ -26,12 +26,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::{
-	Started::Fn as Started,
-	Route::Fn as Route,
-};
 
 	#[test]
 	fn V8InspectProfiling_Starts_And_Stops() {
@@ -56,4 +50,11 @@ mod Test {
 
 		assert!(Route("v8InspectProfiling:unknown", &[]).is_none());
 	}
+
+	use serde_json::json;
+
+	use super::{
+	Started::Fn as Started,
+	Route::Fn as Route,
+};
 }

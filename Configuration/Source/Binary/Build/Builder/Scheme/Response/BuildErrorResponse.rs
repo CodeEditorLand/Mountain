@@ -10,8 +10,6 @@
 //!
 //! - Fixed origin `land://code.editor.land`.
 
-use tauri::http::response::{Builder, Response};
-
 /// Build an error response with CORS headers
 pub(crate) fn Fn(status:u16, message:&str) -> Response<Vec<u8>> {
 	let body = serde_json::json!({
@@ -33,3 +31,5 @@ pub(crate) fn Fn(status:u16, message:&str) -> Response<Vec<u8>> {
 			Fallback
 		})
 }
+
+use tauri::http::response::{Builder, Response};

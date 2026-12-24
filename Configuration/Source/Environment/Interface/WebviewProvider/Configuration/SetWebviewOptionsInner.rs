@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Configuration::SetWebviewOptionsInner: fn
 
-use std::{collections::HashMap, sync::Arc};
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-};
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
-use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-
 /// Applies the parsed `title` option and emits `WebviewOptionsChanged`.
 pub(crate) async fn Fn(
 	env:&MountainEnvironment,
@@ -89,3 +77,15 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use std::{collections::HashMap, sync::Arc};
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+};
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;

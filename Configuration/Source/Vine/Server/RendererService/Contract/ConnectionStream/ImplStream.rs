@@ -9,17 +9,6 @@
 //!
 //! - Adds no buffering or filtering of its own.
 
-use std::{
-	pin::Pin,
-	task::{Context, Poll},
-};
-
-use futures_util::Stream;
-use tonic::Status;
-use Vine::Generated::Envelope;
-
-use super::Struct;
-
 impl Stream for Struct {
 	type Item = Result<Envelope, Status>;
 
@@ -31,3 +20,14 @@ impl Stream for Struct {
 		Pin::new(&mut self.Inner).poll_next(Context_).map(|Item| Item.map(Ok))
 	}
 }
+
+use std::{
+	pin::Pin,
+	task::{Context, Poll},
+};
+
+use futures_util::Stream;
+use tonic::Status;
+use Vine::Generated::Envelope;
+
+use super::Struct;

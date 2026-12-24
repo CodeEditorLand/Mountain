@@ -1,9 +1,5 @@
 //! # TrackTest::Predicate::Forms::RefusesAPrefixWithTheWrongArity: Asserts a prefix call with two arguments is `Unsupported`.
 
-use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
-use crate::Track::Predicate::Enum::Type as Predicate;
-use crate::Track::Predicate::Forms;
-
 /// Asserts a prefix call with two arguments is `Unsupported`.
 #[test]
 fn Fn() {
@@ -12,3 +8,7 @@ fn Fn() {
 		Predicate::Unsupported(_)
 	));
 }
+
+use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
+use crate::Track::Predicate::Enum::Type as Predicate;
+use crate::Track::Predicate::Forms;

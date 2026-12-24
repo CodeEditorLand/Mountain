@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::State::SettingsFileCacheTTLMilliseconds: leaf
 
+/// Short TTL cache for parsed `settings.json` reads: repeated reads within
+/// `SettingsFileCacheTTLMilliseconds` reuse the parsed `Value`; 250 ms keeps
+/// user edits visible within a quarter-second.
+pub(crate) const Const:u64 = 250;
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -21,7 +26,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-/// Short TTL cache for parsed `settings.json` reads: repeated reads within
-/// `SettingsFileCacheTTLMilliseconds` reuse the parsed `Value`; 250 ms keeps
-/// user edits visible within a quarter-second.
-pub(crate) const Const:u64 = 250;

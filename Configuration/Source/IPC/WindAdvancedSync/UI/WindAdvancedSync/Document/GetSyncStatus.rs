@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Get sync status
@@ -7,3 +5,5 @@ impl Struct {
 		M!(Locked(self.document_sync)).sync_status.clone()
 	}
 }
+
+use super::*;

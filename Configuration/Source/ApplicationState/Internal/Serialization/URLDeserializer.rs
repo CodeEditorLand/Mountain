@@ -11,11 +11,6 @@
 //!
 //! - Logs every string under the `ipc` tag, including invalid URLs.
 
-use serde::{Deserializer, de::Deserialize};
-use url::Url;
-
-use crate::dev_log;
-
 /// Deserializes a JSON string into a `url::Url`.
 ///
 /// # Errors
@@ -31,3 +26,8 @@ where
 
 	Url::parse(&string_value).map_err(serde::de::Error::custom)
 }
+
+use serde::{Deserializer, de::Deserialize};
+use url::Url;
+
+use crate::dev_log;

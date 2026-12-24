@@ -13,13 +13,6 @@
 //!
 //! - Does not report reload failure to the caller.
 
-use std::{future::Future, pin::Pin, sync::Arc};
-
-use serde_json::{Value, json};
-use tauri::{AppHandle, WebviewWindow, Wry};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// A native command for reloading the window.
 ///
 /// Evaluates `location.reload()` in the window; a failed eval is logged and
@@ -55,3 +48,10 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		Ok(json!({ "success": true }))
 	})
 }
+
+use std::{future::Future, pin::Pin, sync::Arc};
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, WebviewWindow, Wry};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

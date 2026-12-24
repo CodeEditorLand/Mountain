@@ -16,12 +16,6 @@
 //!
 //! - Does not validate the option values or anything beyond the provider call.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Shows an input box built from argument 0 and returns the entered text.
 ///
 /// # Errors
@@ -32,8 +26,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use Common::UserInterface::{DTO::InputBox, Provider::Trait as _};
-
 	let Result = RunTime
 		.Environment
 		.ShowInputBox(Some(InputBox::Struct {
@@ -90,5 +82,13 @@ pub async fn Fn(
 			format!("quickInput:showInputBox failed: {}", Error)
 		})?;
 
+	use Common::UserInterface::{DTO::InputBox, Provider::Trait as _};
+
 	Ok(Result.map(|S| json!(S)).unwrap_or(Value::Null))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

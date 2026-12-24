@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::SetByOwnerAndResource: SetByOwnerAndResource
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct;
-
 impl Struct {
 	/// Sets diagnostics for a specific owner and resource.
 	pub fn SetByOwnerAndResource(
@@ -32,3 +25,10 @@ impl Struct {
 		);
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct;

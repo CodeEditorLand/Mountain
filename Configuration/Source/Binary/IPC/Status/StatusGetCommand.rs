@@ -12,11 +12,6 @@
 //!
 //! - Does not filter or reshape the status payload.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
-use crate::dev_log;
-
 /// Returns the current IPC server status, including connection information,
 /// message statistics and operational state.
 ///
@@ -42,3 +37,8 @@ pub async fn MountainIPCGetStatus(
 
 	Ok(M!(serde_json::to_value(Status) |> Text)?)
 }
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+use crate::dev_log;

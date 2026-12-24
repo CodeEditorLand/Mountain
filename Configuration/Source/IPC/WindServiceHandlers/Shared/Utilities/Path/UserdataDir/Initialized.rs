@@ -11,7 +11,7 @@
 //!
 //! - Nothing at this level: one flag; `Ensure` owns the work it gates.
 
-use std::sync::atomic::AtomicBool;
-
 /// Whether the userdata directory has been scaffolded.
 pub(crate) static Const:AtomicBool = AtomicBool::new(false);
+
+use std::sync::atomic::AtomicBool;

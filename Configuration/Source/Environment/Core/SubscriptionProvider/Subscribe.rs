@@ -1,12 +1,5 @@
 //! # LibraryMountain::Environment::Core::SubscriptionProvider::Subscribe: fn
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	sync::OnceLock,
-};
-use parking_lot::Mutex;
-use super::Registry;
-
 /// Records `ListenerHandle` as a subscriber of `Channel` in the reserved
 /// registry; recording never schedules or delivers an event.
 pub fn Fn(Channel:&str, ListenerHandle:u32) {
@@ -16,3 +9,10 @@ pub fn Fn(Channel:&str, ListenerHandle:u32) {
 		.or_default()
 		.insert(ListenerHandle);
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	sync::OnceLock,
+};
+use parking_lot::Mutex;
+use super::Registry;

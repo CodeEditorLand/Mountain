@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Model::Document::ModelUpdateContent::ContentReplacedEventData: full-content model event
 //!
 
-use serde_json::{Value, json};
-
 /// Builds the `$acceptModelChanged` body for a full-content replace.
 ///
 /// `IsDirty` is the stored document's flag, never a literal: a document
@@ -23,3 +21,5 @@ pub(crate) fn Fn(
 		"versionId": Version,
 	})
 }
+
+use serde_json::{Value, json};

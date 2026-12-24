@@ -13,11 +13,6 @@
 //!   row and exits, so the `Ok(Value::Null)` return is never observed.
 //! - `_Arguments` is ignored.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
-use crate::dev_log;
-
 /// Logs and exits the process through the `"IPCQuit"` terminal row.
 ///
 /// Always exits with code `0`; the return value is never observed.
@@ -32,3 +27,8 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:Quit"))
 }
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+use crate::dev_log;

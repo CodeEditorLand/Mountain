@@ -12,13 +12,6 @@
 //!
 //! - In-memory only; does not persist or re-scan extensions.
 
-use std::sync::Arc;
-use tokio::sync::Notify;
-use crate::ApplicationState::State::ExtensionState::ExtensionRegistry;
-use crate::ApplicationState::State::ExtensionState::ProviderRegistration;
-use crate::ApplicationState::State::ExtensionState::ScannedExtensions;
-use crate::dev_log;
-
 /// Extension state combining all extension-related components.
 pub struct Struct {
 	/// Extension registry containing command registry and provider state.
@@ -39,3 +32,10 @@ pub struct Struct {
 
 pub mod ImplDefault;
 pub mod GetNextProviderHandle;
+
+use std::sync::Arc;
+use tokio::sync::Notify;
+use crate::ApplicationState::State::ExtensionState::ExtensionRegistry;
+use crate::ApplicationState::State::ExtensionState::ProviderRegistration;
+use crate::ApplicationState::State::ExtensionState::ScannedExtensions;
+use crate::dev_log;

@@ -1,15 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Cache::Is_Cached::Fn: Is_Cached
 //!
 
-use std::{
-	cmp::Ordering,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
-use sha2::Digest;
-
 /// Whether `Path` is inside the update cache, so `ApplyUpdate` and
 /// `QuitAndInstall` never open an arbitrary file.
 ///
@@ -25,3 +16,12 @@ pub fn Fn(Path:&Path) -> bool {
 		_ => Path.starts_with(Directory),
 	}
 }
+
+use std::{
+	cmp::Ordering,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;
+
+use sha2::Digest;

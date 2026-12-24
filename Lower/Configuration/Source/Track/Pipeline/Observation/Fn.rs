@@ -1,11 +1,5 @@
 //! # Track::Pipeline::Observation::Fn: one model as an export.
 
-use std::path::Path;
-use serde_json::{Value, json};
-use super::Schema::Const as SCHEMA;
-use super::Digest::Fn as Digest;
-use crate::Track::Model::Record;
-
 /// One model as an export.
 pub fn Fn(
 	Root:&Path,
@@ -526,3 +520,9 @@ pub fn Fn(
 	}))
 	.map_err(|Each| format!("the observation is not serialisable: {Each}"))
 }
+
+use std::path::Path;
+use serde_json::{Value, json};
+use super::Schema::Const as SCHEMA;
+use super::Digest::Fn as Digest;
+use crate::Track::Model::Record;

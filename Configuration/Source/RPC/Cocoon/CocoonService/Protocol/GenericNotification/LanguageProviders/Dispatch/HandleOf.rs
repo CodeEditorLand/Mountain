@@ -1,7 +1,5 @@
 //! # LanguageProviders::Dispatch::HandleOf: provider handle reader
 
-use serde_json::Value;
-
 /// Reads the extHost provider handle from a positional `[handle, ...]` array
 /// or a named `handle`/`providerHandle` field.
 pub(super) fn Fn(Params:&Value) -> Option<u32> {
@@ -31,3 +29,5 @@ pub(super) fn Fn(Params:&Value) -> Option<u32> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

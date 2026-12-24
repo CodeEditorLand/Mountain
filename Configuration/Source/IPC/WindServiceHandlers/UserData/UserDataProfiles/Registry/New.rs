@@ -1,11 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles::Registry::New: construct the profile registry
 //!
 
-use bbtree::unsync::BBTreeMap;
-
-use super::Struct;
-use super::super::Default_Profile;
-
 impl Struct {
 	/// Creates the registry seeded with the built-in `default` profile.
 	pub(in crate::IPC::WindServiceHandlers::UserData::UserDataProfiles) fn New() -> Self {
@@ -24,3 +19,8 @@ impl Struct {
 		}
 	}
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use super::Struct;
+use super::super::Default_Profile;

@@ -33,12 +33,6 @@
 //!   generic `showTextDocument` route is the one that round-trips an editor id
 //!   back to the ext host).
 //! - Selection and pin state are not part of `ShowTextDocumentRequest`.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{ShowTextDocumentRequest, ShowTextDocumentResponse};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Maps the proto `ViewColumn` enum to the 1-based workbench view column.
 mod ViewColumnOf;
@@ -79,3 +73,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{ShowTextDocumentRequest, ShowTextDocumentResponse};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

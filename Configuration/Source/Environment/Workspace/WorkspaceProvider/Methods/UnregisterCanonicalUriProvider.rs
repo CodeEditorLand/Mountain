@@ -1,5 +1,25 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::UnregisterCanonicalUriProvider: leaf
 
+impl MountainEnvironment {
+/// Removes the canonical-URI provider registered under `ProviderHandle`
+	/// from `MainThread.Services.CanonicalUriProviders`.
+	pub(crate) fn UnregisterCanonicalUriProvider(
+		&self,
+
+		ProviderHandle:u32,
+	) -> Option<String> {
+		RemoveProviderByHandle(
+			&self
+				.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.CanonicalUriProviders,
+			ProviderHandle,
+		)
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -38,22 +58,3 @@ use crate::{
 };
 
 use super::super::super::Registration::RemoveProviderByHandle::Fn as RemoveProviderByHandle;
-impl MountainEnvironment {
-/// Removes the canonical-URI provider registered under `ProviderHandle`
-	/// from `MainThread.Services.CanonicalUriProviders`.
-	pub(crate) fn UnregisterCanonicalUriProvider(
-		&self,
-
-		ProviderHandle:u32,
-	) -> Option<String> {
-		RemoveProviderByHandle(
-			&self
-				.ApplicationState
-				.Feature
-				.MainThread
-				.Services
-				.CanonicalUriProviders,
-			ProviderHandle,
-		)
-	}
-}

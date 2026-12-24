@@ -11,8 +11,6 @@
 //! - No transition validation: any variant can be assigned in any order.
 //! - It is a plain serializable enum and carries no timestamps or reasons.
 
-use serde::{Deserialize, Serialize};
-
 
 pub mod IsOperational;
 
@@ -38,3 +36,5 @@ pub enum Enum {
 	/// Service is shutting down.
 	ShuttingDown,
 }
+
+use serde::{Deserialize, Serialize};

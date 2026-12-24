@@ -9,8 +9,6 @@
 //!
 //! - Length is measured in bytes.
 
-use super::super::Contract::ServiceConfig;
-
 /// Validates a method name: non-empty and at most
 /// `ServiceConfig::MaxMethodNameLength` bytes.
 pub(in super::super) fn Fn(Method:&str) -> Result<(), String> {
@@ -27,3 +25,5 @@ pub(in super::super) fn Fn(Method:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use super::super::Contract::ServiceConfig;

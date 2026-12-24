@@ -34,6 +34,12 @@
 //! - A language block only overrides keys present at the requested section;
 //!   absent language values fall back to the base value.
 
+/// LookupDotted.
+pub mod LookupDotted;
+
+/// GetConfigurationValue.
+pub mod GetConfigurationValue;
+
 use Common::{
 	Configuration::DTO::{Overrides, Overrides::Struct},
 	Error::Common as Error_Common,
@@ -41,9 +47,3 @@ use Common::{
 use serde_json::Value;
 
 use crate::dev_log;
-
-/// LookupDotted.
-pub mod LookupDotted;
-
-/// GetConfigurationValue.
-pub mod GetConfigurationValue;

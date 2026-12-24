@@ -1,5 +1,23 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::EmitSky: leaf
 
+/// Emits one Sky event, logging (but not propagating) a failure.
+pub(crate) fn Fn(
+	ApplicationHandle:&tauri::AppHandle<tauri::Wry>,
+
+	Channel:&str,
+
+	Payload:Value,
+) {
+	if let Err(Error) = ApplicationHandle.emit(Channel, Payload) {
+		dev_log!(
+			"extensions",
+			"warn: [CustomEditorProvider] emit {} failed: {}",
+			Channel,
+			Error
+		);
+	}
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -20,20 +38,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-/// Emits one Sky event, logging (but not propagating) a failure.
-pub(crate) fn Fn(
-	ApplicationHandle:&tauri::AppHandle<tauri::Wry>,
-
-	Channel:&str,
-
-	Payload:Value,
-) {
-	if let Err(Error) = ApplicationHandle.emit(Channel, Payload) {
-		dev_log!(
-			"extensions",
-			"warn: [CustomEditorProvider] emit {} failed: {}",
-			Channel,
-			Error
-		);
-	}
-}

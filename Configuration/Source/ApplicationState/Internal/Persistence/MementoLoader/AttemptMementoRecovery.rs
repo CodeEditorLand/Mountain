@@ -15,10 +15,6 @@
 //!   caller.
 //! - Overwrites an existing `.json.backup` sibling.
 
-use std::{fs, path::Path};
-
-use crate::dev_log;
-
 /// Writes `<CorruptedContent>` to the `.json.backup` sibling of `<FilePath>`.
 ///
 /// Logs the outcome under `storage`; a write failure is not returned.
@@ -46,3 +42,7 @@ pub fn Fn(FilePath:&Path, CorruptedContent:&str) {
 		},
 	}
 }
+
+use std::{fs, path::Path};
+
+use crate::dev_log;

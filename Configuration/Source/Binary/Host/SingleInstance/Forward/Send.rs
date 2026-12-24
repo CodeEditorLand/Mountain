@@ -11,16 +11,6 @@
 //!
 //! - Loopback only; bounded read/write timeouts; non-Unicode args are lossy.
 
-use std::{
-	io::{BufRead, BufReader, Write},
-	net::{SocketAddr, TcpStream},
-	time::Duration,
-};
-
-use serde_json::json;
-
-use super::SendFailure::Enum as SendFailure;
-
 /// Sends forwarded arguments to the primary and waits for its acknowledgement.
 pub fn Fn(Port:u16, Token:&str, Args:&[String]) -> Result<(), SendFailure> {
 	let Addr = SocketAddr::from(([127, 0, 0, 1], Port));
@@ -74,3 +64,13 @@ pub fn Fn(Port:u16, Token:&str, Args:&[String]) -> Result<(), SendFailure> {
 		Err(_) => Err(SendFailure::Busy),
 	}
 }
+
+use std::{
+	io::{BufRead, BufReader, Write},
+	net::{SocketAddr, TcpStream},
+	time::Duration,
+};
+
+use serde_json::json;
+
+use super::SendFailure::Enum as SendFailure;

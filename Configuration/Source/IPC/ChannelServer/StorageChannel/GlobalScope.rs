@@ -1,4 +1,8 @@
 
+
+/// Provider scope flag for `Arg` (`true` = global, `false` = workspace).
+pub(in crate::IPC::ChannelServer::StorageChannel) fn Fn(Arg:&Value) -> bool { !Is_Workspace(Arg) }
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Storage,
@@ -19,7 +23,3 @@ use crate::{
 };
 
 use crate::IPC::ChannelServer::StorageChannel::IsWorkspace::Fn as Is_Workspace;
-
-
-/// Provider scope flag for `Arg` (`true` = global, `false` = workspace).
-pub(in crate::IPC::ChannelServer::StorageChannel) fn Fn(Arg:&Value) -> bool { !Is_Workspace(Arg) }

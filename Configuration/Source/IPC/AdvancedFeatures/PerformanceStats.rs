@@ -13,8 +13,6 @@
 //! - `connection_uptime` is written by `Features::CalculatePerformanceStats` as
 //!   the seconds since the previous update, not as a process lifetime.
 
-use serde::{Deserialize, Serialize};
-
 /// Cumulative IPC performance counters.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -39,3 +37,5 @@ pub struct Struct {
 	/// Seconds since the previous stats calculation.
 	pub connection_uptime:u64,
 }
+
+use serde::{Deserialize, Serialize};

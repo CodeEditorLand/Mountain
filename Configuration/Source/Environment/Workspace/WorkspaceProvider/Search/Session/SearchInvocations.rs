@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SearchInvocations: leaf
 
+/// Returns the process-wide table of active search invocations keyed by the
+/// numeric session identifier passed to the ext host's `$provide*` method.
+pub(crate) fn Fn() -> &'static Mutex<HashMap<String, SearchInvocation>> {
+	static Invocations:OnceLock<Mutex<HashMap<String, SearchInvocation>>> =
+		OnceLock::new();
+
+	Invocations.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -38,11 +47,3 @@ use crate::{
 };
 
 use super::SearchInvocation::Struct as SearchInvocation;
-/// Returns the process-wide table of active search invocations keyed by the
-/// numeric session identifier passed to the ext host's `$provide*` method.
-pub(crate) fn Fn() -> &'static Mutex<HashMap<String, SearchInvocation>> {
-	static Invocations:OnceLock<Mutex<HashMap<String, SearchInvocation>>> =
-		OnceLock::new();
-
-	Invocations.get_or_init(|| Mutex::new(HashMap::new()))
-}

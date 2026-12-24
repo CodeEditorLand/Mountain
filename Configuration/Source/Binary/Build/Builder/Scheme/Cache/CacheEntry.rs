@@ -10,8 +10,6 @@
 //!
 //! - Stores cloned bytes; no compression or streaming.
 
-use std::time::Instant;
-
 /// Cache entry for static asset caching
 #[derive(Clone)]
 pub(crate) struct Struct {
@@ -34,3 +32,5 @@ pub(crate) struct Struct {
 	/// eviction.
 	pub(crate) cached_at:Instant,
 }
+
+use std::time::Instant;

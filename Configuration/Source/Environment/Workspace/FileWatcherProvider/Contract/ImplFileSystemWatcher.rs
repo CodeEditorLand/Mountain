@@ -1,35 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Contract::ImplFileSystemWatcher: leaf
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-};
-use async_trait::async_trait;
-use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-use serde_json::json;
-use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-
-use super::super::State::Forwarding::DebounceWindow::Const as DebounceWindow;
-use super::super::State::Watchers::WatcherEntry::Struct as WatcherEntry;
-use super::super::State::Watchers::DedupKey::Type as DedupKey;
-use super::super::State::Watchers::WatcherState::Struct as WatcherState;
-use super::super::State::Filters::EnsureFilter::Fn as EnsureFilter;
-use super::super::State::Filters::RemoveFilter::Fn as RemoveFilter;
-use super::super::Events::MapEventKind::Fn as MapEventKind;
-use super::super::Events::CompileGlobToRegex::Fn as CompileGlobToRegex;
-use super::super::Events::DeferWatcher::Fn as DeferWatcher;
 #[async_trait]
 impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 	/// Registers a watcher for `Root`, deduplicating matching registrations.
@@ -506,3 +476,34 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		Ok(())
 	}
 }
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::Watcher::Trait as _,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+};
+use async_trait::async_trait;
+use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+use serde_json::json;
+use tokio::sync::mpsc as TokioMPSC;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;
+
+use super::super::State::Forwarding::DebounceWindow::Const as DebounceWindow;
+use super::super::State::Watchers::WatcherEntry::Struct as WatcherEntry;
+use super::super::State::Watchers::DedupKey::Type as DedupKey;
+use super::super::State::Watchers::WatcherState::Struct as WatcherState;
+use super::super::State::Filters::EnsureFilter::Fn as EnsureFilter;
+use super::super::State::Filters::RemoveFilter::Fn as RemoveFilter;
+use super::super::Events::MapEventKind::Fn as MapEventKind;
+use super::super::Events::CompileGlobToRegex::Fn as CompileGlobToRegex;
+use super::super::Events::DeferWatcher::Fn as DeferWatcher;

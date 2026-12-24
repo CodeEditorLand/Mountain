@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Received messages per second since `StartTime`, or `0.0` when no time
@@ -10,3 +8,5 @@ impl Struct {
 		if Elapsed > 0.0 { self.MessagesReceived as f64 / Elapsed } else { 0.0 }
 	}
 }
+
+use super::*;

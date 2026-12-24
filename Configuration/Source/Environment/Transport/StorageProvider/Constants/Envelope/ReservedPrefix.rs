@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::ReservedPrefix: leaf
 
+/// Prefix reserved for provider metadata (`$land.*`).
+pub(crate) const Const:&str = "$land.";
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,5 +30,3 @@ use tauri::Emitter;
 use tokio::fs;
 use crate::Environment::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Prefix reserved for provider metadata (`$land.*`).
-pub(crate) const Const:&str = "$land.";

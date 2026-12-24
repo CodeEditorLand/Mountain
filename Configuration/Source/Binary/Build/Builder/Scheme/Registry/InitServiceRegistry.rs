@@ -9,10 +9,6 @@
 //!
 //! - No error channel; a poisoned lock leaves the previous value untouched.
 
-use super::Registry::Static as Registry;
-use crate::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::Struct as ServiceRegistry;
-use crate::dev_log;
-
 /// Initialize the global service registry
 ///
 /// This must be called once during application setup before any land://
@@ -26,3 +22,7 @@ pub fn Fn(registry:ServiceRegistry) {
 
 	*registry_lock = Some(registry);
 }
+
+use super::Registry::Static as Registry;
+use crate::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::Struct as ServiceRegistry;
+use crate::dev_log;

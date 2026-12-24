@@ -1,11 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Release::Fn::Fn: `extensionLock:release` handler
 //!
 
-use serde_json::Value;
-
-use super::Request_ID::Fn as Request_ID;
-use super::super::Table::{Lifecycle::GrantNext, Query::Map};
-
 /// Releases the lock or queue slot held by `Arguments[0]`.
 ///
 /// # Errors
@@ -34,3 +29,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("ExtensionLock:Release"))
 }
+
+use serde_json::Value;
+
+use super::Request_ID::Fn as Request_ID;
+use super::super::Table::{Lifecycle::GrantNext, Query::Map};

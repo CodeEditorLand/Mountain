@@ -16,10 +16,6 @@
 //! - Does not report lock or clock failures; a clock before the Unix epoch
 //!   stamps 0.
 
-use std::time::SystemTime;
-
-use crate::IPC::WindAdvancedSync::{Document::SyncState::Enum as SyncState, UI::WindAdvancedSync::Struct as WindAdvancedSync};
-
 /// Recomputes the aggregate sync counters and stamps `last_sync_time`.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let mut sync = M!(Locked(Sync.document_sync));
@@ -46,3 +42,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 	sync.last_sync_time = M!(Since(SystemTime::now()));
 }
+
+use std::time::SystemTime;
+
+use crate::IPC::WindAdvancedSync::{Document::SyncState::Enum as SyncState, UI::WindAdvancedSync::Struct as WindAdvancedSync};

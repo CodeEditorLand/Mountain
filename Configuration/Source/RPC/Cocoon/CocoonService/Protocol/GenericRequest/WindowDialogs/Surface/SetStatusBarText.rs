@@ -16,13 +16,6 @@
 //!   `Parameters::Text::Fn`).
 //! - Delivery only: does not check that the item exists.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Emit `sky://statusbar/update` for the requested item and text.
 pub fn Fn(
 	RequestID:u64,
@@ -55,3 +48,10 @@ pub fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

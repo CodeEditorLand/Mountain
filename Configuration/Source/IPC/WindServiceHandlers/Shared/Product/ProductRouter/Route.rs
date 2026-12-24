@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Route::Fn: Route
 //!
 
-use serde_json::{Map, Value, json};
-
 /// Dispatches one `product:*` command, or `None` when unknown.
 pub(crate) fn Fn(
 	Command:&str,
@@ -17,3 +15,5 @@ pub(crate) fn Fn(
 		_ => None,
 	}
 }
+
+use serde_json::{Map, Value, json};

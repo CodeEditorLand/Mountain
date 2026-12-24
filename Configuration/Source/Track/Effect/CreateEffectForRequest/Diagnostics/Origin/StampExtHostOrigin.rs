@@ -10,8 +10,6 @@
 //! - Leaves an existing `origin` untouched and ignores non-object markers and
 //!   non-array `Entries`.
 
-use serde_json::{Value, json};
-
 /// Stamps `origin: "extHost0"` on every marker in `Entries` that has no origin.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostics) fn Fn(
 	Entries:&Value,
@@ -51,3 +49,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 
 	Stamped
 }
+
+use serde_json::{Value, json};

@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles::Test::Profiles_Create_Update_Remove_And_Clean_Up: profile channel test
 //!
 
-use serde_json::json;
-
-use super::super::{Clear, Route};
-
 #[test]
 fn Profiles_Create_Update_Remove_And_Clean_Up() {
 	Clear();
@@ -93,3 +89,7 @@ fn Profiles_Create_Update_Remove_And_Clean_Up() {
 
 	Clear();
 }
+
+use serde_json::json;
+
+use super::super::{Clear, Route};

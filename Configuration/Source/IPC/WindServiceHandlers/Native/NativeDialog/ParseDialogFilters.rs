@@ -15,10 +15,6 @@
 //! - Does not validate extension syntax or de-duplicate filters; a missing or
 //!   non-list `filters` field yields an empty vector.
 
-use serde_json::Value;
-
-use crate::IPC::WindServiceHandlers::Native::NativeDialog::DialogFilter::DialogFilter;
-
 /// Parses `options.filters` into dialog filter entries.
 ///
 /// Malformed entries and entries with no string extensions are skipped.
@@ -52,3 +48,7 @@ pub fn Fn(Options:&Value) -> Vec<DialogFilter> {
 		})
 		|> Default)
 }
+
+use serde_json::Value;
+
+use crate::IPC::WindServiceHandlers::Native::NativeDialog::DialogFilter::DialogFilter;

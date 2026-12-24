@@ -45,14 +45,6 @@
 //! - The visibility monitor is a poll, not a native event; a hidden/shown
 //!   transition shorter than 500 ms can be missed.
 
-use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager, WebviewWindowBuilder};
-use uuid::Uuid;
-
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::{ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO, dev_log};
-
 /// CreateWebviewPanelImpl.
 #[path = "Lifecycle/CreateWebviewPanelImpl.rs"]
 pub mod CreateWebviewPanelImpl;
@@ -76,3 +68,11 @@ pub mod RevealWebviewPanelImpl;
 /// RevealWebviewPanelInner.
 #[path = "Lifecycle/RevealWebviewPanelInner.rs"]
 pub mod RevealWebviewPanelInner;
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager, WebviewWindowBuilder};
+use uuid::Uuid;
+
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::{ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO, dev_log};

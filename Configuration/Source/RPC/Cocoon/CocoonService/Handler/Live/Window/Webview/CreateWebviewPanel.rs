@@ -29,15 +29,6 @@
 //!   handle format.
 //! - Does not pass `Request.icon_path` to the trait; it is only sent in the
 //!   fallback emit.
-use std::time::{SystemTime, UNIX_EPOCH};
-
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Common::{Webview, Webview::Provider::Trait as _};
-use Vine::Generated::{CreateWebviewPanelRequest, CreateWebviewPanelResponse};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Creates a webview panel and returns its numeric handle.
 pub async fn Fn(
@@ -105,3 +96,13 @@ pub async fn Fn(
 		}),
 	}))
 }
+
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Common::{Webview, Webview::Provider::Trait as _};
+use Vine::Generated::{CreateWebviewPanelRequest, CreateWebviewPanelResponse};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

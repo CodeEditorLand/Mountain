@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::CompressionThresholdBytes: leaf
 
+/// Values whose encoded JSON is at least this size are compressed on write.
+pub(crate) const Const:usize = 4 * 1024;
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,5 +30,3 @@ use tauri::Emitter;
 use tokio::fs;
 use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Values whose encoded JSON is at least this size are compressed on write.
-pub(crate) const Const:usize = 4 * 1024;

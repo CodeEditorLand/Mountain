@@ -15,13 +15,6 @@
 //!   `Reporter::Start::Discovery::Fn`.
 //! - The function name is a Tauri wire command pinned by Sky.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::StatusReporter::Reporter::{Start, Struct as Reporter},
-	dev_log,
-};
-
 /// Tauri command that starts the periodic service-discovery loop.
 ///
 /// # Errors
@@ -41,3 +34,10 @@ pub async fn mountain_start_service_discovery(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::StatusReporter::Reporter::{Start, Struct as Reporter},
+	dev_log,
+};

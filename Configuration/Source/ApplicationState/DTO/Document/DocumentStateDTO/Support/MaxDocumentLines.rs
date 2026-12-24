@@ -1,5 +1,8 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::Support::MaxDocumentLines: MaxDocumentLines
 
+/// Maximum line count for a document to prevent memory exhaustion
+pub(crate) const Const:usize = 1_000_000;
+
 use bbtree::unsync::BBTreeMap;
 use Common::Error::Common as Error_Common;
 use Common::Utility::URLSerializationHelper;
@@ -11,6 +14,3 @@ use crate::ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAnd
 use crate::dev_log;
 use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO;
 use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
-
-/// Maximum line count for a document to prevent memory exhaustion
-pub(crate) const Const:usize = 1_000_000;

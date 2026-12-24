@@ -1,25 +1,7 @@
 //! # LibraryMountain::Test::RouteGenerated::Grid::Mountain_Validate_Accepts_Exactly_The_120_Valid_Grid_Combinations: Mountain_Validate_Accepts_Exactly_The_120_Valid_Grid_Combinations
 
-use LibraryMountain::{
-	Generated::Index::Route::{COUNT, INVARIANTS, ROUTES, Row},
-	Route::{
-		self,
-		Dimension::{ExtensionHost, Shell, Transport, Workbench},
-		Lookup::{self, Overlay_Route, Preset, Profile_Route},
-		Record::{self, Struct},
-		Resolution::{self, Validate},
-	},
-};
-use crate::Support::Compile_For::Fn as Compile_For;
-use crate::Support::Derived_Overlays::Fn as Derived_Overlays;
-use crate::Support::Derived_Profiles::Fn as Derived_Profiles;
-use crate::Support::Same_Dims::Fn as Same_Dims;
-use crate::Support::Struct_Of::Fn as Struct_Of;
-
 #[test]
 fn Fn() {
-	use std::collections::BTreeSet;
-
 	let Valid:BTreeSet<&str> = ROUTES
 		.iter()
 		.filter(|Row| Row.Kind == "Combination")
@@ -101,4 +83,22 @@ fn Fn() {
 	assert_eq!(Accepted, 120, "accepted grid combinations");
 
 	assert_eq!(Rejected, 960, "rejected grid combinations");
+
+	use std::collections::BTreeSet;
 }
+
+use LibraryMountain::{
+	Generated::Index::Route::{COUNT, INVARIANTS, ROUTES, Row},
+	Route::{
+		self,
+		Dimension::{ExtensionHost, Shell, Transport, Workbench},
+		Lookup::{self, Overlay_Route, Preset, Profile_Route},
+		Record::{self, Struct},
+		Resolution::{self, Validate},
+	},
+};
+use crate::Support::Compile_For::Fn as Compile_For;
+use crate::Support::Derived_Overlays::Fn as Derived_Overlays;
+use crate::Support::Derived_Profiles::Fn as Derived_Profiles;
+use crate::Support::Same_Dims::Fn as Same_Dims;
+use crate::Support::Struct_Of::Fn as Struct_Of;

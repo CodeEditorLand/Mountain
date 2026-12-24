@@ -11,9 +11,6 @@
 //!
 //! - Logs lock poisoning; other failures return `None` silently.
 
-use super::Struct;
-use crate::dev_log;
-
 impl Struct {
 	/// Get TLS configuration for a service (if available)
 	///
@@ -52,3 +49,6 @@ impl Struct {
 		manager.BuildServerConfig(name).await.ok()
 	}
 }
+
+use super::Struct;
+use crate::dev_log;

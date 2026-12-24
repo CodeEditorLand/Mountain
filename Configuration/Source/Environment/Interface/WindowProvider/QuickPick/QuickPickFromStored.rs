@@ -1,19 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::QuickPickFromStored: fn
 
-use std::collections::BTreeMap;
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Window,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use super::super::IdentifierList::Fn as IdentifierList;
-
 /// Rebuilds a quick-pick session DTO from its stored snapshot.
 pub(crate) fn Fn(
 	SessionID:u32,
@@ -65,3 +51,17 @@ pub(crate) fn Fn(
 			.map(|Number| Number as u8),
 	}
 }
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use super::super::IdentifierList::Fn as IdentifierList;

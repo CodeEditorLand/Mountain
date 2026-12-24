@@ -1,5 +1,12 @@
 //! # LibraryMountain::Environment::Language::AuthenticationProvider::IsInternalProvider: fn
 
+/// Whether `ProviderID` is a workbench-internal provider (`__<extension>`),
+/// such as the language-model access provider. The workbench registers these
+/// itself (not through `RegisterAuthenticationProvider`), so Mountain
+/// synthesizes the same fake session its `LanguageModelAccessAuthProvider`
+/// creates instead of reverse-calling the extension host.
+pub(crate) fn Fn(ProviderID:&str) -> bool { ProviderID.starts_with("__") }
+
 use std::sync::Arc;
 use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
 use async_trait::async_trait;
@@ -11,10 +18,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 };
-
-/// Whether `ProviderID` is a workbench-internal provider (`__<extension>`),
-/// such as the language-model access provider. The workbench registers these
-/// itself (not through `RegisterAuthenticationProvider`), so Mountain
-/// synthesizes the same fake session its `LanguageModelAccessAuthProvider`
-/// creates instead of reverse-calling the extension host.
-pub(crate) fn Fn(ProviderID:&str) -> bool { ProviderID.starts_with("__") }

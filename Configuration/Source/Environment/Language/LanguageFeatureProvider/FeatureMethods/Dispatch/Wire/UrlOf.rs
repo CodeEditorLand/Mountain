@@ -1,14 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::UrlOf: fn
 
-use Common::LanguageFeature::DTO::{
-	Location as LocationDTO,
-	Position as PositionDTO,
-	Range as RangeDTO,
-	TextEdit as TextEditDTO,
-};
-use serde_json::{Map, Value, json};
-use url::Url;
-
 /// Reads a URI string or `UriComponents` object into a URL.
 pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 	let Text = match Value {
@@ -72,3 +63,12 @@ pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 		false => Url::parse(&Text).ok(),
 	}
 }
+
+use Common::LanguageFeature::DTO::{
+	Location as LocationDTO,
+	Position as PositionDTO,
+	Range as RangeDTO,
+	TextEdit as TextEditDTO,
+};
+use serde_json::{Map, Value, json};
+use url::Url;

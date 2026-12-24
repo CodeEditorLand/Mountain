@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Queue real-time update
@@ -19,3 +17,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

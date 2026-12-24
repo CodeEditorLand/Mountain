@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::SCM::Params::OptionalHandleParamOf: optional numeric handle reader
 
-use serde_json::Value;
-
 /// Reads an optional numeric handle (`null`/absent clears the selection).
 pub(in super::super) fn Fn(
 	Parameters:&Value,
@@ -34,3 +32,5 @@ pub(in super::super) fn Fn(
 
 	None
 }
+
+use serde_json::Value;

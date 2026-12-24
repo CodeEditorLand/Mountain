@@ -1,5 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::GetEnabledProposedAPIs: GetEnabledProposedAPIs
 
+impl Struct {
+	/// Gets all enabled proposed APIs.
+	pub fn GetEnabledProposedAPIs(&self) -> HashMap<String, Vec<String>> {
+		self.EnabledProposedAPIs.range_cloned::<String, _>(..).collect()
+	}
+}
+
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -11,10 +18,3 @@ use tauri::Wry;
 use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
 use crate::dev_log;
 use crate::ApplicationState::State::ExtensionState::ExtensionRegistry::Struct;
-
-impl Struct {
-	/// Gets all enabled proposed APIs.
-	pub fn GetEnabledProposedAPIs(&self) -> HashMap<String, Vec<String>> {
-		self.EnabledProposedAPIs.range_cloned::<String, _>(..).collect()
-	}
-}

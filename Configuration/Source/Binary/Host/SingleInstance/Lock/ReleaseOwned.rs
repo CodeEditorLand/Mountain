@@ -9,10 +9,6 @@
 //!
 //! - Removal errors are ignored; a malformed record is left alone.
 
-use std::path::Path as FsPath;
-
-use super::super::Io::Read;
-
 /// Removes the lockfile if it is still the one this process published.
 pub fn Fn(LockPath:&FsPath, Token:&str) {
 	match Read::Fn(LockPath) {
@@ -23,3 +19,7 @@ pub fn Fn(LockPath:&FsPath, Token:&str) {
 		_ => {},
 	}
 }
+
+use std::path::Path as FsPath;
+
+use super::super::Io::Read;

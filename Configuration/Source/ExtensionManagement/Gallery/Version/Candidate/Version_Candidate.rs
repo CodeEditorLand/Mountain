@@ -1,17 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate: Version_Candidate
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
 /// One candidate version extracted from a registry entry.
 #[derive(Clone)]
 pub(in crate::ExtensionManagement::Gallery) struct Struct {
@@ -36,3 +24,15 @@ pub(in crate::ExtensionManagement::Gallery) struct Struct {
 	/// `(locale, url)` core-translation assets the candidate carries.
 	pub(in crate::ExtensionManagement::Gallery) Translations:Vec<(String, String)>,
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};

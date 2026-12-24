@@ -1,9 +1,5 @@
 //! # LibraryMountain::RPC::Service::Terminals::GetTerminalProcessID: read a terminal process id
 
-use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
-
-use super::super::Struct;
-
 impl Struct {
 	/// Reads a terminal's process id through the attached provider.
 	///
@@ -22,3 +18,7 @@ impl Struct {
 		}
 	}
 }
+
+use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
+
+use super::super::Struct;

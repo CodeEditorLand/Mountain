@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::Power::NotifySpeedLimit: speed-limit notifier
 
-use serde_json::json;
-
 /// Sends `ExtHostPower$onDidChangeSpeedLimit(limit)` to the extension host.
 ///
 /// No platform signal for CPU speed limits is available to this module, so the
@@ -14,3 +12,5 @@ pub async fn Fn(Limit:f64) {
 	)
 	.await;
 }
+
+use serde_json::json;

@@ -1,6 +1,17 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Position::WirePosition::Fn: WirePosition
 //!
 
+/// Builds the 1-based `lineNumber`/`column` shape the extension host expects.
+///
+/// `ProviderLookup::Lookup::ProvideRawValue::Fn` bypasses the FeatureMethods wire
+/// conversion, so raw forwards must carry this shape themselves.
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Position_:&Position::Struct) -> Value {
+	json!({
+		"column": Position_.Column.saturating_add(1),
+		"lineNumber": Position_.LineNumber.saturating_add(1),
+	})
+}
+
 use std::sync::Arc;
 
 use Common::{
@@ -25,14 +36,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// Builds the 1-based `lineNumber`/`column` shape the extension host expects.
-///
-/// `ProviderLookup::Lookup::ProvideRawValue::Fn` bypasses the FeatureMethods wire
-/// conversion, so raw forwards must carry this shape themselves.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Position_:&Position::Struct) -> Value {
-	json!({
-		"column": Position_.Column.saturating_add(1),
-		"lineNumber": Position_.LineNumber.saturating_add(1),
-	})
-}

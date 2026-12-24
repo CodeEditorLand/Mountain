@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::State::PrioritySequence: leaf
 
+/// Monotonic tie-breaking sequence for priority waiters.
+pub(crate) static Const:AtomicU64 = AtomicU64::new(1);
+
 use std::{
 	collections::HashMap,
 	sync::{
@@ -16,5 +19,3 @@ use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
 use Vine::Client;
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
-/// Monotonic tie-breaking sequence for priority waiters.
-pub(crate) static Const:AtomicU64 = AtomicU64::new(1);

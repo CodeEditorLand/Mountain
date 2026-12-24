@@ -1,7 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Parameters::Location::Path: path text reader
 
-use serde_json::Value;
-
 /// Returns the filesystem path text of `Params` (bare string, `{path}`, or a
 /// positional URI).
 pub fn Fn(Params:&Value) -> String {
@@ -25,3 +23,5 @@ pub fn Fn(Params:&Value) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

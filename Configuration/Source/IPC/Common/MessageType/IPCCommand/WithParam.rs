@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Insert or replace one named parameter.
@@ -15,3 +13,5 @@ impl Struct {
 		self
 	}
 }
+
+use super::*;

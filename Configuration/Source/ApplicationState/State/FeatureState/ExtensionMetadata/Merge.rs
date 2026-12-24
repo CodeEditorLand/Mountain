@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::ExtensionMetadata::Merge: Merge
 
-use std::sync::OnceLock;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use serde_json::Map;
-use serde_json::Value;
-use serde_json::json;
-use crate::ApplicationState::State::FeatureState::ExtensionMetadata::Store::Fn as Store;
-
 /// Merges every field of `Metadata` into the stored object for `ID` and
 /// returns the merged object.
 pub fn Fn(ID:&str, Metadata:&Map<String, Value>) -> Value {
@@ -32,3 +24,11 @@ pub fn Fn(ID:&str, Metadata:&Map<String, Value>) -> Value {
 
 	Merged
 }
+
+use std::sync::OnceLock;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use serde_json::Map;
+use serde_json::Value;
+use serde_json::json;
+use crate::ApplicationState::State::FeatureState::ExtensionMetadata::Store::Fn as Store;

@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Contract::Product_Gallery::Fn: Product_Gallery
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// The `extensionsGallery` object from the application root's `product.json`.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn() -> Option<Value> {
 	let Root =
@@ -19,3 +15,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Parsed.get("extensionsGallery").cloned()
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

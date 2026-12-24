@@ -38,13 +38,6 @@
 //! - Options fields other than `detail`, `modal`, `title`, `source`,
 //!   `useCustom` and `notificationId` are not forwarded.
 
-use serde_json::{Value, json};
-use tonic::Response;
-use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Maps a selected action title to the numeric handle the extension host
 /// expects.
 pub(crate) mod ActionHandle;
@@ -120,3 +113,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tonic::Response;
+use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

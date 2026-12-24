@@ -1,5 +1,28 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::SendDefaultProfileAtInit: leaf
 
+/// Announces the resolved default and automation profiles at Cocoon init.
+///
+/// Called once the gRPC connection is established so the ext host has a real
+/// default shell before the first terminal is created. Returns whether the
+/// notification was accepted.
+pub(crate) async fn Fn(
+	Environment:&MountainEnvironment,
+) -> bool {
+	let (DefaultProfile, AutomationProfile) =
+		super::super::super::super::super::MountainEnvironment::EnvironmentProvider::Identity::ResolveTerminalProfiles::Fn(
+			Environment,
+		)
+		.await;
+
+	AnnounceDefaultProfile(
+		Environment,
+		&DefaultProfile,
+		&AutomationProfile,
+		false,
+	)
+	.await
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,25 +58,3 @@ use crate::{
 };
 
 use super::AnnounceDefaultProfile::Fn as AnnounceDefaultProfile;
-/// Announces the resolved default and automation profiles at Cocoon init.
-///
-/// Called once the gRPC connection is established so the ext host has a real
-/// default shell before the first terminal is created. Returns whether the
-/// notification was accepted.
-pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
-) -> bool {
-	let (DefaultProfile, AutomationProfile) =
-		super::super::super::super::super::MountainEnvironment::EnvironmentProvider::Identity::ResolveTerminalProfiles::Fn(
-			Environment,
-		)
-		.await;
-
-	AnnounceDefaultProfile(
-		Environment,
-		&DefaultProfile,
-		&AutomationProfile,
-		false,
-	)
-	.await
-}

@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardText::Write::Fn: Write
 //!
 
-use serde_json::{Value, json};
-
 /// Writes argument 0 as clipboard text and acks `Reason`.
 pub async fn Fn(
 	Arguments:Vec<Value>,
@@ -21,3 +19,5 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(Reason))
 }
+
+use serde_json::{Value, json};

@@ -15,13 +15,6 @@
 //! - Ring size and ordering belong to `Reporter::Read::History::Fn`.
 //! - The function name is a Tauri wire command pinned by Sky.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::StatusReporter::Reporter::{Read, Struct as Reporter},
-	dev_log,
-};
-
 /// Tauri command that returns the IPC status report ring as JSON.
 ///
 /// # Errors
@@ -45,3 +38,10 @@ pub async fn mountain_get_ipc_status_history(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::StatusReporter::Reporter::{Read, Struct as Reporter},
+	dev_log,
+};

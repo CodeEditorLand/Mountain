@@ -22,16 +22,6 @@
 //! - Overwrites an existing target file and copies content rather than creating
 //!   a link.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Copies a file and notifies Cocoon that the target was created.
 ///
 /// # Errors
@@ -109,3 +99,13 @@ pub async fn Fn(
 		"FileSystem:FileCloneNative",
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

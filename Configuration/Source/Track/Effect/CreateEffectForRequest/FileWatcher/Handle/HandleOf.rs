@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::FileWatcher::Handle::HandleOf: handle-shaped value reader
 
-use serde_json::Value;
-
 /// Reads a handle-shaped value (string or number) into its string form.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(Value:&Value) -> String {
 	match Value {
@@ -12,3 +10,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

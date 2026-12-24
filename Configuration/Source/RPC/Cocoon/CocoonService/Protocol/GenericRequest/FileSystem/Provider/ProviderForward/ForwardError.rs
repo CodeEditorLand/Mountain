@@ -1,8 +1,5 @@
 //! # GenericRequest::FileSystem::Provider::ProviderForward::ForwardError: labelled error response
 
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
 /// Builds a `-32000` error response labelled with `Operation`.
 pub fn Fn(
 	RequestID:u64,
@@ -17,3 +14,6 @@ pub fn Fn(
 		format!("{}: {}", Operation, Message),
 	)
 }
+
+use tonic::Response;
+use Vine::Generated::GenericResponse;

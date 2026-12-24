@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Parse::Search_Params::Fn: Search_Params
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// The search query, paging and options of the gallery `search` subcommand.
 /// Accepts one options object (`text`/`query`, `pageSize`/`size`, `offset`,
 /// `sortBy`, `sortOrder`, `category`, `targetPlatform`), the workbench
@@ -115,3 +111,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	(Query, Size, Offset, SortBy, SortOrder, Category, TargetPlatform)
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

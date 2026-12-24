@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::SetAll: SetAll
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct;
-
 impl Struct {
 	/// Sets all scanned extensions.
 	pub fn SetAll(
@@ -45,3 +38,10 @@ impl Struct {
 		);
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct;

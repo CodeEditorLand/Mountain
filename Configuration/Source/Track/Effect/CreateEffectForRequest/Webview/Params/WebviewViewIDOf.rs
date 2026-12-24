@@ -1,7 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Webview::Params::WebviewViewIDOf: webview view id
 
-use serde_json::Value;
-
 /// Reads the view id for a webview view provider from a named
 /// `viewId`/`viewType` field, a positional `[extensionData, viewType, ...]` or
 /// `[handle, viewId]` array, or a named `args` array. When
@@ -39,3 +37,5 @@ pub fn Fn(Parameters:&Value, RequireNonEmptySecond:bool) -> String {
 
 	String::new()
 }
+
+use serde_json::Value;

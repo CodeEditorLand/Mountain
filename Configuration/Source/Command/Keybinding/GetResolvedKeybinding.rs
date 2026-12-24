@@ -13,21 +13,6 @@
 //! - Does not weight or filter the rules itself; the provider owns resolution.
 //! - Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Keybinding,
-	Keybinding::Trait as _,
-};
-use serde_json::Value;
-use tauri::{AppHandle, Manager, Wry, command};
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct as Runtime,
-	dev_log,
-};
-
 #[command]
 /// Returns the final resolved keybindings for the shortcuts UI.
 ///
@@ -57,3 +42,18 @@ pub async fn GetResolvedKeybinding(
 	.await
 	.map_err(|Error| Error.to_string())
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Keybinding,
+	Keybinding::Trait as _,
+};
+use serde_json::Value;
+use tauri::{AppHandle, Manager, Wry, command};
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct as Runtime,
+	dev_log,
+};

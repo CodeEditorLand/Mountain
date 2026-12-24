@@ -1,10 +1,5 @@
 //! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::State::Probe::Finish: leaf
 
-use std::time::Duration;
-
-use super::super::super::Environment::IsPortableEnvironmentName::Fn as IsPortableEnvironmentName;
-use super::Struct as Probe;
-
 impl Probe {
 /// Wait (bounded by the deadline set at [`Begin`]) for the shell to
 	/// exit, then merge novel keys into `std::env`. Must run on the
@@ -68,3 +63,8 @@ impl Probe {
 		}
 	}
 }
+
+use std::time::Duration;
+
+use super::super::super::Environment::IsPortableEnvironmentName::Fn as IsPortableEnvironmentName;
+use super::Struct as Probe;

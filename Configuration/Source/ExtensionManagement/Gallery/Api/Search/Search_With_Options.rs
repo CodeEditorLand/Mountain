@@ -1,26 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Api::Search::Search_With_Options: Search_With_Options
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-use crate::ExtensionManagement::Gallery::Platform::Target::Preferred_Platform;
-use crate::ExtensionManagement::Gallery::Sort::Client_Sort_Key;
-use crate::ExtensionManagement::Gallery::Sort::Normalize_SortBy;
-use crate::ExtensionManagement::Gallery::Sort::Normalize_SortOrder;
-use crate::ExtensionManagement::Gallery::Sort::Sort_Value;
-use crate::ExtensionManagement::Gallery::Transport::Client;
-use crate::ExtensionManagement::Gallery::Version::Shape::To_Extension;
-
 /// Optioned gallery search with pre-release and `engines.vscode`
 /// compatibility filters. See `Search_With`.
 ///
@@ -152,3 +131,24 @@ pub async fn Fn(
 
 	Ok(json!({ "galleryExtensions": Gallery, "total": Total }))
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Options::Query_Options;
+use crate::ExtensionManagement::Gallery::Platform::Target::Preferred_Platform;
+use crate::ExtensionManagement::Gallery::Sort::Client_Sort_Key;
+use crate::ExtensionManagement::Gallery::Sort::Normalize_SortBy;
+use crate::ExtensionManagement::Gallery::Sort::Normalize_SortOrder;
+use crate::ExtensionManagement::Gallery::Sort::Sort_Value;
+use crate::ExtensionManagement::Gallery::Transport::Client;
+use crate::ExtensionManagement::Gallery::Version::Shape::To_Extension;

@@ -1,9 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherIgnore::Fn: fn
 
-use std::sync::OnceLock;
-use super::IgnoreSegments;
-use super::Path_ContainsSegment;
-
 /// `true` when the path should be silently dropped before any
 /// IPC traffic is emitted. Implementation is a single linear
 /// scan over the string - tested against `git/.git/objects/...`,
@@ -25,3 +21,7 @@ pub fn Fn(Path:&str) -> bool {
 
 	false
 }
+
+use std::sync::OnceLock;
+use super::IgnoreSegments;
+use super::Path_ContainsSegment;

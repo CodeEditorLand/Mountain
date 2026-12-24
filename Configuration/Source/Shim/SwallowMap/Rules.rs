@@ -9,8 +9,6 @@
 //!
 //! - Private to `SwallowMap`; the table is not exposed to consumers.
 
-use super::{RedirectTarget, Rule, SwallowAction};
-
 /// Built-in rule table. Rules are checked in order; first match wins.
 /// No match defaults to `Passthrough → None`.
 pub(super) static Const:&[Rule::Struct] = &[
@@ -172,3 +170,5 @@ pub(super) static Const:&[Rule::Struct] = &[
 		Target:RedirectTarget::Enum::Wind,
 	},
 ];
+
+use super::{RedirectTarget, Rule, SwallowAction};

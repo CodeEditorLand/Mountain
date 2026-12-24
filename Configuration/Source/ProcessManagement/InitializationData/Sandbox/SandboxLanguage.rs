@@ -12,8 +12,6 @@
 //!
 //! - Does not apply per-folder layers.
 
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-
 /// Resolves the sandbox configuration `appLanguage` from the merged global
 /// configuration's `locale` setting (single-folder workspace settings and the
 /// memory layer included; multi-root workspaceFolder layers are not applied
@@ -35,3 +33,5 @@ pub(crate) fn Fn(State:&ApplicationState) -> String {
 		Configured.as_deref(),
 	)
 }
+
+use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;

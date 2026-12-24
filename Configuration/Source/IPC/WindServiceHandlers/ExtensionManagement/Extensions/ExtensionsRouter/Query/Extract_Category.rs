@@ -1,36 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Query::Extract_Category::Fn: Extract_Category
 //!
 
-use std::sync::Arc;
-
-use Common::ExtensionManagement::Trait as _;
-
-use serde_json::{Value, json};
-
-
-use crate::{
-	ApplicationState::State::FeatureState::ExtensionMetadata,
-	IPC::WindServiceHandlers::{
-		ExtensionManagement::Extension::{
-			ExtensionGetManifest,
-			ExtensionInstall,
-			ExtensionUninstall,
-		},
-		ExtensionManagement::Extensions::{
-			ExtensionsGet::Fn as ExtensionsGet,
-			ExtensionsGetAll::Fn as ExtensionsGetAll,
-			ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
-			ExtensionsIsActive::Fn as ExtensionsIsActive,
-		},
-		Shared::Utilities::{
-	Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	Path::PathExtraction,
-},
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Extracts a workbench `category:<value>` (or `category:"<value>"`) filter
 /// from the free-text query, returning the remaining text and the category.
 /// The workbench's substitute gallery forwards the raw text, so Mountain
@@ -74,3 +44,33 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 
 	(Remaining, Some(Category))
 }
+
+use std::sync::Arc;
+
+use Common::ExtensionManagement::Trait as _;
+
+use serde_json::{Value, json};
+
+
+use crate::{
+	ApplicationState::State::FeatureState::ExtensionMetadata,
+	IPC::WindServiceHandlers::{
+		ExtensionManagement::Extension::{
+			ExtensionGetManifest,
+			ExtensionInstall,
+			ExtensionUninstall,
+		},
+		ExtensionManagement::Extensions::{
+			ExtensionsGet::Fn as ExtensionsGet,
+			ExtensionsGetAll::Fn as ExtensionsGetAll,
+			ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
+			ExtensionsIsActive::Fn as ExtensionsIsActive,
+		},
+		Shared::Utilities::{
+	Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+	Path::PathExtraction,
+},
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

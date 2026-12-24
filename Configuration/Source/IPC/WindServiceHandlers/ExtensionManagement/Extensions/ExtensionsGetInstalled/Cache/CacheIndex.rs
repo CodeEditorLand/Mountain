@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled::Cache::CacheIndex: cache slot mapping
 //!
 
-use super::super::Contract::{ExtensionTypeSystem, ExtensionTypeUser};
-
 /// Maps an optional type filter to its cache slot.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled) fn Fn(TypeFilter:Option<u8>) -> usize {
 	match TypeFilter {
@@ -15,3 +13,5 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 		Some(_) => 0,
 	}
 }
+
+use super::super::Contract::{ExtensionTypeSystem, ExtensionTypeUser};

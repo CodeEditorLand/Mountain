@@ -27,13 +27,6 @@
 //! - Does not verify that the session id exists or is active.
 //!
 //! Because: Sky listens on `sky://debug/sessionEnd`, not `sky://debug/stop`.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Common::Debug::Trait as _;
-use Vine::Generated::{Empty, StopDebuggingRequest};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits `sky://debug/sessionEnd` for the requested session and returns
 /// `Empty`.
@@ -74,3 +67,11 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Common::Debug::Trait as _;
+use Vine::Generated::{Empty, StopDebuggingRequest};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

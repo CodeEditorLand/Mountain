@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Marker::MarkerDataDTO::ValidatePosition: ValidatePosition
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;
-use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct;
-
 impl Struct {
 	/// Validates the marker's position data.
 	///
@@ -31,3 +25,9 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;
+use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct;

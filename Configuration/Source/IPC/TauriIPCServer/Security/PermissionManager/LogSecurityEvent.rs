@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Log security event
@@ -14,3 +12,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

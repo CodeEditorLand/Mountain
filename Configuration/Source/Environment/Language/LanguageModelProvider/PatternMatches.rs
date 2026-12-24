@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Language::LanguageModelProvider::PatternMatches: fn
 
+/// Matches `Candidate` against one glob `Pattern`; invalid patterns do not
+/// match.
+pub(crate) fn Fn(Pattern:&str, Candidate:&str) -> bool {
+	match globset::Glob::new(Pattern) {
+		Ok(Glob) => Glob.compile_matcher().is_match(Candidate),
+
+		Err(_) => false,
+	}
+}
+
 use std::sync::Arc;
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -16,13 +26,3 @@ use crate::{
 	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 };
-
-/// Matches `Candidate` against one glob `Pattern`; invalid patterns do not
-/// match.
-pub(crate) fn Fn(Pattern:&str, Candidate:&str) -> bool {
-	match globset::Glob::new(Pattern) {
-		Ok(Glob) => Glob.compile_matcher().is_match(Candidate),
-
-		Err(_) => false,
-	}
-}

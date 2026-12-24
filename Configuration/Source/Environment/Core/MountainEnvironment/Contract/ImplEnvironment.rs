@@ -1,5 +1,7 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::Contract::ImplEnvironment: leaf
 
+impl Environment::Trait for MountainEnvironment {}
+
 use std::sync::Arc;
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
@@ -79,4 +81,3 @@ use crate::{
 use crate::impl_provider;
 
 use super::super::Types::MountainEnvironment::Struct as MountainEnvironment;
-impl Environment::Trait for MountainEnvironment {}

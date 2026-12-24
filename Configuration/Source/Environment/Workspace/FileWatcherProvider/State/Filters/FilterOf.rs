@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::FilterOf: leaf
 
+/// Reads the filter entry for a handle (default: honor every kind).
+pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) -> WatchFilter {
+	State
+		.Filters
+		.lock()
+		.ok()
+		.and_then(|Guard| Guard.get(Handle).copied())
+		.unwrap_or_default()
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -23,12 +33,3 @@ use crate::dev_log;
 
 use super::WatchFilter::Struct as WatchFilter;
 use super::super::Watchers::WatcherState::Struct as WatcherState;
-/// Reads the filter entry for a handle (default: honor every kind).
-pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) -> WatchFilter {
-	State
-		.Filters
-		.lock()
-		.ok()
-		.and_then(|Guard| Guard.get(Handle).copied())
-		.unwrap_or_default()
-}

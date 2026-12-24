@@ -8,8 +8,6 @@
 //!
 //! - Returns `None` when either the pid or the URL is absent.
 
-use super::SharedState;
-
 /// Current server PID and URL, when running.
 pub fn Fn() -> Option<(u32, String)> {
 	let State = SharedState::Const.lock().ok()?;
@@ -20,3 +18,5 @@ pub fn Fn() -> Option<(u32, String)> {
 		_ => None,
 	}
 }
+
+use super::SharedState;

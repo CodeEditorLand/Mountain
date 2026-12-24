@@ -9,10 +9,6 @@
 //!
 //! - Returns the refusal text naming every tried path.
 
-use std::path::PathBuf;
-
-use super::Candidates;
-
 /// Resolves `serve.js` without a Tauri `AppHandle` (route smoke gates).
 ///
 /// # Errors
@@ -34,3 +30,7 @@ pub fn Fn() -> Result<PathBuf, String> {
 		)
 	})
 }
+
+use std::path::PathBuf;
+
+use super::Candidates;

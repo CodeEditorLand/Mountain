@@ -17,14 +17,6 @@
 //!   `scmId`.
 //! - A `DisposeSourceControl` failure is ignored; the renderer event still
 //!   fires.
-use Common::SourceControlManagement::Provider::Trait as _;
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use super::Helper::HandleFor::Fn as HandleFor;
-use super::Helper::OptionalNumberField::Fn as OptionalNumberField;
-use super::Helper::TextField::Fn as TextField;
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 /// Unregister an SCM provider from legacy notification parameters.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
@@ -63,3 +55,12 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		Handle
 	);
 }
+
+use Common::SourceControlManagement::Provider::Trait as _;
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use super::Helper::HandleFor::Fn as HandleFor;
+use super::Helper::OptionalNumberField::Fn as OptionalNumberField;
+use super::Helper::TextField::Fn as TextField;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

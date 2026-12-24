@@ -1,5 +1,25 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::HasTerminalQuickFixProvider: leaf
 
+/// Returns whether a terminal quick-fix provider is registered for
+/// `ProviderID`.
+pub(crate) fn Fn(
+	Environment:&MountainEnvironment,
+
+	ProviderID:&str,
+) -> bool {
+	Environment
+		.ApplicationState
+		.Feature
+		.MainThread
+		.Services
+		.TerminalQuickFixProviders
+		.Values()
+		.iter()
+		.any(|Entry| {
+			Entry.get("providerId").and_then(Value::as_str) == Some(ProviderID)
+		})
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,23 +53,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-
-/// Returns whether a terminal quick-fix provider is registered for
-/// `ProviderID`.
-pub(crate) fn Fn(
-	Environment:&MountainEnvironment,
-
-	ProviderID:&str,
-) -> bool {
-	Environment
-		.ApplicationState
-		.Feature
-		.MainThread
-		.Services
-		.TerminalQuickFixProviders
-		.Values()
-		.iter()
-		.any(|Entry| {
-			Entry.get("providerId").and_then(Value::as_str) == Some(ProviderID)
-		})
-}

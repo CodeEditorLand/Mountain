@@ -1,20 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Api::Download::Download_With: Download_With
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Api::Download::Download_With_Options;
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-
 /// Platform-aware download; see `Download`.
 ///
 /// # Errors
@@ -35,3 +20,18 @@ pub async fn Fn(
 	)
 	.await
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Api::Download::Download_With_Options;
+use crate::ExtensionManagement::Gallery::Options::Query_Options;

@@ -10,9 +10,6 @@
 //!
 //! - Unknown values default to Info.
 
-use Common::UserInterface::DTO::Severity;
-use serde_json::Value;
-
 /// Maps a severity string or numeric enum to the provider's severity.
 pub(crate) fn Fn(Value_:&Value) -> Severity::Enum {
 	match Value_ {
@@ -39,3 +36,6 @@ pub(crate) fn Fn(Value_:&Value) -> Severity::Enum {
 		_ => Severity::Enum::Info,
 	}
 }
+
+use Common::UserInterface::DTO::Severity;
+use serde_json::Value;

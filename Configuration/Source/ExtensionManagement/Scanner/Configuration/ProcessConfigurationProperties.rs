@@ -1,31 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Scanner::Configuration::ProcessConfigurationProperties: ProcessConfigurationProperties
 
-use std::{cmp::Ordering, path::PathBuf, sync::Arc};
-
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::{
-		DTO::Type,
-		ReadDirectory::Fn as ReadDirectory,
-		ReadFile::Fn as ReadFile,
-	},
-	Probe::ExtensionScan,
-};
-use futures::future::join_all;
-use serde_json::{Map, Value};
-use tauri::Manager;
-
-use crate::{
-	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-		State::ApplicationState::Struct as ApplicationState,
-	},
-	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// RECURSIVE CONFIGURATION PROCESSING: Handle nested object structures
 pub(in crate::ExtensionManagement::Scanner) fn Fn(
 	merged_defaults:&mut serde_json::Map<String, Value>,
@@ -96,3 +70,29 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn(
 
 	Ok(())
 }
+
+use std::{cmp::Ordering, path::PathBuf, sync::Arc};
+
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::{
+		DTO::Type,
+		ReadDirectory::Fn as ReadDirectory,
+		ReadFile::Fn as ReadFile,
+	},
+	Probe::ExtensionScan,
+};
+use futures::future::join_all;
+use serde_json::{Map, Value};
+use tauri::Manager;
+
+use crate::{
+	ApplicationState::{
+		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+		State::ApplicationState::Struct as ApplicationState,
+	},
+	Environment::Utility,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

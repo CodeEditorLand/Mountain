@@ -10,8 +10,6 @@
 //!
 //! - Returns an empty string when no id field or positional value is present.
 
-use serde_json::Value;
-
 /// Reads the provider id from a named `providerId`/`id`/`provider_id` field
 /// (string or numeric handle), a `handle`/`providerHandle` field, or
 /// positional index `0`. One helper serves both the registration arms and the
@@ -45,3 +43,5 @@ pub(crate) fn Fn(Parameters:&Value) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

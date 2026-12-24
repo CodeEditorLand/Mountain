@@ -11,15 +11,6 @@
 //!
 //! - Invalid URIs return `Err(String)`.
 
-use serde_json::{Value, json};
-use tauri::AppHandle;
-use url::Url;
-
-use super::EmitCommand;
-use super::EmitEvent;
-use super::EmitPath;
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-
 /// Emits a URI as an editor open (for `file:`) or a workbench URL open.
 pub(super) fn Fn(
 	AppHandle:&AppHandle,
@@ -45,3 +36,12 @@ pub(super) fn Fn(
 
 	EmitCommand::Fn(AppHandle, "workbench.action.url.openUrl", json!([Uri]))
 }
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+use url::Url;
+
+use super::EmitCommand;
+use super::EmitEvent;
+use super::EmitPath;
+use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;

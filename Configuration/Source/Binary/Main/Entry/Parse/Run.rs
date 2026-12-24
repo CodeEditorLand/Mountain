@@ -11,8 +11,6 @@
 //!
 //! - Does not build state, the Tauri app or the event loop.
 
-use crate::dev_log;
-
 /// Runs the pre-runtime prelude, builds the runtime and parses CLI and route.
 pub fn Fn() -> Option<super::Outcome::Struct> {
 	// -------------------------------------------------------------------------
@@ -361,3 +359,5 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 
 	Some(super::Outcome::Struct { Runtime, InitialFolders, Route })
 }
+
+use crate::dev_log;

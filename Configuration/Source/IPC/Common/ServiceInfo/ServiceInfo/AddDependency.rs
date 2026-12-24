@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Append one dependency name to `Dependencies`.
@@ -7,3 +5,5 @@ impl Struct {
 		self.Dependencies.push(Dependency.into());
 	}
 }
+
+use super::*;

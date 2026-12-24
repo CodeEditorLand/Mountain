@@ -16,9 +16,6 @@
 //! - Does not confirm any listener received the event; always `null` and never
 //!   `Err`.
 
-use serde_json::Value;
-use tauri::{AppHandle, Emitter};
-
 /// Forwards the maximize-state payload to `sky://window/maximize-changed`.
 pub fn Fn(
 	ApplicationHandle:&AppHandle,
@@ -33,3 +30,6 @@ pub fn Fn(
 		"NativeHost:OnDidChangeMaximizeState",
 	))
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Emitter};

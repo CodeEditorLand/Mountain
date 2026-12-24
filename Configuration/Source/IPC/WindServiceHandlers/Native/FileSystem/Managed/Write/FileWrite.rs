@@ -16,17 +16,6 @@
 //! - Not routed by `DispatchMatch` today.
 //! - Content must be a JSON string; no VSBuffer forms are accepted.
 
-use std::{path::PathBuf, sync::Arc};
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::Writer,
-};
-use serde_json::Value;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Writes `Arguments[1]` to `Arguments[0]` through the run time's `Writer`.
 ///
 /// # Errors
@@ -63,3 +52,14 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("FileSystem:FileWrite"))
 }
+
+use std::{path::PathBuf, sync::Arc};
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::Writer,
+};
+use serde_json::Value;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

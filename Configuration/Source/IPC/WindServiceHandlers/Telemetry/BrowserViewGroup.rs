@@ -15,8 +15,6 @@
 //!   are not part of the channel's declared surface.
 //! - Arguments are ignored.
 
-use serde_json::{Value, json};
-
 /// Dispatches one `browserViewGroup:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
@@ -32,7 +30,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	#[test]
 	fn BrowserViewGroup_Reports_No_Views() {
@@ -45,4 +42,8 @@ mod Test {
 
 		assert!(Route("browserViewGroup:unknown", &[]).is_none());
 	}
+
+	use super::*;
 }
+
+use serde_json::{Value, json};

@@ -1,4 +1,14 @@
 
+
+
+/// `{ frame: number[] }` payload for both the invoke request and the push
+/// event.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Struct {
+	/// Raw VQL frame bytes.
+	pub frame:Vec<u8>,
+}
+
 use std::sync::Arc;
 
 
@@ -24,13 +34,3 @@ use crate::IPC::ChannelServer::Server::{
 };
 
 use crate::IPC::ChannelServer::Contract::ChannelFrame::Struct as ChannelFrame;
-
-
-
-/// `{ frame: number[] }` payload for both the invoke request and the push
-/// event.
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Struct {
-	/// Raw VQL frame bytes.
-	pub frame:Vec<u8>,
-}

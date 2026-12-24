@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadEditors::SnippetContext::Directory: directory portion of the path
 
-use super::Struct;
-
 impl Struct {
 	/// The directory portion of the path.
 	pub(crate) fn Directory(&self) -> String {
@@ -14,3 +12,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

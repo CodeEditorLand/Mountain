@@ -14,16 +14,6 @@
 //! - Reads the cached monitor only; it does not run a health check.
 //! - The function name is a Tauri wire command pinned by Sky.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::StatusReporter::{
-		HealthMonitor::Struct as HealthMonitor,
-		Reporter::{Read, Struct as Reporter},
-	},
-	dev_log,
-};
-
 /// Tauri command that returns the cached health monitor.
 ///
 /// # Errors
@@ -43,3 +33,13 @@ pub async fn mountain_get_health_status(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::StatusReporter::{
+		HealthMonitor::Struct as HealthMonitor,
+		Reporter::{Read, Struct as Reporter},
+	},
+	dev_log,
+};

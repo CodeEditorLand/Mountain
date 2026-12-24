@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// All registered services whose `IsHealthy` returns `true`.
@@ -7,3 +5,5 @@ impl Struct {
 		self.Services.values().filter(|S| S.IsHealthy()).collect()
 	}
 }
+
+use super::*;

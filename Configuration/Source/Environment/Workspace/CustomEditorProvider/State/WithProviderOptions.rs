@@ -1,5 +1,16 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::WithProviderOptions: leaf
 
+/// Runs `F` with the provider-options registry locked.
+pub(crate) fn Fn<R>(
+	F:impl FnOnce(&mut BBTreeMap<String, Value>) -> R,
+) -> R {
+	let mut Guard = ProviderOptionsRegistry()
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+
+	F(&mut Guard)
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -22,13 +33,3 @@ use crate::{
 };
 
 use super::ProviderOptionsRegistry::Fn as ProviderOptionsRegistry;
-/// Runs `F` with the provider-options registry locked.
-pub(crate) fn Fn<R>(
-	F:impl FnOnce(&mut BBTreeMap<String, Value>) -> R,
-) -> R {
-	let mut Guard = ProviderOptionsRegistry()
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
-
-	F(&mut Guard)
-}

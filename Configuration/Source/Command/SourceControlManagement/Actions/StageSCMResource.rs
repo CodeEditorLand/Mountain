@@ -23,18 +23,6 @@
 //!   consulted.
 //! - Nothing about the index is reported beyond the boolean success.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{State, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
-	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
-	dev_log,
-};
-
 #[command]
 /// Stages (`Staged` true) or unstages (`Staged` false) one SCM resource.
 ///
@@ -92,3 +80,15 @@ pub async fn StageSCMResource(
 		})
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{State, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
+	dev_log,
+};

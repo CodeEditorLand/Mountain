@@ -16,18 +16,6 @@
 //!
 //! - Does not interpret arguments; each handler owns its own argument handling.
 
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Workspace::ManagedSettings::{
-		FileGetManaged::Fn as FileGetManaged,
-		FileGetRaw::Fn as FileGetRaw,
-		NativeGetManaged::Fn as NativeGetManaged,
-		NativeUpdatePolicyDefinitions::Fn as NativeUpdatePolicyDefinitions,
-	},
-	dev_log,
-};
-
 /// Routes managed-settings commands. Returns `Some(result)` for handled
 /// commands, `None` otherwise.
 pub(crate) async fn route(
@@ -88,3 +76,15 @@ pub(crate) async fn route(
 		_ => None,
 	}
 }
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Workspace::ManagedSettings::{
+		FileGetManaged::Fn as FileGetManaged,
+		FileGetRaw::Fn as FileGetRaw,
+		NativeGetManaged::Fn as NativeGetManaged,
+		NativeUpdatePolicyDefinitions::Fn as NativeUpdatePolicyDefinitions,
+	},
+	dev_log,
+};

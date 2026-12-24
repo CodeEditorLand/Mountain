@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_StatusBarProviderTrait: leaf
 
+// Status Bar and Storage
+impl_provider!(StatusBar::Provider::Trait);
+
 use std::sync::Arc;
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
@@ -80,5 +83,3 @@ use crate::impl_provider;
 
 use super::super::super::Types::MountainEnvironment::Struct as MountainEnvironment;
 use super::super::super::Helpers::ActivationNowMillis::Fn as ActivationNowMillis;
-// Status Bar and Storage
-impl_provider!(StatusBar::Provider::Trait);

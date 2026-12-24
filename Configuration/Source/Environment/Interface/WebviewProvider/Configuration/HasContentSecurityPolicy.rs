@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Configuration::HasContentSecurityPolicy: fn
 
+/// Returns whether `HTML` mentions a Content-Security-Policy token.
+pub(crate) fn Fn(HTML:&str) -> bool {
+	HTML.to_ascii_lowercase().contains("content-security-policy")
+}
+
 use std::{collections::HashMap, sync::Arc};
 use Common::{
 	Environment::Requires::Trait as _,
@@ -11,8 +16,3 @@ use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-
-/// Returns whether `HTML` mentions a Content-Security-Policy token.
-pub(crate) fn Fn(HTML:&str) -> bool {
-	HTML.to_ascii_lowercase().contains("content-security-policy")
-}

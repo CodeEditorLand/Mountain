@@ -23,13 +23,6 @@
 //! - The numeric first-argument `file:write` form is dispatched to
 //!   `FileWriteFd` before this handler.
 
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	dev_log,
-};
-
 /// Writes the file described by `<Arguments>` and returns its encoded
 /// metadata.
 ///
@@ -134,3 +127,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 	}
 }
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+	dev_log,
+};

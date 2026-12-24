@@ -1,28 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Load::InsertDottedDefault: leaf
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex, OnceLock},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::ReadFile::Fn as ReadFile,
-};
-use serde_json::{Map, Value};
-use tauri::Manager;
-use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-use self::Fn as InsertDottedDefault;
 /// Insert a value into `target` at the dotted path `git.enabled`,
 /// creating intermediate object nodes as needed. Mirrors
 /// `InspectConfigurationValue`'s `try_fold` traversal so a lookup
@@ -76,3 +53,27 @@ pub(crate) fn Fn(
 		None => {},
 	}
 }
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex, OnceLock},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::ReadFile::Fn as ReadFile,
+};
+use serde_json::{Map, Value};
+use tauri::Manager;
+use crate::{
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	Environment::Utility,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+use self::Fn as InsertDottedDefault;

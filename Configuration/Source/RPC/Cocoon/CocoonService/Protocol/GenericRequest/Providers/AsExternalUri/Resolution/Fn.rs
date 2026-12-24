@@ -8,14 +8,6 @@
 //!   `Resolution::Components::Fn(&Resolved)` or `FileSystem::Err::Fn(-32000,
 //!   "asExternalUri: <reason>")`.
 
-use serde_json::Value;
-use tonic::Response;
-use url::Url;
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-use crate::RPC::CocoonService::Protocol::GenericRequest::FileSystem;
-
 /// Resolves the request URI against tunnel/remote state (opening a tunnel on
 /// demand when the provider is active) and returns its components.
 pub async fn Fn(
@@ -52,3 +44,11 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::Value;
+use tonic::Response;
+use url::Url;
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+use crate::RPC::CocoonService::Protocol::GenericRequest::FileSystem;

@@ -24,22 +24,6 @@
 //!
 //! Cohesive mechanism: `ScanExtensionsWithRecovery` wraps `Fn` with one retry.
 
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::sync::Arc;
-use Common::Error::Common as Error_Common;
-use serde_json::Value;
-use serde_json::json;
-use tauri::AppHandle;
-use tauri::Emitter;
-use tauri::Manager;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
-use crate::ExtensionManagement;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::NotifyCocoonDeltaExtensions::Fn::Fn as NotifyCocoonDeltaExtensions;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled::Generation::BumpScanGeneration::Fn as BumpScanGeneration;
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-use crate::dev_log;
-
 /// Scans the extension directories and populates `ScannedExtensions`, using
 /// the pre-baked manifest cache when available.
 ///
@@ -508,3 +492,19 @@ pub async fn Fn(
 }
 
 pub(crate) mod ScanExtensionsWithRecovery;
+
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::Arc;
+use Common::Error::Common as Error_Common;
+use serde_json::Value;
+use serde_json::json;
+use tauri::AppHandle;
+use tauri::Emitter;
+use tauri::Manager;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
+use crate::ExtensionManagement;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::NotifyCocoonDeltaExtensions::Fn::Fn as NotifyCocoonDeltaExtensions;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled::Generation::BumpScanGeneration::Fn as BumpScanGeneration;
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::dev_log;

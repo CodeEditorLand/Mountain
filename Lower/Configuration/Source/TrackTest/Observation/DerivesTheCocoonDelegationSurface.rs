@@ -1,7 +1,5 @@
 //! # TrackTest::Observation::DerivesTheCocoonDelegationSurface: Asserts 4 delegates: 1 Uniform, 2 Dispatcher, 1 Special, with the named calls.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-
 /// Asserts 4 delegates: 1 Uniform, 2 Dispatcher, 1 Special, with the named
 /// calls.
 #[test]
@@ -68,3 +66,5 @@ fn Fn() {
 
 	assert_eq!(Channel.Kind, "Special");
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;

@@ -16,15 +16,6 @@
 //! - Best-effort: a `CreateSourceControl` failure is logged and does not stop
 //!   the renderer emit.
 //! - `rootUri` falls back to `file:///` when the value cannot be converted.
-use Common::SourceControlManagement::{DTO::Provider, Provider::Trait as _};
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use super::Helper::HandleFor::Fn as HandleFor;
-use super::Helper::OptionalNumberField::Fn as OptionalNumberField;
-use super::Helper::ResolveRootURI::Fn as ResolveRootURI;
-use super::Helper::TextField::Fn as TextField;
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 /// Register an SCM provider from legacy notification parameters.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
@@ -123,3 +114,13 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		Handle
 	);
 }
+
+use Common::SourceControlManagement::{DTO::Provider, Provider::Trait as _};
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use super::Helper::HandleFor::Fn as HandleFor;
+use super::Helper::OptionalNumberField::Fn as OptionalNumberField;
+use super::Helper::ResolveRootURI::Fn as ResolveRootURI;
+use super::Helper::TextField::Fn as TextField;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

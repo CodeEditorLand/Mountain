@@ -1,7 +1,5 @@
 //! # Providers::AsExternalUri::Resolution::UriTextOf: URI request text reader
 
-use serde_json::Value;
-
 /// Renders a URI-shaped request value (string, `{uri}`, or a `UriComponents`
 /// object) as a full URL string, keeping the `file:` scheme.
 pub(super) fn Fn(Value:&Value) -> String {
@@ -81,3 +79,5 @@ pub(super) fn Fn(Value:&Value) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

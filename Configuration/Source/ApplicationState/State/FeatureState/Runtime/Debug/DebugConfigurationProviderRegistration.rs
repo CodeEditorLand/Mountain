@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugConfigurationProviderRegistration: DebugConfigurationProviderRegistration
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use crate::dev_log;
-
 /// Debug configuration provider registration info
 #[derive(Clone, Debug)]
 pub struct Struct {
@@ -27,3 +19,11 @@ pub struct Struct {
 	/// `resolveDebugConfigurationWithSubstitutedVariables`.
 	pub HasResolve2Method:bool,
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use crate::dev_log;

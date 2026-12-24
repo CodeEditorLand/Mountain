@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Attach a correlation id.
@@ -13,3 +11,5 @@ impl Struct {
 		self
 	}
 }
+
+use super::*;

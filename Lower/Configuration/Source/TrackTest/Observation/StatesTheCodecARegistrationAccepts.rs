@@ -1,8 +1,5 @@
 //! # TrackTest::Observation::StatesTheCodecARegistrationAccepts: Asserts the codec keys, the hover binding codec and handler source, and process lifetime.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-
 /// Asserts the codec keys, the hover binding codec and handler source, and
 /// process lifetime.
 #[test]
@@ -57,3 +54,6 @@ fn Fn() {
 	// process, not the registration.
 	assert_eq!(Value["Lifetime"]["Disposal"], "Process");
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;
+use crate::TrackTest::Support::Model::Root::Fn as Root;

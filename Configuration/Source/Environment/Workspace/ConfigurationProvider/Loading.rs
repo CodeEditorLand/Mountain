@@ -79,6 +79,9 @@ pub mod Merge;
 pub mod Paths;
 pub mod State;
 
+#[cfg(test)]
+mod Test;
+
 pub(crate) use Language::HasLanguageOverride::Fn as HasLanguageOverride;
 pub(crate) use Language::IsLanguageOverrideKey::Fn as IsLanguageOverrideKey;
 pub(crate) use Language::LanguageIdentifiersFor::Fn as LanguageIdentifiersFor;
@@ -108,6 +111,3 @@ pub(crate) use Paths::ResourceURLOf::Fn as ResourceURLOf;
 pub(crate) use State::ClearSettingsFileCache::Fn as ClearSettingsFileCache;
 pub(crate) use State::SettingsFileCache::Fn as SettingsFileCache;
 pub(crate) use State::SettingsFileCacheTTLMilliseconds::Const as SettingsFileCacheTTLMilliseconds;
-
-#[cfg(test)]
-mod Test;

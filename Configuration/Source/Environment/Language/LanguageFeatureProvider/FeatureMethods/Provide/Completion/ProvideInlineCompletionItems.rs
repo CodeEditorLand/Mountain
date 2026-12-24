@@ -34,13 +34,6 @@
 //!   as-is.
 //! - Does not distinguish an absent provider from a `null` reply.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-use url::Url;
-
 /// Provides inline completion items for the given position through the matching
 /// `InlineCompletion` provider.
 ///
@@ -154,3 +147,10 @@ pub(crate) async fn Fn(
 		None => None,
 	})
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use url::Url;

@@ -1,5 +1,13 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::Helpers::ActivationNowMillis: leaf
 
+/// Wall-clock milliseconds used by extension activation state transitions.
+pub(crate) fn Fn() -> u64 {
+	std::time::SystemTime::now()
+		.duration_since(std::time::UNIX_EPOCH)
+		.map(|Duration| Duration.as_millis() as u64)
+		.unwrap_or(0)
+}
+
 use std::sync::Arc;
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
@@ -79,10 +87,3 @@ use crate::{
 use crate::impl_provider;
 
 use super::super::Types::MountainEnvironment::Struct as MountainEnvironment;
-/// Wall-clock milliseconds used by extension activation state transitions.
-pub(crate) fn Fn() -> u64 {
-	std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map(|Duration| Duration.as_millis() as u64)
-		.unwrap_or(0)
-}

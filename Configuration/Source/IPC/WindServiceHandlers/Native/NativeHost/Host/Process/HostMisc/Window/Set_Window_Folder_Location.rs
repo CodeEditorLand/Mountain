@@ -1,19 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Window::Set_Window_Folder_Location::Fn: Set_Window_Folder_Location
 //!
 
-use std::{
-	collections::BTreeMap,
-	io::Write,
-	path::PathBuf,
-	sync::{Mutex, OnceLock},
-};
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Manager};
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-
 /// `nativeHost:setWindowFolderLocation(location, options?)`: records the
 /// window's folder location in the process-local map; a null location clears
 /// it.
@@ -32,3 +19,16 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:HostMisc"))
 }
+
+use std::{
+	collections::BTreeMap,
+	io::Write,
+	path::PathBuf,
+	sync::{Mutex, OnceLock},
+};
+
+use serde_json::{Value, json};
+
+use tauri::{AppHandle, Manager};
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };

@@ -1,14 +1,5 @@
 //! # LibraryMountain::Test::RPC_Dispatch::Support::Assert_Handler: shared test helper
 
-use LibraryMountain::{
-	Generated,
-	RPC::Dispatch::{
-		Outcome::Enum as Outcome,
-		Resolve::Fn as Resolve,
-		Resolve_Method::Fn as Resolve_Method,
-	},
-};
-
 /// A dispatch row must resolve to a handler with the same dispatch row.
 pub fn Fn(Outcome:Outcome, Shape:&str, Method:Option<&str>) {
 	match Outcome {
@@ -37,3 +28,12 @@ pub fn Fn(Outcome:Outcome, Shape:&str, Method:Option<&str>) {
 		Other => panic!("expected Handler for {Shape}: {Other:?}"),
 	}
 }
+
+use LibraryMountain::{
+	Generated,
+	RPC::Dispatch::{
+		Outcome::Enum as Outcome,
+		Resolve::Fn as Resolve,
+		Resolve_Method::Fn as Resolve_Method,
+	},
+};

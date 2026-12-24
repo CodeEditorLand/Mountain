@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::CustomDocumentStateDTO::AddEdit: AddEdit
 
-use std::collections::HashMap;
-use serde::Deserialize;
-use serde::Serialize;
-use url::Url;
-use Common::Utility::URLSerializationHelper;
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct;
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::MaxEditsPerDocument::Const as MaxEditsPerDocument;
-
 impl Struct {
 	/// Adds an edit entry to the edits map with bounds checking.
 	///
@@ -33,3 +25,11 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::collections::HashMap;
+use serde::Deserialize;
+use serde::Serialize;
+use url::Url;
+use Common::Utility::URLSerializationHelper;
+use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct;
+use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::MaxEditsPerDocument::Const as MaxEditsPerDocument;

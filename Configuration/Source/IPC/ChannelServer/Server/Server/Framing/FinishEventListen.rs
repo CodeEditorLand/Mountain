@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Registers an `EventListen` listener or refuses an unknown channel.
@@ -28,3 +26,5 @@ impl Struct {
 		None
 	}
 }
+
+use super::*;

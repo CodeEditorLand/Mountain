@@ -15,16 +15,6 @@
 //!   tables.
 //! - Empty tables yield empty maps.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{State, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-
 #[command]
 /// Returns every SCM provider, group and resource row from the marker tables;
 /// never returns `Err`.
@@ -56,3 +46,13 @@ pub async fn GetAllSourceControlManagementState(
 		.collect::<std::collections::HashMap<_, _>>(),
 	}))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{State, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

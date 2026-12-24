@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Increment the cumulative error count.
@@ -9,3 +7,5 @@ impl Struct {
 		stats.error_count += 1;
 	}
 }
+
+use super::*;

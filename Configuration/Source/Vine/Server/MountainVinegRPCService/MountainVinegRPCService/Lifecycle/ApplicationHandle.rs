@@ -9,10 +9,6 @@
 //!
 //! - Thin read only; atoms should never mutate the handle.
 
-use tauri::AppHandle;
-
-use super::super::Struct;
-
 impl Struct {
 
 	/// Accessor for Tauri `AppHandle` - used by the per-wire-method atoms
@@ -22,3 +18,7 @@ impl Struct {
 	/// handle, only `emit` through it.
 	pub fn ApplicationHandle(&self) -> &AppHandle { &self.ApplicationHandle }
 }
+
+use tauri::AppHandle;
+
+use super::super::Struct;

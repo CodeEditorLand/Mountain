@@ -3,8 +3,6 @@
 //! Router for batch and pooled dispatch methods; each child owns one method
 //! group.
 
-use super::super::*;
-
 #[path = "SendCompressedBatch.rs"]
 pub mod SendCompressedBatch;
 
@@ -13,3 +11,5 @@ pub mod CompressedBatch;
 
 #[path = "SendWithPool.rs"]
 pub mod SendWithPool;
+
+use super::super::*;

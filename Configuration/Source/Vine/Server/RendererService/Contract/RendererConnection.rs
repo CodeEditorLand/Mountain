@@ -10,11 +10,6 @@
 //!
 //! - Holds no request logic; the service reads and mutates the fields.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use Vine::Generated::Envelope;
-
 /// One renderer connection: its channel id, cancellation table and outbound
 /// frame sink. Connection `0` has no sink (unary calls).
 pub(in super::super) struct Struct {
@@ -34,3 +29,8 @@ pub(in super::super) struct Struct {
 	/// `open_stream` and unary traffic.
 	pub(in super::super) WatchFilter:Option<String>,
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use Vine::Generated::Envelope;

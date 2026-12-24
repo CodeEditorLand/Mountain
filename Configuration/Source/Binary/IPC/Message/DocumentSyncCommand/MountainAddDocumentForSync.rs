@@ -11,11 +11,6 @@
 //!
 //! - Does not check that `file_path` exists or is readable.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
-use crate::dev_log;
-
 /// Registers a document for synchronisation and returns `null`.
 ///
 /// # Errors
@@ -65,3 +60,8 @@ pub async fn MountainAddDocumentForSync(
 	})
 	.map(|_| Value::Null)
 }
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+use crate::dev_log;

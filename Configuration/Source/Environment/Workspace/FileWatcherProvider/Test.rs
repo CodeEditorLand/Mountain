@@ -1,30 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Test: tests
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-};
-use async_trait::async_trait;
-use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-use serde_json::json;
-use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-
-use super::State::Watchers::DedupKey::Type as DedupKey;
-
-	use super::*;
-
 	#[test]
 	fn Watcher_Maps_Accept_Heap_Keys() {
 		let Dedup:Arc<Mutex<BBTreeMap<DedupKey, String>>> =
@@ -68,3 +43,28 @@ use super::State::Watchers::DedupKey::Type as DedupKey;
 			);
 		}
 	}
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::Watcher::Trait as _,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+};
+use async_trait::async_trait;
+use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+use serde_json::json;
+use tokio::sync::mpsc as TokioMPSC;
+use super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;
+
+use super::State::Watchers::DedupKey::Type as DedupKey;
+
+	use super::*;

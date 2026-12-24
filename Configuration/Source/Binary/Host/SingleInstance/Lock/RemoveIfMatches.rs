@@ -10,11 +10,6 @@
 //!
 //! - Removal errors are ignored.
 
-use std::path::Path as FsPath;
-
-use super::Read;
-use super::Record::Struct as Record;
-
 /// Removes `LockPath` only when it still holds `Expected`; a malformed record
 /// is left for `Startup::Claim::Fn`'s retry/removal path so a concurrent fallback
 /// publish is never deleted here.
@@ -31,3 +26,8 @@ pub fn Fn(LockPath:&FsPath, Expected:&Record) {
 		_ => {},
 	}
 }
+
+use std::path::Path as FsPath;
+
+use super::Read;
+use super::Record::Struct as Record;

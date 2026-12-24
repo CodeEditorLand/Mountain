@@ -17,52 +17,6 @@
 //!   semantics; the helper leaves under `Provider`, `TerminalID`, `Params` and
 //!   `Create` parse the payload shapes.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	LanguageFeature::DTO::ProviderType,
-	Terminal,
-	Terminal::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
-
-use crate::{
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{
-			Flag::BoolAt::Fn as BoolAt,
-			Number::I64At::Fn as I64At,
-			Text::StringAt::Fn as StringAt,
-			Number::U64At::Fn as U64At,
-			Number::U64AtOr::Fn as U64AtOr,
-			Value::ValAt::Fn as ValAt,
-		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-	dev_log,
-};
-
-use super::{
-	Create::{
-		TerminalCreateArgumentsOf::Fn as TerminalCreateArgumentsOf,
-		WithExtHostTerminalId::Fn as WithExtHostTerminalId,
-	},
-	Params::{
-		MatchResultParamOf::Fn as MatchResultParamOf,
-		OptionsParamOf::Fn as OptionsParamOf,
-	},
-	Provider::{
-		ExtensionIDOf::Fn as ExtensionIDOf,
-		ProviderHandleOf::Fn as ProviderHandleOf,
-		ProviderIDOf::Fn as ProviderIDOf,
-	},
-	TerminalID::{
-		TerminalIDOf::Fn as TerminalIDOf,
-		TerminalIDParamOf::Fn as TerminalIDParamOf,
-	},
-};
-
 /// Builds the effect for a terminal method, or returns `None` when
 /// `MethodName` is not matched.
 ///
@@ -1087,3 +1041,49 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	LanguageFeature::DTO::ProviderType,
+	Terminal,
+	Terminal::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::{Emitter, Runtime};
+
+use crate::{
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::{
+			Flag::BoolAt::Fn as BoolAt,
+			Number::I64At::Fn as I64At,
+			Text::StringAt::Fn as StringAt,
+			Number::U64At::Fn as U64At,
+			Number::U64AtOr::Fn as U64AtOr,
+			Value::ValAt::Fn as ValAt,
+		},
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+	dev_log,
+};
+
+use super::{
+	Create::{
+		TerminalCreateArgumentsOf::Fn as TerminalCreateArgumentsOf,
+		WithExtHostTerminalId::Fn as WithExtHostTerminalId,
+	},
+	Params::{
+		MatchResultParamOf::Fn as MatchResultParamOf,
+		OptionsParamOf::Fn as OptionsParamOf,
+	},
+	Provider::{
+		ExtensionIDOf::Fn as ExtensionIDOf,
+		ProviderHandleOf::Fn as ProviderHandleOf,
+		ProviderIDOf::Fn as ProviderIDOf,
+	},
+	TerminalID::{
+		TerminalIDOf::Fn as TerminalIDOf,
+		TerminalIDParamOf::Fn as TerminalIDParamOf,
+	},
+};

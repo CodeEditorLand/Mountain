@@ -16,8 +16,6 @@
 //! - Does not await a reply or report send failures to the caller.
 //! - Does not validate the payload shape for a particular method.
 
-use serde_json::Value;
-
 /// Sends the method in slot 0 to `cocoon-main` with slot 1 as payload and
 /// returns `Value::Null`.
 ///
@@ -60,3 +58,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 	}
 }
+
+use serde_json::Value;

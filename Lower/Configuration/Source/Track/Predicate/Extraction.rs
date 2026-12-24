@@ -1,7 +1,5 @@
 //! # Track::Predicate::Extraction: was the whole predicate understood
 
-use super::Enum::Type as Predicate;
-
 /// Whether every part of the form was read.
 pub fn Fn(Form:&Predicate) -> bool {
 	match Form {
@@ -18,3 +16,5 @@ pub fn Fn(Form:&Predicate) -> bool {
 		Predicate::Unsupported(_) => false,
 	}
 }
+
+use super::Enum::Type as Predicate;

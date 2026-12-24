@@ -12,19 +12,6 @@
 //!
 //! - Runs on `tauri::async_runtime::spawn`; frames are dispatched sequentially.
 
-use std::sync::Arc;
-
-use Vine::Generated::{
-	Envelope,
-	envelope::Payload as EnvelopePayload,
-};
-
-use super::RendererService::Struct as RendererService;
-
-use super::super::Contract::RendererConnection;
-
-use crate::dev_log;
-
 /// Detached read pump for one `open_stream` connection: `Notification` and
 /// `Request` frames go through the shared dispatch seam, `Cancel` fires the
 /// connection token, `Response` is ignored (Mountain initiates no requests on
@@ -36,8 +23,6 @@ pub(in super::super) fn Fn(
 
 	mut Inbound:tonic::Streaming<Envelope>,
 ) {
-	use futures_util::StreamExt;
-
 	let ChannelID = Connection.ChannelID;
 
 	tauri::async_runtime::spawn(async move {
@@ -129,4 +114,19 @@ pub(in super::super) fn Fn(
 
 		Service.Close_Connection(ChannelID);
 	});
+
+	use futures_util::StreamExt;
 }
+
+use std::sync::Arc;
+
+use Vine::Generated::{
+	Envelope,
+	envelope::Payload as EnvelopePayload,
+};
+
+use super::RendererService::Struct as RendererService;
+
+use super::super::Contract::RendererConnection;
+
+use crate::dev_log;

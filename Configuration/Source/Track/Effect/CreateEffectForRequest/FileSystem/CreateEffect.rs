@@ -23,29 +23,6 @@
 //! - `WriteFile` writes empty bytes when the content argument is missing or
 //!   neither a string nor an array.
 
-use std::sync::Arc;
-
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use Common::{
-	Environment::Requires::Trait as _,
-	FileSystem::{Reader, Writer},
-	IPC::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
-
-use crate::{
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{
-			Flag::BoolAt::Fn as BoolAt,
-			Text::StrAt::Fn as StrAt,
-			Object::StrObjOrPos::Fn as StrObjOrPos,
-		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-	dev_log,
-};
-
 /// Builds the filesystem effect for `MethodName`, or returns `None` for a
 /// method this module does not handle.
 ///
@@ -363,3 +340,26 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use Common::{
+	Environment::Requires::Trait as _,
+	FileSystem::{Reader, Writer},
+	IPC::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::{Emitter, Runtime};
+
+use crate::{
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::{
+			Flag::BoolAt::Fn as BoolAt,
+			Text::StrAt::Fn as StrAt,
+			Object::StrObjOrPos::Fn as StrObjOrPos,
+		},
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+	dev_log,
+};

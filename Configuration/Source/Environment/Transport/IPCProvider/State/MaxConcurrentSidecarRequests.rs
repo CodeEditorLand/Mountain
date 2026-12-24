@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::State::MaxConcurrentSidecarRequests: leaf
 
+/// Maximum number of concurrent priority-scheduled requests per sidecar.
+pub(crate) const Const:usize = 8;
+
 use std::{
 	collections::HashMap,
 	sync::{
@@ -16,5 +19,3 @@ use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
 use Vine::Client;
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
-/// Maximum number of concurrent priority-scheduled requests per sidecar.
-pub(crate) const Const:usize = 8;

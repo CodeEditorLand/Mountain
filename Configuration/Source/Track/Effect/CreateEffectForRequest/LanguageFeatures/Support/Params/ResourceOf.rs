@@ -10,8 +10,6 @@
 //!
 //! - Returns `null` when no resource/uri field is present.
 
-use serde_json::Value;
-
 /// Reads the resource argument of a `provide*` call from either the positional
 /// MainThread array (`[handle, resource, ...]`) or a named object.
 pub fn Fn(Parameters:&Value) -> Value {
@@ -29,3 +27,5 @@ pub fn Fn(Parameters:&Value) -> Value {
 		_ => Value::Null,
 	}
 }
+
+use serde_json::Value;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Return a clone of the message cache.
@@ -9,3 +7,5 @@ impl Struct {
 		Ok(cache.clone())
 	}
 }
+
+use super::*;

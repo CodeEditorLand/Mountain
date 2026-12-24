@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::FileUriOf: leaf
 
+/// Builds a `file:` URI string for `Path`, falling back to the raw path when
+/// the URL conversion fails (Cocoon then converts it with `pathToFileURL`).
+pub(crate) fn Fn(Path:&std::path::Path) -> String {
+	match url::Url::from_file_path(Path) {
+		Ok(Url) => Url.to_string(),
+
+		Err(_) => Path.to_string_lossy().to_string(),
+	}
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -20,12 +30,3 @@ use serde_json::json;
 use tokio::sync::mpsc as TokioMPSC;
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
-/// Builds a `file:` URI string for `Path`, falling back to the raw path when
-/// the URL conversion fails (Cocoon then converts it with `pathToFileURL`).
-pub(crate) fn Fn(Path:&std::path::Path) -> String {
-	match url::Url::from_file_path(Path) {
-		Ok(Url) => Url.to_string(),
-
-		Err(_) => Path.to_string_lossy().to_string(),
-	}
-}

@@ -13,11 +13,6 @@
 //! - The caller receives a clone, not a live handle; later updates are not
 //!   reflected in the copy.
 
-use crate::IPC::StatusReporter::{
-	Report::PerformanceMetrics::Struct as PerformanceMetrics,
-	Reporter::Struct,
-};
-
 /// Returns a copy of the cached performance snapshot.
 ///
 /// # Errors
@@ -29,3 +24,8 @@ pub(crate) fn Fn(Reporter:&Struct) -> Result<PerformanceMetrics, String> {
 
 	Ok(Metrics.clone())
 }
+
+use crate::IPC::StatusReporter::{
+	Report::PerformanceMetrics::Struct as PerformanceMetrics,
+	Reporter::Struct,
+};

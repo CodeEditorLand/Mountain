@@ -12,21 +12,6 @@
 //! - Forwards through `ProxyCocoon` with the invocation's fallback method,
 //!   parameters and timeout; other errors pass through unchanged.
 
-use std::sync::Arc;
-
-use Common::{
-	Command::{Executor, Executor::Trait as _},
-	Environment::Requires::Trait as _,
-	IPC::DTO::Target,
-};
-use serde_json::Value;
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
-	dev_log,
-};
-
 /// Executes one command through Mountain's executor and forwards to Cocoon's
 /// `ExtHostCommands` only when the executor reports `CommandNotFound`.
 pub(crate) async fn Fn(
@@ -67,3 +52,18 @@ pub(crate) async fn Fn(
 		Other => Other,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Command::{Executor, Executor::Trait as _},
+	Environment::Requires::Trait as _,
+	IPC::DTO::Target,
+};
+use serde_json::Value;
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+	dev_log,
+};

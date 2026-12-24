@@ -1,10 +1,3 @@
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL;
-use crate::IPC::ChannelServer::Protocol::Shape::Frame::Enum as Frame;
-use crate::IPC::ChannelServer::Protocol::Shape::{RequestType, ResponseType};
-use crate::IPC::ChannelServer::Protocol::Codec::HeaderInt::Fn as Header_Int;
-use crate::IPC::ChannelServer::Protocol::Codec::HeaderString::Fn as Header_String;
-
 
 /// Decodes one raw frame.
 ///
@@ -58,3 +51,10 @@ pub fn Fn(Bytes:&[u8], Expect_Context:bool) -> Result<Frame, String> {
 		Other => Err(format!("protocol: unknown frame type {Other}")),
 	}
 }
+
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+use crate::IPC::ChannelServer::VQL;
+use crate::IPC::ChannelServer::Protocol::Shape::Frame::Enum as Frame;
+use crate::IPC::ChannelServer::Protocol::Shape::{RequestType, ResponseType};
+use crate::IPC::ChannelServer::Protocol::Codec::HeaderInt::Fn as Header_Int;
+use crate::IPC::ChannelServer::Protocol::Codec::HeaderString::Fn as Header_String;

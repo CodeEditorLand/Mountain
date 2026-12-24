@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Test::CreationSuccess: test_creation_success
 
-use serde::Deserialize;
-use serde::Serialize;
-use url::Url;
-use Common::Utility::URLSerializationHelper;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-
 /// Creating a folder DTO with a valid URI, short name and index 0 succeeds.
 #[test]
 fn test_creation_success() {
@@ -18,3 +12,9 @@ fn test_creation_success() {
 
 	assert_eq!(dto.unwrap().Name, "project");
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use url::Url;
+use Common::Utility::URLSerializationHelper;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;

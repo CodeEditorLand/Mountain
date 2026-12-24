@@ -15,12 +15,6 @@
 //! - A `false` result does not distinguish coalescing disabled from a closed
 //!   flusher.
 
-use std::sync::Arc;
-
-use tauri::AppHandle;
-
-use crate::Vine::Server::VineHostImpl::TauriRendererEmitter::Struct;
-
 /// Coalesces one output-channel append through the canonical Vine buffer.
 ///
 /// Returns `true` when queued, `false` when the caller must flush inline.
@@ -31,3 +25,9 @@ pub fn Fn(Handle:&AppHandle, Channel:String, Value:String) -> bool {
 		Value,
 	)
 }
+
+use std::sync::Arc;
+
+use tauri::AppHandle;
+
+use crate::Vine::Server::VineHostImpl::TauriRendererEmitter::Struct;

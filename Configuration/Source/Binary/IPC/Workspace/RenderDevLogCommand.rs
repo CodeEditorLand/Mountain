@@ -14,8 +14,6 @@
 //! - Does not filter tags itself; `dev_log!` applies the `Trace` filtering.
 //! - Does not return `Err` in any current path.
 
-use crate::dev_log;
-
 /// Bridges a tagged renderer log entry into Mountain's `dev_log!` sink.
 ///
 /// Accepts both `Tag`/`Message` and `tag`/`message` parameter casings; an
@@ -48,3 +46,5 @@ pub async fn RenderDevLog(
 
 	Ok(())
 }
+
+use crate::dev_log;

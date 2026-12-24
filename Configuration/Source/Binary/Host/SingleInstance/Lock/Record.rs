@@ -10,8 +10,6 @@
 //!
 //! - Carries data only; `Read`/`Publish` own the file I/O.
 
-use serde::{Deserialize, Serialize};
-
 /// The lockfile record published by the primary instance.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -24,3 +22,5 @@ pub struct Struct {
 	/// Random handshake token; a local client must present it.
 	pub token:String,
 }
+
+use serde::{Deserialize, Serialize};

@@ -1,4 +1,14 @@
 
+
+
+/// `{ frame?: number[] }` reply for one invoked frame.
+#[derive(Clone, Debug, Serialize)]
+pub struct Struct {
+	/// Reply frame bytes; omitted when the frame needs no immediate answer.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub frame:Option<Vec<u8>>,
+}
+
 use std::sync::Arc;
 
 
@@ -24,13 +34,3 @@ use crate::IPC::ChannelServer::Server::{
 };
 
 use crate::IPC::ChannelServer::Contract::ChannelReply::Struct as ChannelReply;
-
-
-
-/// `{ frame?: number[] }` reply for one invoked frame.
-#[derive(Clone, Debug, Serialize)]
-pub struct Struct {
-	/// Reply frame bytes; omitted when the frame needs no immediate answer.
-	#[serde(skip_serializing_if = "Option::is_none")]
-	pub frame:Option<Vec<u8>>,
-}

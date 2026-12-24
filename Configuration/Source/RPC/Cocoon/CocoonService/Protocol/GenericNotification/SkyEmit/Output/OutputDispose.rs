@@ -15,11 +15,6 @@
 //! - Does not remove anything when the channel is absent.
 //! - Ignores the result of `emit_to`.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Remove an output channel and tell the renderer it was disposed.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
@@ -48,3 +43,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		json!({ "channel": Channel }),
 	);
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

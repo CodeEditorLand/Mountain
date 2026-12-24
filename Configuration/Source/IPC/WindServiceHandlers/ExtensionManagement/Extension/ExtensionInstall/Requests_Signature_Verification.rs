@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Requests_Signature_Verification: detect a signature request
 //!
 
-use serde_json::Value;
-
 /// Whether the install argument object asks for VSIX signature verification.
 pub(super) fn Fn(Args:&[Value]) -> bool {
 	let Some(First) = Args.first() else {
@@ -23,3 +21,5 @@ pub(super) fn Fn(Args:&[Value]) -> bool {
 		_ => false,
 	}
 }
+
+use serde_json::Value;

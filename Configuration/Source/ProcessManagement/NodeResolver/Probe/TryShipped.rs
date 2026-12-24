@@ -17,15 +17,6 @@
 //!
 //! - Does not check the binary's version or executability.
 
-use Common::Probe::ToolInstall;
-use tauri::{AppHandle, Manager, Runtime, path::BaseDirectory};
-
-use crate::ProcessManagement::NodeResolver::Contract::{
-	NodeExecutableName,
-	NodeSource,
-	ResolvedNode,
-};
-
 /// Returns the first existing bundled or sidecar Node binary.
 pub fn Fn<R:Runtime>(
 	ApplicationHandle:&AppHandle<R>,
@@ -80,3 +71,12 @@ pub fn Fn<R:Runtime>(
 
 	None
 }
+
+use Common::Probe::ToolInstall;
+use tauri::{AppHandle, Manager, Runtime, path::BaseDirectory};
+
+use crate::ProcessManagement::NodeResolver::Contract::{
+	NodeExecutableName,
+	NodeSource,
+	ResolvedNode,
+};

@@ -15,21 +15,6 @@
 //! - Uses fixed formatting options (`insertSpaces: true`, `tabSize: 4`).
 //! - Returns an acknowledgement when there is no provider or no edit.
 
-use std::{future::Future, pin::Pin, sync::Arc};
-
-use Common::{
-	DTO::Struct,
-	Effect::RunTime::Trait as _,
-	Environment::Requires::Trait as _,
-	LanguageFeature::Registry,
-	Workspace::ApplyEdit,
-};
-use serde_json::{Value, json};
-use tauri::{AppHandle, WebviewWindow, Wry};
-use url::Url;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// A native command that orchestrates the "Format Document" action.
 pub(in crate::Command::Bootstrap) fn Fn(
 	_ApplicationHandle:AppHandle<Wry>,
@@ -115,3 +100,18 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Command:Bootstrap"))
 	})
 }
+
+use std::{future::Future, pin::Pin, sync::Arc};
+
+use Common::{
+	DTO::Struct,
+	Effect::RunTime::Trait as _,
+	Environment::Requires::Trait as _,
+	LanguageFeature::Registry,
+	Workspace::ApplyEdit,
+};
+use serde_json::{Value, json};
+use tauri::{AppHandle, WebviewWindow, Wry};
+use url::Url;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

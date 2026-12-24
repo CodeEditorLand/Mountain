@@ -1,13 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Sky::Test::ReplaySCMGroupsSurvivesAListenerThatReentersTheGuard: a replay of SCM groups survives a listener that re-enters the guard
 
-use std::{collections::HashMap, sync::Arc};
-
-use bbtree::BBTreeMap;
-use Common::SourceControlManagement::DTO::Group;
-
-use super::super::ReplaySCMGroups::Fn as ReplaySCMGroups;
-use super::Support::{Bound, GroupsState};
-
 /// `sky://scm/registerGroup` reaches the SCM provider, which records the
 /// group in `SourceControlManagementGroups`. Tauri delivers the event to
 /// listeners on the emitting thread, so the listener below runs inside
@@ -54,3 +46,11 @@ async fn Fn() {
 		1
 	);
 }
+
+use std::{collections::HashMap, sync::Arc};
+
+use bbtree::BBTreeMap;
+use Common::SourceControlManagement::DTO::Group;
+
+use super::super::ReplaySCMGroups::Fn as ReplaySCMGroups;
+use super::Support::{Bound, GroupsState};

@@ -1,15 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::UnregisterDebugSession: UnregisterDebugSession
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry;
-
 impl Struct {
 	/// Removes a session from the registry. Dropping the returned entry's
 	/// `StdinSender` triggers the adapter-spawn drain tasks to wind down
@@ -58,3 +48,13 @@ impl Struct {
 		Removed
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry;

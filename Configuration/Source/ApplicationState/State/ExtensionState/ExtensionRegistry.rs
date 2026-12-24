@@ -20,17 +20,6 @@
 //!   inserting the new entries.
 //! - The handle counter is relaxed and wraps at `u32::MAX`.
 
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU32;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use tauri::Wry;
-use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
-use crate::dev_log;
-
 /// Extension registry containing command registry and provider handle state.
 #[derive(Clone)]
 pub struct Struct {
@@ -59,3 +48,14 @@ pub mod AddExtensionScanPath;
 pub mod GetEnabledProposedAPIs;
 pub mod SetEnabledProposedAPIs;
 pub mod EnableProposedAPI;
+
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::AtomicU32;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use tauri::Wry;
+use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+use crate::dev_log;

@@ -16,8 +16,6 @@
 //! - Cannot distinguish a sysctl failure from a non-translated process.
 //! - Always `Ok`, never `Err`.
 
-use serde_json::{Value, json};
-
 /// Reports whether the macOS process runs under Rosetta 2 translation.
 pub async fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
@@ -42,3 +40,5 @@ pub async fn Fn() -> Result<Value, String> {
 		Ok(json!(false))
 	}
 }
+
+use serde_json::{Value, json};

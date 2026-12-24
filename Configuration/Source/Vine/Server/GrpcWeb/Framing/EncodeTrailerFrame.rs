@@ -10,13 +10,6 @@
 //!
 //! - Missing status defaults to `0`; message is sanitized before encoding.
 
-use bytes::Bytes;
-use http::HeaderMap;
-
-use super::EncodeStatusTrailer;
-
-use super::super::Headers::Sanitize;
-
 /// Encode one gRPC-Web trailer frame from tonic trailers (or the initial
 /// trailers-only status when the body ends without trailers).
 pub(crate) fn Fn(
@@ -40,3 +33,10 @@ pub(crate) fn Fn(
 
 	EncodeStatusTrailer::Fn(Status, &Sanitize::Fn(Message))
 }
+
+use bytes::Bytes;
+use http::HeaderMap;
+
+use super::EncodeStatusTrailer;
+
+use super::super::Headers::Sanitize;

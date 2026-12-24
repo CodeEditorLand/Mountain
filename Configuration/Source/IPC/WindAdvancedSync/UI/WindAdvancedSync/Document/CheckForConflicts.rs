@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Checks `change` for a recent-modification or conflicted-state conflict.
@@ -11,3 +9,5 @@ impl Struct {
 		crate::IPC::WindAdvancedSync::Operations::CheckForConflicts::Fn(self, change).await
 	}
 }
+
+use super::*;

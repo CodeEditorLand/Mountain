@@ -1,17 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Set_Zoom::Fn: Set_Zoom
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Manager, Wry};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// `window:setZoom(level)`: applies a VS Code zoom level to the main webview
 /// and records it in the workspace window state.
 ///
@@ -57,3 +46,14 @@ pub fn Fn(
 
 	Ok(json!(Level))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use tauri::{AppHandle, Manager, Wry};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

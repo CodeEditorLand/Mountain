@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::TextEdits: fn
 
-use Common::LanguageFeature::DTO::{
-	Location as LocationDTO,
-	Position as PositionDTO,
-	Range as RangeDTO,
-	TextEdit as TextEditDTO,
-};
-use serde_json::{Map, Value, json};
-use url::Url;
-use super::FlatRange;
-
 /// Maps an extHost `TextEdit` DTO array to typed edits.
 pub(crate) fn Fn(Value:&Value) -> Option<Vec<TextEditDTO::Struct>> {
 	Value
@@ -40,3 +30,13 @@ pub(crate) fn Fn(Value:&Value) -> Option<Vec<TextEditDTO::Struct>> {
 		})
 		.collect()
 }
+
+use Common::LanguageFeature::DTO::{
+	Location as LocationDTO,
+	Position as PositionDTO,
+	Range as RangeDTO,
+	TextEdit as TextEditDTO,
+};
+use serde_json::{Map, Value, json};
+use url::Url;
+use super::FlatRange;

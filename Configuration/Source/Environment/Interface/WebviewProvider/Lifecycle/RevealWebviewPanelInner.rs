@@ -1,12 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Lifecycle::RevealWebviewPanelInner: fn
 
-use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager, WebviewWindowBuilder};
-use uuid::Uuid;
-use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::{ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO, dev_log};
-
 /// Shows and focuses the window, marks it visible and re-serves stored HTML.
 pub(crate) async fn Fn(
 	env:&MountainEnvironment,
@@ -77,3 +70,10 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager, WebviewWindowBuilder};
+use uuid::Uuid;
+use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::{ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO, dev_log};

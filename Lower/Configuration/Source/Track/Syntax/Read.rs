@@ -20,8 +20,6 @@
 //! Because: a missing or unparsable file must be a message naming the path,
 //! not a panic or a silently empty list.
 
-use std::path::Path;
-
 /// Read and parse one Rust file.
 ///
 /// # Errors
@@ -31,3 +29,5 @@ use std::path::Path;
 pub fn Fn(Path:&Path) -> Result<syn::File, Vec<String>> {
 	Hosted::Code::Parse::Fn(Path)
 }
+
+use std::path::Path;

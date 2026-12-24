@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Builds the Wind environment service.
@@ -16,3 +14,5 @@ impl Struct {
 		Ok(WindEnvironmentService::new())
 	}
 }
+
+use super::*;

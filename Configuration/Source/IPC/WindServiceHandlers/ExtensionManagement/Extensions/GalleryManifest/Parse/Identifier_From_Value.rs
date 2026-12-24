@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Parse::Identifier_From_Value::Fn: Identifier_From_Value
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// The extension identifier one value names: a string, its `id` field, its
 /// `identifier.id` envelope, a `publisher.publisherName` + `name` pair or an
 /// `extension` wrapper around any of those.
@@ -39,3 +35,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		},
 	}
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

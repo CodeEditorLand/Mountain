@@ -30,21 +30,6 @@
 //! - The reply is a `UriComponents` object, not a bare path or a `file://`
 //!   string.
 
-use serde_json::Value;
-use tonic::Response;
-use Common::UserInterface::{
-	DTO::{Dialog, SaveDialog},
-	Provider,
-	Provider::Trait as _,
-};
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-use super::ShowOpenDialog::DefaultPath_Of::Fn as DefaultPath_Of;
-use super::ShowOpenDialog::Filters_Of::Fn as Filters_Of;
-use super::ShowOpenDialog::Options_Of::Fn as Options_Of;
-use super::ShowOpenDialog::Text_Of::Fn as Text_Of;
-
 /// Show the save dialog and return the chosen URI.
 pub async fn Fn(
 	RequestID:u64,
@@ -88,3 +73,18 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::Value;
+use tonic::Response;
+use Common::UserInterface::{
+	DTO::{Dialog, SaveDialog},
+	Provider,
+	Provider::Trait as _,
+};
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+use super::ShowOpenDialog::DefaultPath_Of::Fn as DefaultPath_Of;
+use super::ShowOpenDialog::Filters_Of::Fn as Filters_Of;
+use super::ShowOpenDialog::Options_Of::Fn as Options_Of;
+use super::ShowOpenDialog::Text_Of::Fn as Text_Of;

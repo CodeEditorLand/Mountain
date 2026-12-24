@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::RemoveCustomEditorDocumentMirror: leaf
 
+impl MountainEnvironment {
+/// Removes one mirrored document DTO.
+	pub(crate) fn RemoveCustomEditorDocumentMirror(&self, ViewType:&str, Resource:&str) {
+		self.ApplicationState
+			.Feature
+			.Markers
+			.RemoveCustomDocument(&CustomEditorDocumentKey(ViewType, Resource));
+	}
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -22,12 +32,3 @@ use crate::{
 };
 
 use super::super::super::super::Operations::CustomEditorDocumentKey::Fn as CustomEditorDocumentKey;
-impl MountainEnvironment {
-/// Removes one mirrored document DTO.
-	pub(crate) fn RemoveCustomEditorDocumentMirror(&self, ViewType:&str, Resource:&str) {
-		self.ApplicationState
-			.Feature
-			.Markers
-			.RemoveCustomDocument(&CustomEditorDocumentKey(ViewType, Resource));
-	}
-}

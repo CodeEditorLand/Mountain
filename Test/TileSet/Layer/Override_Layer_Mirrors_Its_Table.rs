@@ -1,5 +1,25 @@
 //! # LibraryMountain::Test::TileSet::Layer::Override_Layer_Mirrors_Its_Table: Override_Layer_Mirrors_Its_Table
 
+#[cfg(feature = "Water_Override")]
+#[test]
+fn Fn() {
+	assert_eq!(
+		TileSet::Override::Struct::rows().len(),
+		Override::Surfaces::SURFACES.len()
+	);
+
+	use LibraryMountain::Override;
+
+	for Row in Override::Surfaces::SURFACES {
+		let Found = Find::Fn::<TileSet::Override::Struct>(Row.Surface)
+			.expect("override row");
+
+		assert_eq!(Found.Surface, Row.Surface);
+
+		assert_eq!(Found.Provider, Row.Provider);
+	}
+}
+
 use LibraryMountain::{
 	Generated,
 	Tile,
@@ -13,23 +33,3 @@ use LibraryMountain::{
 		Trait::Trait as TileSet_Trait,
 	},
 };
-
-#[cfg(feature = "Water_Override")]
-#[test]
-fn Fn() {
-	use LibraryMountain::Override;
-
-	assert_eq!(
-		TileSet::Override::Struct::rows().len(),
-		Override::Surfaces::SURFACES.len()
-	);
-
-	for Row in Override::Surfaces::SURFACES {
-		let Found = Find::Fn::<TileSet::Override::Struct>(Row.Surface)
-			.expect("override row");
-
-		assert_eq!(Found.Surface, Row.Surface);
-
-		assert_eq!(Found.Provider, Row.Provider);
-	}
-}

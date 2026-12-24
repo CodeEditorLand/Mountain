@@ -16,18 +16,6 @@
 //! - Does not inspect stash contents or restore entries; `ExecuteSCMCommand`
 //!   owns the `stash` and `stashPop` verbs.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{State, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
-	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
-	dev_log,
-};
-
 #[command]
 /// Lists the stash entries of the open repository.
 ///
@@ -82,3 +70,15 @@ pub async fn GetSCMStashes(
 
 	Ok(json!({ "stashes": Stashes }))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{State, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
+	dev_log,
+};

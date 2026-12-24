@@ -1,12 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardWriteImage::Fn::Fn: clipboard image write
 //!
 
-use std::borrow::Cow;
-
-use serde_json::Value;
-
-use super::Bytes_From_Args::Fn as Bytes_From_Args;
-
 /// Decodes the PNG payload and writes it to the clipboard as an image.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Bytes = Bytes_From_Args(&Arguments);
@@ -35,3 +29,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		"NativeHost:ClipboardWriteImage",
 	))
 }
+
+use std::borrow::Cow;
+
+use serde_json::Value;
+
+use super::Bytes_From_Args::Fn as Bytes_From_Args;

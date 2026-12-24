@@ -1,19 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Notification::Show_Toast::Fn: Show_Toast
 //!
 
-use std::{
-	collections::BTreeMap,
-	io::Write,
-	path::PathBuf,
-	sync::{Mutex, OnceLock},
-};
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Manager};
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-
 /// `nativeHost:showToast(options)`: on macOS, Windows and Linux dispatches a
 /// native notification and tracks the toast id; elsewhere reports unsupported.
 pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
@@ -60,3 +47,16 @@ pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 		Ok(json!({ "clicked": false, "supported": false }))
 	}
 }
+
+use std::{
+	collections::BTreeMap,
+	io::Write,
+	path::PathBuf,
+	sync::{Mutex, OnceLock},
+};
+
+use serde_json::{Value, json};
+
+use tauri::{AppHandle, Manager};
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };

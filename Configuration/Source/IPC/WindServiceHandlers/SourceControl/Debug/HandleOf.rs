@@ -9,8 +9,6 @@
 //!
 //! - Does not parse handles from arrays; callers unwrap the payload first.
 
-use serde_json::Value;
-
 /// Reads a numeric handle from a number, numeric string or `{ handle }` wrapper.
 pub(super) fn Fn(Value:&Value) -> Option<u32> {
 	match Value {
@@ -29,3 +27,5 @@ pub(super) fn Fn(Value:&Value) -> Option<u32> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

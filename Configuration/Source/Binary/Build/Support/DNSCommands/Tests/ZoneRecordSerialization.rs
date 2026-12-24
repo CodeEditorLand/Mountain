@@ -1,7 +1,5 @@
 //! # LibraryMountain::Binary::Build::Support::DNSCommands::Tests::ZoneRecordSerialization: zone record round-trip
 
-use super::super::DTO::ZoneRecord::Struct as ZoneRecord;
-
 /// Proves `ZoneRecord` JSON round-trip preserves name, type, TTL and data.
 #[test]
 fn Fn() {
@@ -27,3 +25,5 @@ fn Fn() {
 
 	assert_eq!(deserialized.data, "127.0.0.1");
 }
+
+use super::super::DTO::ZoneRecord::Struct as ZoneRecord;

@@ -10,9 +10,9 @@
 //! - Returns a copy of the stored instant; it does not read a clock or verify
 //!   that the instant is in the past.
 
+/// Returns the reporter's process-relative start instant.
+pub(crate) fn Fn(Reporter:&Struct) -> SystemTime { Reporter.start_time }
+
 use std::time::SystemTime;
 
 use crate::IPC::StatusReporter::Reporter::Struct;
-
-/// Returns the reporter's process-relative start instant.
-pub(crate) fn Fn(Reporter:&Struct) -> SystemTime { Reporter.start_time }

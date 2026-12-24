@@ -35,12 +35,6 @@
 //!   `null`/`{success:false}` reply is returned unchanged so the ext host
 //!   reports "Could NOT open editor".
 
-use serde_json::{Value, json};
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Maps the ext-host 0-based `EditorGroupColumn` to Mountain's 1-based view
 /// column (`-2` = `Beside`, `-1` = active group).
 mod ViewColumnFromPosition;
@@ -130,3 +124,9 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

@@ -9,10 +9,6 @@
 //!
 //! - Keyed only by path; a poisoned lock or unset cache returns `None`.
 
-use super::Cache::Static as Cache;
-use super::CacheEntry::Struct as CacheEntry;
-use super::CacheTTL::Const as CacheTTL;
-
 /// Get a cached response if available
 pub(crate) fn Fn(path:&str) -> Option<CacheEntry> {
 	let mut cache = Cache.write().ok()?;
@@ -31,3 +27,7 @@ pub(crate) fn Fn(path:&str) -> Option<CacheEntry> {
 
 	entries.get(path).cloned()
 }
+
+use super::Cache::Static as Cache;
+use super::CacheEntry::Struct as CacheEntry;
+use super::CacheTTL::Const as CacheTTL;

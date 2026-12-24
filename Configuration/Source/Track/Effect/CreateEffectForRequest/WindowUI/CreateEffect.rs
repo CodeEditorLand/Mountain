@@ -37,28 +37,6 @@
 //!   remains a non-tunnel echo compatibility path. The `options.allowTunneling`
 //!   flag is not honored.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _},
-};
-use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct,
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{
-			Shape::ArrayUnwrap::Fn as ArrayUnwrap,
-			Shape::EnsureArray::Fn as EnsureArray,
-			Text::StringAt::Fn as StringAt,
-		},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-	dev_log,
-};
-
 /// Builds the effect for a window method, or returns `None` when `MethodName`
 /// is not matched.
 ///
@@ -967,3 +945,25 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _},
+};
+use serde_json::{Value, json};
+use tauri::{Emitter, Runtime};
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct,
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::{
+			Shape::ArrayUnwrap::Fn as ArrayUnwrap,
+			Shape::EnsureArray::Fn as EnsureArray,
+			Text::StringAt::Fn as StringAt,
+		},
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+	dev_log,
+};

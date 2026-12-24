@@ -19,18 +19,6 @@
 //!   listener; an awaited call that never receives a reply times out after 300
 //!   s and removes its pending entry.
 
-use std::sync::Arc;
-
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
-
-use super::Struct;
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::Relay::CommandRelay::Trait as CommandRelay,
-};
-
 #[async_trait]
 impl CommandRelay for Struct {
 	/// Emits `sky://command/execute` on the `main` webview.
@@ -90,3 +78,15 @@ impl CommandRelay for Struct {
 		.map_err(|Error| format!("relay '{}' to Sky failed: {}", ID, Error))
 	}
 }
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+
+use super::Struct;
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Command::Relay::CommandRelay::Trait as CommandRelay,
+};

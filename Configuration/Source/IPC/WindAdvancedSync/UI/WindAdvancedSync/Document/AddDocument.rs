@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Add document for synchronization
@@ -33,3 +31,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

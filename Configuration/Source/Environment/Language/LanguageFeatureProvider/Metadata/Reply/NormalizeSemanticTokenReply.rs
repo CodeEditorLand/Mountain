@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Reply::NormalizeSemanticTokenReply: fn
 
-use std::collections::BTreeSet;
-use serde_json::{Value, json};
-use Common::LanguageFeature::DTO::ProviderType;
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
-use super::super::GlobalExtendedLegend;
-use super::super::OptionsOf;
-use super::super::RemapTokenData;
-use super::super::Legend::LegendOf::Fn as LegendOf;
-
 /// Re-encodes a semantic-token reply to the extended legend and adds
 /// `_legend`.
 pub(crate) fn Fn(
@@ -74,3 +62,15 @@ pub(crate) fn Fn(
 
 	Reply
 }
+
+use std::collections::BTreeSet;
+use serde_json::{Value, json};
+use Common::LanguageFeature::DTO::ProviderType;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};
+use super::super::GlobalExtendedLegend;
+use super::super::OptionsOf;
+use super::super::RemapTokenData;
+use super::super::Legend::LegendOf::Fn as LegendOf;

@@ -15,15 +15,6 @@
 //! - Does not validate the URI or check whether a working copy exists.
 //! - Writes in-memory state only; nothing is persisted.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgBoolTrue::Fn as ArgBoolTrue,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Marks the URI in argument 0 dirty or clean.
 ///
 /// # Errors
@@ -47,3 +38,12 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:WorkingCopySetDirty"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgBoolTrue::Fn as ArgBoolTrue,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

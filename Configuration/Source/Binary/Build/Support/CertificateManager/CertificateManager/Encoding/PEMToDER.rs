@@ -10,10 +10,6 @@
 //!
 //! - Single PEM block only.
 
-use anyhow::Result;
-
-use super::super::Struct;
-
 impl Struct {
 	/// Convert PEM to DER
 	pub(crate) fn PEMToDER(pem:&[u8], label:&str) -> Result<Vec<u8>> {
@@ -34,3 +30,7 @@ impl Struct {
 		Ok(pem.contents().to_vec())
 	}
 }
+
+use anyhow::Result;
+
+use super::super::Struct;

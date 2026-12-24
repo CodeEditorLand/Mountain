@@ -10,9 +10,6 @@
 //!
 //! - An unparseable `RUST_LOG` is ignored in favour of the default.
 
-use log::LevelFilter;
-use Common::Probe::Diagnostics;
-
 /// Resolve the application log level.
 ///
 /// Resolves the log level from the `RUST_LOG` environment variable, falling
@@ -27,3 +24,6 @@ pub fn Fn() -> LevelFilter {
 			LevelFilter::Info
 		})
 }
+
+use log::LevelFilter;
+use Common::Probe::Diagnostics;

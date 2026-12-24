@@ -1,8 +1,5 @@
 //! # LibraryMountain::Route::Lookup::Build: route record builder
 
-use crate::Route::Dimension::{ExtensionHost, Shell, Transport, Workbench};
-use crate::Route::Record::Struct;
-
 /// Builds a route record from its parts.
 pub(super) fn Fn(
 	Name:&str,
@@ -38,3 +35,6 @@ pub(super) fn Fn(
 			.collect(),
 	}
 }
+
+use crate::Route::Dimension::{ExtensionHost, Shell, Transport, Workbench};
+use crate::Route::Record::Struct;

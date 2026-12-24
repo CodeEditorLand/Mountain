@@ -1,5 +1,3 @@
-use serde::Serialize;
-
 
 /// Serialised size of `Payload`, for the `sky-emit` log line only.
 ///
@@ -17,3 +15,5 @@ pub(in crate::IPC::SkyEmit) fn Fn<P:Serialize>(Payload:&P) -> usize {
 		false => 0,
 	}
 }
+
+use serde::Serialize;

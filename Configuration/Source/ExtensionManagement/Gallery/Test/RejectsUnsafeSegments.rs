@@ -1,7 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Test::RejectsUnsafeSegments: RejectsUnsafeSegments
 
-use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
-
 
 	/// Path separators, dot segments and reserved characters never reach a URL
 	/// path or cache filename.
@@ -25,3 +23,5 @@ use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
 
 		assert!(!Is_Safe_Segment::Fn("a b"));
 	}
+
+use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;

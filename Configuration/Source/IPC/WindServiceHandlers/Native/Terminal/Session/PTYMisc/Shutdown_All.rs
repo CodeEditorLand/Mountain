@@ -1,18 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Shutdown_All::Fn: Shutdown_All
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// `localPty:shutdownAll`: dispose every active terminal.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
-	use Common::Terminal::Provider::Trait as _;
-
 	let IDs:Vec<u64> = RunTime
 		.Environment
 		.ApplicationState
@@ -27,5 +19,13 @@ pub async fn Fn(
 		let _ = RunTime.Environment.DisposeTerminal(ID).await;
 	}
 
+	use Common::Terminal::Provider::Trait as _;
+
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

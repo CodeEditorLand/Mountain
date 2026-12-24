@@ -10,11 +10,6 @@
 //!
 //! - Single-threaded; no reconnect after the listener closes.
 
-use std::net::TcpListener;
-
-use super::Handle;
-use crate::dev_log;
-
 /// Accepts forwarded connections until the listener closes.
 pub(super) fn Fn(ListenerValue:TcpListener, TokenValue:String) {
 	for Stream in ListenerValue.incoming() {
@@ -33,3 +28,8 @@ pub(super) fn Fn(ListenerValue:TcpListener, TokenValue:String) {
 		}
 	}
 }
+
+use std::net::TcpListener;
+
+use super::Handle;
+use crate::dev_log;

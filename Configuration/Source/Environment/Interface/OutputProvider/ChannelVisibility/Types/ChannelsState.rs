@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Types::ChannelsState: leaf
 
+/// The shared channel map owned by `OutputChannelState`.
+pub(crate) type Type = Arc<BBTreeMap<String, OutputChannelStateDTO>>;
+
 use std::sync::Arc;
 use bbtree::BBTreeMap;
 use Common::{
@@ -15,5 +18,3 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
-/// The shared channel map owned by `OutputChannelState`.
-pub(crate) type Type = Arc<BBTreeMap<String, OutputChannelStateDTO>>;

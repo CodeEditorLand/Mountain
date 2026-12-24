@@ -1,5 +1,26 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::SearchRegistration: leaf
 
+/// Looks up the search-provider registration for `Scheme`, returning the
+/// provider handle and owning sidecar.
+pub(crate) fn Fn(
+	Registry:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct,
+
+	Scheme:&str,
+) -> Option<(u64, String)> {
+	let Entry = Registry.Get(Scheme)?;
+
+	let Handle = Entry.get("handle").and_then(Value::as_u64).unwrap_or(0);
+
+	let SideCar = Entry
+		.get("sidecar")
+		.and_then(Value::as_str)
+		.filter(|Text| !Text.is_empty())
+		.unwrap_or("cocoon-main")
+		.to_string();
+
+	Some((Handle, SideCar))
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -36,23 +57,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Looks up the search-provider registration for `Scheme`, returning the
-/// provider handle and owning sidecar.
-pub(crate) fn Fn(
-	Registry:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct,
-
-	Scheme:&str,
-) -> Option<(u64, String)> {
-	let Entry = Registry.Get(Scheme)?;
-
-	let Handle = Entry.get("handle").and_then(Value::as_u64).unwrap_or(0);
-
-	let SideCar = Entry
-		.get("sidecar")
-		.and_then(Value::as_str)
-		.filter(|Text| !Text.is_empty())
-		.unwrap_or("cocoon-main")
-		.to_string();
-
-	Some((Handle, SideCar))
-}

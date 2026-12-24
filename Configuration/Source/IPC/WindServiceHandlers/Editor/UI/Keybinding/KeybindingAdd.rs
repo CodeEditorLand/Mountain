@@ -19,12 +19,6 @@
 //! - A missing or non-string third argument is stored as no when clause
 //!   (`None`).
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Registers one dynamic keybinding from the argument list.
 ///
 /// # Errors
@@ -57,3 +51,9 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:KeybindingAdd"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

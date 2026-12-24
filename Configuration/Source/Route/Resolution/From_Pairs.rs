@@ -1,10 +1,5 @@
 //! # LibraryMountain::Route::Resolution::From_Pairs: pure route resolution
 
-use crate::Route::Dimension::{ExtensionHost, Shell, Transport, Workbench};
-use crate::Route::Lookup::{Preset, Profile_Route};
-use crate::Route::Record::Struct;
-use crate::Route::Table::{Default_Route, Presets, Profiles};
-
 /// Resolves a route from `(key, value)` pairs (pure; tests call this directly).
 ///
 /// # Errors
@@ -104,3 +99,8 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<Struct, String> {
 
 	Ok(Route)
 }
+
+use crate::Route::Dimension::{ExtensionHost, Shell, Transport, Workbench};
+use crate::Route::Lookup::{Preset, Profile_Route};
+use crate::Route::Record::Struct;
+use crate::Route::Table::{Default_Route, Presets, Profiles};

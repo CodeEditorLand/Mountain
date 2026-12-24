@@ -17,8 +17,6 @@
 //! - Does not open or manage a network tunnel; the tunnel id is always empty.
 //! - Arguments are ignored.
 
-use serde_json::{Value, json};
-
 /// Dispatches one `process` tunnel command, or `None` when not a tunnel method.
 pub fn Route(
 	Command:&str,
@@ -54,7 +52,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	#[test]
 	fn ProcessTunnel_Acks_Tunnel_Methods() {
@@ -74,4 +71,8 @@ mod Test {
 
 		assert!(Route("process:getPid", &[]).is_none());
 	}
+
+	use super::*;
 }
+
+use serde_json::{Value, json};

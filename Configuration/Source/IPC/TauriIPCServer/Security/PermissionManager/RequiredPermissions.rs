@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// The permissions an operation requires, or an empty slice when none.
@@ -26,3 +24,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

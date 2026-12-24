@@ -13,8 +13,6 @@
 //!
 //! - Does not probe the extension host beyond the sidecar connection state.
 
-use Vine::Client;
-
 /// Reports whether the `cocoon-main` extension-host sidecar is connected.
 ///
 /// # Errors
@@ -24,3 +22,5 @@ use Vine::Client;
 pub async fn cocoon_extension_host_health() -> Result<bool, String> {
 	Ok(Client::Connection::IsClientConnected::Fn("cocoon-main"))
 }
+
+use Vine::Client;

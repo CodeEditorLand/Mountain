@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Support::Test::SetValueReplacesScalarIntermediateWithObject: Set_Value_Replaces_Scalar_Intermediate_With_Object
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::dev_log;
-use serde_json::json;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO;
-
 #[test]
 fn Set_Value_Replaces_Scalar_Intermediate_With_Object() {
 	let mut Dto =
@@ -18,3 +11,10 @@ fn Set_Value_Replaces_Scalar_Intermediate_With_Object() {
 
 	assert_eq!(Dto.GetValue(Some("editor")), json!({ "fontSize": 14 }));
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::dev_log;
+use serde_json::json;
+use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO;

@@ -1,5 +1,11 @@
 //! # LibraryMountain::ExtensionManagement::Scanner::Scan::Policy::IncludeTestExtensions: IncludeTestExtensions
 
+/// Returns true when the `Test` environment variable enables test-only
+/// extensions (`1` or `true`).
+pub(in crate::ExtensionManagement::Scanner) fn Fn() -> bool {
+	ExtensionScan::Policy::IsEnabled::Fn(ExtensionScan::Environment::TestEnvKey::Const)
+}
+
 use std::{cmp::Ordering, path::PathBuf, sync::Arc};
 
 use Common::{
@@ -25,9 +31,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// Returns true when the `Test` environment variable enables test-only
-/// extensions (`1` or `true`).
-pub(in crate::ExtensionManagement::Scanner) fn Fn() -> bool {
-	ExtensionScan::Policy::IsEnabled::Fn(ExtensionScan::Environment::TestEnvKey::Const)
-}

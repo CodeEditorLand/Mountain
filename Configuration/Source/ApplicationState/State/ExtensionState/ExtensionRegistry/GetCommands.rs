@@ -1,5 +1,14 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::GetCommands: GetCommands
 
+impl Struct {
+	/// Gets all registered commands.
+	pub fn GetCommands(&self) -> HashMap<String, CommandHandler<Wry>> {
+		self.WithCommands(|commands| {
+			commands.range_cloned::<String, _>(..).collect()
+		})
+	}
+}
+
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -11,12 +20,3 @@ use tauri::Wry;
 use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
 use crate::dev_log;
 use crate::ApplicationState::State::ExtensionState::ExtensionRegistry::Struct;
-
-impl Struct {
-	/// Gets all registered commands.
-	pub fn GetCommands(&self) -> HashMap<String, CommandHandler<Wry>> {
-		self.WithCommands(|commands| {
-			commands.range_cloned::<String, _>(..).collect()
-		})
-	}
-}

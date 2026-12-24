@@ -1,5 +1,10 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::GetPhase: GetPhase
 
+impl Struct {
+	/// Return the current lifecycle phase.
+	pub fn GetPhase(&self) -> Phase { *self.CurrentPhase.lock() }
+}
+
 use std::sync::Arc;
 use parking_lot::Mutex;
 use tokio::sync::Notify;
@@ -12,8 +17,3 @@ use crate::Lifecycle::Starting;
 use crate::dev_log;
 use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Struct;
 use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::Type as Phase;
-
-impl Struct {
-	/// Return the current lifecycle phase.
-	pub fn GetPhase(&self) -> Phase { *self.CurrentPhase.lock() }
-}

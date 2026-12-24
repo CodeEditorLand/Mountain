@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationData: DecorationData
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use serde_json::Value;
-use crate::dev_log;
-
 /// A single file/folder decoration: badge letter, tooltip, color hint.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
@@ -23,3 +16,10 @@ pub struct Struct {
 	/// Whether to propagate the badge to parent folders.
 	pub Propagate:Option<bool>,
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use serde_json::Value;
+use crate::dev_log;

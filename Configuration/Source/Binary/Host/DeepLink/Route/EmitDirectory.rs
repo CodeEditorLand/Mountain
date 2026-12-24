@@ -12,19 +12,6 @@
 //! - Replaces the current folder set; a URL or DTO failure returns
 //!   `Err(String)`.
 
-use std::path::Path;
-
-use tauri::AppHandle;
-use url::Url;
-
-use crate::ApplicationState::{
-	DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-	State::{
-		ApplicationState::Struct as ApplicationState,
-		WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast,
-	},
-};
-
 /// Replaces the workspace folder set with one directory through the existing
 /// `WorkSpaceDelta` broadcast path.
 pub(super) fn Fn(
@@ -55,3 +42,16 @@ pub(super) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use tauri::AppHandle;
+use url::Url;
+
+use crate::ApplicationState::{
+	DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	State::{
+		ApplicationState::Struct as ApplicationState,
+		WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast,
+	},
+};

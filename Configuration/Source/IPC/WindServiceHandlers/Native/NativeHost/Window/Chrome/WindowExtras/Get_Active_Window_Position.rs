@@ -1,17 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Get_Active_Window_Position::Fn: Get_Active_Window_Position
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Manager, Wry};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// `nativeHost:getActiveWindowPosition`: the main window's outer rectangle
 /// `{ x, y, width, height }`, or `null` when there is no window or the
 /// platform cannot report its position or size.
@@ -55,3 +44,14 @@ pub fn Fn(
 		"y": Position.y,
 	}))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use tauri::{AppHandle, Manager, Wry};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

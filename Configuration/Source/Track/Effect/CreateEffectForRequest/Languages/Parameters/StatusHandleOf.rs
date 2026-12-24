@@ -9,8 +9,6 @@
 //!
 //! - Returns `0` when the handle is absent or not numeric.
 
-use serde_json::Value;
-
 /// Reads the numeric language-status handle from the first positional argument
 /// or the named `handle` field.
 pub(crate) fn Fn(Parameters:&Value) -> u32 {
@@ -26,3 +24,5 @@ pub(crate) fn Fn(Parameters:&Value) -> u32 {
 		_ => 0,
 	}
 }
+
+use serde_json::Value;

@@ -20,26 +20,6 @@
 //! - Ignores the `sky://storage/changed` emit result; `:optimize` logs and
 //!   awaits `FlushPendingWrites` without returning a failure.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::{
-	Environment::Transport::StorageProvider::Debouncer::FlushPendingWrites::Fn as FlushPendingWrites,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-use super::{
-	StorageDelete::Fn as StorageDelete,
-	StorageGet::Fn as StorageGet,
-	StorageGetItems::Fn as StorageGetItems,
-	StorageIsUsed::Fn::Fn as StorageIsUsed,
-	StorageKeys::Fn as StorageKeys,
-	StorageSet::Fn as StorageSet,
-	StorageUpdateItems::Fn as StorageUpdateItems,
-};
-
 /// Routes a storage command and returns `Some` with the handler result, or
 /// `None` when the command is not handled.
 pub(crate) async fn route(
@@ -158,3 +138,23 @@ pub(crate) async fn route(
 		Fallback: None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::{
+	Environment::Transport::StorageProvider::Debouncer::FlushPendingWrites::Fn as FlushPendingWrites,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+use super::{
+	StorageDelete::Fn as StorageDelete,
+	StorageGet::Fn as StorageGet,
+	StorageGetItems::Fn as StorageGetItems,
+	StorageIsUsed::Fn::Fn as StorageIsUsed,
+	StorageKeys::Fn as StorageKeys,
+	StorageSet::Fn as StorageSet,
+	StorageUpdateItems::Fn as StorageUpdateItems,
+};

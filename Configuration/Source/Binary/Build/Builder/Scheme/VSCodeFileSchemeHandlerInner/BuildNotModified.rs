@@ -10,10 +10,6 @@
 //!
 //! - Empty body only.
 
-use tauri::http::response::{Builder, Response};
-
-use super::super::super::State::Response::BuildErrorResponse;
-
 /// `304 Not Modified` carrying `ETag`, `Cache-Control`,
 /// `Access-Control-Allow-Origin` and `Cross-Origin-Resource-Policy` with an
 /// empty body.
@@ -27,3 +23,7 @@ pub(super) fn Fn(ETag:&str, CacheControl:&str) -> Response<Vec<u8>> {
 		.body(Vec::new())
 		.unwrap_or_else(|_| BuildErrorResponse::Fn(500, "Failed to build response"))
 }
+
+use tauri::http::response::{Builder, Response};
+
+use super::super::super::State::Response::BuildErrorResponse;

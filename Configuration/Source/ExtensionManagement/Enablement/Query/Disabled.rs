@@ -1,18 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Query::Disabled: Disabled
 
-use std::sync::Mutex;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
-use crate::ExtensionManagement::Enablement::Query::Collect;
-
 /// The identifiers currently disabled, lowercased and sorted.
 pub fn Fn(Environment:&MountainEnvironment) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
@@ -62,3 +49,16 @@ pub fn Fn(Environment:&MountainEnvironment) -> Vec<String> {
 
 	Out
 }
+
+use std::sync::Mutex;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Storage,
+	Storage::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
+use crate::ExtensionManagement::Enablement::Query::Collect;

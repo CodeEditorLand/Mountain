@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtensionTerminalMap: leaf
 
+/// Returns the extension-pseudoterminal registry.
+pub(crate) fn Fn() -> &'static BBTreeMap<u64, ExtensionTerminal> {
+	ExtensionTerminals.get_or_init(BBTreeMap::new)
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -36,7 +41,3 @@ use crate::{
 
 use super::ExtensionTerminal::Struct as ExtensionTerminal;
 use super::ExtensionTerminals::Const as ExtensionTerminals;
-/// Returns the extension-pseudoterminal registry.
-pub(crate) fn Fn() -> &'static BBTreeMap<u64, ExtensionTerminal> {
-	ExtensionTerminals.get_or_init(BBTreeMap::new)
-}

@@ -11,14 +11,6 @@
 //! - Returns `Err` for an unknown terminal method, a missing id, or a failed
 //!   write; resize failures are logged and swallowed.
 
-use std::sync::Arc;
-
-use Common::{Terminal, Terminal::Provider::Trait as _};
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Handles `terminal:write` and `terminal:resize` against the runtime
 /// terminal provider.
 ///
@@ -115,3 +107,11 @@ pub(super) async fn Fn(
 		_ => Err(format!("NativeBus: unknown terminal method {}", method)),
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{Terminal, Terminal::Provider::Trait as _};
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

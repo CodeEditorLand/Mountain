@@ -11,13 +11,6 @@
 //! - Serializes `Result` to JSON bytes; failure logs and maps to
 //!   `ErrorResponse::Fn`.
 
-use serde_json::Value;
-use Vine::Generated::GenericResponse;
-
-use super::ErrorResponse;
-
-use crate::dev_log;
-
 /// Builds a successful response; a result that cannot be serialized becomes a
 /// `-32603` error response instead of a panic.
 pub(in super::super) fn Fn(RequestIdentifier:u64, Result:&Value) -> GenericResponse {
@@ -48,3 +41,10 @@ pub(in super::super) fn Fn(RequestIdentifier:u64, Result:&Value) -> GenericRespo
 		},
 	}
 }
+
+use serde_json::Value;
+use Vine::Generated::GenericResponse;
+
+use super::ErrorResponse;
+
+use crate::dev_log;

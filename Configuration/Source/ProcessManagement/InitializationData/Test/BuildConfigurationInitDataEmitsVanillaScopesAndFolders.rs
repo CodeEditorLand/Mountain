@@ -9,10 +9,6 @@
 //!
 //! - Test-only leaf.
 
-use serde_json::json;
-
-use crate::ProcessManagement::InitializationData::Configuration::BuildConfigurationInitData;
-
 /// The full payload has the six vanilla scopes, `folders` pairs and
 /// `configurationScopes`.
 #[test]
@@ -80,3 +76,7 @@ fn BuildConfigurationInitDataEmitsVanillaScopesAndFolders() {
 		json!(2)
 	);
 }
+
+use serde_json::json;
+
+use crate::ProcessManagement::InitializationData::Configuration::BuildConfigurationInitData;

@@ -21,24 +21,6 @@
 //!   `RestartTx` when present.
 //! - Does not verify health beyond `try_wait` (no RPC ping).
 
-use std::sync::Arc;
-
-use tokio::sync::Mutex;
-
-use crate::{
-	IPC::Common::HealthStatus::HealthIssue::Enum as HealthIssue,
-	ProcessManagement::CocoonManagement::{
-		Contract::{MaxRestartAttempts, RestartWindowSeconds},
-		State::{
-			CocoonHealth,
-			CocoonPID,
-			CocoonProcessState::Struct as CocoonProcessState,
-			Record_Exit,
-		},
-	},
-	dev_log,
-};
-
 /// Checks the stored child once. Returns `true` while it is still running and
 /// `false` when it exited or no child is stored.
 ///
@@ -224,3 +206,21 @@ pub(crate) async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use tokio::sync::Mutex;
+
+use crate::{
+	IPC::Common::HealthStatus::HealthIssue::Enum as HealthIssue,
+	ProcessManagement::CocoonManagement::{
+		Contract::{MaxRestartAttempts, RestartWindowSeconds},
+		State::{
+			CocoonHealth,
+			CocoonPID,
+			CocoonProcessState::Struct as CocoonProcessState,
+			Record_Exit,
+		},
+	},
+	dev_log,
+};

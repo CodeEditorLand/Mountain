@@ -1,9 +1,5 @@
 //! # TrackTest::Protocol::Source::ReportsNoUndeclaredFeatureInTheTree: Asserts every feature the source tests is declared, while a fixture with an undeclared feature is reported.
 
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-use crate::TrackTest::Support::Fixture::Scratch::Fn as Scratch;
-use crate::TrackTest::Support::Fixture::Write::Fn as Write;
-
 /// Asserts every feature the source tests is declared, while a fixture with an
 /// undeclared feature is still reported.
 #[test]
@@ -45,3 +41,7 @@ fn Fn() {
 
 	assert_eq!(Found, vec!["Missing".to_string()]);
 }
+
+use crate::TrackTest::Support::Model::Root::Fn as Root;
+use crate::TrackTest::Support::Fixture::Scratch::Fn as Scratch;
+use crate::TrackTest::Support::Fixture::Write::Fn as Write;

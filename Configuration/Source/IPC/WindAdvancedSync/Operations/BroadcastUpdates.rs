@@ -16,13 +16,6 @@
 //! - Does not retry a failed emit and does not await delivery.
 //! - Recovers a poisoned `real_time_updates` lock by taking the inner guard.
 
-use tauri::Emitter;
-
-use crate::{
-	IPC::WindAdvancedSync::{UI::RealTimeUpdate::Struct as RealTimeUpdate, UI::WindAdvancedSync::Struct as WindAdvancedSync},
-	dev_log,
-};
-
 /// Emits each update to every subscriber of its target.
 ///
 /// # Errors
@@ -72,3 +65,10 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use tauri::Emitter;
+
+use crate::{
+	IPC::WindAdvancedSync::{UI::RealTimeUpdate::Struct as RealTimeUpdate, UI::WindAdvancedSync::Struct as WindAdvancedSync},
+	dev_log,
+};

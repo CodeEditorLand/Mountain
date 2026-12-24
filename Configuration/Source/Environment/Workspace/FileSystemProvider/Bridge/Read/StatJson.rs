@@ -1,10 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::StatJson: fn
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use serde_json::{Value, json};
-use Common::FileSystem::DTO::{Stat, Type};
-use crate::Environment::Workspace::FileSystemProvider::Registry::{self, Registration};
-
 /// Converts a `Stat::Struct` into the `{is_directory, is_file, mtime, size,
 /// type}` JSON shape the generic `fs.stat` handlers return.
 pub fn Fn(Info:&Stat::Struct) -> Value {
@@ -18,3 +13,8 @@ pub fn Fn(Info:&Stat::Struct) -> Value {
 		"type": match Bits.IsDirectory() { true => 2, false => 1 },
 	})
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use serde_json::{Value, json};
+use Common::FileSystem::DTO::{Stat, Type};
+use crate::Environment::Workspace::FileSystemProvider::Registry::{self, Registration};

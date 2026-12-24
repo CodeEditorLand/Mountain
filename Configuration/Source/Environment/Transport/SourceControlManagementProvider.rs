@@ -82,35 +82,6 @@
 //!   group, and `SetSelectedSourceControl` logs an unknown handle but still
 //!   notifies the ext host so a lagging Mountain mirror cannot desync it.
 
-use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-	SourceControlManagement,
-	SourceControlManagement::{
-		DTO::{
-			Create,
-			Group,
-			GroupUpdate,
-			InputBox,
-			Provider,
-			QuickDiff,
-			Resource,
-			Update,
-		},
-		Provider::Trait as _,
-	},
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-
 // The provider surface above is the full vscode.scm API; the git operations
 // live in the bundled git extension over `git:*` and the SCM Tauri commands
 // (status, changed files, branches, tags, stashes, blame, submodules, LFS
@@ -737,3 +708,32 @@ pub mod SetSelectedSourceControl;
 
 /// ExecuteResourceCommand.
 pub mod ExecuteResourceCommand;
+
+use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+	SourceControlManagement,
+	SourceControlManagement::{
+		DTO::{
+			Create,
+			Group,
+			GroupUpdate,
+			InputBox,
+			Provider,
+			QuickDiff,
+			Resource,
+			Update,
+		},
+		Provider::Trait as _,
+	},
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;

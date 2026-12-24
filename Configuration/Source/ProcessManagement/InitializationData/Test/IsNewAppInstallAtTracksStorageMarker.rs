@@ -9,11 +9,6 @@
 //!
 //! - Test-only leaf.
 
-use crate::ProcessManagement::InitializationData::Identity::{
-	IsNewAppInstallAt,
-	NewInstallMarker,
-};
-
 /// `environment.isNewAppInstall` stays true until the storage marker
 /// exists, then turns false; the extension API tile is separate.
 #[test]
@@ -38,3 +33,8 @@ fn IsNewAppInstallAtTracksStorageMarker() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use crate::ProcessManagement::InitializationData::Identity::{
+	IsNewAppInstallAt,
+	NewInstallMarker,
+};

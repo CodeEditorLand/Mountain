@@ -1,10 +1,5 @@
 //! # VSCodeAPI::workspace::applyEdit::Effect::Relay: tile function
 
-use serde_json::Value;
-use serde_json::json;
-use super::super::Contract::EVENT::Const as EVENT;
-use super::Parts_Of::Fn as Parts_Of;
-
 /// The pure apply-edit relay decision for one call.
 ///
 /// # Errors
@@ -22,3 +17,8 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	})
 	.to_string())
 }
+
+use serde_json::Value;
+use serde_json::json;
+use super::super::Contract::EVENT::Const as EVENT;
+use super::Parts_Of::Fn as Parts_Of;

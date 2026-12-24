@@ -1,13 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Install::UninstallShellCommand::Fn::Fn: removes the CLI link
 //!
 
-use std::path::PathBuf;
-
-use serde_json::Value;
-
-use super::{CLIName::Const as CLIName, SymlinkDirectory::Const as SymlinkDirectory};
-use crate::dev_log;
-
 /// Removes the installed `land` CLI symlink.
 ///
 /// # Errors
@@ -65,3 +58,10 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		Err(E) => Err(format!("uninstallShellCommand: {E}")),
 	}
 }
+
+use std::path::PathBuf;
+
+use serde_json::Value;
+
+use super::{CLIName::Const as CLIName, SymlinkDirectory::Const as SymlinkDirectory};
+use crate::dev_log;

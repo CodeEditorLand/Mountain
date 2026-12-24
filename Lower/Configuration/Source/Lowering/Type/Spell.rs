@@ -1,11 +1,5 @@
 //! # Lowering::Type::Spell: spell one type, allowing the operation's own generic parameters.
 
-use bbtree::unsync::BBTreeSet;
-use proc_macro2::{Ident, Span, TokenStream as Token};
-use quote::quote;
-use super::Named::Fn as Named;
-use super::super::Contract::Context::Struct as Context;
-
 /// Spell one type, allowing the operation's own generic parameters.
 ///
 /// A type parameter is a name the source declared and the consumer emitted, so
@@ -85,3 +79,9 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+use proc_macro2::{Ident, Span, TokenStream as Token};
+use quote::quote;
+use super::Named::Fn as Named;
+use super::super::Contract::Context::Struct as Context;

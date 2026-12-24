@@ -12,11 +12,6 @@
 //! - Does not track or validate the report id.
 //! - Ignores the result of `emit_to`; a failed emit is not reported.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Close a progress report through `sky://notification/progress-end`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ID = M!(Params
@@ -32,3 +27,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		json!({ "id": ID }),
 	);
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

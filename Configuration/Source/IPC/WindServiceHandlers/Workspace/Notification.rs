@@ -14,18 +14,6 @@
 //! - Does not implement notification handlers itself; it delegates to the UI
 //!   atoms and returns their `Result`.
 
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Editor::UI::Notification::{
-		NotificationEndProgress::Fn as NotificationEndProgress,
-		NotificationShow::Fn as NotificationShow,
-		NotificationShowProgress::Fn as NotificationShowProgress,
-		NotificationUpdateProgress::Fn as NotificationUpdateProgress,
-	},
-	dev_log,
-};
-
 /// Routes a notification command and returns `Some` with the handler result,
 /// or `None` when the command is not one of the four notification methods.
 pub(crate) async fn route(
@@ -68,3 +56,15 @@ pub(crate) async fn route(
 		Fallback: None,
 	}
 }
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Editor::UI::Notification::{
+		NotificationEndProgress::Fn as NotificationEndProgress,
+		NotificationShow::Fn as NotificationShow,
+		NotificationShowProgress::Fn as NotificationShowProgress,
+		NotificationUpdateProgress::Fn as NotificationUpdateProgress,
+	},
+	dev_log,
+};

@@ -19,13 +19,6 @@
 //! - Does not cache `None` results.
 //! - Does not log URI parse failures.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-use Common::LanguageFeature::Registry::Trait as _;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns the decoration for the URI in the first argument, caching provider
 /// results.
 ///
@@ -90,3 +83,10 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:DecorationsGet"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+use Common::LanguageFeature::Registry::Trait as _;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

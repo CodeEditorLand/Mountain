@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Execution::UpdatesOf: execution update extractor
 
-use serde_json::Value;
-
 /// Extracts the update array from a bare array or a `{ value: [...] }`
 /// serializable-buffer envelope.
 pub(in super::super) fn Fn(Raw:&Value) -> Vec<Value> {
@@ -11,3 +9,5 @@ pub(in super::super) fn Fn(Raw:&Value) -> Vec<Value> {
 		.or_else(|| Raw.as_array().cloned())
 		.unwrap_or_default()
 }
+
+use serde_json::Value;

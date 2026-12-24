@@ -104,21 +104,6 @@
 //!   through `sky://window/*`/`sky://terminal/*` channels and Cocoon `$accept*`
 //!   notifications.
 
-use std::collections::BTreeMap;
-
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Window,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-
-use super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-
 
 
 
@@ -1591,8 +1576,6 @@ impl Window::Trait for MountainEnvironment {
 	) -> Result<Option<Vec<u8>>, Error_Common::Enum> {
 		#[cfg(target_os = "windows")]
 		{
-			use tauri::Manager;
-
 			if let Some(Window_) =
 				self.ApplicationHandle.get_webview_window("main")
 			{
@@ -1604,6 +1587,8 @@ impl Window::Trait for MountainEnvironment {
 			}
 
 			return Ok(None);
+
+			use tauri::Manager;
 		}
 
 		#[cfg(not(target_os = "windows"))]
@@ -1753,6 +1738,21 @@ pub mod Editor;
 pub mod QuickPick;
 
 pub mod Convert;
+
+use std::collections::BTreeMap;
+
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+
+use super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 pub use Session::*;
 

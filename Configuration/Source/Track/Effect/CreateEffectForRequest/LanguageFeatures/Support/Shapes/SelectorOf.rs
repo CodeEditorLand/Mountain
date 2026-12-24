@@ -10,8 +10,6 @@
 //!
 //! - Leaves non-null, non-string values unchanged.
 
-use serde_json::{Value, json};
-
 /// Normalises a selector value into the shape `ProviderLookup` matches.
 pub fn Fn(Raw:Value) -> Value {
 	match Raw {
@@ -22,3 +20,5 @@ pub fn Fn(Raw:Value) -> Value {
 		Other => Other,
 	}
 }
+
+use serde_json::{Value, json};

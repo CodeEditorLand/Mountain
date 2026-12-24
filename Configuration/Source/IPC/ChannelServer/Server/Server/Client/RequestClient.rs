@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Encodes a server-initiated `Promise` request to a renderer channel.
@@ -28,3 +26,5 @@ impl Struct {
 		)
 	}
 }
+
+use super::*;

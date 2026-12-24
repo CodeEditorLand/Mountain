@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Marks the server connected, emits `vscode-ipc-status` and drains the
@@ -25,3 +23,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

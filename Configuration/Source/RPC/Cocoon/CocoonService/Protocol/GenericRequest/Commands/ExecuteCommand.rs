@@ -23,13 +23,6 @@
 //! - A missing `commandId` defaults to `""` (tile `Resolve` returns the empty
 //!   string for an absent/non-string id).
 
-use serde_json::{Value, json};
-use tonic::Response;
-use Common::Command::{Executor, Executor::Trait as _};
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Execute a registered command by `commandId` and wrap its value in `result`.
 pub async fn Fn(
 	RequestID:u64,
@@ -85,3 +78,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tonic::Response;
+use Common::Command::{Executor, Executor::Trait as _};
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

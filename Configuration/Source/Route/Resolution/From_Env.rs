@@ -1,9 +1,5 @@
 //! # LibraryMountain::Route::Resolution::From_Env: environment route resolution
 
-use bbtree::unsync::BBTreeMap;
-
-use crate::Route::Record::Struct;
-
 /// Resolves the route from the process environment.
 ///
 /// # Errors
@@ -33,3 +29,7 @@ pub fn Fn() -> Result<Struct, String> {
 
 	super::From_Pairs::Fn(&Pairs)
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Route::Record::Struct;

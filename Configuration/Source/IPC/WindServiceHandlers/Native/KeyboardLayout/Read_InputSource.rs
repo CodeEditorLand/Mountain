@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::KeyboardLayout::Read_InputSource::Fn: Read_InputSource
 //!
 
-use serde_json::{Value, json};
-
 /// Reads the current input source id (macOS) or layout name (other OSes).
 pub fn Fn() -> String {
 	if cfg!(target_os = "macos") {
@@ -27,3 +25,5 @@ pub fn Fn() -> String {
 
 	std::env::var("XKB_DEFAULT_LAYOUT").unwrap_or_default()
 }
+
+use serde_json::{Value, json};

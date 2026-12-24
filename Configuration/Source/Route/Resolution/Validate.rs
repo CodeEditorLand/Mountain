@@ -1,8 +1,5 @@
 //! # LibraryMountain::Route::Resolution::Validate: Route-Matrix invariants
 
-use crate::Route::Dimension::{ExtensionHost, Shell, Transport, Workbench};
-use crate::Route::Record::Struct;
-
 /// Checks the Route-Matrix invariants; an invalid combination names the field.
 ///
 /// # Errors
@@ -325,3 +322,6 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 
 	Ok(())
 }
+
+use crate::Route::Dimension::{ExtensionHost, Shell, Transport, Workbench};
+use crate::Route::Record::Struct;

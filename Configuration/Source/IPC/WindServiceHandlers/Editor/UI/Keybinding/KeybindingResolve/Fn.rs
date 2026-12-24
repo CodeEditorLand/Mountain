@@ -1,21 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingResolve::Fn::Fn: resolve the best keybinding rule
 //!
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Keybinding,
-	Keybinding::Trait as _,
-};
-use serde_json::{Value, json};
-
-use super::SourceWeight::Fn as SourceWeight;
-use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
-};
-
 /// Resolves the highest-ranked keybinding rule for a key expression and
 /// context snapshot, or `null` when none matches.
 ///
@@ -105,3 +90,18 @@ pub async fn Fn(
 
 	Ok(Best.unwrap_or(Value::Null))
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Keybinding,
+	Keybinding::Trait as _,
+};
+use serde_json::{Value, json};
+
+use super::SourceWeight::Fn as SourceWeight;
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
+};

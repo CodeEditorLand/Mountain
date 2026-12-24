@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Spawn the performance, cache-cleanup and session monitors; returns
@@ -28,3 +26,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

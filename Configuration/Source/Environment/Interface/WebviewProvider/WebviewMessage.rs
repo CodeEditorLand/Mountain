@@ -10,9 +10,6 @@
 //!
 //! - Declaration only: does not validate or dispatch messages.
 
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
-
 /// Message envelope for host ↔ webview IPC.
 ///
 /// Carries a unique identifier, a type tag for dispatch, the JSON
@@ -31,3 +28,6 @@ pub struct Struct {
 	/// Optional source identifier (e.g. extension or webview ID).
 	pub Source:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;

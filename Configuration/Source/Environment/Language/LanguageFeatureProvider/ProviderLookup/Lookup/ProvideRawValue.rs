@@ -1,16 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::ProvideRawValue: leaf
 
-use std::collections::BTreeSet;
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use url::Url;
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::LanguageFeatureProvider::Lifecycle,
-	dev_log,
-};
 /// Forwards one provider request and returns the raw sidecar reply.
 ///
 /// The Wind IPC language-feature bridge uses this for provider kinds whose
@@ -40,3 +29,15 @@ pub(crate) async fn Fn(
 	)
 	.await
 }
+
+use std::collections::BTreeSet;
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use url::Url;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::LanguageFeatureProvider::Lifecycle,
+	dev_log,
+};

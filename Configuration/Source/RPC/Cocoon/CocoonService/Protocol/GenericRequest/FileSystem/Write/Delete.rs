@@ -21,12 +21,6 @@
 //! - A missing `path` defaults to `""` (mechanism: `Parameters::Path::Fn`).
 //! - Does not distinguish a missing path from another I/O error.
 
-use serde_json::Value;
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::FileSystemProvider::{Bridge, Registry};
-
 /// Delete a file, or a directory tree, at the request's path.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let Raw = super::super::ProviderForward::Text::Fn(&Params, false);
@@ -84,3 +78,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		},
 	}
 }
+
+use serde_json::Value;
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::FileSystemProvider::{Bridge, Registry};

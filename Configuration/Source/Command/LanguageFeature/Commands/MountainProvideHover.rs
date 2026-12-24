@@ -15,11 +15,6 @@
 //! - Does not validate or parse arguments; `ProvideHoverImpl` owns validation
 //!   and URI parsing.
 
-use serde_json::Value;
-use tauri::{AppHandle, Wry, command};
-
-use crate::{Command::LanguageFeature::Providers::Hover, dev_log};
-
 #[command]
 /// Tauri command returning hover information for a URI and position.
 ///
@@ -42,3 +37,8 @@ pub async fn MountainProvideHover(
 
 	Hover::ProvideHoverImpl(application_handle, uri, position).await
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Wry, command};
+
+use crate::{Command::LanguageFeature::Providers::Hover, dev_log};

@@ -1,7 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Evaluate::IsTruthy: JavaScript-style truthiness
 
-use serde_json::Value;
-
 /// JavaScript-style truthiness for a bare context key.
 pub(super) fn Fn(ContextValue:Option<&Value>) -> bool {
 	match ContextValue {
@@ -18,3 +16,5 @@ pub(super) fn Fn(ContextValue:Option<&Value>) -> bool {
 		Some(Value::Array(_)) | Some(Value::Object(_)) => true,
 	}
 }
+
+use serde_json::Value;

@@ -10,8 +10,6 @@
 //!
 //! - Static list; order is preserved.
 
-use super::Kind;
-
 /// The transport/control definitions always watched, mirroring
 /// `MANAGED_SETTINGS_CONTROL_DEFINITIONS`.
 pub fn Fn() -> &'static [(&'static str, Kind::Enum)] {
@@ -51,3 +49,5 @@ pub fn Fn() -> &'static [(&'static str, Kind::Enum)] {
 		("telemetry.capture.policyDetail", Kind::Enum::Boolean),
 	]
 }
+
+use super::Kind;

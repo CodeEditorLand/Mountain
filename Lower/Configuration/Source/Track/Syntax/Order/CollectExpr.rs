@@ -1,8 +1,5 @@
 //! # Track::Syntax::Order::CollectExpr: collect the steps inside one top-level expression.
 
-use crate::Track::Model::Step;
-use super::Collect::Fn as Collect;
-
 /// Collects the steps inside one top-level expression.
 pub(crate) fn Fn(
 	Expression:&syn::Expr,
@@ -27,3 +24,6 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use crate::Track::Model::Step;
+use super::Collect::Fn as Collect;

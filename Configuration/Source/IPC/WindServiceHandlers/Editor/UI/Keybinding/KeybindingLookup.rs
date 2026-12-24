@@ -17,12 +17,6 @@
 //! - Always returns `Ok` for a valid command id, even when nothing is bound
 //!   (`null`).
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns the key expression stored for a command id, or `null`.
 ///
 /// # Errors
@@ -48,3 +42,9 @@ pub async fn Fn(
 
 	Ok(Binding.map(|B| json!(B)).unwrap_or(Value::Null))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

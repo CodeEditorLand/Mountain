@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Insert or replace a service by name and stamp `LastDiscovery`.
@@ -9,3 +7,5 @@ impl Struct {
 		self.LastDiscovery = Instant::now();
 	}
 }
+
+use super::*;

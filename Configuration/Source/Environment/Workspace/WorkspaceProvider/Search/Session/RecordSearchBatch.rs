@@ -1,5 +1,40 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::RecordSearchBatch: leaf
 
+/// Records one streamed `$handleFileMatch`/`$handleTextMatch` batch for the
+/// active invocation identified by the positional `[handle, session, data]`
+/// parameters Mountain's Track effect receives from Cocoon's Relay.
+///
+/// Batches for a session that is not active (or whose handle differs) are
+/// ignored so a late callback cannot grow a finished invocation.
+pub fn Fn(Parameters:&Value) {
+	let Some(Session) = Parameters.get(1) else {
+		return;
+	};
+
+	let SessionKey = match Session {
+		Value::Number(Number) => Number.to_string(),
+
+		Value::String(Text) => Text.clone(),
+
+		_ => return,
+	};
+
+	let Handle = Parameters.get(0).and_then(Value::as_u64);
+
+	let Data = Parameters.get(2).cloned().unwrap_or(Value::Null);
+
+	if let Ok(mut Invocations) = SearchInvocations().lock() {
+		if let Some(Invocation) = Invocations.get_mut(&SessionKey) {
+			if Handle.map(|Value_| Value_ == Invocation.Handle).unwrap_or(true)
+			{
+				Invocation.Batches.push(Data);
+
+				Invocation.LastBatchAt = Instant::now();
+			}
+		}
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -38,37 +73,3 @@ use crate::{
 };
 
 use super::SearchInvocations::Fn as SearchInvocations;
-/// Records one streamed `$handleFileMatch`/`$handleTextMatch` batch for the
-/// active invocation identified by the positional `[handle, session, data]`
-/// parameters Mountain's Track effect receives from Cocoon's Relay.
-///
-/// Batches for a session that is not active (or whose handle differs) are
-/// ignored so a late callback cannot grow a finished invocation.
-pub fn Fn(Parameters:&Value) {
-	let Some(Session) = Parameters.get(1) else {
-		return;
-	};
-
-	let SessionKey = match Session {
-		Value::Number(Number) => Number.to_string(),
-
-		Value::String(Text) => Text.clone(),
-
-		_ => return,
-	};
-
-	let Handle = Parameters.get(0).and_then(Value::as_u64);
-
-	let Data = Parameters.get(2).cloned().unwrap_or(Value::Null);
-
-	if let Ok(mut Invocations) = SearchInvocations().lock() {
-		if let Some(Invocation) = Invocations.get_mut(&SessionKey) {
-			if Handle.map(|Value_| Value_ == Invocation.Handle).unwrap_or(true)
-			{
-				Invocation.Batches.push(Data);
-
-				Invocation.LastBatchAt = Instant::now();
-			}
-		}
-	}
-}

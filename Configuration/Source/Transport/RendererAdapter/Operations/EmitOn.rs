@@ -10,15 +10,6 @@
 //!
 //! - Returns the transport error text (installed transport or Tauri emit).
 
-use serde_json::Value;
-use tauri::{AppHandle, Emitter};
-
-use super::Active;
-
-use super::super::Contract::RendererTransport;
-
-use super::super::Contract::RendererTransport::Trait as _;
-
 /// Single emit entry for every Mountain emitter site: routes through the
 /// installed transport when one is present, otherwise emits through `Handle`
 /// exactly as the pre-seam Tauri path did.
@@ -41,3 +32,12 @@ pub fn Fn<R:tauri::Runtime>(
 		},
 	}
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Emitter};
+
+use super::Active;
+
+use super::super::Contract::RendererTransport;
+
+use super::super::Contract::RendererTransport::Trait as _;

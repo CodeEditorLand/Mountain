@@ -12,9 +12,6 @@
 //!
 //! - Reports the provider's statistics without reshaping them…
 
-use serde_json::{Value, to_value};
-use tauri::AppHandle;
-
 /// Returns current performance statistics for monitoring.
 ///
 /// # Errors
@@ -30,3 +27,6 @@ pub async fn MountainGetPerformanceStats(
 
 	M!(to_value(&stats) |> Context("Failed to serialize performance stats"))
 }
+
+use serde_json::{Value, to_value};
+use tauri::AppHandle;

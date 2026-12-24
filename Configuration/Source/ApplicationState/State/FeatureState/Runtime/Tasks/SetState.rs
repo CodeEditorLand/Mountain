@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::SetState: SetState
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use bbtree::BBTreeMap;
-use serde_json::Value;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct;
-
 impl Struct {
 	/// Updates the `state` field of an existing execution.
 	pub fn SetState(&self, id:u64, state:&str) {
@@ -21,3 +13,11 @@ impl Struct {
 		});
 	}
 }
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use bbtree::BBTreeMap;
+use serde_json::Value;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct;

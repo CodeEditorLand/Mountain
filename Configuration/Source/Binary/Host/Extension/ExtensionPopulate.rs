@@ -15,11 +15,6 @@
 //!   defensive.
 //! - Does not scan paths or parse manifests itself.
 
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-
 /// Scans and populates extensions from the configured scan paths.
 ///
 /// # Errors
@@ -55,3 +50,8 @@ pub async fn Fn(
 		},
 	}
 }
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

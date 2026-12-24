@@ -1,20 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Version::Candidate::Version_Candidates: Version_Candidates
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Version::Candidate::Push_Candidate;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate;
-
 /// Every version candidate named by an entry's `allVersions` (object map or
 /// array), falling back to the entry's own `version`.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(Entry:&Value) -> Vec<Version_Candidate::Struct> {
@@ -78,3 +63,18 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Entry:&Value) -> Vec<Version_C
 
 	Out
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Version::Candidate::Push_Candidate;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate;

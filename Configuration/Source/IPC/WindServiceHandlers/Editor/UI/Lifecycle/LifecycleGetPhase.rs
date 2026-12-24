@@ -12,12 +12,6 @@
 //!
 //! - Reads in-memory state only; the phase starts at 1 on every process start.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns the current lifecycle phase number.
 ///
 /// # Errors
@@ -26,3 +20,9 @@ use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	Ok(json!(RunTime.Environment.ApplicationState.Feature.Lifecycle.GetPhase()))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

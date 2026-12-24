@@ -1,9 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::DocumentDiff::DocumentDiffCoarse: coarse prefix/suffix diff
 
-use serde_json::Value;
-
-use super::DocumentDiffChange::Fn as DocumentDiffChange;
-
 /// Coarse fallback: one change block with the common prefix and suffix removed.
 pub(crate) fn Fn(Original:&[String], Modified:&[String]) -> Vec<Value> {
 	let mut Prefix = 0usize;
@@ -42,3 +38,7 @@ pub(crate) fn Fn(Original:&[String], Modified:&[String]) -> Vec<Value> {
 		ModifiedEnd,
 	)]
 }
+
+use serde_json::Value;
+
+use super::DocumentDiffChange::Fn as DocumentDiffChange;

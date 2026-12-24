@@ -10,8 +10,6 @@
 //!
 //! - Returns an empty string for any other shape or an object without a path.
 
-use serde_json::Value;
-
 /// Converts a URI-shaped JSON value (a string, `{ external }`, `{ value }` or
 /// a serialized UriComponents object) into a URI string.
 pub(in super::super) fn Fn(Value_:&Value) -> String {
@@ -55,3 +53,5 @@ pub(in super::super) fn Fn(Value_:&Value) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

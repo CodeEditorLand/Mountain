@@ -1,28 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Fn::Fn: `extensions:install` handler
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
-
-use super::{
-	Expected_Checksum::Fn as Expected_Checksum,
-	Gallery_Target::Fn as Gallery_Target,
-	Requests_Signature_Verification::Fn as Requests_Signature_Verification,
-};
-use crate::{
-	ExtensionManagement::VSIXInstaller,
-	IPC::WindServiceHandlers::ExtensionManagement::Extension::{
-		NotifyCocoonDeltaExtensions::Fn::Fn as NotifyCocoonDeltaExtensions,
-		UserExtensionDirectory::Fn as UserExtensionDirectory,
-		VSIXPathFromArgs::Fn as VSIXPathFromArgs,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	VSCode::base::common::uri::URI::file::Fn as URIFromFilePath,
-	dev_log,
-};
-
 /// Installs a local VSIX, or a gallery identifier's VSIX after downloading it,
 /// and answers its `ILocalExtension` envelope.
 ///
@@ -379,3 +357,25 @@ pub async fn Fn(
 
 	Ok(Envelope)
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter};
+
+use super::{
+	Expected_Checksum::Fn as Expected_Checksum,
+	Gallery_Target::Fn as Gallery_Target,
+	Requests_Signature_Verification::Fn as Requests_Signature_Verification,
+};
+use crate::{
+	ExtensionManagement::VSIXInstaller,
+	IPC::WindServiceHandlers::ExtensionManagement::Extension::{
+		NotifyCocoonDeltaExtensions::Fn::Fn as NotifyCocoonDeltaExtensions,
+		UserExtensionDirectory::Fn as UserExtensionDirectory,
+		VSIXPathFromArgs::Fn as VSIXPathFromArgs,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	VSCode::base::common::uri::URI::file::Fn as URIFromFilePath,
+	dev_log,
+};

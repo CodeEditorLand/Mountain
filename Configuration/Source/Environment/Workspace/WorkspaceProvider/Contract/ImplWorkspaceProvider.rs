@@ -1,64 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider: leaf
 
-use std::{
-	collections::{HashMap, HashSet},
-	path::PathBuf,
-	sync::{
-		Arc,
-		Mutex,
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	DTO::Struct,
-	Error::Common as Error_Common,
-	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
-	Storage::Provider::Trait as _,
-	Workspace,
-	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
-};
-use async_trait::async_trait;
-use globset::GlobBuilder;
-use ignore::WalkBuilder;
-use serde_json::{Value, json};
-use tokio::sync::Notify;
-use url::Url;
-use tauri::Emitter;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
-	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::LinePosToOffset,
-	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractGlobPattern,
-	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
-	dev_log,
-};
-
-use super::super::Cache::FindFilesCacheKey::Struct as FindFilesCacheKey;
-use super::super::Cache::FindFilesCachePut::Fn as FindFilesCachePut;
-use super::super::Cache::FindFilesCacheGet::Fn as FindFilesCacheGet;
-use super::super::Search::Session::SearchInvocationTimeoutMilliseconds::Const as SearchInvocationTimeoutMilliseconds;
-use super::super::Search::Session::OpenSearchInvocation::Fn as OpenSearchInvocation;
-use super::super::Search::Session::SearchSessionGuard::Struct as SearchSessionGuard;
-use super::super::Search::Session::SettleSearchInvocation::Fn as SettleSearchInvocation;
-use super::super::Search::Queries::SearchGlobMap::Fn as SearchGlobMap;
-use super::super::Search::Queries::SearchFolderQueries::Fn as SearchFolderQueries;
-use super::super::Search::Queries::SearchCacheKey::Fn as SearchCacheKey;
-use super::super::Search::Queries::FileSearchUrls::Fn as FileSearchUrls;
-use super::super::Search::Queries::TextSearchMatches::Fn as TextSearchMatches;
-use super::super::Registration::SearchRegistration::Fn as SearchRegistration;
-use super::super::Registration::URIStartsWithFolder::Fn as URIStartsWithFolder;
-use super::super::Cache::FindFilesInFlight::Fn as FindFilesInFlight;
-use super::super::Trust::LoadPersistedWorkspaceTrust::Fn as LoadPersistedWorkspaceTrust;
-use super::super::Trust::PersistWorkspaceTrust::Fn as PersistWorkspaceTrust;
-use super::super::Documents::WorkspaceDocumentText::Fn as WorkspaceDocumentText;
-use super::super::Documents::TextDiffChanges::Fn as TextDiffChanges;
-use super::super::Documents::DecodeContentBytes::Fn as DecodeContentBytes;
-use super::super::Documents::DecodeWithEncoding::Fn as DecodeWithEncoding;
 #[async_trait]
 impl Workspace::Provider::Trait for MountainEnvironment {
 	/// Retrieves information about all currently open workspace folders.
@@ -233,9 +174,6 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			return Ok(true);
 		}
 
-		use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
-		use tauri::Emitter;
-
 		let Message = Options
 			.as_ref()
 			.and_then(|Each| Each.get("message"))
@@ -360,6 +298,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			 trusted={}",
 			Trusted
 		);
+
+		use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
+		use tauri::Emitter;
 
 		Ok(Trusted)
 	}
@@ -2225,3 +2166,63 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		Ok(())
 	}
 }
+
+use std::{
+	collections::{HashMap, HashSet},
+	path::PathBuf,
+	sync::{
+		Arc,
+		Mutex,
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	DTO::Struct,
+	Error::Common as Error_Common,
+	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
+	Storage::Provider::Trait as _,
+	Workspace,
+	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
+};
+use async_trait::async_trait;
+use globset::GlobBuilder;
+use ignore::WalkBuilder;
+use serde_json::{Value, json};
+use tokio::sync::Notify;
+use url::Url;
+use tauri::Emitter;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
+	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::LinePosToOffset,
+	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractGlobPattern,
+	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
+	dev_log,
+};
+
+use super::super::Cache::FindFilesCacheKey::Struct as FindFilesCacheKey;
+use super::super::Cache::FindFilesCachePut::Fn as FindFilesCachePut;
+use super::super::Cache::FindFilesCacheGet::Fn as FindFilesCacheGet;
+use super::super::Search::Session::SearchInvocationTimeoutMilliseconds::Const as SearchInvocationTimeoutMilliseconds;
+use super::super::Search::Session::OpenSearchInvocation::Fn as OpenSearchInvocation;
+use super::super::Search::Session::SearchSessionGuard::Struct as SearchSessionGuard;
+use super::super::Search::Session::SettleSearchInvocation::Fn as SettleSearchInvocation;
+use super::super::Search::Queries::SearchGlobMap::Fn as SearchGlobMap;
+use super::super::Search::Queries::SearchFolderQueries::Fn as SearchFolderQueries;
+use super::super::Search::Queries::SearchCacheKey::Fn as SearchCacheKey;
+use super::super::Search::Queries::FileSearchUrls::Fn as FileSearchUrls;
+use super::super::Search::Queries::TextSearchMatches::Fn as TextSearchMatches;
+use super::super::Registration::SearchRegistration::Fn as SearchRegistration;
+use super::super::Registration::URIStartsWithFolder::Fn as URIStartsWithFolder;
+use super::super::Cache::FindFilesInFlight::Fn as FindFilesInFlight;
+use super::super::Trust::LoadPersistedWorkspaceTrust::Fn as LoadPersistedWorkspaceTrust;
+use super::super::Trust::PersistWorkspaceTrust::Fn as PersistWorkspaceTrust;
+use super::super::Documents::WorkspaceDocumentText::Fn as WorkspaceDocumentText;
+use super::super::Documents::TextDiffChanges::Fn as TextDiffChanges;
+use super::super::Documents::DecodeContentBytes::Fn as DecodeContentBytes;
+use super::super::Documents::DecodeWithEncoding::Fn as DecodeWithEncoding;

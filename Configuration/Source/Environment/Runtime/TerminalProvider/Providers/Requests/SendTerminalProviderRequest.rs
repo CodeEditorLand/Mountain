@@ -1,5 +1,26 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::SendTerminalProviderRequest: leaf
 
+/// Sends one terminal provider callback request to `cocoon-main` and awaits
+/// the ext host's reply.
+pub(crate) async fn Fn(
+	Environment:&MountainEnvironment,
+
+	Method:&str,
+
+	Parameters:Value,
+) -> Result<Value, Error_Common::Enum> {
+	let Provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
+	Provider
+		.SendRequestToSideCar(
+			"cocoon-main".to_string(),
+			Method.to_string(),
+			Parameters,
+			30_000,
+		)
+		.await
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,24 +54,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-
-/// Sends one terminal provider callback request to `cocoon-main` and awaits
-/// the ext host's reply.
-pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
-
-	Method:&str,
-
-	Parameters:Value,
-) -> Result<Value, Error_Common::Enum> {
-	let Provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
-
-	Provider
-		.SendRequestToSideCar(
-			"cocoon-main".to_string(),
-			Method.to_string(),
-			Parameters,
-			30_000,
-		)
-		.await
-}

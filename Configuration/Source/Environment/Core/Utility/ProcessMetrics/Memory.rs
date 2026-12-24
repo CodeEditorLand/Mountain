@@ -1,8 +1,5 @@
 //! # LibraryMountain::Environment::Core::Utility::ProcessMetrics::Memory: fn
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
-use std::process::Command;
-
 /// `(private, shared, resident)` bytes for the current process, or `None` when
 /// the platform probe fails.
 pub fn Fn() -> Option<(u64, u64, u64)> {
@@ -77,3 +74,6 @@ pub fn Fn() -> Option<(u64, u64, u64)> {
 	#[allow(unreachable_code)]
 	None
 }
+
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+use std::process::Command;

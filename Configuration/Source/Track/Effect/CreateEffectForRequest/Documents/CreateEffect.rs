@@ -15,27 +15,6 @@
 //!
 //! - Does not resolve or create target documents; the provider owns saving.
 
-use std::sync::Arc;
-
-use Common::{
-	Document,
-	Document::Provider::Trait as _,
-	Environment::Requires::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::Runtime;
-use url::Url;
-
-use super::{
-	Save::SaveDocumentAt::Fn as SaveDocumentAt,
-	Uri::{ParsedURI::Fn as ParsedURI, UriString::Fn as UriString},
-};
-
-use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{Text::StrAt::Fn as StrAt, Value::ValAt::Fn as ValAt},
-	MappedEffectType::MappedEffect::Type as MappedEffect,
-};
-
 /// Builds the document effect for `MethodName`, or returns `None` for a
 /// method this module does not handle.
 ///
@@ -171,3 +150,24 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Document,
+	Document::Provider::Trait as _,
+	Environment::Requires::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::Runtime;
+use url::Url;
+
+use super::{
+	Save::SaveDocumentAt::Fn as SaveDocumentAt,
+	Uri::{ParsedURI::Fn as ParsedURI, UriString::Fn as UriString},
+};
+
+use crate::Track::Effect::{
+	CreateEffectForRequest::Utilities::Params::{Text::StrAt::Fn as StrAt, Value::ValAt::Fn as ValAt},
+	MappedEffectType::MappedEffect::Type as MappedEffect,
+};

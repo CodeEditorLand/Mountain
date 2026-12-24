@@ -14,12 +14,6 @@
 //! - Missing owners and resources yield empty maps or vectors rather than
 //!   `None`.
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
-use crate::dev_log;
-
 /// Diagnostic errors state containing markers by owner and resource.
 #[derive(Clone)]
 pub struct Struct {
@@ -38,3 +32,9 @@ pub mod SetByOwnerAndResource;
 pub mod ClearByOwner;
 pub mod ClearByOwnerAndResource;
 pub mod ClearAll;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
+use crate::dev_log;

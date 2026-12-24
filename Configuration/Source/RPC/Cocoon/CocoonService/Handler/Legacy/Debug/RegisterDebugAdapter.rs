@@ -30,17 +30,6 @@
 //!   is ignored.
 //! - Does not validate `debug_type` or `extension_id`; empty values are
 //!   registered as given.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Common::{Debug::Trait as _, LanguageFeature::DTO::ProviderType};
-use Vine::Generated::{Empty, RegisterDebugAdapterRequest};
-
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	RPC::CocoonService::Struct,
-	dev_log,
-};
 
 /// Registers a debug adapter provider and emits `sky://debug/register`.
 ///
@@ -119,3 +108,15 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Common::{Debug::Trait as _, LanguageFeature::DTO::ProviderType};
+use Vine::Generated::{Empty, RegisterDebugAdapterRequest};
+
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	RPC::CocoonService::Struct,
+	dev_log,
+};

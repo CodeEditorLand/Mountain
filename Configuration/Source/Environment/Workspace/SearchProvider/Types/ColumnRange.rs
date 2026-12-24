@@ -1,5 +1,25 @@
 //! # LibraryMountain::Environment::Workspace::SearchProvider::Types::ColumnRange: leaf
 
+/// Per-match column range within the preview line.
+///
+/// `start` and `end` are 0-based UTF-8 character offsets, NOT byte
+/// offsets - VS Code's renderer measures columns in code units, so
+/// pre-converting bytes→chars here keeps the workbench from
+/// mis-highlighting multi-byte UTF-8 lines (the search panel underlines
+/// the wrong substring otherwise).
+///
+/// VS Code's `ISearchRange` is 1-based for line numbers but 0-based
+/// for columns; the SkyBridge consumer adds the +1 line offset there.
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Struct {
+	/// 0-based UTF-8 character offset where the match starts.
+	pub(crate) start:u64,
+
+	/// 0-based UTF-8 character offset where the match ends.
+	pub(crate) end:u64,
+}
+
 use std::{
 	io,
 	path::PathBuf,
@@ -25,22 +45,3 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Per-match column range within the preview line.
-///
-/// `start` and `end` are 0-based UTF-8 character offsets, NOT byte
-/// offsets - VS Code's renderer measures columns in code units, so
-/// pre-converting bytes→chars here keeps the workbench from
-/// mis-highlighting multi-byte UTF-8 lines (the search panel underlines
-/// the wrong substring otherwise).
-///
-/// VS Code's `ISearchRange` is 1-based for line numbers but 0-based
-/// for columns; the SkyBridge consumer adds the +1 line offset there.
-#[derive(Serialize, Clone, Debug)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct Struct {
-	/// 0-based UTF-8 character offset where the match starts.
-	pub(crate) start:u64,
-
-	/// 0-based UTF-8 character offset where the match ends.
-	pub(crate) end:u64,
-}

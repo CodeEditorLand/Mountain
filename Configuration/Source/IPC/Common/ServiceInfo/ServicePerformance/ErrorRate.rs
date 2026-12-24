@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Error-to-request ratio, or `0.0` when no request was recorded.
@@ -11,3 +9,5 @@ impl Struct {
 		self.ErrorCount as f64 / self.RequestCount as f64
 	}
 }
+
+use super::*;

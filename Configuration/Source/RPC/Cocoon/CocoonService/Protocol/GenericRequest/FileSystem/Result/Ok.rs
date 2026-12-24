@@ -14,10 +14,6 @@
 //!   (mechanism: `Default` on `serde_json::to_vec`).
 //! - Crate-internal builder; callers share the wire shape by calling it.
 
-use serde_json::Value;
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
 /// Build a success `GenericResponse` from a serialisable value.
 pub(crate) fn Fn(
 	RequestID:u64,
@@ -30,3 +26,7 @@ pub(crate) fn Fn(
 		result:M!(serde_json::to_vec(Value) |> Default),
 	})
 }
+
+use serde_json::Value;
+use tonic::Response;
+use Vine::Generated::GenericResponse;

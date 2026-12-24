@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Starts the monitoring task for `connection_id`.
@@ -7,3 +5,5 @@ impl Struct {
 		crate::IPC::TauriIPCServer::StartHealthMonitoring::Fn(self, connection_id).await
 	}
 }
+
+use super::*;

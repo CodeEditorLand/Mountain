@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::RemoveBreakpoints: RemoveBreakpoints
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct;
-
 impl Struct {
 	/// Removes breakpoints by id. IDs not present are silently skipped.
 	pub fn RemoveBreakpoints(&self, IDs:&[String]) {
@@ -17,3 +8,12 @@ impl Struct {
 		}
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct;

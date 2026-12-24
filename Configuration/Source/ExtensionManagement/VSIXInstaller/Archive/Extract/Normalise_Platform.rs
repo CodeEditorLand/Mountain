@@ -1,23 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Archive::Extract::Normalise_Platform: Normalise_Platform
 
-use std::{
-	fs::{self, File},
-	io::{self, Read},
-	path::{Path, PathBuf},
-	sync::atomic::{AtomicU64, Ordering},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::Value;
-use sha2::{Digest as _, Sha256};
-use zip::ZipArchive;
-use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
-
-use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	dev_log,
-};
-
 /// Normalises a requested target platform; `universal`, `undefined`, `unknown`
 /// and unsafe values mean a universal install (`None`).
 pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(Raw:&str) -> Option<String> {
@@ -39,3 +21,21 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(Raw:&str) -> Option<Stri
 
 	Some(Text)
 }
+
+use std::{
+	fs::{self, File},
+	io::{self, Read},
+	path::{Path, PathBuf},
+	sync::atomic::{AtomicU64, Ordering},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::Value;
+use sha2::{Digest as _, Sha256};
+use zip::ZipArchive;
+use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
+
+use crate::{
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	dev_log,
+};

@@ -1,7 +1,5 @@
 //! # WindowDialogs::Dialog::ShowMessage::ActionHandle: selected action handle
 
-use serde_json::Value;
-
 /// Maps a selected action title to the numeric handle the extension host
 /// expects.
 ///
@@ -29,3 +27,5 @@ pub(crate) fn Fn(Items:&[Value], Selected:&str) -> Option<u64> {
 			.unwrap_or(Index as u64),
 	)
 }
+
+use serde_json::Value;

@@ -14,8 +14,6 @@
 //!   those steps.
 //! - Does not install the application menu itself.
 
-use tauri::Wry;
-
 /// Creates and configures the Tauri builder with platform-specific settings.
 ///
 /// # Platform-Specific Behavior
@@ -42,3 +40,5 @@ pub fn TauriBuild() -> tauri::Builder<Wry> {
 
 	Builder
 }
+
+use tauri::Wry;

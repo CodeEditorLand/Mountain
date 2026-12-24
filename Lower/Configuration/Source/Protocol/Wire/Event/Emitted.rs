@@ -1,9 +1,5 @@
 //! # Protocol::Wire::Event::Emitted: the names Mountain emits, read from the calls.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use super::Collector::Struct::Struct as Collector;
-
 /// The names Mountain emits, read from the calls.
 ///
 /// # Errors
@@ -34,3 +30,7 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 		false => Ok(Names),
 	}
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use super::Collector::Struct::Struct as Collector;

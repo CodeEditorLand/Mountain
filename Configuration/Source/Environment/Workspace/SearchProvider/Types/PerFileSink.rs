@@ -1,33 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::SearchProvider::Types::PerFileSink: leaf
 
-use std::{
-	io,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-};
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
-use async_trait::async_trait;
-use bbtree::unsync::BBTreeMap;
-use globset::{Glob, GlobMatcher};
-use grep_matcher::{Captures as _, Matcher};
-use grep_regex::{RegexMatcher, RegexMatcherBuilder};
-use grep_searcher::{
-	Searcher,
-	SearcherBuilder,
-	Sink,
-	SinkContext,
-	SinkFinish,
-	SinkMatch,
-};
-use ignore::WalkBuilder;
-use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-
-use super::TextMatch::Struct as TextMatch;
-use super::SearchResults::Struct as SearchResults;
 /// Per-file `Sink` that accumulates matches in `own` and merges them into the
 /// shared results once in `finish`.
 pub(crate) struct Struct {
@@ -61,3 +33,32 @@ pub(crate) struct Struct {
 	/// mutex and linearly scan them per match.
 	pub(crate) own:Vec<TextMatch>,
 }
+
+use std::{
+	io,
+	path::PathBuf,
+	sync::{Arc, Mutex},
+};
+use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use async_trait::async_trait;
+use bbtree::unsync::BBTreeMap;
+use globset::{Glob, GlobMatcher};
+use grep_matcher::{Captures as _, Matcher};
+use grep_regex::{RegexMatcher, RegexMatcherBuilder};
+use grep_searcher::{
+	Searcher,
+	SearcherBuilder,
+	Sink,
+	SinkContext,
+	SinkFinish,
+	SinkMatch,
+};
+use ignore::WalkBuilder;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
+
+use super::TextMatch::Struct as TextMatch;
+use super::SearchResults::Struct as SearchResults;

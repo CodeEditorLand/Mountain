@@ -1,11 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::RefreshEmbeddingModelSetForEnvironment: environment-based embedding model-set refresh wrapper
 
-use std::sync::Arc;
-
-use tauri::Manager;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Environment-based wrapper for callers that do not hold the managed
 /// `ApplicationRunTime` (the `LanguageModel::RegisterEmbeddingsProvider`
 /// trait path).
@@ -20,3 +14,9 @@ pub async fn Fn(
 		super::Models::Embeddings::RefreshEmbeddingModelSet::Fn(&RunTime).await;
 	}
 }
+
+use std::sync::Arc;
+
+use tauri::Manager;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

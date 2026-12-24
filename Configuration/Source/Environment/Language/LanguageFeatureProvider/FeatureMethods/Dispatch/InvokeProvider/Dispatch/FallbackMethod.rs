@@ -1,20 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::Dispatch::FallbackMethod: leaf
 
-use std::sync::Arc;
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-use tokio::sync::watch;
-use Vine::{Client::Dispatch::SendRequest::Cancellable, Error::VineError::Enum as VineError};
-use bbtree::BBTreeMap;
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
-	dev_log,
-};
-
 /// Exact `ExtHostLanguageFeaturesShape` method for each single-method provider
 /// kind, mirroring Water's generated `Provide_Methods` table so the fallback
 /// stays vanilla even when the generated table is not compiled in.
@@ -66,3 +51,18 @@ pub(crate) fn Fn(ProviderKind:ProviderType::Enum) -> Option<&'static str> {
 		_ => return None,
 	})
 }
+
+use std::sync::Arc;
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use tokio::sync::watch;
+use Vine::{Client::Dispatch::SendRequest::Cancellable, Error::VineError::Enum as VineError};
+use bbtree::BBTreeMap;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
+	dev_log,
+};

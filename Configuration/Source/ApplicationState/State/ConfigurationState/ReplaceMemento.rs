@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ReplaceMemento: ReplaceMemento
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO;
-use crate::dev_log;
-
 /// Replaces every entry in `Map` with the entries of `Storage`.
 pub(crate) fn Fn(
 	Map:&BBTreeMap<String, serde_json::Value>,
@@ -29,3 +22,10 @@ pub(crate) fn Fn(
 		let _ = Map.insert(Key, Value);
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO;
+use crate::dev_log;

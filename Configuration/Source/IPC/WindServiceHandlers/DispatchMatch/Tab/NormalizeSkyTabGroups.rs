@@ -1,7 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::NormalizeSkyTabGroups: normalize Sky tab groups
 //!
-use serde_json::{Value, json};
-use super::{TabIdText::Fn as TabIdText, TabSnapshotOf::Fn as TabSnapshotOf};
 
 /// Normalizes Sky's tab snapshot into vanilla-shaped groups: `{ groupId,
 /// isActive, viewColumn (0-based), index, tabs: [{ id, label, uri, isActive,
@@ -156,3 +154,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(Payload:&Value) -> 
 
 	Normalized
 }
+
+use serde_json::{Value, json};
+use super::{TabIdText::Fn as TabIdText, TabSnapshotOf::Fn as TabSnapshotOf};

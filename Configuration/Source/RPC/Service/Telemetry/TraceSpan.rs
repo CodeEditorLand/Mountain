@@ -10,7 +10,6 @@
 //!
 //! - Does not define timestamp units or validate identifier formats.
 //! - Does not compute duration or enforce `end_time >= start_time`.
-use serde::{Deserialize, Serialize};
 
 /// OTEL trace span: models a single span with trace ID, span ID, parent, name,
 /// and timing.
@@ -34,3 +33,5 @@ pub struct Struct {
 	/// Span end timestamp, absent while the span is open.
 	pub end_time:Option<i64>,
 }
+
+use serde::{Deserialize, Serialize};

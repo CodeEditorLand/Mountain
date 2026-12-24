@@ -1,5 +1,13 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Validation::NowMilliseconds: leaf
 
+/// Current wall-clock time in unix milliseconds, saturating at 0.
+pub(crate) fn Fn() -> u64 {
+	SystemTime::now()
+		.duration_since(UNIX_EPOCH)
+		.map(|Duration| Duration.as_millis() as u64)
+		.unwrap_or(0)
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,10 +35,3 @@ use tauri::Emitter;
 use tokio::fs;
 use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Current wall-clock time in unix milliseconds, saturating at 0.
-pub(crate) fn Fn() -> u64 {
-	SystemTime::now()
-		.duration_since(UNIX_EPOCH)
-		.map(|Duration| Duration.as_millis() as u64)
-		.unwrap_or(0)
-}

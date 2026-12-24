@@ -1,7 +1,5 @@
 //! # TrackTest::Declaration::RefusesAnUnreadableRegistrationRow: Asserts malformed registration rows, an empty table and a missing table are refused.
 
-use crate::TrackTest::Support::Parse::TableError::Fn as TableError;
-
 /// Asserts malformed registration rows, an empty table and a missing table are
 /// refused.
 #[test]
@@ -41,3 +39,5 @@ fn Fn() {
 		TableError("pub fn Fn() {}").contains("no `REGISTRATION` table")
 	);
 }
+
+use crate::TrackTest::Support::Parse::TableError::Fn as TableError;

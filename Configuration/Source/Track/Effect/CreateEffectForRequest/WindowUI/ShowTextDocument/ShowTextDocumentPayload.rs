@@ -7,8 +7,6 @@
 //!   selection, pinned, position, options}`) into the
 //!   `sky://window/showTextDocument` payload.
 
-use serde_json::{Value, json};
-
 /// Normalizes `Window.ShowTextDocument` parameters (positional
 /// `[uri, options]` or object `{uri, viewColumn, preserveFocus, selection,
 /// pinned, position, options}`) into the `sky://window/showTextDocument`
@@ -69,3 +67,5 @@ pub fn Fn(Parameters:&Value) -> Value {
 
 	Payload
 }
+
+use serde_json::{Value, json};

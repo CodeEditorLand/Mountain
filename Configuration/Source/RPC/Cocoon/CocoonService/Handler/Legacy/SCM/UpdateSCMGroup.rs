@@ -24,12 +24,6 @@
 //! - Does not carry group label or metadata; `update_scm_group` only carries
 //!   resource states.
 //! - Does not report emission failure to the caller.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{Empty, UpdateScmGroupRequest};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits a `sky://scm/updateGroup` event with the request's resource states
 /// and replies `Empty`.
@@ -71,3 +65,10 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{Empty, UpdateScmGroupRequest};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

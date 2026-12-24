@@ -9,9 +9,6 @@
 //!
 //! - Serialisation failures return error strings.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
 /// Returns the existing collaboration sessions serialised as JSON.
 ///
 /// # Errors
@@ -30,3 +27,6 @@ pub async fn MountainGetCollaborationSessions(
 	M!(serde_json::to_value(&sessions)
 		|> Context("Failed to serialize collaboration sessions"))
 }
+
+use serde_json::Value;
+use tauri::AppHandle;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Clone sync for async tasks
@@ -17,3 +15,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

@@ -1,5 +1,49 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Test: tests
 
+	#[test]
+	fn FindFiles_Cache_Accepts_Heap_Keys() {
+		let Key = FindFilesCacheKey {
+			Cap:10,
+
+			Exclude:None,
+
+			Folders:vec![PathBuf::from("/tmp/land-find-files-cache-test")],
+
+			FollowSymlinks:false,
+
+			Include:"**/*.rs".to_string(),
+
+			RestrictBase:None,
+
+			UseIgnoreFiles:false,
+		};
+
+		FindFilesCachePut(
+			Key.clone(),
+			vec![Url::parse("file:///tmp/land-a.rs").expect("url")],
+		);
+
+		assert_eq!(
+			FindFilesCacheGet(&Key).map(|Results| Results.len()),
+			Some(1),
+			"heap-keyed find-files cache must store and read"
+		);
+
+		{
+			let mut Guard = FindFilesInFlight().lock().expect("inflight lock");
+
+			let _ = Guard.insert(Key.clone(), Arc::new(Notify::new()));
+
+			assert!(Guard.contains_key(&Key));
+
+			let _ = Guard.remove(&Key);
+		}
+
+		ClearFindFilesCache();
+
+		assert!(FindFilesCacheGet(&Key).is_none());
+	}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -44,47 +88,3 @@ use super::Cache::ClearFindFilesCache::Fn as ClearFindFilesCache;
 use super::Cache::FindFilesInFlight::Fn as FindFilesInFlight;
 
 	use super::*;
-
-	#[test]
-	fn FindFiles_Cache_Accepts_Heap_Keys() {
-		let Key = FindFilesCacheKey {
-			Cap:10,
-
-			Exclude:None,
-
-			Folders:vec![PathBuf::from("/tmp/land-find-files-cache-test")],
-
-			FollowSymlinks:false,
-
-			Include:"**/*.rs".to_string(),
-
-			RestrictBase:None,
-
-			UseIgnoreFiles:false,
-		};
-
-		FindFilesCachePut(
-			Key.clone(),
-			vec![Url::parse("file:///tmp/land-a.rs").expect("url")],
-		);
-
-		assert_eq!(
-			FindFilesCacheGet(&Key).map(|Results| Results.len()),
-			Some(1),
-			"heap-keyed find-files cache must store and read"
-		);
-
-		{
-			let mut Guard = FindFilesInFlight().lock().expect("inflight lock");
-
-			let _ = Guard.insert(Key.clone(), Arc::new(Notify::new()));
-
-			assert!(Guard.contains_key(&Key));
-
-			let _ = Guard.remove(&Key);
-		}
-
-		ClearFindFilesCache();
-
-		assert!(FindFilesCacheGet(&Key).is_none());
-	}

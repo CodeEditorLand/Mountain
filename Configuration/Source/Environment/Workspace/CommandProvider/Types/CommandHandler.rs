@@ -1,19 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::CommandProvider::Types::CommandHandler: leaf
 
-use std::{future::Future, pin::Pin, sync::Arc};
-use Common::{
-	Command::{Executor, Executor::Trait as _},
-	Error::Common as Error_Common,
-	IPC::DTO::Target,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
-use Vine::Client;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-#[Rail::when("Capability/CommandRelay")]
-use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
 /// Command dispatch strategy.
 ///
 /// Commands are either implemented as native Rust functions or
@@ -53,3 +39,18 @@ pub enum Enum<R:Runtime + 'static> {
 	#[Rail::when("Capability/CommandRelay")]
 	Relay(Arc<dyn CommandRelay>),
 }
+
+use std::{future::Future, pin::Pin, sync::Arc};
+use Common::{
+	Command::{Executor, Executor::Trait as _},
+	Error::Common as Error_Common,
+	IPC::DTO::Target,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
+use Vine::Client;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+#[Rail::when("Capability/CommandRelay")]
+use crate::Command::Relay::CommandRelay::Trait as CommandRelay;

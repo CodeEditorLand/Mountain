@@ -11,8 +11,6 @@
 //! - Does not validate duplicate wires here; the build-time derivation owns
 //!   that check.
 
-use Common::LanguageFeature::DTO::ProviderType;
-
 /// The camelCase MainThread registration table: the wire names Relay forwards
 /// for `MainThreadLanguageFeaturesShape.$register*` methods mapped to the same
 /// provider kinds as `Registration::Const`. The `MainThread` domain claims
@@ -82,3 +80,5 @@ pub const Const:&[(&str, ProviderType::Enum)] = &[
 	("registerTypeDefinitionSupport", ProviderType::Enum::TypeDefinition),
 	("registerTypeHierarchyProvider", ProviderType::Enum::TypeHierarchy),
 ];
+
+use Common::LanguageFeature::DTO::ProviderType;

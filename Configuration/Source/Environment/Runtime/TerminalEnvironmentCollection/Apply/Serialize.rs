@@ -1,11 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Apply::Serialize: leaf
 
-use std::{collections::HashMap, sync::OnceLock};
-use bbtree::BBTreeMap;
-use serde_json::{Value, json};
-
-use super::super::Types::ExtensionCollection::Struct as ExtensionCollection;
-use super::super::State::Get::Fn as Get;
 /// Serializes every non-empty extension collection into the
 /// `[extensionId, [[variable, { type, value, variable }], ...]]` shape
 /// `$initEnvironmentVariableCollections` carries.
@@ -46,3 +40,10 @@ pub fn Fn() -> Value {
 
 	Value::Array(Collections)
 }
+
+use std::{collections::HashMap, sync::OnceLock};
+use bbtree::BBTreeMap;
+use serde_json::{Value, json};
+
+use super::super::Types::ExtensionCollection::Struct as ExtensionCollection;
+use super::super::State::Get::Fn as Get;

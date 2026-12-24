@@ -11,9 +11,9 @@
 //! - Does not interpret `Unsupported`; it is never a prefix and never a
 //!   rejection.
 
-use super::{Evaluation, Predicate};
-
 /// Evaluate one form against one method name.
 pub fn Fn(Form:&Predicate::Enum, Method:&str) -> Evaluation::Enum {
 	Hosted::Predicate::Evaluate::Fn(Form, Method)
 }
+
+use super::{Evaluation, Predicate};

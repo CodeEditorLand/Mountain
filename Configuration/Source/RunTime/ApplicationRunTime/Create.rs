@@ -9,14 +9,6 @@
 //!
 //! - Infallible: neither handle is validated.
 
-use std::sync::Arc;
-
-use Echo::Scheduler::Struct as Scheduler;
-
-use super::Struct;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 impl Struct {
 	/// Creates a new runtime instance with the given scheduler and environment.
 	pub fn Create(
@@ -29,3 +21,11 @@ impl Struct {
 		Self { Environment, Scheduler }
 	}
 }
+
+use std::sync::Arc;
+
+use Echo::Scheduler::Struct as Scheduler;
+
+use super::Struct;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

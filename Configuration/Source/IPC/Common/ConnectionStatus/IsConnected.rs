@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Check if connection is currently active
@@ -7,3 +5,5 @@ impl Struct {
 		self.state == ConnectionState::Enum::Connected
 	}
 }
+
+use super::*;

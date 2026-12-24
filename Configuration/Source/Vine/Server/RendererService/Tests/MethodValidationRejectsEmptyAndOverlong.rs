@@ -1,5 +1,3 @@
-use super::super::{Contract::ServiceConfig, Protocol::ValidateMethod};
-
 #[test]
 fn Method_Validation_Rejects_Empty_And_Overlong() {
 	assert!(ValidateMethod::Fn("file:stat").is_ok());
@@ -20,3 +18,5 @@ fn Method_Validation_Rejects_Empty_And_Overlong() {
 		.is_err()
 	);
 }
+
+use super::super::{Contract::ServiceConfig, Protocol::ValidateMethod};

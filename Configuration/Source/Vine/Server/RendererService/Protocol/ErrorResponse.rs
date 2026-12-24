@@ -9,8 +9,6 @@
 //!
 //! - `Data` defaults to an empty byte vector; result is empty.
 
-use Vine::Generated::{GenericResponse, RpcError as RPCError};
-
 /// Builds a JSON-RPC error response.
 pub(in super::super) fn Fn(
 	RequestIdentifier:u64,
@@ -33,3 +31,5 @@ pub(in super::super) fn Fn(
 		result:Vec::new(),
 	}
 }
+
+use Vine::Generated::{GenericResponse, RpcError as RPCError};

@@ -10,8 +10,6 @@
 //!
 //! - Stops after four array unwraps and returns `{}` for deeper nesting.
 
-use serde_json::{Value, json};
-
 /// Extracts the quick-pick options object from the nested command argument.
 ///
 /// `extHostQuickOpen.showWorkspaceFolderPick` calls
@@ -45,3 +43,5 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		_ => json!({}),
 	}
 }
+
+use serde_json::{Value, json};

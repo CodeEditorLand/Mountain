@@ -1,5 +1,36 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::PersistWorkspaceTrust: leaf
 
+/// Persists an explicit trust decision for the current workspace. Storage
+/// failures are logged and never fail the caller.
+pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
+	let Some(Key) = WorkspaceTrustStorageKey(Environment) else {
+		return;
+	};
+
+	match Environment
+		.UpdateStorageValue(true, Key.clone(), Some(Value::Bool(Trusted)))
+		.await
+	{
+		Ok(()) => {
+			dev_log!(
+				"workspaces",
+				"[WorkspaceProvider] Persisted trust={} for '{}'",
+				Trusted,
+				Key
+			);
+		},
+
+		Err(Error) => {
+			dev_log!(
+				"workspaces",
+				"warn: [WorkspaceProvider] Failed to persist trust for '{}': {}",
+				Key,
+				Error
+			);
+		},
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -38,33 +69,3 @@ use crate::{
 };
 
 use super::WorkspaceTrustStorageKey::Fn as WorkspaceTrustStorageKey;
-/// Persists an explicit trust decision for the current workspace. Storage
-/// failures are logged and never fail the caller.
-pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
-	let Some(Key) = WorkspaceTrustStorageKey(Environment) else {
-		return;
-	};
-
-	match Environment
-		.UpdateStorageValue(true, Key.clone(), Some(Value::Bool(Trusted)))
-		.await
-	{
-		Ok(()) => {
-			dev_log!(
-				"workspaces",
-				"[WorkspaceProvider] Persisted trust={} for '{}'",
-				Trusted,
-				Key
-			);
-		},
-
-		Err(Error) => {
-			dev_log!(
-				"workspaces",
-				"warn: [WorkspaceProvider] Failed to persist trust for '{}': {}",
-				Key,
-				Error
-			);
-		},
-	}
-}

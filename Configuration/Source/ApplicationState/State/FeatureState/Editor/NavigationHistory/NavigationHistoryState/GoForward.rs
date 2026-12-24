@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::GoForward: GoForward
 
-use std::sync::Arc;
-use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;
-
 impl Struct {
 	/// Increment the history index (go forward). Returns the URI now active,
 	/// or `None` if already at the end.
@@ -34,3 +28,9 @@ impl Struct {
 		URI
 	}
 }
+
+use std::sync::Arc;
+use parking_lot::Mutex;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;

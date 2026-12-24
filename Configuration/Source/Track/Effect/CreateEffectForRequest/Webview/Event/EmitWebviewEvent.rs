@@ -1,15 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Webview::Event::EmitWebviewEvent: webview event emitter
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::SkyEmit::LogSkyEmit,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Emits one webview Sky event, logging (but not propagating) an emit failure.
 pub fn Fn(
 	run_time:&Arc<ApplicationRunTime>,
@@ -29,3 +19,13 @@ pub fn Fn(
 		);
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::SkyEmit::LogSkyEmit,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

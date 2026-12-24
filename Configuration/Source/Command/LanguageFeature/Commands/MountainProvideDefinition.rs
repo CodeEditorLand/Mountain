@@ -15,11 +15,6 @@
 //! - Does not validate or parse arguments; `ProvideDefinitionImpl` owns
 //!   validation and URI parsing.
 
-use serde_json::Value;
-use tauri::{AppHandle, Wry, command};
-
-use crate::{Command::LanguageFeature::Providers::Definition, dev_log};
-
 #[command]
 /// Tauri command returning go-to-definition locations for a URI and position.
 ///
@@ -42,3 +37,8 @@ pub async fn MountainProvideDefinition(
 
 	Definition::ProvideDefinitionImpl(application_handle, uri, position).await
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Wry, command};
+
+use crate::{Command::LanguageFeature::Providers::Definition, dev_log};

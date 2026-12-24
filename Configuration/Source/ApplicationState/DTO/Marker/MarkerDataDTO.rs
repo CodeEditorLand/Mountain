@@ -24,11 +24,6 @@
 //! - `New` accepts severities 3, 5, 6 and 7 even though its error text names
 //!   only 1, 2, 4 and 8; `GetSeverity` returns `None` for them.
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;
-
 /// A single diagnostic marker, such as a compiler error or linter warning.
 ///
 /// Compatible with VS Code's `IMarkerData` interface and used by the
@@ -92,3 +87,8 @@ pub mod SetSource;
 pub mod GetSeverity;
 pub mod Error;
 pub mod Warning;
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;

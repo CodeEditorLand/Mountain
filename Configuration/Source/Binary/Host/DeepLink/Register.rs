@@ -29,8 +29,6 @@
 //! Schema index: this file holds the `Fn` entry point and declares its helper
 //! children.
 
-use crate::dev_log;
-
 /// Resolve the schemes to register: `land` plus the product URL protocol.
 pub mod Schemes;
 
@@ -114,3 +112,5 @@ pub fn Fn() {
 		);
 	}
 }
+
+use crate::dev_log;

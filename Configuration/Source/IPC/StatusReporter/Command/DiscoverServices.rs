@@ -15,16 +15,6 @@
 //! - Discovery semantics belong to `Reporter::Discover::Service::Fn`.
 //! - The function name is a Tauri wire command pinned by Sky.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::StatusReporter::{
-		Reporter::{Discover, Struct as Reporter},
-		ServiceInfo::Struct as ServiceInfo,
-	},
-	dev_log,
-};
-
 /// Tauri command that runs one service discovery pass.
 ///
 /// # Errors
@@ -43,3 +33,13 @@ pub async fn mountain_discover_services(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::StatusReporter::{
+		Reporter::{Discover, Struct as Reporter},
+		ServiceInfo::Struct as ServiceInfo,
+	},
+	dev_log,
+};

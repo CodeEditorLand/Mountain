@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Debug::PayloadText::Fn: PayloadText
 //!
 
-use serde_json::Value;
-
 /// Reads a text payload field from either an object payload or a positional
 /// argument.
 pub(super) fn Fn(Arguments:&[Value], Name:&str, Position:usize) -> String {
@@ -18,3 +16,5 @@ pub(super) fn Fn(Arguments:&[Value], Name:&str, Position:usize) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

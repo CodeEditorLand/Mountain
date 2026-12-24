@@ -1,7 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Evaluate::CompiledRegex: compiled when-clause regex cache
 
-use std::sync::{LazyLock, RwLock};
-
 /// Compiled when-clause regexes, keyed by `(pattern, case-insensitive)`.
 /// Context keys are evaluated on every UI state change; compiling the same
 /// regex on each evaluation was pure waste.
@@ -32,3 +30,5 @@ pub(super) fn Fn(Pattern:&str, CaseInsensitive:bool) -> Option<regex::Regex> {
 
 	Some(Expression)
 }
+
+use std::sync::{LazyLock, RwLock};

@@ -1,5 +1,28 @@
 //! # LibraryMountain::ExtensionManagement::Scanner::Scan::Platform::Normalise_Platform: Normalise_Platform
 
+/// Normalises one target-platform string to VS Code's lowercase spelling;
+/// `universal`, `undefined`, `unknown` and unsafe values are treated as
+/// universal (`None`).
+pub(in crate::ExtensionManagement::Scanner) fn Fn(Raw:&str) -> Option<String> {
+	let Text = Raw.trim().to_lowercase();
+
+	if Text.is_empty()
+		|| matches!(Text.as_str(), "universal" | "undefined" | "unknown")
+	{
+		return None;
+	}
+
+	if Text.len() > 64
+		|| !Text.chars().all(|Character| {
+			Character.is_ascii_alphanumeric()
+				|| matches!(Character, '-' | '_' | '.')
+		}) {
+		return None;
+	}
+
+	Some(Text)
+}
+
 use std::{cmp::Ordering, path::PathBuf, sync::Arc};
 
 use Common::{
@@ -25,26 +48,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// Normalises one target-platform string to VS Code's lowercase spelling;
-/// `universal`, `undefined`, `unknown` and unsafe values are treated as
-/// universal (`None`).
-pub(in crate::ExtensionManagement::Scanner) fn Fn(Raw:&str) -> Option<String> {
-	let Text = Raw.trim().to_lowercase();
-
-	if Text.is_empty()
-		|| matches!(Text.as_str(), "universal" | "undefined" | "unknown")
-	{
-		return None;
-	}
-
-	if Text.len() > 64
-		|| !Text.chars().all(|Character| {
-			Character.is_ascii_alphanumeric()
-				|| matches!(Character, '-' | '_' | '.')
-		}) {
-		return None;
-	}
-
-	Some(Text)
-}

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Create a snapshot with zero counters, zero latencies and compression
@@ -28,3 +26,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

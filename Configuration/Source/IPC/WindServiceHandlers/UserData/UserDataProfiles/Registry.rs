@@ -1,9 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles::Registry: in-memory profile registry
 //!
 
-use bbtree::unsync::BBTreeMap;
-use serde_json::Value;
-
 #[path = "Registry/New.rs"]
 mod New;
 
@@ -21,3 +18,6 @@ pub(super) struct Struct {
 
 	pub(super) Transient:Vec<String>,
 }
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::Value;

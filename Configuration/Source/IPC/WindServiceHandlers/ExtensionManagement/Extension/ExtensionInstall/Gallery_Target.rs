@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Gallery_Target: parse a gallery identifier
 //!
 
-use serde_json::Value;
-
 /// The gallery identifier, optional version and optional target platform named
 /// by `Args[0]`: a `publisher.name` string or an object with `id` (or
 /// `identifier.id`), `version` and `properties.targetPlatform` (or a top-level
@@ -61,3 +59,5 @@ pub(super) fn Fn(Args:&[Value]) -> Option<(String, String, String)> {
 
 	Some((Identifier, Version, TargetPlatform))
 }
+
+use serde_json::Value;

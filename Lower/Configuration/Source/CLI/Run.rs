@@ -22,8 +22,6 @@
 //! Implementation detail: `RunObserve` is a private helper used by the
 //! `Observe` arm alone.
 
-use crate::CLI::Verb::Enum;
-
 /// Dispatch one parsed verb to the helper that owns it.
 ///
 /// # Errors
@@ -46,3 +44,5 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 	}
 }
+
+use crate::CLI::Verb::Enum;

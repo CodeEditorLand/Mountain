@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn: extract a path from a VS Code argument
 //!
 
-use serde_json::Value;
-
-use super::NormalizeURIPath::Fn as NormalizeURIPath;
-
 /// Extracts a filesystem path from a VS Code argument.
 ///
 /// VS Code sends URI objects `{ scheme: "file", path: "/C:/foo", fsPath:
@@ -61,3 +57,7 @@ pub fn Fn(Argument:&Value) -> Result<String, String> {
 	Err("File path must be a string or URI object with path/fsPath field"
 		.to_string())
 }
+
+use serde_json::Value;
+
+use super::NormalizeURIPath::Fn as NormalizeURIPath;

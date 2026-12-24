@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::BridgeFailure: leaf
 
+/// Maps a bridge error string to a typed Common error.
+pub(crate) fn Fn(Reason:String) -> Error_Common::Enum {
+	Error_Common::Enum::IPCError { Description:Reason }
+}
+
 use std::path::PathBuf;
 use Common::{
 	Error::Common as Error_Common,
@@ -14,7 +19,3 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use url::Url;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
-/// Maps a bridge error string to a typed Common error.
-pub(crate) fn Fn(Reason:String) -> Error_Common::Enum {
-	Error_Common::Enum::IPCError { Description:Reason }
-}

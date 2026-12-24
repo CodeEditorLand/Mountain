@@ -17,8 +17,6 @@
 //!
 //! - Only compiled with `Water_Generated`.
 
-use Common::LanguageFeature::DTO::ProviderType;
-
 // Included as a module file because Water emits inner doc comments at its
 // top; `include!` rejects those after the module opening brace.
 #[path = "../../Generated/Water/Module.rs"]
@@ -39,3 +37,5 @@ pub mod Matrix {
 /// consumers reach `Generated::RPC` without a `pub use` re-export.
 #[path = "../../Generated/Water/RPC.rs"]
 pub mod RPC;
+
+use Common::LanguageFeature::DTO::ProviderType;

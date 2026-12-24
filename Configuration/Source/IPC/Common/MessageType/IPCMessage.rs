@@ -16,11 +16,6 @@
 //! - `Timestamp` is wall-clock UTC milliseconds truncated to `u64`; no
 //!   monotonic guarantee.
 
-use serde::{Deserialize, Serialize};
-
-
-use crate::IPC::Common::MessageType::MessagePriority;
-
 
 pub mod New;
 
@@ -54,3 +49,8 @@ pub struct Struct {
 	/// Message priority.
 	pub Priority:MessagePriority::Enum,
 }
+
+use serde::{Deserialize, Serialize};
+
+
+use crate::IPC::Common::MessageType::MessagePriority;

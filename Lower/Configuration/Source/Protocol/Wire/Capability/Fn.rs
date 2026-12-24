@@ -1,11 +1,5 @@
 //! # Protocol::Wire::Capability::Fn: derive the upstream identity of every registration.
 
-use std::path::Path;
-use super::Surface::Const as SURFACE;
-use super::Struct::Struct;
-use super::Parse::Fn as Surface;
-use crate::Track::Model::Provider;
-
 /// Derives the upstream identity of every registration.
 ///
 /// # Errors
@@ -79,3 +73,9 @@ pub fn Fn(
 
 	Ok(Out)
 }
+
+use std::path::Path;
+use super::Surface::Const as SURFACE;
+use super::Struct::Struct;
+use super::Parse::Fn as Surface;
+use crate::Track::Model::Provider;

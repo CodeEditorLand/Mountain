@@ -1,24 +1,4 @@
 
-use std::{
-	fs::{File, OpenOptions, create_dir_all},
-	io::{BufWriter, Write as IOWrite},
-	path::PathBuf,
-	sync::{Mutex, OnceLock},
-};
-
-
-use Common::Probe::Diagnostics;
-
-
-use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};
-
-use crate::IPC::DevLog::Sink::WriteToFile::LogFile::Static as LogFile;
-
-
-use crate::IPC::DevLog::Sink::WriteToFile::FileSinkEnabled::Fn as FileSinkEnabled;
-
-use crate::IPC::DevLog::Sink::WriteToFile::ResolveLogDirectory::Fn as ResolveLogDirectory;
-
 
 /// Lazily open the session log and return the shared writer slot.
 pub(in crate::IPC::DevLog) fn Fn() -> &'static Mutex<Option<BufWriter<File>>> {
@@ -73,3 +53,23 @@ pub(in crate::IPC::DevLog) fn Fn() -> &'static Mutex<Option<BufWriter<File>>> {
 		}
 	})
 }
+
+use std::{
+	fs::{File, OpenOptions, create_dir_all},
+	io::{BufWriter, Write as IOWrite},
+	path::PathBuf,
+	sync::{Mutex, OnceLock},
+};
+
+
+use Common::Probe::Diagnostics;
+
+
+use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};
+
+use crate::IPC::DevLog::Sink::WriteToFile::LogFile::Static as LogFile;
+
+
+use crate::IPC::DevLog::Sink::WriteToFile::FileSinkEnabled::Fn as FileSinkEnabled;
+
+use crate::IPC::DevLog::Sink::WriteToFile::ResolveLogDirectory::Fn as ResolveLogDirectory;

@@ -11,12 +11,6 @@
 //! - Visibility defaults to `true` when `Arguments[1]` is absent or not a
 //!   boolean.
 
-use serde_json::Value;
-
-use super::SetVisibility;
-
-use crate::dev_log;
-
 /// Reads `(logger, visible)` from `setVisibility` arguments, stores it, and
 /// returns it; logs a warning and returns `None` without a logger name.
 pub fn Fn(Arguments:&[Value]) -> Option<(String, bool)> {
@@ -45,3 +39,9 @@ pub fn Fn(Arguments:&[Value]) -> Option<(String, bool)> {
 
 	Some((Name, Visible))
 }
+
+use serde_json::Value;
+
+use super::SetVisibility;
+
+use crate::dev_log;

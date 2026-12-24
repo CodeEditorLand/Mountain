@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Get pending document changes
@@ -12,3 +10,5 @@ impl Struct {
 			.collect()
 	}
 }
+
+use super::*;

@@ -36,24 +36,6 @@
 //!   concurrent write to the same owner between the two reads can make the
 //!   delta reflect the later state for that URI.
 
-use std::sync::Arc;
-
-use Common::{
-	Diagnostic,
-	Diagnostic::Manager::Trait as _,
-	Environment::Requires::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{Text::StringAt::Fn as StringAt, Value::ValAt::Fn as ValAt},
-	MappedEffectType::MappedEffect::Type as MappedEffect,
-};
-use super::Mirror::{MirrorPairsFor, NotifyDiagnosticsChanged};
-use super::Origin::StampExtHostOrigin;
-use super::URI::ChangedURIKeysOf;
-
 /// Builds the diagnostics effect for `MethodName`, or returns `None` for a
 /// method this module does not handle.
 ///
@@ -177,3 +159,21 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Diagnostic,
+	Diagnostic::Manager::Trait as _,
+	Environment::Requires::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::Track::Effect::{
+	CreateEffectForRequest::Utilities::Params::{Text::StringAt::Fn as StringAt, Value::ValAt::Fn as ValAt},
+	MappedEffectType::MappedEffect::Type as MappedEffect,
+};
+use super::Mirror::{MirrorPairsFor, NotifyDiagnosticsChanged};
+use super::Origin::StampExtHostOrigin;
+use super::URI::ChangedURIKeysOf;

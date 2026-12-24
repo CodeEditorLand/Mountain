@@ -1,31 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Scanner::Scan::Directory::IsUserExtensionScanPath: IsUserExtensionScanPath
 
-use std::{cmp::Ordering, path::PathBuf, sync::Arc};
-
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::{
-		DTO::Type,
-		ReadDirectory::Fn as ReadDirectory,
-		ReadFile::Fn as ReadFile,
-	},
-	Probe::ExtensionScan,
-};
-use futures::future::join_all;
-use serde_json::{Map, Value};
-use tauri::Manager;
-
-use crate::{
-	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-		State::ApplicationState::Struct as ApplicationState,
-	},
-	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Return `true` if the given scan path represents a user-writable extension
 /// directory (i.e. where `extensions:install` drops VSIX payloads), not a
 /// bundled "built-in" path that ships with the app.
@@ -109,3 +83,29 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 
 	false
 }
+
+use std::{cmp::Ordering, path::PathBuf, sync::Arc};
+
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::{
+		DTO::Type,
+		ReadDirectory::Fn as ReadDirectory,
+		ReadFile::Fn as ReadFile,
+	},
+	Probe::ExtensionScan,
+};
+use futures::future::join_all;
+use serde_json::{Map, Value};
+use tauri::Manager;
+
+use crate::{
+	ApplicationState::{
+		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+		State::ApplicationState::Struct as ApplicationState,
+	},
+	Environment::Utility,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

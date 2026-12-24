@@ -20,19 +20,12 @@
 //! - The value is a snapshot taken when a panel is created; live theme changes
 //!   still arrive through the workbench's `sky://webview/theme-update` event.
 
-use Common::Configuration::{DTO::Overrides, Provider::Trait as _};
-use serde_json::Value;
-
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-
 
 
 
 
 #[cfg(test)]
 mod Test {
-	use super::Classify;
 
 	/// The theme-id heuristic is case-insensitive and ordered from the most
 	/// specific high-contrast spelling down to dark.
@@ -48,6 +41,8 @@ mod Test {
 
 		assert_eq!(Classify::Fn("Some Unknown Theme"), "dark");
 	}
+
+	use super::Classify;
 }
 
 /// Classify.
@@ -57,3 +52,9 @@ pub mod Classify;
 /// Kind.
 #[path = "Theme/Kind.rs"]
 pub mod Kind;
+
+use Common::Configuration::{DTO::Overrides, Provider::Trait as _};
+use serde_json::Value;
+
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;

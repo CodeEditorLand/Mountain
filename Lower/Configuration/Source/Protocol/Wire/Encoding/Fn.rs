@@ -1,9 +1,5 @@
 //! # Protocol::Wire::Encoding::Fn: the keys the encoder emits.
 
-use std::path::Path;
-use super::Source::Const as SOURCE;
-use super::Found::Struct::Struct as Found;
-
 /// The keys the encoder emits, in source order.
 ///
 /// # Errors
@@ -23,3 +19,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 		false => Ok(Keys),
 	}
 }
+
+use std::path::Path;
+use super::Source::Const as SOURCE;
+use super::Found::Struct::Struct as Found;

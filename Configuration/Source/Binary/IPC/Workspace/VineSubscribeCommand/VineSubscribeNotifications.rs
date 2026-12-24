@@ -16,12 +16,6 @@
 //!   are not replayed.
 //! - `External contract:` the `#[tauri::command]` name is the wire name.
 
-use tauri::ipc::Channel;
-use Vine::Client::Dispatch::SubscribeNotifications::Fn as SubscribeNotifications;
-
-use super::NotificationFramePayload;
-use crate::dev_log;
-
 /// Subscribe to the Vine notification broadcast.
 ///
 /// Each call returns a fresh subscription (own broadcast::Receiver) and spawns
@@ -89,3 +83,9 @@ pub async fn vine_subscribe_notifications(
 
 	Ok(SubscriberCount)
 }
+
+use tauri::ipc::Channel;
+use Vine::Client::Dispatch::SubscribeNotifications::Fn as SubscribeNotifications;
+
+use super::NotificationFramePayload;
+use crate::dev_log;

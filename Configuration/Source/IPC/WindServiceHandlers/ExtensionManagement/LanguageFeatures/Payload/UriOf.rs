@@ -1,31 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Payload::UriOf::Fn: UriOf
 //!
 
-use std::sync::Arc;
-
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::{
-		DTO::{Position, ProviderType},
-		Registry::Trait as _,
-	},
-};
-
-use serde::Serialize;
-
-use serde_json::{Value, json};
-
-use url::Url;
-
-use crate::{
-	Environment::Language::LanguageFeatureProvider::{
-		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
-		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Reads the payload URI from `uri` or `resource`.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Payload:&Value) -> Option<Url> {
 	let Raw = Payload.get("uri").or_else(|| Payload.get("resource"))?;
@@ -69,3 +44,28 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) f
 		false => Url::parse(&Text).ok(),
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::{
+		DTO::{Position, ProviderType},
+		Registry::Trait as _,
+	},
+};
+
+use serde::Serialize;
+
+use serde_json::{Value, json};
+
+use url::Url;
+
+use crate::{
+	Environment::Language::LanguageFeatureProvider::{
+		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
+		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

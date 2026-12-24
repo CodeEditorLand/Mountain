@@ -9,10 +9,6 @@
 //!
 //! - Never returns `Err`; the signature matches the other handlers.
 
-use serde_json::{Value, json};
-
-use crate::dev_log;
-
 /// Acknowledges a search request with an empty result set.
 ///
 /// # Errors
@@ -30,3 +26,7 @@ pub(super) async fn Fn(params:&Value) -> Result<Value, String> {
 		"results": [],
 	}))
 }
+
+use serde_json::{Value, json};
+
+use crate::dev_log;

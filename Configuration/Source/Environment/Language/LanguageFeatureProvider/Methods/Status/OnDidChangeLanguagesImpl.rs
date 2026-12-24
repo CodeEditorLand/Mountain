@@ -1,5 +1,22 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::OnDidChangeLanguagesImpl: leaf
 
+impl MountainEnvironment {
+/// Subscribes to language registration changes.
+	pub(crate) async fn OnDidChangeLanguagesImpl(
+		&self,
+
+		ListenerHandle:u32,
+	) -> Result<(), Error_Common::Enum> {
+		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
+			"languages.onDidChangeLanguages",
+
+			ListenerHandle,
+		);
+
+		Ok(())
+	}
+}
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
@@ -24,19 +41,3 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-impl MountainEnvironment {
-/// Subscribes to language registration changes.
-	pub(crate) async fn OnDidChangeLanguagesImpl(
-		&self,
-
-		ListenerHandle:u32,
-	) -> Result<(), Error_Common::Enum> {
-		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
-			"languages.onDidChangeLanguages",
-
-			ListenerHandle,
-		);
-
-		Ok(())
-	}
-}

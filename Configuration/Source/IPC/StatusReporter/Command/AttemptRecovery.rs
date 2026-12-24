@@ -14,13 +14,6 @@
 //!   `Reporter::Attempt::Recovery::Fn`.
 //! - The function name is a Tauri wire command pinned by Sky.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::StatusReporter::Reporter::{Attempt, Struct as Reporter},
-	dev_log,
-};
-
 /// Tauri command that runs one reporter recovery attempt.
 ///
 /// # Errors
@@ -40,3 +33,10 @@ pub async fn mountain_attempt_recovery(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::StatusReporter::Reporter::{Attempt, Struct as Reporter},
+	dev_log,
+};

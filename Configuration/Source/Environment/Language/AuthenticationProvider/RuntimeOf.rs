@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Language::AuthenticationProvider::RuntimeOf: fn
 
+/// Returns the managed `ApplicationRunTime`, or `None` when it is absent.
+pub(crate) fn Fn(
+	Environment:&MountainEnvironment,
+) -> Option<Arc<ApplicationRunTime>> {
+	Environment
+		.ApplicationHandle
+		.try_state::<Arc<ApplicationRunTime>>()
+		.map(|State| State.inner().clone())
+}
+
 use std::sync::Arc;
 use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
 use async_trait::async_trait;
@@ -11,13 +21,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 };
-
-/// Returns the managed `ApplicationRunTime`, or `None` when it is absent.
-pub(crate) fn Fn(
-	Environment:&MountainEnvironment,
-) -> Option<Arc<ApplicationRunTime>> {
-	Environment
-		.ApplicationHandle
-		.try_state::<Arc<ApplicationRunTime>>()
-		.map(|State| State.inner().clone())
-}

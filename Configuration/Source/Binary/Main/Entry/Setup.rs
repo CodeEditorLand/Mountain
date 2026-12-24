@@ -19,26 +19,6 @@
 //! Because: the setup hook must register services and start background
 //! transports before the first window navigation.
 
-use std::sync::Arc;
-
-use Echo::Scheduler::Struct as Scheduler;
-use tauri::{App, Manager};
-
-use crate::{
-	ApplicationState::State::ApplicationState::SharedApplicationState::Type as SharedApplicationState,
-	Binary::{
-		Build::Builder::{
-			Scheme::{
-				DNSPort,
-				Registry::{InitServiceRegistry, RegisterLandService},
-			},
-			ServiceRegistry::ServiceRegistry::Struct as ServiceRegistryFn,
-		},
-		Main::AppLifecycle::Setup::Fn as AppLifecycleSetup,
-	},
-	dev_log,
-};
-
 /// Runs the Tauri setup hook body for the built application.
 pub fn Fn(
 	app:&mut App,
@@ -389,3 +369,23 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::sync::Arc;
+
+use Echo::Scheduler::Struct as Scheduler;
+use tauri::{App, Manager};
+
+use crate::{
+	ApplicationState::State::ApplicationState::SharedApplicationState::Type as SharedApplicationState,
+	Binary::{
+		Build::Builder::{
+			Scheme::{
+				DNSPort,
+				Registry::{InitServiceRegistry, RegisterLandService},
+			},
+			ServiceRegistry::ServiceRegistry::Struct as ServiceRegistryFn,
+		},
+		Main::AppLifecycle::Setup::Fn as AppLifecycleSetup,
+	},
+	dev_log,
+};

@@ -1,13 +1,5 @@
 //! # Model::Expression::Expression: one lowered expression.
 
-use serde::Deserialize;
-
-use super::Arithmetic::Enum as Arithmetic;
-use super::Comparison::Enum as Comparison;
-use super::Intrinsic::Enum as Intrinsic;
-use super::Logic::Enum as Logic;
-use super::RecordField::Struct as RecordField;
-
 /// One lowered expression.
 #[derive(Deserialize)]
 #[serde(tag = "Kind")]
@@ -189,3 +181,11 @@ pub(crate) enum Enum {
 		Argument:Vec<Enum>,
 	},
 }
+
+use serde::Deserialize;
+
+use super::Arithmetic::Enum as Arithmetic;
+use super::Comparison::Enum as Comparison;
+use super::Intrinsic::Enum as Intrinsic;
+use super::Logic::Enum as Logic;
+use super::RecordField::Struct as RecordField;

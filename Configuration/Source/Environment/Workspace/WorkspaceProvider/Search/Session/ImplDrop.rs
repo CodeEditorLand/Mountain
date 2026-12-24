@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::ImplDrop: leaf
 
+impl Drop for SearchSessionGuard {
+	fn drop(&mut self) { let _ = CloseSearchInvocation(self.0); }
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -39,6 +43,3 @@ use crate::{
 
 use super::super::Invocations::CloseSearchInvocation::Fn as CloseSearchInvocation;
 use super::SearchSessionGuard::Struct as SearchSessionGuard;
-impl Drop for SearchSessionGuard {
-	fn drop(&mut self) { let _ = CloseSearchInvocation(self.0); }
-}

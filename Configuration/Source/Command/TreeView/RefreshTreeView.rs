@@ -21,19 +21,6 @@
 //! - A serialisation failure of `ItemsToRefresh` is silently downgraded to
 //!   `None` rather than refused (mechanism: `serde_json::to_value(..).ok()`).
 
-use std::sync::Arc;
-
-use Common::{TreeView, TreeView::Provider::Trait as _};
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, State, Wry, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 #[command]
 /// Requests a refresh of one tree view, optionally for specific item handles.
 ///
@@ -83,3 +70,16 @@ pub async fn RefreshTreeView(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{TreeView, TreeView::Provider::Trait as _};
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, State, Wry, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Environment::MountainEnvironment::MountainEnvironment,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

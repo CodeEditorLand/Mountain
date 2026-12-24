@@ -26,18 +26,6 @@
 //! Because: the SCM viewlet header needs branch, counts and remote from one
 //! call, and a missing upstream or origin degrades instead of failing it.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{State, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
-	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
-	dev_log,
-};
-
 #[command]
 /// Reads branch, ahead/behind counts, changed count and `origin` URL for the
 /// open repository.
@@ -138,3 +126,15 @@ pub async fn GetSCMRepositoryStatus(
 		"repository": Cwd,
 	}))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{State, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
+	dev_log,
+};

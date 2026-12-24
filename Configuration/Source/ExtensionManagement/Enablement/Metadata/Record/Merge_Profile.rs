@@ -1,21 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Metadata::Record::Merge_Profile: Merge_Profile
 
-use std::{fs, path::PathBuf, sync::OnceLock};
-
-use parking_lot::Mutex;
-use serde_json::{Map, Value, json};
-
-use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	dev_log,
-};
-
-use crate::ExtensionManagement::Enablement::Metadata::Store::Guard;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Load;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Merge_Fields;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Profile_Key;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Save;
-
 /// Merges `Fields` into the base entry for `ID` and, when `ProfileLocation` is
 /// supplied, into the profile-scoped entry for that location as well.
 ///
@@ -46,3 +30,19 @@ pub fn Fn(
 
 	Merged
 }
+
+use std::{fs, path::PathBuf, sync::OnceLock};
+
+use parking_lot::Mutex;
+use serde_json::{Map, Value, json};
+
+use crate::{
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	dev_log,
+};
+
+use crate::ExtensionManagement::Enablement::Metadata::Store::Guard;
+use crate::ExtensionManagement::Enablement::Metadata::Store::Load;
+use crate::ExtensionManagement::Enablement::Metadata::Store::Merge_Fields;
+use crate::ExtensionManagement::Enablement::Metadata::Store::Profile_Key;
+use crate::ExtensionManagement::Enablement::Metadata::Store::Save;

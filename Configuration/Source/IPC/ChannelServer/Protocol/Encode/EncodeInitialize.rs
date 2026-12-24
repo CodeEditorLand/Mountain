@@ -1,7 +1,3 @@
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL;
-use crate::IPC::ChannelServer::Protocol::Shape::ResponseType;
-
 
 /// `ResponseType::Initialize` frame `[200]` + `undefined`.
 pub fn Fn() -> Vec<u8> {
@@ -10,3 +6,7 @@ pub fn Fn() -> Vec<u8> {
 		&Value::Undefined,
 	)
 }
+
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+use crate::IPC::ChannelServer::VQL;
+use crate::IPC::ChannelServer::Protocol::Shape::ResponseType;

@@ -1,25 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::WatchFilter: leaf
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-};
-use async_trait::async_trait;
-use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-use serde_json::json;
-use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
 /// Per-registration event-kind ignore flags carried from the watch request.
 ///
 /// The vanilla extension host keeps its own `FileSystemWatcher` ignore flags
@@ -40,3 +20,24 @@ pub struct Struct {
 }
 
 pub mod Ignores;
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::Watcher::Trait as _,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+};
+use async_trait::async_trait;
+use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+use serde_json::json;
+use tokio::sync::mpsc as TokioMPSC;
+use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;

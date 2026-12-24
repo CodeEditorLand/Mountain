@@ -11,7 +11,7 @@
 //!
 //! - Initialisation errors are ignored; this does not guarantee a sink exists.
 
-use crate::IPC::DevLog::Sink::WriteToFile;
-
 /// Initialise the dev-log file sink eagerly; errors are ignored.
 pub fn Fn() { let _ = WriteToFile::InitFileSink::Fn(); }
+
+use crate::IPC::DevLog::Sink::WriteToFile;

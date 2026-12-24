@@ -1,12 +1,5 @@
 //! # Lowering::Operation::Delegate: lower one inherited instance operation as a forwarding function.
 
-use proc_macro2::{Ident, Span, TokenStream as Token};
-use quote::quote;
-use crate::Model::Operation::Operation::Struct as Operation;
-use super::super::Contract::Context::Struct as Context;
-use super::super::Type::Named::Fn as Named;
-use super::super::Type::Snake::Fn as Snake;
-
 /// Lower one inherited instance operation as a forwarding function.
 ///
 /// The base value is built from the flattened fields, so this wrapper is the
@@ -76,3 +69,10 @@ pub(crate) fn Fn(
 		}
 	})
 }
+
+use proc_macro2::{Ident, Span, TokenStream as Token};
+use quote::quote;
+use crate::Model::Operation::Operation::Struct as Operation;
+use super::super::Contract::Context::Struct as Context;
+use super::super::Type::Named::Fn as Named;
+use super::super::Type::Snake::Fn as Snake;

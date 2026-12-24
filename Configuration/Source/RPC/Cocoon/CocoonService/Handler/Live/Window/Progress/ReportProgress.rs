@@ -20,12 +20,6 @@
 //!
 //! - Does not report emission failures: the result is discarded.
 //! - Does not track progress state or validate the increment.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{Empty, ReportProgressRequest};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits `sky://progress/update` with the handle, increment and message.
 pub async fn Fn(
@@ -50,3 +44,10 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{Empty, ReportProgressRequest};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

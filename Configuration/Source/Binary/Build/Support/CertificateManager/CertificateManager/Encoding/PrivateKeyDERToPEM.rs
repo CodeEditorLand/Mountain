@@ -9,10 +9,6 @@
 //!
 //! - Encoding cannot fail in practice; the `Result` is preserved.
 
-use anyhow::Result;
-
-use super::super::Struct;
-
 impl Struct {
 	/// Convert DER private key to PEM format
 	pub(crate) fn PrivateKeyDERToPEM(der:&[u8]) -> Result<Vec<u8>> {
@@ -23,3 +19,7 @@ impl Struct {
 		Ok(pem_str.into_bytes())
 	}
 }
+
+use anyhow::Result;
+
+use super::super::Struct;

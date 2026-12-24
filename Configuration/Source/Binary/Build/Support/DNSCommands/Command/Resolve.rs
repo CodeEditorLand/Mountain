@@ -21,13 +21,6 @@
 //! - Allowlist matching normalizes a missing trailing dot and accepts any
 //!   domain ending with `update.editor.land.`.
 
-use tauri::State;
-
-use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
-	Support::DNSCommands::DTO::DNSResolutionResult::Struct as DNSResolutionResult,
-};
-
 /// Resolves a domain against the diagnostic answer table.
 ///
 /// # Errors
@@ -82,3 +75,10 @@ pub fn dns_resolve(
 		ttl:300,
 	})
 }
+
+use tauri::State;
+
+use crate::Binary::Build::{
+	Builder::Scheme::DNSPort::Struct as DNSPort,
+	Support::DNSCommands::DTO::DNSResolutionResult::Struct as DNSResolutionResult,
+};

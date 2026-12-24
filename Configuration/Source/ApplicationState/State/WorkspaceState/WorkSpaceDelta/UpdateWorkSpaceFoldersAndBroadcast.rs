@@ -1,17 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast: UpdateWorkSpaceFoldersAndBroadcast
 
-use Common::IPC::SkyEvent;
-use serde_json::Value;
-use serde_json::json;
-use Vine::Client;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-use crate::IPC::SkyEmit::LogSkyEmit;
-use crate::dev_log;
-use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::FolderToWire::Fn as FolderToWire;
-use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::WorkspaceWire::Fn as WorkspaceWire;
-use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::DispatchDeltaWorkSpaceFolders::Fn as DispatchDeltaWorkSpaceFolders;
-use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::PersistRecentlyOpened::Fn as PersistRecentlyOpened;
-
 /// Variant that additionally emits a `sky://workspaces/changed` Tauri event
 /// so Wind/Sky can update their own caches (recent-folders list, sidebar
 /// breadcrumb) without polling `workspaces:getFolders`. Preferred call site
@@ -85,3 +73,15 @@ pub fn Fn<R:tauri::Runtime>(
 		Err(_) => {},
 	}
 }
+
+use Common::IPC::SkyEvent;
+use serde_json::Value;
+use serde_json::json;
+use Vine::Client;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+use crate::IPC::SkyEmit::LogSkyEmit;
+use crate::dev_log;
+use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::FolderToWire::Fn as FolderToWire;
+use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::WorkspaceWire::Fn as WorkspaceWire;
+use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::DispatchDeltaWorkSpaceFolders::Fn as DispatchDeltaWorkSpaceFolders;
+use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::PersistRecentlyOpened::Fn as PersistRecentlyOpened;

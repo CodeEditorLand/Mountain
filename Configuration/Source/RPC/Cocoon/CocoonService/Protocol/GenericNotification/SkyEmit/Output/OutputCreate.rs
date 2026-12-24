@@ -19,14 +19,6 @@
 //!   here.
 //! - Ignores the result of `emit_to`.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
-
 /// Register an output channel and tell the renderer it exists.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
@@ -96,3 +88,11 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		json!({ "id": ID, "name": Name }),
 	);
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::{
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};

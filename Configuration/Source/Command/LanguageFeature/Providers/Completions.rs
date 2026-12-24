@@ -16,23 +16,6 @@
 //! - Does not supply a cancellation token (`None`); cancellation is not wired.
 //! - Does not inspect or filter the returned completion list.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::{
-		DTO::{CompletionContext, Position},
-		Registry,
-	},
-};
-use serde_json::Value;
-use tauri::{AppHandle, Wry};
-use url::Url;
-
-use crate::Command::LanguageFeature::Support::{
-	InvokeProvider::InvokeProvider,
-	Validation::ValidateLanguageFeatureRequest,
-};
-use crate::dev_log;
-
 /// Validates the request, parses `uri`, `position` and `context` into their
 /// DTOs, and delegates to the provider's `ProvideCompletions` with a `None`
 /// cancellation token.
@@ -84,3 +67,20 @@ pub(in crate::Command::LanguageFeature) async fn ProvideCompletionsImpl(
 	})
 	.await
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::{
+		DTO::{CompletionContext, Position},
+		Registry,
+	},
+};
+use serde_json::Value;
+use tauri::{AppHandle, Wry};
+use url::Url;
+
+use crate::Command::LanguageFeature::Support::{
+	InvokeProvider::InvokeProvider,
+	Validation::ValidateLanguageFeatureRequest,
+};
+use crate::dev_log;

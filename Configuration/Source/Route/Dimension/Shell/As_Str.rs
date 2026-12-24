@@ -1,7 +1,5 @@
 //! # LibraryMountain::Route::Dimension::Shell::As_Str: env spelling
 
-use super::Enum::Enum;
-
 /// Spelling used in env and logs.
 pub fn Fn(Value:Enum) -> &'static str {
 	match Value {
@@ -14,3 +12,5 @@ pub fn Fn(Value:Enum) -> &'static str {
 		Enum::Electron => "Electron",
 	}
 }
+
+use super::Enum::Enum;

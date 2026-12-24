@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState: DecorationsState
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use serde_json::Value;
-use crate::dev_log;
-
 /// Stores per-URI file decorations (git badges, error squiggles, custom
 /// badges) and a registry of known decoration type keys.
 #[derive(Clone)]
@@ -27,3 +20,10 @@ pub mod ClearDecoration;
 pub mod GetAll;
 pub mod IsTypeKeyKnown;
 pub mod RegisterTypeKey;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use serde_json::Value;
+use crate::dev_log;

@@ -21,18 +21,6 @@
 //! - The descriptor is unavailable to concurrent `file:read`/`file:write` calls
 //!   while the read runs.
 
-use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use serde_json::{Value, json};
-use tokio::io::{AsyncReadExt, AsyncSeekExt};
-
-use crate::{
-	IPC::WindServiceHandlers::{
-		Native::FileSystem::Native::Descriptor::FileOpenFd::Query::GetFdTable::Fn as GetFdTable,
-		Shared::Utilities::Wire::JSONValueHelpers::ArgU64::Fn as ArgU64,
-	},
-	dev_log,
-};
-
 /// Reads a byte range from an open descriptor as a JSON object.
 ///
 /// # Errors
@@ -102,3 +90,15 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(json!({ "buffer": B64.encode(&Buffer), "bytesRead": Buffer.len() }))
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+use serde_json::{Value, json};
+use tokio::io::{AsyncReadExt, AsyncSeekExt};
+
+use crate::{
+	IPC::WindServiceHandlers::{
+		Native::FileSystem::Native::Descriptor::FileOpenFd::Query::GetFdTable::Fn as GetFdTable,
+		Shared::Utilities::Wire::JSONValueHelpers::ArgU64::Fn as ArgU64,
+	},
+	dev_log,
+};

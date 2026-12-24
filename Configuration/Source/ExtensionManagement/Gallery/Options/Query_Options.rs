@@ -1,17 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Options::Query_Options: Query_Options
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
 /// Version-selection options for gallery search, query and download.
 #[derive(Clone, Debug)]
 pub struct Struct {
@@ -38,3 +26,15 @@ pub mod Filters_PreRelease;
 pub mod Active;
 pub mod From_Object;
 pub mod From_Args;
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};

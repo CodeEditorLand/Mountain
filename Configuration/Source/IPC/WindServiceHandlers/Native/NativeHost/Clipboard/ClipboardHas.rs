@@ -11,8 +11,6 @@
 //!
 //! - Does not inspect the clipboard; it always reports `false`.
 
-use serde_json::{Value, json};
-
 /// Returns `false`; clipboard presence is not inspected.
 ///
 /// # Errors
@@ -21,3 +19,5 @@ use serde_json::{Value, json};
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	Ok(json!(false))
 }
+
+use serde_json::{Value, json};

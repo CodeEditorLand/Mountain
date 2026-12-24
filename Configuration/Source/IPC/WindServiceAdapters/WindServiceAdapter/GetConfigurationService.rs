@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Builds the Wind configuration service from the runtime's configuration
@@ -22,3 +20,5 @@ impl Struct {
 		}))
 	}
 }
+
+use super::*;

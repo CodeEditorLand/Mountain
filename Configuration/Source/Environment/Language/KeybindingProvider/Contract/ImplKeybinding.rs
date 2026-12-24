@@ -1,31 +1,5 @@
 //! # LibraryMountain::Environment::Language::KeybindingProvider::Contract::ImplKeybinding: leaf
 
-use std::sync::Arc;
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::ReadFile::Fn as ReadFile,
-	Keybinding,
-	Keybinding::Trait as _,
-};
-use async_trait::async_trait;
-use bbtree::unsync::BBTreeMap;
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingEntry::Struct as KeybindingEntry,
-	ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
-	dev_log,
-};
-
-use super::super::State::DynamicKeybindingsFile::Const as DynamicKeybindingsFile;
-use super::super::State::HydratedDynamicFiles::Const as HydratedDynamicFiles;
-use super::super::Storage::LoadDynamicKeybindings::Fn as LoadDynamicKeybindings;
-use super::super::Storage::SaveDynamicKeybindings::Fn as SaveDynamicKeybindings;
-use super::super::State::KeybindingRule::Struct as KeybindingRule;
 #[async_trait]
 impl Keybinding::Trait for MountainEnvironment {
 	/// Resolves all keybindings into a sorted JSON array.
@@ -626,3 +600,30 @@ impl Keybinding::Trait for MountainEnvironment {
 		Ok(deserialize::Evaluate::EvaluateClause::Fn(Some(When.as_str()), &Context))
 	}
 }
+
+use std::sync::Arc;
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::ReadFile::Fn as ReadFile,
+	Keybinding,
+	Keybinding::Trait as _,
+};
+use async_trait::async_trait;
+use bbtree::unsync::BBTreeMap;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingEntry::Struct as KeybindingEntry,
+	ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
+	dev_log,
+};
+
+use super::super::State::DynamicKeybindingsFile::Const as DynamicKeybindingsFile;
+use super::super::State::HydratedDynamicFiles::Const as HydratedDynamicFiles;
+use super::super::Storage::LoadDynamicKeybindings::Fn as LoadDynamicKeybindings;
+use super::super::Storage::SaveDynamicKeybindings::Fn as SaveDynamicKeybindings;
+use super::super::State::KeybindingRule::Struct as KeybindingRule;

@@ -1,28 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::CocoonFileEventPayload: leaf
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-};
-use async_trait::async_trait;
-use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-use serde_json::json;
-use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-
-use super::super::State::Forwarding::SessionOfHandle::Fn as SessionOfHandle;
-use super::FileUriOf::Fn as FileUriOf;
 /// Builds the vanilla `FileSystemEvents` payload Mountain sends to Cocoon.
 ///
 /// The per-kind URI arrays are the narrow exit consumed by
@@ -71,3 +48,27 @@ pub(crate) fn Fn(
 
 	Payload
 }
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::Watcher::Trait as _,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+};
+use async_trait::async_trait;
+use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+use serde_json::json;
+use tokio::sync::mpsc as TokioMPSC;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;
+
+use super::super::State::Forwarding::SessionOfHandle::Fn as SessionOfHandle;
+use super::FileUriOf::Fn as FileUriOf;

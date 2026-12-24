@@ -1,6 +1,18 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Configuration::Router::ScopeObject::Fn: ScopeObject
 //!
 
+/// Projects one inspected result into the scope object the workbench reads.
+pub(super) fn Fn(Result:&Configuration::DTO::InspectResult::Struct) -> Value {
+	json!({
+		"defaultValue": Result.DefaultValue,
+		"memoryValue": Result.MemoryValue,
+		"userValue": Result.UserValue,
+		"value": Result.EffectiveValue,
+		"workspaceFolderValue": Result.WorkSpaceFolderValue,
+		"workspaceValue": Result.WorkSpaceValue,
+	})
+}
+
 use std::sync::Arc;
 
 use Common::{
@@ -24,15 +36,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// Projects one inspected result into the scope object the workbench reads.
-pub(super) fn Fn(Result:&Configuration::DTO::InspectResult::Struct) -> Value {
-	json!({
-		"defaultValue": Result.DefaultValue,
-		"memoryValue": Result.MemoryValue,
-		"userValue": Result.UserValue,
-		"value": Result.EffectiveValue,
-		"workspaceFolderValue": Result.WorkSpaceFolderValue,
-		"workspaceValue": Result.WorkSpaceValue,
-	})
-}

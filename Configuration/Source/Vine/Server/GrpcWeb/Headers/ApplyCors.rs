@@ -10,11 +10,6 @@
 //! - Does not use cookies; the per-session `x-vine-auth-token` header is the
 //!   credential.
 
-use http::{
-	HeaderMap,
-	header::{self, HeaderValue},
-};
-
 /// Add CORS headers for one response. `Origin` is echoed when present; a
 /// missing origin gets `*`.
 pub(crate) fn Fn(Headers:&mut HeaderMap, Origin:Option<&HeaderValue>) {
@@ -50,3 +45,8 @@ pub(crate) fn Fn(Headers:&mut HeaderMap, Origin:Option<&HeaderValue>) {
 
 	Headers.insert(header::VARY, HeaderValue::from_static("Origin"));
 }
+
+use http::{
+	HeaderMap,
+	header::{self, HeaderValue},
+};

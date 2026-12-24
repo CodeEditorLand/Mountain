@@ -1,7 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Webview::Params::WebviewBuffersOf: transfer buffers
 
-use serde_json::Value;
-
 /// Reads webview transfer buffers from a named `buffers`/`transfer`/
 /// `arrayBuffers` field or from positional arguments after the handle and
 /// message. Returns an empty array when no buffers are present.
@@ -26,3 +24,5 @@ pub fn Fn(Parameters:&Value) -> Value {
 		None => Value::Array(Vec::new()),
 	}
 }
+
+use serde_json::Value;

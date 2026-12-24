@@ -1,9 +1,5 @@
 //! # Protocol::Wire::Channel::Declared: the wire names the channel table declares.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use super::Source::Const as SOURCE;
-
 /// The wire names the channel table declares.
 ///
 /// # Errors
@@ -49,3 +45,7 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 		false => Ok(Names),
 	}
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use super::Source::Const as SOURCE;

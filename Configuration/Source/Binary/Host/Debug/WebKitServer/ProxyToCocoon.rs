@@ -11,20 +11,12 @@
 //!
 //! - 300 ms connect timeout and 5 s read timeout; no TLS.
 
-use std::io::{Read, Write};
-use std::time::Duration;
-
-use serde_json::{Value, json};
-use Common::Probe::DebugServer;
-
 /// Best-effort forward to the Cocoon DebugServer over loopback.
 ///
 /// Returns `(status, json)`. Returns `502` when Cocoon is unreachable or the
 /// write/read fails; otherwise returns `200` with the parsed JSON body (or a
 /// `{"raw": ...}` wrapper when parsing fails).
 pub(super) fn Fn(method:&str, path:&str, body:&str) -> (u16, Value) {
-	use std::net::{SocketAddr, TcpStream};
-
 	let port = DebugServer::CocoonPort();
 
 	let addr = SocketAddr::from(([127, 0, 0, 1], port));
@@ -74,6 +66,8 @@ pub(super) fn Fn(method:&str, path:&str, body:&str) -> (u16, Value) {
 
 	let body_str = &buf[body_idx..];
 
+	use std::net::{SocketAddr, TcpStream};
+
 	(200, {
 		let Eliminated:Value = serde_json::from_str(body_str)
 			.unwrap_or_else(|_| json!({"raw": body_str}));
@@ -81,3 +75,9 @@ pub(super) fn Fn(method:&str, path:&str, body:&str) -> (u16, Value) {
 		Eliminated
 	})
 }
+
+use std::io::{Read, Write};
+use std::time::Duration;
+
+use serde_json::{Value, json};
+use Common::Probe::DebugServer;

@@ -17,12 +17,6 @@
 //!   and are not retried.
 //! - Recovers a poisoned `real_time_updates` lock by taking the inner guard.
 
-use std::time::Duration;
-
-use tokio::time::interval;
-
-use crate::{IPC::WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync, dev_log};
-
 /// Runs the 100 ms real-time broadcast loop for `Sync`.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let mut interval = interval(Duration::from_millis(100));
@@ -66,3 +60,9 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		}
 	}
 }
+
+use std::time::Duration;
+
+use tokio::time::interval;
+
+use crate::{IPC::WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync, dev_log};

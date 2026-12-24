@@ -1,9 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::LocationPath: LocationPath
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-
 /// Converts an `ExtensionLocation` value to a native filesystem path.
 ///
 /// Accepts the canonical `file://` URL string, a legacy `{ external }` /
@@ -53,3 +49,7 @@ pub fn Fn(Location:&Value) -> Option<std::path::PathBuf> {
 
 	Some(crate::VSCode::base::common::uri::URI::file::ToPath::Fn(Text))
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;

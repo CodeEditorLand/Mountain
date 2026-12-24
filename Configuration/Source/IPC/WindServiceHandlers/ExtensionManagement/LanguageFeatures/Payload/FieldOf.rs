@@ -1,6 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Payload::FieldOf::Fn: FieldOf
 //!
 
+/// Reads one named payload field with a `null` fallback.
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Payload:&Value, Name:&str) -> Value {
+	Payload.get(Name).cloned().unwrap_or(Value::Null)
+}
+
 use std::sync::Arc;
 
 use Common::{
@@ -25,8 +30,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// Reads one named payload field with a `null` fallback.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Payload:&Value, Name:&str) -> Value {
-	Payload.get(Name).cloned().unwrap_or(Value::Null)
-}

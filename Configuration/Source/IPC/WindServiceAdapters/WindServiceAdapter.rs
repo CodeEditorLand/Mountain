@@ -23,6 +23,26 @@
 //!   `is_custom_zoom_level` to `Some(false)`.
 //! - The `Get*Service` methods never return `Err`.
 
+
+pub mod New;
+
+pub mod ConvertToWindConfiguration;
+
+pub mod GetEnvironmentService;
+
+pub mod GetFileService;
+
+pub mod GetStorageService;
+
+pub mod GetConfigurationService;
+
+
+/// Factory for Wind's service interfaces over Mountain's runtime.
+pub struct Struct {
+	/// Runtime whose environment resolves the required providers.
+	pub(in crate::IPC::WindServiceAdapters) runtime:Arc<ApplicationRunTime>,
+}
+
 use std::sync::Arc;
 
 
@@ -50,23 +70,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-
-pub mod New;
-
-pub mod ConvertToWindConfiguration;
-
-pub mod GetEnvironmentService;
-
-pub mod GetFileService;
-
-pub mod GetStorageService;
-
-pub mod GetConfigurationService;
-
-
-/// Factory for Wind's service interfaces over Mountain's runtime.
-pub struct Struct {
-	/// Runtime whose environment resolves the required providers.
-	pub(in crate::IPC::WindServiceAdapters) runtime:Arc<ApplicationRunTime>,
-}

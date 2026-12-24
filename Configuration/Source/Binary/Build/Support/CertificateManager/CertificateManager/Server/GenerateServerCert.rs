@@ -12,16 +12,6 @@
 //! - The CA is not used to sign this certificate; key generation, parsing and
 //!   config-build failures propagate as `anyhow::Error`.
 
-use std::sync::Arc;
-
-use anyhow::Result;
-use rustls::ServerConfig;
-use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
-
-use super::super::Struct;
-use crate::Binary::Build::Support::CertificateManager::ServerCertData::Struct as ServerCertData;
-use crate::dev_log;
-
 impl Struct {
 	/// Generate a self-signed server certificate for `hostname`
 	///
@@ -162,3 +152,13 @@ impl Struct {
 		})
 	}
 }
+
+use std::sync::Arc;
+
+use anyhow::Result;
+use rustls::ServerConfig;
+use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
+
+use super::super::Struct;
+use crate::Binary::Build::Support::CertificateManager::ServerCertData::Struct as ServerCertData;
+use crate::dev_log;

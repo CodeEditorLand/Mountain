@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Test::Dto: Dto
 
-use Common::LanguageFeature::DTO::ProviderType;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use serde_json::json;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-
 pub(crate) fn Fn(Selector:serde_json::Value) -> ProviderRegistrationDTO {
 	ProviderRegistrationDTO::New(
 		1,
@@ -17,3 +10,10 @@ pub(crate) fn Fn(Selector:serde_json::Value) -> ProviderRegistrationDTO {
 	)
 	.expect("sidecar identifier within limit")
 }
+
+use Common::LanguageFeature::DTO::ProviderType;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use serde_json::json;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;

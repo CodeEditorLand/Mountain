@@ -15,20 +15,6 @@
 //!   file's array is returned verbatim.
 //! - Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 
-use std::sync::Arc;
-
-use Common::{
-	Effect::RunTime::Trait as _,
-	FileSystem::ReadFile::Fn as ReadFile,
-};
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, Wry, command};
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct as Runtime,
-	dev_log,
-};
-
 #[command]
 /// Returns the user keybindings from `keybindings.json`.
 ///
@@ -86,3 +72,17 @@ pub async fn GetUserKeybindings(
 	}) }),
 	)
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Effect::RunTime::Trait as _,
+	FileSystem::ReadFile::Fn as ReadFile,
+};
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, Wry, command};
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct as Runtime,
+	dev_log,
+};

@@ -1,8 +1,5 @@
 //! # Protocol::Wire::Codec::Found::ImplVisit: the syn visitor for one handler.
 
-use quote::ToTokens;
-use super::Struct::Struct as Found;
-
 impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
 		let Receiver = match &*Node.receiver {
@@ -64,3 +61,6 @@ impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 		syn::visit::visit_expr_field(self, Node);
 	}
 }
+
+use quote::ToTokens;
+use super::Struct::Struct as Found;

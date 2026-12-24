@@ -21,14 +21,6 @@
 //! - Relies on `Environment::TerminalEnvironmentCollection::Apply::ParsePayload::Fn` for
 //!   field extraction; missing fields become empty strings.
 
-use serde_json::Value;
-
-use crate::{
-	Environment::TerminalEnvironmentCollection,
-	Vine::Server::MountainVinegRPCService::MountainVinegRPCService::Struct as MountainVinegRPCService,
-	dev_log,
-};
-
 /// Applies one `terminal.envCollection.*` operation to the global registry.
 ///
 /// Per-variable operations without an `extensionId` are logged and dropped;
@@ -121,3 +113,11 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::Value;
+
+use crate::{
+	Environment::TerminalEnvironmentCollection,
+	Vine::Server::MountainVinegRPCService::MountainVinegRPCService::Struct as MountainVinegRPCService,
+	dev_log,
+};

@@ -1,11 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Request::EnsureParentDirectory: fn
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use serde_json::{Value, json};
-use Common::FileSystem::DTO::{Stat, Type};
-use super::super::super::Registry::{self, Registration};
-use super::super::CreateDirectory;
-
 /// Ensures the parent directory of `Resource` exists, creating missing
 /// ancestors recursively.
 pub async fn Fn(
@@ -50,3 +44,9 @@ pub async fn Fn(
 
 	CreateDirectory::Fn(Registration, Parent, true).await
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use serde_json::{Value, json};
+use Common::FileSystem::DTO::{Stat, Type};
+use super::super::super::Registry::{self, Registration};
+use super::super::CreateDirectory;

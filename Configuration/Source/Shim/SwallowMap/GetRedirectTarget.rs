@@ -11,8 +11,6 @@
 //!
 //! - Delegates rule matching to `Decide::Fn`.
 
-use super::{Decide, RedirectTarget, SwallowAction};
-
 /// Get the redirect target for a method.
 pub fn Fn(method:&str) -> RedirectTarget::Enum {
 	let (action, Target) = Decide::Fn(method);
@@ -23,3 +21,5 @@ pub fn Fn(method:&str) -> RedirectTarget::Enum {
 		RedirectTarget::Enum::None
 	}
 }
+
+use super::{Decide, RedirectTarget, SwallowAction};

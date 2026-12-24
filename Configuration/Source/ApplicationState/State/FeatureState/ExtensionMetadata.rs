@@ -21,19 +21,19 @@
 //!   `installedTimestamp`, so every override is lost when the host exits.
 //! - Merging is shallow: a nested object replaces the stored one whole.
 
-use std::sync::OnceLock;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use serde_json::Map;
-use serde_json::Value;
-use serde_json::json;
-
 mod ExtensionMetadataStore;
 mod Store;
 pub mod Merge;
 pub mod Get;
 pub mod Remove;
 pub mod Clear;
+
+use std::sync::OnceLock;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use serde_json::Map;
+use serde_json::Value;
+use serde_json::json;
 
 pub(crate) use Clear::Fn as Clear;
 pub(crate) use Get::Fn as Get;

@@ -14,20 +14,6 @@
 //! - Does not validate payloads; `ThemesSet` owns argument handling.
 //! - `route` returns `Option`, so an unknown command is not an error here.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Editor::UI::Themes::{
-		ThemesGetActive::Fn as ThemesGetActive,
-		ThemesList::Fn as ThemesList,
-		ThemesSet::Fn as ThemesSet,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes theme commands. Returns Some(result) for handled commands,
 /// None otherwise.
 pub(crate) async fn route(
@@ -71,3 +57,17 @@ pub(crate) async fn route(
 		Fallback: None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Editor::UI::Themes::{
+		ThemesGetActive::Fn as ThemesGetActive,
+		ThemesList::Fn as ThemesList,
+		ThemesSet::Fn as ThemesSet,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

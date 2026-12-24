@@ -39,13 +39,13 @@
 //!   and the PTY reader sends only matching custom rules when any custom rule
 //!   matches a chunk, otherwise every matching default rule.
 
+pub mod AutoReplyRule;
+pub mod Terminals;
+pub mod TerminalState;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;
 use crate::dev_log;
-
-pub mod AutoReplyRule;
-pub mod Terminals;
-pub mod TerminalState;

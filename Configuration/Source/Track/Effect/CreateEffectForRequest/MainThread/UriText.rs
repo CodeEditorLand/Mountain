@@ -10,8 +10,6 @@
 //!
 //! - Reads only `external`, `value` and `path` from an object; no URI parsing.
 
-use serde_json::Value;
-
 /// Reads a URI-shaped value (bare string or `UriComponents` object) into its
 /// string form.
 pub fn Fn(Value:&Value) -> String {
@@ -31,3 +29,5 @@ pub fn Fn(Value:&Value) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

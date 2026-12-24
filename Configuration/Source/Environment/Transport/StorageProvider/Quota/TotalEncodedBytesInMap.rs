@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Quota::TotalEncodedBytesInMap: leaf
 
+/// Returns the encoded size of every non-reserved entry in a plain map.
+pub(crate) fn Fn(Map:&HashMap<String, Value>) -> usize {
+	Map.iter().filter(|(Key, _)| !IsReservedKey(Key.as_str())).fold(
+		0usize,
+		|Total, (Key, Value)| {
+			Total.saturating_add(Key.len()).saturating_add(EncodedSize(Value))
+		},
+	)
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -30,12 +40,3 @@ use crate::dev_log;
 
 use super::super::Compression::EncodedSize::Fn as EncodedSize;
 use super::super::Validation::IsReservedKey::Fn as IsReservedKey;
-/// Returns the encoded size of every non-reserved entry in a plain map.
-pub(crate) fn Fn(Map:&HashMap<String, Value>) -> usize {
-	Map.iter().filter(|(Key, _)| !IsReservedKey(Key.as_str())).fold(
-		0usize,
-		|Total, (Key, Value)| {
-			Total.saturating_add(Key.len()).saturating_add(EncodedSize(Value))
-		},
-	)
-}

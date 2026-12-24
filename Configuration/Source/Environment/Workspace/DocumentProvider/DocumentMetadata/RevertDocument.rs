@@ -1,9 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::DocumentProvider::DocumentMetadata::RevertDocument: leaf
 
-use Common::{Document, Document::Provider::Trait as _};
-use async_trait::async_trait;
-
-use super::super::Metadata;
 impl crate::Environment::MountainEnvironment::MountainEnvironment {
 	/// Reloads the open `file://` document at `URI` from disk, clears its dirty
 	/// flag and notifies Cocoon via a full-content `$acceptModelChanged` and
@@ -21,3 +17,8 @@ impl crate::Environment::MountainEnvironment::MountainEnvironment {
 		Metadata::RevertDocument::Fn(self, URI).await
 	}
 }
+
+use Common::{Document, Document::Provider::Trait as _};
+use async_trait::async_trait;
+
+use super::super::Metadata;

@@ -18,9 +18,6 @@
 //!   it does not set the native dirty dot.
 //! - Cannot distinguish a user-supplied leading `•` from its own marker.
 
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-
 /// Prefixes or strips the `• ` dirty marker on the main window title.
 ///
 /// Always returns `Ok(Value::Null)`.
@@ -59,3 +56,6 @@ pub fn Fn(
 		"NativeHost:SetDocumentEdited",
 	))
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager};

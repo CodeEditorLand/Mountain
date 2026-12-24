@@ -13,8 +13,6 @@
 //! - Does not validate the payload; a task with no `command`/`commandLine`/
 //!   `process` declines.
 
-use serde_json::Value;
-
 /// Extracts a spawnable task from the `Task.Execute` payload, or `None` when
 /// the task must be delegated to Cocoon.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(Raw:&Value, DefaultID:u64) -> Option<super::TaskSpec::Struct> {
@@ -146,3 +144,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 		Source,
 	})
 }
+
+use serde_json::Value;

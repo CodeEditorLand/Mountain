@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::SendLifecycleNotification: fn
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::{Position, ProviderType},
-};
-use serde_json::{Value, json};
-use url::Url;
-use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
-use super::CocoonSideCar;
-use super::Fn;
-
 /// Sends one lifecycle notification with a literal extHost method name so the
 /// static reverse audit can map every sender.
 pub(crate) async fn Fn(Method:&str, Args:Value) {
@@ -214,3 +204,13 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		);
 	}
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{Position, ProviderType},
+};
+use serde_json::{Value, json};
+use url::Url;
+use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
+use super::CocoonSideCar;
+use super::Fn;

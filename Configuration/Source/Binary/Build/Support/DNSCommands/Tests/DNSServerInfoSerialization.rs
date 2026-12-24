@@ -1,7 +1,5 @@
 //! # LibraryMountain::Binary::Build::Support::DNSCommands::Tests::DNSServerInfoSerialization: server info round-trip
 
-use super::super::DTO::DNSServerInfo::Struct as DNSServerInfo;
-
 /// Proves `DNSServerInfo` JSON round-trip preserves port, running flag and
 /// startup time.
 #[test]
@@ -24,3 +22,5 @@ fn Fn() {
 
 	assert_eq!(deserialized.startup_time, "2024-01-01T00:00:00Z");
 }
+
+use super::super::DTO::DNSServerInfo::Struct as DNSServerInfo;

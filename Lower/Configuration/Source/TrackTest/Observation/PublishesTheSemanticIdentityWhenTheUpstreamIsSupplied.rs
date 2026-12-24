@@ -1,8 +1,5 @@
 //! # TrackTest::Observation::PublishesTheSemanticIdentityWhenTheUpstreamIsSupplied: Asserts the observation carries semantic identity, evidence, a lookup miss and a capability demand.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-
 /// Asserts the observation carries semantic identity, evidence, a lookup miss
 /// and a capability demand without the upstream.
 #[test]
@@ -63,3 +60,6 @@ fn Fn() {
 			.any(|Each| Each["Family"] == "Protocol.Capability")
 	);
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;
+use crate::TrackTest::Support::Model::Root::Fn as Root;

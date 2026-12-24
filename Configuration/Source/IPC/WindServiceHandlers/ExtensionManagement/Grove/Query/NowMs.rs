@@ -8,8 +8,6 @@
 //!
 //! - Returns `0` when the system clock is before the epoch.
 
-use std::time::{SystemTime, UNIX_EPOCH};
-
 /// Epoch milliseconds.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn() -> u64 {
 	SystemTime::now()
@@ -17,3 +15,5 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn() -> u
 		.map(|Delta| Delta.as_millis() as u64)
 		.unwrap_or(0)
 }
+
+use std::time::{SystemTime, UNIX_EPOCH};

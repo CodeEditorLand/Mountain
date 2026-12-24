@@ -15,20 +15,6 @@
 //!
 //! Because: the command and IPC surfaces must exist before the webview loads.
 
-use std::sync::Arc;
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Binary::{
-		Register::{
-			CommandRegister::CommandRegister,
-			IPCServerRegister::IPCServerRegister,
-		},
-		Host::Tray::EnableTray::Fn as EnableTrayFn,
-	},
-	dev_log,
-};
-
 /// Enables the tray and registers native commands and the IPC server.
 #[Rail::gated]
 pub fn Fn(
@@ -109,3 +95,17 @@ pub fn Fn(
 		Ok(_) => {},
 	}
 }
+
+use std::sync::Arc;
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Binary::{
+		Register::{
+			CommandRegister::CommandRegister,
+			IPCServerRegister::IPCServerRegister,
+		},
+		Host::Tray::EnableTray::Fn as EnableTrayFn,
+	},
+	dev_log,
+};

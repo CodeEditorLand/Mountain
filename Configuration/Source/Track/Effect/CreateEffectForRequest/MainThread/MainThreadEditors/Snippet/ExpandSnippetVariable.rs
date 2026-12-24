@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadEditors::Snippet::ExpandSnippetVariable: snippet variable expansion
 
-use super::super::SnippetContext;
-
 /// Expands a snippet variable by name, or `None` when the variable is not
 /// known or its context is unavailable.
 pub fn Fn(Name:&str, Context:&SnippetContext::Struct) -> Option<String> {
@@ -53,3 +51,5 @@ pub fn Fn(Name:&str, Context:&SnippetContext::Struct) -> Option<String> {
 
 	Some(Value)
 }
+
+use super::super::SnippetContext;

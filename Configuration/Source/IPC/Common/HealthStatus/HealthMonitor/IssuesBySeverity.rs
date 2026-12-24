@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Return the recorded issues whose severity equals `Severity`, in
@@ -16,3 +14,5 @@ impl Struct {
 			.collect()
 	}
 }
+
+use super::*;

@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Validation::IsReservedKey: leaf
 
+/// Returns whether `Key` is reserved provider metadata.
+pub(crate) fn Fn(Key:&str) -> bool { Key.starts_with(ReservedPrefix) }
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -29,5 +32,3 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 
 use super::super::Constants::Envelope::ReservedPrefix::Const as ReservedPrefix;
-/// Returns whether `Key` is reserved provider metadata.
-pub(crate) fn Fn(Key:&str) -> bool { Key.starts_with(ReservedPrefix) }

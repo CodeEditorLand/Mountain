@@ -1,5 +1,12 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Metadata::Record::All: All
 
+/// The whole persisted metadata map, keyed by lowercased extension id.
+pub fn Fn() -> Map<String, Value> {
+	let _Guard = Guard::Fn().lock();
+
+	Load::Fn()
+}
+
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
@@ -12,10 +19,3 @@ use crate::{
 
 use crate::ExtensionManagement::Enablement::Metadata::Store::Guard;
 use crate::ExtensionManagement::Enablement::Metadata::Store::Load;
-
-/// The whole persisted metadata map, keyed by lowercased extension id.
-pub fn Fn() -> Map<String, Value> {
-	let _Guard = Guard::Fn().lock();
-
-	Load::Fn()
-}

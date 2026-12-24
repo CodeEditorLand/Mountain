@@ -1,7 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Parameters::Resource::Uri_Value: URI value conversion
 
-use serde_json::Value;
-
 /// Converts a raw value to URI text.
 pub(in super::super) fn Fn(Raw:Option<&Value>) -> String {
 	match Raw {
@@ -44,3 +42,5 @@ pub(in super::super) fn Fn(Raw:Option<&Value>) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

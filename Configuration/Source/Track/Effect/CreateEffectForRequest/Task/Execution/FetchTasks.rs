@@ -12,16 +12,6 @@
 //! - A provider failure is returned as an explicit error instead of silently
 //!   becoming `[]`; does not validate the filter payload.
 
-use std::sync::Arc;
-
-use Common::IPC::DTO::Target;
-use serde_json::{Value, json};
-
-use crate::{
-	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
-	dev_log,
-};
-
 /// Fetches tasks from every registered provider through Cocoon and stores a
 /// stable `task-<id>` for each returned task.
 pub async fn Fn(
@@ -73,3 +63,13 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use Common::IPC::DTO::Target;
+use serde_json::{Value, json};
+
+use crate::{
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+	dev_log,
+};

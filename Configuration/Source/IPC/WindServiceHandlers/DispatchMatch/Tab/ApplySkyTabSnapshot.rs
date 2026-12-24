@@ -1,13 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::ApplySkyTabSnapshot: diff and apply Sky tab snapshots
 //!
-use serde_json::{Value, json};
-use super::{
-	TabGroupSnapshotDto::Fn as TabGroupSnapshotDto,
-	TabSnapshot::Struct as TabSnapshot,
-	TabSnapshotDto::Fn as TabSnapshotDto,
-	TabSnapshotOf::Fn as TabSnapshotOf,
-	TabStateEntry::Fn as TabStateEntry,
-};
 
 /// Diffs normalized `Groups` against the mirrored tab state, writes the new
 /// mirror into `State`, and returns the ordered Cocoon notifications.
@@ -405,3 +397,12 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 	Notifications
 }
+
+use serde_json::{Value, json};
+use super::{
+	TabGroupSnapshotDto::Fn as TabGroupSnapshotDto,
+	TabSnapshot::Struct as TabSnapshot,
+	TabSnapshotDto::Fn as TabSnapshotDto,
+	TabSnapshotOf::Fn as TabSnapshotOf,
+	TabStateEntry::Fn as TabStateEntry,
+};

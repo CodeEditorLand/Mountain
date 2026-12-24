@@ -22,18 +22,6 @@
 //! - Does not verify a key identity or rotate keys; the channel's keys are
 //!   whatever `SecureMessageChannel` holds.
 
-use ring::{
-	aead::{self, AES_256_GCM},
-	hmac,
-};
-
-use super::super::Security::{
-	EncryptedMessage::Struct as EncryptedMessage,
-	SecureMessageChannel::Struct as SecureMessageChannel,
-};
-
-use super::super::Server::TauriIPCMessage::Struct as TauriIPCMessage;
-
 /// Verifies the HMAC, opens the ciphertext and deserialises the message.
 ///
 /// # Errors
@@ -81,3 +69,15 @@ pub(crate) fn Fn(
 
 	M!(serde_json::from_slice(&in_out) |> Context("Failed to deserialize Message"))
 }
+
+use ring::{
+	aead::{self, AES_256_GCM},
+	hmac,
+};
+
+use super::super::Security::{
+	EncryptedMessage::Struct as EncryptedMessage,
+	SecureMessageChannel::Struct as SecureMessageChannel,
+};
+
+use super::super::Server::TauriIPCMessage::Struct as TauriIPCMessage;

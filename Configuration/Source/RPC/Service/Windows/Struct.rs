@@ -1,12 +1,5 @@
 //! # LibraryMountain::RPC::Service::Windows::Struct: window-management handle
 
-use std::{
-	collections::BTreeMap,
-	sync::{Arc, Mutex},
-};
-
-use super::WindowRecord;
-
 /// Window-management service handle.
 #[derive(Clone)]
 pub struct Struct {
@@ -19,3 +12,10 @@ pub mod Control;
 
 /// Window record query methods.
 pub mod Query;
+
+use std::{
+	collections::BTreeMap,
+	sync::{Arc, Mutex},
+};
+
+use super::WindowRecord;

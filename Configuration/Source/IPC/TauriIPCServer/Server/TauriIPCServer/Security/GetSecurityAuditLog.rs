@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Returns up to `limit` audit events, newest first.
@@ -15,3 +13,5 @@ impl Struct {
 		Ok(self.permission_manager.GetAuditLog(limit).await)
 	}
 }
+
+use super::*;

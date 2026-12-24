@@ -1,14 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::InlineList: leaf
 
-use std::{
-	collections::BTreeMap,
-	sync::{LazyLock, Mutex},
-};
-use Common::LanguageFeature::DTO::ProviderType;
-use serde_json::Value;
-use crate::dev_log;
-
-use super::Phase::Enum as Phase;
 /// One inline-completion list entry.
 #[derive(Clone, Debug)]
 pub(crate) struct Struct {
@@ -18,3 +9,13 @@ pub(crate) struct Struct {
 	/// Current phase.
 	pub(crate) Phase:Phase,
 }
+
+use std::{
+	collections::BTreeMap,
+	sync::{LazyLock, Mutex},
+};
+use Common::LanguageFeature::DTO::ProviderType;
+use serde_json::Value;
+use crate::dev_log;
+
+use super::Phase::Enum as Phase;

@@ -1,12 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Diagnostic::BootMarks::Dispatch::Get: get boot marks
 //!
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-use tokio::sync::oneshot;
-use uuid::Uuid;
-
-use crate::dev_log;
 /// Waits up to 1500 ms for the webview to answer with its performance marks.
 ///
 /// Answers an empty array when the pending table is poisoned, the emit fails,
@@ -75,3 +69,10 @@ pub async fn Fn(ApplicationHandle:tauri::AppHandle) -> Result<Value, String> {
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+use tokio::sync::oneshot;
+use uuid::Uuid;
+
+use crate::dev_log;

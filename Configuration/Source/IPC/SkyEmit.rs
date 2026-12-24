@@ -24,11 +24,6 @@
 //! - The measurement is a second serialisation of the payload when compiled and
 //!   selected; it is not cached.
 
-use serde::Serialize;
-use tauri::AppHandle;
-
-use crate::Transport::RendererAdapter::Operations::EmitOn;
-
 /// Emit a tagged log line around any renderer emit. Returns
 /// the transport error text so callers using
 /// `let _ = ...` / `?` / `if let Err(e) = ...` keep their existing shape.
@@ -61,3 +56,8 @@ pub mod PayloadBytes;
 pub mod PayloadBytes;
 
 pub mod Test;
+
+use serde::Serialize;
+use tauri::AppHandle;
+
+use crate::Transport::RendererAdapter::Operations::EmitOn;

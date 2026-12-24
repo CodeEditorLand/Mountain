@@ -20,16 +20,6 @@
 //! - The will-event request fails open (logged and swallowed) so a missing
 //!   extension host never blocks deletion.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Deletes a file or directory and notifies Cocoon that it was removed.
 ///
 /// # Errors
@@ -102,3 +92,13 @@ pub async fn Fn(
 		"FileSystem:FileDeleteNative",
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

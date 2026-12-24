@@ -19,12 +19,6 @@
 //!   answer `true`.
 //! - Does not fall back between platforms.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Reveals argument 0's path in the platform file manager.
 ///
 /// # Errors
@@ -50,8 +44,6 @@ pub async fn Fn(
 
 	#[cfg(target_os = "macos")]
 	{
-		use std::process::Command;
-
 		let result =
 			Command::new("open").arg("-R").arg(&path).output().map_err(
 				|Error| format!("Failed to execute open command: {}", Error),
@@ -64,12 +56,12 @@ pub async fn Fn(
 				String::from_utf8_lossy(&result.stderr)
 			)
 		));
+
+		use std::process::Command;
 	}
 
 	#[cfg(target_os = "windows")]
 	{
-		use std::process::Command;
-
 		let result = Command::new("explorer")
 			.arg("/select,")
 			.arg(&path)
@@ -85,12 +77,12 @@ pub async fn Fn(
 				String::from_utf8_lossy(&result.stderr)
 			)
 		));
+
+		use std::process::Command;
 	}
 
 	#[cfg(target_os = "linux")]
 	{
-		use std::process::Command;
-
 		let file_managers =
 			["nautilus", "dolphin", "thunar", "pcmanfm", "nemo"];
 
@@ -121,9 +113,17 @@ pub async fn Fn(
 				last_error
 			)
 		));
+
+		use std::process::Command;
 	}
 
 	dev_log!("vfs", "showed in folder: {}", path_str);
 
 	Ok(Value::Bool(true))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

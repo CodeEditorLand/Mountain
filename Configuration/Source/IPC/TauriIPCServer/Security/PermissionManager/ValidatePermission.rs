@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Validate permission for an operation
@@ -13,3 +11,5 @@ impl Struct {
 		crate::IPC::TauriIPCServer::ValidatePermission::Fn(self, operation, context).await
 	}
 }
+
+use super::*;

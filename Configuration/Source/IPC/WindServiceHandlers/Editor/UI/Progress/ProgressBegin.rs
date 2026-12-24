@@ -19,14 +19,6 @@
 //!   unique but not contiguous per prefix.
 //! - A missing or non-string title becomes the empty string.
 //! - Does not verify that an earlier progress item with the same id has ended.
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
-use Common::IPC::SkyEvent;
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::{
-	Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString, ArgStringOr::Fn as ArgStringOr },
-	Wire::NewID,
-};
 
 /// Emits a progress-begin event and returns the derived id.
 ///
@@ -58,3 +50,12 @@ pub async fn Fn(
 
 	Ok(json!(ID))
 }
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter};
+use Common::IPC::SkyEvent;
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::{
+	Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString, ArgStringOr::Fn as ArgStringOr },
+	Wire::NewID,
+};

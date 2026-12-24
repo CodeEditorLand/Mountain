@@ -1,8 +1,5 @@
 //! # LibraryMountain::Diagnostics::Write::ResearchPreviewWrite: preview line writer
 
-#[cfg(feature = "ResearchPreview")]
-use crate::IPC::DevLog::Sink::WriteToFile;
-
 /// Write one `ResearchPreview!` line to stderr and the session file sink.
 #[cfg(feature = "ResearchPreview")]
 pub fn Fn(Tag:&str, Message:&str) {
@@ -12,3 +9,6 @@ pub fn Fn(Tag:&str, Message:&str) {
 
 	WriteToFile::Fn(&Formatted);
 }
+
+#[cfg(feature = "ResearchPreview")]
+use crate::IPC::DevLog::Sink::WriteToFile;

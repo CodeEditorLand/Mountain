@@ -15,8 +15,6 @@
 //!
 //! - Non-object input yields an empty model.
 
-use serde_json::{Value, json};
-
 /// Builds one vanilla `ConfigurationModel` (`{ contents, keys, overrides }`)
 /// from a settings map. The raw map is normalized first (dotted top-level keys
 /// and dotted keys inside `[<language>]` blocks split into nested objects), so
@@ -98,3 +96,5 @@ pub(crate) fn Fn(Raw:&Value) -> Value {
 		"overrides": Overrides,
 	})
 }
+
+use serde_json::{Value, json};

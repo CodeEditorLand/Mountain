@@ -17,17 +17,6 @@
 //! - Does not validate other URI schemes or the target handler; it delegates to
 //!   the OS opener.
 
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use crate::{
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-	dev_log,
-};
-
 /// Builds the `NativeHost.OpenExternal` effect, or returns `None` for a
 /// method this module does not handle.
 ///
@@ -110,3 +99,14 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::{
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+	dev_log,
+};

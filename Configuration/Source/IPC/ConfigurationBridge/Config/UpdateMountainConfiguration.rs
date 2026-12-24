@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Update Mountain's configuration
@@ -50,3 +48,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

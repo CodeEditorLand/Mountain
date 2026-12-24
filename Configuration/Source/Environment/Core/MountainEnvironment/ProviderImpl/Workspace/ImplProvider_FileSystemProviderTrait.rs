@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_FileSystemProviderTrait: leaf
 
+// File System
+impl_provider!(FileSystem::Provider::Trait);
+
 use std::sync::Arc;
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
@@ -80,5 +83,3 @@ use crate::impl_provider;
 
 use super::super::super::super::Types::MountainEnvironment::Struct as MountainEnvironment;
 use super::super::super::super::Helpers::ActivationNowMillis::Fn as ActivationNowMillis;
-// File System
-impl_provider!(FileSystem::Provider::Trait);

@@ -22,18 +22,6 @@
 //! - Server status errors from `GetConnectionStatus` and `GetQueueSize`
 //!   propagate through `?`.
 
-use std::{sync::atomic::Ordering, time::SystemTime};
-
-use crate::{
-	IPC::StatusReporter::{
-		ConnectionStatus::Struct as ConnectionStatus,
-		IPCStatusReport::Struct as IPCStatusReport,
-		MessageStats::Struct as MessageStats,
-		Reporter::Struct,
-	},
-	dev_log,
-};
-
 /// Builds one basic IPC status report and appends it to the history ring.
 ///
 /// # Errors
@@ -127,3 +115,15 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 
 	Ok(Report)
 }
+
+use std::{sync::atomic::Ordering, time::SystemTime};
+
+use crate::{
+	IPC::StatusReporter::{
+		ConnectionStatus::Struct as ConnectionStatus,
+		IPCStatusReport::Struct as IPCStatusReport,
+		MessageStats::Struct as MessageStats,
+		Reporter::Struct,
+	},
+	dev_log,
+};

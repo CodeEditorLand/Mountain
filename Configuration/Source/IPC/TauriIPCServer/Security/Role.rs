@@ -1,4 +1,16 @@
 
+
+
+/// Role definition for RBAC
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	pub name:String,
+
+	pub permissions:Vec<String>,
+
+	pub description:String,
+}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -36,15 +48,3 @@ use tokio::{
 use crate::dev_log;
 
 use crate::IPC::TauriIPCServer::Security::Role::Struct as Role;
-
-
-
-/// Role definition for RBAC
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
-	pub name:String,
-
-	pub permissions:Vec<String>,
-
-	pub description:String,
-}

@@ -1,8 +1,4 @@
 
-use std::sync::{Mutex, OnceLock};
-
-use crate::IPC::DevLog::Path::AppDataPrefix::BinarySignature::Fn as BinarySignature;
-
 
 /// Scan the app-data base directory for a `SegmentPrefix*MountainSegment`
 /// entry, preferring one that ends with the binary signature.
@@ -49,3 +45,7 @@ pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn() -> Option<String
 
 	FirstMatchingMountain
 }
+
+use std::sync::{Mutex, OnceLock};
+
+use crate::IPC::DevLog::Path::AppDataPrefix::BinarySignature::Fn as BinarySignature;

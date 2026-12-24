@@ -11,9 +11,6 @@
 //!
 //! - Does not resolve configuration conflicts locally; delegates to the bridge.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
 /// Triggers configuration synchronisation across sources through the bridge
 /// and returns the sync status.
 ///
@@ -30,3 +27,6 @@ pub async fn MountainSynchronizeConfiguration(
 	)
 	.await
 }
+
+use serde_json::Value;
+use tauri::AppHandle;

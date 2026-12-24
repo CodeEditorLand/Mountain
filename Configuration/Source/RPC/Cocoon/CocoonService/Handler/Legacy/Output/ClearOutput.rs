@@ -23,12 +23,6 @@
 //! - Emission errors are discarded silently; the caller cannot tell whether Sky
 //!   received the clear.
 //! - Never returns `Err`.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{ClearOutputRequest, Empty};
-
-use crate::RPC::CocoonService::Struct;
 
 /// Emit `sky://output/clear` and reply `Empty`.
 pub async fn Fn(
@@ -43,3 +37,10 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{ClearOutputRequest, Empty};
+
+use crate::RPC::CocoonService::Struct;

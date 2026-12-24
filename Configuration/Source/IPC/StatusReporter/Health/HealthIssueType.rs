@@ -11,8 +11,6 @@
 //! - Nothing at this level: declaration-only enum; severity and scoring live in
 //!   `Reporter::Check::Health`.
 
-use serde::{Deserialize, Serialize};
-
 /// Kind of anomaly detected during a health check.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
@@ -34,3 +32,5 @@ pub enum Enum {
 	/// Performance degradation was detected.
 	PerformanceDegradation,
 }
+
+use serde::{Deserialize, Serialize};

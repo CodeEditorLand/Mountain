@@ -12,8 +12,6 @@
 //! - Not a deep copy: mutations through one handle are visible through the
 //!   other; only the `Struct` shell itself is new.
 
-use super::Struct;
-
 /// Returns a second handle over the same shared reporter state.
 pub(crate) fn Fn(Reporter:&Struct) -> Struct {
 	Struct {
@@ -36,3 +34,5 @@ pub(crate) fn Fn(Reporter:&Struct) -> Struct {
 		status_history:Reporter.status_history.clone(),
 	}
 }
+
+use super::Struct;

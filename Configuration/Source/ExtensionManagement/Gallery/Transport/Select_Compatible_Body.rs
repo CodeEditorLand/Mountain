@@ -1,25 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Transport::Select_Compatible_Body: Select_Compatible_Body
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-use crate::ExtensionManagement::Gallery::Platform::Version::Compare_Version;
-use crate::ExtensionManagement::Gallery::Transport::Fetch_Version_Body;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Candidate_Accepted;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Primary_Candidate;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidates;
-
 /// Returns `Body` when its primary version passes the options' filters,
 /// otherwise fetches the newest accepted version from `allVersions`. `None`
 /// means the registry has no accepted version for this identifier.
@@ -75,3 +55,23 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	None
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Options::Query_Options;
+use crate::ExtensionManagement::Gallery::Platform::Version::Compare_Version;
+use crate::ExtensionManagement::Gallery::Transport::Fetch_Version_Body;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Candidate_Accepted;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Primary_Candidate;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidates;

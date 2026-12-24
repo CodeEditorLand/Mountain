@@ -1,5 +1,19 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::RequireProviderHandle: leaf
 
+/// Refuses a zero provider handle for a terminal provider registration.
+pub(crate) fn Fn(ProviderHandle:u32) -> Result<(), Error_Common::Enum> {
+	if ProviderHandle == 0 {
+		return Err(Error_Common::Enum::InvalidArgument {
+			ArgumentName:"ProviderHandle".into(),
+			Reason:
+				"A terminal provider registration requires a non-zero handle"
+					.into(),
+		});
+	}
+
+	Ok(())
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,17 +47,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-
-/// Refuses a zero provider handle for a terminal provider registration.
-pub(crate) fn Fn(ProviderHandle:u32) -> Result<(), Error_Common::Enum> {
-	if ProviderHandle == 0 {
-		return Err(Error_Common::Enum::InvalidArgument {
-			ArgumentName:"ProviderHandle".into(),
-			Reason:
-				"A terminal provider registration requires a non-zero handle"
-					.into(),
-		});
-	}
-
-	Ok(())
-}

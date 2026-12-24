@@ -1,5 +1,3 @@
-use super::*;
-
 impl Enum {
 
 	/// Whether the state still accepts work (`Running`, `Degraded`,
@@ -8,3 +6,5 @@ impl Enum {
 		matches!(self, Enum::Running | Enum::Degraded | Enum::Starting)
 	}
 }
+
+use super::*;

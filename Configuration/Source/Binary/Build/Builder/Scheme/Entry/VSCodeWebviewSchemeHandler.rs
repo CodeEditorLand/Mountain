@@ -11,12 +11,6 @@
 //! - A caught panic returns `500` with the panic text; the process is not
 //!   aborted.
 
-use std::panic::{AssertUnwindSafe, catch_unwind};
-
-use tauri::http::response::Response;
-
-use crate::dev_log;
-
 /// Custom URI scheme handler for `vscode-webview://` requests.
 ///
 /// Delegates to `VSCodeWebviewSchemeHandlerInner::Fn`, catching panics and
@@ -65,3 +59,9 @@ pub fn Fn<R:tauri::Runtime>(
 		)
 	}))
 }
+
+use std::panic::{AssertUnwindSafe, catch_unwind};
+
+use tauri::http::response::Response;
+
+use crate::dev_log;

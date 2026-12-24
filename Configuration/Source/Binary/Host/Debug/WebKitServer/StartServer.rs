@@ -10,12 +10,6 @@
 //!
 //! - No authentication or TLS; accept errors are logged and the loop continues.
 
-use std::net::TcpListener;
-
-use super::HandleConnection;
-use super::Window::Static as Window;
-use Common::Probe::DebugServer;
-
 /// Main server loop listening for TCP connections; logs and returns when the
 /// listener cannot bind.
 pub(super) fn Fn() {
@@ -54,3 +48,9 @@ pub(super) fn Fn() {
 		}
 	}
 }
+
+use std::net::TcpListener;
+
+use super::HandleConnection;
+use super::Window::Static as Window;
+use Common::Probe::DebugServer;

@@ -1,52 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::CreateEffect: service effect constructor
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	ExtensionManagement,
-	ExtensionManagement::Trait as _,
-	IPC,
-	IPC::Provider::Trait as _,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use crate::{
-	Environment::CommentsProvider::Emit::EmitCommentsChanged::Fn as EmitCommentsChanged,
-	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
-	dev_log,
-};
-use super::super::super::Utilities::{
-	KeyAt::Fn as KeyAt,
-	KeyText::Fn as KeyText,
-	NowMillis::Fn as NowMillis,
-	ValueAt::Fn as ValueAt,
-};
-use super::Support::CustomEditor::CustomEditorIntAt::Fn as CustomEditorIntAt;
-use super::Support::CustomEditor::CustomEditorParameterAt::Fn as CustomEditorParameterAt;
-use super::Support::CustomEditor::CustomEditorResourceParameterAt::Fn as CustomEditorResourceParameterAt;
-use super::Support::DocumentDiff::DocumentDiffChanges::Fn as DocumentDiffChanges;
-use super::Support::DocumentDiff::DocumentDiffCoarse::Fn as DocumentDiffCoarse;
-use super::Support::DocumentDiff::DocumentDiffLcs::Fn as DocumentDiffLcs;
-use super::Support::LinkPresentation::LinkPresentationProviderHandleOf::Fn as LinkPresentationProviderHandleOf;
-use super::Support::LinkPresentation::SendLinkPresentationAccept::Fn as SendLinkPresentationAccept;
-use super::Support::LinkPresentation::SendLinkPresentationCreateWatcher::Fn as SendLinkPresentationCreateWatcher;
-use super::Support::LinkPresentation::SendLinkPresentationDispose::Fn as SendLinkPresentationDispose;
-use super::Support::Mcp::McpDefinitionSnapshot::Fn as McpDefinitionSnapshot;
-use super::Support::Power::EnsurePowerMonitor::Fn as EnsurePowerMonitor;
-use super::Support::Power::Probes::CurrentThermalState::Fn as CurrentThermalState;
-use super::Support::Power::Probes::IsOnBatteryPower::Fn as IsOnBatteryPower;
-use super::Support::Power::Probes::SystemIdleSeconds::Fn as SystemIdleSeconds;
-use super::Support::Power::PublishPowerSnapshot::Fn as PublishPowerSnapshot;
-use super::Support::Uri::MirrorExternalURIOpener::Fn as MirrorExternalURIOpener;
-use super::Support::Uri::URIAt::Fn as URIAt;
-use super::Support::Uri::URIText::Fn as URIText;
-use super::Support::Uri::UriOpenerExtensionIDOf::Fn as UriOpenerExtensionIDOf;
-use super::Support::Uri::UriOpenerPriorityOf::Fn as UriOpenerPriorityOf;
-use super::Support::Uri::UriOpenerSchemesOf::Fn as UriOpenerSchemesOf;
-
 /// Builds the service effect for `MethodName`, or `None` when not matched.
 pub fn Fn<R:Runtime>(
 	MethodName:&str,
@@ -4118,7 +4071,6 @@ pub fn Fn<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-	use super::super::Matches::Fn as Matches;
 
 	/// Power-save-blocker, tunnel and service methods stay in the MainThread
 	/// service family.
@@ -4137,4 +4089,53 @@ mod Test {
 
 		assert!(!Matches("notAMainThreadServiceMethod"));
 	}
+
+	use super::super::Matches::Fn as Matches;
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	ExtensionManagement,
+	ExtensionManagement::Trait as _,
+	IPC,
+	IPC::Provider::Trait as _,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::{
+	Environment::CommentsProvider::Emit::EmitCommentsChanged::Fn as EmitCommentsChanged,
+	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
+	dev_log,
+};
+use super::super::super::Utilities::{
+	KeyAt::Fn as KeyAt,
+	KeyText::Fn as KeyText,
+	NowMillis::Fn as NowMillis,
+	ValueAt::Fn as ValueAt,
+};
+use super::Support::CustomEditor::CustomEditorIntAt::Fn as CustomEditorIntAt;
+use super::Support::CustomEditor::CustomEditorParameterAt::Fn as CustomEditorParameterAt;
+use super::Support::CustomEditor::CustomEditorResourceParameterAt::Fn as CustomEditorResourceParameterAt;
+use super::Support::DocumentDiff::DocumentDiffChanges::Fn as DocumentDiffChanges;
+use super::Support::DocumentDiff::DocumentDiffCoarse::Fn as DocumentDiffCoarse;
+use super::Support::DocumentDiff::DocumentDiffLcs::Fn as DocumentDiffLcs;
+use super::Support::LinkPresentation::LinkPresentationProviderHandleOf::Fn as LinkPresentationProviderHandleOf;
+use super::Support::LinkPresentation::SendLinkPresentationAccept::Fn as SendLinkPresentationAccept;
+use super::Support::LinkPresentation::SendLinkPresentationCreateWatcher::Fn as SendLinkPresentationCreateWatcher;
+use super::Support::LinkPresentation::SendLinkPresentationDispose::Fn as SendLinkPresentationDispose;
+use super::Support::Mcp::McpDefinitionSnapshot::Fn as McpDefinitionSnapshot;
+use super::Support::Power::EnsurePowerMonitor::Fn as EnsurePowerMonitor;
+use super::Support::Power::Probes::CurrentThermalState::Fn as CurrentThermalState;
+use super::Support::Power::Probes::IsOnBatteryPower::Fn as IsOnBatteryPower;
+use super::Support::Power::Probes::SystemIdleSeconds::Fn as SystemIdleSeconds;
+use super::Support::Power::PublishPowerSnapshot::Fn as PublishPowerSnapshot;
+use super::Support::Uri::MirrorExternalURIOpener::Fn as MirrorExternalURIOpener;
+use super::Support::Uri::URIAt::Fn as URIAt;
+use super::Support::Uri::URIText::Fn as URIText;
+use super::Support::Uri::UriOpenerExtensionIDOf::Fn as UriOpenerExtensionIDOf;
+use super::Support::Uri::UriOpenerPriorityOf::Fn as UriOpenerPriorityOf;
+use super::Support::Uri::UriOpenerSchemesOf::Fn as UriOpenerSchemesOf;

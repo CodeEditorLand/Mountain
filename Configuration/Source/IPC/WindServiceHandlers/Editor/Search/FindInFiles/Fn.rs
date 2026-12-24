@@ -1,17 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Search::FindInFiles::Fn::Fn: find text in files
 //!
 
-use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
-
-use serde_json::{Value, json};
-
-use super::NormalizeGlobArgument::Fn as NormalizeGlobArgument;
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgBool::Fn as ArgBool,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Runs a text search described by an object query or positional arguments
 /// and returns the provider's JSON result, or `[]` when cancelled.
 ///
@@ -24,8 +13,6 @@ pub async fn Fn(
 
 	mut Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use Common::{Search, Search::Trait as _};
-
 	let (QueryValue, mut OptionsValue, ClientID, Offset) = if Arguments
 		.first()
 		.map(|V| V.is_object())
@@ -199,6 +186,8 @@ pub async fn Fn(
 
 	CancellationFlags.remove(&SearchID);
 
+	use Common::{Search, Search::Trait as _};
+
 	match Result {
 		Ok(Ok(Value)) => Ok(Value),
 
@@ -214,3 +203,14 @@ pub async fn Fn(
 		Err(JoinError) => Err(JoinError.to_string()),
 	}
 }
+
+use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
+
+use serde_json::{Value, json};
+
+use super::NormalizeGlobArgument::Fn as NormalizeGlobArgument;
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgBool::Fn as ArgBool,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

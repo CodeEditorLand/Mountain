@@ -15,12 +15,6 @@
 //!   inside `Scheduler::Stop`, not reported to the caller.
 //! - Does not wait for tasks beyond the per-worker `StopTimeout`.
 
-use std::sync::Arc;
-
-use Echo::Scheduler::Struct as Scheduler;
-
-use crate::dev_log;
-
 /// Stops the Echo task scheduler after taking exclusive ownership of it.
 ///
 /// # Errors
@@ -48,3 +42,9 @@ pub async fn SchedulerShutdown(
 		Err(_) => Err("Scheduler not exclusively owned".to_string()),
 	}
 }
+
+use std::sync::Arc;
+
+use Echo::Scheduler::Struct as Scheduler;
+
+use crate::dev_log;

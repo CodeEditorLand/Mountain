@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::LastNotifiedShellSlot: leaf
 
+/// Returns the last-notified-shell slot.
+pub(crate) fn Fn() -> &'static Mutex<Option<String>> {
+	LastNotifiedShell.get_or_init(|| Mutex::new(None))
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,7 +40,3 @@ use crate::{
 };
 
 use super::LastNotifiedShell::Const as LastNotifiedShell;
-/// Returns the last-notified-shell slot.
-pub(crate) fn Fn() -> &'static Mutex<Option<String>> {
-	LastNotifiedShell.get_or_init(|| Mutex::new(None))
-}

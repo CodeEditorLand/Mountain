@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Lifecycle::Release_Window: release every lock owned by a window
 //!
 
-use std::collections::HashMap;
-
-use super::super::Contract::ExtensionState;
-
 /// Releases every lock and waiter owned by one window. A held lock is handed
 /// to the next waiter in line; empty entries are removed.
 pub fn Fn(
@@ -33,3 +29,7 @@ pub fn Fn(
 	Entries
 		.retain(|_, State| State.Held.is_some() || !State.Waiters.is_empty());
 }
+
+use std::collections::HashMap;
+
+use super::super::Contract::ExtensionState;

@@ -16,13 +16,6 @@
 //!   handle.
 //! - Does not distinguish an already-disposed id from a never-seen id.
 
-use std::sync::Arc;
-
-use Common::{Terminal, Terminal::Provider::Trait as _};
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Disposes the terminal named by the first argument and returns `null`.
 ///
 /// # Errors
@@ -47,3 +40,10 @@ pub async fn Fn(
 		.map(|()| Value::Null)
 		|> Context("terminal:dispose failed"))
 }
+
+use std::sync::Arc;
+
+use Common::{Terminal, Terminal::Provider::Trait as _};
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

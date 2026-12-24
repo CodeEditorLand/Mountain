@@ -1,16 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::SetWindowFocused: SetWindowFocused
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use parking_lot::Mutex;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct as WindowStateDTO;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct;
-use crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct as State;
-use crate::ApplicationState::State::WorkspaceState::WorkspaceState::WindowFocusTransition::Struct as WindowFocusTransition;
-
 impl Struct {
 	/// Applies one main-window focus event.
 	///
@@ -45,3 +34,14 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use parking_lot::Mutex;
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct as WindowStateDTO;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct;
+use crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct as State;
+use crate::ApplicationState::State::WorkspaceState::WorkspaceState::WindowFocusTransition::Struct as WindowFocusTransition;

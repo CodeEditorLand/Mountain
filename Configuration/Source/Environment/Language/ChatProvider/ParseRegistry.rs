@@ -1,14 +1,5 @@
 //! # LibraryMountain::Environment::Language::ChatProvider::ParseRegistry: fn
 
-use Common::{Chat, Error::Common as Error_Common};
-use async_trait::async_trait;
-use serde::de::DeserializeOwned;
-use serde_json::{Value, json};
-use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
-use super::NormalizeResourceUri;
-
 /// Parses every value of `Registry` into `T`, reporting the first malformed
 /// record with the registry name and key.
 pub(crate) fn Fn<T:DeserializeOwned>(
@@ -37,3 +28,12 @@ pub(crate) fn Fn<T:DeserializeOwned>(
 
 	Ok(Out)
 }
+
+use Common::{Chat, Error::Common as Error_Common};
+use async_trait::async_trait;
+use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
+use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
+use super::NormalizeResourceUri;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Validate configuration data
@@ -77,3 +75,5 @@ impl Struct {
 		true
 	}
 }
+
+use super::*;

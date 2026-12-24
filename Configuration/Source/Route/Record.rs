@@ -1,7 +1,5 @@
 //! # LibraryMountain::Route::Record: a resolved route record
 
-use super::Dimension::{ExtensionHost, Shell, Transport, Workbench};
-
 /// A resolved route record.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Struct {
@@ -23,3 +21,5 @@ pub struct Struct {
 	/// Compile flavours (Rest/Sky build products).
 	pub Compile:Vec<String>,
 }
+
+use super::Dimension::{ExtensionHost, Shell, Transport, Workbench};

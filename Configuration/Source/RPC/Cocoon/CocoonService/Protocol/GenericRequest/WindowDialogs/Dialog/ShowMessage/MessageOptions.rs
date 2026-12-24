@@ -1,7 +1,5 @@
 //! # WindowDialogs::Dialog::ShowMessage::MessageOptions: provider options builder
 
-use serde_json::{Value, json};
-
 /// Builds the provider options object from the offered actions and the
 /// ext-host message options.
 ///
@@ -40,3 +38,5 @@ pub(crate) fn Fn(
 		false => Some(Value::Object(Map)),
 	}
 }
+
+use serde_json::{Value, json};

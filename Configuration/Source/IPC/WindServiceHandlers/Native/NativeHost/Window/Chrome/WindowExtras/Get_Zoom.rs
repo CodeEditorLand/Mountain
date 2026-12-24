@@ -1,17 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Get_Zoom::Fn: Get_Zoom
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Manager, Wry};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// `window:getZoom()`: returns the VS Code zoom level recorded in the
 /// workspace `WindowStateDTO`.
 pub fn Fn(
@@ -24,3 +13,14 @@ pub fn Fn(
 
 	Ok(json!(Stored.ZoomLevel))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use tauri::{AppHandle, Manager, Wry};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

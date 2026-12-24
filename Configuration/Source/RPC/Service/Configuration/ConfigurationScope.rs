@@ -11,7 +11,6 @@
 //!
 //! - Does not define precedence or resolution between scopes; it only names
 //!   them.
-use serde::{Deserialize, Serialize};
 
 /// Configuration scope: Global, Workspace, or Folder.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -25,3 +24,5 @@ pub enum Enum {
 	/// Folder configuration scope.
 	Folder,
 }
+
+use serde::{Deserialize, Serialize};

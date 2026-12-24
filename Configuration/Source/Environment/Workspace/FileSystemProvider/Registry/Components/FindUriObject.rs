@@ -1,14 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Components::FindUriObject: leaf
 
-use std::collections::HashMap;
-use once_cell::sync::Lazy;
-use parking_lot::RwLock;
-use serde_json::{Value, json};
-use crate::dev_log;
-
-use super::super::State::Registry::Const as Registry;
-use super::ComponentsFromObject::Fn as ComponentsFromObject;
-use self::Fn as FindUriObject;
 /// Recursively finds the first URI-component object in `Raw`.
 pub(crate) fn Fn(Raw:&Value) -> Option<Value> {
 	match Raw {
@@ -36,3 +27,13 @@ pub(crate) fn Fn(Raw:&Value) -> Option<Value> {
 		_ => None,
 	}
 }
+
+use std::collections::HashMap;
+use once_cell::sync::Lazy;
+use parking_lot::RwLock;
+use serde_json::{Value, json};
+use crate::dev_log;
+
+use super::super::State::Registry::Const as Registry;
+use super::ComponentsFromObject::Fn as ComponentsFromObject;
+use self::Fn as FindUriObject;

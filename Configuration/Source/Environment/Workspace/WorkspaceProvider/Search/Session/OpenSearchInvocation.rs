@@ -1,5 +1,24 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::OpenSearchInvocation: leaf
 
+/// Registers a fresh session for a reverse-bridged search invocation and
+/// returns its numeric session id.
+pub(crate) fn Fn(Handle:u64) -> u64 {
+	let Session = NextSearchSession.fetch_add(1, AtomicOrdering::Relaxed);
+
+	if let Ok(mut Invocations) = SearchInvocations().lock() {
+		Invocations.insert(
+			Session.to_string(),
+			SearchInvocation {
+				Batches:Vec::new(),
+				Handle,
+				LastBatchAt:Instant::now(),
+			},
+		);
+	}
+
+	Session
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -40,21 +59,3 @@ use crate::{
 use super::NextSearchSession::Const as NextSearchSession;
 use super::SearchInvocation::Struct as SearchInvocation;
 use super::SearchInvocations::Fn as SearchInvocations;
-/// Registers a fresh session for a reverse-bridged search invocation and
-/// returns its numeric session id.
-pub(crate) fn Fn(Handle:u64) -> u64 {
-	let Session = NextSearchSession.fetch_add(1, AtomicOrdering::Relaxed);
-
-	if let Ok(mut Invocations) = SearchInvocations().lock() {
-		Invocations.insert(
-			Session.to_string(),
-			SearchInvocation {
-				Batches:Vec::new(),
-				Handle,
-				LastBatchAt:Instant::now(),
-			},
-		);
-	}
-
-	Session
-}

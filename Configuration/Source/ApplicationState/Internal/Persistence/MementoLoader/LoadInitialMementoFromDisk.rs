@@ -15,15 +15,6 @@
 //! - Does not retry the read after creating the missing parent directory.
 //! - Error details exist only in the `storage` log.
 
-use std::{collections::HashMap, fs, path::Path};
-
-use serde_json::Value;
-
-use crate::{
-	ApplicationState::Internal::Persistence::MementoLoader::AttemptMementoRecovery,
-	dev_log,
-};
-
 /// Loads the memento JSON map from `<StorageFilePath>`, returning an empty map
 /// on any failure.
 pub fn Fn(StorageFilePath:&Path) -> HashMap<String, Value> {
@@ -85,3 +76,12 @@ pub fn Fn(StorageFilePath:&Path) -> HashMap<String, Value> {
 		},
 	}
 }
+
+use std::{collections::HashMap, fs, path::Path};
+
+use serde_json::Value;
+
+use crate::{
+	ApplicationState::Internal::Persistence::MementoLoader::AttemptMementoRecovery,
+	dev_log,
+};

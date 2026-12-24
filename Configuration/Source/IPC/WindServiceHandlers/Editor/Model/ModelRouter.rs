@@ -17,33 +17,6 @@
 //!   event; it does not open a document itself.
 //! - `textFile:save` is forwarded without a debug log.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-use tauri::Emitter;
-
-use crate::{
-	IPC::WindServiceHandlers::Editor::Model::{
-		Document::{
-			ModelClose::Fn as ModelClose,
-			ModelGet::Fn as ModelGet,
-			ModelGetAll::Fn as ModelGetAll,
-			ModelOpen::Fn as ModelOpen,
-			ModelRevert::Fn as ModelRevert,
-			ModelSetEncoding::Fn as ModelSetEncoding,
-			ModelSetReadonly::Fn as ModelSetReadonly,
-			ModelUpdateContent::Fn::Fn as ModelUpdateContent,
-		},
-		Textfile::{
-			TextfileRead::Fn as TextfileRead,
-			TextfileSave::Fn as TextfileSave,
-			TextfileWrite::Fn as TextfileWrite,
-		},
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes model and textFile commands.
 pub(crate) async fn route(
 	ApplicationHandle:tauri::AppHandle,
@@ -165,3 +138,30 @@ pub(crate) async fn route(
 		Fallback: None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+use tauri::Emitter;
+
+use crate::{
+	IPC::WindServiceHandlers::Editor::Model::{
+		Document::{
+			ModelClose::Fn as ModelClose,
+			ModelGet::Fn as ModelGet,
+			ModelGetAll::Fn as ModelGetAll,
+			ModelOpen::Fn as ModelOpen,
+			ModelRevert::Fn as ModelRevert,
+			ModelSetEncoding::Fn as ModelSetEncoding,
+			ModelSetReadonly::Fn as ModelSetReadonly,
+			ModelUpdateContent::Fn::Fn as ModelUpdateContent,
+		},
+		Textfile::{
+			TextfileRead::Fn as TextfileRead,
+			TextfileSave::Fn as TextfileSave,
+			TextfileWrite::Fn as TextfileWrite,
+		},
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

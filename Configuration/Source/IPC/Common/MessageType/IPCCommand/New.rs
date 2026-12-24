@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Build a `Request` command with `Normal` priority and empty arguments.
@@ -17,3 +15,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

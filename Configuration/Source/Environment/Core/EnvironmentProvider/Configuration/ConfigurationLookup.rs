@@ -1,23 +1,5 @@
 //! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::ConfigurationLookup: fn
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-	sync::OnceLock,
-};
-use Common::{
-	Environment::Values::DTO::LogLevel::Enum as LogLevel,
-	Environment::Values::DTO::UiKind::Enum as UiKind,
-	Error::Common as Error_Common,
-};
-use async_trait::async_trait;
-use serde_json::Value;
-use tauri::Manager;
-use url::Url;
-use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::Environment::Terminal;
-use super::LookupDottedValue;
-
 /// Looks `Key` up as a dot path in the effective configuration for a
 /// resource-less read: defaults + user + workspace, every open folder's
 /// `.vscode/settings.json` in index order, and the in-memory `Memory` layer
@@ -37,3 +19,21 @@ pub(crate) async fn Fn(
 
 	LookupDottedValue::Fn(&Effective, Key)
 }
+
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+	sync::OnceLock,
+};
+use Common::{
+	Environment::Values::DTO::LogLevel::Enum as LogLevel,
+	Environment::Values::DTO::UiKind::Enum as UiKind,
+	Error::Common as Error_Common,
+};
+use async_trait::async_trait;
+use serde_json::Value;
+use tauri::Manager;
+use url::Url;
+use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::Environment::Terminal;
+use super::LookupDottedValue;

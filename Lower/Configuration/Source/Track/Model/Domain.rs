@@ -18,8 +18,6 @@
 //! - `Enumeration` false means the accepted set cannot be listed from the
 //!   predicate, not that the predicate is unreadable.
 
-use crate::Track::Predicate::Enum::Type as Predicate;
-
 /// One domain in the dispatcher.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -50,3 +48,5 @@ pub struct Struct {
 	/// Implemented, but no predicate form accepts it.
 	pub Unclaimed:Vec<String>,
 }
+
+use crate::Track::Predicate::Enum::Type as Predicate;

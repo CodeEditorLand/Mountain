@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::Create: Create
 
-use serde::Deserialize;
-use serde::Serialize;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Support::MaxChannelNameLength::Const as MaxChannelNameLength;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Support::MaxLanguageIDLength::Const as MaxLanguageIDLength;
-
 impl Struct {
 	/// Creates a new `Struct` with validation.
 	///
@@ -48,3 +42,9 @@ impl Struct {
 		})
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Support::MaxChannelNameLength::Const as MaxChannelNameLength;
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Support::MaxLanguageIDLength::Const as MaxLanguageIDLength;

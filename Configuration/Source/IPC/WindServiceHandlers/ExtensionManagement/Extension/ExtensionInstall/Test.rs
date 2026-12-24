@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Test: install helper tests
 //!
 
-use serde_json::json;
-
-use super::Requests_Signature_Verification::Fn as Requests_Signature_Verification;
-
 /// Signature requests are recognised from either flag or a non-empty
 /// signature field.
 #[test]
@@ -37,3 +33,7 @@ fn recognises_signature_verification_requests() {
 		"signature": {}
 	})]));
 }
+
+use serde_json::json;
+
+use super::Requests_Signature_Verification::Fn as Requests_Signature_Verification;

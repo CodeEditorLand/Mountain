@@ -1,4 +1,22 @@
 
+
+
+/// IPC message matching Wind's `ITauriIPCMessage` interface.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// Logical channel the message belongs to.
+	pub channel:String,
+
+	/// JSON payload carried on the channel.
+	pub data:serde_json::Value,
+
+	/// Optional sender identifier (`"mountain"` for server-sent messages).
+	pub sender:Option<String>,
+
+	/// Unix epoch timestamp in milliseconds.
+	pub timestamp:u64,
+}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -36,21 +54,3 @@ use tokio::{
 use crate::dev_log;
 
 use crate::IPC::TauriIPCServer::Server::TauriIPCMessage::Struct as TauriIPCMessage;
-
-
-
-/// IPC message matching Wind's `ITauriIPCMessage` interface.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
-	/// Logical channel the message belongs to.
-	pub channel:String,
-
-	/// JSON payload carried on the channel.
-	pub data:serde_json::Value,
-
-	/// Optional sender identifier (`"mountain"` for server-sent messages).
-	pub sender:Option<String>,
-
-	/// Unix epoch timestamp in milliseconds.
-	pub timestamp:u64,
-}

@@ -26,6 +26,12 @@
 //! - The cache stores the serialized JSON `Value`; a hit still clones it to
 //!   return an owned value to the caller.
 
+pub mod ResolvedKeybindingStamp;
+mod ResolvedKeybindingCache;
+pub mod KeybindingEntry;
+mod Keybindings;
+pub mod KeybindingState;
+
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
@@ -33,9 +39,3 @@ use parking_lot::Mutex;
 use serde::Deserialize;
 use serde::Serialize;
 use crate::dev_log;
-
-pub mod ResolvedKeybindingStamp;
-mod ResolvedKeybindingCache;
-pub mod KeybindingEntry;
-mod Keybindings;
-pub mod KeybindingState;

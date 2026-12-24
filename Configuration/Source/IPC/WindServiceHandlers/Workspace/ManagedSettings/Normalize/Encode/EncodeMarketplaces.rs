@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize::Encode::EncodeMarketplaces: encode marketplace map
 //!
 
-use serde_json::{Map, Value, json};
-
 /// Encode the `{ name: { source, autoUpdate? } }` marketplace map into the
 /// `{ name: source-or-json }` policy dict; malformed entries are dropped.
 pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn(Value:&Value) -> Option<Value> {
@@ -68,3 +66,5 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 		false => Some(Value::Object(Out)),
 	}
 }
+
+use serde_json::{Map, Value, json};

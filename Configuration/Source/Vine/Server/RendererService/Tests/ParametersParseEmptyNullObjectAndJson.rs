@@ -1,7 +1,3 @@
-use serde_json::{Value, json};
-
-use super::super::Protocol::ParseParameters;
-
 #[test]
 fn Parameters_Parse_Empty_Null_Object_And_Json() {
 	assert_eq!(ParseParameters::Fn(b"").expect("empty"), Value::Null);
@@ -14,3 +10,7 @@ fn Parameters_Parse_Empty_Null_Object_And_Json() {
 
 	assert!(ParseParameters::Fn(b"{").is_err());
 }
+
+use serde_json::{Value, json};
+
+use super::super::Protocol::ParseParameters;

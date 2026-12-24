@@ -61,29 +61,8 @@ pub mod Events;
 #[path = "Webview/Routing.rs"]
 pub mod Routing;
 
-pub use Flags::*;
-
-pub use Events::*;
-
-pub use Routing::*;
-
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::{
-		Ignore_Menu_Shortcuts_Flag::Const as Ignore_Menu_Shortcuts_Flag,
-		Context_Menu_Visible_Flag::Const as Context_Menu_Visible_Flag,
-		Reference_State::Fn as Reference_State,
-		Ignore_Menu_Shortcuts::Fn as Ignore_Menu_Shortcuts,
-		Context_Menu_Visible::Fn as Context_Menu_Visible,
-		Reference::Fn as Reference,
-		FindInFrame_Event::Const as FindInFrame_Event,
-		StopFindInFrame_Event::Const as StopFindInFrame_Event,
-		Event_Of::Fn as Event_Of,
-		State_Route::Fn as State_Route,
-		Route::Fn as Route,
-	};
 
 	#[test]
 	fn Event_Of_Builds_Find_Payloads() {
@@ -168,4 +147,26 @@ mod Test {
 
 		assert!(State_Route("webview:other", &[]).is_none());
 	}
+
+	use serde_json::json;
+
+	use super::{
+		Ignore_Menu_Shortcuts_Flag::Const as Ignore_Menu_Shortcuts_Flag,
+		Context_Menu_Visible_Flag::Const as Context_Menu_Visible_Flag,
+		Reference_State::Fn as Reference_State,
+		Ignore_Menu_Shortcuts::Fn as Ignore_Menu_Shortcuts,
+		Context_Menu_Visible::Fn as Context_Menu_Visible,
+		Reference::Fn as Reference,
+		FindInFrame_Event::Const as FindInFrame_Event,
+		StopFindInFrame_Event::Const as StopFindInFrame_Event,
+		Event_Of::Fn as Event_Of,
+		State_Route::Fn as State_Route,
+		Route::Fn as Route,
+	};
 }
+
+pub use Flags::*;
+
+pub use Events::*;
+
+pub use Routing::*;

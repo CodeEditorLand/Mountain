@@ -1,19 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Notification::Dispatch_Toast::Fn: Dispatch_Toast
 //!
 
-use std::{
-	collections::BTreeMap,
-	io::Write,
-	path::PathBuf,
-	sync::{Mutex, OnceLock},
-};
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Manager};
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-
 /// Whether `Title`/`Body` were handed to a native notification mechanism.
 #[cfg(any(target_os = "macos", windows, target_os = "linux"))]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(Title:&str, Body:&str) -> bool {
@@ -52,3 +39,16 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 		super::super::Platform::Linux_Toast::Fn(Title, Body)
 	}
 }
+
+use std::{
+	collections::BTreeMap,
+	io::Write,
+	path::PathBuf,
+	sync::{Mutex, OnceLock},
+};
+
+use serde_json::{Value, json};
+
+use tauri::{AppHandle, Manager};
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };

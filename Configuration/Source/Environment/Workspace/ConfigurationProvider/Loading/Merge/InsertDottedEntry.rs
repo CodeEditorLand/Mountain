@@ -1,28 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::InsertDottedEntry: leaf
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex, OnceLock},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::ReadFile::Fn as ReadFile,
-};
-use serde_json::{Map, Value};
-use tauri::Manager;
-use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-use super::MergeValues::Fn as MergeValues;
 /// Splits one dotted configuration key into nested object nodes and merges
 /// `Entry` into the leaf. Non-dotted keys merge object values recursively;
 /// scalars and arrays replace the existing value.
@@ -59,3 +36,27 @@ pub(crate) fn Fn(Tree:&mut Map<String, Value>, Key:&str, Entry:Value) {
 		},
 	}
 }
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex, OnceLock},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::ReadFile::Fn as ReadFile,
+};
+use serde_json::{Map, Value};
+use tauri::Manager;
+use crate::{
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	Environment::Utility,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+use super::MergeValues::Fn as MergeValues;

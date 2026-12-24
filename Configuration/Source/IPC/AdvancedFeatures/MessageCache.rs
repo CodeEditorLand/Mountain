@@ -10,12 +10,6 @@
 //!
 //! - Expiry is not enforced here; `Features::CleanupCache` drops stale entries.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::AdvancedFeatures::CachedMessage;
-
 /// Message cache contents and counters.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -31,3 +25,9 @@ pub struct Struct {
 	/// Entry count mirror of `cached_messages.len()`.
 	pub cache_size:usize,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::AdvancedFeatures::CachedMessage;

@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::SendSupportsAutomaticNewSymbolNamesTriggerKind: automatic new-symbol-names trigger support sender
 
-use serde_json::{Value, json};
-
 /// Sends `ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind`
 /// for one new-symbol-names provider handle and returns the ext host's answer.
 ///
@@ -25,3 +23,5 @@ pub async fn Fn(
 	.await
 	.map_err(|Error| format!("{:?}", Error))
 }
+
+use serde_json::{Value, json};

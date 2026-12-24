@@ -1,24 +1,5 @@
 //! # LibraryMountain::Test::ProviderLookup::Support::ReceiptValue: shared test helper
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use Common::LanguageFeature::Contract::DTO::ProviderType;
-use serde_json::{Value, json};
-use LibraryMountain::{
-	Environment::Language::LanguageFeatureProvider::ProviderLookup,
-	Generated,
-};
-use crate::{OverrideMatrix, OverrideSurfaces};
-use crate::Support::Digest::Fn as Digest;
-use crate::Support::Expected_Provider::Fn as Expected_Provider;
-use crate::Support::JSON::Fn as JSON;
-use crate::Support::MountainConfig::Fn as MountainConfig;
-use crate::Support::WaterTarget::Fn as WaterTarget;
-
 /// Builds the deterministic Mountain parity receipt value.
 pub fn Fn() -> Value {
 	let Schema = JSON("Schema.json");
@@ -174,3 +155,22 @@ pub fn Fn() -> Value {
 		"unmappedSchemaSymbols": UnmappedSymbols,
 	})
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use Common::LanguageFeature::Contract::DTO::ProviderType;
+use serde_json::{Value, json};
+use LibraryMountain::{
+	Environment::Language::LanguageFeatureProvider::ProviderLookup,
+	Generated,
+};
+use crate::{OverrideMatrix, OverrideSurfaces};
+use crate::Support::Digest::Fn as Digest;
+use crate::Support::Expected_Provider::Fn as Expected_Provider;
+use crate::Support::JSON::Fn as JSON;
+use crate::Support::MountainConfig::Fn as MountainConfig;
+use crate::Support::WaterTarget::Fn as WaterTarget;

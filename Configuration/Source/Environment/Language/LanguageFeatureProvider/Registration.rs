@@ -21,6 +21,14 @@
 //!   so a colliding handle silently replaces the earlier registration.
 //! - No error path is implemented; both functions always return `Ok`.
 
+/// RegisterProvider.
+#[path = "Registration/RegisterProvider.rs"]
+pub mod RegisterProvider;
+
+/// UnregisterProvider.
+#[path = "Registration/UnregisterProvider.rs"]
+pub mod UnregisterProvider;
+
 use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
@@ -32,11 +40,3 @@ use crate::{
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
-
-/// RegisterProvider.
-#[path = "Registration/RegisterProvider.rs"]
-pub mod RegisterProvider;
-
-/// UnregisterProvider.
-#[path = "Registration/UnregisterProvider.rs"]
-pub mod UnregisterProvider;

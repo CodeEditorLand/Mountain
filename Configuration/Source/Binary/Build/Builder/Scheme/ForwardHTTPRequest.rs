@@ -20,13 +20,6 @@
 //! - Header values that are not valid text are dropped.
 //! - Chunked responses are read until connection close or the size cap.
 
-use std::collections::HashMap;
-
-use tauri::http::{Method, request::Request};
-
-use super::ParseHTTPResponse;
-use crate::dev_log;
-
 /// Forwards an HTTP request to a local service over raw TCP on a spawned
 /// thread.
 ///
@@ -98,11 +91,6 @@ pub(crate) fn Fn(
 			|> Context("Failed to create runtime"))?;
 
 		rt.block_on(async {
-			use tokio::{
-				io::{AsyncReadExt, AsyncWriteExt},
-				net::TcpStream,
-			};
-
 			// Connect to the service
 			let mut stream = M!(TcpStream::connect(&addr).await
 				|> Context("Failed to connect"))?;
@@ -213,6 +201,11 @@ pub(crate) fn Fn(
 				}
 			}
 
+			use tokio::{
+				io::{AsyncReadExt, AsyncWriteExt},
+				net::TcpStream,
+			};
+
 			// Parse response - pass raw bytes so binary bodies (PNG, etc.)
 			// are never corrupted by UTF-8 lossy conversion.
 			ParseHTTPResponse::Fn(&buffer)
@@ -221,3 +214,10 @@ pub(crate) fn Fn(
 	.join()
 	.map_err(|e| format!("Thread panicked: {:?}", e))?
 }
+
+use std::collections::HashMap;
+
+use tauri::http::{Method, request::Request};
+
+use super::ParseHTTPResponse;
+use crate::dev_log;

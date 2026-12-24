@@ -10,6 +10,10 @@
 //! - In-memory map; entries are removed by `MainThreadQuickOpenShape.dispose`
 //!   and live for the process otherwise.
 
+/// Per-instance QuickOpen state keyed by the instance id Cocoon allocates.
+pub static Static:Lazy<Mutex<HashMap<u64, Value>>> =
+	Lazy::new(|| Mutex::new(HashMap::new()));
+
 use std::{
 	collections::HashMap,
 	sync::Mutex,
@@ -17,7 +21,3 @@ use std::{
 
 use once_cell::sync::Lazy;
 use serde_json::Value;
-
-/// Per-instance QuickOpen state keyed by the instance id Cocoon allocates.
-pub static Static:Lazy<Mutex<HashMap<u64, Value>>> =
-	Lazy::new(|| Mutex::new(HashMap::new()));

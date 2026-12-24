@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Returns `Handle.IsAlive()`; no network probe and no artificial sleep,
@@ -12,3 +10,5 @@ impl Struct {
 		Handle.IsAlive()
 	}
 }
+
+use super::*;

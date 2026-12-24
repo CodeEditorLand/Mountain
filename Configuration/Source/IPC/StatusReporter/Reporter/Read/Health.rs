@@ -12,11 +12,6 @@
 //! - The caller receives a clone, not a live handle; no guard escapes the call
 //!   and later writes are not reflected in the copy.
 
-use crate::IPC::StatusReporter::{
-	Health::HealthMonitor::Struct as HealthMonitor,
-	Reporter::Struct,
-};
-
 /// Returns a copy of the cached health snapshot.
 ///
 /// # Errors
@@ -28,3 +23,8 @@ pub(crate) fn Fn(Reporter:&Struct) -> Result<HealthMonitor, String> {
 
 	Ok(Monitor.clone())
 }
+
+use crate::IPC::StatusReporter::{
+	Health::HealthMonitor::Struct as HealthMonitor,
+	Reporter::Struct,
+};

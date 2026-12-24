@@ -10,8 +10,6 @@
 //!
 //! - Does not await or report the notification result.
 
-use serde_json::{Value, json};
-
 /// Sends the legacy `$acceptDiagnosticsChanged` mirror notification to Cocoon;
 /// the result is best-effort and ignored.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostics) async fn Fn(
@@ -28,3 +26,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 	)
 	.await;
 }
+
+use serde_json::{Value, json};

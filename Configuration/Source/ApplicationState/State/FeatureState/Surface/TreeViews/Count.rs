@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Count: Count
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Surface::TreeViews::Struct;
-
 impl Struct {
 	/// Gets the count of active tree views.
 	pub fn Count(&self) -> usize {
@@ -21,3 +14,10 @@ impl Struct {
 		Count
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Surface::TreeViews::Struct;

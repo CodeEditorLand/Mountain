@@ -1,5 +1,12 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::RemoveFilter: leaf
 
+/// Removes the filter entry for a disposed handle.
+pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) {
+	if let Ok(mut Guard) = State.Filters.lock() {
+		let _ = Guard.remove(Handle);
+	}
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -22,9 +29,3 @@ use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 
 use super::super::Watchers::WatcherState::Struct as WatcherState;
-/// Removes the filter entry for a disposed handle.
-pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) {
-	if let Ok(mut Guard) = State.Filters.lock() {
-		let _ = Guard.remove(Handle);
-	}
-}

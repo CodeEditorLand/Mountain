@@ -19,15 +19,6 @@
 //! - The notification is spawned on the current tokio runtime and dropped when
 //!   none is available.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn as UpdateWorkSpaceFoldersAndNotify,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Removes workspace folders matching argument 0 and re-indexes the rest.
 ///
 /// # Errors
@@ -64,3 +55,12 @@ pub async fn Fn(
 		"UI:WorkSpacesRemoveFolder",
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn as UpdateWorkSpaceFoldersAndNotify,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

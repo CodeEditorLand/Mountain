@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Build the reporter with empty counters, a 100 health score and a 30s
@@ -56,3 +54,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

@@ -1,5 +1,27 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::SetAirClient: leaf
 
+impl MountainEnvironment {
+/// Replaces the Air gRPC client at runtime.
+	///
+	/// Call this when the Air service becomes available after the environment
+	/// was already constructed, or to swap between different Air endpoints.
+	/// Providers read the field through `IsAirAvailable` on each call.
+	#[cfg(feature = "AirIntegration")]
+	pub fn SetAirClient(
+		&mut self,
+
+		AirClient:Option<AirServiceClient<tonic::transport::Channel>>,
+	) {
+		dev_log!(
+			"lifecycle",
+			"[MountainEnvironment] Air client updated: {}",
+			AirClient.is_some()
+		);
+
+		self.AirClient = AirClient;
+	}
+}
+
 use std::sync::Arc;
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
@@ -78,25 +100,3 @@ use crate::{
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
 use super::Struct as MountainEnvironment;
-
-impl MountainEnvironment {
-/// Replaces the Air gRPC client at runtime.
-	///
-	/// Call this when the Air service becomes available after the environment
-	/// was already constructed, or to swap between different Air endpoints.
-	/// Providers read the field through `IsAirAvailable` on each call.
-	#[cfg(feature = "AirIntegration")]
-	pub fn SetAirClient(
-		&mut self,
-
-		AirClient:Option<AirServiceClient<tonic::transport::Channel>>,
-	) {
-		dev_log!(
-			"lifecycle",
-			"[MountainEnvironment] Air client updated: {}",
-			AirClient.is_some()
-		);
-
-		self.AirClient = AirClient;
-	}
-}

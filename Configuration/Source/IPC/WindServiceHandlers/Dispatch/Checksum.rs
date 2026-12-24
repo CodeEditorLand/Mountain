@@ -21,12 +21,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::{
-	Digest::Fn as Digest,
-	Route::Fn as Route,
-};
 
 	#[test]
 	fn Checksum_Returns_Sha256_Hex() {
@@ -52,4 +46,11 @@ mod Test {
 
 		assert!(Route("checksum:unknown", &[]).is_none());
 	}
+
+	use serde_json::json;
+
+	use super::{
+	Digest::Fn as Digest,
+	Route::Fn as Route,
+};
 }

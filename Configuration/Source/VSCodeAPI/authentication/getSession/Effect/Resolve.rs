@@ -1,12 +1,5 @@
 //! # VSCodeAPI::authentication::getSession::Effect::Resolve: tile function
 
-use serde_json::Value;
-use serde_json::json;
-use super::super::Contract::PROVIDER::Const as PROVIDER;
-use super::super::Contract::TARGET::Const as TARGET;
-use super::super::Contract::METHOD::Const as METHOD;
-use super::super::Contract::TIMEOUT_MS::Const as TIMEOUT_MS;
-
 /// The pure decision for one call.
 ///
 /// # Errors
@@ -49,3 +42,10 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	})
 	.to_string())
 }
+
+use serde_json::Value;
+use serde_json::json;
+use super::super::Contract::PROVIDER::Const as PROVIDER;
+use super::super::Contract::TARGET::Const as TARGET;
+use super::super::Contract::METHOD::Const as METHOD;
+use super::super::Contract::TIMEOUT_MS::Const as TIMEOUT_MS;

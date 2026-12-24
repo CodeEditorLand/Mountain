@@ -1,8 +1,5 @@
 //! # TrackTest::Declaration::RefusesADecliningStepWithoutTheDeclaration: Asserts `TryDeclining!` on a module without `DECLINING` fails the derivation.
 
-use crate::TrackTest::Support::Fixture::Tree::Fn as Tree;
-use crate::Track::Pipeline::Derive;
-
 /// Asserts `TryDeclining!` on a module without `DECLINING` fails the
 /// derivation.
 #[test]
@@ -22,3 +19,6 @@ fn Fn() {
 		"unexpected error: {Error}"
 	);
 }
+
+use crate::TrackTest::Support::Fixture::Tree::Fn as Tree;
+use crate::Track::Pipeline::Derive;

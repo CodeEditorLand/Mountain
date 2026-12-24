@@ -1,7 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::TabSnapshotOf: read one tab snapshot
 //!
-use serde_json::Value;
-use super::TabSnapshot::Struct as TabSnapshot;
 
 /// Reads one tab from either the normalized snapshot shape (`isActive`, ...)
 /// or the legacy `State.Tabs` shape (`active`, ...).
@@ -35,3 +33,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(Tab:&Value) -> TabS
 		Input:Tab.get("input").filter(|Input| !Input.is_null()).cloned(),
 	}
 }
+
+use serde_json::Value;
+use super::TabSnapshot::Struct as TabSnapshot;

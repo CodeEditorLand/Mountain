@@ -19,17 +19,6 @@
 //!   the path exists.
 //! - `name` is empty when the root has no file name.
 
-use std::{path::PathBuf, sync::Arc};
-
-use bbtree::unsync::BBTreeSet;
-use serde_json::{Value, json};
-use tauri::{State, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-
 #[command]
 /// Discovers Git repository roots for the open workspace folders; never
 /// returns `Err`.
@@ -74,3 +63,14 @@ pub async fn DiscoverSCMRepositories(
 
 	Ok(json!({ "repositories": Repositories }))
 }
+
+use std::{path::PathBuf, sync::Arc};
+
+use bbtree::unsync::BBTreeSet;
+use serde_json::{Value, json};
+use tauri::{State, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

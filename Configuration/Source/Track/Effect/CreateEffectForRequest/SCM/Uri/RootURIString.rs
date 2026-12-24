@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::SCM::Uri::RootURIString: SCM root URI string builder
 
-use serde_json::Value;
-
 /// Rebuilds a URL string from a VS Code URI payload JSON object, a bare
 /// string, or an `{ external }` / `{ path }` object. Falls back to `file:///`.
 pub(in super::super) fn Fn(Raw:&Value) -> String {
@@ -62,3 +60,5 @@ pub(in super::super) fn Fn(Raw:&Value) -> String {
 		_ => "file:///".to_string(),
 	}
 }
+
+use serde_json::Value;

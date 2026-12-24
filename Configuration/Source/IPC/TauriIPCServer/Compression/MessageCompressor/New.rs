@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Creates a compressor with the given gzip level and batch size.
@@ -7,3 +5,5 @@ impl Struct {
 		Self { BatchSize, CompressionLevel }
 	}
 }
+
+use super::*;

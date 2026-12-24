@@ -1,21 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::ResolveSchemePair: leaf
 
-use std::path::PathBuf;
-use Common::{
-	Error::Common as Error_Common,
-	FileSystem::{
-		self,
-		DTO::{Stat, Type},
-		Reader,
-		Writer,
-	},
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use url::Url;
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
-use super::CrossSchemeRefusal::Fn as CrossSchemeRefusal;
 /// Resolves a rename/copy scheme pair: `Ok(None)` for two local (`file`) paths,
 /// `Ok(Some(scheme))` for two matching non-`file` schemes, and the
 /// cross-scheme refusal otherwise. Shared by the path and `Url` rename/copy
@@ -49,3 +33,20 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use std::path::PathBuf;
+use Common::{
+	Error::Common as Error_Common,
+	FileSystem::{
+		self,
+		DTO::{Stat, Type},
+		Reader,
+		Writer,
+	},
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use url::Url;
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+
+use super::CrossSchemeRefusal::Fn as CrossSchemeRefusal;

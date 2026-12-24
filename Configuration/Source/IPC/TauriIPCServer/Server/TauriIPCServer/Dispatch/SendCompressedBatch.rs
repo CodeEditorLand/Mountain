@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Gzips `messages` at level 6 and sends them as a base64
@@ -46,3 +44,5 @@ impl Struct {
 		.await
 	}
 }
+
+use super::*;

@@ -1,8 +1,5 @@
 //! # TrackTest::Observation::PublishesTheObservation: Asserts the observation JSON schema, input digests, domain and binding counts, demand count and IStat fields.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-
 /// Asserts the observation JSON schema, input digests, domain and binding
 /// counts, demand count and IStat fields.
 #[test]
@@ -40,3 +37,6 @@ fn Fn() {
 		serde_json::json!(["type", "size", "mtime", "ctime"])
 	);
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;
+use crate::TrackTest::Support::Model::Root::Fn as Root;

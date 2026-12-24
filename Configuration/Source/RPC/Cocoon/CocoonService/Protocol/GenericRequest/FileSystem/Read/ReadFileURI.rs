@@ -21,12 +21,6 @@
 //! - A missing `uri` defaults to `""` (mechanism: `Parameters::Uri::Fn`).
 //! - Applies no encoding; bytes go through `Ok::Fn` as serialised numbers.
 
-use serde_json::Value;
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::FileSystemProvider::{Bridge, Registry};
-
 /// Read a file by URI and return its bytes.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let Raw = super::super::ProviderForward::Text::Fn(&Params, true);
@@ -65,3 +59,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		},
 	}
 }
+
+use serde_json::Value;
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::FileSystemProvider::{Bridge, Registry};

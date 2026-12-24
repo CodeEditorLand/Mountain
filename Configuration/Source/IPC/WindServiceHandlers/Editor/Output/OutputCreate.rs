@@ -14,11 +14,6 @@
 //! - Ignores the window `emit` result; delivery is not guaranteed.
 //! - Does not validate or deduplicate the channel name.
 
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter, Manager};
-
-use crate::dev_log;
-
 /// Creates an output channel from slot 0 (default `"Output"`), emits
 /// `sky://output/create` when the `main` window exists, and returns
 /// `{ channelName }`.
@@ -48,3 +43,8 @@ pub async fn Fn(
 
 	Ok(json!({ "channelName": ChannelName }))
 }
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter, Manager};
+
+use crate::dev_log;

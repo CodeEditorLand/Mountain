@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::SetZoomLevel: SetZoomLevel
 
-use serde::Deserialize;
-use serde::Serialize;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Support::MinZoomLevel::Const as MinZoomLevel;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Support::MaxZoomLevel::Const as MaxZoomLevel;
-
 impl Struct {
 	/// Sets the zoom level with validation.
 	///
@@ -25,3 +19,9 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::Support::MinZoomLevel::Const as MinZoomLevel;
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::Support::MaxZoomLevel::Const as MaxZoomLevel;

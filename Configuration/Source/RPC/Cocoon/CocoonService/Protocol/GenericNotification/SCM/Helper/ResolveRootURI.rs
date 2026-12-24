@@ -1,7 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericNotification::SCM::ResolveRootURI: root URI resolution
 
-use serde_json::Value;
-
 /// Converts the notification `rootUri`/`root_uri` value into the string the
 /// `CreateSourceControl` DTO expects, falling back to `file:///`.
 pub(in super::super) fn Fn(RootURI:&Value) -> String {
@@ -29,3 +27,5 @@ pub(in super::super) fn Fn(RootURI:&Value) -> String {
 		_ => "file:///".to_string(),
 	}
 }
+
+use serde_json::Value;

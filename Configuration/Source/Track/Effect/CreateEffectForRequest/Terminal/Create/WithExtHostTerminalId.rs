@@ -10,8 +10,6 @@
 //! - Does not overwrite a non-object launch config with anything but a
 //!   `name`-only object or an empty object.
 
-use serde_json::{Value, json};
-
 /// Injects `extHostTerminalId` into a launch-config object for the provider.
 pub(crate) fn Fn(
 	Options:Value,
@@ -43,3 +41,5 @@ pub(crate) fn Fn(
 
 	Value::Object(Object)
 }
+
+use serde_json::{Value, json};

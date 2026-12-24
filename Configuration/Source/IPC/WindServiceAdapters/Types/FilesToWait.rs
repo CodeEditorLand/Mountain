@@ -11,10 +11,6 @@
 //!
 //! - Does not validate the marker URI or resolve the listed paths.
 
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::WindServiceAdapters::Types::FileToOpenOrCreate;
-
 /// `--wait` payload for one launcher wait request.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -24,3 +20,7 @@ pub struct Struct {
 	/// Files whose close events the launcher waits on.
 	pub paths:Vec<FileToOpenOrCreate::Struct>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::WindServiceAdapters::Types::FileToOpenOrCreate;

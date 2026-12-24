@@ -10,10 +10,6 @@
 //! - Nothing at this level: plain serializable data; it validates no field and
 //!   does not require error details for failed results.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Environment::TestProvider::TestRunStatus;
-
 /// Outcome of a single test execution.
 ///
 /// Carries the test identifier, fully-qualified name, run status,
@@ -38,3 +34,7 @@ pub struct Struct {
 	/// Stack trace string, populated on failure.
 	pub StackTrace:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Environment::TestProvider::TestRunStatus;

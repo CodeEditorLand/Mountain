@@ -27,9 +27,6 @@
 //!   entry.
 //! - Does not retry a stream error that may have executed.
 
-use serde_json::Value;
-use Vine::Error::VineError::Enum as VineError;
-
 /// Sends a request through the canonical Vine client and awaits its reply.
 ///
 /// # Errors
@@ -56,3 +53,6 @@ pub async fn Fn(
 	)
 	.await
 }
+
+use serde_json::Value;
+use Vine::Error::VineError::Enum as VineError;

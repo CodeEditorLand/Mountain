@@ -1,7 +1,5 @@
 //! # WindowDialogs::Dialog::ShowOpenDialog::Text_Of: non-empty string field reader
 
-use serde_json::Value;
-
 /// Reads a non-empty string field from `<Options>` (unwrapping `{ "value": ...
 /// }`).
 pub(crate) fn Fn(Options:&Value, Key:&str) -> Option<String> {
@@ -12,3 +10,5 @@ pub(crate) fn Fn(Options:&Value, Key:&str) -> Option<String> {
 		.filter(|Text| !Text.is_empty())
 		.map(str::to_string)
 }
+
+use serde_json::Value;

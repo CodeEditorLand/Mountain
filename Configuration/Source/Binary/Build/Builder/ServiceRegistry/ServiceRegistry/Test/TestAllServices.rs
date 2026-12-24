@@ -4,8 +4,6 @@
 //!
 //! - `MUST` prove `AllServices` returns every registered service.
 
-use super::super::Struct as ServiceRegistry;
-
 /// Proves `AllServices` lists both registered services.
 #[test]
 fn Fn() {
@@ -17,3 +15,5 @@ fn Fn() {
 
 	assert_eq!(registry.AllServices().len(), 2);
 }
+
+use super::super::Struct as ServiceRegistry;

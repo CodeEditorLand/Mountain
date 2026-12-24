@@ -1,32 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Contract::ImplRegistry: leaf
 
-use Common::{
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	LanguageFeature::{
-		DTO::{
-			CompletionContext,
-			CompletionList,
-			HoverResult,
-			LanguageStatusItem,
-			Location,
-			Position,
-			ProviderType,
-			SyntaxHighlighting,
-			TextEdit,
-		},
-		Registry,
-		Registry::Trait as _,
-	},
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
-use super::super::Support::Registration;
-use super::super::Support::FeatureMethods;
 #[async_trait]
 impl Registry::Trait for MountainEnvironment {
 	/// Registers a language provider and returns its handle.
@@ -864,3 +837,31 @@ impl Registry::Trait for MountainEnvironment {
 		self.OnDidChangeLanguagesImpl(ListenerHandle).await
 	}
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	LanguageFeature::{
+		DTO::{
+			CompletionContext,
+			CompletionList,
+			HoverResult,
+			LanguageStatusItem,
+			Location,
+			Position,
+			ProviderType,
+			SyntaxHighlighting,
+			TextEdit,
+		},
+		Registry,
+		Registry::Trait as _,
+	},
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
+use super::super::Support::Registration;
+use super::super::Support::FeatureMethods;

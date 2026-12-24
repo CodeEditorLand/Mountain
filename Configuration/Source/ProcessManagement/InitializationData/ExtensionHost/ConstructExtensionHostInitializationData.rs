@@ -40,25 +40,6 @@
 //! `ConstructExtensionHostInitializationData` share the session/machine caches
 //! and the `GetOrGenerateMachineID` helper.
 
-use std::{env, sync::Arc};
-
-use Common::{
-	Environment::{Requires::Trait as _, Values::Trait as _},
-	Error::Common as Error_Common,
-	ExtensionManagement,
-	ExtensionManagement::Trait as _,
-	Profile::Layout::Storage,
-	Workspace,
-	Workspace::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::Manager;
-
-use crate::{
-	Environment::MountainEnvironment::MountainEnvironment,
-	dev_log,
-};
-
 /// Constructs the `IExtensionHostInitData` payload sent to `Cocoon`.
 ///
 /// # Errors
@@ -418,3 +399,22 @@ pub async fn Fn(
 		"workspace": WorkSpaceDTO,
 	}))
 }
+
+use std::{env, sync::Arc};
+
+use Common::{
+	Environment::{Requires::Trait as _, Values::Trait as _},
+	Error::Common as Error_Common,
+	ExtensionManagement,
+	ExtensionManagement::Trait as _,
+	Profile::Layout::Storage,
+	Workspace,
+	Workspace::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::Manager;
+
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	dev_log,
+};

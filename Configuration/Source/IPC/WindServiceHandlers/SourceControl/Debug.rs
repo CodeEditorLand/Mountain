@@ -57,14 +57,6 @@ pub mod route;
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::{
-		HandleOf::Fn as HandleOf,
-		PayloadHandle::Fn as PayloadHandle,
-		PayloadText::Fn as PayloadText,
-		SourceURI::Fn as SourceURI,
-	};
 
 	/// Object and positional payloads yield their handles and text fields.
 	#[test]
@@ -118,4 +110,13 @@ mod Test {
 
 		assert_eq!(SourceURI(&json!({ "name": "none" }), ""), json!(null));
 	}
+
+	use serde_json::json;
+
+	use super::{
+		HandleOf::Fn as HandleOf,
+		PayloadHandle::Fn as PayloadHandle,
+		PayloadText::Fn as PayloadText,
+		SourceURI::Fn as SourceURI,
+	};
 }

@@ -10,8 +10,6 @@
 //!
 //! - Plain data guarded by `Registry::Fn`.
 
-use serde_json::Value;
-
 /// One registered Grove service.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) struct Struct {
 	/// Normalised `ServiceRegistration` JSON.
@@ -20,3 +18,5 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) struct Struc
 	/// Last heartbeat/update time in epoch milliseconds.
 	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) Last_Seen:u64,
 }
+
+use serde_json::Value;

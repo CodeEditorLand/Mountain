@@ -12,16 +12,6 @@
 //!
 //! - The snapshot is a clone taken at call time.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::AdvancedFeatures::{
-		Features::Struct as Features,
-		PerformanceStats::Struct as PerformanceStats,
-	},
-	dev_log,
-};
-
 /// Return the current performance stats from the managed `Features` state.
 #[tauri::command]
 pub async fn mountain_get_performance_stats(
@@ -37,3 +27,13 @@ pub async fn mountain_get_performance_stats(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::AdvancedFeatures::{
+		Features::Struct as Features,
+		PerformanceStats::Struct as PerformanceStats,
+	},
+	dev_log,
+};

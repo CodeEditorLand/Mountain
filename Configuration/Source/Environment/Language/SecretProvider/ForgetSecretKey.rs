@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Language::SecretProvider::ForgetSecretKey: fn
 
-use Common::{
-	Error::Common as Error_Common,
-	Secret,
-	Secret::Provider::Trait as _,
-};
-use async_trait::async_trait;
-use keyring_core::{Entry, Error as KeyringError};
-use serde_json::{Value, json};
-use super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-use super::Persist_Key;
-
 /// Removes `Key` from the session key registry for `ExtensionIdentifier`.
 pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
@@ -33,3 +21,15 @@ pub(crate) fn Fn(
 
 	Persist_Key::Fn(ExtensionIdentifier, Key, false);
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	Secret,
+	Secret::Provider::Trait as _,
+};
+use async_trait::async_trait;
+use keyring_core::{Entry, Error as KeyringError};
+use serde_json::{Value, json};
+use super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;
+use super::Persist_Key;

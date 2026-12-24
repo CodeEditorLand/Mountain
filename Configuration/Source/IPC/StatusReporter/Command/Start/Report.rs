@@ -17,13 +17,6 @@
 //! - `interval_seconds` and `status` are the JSON response keys.
 //! - The function name is a Tauri wire command pinned by Sky.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::StatusReporter::Reporter::{Start, Struct as Reporter},
-	dev_log,
-};
-
 /// Tauri command that starts the periodic IPC status-report loop.
 ///
 /// # Errors
@@ -47,3 +40,10 @@ pub async fn mountain_start_ipc_status_reporting(
 		None => Err("StatusReporter not found in application state".to_string()),
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::StatusReporter::Reporter::{Start, Struct as Reporter},
+	dev_log,
+};

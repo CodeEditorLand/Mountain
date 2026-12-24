@@ -16,7 +16,7 @@
 //! - Does not remove entries another caller added.
 //! - The wrapper is `async` but awaits nothing.
 
-use super::super::Security::PermissionManager::Struct as PermissionManager;
-
 /// Seeds the standard permissions and roles through `Seed_Defaults`.
 pub(crate) async fn Fn(Manager:&PermissionManager) { Manager.Seed_Defaults(); }
+
+use super::super::Security::PermissionManager::Struct as PermissionManager;

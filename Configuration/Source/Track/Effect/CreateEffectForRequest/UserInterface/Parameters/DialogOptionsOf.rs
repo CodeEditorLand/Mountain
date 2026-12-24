@@ -10,10 +10,6 @@
 //!
 //! - Returns `None` when argument 0 is absent or not an object.
 
-use serde_json::Value;
-
-use crate::dev_log;
-
 /// Deserializes the optional options object at positional index 0 into the DTO
 /// `T`, logging a warning and falling back to `T::default()` when the object
 /// is malformed. Returns `None` when argument 0 is absent or not an object.
@@ -34,3 +30,7 @@ where
 		},
 	}
 }
+
+use serde_json::Value;
+
+use crate::dev_log;

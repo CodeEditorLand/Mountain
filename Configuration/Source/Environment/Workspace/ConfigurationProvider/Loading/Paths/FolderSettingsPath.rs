@@ -1,5 +1,16 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderSettingsPath: leaf
 
+/// Returns `<folder>/.vscode/settings.json` for a local folder URI.
+pub(crate) fn Fn(
+	Folder:&WorkSpaceFolderStateDTO,
+) -> Option<PathBuf> {
+	Folder
+		.URI
+		.to_file_path()
+		.ok()
+		.map(|Root| Root.join(".vscode").join("settings.json"))
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -21,14 +32,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// Returns `<folder>/.vscode/settings.json` for a local folder URI.
-pub(crate) fn Fn(
-	Folder:&WorkSpaceFolderStateDTO,
-) -> Option<PathBuf> {
-	Folder
-		.URI
-		.to_file_path()
-		.ok()
-		.map(|Root| Root.join(".vscode").join("settings.json"))
-}

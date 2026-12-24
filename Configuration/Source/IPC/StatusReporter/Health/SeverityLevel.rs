@@ -10,8 +10,6 @@
 //! - Nothing at this level: declaration-only enum; nothing reads the level to
 //!   change alerting behaviour.
 
-use serde::{Deserialize, Serialize};
-
 /// Severity rating attached to a health-check finding.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
@@ -27,3 +25,5 @@ pub enum Enum {
 	/// Highest severity rating.
 	Critical,
 }
+
+use serde::{Deserialize, Serialize};

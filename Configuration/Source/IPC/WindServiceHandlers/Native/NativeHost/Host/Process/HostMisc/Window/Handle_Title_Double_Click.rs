@@ -1,19 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Window::Handle_Title_Double_Click::Fn: Handle_Title_Double_Click
 //!
 
-use std::{
-	collections::BTreeMap,
-	io::Write,
-	path::PathBuf,
-	sync::{Mutex, OnceLock},
-};
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Manager};
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-
 /// `nativeHost:handleTitleDoubleClick`: toggles the main window's maximise
 /// state, matching the platform title-bar double-click.
 pub fn Fn(
@@ -33,3 +20,16 @@ pub fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:HostMisc"))
 }
+
+use std::{
+	collections::BTreeMap,
+	io::Write,
+	path::PathBuf,
+	sync::{Mutex, OnceLock},
+};
+
+use serde_json::{Value, json};
+
+use tauri::{AppHandle, Manager};
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };

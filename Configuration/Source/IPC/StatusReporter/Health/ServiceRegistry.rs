@@ -13,12 +13,6 @@
 //!   `discovery_interval` is milliseconds, both owned by
 //!   `Reporter::Discover::Service` and `Reporter::Start::Discovery`.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::StatusReporter::Health::ServiceInfo;
-
 /// Known services and the schedule on which discovery refreshes them.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -31,3 +25,9 @@ pub struct Struct {
 	/// Milliseconds between discovery passes.
 	pub discovery_interval:u64,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::StatusReporter::Health::ServiceInfo;

@@ -1,5 +1,26 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::LoadFolderLayerForRead: leaf
 
+/// Loads and merges the workspaceFolder settings layer that applies to a read
+/// with `Resource` (see `FolderSettingsPathsForRead`).
+pub(crate) async fn Fn(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	Resource:Option<&Value>,
+) -> Result<Value, Error_Common::Enum> {
+	let mut Layer = Map::new();
+
+	for Path in FolderSettingsPathsForRead(Environment, Resource) {
+		let Config =
+			ReadAndParseConfigurationFile(Environment, &Some(Path)).await?;
+
+		if let Some(Object) = Config.as_object() {
+			MergeSettingsTrees(&mut Layer, Object);
+		}
+	}
+
+	Ok(Value::Object(Layer))
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -25,23 +46,3 @@ use crate::{
 use super::super::Merge::MergeSettingsTrees::Fn as MergeSettingsTrees;
 use super::FolderSettingsPathsForRead::Fn as FolderSettingsPathsForRead;
 use super::ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile;
-/// Loads and merges the workspaceFolder settings layer that applies to a read
-/// with `Resource` (see `FolderSettingsPathsForRead`).
-pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
-
-	Resource:Option<&Value>,
-) -> Result<Value, Error_Common::Enum> {
-	let mut Layer = Map::new();
-
-	for Path in FolderSettingsPathsForRead(Environment, Resource) {
-		let Config =
-			ReadAndParseConfigurationFile(Environment, &Some(Path)).await?;
-
-		if let Some(Object) = Config.as_object() {
-			MergeSettingsTrees(&mut Layer, Object);
-		}
-	}
-
-	Ok(Value::Object(Layer))
-}

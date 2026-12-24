@@ -1,9 +1,5 @@
 //! # Build::Walk: compile every TypeScript script under one directory
 
-use std::path::Path;
-
-use super::Transpile;
-
 /// Compile every `.ts`/`.cts` under one directory, descending into
 /// subdirectories.
 pub(super) fn Fn(
@@ -48,3 +44,7 @@ pub(super) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use super::Transpile;

@@ -11,13 +11,6 @@
 //! - Returns `Err` when the path or contents are missing or unsupported, or
 //!   the write fails.
 
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path,
-	dev_log,
-};
-
 /// Writes the content at arg 1 (decoded by `Utilities::BufferBytes`: string,
 /// byte array or `{ buffer }`) to the path at arg 0 and returns `null`.
 ///
@@ -49,3 +42,10 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 		Store::Foundation::Discard::Reason::Struct::New("Shim:NativeBus"),
 	)
 }
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path,
+	dev_log,
+};

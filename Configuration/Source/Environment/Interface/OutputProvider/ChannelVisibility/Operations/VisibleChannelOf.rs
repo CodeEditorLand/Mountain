@@ -1,5 +1,13 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Operations::VisibleChannelOf: leaf
 
+/// Returns the first channel marked visible in `Channels`, if any.
+pub(crate) fn Fn(Channels:&ChannelsState) -> Option<String> {
+	Channels
+		.range_cloned::<String, _>(..)
+		.find(|(_, State)| State.IsVisible)
+		.map(|(Identifier, _)| Identifier)
+}
+
 use std::sync::Arc;
 use bbtree::BBTreeMap;
 use Common::{
@@ -17,10 +25,3 @@ use crate::{
 };
 
 use super::super::Types::ChannelsState::Type as ChannelsState;
-/// Returns the first channel marked visible in `Channels`, if any.
-pub(crate) fn Fn(Channels:&ChannelsState) -> Option<String> {
-	Channels
-		.range_cloned::<String, _>(..)
-		.find(|(_, State)| State.IsVisible)
-		.map(|(Identifier, _)| Identifier)
-}

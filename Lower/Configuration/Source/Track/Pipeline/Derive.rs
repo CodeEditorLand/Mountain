@@ -33,14 +33,6 @@
 //! - Reports the disagreements it can prove from syntax; a claim it cannot read
 //!   is not compared.
 
-use std::path::Path;
-
-use crate::Track::Declaration::{Arms, Claims, Declines, Table};
-use crate::Track::Model::{Domain, Finding, Reachability, Record};
-use crate::Track::Predicate::Evaluation::Type as Evaluation;
-use crate::Track::Predicate::{Enumeration, Evaluate, Exact, Extraction, Matches};
-use crate::Track::Syntax::{Order, Read};
-
 /// Derive the whole model from one Mountain root.
 pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 	let Dispatcher = Read::Fn(&Root.join(crate::Track::Path::Dispatcher::Const))?;
@@ -315,3 +307,11 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 		Realization,
 	})
 }
+
+use std::path::Path;
+
+use crate::Track::Declaration::{Arms, Claims, Declines, Table};
+use crate::Track::Model::{Domain, Finding, Reachability, Record};
+use crate::Track::Predicate::Evaluation::Type as Evaluation;
+use crate::Track::Predicate::{Enumeration, Evaluate, Exact, Extraction, Matches};
+use crate::Track::Syntax::{Order, Read};

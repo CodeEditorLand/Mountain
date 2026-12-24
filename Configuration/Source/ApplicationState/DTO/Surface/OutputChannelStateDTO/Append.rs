@@ -1,10 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::Append: Append
 
-use serde::Deserialize;
-use serde::Serialize;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Support::MaxBufferSize::Const as MaxBufferSize;
-
 impl Struct {
 	/// Appends content to the buffer with size validation.
 	///
@@ -30,3 +25,8 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Support::MaxBufferSize::Const as MaxBufferSize;

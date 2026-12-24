@@ -1,6 +1,9 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Identity::Text_Of::Fn: Text_Of
 //!
 
+/// The text of a string argument, or the empty string for any other shape.
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(Value:&Value) -> String { Value.as_str().unwrap_or("").to_string() }
+
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
@@ -30,6 +33,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// The text of a string argument, or the empty string for any other shape.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(Value:&Value) -> String { Value.as_str().unwrap_or("").to_string() }

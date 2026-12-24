@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Registry::GetCustomEditorProviderOptions: leaf
 
+/// Returns the stored options for a registered provider.
+pub fn Fn(ViewType:&str) -> Option<Value> {
+	let Guard = ProviderOptionsRegistry()
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+
+	Guard.get_cloned(ViewType)
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -22,11 +31,3 @@ use crate::{
 };
 
 use super::super::State::ProviderOptionsRegistry::Fn as ProviderOptionsRegistry;
-/// Returns the stored options for a registered provider.
-pub fn Fn(ViewType:&str) -> Option<Value> {
-	let Guard = ProviderOptionsRegistry()
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
-
-	Guard.get_cloned(ViewType)
-}

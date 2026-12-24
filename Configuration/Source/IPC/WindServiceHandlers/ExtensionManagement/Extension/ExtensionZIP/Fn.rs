@@ -1,12 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionZIP::Fn::Fn: zip an extension directory
 //!
 
-use std::path::PathBuf;
-
-use serde_json::Value;
-
-use super::Add_Directory::Fn as Add_Directory;
-
 /// Zips the extension directory named by `Extension["location"]` and answers
 /// its file URI.
 ///
@@ -75,3 +69,9 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 		Target.to_string_lossy().to_string(),
 	))
 }
+
+use std::path::PathBuf;
+
+use serde_json::Value;
+
+use super::Add_Directory::Fn as Add_Directory;

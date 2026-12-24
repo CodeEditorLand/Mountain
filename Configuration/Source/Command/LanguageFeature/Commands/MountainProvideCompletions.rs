@@ -15,11 +15,6 @@
 //! - Does not validate or parse arguments; `ProvideCompletionsImpl` owns
 //!   validation and parsing.
 
-use serde_json::Value;
-use tauri::{AppHandle, Wry, command};
-
-use crate::{Command::LanguageFeature::Providers::Completions, dev_log};
-
 #[command]
 /// Tauri command returning completion suggestions at a URI and position.
 ///
@@ -50,3 +45,8 @@ pub async fn MountainProvideCompletions(
 	)
 	.await
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Wry, command};
+
+use crate::{Command::LanguageFeature::Providers::Completions, dev_log};

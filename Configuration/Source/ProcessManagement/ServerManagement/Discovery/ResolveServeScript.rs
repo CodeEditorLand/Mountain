@@ -10,15 +10,6 @@
 //!
 //! - Returns `FileSystemNotFound` when none of the candidate paths exist.
 
-use std::path::PathBuf;
-
-use Common::Error::Common as Error_Common;
-use tauri::AppHandle;
-
-use super::Candidates;
-
-use crate::dev_log;
-
 /// Resolves the vanilla server entry script (`serve.js`).
 ///
 /// # Errors
@@ -56,3 +47,12 @@ pub(crate) fn Fn(
 
 	Ok(ScriptPath)
 }
+
+use std::path::PathBuf;
+
+use Common::Error::Common as Error_Common;
+use tauri::AppHandle;
+
+use super::Candidates;
+
+use crate::dev_log;

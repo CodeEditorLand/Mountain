@@ -21,13 +21,6 @@
 //!   theme metadata from installed extensions.
 //! - `semanticHighlighting` is always `false`.
 
-use std::sync::Arc;
-
-use Common::Configuration::DTO::Overrides;
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns the active color theme's id, kind and numeric type.
 ///
 /// # Errors
@@ -35,8 +28,6 @@ use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
 /// Returns `themes:getActive failed: <error>` when the configuration lookup
 /// fails.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	use Common::Configuration::{DTO::Overrides::Struct, Provider::Trait as _};
-
 	let ThemeID = M!(RunTime
 		.Environment
 		.GetConfigurationValue(
@@ -59,6 +50,8 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		("dark", 2u8)
 	};
 
+	use Common::Configuration::{DTO::Overrides::Struct, Provider::Trait as _};
+
 	Ok(json!({
 		"id": ID,
 		"kind": Kind,
@@ -67,3 +60,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		"type": TypeNum,
 	}))
 }
+
+use std::sync::Arc;
+
+use Common::Configuration::DTO::Overrides;
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

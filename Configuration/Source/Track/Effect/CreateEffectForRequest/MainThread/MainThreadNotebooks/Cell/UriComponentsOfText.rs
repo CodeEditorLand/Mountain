@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Cell::UriComponentsOfText: URI components parser
 
-use serde_json::{Value, json};
-
 /// Converts a URI string into `UriComponents` for the ext host.
 pub(in super::super) fn Fn(Text:&str) -> Value {
 	if let Some(Rest) = Text.strip_prefix("file://") {
@@ -26,3 +24,5 @@ pub(in super::super) fn Fn(Text:&str) -> Value {
 
 	json!({ "path": Text, "scheme": "file" })
 }
+
+use serde_json::{Value, json};

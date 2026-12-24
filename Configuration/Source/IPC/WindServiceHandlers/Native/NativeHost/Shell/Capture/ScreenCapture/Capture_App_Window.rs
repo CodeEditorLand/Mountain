@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Capture::ScreenCapture::Capture_App_Window::Fn: Capture_App_Window
 //!
 
-use serde_json::{Value, json};
-
 /// Captures the app window named by argument-0 `id` and returns PNG bytes.
 ///
 /// Always returns `Ok`; a missing id, failure or non-macOS host answers `null`.
@@ -31,3 +29,5 @@ pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 		},
 	}
 }
+
+use serde_json::{Value, json};

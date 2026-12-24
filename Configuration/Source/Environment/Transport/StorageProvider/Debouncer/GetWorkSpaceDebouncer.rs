@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::GetWorkSpaceDebouncer: leaf
 
+/// Returns the initialised workspace-scope debouncer.
+pub(crate) fn Fn() -> Arc<StorageWriteDebouncer> {
+	WorkspaceDebouncer.get_or_init(StorageWriteDebouncer::new).clone()
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -30,7 +35,3 @@ use crate::dev_log;
 
 use super::super::StorageWriteDebouncer::Struct as StorageWriteDebouncer;
 use super::WorkspaceDebouncer::Const as WorkspaceDebouncer;
-/// Returns the initialised workspace-scope debouncer.
-pub(crate) fn Fn() -> Arc<StorageWriteDebouncer> {
-	WorkspaceDebouncer.get_or_init(StorageWriteDebouncer::new).clone()
-}

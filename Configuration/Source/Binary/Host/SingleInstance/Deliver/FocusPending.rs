@@ -9,6 +9,6 @@
 //!
 //! - Process-wide; re-armed until the workbench is Restored.
 
-use std::sync::atomic::AtomicBool;
-
 pub(super) static Static:AtomicBool = AtomicBool::new(false);
+
+use std::sync::atomic::AtomicBool;

@@ -15,12 +15,6 @@
 //! - Reads the process environment directly; ignores `RunTime`.
 //! - Does not expand variables or return a default for unset keys.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Reads one process environment variable and returns its value as JSON.
 ///
 /// # Errors
@@ -44,3 +38,9 @@ pub async fn Fn(
 		format!("Failed to get environment variable: {}", Error)
 	})?))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

@@ -10,12 +10,6 @@
 //!
 //! - Does not evaluate rules beyond prefix matching.
 
-use super::{
-	RedirectTarget,
-	Rules,
-	SwallowAction,
-};
-
 /// Decide what to do with a given method name.
 pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
 	for rule in Rules::Const {
@@ -26,3 +20,9 @@ pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
 
 	(SwallowAction::Enum::Passthrough, RedirectTarget::Enum::None)
 }
+
+use super::{
+	RedirectTarget,
+	Rules,
+	SwallowAction,
+};

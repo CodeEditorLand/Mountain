@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtensionTerminals: leaf
 
+/// Extension-owned pseudoterminals keyed by the host terminal id.
+pub(crate) static Const:OnceLock<BBTreeMap<u64, ExtensionTerminal>> =
+	OnceLock::new();
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,6 +39,3 @@ use crate::{
 };
 
 use super::ExtensionTerminal::Struct as ExtensionTerminal;
-/// Extension-owned pseudoterminals keyed by the host terminal id.
-pub(crate) static Const:OnceLock<BBTreeMap<u64, ExtensionTerminal>> =
-	OnceLock::new();

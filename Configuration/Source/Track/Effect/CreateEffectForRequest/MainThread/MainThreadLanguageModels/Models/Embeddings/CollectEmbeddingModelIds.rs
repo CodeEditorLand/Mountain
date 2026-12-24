@@ -1,9 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::Embeddings::CollectEmbeddingModelIds: embedding model identifier collection
 
-use serde_json::Value;
-
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState;
-
 /// Collects the registered embedding model identifiers from every
 /// `EmbeddingProviders` entry (`model` / `modelId`).
 pub(in super::super::super) fn Fn(State:&LanguageModelState) -> Vec<String> {
@@ -27,3 +23,7 @@ pub(in super::super::super) fn Fn(State:&LanguageModelState) -> Vec<String> {
 
 	Ids
 }
+
+use serde_json::Value;
+
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState;

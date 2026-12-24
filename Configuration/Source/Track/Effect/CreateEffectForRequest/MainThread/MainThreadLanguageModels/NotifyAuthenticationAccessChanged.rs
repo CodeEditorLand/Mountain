@@ -1,9 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::NotifyAuthenticationAccessChanged: model access-list push after an internal auth-session change
 
-use serde_json::{Value, json};
-
-use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::KeyText::Fn as KeyText;
-
 /// Re-evaluates the ext-host model access list after an internal
 /// authentication session (`__<provider-extension>/...`) changes.
 ///
@@ -81,3 +77,7 @@ pub async fn Fn(
 
 	super::Models::ChatModels::NotifyModelAccessChanged::Fn(Entries).await;
 }
+
+use serde_json::{Value, json};
+
+use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::KeyText::Fn as KeyText;

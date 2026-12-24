@@ -25,23 +25,6 @@
 //! - A malformed quoted path (no closing quote) is returned with its quotes
 //!   intact rather than refused.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{State, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::{
-		Support::{
-			Porcelain::{RenameTarget, Unquote},
-			RepositoryCwd::Cwd as RepositoryCwd,
-		},
-	},
-	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
-	dev_log,
-};
-
 #[command]
 /// Lists changed paths of the open repository from `git status
 /// --porcelain=v1`.
@@ -112,3 +95,20 @@ pub async fn GetSCMChangedFiles(
 
 	Ok(json!({ "files": Files, "repository": Cwd }))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{State, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Command::SourceControlManagement::{
+		Support::{
+			Porcelain::{RenameTarget, Unquote},
+			RepositoryCwd::Cwd as RepositoryCwd,
+		},
+	},
+	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
+	dev_log,
+};

@@ -5,8 +5,6 @@
 //! - `MUST` prove `PrivateKeyDERToPEM` wraps DER in a PRIVATE KEY PEM block and
 //!   `PEMToDER` recovers the original bytes.
 
-use super::super::Struct as CertificateManager;
-
 /// Proves `PrivateKeyDERToPEM` wraps DER in a PRIVATE KEY PEM block and
 /// `PEMToDER` recovers the original bytes.
 #[test]
@@ -29,3 +27,5 @@ fn Fn() {
 		test_data
 	);
 }
+
+use super::super::Struct as CertificateManager;

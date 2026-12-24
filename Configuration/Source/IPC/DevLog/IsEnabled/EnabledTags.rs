@@ -1,11 +1,4 @@
 
-use std::sync::OnceLock;
-
-
-use Common::Probe::Diagnostics;
-
-use crate::IPC::DevLog::IsEnabled::TagCache::Static as TagCache;
-
 
 /// Borrow the cached, lowercased `Trace` tag list.
 pub(in crate::IPC::DevLog) fn Fn() -> &'static Vec<String> {
@@ -18,3 +11,10 @@ pub(in crate::IPC::DevLog) fn Fn() -> &'static Vec<String> {
 		}
 	})
 }
+
+use std::sync::OnceLock;
+
+
+use Common::Probe::Diagnostics;
+
+use crate::IPC::DevLog::IsEnabled::TagCache::Static as TagCache;

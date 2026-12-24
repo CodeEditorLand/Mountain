@@ -23,16 +23,6 @@
 //!   context store; a caller-supplied object still takes precedence.
 //! - A non-string clause argument is treated as absent and answers `true`.
 
-use std::sync::Arc;
-
-use Common::{Environment::Requires::Trait as _, Keybinding::Trait as _};
-use serde_json::{Value, json};
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
-};
-
 /// Evaluates the clause in argument 0 against the context object in argument 1.
 ///
 /// # Errors
@@ -67,3 +57,13 @@ pub async fn Fn(
 
 	Ok(json!(Result))
 }
+
+use std::sync::Arc;
+
+use Common::{Environment::Requires::Trait as _, Keybinding::Trait as _};
+use serde_json::{Value, json};
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
+};

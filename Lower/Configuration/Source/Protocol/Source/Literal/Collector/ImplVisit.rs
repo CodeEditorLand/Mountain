@@ -1,8 +1,5 @@
 //! # Protocol::Source::Literal::Collector::ImplVisit: the syn visitor for literal tokens.
 
-use super::Struct::Struct as Collector;
-use super::super::Struct::Struct;
-
 impl<'ast> syn::visit::Visit<'ast> for Collector {
 	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
 		let Previous =
@@ -58,3 +55,6 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 		});
 	}
 }
+
+use super::Struct::Struct as Collector;
+use super::super::Struct::Struct;

@@ -1,15 +1,5 @@
 //! # LibraryMountain::Test::RPC_Dispatch::Dispatch::All_Dispatch_Rows_Resolve: All_Dispatch_Rows_Resolve
 
-use LibraryMountain::{
-	Generated,
-	RPC::Dispatch::{
-		Outcome::Enum as Outcome,
-		Resolve::Fn as Resolve,
-		Resolve_Method::Fn as Resolve_Method,
-	},
-};
-use crate::Support::Assert_Handler::Fn as Assert_Handler;
-
 /// Asserts every generated dispatch row resolves through both entry points.
 #[test]
 fn Fn() {
@@ -59,3 +49,13 @@ fn Fn() {
 		);
 	}
 }
+
+use LibraryMountain::{
+	Generated,
+	RPC::Dispatch::{
+		Outcome::Enum as Outcome,
+		Resolve::Fn as Resolve,
+		Resolve_Method::Fn as Resolve_Method,
+	},
+};
+use crate::Support::Assert_Handler::Fn as Assert_Handler;

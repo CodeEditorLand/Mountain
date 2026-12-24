@@ -16,15 +16,8 @@
 //! - Does not verify a resolved PID belongs to Cocoon beyond excluding
 //!   Mountain's own PID.
 
-use crate::dev_log;
-
 /// TCP-probes `Port`, resolves any listener PID via `lsof`, and kills it.
 pub(crate) fn Fn(Port:u16) {
-	use std::{
-		net::{SocketAddr, TcpStream},
-		time::Duration,
-	};
-
 	// Cheap liveness probe. Timeout is aggressive - zombie ports answer
 	// immediately; a clean port is ECONNREFUSED and returns instantly.
 
@@ -95,6 +88,11 @@ pub(crate) fn Fn(Port:u16) {
 	// 50052, but belt-and-braces for future refactors.
 	let SelfPID = std::process::id() as i32;
 
+	use std::{
+		net::{SocketAddr, TcpStream},
+		time::Duration,
+	};
+
 	for PID in Pids {
 		if PID == SelfPID {
 			dev_log!(
@@ -143,3 +141,5 @@ pub(crate) fn Fn(Port:u16) {
 		dev_log!("cocoon", "[CocoonSweep] PID {} reaped.", PID);
 	}
 }
+
+use crate::dev_log;

@@ -27,12 +27,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::{
-	Results::Fn as Results,
-	Route::Fn as Route,
-};
 
 	#[test]
 	fn TestResults_Adds_Gets_And_Clears() {
@@ -75,4 +69,11 @@ mod Test {
 
 		assert!(Route("test:unknown", &[]).is_none());
 	}
+
+	use serde_json::json;
+
+	use super::{
+	Results::Fn as Results,
+	Route::Fn as Route,
+};
 }

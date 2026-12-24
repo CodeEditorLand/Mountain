@@ -14,12 +14,6 @@
 //!   iterates a set).
 //! - Does not inspect editors or files on disk.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns all URIs currently marked dirty.
 ///
 /// # Errors
@@ -30,3 +24,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		RunTime.Environment.ApplicationState.Feature.WorkingCopy.GetAllDirty()
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

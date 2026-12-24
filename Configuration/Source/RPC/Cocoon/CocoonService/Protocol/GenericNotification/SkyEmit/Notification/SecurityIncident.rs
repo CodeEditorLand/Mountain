@@ -12,11 +12,6 @@
 //! - Does not validate or redact the incident payload.
 //! - Ignores the result of `emit_to`; a failed emit is not reported.
 
-use serde_json::Value;
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Forward a security-incident report to the renderer.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let _ = Environment.ApplicationHandle.emit_to(
@@ -25,3 +20,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		&Params,
 	);
 }
+
+use serde_json::Value;
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

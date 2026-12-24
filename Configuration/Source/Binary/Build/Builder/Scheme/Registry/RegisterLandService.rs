@@ -9,9 +9,6 @@
 //!
 //! - Does not report failure to the caller.
 
-use super::GetServiceRegistry;
-use crate::dev_log;
-
 /// Register a service with the land:// scheme
 ///
 /// This helper function makes it easy to register local services.
@@ -33,3 +30,6 @@ pub fn Fn(name:&str, port:u16) {
 
 	dev_log!("lifecycle", "[Scheme] Registered service: {} -> {}", name, port);
 }
+
+use super::GetServiceRegistry;
+use crate::dev_log;

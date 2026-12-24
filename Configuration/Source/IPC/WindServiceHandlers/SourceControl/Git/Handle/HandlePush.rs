@@ -15,13 +15,6 @@
 //! - Extra arguments are not validated; non-string array elements are dropped.
 //! - `<stderr>` is interpolated untrimmed.
 
-use serde_json::{Value, json};
-
-use crate::IPC::WindServiceHandlers::{
-	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
-	Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-};
-
 /// Pushes in `<repoPath>` with optional extra arguments and returns `true`.
 ///
 /// # Errors
@@ -56,3 +49,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(json!(true))
 }
+
+use serde_json::{Value, json};
+
+use crate::IPC::WindServiceHandlers::{
+	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
+	Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+};

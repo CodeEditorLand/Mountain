@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::SignatureMetadataOf: fn
 
-use std::collections::BTreeSet;
-use serde_json::{Value, json};
-use Common::LanguageFeature::DTO::ProviderType;
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
-use super::super::Parsing::ArgumentAt;
-use super::super::Parsing::StringsOf;
-
 /// Reads signature-help trigger and retrigger characters.
 pub(crate) fn Fn(Options:&Value) -> (Vec<Value>, Vec<Value>) {
 	let Candidate = ArgumentAt::Fn(Options, 2)
@@ -37,3 +27,13 @@ pub(crate) fn Fn(Options:&Value) -> (Vec<Value>, Vec<Value>) {
 		_ => (Vec::new(), Vec::new()),
 	}
 }
+
+use std::collections::BTreeSet;
+use serde_json::{Value, json};
+use Common::LanguageFeature::DTO::ProviderType;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};
+use super::super::Parsing::ArgumentAt;
+use super::super::Parsing::StringsOf;

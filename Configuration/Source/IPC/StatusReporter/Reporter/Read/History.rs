@@ -12,11 +12,6 @@
 //! - The caller receives a clone, not a live handle; ring size and ordering are
 //!   owned by `Reporter::Generate::Report`.
 
-use crate::IPC::StatusReporter::{
-	Report::IPCStatusReport::Struct as IPCStatusReport,
-	Reporter::Struct,
-};
-
 /// Returns a copy of the last-100 status report ring, oldest first.
 ///
 /// # Errors
@@ -28,3 +23,8 @@ pub(crate) fn Fn(Reporter:&Struct) -> Result<Vec<IPCStatusReport>, String> {
 
 	Ok(History.clone())
 }
+
+use crate::IPC::StatusReporter::{
+	Report::IPCStatusReport::Struct as IPCStatusReport,
+	Reporter::Struct,
+};

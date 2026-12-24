@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Duration since `last_connected`, or `None` if never connected.
@@ -7,3 +5,5 @@ impl Struct {
 		self.last_connected.map(|t| t.elapsed())
 	}
 }
+
+use super::*;

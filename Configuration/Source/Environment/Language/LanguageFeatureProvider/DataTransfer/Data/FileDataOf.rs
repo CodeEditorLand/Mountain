@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::FileDataOf: leaf
 
-use std::{
-	collections::BTreeMap,
-	sync::{LazyLock, Mutex},
-};
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use serde_json::Value;
-
-use super::BytesOf::Fn as BytesOf;
 /// Reads the file descriptor of one data-transfer item.
 pub(crate) fn Fn(Item:&Value) -> Option<(String, Vec<u8>)> {
 	let File = Item.get("fileData")?;
@@ -29,3 +21,12 @@ pub(crate) fn Fn(Item:&Value) -> Option<(String, Vec<u8>)> {
 
 	Some((Id, Bytes))
 }
+
+use std::{
+	collections::BTreeMap,
+	sync::{LazyLock, Mutex},
+};
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use serde_json::Value;
+
+use super::BytesOf::Fn as BytesOf;

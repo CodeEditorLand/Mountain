@@ -1,9 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Discovery::WindowsExecutableExtensions: leaf
 
-use std::path::{Path, PathBuf};
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-use crate::dev_log;
 /// Returns the executable extensions probed on Windows, lower-cased.
 pub(crate) fn Fn() -> Vec<String> {
 	let Raw = std::env::var("PATHEXT")
@@ -26,3 +22,8 @@ pub(crate) fn Fn() -> Vec<String> {
 		Extensions
 	}
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+use crate::dev_log;

@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::State::PriorityTable: leaf
 
+/// Returns the priority-state table, initialising it on first use.
+pub(crate) fn Fn() -> &'static Mutex<HashMap<String, PriorityState>> {
+	PriorityStates.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
 use std::{
 	collections::HashMap,
 	sync::{
@@ -19,7 +24,3 @@ use crate::dev_log;
 
 use super::super::Types::PriorityState::Struct as PriorityState;
 use super::PriorityStates::Const as PriorityStates;
-/// Returns the priority-state table, initialising it on first use.
-pub(crate) fn Fn() -> &'static Mutex<HashMap<String, PriorityState>> {
-	PriorityStates.get_or_init(|| Mutex::new(HashMap::new()))
-}

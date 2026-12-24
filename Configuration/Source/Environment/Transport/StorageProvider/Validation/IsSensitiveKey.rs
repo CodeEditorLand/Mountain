@@ -1,5 +1,12 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Validation::IsSensitiveKey: leaf
 
+/// Returns whether `Key` names a sensitive value that must be sealed at rest.
+pub(crate) fn Fn(Key:&str) -> bool {
+	let Lower = Key.to_ascii_lowercase();
+
+	SensitiveKeyMarkers.iter().any(|Marker| Lower.contains(Marker))
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -29,9 +36,3 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 
 use super::super::Constants::Envelope::SensitiveKeyMarkers::Const as SensitiveKeyMarkers;
-/// Returns whether `Key` names a sensitive value that must be sealed at rest.
-pub(crate) fn Fn(Key:&str) -> bool {
-	let Lower = Key.to_ascii_lowercase();
-
-	SensitiveKeyMarkers.iter().any(|Marker| Lower.contains(Marker))
-}

@@ -29,12 +29,6 @@
 //! `IfNoneMatchSatisfied`, `BuildNotModified` and `EmbeddedETag` are private
 //! helpers used only by `Fn`.
 
-use tauri::http::response::{Builder, Response};
-
-use super::MIMEFromExtension;
-use super::super::State::Response::BuildErrorResponse;
-use crate::dev_log;
-
 /// Single-pass normalization of the post-authority resource path.
 #[path = "VSCodeFileSchemeHandlerInner/NormalizePath.rs"]
 pub mod NormalizePath;
@@ -539,3 +533,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	BuildErrorResponse::Fn(404, &format!("Not Found: {}", CleanPath))
 }
+
+use tauri::http::response::{Builder, Response};
+
+use super::MIMEFromExtension;
+use super::super::State::Response::BuildErrorResponse;
+use crate::dev_log;

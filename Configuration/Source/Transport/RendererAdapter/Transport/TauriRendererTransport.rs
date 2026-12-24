@@ -10,8 +10,6 @@
 //!
 //! - Emits through `AppHandle::emit`, which is app-wide.
 
-use tauri::AppHandle;
-
 pub mod ImplRendererTransport;
 
 pub mod New;
@@ -21,3 +19,5 @@ pub struct Struct {
 	/// Handle used for dispatch and every emitted event.
 	Handle:AppHandle,
 }
+
+use tauri::AppHandle;

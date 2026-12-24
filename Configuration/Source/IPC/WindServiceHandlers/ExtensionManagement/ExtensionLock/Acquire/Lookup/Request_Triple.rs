@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire::Lookup::Request_Triple: read request triple
 //!
 
-use serde_json::Value;
-
 /// Reads `(windowId, requestId, extensionId)` from either
 /// `[requestId, extensionId]` or the proxy shape
 /// `[windowId, requestId, extensionId]`.
@@ -39,3 +37,5 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acqu
 
 	Some((WindowID, RequestID, ExtensionID))
 }
+
+use serde_json::Value;

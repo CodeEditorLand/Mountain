@@ -12,8 +12,6 @@
 //!
 //! - Carries only the guard for the primary case.
 
-use crate::Binary::Host::SingleInstance::Lock::Guard::Struct as Guard;
-
 /// Outcome of the startup single-instance claim.
 pub enum Enum {
 	/// This process is the primary; the guard releases the lockfile on drop.
@@ -26,3 +24,5 @@ pub enum Enum {
 	/// normally.
 	Bypass,
 }
+
+use crate::Binary::Host::SingleInstance::Lock::Guard::Struct as Guard;

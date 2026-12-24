@@ -1,5 +1,23 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::StorageWriteDebouncer: leaf
 
+/// Write-coalescing debouncer for storage scope.
+/// Accumulates the latest map handle and path and schedules a single
+/// disk write 100 ms after the first queued mutation in a burst. The
+/// snapshot is taken when the timer fires, not on every key update.
+pub(crate) struct Struct {
+	/// Latest map handle and path queued for the next flush.
+	pub(crate) Pending:Mutex<Option<(PathBuf, Arc<BBTreeMap<String, Value>>)>>,
+
+	/// Whether a flush task is already scheduled.
+	pub(crate) FlushScheduled:AtomicBool,
+}
+
+pub mod new;
+
+pub mod Queue;
+
+pub mod FlushNow;
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,20 +45,3 @@ use tauri::Emitter;
 use tokio::fs;
 use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Write-coalescing debouncer for storage scope.
-/// Accumulates the latest map handle and path and schedules a single
-/// disk write 100 ms after the first queued mutation in a burst. The
-/// snapshot is taken when the timer fires, not on every key update.
-pub(crate) struct Struct {
-	/// Latest map handle and path queued for the next flush.
-	pub(crate) Pending:Mutex<Option<(PathBuf, Arc<BBTreeMap<String, Value>>)>>,
-
-	/// Whether a flush task is already scheduled.
-	pub(crate) FlushScheduled:AtomicBool,
-}
-
-pub mod new;
-
-pub mod Queue;
-
-pub mod FlushNow;

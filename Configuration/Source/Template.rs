@@ -20,8 +20,6 @@
 //! Because: Mountain's parameter helpers repeat numeric and keyring-fallback
 //! extraction, which the shared lexicon does not declare.
 
-use Lexeme::L;
-
 L! {
 	local M
 
@@ -59,3 +57,5 @@ L! {
 		}
 	};
 }
+
+use Lexeme::L;

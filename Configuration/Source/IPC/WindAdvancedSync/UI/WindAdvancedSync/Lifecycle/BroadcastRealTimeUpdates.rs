@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Broadcast real-time updates
@@ -7,3 +5,5 @@ impl Struct {
 		crate::IPC::WindAdvancedSync::Operations::BroadcastRealTimeUpdates::Fn(self).await
 	}
 }
+
+use super::*;

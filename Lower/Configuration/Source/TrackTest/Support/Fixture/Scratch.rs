@@ -1,7 +1,5 @@
 //! # TrackTest::Support::Fixture::Scratch: a fresh fixture root, cleared first.
 
-use std::path::PathBuf;
-
 /// A fresh fixture root, cleared first.
 pub(crate) fn Fn(Name:&str) -> PathBuf {
 	let Root = std::env::temp_dir()
@@ -13,3 +11,5 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 
 	Root
 }
+
+use std::path::PathBuf;

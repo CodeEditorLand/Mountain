@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Synchronize documents between Wind and Mountain
@@ -7,3 +5,5 @@ impl Struct {
 		crate::IPC::WindAdvancedSync::Operations::SynchronizeDocuments::Fn(self).await
 	}
 }
+
+use super::*;

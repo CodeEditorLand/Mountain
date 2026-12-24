@@ -1,5 +1,24 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::SensitiveKeyMarkers: leaf
 
+/// Substrings that mark a storage key as sensitive. Matching is
+/// case-insensitive and intentionally conservative; non-sensitive keys keep
+/// plain JSON on disk.
+pub(crate) const Const:&[&str] = &[
+	"secret",
+	"password",
+	"passwd",
+	"token",
+	"credential",
+	"api_key",
+	"apikey",
+	"api-key",
+	"private_key",
+	"privatekey",
+	"access_key",
+	"accesskey",
+	"authorization",
+];
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,21 +46,3 @@ use tauri::Emitter;
 use tokio::fs;
 use crate::Environment::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Substrings that mark a storage key as sensitive. Matching is
-/// case-insensitive and intentionally conservative; non-sensitive keys keep
-/// plain JSON on disk.
-pub(crate) const Const:&[&str] = &[
-	"secret",
-	"password",
-	"passwd",
-	"token",
-	"credential",
-	"api_key",
-	"apikey",
-	"api-key",
-	"private_key",
-	"privatekey",
-	"access_key",
-	"accesskey",
-	"authorization",
-];

@@ -14,12 +14,6 @@
 //!   compilation in this configuration; the real sink is `WriteToFile.rs`
 //!   behind `#[cfg(feature = "DevLog")]`.
 
-use std::{
-	fs::File,
-	io::BufWriter,
-	sync::{Mutex, OnceLock},
-};
-
 
 /// Append `Line` to the session log if the sink is open; no-op without
 /// `DevLog`.
@@ -30,3 +24,9 @@ pub mod Empty;
 
 #[path = "WriteToFileStub/InitFileSink.rs"]
 pub mod InitFileSink;
+
+use std::{
+	fs::File,
+	io::BufWriter,
+	sync::{Mutex, OnceLock},
+};

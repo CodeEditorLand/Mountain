@@ -17,11 +17,6 @@
 //!   treated like an outside path and returns `null`.
 //! - Does not verify the target is a regular file before removal.
 
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-
-use crate::dev_log;
-
 /// Removes an untitled `.code-workspace` file when it lies inside the
 /// app-data `.untitled-workspaces` directory; returns `null` otherwise.
 ///
@@ -84,3 +79,8 @@ pub async fn Fn(
 		"Workspaces:DeleteUntitledWorkSpace",
 	))
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+
+use crate::dev_log;

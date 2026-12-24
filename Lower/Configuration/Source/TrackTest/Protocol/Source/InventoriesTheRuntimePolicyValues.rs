@@ -1,7 +1,5 @@
 //! # TrackTest::Protocol::Source::InventoriesTheRuntimePolicyValues: Asserts policy values are found with non-empty owners and positive lines.
 
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-
 /// Asserts policy values are found with non-empty owners and positive lines.
 #[test]
 fn Fn() {
@@ -22,3 +20,5 @@ fn Fn() {
 
 	assert!(Rows.iter().all(|Each| Each.Line > 0 && !Each.Owner.is_empty()));
 }
+
+use crate::TrackTest::Support::Model::Root::Fn as Root;

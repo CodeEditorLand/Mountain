@@ -10,12 +10,6 @@
 //!
 //! - A missing URI yields `None`; removing an absent URI is a no-op.
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;
-use crate::dev_log;
-
 /// Open documents state containing documents by URI.
 #[derive(Clone)]
 pub struct Struct {
@@ -32,3 +26,9 @@ pub mod Clear;
 pub mod Count;
 pub mod Contains;
 pub mod GetURIs;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;
+use crate::dev_log;

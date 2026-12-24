@@ -1,12 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericNotification::Dispatcher::SkyEmitHandlers: notification method table
 
-use std::collections::HashMap;
-
-use once_cell::sync::Lazy;
-
-use super::super::SkyEmit;
-use super::SkyEmitHandler;
-
 /// Maps notification method names to their Sky-emit handler functions.
 pub(super) static Const:Lazy<HashMap<&'static str, SkyEmitHandler::Type>> =
 	Lazy::new(|| {
@@ -113,3 +106,10 @@ pub(super) static Const:Lazy<HashMap<&'static str, SkyEmitHandler::Type>> =
 			("progress.end", SkyEmit::ProgressEnd::Fn as SkyEmitHandler::Type),
 		])
 	});
+
+use std::collections::HashMap;
+
+use once_cell::sync::Lazy;
+
+use super::super::SkyEmit;
+use super::SkyEmitHandler;

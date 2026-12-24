@@ -1,19 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::CommandProvider::Helpers::NativeArgument: leaf
 
-use std::{future::Future, pin::Pin, sync::Arc};
-use Common::{
-	Command::{Executor, Executor::Trait as _},
-	Error::Common as Error_Common,
-	IPC::DTO::Target,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
-use Vine::Client;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-#[Rail::when("Capability/CommandRelay")]
-use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
 /// Normalizes the value handed to a native command handler.
 ///
 /// Multi-argument callers deliver a positional array, which a handler that
@@ -28,3 +14,18 @@ pub(crate) fn Fn(Argument:Value) -> Value {
 		Other => Other,
 	}
 }
+
+use std::{future::Future, pin::Pin, sync::Arc};
+use Common::{
+	Command::{Executor, Executor::Trait as _},
+	Error::Common as Error_Common,
+	IPC::DTO::Target,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
+use Vine::Client;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+#[Rail::when("Capability/CommandRelay")]
+use crate::Command::Relay::CommandRelay::Trait as CommandRelay;

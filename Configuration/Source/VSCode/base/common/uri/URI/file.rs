@@ -34,10 +34,6 @@
 //! - Does not encode spaces, `#`, `?` or non-ASCII characters; the renderer
 //!   receives the decoded string.
 
-use serde_json::{Value, json};
-
-use crate::VSCode::base::common::uri::URI::toJSON;
-
 /// Builds a tagged `file` URI component for `Path` in URI form.
 pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
 	let Text:&str = Path.as_ref();
@@ -76,3 +72,7 @@ pub mod ToPath;
 /// Native-path-to-URL rendering.
 #[path = "file/URL.rs"]
 pub mod URL;
+
+use serde_json::{Value, json};
+
+use crate::VSCode::base::common::uri::URI::toJSON;

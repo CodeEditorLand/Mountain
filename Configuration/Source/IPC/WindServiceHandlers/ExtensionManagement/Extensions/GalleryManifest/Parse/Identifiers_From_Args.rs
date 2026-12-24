@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Parse::Identifiers_From_Args::Fn: Identifiers_From_Args
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// Every extension identifier an argument list names: bare strings, arrays,
 /// identifier envelopes or an options object carrying `ids`.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(Arguments:&[Value]) -> Vec<String> {
@@ -46,3 +42,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Out
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

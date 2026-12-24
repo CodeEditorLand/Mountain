@@ -14,15 +14,6 @@
 //! - Directory creation, default-file writes and trust-key injection run on the
 //!   blocking pool; callers must await the returned handle.
 
-use std::sync::Arc;
-
-use tauri::Manager;
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-
 /// Resolves userdata paths and spawns the blocking directory/trust setup task.
 pub fn Fn(
 	app:&tauri::App,
@@ -254,3 +245,12 @@ pub fn Fn(
 		);
 	})
 }
+
+use std::sync::Arc;
+
+use tauri::Manager;
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

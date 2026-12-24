@@ -1,7 +1,5 @@
 //! # WindowDialogs::Dialog::ShowOpenDialog::DefaultPath_Of: default path reader
 
-use serde_json::Value;
-
 /// Converts the ext-host `defaultUri`/DTO `defaultPath` into a path string.
 pub(crate) fn Fn(Options:&Value) -> Option<String> {
 	if let Some(Path) = Options.get("defaultPath").and_then(Value::as_str) {
@@ -57,3 +55,5 @@ pub(crate) fn Fn(Options:&Value) -> Option<String> {
 		Some(Scheme) => Some(format!("{}:{}", Scheme, Normalized)),
 	}
 }
+
+use serde_json::Value;

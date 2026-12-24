@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewPerformance: WebviewPerformance
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO;
-use crate::dev_log;
-
 /// Performance and activity counters for one webview panel.
 #[derive(Clone, Debug, Default)]
 pub struct Struct {
@@ -37,3 +30,10 @@ pub struct Struct {
 	/// Timestamp the current pause started, or 0 when not paused.
 	pub PauseStartedAtMs:u64,
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO;
+use crate::dev_log;

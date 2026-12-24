@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::State::CancelOnDrop: leaf
 
+/// Flips the watch signal on drop unless disarmed, so a dropped forward
+/// future still cancels the in-flight side-car request.
+pub(crate) struct Struct {
+	/// Watch sender whose `true` value cancels the forward.
+	pub(crate) Sender:watch::Sender<bool>,
+
+	/// Whether drop should send the cancel signal.
+	pub(crate) Armed:bool,
+}
+
 use std::sync::Arc;
 use Common::{
 	Error::Common as Error_Common,
@@ -14,12 +24,3 @@ use crate::{
 	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
 	dev_log,
 };
-/// Flips the watch signal on drop unless disarmed, so a dropped forward
-/// future still cancels the in-flight side-car request.
-pub(crate) struct Struct {
-	/// Watch sender whose `true` value cancels the forward.
-	pub(crate) Sender:watch::Sender<bool>,
-
-	/// Whether drop should send the cancel signal.
-	pub(crate) Armed:bool,
-}

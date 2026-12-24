@@ -1,8 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericNotification::TerminalResize::RequestFrom: legacy resize request parser
 
-use serde_json::Value;
-use Vine::Generated::ResizeTerminalRequest;
-
 /// Builds a `ResizeTerminalRequest` from legacy `terminal.resize` parameters.
 pub fn Fn(Params:&Value) -> ResizeTerminalRequest {
 	let DirectID = Params
@@ -41,3 +38,6 @@ pub fn Fn(Params:&Value) -> ResizeTerminalRequest {
 
 	ResizeTerminalRequest { terminal_id:TerminalID, cols:Cols, rows:Rows }
 }
+
+use serde_json::Value;
+use Vine::Generated::ResizeTerminalRequest;

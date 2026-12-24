@@ -16,13 +16,6 @@
 //! - The first tick of `tokio::time::interval` fires immediately.
 //! - Interval units are milliseconds (`Duration::from_millis`).
 
-use std::time::Duration;
-
-use crate::{
-	IPC::StatusReporter::Reporter::{Clone, Discover, Struct},
-	dev_log,
-};
-
 /// Spawns the periodic service-discovery loop and returns immediately.
 ///
 /// # Errors
@@ -62,3 +55,10 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::time::Duration;
+
+use crate::{
+	IPC::StatusReporter::Reporter::{Clone, Discover, Struct},
+	dev_log,
+};

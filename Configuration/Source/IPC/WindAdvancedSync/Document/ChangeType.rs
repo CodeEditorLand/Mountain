@@ -1,4 +1,25 @@
 
+
+
+/// Change type for document modifications
+#[derive(Clone, Copy, Debug)]
+pub enum Enum {
+	/// Replace existing content.
+	Update,
+
+	/// Insert new content.
+	Insert,
+
+	/// Remove content.
+	Delete,
+
+	/// Relocate content.
+	Move,
+
+	/// Any change kind outside the four above.
+	Other,
+}
+
 use std::{
 	collections::HashMap,
 	sync::{Arc, Mutex},
@@ -20,24 +41,3 @@ use crate::{
 };
 
 use crate::IPC::WindAdvancedSync::Document::ChangeType::Enum as ChangeType;
-
-
-
-/// Change type for document modifications
-#[derive(Clone, Copy, Debug)]
-pub enum Enum {
-	/// Replace existing content.
-	Update,
-
-	/// Insert new content.
-	Insert,
-
-	/// Remove content.
-	Delete,
-
-	/// Relocate content.
-	Move,
-
-	/// Any change kind outside the four above.
-	Other,
-}

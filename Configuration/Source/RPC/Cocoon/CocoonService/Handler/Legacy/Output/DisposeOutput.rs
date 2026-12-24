@@ -20,12 +20,6 @@
 //!
 //! - Does not report emission failure: the `emit` error is discarded with `let
 //!   _ =` and `Ok` is always returned.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{DisposeOutputRequest, Empty};
-
-use crate::RPC::CocoonService::Struct;
 
 /// Emits `sky://output/dispose` for the requested channel and returns `Empty`.
 ///
@@ -44,3 +38,10 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{DisposeOutputRequest, Empty};
+
+use crate::RPC::CocoonService::Struct;

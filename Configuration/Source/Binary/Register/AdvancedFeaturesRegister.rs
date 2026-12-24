@@ -13,14 +13,6 @@
 //! - `InitializeAdvancedFeatures` currently returns `Ok(())` unconditionally,
 //!   so the error branch is latent.
 
-use std::sync::Arc;
-
-use crate::{
-	IPC::AdvancedFeatures::InitializeAdvancedFeatures::InitializeAdvancedFeatures,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Initialises the IPC advanced features with the `ApplicationRunTime`.
 ///
 /// # Errors
@@ -54,3 +46,11 @@ pub fn AdvancedFeaturesRegister(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use crate::{
+	IPC::AdvancedFeatures::InitializeAdvancedFeatures::InitializeAdvancedFeatures,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

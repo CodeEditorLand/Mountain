@@ -1,7 +1,5 @@
 //! # TrackTest::Protocol::Wire::ReconcilesTheChannelTableWithTheDispatch: Asserts the declared channel count and that both dispatch differences are non-empty.
 
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-
 /// Asserts the declared channel count and that both dispatch differences are
 /// non-empty.
 #[test]
@@ -27,3 +25,5 @@ fn Fn() {
 
 	assert!(Undispatched.len() > 0);
 }
+
+use crate::TrackTest::Support::Model::Root::Fn as Root;

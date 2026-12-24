@@ -14,17 +14,6 @@
 //!
 //! - Runs on `tauri::async_runtime::spawn`; frames are handled sequentially.
 
-use tonic::Request;
-use Vine::Generated::{
-	GenericResponse,
-	RpcError as RPCError,
-	mountain_service_server::MountainService as _,
-};
-
-use super::MountainVinegRPCService::Struct as MountainVinegRPCService;
-
-use crate::dev_log;
-
 /// Detached read pump for the Cocoon→Mountain bidirectional `Envelope`
 /// stream (`open_channel_from_cocoon`). Mirrors
 /// `RPC::CocoonService::SpawnChannelReadPump` for the `MountainService`
@@ -43,9 +32,6 @@ pub async fn Fn(
 
 	OutTx:tokio::sync::mpsc::Sender<Vine::Generated::Envelope>,
 ) {
-	use futures_util::StreamExt;
-	use Vine::Generated::{Envelope, envelope::Payload};
-
 	tauri::async_runtime::spawn(async move {
 		while let Some(FrameResult) = Inbound.next().await {
 			let Frame = M!(Take_Ok(FrameResult, F, Status, {
@@ -132,4 +118,18 @@ pub async fn Fn(
 			ChannelID
 		);
 	});
+
+	use futures_util::StreamExt;
+	use Vine::Generated::{Envelope, envelope::Payload};
 }
+
+use tonic::Request;
+use Vine::Generated::{
+	GenericResponse,
+	RpcError as RPCError,
+	mountain_service_server::MountainService as _,
+};
+
+use super::MountainVinegRPCService::Struct as MountainVinegRPCService;
+
+use crate::dev_log;

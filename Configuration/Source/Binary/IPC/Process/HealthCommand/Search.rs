@@ -14,12 +14,6 @@
 //! - Does not inspect the search index or query service health beyond folder
 //!   existence.
 
-use std::sync::Arc;
-
-use tauri::Manager;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Reports search-service readiness from the runtime state and open workspace
 /// folders.
 ///
@@ -56,3 +50,9 @@ pub async fn cocoon_search_service_health(
 		None => Ok(false),
 	}
 }
+
+use std::sync::Arc;
+
+use tauri::Manager;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

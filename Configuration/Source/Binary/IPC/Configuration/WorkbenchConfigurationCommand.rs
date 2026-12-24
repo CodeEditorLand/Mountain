@@ -15,17 +15,6 @@
 //! - Does not retry or fall back to a partial configuration on failure.
 //! - `External contract:` the `#[tauri::command]` name is the wire name.
 
-use std::sync::Arc;
-
-use tauri::{AppHandle, State};
-use serde_json::Value;
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	ProcessManagement::InitializationData,
-	dev_log,
-};
-
 /// Provides the initial workbench configuration to the Sky frontend.
 ///
 /// Called by the frontend during initialisation to receive the sandbox
@@ -62,3 +51,14 @@ pub async fn MountainGetWorkbenchConfiguration(
 		Error.to_string()
 	})?)
 }
+
+use std::sync::Arc;
+
+use tauri::{AppHandle, State};
+use serde_json::Value;
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ProcessManagement::InitializationData,
+	dev_log,
+};

@@ -1,31 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Routing::Channels::Const: Channels
 //!
 
-use std::sync::Arc;
-
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::{
-		DTO::{Position, ProviderType},
-		Registry::Trait as _,
-	},
-};
-
-use serde::Serialize;
-
-use serde_json::{Value, json};
-
-use url::Url;
-
-use crate::{
-	Environment::Language::LanguageFeatureProvider::{
-		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
-		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Channels this bridge owns.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) const Const:&[&str] = &[
 	"language:provideHover",
@@ -100,3 +75,28 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) c
 	"language:handleInlineCompletionSetProviderOption",
 	"language:getRegistrationMetadata",
 ];
+
+use std::sync::Arc;
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::{
+		DTO::{Position, ProviderType},
+		Registry::Trait as _,
+	},
+};
+
+use serde::Serialize;
+
+use serde_json::{Value, json};
+
+use url::Url;
+
+use crate::{
+	Environment::Language::LanguageFeatureProvider::{
+		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
+		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

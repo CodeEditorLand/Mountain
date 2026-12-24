@@ -1,10 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Types::ExtensionCollection: leaf
 
-use std::{collections::HashMap, sync::OnceLock};
-use bbtree::BBTreeMap;
-use serde_json::{Value, json};
-
-use super::Mutator::Struct as Mutator;
 /// All environment variable mutations registered by a single extension.
 ///
 /// Each extension gets one `ExtensionCollection` holding its mutations along
@@ -20,3 +15,9 @@ pub struct Struct {
 	/// Per-variable mutations registered by this extension.
 	pub Mutators:HashMap<String, Mutator>,
 }
+
+use std::{collections::HashMap, sync::OnceLock};
+use bbtree::BBTreeMap;
+use serde_json::{Value, json};
+
+use super::Mutator::Struct as Mutator;

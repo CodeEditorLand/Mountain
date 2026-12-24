@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::ExtractFolderName: ExtractFolderName
 
-use serde::Deserialize;
-use serde::Serialize;
-use url::Url;
-use Common::Utility::URLSerializationHelper;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct;
-
 impl Struct {
 	/// Extracts the folder name from a URI.
 	pub(crate) fn ExtractFolderName(URI:&Url) -> String {
@@ -15,3 +9,9 @@ impl Struct {
 			.unwrap_or_else(|| "Untitled".to_string())
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use url::Url;
+use Common::Utility::URLSerializationHelper;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct;

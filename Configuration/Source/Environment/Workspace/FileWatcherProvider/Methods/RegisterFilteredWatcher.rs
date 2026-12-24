@@ -1,30 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Methods::RegisterFilteredWatcher: leaf
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-};
-use async_trait::async_trait;
-use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-use serde_json::json;
-use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-
-use super::super::State::Filters::WatchFilter::Struct as WatchFilter;
-use super::super::State::Watchers::WatcherState::Struct as WatcherState;
-use super::super::State::Filters::RemoveFilter::Fn as RemoveFilter;
-use super::super::State::Watchers::WatcherHandleKnown::Fn as WatcherHandleKnown;
 impl MountainEnvironment {
 /// Registers a watcher and records its per-handle ignore flags before the
 	/// first event can be delivered.
@@ -72,3 +47,29 @@ impl MountainEnvironment {
 		RegistrationResult
 	}
 }
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::Watcher::Trait as _,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+};
+use async_trait::async_trait;
+use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+use serde_json::json;
+use tokio::sync::mpsc as TokioMPSC;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;
+
+use super::super::State::Filters::WatchFilter::Struct as WatchFilter;
+use super::super::State::Watchers::WatcherState::Struct as WatcherState;
+use super::super::State::Filters::RemoveFilter::Fn as RemoveFilter;
+use super::super::State::Watchers::WatcherHandleKnown::Fn as WatcherHandleKnown;

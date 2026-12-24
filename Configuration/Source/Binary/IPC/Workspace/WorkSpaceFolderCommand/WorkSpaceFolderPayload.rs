@@ -10,8 +10,6 @@
 //! - Carries data only; conversion from `WorkSpaceFolderStateDTO` lives in
 //!   `ImplFrom`.
 
-use serde::{Deserialize, Serialize};
-
 pub mod ImplFrom;
 
 /// JSON-serialisable record returned to Sky for every folder in the set.
@@ -27,3 +25,5 @@ pub struct Struct {
 	/// Zero-based position of the folder in the open set.
 	pub Index:usize,
 }
+
+use serde::{Deserialize, Serialize};

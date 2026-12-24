@@ -1,9 +1,5 @@
 //! # Protocol::Source::Feature::Read::Declared: the features the manifest declares.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use super::super::Contract::Manifest::Const as MANIFEST;
-
 /// The features the manifest declares.
 pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Path = Root.join(MANIFEST);
@@ -48,3 +44,7 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 		false => Ok(Names),
 	}
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use super::super::Contract::Manifest::Const as MANIFEST;

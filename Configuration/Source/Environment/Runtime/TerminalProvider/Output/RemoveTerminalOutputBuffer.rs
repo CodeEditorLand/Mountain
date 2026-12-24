@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::RemoveTerminalOutputBuffer: leaf
 
+/// Drops the replay buffer for `TerminalID`.
+pub(crate) fn Fn(TerminalID:u64) {
+	TerminalOutputBuffer().remove(&TerminalID);
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,7 +40,3 @@ use crate::{
 };
 
 use super::TerminalOutputBuffer::Fn as TerminalOutputBuffer;
-/// Drops the replay buffer for `TerminalID`.
-pub(crate) fn Fn(TerminalID:u64) {
-	TerminalOutputBuffer().remove(&TerminalID);
-}

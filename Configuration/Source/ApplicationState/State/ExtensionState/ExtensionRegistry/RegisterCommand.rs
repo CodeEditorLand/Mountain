@@ -1,17 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::RegisterCommand: RegisterCommand
 
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU32;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use tauri::Wry;
-use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
-use crate::dev_log;
-use crate::ApplicationState::State::ExtensionState::ExtensionRegistry::Struct;
-
 impl Struct {
 	/// Registers a command.
 	pub fn RegisterCommand(&self, name:String, handler:CommandHandler<Wry>) {
@@ -26,3 +14,15 @@ impl Struct {
 		);
 	}
 }
+
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::AtomicU32;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use tauri::Wry;
+use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+use crate::dev_log;
+use crate::ApplicationState::State::ExtensionState::ExtensionRegistry::Struct;

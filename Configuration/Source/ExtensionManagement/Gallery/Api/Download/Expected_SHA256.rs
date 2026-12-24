@@ -1,19 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Api::Download::Expected_SHA256: Expected_SHA256
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Api::Download::Is_SHA256_Hex;
-
 /// Extracts a published SHA-256 digest for the selected VSIX from the registry
 /// metadata: top-level `sha256`/`checksum`/`hash`, `files.*`, or
 /// `properties.*` (string or `{ sha256, value }` object). Non-digest values
@@ -57,3 +43,17 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Meta:&Value) -> Option<String>
 
 	None
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Api::Download::Is_SHA256_Hex;

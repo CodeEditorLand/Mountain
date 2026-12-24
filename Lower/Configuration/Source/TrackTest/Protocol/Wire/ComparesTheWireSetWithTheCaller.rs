@@ -1,9 +1,5 @@
 //! # TrackTest::Protocol::Wire::ComparesTheWireSetWithTheCaller: Asserts the wire-set difference equals the caller comparison, or skips when the caller contract is absent.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-use bbtree::unsync::BBTreeSet;
-
 /// Asserts the wire-set difference equals the caller comparison, or skips when
 /// the caller contract is absent.
 #[test]
@@ -31,3 +27,7 @@ fn Fn() {
 		Ours.symmetric_difference(&Declared).count()
 	});
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;
+use crate::TrackTest::Support::Model::Root::Fn as Root;
+use bbtree::unsync::BBTreeSet;

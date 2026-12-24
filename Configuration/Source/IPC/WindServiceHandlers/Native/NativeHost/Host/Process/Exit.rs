@@ -19,11 +19,6 @@
 //!   is not reached in a live process.
 //! - Always `Ok`, never `Err`.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
-use crate::dev_log;
-
 /// Exits through the modelled shutdown funnel with the argument-0 exit code.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
@@ -44,3 +39,8 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:Exit"))
 }
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+use crate::dev_log;

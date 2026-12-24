@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::DebugProvider::StartDebugging::ResolveNamedConfiguration: fn
 
-use std::sync::Arc;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
-};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-use super::StripJsonc;
-
 /// Resolves a configuration given by name against cached provider
 /// configurations and `<folder>/.vscode/launch.json`.
 pub(crate) fn Fn(
@@ -100,3 +87,16 @@ pub(crate) fn Fn(
 
 	Configuration
 }
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+use super::StripJsonc;

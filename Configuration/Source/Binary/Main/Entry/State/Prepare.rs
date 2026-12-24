@@ -12,25 +12,6 @@
 //!
 //! - Does not resolve the log level, build the Tauri app or run the event loop.
 
-use std::sync::Arc;
-
-use Echo::Scheduler::{
-	Builder::Struct as SchedulerBuilder,
-	Struct as Scheduler,
-};
-
-use crate::{
-	ApplicationState::State::ApplicationState::{
-		SharedApplicationState::Type as SharedApplicationState,
-		Struct as ApplicationState,
-	},
-	Binary::Initialize::PortSelector::{
-		BuildURL::Fn as BuildPortURL,
-		Select::Fn as SelectPort,
-	},
-	dev_log,
-};
-
 /// Builds state and workspace, scheduler, port and localhost URL.
 pub async fn Fn(
 	InitialFolders:Vec<std::path::PathBuf>,
@@ -81,8 +62,6 @@ pub async fn Fn(
 				"[Boot] [Workspace] No initial folders resolved - editor will open in \"no folder\" mode."
 			);
 		} else {
-			use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-
 			let mut Folders:Vec<WorkSpaceFolderStateDTO> = Vec::new();
 
 			for (Index, Path) in InitialFolderPaths.iter().enumerate() {
@@ -114,6 +93,8 @@ pub async fn Fn(
 					},
 				}
 			}
+
+			use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
 
 			if !Folders.is_empty() {
 				// Seed state directly; Cocoon is not yet spawned at this
@@ -170,3 +151,22 @@ pub async fn Fn(
 		Route,
 	})
 }
+
+use std::sync::Arc;
+
+use Echo::Scheduler::{
+	Builder::Struct as SchedulerBuilder,
+	Struct as Scheduler,
+};
+
+use crate::{
+	ApplicationState::State::ApplicationState::{
+		SharedApplicationState::Type as SharedApplicationState,
+		Struct as ApplicationState,
+	},
+	Binary::Initialize::PortSelector::{
+		BuildURL::Fn as BuildPortURL,
+		Select::Fn as SelectPort,
+	},
+	dev_log,
+};

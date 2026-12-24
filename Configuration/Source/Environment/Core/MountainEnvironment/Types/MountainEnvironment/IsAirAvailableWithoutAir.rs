@@ -1,5 +1,11 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::IsAirAvailableWithoutAir: leaf
 
+impl MountainEnvironment {
+/// Returns `false` unconditionally when Air integration is disabled.
+	#[cfg(not(feature = "AirIntegration"))]
+	pub async fn IsAirAvailable(&self) -> bool { false }
+}
+
 use std::sync::Arc;
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
@@ -78,9 +84,3 @@ use crate::{
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
 use super::Struct as MountainEnvironment;
-
-impl MountainEnvironment {
-/// Returns `false` unconditionally when Air integration is disabled.
-	#[cfg(not(feature = "AirIntegration"))]
-	pub async fn IsAirAvailable(&self) -> bool { false }
-}

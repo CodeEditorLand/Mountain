@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardPNG::Fn::Fn: PNG encoder
 //!
 
-use std::io::Write;
-
-use super::Chunk::Fn as Chunk;
-
 /// Encode `Width x Height` RGBA8 pixels as PNG bytes.
 pub fn Fn(Width:usize, Height:usize, Rgba:&[u8]) -> Vec<u8> {
 	if Width == 0 || Height == 0 {
@@ -71,3 +67,7 @@ pub fn Fn(Width:usize, Height:usize, Rgba:&[u8]) -> Vec<u8> {
 
 	Out
 }
+
+use std::io::Write;
+
+use super::Chunk::Fn as Chunk;

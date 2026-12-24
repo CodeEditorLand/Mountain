@@ -13,13 +13,6 @@
 //! - `HealthCheck` probes plain HTTP `127.0.0.1:<port>` only.
 //! - `RegisterWithOptions` overwrites an existing name without error.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-
-use super::LocalService::Struct as LocalService;
-use crate::Binary::Build::Support::CertificateManager::CertificateManager::Struct as CertificateManager;
-
 /// Create an empty HTTP-only registry.
 pub mod new;
 
@@ -70,3 +63,10 @@ pub struct Struct {
 	/// Optional certificate manager for HTTPS support
 	cert_manager:Option<Arc<std::sync::Mutex<CertificateManager>>>,
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+
+use super::LocalService::Struct as LocalService;
+use crate::Binary::Build::Support::CertificateManager::CertificateManager::Struct as CertificateManager;

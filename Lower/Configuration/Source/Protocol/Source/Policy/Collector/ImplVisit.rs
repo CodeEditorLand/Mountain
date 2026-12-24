@@ -1,14 +1,7 @@
 //! # Protocol::Source::Policy::Collector::ImplVisit: the syn visitor for policy calls.
 
-use quote::ToTokens;
-use super::Struct::Struct as Collector;
-use super::super::Struct::Struct;
-use super::super::Call::Const as CALL;
-
 impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
-		use syn::spanned::Spanned;
-
 		// `Duration::from_millis(500)` is a path call, not a method call; the
 		// first version of this reader missed every timeout because of it.
 		let Name = match Node.func.as_ref() {
@@ -60,6 +53,8 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 		}
 
 		syn::visit::visit_expr_call(self, Node);
+
+		use syn::spanned::Spanned;
 	}
 
 	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
@@ -72,8 +67,6 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 	}
 
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
-		use syn::spanned::Spanned;
-
 		let Name = Node.method.to_string();
 
 		match CALL.contains(&Name.as_str()) {
@@ -112,5 +105,12 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 		}
 
 		syn::visit::visit_expr_method_call(self, Node);
+
+		use syn::spanned::Spanned;
 	}
 }
+
+use quote::ToTokens;
+use super::Struct::Struct as Collector;
+use super::super::Struct::Struct;
+use super::super::Call::Const as CALL;

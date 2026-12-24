@@ -13,14 +13,6 @@
 //!
 //! - Does not check that the path is executable or is a Node binary.
 
-use crate::{
-	ProcessManagement::NodeResolver::{
-		Contract::{NodeSource, ResolvedNode},
-		Support::ExpandHome,
-	},
-	dev_log,
-};
-
 /// Returns the `Pick` override path when it exists.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
 	let Raw = std::env::var("Pick").ok()?;
@@ -42,3 +34,11 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 		None
 	}
 }
+
+use crate::{
+	ProcessManagement::NodeResolver::{
+		Contract::{NodeSource, ResolvedNode},
+		Support::ExpandHome,
+	},
+	dev_log,
+};

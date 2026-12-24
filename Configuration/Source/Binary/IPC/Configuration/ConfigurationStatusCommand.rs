@@ -11,9 +11,6 @@
 //!
 //! - Does not compute or cache status locally; delegates to the bridge.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
 /// Returns the current configuration status, including validation state and
 /// pending changes.
 ///
@@ -29,3 +26,6 @@ pub async fn MountainGetConfigurationStatus(
 	)
 	.await
 }
+
+use serde_json::Value;
+use tauri::AppHandle;

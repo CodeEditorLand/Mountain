@@ -11,24 +11,6 @@
 //! - Returns an error when no attached stream is eligible for `Channel` or when
 //!   none of the eligible streams accepts the frame.
 
-use std::{
-	collections::HashMap,
-	sync::Arc,
-};
-
-use parking_lot::RwLock;
-use serde_json::Value;
-use Vine::Generated::{
-	Envelope,
-	GenericNotification,
-	envelope::Payload as EnvelopePayload,
-};
-
-use super::super::{
-	Contract::RendererConnection,
-	Protocol::FilterMatches,
-};
-
 /// Fans one Mountain emit to every attached renderer stream as an `Envelope`
 /// `Notification` frame.
 ///
@@ -105,3 +87,21 @@ pub(in super::super) fn Fn(
 
 	Ok(())
 }
+
+use std::{
+	collections::HashMap,
+	sync::Arc,
+};
+
+use parking_lot::RwLock;
+use serde_json::Value;
+use Vine::Generated::{
+	Envelope,
+	GenericNotification,
+	envelope::Payload as EnvelopePayload,
+};
+
+use super::super::{
+	Contract::RendererConnection,
+	Protocol::FilterMatches,
+};

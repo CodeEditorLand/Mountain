@@ -16,23 +16,6 @@
 //! - Dispatch matches the exact wire string; there is no prefix or alias
 //!   matching.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::{
-		Workspace::Lifecycle::LifecycleAdvancePhase::Fn as LifecycleAdvancePhase,
-		Editor::UI::Lifecycle::{
-			LifecycleGetPhase::Fn as LifecycleGetPhase,
-			LifecycleRequestShutdown::Fn as LifecycleRequestShutdown,
-			LifecycleWhenPhase::Fn as LifecycleWhenPhase,
-		},
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes lifecycle commands, returning `Some(result)` for handled commands
 /// and `None` otherwise.
 ///
@@ -82,3 +65,20 @@ pub(crate) async fn route(
 		Fallback: None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::{
+		Workspace::Lifecycle::LifecycleAdvancePhase::Fn as LifecycleAdvancePhase,
+		Editor::UI::Lifecycle::{
+			LifecycleGetPhase::Fn as LifecycleGetPhase,
+			LifecycleRequestShutdown::Fn as LifecycleRequestShutdown,
+			LifecycleWhenPhase::Fn as LifecycleWhenPhase,
+		},
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

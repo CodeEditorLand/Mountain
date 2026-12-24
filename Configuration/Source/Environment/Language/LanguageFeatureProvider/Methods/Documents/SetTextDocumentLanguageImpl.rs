@@ -1,29 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::SetTextDocumentLanguageImpl: leaf
 
-use Common::{
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	LanguageFeature::{
-		DTO::{
-			CompletionContext,
-			CompletionList,
-			HoverResult,
-			LanguageStatusItem,
-			Location,
-			Position,
-			ProviderType,
-			SyntaxHighlighting,
-			TextEdit,
-		},
-		Registry,
-		Registry::Trait as _,
-	},
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 impl MountainEnvironment {
 /// Changes the language identifier of the open document at
 	/// `DocumentURI`, emits `sky://languages/setDocumentLanguage`, notifies
@@ -79,3 +55,28 @@ impl MountainEnvironment {
 		}
 	}
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	LanguageFeature::{
+		DTO::{
+			CompletionContext,
+			CompletionList,
+			HoverResult,
+			LanguageStatusItem,
+			Location,
+			Position,
+			ProviderType,
+			SyntaxHighlighting,
+			TextEdit,
+		},
+		Registry,
+		Registry::Trait as _,
+	},
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

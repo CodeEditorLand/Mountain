@@ -22,8 +22,6 @@
 //! - Does not guarantee the OS has reaped the child if the 2 s wait expires.
 //! - Does not clear the mirrored `CocoonPID`.
 
-use crate::dev_log;
-
 /// Force-terminates the stored Cocoon child and marks it not running.
 pub(crate) async fn Fn() {
 	// The extension host that owned every registered file-system provider is
@@ -97,3 +95,5 @@ pub(crate) async fn Fn() {
 
 	State.IsRunning = false;
 }
+
+use crate::dev_log;

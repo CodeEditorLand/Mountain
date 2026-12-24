@@ -1,8 +1,5 @@
 //! # LibraryMountain::Route::Branch::Predicate::Uses_Channel_Server: channel-server predicate
 
-use crate::Route::Dimension::{Transport, Workbench};
-use crate::Route::Record::Struct;
-
 /// Whether the route serves the vanilla `IMainProcessService`/`ChannelClient`
 /// over Tauri IPC (`Transport` is `TauriChannel` or `TauriIPC` and the
 /// workbench is not the legacy `Sky` bridge, which keeps
@@ -14,3 +11,6 @@ pub fn Fn(Route:&Struct) -> bool {
 		Transport::Enum::Enum::TauriChannel | Transport::Enum::Enum::TauriIPC
 	) && Route.Workbench != Workbench::Enum::Enum::Sky
 }
+
+use crate::Route::Dimension::{Transport, Workbench};
+use crate::Route::Record::Struct;

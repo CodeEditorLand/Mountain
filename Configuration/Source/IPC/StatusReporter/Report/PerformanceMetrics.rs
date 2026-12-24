@@ -14,8 +14,6 @@
 //! - `Reporter::Update::Performance` owns every value; memory and CPU are
 //!   process-wide samples.
 
-use serde::{Deserialize, Serialize};
-
 /// Cached sliding-window IPC performance snapshot.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -44,3 +42,5 @@ pub struct Struct {
 	/// Unix epoch timestamp in milliseconds of the last update.
 	pub last_update:u64,
 }
+
+use serde::{Deserialize, Serialize};

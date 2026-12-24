@@ -1,9 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Serializer::SerializerFor: serializer resolver
 
-use serde_json::Value;
-
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::NotebookState::Struct as NotebookState;
-
 /// Resolves the registered serializer handle for `ViewType`/`URI`.
 pub(in super::super) fn Fn(
 	State:&NotebookState,
@@ -60,3 +56,7 @@ pub(in super::super) fn Fn(
 
 	if ViewType.is_empty() { Fallback } else { None }
 }
+
+use serde_json::Value;
+
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::NotebookState::Struct as NotebookState;

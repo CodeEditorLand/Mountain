@@ -33,26 +33,6 @@
 //! - Provider registrations record the default `cocoon-main` sidecar because
 //!   the Track effect receives no sidecar identifier.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
-use Common::{
-	Environment::Requires::Trait as _,
-	Search,
-	Search::Trait as _,
-	Workspace,
-	Workspace::Provider::Trait as _,
-};
-
-use crate::{
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::Value::ValAt::Fn as ValAt,
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-	dev_log,
-};
-
 /// Builds the search effect for `MethodName`, or returns `None` for a method
 /// this module does not handle.
 ///
@@ -262,3 +242,23 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{Emitter, Runtime};
+use Common::{
+	Environment::Requires::Trait as _,
+	Search,
+	Search::Trait as _,
+	Workspace,
+	Workspace::Provider::Trait as _,
+};
+
+use crate::{
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::Value::ValAt::Fn as ValAt,
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+	dev_log,
+};

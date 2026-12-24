@@ -1,9 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCModelContentChangeDTO::New: New
 
-use serde::Deserialize;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
-use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct;
-
 impl Struct {
 	/// Creates a new `Struct`; `Text` may be empty for a
 	/// deletion.
@@ -16,3 +12,7 @@ impl Struct {
 		Ok(Self { Range, Text })
 	}
 }
+
+use serde::Deserialize;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
+use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct;

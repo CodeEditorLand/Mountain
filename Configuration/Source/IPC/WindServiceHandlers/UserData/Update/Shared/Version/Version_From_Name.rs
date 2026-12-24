@@ -1,15 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Version::Version_From_Name::Fn: Version_From_Name
 //!
 
-use std::{
-	cmp::Ordering,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
-use sha2::Digest;
-
 /// The first dotted numeric run in `Name` (at least two segments), if any.
 ///
 /// This is the installer-version heuristic shared by `GetInitialState` and
@@ -53,3 +44,12 @@ pub fn Fn(Name:&str) -> Option<String> {
 
 	None
 }
+
+use std::{
+	cmp::Ordering,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;
+
+use sha2::Digest;

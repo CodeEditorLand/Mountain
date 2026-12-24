@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::ChatModels::NotifyModelAccessChanged: model access-list notification
 
-use serde_json::{Value, json};
-
 /// Notifies the ext host of model access-list entries.
 pub(in super::super::super) async fn Fn(Entries:Vec<Value>) {
 	if Entries.is_empty() {
@@ -15,3 +13,5 @@ pub(in super::super::super) async fn Fn(Entries:Vec<Value>) {
 	)
 	.await;
 }
+
+use serde_json::{Value, json};

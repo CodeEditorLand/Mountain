@@ -15,17 +15,6 @@
 //!   leaves `files_to_diff`, `files_to_open_or_create`, `files_to_wait`,
 //!   `workspace` and `policies_data` as `None` and `loggers` empty.
 
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::WindServiceAdapters::Types::{
-	FileToDiff,
-	FileToOpenOrCreate,
-	FilesToWait,
-	Logger,
-	OSInfo,
-	Profiles,
-};
-
 /// Wind desktop configuration payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -95,3 +84,14 @@ pub struct Struct {
 	/// OS identifier slice.
 	pub os:OSInfo::Struct,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::WindServiceAdapters::Types::{
+	FileToDiff,
+	FileToOpenOrCreate,
+	FilesToWait,
+	Logger,
+	OSInfo,
+	Profiles,
+};

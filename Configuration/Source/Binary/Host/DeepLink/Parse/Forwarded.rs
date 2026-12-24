@@ -10,9 +10,6 @@
 //!
 //! - Lossy string args; no program name expected.
 
-use super::Classify;
-use super::Target::Enum as Target;
-
 /// Parses argv forwarded by a second instance into targets.
 pub fn Fn(Args:&[String]) -> Vec<Target> {
 	let mut Targets:Vec<Target> = Vec::new();
@@ -68,3 +65,6 @@ pub fn Fn(Args:&[String]) -> Vec<Target> {
 
 	Targets
 }
+
+use super::Classify;
+use super::Target::Enum as Target;

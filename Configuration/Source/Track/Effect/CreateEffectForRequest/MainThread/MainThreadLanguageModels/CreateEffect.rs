@@ -1,19 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::CreateEffect: language-model effect constructor
 
-use Common::LanguageModel::Trait as _;
-use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
-
-use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::{
-	HandleValue::Fn as HandleValue,
-	KeyAt::Fn as KeyAt,
-	KeyText::Fn as KeyText,
-	NowMillis::Fn as NowMillis,
-	ReverseRequest::Fn as ReverseRequest,
-	ValueAt::Fn as ValueAt,
-};
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
-
 /// Builds the language-model effect for `MethodName`, or `None` when not
 /// matched.
 pub fn Fn<R:Runtime>(
@@ -1609,3 +1595,17 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use Common::LanguageModel::Trait as _;
+use serde_json::{Value, json};
+use tauri::{Emitter, Runtime};
+
+use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::{
+	HandleValue::Fn as HandleValue,
+	KeyAt::Fn as KeyAt,
+	KeyText::Fn as KeyText,
+	NowMillis::Fn as NowMillis,
+	ReverseRequest::Fn as ReverseRequest,
+	ValueAt::Fn as ValueAt,
+};
+use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;

@@ -1,13 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Model::Document::ModelUpdateContent::Fn::Fn: replace an open model's content
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use super::ContentReplacedEventData::Fn as ContentReplacedEventData;
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Replaces an open model's content and returns its updated snapshot.
 ///
 /// # Errors
@@ -92,3 +85,10 @@ pub async fn Fn(
 		"version": NewVersion,
 	}))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use super::ContentReplacedEventData::Fn as ContentReplacedEventData;
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

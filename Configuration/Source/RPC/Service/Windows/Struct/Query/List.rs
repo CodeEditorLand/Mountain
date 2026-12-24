@@ -1,8 +1,5 @@
 //! # LibraryMountain::RPC::Service::Windows::Struct::List: list registered windows
 
-use super::super::super::WindowRecord;
-use super::super::Struct;
-
 impl Struct {
 	/// Returns every registered window in label order.
 	pub fn List(&self) -> Vec<WindowRecord::Struct> {
@@ -14,3 +11,6 @@ impl Struct {
 		Guard.values().cloned().collect()
 	}
 }
+
+use super::super::super::WindowRecord;
+use super::super::Struct;

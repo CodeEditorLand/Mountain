@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Asset::Asset_Request::Fn: Asset_Request
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// The identifier, version and asset path of a `getAsset`/`getAssetUri`
 /// request. Object form: `{ id | identifier | publisher+name, version?, path |
 /// assetPath | file }`; positional form: `[identifier, path]` (latest) or
@@ -56,3 +52,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Ok((Identifier, Version, Path))
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

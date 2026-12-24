@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::WillFileOperationTransportGraceMilliseconds: leaf
 
+/// Extra transport budget on top of the participant timeout for the
+/// `$onWillRunFileOperation` round trip.
+pub(crate) const Const:u64 = 5_000;
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -36,6 +40,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Extra transport budget on top of the participant timeout for the
-/// `$onWillRunFileOperation` round trip.
-pub(crate) const Const:u64 = 5_000;

@@ -9,8 +9,6 @@
 //!
 //! - Rejects values outside the `u32` range or not parseable as a handle.
 
-use serde_json::Value;
-
 /// Reads an extHost task-provider handle from a number, numeric string or
 /// `{ handle }` wrapper.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(Value:&Value) -> Option<u32> {
@@ -30,3 +28,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 		_ => None,
 	}
 }
+
+use serde_json::Value;

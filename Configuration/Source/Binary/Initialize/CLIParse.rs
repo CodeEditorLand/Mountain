@@ -22,8 +22,6 @@
 //! Schema index: this file holds the `Fn` entry point and declares its helper
 //! children.
 
-use std::path::{Path, PathBuf};
-
 /// Read the top recently-opened workspace entry.
 pub mod ResolveRecentlyOpenedTopFolder;
 
@@ -142,3 +140,5 @@ pub fn Fn(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
 		})
 		.collect()
 }
+
+use std::path::{Path, PathBuf};

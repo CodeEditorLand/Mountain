@@ -14,8 +14,6 @@
 //! - Timestamps are milliseconds since the Unix epoch, `0` when unavailable.
 //! - A timestamp before the epoch also reads as `0`.
 
-use serde_json::{Value, json};
-
 /// Encodes filesystem metadata as VS Code's `IStat` JSON shape.
 pub fn Fn(Metadata:&std::fs::Metadata) -> Value {
 	let FileType = if Metadata.is_symlink() {
@@ -47,3 +45,5 @@ pub fn Fn(Metadata:&std::fs::Metadata) -> Value {
 		"type": FileType
 	})
 }
+
+use serde_json::{Value, json};

@@ -12,10 +12,6 @@
 //! - Does not validate that `value` matches the setting's expected type.
 //! - Holds no behaviour: it is a plain data struct.
 
-use serde::{Deserialize, Serialize};
-
-use crate::RPC::Configuration::ConfigurationScope;
-
 /// Configuration update: carries a key, value, and scope for a single
 /// configuration change.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -29,3 +25,7 @@ pub struct Struct {
 	/// Scope the change applies to.
 	pub scope:ConfigurationScope::Enum,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::RPC::Configuration::ConfigurationScope;

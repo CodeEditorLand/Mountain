@@ -1,17 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Version::Candidate::Version_Assets: Version_Assets
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
 /// The signature URL and core-translation `(locale, url)` assets of one raw
 /// registry row's `files` map (or top-level `signature`).
 pub(in crate::ExtensionManagement::Gallery) fn Fn(Row:&Value) -> (String, Vec<(String, String)>) {
@@ -67,3 +55,15 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Row:&Value) -> (String, Vec<(S
 
 	(Signature, Translations)
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};

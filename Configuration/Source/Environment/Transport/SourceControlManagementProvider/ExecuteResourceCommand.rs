@@ -1,32 +1,5 @@
 //! # LibraryMountain::Environment::Transport::SourceControlManagementProvider::ExecuteResourceCommand: fn
 
-use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-	SourceControlManagement,
-	SourceControlManagement::{
-		DTO::{
-			Create,
-			Group,
-			GroupUpdate,
-			InputBox,
-			Provider,
-			QuickDiff,
-			Resource,
-			Update,
-		},
-		Provider::Trait as _,
-	},
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-
 /// Dispatches a workbench resource-command execution to the extension host and
 /// returns the command's result.
 ///
@@ -62,3 +35,30 @@ pub(crate) async fn Fn(
 
 	Ok(Reply)
 }
+
+use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+	SourceControlManagement,
+	SourceControlManagement::{
+		DTO::{
+			Create,
+			Group,
+			GroupUpdate,
+			InputBox,
+			Provider,
+			QuickDiff,
+			Resource,
+			Update,
+		},
+		Provider::Trait as _,
+	},
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;

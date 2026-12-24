@@ -1,7 +1,3 @@
-use super::*;
-
-use crate::IPC::ConfigurationBridge::ConfigurationStatus::Struct as ConfigurationStatus;
-
 impl Struct {
 
 	/// Get configuration status
@@ -36,3 +32,7 @@ impl Struct {
 		})
 	}
 }
+
+use super::*;
+
+use crate::IPC::ConfigurationBridge::ConfigurationStatus::Struct as ConfigurationStatus;

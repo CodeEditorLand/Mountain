@@ -19,11 +19,6 @@
 //! - Does not flush the queue on reconnect; `ProcessMessageQueue` owns that.
 //! - A clock before the Unix epoch stamps `timestamp` as `0`.
 
-use std::sync::atomic::Ordering;
-
-use super::super::Server::{TauriIPCMessage::Struct as TauriIPCMessage, TauriIPCServer::Struct as TauriIPCServer};
-use crate::dev_log;
-
 /// Sends `data` on `channel`, queueing it while the connection is down.
 ///
 /// # Errors
@@ -68,3 +63,8 @@ pub(crate) async fn Fn(
 	// Send immediately
 	Server.EmitMessage(&Message).await
 }
+
+use std::sync::atomic::Ordering;
+
+use super::super::Server::{TauriIPCMessage::Struct as TauriIPCMessage, TauriIPCServer::Struct as TauriIPCServer};
+use crate::dev_log;

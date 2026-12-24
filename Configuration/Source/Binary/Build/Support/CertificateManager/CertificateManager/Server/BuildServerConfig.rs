@@ -9,13 +9,6 @@
 //!
 //! - Convenience wrapper only.
 
-use std::sync::Arc;
-
-use anyhow::Result;
-use rustls::ServerConfig;
-
-use super::super::Struct;
-
 impl Struct {
 	/// Build a ServerConfig for a specific hostname
 	///
@@ -49,3 +42,10 @@ impl Struct {
 		self.GetServerCert(hostname).await
 	}
 }
+
+use std::sync::Arc;
+
+use anyhow::Result;
+use rustls::ServerConfig;
+
+use super::super::Struct;

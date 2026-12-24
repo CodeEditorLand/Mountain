@@ -1,4 +1,22 @@
 
+
+
+/// Document synchronization state
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Enum {
+	/// Changed locally and not yet synchronized.
+	Modified,
+
+	/// Matches the last synchronized version.
+	Synced,
+
+	/// Has an unresolved conflict.
+	Conflicted,
+
+	/// Its source is offline.
+	Offline,
+}
+
 use std::{
 	collections::HashMap,
 	sync::{Arc, Mutex},
@@ -20,21 +38,3 @@ use crate::{
 };
 
 use crate::IPC::WindAdvancedSync::Document::SyncState::Enum as SyncState;
-
-
-
-/// Document synchronization state
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Enum {
-	/// Changed locally and not yet synchronized.
-	Modified,
-
-	/// Matches the last synchronized version.
-	Synced,
-
-	/// Has an unresolved conflict.
-	Conflicted,
-
-	/// Its source is offline.
-	Offline,
-}

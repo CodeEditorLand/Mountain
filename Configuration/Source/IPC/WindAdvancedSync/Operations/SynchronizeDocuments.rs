@@ -18,12 +18,6 @@
 //! - Does not persist or export the per-cycle metrics; they go to `dev_log!`
 //!   only.
 
-use std::time::Duration;
-
-use tokio::time::interval;
-
-use crate::{IPC::WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync, dev_log};
-
 /// Runs the document-sync loop for `Sync` until the task is cancelled.
 ///
 /// Each tick fetches pending changes, applies each change, and calls
@@ -110,3 +104,9 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		);
 	}
 }
+
+use std::time::Duration;
+
+use tokio::time::interval;
+
+use crate::{IPC::WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync, dev_log};

@@ -1,7 +1,5 @@
 //! # WindowDialogs::Document::ShowTextDocument::ViewColumnOf: view-column reader
 
-use serde_json::Value;
-
 /// Reads the view column from the normalized object, its nested `options`, or
 /// the positional options object. An explicit `viewColumn` wins over a 0-based
 /// `position`.
@@ -24,3 +22,5 @@ pub(super) fn Fn(Options:&Value, Nested:&Value) -> Option<i64> {
 
 	None
 }
+
+use serde_json::Value;

@@ -1,14 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Legend::LegendOf: fn
 
-use std::collections::BTreeSet;
-use serde_json::{Value, json};
-use Common::LanguageFeature::DTO::ProviderType;
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
-use super::super::ArgumentAt;
-
 /// Reads the semantic-token legend from registration options.
 pub(crate) fn Fn(Options:&Value) -> Option<Value> {
 	let Candidate = ArgumentAt::Fn(Options, 2)
@@ -34,3 +25,12 @@ pub(crate) fn Fn(Options:&Value) -> Option<Value> {
 
 	Some(Candidate.clone())
 }
+
+use std::collections::BTreeSet;
+use serde_json::{Value, json};
+use Common::LanguageFeature::DTO::ProviderType;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};
+use super::super::ArgumentAt;

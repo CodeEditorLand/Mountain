@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::Uri::URIText: URI text reader
 
-use serde_json::Value;
-
 /// Reads a URI-shaped value (bare string or `UriComponents` object) into its
 /// canonical string form (`scheme://authority/path?query#fragment`).
 pub(crate) fn Fn(Value:&Value) -> String {
@@ -60,3 +58,5 @@ pub(crate) fn Fn(Value:&Value) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

@@ -1,7 +1,5 @@
 //! # Track::Predicate::Forms::Claim::IsMethodArgument: whether one call argument is MethodName.
 
-use crate::Track::Syntax::Find::IsMethod::Fn as IsMethod;
-
 /// Whether one call argument is `MethodName`, optionally behind a reference.
 pub(crate) fn Fn(Argument:Option<&syn::Expr>) -> bool {
 	let Some(Argument) = Argument else {
@@ -14,3 +12,5 @@ pub(crate) fn Fn(Argument:Option<&syn::Expr>) -> bool {
 		_ => IsMethod(Argument),
 	}
 }
+
+use crate::Track::Syntax::Find::IsMethod::Fn as IsMethod;

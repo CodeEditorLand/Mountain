@@ -16,18 +16,6 @@
 //!   run time's provider.
 //! - Panics when no `Arc<ApplicationRunTime>` is managed in Tauri state.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	LanguageFeature::Registry,
-};
-use serde_json::Value;
-use tauri::{AppHandle, Manager, Wry};
-
-use crate::Command::LanguageFeature::Support::Validation::ValidateLanguageFeatureRequest;
-
 /// Resolves the registered language-feature provider from the application
 /// state, awaits `handler(provider)`, and serialises the handler's `Value`
 /// result to JSON.
@@ -65,3 +53,15 @@ where
 	)
 	.map_err(|error| error.to_string())
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	LanguageFeature::Registry,
+};
+use serde_json::Value;
+use tauri::{AppHandle, Manager, Wry};
+
+use crate::Command::LanguageFeature::Support::Validation::ValidateLanguageFeatureRequest;

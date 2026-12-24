@@ -1,11 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Discovery::ResolveNamedShell: leaf
 
-use std::path::{Path, PathBuf};
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-use crate::dev_log;
-
-use super::FindExecutable::Fn as FindExecutable;
 /// Resolves a profile name to its executable.
 pub(crate) fn Fn(Name:&str) -> Option<String> {
 	let Key = Name.trim().to_lowercase();
@@ -46,3 +40,10 @@ pub(crate) fn Fn(Name:&str) -> Option<String> {
 
 	None
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+use crate::dev_log;
+
+use super::FindExecutable::Fn as FindExecutable;

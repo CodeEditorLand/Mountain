@@ -1,12 +1,5 @@
 //! # LibraryMountain::Test::Discard::Discard::Vocabulary_Is_Derived_And_Traceable: Vocabulary_Is_Derived_And_Traceable
 
-use std::path::{Path, PathBuf};
-
-use Store::Foundation::Discard;
-use crate::Support::Files::Fn as Files;
-use crate::Support::Scan_Tree::Fn as Scan_Tree;
-use crate::Support::SourceRoot::Fn as SourceRoot;
-
 /// Asserts the derived discard vocabulary is present, well-formed and sorted.
 ///
 /// The vocabulary is emitted by `Maintain Codegen Sync`
@@ -78,3 +71,10 @@ fn Fn() {
 		Previous = Some((Reason, File));
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use Store::Foundation::Discard;
+use crate::Support::Files::Fn as Files;
+use crate::Support::Scan_Tree::Fn as Scan_Tree;
+use crate::Support::SourceRoot::Fn as SourceRoot;

@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::Register: leaf
 
-use std::collections::HashMap;
-use once_cell::sync::Lazy;
-use parking_lot::RwLock;
-use serde_json::{Value, json};
-use crate::dev_log;
-
-use crate::Environment::Workspace::FileSystemProvider::Registry::Types::Registration::Struct as Registration;
-use super::RegisterWithExtension::Fn as RegisterWithExtension;
 /// Registers or replaces a provider for `Scheme`.
 ///
 /// # Errors
@@ -34,3 +26,12 @@ pub fn Fn(
 		None,
 	)
 }
+
+use std::collections::HashMap;
+use once_cell::sync::Lazy;
+use parking_lot::RwLock;
+use serde_json::{Value, json};
+use crate::dev_log;
+
+use crate::Environment::Workspace::FileSystemProvider::Registry::Types::Registration::Struct as Registration;
+use super::RegisterWithExtension::Fn as RegisterWithExtension;

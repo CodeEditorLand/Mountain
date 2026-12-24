@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::State::DedupRequests: leaf
 
+/// Process-wide in-flight deduplication table.
+pub(crate) static Const:OnceLock<Mutex<HashMap<String, DedupEntry>>> =
+	OnceLock::new();
+
 use std::{
 	collections::HashMap,
 	sync::{
@@ -18,6 +22,3 @@ use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 
 use super::super::Types::DedupEntry::Struct as DedupEntry;
-/// Process-wide in-flight deduplication table.
-pub(crate) static Const:OnceLock<Mutex<HashMap<String, DedupEntry>>> =
-	OnceLock::new();

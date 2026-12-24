@@ -1,5 +1,3 @@
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-
 
 /// One VQL value.
 #[derive(Clone, Debug, PartialEq)]
@@ -25,3 +23,5 @@ pub enum Enum {
 	/// DataType 6: unsigned VQL integer.
 	Int(i64),
 }
+
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;

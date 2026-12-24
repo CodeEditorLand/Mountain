@@ -1,5 +1,11 @@
 //! # LibraryMountain::Environment::Language::CommentsProvider::Support::ControllerOfKey: fn
 
+/// Reads the controller handle out of a `controllerHandle:threadHandle`
+/// registry key.
+pub(crate) fn Fn(Key:&str) -> String {
+	Key.split(':').next().unwrap_or("").to_string()
+}
+
 use std::sync::Arc;
 use Common::{Comments, Error::Common as Error_Common};
 use async_trait::async_trait;
@@ -10,9 +16,3 @@ use crate::{
 	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 };
-
-/// Reads the controller handle out of a `controllerHandle:threadHandle`
-/// registry key.
-pub(crate) fn Fn(Key:&str) -> String {
-	Key.split(':').next().unwrap_or("").to_string()
-}

@@ -1,19 +1,4 @@
 
-use std::collections::HashSet;
-
-
-use tauri::Manager;
-
-
-use crate::IPC::TauriIPCServer::{
-	Security::SecurityEvent::Struct as SecurityEvent,
-	Security::SecurityEventType::Enum as SecurityEventType,
-	Server::TauriIPCMessage::Struct as TauriIPCMessage,
-	Server::TauriIPCServer::Struct as TauriIPCServer,
-};
-
-use crate::dev_log;
-
 
 /// Scope key for the cancel/settle registry. The message channel is the
 /// per-session discriminator present on every envelope; pairing it with the
@@ -34,3 +19,18 @@ pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(Channel:&str, ID:&str) 
 
 	Some((Channel.to_string(), ID.to_string()))
 }
+
+use std::collections::HashSet;
+
+
+use tauri::Manager;
+
+
+use crate::IPC::TauriIPCServer::{
+	Security::SecurityEvent::Struct as SecurityEvent,
+	Security::SecurityEventType::Enum as SecurityEventType,
+	Server::TauriIPCMessage::Struct as TauriIPCMessage,
+	Server::TauriIPCServer::Struct as TauriIPCServer,
+};
+
+use crate::dev_log;

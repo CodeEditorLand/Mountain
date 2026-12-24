@@ -34,8 +34,6 @@
 //! - `getGalleryServers` never reaches the network; `getLatest` reads the
 //!   stored gallery manifest only.
 
-use serde_json::{Value, json};
-
 #[path = "MCP/Registry.rs"]
 mod Registry;
 
@@ -47,8 +45,6 @@ mod Clear;
 
 #[path = "MCP/Install.rs"]
 mod Install;
-
-pub use Clear::Fn as Clear;
 
 /// Dispatches one MCP channel command, or `None` when unknown.
 pub fn Route(
@@ -206,3 +202,7 @@ pub fn Route(
 #[cfg(test)]
 #[path = "MCP/Test.rs"]
 mod Test;
+
+use serde_json::{Value, json};
+
+pub use Clear::Fn as Clear;

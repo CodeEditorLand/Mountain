@@ -1,7 +1,5 @@
 //! # VSCodeAPI::workspace::openTextDocument::Effect::Uri_Of: tile function
 
-use serde_json::Value;
-
 /// Extracts the URI argument from JSON call arguments.
 pub(super) fn Fn(Args:&Value) -> Option<String> {
 	let Text = match Args {
@@ -16,3 +14,5 @@ pub(super) fn Fn(Args:&Value) -> Option<String> {
 
 	(!Text.is_empty()).then(|| Text.to_string())
 }
+
+use serde_json::Value;

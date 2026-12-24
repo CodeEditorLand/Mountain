@@ -10,8 +10,6 @@
 //!
 //! - Task-local; `BindCurrent::Fn` is a no-op outside a `Scoped::Fn` future.
 
-use super::Registry;
-
 tokio::task_local! {
 
 	/// The admitted request's correlation id and the registry it lives in.
@@ -19,3 +17,5 @@ tokio::task_local! {
 	/// from inside a handler.
 	pub static Const: (String, Registry::Type);
 }
+
+use super::Registry;

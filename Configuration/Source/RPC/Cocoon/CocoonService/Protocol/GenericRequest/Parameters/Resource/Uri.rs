@@ -1,7 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Parameters::Resource::Uri: URI text reader
 
-use serde_json::Value;
-
 /// Returns the URI text of `Params` (bare string, `{uri}`, or first
 /// positional).
 pub fn Fn(Params:&Value) -> String {
@@ -11,3 +9,5 @@ pub fn Fn(Params:&Value) -> String {
 		_ => super::Uri_Value::Fn(Some(Params)),
 	}
 }
+
+use serde_json::Value;

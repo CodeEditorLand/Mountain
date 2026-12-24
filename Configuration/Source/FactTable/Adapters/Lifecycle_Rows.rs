@@ -1,7 +1,5 @@
 //! # LibraryMountain::FactTable::Adapters::Lifecycle_Rows: Lifecycle adapter rows
 
-use crate::FactTable::Shapes::Lifecycle_Row::Struct;
-
 /// Adapter rows for the const-only `Lifecycle` table.
 pub(in crate::FactTable) const Const:&[Struct] = &[
 	Struct { Name:"Starting", Phase:crate::Tables::Lifecycle::Starting },
@@ -13,3 +11,5 @@ pub(in crate::FactTable) const Const:&[Struct] = &[
 		Phase:crate::Tables::Lifecycle::Eventually,
 	},
 ];
+
+use crate::FactTable::Shapes::Lifecycle_Row::Struct;

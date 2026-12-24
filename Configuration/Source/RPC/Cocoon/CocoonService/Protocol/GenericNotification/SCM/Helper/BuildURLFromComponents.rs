@@ -1,7 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericNotification::SCM::BuildURLFromComponents: URI component URL builder
 
-use serde_json::Value;
-
 /// Rebuilds a full URL string from a VS Code URI payload JSON object
 /// (`{ scheme, authority, path, query, fragment }`). Returns `None` when the
 /// scheme field is absent or empty.
@@ -40,3 +38,5 @@ pub(in super::super) fn Fn(
 
 	Some(URL)
 }
+
+use serde_json::Value;

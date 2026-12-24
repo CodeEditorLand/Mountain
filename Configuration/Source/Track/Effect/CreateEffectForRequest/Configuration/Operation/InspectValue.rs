@@ -1,16 +1,5 @@
 //! # CreateEffectForRequest::Configuration::Operation::InspectValue: configuration inspect
 
-use std::sync::Arc;
-
-use Common::{
-	Configuration,
-	Configuration::{DTO::Overrides, Inspector::Trait as _},
-	Environment::Requires::Trait as _,
-};
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Inspects one configuration key for the requested overrides.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) async fn Fn(
 	run_time:&Arc<ApplicationRunTime>,
@@ -34,3 +23,14 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 		})
 		|> Text)
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Configuration,
+	Configuration::{DTO::Overrides, Inspector::Trait as _},
+	Environment::Requires::Trait as _,
+};
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

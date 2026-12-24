@@ -18,13 +18,6 @@
 //!   `Reporter::Generate::Report::Fn`.
 //! - The function name is a Tauri wire command pinned by Sky.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::StatusReporter::Reporter::{Generate, Struct as Reporter},
-	dev_log,
-};
-
 /// Tauri command that returns the current basic IPC status report as JSON.
 ///
 /// # Errors
@@ -48,3 +41,10 @@ pub async fn mountain_get_ipc_status(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::StatusReporter::Reporter::{Generate, Struct as Reporter},
+	dev_log,
+};

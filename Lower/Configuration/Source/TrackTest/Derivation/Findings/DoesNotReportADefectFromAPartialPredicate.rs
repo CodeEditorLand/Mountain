@@ -1,7 +1,5 @@
 //! # TrackTest::Derivation::Findings::DoesNotReportADefectFromAPartialPredicate: Asserts a domain whose predicate was not fully extracted reports no unclaimed handler.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-
 /// Asserts a domain whose predicate was not fully extracted reports no
 /// unclaimed handler.
 #[test]
@@ -23,3 +21,5 @@ fn Fn() {
 		}
 	}
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;

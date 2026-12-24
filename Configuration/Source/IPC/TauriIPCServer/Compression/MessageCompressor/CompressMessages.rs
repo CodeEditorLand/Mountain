@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Serialises `Messages` as JSON and gzips the result, adding both byte
@@ -33,3 +31,5 @@ impl Struct {
 		Ok(Compressed)
 	}
 }
+
+use super::*;

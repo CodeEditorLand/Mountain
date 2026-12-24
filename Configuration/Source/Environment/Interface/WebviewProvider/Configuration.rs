@@ -36,20 +36,6 @@
 //!   every `SetWebviewHTMLImpl` call whose HTML lacks the token, not only the
 //!   first.
 
-use std::{collections::HashMap, sync::Arc};
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-};
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
-
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-
 /// SetWebviewOptionsImpl.
 #[path = "Configuration/SetWebviewOptionsImpl.rs"]
 pub mod SetWebviewOptionsImpl;
@@ -69,3 +55,17 @@ pub mod SetWebviewHTMLInner;
 /// HasContentSecurityPolicy.
 #[path = "Configuration/HasContentSecurityPolicy.rs"]
 pub mod HasContentSecurityPolicy;
+
+use std::{collections::HashMap, sync::Arc};
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+};
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;

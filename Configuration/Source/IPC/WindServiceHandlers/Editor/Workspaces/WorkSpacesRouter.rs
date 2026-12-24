@@ -21,36 +21,6 @@
 //!   first folder URI and always returns `configPath: null`.
 //! - Does not persist recent lists itself; `RecentlyOpened` owns storage.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::{
-		Workspace::Navigation::Label::LabelGetWorkSpace,
-		Editor::UI::Workspaces::{
-			WorkSpacesAddFolder,
-			WorkSpacesGetFolders,
-			WorkSpacesGetName,
-			WorkSpacesRemoveFolder,
-		},
-		Shared::Utilities::{
-	Path::RecentlyOpened::{
-				Mutate::Fn as MutateRecentlyOpened,
-				Read::Fn as ReadRecentlyOpened,
-			},
-	Wire::JSONValueHelpers::{ ArgString::Fn as ArgString, Fn::Fn as v_str },
-},
-		Editor::Workspaces::{
-			CreateUntitledWorkSpace,
-			DeleteUntitledWorkSpace,
-			EnterWorkSpace,
-		},
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes a `workspaces:*` command to its handler and returns `Some` with the
 /// handler result, or `None` when the command is not a workspace command.
 pub(crate) async fn route(
@@ -342,3 +312,33 @@ pub(crate) async fn route(
 		Fallback: None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::{
+		Workspace::Navigation::Label::LabelGetWorkSpace,
+		Editor::UI::Workspaces::{
+			WorkSpacesAddFolder,
+			WorkSpacesGetFolders,
+			WorkSpacesGetName,
+			WorkSpacesRemoveFolder,
+		},
+		Shared::Utilities::{
+	Path::RecentlyOpened::{
+				Mutate::Fn as MutateRecentlyOpened,
+				Read::Fn as ReadRecentlyOpened,
+			},
+	Wire::JSONValueHelpers::{ ArgString::Fn as ArgString, Fn::Fn as v_str },
+},
+		Editor::Workspaces::{
+			CreateUntitledWorkSpace,
+			DeleteUntitledWorkSpace,
+			EnterWorkSpace,
+		},
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

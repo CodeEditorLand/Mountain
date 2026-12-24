@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Creates a handle with score 100.0, zero errors and a new UUID.
@@ -17,3 +15,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

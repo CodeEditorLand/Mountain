@@ -1,5 +1,3 @@
-use super::*;
-
 
 impl Default for Struct {
 	fn default() -> Self {
@@ -14,3 +12,5 @@ impl Default for Struct {
 		}
 	}
 }
+
+use super::*;

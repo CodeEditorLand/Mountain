@@ -10,8 +10,6 @@
 //! - Returns `None` when a handle DTO cannot be resolved to a stored
 //!   definition.
 
-use serde_json::{Value, json};
-
 /// Resolves a handle DTO to its stored task definition; full task DTOs pass
 /// through.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(
@@ -60,3 +58,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 
 	Some(Task)
 }
+
+use serde_json::{Value, json};

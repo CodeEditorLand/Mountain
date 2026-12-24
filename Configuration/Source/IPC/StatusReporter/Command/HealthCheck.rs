@@ -15,16 +15,6 @@
 //! - Scoring semantics belong to `Reporter::Check::Health::Fn`.
 //! - The function name is a Tauri wire command pinned by Sky.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::StatusReporter::{
-		HealthMonitor::Struct as HealthMonitor,
-		Reporter::{Check, Read, Struct as Reporter},
-	},
-	dev_log,
-};
-
 /// Tauri command that runs a health check and returns the resulting monitor.
 ///
 /// # Errors
@@ -48,3 +38,13 @@ pub async fn mountain_perform_health_check(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::StatusReporter::{
+		HealthMonitor::Struct as HealthMonitor,
+		Reporter::{Check, Read, Struct as Reporter},
+	},
+	dev_log,
+};

@@ -1,5 +1,15 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Metadata::Overlay::Apply_With: Apply_With
 
+/// Overlays the persisted metadata fields onto a scanned description from a
+/// map already loaded with `All`.
+pub fn Fn(
+	Description:&mut ExtensionDescriptionStateDTO,
+
+	Persisted:&Map<String, Value>,
+) {
+	Apply_With_Profile::Fn(Description, Persisted, None);
+}
+
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
@@ -11,13 +21,3 @@ use crate::{
 };
 
 use crate::ExtensionManagement::Enablement::Metadata::Overlay::Apply_With_Profile;
-
-/// Overlays the persisted metadata fields onto a scanned description from a
-/// map already loaded with `All`.
-pub fn Fn(
-	Description:&mut ExtensionDescriptionStateDTO,
-
-	Persisted:&Map<String, Value>,
-) {
-	Apply_With_Profile::Fn(Description, Persisted, None);
-}

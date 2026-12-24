@@ -1,4 +1,16 @@
 
+
+
+/// Real-time update
+#[derive(Clone, Serialize, Deserialize, Debug)]
+pub struct Struct {
+	/// Target name subscribers register under.
+	pub Target:String,
+
+	/// Serialized update payload.
+	pub data:String,
+}
+
 use std::{
 	collections::HashMap,
 	sync::{Arc, Mutex},
@@ -20,15 +32,3 @@ use crate::{
 };
 
 use crate::IPC::WindAdvancedSync::UI::RealTimeUpdate::Struct as RealTimeUpdate;
-
-
-
-/// Real-time update
-#[derive(Clone, Serialize, Deserialize, Debug)]
-pub struct Struct {
-	/// Target name subscribers register under.
-	pub Target:String,
-
-	/// Serialized update payload.
-	pub data:String,
-}

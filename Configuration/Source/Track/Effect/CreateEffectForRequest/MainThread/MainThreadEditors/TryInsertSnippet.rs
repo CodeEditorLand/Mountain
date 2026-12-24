@@ -13,11 +13,6 @@
 //!   set by returning `false` without emitting.
 //! - A failed emit is logged and reported as `false`; it is not an `Err`.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Expands `snippet` and emits `sky://editor/apply-text-edits` for `ranges`
 /// (or the editor's stored selections when `ranges` is empty). Returns
 /// whether Sky accepted the edit.
@@ -116,3 +111,8 @@ pub fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

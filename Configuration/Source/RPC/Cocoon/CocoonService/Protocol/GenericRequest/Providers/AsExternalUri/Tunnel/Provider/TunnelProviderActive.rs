@@ -1,7 +1,5 @@
 //! # Providers::AsExternalUri::Tunnel::TunnelProviderActive: tunnel-provider activity check
 
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Returns true when the extension host has an active tunnel provider.
 pub fn Fn(Environment:&MountainEnvironment) -> bool {
 	Environment
@@ -14,3 +12,5 @@ pub fn Fn(Environment:&MountainEnvironment) -> bool {
 		.and_then(|Value| Value.as_bool())
 		.unwrap_or(false)
 }
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

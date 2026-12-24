@@ -18,14 +18,6 @@
 //! - Does not invoke fnm or read its version configuration; it checks existence
 //!   only.
 
-use Common::Probe::ToolInstall;
-
-use crate::ProcessManagement::NodeResolver::Contract::{
-	NodeExecutableName,
-	NodeSource,
-	ResolvedNode,
-};
-
 /// Returns the first existing fnm Node binary candidate.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
 	for Row in ToolInstall::Query::Rows::Fn(ToolInstall::Environment::Fnm::Const) {
@@ -45,3 +37,11 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 
 	None
 }
+
+use Common::Probe::ToolInstall;
+
+use crate::ProcessManagement::NodeResolver::Contract::{
+	NodeExecutableName,
+	NodeSource,
+	ResolvedNode,
+};

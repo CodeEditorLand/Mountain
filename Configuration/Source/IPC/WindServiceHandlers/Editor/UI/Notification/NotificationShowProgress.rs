@@ -22,15 +22,6 @@
 //! - The numeric suffix is shared with every other `NewID` caller, so it is
 //!   unique but not contiguous per prefix.
 
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
-use Common::IPC::SkyEvent;
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::{
-	Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString },
-	Wire::NewID,
-};
-
 /// Emits a progress-begin notification event and returns the minted id.
 ///
 /// # Errors
@@ -58,3 +49,12 @@ pub async fn Fn(
 
 	Ok(json!(ID))
 }
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter};
+use Common::IPC::SkyEvent;
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::{
+	Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString },
+	Wire::NewID,
+};

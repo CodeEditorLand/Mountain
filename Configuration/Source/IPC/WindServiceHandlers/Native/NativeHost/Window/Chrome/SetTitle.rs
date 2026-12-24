@@ -16,11 +16,6 @@
 //!   separately in `DispatchMatch`.
 //! - Does not return the previous title.
 
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-
-use crate::dev_log;
-
 /// Sets the main window title to argument 0 when non-empty.
 ///
 /// Always returns `Ok(Value::Null)`.
@@ -47,3 +42,8 @@ pub fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:SetTitle"))
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+
+use crate::dev_log;

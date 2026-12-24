@@ -1,11 +1,5 @@
 //! # Track::Model::Reachability::Fn: returns the operations an earlier domain shadows or may shadow.
 
-use crate::Track::Model::Domain;
-use crate::Track::Predicate::Evaluate;
-use crate::Track::Predicate::Evaluation::Type as Evaluation;
-use super::Earlier::Fn as Earlier;
-use super::Struct::Struct;
-
 /// Returns the operations an earlier domain shadows or may shadow.
 pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Struct> {
 	let mut Out:Vec<Struct> = Vec::new();
@@ -32,3 +26,9 @@ pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Struct> {
 
 	Out
 }
+
+use crate::Track::Model::Domain;
+use crate::Track::Predicate::Evaluate;
+use crate::Track::Predicate::Evaluation::Type as Evaluation;
+use super::Earlier::Fn as Earlier;
+use super::Struct::Struct;

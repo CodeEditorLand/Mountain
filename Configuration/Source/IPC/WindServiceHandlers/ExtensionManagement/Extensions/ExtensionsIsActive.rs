@@ -16,13 +16,6 @@
 //! - Reports presence in the scanner registry, not whether Cocoon has actually
 //!   run `activate()` for the extension.
 
-use std::sync::Arc;
-
-use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns whether an extension id is present in the scanner registry.
 ///
 /// # Errors
@@ -55,3 +48,10 @@ pub async fn Fn(
 			.is_some()
 	))
 }
+
+use std::sync::Arc;
+
+use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

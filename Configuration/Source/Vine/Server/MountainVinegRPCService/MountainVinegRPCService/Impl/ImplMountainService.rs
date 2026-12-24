@@ -20,24 +20,6 @@
 //!   the tonic server in `Initialize`.
 //! - Unhandled notifications return `Ok(Empty)` after logging and emitting.
 
-use serde_json::{Value, json};
-use tonic::{Request, Response, Status};
-use Vine::Generated::{
-	CancelOperationRequest,
-	Empty,
-	GenericNotification,
-	GenericRequest,
-	GenericResponse,
-	RpcError as RPCError,
-	mountain_service_server::MountainService,
-};
-
-use super::super::Struct;
-
-use super::super::super::SpawnCocoonChannelReadPump;
-
-use crate::{Track, dev_log};
-
 #[tonic::async_trait]
 impl MountainService for Struct {
 	type OpenChannelFromCocoonStream = std::pin::Pin<
@@ -64,8 +46,6 @@ impl MountainService for Struct {
 		request:tonic::Request<tonic::Streaming<Vine::Generated::Envelope>>,
 	) -> Result<tonic::Response<Self::OpenChannelFromCocoonStream>, tonic::Status>
 	{
-		use futures_util::StreamExt;
-
 		let ChannelID = crate::RPC::Cocoon::CocoonService::NextChannelID::Const
 			.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
@@ -87,6 +67,8 @@ impl MountainService for Struct {
 			request.into_inner(),
 			OutTx,
 		);
+
+		use futures_util::StreamExt;
 
 		Ok(tonic::Response::new(Box::pin(
 			tokio_stream::wrappers::ReceiverStream::new(OutRx).map(Ok),
@@ -1610,3 +1592,21 @@ impl MountainService for Struct {
 		}
 	}
 }
+
+use serde_json::{Value, json};
+use tonic::{Request, Response, Status};
+use Vine::Generated::{
+	CancelOperationRequest,
+	Empty,
+	GenericNotification,
+	GenericRequest,
+	GenericResponse,
+	RpcError as RPCError,
+	mountain_service_server::MountainService,
+};
+
+use super::super::Struct;
+
+use super::super::super::SpawnCocoonChannelReadPump;
+
+use crate::{Track, dev_log};

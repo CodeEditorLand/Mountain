@@ -9,8 +9,6 @@
 //!
 //! - Releases the actual label, main and 1; cheap no-op for unknown ids.
 
-use crate::dev_log;
-
 /// Releases every extension lock and waiter owned by the closing window.
 ///
 /// The workbench's main-process proxy identifies a window by the numeric
@@ -42,3 +40,5 @@ pub(super) fn Fn(Window:&tauri::WebviewWindow<tauri::Wry>) {
 		Label
 	);
 }
+
+use crate::dev_log;

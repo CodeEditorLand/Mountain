@@ -1,14 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::TreeView::EnqueueTreeViewEmit::GetOrInitChannel: lazy flusher setup
 
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
-use tokio::sync::mpsc::unbounded_channel;
-use Common::IPC::SkyEvent;
-
-use crate::dev_log;
-
-use super::{Channel, TreeViewChannel};
-
 /// Returns the batched sender, spawning the flusher task on first call.
 pub(super) fn Fn(Handle:&AppHandle) -> &'static TreeViewChannel::Struct {
 	Channel::Const.get_or_init(|| {
@@ -68,3 +59,12 @@ pub(super) fn Fn(Handle:&AppHandle) -> &'static TreeViewChannel::Struct {
 		TreeViewChannel::Struct { Sender:Tx }
 	})
 }
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter};
+use tokio::sync::mpsc::unbounded_channel;
+use Common::IPC::SkyEvent;
+
+use crate::dev_log;
+
+use super::{Channel, TreeViewChannel};

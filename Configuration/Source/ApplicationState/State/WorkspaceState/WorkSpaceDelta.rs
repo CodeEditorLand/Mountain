@@ -33,14 +33,6 @@
 //! `DispatchDeltaWorkSpaceFolders`, with `FolderToWire`, `WorkspaceWire` and
 //! `PersistRecentlyOpened` as private helpers.
 
-use Common::IPC::SkyEvent;
-use serde_json::Value;
-use serde_json::json;
-use Vine::Client;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-use crate::IPC::SkyEmit::LogSkyEmit;
-use crate::dev_log;
-
 mod FolderToWire;
 mod WorkspaceWire;
 pub mod DispatchDeltaWorkSpaceFolders;
@@ -50,3 +42,11 @@ mod PersistRecentlyOpened;
 
 #[cfg(test)]
 mod Test;
+
+use Common::IPC::SkyEvent;
+use serde_json::Value;
+use serde_json::json;
+use Vine::Client;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+use crate::IPC::SkyEmit::LogSkyEmit;
+use crate::dev_log;

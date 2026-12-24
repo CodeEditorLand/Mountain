@@ -1,5 +1,16 @@
 //! # LibraryMountain::Environment::Language::AuthenticationProvider::SerializeSession: fn
 
+/// Serializes one session DTO for storage or return.
+pub(crate) fn Fn(
+	Session:&Authentication::DTO::Session::AuthenticationSession::Struct,
+) -> Result<Value, Error_Common::Enum> {
+	serde_json::to_value(Session).map_err(|Error| {
+		Error_Common::Enum::SerializationError {
+			Description:format!("AuthenticationSession: {}", Error),
+		}
+	})
+}
+
 use std::sync::Arc;
 use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
 use async_trait::async_trait;
@@ -11,14 +22,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 };
-
-/// Serializes one session DTO for storage or return.
-pub(crate) fn Fn(
-	Session:&Authentication::DTO::Session::AuthenticationSession::Struct,
-) -> Result<Value, Error_Common::Enum> {
-	serde_json::to_value(Session).map_err(|Error| {
-		Error_Common::Enum::SerializationError {
-			Description:format!("AuthenticationSession: {}", Error),
-		}
-	})
-}

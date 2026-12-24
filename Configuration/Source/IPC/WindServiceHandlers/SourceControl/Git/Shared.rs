@@ -20,10 +20,6 @@
 //! used by the `ClearPID`, `RegisterPID`, `TakePID` and `RunningProcesses`
 //! children.
 
-use std::sync::OnceLock;
-
-use bbtree::BBTreeMap;
-
 /// Returns the process-wide map from operation id to spawned git PID.
 pub(crate) fn RunningProcesses() -> &'static BBTreeMap<String, u32> {
 	static Slot:OnceLock<BBTreeMap<String, u32>> = OnceLock::new();
@@ -44,3 +40,7 @@ pub mod RunGit;
 pub mod RunningProcesses;
 
 pub mod TakePID;
+
+use std::sync::OnceLock;
+
+use bbtree::BBTreeMap;

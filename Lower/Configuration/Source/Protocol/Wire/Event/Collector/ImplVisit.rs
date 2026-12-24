@@ -1,8 +1,5 @@
 //! # Protocol::Wire::Event::Collector::ImplVisit: the syn visitor for literal .emit calls.
 
-use bbtree::unsync::BBTreeSet;
-use super::Struct::Struct as Collector;
-
 impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
 		let Literal = match (Node.method == "emit", Node.args.first()) {
@@ -28,3 +25,6 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 		syn::visit::visit_expr_method_call(self, Node);
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+use super::Struct::Struct as Collector;

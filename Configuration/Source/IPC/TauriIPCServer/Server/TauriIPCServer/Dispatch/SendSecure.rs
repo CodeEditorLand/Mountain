@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Encrypts a message on a fresh `SecureMessageChannel` and sends it on
@@ -42,3 +40,5 @@ impl Struct {
 		.await
 	}
 }
+
+use super::*;

@@ -1,12 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Profiles::ResolveAutomationProfile: leaf
 
-use std::path::{Path, PathBuf};
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-use crate::dev_log;
-
-use super::super::Types::ResolvedProfile::Struct as ResolvedProfile;
-use super::StringArrayOf::Fn as StringArrayOf;
 /// Resolves the automation profile, falling back to the default profile.
 pub fn Fn(
 	Automation:Option<&Value>,
@@ -35,3 +28,11 @@ pub fn Fn(
 
 	Default.clone()
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+use crate::dev_log;
+
+use super::super::Types::ResolvedProfile::Struct as ResolvedProfile;
+use super::StringArrayOf::Fn as StringArrayOf;

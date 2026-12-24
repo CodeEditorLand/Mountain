@@ -1,8 +1,5 @@
 //! # Lowering::Entry::Plan: validate one plan and expand it.
 
-use super::super::Contract::Schema::Const as SCHEMA;
-use super::Expand::Fn as Expand;
-
 /// Validate one plan and expand it.
 ///
 /// The schema check lives here rather than in a build script so a test can
@@ -32,3 +29,6 @@ pub fn Fn(Text:&str) -> Result<String, String> {
 		},
 	}
 }
+
+use super::super::Contract::Schema::Const as SCHEMA;
+use super::Expand::Fn as Expand;

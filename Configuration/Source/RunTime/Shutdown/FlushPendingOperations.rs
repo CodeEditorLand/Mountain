@@ -12,10 +12,6 @@
 //!   dropped receiver is ignored.
 //! - Does not wait for callers to process the reply.
 
-use Common::Error::Common as Error_Common;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 impl ApplicationRunTime {
 	/// Drains pending UI requests and replies to each with a shutdown error.
 	pub async fn FlushPendingOperations(&self) {
@@ -43,3 +39,7 @@ impl ApplicationRunTime {
 		);
 	}
 }
+
+use Common::Error::Common as Error_Common;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

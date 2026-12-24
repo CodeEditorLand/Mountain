@@ -9,8 +9,6 @@
 //!
 //! - Only a leading `~/` is expanded; no shell-style expansion.
 
-use std::path::PathBuf;
-
 /// Expand a leading `~/` to `$HOME/` for user-provided paths. Environment-var
 /// overrides frequently come from operators typing `~/.vscode/extensions`
 /// without shell expansion (e.g. in `.env` files, GUI launchers, sidecar
@@ -32,3 +30,5 @@ pub(super) fn Fn(Raw:&str) -> PathBuf {
 
 	PathBuf::from(Raw)
 }
+
+use std::path::PathBuf;

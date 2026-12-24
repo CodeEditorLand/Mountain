@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Test::ResolvesPendingDapRequestsBySequence: resolves_pending_dap_requests_by_sequence
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct as DebugState;
-
 /// Pending DAP requests resolve by sequence and unknown sequences report
 /// no waiter.
 #[tokio::test]
@@ -40,3 +31,12 @@ async fn resolves_pending_dap_requests_by_sequence() {
 
 	assert!(Cancelled.await.is_err());
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct as DebugState;

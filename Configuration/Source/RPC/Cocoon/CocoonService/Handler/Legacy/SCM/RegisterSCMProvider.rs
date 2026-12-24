@@ -28,20 +28,6 @@
 //!   `Ok(Empty)`.
 //! - Does not validate `Request.scm_id`; an empty id hashes to handle 0.
 //! - Does not deduplicate providers.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Common::{
-	LanguageFeature::DTO::ProviderType,
-	SourceControlManagement::Provider::Trait,
-};
-use Vine::Generated::{Empty, RegisterScmProviderRequest};
-
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	RPC::CocoonService::Struct,
-	dev_log,
-};
 
 /// Registers an SCM provider in `ApplicationState` and materialises it through
 /// `CreateSourceControl`, falling back to a Sky event on failure.
@@ -113,3 +99,18 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Common::{
+	LanguageFeature::DTO::ProviderType,
+	SourceControlManagement::Provider::Trait,
+};
+use Vine::Generated::{Empty, RegisterScmProviderRequest};
+
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	RPC::CocoonService::Struct,
+	dev_log,
+};

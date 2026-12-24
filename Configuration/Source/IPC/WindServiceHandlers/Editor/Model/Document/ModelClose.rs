@@ -15,12 +15,6 @@
 //! - Does not check whether the URI was open before removing it and does not
 //!   notify Cocoon.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Closes one text model by removing its URI from the document registry.
 ///
 /// # Errors
@@ -41,3 +35,9 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Model:ModelClose"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

@@ -14,13 +14,6 @@
 //!
 //! - Does not check that the key existed; deletes only from global storage.
 
-use std::sync::Arc;
-
-use Common::{Storage, Storage::Provider::Trait as _};
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Deletes the global-storage key from slot 0 and returns JSON `null`.
 ///
 /// # Errors
@@ -48,3 +41,10 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Storage:StorageDelete"))
 }
+
+use std::sync::Arc;
+
+use Common::{Storage, Storage::Provider::Trait as _};
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

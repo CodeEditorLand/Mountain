@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::LinkPresentation::SendLinkPresentationCreateWatcher: create-watcher request
 
-use serde_json::{Value, json};
-
 /// Sends `ExtHostDataChannels$createLinkPresentationWatcher` and returns the
 /// provider's initial presentation.
 pub(crate) async fn Fn(
@@ -24,3 +22,5 @@ pub(crate) async fn Fn(
 	.await
 	.map_err(|Error| format!("{:?}", Error))
 }
+
+use serde_json::{Value, json};

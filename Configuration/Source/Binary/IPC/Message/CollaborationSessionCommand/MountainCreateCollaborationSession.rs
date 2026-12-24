@@ -12,9 +12,6 @@
 //! - Always grants all four default permissions; custom permission sets are not
 //!   accepted from `session_data`.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
 /// Creates a collaboration session with full default permissions and returns
 /// `{ "sessionId": <id> }`.
 ///
@@ -56,3 +53,6 @@ pub async fn MountainCreateCollaborationSession(
 
 	Ok(serde_json::json!({ "sessionId": session_id }))
 }
+
+use serde_json::Value;
+use tauri::AppHandle;

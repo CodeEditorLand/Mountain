@@ -1,20 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Editor::StoredEditors: fn
 
-use std::collections::BTreeMap;
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Window,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use super::super::EditorFromStored;
-use super::super::ParseURI;
-
 /// Collects the tracked text editors, marking the one matching `ActiveURI` as
 /// active.
 pub(crate) fn Fn(
@@ -52,3 +37,18 @@ pub(crate) fn Fn(
 
 	Editors
 }
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use super::super::EditorFromStored;
+use super::super::ParseURI;

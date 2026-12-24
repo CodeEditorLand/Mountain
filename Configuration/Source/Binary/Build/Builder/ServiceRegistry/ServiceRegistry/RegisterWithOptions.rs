@@ -11,10 +11,6 @@
 //!
 //! - Never returns an error; a failed insert is ignored.
 
-use super::Struct;
-use crate::Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService;
-use crate::dev_log;
-
 impl Struct {
 	/// Registers a service with optional TLS settings.
 	///
@@ -112,3 +108,7 @@ impl Struct {
 		);
 	}
 }
+
+use super::Struct;
+use crate::Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService;
+use crate::dev_log;

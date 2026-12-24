@@ -1,31 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Payload::PreviousResultIdOf::Fn: PreviousResultIdOf
 //!
 
-use std::sync::Arc;
-
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::{
-		DTO::{Position, ProviderType},
-		Registry::Trait as _,
-	},
-};
-
-use serde::Serialize;
-
-use serde_json::{Value, json};
-
-use url::Url;
-
-use crate::{
-	Environment::Language::LanguageFeatureProvider::{
-		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
-		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Reads an optional semantic-token previous result id as a string.
 ///
 /// The renderer sends the extHost adapter result id as a string; numeric
@@ -57,3 +32,28 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) f
 		.or_else(|| Payload.get("previous_result_id"))
 		.and_then(TextOf)
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::{
+		DTO::{Position, ProviderType},
+		Registry::Trait as _,
+	},
+};
+
+use serde::Serialize;
+
+use serde_json::{Value, json};
+
+use url::Url;
+
+use crate::{
+	Environment::Language::LanguageFeatureProvider::{
+		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
+		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

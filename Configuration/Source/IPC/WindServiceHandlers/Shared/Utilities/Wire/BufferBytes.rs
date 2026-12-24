@@ -16,9 +16,6 @@
 //! `file:write` handler accept the same wire shapes from VS Code; one decoder
 //! keeps the accepted shapes in one place.
 
-use base64::Engine as _;
-use serde_json::Value;
-
 /// Decode a file-write payload into bytes.
 ///
 /// # Errors
@@ -74,3 +71,6 @@ pub fn Fn(Content:&Value) -> Result<Vec<u8>, String> {
 
 	Err("File content must be a string or VSBuffer".to_string())
 }
+
+use base64::Engine as _;
+use serde_json::Value;

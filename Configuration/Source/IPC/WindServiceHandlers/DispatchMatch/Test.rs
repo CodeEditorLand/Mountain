@@ -1,22 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Test: dispatch helper tests
 //!
 	//! Proves a Sky content push reports the stored document's dirty state.
-	use url::Url;
-
-	use serde_json::json;
-	use super::{
-	Model::{
-		ContentChangedIsDirty::Fn as ContentChangedIsDirty,
-		ParseModelChangeBatches::Fn as ParseModelChangeBatches,
-		ToZeroBasedModelChanges::Fn as ToZeroBasedModelChanges,
-	},
-	Tab::{
-		NormalizeSkyTabGroups::Fn as NormalizeSkyTabGroups,
-		TabSnapshotDto::Fn as TabSnapshotDto,
-		TabSnapshotOf::Fn as TabSnapshotOf,
-	},
-};
-	use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;
 
 	/// A Sky content push must report the stored document's dirty state.
 	///
@@ -155,3 +139,20 @@
 
 		assert_eq!(LegacyDto["uri"], json!("file:///tmp/a.ts"));
 	}
+
+	use url::Url;
+
+	use serde_json::json;
+	use super::{
+	Model::{
+		ContentChangedIsDirty::Fn as ContentChangedIsDirty,
+		ParseModelChangeBatches::Fn as ParseModelChangeBatches,
+		ToZeroBasedModelChanges::Fn as ToZeroBasedModelChanges,
+	},
+	Tab::{
+		NormalizeSkyTabGroups::Fn as NormalizeSkyTabGroups,
+		TabSnapshotDto::Fn as TabSnapshotDto,
+		TabSnapshotOf::Fn as TabSnapshotOf,
+	},
+};
+	use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;

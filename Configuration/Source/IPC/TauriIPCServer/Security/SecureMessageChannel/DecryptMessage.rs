@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Verifies the HMAC, decrypts the ciphertext and deserialises the message.
@@ -15,3 +13,5 @@ impl Struct {
 		crate::IPC::TauriIPCServer::DecryptMessage::Fn(self, encrypted)
 	}
 }
+
+use super::*;

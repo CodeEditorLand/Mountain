@@ -27,13 +27,6 @@
 //!   does forward the ext-host `HoverContext` (`includeDeclaration`,
 //!   `verbosity`).
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::{HoverResult, Position, ProviderType},
-};
-use serde_json::json;
-use url::Url;
-
 /// Provides hover information for the given position through the matching
 /// `Hover` provider.
 ///
@@ -72,3 +65,10 @@ pub(crate) async fn Fn(
 		}
 	})
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{HoverResult, Position, ProviderType},
+};
+use serde_json::json;
+use url::Url;

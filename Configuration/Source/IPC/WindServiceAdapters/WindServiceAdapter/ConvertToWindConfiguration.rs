@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Parses Mountain's sandbox configuration and converts it to Wind's
@@ -52,3 +50,5 @@ impl Struct {
 		})
 	}
 }
+
+use super::*;

@@ -14,10 +14,6 @@
 //!   overwrite the same backup file.
 //! - Does not create parent directories or return the backup path.
 
-use std::{fs, path::Path};
-
-use crate::dev_log;
-
 /// Writes `<Content>` to a timestamped `json.corrupted.<YYYYMMDD_HHMMSS>`
 /// sibling of `<FilePath>`.
 ///
@@ -48,3 +44,7 @@ pub fn Fn(FilePath:&Path, Content:&str) {
 		},
 	}
 }
+
+use std::{fs, path::Path};
+
+use crate::dev_log;

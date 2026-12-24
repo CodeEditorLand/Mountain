@@ -1,8 +1,5 @@
 //! # Protocol::Wire::Capability::Parameter: the parameter names one surface method declares.
 
-use std::path::Path;
-use super::Surface::Const as SURFACE;
-
 /// The parameter names one surface method declares.
 ///
 /// The wire forwards a selector, a provider, the extension and an `options`
@@ -93,3 +90,6 @@ pub fn Fn(
 
 	Err(vec![format!("`{Method}` is not on the surface")])
 }
+
+use std::path::Path;
+use super::Surface::Const as SURFACE;

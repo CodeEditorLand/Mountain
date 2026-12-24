@@ -1,9 +1,5 @@
 //! # LibraryMountain::RPC::Service::Terminals::SendTextToTerminal: send text to a terminal
 
-use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
-
-use super::super::Struct;
-
 impl Struct {
 	/// Sends text to a terminal through the attached provider.
 	///
@@ -26,3 +22,7 @@ impl Struct {
 		}
 	}
 }
+
+use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
+
+use super::super::Struct;

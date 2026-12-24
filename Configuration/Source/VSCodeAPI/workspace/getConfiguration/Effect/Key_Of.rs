@@ -1,7 +1,5 @@
 //! # VSCodeAPI::workspace::getConfiguration::Effect::Key_Of: tile function
 
-use serde_json::Value;
-
 /// Extracts the key argument from JSON call arguments.
 pub(super) fn Fn(Args:&Value) -> Option<&Value> {
 	match Args {
@@ -12,3 +10,5 @@ pub(super) fn Fn(Args:&Value) -> Option<&Value> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

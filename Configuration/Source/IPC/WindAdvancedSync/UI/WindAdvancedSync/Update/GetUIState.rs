@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Get UI state
@@ -7,3 +5,5 @@ impl Struct {
 		M!(Locked(self.ui_state_sync)).clone()
 	}
 }
+
+use super::*;

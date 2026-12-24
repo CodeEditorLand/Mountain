@@ -25,19 +25,6 @@
 //! `file:renameFileAtomic` for editor saves that replace a file, and an
 //! absent handler would fall through as an unknown command.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::{
-		Native::FileSystem::Native::File::FileRenameNative,
-		Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Renames a path, optionally removing an existing target first.
 ///
 /// # Errors
@@ -94,3 +81,16 @@ pub async fn Fn(
 
 	FileRenameNative::Fn(RunTime, Arguments).await
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::{
+		Native::FileSystem::Native::File::FileRenameNative,
+		Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

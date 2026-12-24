@@ -10,8 +10,6 @@
 //!
 //! - `SendRequest` maps errors to `Vine::Error::VineError::Enum::RPCError`.
 
-use super::Struct;
-
 impl Vine::Host::IPCProvider::Trait for Struct {
 	fn SendRequest(
 		&self,
@@ -56,3 +54,5 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 		});
 	}
 }
+
+use super::Struct;

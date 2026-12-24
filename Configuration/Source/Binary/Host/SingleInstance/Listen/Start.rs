@@ -11,11 +11,6 @@
 //!
 //! - A listener that was not stored is never recreated.
 
-use super::AcceptLoop;
-use super::ListenerSlot;
-use super::Token;
-use crate::dev_log;
-
 /// Spawns the accept thread. Returns `false` when no listener was published or
 /// the thread could not be spawned.
 pub fn Fn() -> bool {
@@ -51,3 +46,8 @@ pub fn Fn() -> bool {
 		},
 	}
 }
+
+use super::AcceptLoop;
+use super::ListenerSlot;
+use super::Token;
+use crate::dev_log;

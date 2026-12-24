@@ -8,8 +8,6 @@
 //!
 //! - Returns an empty string when no type is present.
 
-use serde_json::Value;
-
 /// Reads the task type from a task or handle DTO.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(Task:&Value) -> String {
 	let Inner =
@@ -25,3 +23,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 
 	Type.to_string()
 }
+
+use serde_json::Value;

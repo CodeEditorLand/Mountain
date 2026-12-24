@@ -1,5 +1,14 @@
 //! # LibraryMountain::Test::RPC_Route_Gate::Support::Dispatch_Fn: shared test helper
 
+/// One synthetic dispatch row.
+pub fn Fn(
+	Surface:&'static str,
+	Shape:&'static str,
+	Method:&'static str,
+) -> Dispatch_Row {
+	Dispatch_Row { Surface, Shape, Method }
+}
+
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
@@ -26,12 +35,3 @@ use crate::Support::Gap_Fn::Fn as Gap_Fn;
 use crate::Support::Surface_Fn::Fn as Surface_Fn;
 use crate::Support::Temp_Root::Fn as Temp_Root;
 use crate::Support::Write_Route::Fn as Write_Route;
-
-/// One synthetic dispatch row.
-pub fn Fn(
-	Surface:&'static str,
-	Shape:&'static str,
-	Method:&'static str,
-) -> Dispatch_Row {
-	Dispatch_Row { Surface, Shape, Method }
-}

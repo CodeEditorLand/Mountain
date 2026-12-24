@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Clone the shared handles for a spawned monitor task.
@@ -15,3 +13,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

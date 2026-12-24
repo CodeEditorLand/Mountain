@@ -1,36 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::SearchProvider::Contract::ImplSink: leaf
 
-use std::{
-	io,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-};
-use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
-use async_trait::async_trait;
-use bbtree::unsync::BBTreeMap;
-use globset::{Glob, GlobMatcher};
-use grep_matcher::{Captures as _, Matcher};
-use grep_regex::{RegexMatcher, RegexMatcherBuilder};
-use grep_searcher::{
-	Searcher,
-	SearcherBuilder,
-	Sink,
-	SinkContext,
-	SinkFinish,
-	SinkMatch,
-};
-use ignore::WalkBuilder;
-use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-
-use super::super::Types::ColumnRange::Struct as ColumnRange;
-use super::super::Types::CaptureGroup::Struct as CaptureGroup;
-use super::super::Types::TextMatch::Struct as TextMatch;
-use super::super::Types::FileMatch::Struct as FileMatch;
-use super::super::Types::PerFileSink::Struct as PerFileSink;
 impl Sink for PerFileSink {
 	type Error = io::Error;
 
@@ -304,3 +273,35 @@ impl Sink for PerFileSink {
 		Ok(())
 	}
 }
+
+use std::{
+	io,
+	path::PathBuf,
+	sync::{Arc, Mutex},
+};
+use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use async_trait::async_trait;
+use bbtree::unsync::BBTreeMap;
+use globset::{Glob, GlobMatcher};
+use grep_matcher::{Captures as _, Matcher};
+use grep_regex::{RegexMatcher, RegexMatcherBuilder};
+use grep_searcher::{
+	Searcher,
+	SearcherBuilder,
+	Sink,
+	SinkContext,
+	SinkFinish,
+	SinkMatch,
+};
+use ignore::WalkBuilder;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
+
+use super::super::Types::ColumnRange::Struct as ColumnRange;
+use super::super::Types::CaptureGroup::Struct as CaptureGroup;
+use super::super::Types::TextMatch::Struct as TextMatch;
+use super::super::Types::FileMatch::Struct as FileMatch;
+use super::super::Types::PerFileSink::Struct as PerFileSink;

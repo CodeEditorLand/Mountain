@@ -1,9 +1,5 @@
 //! # VSCodeAPI::workspace::updateWorkspaceFolders::Effect::Resolve: tile function
 
-use serde_json::Value;
-use serde_json::json;
-use super::super::Contract::PROVIDER::Const as PROVIDER;
-
 /// The pure decision for one call.
 ///
 /// # Errors
@@ -30,3 +26,7 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	})
 	.to_string())
 }
+
+use serde_json::Value;
+use serde_json::json;
+use super::super::Contract::PROVIDER::Const as PROVIDER;

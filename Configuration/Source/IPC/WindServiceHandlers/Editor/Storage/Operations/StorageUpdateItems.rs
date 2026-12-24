@@ -20,20 +20,6 @@
 //! - Does not validate the shape of inserted values.
 //! - Does not support profiles as a separate scope.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Editor::Storage::RequestScope,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Applies bulk inserts and deletes to the request's storage scope and returns
 /// `null`. Malformed entries and provider errors are ignored.
 pub async fn Fn(
@@ -131,3 +117,17 @@ pub async fn Fn(
 		"Storage:StorageUpdateItems",
 	))
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Storage,
+	Storage::Provider::Trait as _,
+};
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Editor::Storage::RequestScope,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Count one sent or received message and update the running mean
@@ -28,3 +26,5 @@ impl Struct {
 			/ total_messages as f64;
 	}
 }
+
+use super::*;

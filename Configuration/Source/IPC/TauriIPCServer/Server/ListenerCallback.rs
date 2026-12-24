@@ -1,4 +1,10 @@
 
+
+
+/// Callback invoked with a message payload for one channel.
+pub(in crate::IPC::TauriIPCServer) type Type =
+	Box<dyn Fn(serde_json::Value) -> Result<(), String> + Send + Sync>;
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -36,9 +42,3 @@ use tokio::{
 use crate::dev_log;
 
 use crate::IPC::TauriIPCServer::Server::ListenerCallback::Type as ListenerCallback;
-
-
-
-/// Callback invoked with a message payload for one channel.
-pub(in crate::IPC::TauriIPCServer) type Type =
-	Box<dyn Fn(serde_json::Value) -> Result<(), String> + Send + Sync>;

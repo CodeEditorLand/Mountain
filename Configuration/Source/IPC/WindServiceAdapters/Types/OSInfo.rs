@@ -11,8 +11,6 @@
 //!
 //! - Carries no version, kernel or platform detail beyond one string.
 
-use serde::{Deserialize, Serialize};
-
 /// Minimal OS slice surfaced to Wind.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -20,3 +18,5 @@ pub struct Struct {
 	/// `std::env::consts::OS`.
 	pub release:String,
 }
+
+use serde::{Deserialize, Serialize};

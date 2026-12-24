@@ -45,18 +45,6 @@
 //! - Does not await the health monitor task or guarantee restarts on failure;
 //!   the restart handler owns respawn.
 
-use std::{process::Stdio, sync::Arc};
-
-use Common::Error::Common as Error_Common;
-use tauri::{AppHandle, Manager};
-use tokio::process::Command;
-
-use crate::{
-	Environment::MountainEnvironment::MountainEnvironment,
-	ProcessManagement::NodeResolver,
-	dev_log,
-};
-
 /// Launches the Cocoon sidecar, forwards its IO and starts health monitoring
 /// and restart wiring.
 ///
@@ -429,3 +417,15 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use std::{process::Stdio, sync::Arc};
+
+use Common::Error::Common as Error_Common;
+use tauri::{AppHandle, Manager};
+use tokio::process::Command;
+
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	ProcessManagement::NodeResolver,
+	dev_log,
+};

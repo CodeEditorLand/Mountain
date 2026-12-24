@@ -16,11 +16,6 @@
 //!   approximates the macOS proxy icon by replacing the title.
 //! - A path with no file-name component sets the whole path as the title.
 
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-
-use crate::dev_log;
-
 /// Sets the main window title to the file-name component of argument 0.
 ///
 /// Always returns `Ok(Value::Null)`.
@@ -54,3 +49,8 @@ pub fn Fn(
 		"NativeHost:SetRepresentedFilename",
 	))
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+
+use crate::dev_log;

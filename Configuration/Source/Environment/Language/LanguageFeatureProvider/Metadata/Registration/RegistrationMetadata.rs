@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::RegistrationMetadata: fn
 
-use std::collections::BTreeSet;
-use serde_json::{Value, json};
-use Common::LanguageFeature::DTO::ProviderType;
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
-use super::super::super::{GlobalExtendedLegend, LegendOf};
-use super::super::Parsing::{MetadataObjectOf, OptionsOf, StringsOf};
-use super::SignatureMetadataOf;
-use super::TriggerCharactersOf;
-
 /// Builds the aggregated registration metadata exposed to Sky.
 pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 	let Providers = Environment
@@ -271,3 +259,15 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 		},
 	})
 }
+
+use std::collections::BTreeSet;
+use serde_json::{Value, json};
+use Common::LanguageFeature::DTO::ProviderType;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};
+use super::super::super::{GlobalExtendedLegend, LegendOf};
+use super::super::Parsing::{MetadataObjectOf, OptionsOf, StringsOf};
+use super::SignatureMetadataOf;
+use super::TriggerCharactersOf;

@@ -16,12 +16,6 @@
 //! - Disk bytes are decoded as UTF-8 only; non-UTF-8 content is refused.
 //! - The document's encoding setting is not consulted when decoding.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Reloads an open `file://` document from disk and clears its dirty flag.
 ///
 /// # Errors
@@ -53,3 +47,9 @@ pub async fn Fn(
 		"uri": URI,
 	}))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

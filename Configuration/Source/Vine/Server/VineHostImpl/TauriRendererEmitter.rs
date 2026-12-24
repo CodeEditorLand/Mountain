@@ -13,8 +13,6 @@
 //! - `Emit` discards the transport emit result because the `RendererEmitter`
 //!   trait returns `()`; a delivery failure is invisible to the caller.
 
-use tauri::AppHandle;
-
 pub mod ImplRendererEmitter;
 
 pub mod New;
@@ -25,3 +23,5 @@ pub struct Struct {
 	/// The Tauri handle used for every emitted event.
 	Handle:AppHandle,
 }
+
+use tauri::AppHandle;

@@ -1,7 +1,5 @@
 //! # VSCodeAPI::commands::executeCommand::Effect::Parts_Of: tile function
 
-use serde_json::Value;
-
 /// Extracts `(command id, args)` from JSON call arguments.
 pub(super) fn Fn(Args:&Value) -> (String, Value) {
 	match Args {
@@ -35,3 +33,5 @@ pub(super) fn Fn(Args:&Value) -> (String, Value) {
 		_ => (String::new(), Value::Null),
 	}
 }
+
+use serde_json::Value;

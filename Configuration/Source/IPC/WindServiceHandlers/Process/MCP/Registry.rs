@@ -1,9 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Process::MCP::Registry: in-memory MCP registry
 //!
 
-use bbtree::unsync::BBTreeMap;
-use serde_json::Value;
-
 #[path = "Registry/New.rs"]
 mod New;
 
@@ -22,3 +19,6 @@ pub(super) struct Struct {
 
 	pub(super) Manifest:Option<Value>,
 }
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::Value;

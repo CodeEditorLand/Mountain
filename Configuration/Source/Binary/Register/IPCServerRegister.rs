@@ -15,13 +15,6 @@
 //!   reported.
 //! - Routing, status and sync behaviour belongs to `IPC::TauriIPCServer`.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
-	dev_log,
-};
-
 /// Creates and initialises the Tauri IPC server and stores it in Tauri state.
 ///
 /// Always returns `Ok(<Server>)`; the `manage` result is not inspected.
@@ -36,3 +29,10 @@ pub fn IPCServerRegister(
 
 	Ok(ipc_server)
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
+	dev_log,
+};

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Apply document change
@@ -11,3 +9,5 @@ impl Struct {
 		crate::IPC::WindAdvancedSync::Operations::ApplyDocumentChange::Fn(self, change).await
 	}
 }
+
+use super::*;

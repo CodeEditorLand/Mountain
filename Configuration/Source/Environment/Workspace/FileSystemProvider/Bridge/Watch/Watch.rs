@@ -1,12 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Watch::Watch: fn
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use serde_json::{Value, json};
-use Common::FileSystem::DTO::{Stat, Type};
-use super::super::super::Registry::{self, Registration};
-use super::super::ReadTimeoutMilliseconds;
-use super::super::Send;
-
 /// Asks the extension host to watch `Resource` under `Session` for the
 /// provider handle.
 pub async fn Fn(
@@ -32,3 +25,10 @@ pub async fn Fn(
 	.await
 	.map(|_| ())
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use serde_json::{Value, json};
+use Common::FileSystem::DTO::{Stat, Type};
+use super::super::super::Registry::{self, Registration};
+use super::super::ReadTimeoutMilliseconds;
+use super::super::Send;

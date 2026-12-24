@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Generates fresh random AES-256-GCM and HMAC-SHA256 keys.
@@ -29,3 +27,5 @@ impl Struct {
 		Ok(Self { encryption_key, hmac_key })
 	}
 }
+
+use super::*;

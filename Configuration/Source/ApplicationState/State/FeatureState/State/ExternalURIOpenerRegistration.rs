@@ -1,5 +1,18 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration: ExternalURIOpenerRegistration
 
+/// Registration entry for a `vscode.window.registerExternalUriOpener` call.
+#[derive(Clone, Debug)]
+pub struct Struct {
+	/// URI scheme this opener handles (e.g. `"http"`, `"https"`).
+	pub Scheme:String,
+
+	/// Extension identifier that registered the opener.
+	pub ExtensionID:String,
+
+	/// Opener identifier supplied by the extension.
+	pub OpenerID:String,
+}
+
 use std::sync::Arc;
 use std::sync::atomic::AtomicU32;
 use std::sync::atomic::AtomicU64;
@@ -22,16 +35,3 @@ use crate::ApplicationState::State::FeatureState::Surface::TreeViews::Struct as 
 use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Struct as WebviewState;
 use crate::ApplicationState::State::FeatureState::Editor::WorkingCopy::Struct as WorkingCopyState;
 use crate::dev_log;
-
-/// Registration entry for a `vscode.window.registerExternalUriOpener` call.
-#[derive(Clone, Debug)]
-pub struct Struct {
-	/// URI scheme this opener handles (e.g. `"http"`, `"https"`).
-	pub Scheme:String,
-
-	/// Extension identifier that registered the opener.
-	pub ExtensionID:String,
-
-	/// Opener identifier supplied by the extension.
-	pub OpenerID:String,
-}

@@ -12,10 +12,6 @@
 //! - Does not verify the binary runs or report a version; `QueryNodeVersion`
 //!   does that separately.
 
-use std::path::PathBuf;
-
-use crate::ProcessManagement::NodeResolver::Contract::NodeSource;
-
 #[derive(Debug, Clone)]
 /// Resolved Node binary and the probe that produced it.
 pub struct Struct {
@@ -25,3 +21,7 @@ pub struct Struct {
 	/// Probe that produced `Path`.
 	pub Source:NodeSource::Enum,
 }
+
+use std::path::PathBuf;
+
+use crate::ProcessManagement::NodeResolver::Contract::NodeSource;

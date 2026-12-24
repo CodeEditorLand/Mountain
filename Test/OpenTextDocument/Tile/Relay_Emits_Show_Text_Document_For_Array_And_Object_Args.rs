@@ -1,21 +1,5 @@
 //! # LibraryMountain::Test::OpenTextDocument::Tile::Relay_Emits_Show_Text_Document_For_Array_And_Object_Args: Relay_Emits_Show_Text_Document_For_Array_And_Object_Args
 
-use crate::Support::Instruction::Fn as Instruction;
-
-use LibraryMountain::{
-	Generated::Index::Contract::Surface,
-	VSCodeAPI::workspace::openTextDocument::{
-		Contract::{
-			EVENT::Const as EVENT,
-			EVIDENCE::Const as EVIDENCE,
-			SURFACE::Const as SURFACE,
-			TILE::Const as TILE,
-		},
-		Effect::Relay::Fn as Relay,
-		Struct as Tile,
-	},
-};
-
 #[test]
 fn Fn() {
 	assert_eq!(
@@ -33,3 +17,19 @@ fn Fn() {
 		Instruction("file:///c.ts")
 	);
 }
+
+use crate::Support::Instruction::Fn as Instruction;
+
+use LibraryMountain::{
+	Generated::Index::Contract::Surface,
+	VSCodeAPI::workspace::openTextDocument::{
+		Contract::{
+			EVENT::Const as EVENT,
+			EVIDENCE::Const as EVIDENCE,
+			SURFACE::Const as SURFACE,
+			TILE::Const as TILE,
+		},
+		Effect::Relay::Fn as Relay,
+		Struct as Tile,
+	},
+};

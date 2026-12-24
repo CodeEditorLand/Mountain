@@ -16,17 +16,6 @@
 //! - Does not reattach the PTY itself; it only reports the existing pid.
 //! - Never returns `Err`; all failures are logged and mapped to `null`.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Terminal,
-	Terminal::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Reattaches the workbench to an existing Mountain-owned terminal.
 ///
 /// Returns `{ "id": <id>, "pid": <pid> }` when the terminal exists, otherwise
@@ -100,3 +89,14 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Terminal,
+	Terminal::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

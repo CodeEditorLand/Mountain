@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Process::MCP::Test::Mcp_Registry_Installs_Lists_Updates_And_Uninstalls: MCP registry test
 //!
 
-use serde_json::{Value, json};
-
-use super::super::{Clear, Route};
-
 #[test]
 fn Mcp_Registry_Installs_Lists_Updates_And_Uninstalls() {
 	Clear();
@@ -96,3 +92,7 @@ fn Mcp_Registry_Installs_Lists_Updates_And_Uninstalls() {
 
 	Clear();
 }
+
+use serde_json::{Value, json};
+
+use super::super::{Clear, Route};

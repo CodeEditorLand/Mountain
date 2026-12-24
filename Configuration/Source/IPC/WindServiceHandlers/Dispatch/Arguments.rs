@@ -19,21 +19,8 @@ pub mod Id_Of;
 
 pub mod Name_Of;
 
-pub use Text::Fn as Text;
-
-pub use Id_Of::Fn as Id_Of;
-
-pub use Name_Of::Fn as Name_Of;
-
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::{
-	Text::Fn as Text,
-	Id_Of::Fn as Id_Of,
-	Name_Of::Fn as Name_Of,
-};
 
 	#[test]
 	fn Text_Id_And_Name_Extract_Arguments() {
@@ -64,4 +51,18 @@ mod Test {
 
 		assert_eq!(Name_Of(&json!({ "id": "a" })), None);
 	}
+
+	use serde_json::json;
+
+	use super::{
+	Text::Fn as Text,
+	Id_Of::Fn as Id_Of,
+	Name_Of::Fn as Name_Of,
+};
 }
+
+pub use Text::Fn as Text;
+
+pub use Id_Of::Fn as Id_Of;
+
+pub use Name_Of::Fn as Name_Of;

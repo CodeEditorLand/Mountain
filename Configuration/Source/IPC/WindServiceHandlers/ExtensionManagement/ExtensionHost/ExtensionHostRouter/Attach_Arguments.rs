@@ -1,28 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::ExtensionHostRouter::Attach_Arguments::Fn: Attach_Arguments
 //!
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::{
-		ExtensionManagement::Cocoon::ExtensionHostMessage::Fn as CocoonExtensionHostMessage,
-		ExtensionManagement::ExtensionHost::{
-			DebugServiceClose::Dispatch::Fn::Fn as ExtensionHostDebugClose,
-			DebugServiceReload::Dispatch::Fn::Fn as ExtensionHostDebugReload,
-			StarterCreate::Fn::Fn as ExtensionHostStarterCreate,
-			StarterGetExitInfo::Fn as ExtensionHostStarterGetExitInfo,
-			StarterKill::Fn as ExtensionHostStarterKill,
-			StarterStart::Fn as ExtensionHostStarterStart,
-			StarterWaitForExit::Fn::Fn as ExtensionHostStarterWaitForExit,
-		},
-		Shared::Utilities::Wire::JSONValueHelpers::{ ArgString::Fn as ArgString, ArgStringOr::Fn as ArgStringOr, ArgU64::Fn as ArgU64 },
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Extracts the attach-session fields from either the positional
 /// `[sessionId, port, subId, { pid, debugType }?]` shape or an object
 /// `{ sessionId|id, port, subId, pid, debugType|type }`.
@@ -91,3 +69,25 @@ pub(super) fn Fn(
 
 	(SessionID, Port, SubID, PID, DebugType)
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::{
+		ExtensionManagement::Cocoon::ExtensionHostMessage::Fn as CocoonExtensionHostMessage,
+		ExtensionManagement::ExtensionHost::{
+			DebugServiceClose::Dispatch::Fn::Fn as ExtensionHostDebugClose,
+			DebugServiceReload::Dispatch::Fn::Fn as ExtensionHostDebugReload,
+			StarterCreate::Fn::Fn as ExtensionHostStarterCreate,
+			StarterGetExitInfo::Fn as ExtensionHostStarterGetExitInfo,
+			StarterKill::Fn as ExtensionHostStarterKill,
+			StarterStart::Fn as ExtensionHostStarterStart,
+			StarterWaitForExit::Fn::Fn as ExtensionHostStarterWaitForExit,
+		},
+		Shared::Utilities::Wire::JSONValueHelpers::{ ArgString::Fn as ArgString, ArgStringOr::Fn as ArgStringOr, ArgU64::Fn as ArgU64 },
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

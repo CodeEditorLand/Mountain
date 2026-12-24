@@ -16,8 +16,6 @@
 //! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
 //! cannot be parsed and then silently ignored.
 
-use crate::CLI::Verb::Enum;
-
 pub mod Outcome;
 
 /// Dispatch one parsed verb to the launch outcome.
@@ -34,3 +32,5 @@ pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
 		},
 	}
 }
+
+use crate::CLI::Verb::Enum;

@@ -1,5 +1,15 @@
 //! # LibraryMountain::Test::RPC_Route_Gate::Support::Gap_Fn: shared test helper
 
+/// The 3 expected explicit gap rows.
+pub fn Fn() -> Vec<Gap> {
+	EXPECTED_GAPS
+		.iter()
+		.map(|&(Surface, Shape)| {
+			Gap { Surface, Shape, Reason:"EmptyShapeMethods" }
+		})
+		.collect()
+}
+
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
@@ -26,13 +36,3 @@ use crate::Support::Fixture_Input::Fn as Fixture_Input;
 use crate::Support::Surface_Fn::Fn as Surface_Fn;
 use crate::Support::Temp_Root::Fn as Temp_Root;
 use crate::Support::Write_Route::Fn as Write_Route;
-
-/// The 3 expected explicit gap rows.
-pub fn Fn() -> Vec<Gap> {
-	EXPECTED_GAPS
-		.iter()
-		.map(|&(Surface, Shape)| {
-			Gap { Surface, Shape, Reason:"EmptyShapeMethods" }
-		})
-		.collect()
-}

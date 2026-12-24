@@ -1,7 +1,3 @@
-use super::*;
-
-use crate::IPC::ChannelServer::Server::Begin::Enum as BeginAction;
-
 impl Struct {
 
 	/// Consumes one raw frame and returns the next action.
@@ -97,3 +93,7 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;
+
+use crate::IPC::ChannelServer::Server::Begin::Enum as BeginAction;

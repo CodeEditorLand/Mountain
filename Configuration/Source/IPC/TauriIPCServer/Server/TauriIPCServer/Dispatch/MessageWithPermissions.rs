@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Validates permissions for the message's channel, then dispatches it.
@@ -27,3 +25,5 @@ impl Struct {
 		self.IncomingMessage(Message).await
 	}
 }
+
+use super::*;

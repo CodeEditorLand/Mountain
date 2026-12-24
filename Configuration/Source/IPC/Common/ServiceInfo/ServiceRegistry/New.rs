@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Build an empty registry with the given discovery interval.
@@ -13,3 +11,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

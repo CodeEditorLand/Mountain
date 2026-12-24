@@ -1,20 +1,6 @@
 //! # LibraryMountain::Test::TileSet::Layer::Manual_Layer_Mirrors_Tile_Table: Manual_Layer_Mirrors_Tile_Table
 
 
-use LibraryMountain::{
-	Generated,
-	Tile,
-	TileSet::{
-		self,
-		First,
-		Layer,
-		Manual,
-		Query::Find,
-		RPC,
-		Trait::Trait as TileSet_Trait,
-	},
-};
-
 #[test]
 fn Fn() {
 	assert_eq!(Manual::Struct::rows().len(), Tile::Registry::Tiles::Const.len());
@@ -35,3 +21,17 @@ fn Fn() {
 
 	assert!(Manual::Struct::find("VSCodeAPI/unknown/x").is_none());
 }
+
+use LibraryMountain::{
+	Generated,
+	Tile,
+	TileSet::{
+		self,
+		First,
+		Layer,
+		Manual,
+		Query::Find,
+		RPC,
+		Trait::Trait as TileSet_Trait,
+	},
+};

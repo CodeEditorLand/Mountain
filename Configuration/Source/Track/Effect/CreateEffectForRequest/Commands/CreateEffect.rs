@@ -19,23 +19,6 @@
 //! - The `$acceptCommandExecuted` broadcast is best-effort: its notification
 //!   result is discarded.
 
-use std::sync::Arc;
-
-use Common::{
-	Command::{Executor, Executor::Trait as _},
-	Environment::Requires::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
-
-use crate::{
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-	dev_log,
-};
-
 /// Builds the command effect for `MethodName`, or returns `None` for a method
 /// this module does not handle.
 ///
@@ -262,9 +245,6 @@ pub fn Fn<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::*;
 
 	#[test]
 	fn RegisteredCommandIDsOf_Reads_Object_List_And_Positional_Strings() {
@@ -287,4 +267,25 @@ mod Test {
 
 		assert!(super::super::Registration::RegisteredCommandIDsOf::Fn(&json!({})).is_empty());
 	}
+
+	use serde_json::json;
+
+	use super::*;
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Command::{Executor, Executor::Trait as _},
+	Environment::Requires::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::{Emitter, Runtime};
+
+use crate::{
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+	dev_log,
+};

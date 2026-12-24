@@ -9,8 +9,6 @@
 //!
 //! - Non-object values pass through unchanged.
 
-use serde_json::Value;
-
 /// Assigns a stable id to one fetched task and stores its definition.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(
 	RunTime:&crate::RunTime::ApplicationRunTime::Struct,
@@ -27,3 +25,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 
 	Stored
 }
+
+use serde_json::Value;

@@ -1,4 +1,8 @@
 
+
+/// Bytes after gzip in `MessageCompressor`, read by `CompressionRatio`.
+pub(in crate::IPC::TauriIPCServer) static Static:AtomicU64 = AtomicU64::new(0);
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -38,7 +42,3 @@ use crate::dev_log;
 use crate::IPC::TauriIPCServer::Compression::CompressionRatio::Fn as CompressionRatio;
 
 use crate::IPC::TauriIPCServer::Compression::MessageCompressor::Struct as MessageCompressor;
-
-
-/// Bytes after gzip in `MessageCompressor`, read by `CompressionRatio`.
-pub(in crate::IPC::TauriIPCServer) static Static:AtomicU64 = AtomicU64::new(0);

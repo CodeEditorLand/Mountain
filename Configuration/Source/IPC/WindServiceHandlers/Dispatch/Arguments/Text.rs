@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Arguments::Text::Fn: Text
 //!
 
-use serde_json::Value;
-
 /// Reads a required string argument or returns an error naming the method.
 pub fn Fn(
 	Arguments:&[Value],
@@ -15,3 +13,5 @@ pub fn Fn(
 		|| format!("{}: argument {} must be a string", Method, Index),
 	)
 }
+
+use serde_json::Value;

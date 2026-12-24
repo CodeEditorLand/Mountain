@@ -11,8 +11,6 @@
 //!
 //! - Does not create the directory or check that the file exists.
 
-use std::path::PathBuf;
-
 /// Returns the per-user lockfile path, or `None` when no home directory is
 /// known.
 pub fn Fn() -> Option<PathBuf> {
@@ -27,3 +25,5 @@ pub fn Fn() -> Option<PathBuf> {
 		crate::TauriConfig::Identifier
 	)))
 }
+
+use std::path::PathBuf;

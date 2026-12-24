@@ -10,11 +10,6 @@
 //! - Returns `Err` if strict capability validation fails (currently
 //!   unreachable).
 
-use super::BuildWithConfig;
-use super::StateBuildConfig::Struct as StateBuildConfig;
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Build application state from the environment using
 /// `StateBuildConfig::default()`.
 ///
@@ -27,3 +22,8 @@ pub fn Fn(
 ) -> Result<ApplicationState, String> {
 	BuildWithConfig::Fn(Environment, StateBuildConfig::default())
 }
+
+use super::BuildWithConfig;
+use super::StateBuildConfig::Struct as StateBuildConfig;
+use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+use crate::Environment::MountainEnvironment::MountainEnvironment;

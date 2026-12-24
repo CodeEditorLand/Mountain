@@ -1,7 +1,5 @@
 //! # LanguageProviders::Dispatch::ExtensionOf: extension id reader
 
-use serde_json::Value;
-
 /// Reads the contributing extension id from named `extensionId` /
 /// `extension_id` fields only, so a positional scheme argument is never
 /// mistaken for an extension identifier.
@@ -19,3 +17,5 @@ pub(super) fn Fn(Params:&Value) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

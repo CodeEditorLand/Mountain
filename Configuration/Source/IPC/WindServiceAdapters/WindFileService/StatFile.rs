@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Returns the stat result for `path` as JSON.
@@ -20,3 +18,5 @@ impl Struct {
 		))
 	}
 }
+
+use super::*;

@@ -1,5 +1,22 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesInFlight: leaf
 
+/// Single-flight registry: keys with a walk currently in progress
+/// share the same `Notify` so concurrent callers awaiting the same
+/// `(folders, include, exclude, cap, flags)` don't each kick off
+/// their own filesystem walk.
+///
+/// Because: a prior session logged 1023 `findFiles` calls during one
+/// extension boot with a ~67% cache hit rate; the misses fired before the
+/// first walker for a given key populated the cache, so each re-walked the
+/// same tree. The leader walks once, followers await and read the cache.
+pub(crate) fn Fn()
+-> &'static Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>> {
+	static InFlight:OnceLock<Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>>> =
+		OnceLock::new();
+
+	InFlight.get_or_init(|| Mutex::new(BBTreeMap::new()))
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -38,19 +55,3 @@ use crate::{
 };
 
 use super::FindFilesCacheKey::Struct as FindFilesCacheKey;
-/// Single-flight registry: keys with a walk currently in progress
-/// share the same `Notify` so concurrent callers awaiting the same
-/// `(folders, include, exclude, cap, flags)` don't each kick off
-/// their own filesystem walk.
-///
-/// Because: a prior session logged 1023 `findFiles` calls during one
-/// extension boot with a ~67% cache hit rate; the misses fired before the
-/// first walker for a given key populated the cache, so each re-walked the
-/// same tree. The leader walks once, followers await and read the cache.
-pub(crate) fn Fn()
--> &'static Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>> {
-	static InFlight:OnceLock<Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>>> =
-		OnceLock::new();
-
-	InFlight.get_or_init(|| Mutex::new(BBTreeMap::new()))
-}

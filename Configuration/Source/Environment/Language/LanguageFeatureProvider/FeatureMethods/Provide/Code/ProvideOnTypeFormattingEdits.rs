@@ -22,13 +22,6 @@
 //!   deserialisation into `Vec<TextEdit::Struct>`.
 //! - Does not distinguish an absent provider from a `null` reply.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::{Position, ProviderType, TextEdit},
-};
-use serde_json::{Value, json};
-use url::Url;
-
 /// Provides on-type formatting edits through the matching `OnTypeFormatting`
 /// provider.
 ///
@@ -74,3 +67,10 @@ pub(crate) async fn Fn(
 		})
 		.map(Some)
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{Position, ProviderType, TextEdit},
+};
+use serde_json::{Value, json};
+use url::Url;

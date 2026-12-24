@@ -10,13 +10,6 @@
 //!
 //! - Relays only; the caller owns local effect execution.
 
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::CocoonPayload,
-	dev_log,
-};
-
 /// Forwards a command and arguments to `cocoon-main`, answering `null` when
 /// Cocoon is disconnected or the RPC fails.
 pub(super) async fn Fn(
@@ -43,3 +36,10 @@ pub(super) async fn Fn(
 		Ok(Value::Null)
 	}
 }
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::CocoonPayload,
+	dev_log,
+};

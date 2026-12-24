@@ -13,17 +13,6 @@
 //! - Always returns `Ok`; the failure is only logged.
 //! - A release body without `tag` compares as the empty tag.
 
-use std::cmp::Ordering;
-
-use serde_json::{Value, json};
-
-use super::Shared::{
-	Contract::Current_Version::Fn as Current_Version,
-	Version::Compare_Version::Fn as Compare_Version,
-	Version::Latest_Release::Fn as Latest_Release,
-};
-use crate::dev_log;
-
 /// Returns whether the running version is at least the newest release tag.
 pub async fn Fn() -> Result<Value, String> {
 	match Latest_Release().await {
@@ -44,3 +33,14 @@ pub async fn Fn() -> Result<Value, String> {
 		},
 	}
 }
+
+use std::cmp::Ordering;
+
+use serde_json::{Value, json};
+
+use super::Shared::{
+	Contract::Current_Version::Fn as Current_Version,
+	Version::Compare_Version::Fn as Compare_Version,
+	Version::Latest_Release::Fn as Latest_Release,
+};
+use crate::dev_log;

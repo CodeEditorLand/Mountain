@@ -19,9 +19,6 @@
 //! - Does not support cancellation of an in-flight request (`Cancel` is
 //!   ignored).
 //! - Error responses carry the status code and message with empty `data`.
-use tokio::sync::mpsc;
-
-use crate::dev_log;
 
 /// Spawns the read pump that dispatches inbound envelopes for one channel.
 pub(crate) fn Fn(
@@ -33,14 +30,6 @@ pub(crate) fn Fn(
 
 	OutTx:mpsc::Sender<Vine::Generated::Envelope>,
 ) {
-	use Vine::Generated::{
-		Envelope,
-		GenericResponse,
-		RpcError,
-		envelope::Payload,
-	};
-	use futures_util::StreamExt;
-
 	tauri::async_runtime::spawn(async move {
 		while let Some(FrameResult) = Inbound.next().await {
 			let Frame = M!(Take_Ok(FrameResult, F, Status, {
@@ -138,4 +127,16 @@ pub(crate) fn Fn(
 			ChannelID
 		);
 	});
+
+	use Vine::Generated::{
+		Envelope,
+		GenericResponse,
+		RpcError,
+		envelope::Payload,
+	};
+	use futures_util::StreamExt;
 }
+
+use tokio::sync::mpsc;
+
+use crate::dev_log;

@@ -15,11 +15,6 @@
 //! - Does not clean up the directory or file if a later step fails.
 //! - Does not guarantee the file is visible to another process immediately.
 
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager};
-
-use crate::dev_log;
-
 /// Creates a new empty untitled `.code-workspace` file and returns its
 /// `configPath` and `id`.
 ///
@@ -65,3 +60,8 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 
 	Ok(json!({ "configPath": FilePathStr, "id": ID.to_string() }))
 }
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager};
+
+use crate::dev_log;

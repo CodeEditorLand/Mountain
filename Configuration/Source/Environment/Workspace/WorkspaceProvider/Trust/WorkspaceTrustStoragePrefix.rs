@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustStoragePrefix: leaf
 
+/// Prefix of the global-memento key that stores an explicit trust decision for
+/// one workspace; the workspace identifier is appended.
+pub(crate) const Const:&str = "workspace.trust.";
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -36,6 +40,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Prefix of the global-memento key that stores an explicit trust decision for
-/// one workspace; the workspace identifier is appended.
-pub(crate) const Const:&str = "workspace.trust.";

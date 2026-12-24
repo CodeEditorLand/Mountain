@@ -1,8 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::Power::PowerNotify::Register: suspend/resume registration
 
-#[cfg(target_os = "windows")]
-use std::sync::Once;
-
 /// Registers the process-wide suspend/resume callback once.
 #[cfg(target_os = "windows")]
 pub(crate) fn Fn() {
@@ -44,3 +41,6 @@ pub(crate) fn Fn() {
 /// Non-Windows fallback: no OS suspend/resume registration.
 #[cfg(not(target_os = "windows"))]
 pub(crate) fn Fn() {}
+
+#[cfg(target_os = "windows")]
+use std::sync::Once;

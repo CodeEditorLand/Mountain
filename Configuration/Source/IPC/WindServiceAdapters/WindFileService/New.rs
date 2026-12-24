@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Creates a file service over `reader` and `writer`.
@@ -11,3 +9,5 @@ impl Struct {
 		Self { reader, writer }
 	}
 }
+
+use super::*;

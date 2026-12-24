@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Asset::Asset_URL::Fn: Asset_URL
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// The gallery asset URL for one `publisher.name` identifier, version and
 /// asset path. Uses `extensionsGallery.resourceUrlTemplate` when product.json
 /// names one, else the Open VSX file endpoint layout.
@@ -63,3 +59,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		.replace("{version}", Version)
 		.replace("{path}", Path))
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

@@ -9,9 +9,6 @@
 //!
 //! - Clones each record.
 
-use super::Struct;
-use crate::Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService;
-
 impl Struct {
 	/// Get all registered services
 	///
@@ -25,3 +22,6 @@ impl Struct {
 			.collect()
 	}
 }
+
+use super::Struct;
+use crate::Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService;

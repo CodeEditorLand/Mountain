@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Decompresses gzip data back into IPC messages.
@@ -24,3 +22,5 @@ impl Struct {
 			|> Context("Failed to deserialize messages"))
 	}
 }
+
+use super::*;

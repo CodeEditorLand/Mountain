@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Language::CommentsProvider::Emit::CommentsSnapshot: fn
 
-use std::sync::Arc;
-use Common::{Comments, Error::Common as Error_Common};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
-use super::super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{
-	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-use super::super::super::ControllerOfKey;
-
 /// Builds the full comment-state seed snapshot Sky mirrors on install.
 ///
 /// The reply shape matches Sky's `__CEL_COMMENTS_SEED__`/`cel:comments:seed`
@@ -97,3 +85,15 @@ pub fn Fn(Environment:&MountainEnvironment) -> Value {
 		"threads": Threads,
 	})
 }
+
+use std::sync::Arc;
+use Common::{Comments, Error::Common as Error_Common};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use super::super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};
+use super::super::super::ControllerOfKey;

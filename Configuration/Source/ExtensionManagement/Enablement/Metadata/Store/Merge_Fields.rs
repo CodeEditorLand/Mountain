@@ -1,15 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Metadata::Store::Merge_Fields: Merge_Fields
 
-use std::{fs, path::PathBuf, sync::OnceLock};
-
-use parking_lot::Mutex;
-use serde_json::{Map, Value, json};
-
-use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	dev_log,
-};
-
 /// Merges `Fields` into one map entry, creating it when missing.
 pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
 	Entries:&mut Map<String, Value>,
@@ -36,3 +26,13 @@ pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
 
 	Merged
 }
+
+use std::{fs, path::PathBuf, sync::OnceLock};
+
+use parking_lot::Mutex;
+use serde_json::{Map, Value, json};
+
+use crate::{
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	dev_log,
+};

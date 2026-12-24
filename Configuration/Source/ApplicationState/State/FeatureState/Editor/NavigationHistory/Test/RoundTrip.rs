@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::Test::RoundTrip: test_round_trip
 
-use std::sync::Arc;
-use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct as NavigationHistoryState;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::Test::AssertInvariant::Fn as AssertInvariant;
-
 /// Push three entries, walk back and forward, and hit both ends.
 #[test]
 fn test_round_trip() {
@@ -68,3 +62,9 @@ fn test_round_trip() {
 
 	AssertInvariant(&State);
 }
+
+use std::sync::Arc;
+use parking_lot::Mutex;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct as NavigationHistoryState;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::Test::AssertInvariant::Fn as AssertInvariant;

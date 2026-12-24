@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::ProfileContent::SendReadProfile: profile read request
 
-use serde_json::{Value, json};
-
 /// Sends `ExtHostProfileContentHandlers$readProfile` and stores the returned
 /// profile content under `ProfileContent[ID]`.
 ///
@@ -41,3 +39,5 @@ pub async fn Fn(
 
 	Ok(Result)
 }
+
+use serde_json::{Value, json};

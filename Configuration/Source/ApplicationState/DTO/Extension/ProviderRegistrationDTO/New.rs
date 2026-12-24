@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ProviderRegistrationDTO::New: New
 
-use Common::LanguageFeature::DTO::ProviderType;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength;
-
 impl Struct {
 	/// Creates a new `Struct` with validation.
 	///
@@ -42,3 +35,10 @@ impl Struct {
 		})
 	}
 }
+
+use Common::LanguageFeature::DTO::ProviderType;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength;

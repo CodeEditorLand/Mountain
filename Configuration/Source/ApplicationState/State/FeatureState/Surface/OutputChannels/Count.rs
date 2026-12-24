@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::Count: Count
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Surface::OutputChannels::Struct;
-
 impl Struct {
 	/// Gets the count of output channels.
 	pub fn Count(&self) -> usize {
@@ -21,3 +14,10 @@ impl Struct {
 		Count
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Surface::OutputChannels::Struct;

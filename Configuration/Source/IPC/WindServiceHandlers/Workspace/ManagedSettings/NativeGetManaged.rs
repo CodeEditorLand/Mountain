@@ -15,13 +15,13 @@
 //! - Non-native platforms return `{}` because `State::Policy::NativeValue::Fn` has no store
 //!   to read.
 
-use serde_json::Value;
-
-use super::State;
-
 /// Returns the current OS-native managed settings bag.
 ///
 /// # Errors
 ///
 /// Never returns `Err`.
 	pub async fn Fn() -> Result<Value, String> { Ok(State::Policy::Managed::Fn()) }
+
+use serde_json::Value;
+
+use super::State;

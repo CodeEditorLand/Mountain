@@ -10,12 +10,6 @@
 //! - A missing logger name logs a warning and registers nothing; the resource
 //!   defaults to `{ "name": Name }`.
 
-use serde_json::Value;
-
-use super::Register;
-
-use crate::dev_log;
-
 /// Registers a logger from `registerLogger`/`createLogger` arguments.
 pub fn Fn(Arguments:&[Value]) {
 	let Some(Name) = Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of) else {
@@ -37,3 +31,9 @@ pub fn Fn(Arguments:&[Value]) {
 
 	Register::Fn(Name, Resource);
 }
+
+use serde_json::Value;
+
+use super::Register;
+
+use crate::dev_log;

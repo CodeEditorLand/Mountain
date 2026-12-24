@@ -1,5 +1,13 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::TerminalProviderPhasesSnapshot: leaf
 
+/// Returns every tracked provider phase as `[{ key, phase }]` in key order.
+pub(crate) fn Fn() -> Vec<Value> {
+	TerminalProviderPhaseMap()
+		.range_cloned::<String, _>(..)
+		.map(|(Key, Phase)| json!({ "key": Key, "phase": Phase }))
+		.collect()
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,10 +43,3 @@ use crate::{
 };
 
 use super::TerminalProviderPhaseMap::Fn as TerminalProviderPhaseMap;
-/// Returns every tracked provider phase as `[{ key, phase }]` in key order.
-pub(crate) fn Fn() -> Vec<Value> {
-	TerminalProviderPhaseMap()
-		.range_cloned::<String, _>(..)
-		.map(|(Key, Phase)| json!({ "key": Key, "phase": Phase }))
-		.collect()
-}

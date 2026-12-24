@@ -11,10 +11,6 @@
 //! - Ignores the `emit` result; delivery is not guaranteed.
 //! - Does not check that the channel exists.
 
-use Common::IPC::SkyEvent;
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
-
 /// Emits `sky://output/show` with `{ channel }` from slot 0 and returns JSON
 /// `null`.
 ///
@@ -33,3 +29,7 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Output:OutputShow"))
 }
+
+use Common::IPC::SkyEvent;
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter};

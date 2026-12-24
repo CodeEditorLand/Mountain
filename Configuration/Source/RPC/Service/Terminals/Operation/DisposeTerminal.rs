@@ -1,9 +1,5 @@
 //! # LibraryMountain::RPC::Service::Terminals::DisposeTerminal: dispose a terminal
 
-use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
-
-use super::super::Struct;
-
 impl Struct {
 	/// Disposes a terminal through the attached provider.
 	///
@@ -22,3 +18,7 @@ impl Struct {
 		}
 	}
 }
+
+use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
+
+use super::super::Struct;

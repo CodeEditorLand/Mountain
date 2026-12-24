@@ -9,8 +9,6 @@
 //!
 //! - Synchronous read; does not cache.
 
-use serde_json::Value;
-
 /// Reads one settings file into a JSON object; missing, unreadable or
 /// non-object files yield `{}`.
 pub(crate) fn Fn(Path:Option<&std::path::Path>) -> Value {
@@ -19,3 +17,5 @@ pub(crate) fn Fn(Path:Option<&std::path::Path>) -> Value {
 		.filter(Value::is_object)
 		.unwrap_or_else(|| Value::Object(serde_json::Map::new()))
 }
+
+use serde_json::Value;

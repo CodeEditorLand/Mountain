@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Context: fn
 
-use Common::LanguageFeature::DTO::{
-	Location as LocationDTO,
-	Position as PositionDTO,
-	Range as RangeDTO,
-	TextEdit as TextEditDTO,
-};
-use serde_json::{Map, Value, json};
-use url::Url;
-use super::Range;
-
 /// Normalises the range fields carried by a provider context object.
 pub(crate) fn Fn(Value:&Value) -> Value {
 	let Some(Object) = Value.as_object() else {
@@ -40,3 +30,13 @@ pub(crate) fn Fn(Value:&Value) -> Value {
 
 	Value::Object(Output)
 }
+
+use Common::LanguageFeature::DTO::{
+	Location as LocationDTO,
+	Position as PositionDTO,
+	Range as RangeDTO,
+	TextEdit as TextEditDTO,
+};
+use serde_json::{Map, Value, json};
+use url::Url;
+use super::Range;

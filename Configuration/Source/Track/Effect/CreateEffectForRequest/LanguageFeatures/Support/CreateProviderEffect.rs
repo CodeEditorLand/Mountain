@@ -12,16 +12,6 @@
 //!
 //! - Does not validate the wire name; callers resolve the provider kind first.
 
-use Common::LanguageFeature::DTO::ProviderType;
-use serde_json::{Value, json};
-
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::LanguageFeatureProvider::Lifecycle,
-	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
-	dev_log,
-};
-
 /// Builds the registration effect for `ProviderKind` from either the object
 /// notification shape or the positional MainThread shape.
 ///
@@ -125,3 +115,13 @@ pub fn Fn(
 		Ok(json!(Handle))
 	})
 }
+
+use Common::LanguageFeature::DTO::ProviderType;
+use serde_json::{Value, json};
+
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::LanguageFeatureProvider::Lifecycle,
+	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
+	dev_log,
+};

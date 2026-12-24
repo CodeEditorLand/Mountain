@@ -9,10 +9,6 @@
 //!
 //! - Test-only leaf.
 
-use serde_json::json;
-
-use crate::ProcessManagement::InitializationData::Configuration::ConfigurationModelOf;
-
 /// Dotted top-level keys become the nested `contents` tree
 /// `ConfigurationModel.getValue` walks, and `keys` lists the flattened
 /// leaf paths.
@@ -53,3 +49,7 @@ fn ConfigurationModelNestsDottedKeysAndDerivesLeafKeys() {
 
 	assert_eq!(Model["overrides"], json!([]));
 }
+
+use serde_json::json;
+
+use crate::ProcessManagement::InitializationData::Configuration::ConfigurationModelOf;

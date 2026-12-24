@@ -1,14 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::InlineLifecycle: fn
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::{Position, ProviderType},
-};
-use serde_json::{Value, json};
-use url::Url;
-use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
-use super::SendLifecycleNotification;
-
 /// Sends one inline-completion lifecycle notification to the extension host.
 pub(crate) async fn Fn(
 	Method:&str,
@@ -51,3 +42,12 @@ pub(crate) async fn Fn(
 
 	Value::Null
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{Position, ProviderType},
+};
+use serde_json::{Value, json};
+use url::Url;
+use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
+use super::SendLifecycleNotification;

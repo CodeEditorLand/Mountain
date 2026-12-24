@@ -1,7 +1,3 @@
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL::Model::DataType;
-use crate::IPC::ChannelServer::VQL::Codec::WriteVarint::Fn as Write_Varint;
-
 
 /// Appends `Value` to `Out` in VQL form.
 pub(in crate::IPC::ChannelServer::VQL) fn Fn(Out:&mut Vec<u8>, Value:&Value) {
@@ -59,3 +55,7 @@ pub(in crate::IPC::ChannelServer::VQL) fn Fn(Out:&mut Vec<u8>, Value:&Value) {
 		},
 	}
 }
+
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+use crate::IPC::ChannelServer::VQL::Model::DataType;
+use crate::IPC::ChannelServer::VQL::Codec::WriteVarint::Fn as Write_Varint;

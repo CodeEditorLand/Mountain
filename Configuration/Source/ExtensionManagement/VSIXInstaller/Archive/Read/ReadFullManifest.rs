@@ -1,25 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Archive::Read::ReadFullManifest: ReadFullManifest
 
-use std::{
-	fs::{self, File},
-	io::{self, Read},
-	path::{Path, PathBuf},
-	sync::atomic::{AtomicU64, Ordering},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::Value;
-use sha2::{Digest as _, Sha256};
-use zip::ZipArchive;
-use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
-
-use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	dev_log,
-};
-
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
-
 /// Read the full `extension/package.json` from a `.vsix` without extracting
 /// the archive to disk. Used by the IPC `extensions:getManifest` handler so
 /// the "Install from VSIX..." preview dialog and drag-and-drop flow can inspect
@@ -55,3 +35,23 @@ pub fn Fn(VSIXPath:&Path) -> Result<Value, InstallError::Enum> {
 	serde_json::from_str(&Raw)
 		.map_err(|Error| InstallError::Enum::ManifestMissing(Error.to_string()))
 }
+
+use std::{
+	fs::{self, File},
+	io::{self, Read},
+	path::{Path, PathBuf},
+	sync::atomic::{AtomicU64, Ordering},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::Value;
+use sha2::{Digest as _, Sha256};
+use zip::ZipArchive;
+use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
+
+use crate::{
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	dev_log,
+};
+
+use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;

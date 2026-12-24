@@ -13,13 +13,6 @@
 //!   that wire name.
 //! - Returns `Stat::Struct`'s serde shape, not VS Code `IStat`.
 
-use std::{path::PathBuf, sync::Arc};
-
-use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
-use serde_json::{Value, json};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Stats `Arguments[0]` through the run time's `Reader`.
 ///
 /// # Errors
@@ -46,3 +39,10 @@ pub async fn Fn(
 		.await
 		|> Context("Failed to stat file"))?))
 }
+
+use std::{path::PathBuf, sync::Arc};
+
+use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
+use serde_json::{Value, json};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

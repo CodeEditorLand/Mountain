@@ -52,6 +52,26 @@
 //! - `Cohesive mechanism:` the bridge methods and the `mountain_*` commands
 //!   share the runtime handle and the Wind/Mountain conversion path.
 
+
+pub mod Config;
+
+pub mod Sync;
+
+pub mod Status;
+
+pub mod Identity;
+
+
+/// Configuration bridge that handles Wind's desktop configuration needs
+pub struct Struct {
+	/// Runtime handle used to reach the configuration provider and IPC server.
+	runtime:Arc<ApplicationRunTime>,
+}
+
+pub mod ConfigurationStatus;
+
+pub mod Commands;
+
 use std::sync::Arc;
 
 
@@ -82,23 +102,3 @@ use crate::{
 
 
 use crate::IPC::ConfigurationBridge::Struct as ConfigurationBridge;
-
-
-pub mod Config;
-
-pub mod Sync;
-
-pub mod Status;
-
-pub mod Identity;
-
-
-/// Configuration bridge that handles Wind's desktop configuration needs
-pub struct Struct {
-	/// Runtime handle used to reach the configuration provider and IPC server.
-	runtime:Arc<ApplicationRunTime>,
-}
-
-pub mod ConfigurationStatus;
-
-pub mod Commands;

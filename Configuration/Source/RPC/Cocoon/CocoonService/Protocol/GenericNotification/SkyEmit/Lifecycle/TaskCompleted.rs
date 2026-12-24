@@ -14,11 +14,6 @@
 //!   nothing.
 //! - Ignores the result of `emit_to`; a failed emit is not reported.
 
-use serde_json::Value;
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Remove a finished task execution and tell the renderer.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let TaskID = M!(Params |> Key("id") |> Numbered |> Or(0));
@@ -31,3 +26,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		&Params,
 	);
 }
+
+use serde_json::Value;
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

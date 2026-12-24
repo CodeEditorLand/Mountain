@@ -22,13 +22,6 @@
 //!   `Vec<Location::Struct>`.
 //! - Does not distinguish an absent provider from a `null` reply.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::{Location, Position, ProviderType},
-};
-use serde_json::json;
-use url::Url;
-
 /// Resolves type-definition locations for the given position through the
 /// matching `TypeDefinition` provider.
 ///
@@ -68,3 +61,10 @@ pub(crate) async fn Fn(
 		})
 		.map(Some)
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{Location, Position, ProviderType},
+};
+use serde_json::json;
+use url::Url;

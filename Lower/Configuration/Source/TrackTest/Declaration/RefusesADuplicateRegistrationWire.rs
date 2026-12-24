@@ -1,7 +1,5 @@
 //! # TrackTest::Declaration::RefusesADuplicateRegistrationWire: Asserts a duplicated wire is refused.
 
-use crate::TrackTest::Support::Parse::TableError::Fn as TableError;
-
 /// Asserts a duplicated wire is refused.
 #[test]
 fn Fn() {
@@ -12,3 +10,5 @@ fn Fn() {
 
 	assert!(Error.contains("duplicate wire: a"), "unexpected error: {Error}");
 }
+
+use crate::TrackTest::Support::Parse::TableError::Fn as TableError;

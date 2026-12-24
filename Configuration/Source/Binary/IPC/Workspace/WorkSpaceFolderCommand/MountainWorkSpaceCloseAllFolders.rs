@@ -11,19 +11,6 @@
 //! - Never returns `Err`.
 //! - `External contract:` the `#[tauri::command]` name is the wire name.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-use tauri::{AppHandle, State};
-
-use crate::{
-	ApplicationState::State::{
-		ApplicationState::Struct as ApplicationState,
-		WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast,
-	},
-	dev_log,
-};
-
 /// Close every workspace folder - equivalent to VS Code's
 /// `workbench.action.closeFolder`. Extensions that subscribe to
 /// `onDidChangeWorkspaceFolders` receive an event whose `removed` array
@@ -46,3 +33,16 @@ pub async fn MountainWorkSpaceCloseAllFolders(
 		"BinaryIPC:WorkSpaceFolderCommand",
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+use tauri::{AppHandle, State};
+
+use crate::{
+	ApplicationState::State::{
+		ApplicationState::Struct as ApplicationState,
+		WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast,
+	},
+	dev_log,
+};

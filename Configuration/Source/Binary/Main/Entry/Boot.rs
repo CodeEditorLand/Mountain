@@ -13,8 +13,6 @@
 //!
 //! - Does not return an exit code.
 
-use std::sync::atomic::Ordering;
-
 /// The main function that orchestrates the application lifecycle.
 ///
 /// Boot sequence: single-instance claim/forward, shell env probe, keyring
@@ -74,3 +72,5 @@ pub fn Fn() {
 		super::Run::Fn(App, SchedulerForRun);
 	});
 }
+
+use std::sync::atomic::Ordering;

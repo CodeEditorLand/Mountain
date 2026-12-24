@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtHostTerminalOwners: leaf
 
+/// Maps an ext host terminal id to the host terminal id that already owns it.
+pub(crate) static Const:OnceLock<BBTreeMap<String, u64>> = OnceLock::new();
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,5 +36,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-/// Maps an ext host terminal id to the host terminal id that already owns it.
-pub(crate) static Const:OnceLock<BBTreeMap<String, u64>> = OnceLock::new();

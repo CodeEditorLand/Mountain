@@ -1,18 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Sky::Fn::Fn: boot-time event replay
 //!
 
-use std::sync::Arc;
-
-use serde_json::Value;
-use tauri::{AppHandle, Emitter};
-
-use super::{
-	OutputReplayMaxLines::Const as OutputReplayMaxLines,
-	ReplaySCMGroups::Fn as ReplaySCMGroups,
-	ReplayTerminals::Fn as ReplayTerminals,
-};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Replays retained Mountain state to the renderer and returns per-category
 /// counts as JSON.
 ///
@@ -233,8 +221,6 @@ pub async fn Fn(
 		.Registry
 		.CommandRegistry
 		.scan::<String, ()>(.., |CommandID, Handler| {
-			use crate::Environment::Workspace::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
-
 			Batch.push(serde_json::json!({
 				"commandId": CommandID,
 				"id": CommandID,
@@ -255,6 +241,8 @@ pub async fn Fn(
 				CommandHandler::Proxied { .. } => "extension",
 			}),
 			}));
+
+			use crate::Environment::Workspace::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
 
 			std::ops::ControlFlow::Continue(())
 		});
@@ -475,3 +463,15 @@ pub async fn Fn(
 		"treeViews": TreeViewCount,
 	}))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+use tauri::{AppHandle, Emitter};
+
+use super::{
+	OutputReplayMaxLines::Const as OutputReplayMaxLines,
+	ReplaySCMGroups::Fn as ReplaySCMGroups,
+	ReplayTerminals::Fn as ReplayTerminals,
+};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

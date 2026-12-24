@@ -1,5 +1,11 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::SealStorageValue: leaf
 
+/// Seals an owned value for a sensitive key; wrapper around
+/// `SealStorageValueRef` for callers that already own the value.
+pub(crate) async fn Fn(Key:&str, Value:Value) -> Value {
+	SealStorageValueRef(Key, &Value).await
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -29,8 +35,3 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 
 use super::SealStorageValueRef::Fn as SealStorageValueRef;
-/// Seals an owned value for a sensitive key; wrapper around
-/// `SealStorageValueRef` for callers that already own the value.
-pub(crate) async fn Fn(Key:&str, Value:Value) -> Value {
-	SealStorageValueRef(Key, &Value).await
-}

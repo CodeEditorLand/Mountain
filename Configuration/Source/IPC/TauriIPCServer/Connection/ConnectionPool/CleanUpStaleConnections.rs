@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Removes handles unused for more than 300 seconds or not healthy and
@@ -31,3 +29,5 @@ impl Struct {
 		stale_count
 	}
 }
+
+use super::*;

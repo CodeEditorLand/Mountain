@@ -1,23 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Version::Candidate::Primary_Candidate: Primary_Candidate
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
-use crate::ExtensionManagement::Gallery::Platform::Version::Is_PreRelease;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Assets;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidates;
-
 /// The candidate for an entry's primary `version`.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(Entry:&Value) -> Option<Version_Candidate::Struct> {
 	let Version = Entry.get("version").and_then(Value::as_str)?;
@@ -74,3 +56,21 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Entry:&Value) -> Option<Versio
 		Translations,
 	})
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
+use crate::ExtensionManagement::Gallery::Platform::Version::Is_PreRelease;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Assets;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidates;

@@ -1,9 +1,5 @@
 //! # Protocol::Wire::Event::Declared: the names the registry declares.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use super::Registry::Const as REGISTRY;
-
 /// The names the registry declares.
 ///
 /// # Errors
@@ -39,3 +35,7 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 		false => Ok(Names),
 	}
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use super::Registry::Const as REGISTRY;

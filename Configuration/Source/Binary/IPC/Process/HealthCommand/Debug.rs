@@ -14,12 +14,6 @@
 //!
 //! - Does not probe individual sessions for responsiveness.
 
-use std::sync::Arc;
-
-use tauri::Manager;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Reports debug-service readiness: connected Cocoon or at least one debug
 /// session.
 ///
@@ -51,3 +45,9 @@ pub async fn cocoon_debug_service_health(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use tauri::Manager;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

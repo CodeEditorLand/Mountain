@@ -43,25 +43,6 @@
 //!   `null`, which Cocoon turns into an ext-host `.buffer` failure rather than
 //!   a byte payload.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	IPC::SkyEvent,
-	TreeView,
-	TreeView::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use crate::{
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{Text::StrAt::Fn as StrAt, Text::StringAt::Fn as StringAt, Value::ValAt::Fn as ValAt},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-	dev_log,
-};
-
 /// Builds the effect for a tree-view method, or returns `None` when
 /// `MethodName` is not matched.
 ///
@@ -378,3 +359,22 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	IPC::SkyEvent,
+	TreeView,
+	TreeView::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::{
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::{Text::StrAt::Fn as StrAt, Text::StringAt::Fn as StringAt, Value::ValAt::Fn as ValAt},
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+	dev_log,
+};

@@ -1,8 +1,5 @@
 //! # VSCodeAPI::env::appHost::Effect::Resolve: tile function
 
-use serde_json::Value;
-use serde_json::json;
-
 /// The pure decision for one call.
 ///
 /// # Errors
@@ -14,3 +11,6 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 
 	Ok(json!("desktop").to_string())
 }
+
+use serde_json::Value;
+use serde_json::json;

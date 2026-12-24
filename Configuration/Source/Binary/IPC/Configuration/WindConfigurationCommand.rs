@@ -15,9 +15,6 @@
 //!   returns.
 //! - `External contract:` the `#[tauri::command]` name is the wire name.
 
-use serde_json::{Value, to_value};
-use tauri::AppHandle;
-
 /// Get Wind desktop configuration for frontend initialisation.
 ///
 /// # Errors
@@ -32,3 +29,6 @@ pub async fn MountainGetWindDesktopConfiguration(
 
 	M!(to_value(&config) |> Context("Failed to serialize configuration"))
 }
+
+use serde_json::{Value, to_value};
+use tauri::AppHandle;

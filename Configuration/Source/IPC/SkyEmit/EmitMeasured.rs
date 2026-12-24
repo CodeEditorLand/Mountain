@@ -1,9 +1,3 @@
-use serde::Serialize;
-
-use crate::dev_log;
-
-use crate::IPC::SkyEmit::PayloadBytes::Fn as PayloadBytes;
-
 
 /// Measure, emit, then log - the body of [`LogSkyEmit`].
 ///
@@ -41,3 +35,9 @@ where
 		},
 	}
 }
+
+use serde::Serialize;
+
+use crate::dev_log;
+
+use crate::IPC::SkyEmit::PayloadBytes::Fn as PayloadBytes;

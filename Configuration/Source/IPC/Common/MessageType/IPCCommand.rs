@@ -19,14 +19,6 @@
 //! - Plain data: no transport, routing or execution; `Kind` is omitted from the
 //!   wire when it is `Request`.
 
-use std::collections::HashMap;
-
-
-use serde::{Deserialize, Serialize};
-
-
-use crate::IPC::Common::MessageType::MessagePriority;
-
 
 
 pub mod New;
@@ -65,3 +57,11 @@ pub struct Struct {
 }
 
 pub mod Enum;
+
+use std::collections::HashMap;
+
+
+use serde::{Deserialize, Serialize};
+
+
+use crate::IPC::Common::MessageType::MessagePriority;

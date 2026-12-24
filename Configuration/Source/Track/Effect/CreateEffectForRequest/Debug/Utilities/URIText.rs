@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::Debug::Utilities::URIText: URI-shaped value reader
 
-use serde_json::Value;
-
 /// Reads a URI-shaped value (bare string or `UriComponents` object) into its
 /// string form. Component objects without `external`/`value` are reassembled
 /// as `scheme://authority/path?query#fragment` (mirroring `URI.toString()`,
@@ -68,3 +66,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Runtime::Debug) fn
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

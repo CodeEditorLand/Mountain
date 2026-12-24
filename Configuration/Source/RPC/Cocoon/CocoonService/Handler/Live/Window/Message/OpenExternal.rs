@@ -19,12 +19,6 @@
 //!
 //! - Does not report emission failures: the result is discarded.
 //! - Does not validate or allow-list the URI scheme.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{Empty, OpenExternalRequest};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits `sky://native/openExternal` with `Request.uri` and returns `Empty`.
 pub async fn Fn(
@@ -41,3 +35,10 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{Empty, OpenExternalRequest};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

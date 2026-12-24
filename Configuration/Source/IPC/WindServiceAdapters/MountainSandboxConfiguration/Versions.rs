@@ -1,11 +1,4 @@
 
-use std::collections::HashMap;
-
-
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::WindServiceAdapters::MountainSandboxConfiguration::Versions::Struct as Versions;
-
 
 
 /// Component version strings for the host and embedded runtime.
@@ -23,3 +16,10 @@ pub(in crate::IPC::WindServiceAdapters) struct Struct {
 	/// Node.js version string.
 	pub node:String,
 }
+
+use std::collections::HashMap;
+
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::WindServiceAdapters::MountainSandboxConfiguration::Versions::Struct as Versions;

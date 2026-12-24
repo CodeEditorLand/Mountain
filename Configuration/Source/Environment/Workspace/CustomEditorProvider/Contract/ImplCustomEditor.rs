@@ -1,31 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Contract::ImplCustomEditor: leaf
 
-use std::sync::{Arc, Mutex, OnceLock};
-use bbtree::BBTreeMap;
-use Common::{
-	CustomEditor,
-	CustomEditor::Trait as _,
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
-use url::Url;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-use super::super::State::GetRegistry::Fn as GetRegistry;
-use super::super::Operations::EmitSky::Fn as EmitSky;
-use super::super::Registry::NoteCustomEditorProviderRegistered::Fn as NoteCustomEditorProviderRegistered;
-use super::super::Registry::NoteCustomEditorProviderUnregistered::Fn as NoteCustomEditorProviderUnregistered;
-use super::super::Operations::DisposeCustomEditorDocumentsForViewType::Fn as DisposeCustomEditorDocumentsForViewType;
 #[async_trait]
 impl CustomEditor::Trait for MountainEnvironment {
 	/// Registers a custom editor provider for `ViewType`.
@@ -205,3 +179,30 @@ impl CustomEditor::Trait for MountainEnvironment {
 		.await
 	}
 }
+
+use std::sync::{Arc, Mutex, OnceLock};
+use bbtree::BBTreeMap;
+use Common::{
+	CustomEditor,
+	CustomEditor::Trait as _,
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use url::Url;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+use super::super::State::GetRegistry::Fn as GetRegistry;
+use super::super::Operations::EmitSky::Fn as EmitSky;
+use super::super::Registry::NoteCustomEditorProviderRegistered::Fn as NoteCustomEditorProviderRegistered;
+use super::super::Registry::NoteCustomEditorProviderUnregistered::Fn as NoteCustomEditorProviderUnregistered;
+use super::super::Operations::DisposeCustomEditorDocumentsForViewType::Fn as DisposeCustomEditorDocumentsForViewType;

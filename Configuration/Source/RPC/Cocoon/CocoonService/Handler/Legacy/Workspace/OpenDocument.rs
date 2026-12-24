@@ -25,12 +25,6 @@
 //! - Does not guarantee the workbench opened the document: it only emits the
 //!   event.
 //! - Does not validate or resolve the URI beyond defaulting it.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{OpenDocumentRequest, OpenDocumentResponse};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits `sky://editor/openDocument` for the requested URI and view column.
 ///
@@ -61,3 +55,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{OpenDocumentRequest, OpenDocumentResponse};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

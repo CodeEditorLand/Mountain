@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Start performance monitoring
@@ -7,3 +5,5 @@ impl Struct {
 		crate::IPC::WindAdvancedSync::Operations::StartPerformanceMonitoring::Fn(self).await
 	}
 }
+
+use super::*;

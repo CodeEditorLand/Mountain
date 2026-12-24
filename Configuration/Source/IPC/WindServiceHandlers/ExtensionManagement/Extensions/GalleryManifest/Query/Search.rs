@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Query::Search::Fn: Search
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// `search`: gallery search with the workbench's positional/options shape.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	let (Query, Size, Offset, SortBy, SortOrder, Category, TargetPlatform) =
@@ -24,3 +20,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	)
 	.await
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

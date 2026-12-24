@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Record one error and stamp `LastUpdated`.
@@ -9,3 +7,5 @@ impl Struct {
 		self.LastUpdated = Instant::now();
 	}
 }
+
+use super::*;

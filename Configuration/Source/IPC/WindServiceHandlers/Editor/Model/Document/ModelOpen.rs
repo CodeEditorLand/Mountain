@@ -28,15 +28,6 @@
 //! - The language id is a fixed extension table with `plaintext` fallback; it
 //!   does not consult installed language extensions.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{
-	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Opens a text model from disk and returns its snapshot.
 ///
 /// # Errors
@@ -178,3 +169,12 @@ pub async fn Fn(
 		"version": Version,
 	}))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{
+	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

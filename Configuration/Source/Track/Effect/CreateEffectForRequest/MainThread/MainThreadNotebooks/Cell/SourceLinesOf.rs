@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Cell::SourceLinesOf: cell source line splitter
 
-use serde_json::Value;
-
 /// Splits a cell source (string or line array) into the ext-host `source`
 /// line array.
 pub(in super::super) fn Fn(Source:&Value) -> Vec<String> {
@@ -18,3 +16,5 @@ pub(in super::super) fn Fn(Source:&Value) -> Vec<String> {
 		_ => Vec::new(),
 	}
 }
+
+use serde_json::Value;

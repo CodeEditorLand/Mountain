@@ -1,10 +1,5 @@
 //! # LibraryMountain::Test::Grove::Grove::Grove_Register_Answers_Service_Registration_Result: Grove_Register_Answers_Service_Registration_Result
 
-use crate::Support::Call::Fn as Call;
-
-use LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Route;
-use serde_json::{Value, json};
-
 #[test]
 fn Fn() {
 	let Registration = json!({
@@ -63,3 +58,8 @@ fn Fn() {
 	let _ =
 		Call("grove:unregisterService", &[json!({ "serviceId": Service_ID })]);
 }
+
+use crate::Support::Call::Fn as Call;
+
+use LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Route;
+use serde_json::{Value, json};

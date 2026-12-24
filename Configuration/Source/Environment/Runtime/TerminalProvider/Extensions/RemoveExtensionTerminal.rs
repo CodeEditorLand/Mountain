@@ -1,5 +1,18 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::RemoveExtensionTerminal: leaf
 
+/// Removes an extension terminal from the registry; returns whether it existed.
+pub(crate) fn Fn(TerminalID:u64) -> bool {
+	match ExtensionTerminalMap().remove(&TerminalID) {
+		Some(Entry) => {
+			ForgetExtHostTerminal(Entry.ExtHostTerminalId.as_deref());
+
+			true
+		},
+
+		None => false,
+	}
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -36,15 +49,3 @@ use crate::{
 
 use super::ExtensionTerminalMap::Fn as ExtensionTerminalMap;
 use super::ForgetExtHostTerminal::Fn as ForgetExtHostTerminal;
-/// Removes an extension terminal from the registry; returns whether it existed.
-pub(crate) fn Fn(TerminalID:u64) -> bool {
-	match ExtensionTerminalMap().remove(&TerminalID) {
-		Some(Entry) => {
-			ForgetExtHostTerminal(Entry.ExtHostTerminalId.as_deref());
-
-			true
-		},
-
-		None => false,
-	}
-}

@@ -1,12 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::ValidScheme: leaf
 
-use std::collections::HashMap;
-use once_cell::sync::Lazy;
-use parking_lot::RwLock;
-use serde_json::{Value, json};
-use crate::dev_log;
-
-use crate::Environment::Workspace::FileSystemProvider::Registry::State::Registry::Const as Registry;
 /// Returns whether `Scheme` has valid URI-scheme syntax.
 pub(crate) fn Fn(Scheme:&str) -> bool {
 	let mut Characters = Scheme.chars();
@@ -24,3 +17,11 @@ pub(crate) fn Fn(Scheme:&str) -> bool {
 			|| matches!(Character, '+' | '-' | '.')
 	})
 }
+
+use std::collections::HashMap;
+use once_cell::sync::Lazy;
+use parking_lot::RwLock;
+use serde_json::{Value, json};
+use crate::dev_log;
+
+use crate::Environment::Workspace::FileSystemProvider::Registry::State::Registry::Const as Registry;

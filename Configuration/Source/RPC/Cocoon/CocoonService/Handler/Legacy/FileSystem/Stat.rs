@@ -33,17 +33,6 @@
 //!   symlinks.
 //! - Does not report other metadata fields or distinguish missing paths from
 //!   permission errors.
-use std::time::UNIX_EPOCH;
-
-use Common::FileSystem::DTO::Type;
-use tonic::{Response, Status};
-use Vine::Generated::{StatRequest, StatResponse};
-
-use crate::{
-	Environment::FileSystemProvider::{Bridge, Registry},
-	RPC::CocoonService::Struct,
-	dev_log,
-};
 
 /// Returns file metadata (`is_file`, `is_directory`, `size`, `mtime`) for a
 /// URI path.
@@ -117,3 +106,15 @@ pub async fn Fn(
 		size:Metadata.len(),
 	}))
 }
+
+use std::time::UNIX_EPOCH;
+
+use Common::FileSystem::DTO::Type;
+use tonic::{Response, Status};
+use Vine::Generated::{StatRequest, StatResponse};
+
+use crate::{
+	Environment::FileSystemProvider::{Bridge, Registry},
+	RPC::CocoonService::Struct,
+	dev_log,
+};

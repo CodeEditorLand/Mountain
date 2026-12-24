@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::DefaultProfilePhaseMap: leaf
 
+/// Returns the default-profile phase map.
+pub(crate) fn Fn() -> &'static BBTreeMap<String, String> {
+	DefaultProfilePhaseStore.get_or_init(BBTreeMap::new)
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,7 +40,3 @@ use crate::{
 };
 
 use super::DefaultProfilePhaseStore::Const as DefaultProfilePhaseStore;
-/// Returns the default-profile phase map.
-pub(crate) fn Fn() -> &'static BBTreeMap<String, String> {
-	DefaultProfilePhaseStore.get_or_init(BBTreeMap::new)
-}

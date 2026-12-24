@@ -15,14 +15,6 @@
 //! - Returns a base64 string, not a number array; decoding belongs to the
 //!   caller.
 
-use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	dev_log,
-};
-
 /// Reads a whole file and returns its bytes as a base64 JSON string.
 ///
 /// # Errors
@@ -46,3 +38,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(json!({ "buffer": B64.encode(&Bytes) }))
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+	dev_log,
+};

@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::SetValue: SetValue
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::dev_log;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Support::MaxConfigurationDepth::Const as MaxConfigurationDepth;
-
 impl Struct {
 	/// Sets a value in the configuration using a dot-separated path, creating
 	/// nested objects as needed.
@@ -43,3 +36,10 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::dev_log;
+use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct;
+use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Support::MaxConfigurationDepth::Const as MaxConfigurationDepth;

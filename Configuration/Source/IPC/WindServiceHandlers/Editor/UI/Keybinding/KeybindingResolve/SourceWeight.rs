@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingResolve::SourceWeight: rank a rule by source
 //!
 
-use serde_json::Value;
-
 /// Ranks a resolved rule by its `source` tag: user 3, dynamic 2, extension 1,
 /// other 0.
 pub(super) fn Fn(Rule:&Value) -> u32 {
@@ -16,3 +14,5 @@ pub(super) fn Fn(Rule:&Value) -> u32 {
 		_ => 0,
 	}
 }
+
+use serde_json::Value;

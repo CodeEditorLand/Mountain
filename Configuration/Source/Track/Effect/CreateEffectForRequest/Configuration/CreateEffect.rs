@@ -14,24 +14,6 @@
 //! - Does not roll back or report provider notification failures.
 //! - Does not derive a target when the extHost sends `null` (omitted target).
 
-use serde_json::Value;
-use tauri::Runtime;
-
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
-
-use super::{
-	Operation::{
-		InspectValue::Fn as InspectValue,
-		UpdateConfigurationValueAndNotify::Fn as UpdateConfigurationValueAndNotify,
-	},
-	Request::{
-		ConfigurationUpdateRequestOf::Fn as ConfigurationUpdateRequestOf,
-		InspectRequestOf::Fn as InspectRequestOf,
-		LegacyRequestOf::Fn as LegacyRequestOf,
-		MainThreadRequestOf::Fn as MainThreadRequestOf,
-	},
-};
-
 /// Builds the configuration effect for `MethodName`, or returns `None` for a
 /// method this module does not handle.
 ///
@@ -128,11 +110,6 @@ pub fn Fn<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use Common::Configuration::DTO::Target;
-
-	use super::*;
 
 	#[test]
 	fn InspectRequestOf_Reads_Key_And_Overrides() {
@@ -216,4 +193,28 @@ mod Test {
 
 		assert!(Remove.Value.is_null());
 	}
+
+	use serde_json::json;
+
+	use Common::Configuration::DTO::Target;
+
+	use super::*;
 }
+
+use serde_json::Value;
+use tauri::Runtime;
+
+use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
+
+use super::{
+	Operation::{
+		InspectValue::Fn as InspectValue,
+		UpdateConfigurationValueAndNotify::Fn as UpdateConfigurationValueAndNotify,
+	},
+	Request::{
+		ConfigurationUpdateRequestOf::Fn as ConfigurationUpdateRequestOf,
+		InspectRequestOf::Fn as InspectRequestOf,
+		LegacyRequestOf::Fn as LegacyRequestOf,
+		MainThreadRequestOf::Fn as MainThreadRequestOf,
+	},
+};

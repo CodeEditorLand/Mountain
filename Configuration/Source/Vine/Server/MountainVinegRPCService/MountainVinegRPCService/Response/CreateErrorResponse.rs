@@ -9,10 +9,6 @@
 //!
 //! - `data` defaults to an empty byte vector; result is empty.
 
-use Vine::Generated::{GenericResponse, RpcError as RPCError};
-
-use super::super::Struct;
-
 impl Struct {
 
 	/// Creates a JSON-RPC compliant error response.
@@ -34,3 +30,7 @@ impl Struct {
 		}
 	}
 }
+
+use Vine::Generated::{GenericResponse, RpcError as RPCError};
+
+use super::super::Struct;

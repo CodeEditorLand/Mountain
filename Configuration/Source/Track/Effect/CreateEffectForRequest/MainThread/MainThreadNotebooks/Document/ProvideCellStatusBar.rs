@@ -1,19 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Document::ProvideCellStatusBar: cell status-bar pull
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use Common::IPC::SkyEvent;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
-use super::super::super::super::Utilities::{
-	HandleValue::Fn as HandleValue,
-	ReverseRequest::Fn as ReverseRequest,
-};
-
 /// Pulls the cell status-bar items for every cell of `Key` through the
 /// matching ext-host providers and emits `sky://notebook/cell-status-bar`.
 pub(in super::super) async fn Fn(
@@ -102,3 +88,17 @@ pub(in super::super) async fn Fn(
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use Common::IPC::SkyEvent;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
+use super::super::super::super::Utilities::{
+	HandleValue::Fn as HandleValue,
+	ReverseRequest::Fn as ReverseRequest,
+};

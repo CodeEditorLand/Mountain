@@ -9,11 +9,6 @@
 //!
 //! - Unparseable times return `anyhow::Error`.
 
-use anyhow::Result;
-use chrono::{DateTime, Utc};
-
-use super::NotAsUnixTimestamp;
-
 /// Parse X.509 not_after time to chrono DateTime
 pub(super) fn Fn(
 	not_after:&x509_parser::time::ASN1Time,
@@ -29,3 +24,8 @@ pub(super) fn Fn(
 	.ok_or_else(|| anyhow::anyhow!("Invalid timestamp"))
 	.map(|dt| dt.to_utc())
 }
+
+use anyhow::Result;
+use chrono::{DateTime, Utc};
+
+use super::NotAsUnixTimestamp;

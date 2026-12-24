@@ -14,27 +14,6 @@
 //!   admitting without the cancel-before-start check.
 //! - Overflow at `InflightLimit::Const` clears the table with a warning.
 
-use std::sync::{
-	Arc,
-	Mutex,
-	atomic::{AtomicBool, Ordering},
-};
-
-use tauri::{AppHandle, Manager};
-
-use super::State::{
-	Admission,
-	ChannelOf,
-	InFlight,
-	InflightLimit,
-	Target,
-};
-
-use crate::{
-	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
-	dev_log,
-};
-
 /// Pre-dispatch gate.
 ///
 /// Refuses when the id is already tombstoned by a `Cancel` that beat the
@@ -178,3 +157,24 @@ pub fn Fn(
 		Token:Some(Token),
 	}
 }
+
+use std::sync::{
+	Arc,
+	Mutex,
+	atomic::{AtomicBool, Ordering},
+};
+
+use tauri::{AppHandle, Manager};
+
+use super::State::{
+	Admission,
+	ChannelOf,
+	InFlight,
+	InflightLimit,
+	Target,
+};
+
+use crate::{
+	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
+	dev_log,
+};

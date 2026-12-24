@@ -1,10 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::StatFromIStat: fn
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use serde_json::{Value, json};
-use Common::FileSystem::DTO::{Stat, Type};
-use crate::Environment::Workspace::FileSystemProvider::Registry::{self, Registration};
-
 /// Converts an ext-host `IStat` reply into the Common `Stat::Struct` DTO.
 ///
 /// # Errors
@@ -34,3 +29,8 @@ pub fn Fn(Reply:&Value) -> Result<Stat::Struct, String> {
 		Size:Number("size"),
 	})
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use serde_json::{Value, json};
+use Common::FileSystem::DTO::{Stat, Type};
+use crate::Environment::Workspace::FileSystemProvider::Registry::{self, Registration};

@@ -1,9 +1,5 @@
 //! # GenericRequest::FileSystem::Provider::ProviderForward::StatJson: stat reply conversion
 
-use serde_json::Value;
-
-use crate::Environment::FileSystemProvider::Bridge;
-
 /// Converts a `fs.stat` reply into the generic `{is_directory, ...}` shape.
 ///
 /// # Errors
@@ -14,3 +10,7 @@ pub fn Fn(Reply:&Value) -> Result<Value, String> {
 
 	Ok(Bridge::StatJson::Fn(&Info))
 }
+
+use serde_json::Value;
+
+use crate::Environment::FileSystemProvider::Bridge;

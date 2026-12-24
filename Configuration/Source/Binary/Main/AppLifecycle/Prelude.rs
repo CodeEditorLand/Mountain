@@ -14,8 +14,6 @@
 //! Because: the setup log and localhost URL must be published before any
 //! registration or window build reads them.
 
-use crate::dev_log;
-
 /// Runs the setup preamble and registers the localhost URL.
 pub fn Fn(localhost_url:&str, Route:&crate::Route::Record::Struct) {
 	dev_log!("lifecycle", "[Lifecycle] [Setup] Setup hook started.");
@@ -47,3 +45,5 @@ pub fn Fn(localhost_url:&str, Route:&crate::Route::Record::Struct) {
 		localhost_url.to_string(),
 	);
 }
+
+use crate::dev_log;

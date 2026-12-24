@@ -1,5 +1,25 @@
 //! # LibraryMountain::Test::TileCohort::Layers::Tile_Evidence_Rows_Resolve_To_Real_Files_And_Lines: Tile_Evidence_Rows_Resolve_To_Real_Files_And_Lines
 
+#[test]
+fn Fn() {
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	for Surface in LibraryMountain::Tile::Registry::Tiles::Const {
+		assert!(
+			!LibraryMountain::Tile::Evidence::Evidence_Of::Fn(Surface).is_empty(),
+			"{Surface}"
+		);
+	}
+
+	assert!(
+		LibraryMountain::Tile::Evidence::Evidence_Of::Fn("VSCodeAPI/unknown/x").is_empty()
+	);
+
+	let Errors = LibraryMountain::Tile::Evidence::Evidence_Errors::Fn(Root);
+
+	assert!(Errors.is_empty(), "{Errors:?}");
+}
+
 use serde_json::{Value, json};
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
@@ -21,23 +41,3 @@ use LibraryMountain::{
 };
 use crate::OverrideSurfaces;
 use crate::Support::Parsed::Fn as Parsed;
-
-#[test]
-fn Fn() {
-	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-
-	for Surface in LibraryMountain::Tile::Registry::Tiles::Const {
-		assert!(
-			!LibraryMountain::Tile::Evidence::Evidence_Of::Fn(Surface).is_empty(),
-			"{Surface}"
-		);
-	}
-
-	assert!(
-		LibraryMountain::Tile::Evidence::Evidence_Of::Fn("VSCodeAPI/unknown/x").is_empty()
-	);
-
-	let Errors = LibraryMountain::Tile::Evidence::Evidence_Errors::Fn(Root);
-
-	assert!(Errors.is_empty(), "{Errors:?}");
-}

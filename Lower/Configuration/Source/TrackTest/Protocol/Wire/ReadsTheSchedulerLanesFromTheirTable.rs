@@ -1,7 +1,5 @@
 //! # TrackTest::Protocol::Wire::ReadsTheSchedulerLanesFromTheirTable: Asserts 12 lanes: 8 High, 4 Low, and no Normal row.
 
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-
 /// Asserts 12 lanes: 8 High, 4 Low, and no Normal row.
 #[test]
 fn Fn() {
@@ -26,3 +24,5 @@ fn Fn() {
 	// distinguishable.
 	assert!(Rows.iter().all(|Each| Each.Lane != "Normal"));
 }
+
+use crate::TrackTest::Support::Model::Root::Fn as Root;

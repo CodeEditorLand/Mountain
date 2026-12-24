@@ -1,8 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherIgnore::IgnoreSegments: fn
 
-use std::sync::OnceLock;
-use super::DefaultIgnoreSegments;
-
 /// Lazily-resolved active ignore list. `WatchIgnore` overrides
 /// the default; an empty string disables filtering entirely.
 pub(crate) fn Fn() -> &'static Vec<String> {
@@ -23,3 +20,6 @@ pub(crate) fn Fn() -> &'static Vec<String> {
 		}
 	})
 }
+
+use std::sync::OnceLock;
+use super::DefaultIgnoreSegments;

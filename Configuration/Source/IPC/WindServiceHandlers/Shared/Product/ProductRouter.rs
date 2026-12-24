@@ -41,9 +41,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::Route::Fn as Route;
 
 	/// The product configuration carries the frozen identity fields and the
 	/// proposals object; the system version is non-empty and unknown commands
@@ -73,4 +70,8 @@ mod Test {
 
 		assert!(Route("product:unknown", &[]).is_none());
 	}
+
+	use serde_json::json;
+
+	use super::Route::Fn as Route;
 }

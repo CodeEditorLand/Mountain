@@ -15,8 +15,6 @@
 //! Because: `DispatchMatch` and `Debug` shared an identical private copy, so
 //! one owner keeps the relayed payload shape identical.
 
-use serde_json::Value;
-
 /// Builds the JSON-RPC payload forwarded to Cocoon from a wire argument list.
 pub fn Fn(Arguments:Vec<Value>) -> Value {
 	match Arguments.len() {
@@ -27,3 +25,5 @@ pub fn Fn(Arguments:Vec<Value>) -> Value {
 		_ => Value::Array(Arguments),
 	}
 }
+
+use serde_json::Value;

@@ -40,13 +40,13 @@
 //!   arm), which removes the document, its editors and its executions.
 //!   `NotebookProvider::OnDidCloseNotebookDocument` remains bookkeeping only.
 
+pub mod Core;
+pub mod Features;
+pub mod Testing;
+
 use std::collections::BTreeMap;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering as AtomicOrdering;
 use parking_lot::Mutex;
 use serde_json::Value;
 use serde_json::json;
-
-pub mod Core;
-pub mod Features;
-pub mod Testing;

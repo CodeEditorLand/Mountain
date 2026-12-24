@@ -14,16 +14,6 @@
 //! - Static fixture data; it does not read the zone from Mist or Hickory.
 //! - RRSIG payloads are placeholder strings with zeroed fields.
 
-use tauri::State;
-
-use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
-	Support::DNSCommands::DTO::{
-		ZoneInfo::Struct as ZoneInfo,
-		ZoneRecord::Struct as ZoneRecord,
-	},
-};
-
 /// Returns the static `editor.land.` zone snapshot.
 ///
 /// # Errors
@@ -125,3 +115,13 @@ pub fn dns_get_zone_info(dns_port:State<DNSPort>) -> Result<ZoneInfo, String> {
 		records,
 	})
 }
+
+use tauri::State;
+
+use crate::Binary::Build::{
+	Builder::Scheme::DNSPort::Struct as DNSPort,
+	Support::DNSCommands::DTO::{
+		ZoneInfo::Struct as ZoneInfo,
+		ZoneRecord::Struct as ZoneRecord,
+	},
+};

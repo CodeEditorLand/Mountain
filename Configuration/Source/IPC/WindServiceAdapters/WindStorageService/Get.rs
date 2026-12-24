@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Reads the value stored at `key` in workspace scope.
@@ -17,3 +15,5 @@ impl Struct {
 			.ok_or_else(|| "Storage key not found".to_string())?)
 	}
 }
+
+use super::*;

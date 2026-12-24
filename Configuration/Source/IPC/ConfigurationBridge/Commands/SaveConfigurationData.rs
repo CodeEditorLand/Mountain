@@ -1,34 +1,4 @@
 
-use std::sync::Arc;
-
-
-use Common::{
-	Configuration,
-	Configuration::{
-		DTO::{Overrides, Target},
-		Provider::Trait as _,
-	},
-	Environment::Requires::Trait as _,
-};
-
-use serde::{Deserialize, Serialize};
-
-use tauri::Manager;
-
-use sha2::Digest;
-
-
-use crate::{
-	IPC::WindServiceAdapters::{
-		WindDesktopConfiguration::Struct as WindDesktopConfiguration,
-		WindServiceAdapter::Struct as WindServiceAdapter,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-use crate::IPC::ConfigurationBridge::Struct as ConfigurationBridge;
-
 
 /// Tauri command to save configuration data from Wind frontend
 ///
@@ -64,3 +34,33 @@ pub async fn save_configuration_data(
 		None => Err("ApplicationRunTime not found".to_string()),
 	}
 }
+
+use std::sync::Arc;
+
+
+use Common::{
+	Configuration,
+	Configuration::{
+		DTO::{Overrides, Target},
+		Provider::Trait as _,
+	},
+	Environment::Requires::Trait as _,
+};
+
+use serde::{Deserialize, Serialize};
+
+use tauri::Manager;
+
+use sha2::Digest;
+
+
+use crate::{
+	IPC::WindServiceAdapters::{
+		WindDesktopConfiguration::Struct as WindDesktopConfiguration,
+		WindServiceAdapter::Struct as WindServiceAdapter,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+use crate::IPC::ConfigurationBridge::Struct as ConfigurationBridge;

@@ -12,13 +12,6 @@
 //! - Holds the host handle, shared runtime and active-operation cancellation
 //!   map only.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use tauri::AppHandle;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 pub mod Impl;
 
 pub mod Lifecycle;
@@ -46,3 +39,10 @@ pub struct Struct {
 	/// `cancel_operation` fires the token.
 	ActiveOperations:Arc<BBTreeMap<u64, tokio_util::sync::CancellationToken>>,
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use tauri::AppHandle;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

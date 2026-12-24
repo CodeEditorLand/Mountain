@@ -14,7 +14,6 @@
 //   dispatch sequence fails the build.
 // - Assumes the provider type and predicate enum resolve at its include site.
 //
-use Common::LanguageFeature::DTO::ProviderType;
 /// The domains in dispatch order: the first whose predicate accepts a
 /// method wins.
 pub fn Order() -> &'static [&'static str] {
@@ -1192,7 +1191,7 @@ pub fn Delegate() -> &'static [(
             "tonic::Streaming < Vine::Generated::Envelope >",
             "Self::OpenChannelFromMountainStream",
             "Special",
-            "{ use futures_util::StreamExt ; let ChannelID = NextChannelID::Const.fetch_add(1, Ordering::Relaxed) ; let(OutTx, OutRx) = mpsc::channel::< Vine::Generated::Envelope >(1024) ; let mut StaleChannelIDs : Vec < u64 > = Vec::new() ; let _ = CHANNEL_REGISTRY::Const.scan::< u64,() >(.., | Key, _ | { StaleChannelIDs.push(* Key) ; std::ops::ControlFlow::Continue(()) }) ; for StaleChannelID in StaleChannelIDs { if CHANNEL_REGISTRY::Const.remove(& StaleChannelID).is_some() { dev_log !(\"cocoon\", \"[CocoonService] open_channel_from_mountain channel_id={} \\\n\t\t\t\t\t drains stale channel_id={}\", ChannelID, StaleChannelID) ; } } crate::Environment::MountainEnvironment::OrphanProvider::Reconnect::Clear_On_Reconnect::Fn(& self.Environment ,) ; let _ = CHANNEL_REGISTRY::Const.insert(ChannelID, OutTx.clone()) ; dev_log !(\"cocoon\", \"[CocoonService] open_channel_from_mountain channel_id={}\", ChannelID) ; SpawnChannelReadPump::Fn(self.clone(), ChannelID, request.into_inner(), OutTx ,) ; Ok(tonic::Response::new(Box::pin(ReceiverStream::new(OutRx).map(| E | Ok(E)) ,))) }",
+            "{ let ChannelID = NextChannelID::Const.fetch_add(1, Ordering::Relaxed) ; let(OutTx, OutRx) = mpsc::channel::< Vine::Generated::Envelope >(1024) ; let mut StaleChannelIDs : Vec < u64 > = Vec::new() ; let _ = CHANNEL_REGISTRY::Const.scan::< u64,() >(.., | Key, _ | { StaleChannelIDs.push(* Key) ; std::ops::ControlFlow::Continue(()) }) ; for StaleChannelID in StaleChannelIDs { if CHANNEL_REGISTRY::Const.remove(& StaleChannelID).is_some() { dev_log !(\"cocoon\", \"[CocoonService] open_channel_from_mountain channel_id={} \\\n\t\t\t\t\t drains stale channel_id={}\", ChannelID, StaleChannelID) ; } } crate::Environment::MountainEnvironment::OrphanProvider::Reconnect::Clear_On_Reconnect::Fn(& self.Environment ,) ; let _ = CHANNEL_REGISTRY::Const.insert(ChannelID, OutTx.clone()) ; dev_log !(\"cocoon\", \"[CocoonService] open_channel_from_mountain channel_id={}\", ChannelID) ; SpawnChannelReadPump::Fn(self.clone(), ChannelID, request.into_inner(), OutTx ,) ; use futures_util::StreamExt ; Ok(tonic::Response::new(Box::pin(ReceiverStream::new(OutRx).map(| E | Ok(E)) ,))) }",
         ),
         (
             "process_mountain_request",
@@ -1217,4 +1216,5 @@ pub fn Delegate() -> &'static [(
         ),
     ]
 }
+use Common::LanguageFeature::DTO::ProviderType;
 

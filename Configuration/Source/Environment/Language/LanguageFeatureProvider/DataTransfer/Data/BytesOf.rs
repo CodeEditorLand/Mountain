@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::BytesOf: leaf
 
-use std::{
-	collections::BTreeMap,
-	sync::{LazyLock, Mutex},
-};
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use serde_json::Value;
-
-use self::Fn as BytesOf;
 /// Decodes a `data`/`bytes` field into raw bytes.
 pub(crate) fn Fn(Value:&Value) -> Option<Vec<u8>> {
 	match Value {
@@ -36,3 +28,12 @@ pub(crate) fn Fn(Value:&Value) -> Option<Vec<u8>> {
 		_ => None,
 	}
 }
+
+use std::{
+	collections::BTreeMap,
+	sync::{LazyLock, Mutex},
+};
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use serde_json::Value;
+
+use self::Fn as BytesOf;

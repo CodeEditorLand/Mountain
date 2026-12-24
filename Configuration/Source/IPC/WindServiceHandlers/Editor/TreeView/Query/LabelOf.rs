@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Query::LabelOf: tree child lookup helper
 //!
 
-use serde_json::Value;
-
 /// Reads a tree item's label, accepting a string or a `{label}` object.
 pub(super) fn Fn(Item:&Value) -> String {
 	match Item.get("label") {
@@ -19,3 +17,5 @@ pub(super) fn Fn(Item:&Value) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

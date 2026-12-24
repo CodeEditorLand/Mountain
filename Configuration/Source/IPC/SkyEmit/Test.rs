@@ -1,8 +1,3 @@
-use serde::Serialize;
-
-use crate::IPC::SkyEmit::EmitMeasured::Fn as EmitMeasured;
-use crate::IPC::SkyEmit::PayloadBytes::Fn as PayloadBytes;
-
 
 #[cfg(test)]
 mod Test {
@@ -10,15 +5,6 @@ mod Test {
 	//! selected path serialises once, and builds without measurement cost
 	//! nothing; they refuse to test tag selection without `Trace=sky-emit` in
 	//! the process because selection is cached in a `OnceLock`.
-
-	use std::sync::{
-		Arc,
-		atomic::{AtomicUsize, Ordering},
-	};
-
-	use serde_json::json;
-
-	use super::*;
 
 	/// A payload that counts its own serialisations.
 	///
@@ -153,4 +139,18 @@ mod Test {
 
 		assert_eq!(Serialisations.load(Ordering::SeqCst), 0);
 	}
+
+	use std::sync::{
+		Arc,
+		atomic::{AtomicUsize, Ordering},
+	};
+
+	use serde_json::json;
+
+	use super::*;
 }
+
+use serde::Serialize;
+
+use crate::IPC::SkyEmit::EmitMeasured::Fn as EmitMeasured;
+use crate::IPC::SkyEmit::PayloadBytes::Fn as PayloadBytes;

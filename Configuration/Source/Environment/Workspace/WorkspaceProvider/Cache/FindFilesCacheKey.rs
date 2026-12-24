@@ -1,5 +1,30 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheKey: leaf
 
+/// Cache key for one find-files walk.
+#[derive(Hash, Eq, PartialEq, PartialOrd, Ord, Clone)]
+pub(crate) struct Struct {
+	/// Resolved walk roots.
+	pub(crate) Folders:Vec<PathBuf>,
+
+	/// Include glob source.
+	pub(crate) Include:String,
+
+	/// Optional exclude glob source.
+	pub(crate) Exclude:Option<String>,
+
+	/// Result cap.
+	pub(crate) Cap:usize,
+
+	/// Whether ignore files were honoured.
+	pub(crate) UseIgnoreFiles:bool,
+
+	/// Whether symlinks were followed.
+	pub(crate) FollowSymlinks:bool,
+
+	/// Optional `base` restriction from a `RelativePattern`.
+	pub(crate) RestrictBase:Option<String>,
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -35,27 +60,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Cache key for one find-files walk.
-#[derive(Hash, Eq, PartialEq, PartialOrd, Ord, Clone)]
-pub(crate) struct Struct {
-	/// Resolved walk roots.
-	pub(crate) Folders:Vec<PathBuf>,
-
-	/// Include glob source.
-	pub(crate) Include:String,
-
-	/// Optional exclude glob source.
-	pub(crate) Exclude:Option<String>,
-
-	/// Result cap.
-	pub(crate) Cap:usize,
-
-	/// Whether ignore files were honoured.
-	pub(crate) UseIgnoreFiles:bool,
-
-	/// Whether symlinks were followed.
-	pub(crate) FollowSymlinks:bool,
-
-	/// Optional `base` restriction from a `RelativePattern`.
-	pub(crate) RestrictBase:Option<String>,
-}

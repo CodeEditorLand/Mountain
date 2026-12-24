@@ -15,12 +15,6 @@
 //! - Entry order is insertion order; each entry serializes with `CommandId`,
 //!   `Keybinding`, `When` and optional `Source`.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns all dynamic keybinding entries.
 ///
 /// # Errors
@@ -36,3 +30,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 			.GetAllKeybindings()
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

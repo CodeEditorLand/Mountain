@@ -1,8 +1,5 @@
 //! # LibraryMountain::Diagnostics::Emit::EmissionAllowed: build-constant emission gate
 
-#[cfg(feature = "Telemetry")]
-use crate::Binary::Build::Support::Telemetry::Constants;
-
 /// Whether Mountain's build-time telemetry constants allow OTLP emission
 /// (the same `Capture`/`OTLP` constants and debug-assertions rule
 /// `IPC::DevLog::EmitOTLPSpan` applies; the pipe itself is neutral).
@@ -22,3 +19,6 @@ pub(super) fn Fn() -> bool {
 
 	true
 }
+
+#[cfg(feature = "Telemetry")]
+use crate::Binary::Build::Support::Telemetry::Constants;

@@ -30,19 +30,6 @@
 //!   (`GenericRequest::Dispatcher`) registers the request id and races this
 //!   future against `CancelOperation`, dropping it on cancel.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-use tauri::Manager;
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::{
-	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 mod SCM_METHODS;
 
 mod Track_Method;
@@ -118,3 +105,16 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+use tauri::Manager;
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

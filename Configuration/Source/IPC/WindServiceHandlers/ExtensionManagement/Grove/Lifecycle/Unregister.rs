@@ -10,14 +10,6 @@
 //! - Refuses a missing payload/service id and an unknown service through the
 //!   result object.
 
-use serde_json::Value;
-
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::Payload;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Registry;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::ResultOf;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::ServiceId;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::SweepExpired;
-
 /// `grove:unregisterService`: removes a service.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	let Some(Payload) = Payload::Fn(Arguments) else {
@@ -58,3 +50,11 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Argume
 		},
 	}
 }
+
+use serde_json::Value;
+
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::Payload;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Registry;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::ResultOf;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::ServiceId;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::SweepExpired;

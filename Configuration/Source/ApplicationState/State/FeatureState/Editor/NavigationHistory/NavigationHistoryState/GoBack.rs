@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::GoBack: GoBack
 
-use std::sync::Arc;
-use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;
-
 impl Struct {
 	/// Decrement the history index (go back). Returns the URI now active, or
 	/// `None` if already at the beginning.
@@ -32,3 +26,9 @@ impl Struct {
 		URI
 	}
 }
+
+use std::sync::Arc;
+use parking_lot::Mutex;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;

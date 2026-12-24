@@ -9,14 +9,6 @@
 //!
 //! - Refuses when no transport is installed or the transport refuses the event.
 
-use serde_json::Value;
-
-use super::Active;
-
-use super::super::Contract::RendererTransport;
-
-use super::super::Contract::RendererTransport::Trait as _;
-
 /// Central emitter port: sends `Payload` on `Channel` through the active
 /// transport.
 ///
@@ -31,3 +23,11 @@ pub fn Fn(Channel:&str, Payload:Value) -> Result<(), String> {
 
 	Transport.Emit(Channel, Payload)
 }
+
+use serde_json::Value;
+
+use super::Active;
+
+use super::super::Contract::RendererTransport;
+
+use super::super::Contract::RendererTransport::Trait as _;

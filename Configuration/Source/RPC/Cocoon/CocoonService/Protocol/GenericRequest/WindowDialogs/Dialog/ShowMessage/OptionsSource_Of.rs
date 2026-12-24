@@ -1,7 +1,5 @@
 //! # WindowDialogs::Dialog::ShowMessage::OptionsSource_Of: message options locator
 
-use serde_json::Value;
-
 /// Finds the ext-host `MainThreadMessageOptions` object in `<Params>`.
 pub(super) fn Fn(Params:&Value) -> Option<&Value> {
 	match Params {
@@ -28,3 +26,5 @@ pub(super) fn Fn(Params:&Value) -> Option<&Value> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

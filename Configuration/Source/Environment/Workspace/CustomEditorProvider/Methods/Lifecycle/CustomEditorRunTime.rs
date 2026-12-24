@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::CustomEditorRunTime: leaf
 
+impl MountainEnvironment {
+/// Returns the current runtime handle for proxy calls.
+	pub(crate) fn CustomEditorRunTime(&self) -> Arc<ApplicationRunTime> {
+		self.ApplicationHandle
+			.state::<Arc<ApplicationRunTime>>()
+			.inner()
+			.clone()
+	}
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -20,12 +30,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-impl MountainEnvironment {
-/// Returns the current runtime handle for proxy calls.
-	pub(crate) fn CustomEditorRunTime(&self) -> Arc<ApplicationRunTime> {
-		self.ApplicationHandle
-			.state::<Arc<ApplicationRunTime>>()
-			.inner()
-			.clone()
-	}
-}

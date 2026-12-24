@@ -11,8 +11,6 @@
 //!
 //! - Maps serde errors to their string form.
 
-use serde_json::Value;
-
 /// Parses a parameter payload with the same empty/null/object fast paths as
 /// `MountainService`: `""` and `"null"` are `Value::Null`, `"{}"` is an empty
 /// object, everything else is JSON.
@@ -27,3 +25,5 @@ pub(in super::super) fn Fn(Parameter:&[u8]) -> Result<Value, String> {
 		},
 	}
 }
+
+use serde_json::Value;

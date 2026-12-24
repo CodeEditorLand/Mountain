@@ -17,17 +17,6 @@
 //! - Casts clamped dimensions to `u16`, truncating values above 65535.
 //! - Does not report provider resize or emit failures to the caller.
 //! - Does not verify that the terminal exists.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Common::{
-	Environment::Requires::Trait as _,
-	Terminal,
-	Terminal::Provider::Trait as _,
-};
-use Vine::Generated::{Empty, ResizeTerminalRequest};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Resizes the PTY and emits `sky://terminal/resize` for the Sky panel.
 pub async fn Fn(
@@ -80,3 +69,15 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Common::{
+	Environment::Requires::Trait as _,
+	Terminal,
+	Terminal::Provider::Trait as _,
+};
+use Vine::Generated::{Empty, ResizeTerminalRequest};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

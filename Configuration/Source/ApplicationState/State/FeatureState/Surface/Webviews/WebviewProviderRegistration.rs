@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewProviderRegistration: WebviewProviderRegistration
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO;
-use crate::dev_log;
-
 /// One registered webview view provider or panel serializer.
 #[derive(Clone, Debug)]
 pub struct Struct {
@@ -19,3 +12,10 @@ pub struct Struct {
 	/// Optional view-provider options (unused for panel serializers).
 	pub Options:Option<Value>,
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO;
+use crate::dev_log;

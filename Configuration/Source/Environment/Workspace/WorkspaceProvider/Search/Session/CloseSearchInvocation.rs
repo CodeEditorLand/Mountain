@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::CloseSearchInvocation: leaf
 
+/// Removes a search session and returns the streamed batches it collected.
+pub(crate) fn Fn(Session:u64) -> Vec<Value> {
+	SearchInvocations()
+		.lock()
+		.ok()
+		.and_then(|mut Invocations| Invocations.remove(&Session.to_string()))
+		.map(|Invocation| Invocation.Batches)
+		.unwrap_or_default()
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -38,12 +48,3 @@ use crate::{
 };
 
 use super::SearchInvocations::Fn as SearchInvocations;
-/// Removes a search session and returns the streamed batches it collected.
-pub(crate) fn Fn(Session:u64) -> Vec<Value> {
-	SearchInvocations()
-		.lock()
-		.ok()
-		.and_then(|mut Invocations| Invocations.remove(&Session.to_string()))
-		.map(|Invocation| Invocation.Batches)
-		.unwrap_or_default()
-}

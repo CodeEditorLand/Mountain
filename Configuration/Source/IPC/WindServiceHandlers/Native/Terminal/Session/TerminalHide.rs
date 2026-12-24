@@ -14,16 +14,6 @@
 //! - Treats a missing or non-integer id as `0`.
 //! - Does not verify that the terminal exists.
 
-use std::sync::Arc;
-
-use Common::{Terminal, Terminal::Provider::Trait as _};
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgU64::Fn as ArgU64,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Hides the terminal named by the first argument without disposing it.
 ///
 /// # Errors
@@ -43,3 +33,13 @@ pub async fn Fn(
 		.map(|()| Value::Null)
 		|> Context("terminal:hide failed"))
 }
+
+use std::sync::Arc;
+
+use Common::{Terminal, Terminal::Provider::Trait as _};
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgU64::Fn as ArgU64,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

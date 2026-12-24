@@ -12,7 +12,6 @@
 //!
 //! - Does not validate that `id` or `title` is non-empty.
 //! - Holds no behaviour: it is a plain data struct.
-use serde::{Deserialize, Serialize};
 
 /// Command definition: identifies a registered command by id, title, and
 /// optional description.
@@ -27,3 +26,5 @@ pub struct Struct {
 	/// Optional command description.
 	pub description:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

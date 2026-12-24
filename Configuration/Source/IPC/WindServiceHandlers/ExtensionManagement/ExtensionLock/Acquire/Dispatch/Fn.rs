@@ -1,14 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire::Dispatch::Fn: extensionLock acquire handler
 //!
 
-use serde_json::{Value, json};
-use tokio::sync::oneshot;
-
-use super::super::Contract::Guard;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::{
-	Contract::{ExtensionState, Waiter},
-	Query::Map,
-};
 /// Acquires the extension lock or waits until it is handed over.
 ///
 /// # Errors
@@ -76,3 +68,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tokio::sync::oneshot;
+
+use super::super::Contract::Guard;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::{
+	Contract::{ExtensionState, Waiter},
+	Query::Map,
+};

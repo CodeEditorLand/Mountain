@@ -10,12 +10,6 @@
 //!
 //! - Air is non-essential; the workbench runs without it.
 
-use std::sync::Arc;
-
-use tauri::AppHandle;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Spawns and connects to the Air daemon sidecar.
 ///
 /// Spawn is gated on the `AirIntegration` Cargo feature and the `Spawn` env
@@ -52,4 +46,8 @@ pub async fn Fn(
 	}
 }
 
+use std::sync::Arc;
 
+use tauri::AppHandle;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

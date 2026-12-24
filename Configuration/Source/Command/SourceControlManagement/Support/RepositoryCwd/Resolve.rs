@@ -17,10 +17,6 @@
 //! - A `RootURI` that is not a file URI matches no folder and falls back to the
 //!   first folder instead of refusing.
 
-use std::sync::Arc;
-
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-
 /// Returns the working directory for SCM git subprocesses, preferring the
 /// first workspace folder whose file path and `RootURI` file path contain one
 /// another.
@@ -61,3 +57,7 @@ pub fn Fn(
 				.to_string()
 		})
 }
+
+use std::sync::Arc;
+
+use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;

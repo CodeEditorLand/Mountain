@@ -19,14 +19,6 @@
 //! - The Tauri command boundary still receives the `AppHandle`; only the
 //!   dispatch seam below it is transport-neutral.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
-use crate::Transport::RendererAdapter::{
-	Operations::DispatchRendererMethod,
-	Transport::TauriRendererTransport,
-};
-
 /// Invokes a method through the transport-neutral renderer dispatch path and
 /// returns its JSON result.
 ///
@@ -51,3 +43,11 @@ pub async fn MountainIPCInvoke(
 
 	DispatchRendererMethod::Fn(&Transport, method, params, correlation_id).await
 }
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+use crate::Transport::RendererAdapter::{
+	Operations::DispatchRendererMethod,
+	Transport::TauriRendererTransport,
+};

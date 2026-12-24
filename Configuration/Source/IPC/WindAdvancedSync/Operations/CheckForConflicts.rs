@@ -21,14 +21,6 @@
 //!   recent conflicted document reports the recent-modification error.
 //! - Recovers a poisoned `document_sync` lock by taking the inner guard.
 
-use std::time::SystemTime;
-
-use crate::IPC::WindAdvancedSync::{
-	Document::DocumentChange::Struct as DocumentChange,
-	Document::SyncState::Enum as SyncState,
-	UI::WindAdvancedSync::Struct as WindAdvancedSync,
-};
-
 /// Rejects `change` when its document was modified within 10 seconds or is
 /// conflicted.
 ///
@@ -72,3 +64,11 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use std::time::SystemTime;
+
+use crate::IPC::WindAdvancedSync::{
+	Document::DocumentChange::Struct as DocumentChange,
+	Document::SyncState::Enum as SyncState,
+	UI::WindAdvancedSync::Struct as WindAdvancedSync,
+};

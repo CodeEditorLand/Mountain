@@ -1,34 +1,5 @@
 //! # LibraryMountain::Test::FactTable::FactTable::Walk_And_Find_Are_Generic: Walk_And_Find_Are_Generic
 
-use std::path::Path;
-
-use LibraryMountain::{
-	FactTable,
-	FactTable::{
-		Contract::{
-			Contains,
-			Count,
-			Find,
-			Rows,
-			Trait::Trait as FactTable_Trait,
-			Walk,
-		},
-		Tables::{
-			Generated::{Commands, Environment, Freezes, Terminals},
-			Rest::{
-				AgentDirectories,
-				Constants,
-				EffectClaims,
-				Lifecycle,
-				TauriConfig,
-			},
-		},
-	},
-};
-
-use crate::Support::Generated_Const_Count::Fn as Generated_Const_Count;
-use crate::Support::Row_Count::Fn as Row_Count;
-
 #[test]
 fn Fn() {
 	let mut Seen = 0usize;
@@ -84,3 +55,32 @@ fn Fn() {
 	assert_eq!(Tables_Agent.Path, ".github/agents");
 
 }
+
+use std::path::Path;
+
+use LibraryMountain::{
+	FactTable,
+	FactTable::{
+		Contract::{
+			Contains,
+			Count,
+			Find,
+			Rows,
+			Trait::Trait as FactTable_Trait,
+			Walk,
+		},
+		Tables::{
+			Generated::{Commands, Environment, Freezes, Terminals},
+			Rest::{
+				AgentDirectories,
+				Constants,
+				EffectClaims,
+				Lifecycle,
+				TauriConfig,
+			},
+		},
+	},
+};
+
+use crate::Support::Generated_Const_Count::Fn as Generated_Const_Count;
+use crate::Support::Row_Count::Fn as Row_Count;

@@ -1,15 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Version::Latest_Release::Fn: Latest_Release
 //!
 
-use std::{
-	cmp::Ordering,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
-use sha2::Digest;
-
 /// The newest published release: `{ tag, url, publishedAt, assets }`, where
 /// each asset is `{ name, url, size }`.
 ///
@@ -79,3 +70,12 @@ pub async fn Fn() -> Result<Value, String> {
 		"url": URL,
 	}))
 }
+
+use std::{
+	cmp::Ordering,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;
+
+use sha2::Digest;

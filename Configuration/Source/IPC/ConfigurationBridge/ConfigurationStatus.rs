@@ -1,4 +1,19 @@
 
+
+
+/// Configuration status structure
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// Whether the configuration value is non-null.
+	pub is_valid:bool,
+
+	/// Current UNIX timestamp in milliseconds.
+	pub last_sync:u64,
+
+	/// Top-level configuration key names.
+	pub configuration_keys:Vec<String>,
+}
+
 use std::sync::Arc;
 
 
@@ -28,18 +43,3 @@ use crate::{
 };
 
 use crate::IPC::ConfigurationBridge::ConfigurationStatus::Struct as ConfigurationStatus;
-
-
-
-/// Configuration status structure
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
-	/// Whether the configuration value is non-null.
-	pub is_valid:bool,
-
-	/// Current UNIX timestamp in milliseconds.
-	pub last_sync:u64,
-
-	/// Top-level configuration key names.
-	pub configuration_keys:Vec<String>,
-}

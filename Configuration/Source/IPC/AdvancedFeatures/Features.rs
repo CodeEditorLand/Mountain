@@ -31,32 +31,6 @@
 //! `PublishActiveSessions::Fn` share the collaboration-session map; the const and
 //! the free helper exist only for `MonitorCollaborationSessions`.
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-	time::{Duration, SystemTime},
-};
-
-
-use bbtree::BBTreeMap;
-
-use tauri::Emitter;
-
-use tokio::time::interval;
-
-
-use crate::{
-	IPC::AdvancedFeatures::{
-		CachedMessage::Struct as CachedMessage,
-		CollaborationPermissions::Struct as CollaborationPermissions,
-		CollaborationSession::Struct as CollaborationSession,
-		MessageCache::Struct as MessageCache,
-		PerformanceStats::Struct as PerformanceStats,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 
 
 #[path = "Features/Lifecycle.rs"]
@@ -97,3 +71,29 @@ pub mod PublishActiveSessions;
 
 #[path = "Features/Test.rs"]
 pub mod Test;
+
+use std::{
+	collections::HashMap,
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
+
+
+use bbtree::BBTreeMap;
+
+use tauri::Emitter;
+
+use tokio::time::interval;
+
+
+use crate::{
+	IPC::AdvancedFeatures::{
+		CachedMessage::Struct as CachedMessage,
+		CollaborationPermissions::Struct as CollaborationPermissions,
+		CollaborationSession::Struct as CollaborationSession,
+		MessageCache::Struct as MessageCache,
+		PerformanceStats::Struct as PerformanceStats,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

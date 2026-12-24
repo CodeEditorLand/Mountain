@@ -1,5 +1,24 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::LookupDottedMap: leaf
 
+/// Looks `Path` up as a dot-separated path starting at the map `Node`.
+pub(crate) fn Fn<'a>(
+	Node:&'a Map<String, Value>,
+
+	Path:&str,
+) -> Option<&'a Value> {
+	let mut Parts = Path.split('.');
+
+	let First = Parts.next()?;
+
+	let mut Current = Node.get(First)?;
+
+	for Segment in Parts {
+		Current = Current.get(Segment)?;
+	}
+
+	Some(Current)
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -21,22 +40,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// Looks `Path` up as a dot-separated path starting at the map `Node`.
-pub(crate) fn Fn<'a>(
-	Node:&'a Map<String, Value>,
-
-	Path:&str,
-) -> Option<&'a Value> {
-	let mut Parts = Path.split('.');
-
-	let First = Parts.next()?;
-
-	let mut Current = Node.get(First)?;
-
-	for Segment in Parts {
-		Current = Current.get(Segment)?;
-	}
-
-	Some(Current)
-}

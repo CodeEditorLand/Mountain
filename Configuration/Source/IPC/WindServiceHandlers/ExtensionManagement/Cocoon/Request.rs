@@ -17,8 +17,6 @@
 //!   anyway (the wait result is discarded).
 //! - Does not interpret the reply payload.
 
-use serde_json::Value;
-
 /// Sends the method in slot 0 to `cocoon-main` with slot 1 as payload and
 /// returns the reply.
 ///
@@ -62,3 +60,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 	}
 }
+
+use serde_json::Value;

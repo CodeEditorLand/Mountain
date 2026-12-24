@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::StringsOf: fn
 
-use std::collections::BTreeSet;
-use serde_json::{Value, json};
-use Common::LanguageFeature::DTO::ProviderType;
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
-
 /// Reads a string array into a JSON array.
 pub(crate) fn Fn(Value:Option<&Value>) -> Vec<Value> {
 	match Value {
@@ -21,3 +13,11 @@ pub(crate) fn Fn(Value:Option<&Value>) -> Vec<Value> {
 		_ => Vec::new(),
 	}
 }
+
+use std::collections::BTreeSet;
+use serde_json::{Value, json};
+use Common::LanguageFeature::DTO::ProviderType;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};

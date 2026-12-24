@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::KnownLanguageIds: leaf
 
+impl MountainEnvironment {
+/// Returns the known language ids: the builtin baseline merged with every
+	/// scanned extension's `contributes.languages[].id`, sorted and
+	/// deduplicated.
+	pub(crate) fn KnownLanguageIds(&self) -> Vec<String> {
+		LanguageIdsOf(&self.ApplicationState.Extension.ScannedExtensions)
+	}
+}
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
@@ -26,11 +35,3 @@ use url::Url;
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 use super::super::super::State::LanguageIdsOf::Fn as LanguageIdsOf;
-impl MountainEnvironment {
-/// Returns the known language ids: the builtin baseline merged with every
-	/// scanned extension's `contributes.languages[].id`, sorted and
-	/// deduplicated.
-	pub(crate) fn KnownLanguageIds(&self) -> Vec<String> {
-		LanguageIdsOf(&self.ApplicationState.Extension.ScannedExtensions)
-	}
-}

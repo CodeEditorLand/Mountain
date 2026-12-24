@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Update UI state
@@ -15,3 +13,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

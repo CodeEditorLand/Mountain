@@ -12,12 +12,6 @@
 //! - Reads only the in-memory document registry; it does not read disk and does
 //!   not include closed documents.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns snapshots of every open text model.
 ///
 /// # Errors
@@ -43,3 +37,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 			.collect::<Vec<_>>(),
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

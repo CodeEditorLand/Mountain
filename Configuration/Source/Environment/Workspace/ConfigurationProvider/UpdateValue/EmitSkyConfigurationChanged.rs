@@ -1,25 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::UpdateValue::EmitSkyConfigurationChanged: fn
 
-use std::{path::PathBuf, sync::Arc};
-use Common::{
-	Configuration::DTO::{Overrides, Target},
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::{
-		ReadFile::Fn as ReadFile,
-		WriteFileBytes::Fn as WriteFileBytes,
-	},
-	IPC::SkyEvent,
-};
-use serde_json::{Map, Value, json};
-use tauri::Manager;
-use crate::{
-	Environment::Utility,
-	IPC::SkyEmit::LogSkyEmit,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Emits one `sky://configuration/changed` event for `Key`; failures are
 /// logged and swallowed.
 pub(crate) fn Fn(
@@ -46,3 +26,23 @@ pub(crate) fn Fn(
 		Ok(_) => {},
 	}
 }
+
+use std::{path::PathBuf, sync::Arc};
+use Common::{
+	Configuration::DTO::{Overrides, Target},
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::{
+		ReadFile::Fn as ReadFile,
+		WriteFileBytes::Fn as WriteFileBytes,
+	},
+	IPC::SkyEvent,
+};
+use serde_json::{Map, Value, json};
+use tauri::Manager;
+use crate::{
+	Environment::Utility,
+	IPC::SkyEmit::LogSkyEmit,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

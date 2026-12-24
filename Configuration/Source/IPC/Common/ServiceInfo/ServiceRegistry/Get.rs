@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Borrow a service by name.
@@ -7,3 +5,5 @@ impl Struct {
 		self.Services.get(Name)
 	}
 }
+
+use super::*;

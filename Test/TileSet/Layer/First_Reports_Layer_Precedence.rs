@@ -1,19 +1,5 @@
 //! # LibraryMountain::Test::TileSet::Layer::First_Reports_Layer_Precedence: First_Reports_Layer_Precedence
 
-use LibraryMountain::{
-	Generated,
-	Tile,
-	TileSet::{
-		self,
-		First,
-		Layer,
-		Manual,
-		Query::Find,
-		RPC,
-		Trait::Trait as TileSet_Trait,
-	},
-};
-
 #[test]
 fn Fn() {
 	let Manual_Surface = Tile::Registry::Tiles::Const[0];
@@ -29,8 +15,6 @@ fn Fn() {
 
 	#[cfg(feature = "Water_Override")]
 	{
-		use LibraryMountain::Override;
-
 		let Override_Row = Override::Surfaces::SURFACES
 			.iter()
 			.find(|Row| {
@@ -42,6 +26,8 @@ fn Fn() {
 			.expect("override-only surface");
 
 		assert_eq!(First::Fn(Override_Row.Surface), Some(Layer::Enum::Override));
+
+		use LibraryMountain::Override;
 	}
 
 	let Generated_Row = Generated::Index::Surfaces::SURFACES
@@ -69,3 +55,17 @@ fn Fn() {
 
 	assert_eq!(First::Fn("VSCodeAPI/unknown/x"), None);
 }
+
+use LibraryMountain::{
+	Generated,
+	Tile,
+	TileSet::{
+		self,
+		First,
+		Layer,
+		Manual,
+		Query::Find,
+		RPC,
+		Trait::Trait as TileSet_Trait,
+	},
+};

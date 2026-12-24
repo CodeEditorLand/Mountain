@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled::State::InstalledCache: per-type cached responses
 //!
 
-use parking_lot::Mutex;
-
-use serde_json::Value;
-
 /// Per-type cached `ILocalExtension[]` responses.
 ///
 /// Building the `ILocalExtension[]` once per type and returning the cached
@@ -20,3 +16,7 @@ use serde_json::Value;
 /// scanner bumps the generation and the next call rebuilds from the merged map.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled) static Static:[Mutex<Option<(u64, Value)>>; 3] =
 	[Mutex::new(None), Mutex::new(None), Mutex::new(None)];
+
+use parking_lot::Mutex;
+
+use serde_json::Value;

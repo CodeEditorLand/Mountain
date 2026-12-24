@@ -11,10 +11,6 @@
 //!
 //! - Does not await delivery confirmation or retry.
 
-use serde_json::{Value, json};
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Sends the full `IConfigurationInitData` plus vanilla
 /// `IConfigurationChange` to Cocoon as the `configuration.changed` Vine
 /// notification. Send failures are logged and swallowed.
@@ -52,3 +48,7 @@ pub(crate) async fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

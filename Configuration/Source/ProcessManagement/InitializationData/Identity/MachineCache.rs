@@ -12,10 +12,10 @@
 //! - In-memory only; the disk write is best-effort in
 //!   `GetOrGenerateMachineID::Fn`.
 
-use std::sync::OnceLock;
-
 /// Process-lifetime cache for the persistent machine ID. Both
 /// `ConstructSandboxConfiguration` and
 /// `ConstructExtensionHostInitializationData` need the ID; without the
 /// cache the machine-id file is read from disk twice per boot.
 pub(crate) static Const:OnceLock<String> = OnceLock::new();
+
+use std::sync::OnceLock;

@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Push: Push
 
-use std::sync::Arc;
-use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;
-
 impl Struct {
 	/// Push a URI onto the navigation stack. Truncates any forward history
 	/// beyond the current index.
@@ -33,3 +27,9 @@ impl Struct {
 		);
 	}
 }
+
+use std::sync::Arc;
+use parking_lot::Mutex;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;

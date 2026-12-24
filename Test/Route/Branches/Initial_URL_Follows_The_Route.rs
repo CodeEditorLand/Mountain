@@ -1,15 +1,5 @@
 //! # LibraryMountain::Test::Route::Branches::Initial_URL_Follows_The_Route: Initial_URL_Follows_The_Route
 
-use LibraryMountain::Route::{
-	self,
-	Dimension::{ExtensionHost, Shell, Transport, Workbench},
-	Lookup::{self, Overlay_Route, Preset, Profile_Route},
-	Resolution::{self, From_Pairs, Validate},
-	Url::{self, Initial_URL, Initial_URL_With_Dev},
-};
-
-use crate::Support::Find::Fn as Find;
-
 #[test]
 fn Fn() {
 	let Server = Lookup::Preset::Fn("Server").expect("server");
@@ -56,3 +46,13 @@ fn Fn() {
 		""
 	);
 }
+
+use LibraryMountain::Route::{
+	self,
+	Dimension::{ExtensionHost, Shell, Transport, Workbench},
+	Lookup::{self, Overlay_Route, Preset, Profile_Route},
+	Resolution::{self, From_Pairs, Validate},
+	Url::{self, Initial_URL, Initial_URL_With_Dev},
+};
+
+use crate::Support::Find::Fn as Find;

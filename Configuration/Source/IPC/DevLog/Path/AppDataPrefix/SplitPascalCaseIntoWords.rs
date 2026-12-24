@@ -1,6 +1,4 @@
 
-use std::sync::{Mutex, OnceLock};
-
 
 /// Split a PascalCase/digit segment into words at case and digit boundaries.
 pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn(Segment:&str) -> Vec<String> {
@@ -37,3 +35,5 @@ pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn(Segment:&str) -> V
 
 	Words.into_iter().filter(|Word| !Word.is_empty()).collect()
 }
+
+use std::sync::{Mutex, OnceLock};

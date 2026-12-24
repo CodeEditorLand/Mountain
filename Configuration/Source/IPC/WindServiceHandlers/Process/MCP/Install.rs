@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Process::MCP::Install: store an installed server
 //!
 
-use serde_json::{Value, json};
-
-use super::Registry;
-
 /// Stores `Server` under its id and returns the stored object.
 pub(super) fn Fn(Guard:&mut Registry::Struct, Server:Value) -> Result<Value, String> {
 	let Value::Object(mut Object) = Server else {
@@ -31,3 +27,7 @@ pub(super) fn Fn(Guard:&mut Registry::Struct, Server:Value) -> Result<Value, Str
 
 	Ok(Stored)
 }
+
+use serde_json::{Value, json};
+
+use super::Registry;

@@ -2,8 +2,6 @@
 //!
 //! Router for secure dispatch methods; each child owns one method group.
 
-use super::super::*;
-
 #[path = "SendSecure.rs"]
 pub mod SendSecure;
 
@@ -12,3 +10,5 @@ pub mod SecureMessage;
 
 #[path = "MessageWithPermissions.rs"]
 pub mod MessageWithPermissions;
+
+use super::super::*;

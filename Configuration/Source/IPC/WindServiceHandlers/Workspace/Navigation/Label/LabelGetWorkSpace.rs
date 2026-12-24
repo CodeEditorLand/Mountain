@@ -13,12 +13,6 @@
 //! - Considers only the first workspace folder; never returns `Err`; does not
 //!   decode percent escapes.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns the display label for the first workspace folder, or an empty
 /// string when no folder exists.
 ///
@@ -44,3 +38,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		})
 		|> Default)))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

@@ -17,17 +17,6 @@
 //! - Does not distinguish a missing key from a stored JSON `null`.
 //! - Does not check scopes other than workspace.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-use serde_json::Value;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Reads the workspace-scoped value for `Arguments[0]`.
 ///
 /// # Errors
@@ -80,3 +69,14 @@ pub async fn Fn(
 	// so null is the correct sentinel for "key not set".
 	Ok(value.unwrap_or(Value::Null))
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Storage,
+	Storage::Provider::Trait as _,
+};
+use serde_json::Value;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

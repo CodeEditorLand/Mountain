@@ -5,8 +5,6 @@
 //! - `MUST` prove `BuildMinimal::Fn(0_u8)` yields an empty global memento path
 //!   and the `NO_WORKSPACE` identifier.
 
-use super::super::BuildMinimal;
-
 /// Proves `BuildMinimal(0_u8)` yields an empty global memento path and the
 /// default workspace identifier.
 #[test]
@@ -22,3 +20,5 @@ fn Fn() {
 		"NO_WORKSPACE"
 	);
 }
+
+use super::super::BuildMinimal;

@@ -1,5 +1,41 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::ActivateTerminalLink: leaf
 
+/// Forwards `$activateLink(terminalId, linkId)` to the extension host.
+pub(crate) async fn Fn(
+	Environment:&MountainEnvironment,
+
+	TerminalID:u64,
+
+	LinkID:u64,
+) -> Result<(), Error_Common::Enum> {
+	if !HasTerminalLinkProvider(Environment) {
+		return Err(Error_Common::Enum::InvalidArgument {
+			ArgumentName:"TerminalLinkProvider".into(),
+			Reason:"no terminal link provider is registered".into(),
+		});
+	}
+
+	let Key = TerminalProviderPhaseKey("link", "");
+
+	MarkTerminalProviderPhase(&Key, "Requested");
+
+	let Provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
+	Provider
+		.SendNotificationToSideCar(
+			"cocoon-main".to_string(),
+			"$activateLink".to_string(),
+			json!([TerminalID, LinkID]),
+		)
+		.await?;
+
+	MarkTerminalProviderPhase(&Key, "Reply");
+
+	MarkTerminalProviderPhase(&Key, "Activated");
+
+	Ok(())
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -37,38 +73,3 @@ use crate::{
 use super::super::super::Phase::TerminalProviderPhaseKey::Fn as TerminalProviderPhaseKey;
 use super::super::super::Phase::MarkTerminalProviderPhase::Fn as MarkTerminalProviderPhase;
 use super::super::Providers::HasTerminalLinkProvider::Fn as HasTerminalLinkProvider;
-/// Forwards `$activateLink(terminalId, linkId)` to the extension host.
-pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
-
-	TerminalID:u64,
-
-	LinkID:u64,
-) -> Result<(), Error_Common::Enum> {
-	if !HasTerminalLinkProvider(Environment) {
-		return Err(Error_Common::Enum::InvalidArgument {
-			ArgumentName:"TerminalLinkProvider".into(),
-			Reason:"no terminal link provider is registered".into(),
-		});
-	}
-
-	let Key = TerminalProviderPhaseKey("link", "");
-
-	MarkTerminalProviderPhase(&Key, "Requested");
-
-	let Provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
-
-	Provider
-		.SendNotificationToSideCar(
-			"cocoon-main".to_string(),
-			"$activateLink".to_string(),
-			json!([TerminalID, LinkID]),
-		)
-		.await?;
-
-	MarkTerminalProviderPhase(&Key, "Reply");
-
-	MarkTerminalProviderPhase(&Key, "Activated");
-
-	Ok(())
-}

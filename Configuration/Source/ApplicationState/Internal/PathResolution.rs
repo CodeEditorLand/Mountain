@@ -15,12 +15,6 @@
 //! - Always returns a path; it does not check that the directory exists or
 //!   create it.
 
-use std::path::Path;
-
-use Common::Profile::Layout;
-
-use crate::dev_log;
-
 /// Resolves the memento storage file path for global or workspace scope,
 /// sanitising the workspace identifier.
 pub fn Fn(
@@ -62,3 +56,9 @@ pub fn Fn(
 		path
 	}
 }
+
+use std::path::Path;
+
+use Common::Profile::Layout;
+
+use crate::dev_log;

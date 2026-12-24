@@ -1,7 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::ParseModelChangeBatches: extract ordered change batches
 //!
-use serde_json::Value;
-use super::ParseModelChanges::Fn as ParseModelChanges;
 
 /// Extracts ordered `(version, 1-based changes)` batches from a Sky payload.
 ///
@@ -44,3 +42,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 		false => Some(vec![(Version, Changes)]),
 	}
 }
+
+use serde_json::Value;
+use super::ParseModelChanges::Fn as ParseModelChanges;

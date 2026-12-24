@@ -13,33 +13,6 @@
 //! - A wire with no handler returns `None`; a provider failure resolves to
 //!   `Err(String)`.
 
-use std::sync::Arc;
-
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	LanguageFeature::{
-		DTO::ProviderType,
-		Registry::Trait as _,
-	},
-};
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use crate::{
-	Environment::LanguageFeatureProvider::{
-		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
-		Lifecycle,
-		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{Object::ObjStr::Fn as ObjStr, Value::ObjVal::Fn as ObjVal},
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-	dev_log,
-};
-
 /// Builds the effect for a MainThread language-feature support method
 /// (`unregister`, the `emit*` events, the file-data resolvers, the
 /// `provide*`/`prepare*` calls), or returns `None` when the method has no
@@ -1164,3 +1137,30 @@ pub fn Fn<R:Runtime>(
 		(Outcome, _) => Outcome,
 	}
 }
+
+use std::sync::Arc;
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	LanguageFeature::{
+		DTO::ProviderType,
+		Registry::Trait as _,
+	},
+};
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::{
+	Environment::LanguageFeatureProvider::{
+		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
+		Lifecycle,
+		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::{Object::ObjStr::Fn as ObjStr, Value::ObjVal::Fn as ObjVal},
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+	dev_log,
+};

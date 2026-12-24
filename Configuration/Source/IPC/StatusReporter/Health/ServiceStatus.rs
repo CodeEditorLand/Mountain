@@ -11,8 +11,6 @@
 //!   `Reporter::Discover::Service` currently reports `Running` for all five
 //!   core services.
 
-use serde::{Deserialize, Serialize};
-
 /// Lifecycle state of a discovered service.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
@@ -28,3 +26,5 @@ pub enum Enum {
 	/// Service reported an error.
 	Error,
 }
+
+use serde::{Deserialize, Serialize};

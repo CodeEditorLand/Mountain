@@ -19,20 +19,6 @@
 //! - Does not preserve non-string value types; they are serialized to strings.
 //! - Does not support profiles as a separate scope.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Editor::Storage::RequestScope,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Bulk-reads all storage entries of the request's scope as `[key, value]`
 /// tuples; failures yield an empty array.
 pub async fn Fn(
@@ -72,3 +58,17 @@ pub async fn Fn(
 		Err(_) => Ok(json!([])),
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Storage,
+	Storage::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Editor::Storage::RequestScope,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

@@ -19,18 +19,6 @@
 //!   fields directly.
 //! - Removing an absent id is a no-op.
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU32;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use bbtree::BBTreeMap;
-use Common::SourceControlManagement::DTO::Group;
-use Common::SourceControlManagement::DTO::Provider;
-use Common::SourceControlManagement::DTO::Resource;
-use Common::StatusBar::DTO::Struct as StatusBarDTO;
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO;
-use crate::dev_log;
-
 /// Marker-related state containing custom documents, status bar, and SCM state.
 #[derive(Clone)]
 pub struct Struct {
@@ -68,3 +56,15 @@ pub mod RemoveCustomDocument;
 pub mod GetStatusBarItems;
 pub mod AddOrUpdateStatusBarItem;
 pub mod RemoveStatusBarItem;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::AtomicU32;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use bbtree::BBTreeMap;
+use Common::SourceControlManagement::DTO::Group;
+use Common::SourceControlManagement::DTO::Provider;
+use Common::SourceControlManagement::DTO::Resource;
+use Common::StatusBar::DTO::Struct as StatusBarDTO;
+use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO;
+use crate::dev_log;

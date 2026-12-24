@@ -1,9 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::SettingsSearch::Cancellation::SettingsSearchSignal: cancellation watch receiver
 
-use std::sync::Arc;
-
-use tokio::sync::watch;
-
 /// Returns a fresh cancel receiver for `SearchID`, creating the search's watch
 /// sender when the fan-out starts.
 pub(in super::super::super) fn Fn(SearchID:&str) -> watch::Receiver<bool> {
@@ -24,3 +20,7 @@ pub(in super::super::super) fn Fn(SearchID:&str) -> watch::Receiver<bool> {
 
 	Sender.subscribe()
 }
+
+use std::sync::Arc;
+
+use tokio::sync::watch;

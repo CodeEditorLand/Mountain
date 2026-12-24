@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::UriTextOf: leaf
 
-use std::sync::Arc;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
-	Testing,
-	Testing::Trait as _,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
-use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 /// Extracts a URI string from a string, `{ external }`, or URI components.
 pub(crate) fn Fn(Value:&Value) -> Option<String> {
 	match Value {
@@ -50,3 +37,17 @@ pub(crate) fn Fn(Value:&Value) -> Option<String> {
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	Testing,
+	Testing::Trait as _,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

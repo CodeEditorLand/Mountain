@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::GetGlobalDebouncer: leaf
 
+/// Returns the initialised global-scope debouncer.
+pub(crate) fn Fn() -> Arc<StorageWriteDebouncer> {
+	GlobalDebouncer.get_or_init(StorageWriteDebouncer::new).clone()
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -30,7 +35,3 @@ use crate::dev_log;
 
 use super::super::StorageWriteDebouncer::Struct as StorageWriteDebouncer;
 use super::GlobalDebouncer::Const as GlobalDebouncer;
-/// Returns the initialised global-scope debouncer.
-pub(crate) fn Fn() -> Arc<StorageWriteDebouncer> {
-	GlobalDebouncer.get_or_init(StorageWriteDebouncer::new).clone()
-}

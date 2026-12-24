@@ -10,8 +10,6 @@
 //!
 //! - In-memory state only; it does not synchronize access or reap processes.
 
-use super::Struct;
-
 impl Default for Struct {
 	/// Creates the idle state with no child, no restart count and no timers.
 	fn default() -> Self {
@@ -36,3 +34,5 @@ impl Default for Struct {
 		}
 	}
 }
+
+use super::Struct;

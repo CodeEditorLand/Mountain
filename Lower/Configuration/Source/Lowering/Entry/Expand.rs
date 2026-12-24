@@ -1,7 +1,5 @@
 //! # Lowering::Entry::Expand: expand one projection into ordinary Rust source.
 
-use super::super::Lower::Fn as Lower;
-
 /// Expand one projection into ordinary Rust source.
 ///
 /// This is a library function, not a proc macro. `Lower-Specialization` prefers
@@ -28,3 +26,5 @@ pub fn Fn(JSON:&str) -> Result<String, String> {
 
 	Ok(prettyplease::unparse(&File))
 }
+
+use super::super::Lower::Fn as Lower;

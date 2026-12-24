@@ -1,38 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::DebugProvider::Contract::ImplDebug: leaf
 
-use std::sync::Arc;
-use Common::{
-	Debug,
-	Debug::Trait as _,
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct as BreakpointEntry,
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry,
-	IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries,
-	dev_log,
-};
-
-use super::super::Helpers::NowMillis::Fn as NowMillis;
-use super::super::Helpers::SessionValue::Fn as SessionValue;
-use super::super::Helpers::SessionDtoOf::Fn as SessionDtoOf;
-use super::super::Helpers::BreakpointDeltaRecord::Fn as BreakpointDeltaRecord;
-use super::super::Helpers::FanOutBreakpointsChanged::Fn as FanOutBreakpointsChanged;
-use super::super::Helpers::FanOutActiveDebugSession::Fn as FanOutActiveDebugSession;
-use super::super::RegisterDebugAdapterDescriptorFactory;
-use super::super::RegisterDebugConfigurationProvider;
-use super::super::SendCommand;
-use super::super::StartDebugging;
-use super::super::StopDebugging;
 #[async_trait]
 impl Debug::Trait for MountainEnvironment {
 	/// Registers a debug configuration provider for `DebugType`.
@@ -741,3 +708,37 @@ impl Debug::Trait for MountainEnvironment {
 		Ok(())
 	}
 }
+
+use std::sync::Arc;
+use Common::{
+	Debug,
+	Debug::Trait as _,
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct as BreakpointEntry,
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry,
+	IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries,
+	dev_log,
+};
+
+use super::super::Helpers::NowMillis::Fn as NowMillis;
+use super::super::Helpers::SessionValue::Fn as SessionValue;
+use super::super::Helpers::SessionDtoOf::Fn as SessionDtoOf;
+use super::super::Helpers::BreakpointDeltaRecord::Fn as BreakpointDeltaRecord;
+use super::super::Helpers::FanOutBreakpointsChanged::Fn as FanOutBreakpointsChanged;
+use super::super::Helpers::FanOutActiveDebugSession::Fn as FanOutActiveDebugSession;
+use super::super::RegisterDebugAdapterDescriptorFactory;
+use super::super::RegisterDebugConfigurationProvider;
+use super::super::SendCommand;
+use super::super::StartDebugging;
+use super::super::StopDebugging;

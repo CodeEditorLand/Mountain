@@ -17,10 +17,6 @@
 //!   `Err`.
 //! - Missing or non-string options fall back to empty strings and info kind.
 
-use serde_json::{Value, json};
-use tauri::AppHandle;
-use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
-
 /// Shows a modal message dialog and returns its response code.
 ///
 /// # Errors
@@ -90,3 +86,7 @@ pub async fn Fn(
 		Err(Error) => Err(format!("showMessageBox join error: {}", Error)),
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+use tauri_plugin_dialog::{DialogExt, MessageDialogKind};

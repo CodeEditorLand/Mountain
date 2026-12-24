@@ -24,26 +24,6 @@
 //! - Malformed JSON bodies are emitted as `null`.
 //! - Does not wait on or reap the child process.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-};
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::{
-	Environment::{
-		DebugProvider::{
-			HandleAdapterExit::Fn as HandleAdapterExit,
-			ObserveDapMessage::Fn as ObserveDapMessage,
-		},
-		MountainEnvironment::MountainEnvironment,
-	},
-	dev_log,
-};
-
 /// Spawns an executable debug adapter and returns its stdin sender and pid.
 ///
 /// # Errors
@@ -163,8 +143,6 @@ pub(crate) async fn Fn(
 	let StdinSessionID = SessionID.to_string();
 
 	tokio::spawn(async move {
-		use tokio::io::AsyncWriteExt;
-
 		let mut Pipe = Stdin;
 
 		while let Some(Frame) = Receiver.recv().await {
@@ -202,6 +180,8 @@ pub(crate) async fn Fn(
 		}
 
 		let _ = Pipe.shutdown().await;
+
+		use tokio::io::AsyncWriteExt;
 	});
 
 	// Stdout reader task: parses DAP frames
@@ -222,8 +202,6 @@ pub(crate) async fn Fn(
 	let StdoutIPC:Arc<dyn Common::IPC::Provider::Trait> = Environment.Require();
 
 	tokio::spawn(async move {
-		use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
-
 		let mut Reader = BufReader::new(Stdout);
 
 		let mut Header = String::new();
@@ -345,6 +323,8 @@ pub(crate) async fn Fn(
 			&StdoutSessionID,
 		)
 		.await;
+
+		use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 	});
 
 	// Stderr drain: emit each line as a dev_log line so adapter
@@ -352,9 +332,9 @@ pub(crate) async fn Fn(
 	let StderrSessionID = SessionID.to_string();
 
 	tokio::spawn(async move {
-		use tokio::io::{AsyncBufReadExt, BufReader};
-
 		let mut Lines = BufReader::new(Stderr).lines();
+
+		use tokio::io::{AsyncBufReadExt, BufReader};
 
 		while let Ok(Some(Line)) = Lines.next_line().await {
 			dev_log!(
@@ -377,3 +357,23 @@ pub(crate) async fn Fn(
 
 	Ok((Sender, PID))
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::{
+	Environment::{
+		DebugProvider::{
+			HandleAdapterExit::Fn as HandleAdapterExit,
+			ObserveDapMessage::Fn as ObserveDapMessage,
+		},
+		MountainEnvironment::MountainEnvironment,
+	},
+	dev_log,
+};

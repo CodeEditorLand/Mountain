@@ -1,9 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::ZoomIn: ZoomIn
 
-use serde::Deserialize;
-use serde::Serialize;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct;
-
 impl Struct {
 	/// Increases the zoom level by a step.
 	///
@@ -16,3 +12,7 @@ impl Struct {
 		self.SetZoomLevel(NewZoom)
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct;

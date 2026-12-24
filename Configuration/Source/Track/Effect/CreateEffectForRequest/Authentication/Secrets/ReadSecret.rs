@@ -1,9 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Authentication::Secrets::ReadSecret: keyring secret reader
 
-use Common::Secret::Provider::Trait as _;
-
-use crate::dev_log;
-
 /// Reads one secret from the host keyring, logging and returning `None` on
 /// failure. The value is never logged.
 pub(in super::super) async fn Fn(
@@ -32,3 +28,7 @@ pub(in super::super) async fn Fn(
 		},
 	}
 }
+
+use Common::Secret::Provider::Trait as _;
+
+use crate::dev_log;

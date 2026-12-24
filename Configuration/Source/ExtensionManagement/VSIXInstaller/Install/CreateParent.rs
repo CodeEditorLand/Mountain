@@ -1,5 +1,20 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Install::CreateParent: CreateParent
 
+/// Creates the parent directory of the install path when present.
+pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(InstalledAt:&Path) -> Result<(), InstallError::Enum> {
+	match InstalledAt.parent() {
+		Some(Parent) => {
+			fs::create_dir_all(Parent).map_err(|Error| {
+				InstallError::Enum::FilesystemIO(Error.to_string())
+			})?;
+		},
+
+		None => {},
+	}
+
+	Ok(())
+}
+
 use std::{
 	fs::{self, File},
 	io::{self, Read},
@@ -19,18 +34,3 @@ use crate::{
 };
 
 use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
-
-/// Creates the parent directory of the install path when present.
-pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(InstalledAt:&Path) -> Result<(), InstallError::Enum> {
-	match InstalledAt.parent() {
-		Some(Parent) => {
-			fs::create_dir_all(Parent).map_err(|Error| {
-				InstallError::Enum::FilesystemIO(Error.to_string())
-			})?;
-		},
-
-		None => {},
-	}
-
-	Ok(())
-}

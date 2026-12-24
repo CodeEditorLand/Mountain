@@ -1,5 +1,29 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::Create: leaf
 
+impl MountainEnvironment {
+/// Constructs a new `MountainEnvironment` without an Air client.
+	///
+	/// Used when the `AirIntegration` feature is either disabled or the Air
+	/// service is not yet available.
+	pub fn Create(
+		ApplicationHandle:AppHandle<Wry>,
+
+		ApplicationState:Arc<ApplicationState>,
+	) -> Self {
+		dev_log!("lifecycle", "[MountainEnvironment] New instance created.");
+
+		#[cfg(feature = "AirIntegration")]
+		{
+			Self { AirClient:None, ApplicationHandle, ApplicationState }
+		}
+
+		#[cfg(not(feature = "AirIntegration"))]
+		{
+			Self { ApplicationHandle, ApplicationState }
+		}
+	}
+}
+
 use std::sync::Arc;
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
@@ -78,27 +102,3 @@ use crate::{
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
 use super::Struct as MountainEnvironment;
-
-impl MountainEnvironment {
-/// Constructs a new `MountainEnvironment` without an Air client.
-	///
-	/// Used when the `AirIntegration` feature is either disabled or the Air
-	/// service is not yet available.
-	pub fn Create(
-		ApplicationHandle:AppHandle<Wry>,
-
-		ApplicationState:Arc<ApplicationState>,
-	) -> Self {
-		dev_log!("lifecycle", "[MountainEnvironment] New instance created.");
-
-		#[cfg(feature = "AirIntegration")]
-		{
-			Self { AirClient:None, ApplicationHandle, ApplicationState }
-		}
-
-		#[cfg(not(feature = "AirIntegration"))]
-		{
-			Self { ApplicationHandle, ApplicationState }
-		}
-	}
-}

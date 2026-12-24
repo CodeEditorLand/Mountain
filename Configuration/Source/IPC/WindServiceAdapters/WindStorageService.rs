@@ -16,15 +16,6 @@
 //! - Operates only in workspace scope; no global-scope operations.
 //! - Does not enumerate keys or validate key names.
 
-use std::sync::Arc;
-
-
-use Common::{
-	Error::Common as Error_Common,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-
 
 pub mod New;
 
@@ -38,3 +29,12 @@ pub struct Struct {
 	/// Storage provider used for workspace-scope reads and writes.
 	pub(in crate::IPC::WindServiceAdapters) provider:Arc<dyn Storage::Provider::Trait>,
 }
+
+use std::sync::Arc;
+
+
+use Common::{
+	Error::Common as Error_Common,
+	Storage,
+	Storage::Provider::Trait as _,
+};

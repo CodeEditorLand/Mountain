@@ -1,5 +1,10 @@
 //! # LibraryMountain::Test::ChannelServer::Support::Bytes_Hex: shared test helper
 
+/// Encodes bytes as lowercase hex.
+pub fn Fn(Bytes:&[u8]) -> String {
+	Bytes.iter().map(|Byte| format!("{:02x}", Byte)).collect()
+}
+
 use std::{
 	io::{BufRead, BufReader, Write},
 	path::PathBuf,
@@ -37,8 +42,3 @@ use crate::Support::Collect_Requested_Channels::Fn as Collect_Requested_Channels
 use crate::Support::Hex_Bytes::Fn as Hex_Bytes;
 use crate::Support::Rest_IPC_Paths::Fn as Rest_IPC_Paths;
 use crate::Support::Rest_Vs_Out::Fn as Rest_Vs_Out;
-
-/// Encodes bytes as lowercase hex.
-pub fn Fn(Bytes:&[u8]) -> String {
-	Bytes.iter().map(|Byte| format!("{:02x}", Byte)).collect()
-}

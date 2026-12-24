@@ -13,12 +13,6 @@
 //! - Ignores the `emit` result; delivery is not guaranteed.
 //! - Does not check that the channel exists.
 
-use Common::IPC::SkyEvent;
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString;
-
 /// Emits `sky://output/replace` with `{ channel, text }` from slots 0 and 1 and
 /// returns JSON `null`.
 ///
@@ -39,3 +33,9 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Output:OutputReplace"))
 }
+
+use Common::IPC::SkyEvent;
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter};
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString;

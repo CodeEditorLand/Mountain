@@ -17,45 +17,6 @@
 //! - Does not authenticate callers itself; `Initialize` wraps the router in
 //!   `SessionInterceptor`.
 
-use std::{
-	pin::Pin,
-	sync::{
-		Arc,
-		atomic::Ordering,
-	},
-};
-
-use bbtree::BBTreeMap;
-use futures_util::Stream;
-use tonic::{Request, Response, Status};
-use Vine::Generated::{
-	CancelOperationRequest,
-	Empty,
-	Envelope,
-	GenericNotification,
-	GenericRequest,
-	GenericResponse,
-	renderer_service_server::RendererService as RendererServiceTrait,
-};
-
-use super::super::Struct;
-
-use super::super::super::SpawnRendererReadPump;
-
-use super::super::super::super::{
-	Contract::{
-		ConnectionStream,
-		RendererConnection,
-		ServiceConfig,
-	},
-	Protocol::{
-		ValidateMethod,
-		ValidateParameter,
-	},
-};
-
-use crate::dev_log;
-
 #[tonic::async_trait]
 impl RendererServiceTrait for Struct {
 	type OpenStreamStream =
@@ -246,3 +207,42 @@ impl RendererServiceTrait for Struct {
 		})))
 	}
 }
+
+use std::{
+	pin::Pin,
+	sync::{
+		Arc,
+		atomic::Ordering,
+	},
+};
+
+use bbtree::BBTreeMap;
+use futures_util::Stream;
+use tonic::{Request, Response, Status};
+use Vine::Generated::{
+	CancelOperationRequest,
+	Empty,
+	Envelope,
+	GenericNotification,
+	GenericRequest,
+	GenericResponse,
+	renderer_service_server::RendererService as RendererServiceTrait,
+};
+
+use super::super::Struct;
+
+use super::super::super::SpawnRendererReadPump;
+
+use super::super::super::super::{
+	Contract::{
+		ConnectionStream,
+		RendererConnection,
+		ServiceConfig,
+	},
+	Protocol::{
+		ValidateMethod,
+		ValidateParameter,
+	},
+};
+
+use crate::dev_log;

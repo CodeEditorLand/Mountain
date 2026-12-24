@@ -12,16 +12,6 @@
 //! - Reports `port == 0` as not running instead of an error and does not probe
 //!   the socket.
 
-use tauri::State;
-
-use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
-	Support::DNSCommands::DTO::{
-		DNSServerInfo::Struct as DNSServerInfo,
-		StartupTime,
-	},
-};
-
 /// Returns the DNS server port, running flag and recorded startup time.
 ///
 /// # Errors
@@ -37,3 +27,13 @@ pub fn dns_get_server_info(
 
 	Ok(DNSServerInfo { is_running, port, startup_time:StartupTime::Get::Fn() })
 }
+
+use tauri::State;
+
+use crate::Binary::Build::{
+	Builder::Scheme::DNSPort::Struct as DNSPort,
+	Support::DNSCommands::DTO::{
+		DNSServerInfo::Struct as DNSServerInfo,
+		StartupTime,
+	},
+};

@@ -1,16 +1,5 @@
 //! # Track::Predicate::Forms::With: the predicate forms one expression states, resolving EffectClaims calls.
 
-use crate::Track::Declaration::Claims::Table::Type as Table;
-use crate::Track::Syntax::Find::IsMethod::Fn as IsMethod;
-use super::super::Enum::Type as Predicate;
-use super::Claim::ClaimForm::Fn as ClaimForm;
-use super::Claim::ClaimDomain::Fn as ClaimDomain;
-use super::Claim::ClaimDomainCall::Fn as ClaimDomainCall;
-use super::Claim::IsMethodArgument::Fn as IsMethodArgument;
-use super::Syntax::MatchForms::Fn as MatchForms;
-use super::Syntax::Literal::Fn as Literal;
-use super::Syntax::Render::Fn as Render;
-
 /// The predicate forms one expression states, resolving `EffectClaims` calls
 /// against `Table`.
 pub fn Fn(Expression:&syn::Expr, Table:&Table) -> Predicate {
@@ -134,3 +123,14 @@ pub fn Fn(Expression:&syn::Expr, Table:&Table) -> Predicate {
 		_ => Predicate::Unsupported(Render(Expression)),
 	}
 }
+
+use crate::Track::Declaration::Claims::Table::Type as Table;
+use crate::Track::Syntax::Find::IsMethod::Fn as IsMethod;
+use super::super::Enum::Type as Predicate;
+use super::Claim::ClaimForm::Fn as ClaimForm;
+use super::Claim::ClaimDomain::Fn as ClaimDomain;
+use super::Claim::ClaimDomainCall::Fn as ClaimDomainCall;
+use super::Claim::IsMethodArgument::Fn as IsMethodArgument;
+use super::Syntax::MatchForms::Fn as MatchForms;
+use super::Syntax::Literal::Fn as Literal;
+use super::Syntax::Render::Fn as Render;

@@ -35,8 +35,6 @@ pub mod Now {
 	//! - A pre-epoch or out-of-range clock reads as zero rather than panicking
 	//!   (mechanism: `Default` on the failed duration).
 
-	use std::time::SystemTime;
-
 	/// Returns Unix time in milliseconds, or `0` when the clock is before the
 	/// Unix epoch.
 	pub(crate) fn Fn() -> u64 {
@@ -45,19 +43,9 @@ pub mod Now {
 			|> Map(|Each| Each.as_millis() as u64)
 			|> Default)
 	}
+
+	use std::time::SystemTime;
 }
-
-use tauri::Emitter;
-
-use crate::{
-	IPC::StatusReporter::{
-		HealthIssue::Struct as HealthIssue,
-		HealthIssueType::Enum as HealthIssueType,
-		Reporter::{Alert, Emit, Struct},
-		SeverityLevel::Enum as SeverityLevel,
-	},
-	dev_log,
-};
 
 /// Recomputes the health snapshot and emits an alert below the threshold.
 ///
@@ -183,3 +171,15 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	Ok(())
 }
+
+use tauri::Emitter;
+
+use crate::{
+	IPC::StatusReporter::{
+		HealthIssue::Struct as HealthIssue,
+		HealthIssueType::Enum as HealthIssueType,
+		Reporter::{Alert, Emit, Struct},
+		SeverityLevel::Enum as SeverityLevel,
+	},
+	dev_log,
+};

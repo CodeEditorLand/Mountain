@@ -1,5 +1,12 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::State::Cache: leaf
 
+/// Returns the process-wide cache map.
+pub(crate) fn Fn() -> &'static Mutex<HashMap<String, Entry>> {
+	static Store:OnceLock<Mutex<HashMap<String, Entry>>> = OnceLock::new();
+
+	Store.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
 use std::{
 	collections::HashMap,
 	sync::{Mutex, OnceLock},
@@ -13,9 +20,3 @@ use super::super::Operations::KeyOf::Fn as KeyOf;
 use super::super::Operations::Get::Fn as Get;
 use super::super::Operations::Put::Fn as Put;
 use super::super::Operations::Clear::Fn as Clear;
-/// Returns the process-wide cache map.
-pub(crate) fn Fn() -> &'static Mutex<HashMap<String, Entry>> {
-	static Store:OnceLock<Mutex<HashMap<String, Entry>>> = OnceLock::new();
-
-	Store.get_or_init(|| Mutex::new(HashMap::new()))
-}

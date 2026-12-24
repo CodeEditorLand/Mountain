@@ -1,5 +1,42 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Documents::DecodeContentBytes: leaf
 
+/// Extracts raw bytes from a decoded content DTO (`Uint8Array` array, text or
+/// `{ value }` carrier).
+pub(crate) fn Fn(Content:&Value) -> Vec<u8> {
+	match Content {
+		Value::Array(Items) => {
+			Items
+				.iter()
+				.filter_map(|Each| Each.as_u64().map(|Byte| Byte as u8))
+				.collect()
+		},
+
+		Value::String(Text) => Text.clone().into_bytes(),
+
+		Value::Object(Object) => {
+			match Object.get("value") {
+				Some(Value::Array(_)) => {
+					DecodeContentBytes(
+						Object.get("value").unwrap_or(&Value::Null),
+					)
+				},
+
+				Some(Value::String(Text)) => {
+					use base64::Engine as _;
+
+					base64::engine::general_purpose::STANDARD
+						.decode(Text)
+						.unwrap_or_else(|_| Text.clone().into_bytes())
+				},
+
+				_ => Vec::new(),
+			}
+		},
+
+		_ => Vec::new(),
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -38,39 +75,3 @@ use crate::{
 };
 
 use self::Fn as DecodeContentBytes;
-/// Extracts raw bytes from a decoded content DTO (`Uint8Array` array, text or
-/// `{ value }` carrier).
-pub(crate) fn Fn(Content:&Value) -> Vec<u8> {
-	match Content {
-		Value::Array(Items) => {
-			Items
-				.iter()
-				.filter_map(|Each| Each.as_u64().map(|Byte| Byte as u8))
-				.collect()
-		},
-
-		Value::String(Text) => Text.clone().into_bytes(),
-
-		Value::Object(Object) => {
-			match Object.get("value") {
-				Some(Value::Array(_)) => {
-					DecodeContentBytes(
-						Object.get("value").unwrap_or(&Value::Null),
-					)
-				},
-
-				Some(Value::String(Text)) => {
-					use base64::Engine as _;
-
-					base64::engine::general_purpose::STANDARD
-						.decode(Text)
-						.unwrap_or_else(|_| Text.clone().into_bytes())
-				},
-
-				_ => Vec::new(),
-			}
-		},
-
-		_ => Vec::new(),
-	}
-}

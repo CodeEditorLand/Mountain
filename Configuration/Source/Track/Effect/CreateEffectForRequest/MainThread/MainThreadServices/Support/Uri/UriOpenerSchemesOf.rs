@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::Uri::UriOpenerSchemesOf: opener scheme normalizer
 
-use serde_json::Value;
-
 /// Normalizes an external-URI-opener schemes parameter (`"http"` or
 /// `["http", "https"]`) into lowercase, deduplicated, non-empty scheme names.
 pub(crate) fn Fn(Value_:&Value) -> Vec<String> {
@@ -47,3 +45,5 @@ pub(crate) fn Fn(Value_:&Value) -> Vec<String> {
 
 	Schemes
 }
+
+use serde_json::Value;

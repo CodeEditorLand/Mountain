@@ -1,5 +1,21 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::ClearTerminalProviderPhases: leaf
 
+/// Drops every terminal-provider phase row.
+///
+/// Called when a new Cocoon channel opens: the restarted extension host owns
+/// no registrations yet, so any remaining row belongs to the dead host and
+/// would otherwise survive until that provider re-registers or unregisters.
+pub(crate) fn Fn() {
+	let Keys:Vec<String> = TerminalProviderPhaseMap()
+		.range_cloned::<String, _>(..)
+		.map(|(Key, _)| Key)
+		.collect();
+
+	for Key in Keys {
+		let _ = TerminalProviderPhaseMap().remove(&Key);
+	}
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,18 +51,3 @@ use crate::{
 };
 
 use super::TerminalProviderPhaseMap::Fn as TerminalProviderPhaseMap;
-/// Drops every terminal-provider phase row.
-///
-/// Called when a new Cocoon channel opens: the restarted extension host owns
-/// no registrations yet, so any remaining row belongs to the dead host and
-/// would otherwise survive until that provider re-registers or unregisters.
-pub(crate) fn Fn() {
-	let Keys:Vec<String> = TerminalProviderPhaseMap()
-		.range_cloned::<String, _>(..)
-		.map(|(Key, _)| Key)
-		.collect();
-
-	for Key in Keys {
-		let _ = TerminalProviderPhaseMap().remove(&Key);
-	}
-}

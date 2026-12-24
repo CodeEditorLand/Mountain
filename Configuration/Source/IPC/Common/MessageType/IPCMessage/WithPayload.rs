@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Replace the payload.
@@ -9,3 +7,5 @@ impl Struct {
 		self
 	}
 }
+
+use super::*;

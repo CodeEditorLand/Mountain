@@ -1,5 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::GetWorkSpaceFolders: GetWorkSpaceFolders
 
+impl Struct {
+	/// Gets all workspace folders.
+	pub fn GetWorkSpaceFolders(&self) -> Vec<WorkSpaceFolderStateDTO> {
+		self.Inner.lock().WorkSpaceFolders.clone()
+	}
+}
+
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering as AtomicOrdering;
@@ -8,10 +15,3 @@ use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct as WindowState
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
 use crate::dev_log;
 use crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct;
-
-impl Struct {
-	/// Gets all workspace folders.
-	pub fn GetWorkSpaceFolders(&self) -> Vec<WorkSpaceFolderStateDTO> {
-		self.Inner.lock().WorkSpaceFolders.clone()
-	}
-}

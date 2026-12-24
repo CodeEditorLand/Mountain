@@ -14,16 +14,6 @@
 //!   `false`.
 //! - Does not verify that the terminal exists.
 
-use std::sync::Arc;
-
-use Common::{Terminal, Terminal::Provider::Trait as _};
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgU64::Fn as ArgU64 },
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Shows the terminal named by the first argument and returns `null`.
 ///
 /// # Errors
@@ -45,3 +35,13 @@ pub async fn Fn(
 		.map(|()| Value::Null)
 		|> Context("terminal:show failed"))
 }
+
+use std::sync::Arc;
+
+use Common::{Terminal, Terminal::Provider::Trait as _};
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgU64::Fn as ArgU64 },
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

@@ -27,20 +27,6 @@
 //! `performance_stats`; test names stay identities.
 
 
-use std::{
-	sync::{Arc, Mutex},
-	time::{Duration, SystemTime},
-};
-
-use serde_json::Value;
-use tauri::Emitter;
-use tokio::time::interval;
-
-use crate::IPC::{
-	AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
-	WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync,
-};
-
 #[path = "StartPerformanceMonitoring/RefreshPerformance.rs"]
 pub mod RefreshPerformance;
 
@@ -80,15 +66,6 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 /// stats mutex; it refuses a tick that holds the guard across `Emit`.
 #[cfg(test)]
 mod Test {
-	use std::{
-		sync::{Arc, Mutex},
-		time::Duration,
-	};
-
-	use serde_json::Value;
-
-	use super::RefreshPerformance::Fn as RefreshPerformance;
-	use crate::IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats;
 
 	/// A tick that holds the guard across `emit` blocks forever, so the bound
 	/// is what turns the hang into a failure instead of a stuck suite.
@@ -146,4 +123,28 @@ mod Test {
 			10
 		);
 	}
+
+	use std::{
+		sync::{Arc, Mutex},
+		time::Duration,
+	};
+
+	use serde_json::Value;
+
+	use super::RefreshPerformance::Fn as RefreshPerformance;
+	use crate::IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats;
 }
+
+use std::{
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
+
+use serde_json::Value;
+use tauri::Emitter;
+use tokio::time::interval;
+
+use crate::IPC::{
+	AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+	WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync,
+};

@@ -27,8 +27,6 @@
 //!   random key (signatures do not survive a restart).
 //! - Does not expire messages or track used signatures.
 
-use serde_json::Value;
-
 #[path = "Sign/Hmac_Sha256.rs"]
 mod Hmac_Sha256;
 
@@ -46,14 +44,6 @@ mod New_Message_With;
 
 #[path = "Sign/Key.rs"]
 mod Key;
-
-pub use Sign_With::Fn as Sign_With;
-
-pub use Validate_With::Fn as Validate_With;
-
-pub use New_Message_With::Fn as New_Message_With;
-
-pub use Key::Fn as Key;
 
 /// Dispatches one `sign:*` command, or `None` for an unknown command.
 pub fn Route(
@@ -102,3 +92,13 @@ pub fn Route(
 #[cfg(test)]
 #[path = "Sign/Test.rs"]
 mod Test;
+
+use serde_json::Value;
+
+pub use Sign_With::Fn as Sign_With;
+
+pub use Validate_With::Fn as Validate_With;
+
+pub use New_Message_With::Fn as New_Message_With;
+
+pub use Key::Fn as Key;

@@ -1,7 +1,5 @@
 //! # TrackTest::Derivation::Chain::MarksTheShimAsTheOnlyDecliningDomain: Asserts `Shim` is the only domain with `Declining` true.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-
 /// Asserts `Shim` is the only domain with `Declining` true.
 #[test]
 fn Fn() {
@@ -16,3 +14,5 @@ fn Fn() {
 
 	assert_eq!(Declining, vec!["Shim"]);
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;

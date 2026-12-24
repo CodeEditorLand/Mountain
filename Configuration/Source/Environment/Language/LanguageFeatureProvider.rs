@@ -152,8 +152,6 @@
 
 mod Support;
 
-pub(crate) use Support::FeatureMethods;
-
 /// Process-local resolve/release and inline-completion lifecycle state.
 pub(crate) mod Lifecycle;
 
@@ -170,3 +168,5 @@ pub(crate) mod Metadata;
 pub mod Contract;
 pub mod Methods;
 pub mod State;
+
+pub(crate) use Support::FeatureMethods;

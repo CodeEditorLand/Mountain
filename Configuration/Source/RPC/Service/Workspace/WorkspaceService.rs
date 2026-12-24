@@ -13,7 +13,6 @@
 //!   elsewhere.
 //! - Does not expose or use `workspace_root`: the field is private with no
 //!   accessor.
-use std::path::PathBuf;
 
 /// File-and-workspace RPC service handle.
 pub struct Struct {
@@ -26,3 +25,5 @@ pub mod New;
 pub mod WithRoot;
 
 pub mod ImplDefault;
+
+use std::path::PathBuf;

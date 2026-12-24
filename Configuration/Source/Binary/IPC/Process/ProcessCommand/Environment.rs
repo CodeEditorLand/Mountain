@@ -13,8 +13,6 @@
 //!   secrets.
 //! - Does not return `Err`.
 
-use std::collections::HashMap;
-
 /// Returns the Mountain process environment as a key-value map.
 ///
 /// # Errors
@@ -25,3 +23,5 @@ pub async fn process_get_shell_env() -> Result<HashMap<String, String>, String>
 {
 	Ok(std::env::vars().collect())
 }
+
+use std::collections::HashMap;

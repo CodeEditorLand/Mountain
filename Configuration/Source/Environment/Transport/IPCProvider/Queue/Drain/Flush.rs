@@ -1,16 +1,5 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::Queue::Drain::Flush: leaf
 
-use std::{
-	collections::{HashMap, VecDeque},
-	sync::{Mutex, OnceLock},
-};
-use serde_json::Value;
-use Vine::Client;
-use crate::dev_log;
-
-use super::super::State::WaitBudgetMilliseconds::Const as WaitBudgetMilliseconds;
-use super::PopFront::Fn as PopFront;
-use super::DropQueue::Fn as DropQueue;
 /// Waits for the sidecar connection, then drains the queue in order.
 pub(crate) async fn Fn(SideCarIdentifier:String) {
 	if !Client::Connection::WaitForClientConnection::Fn(
@@ -65,3 +54,15 @@ pub(crate) async fn Fn(SideCarIdentifier:String) {
 		}
 	}
 }
+
+use std::{
+	collections::{HashMap, VecDeque},
+	sync::{Mutex, OnceLock},
+};
+use serde_json::Value;
+use Vine::Client;
+use crate::dev_log;
+
+use super::super::State::WaitBudgetMilliseconds::Const as WaitBudgetMilliseconds;
+use super::PopFront::Fn as PopFront;
+use super::DropQueue::Fn as DropQueue;

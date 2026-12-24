@@ -9,10 +9,6 @@
 //!
 //! - `timestamp` comes from `NowMs::Fn`.
 
-use serde_json::{Value, json};
-
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::NowMs;
-
 /// Builds a `ServiceRegistrationResult` object.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	Success:bool,
@@ -28,3 +24,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 		"timestamp": NowMs::Fn(),
 	})
 }
+
+use serde_json::{Value, json};
+
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::NowMs;

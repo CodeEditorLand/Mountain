@@ -15,17 +15,6 @@
 //! - Does not decide delete semantics beyond the two flags; `Writer::Delete`
 //!   owns them.
 
-use std::{path::PathBuf, sync::Arc};
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::Writer,
-};
-use serde_json::Value;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Deletes `Arguments[0]` through the run time's `Writer`.
 ///
 /// # Errors
@@ -56,3 +45,14 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("FileSystem:FileDelete"))
 }
+
+use std::{path::PathBuf, sync::Arc};
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::Writer,
+};
+use serde_json::Value;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

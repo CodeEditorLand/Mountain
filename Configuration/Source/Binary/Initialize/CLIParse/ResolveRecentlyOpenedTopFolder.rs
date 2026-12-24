@@ -12,8 +12,6 @@
 //! - Returns `None` when the file is missing/malformed, no entry resolves, or
 //!   the path is not a directory.
 
-use std::path::PathBuf;
-
 /// Read `~/.land/workspaces/RecentlyOpened.json`'s top workspace entry and
 /// resolve it to a directory path. Mirrors the probe used by
 /// `Binary/Build/Builder/WindowBuild/WindowBuild.rs::Fn` so the boot-seeded
@@ -21,8 +19,6 @@ use std::path::PathBuf;
 /// `None` when the file is missing/malformed, the entry has no resolvable
 /// path, the path doesn't exist on disk, or it isn't a directory.
 pub(super) fn Fn() -> Option<PathBuf> {
-	use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::RecentlyOpened::Read::Fn as ReadRecentlyOpened;
-
 	let Recent = ReadRecentlyOpened().ok()?;
 
 	let Workspaces = M!(Recent |> Key("workspaces") |> Listed)?;
@@ -82,9 +78,13 @@ pub(super) fn Fn() -> Option<PathBuf> {
 		}
 	};
 
+	use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::RecentlyOpened::Read::Fn as ReadRecentlyOpened;
+
 	match Candidate.is_dir() {
 		true => Some(Candidate),
 
 		false => None,
 	}
 }
+
+use std::path::PathBuf;

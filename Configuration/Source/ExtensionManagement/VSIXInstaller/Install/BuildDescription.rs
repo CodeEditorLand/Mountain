@@ -1,26 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Install::BuildDescription: BuildDescription
 
-use std::{
-	fs::{self, File},
-	io::{self, Read},
-	path::{Path, PathBuf},
-	sync::atomic::{AtomicU64, Ordering},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::Value;
-use sha2::{Digest as _, Sha256};
-use zip::ZipArchive;
-use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
-
-use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	dev_log,
-};
-
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Normalise_Platform;
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
-
 /// Parses the installed `package.json` into a description DTO, stamping
 /// `ExtensionLocation`, `Identifier` and `IsBuiltin = false`.
 pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
@@ -80,3 +59,24 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 	Ok(Description)
 }
+
+use std::{
+	fs::{self, File},
+	io::{self, Read},
+	path::{Path, PathBuf},
+	sync::atomic::{AtomicU64, Ordering},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::Value;
+use sha2::{Digest as _, Sha256};
+use zip::ZipArchive;
+use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
+
+use crate::{
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	dev_log,
+};
+
+use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Normalise_Platform;
+use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;

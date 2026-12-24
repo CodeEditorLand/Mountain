@@ -18,12 +18,6 @@
 //!   codec table and the file is not re-decoded.
 //! - Only open documents are accepted; an unknown URI is a provider error.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Sets the encoding of an open document.
 ///
 /// # Errors
@@ -66,3 +60,9 @@ pub async fn Fn(
 		"uri": URI,
 	}))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

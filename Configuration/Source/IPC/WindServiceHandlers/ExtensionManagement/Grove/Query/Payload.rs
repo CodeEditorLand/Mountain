@@ -9,8 +9,6 @@
 //!
 //! - Returns `None` for a missing or scalar argument.
 
-use serde_json::Value;
-
 /// Extracts the JSON payload from `Arguments[0]` (object/array or JSON string).
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Arguments:&[Value]) -> Option<Value> {
 	match Arguments.first()? {
@@ -21,3 +19,5 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Argume
 		_ => None,
 	}
 }
+
+use serde_json::Value;

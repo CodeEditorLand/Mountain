@@ -1,7 +1,5 @@
 //! # WindowDialogs::Dialog::ShowOpenDialog::Options_Of: options object reader
 
-use serde_json::Value;
-
 /// Returns the options object carried by `<Params>`.
 ///
 /// Accepts Cocoon's positional shape `[options]`, the legacy wrapper
@@ -22,3 +20,5 @@ pub(crate) fn Fn(Params:&Value) -> &Value {
 		_ => &Value::Null,
 	}
 }
+
+use serde_json::Value;

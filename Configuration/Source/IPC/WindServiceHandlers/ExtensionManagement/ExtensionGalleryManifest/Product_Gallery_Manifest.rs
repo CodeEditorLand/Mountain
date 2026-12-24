@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionGalleryManifest::Product_Gallery_Manifest::Fn: Product_Gallery_Manifest
 //!
 
-use std::sync::{Mutex, OnceLock};
-
-use serde_json::Value;
-
 /// The `extensionsGallery` object from the application root's `product.json`
 /// (the file the workbench loads as its product configuration; the source copy
 /// lives at `Sky/Public/product.json`).
@@ -21,3 +17,7 @@ pub(super) fn Fn() -> Option<Value> {
 
 	Parsed.get("extensionsGallery").cloned()
 }
+
+use std::sync::{Mutex, OnceLock};
+
+use serde_json::Value;

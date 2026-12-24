@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Serializer::NormalizeOutputItem: output item normalizer
 
-use serde_json::{Value, json};
-
 /// Normalizes one notebook output item to `{ mime, valueBytes: "<base64>" }`.
 pub(in super::super) fn Fn(Item:&Value) -> Value {
 	let mut Out = Item.clone();
@@ -28,3 +26,5 @@ pub(in super::super) fn Fn(Item:&Value) -> Value {
 
 	Out
 }
+
+use serde_json::{Value, json};

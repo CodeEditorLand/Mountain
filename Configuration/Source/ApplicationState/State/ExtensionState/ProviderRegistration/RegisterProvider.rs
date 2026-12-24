@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::RegisterProvider: RegisterProvider
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::ExtensionState::ProviderRegistration::Struct;
-
 impl Struct {
 	/// Registers a language provider.
 	pub fn RegisterProvider(
@@ -27,3 +20,10 @@ impl Struct {
 		);
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::ExtensionState::ProviderRegistration::Struct;

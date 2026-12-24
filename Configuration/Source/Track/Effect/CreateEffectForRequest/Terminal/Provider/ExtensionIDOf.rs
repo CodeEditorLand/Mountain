@@ -9,10 +9,6 @@
 //!
 //! - Returns `""` when neither the field nor the positional value is text.
 
-use serde_json::Value;
-
-use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt;
-
 /// Reads the contributing extension id from a named `extensionId` field or
 /// positional index `1`.
 pub(crate) fn Fn(Parameters:&Value) -> String {
@@ -23,3 +19,7 @@ pub(crate) fn Fn(Parameters:&Value) -> String {
 		.map(str::to_string)
 		.unwrap_or_else(|| StringAt(Parameters, 1))
 }
+
+use serde_json::Value;
+
+use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt;

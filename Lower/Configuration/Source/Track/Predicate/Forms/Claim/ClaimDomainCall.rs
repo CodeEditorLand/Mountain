@@ -1,7 +1,5 @@
 //! # Track::Predicate::Forms::Claim::ClaimDomainCall: the domain of an EffectClaims::Matches call.
 
-use super::IsMethodArgument::Fn as IsMethodArgument;
-
 /// The domain of an `EffectClaims::Matches("Domain", MethodName)` call, when
 /// `Call` is one.
 pub(crate) fn Fn(Call:&syn::ExprCall) -> Option<String> {
@@ -43,3 +41,5 @@ pub(crate) fn Fn(Call:&syn::ExprCall) -> Option<String> {
 		false => None,
 	}
 }
+
+use super::IsMethodArgument::Fn as IsMethodArgument;

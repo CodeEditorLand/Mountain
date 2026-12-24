@@ -15,11 +15,6 @@
 //! - Does not maintain test state; the Sky `ITestService` bridge owns it.
 //! - Ignores the result of `emit_to`; a failed emit is not reported.
 
-use serde_json::Value;
-use tauri::Emitter;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Forward a `tests.*` notification to its Sky channel.
 pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 	let EventName = match Method {
@@ -44,3 +39,8 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to("main", EventName, &Params);
 }
+
+use serde_json::Value;
+use tauri::Emitter;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

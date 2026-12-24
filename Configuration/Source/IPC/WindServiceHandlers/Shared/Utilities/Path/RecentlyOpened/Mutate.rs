@@ -15,8 +15,6 @@
 //!   returns nothing and reports nothing.
 //! - A concurrent writer can be overwritten; there is no locking.
 
-use serde_json::{Value, json};
-
 /// Reads, mutates and writes back `RecentlyOpened.json`.
 pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
 	let Path = super::Path::Fn();
@@ -53,3 +51,5 @@ pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
 		Err(_) => {},
 	}
 }
+
+use serde_json::{Value, json};

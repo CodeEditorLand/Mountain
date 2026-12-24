@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Language::KeybindingProvider::State::DynamicKeybindingsFile: leaf
 
+/// File holding user-level dynamic keybindings (`keybinding:add`) across
+/// restarts, beside the user `keybindings.json` in the app config dir.
+pub(crate) const Const:&str = "dynamic-keybindings.json";
+
 use std::sync::Arc;
 use Common::{
 	Effect::RunTime::Trait as _,
@@ -20,6 +24,3 @@ use crate::{
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 	dev_log,
 };
-/// File holding user-level dynamic keybindings (`keybinding:add`) across
-/// restarts, beside the user `keybindings.json` in the app config dir.
-pub(crate) const Const:&str = "dynamic-keybindings.json";

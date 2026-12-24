@@ -9,8 +9,6 @@
 //!
 //! - Existence check touches the filesystem; no path validation beyond shape.
 
-use std::path::Path;
-
 /// Whether `Token` looks like a filesystem path even when it does not exist
 /// yet (contains a separator, starts with `.` / `~`, has a drive prefix or an
 /// extension, or exists on disk).
@@ -41,3 +39,5 @@ pub(in super::super) fn Fn(Token:&str) -> bool {
 
 	Raw.extension().is_some()
 }
+
+use std::path::Path;

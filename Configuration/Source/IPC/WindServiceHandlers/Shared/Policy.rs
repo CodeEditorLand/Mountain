@@ -15,8 +15,6 @@
 //!   handlers); this channel's policy registry is empty.
 //! - Arguments are ignored.
 
-use serde_json::{Value, json};
-
 /// Dispatches one `policy:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
@@ -38,7 +36,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	#[test]
 	fn Policy_Serializes_Empty() {
@@ -55,4 +52,8 @@ mod Test {
 
 		assert!(Route("policy:unknown", &[]).is_none());
 	}
+
+	use super::*;
 }
+
+use serde_json::{Value, json};

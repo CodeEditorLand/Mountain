@@ -15,11 +15,6 @@
 //! - The remaining `tasks:*` wires stay on the Cocoon tier; only the wires
 //!   listed in the contract are claimed here.
 
-use std::sync::Arc;
-
-use Common::Tasks::Trait as _;
-use serde_json::{Value, json};
-
 /// Routes one IPC task command (`tasks:*` or Grove's `tasks.*`) through the
 /// shared task flow, returning `None` for a command this domain does not own.
 pub async fn Fn(
@@ -144,3 +139,8 @@ pub async fn Fn(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::Tasks::Trait as _;
+use serde_json::{Value, json};

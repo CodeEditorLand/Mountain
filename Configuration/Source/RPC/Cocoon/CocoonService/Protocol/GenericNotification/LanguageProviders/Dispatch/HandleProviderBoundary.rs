@@ -12,20 +12,6 @@
 //! - Does not validate the handle or scheme; a payload with no readable handle
 //!   is logged and acknowledged without storing anything.
 
-use serde_json::{Value, json};
-use Common::LanguageFeature::DTO::ProviderType;
-
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-	dev_log,
-};
-
-use super::HandleOf::Fn as HandleOf;
-use super::LabelOf::Fn as LabelOf;
-use super::SchemeOf::Fn as SchemeOf;
-use super::ExtensionOf::Fn as ExtensionOf;
-
 /// Persists or removes a decoration/text-content provider handle.
 ///
 /// Returns `true` when `Method` is one of the decoration or text-content
@@ -167,3 +153,17 @@ pub fn Fn(
 
 	true
 }
+
+use serde_json::{Value, json};
+use Common::LanguageFeature::DTO::ProviderType;
+
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+	dev_log,
+};
+
+use super::HandleOf::Fn as HandleOf;
+use super::LabelOf::Fn as LabelOf;
+use super::SchemeOf::Fn as SchemeOf;
+use super::ExtensionOf::Fn as ExtensionOf;

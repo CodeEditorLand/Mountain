@@ -16,16 +16,6 @@
 //! - Does not validate the argument list; the handlers own parameter checks.
 //! - Logs the command name through `dev_log!` before dispatch.
 
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::{
-		Acquire::Dispatch::Fn::Fn as Acquire,
-		Release::Fn::Fn as Release,
-	},
-	dev_log,
-};
-
 /// Routes extension-lock commands. Returns `Some(result)` for handled
 /// commands, `None` otherwise.
 pub(crate) async fn route(
@@ -49,3 +39,13 @@ pub(crate) async fn route(
 		_ => None,
 	}
 }
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::{
+		Acquire::Dispatch::Fn::Fn as Acquire,
+		Release::Fn::Fn as Release,
+	},
+	dev_log,
+};

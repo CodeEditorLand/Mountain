@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Convert::BrowserTabFromStored: fn
 
-use std::collections::BTreeMap;
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Window,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-
 /// Builds a browser-tab DTO from its stored record.
 pub(crate) fn Fn(Stored:&Value) -> Option<Window::DTO::Session::BrowserTab::Struct> {
 	let ID = Stored.get("id").and_then(Value::as_str)?.to_string();
@@ -37,3 +24,16 @@ pub(crate) fn Fn(Stored:&Value) -> Option<Window::DTO::Session::BrowserTab::Stru
 
 	Some(Window::DTO::Session::BrowserTab::Struct { ID, URL, Title, ViewColumn, Active, State })
 }
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};

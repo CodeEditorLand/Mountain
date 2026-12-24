@@ -23,12 +23,6 @@
 //! - `Badge` is restored through `SetBadge` (capped at 2,048 bytes); a longer
 //!   persisted badge is skipped and the failure is logged.
 
-use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-use serde_json::{Value, json};
-
-use super::TreeViewsState::Type as TreeViewsState;
-use crate::dev_log;
-
 /// Applies the persisted fields to the named view, then emits
 /// `TreeViewRestoreState`.
 pub(crate) fn Fn<F>(
@@ -149,3 +143,9 @@ where
 		},
 	}
 }
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::{Value, json};
+
+use super::TreeViewsState::Type as TreeViewsState;
+use crate::dev_log;

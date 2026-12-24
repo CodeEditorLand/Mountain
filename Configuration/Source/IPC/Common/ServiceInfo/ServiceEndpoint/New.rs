@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Build an endpoint with no `Path`.
@@ -21,3 +19,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

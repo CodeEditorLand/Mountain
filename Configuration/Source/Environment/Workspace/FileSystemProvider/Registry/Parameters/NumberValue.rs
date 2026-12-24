@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Parameters::NumberValue: leaf
 
-use std::collections::HashMap;
-use once_cell::sync::Lazy;
-use parking_lot::RwLock;
-use serde_json::{Value, json};
-use crate::dev_log;
-
-use super::super::State::Registry::Const as Registry;
-use self::Fn as NumberValue;
 /// Reads a number, numeric string, or `{ "value": ... }` wrapper as `u64`.
 pub(crate) fn Fn(Raw:&Value) -> Option<u64> {
 	match Raw {
@@ -20,3 +12,12 @@ pub(crate) fn Fn(Raw:&Value) -> Option<u64> {
 		_ => None,
 	}
 }
+
+use std::collections::HashMap;
+use once_cell::sync::Lazy;
+use parking_lot::RwLock;
+use serde_json::{Value, json};
+use crate::dev_log;
+
+use super::super::State::Registry::Const as Registry;
+use self::Fn as NumberValue;

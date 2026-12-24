@@ -8,9 +8,9 @@
 //!
 //! - Release errors are ignored by `Release::Fn`.
 
-use super::Struct;
-use super::super::Release;
-
 impl Drop for Struct {
 	fn drop(&mut self) { Release::Fn(); }
 }
+
+use super::Struct;
+use super::super::Release;

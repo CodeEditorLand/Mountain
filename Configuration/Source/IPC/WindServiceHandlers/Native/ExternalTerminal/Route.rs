@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::ExternalTerminal::Route::Fn: Route
 //!
 
-use serde_json::{Value, json};
-
-use Common::Probe::Terminal;
-
 /// Dispatches one `externalTerminal:*` command, or `None` when unknown.
 pub fn Fn(
 	Command:&str,
@@ -28,3 +24,7 @@ pub fn Fn(
 			.any(|Path| std::path::Path::new(Path).exists()),
 	)))
 }
+
+use serde_json::{Value, json};
+
+use Common::Probe::Terminal;

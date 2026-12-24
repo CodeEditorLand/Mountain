@@ -1,11 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Discovery::FindExecutable: leaf
 
-use std::path::{Path, PathBuf};
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-use crate::dev_log;
-
-use super::WindowsExecutableExtensions::Fn as WindowsExecutableExtensions;
 /// Resolves `Name` as an existing path or an executable on `PATH`.
 ///
 /// Never spawns a process; only checks file existence.
@@ -54,3 +48,10 @@ pub fn Fn(Name:&str) -> Option<String> {
 
 	None
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+use crate::dev_log;
+
+use super::WindowsExecutableExtensions::Fn as WindowsExecutableExtensions;

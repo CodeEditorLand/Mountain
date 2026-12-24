@@ -14,12 +14,6 @@
 //!   reported.
 //! - Does not check that the channel exists.
 
-use Common::IPC::SkyEvent;
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString;
-
 /// Emits `sky://output/append` with `{ channel, text + "\n" }` and returns
 /// JSON `null`.
 ///
@@ -40,3 +34,9 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Output:OutputAppendLine"))
 }
+
+use Common::IPC::SkyEvent;
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter};
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString;

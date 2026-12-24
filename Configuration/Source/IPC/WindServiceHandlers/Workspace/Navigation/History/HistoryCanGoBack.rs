@@ -11,12 +11,6 @@
 //!
 //! - Never returns `Err`; the `Result` is the handler signature only.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns whether a previous history entry exists as a JSON boolean.
 ///
 /// Always returns `Ok`; the history is only read.
@@ -30,3 +24,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 			.CanGoBack(),
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

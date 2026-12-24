@@ -17,11 +17,6 @@
 //!   bytes); an append error is ignored.
 //! - Empty `channel` or text is not recorded; the event is still emitted.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Append text to an output channel, coalescing renderer events per channel.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
@@ -74,3 +69,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 }
 
 pub(super) mod RecordAppend;
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

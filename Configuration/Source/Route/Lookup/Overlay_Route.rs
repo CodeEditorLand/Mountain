@@ -1,8 +1,5 @@
 //! # LibraryMountain::Route::Lookup::Overlay_Route: overlay to preset mapping
 
-use crate::Route::Record::Struct;
-use crate::Route::Table::Overlays;
-
 /// Maps an overlay name onto the route it implies, or `None` for tier-only
 /// overlays.
 ///
@@ -24,5 +21,8 @@ pub fn Fn(Overlay:&str) -> Option<Struct> {
 
 	Preset::Fn(Name)
 }
+
+use crate::Route::Record::Struct;
+use crate::Route::Table::Overlays;
 
 use super::Preset;

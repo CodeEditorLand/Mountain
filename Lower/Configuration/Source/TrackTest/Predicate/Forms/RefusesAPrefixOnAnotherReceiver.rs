@@ -1,9 +1,5 @@
 //! # TrackTest::Predicate::Forms::RefusesAPrefixOnAnotherReceiver: Asserts a prefix on a receiver other than `MethodName` is `Unsupported`.
 
-use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
-use crate::Track::Predicate::Enum::Type as Predicate;
-use crate::Track::Predicate::Forms;
-
 /// Asserts a prefix on a receiver other than `MethodName` is `Unsupported`.
 #[test]
 fn Fn() {
@@ -14,3 +10,7 @@ fn Fn() {
 		Predicate::Unsupported(_)
 	));
 }
+
+use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
+use crate::Track::Predicate::Enum::Type as Predicate;
+use crate::Track::Predicate::Forms;

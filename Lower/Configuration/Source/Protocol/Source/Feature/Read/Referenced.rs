@@ -1,11 +1,5 @@
 //! # Protocol::Source::Feature::Read::Referenced: the features the source tests.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use quote::ToTokens;
-use super::super::Contract::Source::Const as SOURCE;
-use super::Collector::Struct::Struct as Collector;
-
 /// The features the source tests, read from parsed attributes.
 pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 	let Base = Root.join(SOURCE);
@@ -32,3 +26,9 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 		false => Ok(Names),
 	}
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use quote::ToTokens;
+use super::super::Contract::Source::Const as SOURCE;
+use super::Collector::Struct::Struct as Collector;

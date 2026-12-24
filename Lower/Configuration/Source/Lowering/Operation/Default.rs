@@ -1,14 +1,5 @@
 //! # Lowering::Operation::Default: lower the all-defaults companion, when every parameter has a default.
 
-use proc_macro2::{Ident, Span, TokenStream as Token};
-use quote::quote;
-use crate::Model::Operation::Kind::Enum as Kind;
-use crate::Model::Operation::Operation::Struct as Operation;
-use super::super::Contract::Context::Struct as Context;
-use super::super::Statement::Value::Fn as Value_;
-use super::super::Type::Named::Fn as Named;
-use super::super::Type::Snake::Fn as Snake;
-
 /// Lower the all-defaults companion, when every parameter has a default.
 ///
 /// Rust has no default arguments, so the faithful projection is the full-arity
@@ -80,3 +71,12 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use proc_macro2::{Ident, Span, TokenStream as Token};
+use quote::quote;
+use crate::Model::Operation::Kind::Enum as Kind;
+use crate::Model::Operation::Operation::Struct as Operation;
+use super::super::Contract::Context::Struct as Context;
+use super::super::Statement::Value::Fn as Value_;
+use super::super::Type::Named::Fn as Named;
+use super::super::Type::Snake::Fn as Snake;

@@ -1,9 +1,5 @@
 //! # Track::Model::Reachability::Earlier: the first earlier domain that claims an operation without declining.
 
-use crate::Track::Model::Domain;
-use crate::Track::Predicate::Evaluate;
-use crate::Track::Predicate::Evaluation::Type as Evaluation;
-
 /// The first earlier domain that claims an operation without declining, with
 /// its state.
 pub(crate) fn Fn(
@@ -48,3 +44,7 @@ pub(crate) fn Fn(
 
 	None
 }
+
+use crate::Track::Model::Domain;
+use crate::Track::Predicate::Evaluate;
+use crate::Track::Predicate::Evaluation::Type as Evaluation;

@@ -15,13 +15,6 @@
 //!   `Parameters::Uri_Field::Fn`).
 //! - Delivery only: does not validate the URL scheme or wait for the shell.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Emit `sky://native/openExternal` for the requested URL.
 pub fn Fn(
 	RequestID:u64,
@@ -52,3 +45,10 @@ pub fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

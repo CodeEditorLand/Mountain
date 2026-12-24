@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Language::ChatProvider::NormalizeResourceUri: fn
 
-use Common::{Chat, Error::Common as Error_Common};
-use async_trait::async_trait;
-use serde::de::DeserializeOwned;
-use serde_json::{Value, json};
-use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
-
 /// Normalizes a resource record's `uri` field to the string the `Chat::DTO::*`
 /// structs expect. The ext-host prompt-file providers and the vanilla
 /// `MainThreadChatAgents2` DTOs send `uri` as URI components (with `scheme`/
@@ -73,3 +65,11 @@ pub(crate) fn Fn(Stored:&Value) -> Value {
 
 	Record
 }
+
+use Common::{Chat, Error::Common as Error_Common};
+use async_trait::async_trait;
+use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
+use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;

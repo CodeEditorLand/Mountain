@@ -1,11 +1,4 @@
 
-use std::collections::HashMap;
-
-
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::WindServiceAdapters::MountainSandboxConfiguration::NLSConfiguration::Struct as NLSConfiguration;
-
 
 
 /// Natural-language support configuration.
@@ -20,3 +13,10 @@ pub(in crate::IPC::WindServiceAdapters) struct Struct {
 	/// Available language code to display name map.
 	pub available_languages:HashMap<String, String>,
 }
+
+use std::collections::HashMap;
+
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::WindServiceAdapters::MountainSandboxConfiguration::NLSConfiguration::Struct as NLSConfiguration;

@@ -17,10 +17,6 @@
 //!   logs.
 //! - Light and dark variants are currently identical bytes.
 
-use tauri::{AppHandle, image::Image};
-
-use crate::dev_log;
-
 /// Switches the tray icon for the given theme.
 ///
 /// Looks up the tray by id `tray` and sets the embedded `icons/32x32.png`
@@ -91,3 +87,7 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 		},
 	}
 }
+
+use tauri::{AppHandle, image::Image};
+
+use crate::dev_log;

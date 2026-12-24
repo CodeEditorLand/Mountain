@@ -1,19 +1,5 @@
 //! # LibraryMountain::Test::Wiring::Graph::Graph_Is_Deterministic: Graph_Is_Deterministic
 
-use Compositional::Graph::{
-	Structure::{Connection::Struct as Connection, Connective::Struct as Connective},
-	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
-};
-use Composite::Structure::Atlas::Atlas::Struct as Atlas;
-use LibraryMountain::{
-	AtlasNodes,
-	ExtHostRPC::MainThreadCommandsShape::executeCommand,
-	Generated,
-	Wiring,
-};
-use crate::Support::Assert_Edge::Fn as Assert_Edge;
-use crate::Support::Attribute::Fn as Attribute;
-
 /// Folding is deterministic, order-independent and parse-round-trippable.
 #[test]
 fn Fn() {
@@ -58,3 +44,17 @@ fn Fn() {
 		"parse round-trip connections"
 	);
 }
+
+use Compositional::Graph::{
+	Structure::{Connection::Struct as Connection, Connective::Struct as Connective},
+	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
+};
+use Composite::Structure::Atlas::Atlas::Struct as Atlas;
+use LibraryMountain::{
+	AtlasNodes,
+	ExtHostRPC::MainThreadCommandsShape::executeCommand,
+	Generated,
+	Wiring,
+};
+use crate::Support::Assert_Edge::Fn as Assert_Edge;
+use crate::Support::Attribute::Fn as Attribute;

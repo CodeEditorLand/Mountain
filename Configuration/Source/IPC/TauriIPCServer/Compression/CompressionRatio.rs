@@ -1,4 +1,20 @@
 
+
+/// Aggregate gzip ratio over every compressed batch: uncompressed bytes divided
+/// by compressed bytes; `1.0` when nothing has been compressed yet.
+pub fn Fn() -> f64 {
+	let Compressed = COMPRESSED_BYTES.load(Ordering::Relaxed);
+
+	match Compressed {
+		0 => 1.0,
+
+		_ => {
+			UNCOMPRESSED_BYTES.load(Ordering::Relaxed) as f64
+				/ Compressed as f64
+		},
+	}
+}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -38,19 +54,3 @@ use crate::dev_log;
 use crate::IPC::TauriIPCServer::Compression::CompressedBytes::Static as COMPRESSED_BYTES;
 
 use crate::IPC::TauriIPCServer::Compression::UncompressedBytes::Static as UNCOMPRESSED_BYTES;
-
-
-/// Aggregate gzip ratio over every compressed batch: uncompressed bytes divided
-/// by compressed bytes; `1.0` when nothing has been compressed yet.
-pub fn Fn() -> f64 {
-	let Compressed = COMPRESSED_BYTES.load(Ordering::Relaxed);
-
-	match Compressed {
-		0 => 1.0,
-
-		_ => {
-			UNCOMPRESSED_BYTES.load(Ordering::Relaxed) as f64
-				/ Compressed as f64
-		},
-	}
-}

@@ -1,9 +1,5 @@
 //! # CreateEffectForRequest::SCM::Transport::SkyRequest: SCM Sky UI request
 
-use serde_json::Value;
-
-use crate::dev_log;
-
 /// Sends one SCM UI request and returns its reply, falling back to `null` when
 /// Sky does not answer.
 pub(in super::super) async fn Fn(
@@ -34,3 +30,7 @@ pub(in super::super) async fn Fn(
 		},
 	}
 }
+
+use serde_json::Value;
+
+use crate::dev_log;

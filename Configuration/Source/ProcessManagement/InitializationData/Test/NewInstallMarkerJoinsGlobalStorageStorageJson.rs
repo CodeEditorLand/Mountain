@@ -8,10 +8,6 @@
 //!
 //! - Test-only leaf.
 
-use Common::Profile::Layout::Storage;
-
-use crate::ProcessManagement::InitializationData::Identity::NewInstallMarker;
-
 /// The marker is the profile's `User/globalStorage/storage.json` path.
 #[test]
 fn NewInstallMarkerJoinsGlobalStorageStorageJson() {
@@ -26,3 +22,7 @@ fn NewInstallMarkerJoinsGlobalStorageStorageJson() {
 			.join("storage.json")
 	);
 }
+
+use Common::Profile::Layout::Storage;
+
+use crate::ProcessManagement::InitializationData::Identity::NewInstallMarker;

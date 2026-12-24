@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Operations::Put: leaf
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, OnceLock},
-	time::Instant,
-};
-
-use super::super::State::CacheCapacity::Const as CacheCapacity;
-use super::super::State::Entry::Struct as Entry;
-use super::super::State::Cache::Fn as Cache;
-use super::KeyOf::Fn as KeyOf;
-use super::Get::Fn as Get;
-use self::Fn as Put;
-use super::Clear::Fn as Clear;
 /// Stores `HTML` for the pair, evicting the oldest entry at capacity.
 pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
 	let Ok(mut Guard) = Cache().lock() else {
@@ -34,3 +21,17 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
 	let _ = Guard
 		.insert(Key, Entry { HTML:HTML.to_string(), StoredAt:Instant::now() });
 }
+
+use std::{
+	collections::HashMap,
+	sync::{Mutex, OnceLock},
+	time::Instant,
+};
+
+use super::super::State::CacheCapacity::Const as CacheCapacity;
+use super::super::State::Entry::Struct as Entry;
+use super::super::State::Cache::Fn as Cache;
+use super::KeyOf::Fn as KeyOf;
+use super::Get::Fn as Get;
+use self::Fn as Put;
+use super::Clear::Fn as Clear;

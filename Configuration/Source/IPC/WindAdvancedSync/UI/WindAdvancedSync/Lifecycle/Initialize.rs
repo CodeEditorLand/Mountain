@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Initialize the synchronization service
@@ -17,3 +15,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

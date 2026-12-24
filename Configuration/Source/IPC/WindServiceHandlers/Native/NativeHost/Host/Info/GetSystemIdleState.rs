@@ -18,14 +18,10 @@
 //!   `"active"`.
 //! - Always `Ok`, never `Err`.
 
-use serde_json::{Value, json};
-
 /// Returns `"idle"`, `"active"` or `"unknown"` from the platform idle timer.
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		use std::ffi::c_double;
-
 		unsafe extern "C" {
 			fn CGEventSourceSecondsSinceLastEventType(
 				eventSourceState:i32,
@@ -56,9 +52,13 @@ pub fn Fn() -> Result<Value, String> {
 			))
 		};
 
+		use std::ffi::c_double;
+
 		if Idle > 60.0 { Ok(json!("idle")) } else { Ok(json!("active")) }
 	}
 
 	#[cfg(not(target_os = "macos"))]
 	Ok(json!("unknown"))
 }
+
+use serde_json::{Value, json};

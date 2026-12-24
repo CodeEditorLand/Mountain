@@ -9,8 +9,6 @@
 //! - Refuses unexpected characters, unterminated strings/regexes and invalid
 //!   numbers with `Err(String)`.
 
-use super::super::Contract::Token::Enum as Token;
-
 /// Tokenize a when-clause source string. The regex literal form is only
 /// valid immediately after `=~`, which the tokenizer tracks with a small
 /// mode flag (mirrors the scanner in VS Code's contextkey parser).
@@ -259,3 +257,5 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 
 	Ok(Tokens)
 }
+
+use super::super::Contract::Token::Enum as Token;

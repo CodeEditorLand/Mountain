@@ -11,8 +11,6 @@
 //! - Nothing at this level: plain serializable enum; no transition is enforced
 //!   by the type or by this file.
 
-use serde::{Deserialize, Serialize};
-
 /// Lifecycle state of a test run or individual test result.
 ///
 /// Transition: Queued → Running → one of the terminal states
@@ -37,3 +35,5 @@ pub enum Enum {
 	/// Test encountered an error during setup or execution.
 	Errored,
 }
+
+use serde::{Deserialize, Serialize};

@@ -2,8 +2,6 @@
 //!
 //! Router for the core dispatch methods; each child owns one method group.
 
-use super::super::*;
-
 #[path = "Send.rs"]
 pub mod Send;
 
@@ -18,3 +16,5 @@ pub mod IncomingMessage;
 
 #[path = "GetConnectionStats.rs"]
 pub mod GetConnectionStats;
+
+use super::super::*;

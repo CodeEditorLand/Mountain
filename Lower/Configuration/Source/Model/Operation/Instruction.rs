@@ -1,9 +1,5 @@
 //! # Model::Operation::Instruction: one lowered step of an operation body.
 
-use serde::Deserialize;
-
-use crate::Model::Expression::Expression::Enum as Expression;
-
 /// One lowered step of an operation body.
 #[derive(Deserialize)]
 #[serde(tag = "Kind")]
@@ -75,3 +71,7 @@ pub(crate) enum Enum {
 		Body:Vec<Enum>,
 	},
 }
+
+use serde::Deserialize;
+
+use crate::Model::Expression::Expression::Enum as Expression;

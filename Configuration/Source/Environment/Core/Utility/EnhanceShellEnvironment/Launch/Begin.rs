@@ -1,9 +1,5 @@
 //! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::Launch::Begin: leaf
 
-use std::time::Duration;
-
-use super::super::State::Probe::Struct as Probe;
-use super::super::Environment::IsTty::Fn as IsTty;
 /// Spawn the interactive-shell probe without waiting on it. Returns
 /// `None` when the probe is unnecessary (TTY launch) or the spawn
 /// itself fails. The deadline is anchored at spawn time, so any boot
@@ -45,3 +41,8 @@ pub fn Fn() -> Option<Probe> {
 		Err(_) => None,
 	}
 }
+
+use std::time::Duration;
+
+use super::super::State::Probe::Struct as Probe;
+use super::super::Environment::IsTty::Fn as IsTty;

@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Language::LocalizationProvider::RegisteredLocales: fn
 
-use Common::{
-	Environment::Values::Trait as _,
-	Error::Common as Error_Common,
-	ExtensionManagement::Trait as _,
-	Localization,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use url::Url;
-use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
-
 /// Collects the locale identifiers known from the bundle registry.
 pub(crate) fn Fn(State:&ServiceState) -> Vec<String> {
 	let mut Locales = Vec::new();
@@ -38,3 +26,15 @@ pub(crate) fn Fn(State:&ServiceState) -> Vec<String> {
 
 	Locales
 }
+
+use Common::{
+	Environment::Values::Trait as _,
+	Error::Common as Error_Common,
+	ExtensionManagement::Trait as _,
+	Localization,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use url::Url;
+use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;

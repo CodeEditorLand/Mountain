@@ -12,34 +12,6 @@
 //! - Rewrites HTTP framing only; authentication, dispatch and message limits
 //!   stay in the mounted tonic services.
 
-use std::{
-	convert::Infallible,
-	future::Future,
-	pin::Pin,
-	task::{Context, Poll},
-};
-
-use bytes::Bytes;
-use http::{
-	Method,
-	Request,
-	Response,
-	StatusCode,
-	header::{self, HeaderValue},
-};
-use http_body::Body as HttpBody;
-use tonic::body::Body as TonicBody;
-use tower::Service;
-
-use super::Struct;
-
-use super::super::GrpcWebBody;
-
-use super::super::super::Headers::{
-	ApplyCors,
-	InitialStatus,
-};
-
 impl<S, B, ResBody> Service<Request<B>> for Struct<S>
 where
 	S: Service<Request<B>, Response = Response<ResBody>, Error = Infallible>
@@ -167,3 +139,31 @@ where
 {
 	const NAME: &'static str = S::NAME;
 }
+
+use std::{
+	convert::Infallible,
+	future::Future,
+	pin::Pin,
+	task::{Context, Poll},
+};
+
+use bytes::Bytes;
+use http::{
+	Method,
+	Request,
+	Response,
+	StatusCode,
+	header::{self, HeaderValue},
+};
+use http_body::Body as HttpBody;
+use tonic::body::Body as TonicBody;
+use tower::Service;
+
+use super::Struct;
+
+use super::super::GrpcWebBody;
+
+use super::super::super::Headers::{
+	ApplyCors,
+	InitialStatus,
+};

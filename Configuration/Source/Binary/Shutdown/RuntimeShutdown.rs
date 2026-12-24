@@ -15,12 +15,6 @@
 //!   (`state::<Arc<ApplicationRunTime>>`).
 //! - Never returns `Err`; the `Result` return type is kept for callers.
 
-use std::sync::Arc;
-
-use tauri::Manager;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Shuts down the `ApplicationRunTime` and its services.
 ///
 /// Awaits `ApplicationRunTime::Shutdown`, which emits
@@ -48,3 +42,9 @@ pub async fn RuntimeShutdown(
 
 	Ok(())
 }
+
+use std::sync::Arc;
+
+use tauri::Manager;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

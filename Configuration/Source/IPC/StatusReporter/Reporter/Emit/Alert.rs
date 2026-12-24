@@ -19,13 +19,6 @@
 //! - The payload is the whole `HealthMonitor` snapshot, not a filtered issue
 //!   list.
 
-use std::sync::Mutex;
-
-use crate::IPC::StatusReporter::{
-	Health::HealthMonitor::Struct as HealthMonitor,
-	Reporter::Alert::Threshold::Const as Threshold,
-};
-
 /// Emits `ipc-health-alert` with a snapshot when `Score` is below the
 /// threshold.
 ///
@@ -60,13 +53,6 @@ where
 mod Test {
 	//! Proves the alert drops the health-monitor guard before calling the
 	//! emit sink; a re-entrant listener must finish within `Bound`.
-
-	use std::{
-		sync::{Arc, Mutex},
-		time::Duration,
-	};
-
-	use crate::IPC::StatusReporter::Health::HealthMonitor::Struct as HealthMonitor;
 
 	/// An emit that holds the guard across the listener blocks forever, so the
 	/// bound is what turns the hang into a failure instead of a stuck suite.
@@ -119,4 +105,18 @@ mod Test {
 
 		assert_eq!(Observer.lock().expect("health monitor").health_score, 40.0);
 	}
+
+	use std::{
+		sync::{Arc, Mutex},
+		time::Duration,
+	};
+
+	use crate::IPC::StatusReporter::Health::HealthMonitor::Struct as HealthMonitor;
 }
+
+use std::sync::Mutex;
+
+use crate::IPC::StatusReporter::{
+	Health::HealthMonitor::Struct as HealthMonitor,
+	Reporter::Alert::Threshold::Const as Threshold,
+};

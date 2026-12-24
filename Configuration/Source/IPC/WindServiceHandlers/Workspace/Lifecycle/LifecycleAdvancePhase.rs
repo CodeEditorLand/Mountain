@@ -22,13 +22,6 @@
 //! - Only the window named `main` is handled; other windows are untouched.
 //! - Show and focus errors are logged but not propagated.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::Manager;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Advances the lifecycle phase, reveals `main` at phase `>= 3` and returns
 /// the current phase.
 ///
@@ -94,3 +87,10 @@ pub async fn Fn(
 
 	Ok(json!(RunTime.Environment.ApplicationState.Feature.Lifecycle.GetPhase()))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::Manager;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

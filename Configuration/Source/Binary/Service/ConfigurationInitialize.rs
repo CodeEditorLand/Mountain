@@ -12,14 +12,6 @@
 //! - Does not read or validate configuration itself;
 //!   `Environment::ConfigurationProvider::Loading` owns the merge.
 
-use crate::{
-	Environment::{
-		ConfigurationProvider::Loading::Load::Fn::Fn as initialize_and_merge_configurations,
-		MountainEnvironment::MountainEnvironment,
-	},
-	dev_log,
-};
-
 /// Initialises and merges the application configurations.
 ///
 /// # Errors
@@ -47,3 +39,11 @@ pub async fn Fn(
 		},
 	}
 }
+
+use crate::{
+	Environment::{
+		ConfigurationProvider::Loading::Load::Fn::Fn as initialize_and_merge_configurations,
+		MountainEnvironment::MountainEnvironment,
+	},
+	dev_log,
+};

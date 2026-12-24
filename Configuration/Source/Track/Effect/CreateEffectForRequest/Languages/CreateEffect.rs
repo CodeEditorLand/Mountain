@@ -23,14 +23,6 @@
 //! - Skips entries with a missing or empty `id` or a non-array `languages`
 //!   contribution.
 
-use std::collections::HashMap;
-
-use Common::LanguageFeature::Registry::Trait as _;
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use crate::{Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect, dev_log};
-
 /// Builds the `Languages.GetAll` effect, or returns `None` for a method this
 /// module does not handle.
 ///
@@ -388,3 +380,11 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::collections::HashMap;
+
+use Common::LanguageFeature::Registry::Trait as _;
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::{Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect, dev_log};

@@ -1,13 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::Power::MonitorPowerEvents: power event poller
 
-use std::sync::Arc;
-
-use serde_json::json;
-
-use super::PowerNotify::Register::Fn as Register;
-use super::PowerNotify::Take::Fn as Take;
-use super::PublishPowerSnapshot::Fn as PublishPowerSnapshot;
-
 /// Polls the OS power state until the process exits. The first tick seeds the
 /// snapshot silently; later ticks publish changes. Suspend/resume comes from
 /// the OS notification callback where available (Windows) and otherwise from a
@@ -78,3 +70,11 @@ pub(crate) async fn Fn(
 		PublishPowerSnapshot(&State.Feature.MainThread.Services).await;
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::json;
+
+use super::PowerNotify::Register::Fn as Register;
+use super::PowerNotify::Take::Fn as Take;
+use super::PublishPowerSnapshot::Fn as PublishPowerSnapshot;

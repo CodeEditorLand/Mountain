@@ -25,18 +25,6 @@
 //!   task never resolves it) cancels the pending waiter and returns the
 //!   transport acknowledgement instead of blocking forever.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
-};
-use serde_json::{Value, json};
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Forwards a DAP command to a debug session's adapter.
 ///
 /// # Errors
@@ -269,3 +257,15 @@ pub(crate) async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use serde_json::{Value, json};
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

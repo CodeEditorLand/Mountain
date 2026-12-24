@@ -12,8 +12,6 @@
 //! - Does not validate the record type or payload format; callers supply the
 //!   values.
 
-use serde::{Deserialize, Serialize};
-
 /// Single DNS zone record returned inside `ZoneInfo::Struct`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -29,3 +27,5 @@ pub struct Struct {
 	/// Record payload text.
 	pub data:String,
 }
+
+use serde::{Deserialize, Serialize};

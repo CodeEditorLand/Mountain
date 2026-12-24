@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::TerminalProviderPhaseKey: leaf
 
+/// Returns the stable phase key for one terminal provider callback family.
+pub(crate) fn Fn(Kind:&str, ProviderID:&str) -> String {
+	if ProviderID.is_empty() {
+		Kind.to_string()
+	} else {
+		format!("{}:{}", Kind, ProviderID)
+	}
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,12 +42,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-
-/// Returns the stable phase key for one terminal provider callback family.
-pub(crate) fn Fn(Kind:&str, ProviderID:&str) -> String {
-	if ProviderID.is_empty() {
-		Kind.to_string()
-	} else {
-		format!("{}:{}", Kind, ProviderID)
-	}
-}

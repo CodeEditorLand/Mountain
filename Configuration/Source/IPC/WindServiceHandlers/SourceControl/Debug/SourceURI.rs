@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Debug::SourceURI::Fn: SourceURI
 //!
 
-use serde_json::{Value, json};
-
 /// Converts a DAP `Source` into the URI string returned by
 /// `debug:asDebugSourceUri`.
 pub(super) fn Fn(Source:&Value, SessionID:&str) -> Value {
@@ -40,3 +38,5 @@ pub(super) fn Fn(Source:&Value, SessionID:&str) -> Value {
 		Err(_) => json!(format!("file://{}", Path.replace('\\', "/"))),
 	}
 }
+
+use serde_json::{Value, json};

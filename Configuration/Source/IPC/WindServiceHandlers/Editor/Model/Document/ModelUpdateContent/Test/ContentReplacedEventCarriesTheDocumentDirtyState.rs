@@ -1,11 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Model::Document::ModelUpdateContent::Test::ContentReplacedEventCarriesTheDocumentDirtyState: a content replace reports the supplied dirty flag rather than a literal
 
-use serde_json::json;
-use url::Url;
-
-use super::super::ContentReplacedEventData::Fn as ContentReplacedEventData;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;
-
 /// A content replace reports the supplied dirty flag rather than a literal.
 #[test]
 fn Fn() {
@@ -41,3 +35,9 @@ fn Fn() {
 		json!(true)
 	);
 }
+
+use serde_json::json;
+use url::Url;
+
+use super::super::ContentReplacedEventData::Fn as ContentReplacedEventData;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;

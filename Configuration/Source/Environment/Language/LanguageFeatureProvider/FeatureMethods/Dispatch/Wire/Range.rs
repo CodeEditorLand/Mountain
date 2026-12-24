@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Range: fn
 
-use Common::LanguageFeature::DTO::{
-	Location as LocationDTO,
-	Position as PositionDTO,
-	Range as RangeDTO,
-	TextEdit as TextEditDTO,
-};
-use serde_json::{Map, Value, json};
-use url::Url;
-use super::Endpoint;
-
 /// Normalises a range value to the flat one-based extHost wire shape.
 pub(crate) fn Fn(Value:&Value) -> Value {
 	let Some(Object) = Value.as_object() else {
@@ -71,3 +61,13 @@ pub(crate) fn Fn(Value:&Value) -> Value {
 
 	Value.clone()
 }
+
+use Common::LanguageFeature::DTO::{
+	Location as LocationDTO,
+	Position as PositionDTO,
+	Range as RangeDTO,
+	TextEdit as TextEditDTO,
+};
+use serde_json::{Map, Value, json};
+use url::Url;
+use super::Endpoint;

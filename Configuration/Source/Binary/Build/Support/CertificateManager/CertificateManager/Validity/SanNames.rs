@@ -9,8 +9,6 @@
 //!
 //! - Closed union of DNS and IP address families.
 
-use super::AddressText;
-
 /// The text form of the DNS and IP subject alternative names a certificate
 /// carries; other SAN variants are dropped.
 ///
@@ -37,3 +35,5 @@ pub(super) fn Fn(
 		})
 		.collect()
 }
+
+use super::AddressText;

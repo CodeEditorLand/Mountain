@@ -12,8 +12,6 @@
 //! - Does not validate addresses, TTL or the `succeeded`/`error` relationship;
 //!   the command owns the values.
 
-use serde::{Deserialize, Serialize};
-
 /// Result envelope from a manual DNS resolution test (`dns_resolve`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -35,3 +33,5 @@ pub struct Struct {
 	/// Error message when resolution did not succeed.
 	pub error:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

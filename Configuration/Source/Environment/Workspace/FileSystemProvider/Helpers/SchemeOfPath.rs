@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::SchemeOfPath: leaf
 
+/// Returns the non-`file` URI scheme embedded in `Path`, if any.
+pub(crate) fn Fn(Path:&PathBuf) -> Option<String> {
+	Registry::Lookup::SchemeOf::Fn(&Path.to_string_lossy())
+}
+
 use std::path::PathBuf;
 use Common::{
 	Error::Common as Error_Common,
@@ -16,7 +21,3 @@ use url::Url;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 use crate::Environment::Workspace::FileSystemProvider::Registry;
-/// Returns the non-`file` URI scheme embedded in `Path`, if any.
-pub(crate) fn Fn(Path:&PathBuf) -> Option<String> {
-	Registry::Lookup::SchemeOf::Fn(&Path.to_string_lossy())
-}

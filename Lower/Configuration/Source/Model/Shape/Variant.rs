@@ -1,7 +1,5 @@
 //! # Model::Shape::Variant: one enum variant.
 
-use serde::Deserialize;
-
 /// One enum variant.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
@@ -15,3 +13,5 @@ pub(crate) struct Struct {
 	#[serde(default)]
 	pub(crate) Text:Option<String>,
 }
+
+use serde::Deserialize;

@@ -29,23 +29,6 @@
 //!   extension fallback for payloads that omit the identifier, so an omitted
 //!   identifier never matches a real extension listener in the ext host.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Secret,
-	Secret::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use super::Parameters::ExtractSecretKey::Fn as ExtractSecretKey;
-
-use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
-	MappedEffectType::MappedEffect::Type as MappedEffect,
-};
-
 /// Builds the effect for a secret-storage method, or returns `None` when
 /// `MethodName` is not matched.
 ///
@@ -194,3 +177,20 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Secret,
+	Secret::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use super::Parameters::ExtractSecretKey::Fn as ExtractSecretKey;
+
+use crate::Track::Effect::{
+	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
+	MappedEffectType::MappedEffect::Type as MappedEffect,
+};

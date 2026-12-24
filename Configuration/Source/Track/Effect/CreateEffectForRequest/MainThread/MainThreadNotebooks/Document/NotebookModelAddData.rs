@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Document::NotebookModelAddData: notebook model add-data builder
 
-use serde_json::{Value, json};
-
 /// Builds the vanilla `INotebookModelAddData` for a stored document, mapping
 /// its stored cells into the ext-host `NotebookCellDto` shape.
 pub(in super::super) fn Fn(
@@ -39,3 +37,5 @@ pub(in super::super) fn Fn(
 			.unwrap_or(""),
 	})
 }
+
+use serde_json::{Value, json};

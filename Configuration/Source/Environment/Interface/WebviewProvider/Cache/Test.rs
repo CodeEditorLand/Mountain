@@ -1,23 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Test: tests
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, OnceLock},
-	time::Instant,
-};
-
-use super::State::CacheCapacity::Const as CacheCapacity;
-use super::State::Entry::Struct as Entry;
-use super::State::Cache::Fn as Cache;
-use super::Operations::KeyOf::Fn as KeyOf;
-use super::Operations::Get::Fn as Get;
-use super::Operations::Put::Fn as Put;
-use super::Operations::Clear::Fn as Clear;
-
-	use std::time::Duration;
-
-	use super::*;
-
 	/// Put stores, replaces and clears one pair; the key includes both parts,
 	/// and the bounded cache evicts the oldest insertion at capacity.
 	#[test]
@@ -60,3 +42,21 @@ use super::Operations::Clear::Fn as Clear;
 
 		Clear();
 	}
+
+use std::{
+	collections::HashMap,
+	sync::{Mutex, OnceLock},
+	time::Instant,
+};
+
+use super::State::CacheCapacity::Const as CacheCapacity;
+use super::State::Entry::Struct as Entry;
+use super::State::Cache::Fn as Cache;
+use super::Operations::KeyOf::Fn as KeyOf;
+use super::Operations::Get::Fn as Get;
+use super::Operations::Put::Fn as Put;
+use super::Operations::Clear::Fn as Clear;
+
+	use std::time::Duration;
+
+	use super::*;

@@ -1,5 +1,36 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCachePut: leaf
 
+/// Insert into the cache with simple bounded-size eviction. When the
+/// table reaches capacity it first drops expired entries, then if still at
+/// capacity drops half the remaining entries in scan order; this avoids
+/// tracking access order per entry while keeping memory bounded under
+/// sustained workbench traffic.
+pub(crate) fn Fn(Key:FindFilesCacheKey, Result:Vec<Url>) {
+	let Ok(mut Cache) = FindFilesCache().lock() else {
+		return;
+	};
+
+	if Cache.len() >= FindFilesCacheCapacity {
+		let Cutoff = Instant::now() - FindFilesCacheTTL;
+
+		Cache.retain(|_, V| V.StoredAt > Cutoff);
+
+		if Cache.len() >= FindFilesCacheCapacity {
+			let DropCount = Cache.len() / 2;
+
+			let DropKeys:Vec<FindFilesCacheKey> =
+				Cache.keys().take(DropCount).cloned().collect();
+
+			for K in DropKeys {
+				Cache.remove(&K);
+			}
+		}
+	}
+
+	let _ = Cache
+		.insert(Key, FindFilesCacheEntry { Result, StoredAt:Instant::now() });
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -42,33 +73,3 @@ use super::super::State::FindFilesCacheCapacity::Const as FindFilesCacheCapacity
 use super::super::State::FindFilesCacheKey::Struct as FindFilesCacheKey;
 use super::super::State::FindFilesCacheEntry::Struct as FindFilesCacheEntry;
 use super::super::State::FindFilesCache::Fn as FindFilesCache;
-/// Insert into the cache with simple bounded-size eviction. When the
-/// table reaches capacity it first drops expired entries, then if still at
-/// capacity drops half the remaining entries in scan order; this avoids
-/// tracking access order per entry while keeping memory bounded under
-/// sustained workbench traffic.
-pub(crate) fn Fn(Key:FindFilesCacheKey, Result:Vec<Url>) {
-	let Ok(mut Cache) = FindFilesCache().lock() else {
-		return;
-	};
-
-	if Cache.len() >= FindFilesCacheCapacity {
-		let Cutoff = Instant::now() - FindFilesCacheTTL;
-
-		Cache.retain(|_, V| V.StoredAt > Cutoff);
-
-		if Cache.len() >= FindFilesCacheCapacity {
-			let DropCount = Cache.len() / 2;
-
-			let DropKeys:Vec<FindFilesCacheKey> =
-				Cache.keys().take(DropCount).cloned().collect();
-
-			for K in DropKeys {
-				Cache.remove(&K);
-			}
-		}
-	}
-
-	let _ = Cache
-		.insert(Key, FindFilesCacheEntry { Result, StoredAt:Instant::now() });
-}

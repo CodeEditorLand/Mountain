@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Clear: Clear
 
-use std::sync::Arc;
-use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;
-
 impl Struct {
 	/// Clear the entire navigation stack.
 	pub fn Clear(&self) {
@@ -20,3 +14,9 @@ impl Struct {
 		dev_log!("history", "[NavigationHistoryState] Stack cleared");
 	}
 }
+
+use std::sync::Arc;
+use parking_lot::Mutex;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct;
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;

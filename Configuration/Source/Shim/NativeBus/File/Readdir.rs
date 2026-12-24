@@ -10,13 +10,6 @@
 //! - Returns `Err` when the path is missing or invalid, or the directory cannot
 //!   be read.
 
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path,
-	dev_log,
-};
-
 /// Lists the directory at arg 0 with `name`, `isDirectory` and `isSymlink`
 /// per entry.
 ///
@@ -77,3 +70,10 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 			.collect::<Vec<_>>()
 	))
 }
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path,
+	dev_log,
+};

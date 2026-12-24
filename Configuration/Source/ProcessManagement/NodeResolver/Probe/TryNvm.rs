@@ -20,16 +20,6 @@
 //!   version, not semantic version ordering.
 //! - Does not read nvm's `default` alias.
 
-use std::path::PathBuf;
-
-use Common::Probe::ToolInstall;
-
-use crate::ProcessManagement::NodeResolver::Contract::{
-	NodeExecutableName,
-	NodeSource,
-	ResolvedNode,
-};
-
 /// Returns nvm's active Node binary or the lexicographically largest installed
 /// one.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
@@ -71,3 +61,13 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 	BestCandidate
 		.map(|Path| ResolvedNode::Struct { Path, Source:NodeSource::Enum::Nvm })
 }
+
+use std::path::PathBuf;
+
+use Common::Probe::ToolInstall;
+
+use crate::ProcessManagement::NodeResolver::Contract::{
+	NodeExecutableName,
+	NodeSource,
+	ResolvedNode,
+};

@@ -27,6 +27,12 @@
 //!   by id), so it can differ from the workbench's active channel while the
 //!   Output view is closed.
 
+/// RegisterChannel.
+pub mod RegisterChannel;
+
+/// DisposeChannel.
+pub mod DisposeChannel;
+
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
@@ -38,9 +44,3 @@ use crate::{
 };
 use super::ChannelVisibility::Content::NotifyVisibleChannel::Fn as NotifyVisibleChannel;
 use super::ChannelVisibility::Operations::VisibleChannelOf::Fn as VisibleChannelOf;
-
-/// RegisterChannel.
-pub mod RegisterChannel;
-
-/// DisposeChannel.
-pub mod DisposeChannel;

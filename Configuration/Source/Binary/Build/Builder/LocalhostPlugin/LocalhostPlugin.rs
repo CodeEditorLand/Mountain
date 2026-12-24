@@ -21,10 +21,6 @@
 //!   plugin exposes no setters.
 //! - Does not authenticate requests; CORS allows all origins.
 
-use tauri::plugin::TauriPlugin;
-
-use super::MimeFromURL;
-
 /// Creates and configures the localhost plugin with CORS headers and a
 /// `Content-Type` override on every request.
 ///
@@ -74,3 +70,7 @@ pub fn Fn<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 		})
 		.build()
 }
+
+use tauri::plugin::TauriPlugin;
+
+use super::MimeFromURL;

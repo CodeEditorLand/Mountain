@@ -1,5 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::GetNextTerminalIdentifier: GetNextTerminalIdentifier
 
+impl Struct {
+	/// Gets the next available unique identifier for a terminal instance.
+	pub fn GetNextTerminalIdentifier(&self) -> u64 {
+		self.Terminals.GetNextTerminalIdentifier()
+	}
+}
+
 use std::sync::Arc;
 use std::sync::atomic::AtomicU32;
 use std::sync::atomic::AtomicU64;
@@ -23,10 +30,3 @@ use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewStat
 use crate::ApplicationState::State::FeatureState::Editor::WorkingCopy::Struct as WorkingCopyState;
 use crate::dev_log;
 use crate::ApplicationState::State::FeatureState::State::Struct;
-
-impl Struct {
-	/// Gets the next available unique identifier for a terminal instance.
-	pub fn GetNextTerminalIdentifier(&self) -> u64 {
-		self.Terminals.GetNextTerminalIdentifier()
-	}
-}

@@ -17,18 +17,6 @@
 //!   fresh basic status.
 //! - The function name is a Tauri wire command pinned by Sky.
 
-use std::time::SystemTime;
-
-use tauri::Manager;
-
-use crate::{
-	IPC::StatusReporter::{
-		ComprehensiveStatusReport::Struct as ComprehensiveStatusReport,
-		Reporter::{Generate, Read, Struct as Reporter},
-	},
-	dev_log,
-};
-
 /// Tauri command that assembles a basic, health and performance status report.
 ///
 /// # Errors
@@ -62,3 +50,15 @@ pub async fn mountain_get_comprehensive_status(
 		},
 	}
 }
+
+use std::time::SystemTime;
+
+use tauri::Manager;
+
+use crate::{
+	IPC::StatusReporter::{
+		ComprehensiveStatusReport::Struct as ComprehensiveStatusReport,
+		Reporter::{Generate, Read, Struct as Reporter},
+	},
+	dev_log,
+};

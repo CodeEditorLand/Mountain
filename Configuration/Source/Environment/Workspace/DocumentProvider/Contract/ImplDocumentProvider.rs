@@ -1,11 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::DocumentProvider::Contract::ImplDocumentProvider: leaf
 
-use Common::{Document, Document::Provider::Trait as _};
-use async_trait::async_trait;
-
-use super::super::OpenDocument;
-use super::super::SaveOperations;
-use super::super::ApplyChanges;
 #[async_trait]
 impl Document::Provider::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
@@ -161,3 +155,10 @@ impl Document::Provider::Trait
 		Ok(())
 	}
 }
+
+use Common::{Document, Document::Provider::Trait as _};
+use async_trait::async_trait;
+
+use super::super::OpenDocument;
+use super::super::SaveOperations;
+use super::super::ApplyChanges;

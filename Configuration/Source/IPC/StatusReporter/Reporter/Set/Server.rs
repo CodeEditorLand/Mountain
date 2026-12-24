@@ -14,10 +14,6 @@
 //! - Until it is called, `Reporter::Generate::Report` answers `IPC Server not
 //!   set`.
 
-use std::sync::Arc;
-
-use crate::IPC::StatusReporter::Reporter::Struct;
-
 /// Attaches the IPC server handle the reporter reads from.
 pub(crate) fn Fn(
 	Reporter:&mut Struct,
@@ -26,3 +22,7 @@ pub(crate) fn Fn(
 ) {
 	Reporter.ipc_server = Some(Server);
 }
+
+use std::sync::Arc;
+
+use crate::IPC::StatusReporter::Reporter::Struct;

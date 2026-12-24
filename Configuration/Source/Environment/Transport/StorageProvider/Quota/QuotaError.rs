@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Quota::QuotaError: leaf
 
+/// Builds the quota error for a refused write.
+pub(crate) fn Fn(ArgumentName:&str, Reason:String) -> Error_Common::Enum {
+	Error_Common::Enum::InvalidArgument {
+		ArgumentName:ArgumentName.to_string(),
+
+		Reason,
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,11 +36,3 @@ use tauri::Emitter;
 use tokio::fs;
 use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Builds the quota error for a refused write.
-pub(crate) fn Fn(ArgumentName:&str, Reason:String) -> Error_Common::Enum {
-	Error_Common::Enum::InvalidArgument {
-		ArgumentName:ArgumentName.to_string(),
-
-		Reason,
-	}
-}

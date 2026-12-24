@@ -1,27 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Api::Download::Download_With_Options: Download_With_Options
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Api::Download::Expected_SHA256;
-use crate::ExtensionManagement::Gallery::Api::Download::Sha256_Hex;
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
-use crate::ExtensionManagement::Gallery::Platform::Target::Preferred_Platform;
-use crate::ExtensionManagement::Gallery::Transport::Client;
-use crate::ExtensionManagement::Gallery::Transport::Select_Compatible_Body;
-use crate::ExtensionManagement::Gallery::Transport::Unique;
-use crate::ExtensionManagement::Gallery::Version::Shape::Select_Download;
-
 /// Platform-aware download with pre-release and `engines.vscode`
 /// compatibility filters. See `Download`.
 ///
@@ -226,3 +204,25 @@ pub async fn Fn(
 		Target.to_string_lossy().to_string(),
 	))
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Api::Download::Expected_SHA256;
+use crate::ExtensionManagement::Gallery::Api::Download::Sha256_Hex;
+use crate::ExtensionManagement::Gallery::Options::Query_Options;
+use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
+use crate::ExtensionManagement::Gallery::Platform::Target::Preferred_Platform;
+use crate::ExtensionManagement::Gallery::Transport::Client;
+use crate::ExtensionManagement::Gallery::Transport::Select_Compatible_Body;
+use crate::ExtensionManagement::Gallery::Transport::Unique;
+use crate::ExtensionManagement::Gallery::Version::Shape::Select_Download;

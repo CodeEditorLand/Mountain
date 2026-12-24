@@ -1,16 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::SettingsSearch::StartAiSettingsSearch: AI settings-search fan-out
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::{
-	HandleValue::Fn as HandleValue,
-	ReverseRequest::Fn as ReverseRequest,
-};
-use crate::dev_log;
-
 /// Starts one AI settings search across every registered settings-search
 /// provider by sending
 /// `ExtHostAiSettingsSearch$startSearch(handle, query, option, token)`.
@@ -95,3 +84,14 @@ pub async fn Fn(
 
 	Started
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::{
+	HandleValue::Fn as HandleValue,
+	ReverseRequest::Fn as ReverseRequest,
+};
+use crate::dev_log;

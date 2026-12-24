@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Cell::CellUriOf: cell URI builder
 
-use serde_json::{Value, json};
-
 /// Builds the `UriComponents` for one stored notebook cell, preferring the
 /// cell's own document URI and otherwise synthesizing a stable cell URI.
 pub(in super::super) fn Fn(
@@ -35,3 +33,5 @@ pub(in super::super) fn Fn(
 		"scheme": "vscode-notebook-cell",
 	})
 }
+
+use serde_json::{Value, json};

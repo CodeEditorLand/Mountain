@@ -9,9 +9,9 @@
 //!
 //! - Process-wide single slot.
 
+// Global service registry (initialized in Tauri setup before requests).
+pub(super) static Static:RwLock<Option<ServiceRegistry>> = RwLock::new(None);
+
 use std::sync::RwLock;
 
 use crate::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::Struct as ServiceRegistry;
-
-// Global service registry (initialized in Tauri setup before requests).
-pub(super) static Static:RwLock<Option<ServiceRegistry>> = RwLock::new(None);

@@ -1,10 +1,5 @@
 //! # Protocol::Source::Priority::Fn: the explicit lane assignments, in source order.
 
-use std::path::Path;
-use super::Source::Const as SOURCE;
-use super::Struct::Struct;
-use crate::Track::Syntax::Patterns;
-
 /// The explicit lane assignments, in source order.
 pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 	let Parsed = crate::Track::Syntax::Read::Fn(&Root.join(SOURCE))?;
@@ -80,3 +75,8 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 		false => Ok(Out),
 	}
 }
+
+use std::path::Path;
+use super::Source::Const as SOURCE;
+use super::Struct::Struct;
+use crate::Track::Syntax::Patterns;

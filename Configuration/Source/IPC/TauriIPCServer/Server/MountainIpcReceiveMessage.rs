@@ -1,4 +1,19 @@
 
+/// Tauri command that receives one IPC message from Wind and dispatches it;
+/// cancel envelopes are handled before permission validation.
+///
+/// # Errors
+/// Returns a string error when the IPC server is absent or permission
+/// validation fails.
+#[tauri::command]
+pub async fn mountain_ipc_receive_message(
+	app_handle:tauri::AppHandle,
+
+	Message:TauriIPCMessage,
+) -> Result<(), String> {
+	ReceiveMessage::Fn(app_handle, Message).await
+}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -39,18 +54,3 @@ use crate::IPC::TauriIPCServer::Server::TauriIPCMessage::Struct as TauriIPCMessa
 
 
 use crate::IPC::TauriIPCServer::ReceiveMessage;
-
-/// Tauri command that receives one IPC message from Wind and dispatches it;
-/// cancel envelopes are handled before permission validation.
-///
-/// # Errors
-/// Returns a string error when the IPC server is absent or permission
-/// validation fails.
-#[tauri::command]
-pub async fn mountain_ipc_receive_message(
-	app_handle:tauri::AppHandle,
-
-	Message:TauriIPCMessage,
-) -> Result<(), String> {
-	ReceiveMessage::Fn(app_handle, Message).await
-}

@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::ReleaseInlineList: leaf
 
-use std::{
-	collections::BTreeMap,
-	sync::{LazyLock, Mutex},
-};
-use Common::LanguageFeature::DTO::ProviderType;
-use serde_json::Value;
-use crate::dev_log;
-
-use super::super::super::Types::Phase::Enum as Phase;
-use super::super::super::Types::Kind::Enum as Kind;
-use super::super::super::Types::Registry::Struct as Registry;
-use super::super::Lifecycle::LifecycleRegistry::Const as LifecycleRegistry;
-use super::Released::Fn as Released;
 /// Marks an inline-completion list `Released` and removes it together with its
 /// session entry.
 pub(crate) fn Fn(Handle:u32, Pid:u64) {
@@ -26,3 +13,17 @@ pub(crate) fn Fn(Handle:u32, Pid:u64) {
 
 	Registry.Sessions.remove(&(Handle, Kind::InlineCompletion, Pid));
 }
+
+use std::{
+	collections::BTreeMap,
+	sync::{LazyLock, Mutex},
+};
+use Common::LanguageFeature::DTO::ProviderType;
+use serde_json::Value;
+use crate::dev_log;
+
+use super::super::super::Types::Phase::Enum as Phase;
+use super::super::super::Types::Kind::Enum as Kind;
+use super::super::super::Types::Registry::Struct as Registry;
+use super::super::Lifecycle::LifecycleRegistry::Const as LifecycleRegistry;
+use super::Released::Fn as Released;

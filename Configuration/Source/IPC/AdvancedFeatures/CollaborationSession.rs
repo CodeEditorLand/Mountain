@@ -10,10 +10,6 @@
 //!
 //! - Plain data: the session map and idle pruning live in `Features`.
 
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::AdvancedFeatures::CollaborationPermissions;
-
 /// One realtime collaboration session.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -32,3 +28,7 @@ pub struct Struct {
 	/// Capability flags granted to the session.
 	pub permissions:CollaborationPermissions::Struct,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::AdvancedFeatures::CollaborationPermissions;

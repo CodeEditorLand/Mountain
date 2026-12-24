@@ -12,8 +12,6 @@
 //! - Always returns `Ok`; it never reports a read or parse error.
 //! - Does not check that the parsed JSON is an object or has the envelope keys.
 
-use serde_json::{Value, json};
-
 /// Returns the parsed `RecentlyOpened.json`, or the empty envelope.
 pub fn Fn() -> Result<Value, String> {
 	let Path = super::Path::Fn();
@@ -30,3 +28,5 @@ pub fn Fn() -> Result<Value, String> {
 		Err(_) => Ok(json!({ "files": [], "workspaces": [] })),
 	}
 }
+
+use serde_json::{Value, json};

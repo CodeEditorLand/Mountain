@@ -1,7 +1,5 @@
 //! # TrackTest::Reachability::ALaterArmIsShadowedByAnEarlierClaim: Asserts an earlier non-declining claim marks a later operation `Shadowed`.
 
-use crate::TrackTest::Support::Fixture::Fixture::Fn as Fixture;
-
 /// Asserts an earlier non-declining claim marks a later operation `Shadowed`
 /// by that domain.
 #[test]
@@ -19,3 +17,5 @@ fn Fn() {
 
 	assert_eq!(Rows[0].By, "First");
 }
+
+use crate::TrackTest::Support::Fixture::Fixture::Fn as Fixture;

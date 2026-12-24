@@ -1,25 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::CompileGlobToRegex: leaf
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::Watcher::Trait as _,
-	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
-};
-use async_trait::async_trait;
-use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-use serde_json::json;
-use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
 /// Translate a VS Code glob pattern into a `regex::Regex` so the native
 /// watcher can apply the caller's filter before paying for an IPC hop. A
 /// small subset of the glob grammar is supported (`**`, `*`, `?`, `[...]`,
@@ -110,3 +90,24 @@ pub(crate) fn Fn(Pattern:&str) -> Option<regex::Regex> {
 
 	regex::Regex::new(&Regex).ok()
 }
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::Watcher::Trait as _,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+};
+use async_trait::async_trait;
+use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+use serde_json::json;
+use tokio::sync::mpsc as TokioMPSC;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;

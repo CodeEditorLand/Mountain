@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::PlatformOpener::Open_And_Wait::Fn: Open_And_Wait
 //!
 
-use crate::dev_log;
-
 /// Opens `URI` with the platform opener and checks the exit status.
 pub fn Fn(URI:&str) -> Result<(), String> {
 	#[cfg(target_os = "macos")]
@@ -73,3 +71,5 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use crate::dev_log;

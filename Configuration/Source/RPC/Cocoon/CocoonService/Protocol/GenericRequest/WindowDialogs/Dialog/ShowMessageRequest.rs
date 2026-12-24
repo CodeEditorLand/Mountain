@@ -38,13 +38,6 @@
 //! - Options fields other than `detail`, `modal`, `title`, `source`,
 //!   `useCustom` and `notificationId` are not forwarded.
 
-use serde_json::{Value, json};
-use tonic::Response;
-use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Decode the severity from an object field or positional index.
 mod Severity_Of;
 
@@ -108,3 +101,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tonic::Response;
+use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

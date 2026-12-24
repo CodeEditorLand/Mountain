@@ -15,12 +15,6 @@
 //!   (increment) (mechanism: `ArgString`/`ArgF64`).
 //! - Does not verify that the id belongs to an active progress item.
 
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
-use Common::IPC::SkyEvent;
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgF64::Fn as ArgF64, ArgString::Fn as ArgString };
-
 /// Emits a progress-update event for the id in argument 0.
 ///
 /// # Errors
@@ -50,3 +44,9 @@ pub async fn Fn(
 		"UI:NotificationUpdateProgress",
 	))
 }
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter};
+use Common::IPC::SkyEvent;
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgF64::Fn as ArgF64, ArgString::Fn as ArgString };

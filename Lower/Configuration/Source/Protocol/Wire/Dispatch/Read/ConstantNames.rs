@@ -1,9 +1,5 @@
 //! # Protocol::Wire::Dispatch::Read::ConstantNames: resolve vocabulary-constant arms.
 
-use std::collections::BTreeMap;
-use bbtree::unsync::BBTreeSet;
-use super::VocabularyConstant::Fn as Vocabulary_Constant;
-
 /// Add the wires of the `Store::Foundation::Vocabulary::IPC::<Name>` constants one pattern
 /// names, including every case of an or-pattern and unwrapping parentheses.
 pub(crate) fn Fn(
@@ -35,3 +31,7 @@ pub(crate) fn Fn(
 		_ => {},
 	}
 }
+
+use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeSet;
+use super::VocabularyConstant::Fn as Vocabulary_Constant;

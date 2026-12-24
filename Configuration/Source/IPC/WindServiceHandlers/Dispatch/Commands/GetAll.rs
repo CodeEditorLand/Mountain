@@ -11,12 +11,6 @@
 //!
 //! - Does not filter or sort the returned identifiers.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns all registered command identifiers as JSON.
 ///
 /// # Errors
@@ -31,3 +25,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		.await
 		|> Context("commands:getAll failed"))?))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

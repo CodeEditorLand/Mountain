@@ -1,7 +1,5 @@
 //! # Model::Expression::Logic: a boolean connective the consumer has a lowering for.
 
-use serde::Deserialize;
-
 /// A boolean connective the consumer has a lowering for.
 #[derive(Deserialize)]
 pub(crate) enum Enum {
@@ -11,3 +9,5 @@ pub(crate) enum Enum {
 	/// `a || b`
 	Or,
 }
+
+use serde::Deserialize;

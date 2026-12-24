@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::TriggerCharactersOf: fn
 
-use std::collections::BTreeSet;
-use serde_json::{Value, json};
-use Common::LanguageFeature::DTO::ProviderType;
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
-use super::super::Parsing::ArgumentAt;
-use super::super::Parsing::StringsOf;
-
 /// Reads the completion/on-type trigger-character array.
 pub(crate) fn Fn(Options:&Value) -> Vec<Value> {
 	let Candidate = ArgumentAt::Fn(Options, 2).or_else(|| {
@@ -25,3 +15,13 @@ pub(crate) fn Fn(Options:&Value) -> Vec<Value> {
 
 	StringsOf::Fn(Candidate)
 }
+
+use std::collections::BTreeSet;
+use serde_json::{Value, json};
+use Common::LanguageFeature::DTO::ProviderType;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};
+use super::super::Parsing::ArgumentAt;
+use super::super::Parsing::StringsOf;

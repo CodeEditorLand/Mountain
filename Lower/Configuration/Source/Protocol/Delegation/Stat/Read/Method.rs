@@ -1,8 +1,5 @@
 //! # Protocol::Delegation::Stat::Read::Method: every path segment named in one function or method body.
 
-use bbtree::unsync::BBTreeSet;
-use super::Names::Fn as Names;
-
 /// Every path segment named in one function or method body.
 ///
 /// The subject may be a free function or an impl method, so both are searched;
@@ -47,3 +44,6 @@ pub(crate) fn Fn(
 
 	Err(vec![format!("no `{Name}` function or method")])
 }
+
+use bbtree::unsync::BBTreeSet;
+use super::Names::Fn as Names;

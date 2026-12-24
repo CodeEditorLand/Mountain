@@ -1,6 +1,15 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Payload::RequestIdOf::Fn: RequestIdOf
 //!
 
+/// The payload's cancellation request id, when present.
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Payload:&Value) -> Option<String> {
+	Payload
+		.get("requestId")
+		.and_then(Value::as_str)
+		.filter(|Id| !Id.is_empty())
+		.map(str::to_string)
+}
+
 use std::sync::Arc;
 
 use Common::{
@@ -25,12 +34,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// The payload's cancellation request id, when present.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Payload:&Value) -> Option<String> {
-	Payload
-		.get("requestId")
-		.and_then(Value::as_str)
-		.filter(|Id| !Id.is_empty())
-		.map(str::to_string)
-}

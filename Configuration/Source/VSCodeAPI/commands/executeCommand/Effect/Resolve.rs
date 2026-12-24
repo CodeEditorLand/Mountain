@@ -1,13 +1,5 @@
 //! # VSCodeAPI::commands::executeCommand::Effect::Resolve: tile function
 
-use serde_json::Value;
-use serde_json::json;
-use super::super::Contract::PROVIDER::Const as PROVIDER;
-use super::super::Contract::FALLBACK_TARGET::Const as FALLBACK_TARGET;
-use super::super::Contract::FALLBACK_METHOD::Const as FALLBACK_METHOD;
-use super::super::Contract::FALLBACK_TIMEOUT_MS::Const as FALLBACK_TIMEOUT_MS;
-use super::Parts_Of::Fn as Parts_Of;
-
 /// The pure execute-command instruction for one call.
 ///
 /// # Errors
@@ -32,3 +24,11 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	})
 	.to_string())
 }
+
+use serde_json::Value;
+use serde_json::json;
+use super::super::Contract::PROVIDER::Const as PROVIDER;
+use super::super::Contract::FALLBACK_TARGET::Const as FALLBACK_TARGET;
+use super::super::Contract::FALLBACK_METHOD::Const as FALLBACK_METHOD;
+use super::super::Contract::FALLBACK_TIMEOUT_MS::Const as FALLBACK_TIMEOUT_MS;
+use super::Parts_Of::Fn as Parts_Of;

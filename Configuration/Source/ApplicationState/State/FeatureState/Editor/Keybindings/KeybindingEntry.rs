@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingEntry: KeybindingEntry
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use parking_lot::Mutex;
-use serde::Deserialize;
-use serde::Serialize;
-use crate::dev_log;
-
 /// A single registered dynamic keybinding entry.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Struct {
@@ -27,3 +19,11 @@ pub struct Struct {
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub Source:Option<String>,
 }
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use parking_lot::Mutex;
+use serde::Deserialize;
+use serde::Serialize;
+use crate::dev_log;

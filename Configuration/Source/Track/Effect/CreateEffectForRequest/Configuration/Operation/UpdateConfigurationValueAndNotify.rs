@@ -1,18 +1,5 @@
 //! # CreateEffectForRequest::Configuration::Operation::UpdateConfigurationValueAndNotify: configuration update
 
-use std::sync::Arc;
-
-use Common::{
-	Configuration,
-	Configuration::Provider::Trait as _,
-	Environment::Requires::Trait as _,
-};
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
-use super::super::Request::ConfigurationRequest::Struct as ConfigurationRequest;
-
 /// Updates a configuration value through the provider. The provider itself
 /// emits `sky://configuration/changed` and sends Cocoon the full configuration
 /// snapshot plus change as `configuration.changed` once per successful write;
@@ -47,3 +34,16 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 
 	M!(result.map(|_| json!(null)) |> Text)
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Configuration,
+	Configuration::Provider::Trait as _,
+	Environment::Requires::Trait as _,
+};
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
+use super::super::Request::ConfigurationRequest::Struct as ConfigurationRequest;

@@ -1,5 +1,12 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::CustomEditorRegistry: leaf
 
+/// Process-global custom editor registry: ViewType → SidecarID.
+/// Populated by `RegisterCustomEditorProvider`, consumed by
+/// `ResolveCustomEditor` to route the save/resolve RPC to the
+/// correct extension host sidecar.
+pub(crate) static Const:OnceLock<BBTreeMap<String, String>> =
+	OnceLock::new();
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -20,9 +27,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-/// Process-global custom editor registry: ViewType → SidecarID.
-/// Populated by `RegisterCustomEditorProvider`, consumed by
-/// `ResolveCustomEditor` to route the save/resolve RPC to the
-/// correct extension host sidecar.
-pub(crate) static Const:OnceLock<BBTreeMap<String, String>> =
-	OnceLock::new();

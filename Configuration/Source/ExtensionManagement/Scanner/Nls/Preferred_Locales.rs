@@ -1,31 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Scanner::Nls::Preferred_Locales: Preferred_Locales
 
-use std::{cmp::Ordering, path::PathBuf, sync::Arc};
-
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::{
-		DTO::Type,
-		ReadDirectory::Fn as ReadDirectory,
-		ReadFile::Fn as ReadFile,
-	},
-	Probe::ExtensionScan,
-};
-use futures::future::join_all;
-use serde_json::{Map, Value};
-use tauri::Manager;
-
-use crate::{
-	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-		State::ApplicationState::Struct as ApplicationState,
-	},
-	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// The display locales to try for `package.nls.<locale>.json`, most specific
 /// first: `VSCODE_NLS_CONFIG.locale`, then `VSLANG`, `LC_ALL`, `LC_MESSAGES`
 /// and `LANG`. English is skipped because `package.nls.json` is the English
@@ -83,3 +57,29 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn() -> Vec<String> {
 
 	Out
 }
+
+use std::{cmp::Ordering, path::PathBuf, sync::Arc};
+
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::{
+		DTO::Type,
+		ReadDirectory::Fn as ReadDirectory,
+		ReadFile::Fn as ReadFile,
+	},
+	Probe::ExtensionScan,
+};
+use futures::future::join_all;
+use serde_json::{Map, Value};
+use tauri::Manager;
+
+use crate::{
+	ApplicationState::{
+		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+		State::ApplicationState::Struct as ApplicationState,
+	},
+	Environment::Utility,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

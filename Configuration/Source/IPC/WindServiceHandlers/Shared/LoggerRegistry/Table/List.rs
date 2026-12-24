@@ -9,10 +9,6 @@
 //!
 //! - Returns an empty vector on a poisoned lock.
 
-use serde_json::Value;
-
-use crate::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::Registry;
-
 /// Returns every registered resource, sorted by logger name.
 pub fn Fn() -> Vec<Value> {
 	Registry::Fn()
@@ -20,3 +16,7 @@ pub fn Fn() -> Vec<Value> {
 		.map(|Loggers| Loggers.values().cloned().collect())
 		.unwrap_or_default()
 }
+
+use serde_json::Value;
+
+use crate::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::Registry;

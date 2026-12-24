@@ -1,9 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericNotification::SCM::PersistGroupMarkers: group marker persistence
 
-use serde_json::Value;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Replaces the provider group's marker resources from a `resourceStates`
 /// payload, mirroring `Vine::Server::VineHostImpl::UpdateSCMGroupMarkers::Fn`.
 pub(in super::super) fn Fn(
@@ -15,10 +11,6 @@ pub(in super::super) fn Fn(
 
 	ResourceStates:&Value,
 ) {
-	use std::collections::HashMap;
-
-	use Common::SourceControlManagement::DTO::Resource;
-
 	let mut DTOList:Vec<Resource::Struct> = Vec::new();
 
 	if let Some(Array) = ResourceStates.as_array() {
@@ -63,4 +55,12 @@ pub(in super::super) fn Fn(
 				GroupsForProvider.insert(GroupID.to_string(), DTOList);
 			},
 		);
+
+	use std::collections::HashMap;
+
+	use Common::SourceControlManagement::DTO::Resource;
 }
+
+use serde_json::Value;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

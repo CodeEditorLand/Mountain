@@ -16,11 +16,6 @@
 //!   append.
 //! - A missing channel defaults to `""` and the events still fire.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Replace an output channel's contents with one text block.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
@@ -70,3 +65,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		json!({ "channel": Channel, "text": Text }),
 	);
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

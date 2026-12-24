@@ -9,20 +9,16 @@
 //!
 //! - macOS only; empty text yields `None`.
 
-use serde_json::Value;
-
-use super::Kind;
-
 /// Parse one `defaults read` value as the declared kind.
 #[cfg(target_os = "macos")]
 pub(super) fn Fn(Text:&str, Kind:Kind::Enum) -> Option<Value> {
-	use serde_json::json;
-
 	let Trimmed = Text.trim();
 
 	if Trimmed.is_empty() {
 		return None;
 	}
+
+	use serde_json::json;
 
 	match Kind {
 		Kind::Enum::Boolean => {
@@ -58,3 +54,7 @@ pub(super) fn Fn(Text:&str, Kind:Kind::Enum) -> Option<Value> {
 		},
 	}
 }
+
+use serde_json::Value;
+
+use super::Kind;

@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Query::Extensions::Fn: Extensions
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// `getExtensions`/`query`: registry rows for the named identifiers.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	let Identifiers = super::super::Parse::Identifiers_From_Args::Fn(Arguments);
@@ -40,3 +36,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Outcome.map(Value::Array)
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

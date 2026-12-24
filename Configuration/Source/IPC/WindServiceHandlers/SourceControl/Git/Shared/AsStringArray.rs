@@ -12,8 +12,6 @@
 //! - No error is reported for a wrong input shape; nested arrays are not
 //!   flattened.
 
-use serde_json::Value;
-
 /// Returns the string elements of `<Value>` when it is an array.
 pub fn Fn(Value:&Value) -> Vec<String> {
 	M!(Value
@@ -23,3 +21,5 @@ pub fn Fn(Value:&Value) -> Vec<String> {
 		})
 		|> Default)
 }
+
+use serde_json::Value;

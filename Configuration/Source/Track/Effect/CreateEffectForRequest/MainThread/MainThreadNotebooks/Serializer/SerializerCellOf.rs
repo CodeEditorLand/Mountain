@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Serializer::SerializerCellOf: serializer cell DTO mapper
 
-use serde_json::{Value, json};
-
 /// Converts a stored notebook cell into the ext-host `NotebookCellData` DTO
 /// shape (`ExtHostNotebook$notebookToData` input): textual `source`,
 /// `language`, numeric `cellKind`, outputs keyed by `outputId`/`items` and
@@ -77,3 +75,5 @@ pub(in super::super) fn Fn(Cell:&Value) -> Value {
 		"source": Source,
 	})
 }
+
+use serde_json::{Value, json};

@@ -16,20 +16,6 @@
 //! - Does not retry a failed resize.
 //! - Never returns `Err`.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Terminal,
-	Terminal::Provider::Trait as _,
-};
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgU64::Fn as ArgU64, ArgU64Or::Fn as ArgU64Or },
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Resizes the PTY identified by the first argument and returns `null`.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
@@ -95,3 +81,17 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Terminal,
+	Terminal::Provider::Trait as _,
+};
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgU64::Fn as ArgU64, ArgU64Or::Fn as ArgU64Or },
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

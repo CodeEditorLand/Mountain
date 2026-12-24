@@ -1,36 +1,5 @@
 //! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Contract::ImplProvider: leaf
 
-use std::path::PathBuf;
-use Common::{
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	UserInterface::{
-		DTO::{
-			InputBox,
-			OpenDialog,
-			QuickPick,
-			QuickPickItem,
-			SaveDialog,
-			Severity,
-		},
-		Provider,
-	},
-};
-use async_trait::async_trait;
-use serde::Serialize;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use tauri_plugin_dialog::{DialogExt, FilePath};
-use tokio::time::{Duration, timeout};
-use uuid::Uuid;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-
-use super::super::Request::Path_Of_Value::Fn as Path_Of_Value;
-use super::super::Dialogs::ShowOpenDialogNative::Fn as ShowOpenDialogNative;
-use super::super::Dialogs::ShowSaveDialogNative::Fn as ShowSaveDialogNative;
-use super::super::QuickPick::QuickPickSelection::Fn as QuickPickSelection;
-use super::super::Request::SendUserInterfaceRequest::Fn as SendUserInterfaceRequest;
 #[async_trait]
 impl Provider::Trait for MountainEnvironment {
 	/// Shows a message to the user with a given severity and optional action
@@ -277,3 +246,35 @@ impl Provider::Trait for MountainEnvironment {
 		})
 	}
 }
+
+use std::path::PathBuf;
+use Common::{
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	UserInterface::{
+		DTO::{
+			InputBox,
+			OpenDialog,
+			QuickPick,
+			QuickPickItem,
+			SaveDialog,
+			Severity,
+		},
+		Provider,
+	},
+};
+use async_trait::async_trait;
+use serde::Serialize;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use tauri_plugin_dialog::{DialogExt, FilePath};
+use tokio::time::{Duration, timeout};
+use uuid::Uuid;
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
+
+use super::super::Request::Path_Of_Value::Fn as Path_Of_Value;
+use super::super::Dialogs::ShowOpenDialogNative::Fn as ShowOpenDialogNative;
+use super::super::Dialogs::ShowSaveDialogNative::Fn as ShowSaveDialogNative;
+use super::super::QuickPick::QuickPickSelection::Fn as QuickPickSelection;
+use super::super::Request::SendUserInterfaceRequest::Fn as SendUserInterfaceRequest;

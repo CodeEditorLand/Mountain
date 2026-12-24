@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::State::ForwardTimeoutMilliseconds: leaf
 
+/// Per-forward timeout in milliseconds.
+pub(crate) const Const:u64 = 5000;
+
 use std::sync::Arc;
 use Common::{
 	Error::Common as Error_Common,
@@ -14,5 +17,3 @@ use crate::{
 	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
 	dev_log,
 };
-/// Per-forward timeout in milliseconds.
-pub(crate) const Const:u64 = 5000;

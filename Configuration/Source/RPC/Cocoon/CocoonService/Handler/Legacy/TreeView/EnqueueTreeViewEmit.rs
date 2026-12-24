@@ -30,8 +30,6 @@
 //! Implementation detail: `TreeViewChannel`, `Channel` and
 //! `GetOrInitChannel` are private state and setup used only by `Fn`, so they
 //! live in child modules beside it.
-use serde_json::Value;
-use tauri::AppHandle;
 
 mod TreeViewChannel;
 
@@ -45,3 +43,6 @@ pub fn Fn(Handle:&AppHandle, Payload:Value) {
 
 	let _ = Ch.Sender.send((Handle.clone(), Payload));
 }
+
+use serde_json::Value;
+use tauri::AppHandle;

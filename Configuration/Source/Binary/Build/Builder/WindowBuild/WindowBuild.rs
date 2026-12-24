@@ -43,8 +43,6 @@
 //!
 //! Implementation detail: `FolderQuery` is used only by `WindowBuild::Fn`.
 
-use tauri::{App, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
-
 /// Creates and configures the hidden main application window.
 ///
 /// # Platform-Specific Behavior
@@ -327,3 +325,5 @@ pub fn Fn(
 
 	Ok(Window)
 }
+
+use tauri::{App, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};

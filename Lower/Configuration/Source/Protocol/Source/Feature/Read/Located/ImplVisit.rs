@@ -1,13 +1,7 @@
 //! # Protocol::Source::Feature::Read::Located::ImplVisit: the syn visitor for feature attributes.
 
-use quote::ToTokens;
-use crate::Protocol::Source::Feature::Contract::Struct::Struct;
-use super::Struct::Struct as Located;
-
 impl<'ast> syn::visit::Visit<'ast> for Located<'_> {
 	fn visit_attribute(&mut self, Node:&'ast syn::Attribute) {
-		use syn::spanned::Spanned;
-
 		let Text = Node.to_token_stream().to_string();
 
 		let Marker = "feature = \"";
@@ -39,5 +33,11 @@ impl<'ast> syn::visit::Visit<'ast> for Located<'_> {
 		}
 
 		syn::visit::visit_attribute(self, Node);
+
+		use syn::spanned::Spanned;
 	}
 }
+
+use quote::ToTokens;
+use crate::Protocol::Source::Feature::Contract::Struct::Struct;
+use super::Struct::Struct as Located;

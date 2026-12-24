@@ -1,17 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Platform::Engine::Parse_ProductDate: Parse_ProductDate
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
 /// Parses a product date (`2024-01-01T12:30:00Z`, `2024-01-01 12:30`,
 /// `2024-01-01` or compact `YYYYMMDD[HHMM]`) into the same comparison tuple as
 /// `Parse_NotBefore`.
@@ -39,3 +27,15 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Text:&str) -> Option<(u16, u8,
 
 	Some((Year, Month, Day, Hour, Minute))
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};

@@ -16,13 +16,6 @@
 //! - The argument value is forwarded unchanged; a missing argument is `null`.
 //!   An array is passed as-is, so multi-argument callers keep every argument.
 
-use serde_json::Value;
-use tonic::Response;
-use Common::Command::{Executor, Executor::Trait as _};
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Execute a registered command by `id` and return its value or an error frame.
 pub async fn Fn(
 	RequestID:u64,
@@ -58,3 +51,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::Value;
+use tonic::Response;
+use Common::Command::{Executor, Executor::Trait as _};
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Reads the `APP_ROOT` environment variable.
@@ -12,3 +10,5 @@ impl Struct {
 		M!(std::env::var("APP_ROOT") |> Text)
 	}
 }
+
+use super::*;

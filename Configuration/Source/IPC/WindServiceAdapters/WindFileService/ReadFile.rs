@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Reads the bytes of the file at `path`.
@@ -14,3 +12,5 @@ impl Struct {
 			|> Text)
 	}
 }
+
+use super::*;

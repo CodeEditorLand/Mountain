@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::ResolveStaticApplicationPath: remap /Static onto the Sky Target directory
 //!
 
-use crate::dev_log;
-
-use super::super::ApplicationRoot::Get::Fn as get_static_application_root;
-
 /// Maps paths starting with `/Static/Application/` (and any other
 /// `/Static/...` asset, e.g. `/Static/node_modules/...` from
 /// `importAMDNodeModule`, `/Static/Bundled/...`) to the real Sky Target
@@ -60,3 +56,7 @@ pub(super) fn Fn(Path:&str) -> String {
 		None => Path.to_string(),
 	}
 }
+
+use crate::dev_log;
+
+use super::super::ApplicationRoot::Get::Fn as get_static_application_root;

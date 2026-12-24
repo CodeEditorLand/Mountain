@@ -24,11 +24,6 @@
 //!   failures without messages can make `SuccessRate` negative.
 //! - `LastUpdated` is skipped by serde.
 
-use std::time::{Duration, Instant};
-
-
-use serde::Serialize;
-
 
 pub mod New;
 
@@ -79,3 +74,8 @@ pub struct Struct {
 	#[serde(skip)]
 	pub LastUpdated:Instant,
 }
+
+use std::time::{Duration, Instant};
+
+
+use serde::Serialize;

@@ -20,8 +20,6 @@
 //!   error and does not retry.
 //! - The flag is set before the work, so a partial failure is not retried.
 
-use crate::dev_log;
-
 /// Creates the userdata directories and default files on first call.
 pub fn Fn() {
 	if super::Initialized::Const
@@ -90,3 +88,5 @@ pub fn Fn() {
 
 	dev_log!("lifecycle", "userdata dirs initialized at: {}/User/", Base);
 }
+
+use crate::dev_log;

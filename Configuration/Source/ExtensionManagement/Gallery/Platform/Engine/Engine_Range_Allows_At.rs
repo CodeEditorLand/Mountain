@@ -1,21 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Platform::Engine::Engine_Range_Allows_At: Engine_Range_Allows_At
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Platform::Engine::Parse_ProductDate;
-use crate::ExtensionManagement::Gallery::Platform::Engine::Parse_Range;
-use crate::ExtensionManagement::Gallery::Platform::Version::Parse_Version_Core;
-
 /// `Engine_Range_Allows` with a product date for the `notBefore` suffix check.
 pub fn Fn(
 	Range:&str,
@@ -157,3 +141,19 @@ pub fn Fn(
 
 	true
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Platform::Engine::Parse_ProductDate;
+use crate::ExtensionManagement::Gallery::Platform::Engine::Parse_Range;
+use crate::ExtensionManagement::Gallery::Platform::Version::Parse_Version_Core;

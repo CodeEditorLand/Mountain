@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::SetBadge: SetBadge
 
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use Common::TreeView;
-use Common::TreeView::Provider::Trait as _;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxBadgeLength::Const as MaxBadgeLength;
-
 impl Struct {
 	/// Sets the badge with validation.
 	///
@@ -26,3 +19,10 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use Common::TreeView;
+use Common::TreeView::Provider::Trait as _;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxBadgeLength::Const as MaxBadgeLength;

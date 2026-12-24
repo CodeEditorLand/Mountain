@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkSpaceDelta::DispatchDeltaWorkSpaceFolders: DispatchDeltaWorkSpaceFolders
 
-use Common::IPC::SkyEvent;
-use serde_json::Value;
-use serde_json::json;
-use Vine::Client;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-use crate::IPC::SkyEmit::LogSkyEmit;
-use crate::dev_log;
-use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::FolderToWire::Fn as FolderToWire;
-
 /// Dispatch `$deltaWorkSpaceFolders` to Cocoon. Returns immediately if both
 /// arrays are empty - no point waking the sidecar for a no-op mutation.
 /// Errors are logged and swallowed: the workspace state is already updated by
@@ -65,3 +56,12 @@ pub async fn Fn(
 		},
 	}
 }
+
+use Common::IPC::SkyEvent;
+use serde_json::Value;
+use serde_json::json;
+use Vine::Client;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+use crate::IPC::SkyEmit::LogSkyEmit;
+use crate::dev_log;
+use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::FolderToWire::Fn as FolderToWire;

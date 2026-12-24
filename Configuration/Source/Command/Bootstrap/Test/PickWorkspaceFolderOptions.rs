@@ -10,10 +10,6 @@
 //!
 //! - Test-only leaf.
 
-use serde_json::json;
-
-use crate::Command::Bootstrap::Commands::PickWorkspaceFolder::PickWorkspaceFolderOptions;
-
 #[test]
 fn Pick_Workspace_Folder_Options_Unwraps_Nested_Arguments() {
 	let Options = json!({ "placeHolder": "Choose a folder" });
@@ -28,3 +24,7 @@ fn Pick_Workspace_Folder_Options_Unwraps_Nested_Arguments() {
 
 	assert_eq!(PickWorkspaceFolderOptions::Fn(&json!([[[]]])), json!({}));
 }
+
+use serde_json::json;
+
+use crate::Command::Bootstrap::Commands::PickWorkspaceFolder::PickWorkspaceFolderOptions;

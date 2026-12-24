@@ -23,12 +23,6 @@
 //! - No timeout: an entry stays until removed, cleared or replaced, and a
 //!   dropped sender surfaces only when the awaiting receiver polls.
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use parking_lot::Mutex;
-use Common::Error::Common as Error_Common;
-use crate::dev_log;
-
 /// User interface request state containing pending UI interactions.
 #[derive(Clone)]
 pub struct Struct {
@@ -53,3 +47,9 @@ pub mod RemovePendingRequest;
 pub mod ClearAll;
 pub mod Count;
 pub mod Contains;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use parking_lot::Mutex;
+use Common::Error::Common as Error_Common;
+use crate::dev_log;

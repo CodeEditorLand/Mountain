@@ -1,5 +1,72 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::IsAirAvailable: leaf
 
+impl MountainEnvironment {
+/// Checks whether the Air service is reachable and healthy.
+	///
+	/// Calls the Air gRPC `HealthCheck` RPC on a cloned client (tonic
+	/// clients are cheap to clone and their methods take `&mut self`) with a
+	/// two-second budget. Returns `false` when no client is attached, the RPC
+	/// errors, or it times out.
+	#[cfg(feature = "AirIntegration")]
+	pub async fn IsAirAvailable(&self) -> bool {
+		match &self.AirClient {
+			Some(AirClient) => {
+				let mut Client = AirClient.clone();
+
+				match tokio::time::timeout(
+					std::time::Duration::from_secs(2),
+					Client.health_check(HealthCheckRequest {}),
+				)
+				.await
+				{
+					Ok(Ok(Response)) => {
+						let Healthy = Response.into_inner().healthy;
+
+						dev_log!(
+							"lifecycle",
+							"[MountainEnvironment] Air health check: \
+							 healthy={}",
+							Healthy
+						);
+
+						Healthy
+					},
+
+					Ok(Err(Status)) => {
+						dev_log!(
+							"lifecycle",
+							"warn: [MountainEnvironment] Air health check \
+							 failed: {}",
+							Status
+						);
+
+						false
+					},
+
+					Err(_) => {
+						dev_log!(
+							"lifecycle",
+							"warn: [MountainEnvironment] Air health check \
+							 timed out"
+						);
+
+						false
+					},
+				}
+			},
+
+			None => {
+				dev_log!(
+					"lifecycle",
+					"[MountainEnvironment] No Air client configured"
+				);
+
+				false
+			},
+		}
+	}
+}
+
 use std::sync::Arc;
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
@@ -78,70 +145,3 @@ use crate::{
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
 use super::Struct as MountainEnvironment;
-
-impl MountainEnvironment {
-/// Checks whether the Air service is reachable and healthy.
-	///
-	/// Calls the Air gRPC `HealthCheck` RPC on a cloned client (tonic
-	/// clients are cheap to clone and their methods take `&mut self`) with a
-	/// two-second budget. Returns `false` when no client is attached, the RPC
-	/// errors, or it times out.
-	#[cfg(feature = "AirIntegration")]
-	pub async fn IsAirAvailable(&self) -> bool {
-		match &self.AirClient {
-			Some(AirClient) => {
-				let mut Client = AirClient.clone();
-
-				match tokio::time::timeout(
-					std::time::Duration::from_secs(2),
-					Client.health_check(HealthCheckRequest {}),
-				)
-				.await
-				{
-					Ok(Ok(Response)) => {
-						let Healthy = Response.into_inner().healthy;
-
-						dev_log!(
-							"lifecycle",
-							"[MountainEnvironment] Air health check: \
-							 healthy={}",
-							Healthy
-						);
-
-						Healthy
-					},
-
-					Ok(Err(Status)) => {
-						dev_log!(
-							"lifecycle",
-							"warn: [MountainEnvironment] Air health check \
-							 failed: {}",
-							Status
-						);
-
-						false
-					},
-
-					Err(_) => {
-						dev_log!(
-							"lifecycle",
-							"warn: [MountainEnvironment] Air health check \
-							 timed out"
-						);
-
-						false
-					},
-				}
-			},
-
-			None => {
-				dev_log!(
-					"lifecycle",
-					"[MountainEnvironment] No Air client configured"
-				);
-
-				false
-			},
-		}
-	}
-}

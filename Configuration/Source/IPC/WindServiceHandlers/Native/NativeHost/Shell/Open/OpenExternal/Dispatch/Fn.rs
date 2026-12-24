@@ -1,16 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Dispatch::Fn: open a URI
 //!
 
-use super::super::Contract::{OpenerEvaluation, UriOpenerTimeoutMs};
-use super::super::Uri::{NowMillis, SchemeOf};
-use super::super::Opener::{ChooseOpener, EvaluateOpener, OpenerCandidatesOf};
-use super::super::Attempt::{RecordAttempt};
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Opens `uri` through a registered extension opener or the platform handler.
 ///
 /// # Errors
@@ -304,3 +294,13 @@ pub async fn Fn(
 
 	Ok(Value::Bool(true))
 }
+
+use super::super::Contract::{OpenerEvaluation, UriOpenerTimeoutMs};
+use super::super::Uri::{NowMillis, SchemeOf};
+use super::super::Opener::{ChooseOpener, EvaluateOpener, OpenerCandidatesOf};
+use super::super::Attempt::{RecordAttempt};
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

@@ -22,12 +22,6 @@
 //!
 //! - Does not guarantee any editor was saved: it only emits the event.
 //! - Does not report which documents were dirty or saved.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{SaveAllRequest, SaveAllResponse};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits `sky://editor/saveAll` with the request's `includeUntitled` flag.
 ///
@@ -57,3 +51,10 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{SaveAllRequest, SaveAllResponse};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

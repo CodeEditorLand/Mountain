@@ -38,18 +38,6 @@
 //! `ApplyDeltaChanges`, `PositionToOffset` and `CMP_Range_Position` are private
 //! helpers used only by `ApplyChanges`.
 
-use bbtree::unsync::BBTreeMap;
-use Common::Error::Common as Error_Common;
-use Common::Utility::URLSerializationHelper;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use url::Url;
-use crate::ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL;
-use crate::dev_log;
-use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
-
 /// The complete in-memory state of a single text document.
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -96,3 +84,15 @@ pub mod ApplyChanges;
 
 #[cfg(test)]
 mod Test;
+
+use bbtree::unsync::BBTreeMap;
+use Common::Error::Common as Error_Common;
+use Common::Utility::URLSerializationHelper;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use url::Url;
+use crate::ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL;
+use crate::dev_log;
+use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;

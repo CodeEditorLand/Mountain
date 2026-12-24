@@ -15,10 +15,6 @@
 //!   `Error::Common::Enum`; the module name does not describe a mapping
 //!   function present in this file.
 
-use Common::Error::Common as Error_Common;
-
-use crate::dev_log;
-
 /// Helper for `parking_lot::Mutex` which doesn't return a Result from lock()
 /// (it panics on poison instead). Executes a closure with the locked mutex.
 ///
@@ -36,3 +32,7 @@ where
 
 	f(&mut guard)
 }
+
+use Common::Error::Common as Error_Common;
+
+use crate::dev_log;

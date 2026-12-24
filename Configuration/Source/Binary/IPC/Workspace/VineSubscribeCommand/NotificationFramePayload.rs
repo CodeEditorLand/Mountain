@@ -9,9 +9,6 @@
 //!
 //! - Carries data only; no behaviour.
 
-use serde::Serialize;
-use serde_json::Value;
-
 /// Webview-facing subset of `Vine::Client::Contract::NotificationFrame::Struct` with camelCase
 /// field names per Land's wire convention.
 #[derive(Debug, Clone, Serialize)]
@@ -29,3 +26,6 @@ pub struct Struct {
 	/// Process-relative nanosecond timestamp at fan-out time.
 	pub timestamp_nanos:u64,
 }
+
+use serde::Serialize;
+use serde_json::Value;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Reads the value of `key` with default overrides.
@@ -23,3 +21,5 @@ impl Struct {
 			|> Text)
 	}
 }
+
+use super::*;

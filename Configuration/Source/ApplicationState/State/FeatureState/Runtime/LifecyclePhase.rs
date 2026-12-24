@@ -16,17 +16,6 @@
 //! - Does not propagate an emit failure; it is logged as a warning.
 //! - An unknown phase number above 4 is labelled `"Unknown"`.
 
-use std::sync::Arc;
-use parking_lot::Mutex;
-use tokio::sync::Notify;
-use Common::IPC::SkyEvent;
-use crate::IPC::SkyEmit::LogSkyEmit;
-use crate::Lifecycle::Eventually;
-use crate::Lifecycle::Ready;
-use crate::Lifecycle::Restored;
-use crate::Lifecycle::Starting;
-use crate::dev_log;
-
 /// Tracks the current application lifecycle phase.
 /// `PhaseNotify` fires every time the phase advances so `LifecycleWhenPhase`
 /// can await it instead of polling at 100 ms intervals.
@@ -44,3 +33,14 @@ pub mod ImplDefault;
 pub mod GetPhase;
 pub mod SetPhase;
 pub mod AdvanceAndBroadcast;
+
+use std::sync::Arc;
+use parking_lot::Mutex;
+use tokio::sync::Notify;
+use Common::IPC::SkyEvent;
+use crate::IPC::SkyEmit::LogSkyEmit;
+use crate::Lifecycle::Eventually;
+use crate::Lifecycle::Ready;
+use crate::Lifecycle::Restored;
+use crate::Lifecycle::Starting;
+use crate::dev_log;

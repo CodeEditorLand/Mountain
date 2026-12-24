@@ -1,22 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TerminalStateDTO::Create: Create
 
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::sync::Arc;
-use parking_lot::Mutex;
-use portable_pty::MasterPty;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use tokio::sync::Mutex as TokioMutex;
-use tokio::sync::mpsc as TokioMPSC;
-use tokio::task::JoinHandle;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Support::MaxTerminalNameLength::Const as MaxTerminalNameLength;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Support::MaxShellPathLength::Const as MaxShellPathLength;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Support::MaxShellArguments::Const as MaxShellArguments;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Support::MaxArgumentLength::Const as MaxArgumentLength;
-
 impl Struct {
 	/// Creates a new `Struct` by parsing terminal options from a
 	/// `serde_json::Value` with validation.
@@ -111,3 +94,20 @@ impl Struct {
 		})
 	}
 }
+
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::Arc;
+use parking_lot::Mutex;
+use portable_pty::MasterPty;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::sync::Mutex as TokioMutex;
+use tokio::sync::mpsc as TokioMPSC;
+use tokio::task::JoinHandle;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Support::MaxTerminalNameLength::Const as MaxTerminalNameLength;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Support::MaxShellPathLength::Const as MaxShellPathLength;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Support::MaxShellArguments::Const as MaxShellArguments;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Support::MaxArgumentLength::Const as MaxArgumentLength;

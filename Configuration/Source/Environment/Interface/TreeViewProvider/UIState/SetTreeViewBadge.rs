@@ -18,12 +18,6 @@
 //!   emitted.
 //! - Does not return a badge-set failure to the caller.
 
-use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-use serde_json::json;
-use tauri::Emitter;
-
-use crate::dev_log;
-
 /// Sets a badge on the tree view.
 ///
 /// # Errors
@@ -82,3 +76,9 @@ pub(crate) async fn Fn(
 			}
 		})
 }
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::json;
+use tauri::Emitter;
+
+use crate::dev_log;

@@ -1,9 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Expression::EqualityComparisons: equality comparisons
 
-use serde_json::json;
-
-use crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Evaluate::EvaluateClause::Fn as EvaluateClause;
-
 /// Asserts string-coerced equality and inequality comparisons.
 #[test]
 fn EqualityComparisons() {
@@ -19,3 +15,7 @@ fn EqualityComparisons() {
 
 	assert!(!EvaluateClause(Some("resourceLangId == rust"), &Context));
 }
+
+use serde_json::json;
+
+use crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Evaluate::EvaluateClause::Fn as EvaluateClause;

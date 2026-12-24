@@ -17,16 +17,6 @@
 //! - No matches yields an empty `resources` array.
 //! - Does not read provider or group tables; only the resources table.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{State, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-
 #[command]
 /// Returns every resource whose `ProviderHandle` matches
 /// `ProviderIdentifier`; never returns `Err`.
@@ -63,3 +53,13 @@ pub async fn GetSCMResourceChanges(
 
 	Ok(json!({ "resources": ProviderResources }))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{State, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

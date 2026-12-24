@@ -1,7 +1,5 @@
 //! # TrackTest::Declaration::ReadsTheEffectClaimTable: Asserts claim rows group by domain in source order.
 
-use crate::TrackTest::Support::Parse::ClaimTable::Fn as ClaimTable;
-
 /// Asserts claim rows group by domain in source order.
 #[test]
 fn Fn() {
@@ -27,3 +25,5 @@ fn Fn() {
 		]
 	);
 }
+
+use crate::TrackTest::Support::Parse::ClaimTable::Fn as ClaimTable;

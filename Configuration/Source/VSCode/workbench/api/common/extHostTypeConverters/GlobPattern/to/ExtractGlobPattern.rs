@@ -1,7 +1,5 @@
 //! # LibraryMountain::VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractGlobPattern: glob string
 
-use serde_json::Value;
-
 /// Extract a glob string from any shape the caller can supply:
 /// - Bare string → returned as-is.
 /// - Object with `pattern` field (VS Code `RelativePattern`).
@@ -24,3 +22,5 @@ pub(crate) fn Fn(Pattern:&Value) -> Option<String> {
 			|> Texted
 			|> Map(str::to_string))))
 }
+
+use serde_json::Value;

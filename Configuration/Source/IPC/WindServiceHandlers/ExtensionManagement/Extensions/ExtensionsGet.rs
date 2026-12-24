@@ -16,13 +16,6 @@
 //! - Does not validate the `<publisher>.<name>` shape of the id.
 //! - A missing extension is `Value::Null`, not an error.
 
-use std::sync::Arc;
-
-use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns the manifest for the id in `Arguments[0]`, or `Value::Null`.
 ///
 /// # Errors
@@ -49,3 +42,10 @@ pub async fn Fn(
 
 	Ok(Extension.unwrap_or(Value::Null))
 }
+
+use std::sync::Arc;
+
+use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

@@ -1,10 +1,5 @@
 //! # Lowering::Operation::Name: the consumer's spelling of one operation.
 
-use crate::Lowering::Contract::Context::Struct as Context;
-use crate::Lowering::Type::Snake::Fn as Snake;
-use crate::Model::Operation::Kind::Enum as Kind;
-use crate::Model::Operation::Operation::Struct as Operation;
-
 /// The consumer's spelling of one operation.
 ///
 /// A static becomes a free function, so a name that two types share must be
@@ -23,3 +18,8 @@ pub(crate) fn Fn(
 		_ => Name,
 	}
 }
+
+use crate::Lowering::Contract::Context::Struct as Context;
+use crate::Lowering::Type::Snake::Fn as Snake;
+use crate::Model::Operation::Kind::Enum as Kind;
+use crate::Model::Operation::Operation::Struct as Operation;

@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::ModelChangedEventData: fn
 
-use std::sync::Arc;
-use Common::{
-	Environment::Requires::Trait as _,
-	IPC,
-	IPC::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use url::Url;
-use crate::dev_log;
-
 /// Builds the `$acceptModelChanged` event body from the workbench state.
 ///
 /// `IsDirty` is the workbench's answer to "is the model dirty after this
@@ -33,3 +23,13 @@ pub(crate) fn Fn(
 		"versionId": NewVersion,
 	})
 }
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	IPC,
+	IPC::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use url::Url;
+use crate::dev_log;

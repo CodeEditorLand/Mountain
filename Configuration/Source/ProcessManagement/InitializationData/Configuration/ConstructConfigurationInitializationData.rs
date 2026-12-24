@@ -16,11 +16,6 @@
 //!
 //! - Reads settings files synchronously; unreadable files yield `{}`.
 
-use serde_json::Value;
-use tauri::Manager;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Builds the vanilla `IConfigurationInitData` payload for the hosted
 /// extension host from Mountain's merged configuration and settings files.
 ///
@@ -73,3 +68,8 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 
 	super::BuildConfigurationInitData::Fn(&Merged, &User, &Workspace, &Folders)
 }
+
+use serde_json::Value;
+use tauri::Manager;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

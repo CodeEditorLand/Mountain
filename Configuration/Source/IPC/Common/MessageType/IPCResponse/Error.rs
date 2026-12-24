@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Build a failure response for `CorrelationID` with `Error` text.
@@ -21,3 +19,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

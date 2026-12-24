@@ -1,7 +1,5 @@
 //! # VSCodeAPI::workspace::applyEdit::Effect::Uri_Of: tile function
 
-use serde_json::Value;
-
 /// Extracts a URI string from a string or nested URI object.
 pub(super) fn Fn(Value_:Option<&Value>) -> Option<String> {
 	match Value_? {
@@ -19,3 +17,5 @@ pub(super) fn Fn(Value_:Option<&Value>) -> Option<String> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

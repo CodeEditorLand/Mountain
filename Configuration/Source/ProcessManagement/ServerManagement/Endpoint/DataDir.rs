@@ -9,10 +9,6 @@
 //!
 //! - Falls back to `<temp>/land-server` when the app data dir is unavailable.
 
-use std::path::PathBuf;
-
-use tauri::{AppHandle, Manager};
-
 /// Server data directory (`LandServerDataDir` or `<app data dir>/Server`).
 pub fn Fn(ApplicationHandle:&AppHandle) -> PathBuf {
 	if let Ok(Text) = std::env::var("LandServerDataDir") {
@@ -27,3 +23,7 @@ pub fn Fn(ApplicationHandle:&AppHandle) -> PathBuf {
 		.map(|Dir| Dir.join("Server"))
 		.unwrap_or_else(|_| std::env::temp_dir().join("land-server"))
 }
+
+use std::path::PathBuf;
+
+use tauri::{AppHandle, Manager};

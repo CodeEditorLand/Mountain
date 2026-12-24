@@ -1,8 +1,5 @@
 //! # Protocol::Delegation::Service::Impl: the impl block of the service trait.
 
-use super::Source::Const as SOURCE;
-use super::Trait::Const as TRAIT;
-
 /// The impl block of the service trait.
 pub(crate) fn Fn<'a>(Source:&'a syn::File) -> Result<&'a syn::ItemImpl, Vec<String>> {
 	for Each in &Source.items {
@@ -31,3 +28,6 @@ pub(crate) fn Fn<'a>(Source:&'a syn::File) -> Result<&'a syn::ItemImpl, Vec<Stri
 
 	Err(vec![format!("`{SOURCE}` has no `impl {TRAIT}`")])
 }
+
+use super::Source::Const as SOURCE;
+use super::Trait::Const as TRAIT;

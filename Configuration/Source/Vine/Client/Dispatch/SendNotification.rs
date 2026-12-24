@@ -22,9 +22,6 @@
 //!   error text belong to the Vine crate.
 //! - Does not wait for or report peer acknowledgement.
 
-use serde_json::Value;
-use Vine::Error::VineError::Enum as VineError;
-
 /// Sends a fire-and-forget notification through the canonical Vine client.
 ///
 /// # Errors
@@ -47,3 +44,6 @@ pub async fn Fn(
 	)
 		.await
 }
+
+use serde_json::Value;
+use Vine::Error::VineError::Enum as VineError;

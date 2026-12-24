@@ -1,14 +1,5 @@
 //! # LibraryMountain::Test::Boundary::State::Current_Tree_Reports_Boundary_State: Current_Tree_Reports_Boundary_State
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use LibraryMountain::{
-	Boundary::{self},
-	Generated::Index::Surfaces::SURFACES,
-};
-
 #[test]
 fn Fn() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -212,3 +203,12 @@ fn Fn() {
 		assert!(Refusal.contains("mountain_boundary refused"), "{Refusal}");
 	}
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use LibraryMountain::{
+	Boundary::{self},
+	Generated::Index::Surfaces::SURFACES,
+};

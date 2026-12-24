@@ -10,10 +10,6 @@
 //!
 //! - Replaces any token already stored under `RequestID`.
 
-use super::super::Struct;
-
-use super::super::super::super::Contract::RendererConnection;
-
 impl Struct {
 	/// Registers one in-flight operation on `Connection` and returns its
 	/// cancellation token.
@@ -29,3 +25,7 @@ impl Struct {
 		Token
 	}
 }
+
+use super::super::Struct;
+
+use super::super::super::super::Contract::RendererConnection;

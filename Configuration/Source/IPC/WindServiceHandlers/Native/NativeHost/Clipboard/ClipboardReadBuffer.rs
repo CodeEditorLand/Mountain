@@ -13,8 +13,6 @@
 //! - Does not implement a custom clipboard format; it ignores the requested
 //!   format and treats clipboard text as the `code/file-list` payload.
 
-use serde_json::{Value, json};
-
 /// Returns clipboard text as UTF-8 bytes, or `[]` on failure.
 ///
 /// # Errors
@@ -33,3 +31,5 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		Err(_) => Ok(json!([])),
 	}
 }
+
+use serde_json::{Value, json};

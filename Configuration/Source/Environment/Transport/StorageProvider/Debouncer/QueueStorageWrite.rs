@@ -1,5 +1,31 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::QueueStorageWrite: leaf
 
+/// Queues one debounced write for `IsGlobalScope`'s path when the scope has a
+/// path configured.
+pub(crate) fn Fn(
+	env:&MountainEnvironment,
+
+	IsGlobalScope:bool,
+
+	Map:Arc<BBTreeMap<String, Value>>,
+) {
+	let PathOption = if IsGlobalScope {
+		Some(env.ApplicationState.GlobalMementoPath.lock().clone())
+	} else {
+		env.ApplicationState.WorkSpaceMementoPath.lock().clone()
+	};
+
+	if let Some(StoragePath) = PathOption {
+		let Debouncer = if IsGlobalScope {
+			GetGlobalDebouncer()
+		} else {
+			GetWorkSpaceDebouncer()
+		};
+
+		Debouncer.Queue(StoragePath, Map, Debouncer.clone());
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -30,28 +56,3 @@ use crate::dev_log;
 
 use super::super::Debouncers::GetGlobalDebouncer::Fn as GetGlobalDebouncer;
 use super::super::Debouncers::GetWorkSpaceDebouncer::Fn as GetWorkSpaceDebouncer;
-/// Queues one debounced write for `IsGlobalScope`'s path when the scope has a
-/// path configured.
-pub(crate) fn Fn(
-	env:&MountainEnvironment,
-
-	IsGlobalScope:bool,
-
-	Map:Arc<BBTreeMap<String, Value>>,
-) {
-	let PathOption = if IsGlobalScope {
-		Some(env.ApplicationState.GlobalMementoPath.lock().clone())
-	} else {
-		env.ApplicationState.WorkSpaceMementoPath.lock().clone()
-	};
-
-	if let Some(StoragePath) = PathOption {
-		let Debouncer = if IsGlobalScope {
-			GetGlobalDebouncer()
-		} else {
-			GetWorkSpaceDebouncer()
-		};
-
-		Debouncer.Queue(StoragePath, Map, Debouncer.clone());
-	}
-}

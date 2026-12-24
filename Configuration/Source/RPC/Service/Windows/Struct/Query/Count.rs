@@ -1,7 +1,5 @@
 //! # LibraryMountain::RPC::Service::Windows::Struct::Count: registered window count
 
-use super::super::Struct;
-
 impl Struct {
 	/// Returns the number of registered windows.
 	pub fn Count(&self) -> usize {
@@ -13,3 +11,5 @@ impl Struct {
 		Guard.len()
 	}
 }
+
+use super::super::Struct;

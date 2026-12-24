@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::DocumentProvider::Metadata::RevertDocument: fn
 
-use Common::Error::Common as Error_Common;
-use url::Url;
-
-use crate::{
-	ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
-	dev_log,
-};
-
 /// Reloads the open `file://` document at `URI` from disk, clears its dirty
 /// flag and notifies Cocoon via a full-content `$acceptModelChanged` and
 /// `$acceptDirtyStateChanged`.
@@ -99,3 +91,11 @@ pub(crate) async fn Fn(
 
 	Ok(true)
 }
+
+use Common::Error::Common as Error_Common;
+use url::Url;
+
+use crate::{
+	ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
+	dev_log,
+};

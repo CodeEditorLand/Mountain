@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::ClearAll: ClearAll
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct;
-
 impl Struct {
 	/// Clears all diagnostics.
 	pub fn ClearAll(&self) {
@@ -25,3 +18,10 @@ impl Struct {
 		dev_log!("extensions", "[DiagnosticsState] All diagnostics cleared");
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct;

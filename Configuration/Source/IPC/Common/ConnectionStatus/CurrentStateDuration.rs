@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Get the duration the connection has been in its current state
@@ -7,3 +5,5 @@ impl Struct {
 		self.state_since.elapsed()
 	}
 }
+
+use super::*;

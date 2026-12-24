@@ -1,18 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Metadata::Overlay::Apply_With_Profile: Apply_With_Profile
 
-use std::{fs, path::PathBuf, sync::OnceLock};
-
-use parking_lot::Mutex;
-use serde_json::{Map, Value, json};
-
-use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	dev_log,
-};
-
-use crate::ExtensionManagement::Enablement::Metadata::Overlay::Identifier_String;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Profile_Key;
-
 /// Overlays the persisted metadata fields for one profile onto a scanned
 /// description; the profile-scoped entry wins over the base entry when both
 /// exist.
@@ -92,3 +79,16 @@ pub fn Fn(
 		}
 	}
 }
+
+use std::{fs, path::PathBuf, sync::OnceLock};
+
+use parking_lot::Mutex;
+use serde_json::{Map, Value, json};
+
+use crate::{
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	dev_log,
+};
+
+use crate::ExtensionManagement::Enablement::Metadata::Overlay::Identifier_String;
+use crate::ExtensionManagement::Enablement::Metadata::Store::Profile_Key;

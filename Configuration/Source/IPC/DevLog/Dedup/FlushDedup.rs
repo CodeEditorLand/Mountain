@@ -13,8 +13,6 @@
 //!   is lost, only the `(xN)` suffix.
 //! - Does not print anything when `Count` is `0` or `1`.
 
-use crate::IPC::DevLog::{Dedup::DedupState, Sink::WriteToFile};
-
 /// Emit the pending `(xN)` tail if needed and clear the dedup slot.
 pub fn Fn() {
 	// Use `try_lock` instead of `lock` so a contended flush (another
@@ -37,3 +35,5 @@ pub fn Fn() {
 
 	State.Count = 0;
 }
+
+use crate::IPC::DevLog::{Dedup::DedupState, Sink::WriteToFile};

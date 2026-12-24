@@ -9,10 +9,6 @@
 //!
 //! - Returns `None` when `grpc-status` is absent or not a `u16`.
 
-use http::HeaderMap;
-
-use super::Sanitize;
-
 /// Read a trailers-only status from the inner response headers.
 pub(crate) fn Fn(Headers:&HeaderMap) -> Option<(u16, String)> {
 	let Status = Headers
@@ -28,3 +24,7 @@ pub(crate) fn Fn(Headers:&HeaderMap) -> Option<(u16, String)> {
 
 	Some((Status, Sanitize::Fn(Message)))
 }
+
+use http::HeaderMap;
+
+use super::Sanitize;

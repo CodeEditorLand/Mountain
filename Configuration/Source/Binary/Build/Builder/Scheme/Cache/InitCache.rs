@@ -9,10 +9,6 @@
 //!
 //! - Idempotent; never clears an existing cache.
 
-use std::collections::HashMap;
-
-use super::Cache::Static as Cache;
-
 /// Initialize the static asset cache
 pub(crate) fn Fn() {
 	let Ok(mut cache) = Cache.write() else {
@@ -23,3 +19,7 @@ pub(crate) fn Fn() {
 		*cache = Some(HashMap::new());
 	}
 }
+
+use std::collections::HashMap;
+
+use super::Cache::Static as Cache;

@@ -1,20 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::Support::ApplyDeltaChanges: ApplyDeltaChanges
 
-use bbtree::unsync::BBTreeMap;
-use Common::Error::Common as Error_Common;
-use Common::Utility::URLSerializationHelper;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use url::Url;
-use crate::ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL;
-use crate::dev_log;
-use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::Support::ApplyLineLocalChanges::Fn as ApplyLineLocalChanges;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::Support::PositionToOffset::Fn as PositionToOffset;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::Support::CMP_Range_Position::Fn as CMP_Range_Position;
-
 /// Applies delta changes to the document text and returns the updated lines.
 ///
 /// Single-line edits whose replacement text has no line break are applied
@@ -124,3 +109,18 @@ pub(crate) fn Fn(
 	// Re-split the result into lines
 	AnalyzeTextLinesAndEOL(&ResultText).0
 }
+
+use bbtree::unsync::BBTreeMap;
+use Common::Error::Common as Error_Common;
+use Common::Utility::URLSerializationHelper;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use url::Url;
+use crate::ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL;
+use crate::dev_log;
+use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::Support::ApplyLineLocalChanges::Fn as ApplyLineLocalChanges;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::Support::PositionToOffset::Fn as PositionToOffset;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::Support::CMP_Range_Position::Fn as CMP_Range_Position;

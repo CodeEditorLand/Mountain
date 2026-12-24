@@ -22,23 +22,6 @@
 //! - When a view is recreated or a workspace reloads is the caller's trigger;
 //!   this command only applies the state it is given.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	TreeView,
-	TreeView::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, State, Wry, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 #[command]
 /// Applies previously persisted state to one tree view.
 ///
@@ -77,3 +60,20 @@ pub async fn RestoreTreeView(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	TreeView,
+	TreeView::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, State, Wry, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Environment::MountainEnvironment::MountainEnvironment,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

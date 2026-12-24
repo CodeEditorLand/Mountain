@@ -1,28 +1,4 @@
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-	time::{Duration, SystemTime},
-};
-
-
-use serde::{Deserialize, Serialize};
-
-use tokio::time::interval;
-
-use tauri::Manager;
-
-
-use crate::{
-	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-use crate::IPC::WindAdvancedSync::Document::SyncState::Enum as SyncState;
-
-use crate::IPC::WindAdvancedSync::Document::SynchronizedDocument::Struct as SynchronizedDocument;
-
 
 
 /// Single synchronized document
@@ -46,3 +22,27 @@ pub struct Struct {
 	/// Document version; `AddDocument` starts at 1.
 	pub version:u32,
 }
+
+use std::{
+	collections::HashMap,
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
+
+
+use serde::{Deserialize, Serialize};
+
+use tokio::time::interval;
+
+use tauri::Manager;
+
+
+use crate::{
+	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+use crate::IPC::WindAdvancedSync::Document::SyncState::Enum as SyncState;
+
+use crate::IPC::WindAdvancedSync::Document::SynchronizedDocument::Struct as SynchronizedDocument;

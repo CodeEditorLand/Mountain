@@ -20,8 +20,6 @@
 //! - Does not connect to any tunnel service or hold credentials.
 //! - Arguments are ignored.
 
-use serde_json::{Value, json};
-
 /// Dispatches one `remoteTunnel:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
@@ -65,7 +63,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	#[test]
 	fn RemoteTunnel_Reports_Disconnected() {
@@ -108,4 +105,8 @@ mod Test {
 
 		assert!(Route("remoteTunnel:unknown", &[]).is_none());
 	}
+
+	use super::*;
 }
+
+use serde_json::{Value, json};

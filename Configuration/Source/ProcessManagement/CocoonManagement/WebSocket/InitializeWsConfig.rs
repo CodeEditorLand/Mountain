@@ -16,10 +16,10 @@ pub(crate) fn Fn() {
 		.get_or_init(|| portpicker::pick_unused_port().unwrap_or(0));
 
 	super::super::State::CocoonWSSecretCell::Const.get_or_init(|| {
+		let Bytes:[u8; 32] = rand::random();
+
 		// Generate 32 random bytes as hex string.
 		use std::fmt::Write;
-
-		let Bytes:[u8; 32] = rand::random();
 
 		Bytes.iter().fold(String::new(), |mut S, B| {
 			write!(S, "{:02x}", B).ok();

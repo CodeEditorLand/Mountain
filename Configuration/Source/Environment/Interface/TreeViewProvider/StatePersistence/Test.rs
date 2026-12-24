@@ -10,15 +10,6 @@
 //!
 //! - Test-only leaf.
 
-use std::{sync::Arc, time::Duration};
-
-use bbtree::BBTreeMap;
-use serde_json::{Value, json};
-
-use super::RestoreTreeViewStateWith::Fn as RestoreTreeViewState_With;
-use super::TreeViewsState::Type as TreeViewsState;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;
-
 /// Asserts `RestoreTreeViewState_With` completes when its emit callback
 /// re-reads the tree-view map and that the restored fields are stored.
 #[tokio::test]
@@ -85,3 +76,12 @@ async fn restore_tree_view_survives_a_listener_that_reenters_the_guard() {
 		Some("Files")
 	);
 }
+
+use std::{sync::Arc, time::Duration};
+
+use bbtree::BBTreeMap;
+use serde_json::{Value, json};
+
+use super::RestoreTreeViewStateWith::Fn as RestoreTreeViewState_With;
+use super::TreeViewsState::Type as TreeViewsState;
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;

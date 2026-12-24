@@ -9,11 +9,6 @@
 //!
 //! - In-memory cache only; clones the metadata.
 
-use std::collections::HashMap;
-
-use super::super::Struct;
-use crate::Binary::Build::Support::CertificateManager::CertificateInfo::Struct as CertificateInfo;
-
 impl Struct {
 	/// Get all cached server certificates
 	///
@@ -44,3 +39,8 @@ impl Struct {
 			.collect()
 	}
 }
+
+use std::collections::HashMap;
+
+use super::super::Struct;
+use crate::Binary::Build::Support::CertificateManager::CertificateInfo::Struct as CertificateInfo;

@@ -1,16 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Persist::SetScoped: SetScoped
 
-use std::sync::Mutex;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Shared writer for the disabled/enabled lists under one storage key.
 pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 	Environment:&MountainEnvironment,
@@ -74,3 +63,14 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 		);
 	}
 }
+
+use std::sync::Mutex;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Storage,
+	Storage::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

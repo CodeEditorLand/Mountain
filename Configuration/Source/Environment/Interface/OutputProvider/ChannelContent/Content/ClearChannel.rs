@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Content::ClearChannel: leaf
 
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-	Environment::Utility,
-	dev_log,
-};
-
-use super::super::Operations::ClearChannel_With::Fn as ClearChannel_With;
 /// Clears all content from an output channel.
 pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -34,3 +22,16 @@ pub(crate) async fn Fn(
 		},
 	)
 }
+
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use crate::{
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	Environment::Utility,
+	dev_log,
+};
+
+use super::super::Operations::ClearChannel_With::Fn as ClearChannel_With;

@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::StartVisibilityMonitor: fn
 
-use serde_json::{Value, json};
-use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::State::FeatureState::Surface::Webviews::WebviewRuntime::Struct as WebviewRuntime,
-	ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Struct as WebviewState,
-	dev_log,
-};
-use super::EnsureRuntime;
-use super::NowMilliseconds;
-use super::PauseScript;
-use super::ResumeScript;
-
 /// Starts the visibility monitor task for `Handle` and stores its abort handle
 /// in the runtime entry.
 pub(crate) fn Fn(
@@ -93,3 +81,15 @@ pub(crate) fn Fn(
 		},
 	);
 }
+
+use serde_json::{Value, json};
+use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::State::FeatureState::Surface::Webviews::WebviewRuntime::Struct as WebviewRuntime,
+	ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Struct as WebviewState,
+	dev_log,
+};
+use super::EnsureRuntime;
+use super::NowMilliseconds;
+use super::PauseScript;
+use super::ResumeScript;

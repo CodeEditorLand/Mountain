@@ -17,12 +17,6 @@
 //! - Does not report dropped frames or lagging subscribers; Vine's recv loops
 //!   call `ReportNotificationLag` for that.
 
-use serde_json::Value;
-use Vine::{
-	Client::{Contract::NotificationFrame, State::Shared},
-	DevLog,
-};
-
 /// Publishes one outgoing notification frame on Vine's broadcast channel.
 pub fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {
 	let _ = Shared::Registry::NotificationBroadcast::Const.send(
@@ -44,9 +38,6 @@ pub fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::*;
 
 	#[test]
 	fn PublishNotification_Fans_Out_On_Shared_Broadcast() {
@@ -86,4 +77,14 @@ mod Test {
 			NotificationFrame::Direction::Enum::Outbound
 		);
 	}
+
+	use serde_json::json;
+
+	use super::*;
 }
+
+use serde_json::Value;
+use Vine::{
+	Client::{Contract::NotificationFrame, State::Shared},
+	DevLog,
+};

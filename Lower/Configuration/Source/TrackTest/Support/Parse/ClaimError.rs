@@ -1,7 +1,5 @@
 //! # TrackTest::Support::Parse::ClaimError: the refusal for one malformed claim table.
 
-use crate::Track::Declaration::Claims;
-
 /// Returns the refusal for one malformed claim table.
 pub(crate) fn Fn(Source:&str) -> String {
 	let File = syn::parse_file(Source).expect("the fixture must parse");
@@ -12,3 +10,5 @@ pub(crate) fn Fn(Source:&str) -> String {
 		Err(Each) => Each,
 	}
 }
+
+use crate::Track::Declaration::Claims;

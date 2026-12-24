@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Sign::Key: profile signing key
 //!
 
-use std::sync::OnceLock;
-
-use crate::dev_log;
-
 /// Reads or creates the profile signing key.
 pub fn Fn() -> &'static Vec<u8> {
 	static SigningKey:OnceLock<Vec<u8>> = OnceLock::new();
@@ -42,3 +38,7 @@ pub fn Fn() -> &'static Vec<u8> {
 		rand::random::<[u8; 32]>().to_vec()
 	})
 }
+
+use std::sync::OnceLock;
+
+use crate::dev_log;

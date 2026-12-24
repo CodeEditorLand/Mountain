@@ -18,18 +18,6 @@
 //!   `::` segment and aliases app-data paths; it does not change level
 //!   filtering.
 
-use log::LevelFilter;
-use tauri::plugin::TauriPlugin;
-use tauri_plugin_log::{
-	RotationStrategy,
-	Target,
-	TargetKind,
-	TimezoneStrategy,
-};
-
-use crate::IPC::DevLog;
-use super::CompressTarget;
-
 /// Creates and configures the logging plugin with multi-target output and level
 /// filtering.
 ///
@@ -131,3 +119,15 @@ pub fn Fn<R:tauri::Runtime>(LogLevel:LevelFilter) -> TauriPlugin<R> {
 		})
 		.build()
 }
+
+use log::LevelFilter;
+use tauri::plugin::TauriPlugin;
+use tauri_plugin_log::{
+	RotationStrategy,
+	Target,
+	TargetKind,
+	TimezoneStrategy,
+};
+
+use crate::IPC::DevLog;
+use super::CompressTarget;

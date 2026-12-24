@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Transport::NotifyExtHost: ext-host notebook notification sender
 
-use serde_json::Value;
-
 /// Sends one notebook acceptance notification to the extension host.
 pub(in super::super) async fn Fn(Method:&str, Parameters:Value) {
 	let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -11,3 +9,5 @@ pub(in super::super) async fn Fn(Method:&str, Parameters:Value) {
 	)
 	.await;
 }
+
+use serde_json::Value;

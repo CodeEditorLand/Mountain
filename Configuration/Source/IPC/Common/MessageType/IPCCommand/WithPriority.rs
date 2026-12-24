@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Set the command priority.
@@ -9,3 +7,5 @@ impl Struct {
 		self
 	}
 }
+
+use super::*;

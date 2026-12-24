@@ -13,12 +13,6 @@
 //!
 //! - Does not deduplicate entries or cap the stack length.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Pushes the URI in slot 0 onto the navigation history and returns JSON
 /// `null`.
 ///
@@ -40,3 +34,9 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Navigation:HistoryPush"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

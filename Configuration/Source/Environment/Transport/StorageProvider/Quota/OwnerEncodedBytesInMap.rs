@@ -1,5 +1,17 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Quota::OwnerEncodedBytesInMap: leaf
 
+/// Returns the encoded size of one owner's entries in a plain map, excluding
+/// reserved metadata.
+pub(crate) fn Fn(Map:&HashMap<String, Value>, Owner:&str) -> usize {
+	Map.iter()
+		.filter(|(Key, _)| {
+			!IsReservedKey(Key.as_str()) && OwnerOfKey(Key.as_str()) == Owner
+		})
+		.fold(0usize, |Total, (Key, Value)| {
+			Total.saturating_add(Key.len()).saturating_add(EncodedSize(Value))
+		})
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -31,14 +43,3 @@ use crate::dev_log;
 use super::super::Compression::EncodedSize::Fn as EncodedSize;
 use super::super::Validation::IsReservedKey::Fn as IsReservedKey;
 use super::super::Validation::OwnerOfKey::Fn as OwnerOfKey;
-/// Returns the encoded size of one owner's entries in a plain map, excluding
-/// reserved metadata.
-pub(crate) fn Fn(Map:&HashMap<String, Value>, Owner:&str) -> usize {
-	Map.iter()
-		.filter(|(Key, _)| {
-			!IsReservedKey(Key.as_str()) && OwnerOfKey(Key.as_str()) == Owner
-		})
-		.fold(0usize, |Total, (Key, Value)| {
-			Total.saturating_add(Key.len()).saturating_add(EncodedSize(Value))
-		})
-}

@@ -12,11 +12,6 @@
 //! - Does not track or validate the report id.
 //! - Ignores the result of `emit_to`.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Close a progress report by emitting `sky://progress/complete`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let _ = Environment.ApplicationHandle.emit_to(
@@ -25,3 +20,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		json!({ "id": M!(Params |> Key("id") |> Texted |> Or("") |> Genic) }),
 	);
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

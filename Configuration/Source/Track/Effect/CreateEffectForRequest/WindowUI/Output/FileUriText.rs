@@ -5,8 +5,6 @@
 //! - `Fn(&Value) -> Option<String>`: reads a URI-shaped value (non-empty string
 //!   or `{ external/value/path }` object) into its string form.
 
-use serde_json::Value;
-
 /// Reads a URI-shaped value into its string form.
 pub fn Fn(Value:&Value) -> Option<String> {
 	match Value {
@@ -25,3 +23,5 @@ pub fn Fn(Value:&Value) -> Option<String> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

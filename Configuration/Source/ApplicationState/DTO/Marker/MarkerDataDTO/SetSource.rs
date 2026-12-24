@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Marker::MarkerDataDTO::SetSource: SetSource
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;
-use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct;
-use crate::ApplicationState::DTO::Marker::MarkerDataDTO::MaxSourceLength::Const as MaxSourceLength;
-
 impl Struct {
 	/// Sets the source with length validation.
 	///
@@ -26,3 +19,10 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;
+use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct;
+use crate::ApplicationState::DTO::Marker::MarkerDataDTO::MaxSourceLength::Const as MaxSourceLength;

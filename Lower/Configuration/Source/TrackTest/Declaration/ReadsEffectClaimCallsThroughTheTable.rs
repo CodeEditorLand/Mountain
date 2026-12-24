@@ -1,11 +1,5 @@
 //! # TrackTest::Declaration::ReadsEffectClaimCallsThroughTheTable: Asserts `EffectClaims::Claims` and `Matches` read the claim table and a `Gate` claim is unreadable.
 
-use crate::TrackTest::Support::Parse::ClaimTable::Fn as ClaimTable;
-use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
-use crate::Track::Predicate::Enum::Type as Predicate;
-use crate::Track::Predicate::Forms;
-use crate::Track::Declaration::Claims;
-
 /// Asserts `EffectClaims::Claims` becomes `Any` of the domain's exact claims,
 /// `EffectClaims::Matches` reads every claim kind, and a `Gate` claim is
 /// unreadable rather than a wildcard.
@@ -62,3 +56,9 @@ fn Fn() {
 		Predicate::Unsupported(_)
 	));
 }
+
+use crate::TrackTest::Support::Parse::ClaimTable::Fn as ClaimTable;
+use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
+use crate::Track::Predicate::Enum::Type as Predicate;
+use crate::Track::Predicate::Forms;
+use crate::Track::Declaration::Claims;

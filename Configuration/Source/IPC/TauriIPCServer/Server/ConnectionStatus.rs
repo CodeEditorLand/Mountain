@@ -1,4 +1,14 @@
 
+
+
+/// Connection status payload emitted on `vscode-ipc-status` and returned by
+/// `mountain_ipc_get_status`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// Whether the IPC server currently reports a connection.
+	pub connected:bool,
+}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -37,13 +47,3 @@ use crate::dev_log;
 
 
 use crate::IPC::TauriIPCServer::Server::ConnectionStatus::Struct as ConnectionStatus;
-
-
-
-/// Connection status payload emitted on `vscode-ipc-status` and returned by
-/// `mountain_ipc_get_status`.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
-	/// Whether the IPC server currently reports a connection.
-	pub connected:bool,
-}

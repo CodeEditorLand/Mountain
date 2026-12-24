@@ -11,7 +11,7 @@
 //! - Returns a shared reference, not a snapshot; callers can mutate the map and
 //!   see each other's changes.
 
-use bbtree::BBTreeMap;
-
 /// Returns the global operation-id-to-PID registry.
 pub fn Fn() -> &'static BBTreeMap<String, u32> { super::RunningProcesses() }
+
+use bbtree::BBTreeMap;

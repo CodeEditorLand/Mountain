@@ -1,12 +1,5 @@
 //! # LibraryMountain::Environment::Core::Utility::PathSecurity::ContainsLandEditorSegment: fn
 
-use std::path::{Path, PathBuf};
-use Common::Error::Common as Error_Common;
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-
 /// True when `path` contains a path component whose name starts with
 /// `Common::Probe::Root::Segment::SegmentPrefix::Const`. Used to tighten the
 /// Application-Support / XDG checks so we only trust directories that Land
@@ -21,3 +14,10 @@ pub(crate) fn Fn(path:&Path) -> bool {
 			.unwrap_or(false)
 	})
 }
+
+use std::path::{Path, PathBuf};
+use Common::Error::Common as Error_Common;
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

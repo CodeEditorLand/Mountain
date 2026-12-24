@@ -1,27 +1,5 @@
 //! # LibraryMountain::Test::TileCohort::Layers::Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Native: Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Native
 
-use serde_json::{Value, json};
-use LibraryMountain::{
-	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
-	Generated::Index::Contract::Surface,
-	VSCodeAPI::{
-		commands::{executeCommand as Command_Tile, getCommands as GetCommands_Tile},
-		env::isNewAppInstall as NewInstall_Tile,
-		window::{
-			showErrorMessage as Error_Tile,
-			showInformationMessage as Info_Tile,
-			showWarningMessage as Warning_Tile,
-		},
-		workspace::{
-			applyEdit as ApplyEdit_Tile,
-			getConfiguration as Config_Tile,
-			saveAll as SaveAll_Tile,
-		},
-	},
-};
-use crate::OverrideSurfaces;
-use crate::Support::Parsed::Fn as Parsed;
-
 #[test]
 fn Fn() {
 	let Rows = OverrideSurfaces::SURFACES;
@@ -155,3 +133,25 @@ fn Fn() {
 		"manual tile must win over the override table"
 	);
 }
+
+use serde_json::{Value, json};
+use LibraryMountain::{
+	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
+	Generated::Index::Contract::Surface,
+	VSCodeAPI::{
+		commands::{executeCommand as Command_Tile, getCommands as GetCommands_Tile},
+		env::isNewAppInstall as NewInstall_Tile,
+		window::{
+			showErrorMessage as Error_Tile,
+			showInformationMessage as Info_Tile,
+			showWarningMessage as Warning_Tile,
+		},
+		workspace::{
+			applyEdit as ApplyEdit_Tile,
+			getConfiguration as Config_Tile,
+			saveAll as SaveAll_Tile,
+		},
+	},
+};
+use crate::OverrideSurfaces;
+use crate::Support::Parsed::Fn as Parsed;

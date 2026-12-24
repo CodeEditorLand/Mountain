@@ -1,10 +1,5 @@
 //! # Protocol::Wire::Codec::Fn: the keys the handler reads.
 
-use std::path::Path;
-use super::Source::Const as SOURCE;
-use super::Domain::Const as DOMAIN;
-use super::Found::Struct::Struct as Found;
-
 /// The keys the handler reads.
 ///
 /// Scans every `.rs` file under `Domain::Const` recursively in sorted path
@@ -37,3 +32,8 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 		false => Ok(Keys),
 	}
 }
+
+use std::path::Path;
+use super::Source::Const as SOURCE;
+use super::Domain::Const as DOMAIN;
+use super::Found::Struct::Struct as Found;

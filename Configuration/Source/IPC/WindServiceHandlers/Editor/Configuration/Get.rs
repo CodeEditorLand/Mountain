@@ -23,12 +23,6 @@
 //! - Does not cache values.
 //! - The tile owns the instruction shape; this module owns the provider call.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Reads one configuration value and returns it as JSON.
 ///
 /// # Errors
@@ -41,12 +35,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use Common::{
-		Configuration,
-		Configuration::{DTO::Overrides::Struct, Provider::Trait as _},
-		Environment::Requires::Trait as _,
-	};
-
 	let Args_JSON =
 		serde_json::to_string(&Arguments).unwrap_or_else(|_| "[]".to_string());
 
@@ -74,5 +62,17 @@ pub async fn Fn(
 
 	dev_log!("config", "get: {:?} = {:?}", Key, value);
 
+	use Common::{
+		Configuration,
+		Configuration::{DTO::Overrides::Struct, Provider::Trait as _},
+		Environment::Requires::Trait as _,
+	};
+
 	Ok(value)
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

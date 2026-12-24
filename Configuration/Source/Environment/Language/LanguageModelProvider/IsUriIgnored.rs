@@ -1,24 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageModelProvider::IsUriIgnored: fn
 
-use std::sync::Arc;
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Manager;
-use url::Url;
-use uuid::Uuid;
-use Common::{
-	Error::Common as Error_Common,
-	LanguageModel,
-	LanguageModel::DTO,
-};
-use super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-use super::PatternMatches;
-use super::StringEntries;
-
 /// Returns whether `URI` is ignored by any registered ignored-file entry.
 pub(crate) fn Fn(State:&LanguageModelState, URI:&Url) -> bool {
 	let UriText = URI.as_str();
@@ -72,3 +53,22 @@ pub(crate) fn Fn(State:&LanguageModelState, URI:&Url) -> bool {
 
 	false
 }
+
+use std::sync::Arc;
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Manager;
+use url::Url;
+use uuid::Uuid;
+use Common::{
+	Error::Common as Error_Common,
+	LanguageModel,
+	LanguageModel::DTO,
+};
+use super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};
+use super::PatternMatches;
+use super::StringEntries;

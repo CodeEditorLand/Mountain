@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadChat::PromptFiles::NormalizePromptResource: prompt-file DTO normalizer
 
-use serde_json::{Value, json};
-
 /// Normalizes one prompt-file resource returned by the ext host into the
 /// `Chat.*` DTO shape, filling the fields the ext-host provider does not send
 /// (`source`, `extensionId`, `sessionTypes`, ...) with deterministic defaults.
@@ -90,3 +88,5 @@ pub(in super::super) fn Fn(
 
 	Record
 }
+
+use serde_json::{Value, json};

@@ -22,13 +22,6 @@
 //!   normalises each entry (string, `{ external }` or URI components) with
 //!   `NormalizeUri`.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::{Position, ProviderType},
-};
-use serde_json::{Value, json};
-use url::Url;
-
 /// Provides multi-document highlights for the given position through the
 /// matching `MultiDocumentHighlight` provider.
 ///
@@ -57,3 +50,10 @@ pub(crate) async fn Fn(
 	)
 	.await
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{Position, ProviderType},
+};
+use serde_json::{Value, json};
+use url::Url;

@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::IsExtensionTerminal: leaf
 
+/// Whether `TerminalID` is an extension-owned pseudoterminal.
+pub(crate) fn Fn(TerminalID:u64) -> bool {
+	ExtensionTerminalMap().read(&TerminalID, |_, _| ()).is_some()
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,7 +40,3 @@ use crate::{
 };
 
 use super::ExtensionTerminalMap::Fn as ExtensionTerminalMap;
-/// Whether `TerminalID` is an extension-owned pseudoterminal.
-pub(crate) fn Fn(TerminalID:u64) -> bool {
-	ExtensionTerminalMap().read(&TerminalID, |_, _| ()).is_some()
-}

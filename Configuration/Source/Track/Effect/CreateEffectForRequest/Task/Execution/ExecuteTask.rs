@@ -15,16 +15,6 @@
 //!   local command and no provider with an explicit error.
 //! - Does not validate the task payload.
 
-use std::sync::Arc;
-
-use Common::IPC::DTO::Target;
-use serde_json::{Value, json};
-
-use crate::{
-	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
-	dev_log,
-};
-
 /// Resolves and executes one task: local shell/process tasks spawn directly,
 /// provider/custom tasks go through Cocoon's reverse `executeTask`.
 pub async fn Fn(
@@ -143,3 +133,13 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use Common::IPC::DTO::Target;
+use serde_json::{Value, json};
+
+use crate::{
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+	dev_log,
+};

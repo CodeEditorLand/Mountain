@@ -15,22 +15,6 @@
 //! - Never blocks startup on the guard; 40 ms between retries; loopback TCP
 //!   only.
 
-use std::{ffi::OsString, net::TcpListener, time::Duration};
-
-use super::ClaimOutcome::Enum as ClaimOutcome;
-use super::IsDisabled;
-use super::IsQueryFlag;
-use crate::Binary::Host::DeepLink::Parse;
-use crate::Binary::Host::SingleInstance::Forward::SendFailure::Enum as SendFailure;
-use crate::Binary::Host::SingleInstance::{
-	Forward,
-	Listen,
-	Lock,
-};
-use crate::Binary::Host::SingleInstance::Lock::ReadFailure::Enum as ReadFailure;
-use crate::Binary::Host::SingleInstance::Lock::Record::Struct as Record;
-use crate::dev_log;
-
 /// Claims the single-instance lock or forwards argv to the running primary.
 pub fn Fn() -> ClaimOutcome {
 	if IsDisabled::Fn() {
@@ -196,3 +180,19 @@ pub fn Fn() -> ClaimOutcome {
 
 	ClaimOutcome::Bypass
 }
+
+use std::{ffi::OsString, net::TcpListener, time::Duration};
+
+use super::ClaimOutcome::Enum as ClaimOutcome;
+use super::IsDisabled;
+use super::IsQueryFlag;
+use crate::Binary::Host::DeepLink::Parse;
+use crate::Binary::Host::SingleInstance::Forward::SendFailure::Enum as SendFailure;
+use crate::Binary::Host::SingleInstance::{
+	Forward,
+	Listen,
+	Lock,
+};
+use crate::Binary::Host::SingleInstance::Lock::ReadFailure::Enum as ReadFailure;
+use crate::Binary::Host::SingleInstance::Lock::Record::Struct as Record;
+use crate::dev_log;

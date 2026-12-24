@@ -20,12 +20,6 @@
 //! Because: failing loudly keeps a missing capability visible instead of
 //! letting the command disappear into a silent `Ok(Value::Null)`.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Routes model and textFile commands to a refusal when the capability is
 /// not compiled in.
 pub(crate) async fn route(
@@ -57,3 +51,9 @@ pub(crate) async fn route(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

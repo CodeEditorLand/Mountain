@@ -16,12 +16,6 @@
 //! - A missing handle yields `None`; unregistering an absent handle is a no-op.
 //! - `GetProvidersForLanguage` ignores the document URI selector argument.
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-use crate::dev_log;
-
 /// Language provider registration state.
 #[derive(Clone)]
 pub struct Struct {
@@ -37,3 +31,9 @@ pub mod GetProvider;
 pub mod RegisterProvider;
 pub mod UnregisterProvider;
 pub mod GetProvidersForLanguage;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+use crate::dev_log;

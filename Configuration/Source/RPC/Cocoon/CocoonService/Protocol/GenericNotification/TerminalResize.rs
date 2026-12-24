@@ -15,10 +15,6 @@
 //! - Does not validate the terminal id; a missing or unparsable id becomes `0`.
 //! - The delegated handler clamps dimensions to at least `1` and casts them to
 //!   `u16`.
-use serde_json::Value;
-use Vine::Generated::ResizeTerminalRequest;
-
-use crate::RPC::CocoonService::Struct;
 
 /// Builds a `ResizeTerminalRequest` from legacy `terminal.resize` parameters.
 pub mod RequestFrom;
@@ -34,9 +30,6 @@ pub async fn Fn(Service:&Struct, Params:&Value) {
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::RequestFrom::Fn as RequestFrom;
 
 	/// Reads the terminal id from the direct aliases first, then from
 	/// `handle` (number or `terminal:<id>`), and defaults dimensions.
@@ -100,4 +93,13 @@ mod Test {
 
 		assert_eq!(Unparsable.terminal_id, 0);
 	}
+
+	use serde_json::json;
+
+	use super::RequestFrom::Fn as RequestFrom;
 }
+
+use serde_json::Value;
+use Vine::Generated::ResizeTerminalRequest;
+
+use crate::RPC::CocoonService::Struct;

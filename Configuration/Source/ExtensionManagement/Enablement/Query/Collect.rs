@@ -1,16 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Query::Collect: collect
 
-use std::sync::Mutex;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Read ids from a JSON string, array of `{id}` or array of strings.
 pub(in crate::ExtensionManagement::Enablement) fn Fn(Value:&Value, Out:&mut Vec<String>) {
 	match Value {
@@ -41,3 +30,14 @@ pub(in crate::ExtensionManagement::Enablement) fn Fn(Value:&Value, Out:&mut Vec<
 		_ => {},
 	}
 }
+
+use std::sync::Mutex;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Storage,
+	Storage::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

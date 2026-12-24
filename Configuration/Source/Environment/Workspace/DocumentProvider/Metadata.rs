@@ -22,8 +22,6 @@
 //! - The metadata mutations only touch the in-memory open-document mirror; they
 //!   do not write to disk or re-decode the file.
 
-use super::Notifications;
-
 /// Updates the read-only flag of an open document.
 pub mod SetDocumentReadonly;
 
@@ -32,3 +30,5 @@ pub mod SetDocumentEncoding;
 
 /// Reloads an open document from disk.
 pub mod RevertDocument;
+
+use super::Notifications;

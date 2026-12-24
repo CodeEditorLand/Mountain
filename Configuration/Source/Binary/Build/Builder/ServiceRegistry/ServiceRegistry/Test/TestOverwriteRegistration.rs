@@ -4,8 +4,6 @@
 //!
 //! - `MUST` prove re-registering the same name replaces the port.
 
-use super::super::Struct as ServiceRegistry;
-
 /// Proves a second registration overwrites the first.
 #[test]
 fn Fn() {
@@ -17,3 +15,5 @@ fn Fn() {
 
 	assert_eq!(registry.lookup("test.service.land").unwrap().port, 9090);
 }
+
+use super::super::Struct as ServiceRegistry;

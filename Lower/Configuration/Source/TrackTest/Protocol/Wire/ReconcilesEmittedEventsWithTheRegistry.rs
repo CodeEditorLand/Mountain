@@ -1,7 +1,5 @@
 //! # TrackTest::Protocol::Wire::ReconcilesEmittedEventsWithTheRegistry: Asserts emitted events reconcile with the declared registry.
 
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-
 /// Asserts emitted events reconcile with the declared registry.
 #[test]
 fn Fn() {
@@ -38,3 +36,5 @@ fn Fn() {
 		Declared.len()
 	);
 }
+
+use crate::TrackTest::Support::Model::Root::Fn as Root;

@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ProviderRegistrationDTO::SelectorEntryMatches: SelectorEntryMatches
 
-use Common::LanguageFeature::DTO::ProviderType;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::SelectorValueMatches::Fn as SelectorValueMatches;
-
 /// Returns true when one `DocumentFilter`-shaped entry accepts the document.
 pub(crate) fn Fn(
 	Entry:&Value,
@@ -80,3 +74,9 @@ pub(crate) fn Fn(
 		_ => false,
 	}
 }
+
+use Common::LanguageFeature::DTO::ProviderType;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::SelectorValueMatches::Fn as SelectorValueMatches;

@@ -1,7 +1,5 @@
 //! # VSCodeAPI::workspace::saveAll::Effect::Include_Of: tile function
 
-use serde_json::Value;
-
 /// Extracts the include-untitled flag from JSON call arguments.
 pub(super) fn Fn(Args:&Value) -> bool {
 	match Args {
@@ -20,3 +18,5 @@ pub(super) fn Fn(Args:&Value) -> bool {
 		_ => false,
 	}
 }
+
+use serde_json::Value;

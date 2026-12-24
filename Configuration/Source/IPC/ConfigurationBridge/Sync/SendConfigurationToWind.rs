@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Send configuration to Wind frontend via IPC
@@ -36,3 +34,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

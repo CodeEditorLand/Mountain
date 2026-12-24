@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Model::Document::ModelUpdateContent::ContentDeltaEventData: incremental model event
 //!
 
-use serde_json::{Value, json};
-
 /// Builds the `$acceptModelChanged` body for an incremental delta.
 ///
 /// The change list is forwarded as 1-based Monaco ranges; `content` is
@@ -21,3 +19,5 @@ pub(crate) fn Fn(
 		"versionId": Version,
 	})
 }
+
+use serde_json::{Value, json};

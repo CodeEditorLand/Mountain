@@ -9,10 +9,6 @@
 //!
 //! - Idempotent; removing an unknown id is a no-op.
 
-use super::super::Struct;
-
-use super::super::super::super::Contract::RendererConnection;
-
 impl Struct {
 	/// Removes one in-flight operation from `Connection`.
 	pub(in super::super) fn Unregister_Operation(
@@ -22,3 +18,7 @@ impl Struct {
 		Connection.ActiveOperations.remove(&RequestID);
 	}
 }
+
+use super::super::Struct;
+
+use super::super::super::super::Contract::RendererConnection;

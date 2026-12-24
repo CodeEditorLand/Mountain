@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::RenameImpl: fn
 
-use std::{
-	path::PathBuf,
-	sync::atomic::{AtomicU64, Ordering},
-};
-use Common::{Error::Common as Error_Common, FileSystem::DTO::Type};
-use serde_json::Value;
-use tokio::fs;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
-
 /// Renames `source` to `Target`, refusing an existing target unless
 /// `overwrite`.
 ///
@@ -39,3 +29,13 @@ pub(crate) async fn Fn(
 		Error_Common::Enum::FromStandardIOError(error, source.clone(), "Rename")
 	})
 }
+
+use std::{
+	path::PathBuf,
+	sync::atomic::{AtomicU64, Ordering},
+};
+use Common::{Error::Common as Error_Common, FileSystem::DTO::Type};
+use serde_json::Value;
+use tokio::fs;
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;

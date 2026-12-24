@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileWriteFd::ExtractBytes: decode wire bytes
 //!
 
-use serde_json::Value;
-
 /// Recovers raw bytes from any of the JSON shapes a VSBuffer takes on the
 /// wire. Returns `None` when the value is not one of those shapes or an index
 /// map is malformed.
@@ -64,3 +62,5 @@ pub(super) fn Fn(Data:&Value) -> Option<Vec<u8>> {
 
 	None
 }
+
+use serde_json::Value;

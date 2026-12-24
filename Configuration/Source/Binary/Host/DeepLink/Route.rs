@@ -38,11 +38,6 @@
 //! Schema index: this file holds the `Fn` entry point and declares its helper
 //! children.
 
-use tauri::AppHandle;
-
-use super::Parse::Target::Enum as Target;
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-
 /// Emit a filesystem path as an editor open or workspace-folder open.
 pub mod EmitPath;
 
@@ -73,3 +68,8 @@ pub fn Fn(
 		Target::Uri(Uri) => EmitUri::Fn(AppHandle, AppState, Uri),
 	}
 }
+
+use tauri::AppHandle;
+
+use super::Parse::Target::Enum as Target;
+use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;

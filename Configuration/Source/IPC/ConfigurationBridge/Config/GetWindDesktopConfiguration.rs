@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Get Wind-compatible desktop configuration
@@ -26,3 +24,5 @@ impl Struct {
 		Ok(service_adapter.ConvertToWindConfiguration(mountain_config).await?)
 	}
 }
+
+use super::*;

@@ -1,16 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Delta::Extension_Value: Extension_Value
 
-use std::sync::Mutex;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// The serialized descriptor for one scanned extension, matched
 /// case-insensitively.
 pub(in crate::ExtensionManagement::Enablement) fn Fn(Environment:&MountainEnvironment, ID:&str) -> Option<Value> {
@@ -29,3 +18,14 @@ pub(in crate::ExtensionManagement::Enablement) fn Fn(Environment:&MountainEnviro
 	})
 	.and_then(|Each| serde_json::to_value(Each).ok())
 }
+
+use std::sync::Mutex;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Storage,
+	Storage::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

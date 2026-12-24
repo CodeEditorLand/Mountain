@@ -10,7 +10,6 @@
 //!
 //! - Does not validate the URI or the language identifier.
 //! - Does not track document contents or changes.
-use serde::{Deserialize, Serialize};
 
 /// Open document metadata: carries URI, version, and language ID for an open
 /// document.
@@ -25,3 +24,5 @@ pub struct Struct {
 	/// Language identifier of the document.
 	pub language_id:String,
 }
+
+use serde::{Deserialize, Serialize};

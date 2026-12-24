@@ -45,14 +45,6 @@
 //! - `SetWindowFocused` leaves `IsFullScreen` and `ZoomLevel` untouched;
 //!   fullscreen and zoom are not derived from focus events.
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use parking_lot::Mutex;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct as WindowStateDTO;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-use crate::dev_log;
-
 /// Workspace state containing all workspace-related fields.
 #[derive(Clone)]
 pub struct Struct {
@@ -78,3 +70,11 @@ pub mod SetWorkSpaceFoldersReturnDelta;
 pub mod GetWindowState;
 pub mod SetWindowState;
 pub mod SetWindowFocused;
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use parking_lot::Mutex;
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct as WindowStateDTO;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+use crate::dev_log;

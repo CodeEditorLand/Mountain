@@ -1,7 +1,5 @@
 //! # TrackTest::Derivation::Registration::ReadsTheRegistrationTableAsTheDeclaredOperations: Asserts `LanguageFeatures` lists 37 operations and no unclaimed handler.
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-
 /// Asserts `LanguageFeatures` lists 37 operations and no unclaimed handler.
 #[test]
 fn Fn() {
@@ -19,3 +17,5 @@ fn Fn() {
 
 	assert!(LanguageFeatures.Unclaimed.is_empty());
 }
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;

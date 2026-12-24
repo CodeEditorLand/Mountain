@@ -1,7 +1,5 @@
 //! # LibraryMountain::Binary::Build::Support::DNSCommands::Tests::DNSResolutionResultSerialization: resolution round-trip
 
-use super::super::DTO::DNSResolutionResult::Struct as DNSResolutionResult;
-
 /// Proves `DNSResolutionResult` JSON round-trip preserves domain, record
 /// type, addresses, TTL, success flag and `None` error.
 #[test]
@@ -39,3 +37,5 @@ fn Fn() {
 
 	assert!(deserialized.error.is_none());
 }
+
+use super::super::DTO::DNSResolutionResult::Struct as DNSResolutionResult;

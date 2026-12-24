@@ -11,14 +11,6 @@
 //! - Cache is in memory only; generation failures propagate as
 //!   `anyhow::Error`.
 
-use std::sync::Arc;
-
-use anyhow::Result;
-use rustls::ServerConfig;
-
-use super::super::Struct;
-use crate::dev_log;
-
 impl Struct {
 	/// Get or generate a server certificate for a specific hostname
 	///
@@ -87,3 +79,11 @@ impl Struct {
 		Ok(cert_data.server_config)
 	}
 }
+
+use std::sync::Arc;
+
+use anyhow::Result;
+use rustls::ServerConfig;
+
+use super::super::Struct;
+use crate::dev_log;

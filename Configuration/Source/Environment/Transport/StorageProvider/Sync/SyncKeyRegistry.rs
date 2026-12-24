@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Sync::SyncKeyRegistry: leaf
 
+/// Process-wide registry of extension-declared sync keys, keyed by
+/// `scope\u{1f}extensionId`.
+pub(crate) static Const:OnceLock<Mutex<HashMap<String, Vec<String>>>> =
+	OnceLock::new();
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,7 +32,3 @@ use tauri::Emitter;
 use tokio::fs;
 use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Process-wide registry of extension-declared sync keys, keyed by
-/// `scope\u{1f}extensionId`.
-pub(crate) static Const:OnceLock<Mutex<HashMap<String, Vec<String>>>> =
-	OnceLock::new();

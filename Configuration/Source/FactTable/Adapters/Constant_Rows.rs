@@ -1,7 +1,5 @@
 //! # LibraryMountain::FactTable::Adapters::Constant_Rows: Constants adapter rows
 
-use crate::FactTable::Shapes::Constant_Row::Struct;
-
 /// Adapter rows for the const-only `Constants` table.
 pub(in crate::FactTable) const Const:&[Struct] = &[
 	Struct {
@@ -55,3 +53,5 @@ pub(in crate::FactTable) const Const:&[Struct] = &[
 		Value:crate::Tables::Constants::ManagedSettingsFileName,
 	},
 ];
+
+use crate::FactTable::Shapes::Constant_Row::Struct;

@@ -14,12 +14,6 @@
 //!   untouched.
 //! - Removing an unbound command id succeeds and returns `null`.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Removes every dynamic keybinding registered for a command id.
 ///
 /// # Errors
@@ -40,3 +34,9 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:KeybindingRemove"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

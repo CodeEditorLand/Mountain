@@ -1,5 +1,19 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SearchInvocation: leaf
 
+/// One in-flight non-file search-provider invocation whose streamed batches
+/// are collected from Mountain's `handleFileMatch`/`handleTextMatch` relay
+/// effects.
+pub(crate) struct Struct {
+	/// Provider handle the extension host registered for the scheme.
+	pub(crate) Handle:u64,
+
+	/// Raw batches delivered by `$handleFileMatch` or `$handleTextMatch`.
+	pub(crate) Batches:Vec<Value>,
+
+	/// Instant the most recent batch was recorded (for the settle grace).
+	pub(crate) LastBatchAt:Instant,
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -35,16 +49,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// One in-flight non-file search-provider invocation whose streamed batches
-/// are collected from Mountain's `handleFileMatch`/`handleTextMatch` relay
-/// effects.
-pub(crate) struct Struct {
-	/// Provider handle the extension host registered for the scheme.
-	pub(crate) Handle:u64,
-
-	/// Raw batches delivered by `$handleFileMatch` or `$handleTextMatch`.
-	pub(crate) Batches:Vec<Value>,
-
-	/// Instant the most recent batch was recorded (for the settle grace).
-	pub(crate) LastBatchAt:Instant,
-}

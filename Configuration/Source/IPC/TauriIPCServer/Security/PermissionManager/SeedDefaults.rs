@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Seed the seven standard permissions and the `user`/`developer`/`admin`
@@ -68,3 +66,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

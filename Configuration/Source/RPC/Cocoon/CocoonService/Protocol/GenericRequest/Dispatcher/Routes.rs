@@ -1,11 +1,5 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Dispatcher::Routes: method-name route table
 
-use std::collections::HashMap;
-
-use once_cell::sync::Lazy;
-
-use super::Route::Enum as Route;
-
 /// Lazy method-name and alias table mapping wire names to `Route` variants.
 pub(super) static Const:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 	HashMap::from([
@@ -148,3 +142,9 @@ pub(super) static Const:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 		("prepareTypeHierarchy", Route::TypeHierarchy),
 	])
 });
+
+use std::collections::HashMap;
+
+use once_cell::sync::Lazy;
+
+use super::Route::Enum as Route;

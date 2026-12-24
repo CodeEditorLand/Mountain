@@ -10,10 +10,6 @@
 //!
 //! - Test-only leaf.
 
-use url::Url;
-
-use crate::Command::Bootstrap::Commands::PickWorkspaceFolder::WorkspaceFolderParent;
-
 #[test]
 fn Workspace_Folder_Parent_Is_The_Containing_Path() {
 	assert_eq!(
@@ -28,3 +24,7 @@ fn Workspace_Folder_Parent_Is_The_Containing_Path() {
 		None
 	);
 }
+
+use url::Url;
+
+use crate::Command::Bootstrap::Commands::PickWorkspaceFolder::WorkspaceFolderParent;

@@ -16,23 +16,6 @@
 //! - Does not verify the caller is a trusted webview beyond Tauri IPC.
 //! - `External contract:` the `#[tauri::command]` name is the wire name.
 
-use std::{path::PathBuf, sync::Arc};
-
-use tauri::{AppHandle, State};
-use url::Url;
-
-use crate::{
-	ApplicationState::{
-	DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-		State::{
-			ApplicationState::Struct as ApplicationState,
-			WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast,
-		},
-	},
-	dev_log,
-};
-use super::WorkSpaceFolderPayload;
-
 /// Open one or more workspace folders, replacing any currently-open set.
 ///
 /// Returns the new folder list so Sky can update its sidebar without a
@@ -106,3 +89,20 @@ pub async fn MountainWorkSpaceOpenFolder(
 
 	Ok(Folders.iter().map(WorkSpaceFolderPayload::Struct::from).collect())
 }
+
+use std::{path::PathBuf, sync::Arc};
+
+use tauri::{AppHandle, State};
+use url::Url;
+
+use crate::{
+	ApplicationState::{
+	DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		State::{
+			ApplicationState::Struct as ApplicationState,
+			WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast,
+		},
+	},
+	dev_log,
+};
+use super::WorkSpaceFolderPayload;

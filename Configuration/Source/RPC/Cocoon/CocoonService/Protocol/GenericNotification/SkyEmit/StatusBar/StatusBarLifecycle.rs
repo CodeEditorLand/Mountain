@@ -16,11 +16,6 @@
 //!   no listener for (mechanism: `match` arm `Other`).
 //! - Ignores the result of `emit_to`; a failed emit is not reported.
 
-use serde_json::Value;
-use tauri::Emitter;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Emit `sky://statusbar/<suffix>` for `statusBar.update`/`statusBar.dispose`.
 pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
 	let Suffix = Method.strip_prefix("statusBar.").unwrap_or(Method);
@@ -70,3 +65,8 @@ pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to("main", &EventName, &Params);
 }
+
+use serde_json::Value;
+use tauri::Emitter;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

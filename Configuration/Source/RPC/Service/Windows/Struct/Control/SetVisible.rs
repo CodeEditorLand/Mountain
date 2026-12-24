@@ -1,7 +1,5 @@
 //! # LibraryMountain::RPC::Service::Windows::Struct::SetVisible: set window visibility
 
-use super::super::Struct;
-
 impl Struct {
 	/// Sets a window's visibility, reporting whether the label existed.
 	pub fn SetVisible(&self, Label:&str, Visible:bool) -> bool {
@@ -21,3 +19,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::super::Struct;

@@ -1,8 +1,5 @@
 //! # WindowDialogs::Dialog::ShowMessageRequest::Severity_Of: severity decoder
 
-use serde_json::Value;
-use Common::UserInterface::DTO::Severity;
-
 /// Decode the severity from an object field or positional index.
 pub(super) fn Fn(Params:&Value) -> Severity::Enum {
 	match super::super::super::super::Parameters::At::Fn(Params, "severity", 0) {
@@ -29,3 +26,6 @@ pub(super) fn Fn(Params:&Value) -> Severity::Enum {
 		_ => Severity::Enum::Info,
 	}
 }
+
+use serde_json::Value;
+use Common::UserInterface::DTO::Severity;

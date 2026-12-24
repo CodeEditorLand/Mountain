@@ -19,8 +19,6 @@
 //!   values are the host defaults.
 //! - Arguments are ignored.
 
-use serde_json::{Value, json};
-
 /// Dispatches one `userDataSyncUtil:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
@@ -46,7 +44,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	#[test]
 	fn UserDataSyncUtil_Returns_Defaults() {
@@ -73,4 +70,8 @@ mod Test {
 
 		assert!(Route("userDataSyncUtil:unknown", &[]).is_none());
 	}
+
+	use super::*;
 }
+
+use serde_json::{Value, json};

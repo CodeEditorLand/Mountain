@@ -12,12 +12,6 @@
 //! - Never returns `Err`; does not pop entries and does not return the URI that
 //!   was left.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Moves the history cursor back one entry and returns the URI now active, or
 /// JSON `null` at the start or on an empty stack.
 ///
@@ -28,3 +22,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 	Ok(URI.map(Value::String).unwrap_or(Value::Null))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

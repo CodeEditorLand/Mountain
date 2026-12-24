@@ -15,16 +15,6 @@
 //! - Does not attach the IPC server (`Reporter::Set::Server`), start either
 //!   loop or verify that state was previously absent.
 
-use std::sync::Arc;
-
-use tauri::Manager;
-
-use crate::{
-	IPC::StatusReporter::Reporter::{self, Struct as ReporterState},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Builds the status reporter and manages a cloned handle in Tauri app state.
 ///
 /// # Errors
@@ -40,3 +30,13 @@ pub fn InitializeStatusReporter(
 
 	Ok(())
 }
+
+use std::sync::Arc;
+
+use tauri::Manager;
+
+use crate::{
+	IPC::StatusReporter::Reporter::{self, Struct as ReporterState},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

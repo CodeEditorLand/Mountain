@@ -12,7 +12,7 @@
 //! - Nothing at this level: one slot; `Get` computes its fallback without
 //!   writing the slot.
 
-use std::sync::OnceLock;
-
 /// The cached userdata base directory.
 pub(crate) static Const:OnceLock<String> = OnceLock::new();
+
+use std::sync::OnceLock;

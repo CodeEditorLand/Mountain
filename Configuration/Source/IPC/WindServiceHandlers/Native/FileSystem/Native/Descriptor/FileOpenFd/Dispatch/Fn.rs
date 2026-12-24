@@ -1,14 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileOpenFd::Dispatch::Fn: open a file descriptor
 //!
 
-use std::sync::atomic::Ordering;
-
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	dev_log,
-};
 /// Opens a resource and returns its allocated descriptor number.
 ///
 /// # Errors
@@ -59,3 +51,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(json!(Fd))
 }
+
+use std::sync::atomic::Ordering;
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+	dev_log,
+};

@@ -1,9 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Test::TestNumericInputErrors: a numeric argument is refused with the path error message
 
-use serde_json::json;
-
-use super::super::Fn::Fn as ExtractPath;
-
 /// A numeric argument is refused with the path error message.
 #[test]
 fn Fn() {
@@ -12,3 +8,7 @@ fn Fn() {
 		"File path must be a string or URI object with path/fsPath field"
 	);
 }
+
+use serde_json::json;
+
+use super::super::Fn::Fn as ExtractPath;

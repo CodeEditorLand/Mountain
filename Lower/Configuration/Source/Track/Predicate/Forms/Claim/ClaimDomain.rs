@@ -1,7 +1,5 @@
 //! # Track::Predicate::Forms::Claim::ClaimDomain: the domain of a Claims("Domain") method call.
 
-use super::IsEffectClaims::Fn as IsEffectClaims;
-
 /// The domain of a `Claims("Domain")` method call, when `Expression` is one.
 pub(crate) fn Fn(Expression:&syn::Expr, Name:&str) -> Option<String> {
 	let syn::Expr::MethodCall(Each) = Expression else {
@@ -28,3 +26,5 @@ pub(crate) fn Fn(Expression:&syn::Expr, Name:&str) -> Option<String> {
 		_ => None,
 	}
 }
+
+use super::IsEffectClaims::Fn as IsEffectClaims;

@@ -1,10 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::SchemeOf: leaf
 
-use std::collections::HashMap;
-use once_cell::sync::Lazy;
-use parking_lot::RwLock;
-use serde_json::{Value, json};
-use crate::dev_log;
 /// Returns the lowercased scheme when `Text` is a URI with a valid non-`file`
 /// scheme; `None` for a bare path or a `file:` URI.
 pub fn Fn(Text:&str) -> Option<String> {
@@ -51,3 +46,9 @@ pub fn Fn(Text:&str) -> Option<String> {
 
 	Some(Normalized)
 }
+
+use std::collections::HashMap;
+use once_cell::sync::Lazy;
+use parking_lot::RwLock;
+use serde_json::{Value, json};
+use crate::dev_log;

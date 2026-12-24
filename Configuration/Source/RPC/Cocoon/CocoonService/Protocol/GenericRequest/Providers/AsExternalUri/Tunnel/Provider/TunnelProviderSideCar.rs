@@ -1,9 +1,5 @@
 //! # Providers::AsExternalUri::Tunnel::TunnelProviderSideCar: tunnel-provider sidecar lookup
 
-use serde_json::Value;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Returns the sidecar that owns the registered tunnel provider.
 pub fn Fn(Environment:&MountainEnvironment) -> String {
 	Environment
@@ -22,3 +18,7 @@ pub fn Fn(Environment:&MountainEnvironment) -> String {
 		})
 		.unwrap_or_else(|| "cocoon-main".to_string())
 }
+
+use serde_json::Value;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

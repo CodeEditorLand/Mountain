@@ -9,10 +9,6 @@
 //!
 //! - Returns `null` when neither the field nor the positional value exists.
 
-use serde_json::Value;
-
-use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::Value::ValAt::Fn as ValAt;
-
 /// Reads a quick-fix match result from the `matchResult` field or positional
 /// index `1`.
 pub(crate) fn Fn(Parameters:&Value) -> Value {
@@ -21,3 +17,7 @@ pub(crate) fn Fn(Parameters:&Value) -> Value {
 		.cloned()
 		.unwrap_or_else(|| ValAt(Parameters, 1))
 }
+
+use serde_json::Value;
+
+use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::Value::ValAt::Fn as ValAt;

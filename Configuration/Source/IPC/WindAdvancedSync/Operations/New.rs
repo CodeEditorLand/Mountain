@@ -14,28 +14,6 @@
 //!
 //! - Does not seed subscribers, documents or editor groups.
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex},
-};
-
-use crate::{
-	IPC::{
-		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
-		WindAdvancedSync::{
-			Document::DocumentSynchronization::Struct as DocumentSynchronization,
-			Document::SyncStatus::Struct as SyncStatus,
-			UI::GridLayout::Struct as GridLayout,
-			UI::LayoutState::Struct as LayoutState,
-			UI::RealTimeUpdateManager::Struct as RealTimeUpdateManager,
-			UI::UIStateSynchronization::Struct as UIStateSynchronization,
-			UI::ViewState::Struct as ViewState,
-			UI::WindAdvancedSync::Struct as WindAdvancedSync,
-		},
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Builds a `WindAdvancedSync` with empty containers and default UI state.
 pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 	WindAdvancedSync {
@@ -95,3 +73,25 @@ pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 		})),
 	}
 }
+
+use std::{
+	collections::HashMap,
+	sync::{Arc, Mutex},
+};
+
+use crate::{
+	IPC::{
+		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		WindAdvancedSync::{
+			Document::DocumentSynchronization::Struct as DocumentSynchronization,
+			Document::SyncStatus::Struct as SyncStatus,
+			UI::GridLayout::Struct as GridLayout,
+			UI::LayoutState::Struct as LayoutState,
+			UI::RealTimeUpdateManager::Struct as RealTimeUpdateManager,
+			UI::UIStateSynchronization::Struct as UIStateSynchronization,
+			UI::ViewState::Struct as ViewState,
+			UI::WindAdvancedSync::Struct as WindAdvancedSync,
+		},
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

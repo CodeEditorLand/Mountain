@@ -1,12 +1,5 @@
 //! # LibraryMountain::Environment::Core::Utility::PathSecurity::ContainsPathSegments: fn
 
-use std::path::{Path, PathBuf};
-use Common::Error::Common as Error_Common;
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-
 /// True when every element of `segments` appears in order as consecutive
 /// path components of `path`. Used to match Sky / Dependency extension
 /// roots regardless of which relative-path prefix the scanner used.
@@ -22,3 +15,10 @@ pub(crate) fn Fn(path:&Path, segments:&[&str]) -> bool {
 		.windows(segments.len())
 		.any(|Window| Window.iter().zip(segments.iter()).all(|(A, B)| A == B))
 }
+
+use std::path::{Path, PathBuf};
+use Common::Error::Common as Error_Common;
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

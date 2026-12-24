@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionGalleryManifest::Route::Fn: Route
 //!
 
-use std::sync::{Mutex, OnceLock};
-
-use serde_json::Value;
-
 /// Dispatches one `extensionGalleryManifest:*` command, or `None` when unknown.
 pub fn Fn(
 	Command:&str,
@@ -44,3 +40,7 @@ pub fn Fn(
 		_ => None,
 	}
 }
+
+use std::sync::{Mutex, OnceLock};
+
+use serde_json::Value;

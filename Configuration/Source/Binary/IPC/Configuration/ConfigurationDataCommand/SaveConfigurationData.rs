@@ -9,9 +9,6 @@
 //!
 //! - Delegates all validation and file access to `ConfigurationBridge`.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
 /// Persists configuration data supplied by the Wind frontend.
 ///
 /// # Errors
@@ -26,3 +23,6 @@ pub async fn SaveConfigurationData(
 	crate::IPC::ConfigurationBridge::Commands::SaveConfigurationData::save_configuration_data(app, config_data)
 		.await
 }
+
+use serde_json::Value;
+use tauri::AppHandle;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// A manager with the standard permissions and roles already seeded.
@@ -13,3 +11,5 @@ impl Struct {
 		Manager
 	}
 }
+
+use super::*;

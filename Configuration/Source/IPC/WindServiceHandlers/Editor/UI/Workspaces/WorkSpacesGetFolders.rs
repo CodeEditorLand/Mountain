@@ -14,12 +14,6 @@
 //! - `name` is the stored folder name; the URI is stringified with
 //!   `Url::to_string`.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns every workspace folder as `{ index, name, uri }`.
 ///
 /// # Errors
@@ -43,3 +37,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 	Ok(json!(FolderList))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

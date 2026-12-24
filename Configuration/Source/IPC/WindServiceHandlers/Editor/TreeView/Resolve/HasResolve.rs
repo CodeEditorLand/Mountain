@@ -1,13 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Resolve::HasResolve: tree resolve probe
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::AppHandle;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Answers whether a tree view's provider implements `resolveTreeItem` by
 /// sending `ExtHostTreeViews$hasResolve` and mirroring the result.
 ///
@@ -71,3 +64,10 @@ pub async fn Fn(
 
 	Ok(json!(Answer))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

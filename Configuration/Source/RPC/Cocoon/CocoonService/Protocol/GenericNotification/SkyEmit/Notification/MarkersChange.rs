@@ -16,10 +16,6 @@
 //! - A missing or non-array `entries` is forwarded and rejected by the provider
 //!   (the renderer receives no diagnostics for that call).
 
-use serde_json::Value;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Apply one `markers.change` payload to the diagnostics provider.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Owner = M!(Params |> Key("owner") |> Texted |> Or("unknown") |> Genic);
@@ -30,8 +26,12 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Environment = Environment.clone();
 
 	tauri::async_runtime::spawn(async move {
-		use Common::{Diagnostic, Diagnostic::Manager::Trait as _};
-
 		let _ = Environment.SetDiagnostics(Owner, Entries).await;
+
+		use Common::{Diagnostic, Diagnostic::Manager::Trait as _};
 	});
 }
+
+use serde_json::Value;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Deserialises an encrypted message, decrypts it on a fresh
@@ -26,3 +24,5 @@ impl Struct {
 		.await
 	}
 }
+
+use super::*;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Every 60 seconds, drop entries whose `timestamp + ttl` has passed and
@@ -28,3 +26,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

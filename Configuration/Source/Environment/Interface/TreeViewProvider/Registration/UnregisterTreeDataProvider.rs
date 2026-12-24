@@ -13,12 +13,6 @@
 //! - Does not verify that a view exists on unregistration; the removal result
 //!   is ignored and `TreeViewDispose` is emitted regardless.
 
-use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-use serde_json::json;
-use tauri::Emitter;
-
-use crate::dev_log;
-
 /// Unregisters a tree data provider.
 ///
 /// # Errors
@@ -52,3 +46,9 @@ pub(crate) async fn Fn(
 			}
 		})
 }
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::json;
+use tauri::Emitter;
+
+use crate::dev_log;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Generate a machine ID from the platform serial or UUID, falling back to
@@ -8,14 +6,14 @@ impl Struct {
 		// Platform-specific probes, then a hostname/timestamp fallback.
 		#[cfg(target_os = "macos")]
 		{
-			use std::process::Command;
-
 			// Get macOS serial number using system_profiler
 			let result = M!(Command::new("system_profiler")
 				.arg("SPHardwareDataType")
 				.arg("-json")
 				.output()
 				|> Context("Failed to execute system_profiler"))?;
+
+			use std::process::Command;
 
 			if result.status.success() {
 				match serde_json::from_str::<serde_json::Value>(
@@ -40,8 +38,6 @@ impl Struct {
 
 		#[cfg(target_os = "windows")]
 		{
-			use std::process::Command;
-
 			// Get Windows machine ID using wmic
 			let result = M!(Command::new("wmic")
 				.arg("csproduct")
@@ -49,6 +45,8 @@ impl Struct {
 				.arg("UUID")
 				.output()
 				|> Context("Failed to execute wmic"))?;
+
+			use std::process::Command;
 
 			if result.status.success() {
 				let output_str = String::from_utf8_lossy(&result.stdout);
@@ -67,8 +65,6 @@ impl Struct {
 
 		#[cfg(target_os = "linux")]
 		{
-			use std::fs;
-
 			// Try to read machine-id from /etc/machine-id
 			match fs::read_to_string("/etc/machine-id") {
 				Ok(content) => {
@@ -81,6 +77,8 @@ impl Struct {
 
 				Err(_) => {},
 			}
+
+			use std::fs;
 
 			// Fallback to /var/lib/dbus/machine-id
 			match fs::read_to_string("/var/lib/dbus/machine-id") {
@@ -109,3 +107,5 @@ impl Struct {
 		))
 	}
 }
+
+use super::*;

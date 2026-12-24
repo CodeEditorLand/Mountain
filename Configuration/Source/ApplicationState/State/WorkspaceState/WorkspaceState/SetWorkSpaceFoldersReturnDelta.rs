@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::SetWorkSpaceFoldersReturnDelta: SetWorkSpaceFoldersReturnDelta
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use parking_lot::Mutex;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct as WindowStateDTO;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct;
-
 impl Struct {
 	/// Atomically replace the workspace folders and return the (added, removed)
 	/// delta. `added` contains every folder present in the new list but not the
@@ -58,3 +49,12 @@ impl Struct {
 		(Added, Removed)
 	}
 }
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use parking_lot::Mutex;
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct as WindowStateDTO;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct;

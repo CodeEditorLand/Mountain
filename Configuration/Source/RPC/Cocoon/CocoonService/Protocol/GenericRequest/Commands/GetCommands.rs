@@ -12,12 +12,6 @@
 //! - Returns identifiers only; command metadata is not exposed.
 //! - Takes no parameters; a caller-supplied parameter value is ignored.
 
-use tonic::Response;
-use Common::Command::{Executor, Executor::Trait as _};
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Return all registered command identifiers.
 pub async fn Fn(
 	RequestID:u64,
@@ -36,3 +30,9 @@ pub async fn Fn(
 		},
 	}
 }
+
+use tonic::Response;
+use Common::Command::{Executor, Executor::Trait as _};
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

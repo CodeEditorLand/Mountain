@@ -16,8 +16,6 @@
 //!   each call.
 //! - Does not implement any command itself; it only emits to Sky.
 
-use tauri::{AppHandle, Wry};
-
 /// Relay constructor.
 pub mod New;
 
@@ -33,3 +31,5 @@ pub struct Struct {
 	/// The application handle used to resolve the `main` webview per call.
 	ApplicationHandle:AppHandle<Wry>,
 }
+
+use tauri::{AppHandle, Wry};

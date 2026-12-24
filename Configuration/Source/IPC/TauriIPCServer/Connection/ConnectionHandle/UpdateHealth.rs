@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Updates the score and error count from one operation outcome: +10 points
@@ -19,3 +17,5 @@ impl Struct {
 		self.last_used = std::time::Instant::now();
 	}
 }
+
+use super::*;

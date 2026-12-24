@@ -10,10 +10,6 @@
 //! - Labels come from `LocalizationProvider::LocaleLabel::Fn`; unknown locales
 //!   label as themselves.
 
-use serde_json::{Value, json};
-
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-
 /// Builds the `nls.availableLanguages` label map: English plus the resolved
 /// language when it is not English.
 pub(crate) fn Fn(State:&ApplicationState) -> Value {
@@ -34,3 +30,7 @@ pub(crate) fn Fn(State:&ApplicationState) -> Value {
 
 	Value::Object(Languages)
 }
+
+use serde_json::{Value, json};
+
+use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;

@@ -1,5 +1,3 @@
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-
 
 /// One decoded frame from a `MountainChannelFrame` payload.
 #[derive(Clone, Debug, PartialEq)]
@@ -47,3 +45,5 @@ pub enum Enum {
 		Data:Value,
 	},
 }
+
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;

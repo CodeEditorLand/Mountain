@@ -1,14 +1,5 @@
 //! # TrackTest::Support::Fixture::Tree: build one fixture tree.
 
-use std::path::PathBuf;
-use super::Scratch::Fn as Scratch;
-use super::Write::Fn as Write;
-use super::Dispatcher::Fn as Dispatcher;
-use super::Domain::Fn as Domain;
-use crate::TrackTest::Support::Contract::RegistrationModule::Const as REGISTRATION_MODULE;
-use crate::TrackTest::Support::Contract::MatchesModule::Const as MATCHES_MODULE;
-use crate::TrackTest::Support::Contract::ClaimsModule::Const as CLAIMS_MODULE;
-
 /// Build one fixture tree.
 pub(crate) fn Fn(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 	let Root = Scratch(Name);
@@ -50,3 +41,12 @@ pub(crate) fn Fn(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 
 	Root
 }
+
+use std::path::PathBuf;
+use super::Scratch::Fn as Scratch;
+use super::Write::Fn as Write;
+use super::Dispatcher::Fn as Dispatcher;
+use super::Domain::Fn as Domain;
+use crate::TrackTest::Support::Contract::RegistrationModule::Const as REGISTRATION_MODULE;
+use crate::TrackTest::Support::Contract::MatchesModule::Const as MATCHES_MODULE;
+use crate::TrackTest::Support::Contract::ClaimsModule::Const as CLAIMS_MODULE;

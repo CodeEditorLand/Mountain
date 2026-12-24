@@ -1,7 +1,3 @@
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL;
-use crate::IPC::ChannelServer::Protocol::Shape::ResponseType;
-
 
 /// Client-bound request frame `[Type, ID, Channel, Name]` + JSON body.
 pub fn Fn(
@@ -25,3 +21,7 @@ pub fn Fn(
 		&VQL::Convert::FromJSON::Fn(Arg),
 	)
 }
+
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+use crate::IPC::ChannelServer::VQL;
+use crate::IPC::ChannelServer::Protocol::Shape::ResponseType;

@@ -14,23 +14,6 @@
 //! - Does not implement the handlers itself; it delegates to the child atoms
 //!   and returns their `Result`.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Editor::Output::{
-		OutputAppend::Fn as OutputAppend,
-		OutputAppendLine::Fn as OutputAppendLine,
-		OutputClear::Fn as OutputClear,
-		OutputCreate::Fn as OutputCreate,
-		OutputDispose::Fn as OutputDispose,
-		OutputReplace::Fn as OutputReplace,
-		OutputShow::Fn as OutputShow,
-	},
-	dev_log,
-};
-
 /// Routes an output channel command and returns `Some` with the handler
 /// result, or `None` when the command is not one of the seven output methods.
 pub(crate) async fn route(
@@ -88,3 +71,20 @@ pub(crate) async fn route(
 		Fallback: None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Editor::Output::{
+		OutputAppend::Fn as OutputAppend,
+		OutputAppendLine::Fn as OutputAppendLine,
+		OutputClear::Fn as OutputClear,
+		OutputCreate::Fn as OutputCreate,
+		OutputDispose::Fn as OutputDispose,
+		OutputReplace::Fn as OutputReplace,
+		OutputShow::Fn as OutputShow,
+	},
+	dev_log,
+};

@@ -1,6 +1,15 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Position::PositionsOf::Fn: PositionsOf
 //!
 
+/// Reads the payload positions array into provider positions.
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Payload:&Value) -> Vec<Position::Struct> {
+	Payload
+		.get("positions")
+		.and_then(Value::as_array)
+		.map(|Items| Items.iter().map(super::PositionFrom::Fn).collect())
+		.unwrap_or_default()
+}
+
 use std::sync::Arc;
 
 use Common::{
@@ -25,12 +34,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// Reads the payload positions array into provider positions.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Payload:&Value) -> Vec<Position::Struct> {
-	Payload
-		.get("positions")
-		.and_then(Value::as_array)
-		.map(|Items| Items.iter().map(super::PositionFrom::Fn).collect())
-		.unwrap_or_default()
-}

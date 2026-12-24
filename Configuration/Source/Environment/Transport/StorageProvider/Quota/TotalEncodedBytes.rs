@@ -1,5 +1,22 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Quota::TotalEncodedBytes: leaf
 
+/// Returns the encoded size of one whole scope map, including key bytes.
+pub(crate) fn Fn(Map:&BBTreeMap<String, Value>) -> usize {
+	let mut Total = 0usize;
+
+	let _ = Map.scan::<String, ()>(.., |Key, Value| {
+		if !IsReservedKey(Key) {
+			Total = Total
+				.saturating_add(Key.len())
+				.saturating_add(EncodedSize(Value));
+		}
+
+		std::ops::ControlFlow::Continue(())
+	});
+
+	Total
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -30,19 +47,3 @@ use crate::dev_log;
 
 use super::super::Compression::EncodedSize::Fn as EncodedSize;
 use super::super::Validation::IsReservedKey::Fn as IsReservedKey;
-/// Returns the encoded size of one whole scope map, including key bytes.
-pub(crate) fn Fn(Map:&BBTreeMap<String, Value>) -> usize {
-	let mut Total = 0usize;
-
-	let _ = Map.scan::<String, ()>(.., |Key, Value| {
-		if !IsReservedKey(Key) {
-			Total = Total
-				.saturating_add(Key.len())
-				.saturating_add(EncodedSize(Value));
-		}
-
-		std::ops::ControlFlow::Continue(())
-	});
-
-	Total
-}

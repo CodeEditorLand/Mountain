@@ -1,4 +1,13 @@
 
+
+pub mod New;
+
+pub mod CheckConnectionHealth;
+
+
+/// Stateless health checker for connection handles.
+pub(in crate::IPC::TauriIPCServer) struct Struct {}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -38,12 +47,3 @@ use crate::dev_log;
 use crate::IPC::TauriIPCServer::Connection::ConnectionHandle::Struct as ConnectionHandle;
 
 use crate::IPC::TauriIPCServer::Connection::ConnectionHealthChecker::Struct as ConnectionHealthChecker;
-
-
-pub mod New;
-
-pub mod CheckConnectionHealth;
-
-
-/// Stateless health checker for connection handles.
-pub(in crate::IPC::TauriIPCServer) struct Struct {}

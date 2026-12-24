@@ -10,8 +10,6 @@
 //!
 //! - Per-user only; `reg.exe` failures return `Err(String)`.
 
-use super::RunReg;
-
 /// Writes the per-user registry keys for one scheme.
 pub(super) fn Fn(Scheme:&str, Exe:&std::path::Path) -> Result<(), String> {
 	let Root = format!("HKCU\\Software\\Classes\\{}", Scheme);
@@ -47,3 +45,5 @@ pub(super) fn Fn(Scheme:&str, Exe:&std::path::Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use super::RunReg;

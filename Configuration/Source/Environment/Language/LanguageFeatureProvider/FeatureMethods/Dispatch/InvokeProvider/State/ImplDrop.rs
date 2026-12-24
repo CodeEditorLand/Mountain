@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::State::ImplDrop: leaf
 
+impl Drop for CancelOnDrop {
+	/// Sends the cancel signal when the guard is still armed.
+	fn drop(&mut self) {
+		if self.Armed {
+			let _ = self.Sender.send(true);
+		}
+	}
+}
+
 use std::sync::Arc;
 use Common::{
 	Error::Common as Error_Common,
@@ -16,11 +25,3 @@ use crate::{
 };
 
 use super::CancelOnDrop::Struct as CancelOnDrop;
-impl Drop for CancelOnDrop {
-	/// Sends the cancel signal when the guard is still armed.
-	fn drop(&mut self) {
-		if self.Armed {
-			let _ = self.Sender.send(true);
-		}
-	}
-}

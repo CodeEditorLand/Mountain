@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Process::MCP::Registry::Remove: remove an installed server
 //!
 
-use super::Struct;
-
 impl Struct {
 	/// Removes the installed server with `ID` from the map and insertion order.
 	pub(in crate::IPC::WindServiceHandlers::Process::MCP) fn Remove(&mut self, ID:&str) {
@@ -11,3 +9,5 @@ impl Struct {
 		self.Order.retain(|Each| Each != ID);
 	}
 }
+
+use super::Struct;

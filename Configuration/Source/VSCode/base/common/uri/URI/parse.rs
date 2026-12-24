@@ -22,10 +22,6 @@
 //! - A string without `:` becomes `{scheme: "file", path: <URL>}`; it is not
 //!   rejected.
 
-use serde_json::{Value, json};
-
-use crate::VSCode::base::common::uri::URI::toJSON;
-
 /// Splits `URL` into a tagged URI payload.
 pub fn Fn(URL:&str) -> Value {
 	match URL.strip_prefix("file://") {
@@ -90,3 +86,7 @@ pub mod Decode;
 /// Surface id constant.
 #[path = "parse/Surface.rs"]
 pub mod Surface;
+
+use serde_json::{Value, json};
+
+use crate::VSCode::base::common::uri::URI::toJSON;

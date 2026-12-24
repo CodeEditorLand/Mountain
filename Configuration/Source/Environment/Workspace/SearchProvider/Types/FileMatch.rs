@@ -1,5 +1,16 @@
 //! # LibraryMountain::Environment::Workspace::SearchProvider::Types::FileMatch: leaf
 
+/// All matches for one file, keyed by its `file://` URI.
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Struct {
+	/// URI of the matched file.
+	pub(crate) resource:String,
+
+	/// Matches found in the file.
+	pub(crate) matches:Vec<TextMatch>,
+}
+
 use std::{
 	io,
 	path::PathBuf,
@@ -27,13 +38,3 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 
 use super::TextMatch::Struct as TextMatch;
-/// All matches for one file, keyed by its `file://` URI.
-#[derive(Serialize, Clone, Debug)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct Struct {
-	/// URI of the matched file.
-	pub(crate) resource:String,
-
-	/// Matches found in the file.
-	pub(crate) matches:Vec<TextMatch>,
-}

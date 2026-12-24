@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Uri::ExtensionIDOf: extension identifier text
 //!
 
-use serde_json::Value;
-
 /// Reads an extension identifier (`"id"` or `{ "value": "id" }`) as text.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(Value_:&Value) -> String {
 	match Value_ {
@@ -20,3 +18,5 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

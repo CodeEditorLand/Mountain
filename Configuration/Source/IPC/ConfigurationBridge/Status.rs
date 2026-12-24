@@ -1,3 +1,3 @@
-use super::*;
-
 pub mod GetConfigurationStatus;
+
+use super::*;

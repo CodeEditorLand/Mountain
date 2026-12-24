@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardPNG::Decode::Fn: PNG decoder
 //!
 
-use super::{Paeth::Fn as Paeth, Read_Chunks::Fn as Read_Chunks};
-
 /// Decode an 8-bit non-interlaced PNG (grey, RGB or RGBA) into RGBA8 pixels:
 /// `(width, height, rgba)`. Answers `None` for any other shape or a corrupt
 /// stream.
@@ -137,3 +135,5 @@ pub fn Fn(Png:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 
 	Some((Width, Height, Out))
 }
+
+use super::{Paeth::Fn as Paeth, Read_Chunks::Fn as Read_Chunks};

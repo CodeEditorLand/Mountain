@@ -1,18 +1,5 @@
 //! # LibraryMountain::Test::FeatureGates::Renderer::RendererService_Is_Gated_Mounted_And_Generic: RendererService_Is_Gated_Mounted_And_Generic
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	fs,
-	path::{Path, PathBuf},
-};
-use LibraryMountain::Generated_Transport;
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Cfg_Features::Fn as Cfg_Features;
-use crate::Support::Features::Fn as Features;
-use crate::Support::ROUTE_FEATURES::Const as ROUTE_FEATURES;
-use crate::Support::Rust_Files::Fn as Rust_Files;
-use crate::Support::UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST;
-
 #[test]
 fn Fn() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -131,3 +118,16 @@ fn Fn() {
 		"Vine::Server (and the renderer service) must stay RouteCocoon-gated"
 	);
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	fs,
+	path::{Path, PathBuf},
+};
+use LibraryMountain::Generated_Transport;
+use crate::Support::Read_Tree::Fn as Read_Tree;
+use crate::Support::Cfg_Features::Fn as Cfg_Features;
+use crate::Support::Features::Fn as Features;
+use crate::Support::ROUTE_FEATURES::Const as ROUTE_FEATURES;
+use crate::Support::Rust_Files::Fn as Rust_Files;
+use crate::Support::UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST;

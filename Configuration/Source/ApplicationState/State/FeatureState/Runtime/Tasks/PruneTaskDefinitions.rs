@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::PruneTaskDefinitions: PruneTaskDefinitions
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use bbtree::BBTreeMap;
-use serde_json::Value;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct;
-use crate::ApplicationState::State::FeatureState::Runtime::Tasks::MaxRetainedDefinitions::Const as MaxRetainedDefinitions;
-
 impl Struct {
 	/// Evicts the oldest non-active task definitions beyond
 	/// `MaxRetainedDefinitions`.
@@ -45,3 +36,12 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use bbtree::BBTreeMap;
+use serde_json::Value;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::Tasks::MaxRetainedDefinitions::Const as MaxRetainedDefinitions;

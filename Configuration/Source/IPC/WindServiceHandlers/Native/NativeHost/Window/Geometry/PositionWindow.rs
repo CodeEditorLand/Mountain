@@ -15,9 +15,6 @@
 //! - Does not validate that the rect fits any display.
 //! - Zero or negative dimensions leave the size unchanged.
 
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-
 /// Moves the main window to the argument-0 rect and resizes it when both
 /// dimensions are positive.
 ///
@@ -61,3 +58,6 @@ pub fn Fn(
 		"NativeHost:PositionWindow",
 	))
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager};

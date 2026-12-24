@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::EmitInputBox: fn
 
-use std::collections::BTreeMap;
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Window,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-
 /// Emits the live input-box session payload on `sky://input-box/show`.
 pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
@@ -39,3 +26,16 @@ pub(crate) fn Fn(
 		.ApplicationHandle
 		.emit(SkyEvent::Enum::InputBoxShow.AsStr(), Payload);
 }
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};

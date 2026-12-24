@@ -25,17 +25,6 @@
 //! `Memory` and `Processor` are read by `Fn` alone, so they stay here rather
 //! than taking an address of their own.
 
-use std::time::SystemTime;
-
-
-use crate::{
-	IPC::{
-		StatusReporter::Reporter::{Read, Struct},
-		TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats,
-	},
-	dev_log,
-};
-
 
 
 
@@ -123,3 +112,14 @@ pub mod Utilization;
 pub mod Memory;
 
 pub mod Processor;
+
+use std::time::SystemTime;
+
+
+use crate::{
+	IPC::{
+		StatusReporter::Reporter::{Read, Struct},
+		TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats,
+	},
+	dev_log,
+};

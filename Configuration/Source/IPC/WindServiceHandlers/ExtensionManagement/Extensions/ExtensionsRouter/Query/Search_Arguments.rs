@@ -1,36 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Query::Search_Arguments::Fn: Search_Arguments
 //!
 
-use std::sync::Arc;
-
-use Common::ExtensionManagement::Trait as _;
-
-use serde_json::{Value, json};
-
-
-use crate::{
-	ApplicationState::State::FeatureState::ExtensionMetadata,
-	IPC::WindServiceHandlers::{
-		ExtensionManagement::Extension::{
-			ExtensionGetManifest,
-			ExtensionInstall,
-			ExtensionUninstall,
-		},
-		ExtensionManagement::Extensions::{
-			ExtensionsGet::Fn as ExtensionsGet,
-			ExtensionsGetAll::Fn as ExtensionsGetAll,
-			ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
-			ExtensionsIsActive::Fn as ExtensionsIsActive,
-		},
-		Shared::Utilities::{
-	Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	Path::PathExtraction,
-},
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// The search query, paging and optional options of `extensions:search`.
 /// Accepts the workbench substitute's positional `[text, pageSize, offset]`
 /// shape, optional trailing `[sortBy, sortOrder, category, targetPlatform]`
@@ -158,3 +128,33 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 
 	(Query, Size, Offset, SortBy, SortOrder, Category, TargetPlatform)
 }
+
+use std::sync::Arc;
+
+use Common::ExtensionManagement::Trait as _;
+
+use serde_json::{Value, json};
+
+
+use crate::{
+	ApplicationState::State::FeatureState::ExtensionMetadata,
+	IPC::WindServiceHandlers::{
+		ExtensionManagement::Extension::{
+			ExtensionGetManifest,
+			ExtensionInstall,
+			ExtensionUninstall,
+		},
+		ExtensionManagement::Extensions::{
+			ExtensionsGet::Fn as ExtensionsGet,
+			ExtensionsGetAll::Fn as ExtensionsGetAll,
+			ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
+			ExtensionsIsActive::Fn as ExtensionsIsActive,
+		},
+		Shared::Utilities::{
+	Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+	Path::PathExtraction,
+},
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

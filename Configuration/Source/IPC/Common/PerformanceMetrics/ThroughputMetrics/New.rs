@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Create zeroed counters with `StartTime` set to now.
@@ -17,3 +15,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

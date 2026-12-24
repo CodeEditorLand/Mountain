@@ -25,15 +25,6 @@
 //!   _ =` and `Ok` is always returned.
 //!
 //! Because: Sky's `InstallEditorAndOutput.ts` destructures `{ id, name }`.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{
-	CreateOutputChannelRequest,
-	CreateOutputChannelResponse,
-};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits `sky://output/create` and returns the new channel id.
 ///
@@ -61,3 +52,13 @@ pub async fn Fn(
 		channel_id:Request.name.clone(),
 	}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{
+	CreateOutputChannelRequest,
+	CreateOutputChannelResponse,
+};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

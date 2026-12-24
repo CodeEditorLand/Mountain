@@ -1,6 +1,3 @@
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL::Convert::FromJSON::Fn as From_JSON;
-
 
 /// Maps a JSON value to its VQL form the way JS `serialize` would encode it.
 pub fn Fn(JSON:&serde_json::Value) -> Value {
@@ -24,3 +21,6 @@ pub fn Fn(JSON:&serde_json::Value) -> Value {
 		Other => Value::Object(Other.clone()),
 	}
 }
+
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+use crate::IPC::ChannelServer::VQL::Convert::FromJSON::Fn as From_JSON;

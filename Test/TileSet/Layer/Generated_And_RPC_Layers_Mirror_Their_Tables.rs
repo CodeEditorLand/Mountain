@@ -1,20 +1,6 @@
 //! # LibraryMountain::Test::TileSet::Layer::Generated_And_RPC_Layers_Mirror_Their_Tables: Generated_And_RPC_Layers_Mirror_Their_Tables
 
 
-use LibraryMountain::{
-	Generated,
-	Tile,
-	TileSet::{
-		self,
-		First,
-		Layer,
-		Manual,
-		Query::Find,
-		RPC,
-		Trait::Trait as TileSet_Trait,
-	},
-};
-
 #[test]
 fn Fn() {
 	assert_eq!(
@@ -47,3 +33,17 @@ fn Fn() {
 
 	assert!(Find::Fn::<RPC::Struct>("ExtHostRPC/NotAShape").is_none());
 }
+
+use LibraryMountain::{
+	Generated,
+	Tile,
+	TileSet::{
+		self,
+		First,
+		Layer,
+		Manual,
+		Query::Find,
+		RPC,
+		Trait::Trait as TileSet_Trait,
+	},
+};

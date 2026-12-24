@@ -1,7 +1,5 @@
 //! # Model::Expression::Arithmetic: an arithmetic operation the consumer has a lowering for.
 
-use serde::Deserialize;
-
 /// An arithmetic operation the consumer has a lowering for.
 #[derive(Deserialize)]
 pub(crate) enum Enum {
@@ -20,3 +18,5 @@ pub(crate) enum Enum {
 	/// `a - b` over unsigned operands, saturating at zero.
 	SaturatingSubtract,
 }
+
+use serde::Deserialize;

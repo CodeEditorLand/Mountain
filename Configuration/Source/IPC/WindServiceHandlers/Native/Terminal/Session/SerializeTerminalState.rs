@@ -15,12 +15,6 @@
 //! - Uses one timestamp for every entry in the snapshot.
 //! - Never returns `Err`.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Serializes all active terminals into `ISerializedTerminalState` objects.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let NowMs = std::time::SystemTime::now()
@@ -66,3 +60,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 	Ok(Value::Array(Serialized))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

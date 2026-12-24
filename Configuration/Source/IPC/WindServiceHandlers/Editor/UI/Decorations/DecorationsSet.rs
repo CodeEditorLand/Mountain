@@ -14,15 +14,6 @@
 //!   JSON `null`.
 //! - Does not notify the renderer or a provider.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgVal::Fn as ArgVal,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Stores the decoration for the URI in the first argument.
 ///
 /// # Errors
@@ -43,3 +34,12 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:DecorationsSet"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgVal::Fn as ArgVal,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

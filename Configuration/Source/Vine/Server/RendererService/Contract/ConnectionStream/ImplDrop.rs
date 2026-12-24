@@ -9,8 +9,8 @@
 //!
 //! - Runs synchronously on drop; closing is idempotent.
 
-use super::Struct;
-
 impl Drop for Struct {
 	fn drop(&mut self) { self.Service.Close_Connection(self.ChannelID); }
 }
+
+use super::Struct;

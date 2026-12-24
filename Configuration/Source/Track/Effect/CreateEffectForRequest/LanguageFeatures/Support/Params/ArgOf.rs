@@ -9,9 +9,9 @@
 //!
 //! - Returns `null` when `Index` is out of range.
 
-use serde_json::Value;
-
 /// Reads one positional argument with a `null` fallback.
 pub fn Fn(Parameters:&Value, Index:usize) -> Value {
 	Parameters.get(Index).cloned().unwrap_or(Value::Null)
 }
+
+use serde_json::Value;

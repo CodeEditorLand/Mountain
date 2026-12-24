@@ -24,14 +24,6 @@
 //! - `connection_attempts` counts transitions into `Connected`, not failed
 //!   attempts.
 
-use std::time::{Duration, Instant};
-
-
-use serde::{Deserialize, Serialize};
-
-
-use crate::IPC::Common::ConnectionStatus::Struct as ConnectionStatus;
-
 
 pub mod New;
 
@@ -80,3 +72,11 @@ pub struct Struct {
 }
 
 pub mod ConnectionState;
+
+use std::time::{Duration, Instant};
+
+
+use serde::{Deserialize, Serialize};
+
+
+use crate::IPC::Common::ConnectionStatus::Struct as ConnectionStatus;

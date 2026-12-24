@@ -1,7 +1,5 @@
 //! # TrackTest::Reachability::ADecliningDomainNeverShadows: Asserts a declining earlier domain leaves reachability empty.
 
-use crate::TrackTest::Support::Fixture::Fixture::Fn as Fixture;
-
 /// Asserts a declining earlier domain leaves reachability empty.
 #[test]
 fn Fn() {
@@ -13,3 +11,5 @@ fn Fn() {
 		.is_empty()
 	);
 }
+
+use crate::TrackTest::Support::Fixture::Fixture::Fn as Fixture;

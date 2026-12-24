@@ -11,9 +11,6 @@
 //!
 //! - Reports the cache's own statistics; it does not validate or reshape them…
 
-use serde_json::{Value, to_value};
-use tauri::AppHandle;
-
 /// Returns cache hit/miss and memory statistics for monitoring.
 ///
 /// # Errors
@@ -30,3 +27,6 @@ pub async fn MountainGetCacheStats(
 
 	M!(to_value(&stats) |> Context("Failed to serialize cache stats"))
 }
+
+use serde_json::{Value, to_value};
+use tauri::AppHandle;

@@ -15,12 +15,6 @@
 //!   (increment) (mechanism: `ArgString`/`ArgF64`).
 //! - Does not verify that the id belongs to an active progress report.
 
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
-use Common::IPC::SkyEvent;
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgF64::Fn as ArgF64, ArgString::Fn as ArgString };
-
 /// Emits a progress-report event for the id in argument 0.
 ///
 /// # Errors
@@ -48,3 +42,9 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:ProgressReport"))
 }
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter};
+use Common::IPC::SkyEvent;
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgF64::Fn as ArgF64, ArgString::Fn as ArgString };

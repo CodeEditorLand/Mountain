@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Clears listeners, in-flight promises and pending client responses.
@@ -11,3 +9,5 @@ impl Struct {
 		self.Client_Responses.clear();
 	}
 }
+
+use super::*;

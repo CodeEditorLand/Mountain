@@ -23,8 +23,6 @@
 //! - `Resolved` is never cleared; a wrong first match is permanent for the
 //!   process.
 
-use std::sync::{Mutex, OnceLock};
-
 
 
 
@@ -79,3 +77,5 @@ pub mod SplitPascalCaseIntoWords;
 
 #[path = "AppDataPrefix/DetectAppDataPrefix.rs"]
 pub mod DetectAppDataPrefix;
+
+use std::sync::{Mutex, OnceLock};

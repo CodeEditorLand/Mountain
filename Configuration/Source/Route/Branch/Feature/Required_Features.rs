@@ -1,7 +1,5 @@
 //! # LibraryMountain::Route::Branch::Feature::Required_Features: route feature gates
 
-use crate::Route::Record::Struct;
-
 /// Cargo features a build must enable to serve `Route`'s branches.
 ///
 /// Maps the route's runtime decisions onto the `Route*` compilation gates so a
@@ -10,11 +8,6 @@ use crate::Route::Record::Struct;
 /// `Embedded_Branch` → `RouteEmbedded`, `Uses_Channel_Server` → `RouteIPC`,
 /// `Spawns_Cocoon` or `Uses_Grpc_Renderer` → `RouteCocoon`.
 pub fn Fn(Route:&Struct) -> Vec<&'static str> {
-	use crate::Route::Branch::Predicate::{
-		Embedded_Branch, Opens_Window, Server_Branch, Spawns_Cocoon,
-		Uses_Channel_Server, Uses_Grpc_Renderer,
-	};
-
 	let mut Features:Vec<&'static str> = Vec::new();
 
 	if Server_Branch::Fn(Route) {
@@ -37,5 +30,12 @@ pub fn Fn(Route:&Struct) -> Vec<&'static str> {
 		Features.push("RouteCocoon");
 	}
 
+	use crate::Route::Branch::Predicate::{
+		Embedded_Branch, Opens_Window, Server_Branch, Spawns_Cocoon,
+		Uses_Channel_Server, Uses_Grpc_Renderer,
+	};
+
 	Features
 }
+
+use crate::Route::Record::Struct;

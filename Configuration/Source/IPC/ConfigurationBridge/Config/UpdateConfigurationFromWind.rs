@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Update configuration from Wind frontend
@@ -32,3 +30,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

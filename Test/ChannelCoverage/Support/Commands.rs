@@ -1,11 +1,5 @@
 //! # LibraryMountain::Test::ChannelCoverage::Support::Commands: shared test helper
 
-use std::{collections::BTreeSet, path::Path};
-use LibraryMountain::IPC::ChannelServer::Registry;
-use crate::Support::Handler_Sources::Fn as Handler_Sources;
-use crate::Support::Starts_With_Prefixes::Fn as Starts_With_Prefixes;
-use crate::Support::Vocabulary::Fn as Vocabulary;
-
 /// Extracts every `"prefix:method"` literal from `Text`.
 pub fn Fn(Text:&str) -> Vec<String> {
 	let mut Out = Vec::new();
@@ -59,3 +53,9 @@ pub fn Fn(Text:&str) -> Vec<String> {
 
 	Out
 }
+
+use std::{collections::BTreeSet, path::Path};
+use LibraryMountain::IPC::ChannelServer::Registry;
+use crate::Support::Handler_Sources::Fn as Handler_Sources;
+use crate::Support::Starts_With_Prefixes::Fn as Starts_With_Prefixes;
+use crate::Support::Vocabulary::Fn as Vocabulary;

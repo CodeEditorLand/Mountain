@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Every 30 seconds, prune idle sessions through `PublishActiveSessions`
@@ -41,3 +39,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

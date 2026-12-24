@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::WorkspaceDebouncer: leaf
 
+/// Process-wide debouncer for workspace-scope memento writes.
+pub(crate) static Const:OnceLock<Arc<StorageWriteDebouncer>> =
+	OnceLock::new();
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -29,6 +33,3 @@ use super::super::super::super::super::{MountainEnvironment::MountainEnvironment
 use crate::dev_log;
 
 use super::super::StorageWriteDebouncer::Struct as StorageWriteDebouncer;
-/// Process-wide debouncer for workspace-scope memento writes.
-pub(crate) static Const:OnceLock<Arc<StorageWriteDebouncer>> =
-	OnceLock::new();

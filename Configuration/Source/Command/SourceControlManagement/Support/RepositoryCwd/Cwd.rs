@@ -12,10 +12,6 @@
 //! - Never supplies a `RootURI`; a provider's own root is not consulted, so a
 //!   multi-root workspace always runs git in the first folder.
 
-use std::sync::Arc;
-
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-
 /// Returns the working directory for SCM git subprocesses, using the first
 /// workspace folder.
 ///
@@ -26,3 +22,7 @@ use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState
 pub fn Fn(State:&Arc<ApplicationState>) -> Result<String, String> {
 	super::Resolve::Fn(State, None)
 }
+
+use std::sync::Arc;
+
+use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;

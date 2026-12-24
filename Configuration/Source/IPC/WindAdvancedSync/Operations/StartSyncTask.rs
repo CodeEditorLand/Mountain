@@ -27,24 +27,6 @@
 //! and its tests call it.
 
 
-use std::{
-	sync::{Arc, Mutex},
-	time::{Duration, SystemTime},
-};
-
-use serde_json::Value;
-use tauri::Emitter;
-use tokio::time::interval;
-
-use crate::{
-	IPC::WindAdvancedSync::{
-		Document::DocumentSynchronization::Struct as DocumentSynchronization,
-		Document::SyncState::Enum as SyncState,
-		UI::WindAdvancedSync::Struct as WindAdvancedSync,
-	},
-	dev_log,
-};
-
 #[path = "StartSyncTask/SyncOnce.rs"]
 pub mod SyncOnce;
 
@@ -84,21 +66,6 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 #[cfg(test)]
 mod Test {
-	use std::{
-		collections::HashMap,
-		sync::{Arc, Mutex},
-		time::Duration,
-	};
-
-	use serde_json::Value;
-
-	use super::SyncOnce::Fn as SyncOnce;
-	use crate::IPC::WindAdvancedSync::{
-		Document::DocumentSynchronization::Struct as DocumentSynchronization,
-		Document::SyncState::Enum as SyncState,
-		Document::SyncStatus::Struct as SyncStatus,
-		Document::SynchronizedDocument::Struct as SynchronizedDocument,
-	};
 
 	/// A tick that holds the guard across `emit` blocks forever, so the bound
 	/// is what turns the hang into a failure instead of a stuck suite.
@@ -167,4 +134,38 @@ mod Test {
 			1
 		);
 	}
+
+	use std::{
+		collections::HashMap,
+		sync::{Arc, Mutex},
+		time::Duration,
+	};
+
+	use serde_json::Value;
+
+	use super::SyncOnce::Fn as SyncOnce;
+	use crate::IPC::WindAdvancedSync::{
+		Document::DocumentSynchronization::Struct as DocumentSynchronization,
+		Document::SyncState::Enum as SyncState,
+		Document::SyncStatus::Struct as SyncStatus,
+		Document::SynchronizedDocument::Struct as SynchronizedDocument,
+	};
 }
+
+use std::{
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
+
+use serde_json::Value;
+use tauri::Emitter;
+use tokio::time::interval;
+
+use crate::{
+	IPC::WindAdvancedSync::{
+		Document::DocumentSynchronization::Struct as DocumentSynchronization,
+		Document::SyncState::Enum as SyncState,
+		UI::WindAdvancedSync::Struct as WindAdvancedSync,
+	},
+	dev_log,
+};

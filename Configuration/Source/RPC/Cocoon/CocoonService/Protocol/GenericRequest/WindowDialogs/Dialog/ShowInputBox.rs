@@ -23,16 +23,6 @@
 //! - `valueSelection` is not part of `InputBox::Struct` and is not forwarded.
 //! - A missing first parameter leaves every text field `None`.
 
-use serde_json::{Value, json};
-use tonic::Response;
-use Common::UserInterface::{DTO::InputBox, Provider, Provider::Trait as _};
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-use super::ShowOpenDialog::Flag_Of::Fn as Flag_Of;
-use super::ShowOpenDialog::Options_Of::Fn as Options_Of;
-use super::ShowOpenDialog::Text_Of::Fn as Text_Of;
-
 /// Show an input box built from the first parameter and return its text.
 pub async fn Fn(
 	RequestID:u64,
@@ -82,3 +72,13 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tonic::Response;
+use Common::UserInterface::{DTO::InputBox, Provider, Provider::Trait as _};
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+use super::ShowOpenDialog::Flag_Of::Fn as Flag_Of;
+use super::ShowOpenDialog::Options_Of::Fn as Options_Of;
+use super::ShowOpenDialog::Text_Of::Fn as Text_Of;

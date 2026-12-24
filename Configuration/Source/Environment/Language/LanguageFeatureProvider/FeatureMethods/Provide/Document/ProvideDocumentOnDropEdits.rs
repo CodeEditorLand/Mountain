@@ -32,13 +32,6 @@
 //! - File data is only available when the renderer embedded it in
 //!   `fileData.data`; an item without bytes fails the resolver explicitly.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::{Position, ProviderType},
-};
-use serde_json::{Value, json};
-use url::Url;
-
 /// Provides document drop edits for the given position and data transfer
 /// through the matching `DocumentDropEdit` provider.
 ///
@@ -90,3 +83,10 @@ pub(crate) async fn Fn(
 		)
 	}))
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{Position, ProviderType},
+};
+use serde_json::{Value, json};
+use url::Url;

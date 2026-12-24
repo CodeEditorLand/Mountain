@@ -17,10 +17,6 @@
 //! - `<Operation>` is synchronous and runs on the calling task; only the sleep
 //!   yields.
 
-use Common::Error::Common as Error_Common;
-
-use crate::dev_log;
-
 /// Retries `<Operation>` up to `<MaxAttempts>` times with doubling 100 ms
 /// delays.
 ///
@@ -77,3 +73,7 @@ where
 		),
 	})
 }
+
+use Common::Error::Common as Error_Common;
+
+use crate::dev_log;

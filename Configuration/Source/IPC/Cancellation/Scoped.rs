@@ -10,11 +10,6 @@
 //!
 //! - The task-local is visible only inside `Future` and its descendants.
 
-use super::State::{
-	CurrentRequest,
-	Registry,
-};
-
 /// Run the dispatch future with the admitted request published to the
 /// task-local. `None` (an uncorrelated request) runs the future untouched.
 pub async fn Fn<F>(
@@ -32,3 +27,8 @@ where
 		None => Future.await,
 	}
 }
+
+use super::State::{
+	CurrentRequest,
+	Registry,
+};

@@ -15,16 +15,6 @@
 //! External contract: the `#[tauri::command]` function name is the wire method
 //! name.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::AdvancedFeatures::{
-		Features::Struct as Features,
-		MessageCache::Struct as MessageCache,
-	},
-	dev_log,
-};
-
 /// Return the current message cache snapshot from the managed `Features` state.
 #[tauri::command]
 pub async fn mountain_get_cache_stats(
@@ -40,3 +30,13 @@ pub async fn mountain_get_cache_stats(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::AdvancedFeatures::{
+		Features::Struct as Features,
+		MessageCache::Struct as MessageCache,
+	},
+	dev_log,
+};

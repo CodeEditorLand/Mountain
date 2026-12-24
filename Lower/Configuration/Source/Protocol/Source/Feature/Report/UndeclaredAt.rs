@@ -1,12 +1,5 @@
 //! # Protocol::Source::Feature::Report::UndeclaredAt: every test of an undeclared feature.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use super::super::Contract::Source::Const as SOURCE;
-use super::super::Contract::Struct::Struct;
-use super::super::Read::Declared::Fn as Declared;
-use super::super::Read::Located::Struct::Struct as Located;
-
 /// Every test of an undeclared feature, with its location.
 pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 	let Declared = Declared(Root)?;
@@ -36,3 +29,10 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use super::super::Contract::Source::Const as SOURCE;
+use super::super::Contract::Struct::Struct;
+use super::super::Read::Declared::Fn as Declared;
+use super::super::Read::Located::Struct::Struct as Located;

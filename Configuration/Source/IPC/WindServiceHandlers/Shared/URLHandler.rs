@@ -35,13 +35,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::{
-	Create_URI::Fn as Create_URI,
-	Open_URI::Fn as Open_URI,
-	Route::Fn as Route,
-};
 
 	#[test]
 	fn Create_URI_Builds_From_Options() {
@@ -88,4 +81,12 @@ mod Test {
 
 		assert!(Route("urlHandler:unknown", &[]).is_none());
 	}
+
+	use serde_json::json;
+
+	use super::{
+	Create_URI::Fn as Create_URI,
+	Open_URI::Fn as Open_URI,
+	Route::Fn as Route,
+};
 }

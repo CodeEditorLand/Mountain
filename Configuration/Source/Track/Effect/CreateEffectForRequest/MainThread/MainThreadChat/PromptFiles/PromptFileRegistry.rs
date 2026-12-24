@@ -1,10 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadChat::PromptFiles::PromptFileRegistry: prompt-file registry lookup
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
-	Core::Registry::Struct as Registry,
-	Features::ChatState::Struct as ChatState,
-};
-
 /// Returns the `Chat.*` registry that stores one prompt-file type's resources.
 pub(in super::super) fn Fn<'A>(
 	State:&'A ChatState,
@@ -23,3 +18,8 @@ pub(in super::super) fn Fn<'A>(
 		_ => None,
 	}
 }
+
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::{
+	Core::Registry::Struct as Registry,
+	Features::ChatState::Struct as ChatState,
+};

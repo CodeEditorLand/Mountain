@@ -1,10 +1,5 @@
 //! # Lowering::Type::Named: the Rust type one projected type names, resolving the selected type itself.
 
-use proc_macro2::{Ident, Span, TokenStream as Token};
-use quote::quote;
-use super::Rust::Fn as Rust;
-use super::super::Contract::Context::Struct as Context;
-
 /// The Rust type one projected type names, resolving the selected type itself.
 ///
 /// A projection names its own type in parameter and return positions, and that
@@ -30,3 +25,8 @@ pub(crate) fn Fn(Type:&str, Context:&Context<'_>) -> Result<Token, String> {
 		false => Rust(Type),
 	}
 }
+
+use proc_macro2::{Ident, Span, TokenStream as Token};
+use quote::quote;
+use super::Rust::Fn as Rust;
+use super::super::Contract::Context::Struct as Context;

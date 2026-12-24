@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Calculate synchronization status
@@ -9,3 +7,5 @@ impl Struct {
 		crate::IPC::WindAdvancedSync::Operations::CalculateSyncStatus::Fn(documents)
 	}
 }
+
+use super::*;

@@ -1,9 +1,5 @@
 //! # TrackTest::Predicate::Exact::AContradictionAcceptsNothing: Asserts a contradictory conjunction claims no exact name.
 
-use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
-use crate::Track::Predicate::Exact;
-use crate::Track::Predicate::Forms;
-
 /// Asserts a contradictory conjunction claims no exact name.
 #[test]
 fn Fn() {
@@ -17,3 +13,7 @@ fn Fn() {
 		.is_empty()
 	);
 }
+
+use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
+use crate::Track::Predicate::Exact;
+use crate::Track::Predicate::Forms;

@@ -17,8 +17,6 @@
 //! - A successful `osascript` exit is treated as delivery; the paste itself is
 //!   not observed.
 
-use serde_json::{Value, json};
-
 /// Sends the native paste shortcut and reports whether `osascript` succeeded.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
@@ -44,3 +42,5 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		Ok(json!(false))
 	}
 }
+
+use serde_json::{Value, json};

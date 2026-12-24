@@ -9,11 +9,6 @@
 //!
 //! - Stops silently on clone or write failure; no read timeout.
 
-use std::io::{BufRead, BufReader, Write};
-use std::net::TcpStream;
-
-use super::Answer;
-
 /// Serves one client: reads lines until EOF and writes one reply per non-empty
 /// line.
 pub(in super::super) fn Fn(mut Stream:TcpStream) {
@@ -39,3 +34,8 @@ pub(in super::super) fn Fn(mut Stream:TcpStream) {
 		let _ = Stream.flush();
 	}
 }
+
+use std::io::{BufRead, BufReader, Write};
+use std::net::TcpStream;
+
+use super::Answer;

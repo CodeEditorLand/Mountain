@@ -20,12 +20,6 @@
 //! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
 //! - Does not validate `<Channel>` or cap the number of channels.
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO;
-use crate::dev_log;
-
 /// Output channels state containing channels by ID.
 #[derive(Clone)]
 pub struct Struct {
@@ -41,3 +35,9 @@ pub mod Remove;
 pub mod Clear;
 pub mod Count;
 pub mod Contains;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO;
+use crate::dev_log;

@@ -1,9 +1,5 @@
 //! # Model::Expression::RecordField: one named value in a record literal.
 
-use serde::Deserialize;
-
-use super::Expression::Enum as Expression;
-
 /// One named value in a record literal.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
@@ -13,3 +9,7 @@ pub(crate) struct Struct {
 	/// The value.
 	pub(crate) Value:Expression,
 }
+
+use serde::Deserialize;
+
+use super::Expression::Enum as Expression;

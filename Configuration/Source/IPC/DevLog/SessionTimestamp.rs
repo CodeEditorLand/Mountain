@@ -13,8 +13,6 @@
 //! - Frozen on first call; it does not refresh or advance.
 //! - Uses local time, so a timezone change mid-process is not reflected.
 
-use std::sync::OnceLock;
-
 /// Cached local-time `%Y%m%dT%H%M%S` session stamp.
 pub fn Fn() -> String {
 	static Stamp:OnceLock<String> = OnceLock::new();
@@ -25,3 +23,5 @@ pub fn Fn() -> String {
 		})
 		.clone()
 }
+
+use std::sync::OnceLock;

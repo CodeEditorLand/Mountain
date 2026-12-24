@@ -15,11 +15,6 @@
 //! - Does not validate or parse arguments; `ProvideCodeActionsImpl` owns
 //!   validation and URI parsing.
 
-use serde_json::Value;
-use tauri::{AppHandle, Wry, command};
-
-use crate::{Command::LanguageFeature::Providers::CodeActions, dev_log};
-
 #[command]
 /// Tauri command returning code actions for a URI and range or selection.
 ///
@@ -50,3 +45,8 @@ pub async fn MountainProvideCodeActions(
 	)
 	.await
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Wry, command};
+
+use crate::{Command::LanguageFeature::Providers::CodeActions, dev_log};

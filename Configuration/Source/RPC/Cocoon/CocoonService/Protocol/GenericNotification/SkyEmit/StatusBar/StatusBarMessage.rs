@@ -13,11 +13,6 @@
 //! - Does not validate the text or the hide delay.
 //! - Ignores the result of `emit_to`; a failed emit is not reported.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Show a transient status-bar message through `sky://statusbar/set-message`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Text = M!(Params |> Key("text") |> Texted |> Or("") |> Genic);
@@ -36,3 +31,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		json!({ "hideAfter": M!(Params |> Key("hideAfter") |> Numbered), "text": Text }),
 	);
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

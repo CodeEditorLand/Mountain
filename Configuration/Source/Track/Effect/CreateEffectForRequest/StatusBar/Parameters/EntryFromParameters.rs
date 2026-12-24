@@ -13,15 +13,6 @@
 //! - Does not validate `text` or optional fields; missing values become empty
 //!   strings, `false` or `None`.
 
-use Common::StatusBar::DTO::Struct;
-use serde_json::Value;
-
-use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::{
-	Object::ObjBool::Fn as ObjBool,
-	Object::ObjF64::Fn as ObjF64,
-	Object::ObjStr::Fn as ObjStr,
-};
-
 /// Builds the status-bar entry from either the object shape used by
 /// `$statusBar:set` or the positional MainThreadStatusBarShape.$setEntry
 /// arguments.
@@ -129,3 +120,12 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Interface::StatusB
 		AccessibilityInformation:Accessibility,
 	})
 }
+
+use Common::StatusBar::DTO::Struct;
+use serde_json::Value;
+
+use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::{
+	Object::ObjBool::Fn as ObjBool,
+	Object::ObjF64::Fn as ObjF64,
+	Object::ObjStr::Fn as ObjStr,
+};

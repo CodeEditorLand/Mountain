@@ -34,28 +34,6 @@
 //!   (`Locked`).
 
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-	path::PathBuf,
-	time::SystemTime,
-};
-
-use Common::{
-	Environment::Requires::Trait as _,
-	FileSystem::{Reader::Trait as _, Writer::Trait as _},
-};
-
-use crate::{
-	IPC::WindAdvancedSync::{
-		Document::ChangeType::Enum as ChangeType,
-		Document::DocumentChange::Struct as DocumentChange,
-		Document::SyncState::Enum as SyncState,
-		UI::WindAdvancedSync::Struct as WindAdvancedSync,
-	},
-	dev_log,
-};
-
 #[path = "ApplyDocumentChange/ContentHash.rs"]
 pub mod ContentHash;
 
@@ -230,3 +208,25 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+	path::PathBuf,
+	time::SystemTime,
+};
+
+use Common::{
+	Environment::Requires::Trait as _,
+	FileSystem::{Reader::Trait as _, Writer::Trait as _},
+};
+
+use crate::{
+	IPC::WindAdvancedSync::{
+		Document::ChangeType::Enum as ChangeType,
+		Document::DocumentChange::Struct as DocumentChange,
+		Document::SyncState::Enum as SyncState,
+		UI::WindAdvancedSync::Struct as WindAdvancedSync,
+	},
+	dev_log,
+};

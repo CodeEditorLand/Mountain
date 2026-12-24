@@ -11,8 +11,6 @@
 //!
 //! - Fixed origin and header list.
 
-use tauri::http::response::{Builder, Response};
-
 /// Build a CORS preflight response
 pub(crate) fn Fn() -> Response<Vec<u8>> {
 	Builder::new()
@@ -36,3 +34,5 @@ pub(crate) fn Fn() -> Response<Vec<u8>> {
 			Fallback
 		})
 }
+
+use tauri::http::response::{Builder, Response};

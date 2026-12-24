@@ -1,9 +1,5 @@
 //! # Protocol::Wire::Dispatch::Read::ChannelNames: add the names one arm pattern declares.
 
-use std::collections::BTreeMap;
-use bbtree::unsync::BBTreeSet;
-use super::ConstantNames::Fn as ConstantNames;
-
 /// Add the `namespace:name` string literals and vocabulary-constant wires one
 /// arm pattern names.
 pub(crate) fn Fn(
@@ -25,3 +21,7 @@ pub(crate) fn Fn(
 
 	ConstantNames(Pattern, Names, Vocabulary);
 }
+
+use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeSet;
+use super::ConstantNames::Fn as ConstantNames;

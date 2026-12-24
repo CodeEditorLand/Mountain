@@ -5,8 +5,6 @@
 //! - `MUST` prove `CertDERToPEM` wraps DER in a CERTIFICATE PEM block and
 //!   `PEMToDER` recovers the original bytes.
 
-use super::super::Struct as CertificateManager;
-
 /// Proves PEM encoding and decoding round-trip certificate and private-key
 /// bytes.
 #[test]
@@ -29,3 +27,5 @@ fn Fn() {
 		test_data
 	);
 }
+
+use super::super::Struct as CertificateManager;

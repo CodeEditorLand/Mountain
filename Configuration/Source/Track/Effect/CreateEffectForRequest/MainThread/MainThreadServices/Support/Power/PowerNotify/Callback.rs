@@ -1,11 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::Power::PowerNotify::Callback: suspend/resume callback
 
-use std::ffi::c_void;
-use std::sync::atomic::Ordering;
-
-use super::PendingResume::Static as PendingResume;
-use super::PendingSuspend::Static as PendingSuspend;
-
 #[cfg(target_os = "windows")]
 pub(super) unsafe extern "system" fn Fn(
 	_Context:*mut c_void,
@@ -29,3 +23,9 @@ pub(super) unsafe extern "system" fn Fn(
 
 	0
 }
+
+use std::ffi::c_void;
+use std::sync::atomic::Ordering;
+
+use super::PendingResume::Static as PendingResume;
+use super::PendingSuspend::Static as PendingSuspend;

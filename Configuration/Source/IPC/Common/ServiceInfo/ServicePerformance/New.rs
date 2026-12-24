@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Build a zeroed performance snapshot.
@@ -15,3 +13,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

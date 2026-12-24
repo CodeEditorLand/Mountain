@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::DebugProvider::StartDebugging::StripJsonc: fn
 
-use std::sync::Arc;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
-};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Strips JSONC `//`/`/* */` comments and trailing commas so `serde_json` can
 /// parse `.vscode/launch.json`.
 pub(crate) fn Fn(Text:&str) -> String {
@@ -148,3 +136,15 @@ pub(crate) fn Fn(Text:&str) -> String {
 
 	Clean
 }
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

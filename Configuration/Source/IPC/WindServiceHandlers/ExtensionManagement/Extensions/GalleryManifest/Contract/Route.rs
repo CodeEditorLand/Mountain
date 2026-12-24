@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Contract::Route::Fn: Route
 //!
 
-use serde_json::{Value, json};
-
-use crate::ExtensionManagement::Gallery;
-
 /// Dispatches one `extensionGallery:*` / `extensionsGallery:*` command, or
 /// `None` when unknown.
 pub(crate) async fn Fn(
@@ -61,3 +57,7 @@ pub(crate) async fn Fn(
 		_ => None,
 	}
 }
+
+use serde_json::{Value, json};
+
+use crate::ExtensionManagement::Gallery;

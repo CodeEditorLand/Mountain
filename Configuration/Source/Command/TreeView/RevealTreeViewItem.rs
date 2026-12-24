@@ -20,19 +20,6 @@
 //! - Whether an unknown `ViewID` or `ItemHandle` is tolerated is the provider's
 //!   decision.
 
-use std::sync::Arc;
-
-use Common::{TreeView, TreeView::Provider::Trait as _};
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, State, Wry, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 #[command]
 /// Reveals one tree item, forwarding the reveal options to the provider.
 ///
@@ -85,3 +72,16 @@ pub async fn RevealTreeViewItem(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use Common::{TreeView, TreeView::Provider::Trait as _};
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, State, Wry, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Environment::MountainEnvironment::MountainEnvironment,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

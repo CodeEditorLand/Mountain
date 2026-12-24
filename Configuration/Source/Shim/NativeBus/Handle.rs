@@ -10,17 +10,6 @@
 //! - Refuses an unknown method with `Err` (mechanism: `match` fallthrough);
 //!   refuses missing parameters and handler failures with `Err(String)`.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
-use super::{
-	Dialog,
-	File,
-	Search,
-	StatusBar,
-	Terminal,
-};
-
 /// Route a swallowed IPC method to a direct native handler.
 ///
 /// Returns the JSON response to send back to Wind/Sky.
@@ -111,3 +100,14 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+use super::{
+	Dialog,
+	File,
+	Search,
+	StatusBar,
+	Terminal,
+};

@@ -9,13 +9,6 @@
 //!
 //! - Method-name limit comes from `ServiceConfig::MaxMethodNameLength::Const`.
 
-use tonic::Status;
-use Vine::Generated::GenericRequest;
-
-use super::super::Struct;
-
-use super::super::super::ServiceConfig;
-
 impl Struct {
 
 	/// Validates a generic request before processing.
@@ -47,3 +40,10 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use tonic::Status;
+use Vine::Generated::GenericRequest;
+
+use super::super::Struct;
+
+use super::super::super::ServiceConfig;

@@ -1,4 +1,23 @@
 
+
+pub mod New;
+
+pub mod CompressMessages;
+
+pub mod DecompressMessages;
+
+pub mod ShouldBatch;
+
+
+/// Gzip compressor for batches of IPC messages.
+pub struct Struct {
+	/// Gzip compression level passed to `Compression::new`.
+	CompressionLevel:u32,
+
+	/// Message count at or above which `ShouldBatch` reports true.
+	BatchSize:usize,
+}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -44,22 +63,3 @@ use crate::IPC::TauriIPCServer::Compression::UncompressedBytes::Static as UNCOMP
 use crate::IPC::TauriIPCServer::Compression::CompressionRatio::Fn as CompressionRatio;
 
 use crate::IPC::TauriIPCServer::Compression::MessageCompressor::Struct as MessageCompressor;
-
-
-pub mod New;
-
-pub mod CompressMessages;
-
-pub mod DecompressMessages;
-
-pub mod ShouldBatch;
-
-
-/// Gzip compressor for batches of IPC messages.
-pub struct Struct {
-	/// Gzip compression level passed to `Compression::new`.
-	CompressionLevel:u32,
-
-	/// Message count at or above which `ShouldBatch` reports true.
-	BatchSize:usize,
-}

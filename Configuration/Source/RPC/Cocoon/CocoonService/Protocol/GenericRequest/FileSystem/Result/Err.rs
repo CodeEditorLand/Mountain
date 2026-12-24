@@ -12,9 +12,6 @@
 //! - `data` is always empty; no structured error payload is carried.
 //! - Crate-internal builder; callers share the wire shape by calling it.
 
-use tonic::Response;
-use Vine::Generated::{GenericResponse, RpcError};
-
 /// Build an error `GenericResponse` with the caller's code and message.
 pub(crate) fn Fn(
 	RequestID:u64,
@@ -29,3 +26,6 @@ pub(crate) fn Fn(
 		result:Vec::new(),
 	})
 }
+
+use tonic::Response;
+use Vine::Generated::{GenericResponse, RpcError};

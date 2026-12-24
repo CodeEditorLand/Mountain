@@ -1,7 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Workspace::Uri::UrlFromValue: URI value parser
 
-use serde_json::Value;
-
 /// Reads a URI-shaped value (bare string or `UriComponents` object) into a
 /// parseable URL.
 pub(in super::super) fn Fn(Value:&Value) -> Option<url::Url> {
@@ -33,3 +31,5 @@ pub(in super::super) fn Fn(Value:&Value) -> Option<url::Url> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

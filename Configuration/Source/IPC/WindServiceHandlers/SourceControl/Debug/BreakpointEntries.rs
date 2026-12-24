@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries::Fn: BreakpointEntries
 //!
 
-use serde_json::Value;
-
 /// Parses a VS Code breakpoint list into Mountain's `BreakpointEntry`
 /// records.
 pub(crate) fn Fn(
@@ -55,3 +53,5 @@ pub(crate) fn Fn(
 		})
 		.collect()
 }
+
+use serde_json::Value;

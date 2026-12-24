@@ -1,14 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::Power::PublishPowerSnapshot: power snapshot publisher
 
-use serde_json::{Value, json};
-
-use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::NowMillis::Fn as NowMillis;
-
-use super::PowerSnapshot::Struct as PowerSnapshot;
-use super::Probes::CurrentThermalState::Fn as CurrentThermalState;
-use super::Probes::IsOnBatteryPower::Fn as IsOnBatteryPower;
-use super::Probes::IsScreenLocked::Fn as IsScreenLocked;
-
 /// Probes the current power state and emits a notification for each changed
 /// field. The first call only seeds the snapshot (no event for the initial
 /// state, matching `Event` semantics). The snapshot lives in
@@ -93,3 +84,12 @@ pub(crate) async fn Fn(
 		}
 	}
 }
+
+use serde_json::{Value, json};
+
+use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::NowMillis::Fn as NowMillis;
+
+use super::PowerSnapshot::Struct as PowerSnapshot;
+use super::Probes::CurrentThermalState::Fn as CurrentThermalState;
+use super::Probes::IsOnBatteryPower::Fn as IsOnBatteryPower;
+use super::Probes::IsScreenLocked::Fn as IsScreenLocked;

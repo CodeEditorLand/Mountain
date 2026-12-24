@@ -1,11 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Execution::ProjectExecution: execution output projector
 
-use serde_json::{Value, json};
-
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::NotebookState::Struct as NotebookState;
-
-use super::super::super::super::Utilities::KeyText::Fn as KeyText;
-
 /// Projects one execution's accumulated outputs (`IncludeOutputs`) and/or
 /// execution state (`IncludeExecutionState`) into the stored notebook
 /// document. A missing document is created as a minimal synthetic document so
@@ -247,3 +241,9 @@ pub(in super::super) fn Fn(
 
 	RawEvents
 }
+
+use serde_json::{Value, json};
+
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::NotebookState::Struct as NotebookState;
+
+use super::super::super::super::Utilities::KeyText::Fn as KeyText;

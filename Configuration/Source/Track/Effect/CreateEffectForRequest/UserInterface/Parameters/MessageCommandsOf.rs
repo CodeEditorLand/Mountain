@@ -9,8 +9,6 @@
 //!
 //! - Returns an empty list when the actions field is absent or not an array.
 
-use serde_json::Value;
-
 /// Reads the optional actions list from a message payload: the named Relay
 /// `commands` array or the positional index 3.
 pub(crate) fn Fn(Parameters:&Value) -> Vec<Value> {
@@ -33,3 +31,5 @@ pub(crate) fn Fn(Parameters:&Value) -> Vec<Value> {
 		},
 	}
 }
+
+use serde_json::Value;

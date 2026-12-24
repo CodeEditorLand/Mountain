@@ -11,12 +11,6 @@
 //! - Keyring creation, password-read and UTF-8 failures propagate as
 //!   `anyhow::Error`.
 
-use anyhow::Result;
-use keyring_core::{Entry, Error as KeyringError};
-
-use super::super::Struct;
-use crate::dev_log;
-
 impl Struct {
 	/// Load CA certificate and key from keyring
 	///
@@ -57,3 +51,9 @@ impl Struct {
 		)))
 	}
 }
+
+use anyhow::Result;
+use keyring_core::{Entry, Error as KeyringError};
+
+use super::super::Struct;
+use crate::dev_log;

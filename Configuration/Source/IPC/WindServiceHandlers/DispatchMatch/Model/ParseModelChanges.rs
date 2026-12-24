@@ -1,6 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::ParseModelChanges: parse one Sky changes array
 //!
-use serde_json::{Value, json};
 
 /// Parses one `changes` array from a Sky model-change payload into the 1-based
 /// wire change shape, or `None` when any entry is malformed.
@@ -56,3 +55,5 @@ pub(super) fn Fn(Raw:&Value) -> Option<Vec<Value>> {
 
 	Some(Changes)
 }
+
+use serde_json::{Value, json};

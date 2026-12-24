@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::EnsureFilter: leaf
 
+/// Ensures a handle has an entry in the filter map (default: honor every kind).
+pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) {
+	if let Ok(mut Guard) = State.Filters.lock() {
+		if !Guard.contains_key(Handle) {
+			let _ = Guard.insert(Handle.to_string(), WatchFilter::default());
+		}
+	}
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -23,11 +32,3 @@ use crate::dev_log;
 
 use super::WatchFilter::Struct as WatchFilter;
 use super::super::Watchers::WatcherState::Struct as WatcherState;
-/// Ensures a handle has an entry in the filter map (default: honor every kind).
-pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) {
-	if let Ok(mut Guard) = State.Filters.lock() {
-		if !Guard.contains_key(Handle) {
-			let _ = Guard.insert(Handle.to_string(), WatchFilter::default());
-		}
-	}
-}

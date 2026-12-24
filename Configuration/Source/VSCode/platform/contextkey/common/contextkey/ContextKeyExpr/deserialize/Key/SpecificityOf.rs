@@ -1,7 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Key::SpecificityOf: clause specificity score
 
-use crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Contract::WhenExpression::Enum as WhenExpression;
-
 /// Count the leaf terms of a clause - the precedence score used to break
 /// conflicts between bindings of equal source weight (a binding guarded
 /// by `editorTextFocus && !inQuickOpen` beats one guarded by
@@ -19,3 +17,5 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> u32 {
 		_ => 1,
 	}
 }
+
+use crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Contract::WhenExpression::Enum as WhenExpression;

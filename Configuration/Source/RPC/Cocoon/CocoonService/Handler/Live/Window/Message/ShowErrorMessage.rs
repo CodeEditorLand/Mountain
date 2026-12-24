@@ -28,11 +28,6 @@
 //! - `ShowMessageRequest` carries only `Message` and `Items`, so the ext-host
 //!   `detail`/`modal`/`title` options cannot be forwarded on this typed gRPC
 //!   path (the generic `showMessage` request path forwards them).
-use tonic::{Response, Status};
-use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
-use Vine::Generated::{ShowMessageRequest, ShowMessageResponse};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Shows an error-severity message with optional items and reports
 /// `success: true`.
@@ -60,3 +55,9 @@ pub async fn Fn(
 
 	Ok(Response::new(ShowMessageResponse { success:true }))
 }
+
+use tonic::{Response, Status};
+use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
+use Vine::Generated::{ShowMessageRequest, ShowMessageResponse};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

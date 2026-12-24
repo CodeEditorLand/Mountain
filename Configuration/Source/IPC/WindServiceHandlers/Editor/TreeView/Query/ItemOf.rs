@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Query::ItemOf: tree child lookup helper
 //!
 
-use serde_json::{Value, json};
-
 /// Normalises one tree item to the wire shape the Sky renderer consumes while
 /// keeping every extra field the ext-host provider returned.
 pub(super) fn Fn(Item:&Value) -> Value {
@@ -43,3 +41,5 @@ pub(super) fn Fn(Item:&Value) -> Value {
 
 	Value::Object(Object)
 }
+
+use serde_json::{Value, json};

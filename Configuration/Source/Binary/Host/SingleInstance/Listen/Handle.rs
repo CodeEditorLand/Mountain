@@ -12,12 +12,6 @@
 //!
 //! - Sequential handling; read/write errors silently drop the connection.
 
-use std::io::{BufRead, BufReader, Write};
-use std::net::TcpStream;
-use std::time::Duration;
-
-use crate::dev_log;
-
 /// Handles one forwarded connection.
 pub(super) fn Fn(mut Stream:TcpStream, TokenValue:&str) {
 	let _ = Stream.set_read_timeout(Some(Duration::from_millis(2_000)));
@@ -93,3 +87,9 @@ pub(super) fn Fn(mut Stream:TcpStream, TokenValue:&str) {
 		Count
 	);
 }
+
+use std::io::{BufRead, BufReader, Write};
+use std::net::TcpStream;
+use std::time::Duration;
+
+use crate::dev_log;

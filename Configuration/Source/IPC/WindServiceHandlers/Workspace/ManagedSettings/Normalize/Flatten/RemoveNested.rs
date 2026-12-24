@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize::Flatten::RemoveNested: remove dotted key
 //!
 
-use serde_json::Value;
-
 /// Remove a (possibly nested) dot-separated key from an object in place.
 pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn(Object:&mut Value, Dotted:&str) {
 	let Some(Dot) = Dotted.find('.') else {
@@ -29,3 +27,5 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 		Fn(Child, Tail);
 	}
 }
+
+use serde_json::Value;

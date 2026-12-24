@@ -1,25 +1,5 @@
 //! # LibraryMountain::Environment::Language::KeybindingProvider::State::KeybindingRule: leaf
 
-use std::sync::Arc;
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::ReadFile::Fn as ReadFile,
-	Keybinding,
-	Keybinding::Trait as _,
-};
-use async_trait::async_trait;
-use bbtree::unsync::BBTreeMap;
-use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingEntry::Struct as KeybindingEntry,
-	ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
-	dev_log,
-};
 /// One keybinding rule as stored in the resolved map.
 #[derive(serde::Deserialize, serde::Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -43,3 +23,24 @@ pub(crate) struct Struct {
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub(crate) source:Option<String>,
 }
+
+use std::sync::Arc;
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::ReadFile::Fn as ReadFile,
+	Keybinding,
+	Keybinding::Trait as _,
+};
+use async_trait::async_trait;
+use bbtree::unsync::BBTreeMap;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingEntry::Struct as KeybindingEntry,
+	ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
+	dev_log,
+};

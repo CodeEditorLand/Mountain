@@ -23,19 +23,6 @@
 //!   none is available.
 //! - Does not check for duplicate URIs.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-		State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn as UpdateWorkSpaceFoldersAndNotify,
-	},
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Appends a workspace folder built from arguments 0 and 1 and notifies.
 ///
 /// # Errors
@@ -48,8 +35,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use url::Url;
-
 	let URIStr = Arguments
 		.first()
 		.and_then(|V| V.as_str())
@@ -80,5 +65,20 @@ pub async fn Fn(
 		Err(_) => {},
 	}
 
+	use url::Url;
+
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:WorkSpacesAddFolder"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	ApplicationState::{
+		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn as UpdateWorkSpaceFoldersAndNotify,
+	},
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

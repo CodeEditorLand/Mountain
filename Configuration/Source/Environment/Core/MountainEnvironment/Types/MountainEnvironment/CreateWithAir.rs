@@ -1,5 +1,29 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::CreateWithAir: leaf
 
+impl MountainEnvironment {
+/// Creates a new `MountainEnvironment` with an optional Air gRPC client.
+	///
+	/// Use this constructor when the Air service is available at startup.
+	/// The `AirClient` enables cloud-backed operations such as remote secret
+	/// storage and over-the-air updates.
+	#[cfg(feature = "AirIntegration")]
+	pub fn CreateWithAir(
+		ApplicationHandle:AppHandle<Wry>,
+
+		ApplicationState:Arc<ApplicationState>,
+
+		AirClient:Option<AirServiceClient<tonic::transport::Channel>>,
+	) -> Self {
+		dev_log!(
+			"lifecycle",
+			"[MountainEnvironment] New instance created with Air client: {}",
+			AirClient.is_some()
+		);
+
+		Self { AirClient, ApplicationHandle, ApplicationState }
+	}
+}
+
 use std::sync::Arc;
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
@@ -78,27 +102,3 @@ use crate::{
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
 use super::Struct as MountainEnvironment;
-
-impl MountainEnvironment {
-/// Creates a new `MountainEnvironment` with an optional Air gRPC client.
-	///
-	/// Use this constructor when the Air service is available at startup.
-	/// The `AirClient` enables cloud-backed operations such as remote secret
-	/// storage and over-the-air updates.
-	#[cfg(feature = "AirIntegration")]
-	pub fn CreateWithAir(
-		ApplicationHandle:AppHandle<Wry>,
-
-		ApplicationState:Arc<ApplicationState>,
-
-		AirClient:Option<AirServiceClient<tonic::transport::Channel>>,
-	) -> Self {
-		dev_log!(
-			"lifecycle",
-			"[MountainEnvironment] New instance created with Air client: {}",
-			AirClient.is_some()
-		);
-
-		Self { AirClient, ApplicationHandle, ApplicationState }
-	}
-}

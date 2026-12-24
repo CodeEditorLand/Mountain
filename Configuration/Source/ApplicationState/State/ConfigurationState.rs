@@ -35,13 +35,6 @@
 //! Implementation detail: `ReplaceMemento` is a private helper used only by the
 //! `Struct` memento methods in this module.
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO;
-use crate::dev_log;
-
 /// Configuration and storage state.
 #[derive(Clone)]
 pub struct Struct {
@@ -86,3 +79,10 @@ pub mod SetWorkSpaceMementoValue;
 pub mod ClearWorkSpaceMementoValue;
 pub mod ClearGlobalMemento;
 pub mod ClearWorkSpaceMemento;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO;
+use crate::dev_log;

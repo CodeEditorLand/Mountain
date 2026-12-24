@@ -9,11 +9,6 @@
 //!
 //! - Refuses a poisoned registry lock; ignores any payload.
 
-use serde_json::{Value, json};
-
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Registry;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::SweepExpired;
-
 /// `grove:getAllServices`: every stored registration.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn() -> Result<Value, String> {
 	let Ok(mut Services) = Registry::Fn().lock() else {
@@ -27,3 +22,8 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn() -> R
 
 	Ok(json!(List))
 }
+
+use serde_json::{Value, json};
+
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Registry;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::SweepExpired;

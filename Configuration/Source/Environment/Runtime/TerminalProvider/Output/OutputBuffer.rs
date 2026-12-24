@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::OutputBuffer: leaf
 
+/// Process-wide replay buffers keyed by terminal id.
+pub(crate) static Const:OnceLock<BBTreeMap<u64, Vec<u8>>> = OnceLock::new();
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -33,5 +36,3 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-/// Process-wide replay buffers keyed by terminal id.
-pub(crate) static Const:OnceLock<BBTreeMap<u64, Vec<u8>>> = OnceLock::new();

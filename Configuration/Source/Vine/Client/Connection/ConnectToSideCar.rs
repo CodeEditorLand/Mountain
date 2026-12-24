@@ -13,8 +13,6 @@
 //! - Does not implement endpoint parsing, single-flight serialization, retry
 //!   budgets or metadata updates; the canonical Vine crate owns them.
 
-use Vine::Error::VineError::Enum as VineError;
-
 /// Establishes a gRPC connection to the named sidecar by delegating to the
 /// canonical Vine client.
 ///
@@ -29,3 +27,5 @@ pub async fn Fn(
 	Vine::Client::Connection::ConnectToSideCar::Fn(SideCarIdentifier, Address)
 		.await
 }
+
+use Vine::Error::VineError::Enum as VineError;

@@ -1,23 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadChat::PromptFiles::PullPromptFileResources: prompt-file provider pull
 
-use std::sync::Arc;
-
-use Common::IPC::DTO::Target as IPCTarget;
-use serde_json::{Value, json};
-
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-use crate::Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon;
-use crate::dev_log;
-
-use super::NormalizePromptResource::Fn as NormalizePromptResource;
-use super::PromptFileRegistry::Fn as PromptFileRegistry;
-use super::super::Resources::ResourceKey::Fn as ResourceKey;
-use super::super::super::super::Utilities::{
-	HandleValue::Fn as HandleValue,
-	NowMillis::Fn as NowMillis,
-};
-
 /// Pulls one prompt-file provider's resources through Cocoon
 /// `ExtHostChatProvider$providePromptFiles` (the ext host's
 /// `ExtHostChatAgents2.$providePromptFiles(handle, type, context, token)`) and
@@ -125,3 +107,21 @@ pub(in super::super) async fn Fn(
 
 	true
 }
+
+use std::sync::Arc;
+
+use Common::IPC::DTO::Target as IPCTarget;
+use serde_json::{Value, json};
+
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon;
+use crate::dev_log;
+
+use super::NormalizePromptResource::Fn as NormalizePromptResource;
+use super::PromptFileRegistry::Fn as PromptFileRegistry;
+use super::super::Resources::ResourceKey::Fn as ResourceKey;
+use super::super::super::super::Utilities::{
+	HandleValue::Fn as HandleValue,
+	NowMillis::Fn as NowMillis,
+};

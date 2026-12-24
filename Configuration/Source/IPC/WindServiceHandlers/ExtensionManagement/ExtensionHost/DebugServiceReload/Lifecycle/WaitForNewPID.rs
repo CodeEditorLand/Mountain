@@ -1,13 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugServiceReload::Lifecycle::WaitForNewPID: wait for a new Cocoon PID
 //!
 
-use std::time::Duration;
-
-use crate::ProcessManagement::CocoonManagement::{
-	Lifecycle::PollCocoonExit::Fn as PollCocoonExit,
-	State::GetCocoonPID::Fn as GetCocoonPID,
-};
-
 /// Waits for `GetCocoonPID` to report a PID different from `OldPID`.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugService::DebugServiceReload) async fn Fn(OldPID:u32, BudgetMilliseconds:u64) -> Option<u32> {
 	let Deadline =
@@ -32,3 +25,10 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::Debu
 		.await;
 	}
 }
+
+use std::time::Duration;
+
+use crate::ProcessManagement::CocoonManagement::{
+	Lifecycle::PollCocoonExit::Fn as PollCocoonExit,
+	State::GetCocoonPID::Fn as GetCocoonPID,
+};

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Takes the answer to a server-initiated request, once it arrived.
@@ -11,3 +9,5 @@ impl Struct {
 		self.Client_Responses.remove(&ID)
 	}
 }
+
+use super::*;

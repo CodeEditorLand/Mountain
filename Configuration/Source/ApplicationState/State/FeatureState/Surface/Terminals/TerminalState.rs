@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState: TerminalState
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Surface::Terminals::Terminals::Struct as Terminals;
-
 /// Active terminals state containing terminals by ID with next identifier
 /// counter.
 #[derive(Clone)]
@@ -30,3 +22,11 @@ pub mod Remove;
 pub mod Clear;
 pub mod Count;
 pub mod Contains;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Surface::Terminals::Terminals::Struct as Terminals;

@@ -29,12 +29,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use super::{
-	Memory::Fn as Memory,
-	Route::Fn as Route,
-};
 
 	#[test]
 	fn Diagnostics_Reports_System_And_Performance_Info() {
@@ -65,4 +59,11 @@ mod Test {
 
 		assert!(Route("diagnostics:unknown", &[]).is_none());
 	}
+
+	use serde_json::json;
+
+	use super::{
+	Memory::Fn as Memory,
+	Route::Fn as Route,
+};
 }

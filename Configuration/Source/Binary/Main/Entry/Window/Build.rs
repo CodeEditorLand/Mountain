@@ -17,20 +17,6 @@
 //!
 //! - Does not run the setup hook body (`Setup`) or the event loop (`Run`).
 
-use tauri::App;
-
-use crate::{
-	Binary::{
-		Build::Builder::{
-			LocalhostPlugin::LocalhostPlugin::Fn as LocalhostPluginFn,
-			LoggingPlugin::LoggingPlugin::Fn as LoggingPluginFn,
-			TauriBuild::TauriBuild,
-		},
-		Initialize::LogLevel::Resolve::Fn as ResolveLogLevel,
-	},
-	dev_log,
-};
-
 
 /// Builds the Tauri application from the prepared boot state.
 pub fn Fn(Prepared:super::super::State::Prepared::Struct) -> Option<tauri::App> {
@@ -471,3 +457,17 @@ pub fn Fn(Prepared:super::super::State::Prepared::Struct) -> Option<tauri::App> 
 		return None;
 	})))
 }
+
+use tauri::App;
+
+use crate::{
+	Binary::{
+		Build::Builder::{
+			LocalhostPlugin::LocalhostPlugin::Fn as LocalhostPluginFn,
+			LoggingPlugin::LoggingPlugin::Fn as LoggingPluginFn,
+			TauriBuild::TauriBuild,
+		},
+		Initialize::LogLevel::Resolve::Fn as ResolveLogLevel,
+	},
+	dev_log,
+};

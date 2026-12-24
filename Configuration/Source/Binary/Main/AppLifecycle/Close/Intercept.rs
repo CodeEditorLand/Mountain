@@ -12,9 +12,6 @@
 //!
 //! - Does not build the window or handle the webview's close reply.
 
-use crate::dev_log;
-use super::super::super::Support::Gate;
-
 /// Installs the CloseRequested intercept and Destroyed lock cleanup on the
 /// main window when it exists.
 pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
@@ -41,10 +38,6 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 	// closed window still held (otherwise a closed window could block another
 	// window's extension activation forever).
 	if let Some(MainWindow) = MainWindow {
-		use tauri::{Emitter, Manager};
-
-use crate::ApplicationState::State::ApplicationState::SharedApplicationState::Type as SharedApplicationState;
-
 		// Seed the workspace window state from the live window before the
 		// handler is installed: the initial `Focused` event can arrive before
 		// Cocoon connects, and the ext host reads this state through
@@ -162,5 +155,12 @@ use crate::ApplicationState::State::ApplicationState::SharedApplicationState::Ty
 				_ => {},
 			}
 		});
+
+		use tauri::{Emitter, Manager};
+
+use crate::ApplicationState::State::ApplicationState::SharedApplicationState::Type as SharedApplicationState;
 	}
 }
+
+use crate::dev_log;
+use super::super::super::Support::Gate;

@@ -18,13 +18,6 @@
 //! - Does not verify that the token belonged to a live watcher; the environment
 //!   owns that check.
 
-use std::sync::Arc;
-
-use Common::FileSystem::{Watcher, Watcher::Trait as _};
-use serde_json::Value;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Unregisters a filesystem watcher by token.
 ///
 /// # Errors
@@ -82,3 +75,10 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("FileSystem:FileUnwatch"))
 }
+
+use std::sync::Arc;
+
+use Common::FileSystem::{Watcher, Watcher::Trait as _};
+use serde_json::Value;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

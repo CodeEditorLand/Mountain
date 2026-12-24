@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Return clones of every collaboration session in key order.
@@ -10,3 +8,5 @@ impl Struct {
 			.collect()
 	}
 }
+
+use super::*;

@@ -1,7 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Contract::WhenExpression: parsed form of a when clause
 
-use super::CompareOperator::Enum as CompareOperator;
-
 /// Parsed form of a when clause.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Enum {
@@ -38,3 +36,5 @@ pub(crate) enum Enum {
 	/// `key in otherKey` / `key not in otherKey`.
 	In(String, String, bool),
 }
+
+use super::CompareOperator::Enum as CompareOperator;

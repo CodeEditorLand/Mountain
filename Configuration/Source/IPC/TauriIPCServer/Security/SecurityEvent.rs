@@ -1,4 +1,20 @@
 
+
+
+/// Security event for auditing
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	pub event_type:SecurityEventType,
+
+	pub user_id:String,
+
+	pub operation:String,
+
+	pub timestamp:std::time::SystemTime,
+
+	pub details:Option<String>,
+}
+
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
@@ -38,19 +54,3 @@ use crate::dev_log;
 use crate::IPC::TauriIPCServer::Security::SecurityEventType::Enum as SecurityEventType;
 
 use crate::IPC::TauriIPCServer::Security::SecurityEvent::Struct as SecurityEvent;
-
-
-
-/// Security event for auditing
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
-	pub event_type:SecurityEventType,
-
-	pub user_id:String,
-
-	pub operation:String,
-
-	pub timestamp:std::time::SystemTime,
-
-	pub details:Option<String>,
-}

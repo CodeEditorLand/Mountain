@@ -9,11 +9,6 @@
 //!
 //! - The token cannot be replaced once set.
 
-use std::net::TcpListener;
-
-use super::ListenerSlot;
-use super::Token;
-
 /// Stores the primary's listener and handshake token before `Start` spawns the
 /// accept thread.
 pub fn Fn(ListenerValue:TcpListener, TokenValue:String) {
@@ -21,3 +16,8 @@ pub fn Fn(ListenerValue:TcpListener, TokenValue:String) {
 
 	*ListenerSlot::Fn().lock() = Some(ListenerValue);
 }
+
+use std::net::TcpListener;
+
+use super::ListenerSlot;
+use super::Token;

@@ -1,13 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::V8InspectProfiling::Route::Fn: Route
 //!
 
-use std::{
-	sync::{Mutex, OnceLock},
-	time::Instant,
-};
-
-use serde_json::{Value, json};
-
 /// Dispatches one `v8InspectProfiling:*` command, or `None` when unknown.
 pub fn Fn(
 	Command:&str,
@@ -59,3 +52,10 @@ pub fn Fn(
 		_ => None,
 	}
 }
+
+use std::{
+	sync::{Mutex, OnceLock},
+	time::Instant,
+};
+
+use serde_json::{Value, json};

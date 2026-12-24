@@ -1,19 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Editor::TabFromStored: fn
 
-use std::collections::BTreeMap;
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Window,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use super::super::TextField;
-
 /// Builds a tab DTO from a stored tab record.
 pub(crate) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab::Tab::Struct {
 	let Kind =
@@ -92,3 +78,17 @@ pub(crate) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab::Tab::Struct {
 		Input,
 	}
 }
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use super::super::TextField;

@@ -1,7 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Workspace::FolderLocations::SendWorkspaceFolderLocations: workspace folder-location notification
 
-use serde_json::{Value, json};
-
 /// Builds the `IWorkspaceFolderLocationsDto[]` payload for every workspace
 /// folder and sends it to the extension host; best-effort.
 pub(in super::super) async fn Fn(
@@ -28,3 +26,5 @@ pub(in super::super) async fn Fn(
 	)
 	.await;
 }
+
+use serde_json::{Value, json};

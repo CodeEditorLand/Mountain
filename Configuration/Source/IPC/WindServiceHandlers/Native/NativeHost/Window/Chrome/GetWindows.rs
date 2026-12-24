@@ -18,12 +18,6 @@
 //!   window metadata.
 //! - Always one entry even when no window exists; always `Ok`, never `Err`.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Returns the single main window with its title and active document URI.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Title = M!(crate::LandFixTier::Resolve("ProductNameShort") |> Default);
@@ -36,3 +30,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 		|> Default), "id": 1, "title": Title }]))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

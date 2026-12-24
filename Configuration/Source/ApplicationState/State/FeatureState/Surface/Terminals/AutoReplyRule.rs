@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::AutoReplyRule: AutoReplyRule
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;
-use crate::dev_log;
-
 /// Auto-reply rule stored by `localPty:installAutoReply`.
 /// When the PTY reader task encounters a line containing `Match`, it
 /// immediately writes `Answer` back to the PTY input channel. This is
@@ -27,3 +20,10 @@ pub struct Struct {
 	/// Whether the answer was provided by the user (vs. a default).
 	pub UseCustomAnswer:bool,
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use parking_lot::Mutex;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;
+use crate::dev_log;

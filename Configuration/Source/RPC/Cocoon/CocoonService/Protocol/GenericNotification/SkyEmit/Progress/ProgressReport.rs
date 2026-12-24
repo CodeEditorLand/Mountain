@@ -15,11 +15,6 @@
 //!   batch window, so each legacy call emits immediately.
 //! - Ignores the result of `emit_to`; a failed emit is not reported.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Advance a progress report through `sky://notification/progress-update`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ID = M!(Params
@@ -39,3 +34,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		}),
 	);
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

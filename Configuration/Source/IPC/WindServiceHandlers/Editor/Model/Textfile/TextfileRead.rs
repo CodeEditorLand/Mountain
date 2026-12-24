@@ -14,12 +14,6 @@
 //! - Does not mutate `Documents`; reads only UTF-8 text, so invalid UTF-8 is
 //!   reported as a read failure.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Reads a UTF-8 text file from disk without touching the document registry.
 ///
 /// # Errors
@@ -43,3 +37,9 @@ pub async fn Fn(
 		.map(Value::String)
 		|> Context("textFile:read failed"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

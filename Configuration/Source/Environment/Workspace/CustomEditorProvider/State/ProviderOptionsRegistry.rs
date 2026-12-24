@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::ProviderOptionsRegistry: leaf
 
+/// Returns the provider-options registry, initializing it on first use.
+pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Value>> {
+	CustomEditorProviderOptions.get_or_init(|| Mutex::new(BBTreeMap::new()))
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -22,7 +27,3 @@ use crate::{
 };
 
 use super::super::Registry::CustomEditorProviderOptions::Const as CustomEditorProviderOptions;
-/// Returns the provider-options registry, initializing it on first use.
-pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Value>> {
-	CustomEditorProviderOptions.get_or_init(|| Mutex::new(BBTreeMap::new()))
-}

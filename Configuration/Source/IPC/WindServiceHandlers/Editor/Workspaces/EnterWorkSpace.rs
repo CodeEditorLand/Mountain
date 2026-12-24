@@ -22,20 +22,6 @@
 //! - Does not validate that resolved folder paths exist.
 //! - An emit failure is logged and not returned.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-use tauri::AppHandle;
-
-use crate::{
-	ApplicationState::{
-		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-		State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast::Fn as UpdateWorkSpaceFoldersAndBroadcast,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Loads a `.code-workspace` file, replaces the workspace folders and emits
 /// `sky://workspace/enter`; returns `null`.
 ///
@@ -203,10 +189,6 @@ pub async fn Fn(
 								},
 							);
 
-							// Signal the workbench to reload its workspace
-							// context (sidebar tree, title bar, breadcrumb).
-							use tauri::Emitter;
-
 							match ApplicationHandle.emit(
 								"sky://workspace/enter",
 								serde_json::json!({ "uri": FilePath }),
@@ -228,6 +210,10 @@ pub async fn Fn(
 								"[enterWorkspace] loaded workspace from {}",
 								FilePath
 							);
+
+							// Signal the workbench to reload its workspace
+							// context (sidebar tree, title bar, breadcrumb).
+							use tauri::Emitter;
 						},
 
 						Err(Error) => {
@@ -265,3 +251,17 @@ pub async fn Fn(
 		"Workspaces:EnterWorkSpace",
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+use crate::{
+	ApplicationState::{
+		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast::Fn as UpdateWorkSpaceFoldersAndBroadcast,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

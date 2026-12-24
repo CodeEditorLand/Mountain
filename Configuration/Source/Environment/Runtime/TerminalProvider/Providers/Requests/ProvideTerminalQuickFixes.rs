@@ -1,5 +1,40 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::ProvideTerminalQuickFixes: leaf
 
+/// Forwards `$provideTerminalQuickFixes(providerId, matchResult)` to the
+/// extension host.
+pub(crate) async fn Fn(
+	Environment:&MountainEnvironment,
+
+	ProviderID:String,
+
+	MatchResult:Value,
+) -> Result<Value, Error_Common::Enum> {
+	if !HasTerminalQuickFixProvider(Environment, &ProviderID) {
+		return Err(Error_Common::Enum::InvalidArgument {
+			ArgumentName:"TerminalQuickFixProvider".into(),
+			Reason:format!(
+				"no terminal quick-fix provider is registered for id '{}'",
+				ProviderID
+			),
+		});
+	}
+
+	let Key = TerminalProviderPhaseKey("quickFix", &ProviderID);
+
+	MarkTerminalProviderPhase(&Key, "Requested");
+
+	let Reply = SendTerminalProviderRequest(
+		Environment,
+		"$provideTerminalQuickFixes",
+		json!([ProviderID, MatchResult]),
+	)
+	.await?;
+
+	MarkTerminalProviderPhase(&Key, "Reply");
+
+	Ok(Reply)
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -38,37 +73,3 @@ use super::super::super::Phase::TerminalProviderPhaseKey::Fn as TerminalProvider
 use super::super::super::Phase::MarkTerminalProviderPhase::Fn as MarkTerminalProviderPhase;
 use super::super::Providers::HasTerminalQuickFixProvider::Fn as HasTerminalQuickFixProvider;
 use super::super::Providers::SendTerminalProviderRequest::Fn as SendTerminalProviderRequest;
-/// Forwards `$provideTerminalQuickFixes(providerId, matchResult)` to the
-/// extension host.
-pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
-
-	ProviderID:String,
-
-	MatchResult:Value,
-) -> Result<Value, Error_Common::Enum> {
-	if !HasTerminalQuickFixProvider(Environment, &ProviderID) {
-		return Err(Error_Common::Enum::InvalidArgument {
-			ArgumentName:"TerminalQuickFixProvider".into(),
-			Reason:format!(
-				"no terminal quick-fix provider is registered for id '{}'",
-				ProviderID
-			),
-		});
-	}
-
-	let Key = TerminalProviderPhaseKey("quickFix", &ProviderID);
-
-	MarkTerminalProviderPhase(&Key, "Requested");
-
-	let Reply = SendTerminalProviderRequest(
-		Environment,
-		"$provideTerminalQuickFixes",
-		json!([ProviderID, MatchResult]),
-	)
-	.await?;
-
-	MarkTerminalProviderPhase(&Key, "Reply");
-
-	Ok(Reply)
-}

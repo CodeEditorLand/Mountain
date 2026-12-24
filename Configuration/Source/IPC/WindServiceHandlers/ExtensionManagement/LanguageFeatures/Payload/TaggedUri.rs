@@ -1,6 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Payload::TaggedUri::Fn: TaggedUri
 //!
 
+/// The tagged URI shape the extension host expects.
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(URI:&Url) -> Value {
+	json!({ "$mid": 1, "external": URI.to_string() })
+}
+
 use std::sync::Arc;
 
 use Common::{
@@ -25,8 +30,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// The tagged URI shape the extension host expects.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(URI:&Url) -> Value {
-	json!({ "$mid": 1, "external": URI.to_string() })
-}

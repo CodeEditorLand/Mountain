@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::Tools::ToolDtoOf: ext-host tool DTO builder
 
-use serde_json::{Value, json};
-
 /// Builds one ext-host `$getTools` / `$onDidChangeTools` DTO from a stored
 /// tool registration (`extHostLanguageModelTools.js` reads `id`,
 /// `displayName`, `modelDescription`, `inputSchema`, `tags`,
@@ -75,3 +73,5 @@ pub(in super::super::super) fn Fn(Entry:&Value) -> Option<Value> {
 			.unwrap_or(Value::Null),
 	}))
 }
+
+use serde_json::{Value, json};

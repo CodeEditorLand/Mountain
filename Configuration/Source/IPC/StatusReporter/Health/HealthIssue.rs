@@ -14,10 +14,6 @@
 //!   `Reporter::Check::Health`; that producer always sets `resolved_at` to
 //!   `None`.
 
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::StatusReporter::Health::{HealthIssueType, SeverityLevel};
-
 /// One health-check finding attached to a health snapshot.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -37,3 +33,7 @@ pub struct Struct {
 	/// `None` while unresolved.
 	pub resolved_at:Option<u64>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::StatusReporter::Health::{HealthIssueType, SeverityLevel};

@@ -11,10 +11,6 @@
 //! - Delegates to `Support::CreateProviderEffect::Fn`; does not build the
 //!   registration effect itself.
 
-use serde_json::Value;
-
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
-
 /// Builds the registration effect for a camelCase MainThread wire, or returns
 /// `None` when the wire has no row in `MainRegistration::Const`.
 pub fn Fn(
@@ -26,3 +22,7 @@ pub fn Fn(
 		super::Support::CreateProviderEffect::Fn(Parameters, ProviderKind)
 	})
 }
+
+use serde_json::Value;
+
+use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;

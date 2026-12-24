@@ -15,10 +15,6 @@
 //!   is returned unexpanded.
 //! - Does not validate `$Lodge`; an empty value returns an empty path.
 
-use std::path::PathBuf;
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn as FiddeeRoot;
-
 /// Returns the user-scope extension install directory.
 pub fn Fn() -> PathBuf {
 	match std::env::var("Lodge") {
@@ -45,3 +41,7 @@ pub fn Fn() -> PathBuf {
 
 	FiddeeRoot().join("extensions")
 }
+
+use std::path::PathBuf;
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn as FiddeeRoot;

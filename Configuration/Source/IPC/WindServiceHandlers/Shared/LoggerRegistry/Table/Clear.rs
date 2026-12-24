@@ -8,9 +8,6 @@
 //!
 //! - Ignores poisoned locks.
 
-use crate::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::Registry;
-use crate::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::VisibilityMap;
-
 /// Drops every registration and visibility record (tests).
 pub fn Fn() {
 	if let Ok(mut Loggers) = Registry::Fn().lock() {
@@ -21,3 +18,6 @@ pub fn Fn() {
 		Visible.clear();
 	}
 }
+
+use crate::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::Registry;
+use crate::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::VisibilityMap;

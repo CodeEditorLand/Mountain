@@ -13,13 +13,13 @@
 //! - Does not add shell initialization variables itself.
 //! - Never returns `Err`.
 
-use std::collections::HashMap;
-
-use serde_json::{Value, json};
-
 /// Returns the Mountain process environment as a JSON object.
 pub async fn Fn() -> Result<Value, String> {
 	let Environment:HashMap<String, String> = std::env::vars().collect();
 
 	Ok(json!(Environment))
 }
+
+use std::collections::HashMap;
+
+use serde_json::{Value, json};

@@ -9,10 +9,6 @@
 //!
 //! - Omits `grpc-message` when empty; uses the big-endian frame length.
 
-use bytes::Bytes;
-
-use super::TrailerFlag;
-
 /// Encode a flag-`0x80` trailer frame carrying `grpc-status` and
 /// `grpc-message`.
 pub(crate) fn Fn(Status:u16, Message:&str) -> Bytes {
@@ -34,3 +30,7 @@ pub(crate) fn Fn(Status:u16, Message:&str) -> Bytes {
 
 	Bytes::from(Out)
 }
+
+use bytes::Bytes;
+
+use super::TrailerFlag;

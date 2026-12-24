@@ -9,13 +9,13 @@
 //!
 //! - Initializes to `None`; no transport until `Install::Fn` or `Bind::Fn`.
 
+/// The process-wide port slot.
+pub(in super::super) fn Fn() -> &'static RwLock<Option<Arc<dyn RendererTransport::Trait>>> {
+	Port::Const.get_or_init(|| RwLock::new(None))
+}
+
 use std::sync::Arc;
 
 use parking_lot::RwLock;
 
 use super::{Port, RendererTransport};
-
-/// The process-wide port slot.
-pub(in super::super) fn Fn() -> &'static RwLock<Option<Arc<dyn RendererTransport::Trait>>> {
-	Port::Const.get_or_init(|| RwLock::new(None))
-}

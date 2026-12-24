@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadEditors::Snippet::ExpandSnippetBraced: braced snippet placeholder expansion
 
-use super::super::SnippetContext;
-
 /// Expands the braced body of `${...}` starting after the opening brace.
 pub fn Fn(
 	Chars:&[char],
@@ -61,3 +59,5 @@ pub fn Fn(
 		_ => (String::new(), Index + 1),
 	}
 }
+
+use super::super::SnippetContext;

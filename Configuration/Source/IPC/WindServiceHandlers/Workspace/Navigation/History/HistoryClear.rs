@@ -10,12 +10,6 @@
 //!
 //! - Never returns `Err`; does not restore or report previous entries.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Clears the navigation-history stack and returns JSON `null`.
 ///
 /// Always returns `Ok`; the cursor is reset to 0.
@@ -24,3 +18,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Navigation:HistoryClear"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

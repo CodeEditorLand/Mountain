@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Clears listeners and the queue and marks the connection disconnected.
@@ -8,3 +6,5 @@ impl Struct {
 	/// Returns a string error when the queue lock is poisoned.
 	pub fn dispose(&self) -> Result<(), String> { crate::IPC::TauriIPCServer::Dispose::Fn(self) }
 }
+
+use super::*;

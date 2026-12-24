@@ -1,11 +1,4 @@
 
-use std::time::{Duration, Instant};
-
-
-use serde::{Deserialize, Serialize};
-
-use crate::IPC::Common::ConnectionStatus::ConnectionState::Enum as ConnectionState;
-
 
 
 /// The current state of an IPC connection
@@ -29,3 +22,10 @@ pub enum Enum {
 	/// Connection is closed and will not reopen
 	Closed,
 }
+
+use std::time::{Duration, Instant};
+
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::Common::ConnectionStatus::ConnectionState::Enum as ConnectionState;

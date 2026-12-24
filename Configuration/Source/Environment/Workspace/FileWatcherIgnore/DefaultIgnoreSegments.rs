@@ -1,7 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherIgnore::DefaultIgnoreSegments: const
 
-use std::sync::OnceLock;
-
 /// Default ignore segments. A match anywhere in the path's
 /// component list (case-sensitive) suppresses the event. Tuned
 /// against the segments most likely to host high-frequency build
@@ -34,3 +32,5 @@ pub(crate) const Const:&[&str] = &[
 	"coverage",
 	"__snapshots__",
 ];
+
+use std::sync::OnceLock;

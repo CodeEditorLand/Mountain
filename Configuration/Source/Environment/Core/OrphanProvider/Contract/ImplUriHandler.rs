@@ -1,21 +1,5 @@
 //! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplUriHandler: leaf
 
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use Common::{
-	Decoration,
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-	Progress,
-	Terminal,
-	UriHandler,
-};
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
 #[async_trait]
 impl UriHandler::Trait for MountainEnvironment {
 	/// Stores a URI handler for `Scheme` under `ProviderHandle`.
@@ -131,3 +115,20 @@ impl UriHandler::Trait for MountainEnvironment {
 		.await
 	}
 }
+
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use Common::{
+	Decoration,
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+	Progress,
+	Terminal,
+	UriHandler,
+};
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};

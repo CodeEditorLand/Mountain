@@ -11,19 +11,6 @@
 //!
 //! - Uncategorized/unknown change types are reported as changes.
 
-use serde_json::{Value, json};
-
-use super::{
-	Path::{
-		ChangeWithinRoot::Fn as ChangeWithinRoot, PathOfURI::Fn as PathOfURI,
-		WatchResourceURI::Fn as WatchResourceURI,
-	},
-	Provider::{
-		ProviderWatch::Struct as ProviderWatch,
-		ProviderWatchMap::Fn as ProviderWatchMap,
-	},
-};
-
 /// Fans one provider change batch to the ext host's correlated provider
 /// watchers via `$onFileEvent`.
 ///
@@ -113,3 +100,16 @@ pub(crate) async fn Fn(Handle:u32, Changes:&Value) {
 		.await;
 	}
 }
+
+use serde_json::{Value, json};
+
+use super::{
+	Path::{
+		ChangeWithinRoot::Fn as ChangeWithinRoot, PathOfURI::Fn as PathOfURI,
+		WatchResourceURI::Fn as WatchResourceURI,
+	},
+	Provider::{
+		ProviderWatch::Struct as ProviderWatch,
+		ProviderWatchMap::Fn as ProviderWatchMap,
+	},
+};

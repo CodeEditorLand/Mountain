@@ -9,9 +9,9 @@
 //!
 //! - Constant only.
 
-use super::super::Struct;
-
 impl Struct {
 	/// Keyring entry name for CA private key
 	pub(crate) const KeyringCAKey:&'static str = "ca_private_key";
 }
+
+use super::super::Struct;

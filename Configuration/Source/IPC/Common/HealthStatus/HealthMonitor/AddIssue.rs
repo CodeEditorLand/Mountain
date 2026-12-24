@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Record an issue (duplicates allowed) and recalculate the score.
@@ -11,3 +9,5 @@ impl Struct {
 		self.Recalculate();
 	}
 }
+
+use super::*;

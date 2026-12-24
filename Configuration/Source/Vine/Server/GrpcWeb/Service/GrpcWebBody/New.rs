@@ -9,12 +9,12 @@
 //!
 //! - Stores the inputs only; no polling happens here.
 
-use tonic::body::Body as TonicBody;
-
-use super::Struct;
-
 impl Struct {
 	pub(in super::super) fn New(Inner:TonicBody, Initial:Option<(u16, String)>) -> Self {
 		Self { Done:false, Initial, Inner, Trailer:None }
 	}
 }
+
+use tonic::body::Body as TonicBody;
+
+use super::Struct;

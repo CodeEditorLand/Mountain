@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Mark this command as the cancellation of `CorrelationID`. The id is
@@ -11,3 +9,5 @@ impl Struct {
 		self
 	}
 }
+
+use super::*;

@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::GetColorScheme::Fn::Fn: OS colour scheme probe
 //!
 
-use serde_json::{Value, json};
-
-use super::{DarkModeCache::Const as DarkModeCache, DetectDarkMode::Fn as DetectDarkMode};
-
 /// Returns the cached dark-mode flag and the current high-contrast flag.
 pub async fn Fn() -> Result<Value, String> {
 	Ok(
@@ -59,3 +55,7 @@ pub async fn Fn() -> Result<Value, String> {
 	}) }),
 	)
 }
+
+use serde_json::{Value, json};
+
+use super::{DarkModeCache::Const as DarkModeCache, DetectDarkMode::Fn as DetectDarkMode};

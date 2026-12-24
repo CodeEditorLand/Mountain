@@ -11,9 +11,6 @@
 //!
 //! - First marker wins; stops at the filesystem root.
 
-use std::path::Path;
-use std::path::PathBuf;
-
 /// Walk up from `Start` looking for a project-root marker (`Cargo.toml`,
 /// `package.json`, `.git`, `pyproject.toml`, `go.mod`, `pnpm-workspace.yaml`,
 /// `deno.json`, `deno.jsonc`). Returns the first ancestor that owns one, or
@@ -53,3 +50,6 @@ pub(super) fn Fn(Start:&Path) -> PathBuf {
 
 	Start.to_path_buf()
 }
+
+use std::path::Path;
+use std::path::PathBuf;

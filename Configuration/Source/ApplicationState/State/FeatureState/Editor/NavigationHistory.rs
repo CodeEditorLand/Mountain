@@ -28,12 +28,12 @@
 //! Because: the stack and the cursor are one invariant - a cursor without its
 //! stack names no entry - so they share one lock and no lock order exists.
 
-use std::sync::Arc;
-use parking_lot::Mutex;
-use crate::dev_log;
-
 mod History;
 pub mod NavigationHistoryState;
 
 #[cfg(test)]
 mod Test;
+
+use std::sync::Arc;
+use parking_lot::Mutex;
+use crate::dev_log;

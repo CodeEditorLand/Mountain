@@ -74,22 +74,11 @@
 //! `CocoonService` trait implementation share one operation/channel state and
 //! call each other.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use tokio_util::sync::CancellationToken;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Generic protocol modules: request/notification dispatchers and the read pump.
 pub mod Protocol;
 
 /// Typed handler families: legacy and live handlers.
 pub mod Handler;
-
-pub use Protocol::*;
-
-pub use Handler::*;
 
 /// Monotonic counter for outbound channel slots in `CHANNEL_REGISTRY::Const`.
 pub(crate) mod NextChannelID;
@@ -114,3 +103,14 @@ pub struct Struct {
 	/// each with a cancellation token for operation cancellation.
 	ActiveOperations:Arc<BBTreeMap<u64, CancellationToken>>,
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use tokio_util::sync::CancellationToken;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+
+pub use Protocol::*;
+
+pub use Handler::*;

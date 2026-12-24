@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::DefaultWillFileOperationTimeoutMilliseconds: leaf
 
+/// Default participant timeout when `files.participants.timeout` is unset or
+/// not a positive number (matches the VS Code default).
+pub(crate) const Const:u64 = 5_000;
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -36,6 +40,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Default participant timeout when `files.participants.timeout` is unset or
-/// not a positive number (matches the VS Code default).
-pub(crate) const Const:u64 = 5_000;

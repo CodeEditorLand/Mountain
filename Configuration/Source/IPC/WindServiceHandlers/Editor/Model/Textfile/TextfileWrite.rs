@@ -19,12 +19,6 @@
 //! - Builds the notification URI as a canonical `file://` URL of the path argument
 //!   (Windows drive paths become `file:///C:/...`).
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Writes text to disk and notifies Cocoon that the model was saved.
 ///
 /// # Errors
@@ -85,3 +79,9 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Model:TextfileWrite"))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

@@ -12,13 +12,6 @@
 //! - Requires the path to exist; canonicalization resolves symlinks.
 //! - The URI encoding belongs to `VSCode/base/common/uri/URI/file::Fn`.
 
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	VSCode::base::common::uri::URI::file::Fn as URIFromFilePath,
-};
-
 /// Canonicalizes a path and returns it as a URI component object.
 ///
 /// # Errors
@@ -34,3 +27,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(URIFromFilePath(Canonical.to_string_lossy()))
 }
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+	VSCode::base::common::uri::URI::file::Fn as URIFromFilePath,
+};

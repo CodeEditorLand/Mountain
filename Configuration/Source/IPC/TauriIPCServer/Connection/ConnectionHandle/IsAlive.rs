@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// True while `health_score` is above 0.0 and `error_count` is below 10.
@@ -7,3 +5,5 @@ impl Struct {
 		self.health_score > 0.0 && self.error_count < 10
 	}
 }
+
+use super::*;

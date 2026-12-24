@@ -19,13 +19,6 @@
 //!   persisting.
 //! - Does not persist when only `providerId` is present and no numeric
 //!   `scmHandle` resolves; the renderer event is still emitted.
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use super::Helper::OptionalNumberField::Fn as OptionalNumberField;
-use super::Helper::PersistGroupMarkers::Fn as PersistGroupMarkers;
-use super::Helper::TextField::Fn as TextField;
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 /// Update an SCM group's resource states from legacy notification parameters.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
@@ -111,3 +104,11 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		ResourceStates.as_array().map(|States| States.len()).unwrap_or(0)
 	);
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use super::Helper::OptionalNumberField::Fn as OptionalNumberField;
+use super::Helper::PersistGroupMarkers::Fn as PersistGroupMarkers;
+use super::Helper::TextField::Fn as TextField;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

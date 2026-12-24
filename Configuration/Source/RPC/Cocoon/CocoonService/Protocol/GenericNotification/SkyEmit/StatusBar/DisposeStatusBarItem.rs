@@ -13,11 +13,6 @@
 //! - Does not report emit failures: `let _ =` discards the emission result.
 //! - Does not target any window other than `main`.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Emits `sky://statusbar/dispose` with the item id to the main window.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let _ = Environment.ApplicationHandle.emit_to(
@@ -28,3 +23,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		json!({ "id": M!(Params |> Key("id") |> Texted |> Or_Else(|| M!(Params |> Key("itemId") |> Texted)) |> Or("") |> Genic) }),
 	);
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

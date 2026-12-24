@@ -1,17 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Platform::Engine::Version_Range: Version_Range
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
 /// One parsed `engines.vscode` range (the subset VS Code's validator accepts:
 /// `*`, `^x.y.z`, `>=x.y.z`, `x.y.z` with `x` wildcards).
 pub(in crate::ExtensionManagement::Gallery) struct Struct {
@@ -43,3 +31,15 @@ pub(in crate::ExtensionManagement::Gallery) struct Struct {
 	/// `(year, month, day, hour, minute)`, when the range carries one.
 	pub(in crate::ExtensionManagement::Gallery) NotBefore:Option<(u16, u8, u8, u8, u8)>,
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};

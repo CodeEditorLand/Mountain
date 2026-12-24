@@ -17,15 +17,6 @@
 //! - Non-critical registration failures are logged only.
 //! - Post-setup services run in a detached async task.
 
-use std::sync::Arc;
-
-use Echo::Scheduler::Struct as Scheduler;
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-
 /// Sets up the application lifecycle during Tauri initialization.
 ///
 /// Coordinates tray initialisation, command registration, IPC server setup,
@@ -85,3 +76,12 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::sync::Arc;
+
+use Echo::Scheduler::Struct as Scheduler;
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

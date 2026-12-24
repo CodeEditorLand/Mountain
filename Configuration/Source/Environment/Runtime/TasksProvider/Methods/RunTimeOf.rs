@@ -1,5 +1,22 @@
 //! # LibraryMountain::Environment::Runtime::TasksProvider::Methods::RunTimeOf: leaf
 
+impl MountainEnvironment {
+/// Returns the managed runtime, or an explicit IPC error when Mountain has
+	/// not attached one.
+	pub(crate) fn RunTimeOf(&self) -> Result<Arc<ApplicationRunTime>, Error_Common::Enum> {
+		self.ApplicationHandle
+			.try_state::<Arc<ApplicationRunTime>>()
+			.map(|State| State.inner().clone())
+			.ok_or_else(|| {
+				Error_Common::Enum::IPCError {
+					Description:
+						"TasksProvider: ApplicationRunTime is not managed"
+							.to_string(),
+				}
+			})
+	}
+}
+
 use std::sync::Arc;
 use Common::{
 	Error::Common as Error_Common,
@@ -18,19 +35,3 @@ use crate::{
 	Track::Effect::CreateEffectForRequest::Task as TaskFlow,
 	dev_log,
 };
-impl MountainEnvironment {
-/// Returns the managed runtime, or an explicit IPC error when Mountain has
-	/// not attached one.
-	pub(crate) fn RunTimeOf(&self) -> Result<Arc<ApplicationRunTime>, Error_Common::Enum> {
-		self.ApplicationHandle
-			.try_state::<Arc<ApplicationRunTime>>()
-			.map(|State| State.inner().clone())
-			.ok_or_else(|| {
-				Error_Common::Enum::IPCError {
-					Description:
-						"TasksProvider: ApplicationRunTime is not managed"
-							.to_string(),
-				}
-			})
-	}
-}

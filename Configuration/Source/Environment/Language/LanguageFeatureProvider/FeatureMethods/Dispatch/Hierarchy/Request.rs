@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Hierarchy::Request: fn
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::Value;
-use url::Url;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-use super::TextOf::Fn as TextOf;
-use super::UrlOf::Fn as UrlOf;
-
 /// Resolves the provider for a hierarchy item and forwards `[handle,
 /// sessionId, itemId]` to `Method`.
 ///
@@ -102,3 +92,13 @@ pub(crate) async fn Fn(
 	)
 	.await
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::Value;
+use url::Url;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+use super::TextOf::Fn as TextOf;
+use super::UrlOf::Fn as UrlOf;

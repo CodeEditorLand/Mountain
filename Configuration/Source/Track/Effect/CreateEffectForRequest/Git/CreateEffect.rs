@@ -17,13 +17,6 @@
 //! - Decodes stdout and stderr lossily as UTF-8 and does not accept binary
 //!   output.
 
-use std::time::Duration;
-
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use crate::{Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect, dev_log};
-
 /// Builds the `$gitExec` effect, or returns `None` for a method this module
 /// does not handle.
 ///
@@ -147,3 +140,10 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::time::Duration;
+
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::{Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect, dev_log};

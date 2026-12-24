@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::Diagnostics::Memory::Fn: Memory
 //!
 
-use serde_json::{Value, json};
-
 /// Memory totals in bytes from one refreshed `sysinfo` system snapshot:
 /// `(total, used, free, available)`. Returns `None` when `System::new()` fails.
 pub(super) fn Fn() -> Option<(u64, u64, u64, u64)> {
@@ -17,3 +15,5 @@ pub(super) fn Fn() -> Option<(u64, u64, u64, u64)> {
 		Sys.available_memory(),
 	))
 }
+
+use serde_json::{Value, json};

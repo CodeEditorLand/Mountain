@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::LifecycleRegistry: leaf
 
+/// The single process-local lifecycle registry.
+pub(crate) static Const:LazyLock<Mutex<Registry>> =
+	LazyLock::new(|| Mutex::new(Registry::default()));
+
 use std::{
 	collections::BTreeMap,
 	sync::{LazyLock, Mutex},
@@ -9,6 +13,3 @@ use serde_json::Value;
 use crate::dev_log;
 
 use super::super::super::Types::Registry::Struct as Registry;
-/// The single process-local lifecycle registry.
-pub(crate) static Const:LazyLock<Mutex<Registry>> =
-	LazyLock::new(|| Mutex::new(Registry::default()));

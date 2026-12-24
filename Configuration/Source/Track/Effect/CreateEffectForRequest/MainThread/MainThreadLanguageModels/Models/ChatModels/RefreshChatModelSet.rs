@@ -1,11 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::ChatModels::RefreshChatModelSet: chat model-set refresh
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Sends `ExtHostChatProvider$onChatModelsChange` only when the model-id set
 /// changed, mirroring vanilla `MainThreadLanguageModels`' `equalSets` guard
 /// that keeps metadata-only provider re-publishes from spinning listeners.
@@ -40,3 +34,9 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 
 	super::NotifyChatModelsChanged::Fn().await;
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

@@ -1,8 +1,5 @@
 //! # Track::Syntax::Order::Fn: the dispatcher's steps, in source order.
 
-use crate::Track::Model::Step;
-use super::Collect::Fn as Collect;
-
 /// The dispatcher's steps, in source order.
 pub fn Fn(Source:&syn::File) -> Result<Vec<Step::Struct>, Vec<String>> {
 	let Function = M!(Take_Some_Or(crate::Track::Syntax::Function::Fn(Source, "Fn"), Each, {
@@ -19,3 +16,6 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Step::Struct>, Vec<String>> {
 		false => Ok(Steps),
 	}
 }
+
+use crate::Track::Model::Step;
+use super::Collect::Fn as Collect;

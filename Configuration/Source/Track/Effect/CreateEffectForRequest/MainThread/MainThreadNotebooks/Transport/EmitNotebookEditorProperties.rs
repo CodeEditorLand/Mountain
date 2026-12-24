@@ -1,12 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Transport::EmitNotebookEditorProperties: notebook editor properties emit
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Emits one notebook editor's properties so Sky can forward
 /// `ExtHostNotebookEditors$acceptEditorPropertiesChanged` (selections and
 /// visible ranges) and `$acceptEditorViewColumns` (view column). The wire
@@ -48,3 +41,10 @@ pub(in super::super) fn Fn(
 		}),
 	);
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

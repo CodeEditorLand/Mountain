@@ -13,8 +13,6 @@
 //! - Only `defaults`, `userLocal`, `workspace` and `folders` carry settings;
 //!   the other scopes are empty models.
 
-use serde_json::{Value, json};
-
 /// Builds the vanilla `IConfigurationInitData` payload from raw settings maps.
 pub(crate) fn Fn(
 	Merged:&Value,
@@ -45,3 +43,5 @@ pub(crate) fn Fn(
 		"workspace": super::ConfigurationModelOf::Fn(Workspace),
 	})
 }
+
+use serde_json::{Value, json};

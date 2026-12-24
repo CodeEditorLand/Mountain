@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize::Encode::EncodeValue: encode one structured value
 //!
 
-use serde_json::{Map, Value};
-
-use super::super::Contract::Encode;
-
 /// Encode one structured setting value, or `None` when its shape is refused.
 pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn(Value:&Value, Kind:Encode::Enum) -> Option<Value> {
 	match Kind {
@@ -75,3 +71,7 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 		Encode::Enum::ExtraMarketplaces => super::EncodeMarketplaces::Fn(Value),
 	}
 }
+
+use serde_json::{Map, Value};
+
+use super::super::Contract::Encode;

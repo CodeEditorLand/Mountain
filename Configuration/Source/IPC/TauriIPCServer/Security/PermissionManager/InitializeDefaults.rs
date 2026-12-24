@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Initialize default roles and permissions
@@ -7,3 +5,5 @@ impl Struct {
 		crate::IPC::TauriIPCServer::InitializeDefaults::Fn(self).await
 	}
 }
+
+use super::*;

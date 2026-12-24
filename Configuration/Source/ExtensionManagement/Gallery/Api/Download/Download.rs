@@ -1,19 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Api::Download::Download: Download
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Api::Download::Download_With;
-
 /// The VSIX bytes for `Identifier` at `Version`, fetched whole and written
 /// under `<FiddeeRoot>/cache/extensions/` with the platform-selected asset.
 ///
@@ -30,3 +16,17 @@ use crate::ExtensionManagement::Gallery::Api::Download::Download_With;
 pub async fn Fn(Identifier:&str, Version:&str) -> Result<Value, String> {
 	Download_With::Fn(Identifier, Version, "").await
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Api::Download::Download_With;

@@ -1,5 +1,37 @@
 //! # LibraryMountain::Test::ChannelServer::Support::Rest_IPC_Paths: shared test helper
 
+/// Finds Rest's compiled `ipc.js` and `buffer.js` (cwd or exe relative).
+pub fn Fn() -> Option<(PathBuf, PathBuf)> {
+	let mut Roots:Vec<PathBuf> = Vec::new();
+
+	if let Ok(Cwd) = std::env::current_dir() {
+		Roots.push(Cwd.join("../Rest/Target/Microsoft/VSCode/out/vs/base"));
+
+		Roots
+			.push(Cwd.join("Element/Rest/Target/Microsoft/VSCode/out/vs/base"));
+	}
+
+	if let Ok(Exe) = std::env::current_exe() {
+		if let Some(Dir) = Exe.parent() {
+			Roots.push(Dir.join(
+				"../../../../Element/Rest/Target/Microsoft/VSCode/out/vs/base",
+			));
+		}
+	}
+
+	for Root in Roots {
+		let IPC = Root.join("parts/ipc/common/ipc.js");
+
+		let Buffer = Root.join("common/buffer.js");
+
+		if IPC.is_file() && Buffer.is_file() {
+			return Some((IPC, Buffer));
+		}
+	}
+
+	None
+}
+
 use std::{
 	io::{BufRead, BufReader, Write},
 	path::PathBuf,
@@ -37,35 +69,3 @@ use crate::Support::Bytes_Hex::Fn as Bytes_Hex;
 use crate::Support::Collect_Requested_Channels::Fn as Collect_Requested_Channels;
 use crate::Support::Hex_Bytes::Fn as Hex_Bytes;
 use crate::Support::Rest_Vs_Out::Fn as Rest_Vs_Out;
-
-/// Finds Rest's compiled `ipc.js` and `buffer.js` (cwd or exe relative).
-pub fn Fn() -> Option<(PathBuf, PathBuf)> {
-	let mut Roots:Vec<PathBuf> = Vec::new();
-
-	if let Ok(Cwd) = std::env::current_dir() {
-		Roots.push(Cwd.join("../Rest/Target/Microsoft/VSCode/out/vs/base"));
-
-		Roots
-			.push(Cwd.join("Element/Rest/Target/Microsoft/VSCode/out/vs/base"));
-	}
-
-	if let Ok(Exe) = std::env::current_exe() {
-		if let Some(Dir) = Exe.parent() {
-			Roots.push(Dir.join(
-				"../../../../Element/Rest/Target/Microsoft/VSCode/out/vs/base",
-			));
-		}
-	}
-
-	for Root in Roots {
-		let IPC = Root.join("parts/ipc/common/ipc.js");
-
-		let Buffer = Root.join("common/buffer.js");
-
-		if IPC.is_file() && Buffer.is_file() {
-			return Some((IPC, Buffer));
-		}
-	}
-
-	None
-}

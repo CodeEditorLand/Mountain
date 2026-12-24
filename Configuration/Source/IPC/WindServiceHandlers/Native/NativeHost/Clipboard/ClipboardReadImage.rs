@@ -22,8 +22,6 @@
 //! Because: a zero-length PNG is not valid, so `[]` signals "no image" to the
 //! renderer.
 
-use serde_json::{Value, json};
-
 /// Reads the clipboard image as PNG bytes, or `[]` when unavailable.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	match arboard::Clipboard::new() {
@@ -50,3 +48,5 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		Err(_) => Ok(json!([])),
 	}
 }
+
+use serde_json::{Value, json};

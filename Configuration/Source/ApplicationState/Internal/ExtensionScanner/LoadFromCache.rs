@@ -27,16 +27,6 @@
 //! Implementation detail: `CachedEntry` and `CacheBlob` are private serde
 //! schemas used only by `Fn`.
 
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::time::Duration;
-use Common::Error::Common as Error_Common;
-use serde::Deserialize;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::Internal::ExtensionScanner::LoadFromCache::MaxCacheAge::Const as MaxCacheAge;
-
 /// Tries to load extension descriptors from the pre-baked manifest cache.
 ///
 /// Probes `BinaryDir/extensions.manifest.json` (dev binary next to the repo
@@ -342,3 +332,13 @@ pub async fn Fn(
 mod CachedEntry;
 mod CacheBlob;
 mod MaxCacheAge;
+
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::time::Duration;
+use Common::Error::Common as Error_Common;
+use serde::Deserialize;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::Internal::ExtensionScanner::LoadFromCache::MaxCacheAge::Const as MaxCacheAge;

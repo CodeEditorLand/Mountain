@@ -1,5 +1,10 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::ForgetTerminalProviderPhase: leaf
 
+/// Drops a provider's phase entry when the registration is removed.
+pub(crate) fn Fn(Key:&str) {
+	let _ = TerminalProviderPhaseMap().remove(&Key.to_string());
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,7 +40,3 @@ use crate::{
 };
 
 use super::TerminalProviderPhaseMap::Fn as TerminalProviderPhaseMap;
-/// Drops a provider's phase entry when the registration is removed.
-pub(crate) fn Fn(Key:&str) {
-	let _ = TerminalProviderPhaseMap().remove(&Key.to_string());
-}

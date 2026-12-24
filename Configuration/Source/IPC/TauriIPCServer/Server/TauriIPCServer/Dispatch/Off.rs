@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Removes `callback` from the listeners registered for `channel` by
@@ -36,3 +34,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

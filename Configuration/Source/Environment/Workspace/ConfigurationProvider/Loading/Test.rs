@@ -1,45 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Test: tests
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex, OnceLock},
-	time::{Duration, Instant},
-};
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::ReadFile::Fn as ReadFile,
-};
-use serde_json::{Map, Value};
-use tauri::Manager;
-use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-use super::State::CachedSettingsValue::Struct as CachedSettingsValue;
-use super::State::SettingsFileCache::Fn as SettingsFileCache;
-use super::State::ClearSettingsFileCache::Fn as ClearSettingsFileCache;
-use super::Language::IsLanguageOverrideKey::Fn as IsLanguageOverrideKey;
-use super::Language::LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey;
-use super::Language::LanguageValueFor::Fn as LanguageValueFor;
-use super::Language::LanguageLayerFor::Fn as LanguageLayerFor;
-use super::Language::LanguageIdentifiersFor::Fn as LanguageIdentifiersFor;
-use super::Language::HasLanguageOverride::Fn as HasLanguageOverride;
-use super::Merge::ApplySettingsWrite::Fn as ApplySettingsWrite;
-use super::Merge::NormalizeSettingsTree::Fn as NormalizeSettingsTree;
-use super::Merge::MergeSettingsTrees::Fn as MergeSettingsTrees;
-use super::Merge::SetDottedValue::Fn as SetDottedValue;
-use super::Merge::RemoveDottedValue::Fn as RemoveDottedValue;
-use super::Paths::FolderContainingResource::Fn as FolderContainingResource;
-
-	use super::*;
-
 	#[test]
 	fn Settings_File_Cache_Accepts_Heap_Keys() {
 		ClearSettingsFileCache();
@@ -376,3 +336,43 @@ use super::Paths::FolderContainingResource::Fn as FolderContainingResource;
 
 		assert!(Root.get("editor").is_none());
 	}
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{Arc, Mutex, OnceLock},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::ReadFile::Fn as ReadFile,
+};
+use serde_json::{Map, Value};
+use tauri::Manager;
+use crate::{
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	Environment::Utility,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+use super::State::CachedSettingsValue::Struct as CachedSettingsValue;
+use super::State::SettingsFileCache::Fn as SettingsFileCache;
+use super::State::ClearSettingsFileCache::Fn as ClearSettingsFileCache;
+use super::Language::IsLanguageOverrideKey::Fn as IsLanguageOverrideKey;
+use super::Language::LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey;
+use super::Language::LanguageValueFor::Fn as LanguageValueFor;
+use super::Language::LanguageLayerFor::Fn as LanguageLayerFor;
+use super::Language::LanguageIdentifiersFor::Fn as LanguageIdentifiersFor;
+use super::Language::HasLanguageOverride::Fn as HasLanguageOverride;
+use super::Merge::ApplySettingsWrite::Fn as ApplySettingsWrite;
+use super::Merge::NormalizeSettingsTree::Fn as NormalizeSettingsTree;
+use super::Merge::MergeSettingsTrees::Fn as MergeSettingsTrees;
+use super::Merge::SetDottedValue::Fn as SetDottedValue;
+use super::Merge::RemoveDottedValue::Fn as RemoveDottedValue;
+use super::Paths::FolderContainingResource::Fn as FolderContainingResource;
+
+	use super::*;

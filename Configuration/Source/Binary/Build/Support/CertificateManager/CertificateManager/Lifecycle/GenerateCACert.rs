@@ -10,11 +10,6 @@
 //!
 //! - Key generation or signing failures propagate as `anyhow::Error`.
 
-use anyhow::Result;
-
-use super::super::Struct;
-use crate::dev_log;
-
 impl Struct {
 	/// Generate a new self-signed CA certificate
 	///
@@ -75,3 +70,8 @@ impl Struct {
 		Ok((cert_pem.into_bytes(), key_pem.into_bytes()))
 	}
 }
+
+use anyhow::Result;
+
+use super::super::Struct;
+use crate::dev_log;

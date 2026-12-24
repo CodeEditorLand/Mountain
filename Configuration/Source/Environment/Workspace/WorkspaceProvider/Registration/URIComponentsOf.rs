@@ -1,5 +1,26 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::URIComponentsOf: leaf
 
+/// Builds the vanilla `UriComponents` record for `URI` (no leading `?`/`#` on
+/// query/fragment), which `URI.revive` accepts on the ext-host side.
+pub(crate) fn Fn(URI:&Url) -> Value {
+	let RawAuthority = URI.authority();
+
+	let Authority = match RawAuthority.rsplit_once('@') {
+		Some((_, Host)) => Host,
+
+		None => RawAuthority,
+	};
+
+	json!({
+		"$mid": 1,
+		"authority": Authority,
+		"fragment": URI.fragment().unwrap_or(""),
+		"path": URI.path(),
+		"query": URI.query().unwrap_or(""),
+		"scheme": URI.scheme(),
+	})
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -36,23 +57,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Builds the vanilla `UriComponents` record for `URI` (no leading `?`/`#` on
-/// query/fragment), which `URI.revive` accepts on the ext-host side.
-pub(crate) fn Fn(URI:&Url) -> Value {
-	let RawAuthority = URI.authority();
-
-	let Authority = match RawAuthority.rsplit_once('@') {
-		Some((_, Host)) => Host,
-
-		None => RawAuthority,
-	};
-
-	json!({
-		"$mid": 1,
-		"authority": Authority,
-		"fragment": URI.fragment().unwrap_or(""),
-		"path": URI.path(),
-		"query": URI.query().unwrap_or(""),
-		"scheme": URI.scheme(),
-	})
-}

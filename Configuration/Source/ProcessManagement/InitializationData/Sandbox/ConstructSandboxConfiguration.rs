@@ -18,20 +18,6 @@
 //! - Does not guarantee the generated machine ID was persisted; write and
 //!   directory failures are logged and the ID is still returned.
 
-use std::{collections::HashMap, env, sync::Arc};
-
-use Common::{
-	Error::Common as Error_Common,
-	Profile::Layout::{Storage, Table},
-};
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, Wry};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-
 /// Constructs the `ISandboxConfiguration` payload needed by the `Sky` frontend.
 ///
 /// # Errors
@@ -380,3 +366,17 @@ pub async fn Fn(
 		"isInitialStartup": false,
 	}))
 }
+
+use std::{collections::HashMap, env, sync::Arc};
+
+use Common::{
+	Error::Common as Error_Common,
+	Profile::Layout::{Storage, Table},
+};
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, Wry};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

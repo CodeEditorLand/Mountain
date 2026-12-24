@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Add `participant` to `session_id` once (duplicates are ignored) and
@@ -39,3 +37,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

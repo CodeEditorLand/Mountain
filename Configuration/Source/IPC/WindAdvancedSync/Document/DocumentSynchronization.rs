@@ -1,4 +1,21 @@
 
+
+
+/// Document synchronization state
+pub struct Struct {
+	/// Tracked documents keyed by document id.
+	pub synchronized_documents:HashMap<String, SynchronizedDocument>,
+
+	/// Queued changes per document id.
+	pub pending_changes:HashMap<String, Vec<DocumentChange>>,
+
+	/// Unix timestamp in seconds of the last sync tick.
+	pub last_sync_time:u64,
+
+	/// Aggregate status snapshot.
+	pub sync_status:SyncStatus,
+}
+
 use std::{
 	collections::HashMap,
 	sync::{Arc, Mutex},
@@ -26,20 +43,3 @@ use crate::IPC::WindAdvancedSync::Document::SynchronizedDocument::Struct as Sync
 use crate::IPC::WindAdvancedSync::Document::DocumentChange::Struct as DocumentChange;
 
 use crate::IPC::WindAdvancedSync::Document::DocumentSynchronization::Struct as DocumentSynchronization;
-
-
-
-/// Document synchronization state
-pub struct Struct {
-	/// Tracked documents keyed by document id.
-	pub synchronized_documents:HashMap<String, SynchronizedDocument>,
-
-	/// Queued changes per document id.
-	pub pending_changes:HashMap<String, Vec<DocumentChange>>,
-
-	/// Unix timestamp in seconds of the last sync tick.
-	pub last_sync_time:u64,
-
-	/// Aggregate status snapshot.
-	pub sync_status:SyncStatus,
-}

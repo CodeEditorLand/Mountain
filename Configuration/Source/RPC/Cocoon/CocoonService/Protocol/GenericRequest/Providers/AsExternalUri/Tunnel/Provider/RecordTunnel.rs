@@ -1,9 +1,5 @@
 //! # Providers::AsExternalUri::Tunnel::RecordTunnel: tunnel descriptor recorder
 
-use serde_json::Value;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Stores a tunnel descriptor in `Services.Tunnels` keyed the same way
 /// `openTunnel` keys it (`<host>:<port>` of the remote address, falling back
 /// to the local address).
@@ -24,3 +20,7 @@ pub fn Fn(Environment:&MountainEnvironment, Tunnel:&Value) {
 			.Insert(Key, Tunnel.clone());
 	}
 }
+
+use serde_json::Value;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

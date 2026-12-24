@@ -9,10 +9,6 @@
 //!
 //! - Callers must unregister on success and error paths.
 
-use super::super::Struct;
-
-use crate::dev_log;
-
 impl Struct {
 
 	/// Registers an operation for potential cancellation.
@@ -41,3 +37,7 @@ impl Struct {
 		token
 	}
 }
+
+use super::super::Struct;
+
+use crate::dev_log;

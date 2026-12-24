@@ -15,17 +15,6 @@
 //!
 //! - Does not read or write non-text clipboard formats.
 
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use crate::{
-	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
-		MappedEffectType::MappedEffect::Type as MappedEffect,
-	},
-	dev_log,
-};
-
 /// Builds the clipboard effect for `MethodName`, or returns `None` for a
 /// method this module does not handle.
 ///
@@ -99,3 +88,14 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::{
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+	dev_log,
+};

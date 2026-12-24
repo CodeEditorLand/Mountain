@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::NotifyWillShutdown: will-shutdown notifier
 
-use serde_json::json;
-
 /// Sends `ExtHostPower$onWillShutdown()` to the extension host. Called from
 /// Mountain's graceful-shutdown path (`Entry::Run`).
 pub async fn Fn() {
@@ -12,3 +10,5 @@ pub async fn Fn() {
 	)
 	.await;
 }
+
+use serde_json::json;

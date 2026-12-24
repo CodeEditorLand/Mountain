@@ -12,13 +12,6 @@
 //! - Does not distinguish server failure from resolution failure beyond the
 //!   propagated `Err`.
 
-use tauri::State;
-
-use crate::Binary::Build::{
-	Builder::Scheme::DNSPort::Struct as DNSPort,
-	Support::DNSCommands::Command::Resolve::dns_resolve,
-};
-
 /// Returns whether `domain` resolves through the diagnostic resolver.
 ///
 /// # Errors
@@ -34,3 +27,10 @@ pub fn dns_test_resolution(
 
 	Ok(result.succeeded)
 }
+
+use tauri::State;
+
+use crate::Binary::Build::{
+	Builder::Scheme::DNSPort::Struct as DNSPort,
+	Support::DNSCommands::Command::Resolve::dns_resolve,
+};

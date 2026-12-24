@@ -19,12 +19,6 @@
 //!
 //! - Does not report emission failures: the result is discarded.
 //! - Does not confirm that the task existed or stopped.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{Empty, TerminateTaskRequest};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits `sky://task/terminate` for `Request.task_id` and returns `Empty`.
 pub async fn Fn(
@@ -54,3 +48,10 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{Empty, TerminateTaskRequest};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

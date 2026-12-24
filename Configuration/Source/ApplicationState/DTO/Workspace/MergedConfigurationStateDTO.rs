@@ -23,11 +23,6 @@
 //! - `SetValue` splits on every dot, so an empty segment (`a..b`) is stored
 //!   under an empty-string key rather than rejected.
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::dev_log;
-
 /// The final effective configuration after merging settings from all sources
 /// (default, user, workspace, folder).
 ///
@@ -47,3 +42,8 @@ pub mod SetValueRecursive;
 pub mod GetBool;
 pub mod GetNumber;
 pub mod GetString;
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use crate::dev_log;

@@ -1,5 +1,23 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Quota::OwnerEncodedBytes: leaf
 
+/// Returns the encoded size of one owner's entries in `Map`, excluding
+/// reserved metadata.
+pub(crate) fn Fn(Map:&BBTreeMap<String, Value>, Owner:&str) -> usize {
+	let mut Total = 0usize;
+
+	let _ = Map.scan::<String, ()>(.., |Key, Value| {
+		if !IsReservedKey(Key) && OwnerOfKey(Key) == Owner {
+			Total = Total
+				.saturating_add(Key.len())
+				.saturating_add(EncodedSize(Value));
+		}
+
+		std::ops::ControlFlow::Continue(())
+	});
+
+	Total
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -31,20 +49,3 @@ use crate::dev_log;
 use super::super::Compression::EncodedSize::Fn as EncodedSize;
 use super::super::Validation::IsReservedKey::Fn as IsReservedKey;
 use super::super::Validation::OwnerOfKey::Fn as OwnerOfKey;
-/// Returns the encoded size of one owner's entries in `Map`, excluding
-/// reserved metadata.
-pub(crate) fn Fn(Map:&BBTreeMap<String, Value>, Owner:&str) -> usize {
-	let mut Total = 0usize;
-
-	let _ = Map.scan::<String, ()>(.., |Key, Value| {
-		if !IsReservedKey(Key) && OwnerOfKey(Key) == Owner {
-			Total = Total
-				.saturating_add(Key.len())
-				.saturating_add(EncodedSize(Value));
-		}
-
-		std::ops::ControlFlow::Continue(())
-	});
-
-	Total
-}

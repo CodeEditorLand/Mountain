@@ -33,15 +33,6 @@
 //! Implementation detail: `ExpandUserPath` is a private helper used only by
 //! `ScanPathConfigure`.
 
-use std::path::PathBuf;
-
-use Common::Probe::ExtensionScan;
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-
 /// Expand a leading `~/` to `$HOME/` for user-provided paths.
 pub mod ExpandUserPath;
 
@@ -435,3 +426,12 @@ pub fn Fn(
 
 	Ok(ScanPaths)
 }
+
+use std::path::PathBuf;
+
+use Common::Probe::ExtensionScan;
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

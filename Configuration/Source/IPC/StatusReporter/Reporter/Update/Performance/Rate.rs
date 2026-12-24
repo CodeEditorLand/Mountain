@@ -1,15 +1,4 @@
 
-use std::time::SystemTime;
-
-
-use crate::{
-	IPC::{
-		StatusReporter::Reporter::{Read, Struct},
-		TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats,
-	},
-	dev_log,
-};
-
 
 
 /// Messages per second across the five newest reports.
@@ -45,3 +34,14 @@ pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(Reporter
 
 	Total as f64 / Span.max(1.0)
 }
+
+use std::time::SystemTime;
+
+
+use crate::{
+	IPC::{
+		StatusReporter::Reporter::{Read, Struct},
+		TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats,
+	},
+	dev_log,
+};

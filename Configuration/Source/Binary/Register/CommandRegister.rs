@@ -19,13 +19,6 @@
 //! - Does not validate or dispatch commands itself; `Command::Bootstrap` owns
 //!   registration.
 
-use std::sync::Arc;
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::{self, Composition},
-};
-
 /// Registers the native commands with the Tauri application.
 ///
 /// `Relay` is the composition's UI-side command bridge; commands owned by the
@@ -53,3 +46,10 @@ pub fn CommandRegister(
 
 	Ok(())
 }
+
+use std::sync::Arc;
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Command::{self, Composition},
+};

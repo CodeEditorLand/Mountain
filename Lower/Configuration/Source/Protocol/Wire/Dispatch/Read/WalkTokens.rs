@@ -1,9 +1,5 @@
 //! # Protocol::Wire::Dispatch::Read::WalkTokens: descend macro token groups.
 
-use bbtree::unsync::BBTreeSet;
-use super::super::Collector::Struct::Struct as Collector;
-use super::ChannelNames::Fn as ChannelNames;
-
 /// Descend macro token groups: parse a group as match arms and record its
 /// top-level patterns, or recurse into nested groups.
 pub(crate) fn Fn(Tokens:&proc_macro2::TokenStream, Collector:&mut Collector<'_>) {
@@ -49,3 +45,7 @@ pub(crate) fn Fn(Tokens:&proc_macro2::TokenStream, Collector:&mut Collector<'_>)
 		continue;
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+use super::super::Collector::Struct::Struct as Collector;
+use super::ChannelNames::Fn as ChannelNames;

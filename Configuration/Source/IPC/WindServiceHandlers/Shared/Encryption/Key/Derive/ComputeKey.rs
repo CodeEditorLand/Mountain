@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Encryption::Key::Derive::ComputeKey: derive key from machine id
 //!
 
-use ring::digest::{SHA256, digest};
-
 /// Computes `SHA-256("Land-Encryption-v1" + machine_id)`, or `None` when no
 /// machine id is available.
 pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn() -> Option<[u8; 32]> {
@@ -18,3 +16,5 @@ pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn() -> Opti
 
 	Some(Key)
 }
+
+use ring::digest::{SHA256, digest};

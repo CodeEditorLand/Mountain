@@ -1,8 +1,5 @@
 //! # Protocol::Source::Feature::Read::Collector::ImplVisit: the syn visitor for feature attributes.
 
-use quote::ToTokens;
-use super::Struct::Struct as Collector;
-
 impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 	fn visit_attribute(&mut self, Node:&'ast syn::Attribute) {
 		let Text = Node.to_token_stream().to_string();
@@ -28,3 +25,6 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 		syn::visit::visit_attribute(self, Node);
 	}
 }
+
+use quote::ToTokens;
+use super::Struct::Struct as Collector;

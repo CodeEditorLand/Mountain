@@ -11,8 +11,6 @@
 //!
 //! - Connection `0` is never removed; closing an unknown channel is a no-op.
 
-use super::super::Struct;
-
 impl Struct {
 	/// Removes one stream connection, cancels its in-flight operations and
 	/// releases the renderer transport when no stream remains. Idempotent:
@@ -40,3 +38,5 @@ impl Struct {
 		crate::dev_log!("grpc", "[RendererService] channel_id={} closed", ChannelID);
 	}
 }
+
+use super::super::Struct;

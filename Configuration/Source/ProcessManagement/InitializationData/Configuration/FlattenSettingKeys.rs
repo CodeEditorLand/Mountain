@@ -9,8 +9,6 @@
 //!
 //! - Skips an empty prefix; an empty object contributes no key.
 
-use serde_json::Value;
-
 /// Flattens one setting entry into dotted leaf keys, appending to `Out`.
 pub(crate) fn Fn(Prefix:&str, Entry:&Value, Out:&mut Vec<String>) {
 	match Entry.as_object() {
@@ -31,3 +29,5 @@ pub(crate) fn Fn(Prefix:&str, Entry:&Value, Out:&mut Vec<String>) {
 		},
 	}
 }
+
+use serde_json::Value;

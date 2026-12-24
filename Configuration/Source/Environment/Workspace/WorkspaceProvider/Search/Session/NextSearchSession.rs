@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::NextSearchSession: leaf
 
+/// Monotonic session identifier for one reverse-bridged search-provider
+/// invocation.
+pub(crate) static Const:AtomicU64 = AtomicU64::new(1);
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -36,6 +40,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Monotonic session identifier for one reverse-bridged search-provider
-/// invocation.
-pub(crate) static Const:AtomicU64 = AtomicU64::new(1);

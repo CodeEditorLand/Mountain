@@ -10,11 +10,6 @@
 //!
 //! - Returns `Err` when the emit fails.
 
-use serde_json::Value;
-use tauri::{AppHandle, Emitter};
-
-use crate::dev_log;
-
 /// Emits `sky:statusbar:set` for `statusbar:set` and acknowledges other
 /// statusbar methods.
 ///
@@ -46,3 +41,8 @@ pub(super) fn Fn(
 		Store::Foundation::Discard::Reason::Struct::New("Shim:NativeBus"),
 	)
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Emitter};
+
+use crate::dev_log;

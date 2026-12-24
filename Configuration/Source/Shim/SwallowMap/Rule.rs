@@ -9,8 +9,6 @@
 //!
 //! - Plain data: the built-in table lives in `Rules::Const`.
 
-use super::{RedirectTarget, SwallowAction};
-
 /// One prefix rule: the pattern to match, the action to take and the redirect
 /// target.
 pub(super) struct Struct {
@@ -23,3 +21,5 @@ pub(super) struct Struct {
 	/// Redirect target to report with `action`.
 	pub(super) Target:RedirectTarget::Enum,
 }
+
+use super::{RedirectTarget, SwallowAction};

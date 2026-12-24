@@ -21,18 +21,14 @@
 //! - Clears the cache after any array read, even if some panels failed.
 //! - Does not await or report per-panel success.
 
-use std::sync::Arc;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Restores webview panels persisted before the previous reload and clears the
 /// cache.
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
+	const PanelStateKey:&str = "__webview_panel_state__";
+
 	// Webview panel restore: ask Cocoon to deserialize each persisted entry.
 	// Failures are per-panel so one broken serializer does not block others.
 	use Common::{Storage, Storage::Provider::Trait as _};
-
-	const PanelStateKey:&str = "__webview_panel_state__";
 
 	match Environment.GetStorageValue(true, PanelStateKey).await {
 		Ok(Some(Stored)) => {
@@ -106,3 +102,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 		_ => {},
 	}
 }
+
+use std::sync::Arc;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

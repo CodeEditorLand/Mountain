@@ -17,16 +17,6 @@
 //! - Does not create missing parent directories; overwrite semantics belong to
 //!   `tokio::fs::rename`.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Renames a path and notifies Cocoon that it was renamed.
 ///
 /// # Errors
@@ -91,3 +81,13 @@ pub async fn Fn(
 		"FileSystem:FileRenameNative",
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

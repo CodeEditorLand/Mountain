@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Contract::ExtensionState: lock state for one extension
 //!
 
-use std::collections::VecDeque;
-
-use super::Waiter;
-
 /// Lock state for one extension id.
 #[derive(Default)]
 pub struct Struct {
@@ -17,3 +13,7 @@ pub struct Struct {
 	/// Requests waiting for the lock, in arrival order.
 	pub Waiters:VecDeque<Waiter::Struct>,
 }
+
+use std::collections::VecDeque;
+
+use super::Waiter;

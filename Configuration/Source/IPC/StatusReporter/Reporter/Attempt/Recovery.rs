@@ -18,10 +18,6 @@
 //!   `error_count`.
 //! - The `error_count` reset is an atomic store and cannot fail.
 
-use std::sync::atomic::Ordering;
-
-use crate::{IPC::StatusReporter::Reporter::Struct, dev_log};
-
 /// Runs one recovery attempt against the attached IPC server.
 ///
 /// # Errors
@@ -83,3 +79,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::sync::atomic::Ordering;
+
+use crate::{IPC::StatusReporter::Reporter::Struct, dev_log};

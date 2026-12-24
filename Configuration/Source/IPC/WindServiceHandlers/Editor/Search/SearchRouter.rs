@@ -19,20 +19,6 @@
 //! - `search:onDidChangeResult` only acks the subscription: result-change
 //!   events are pushed by the renderer/Cocoon search services, not Mountain.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use super::*;
-use crate::{
-	IPC::WindServiceHandlers::Editor::Search::{
-		FindFiles::Fn as SearchFindFiles,
-		FindInFiles::Fn::Fn as SearchFindInFiles,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes a search command and returns `Some` with the handler result, or
 /// `None` when the command is not handled.
 pub(crate) async fn route(
@@ -150,3 +136,17 @@ pub(crate) async fn route(
 		_ => None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use super::*;
+use crate::{
+	IPC::WindServiceHandlers::Editor::Search::{
+		FindFiles::Fn as SearchFindFiles,
+		FindInFiles::Fn::Fn as SearchFindInFiles,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

@@ -13,11 +13,6 @@
 //! - Reads the task-local set by `Scoped::Fn`; outside it this returns without
 //!   work.
 
-use super::State::{
-	CurrentRequest,
-	Target,
-};
-
 /// Publish the internal id a handler just minted, so a `Cancel` envelope
 /// naming this request's correlation id can reach the family's own stop verb.
 ///
@@ -47,3 +42,8 @@ pub fn Fn(Target:Target::Enum) {
 		Err(_) => {},
 	}
 }
+
+use super::State::{
+	CurrentRequest,
+	Target,
+};

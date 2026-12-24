@@ -1,7 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Test::ValidatesManifestFields: ValidatesManifestFields
 
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Validate_Field;
-
 
 	/// Ordinary registry values pass; path and reserved shapes do not.
 	#[test]
@@ -24,3 +22,5 @@ use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Validate_Field;
 
 		assert!(Validate_Field::Fn("name", "trailing.").is_err());
 	}
+
+use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Validate_Field;

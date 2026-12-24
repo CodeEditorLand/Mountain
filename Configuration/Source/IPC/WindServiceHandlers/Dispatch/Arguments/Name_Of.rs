@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Arguments::Name_Of::Fn: Name_Of
 //!
 
-use serde_json::Value;
-
 /// Extracts a display name from a string or `{ name }` object.
 pub fn Fn(Value:&Value) -> Option<String> {
 	match Value {
@@ -19,3 +17,5 @@ pub fn Fn(Value:&Value) -> Option<String> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

@@ -9,10 +9,6 @@
 //!
 //! - Logs the attempt; no error channel.
 
-use super::Struct;
-use crate::Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService;
-use crate::dev_log;
-
 impl Struct {
 	/// Remove a service from the registry
 	///
@@ -34,3 +30,7 @@ impl Struct {
 		self.services.remove(name)
 	}
 }
+
+use super::Struct;
+use crate::Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService;
+use crate::dev_log;

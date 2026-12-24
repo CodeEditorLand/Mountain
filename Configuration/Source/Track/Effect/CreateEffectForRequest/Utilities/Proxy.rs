@@ -15,17 +15,6 @@
 //!
 //! Cohesive mechanism: this single helper owns the Cocoon proxy request path.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
-};
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Sends a request to `cocoon-main` for `Target` and `method_suffix` and
 /// awaits the reply within `timeout_ms`.
 ///
@@ -59,3 +48,14 @@ pub async fn ProxyCocoon(
 	.await
 	|> Text)
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

@@ -15,13 +15,6 @@
 //!
 //! - Does not validate or use arguments and does not mutate configuration.
 
-use std::sync::Arc;
-
-use Common::Configuration::DTO::Overrides;
-use serde_json::Value;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Returns the merged workbench configuration with default overrides.
 ///
 /// # Errors
@@ -32,12 +25,6 @@ pub async fn Fn(
 
 	_Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use Common::{
-		Configuration,
-		Configuration::{DTO::Overrides::Struct, Provider::Trait as _},
-		Environment::Requires::Trait as _,
-	};
-
 	let Instruction = crate::Tile::Layer::Dispatch::Fn(
 		crate::VSCodeAPI::workspace::getConfiguration::Contract::SURFACE::Const,
 		"[]",
@@ -58,6 +45,12 @@ pub async fn Fn(
 
 	dev_log!("config", "workbench config retrieved");
 
+	use Common::{
+		Configuration,
+		Configuration::{DTO::Overrides::Struct, Provider::Trait as _},
+		Environment::Requires::Trait as _,
+	};
+
 	Ok(provider
 		.GetConfigurationValue(Key, Overrides::Struct::default())
 		.await
@@ -65,3 +58,10 @@ pub async fn Fn(
 			format!("Failed to get workbench configuration: {}", Error)
 		})?)
 }
+
+use std::sync::Arc;
+
+use Common::Configuration::DTO::Overrides;
+use serde_json::Value;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

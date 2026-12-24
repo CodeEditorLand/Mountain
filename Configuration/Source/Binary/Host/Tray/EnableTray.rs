@@ -24,10 +24,6 @@
 //! Schema index: this file holds the `Fn` entry point and declares its helper
 //! children.
 
-use tauri::{App, Manager, image::Image, tray::TrayIconBuilder};
-
-use crate::dev_log;
-
 /// Tray icon id declared in `tauri.conf.json` (`app.trayIcon.id`).
 pub mod TrayID;
 
@@ -98,3 +94,7 @@ pub fn Fn(app:&App) -> Result<(), String> {
 
 	Ok(())
 }
+
+use tauri::{App, Manager, image::Image, tray::TrayIconBuilder};
+
+use crate::dev_log;

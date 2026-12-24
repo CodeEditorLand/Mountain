@@ -11,11 +11,6 @@
 //! - Resolves against the CWD at forward time; a missing CWD leaves relative
 //!   paths unchanged.
 
-use std::ffi::OsString;
-use std::path::Path;
-
-use super::AbsolutizeValue;
-
 /// Converts relative path arguments to absolute paths before forwarding.
 pub fn Fn(Args:&[OsString]) -> Vec<String> {
 	let Cwd = std::env::current_dir().ok();
@@ -99,3 +94,8 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 
 	Out
 }
+
+use std::ffi::OsString;
+use std::path::Path;
+
+use super::AbsolutizeValue;

@@ -1,5 +1,27 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::StorageWriteDebouncer::FlushNow: leaf
 
+impl StorageWriteDebouncer {
+/// Flushes the currently pending snapshot immediately, if any. The timer
+	/// task, if it is still running, finds an empty slot and writes nothing.
+	pub(crate) async fn FlushNow(&self) {
+		let Item = {
+			let mut Guard =
+				self.Pending.lock().unwrap_or_else(|Error| Error.into_inner());
+
+			self.FlushScheduled.store(false, Ordering::Release);
+
+			Guard.take()
+		};
+
+		if let Some((StoragePath, StorageMap)) = Item {
+			let Data:HashMap<String, Value> =
+				StorageMap.range_cloned::<String, _>(..).collect();
+
+			SaveStorageToDisk(StoragePath, Data).await;
+		}
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -30,25 +52,3 @@ use crate::dev_log;
 
 use super::super::super::Events::SaveStorageToDisk::Fn as SaveStorageToDisk;
 use super::Struct as StorageWriteDebouncer;
-
-impl StorageWriteDebouncer {
-/// Flushes the currently pending snapshot immediately, if any. The timer
-	/// task, if it is still running, finds an empty slot and writes nothing.
-	pub(crate) async fn FlushNow(&self) {
-		let Item = {
-			let mut Guard =
-				self.Pending.lock().unwrap_or_else(|Error| Error.into_inner());
-
-			self.FlushScheduled.store(false, Ordering::Release);
-
-			Guard.take()
-		};
-
-		if let Some((StoragePath, StorageMap)) = Item {
-			let Data:HashMap<String, Value> =
-				StorageMap.range_cloned::<String, _>(..).collect();
-
-			SaveStorageToDisk(StoragePath, Data).await;
-		}
-	}
-}

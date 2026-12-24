@@ -13,8 +13,6 @@
 //! - `Reporter::Generate::Report` currently fills fixed sample values rather
 //!   than live counters.
 
-use serde::{Deserialize, Serialize};
-
 /// Per-channel message counters used for throughput and latency figures.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -30,3 +28,5 @@ pub struct Struct {
 	/// Mean processing time in milliseconds.
 	pub average_processing_time_ms:f64,
 }
+
+use serde::{Deserialize, Serialize};

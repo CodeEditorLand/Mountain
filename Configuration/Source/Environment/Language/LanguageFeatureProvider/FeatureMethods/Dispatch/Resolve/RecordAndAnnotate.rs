@@ -1,14 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::RecordAndAnnotate: fn
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::{Position, ProviderType},
-};
-use serde_json::{Value, json};
-use url::Url;
-use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
-use super::Annotate;
-
 /// Records the reply's cache id (`ItemProvided`) and annotates it with the
 /// provider handle.
 pub(crate) fn Fn(
@@ -28,3 +19,12 @@ pub(crate) fn Fn(
 
 	Annotate::Fn(Handle, Reply)
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{Position, ProviderType},
+};
+use serde_json::{Value, json};
+use url::Url;
+use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
+use super::Annotate;

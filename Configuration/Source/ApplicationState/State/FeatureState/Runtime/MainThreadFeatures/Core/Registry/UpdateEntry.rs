@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::UpdateEntry: UpdateEntry
 
-use std::collections::BTreeMap;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use parking_lot::Mutex;
-use serde_json::Value;
-use serde_json::json;
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct;
-
 impl Struct {
 	/// Applies `Change` to the object stored under `Key`, coercing a missing
 	/// or non-object entry to an empty object first; `false` when absent.
@@ -37,3 +29,11 @@ impl Struct {
 		}
 	}
 }
+
+use std::collections::BTreeMap;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use parking_lot::Mutex;
+use serde_json::Value;
+use serde_json::json;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct;

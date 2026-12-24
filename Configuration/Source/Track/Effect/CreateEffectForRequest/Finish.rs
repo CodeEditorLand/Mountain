@@ -11,8 +11,6 @@
 //!
 //! - Does not change the outcome; it only observes method and start time.
 
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
-
 /// Record the `mountain:track:effect` span for one outcome and pass the
 /// outcome through; the span compiles out when `Telemetry` is off.
 #[inline]
@@ -36,3 +34,5 @@ pub(super) fn Fn(
 
 	Outcome
 }
+
+use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;

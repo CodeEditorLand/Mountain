@@ -1,12 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Transport::EmitNotebookDocumentChanged: notebook document change emit
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Emits one notebook document change batch (`rawEvents`) so Sky can forward
 /// `ExtHostNotebookDocuments$acceptModelChanged`. The wire channel is a
 /// literal wire name matching the generated
@@ -43,3 +36,10 @@ pub(in super::super) fn Fn(
 		}),
 	);
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

@@ -1,8 +1,5 @@
 //! # Protocol::Wire::Dispatch::Read::VocabularyAt: read the IPC module's string constants.
 
-use std::collections::BTreeMap;
-use std::path::Path;
-
 /// Read the `IPC` module's string constants from `Vocabulary.rs`.
 pub(crate) fn Fn(Path:&Path) -> BTreeMap<String, String> {
 	let Ok(Source) = std::fs::read_to_string(Path) else {
@@ -47,3 +44,6 @@ pub(crate) fn Fn(Path:&Path) -> BTreeMap<String, String> {
 
 	Map
 }
+
+use std::collections::BTreeMap;
+use std::path::Path;

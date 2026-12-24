@@ -1,22 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadChat::CreateEffect: chat effect constructor
 
-use serde_json::{Value, json};
-use tauri::Runtime;
-
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
-
-use super::PromptFiles::EnsurePromptFileResources::Fn as EnsurePromptFileResources;
-use super::PromptFiles::NotifyPromptFileChange::Fn as NotifyPromptFileChange;
-use super::PromptFiles::PromptFileRegistry::Fn as PromptFileRegistry;
-use super::PromptFiles::PullPromptFileResources::Fn as PullPromptFileResources;
-use super::Resources::ProvideResources::Fn as ProvideResources;
-use super::super::super::Utilities::{
-	KeyAt::Fn as KeyAt,
-	KeyText::Fn as KeyText,
-	NowMillis::Fn as NowMillis,
-	ValueAt::Fn as ValueAt,
-};
-
 /// Builds the chat effect for `MethodName`, or `None` when not matched.
 pub fn Fn<R:Runtime>(
 	MethodName:&str,
@@ -1265,3 +1248,20 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::Runtime;
+
+use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
+
+use super::PromptFiles::EnsurePromptFileResources::Fn as EnsurePromptFileResources;
+use super::PromptFiles::NotifyPromptFileChange::Fn as NotifyPromptFileChange;
+use super::PromptFiles::PromptFileRegistry::Fn as PromptFileRegistry;
+use super::PromptFiles::PullPromptFileResources::Fn as PullPromptFileResources;
+use super::Resources::ProvideResources::Fn as ProvideResources;
+use super::super::super::Utilities::{
+	KeyAt::Fn as KeyAt,
+	KeyText::Fn as KeyText,
+	NowMillis::Fn as NowMillis,
+	ValueAt::Fn as ValueAt,
+};

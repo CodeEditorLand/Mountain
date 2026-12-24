@@ -1,5 +1,16 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::ClearFindFilesCache: leaf
 
+/// Drop every cached find-files result. Callers: workspace folder
+/// add/remove (`UpdateWorkSpaceFolders`), file system watcher events
+/// from Mountain's notifier, explicit refresh from the renderer.
+/// Cache holds for at most `FindFilesCacheTTL` anyway, so missing
+/// an invalidation point here is bounded latency, not correctness.
+pub fn Fn() {
+	if let Ok(mut Cache) = FindFilesCache().lock() {
+		Cache.clear();
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -38,13 +49,3 @@ use crate::{
 };
 
 use super::super::State::FindFilesCache::Fn as FindFilesCache;
-/// Drop every cached find-files result. Callers: workspace folder
-/// add/remove (`UpdateWorkSpaceFolders`), file system watcher events
-/// from Mountain's notifier, explicit refresh from the renderer.
-/// Cache holds for at most `FindFilesCacheTTL` anyway, so missing
-/// an invalidation point here is bounded latency, not correctness.
-pub fn Fn() {
-	if let Ok(mut Cache) = FindFilesCache().lock() {
-		Cache.clear();
-	}
-}

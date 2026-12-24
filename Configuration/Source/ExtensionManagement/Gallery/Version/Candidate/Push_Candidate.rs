@@ -1,22 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Version::Candidate::Push_Candidate: Push_Candidate
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-	sync::{
-		OnceLock,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
-use crate::ExtensionManagement::Gallery::Platform::Version::Is_PreRelease;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Assets;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate;
-
 /// Adds one version row to `Out` when its version string is safe.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(Out:&mut Vec<Version_Candidate::Struct>, Version:&str, Row:&Value) {
 	if Version.is_empty() || !Is_Safe_Segment::Fn(Version) {
@@ -62,3 +45,20 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Out:&mut Vec<Version_Candidate
 		Translations,
 	});
 }
+
+use std::{
+	cmp::Ordering,
+	path::PathBuf,
+	sync::{
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
+use crate::ExtensionManagement::Gallery::Platform::Version::Is_PreRelease;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Assets;
+use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate;

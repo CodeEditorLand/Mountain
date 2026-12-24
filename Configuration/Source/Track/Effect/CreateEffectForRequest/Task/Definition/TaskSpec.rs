@@ -11,8 +11,6 @@
 //! - Holds no behaviour; `ParseTask::Fn` builds it and `SpawnLocalTask::Fn`
 //!   consumes it.
 
-use serde_json::Value;
-
 /// A task definition flattened into what a local process spawn needs.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) struct Struct {
 	/// Run id used in `ApplicationState.Feature.Tasks` and lifecycle events.
@@ -49,3 +47,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) s
 	/// Problem matcher names declared on the task or its definition.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) ProblemMatchers:Vec<Value>,
 }
+
+use serde_json::Value;

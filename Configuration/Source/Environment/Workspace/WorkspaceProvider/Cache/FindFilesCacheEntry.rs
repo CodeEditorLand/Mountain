@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheEntry: leaf
 
+/// Cached find-files result with its store time.
+pub(crate) struct Struct {
+	/// Returned file URIs.
+	pub(crate) Result:Vec<Url>,
+
+	/// Instant the entry was inserted.
+	pub(crate) StoredAt:Instant,
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -35,11 +44,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Cached find-files result with its store time.
-pub(crate) struct Struct {
-	/// Returned file URIs.
-	pub(crate) Result:Vec<Url>,
-
-	/// Instant the entry was inserted.
-	pub(crate) StoredAt:Instant,
-}

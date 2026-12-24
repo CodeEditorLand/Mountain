@@ -14,13 +14,6 @@
 //! - Discards the registry update result and does not report malformed entries
 //!   beyond skipping a missing URI.
 
-use std::{collections::HashMap, sync::Arc};
-
-use Common::SourceControlManagement::DTO::Resource;
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Replaces the SCM group's marker resources from a JSON array payload.
 pub fn Fn(
 	RunTime:&Arc<ApplicationRunTime>,
@@ -76,3 +69,10 @@ pub fn Fn(
 			},
 		);
 }
+
+use std::{collections::HashMap, sync::Arc};
+
+use Common::SourceControlManagement::DTO::Resource;
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

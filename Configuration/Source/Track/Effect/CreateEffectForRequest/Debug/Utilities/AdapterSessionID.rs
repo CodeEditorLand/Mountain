@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::Debug::Utilities::AdapterSessionID: adapter handle resolver
 
-use serde_json::Value;
-
 /// Resolves an inline-adapter handle to the session id that owns it, falling
 /// back to the raw handle text for an unknown adapter.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Runtime::Debug) fn Fn(
@@ -24,3 +22,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Runtime::Debug) fn
 		})
 		.unwrap_or(HandleText)
 }
+
+use serde_json::Value;

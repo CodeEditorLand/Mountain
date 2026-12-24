@@ -1,26 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugServiceReload::Dispatch::Fn: extensionhostdebugservice reload handler
 //!
 
-use std::{sync::Arc, time::Duration};
-
-use serde_json::{Value, json};
-use tauri::AppHandle;
-
-use crate::{
-	ProcessManagement::CocoonManagement::{
-		Lifecycle::{
-			CancelReloadRestart::Fn as CancelReloadRestart,
-			HardKillCocoon::Fn as HardKillCocoon,
-			PollCocoonExit::Fn as PollCocoonExit,
-			PrepareReloadRestart::Fn as PrepareReloadRestart,
-			ScheduleReloadRestart::Fn as ScheduleReloadRestart,
-		},
-		State::GetCocoonPID::Fn as GetCocoonPID,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Emits the debug-reload event, tells Cocoon to reload, and waits for the
 /// health-monitor respawn to reattach a fresh host.
 ///
@@ -190,3 +170,23 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::{sync::Arc, time::Duration};
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+
+use crate::{
+	ProcessManagement::CocoonManagement::{
+		Lifecycle::{
+			CancelReloadRestart::Fn as CancelReloadRestart,
+			HardKillCocoon::Fn as HardKillCocoon,
+			PollCocoonExit::Fn as PollCocoonExit,
+			PrepareReloadRestart::Fn as PrepareReloadRestart,
+			ScheduleReloadRestart::Fn as ScheduleReloadRestart,
+		},
+		State::GetCocoonPID::Fn as GetCocoonPID,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

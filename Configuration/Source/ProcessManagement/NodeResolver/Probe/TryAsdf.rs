@@ -17,14 +17,6 @@
 //! - Does not run the shim or resolve `.tool-versions`; it checks existence
 //!   only.
 
-use Common::Probe::ToolInstall;
-
-use crate::ProcessManagement::NodeResolver::Contract::{
-	NodeExecutableName,
-	NodeSource,
-	ResolvedNode,
-};
-
 /// Returns the asdf Node shim when it exists.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
 	let ShimCandidate =
@@ -40,3 +32,11 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 
 	None
 }
+
+use Common::Probe::ToolInstall;
+
+use crate::ProcessManagement::NodeResolver::Contract::{
+	NodeExecutableName,
+	NodeSource,
+	ResolvedNode,
+};

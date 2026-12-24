@@ -1,5 +1,17 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::LookupSidecarForHandle: leaf
 
+/// Return the sidecar of the live custom-editor document bound to `Handle`,
+/// or `"cocoon-main"` when no document currently holds that handle.
+pub fn Fn(Handle:&str) -> String {
+	WithDocuments(|Documents| {
+		Documents.range_cloned::<String, _>(..).find_map(|(_, State)| {
+			(State.Handle.as_deref() == Some(Handle))
+				.then(|| State.Sidecar.clone())
+		})
+	})
+	.unwrap_or_else(|| "cocoon-main".to_string())
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -22,14 +34,3 @@ use crate::{
 };
 
 use super::WithDocuments::Fn as WithDocuments;
-/// Return the sidecar of the live custom-editor document bound to `Handle`,
-/// or `"cocoon-main"` when no document currently holds that handle.
-pub fn Fn(Handle:&str) -> String {
-	WithDocuments(|Documents| {
-		Documents.range_cloned::<String, _>(..).find_map(|(_, State)| {
-			(State.Handle.as_deref() == Some(Handle))
-				.then(|| State.Sidecar.clone())
-		})
-	})
-	.unwrap_or_else(|| "cocoon-main".to_string())
-}

@@ -1,5 +1,18 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Forwarding::SessionOfHandle: leaf
 
+/// Parses the numeric session from an `fs-event-<session>` handle.
+pub(crate) fn Fn(Handle:&str) -> Option<f64> {
+	let Suffix = Handle.strip_prefix("fs-event-")?;
+
+	if Suffix.is_empty() {
+		return None;
+	}
+
+	let Session = Suffix.parse::<f64>().ok()?;
+
+	if Session.is_finite() { Some(Session) } else { None }
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -20,15 +33,3 @@ use serde_json::json;
 use tokio::sync::mpsc as TokioMPSC;
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
-/// Parses the numeric session from an `fs-event-<session>` handle.
-pub(crate) fn Fn(Handle:&str) -> Option<f64> {
-	let Suffix = Handle.strip_prefix("fs-event-")?;
-
-	if Suffix.is_empty() {
-		return None;
-	}
-
-	let Session = Suffix.parse::<f64>().ok()?;
-
-	if Session.is_finite() { Some(Session) } else { None }
-}

@@ -1,9 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Expression::BareKeyTruthiness: bare key truthiness
 
-use serde_json::json;
-
-use crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Evaluate::EvaluateClause::Fn as EvaluateClause;
-
 /// Asserts bare keys use JavaScript truthiness and missing keys are false.
 #[test]
 fn BareKeyTruthiness() {
@@ -18,3 +14,7 @@ fn BareKeyTruthiness() {
 
 	assert!(!EvaluateClause(Some("missingKey"), &Context));
 }
+
+use serde_json::json;
+
+use crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Evaluate::EvaluateClause::Fn as EvaluateClause;

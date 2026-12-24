@@ -12,12 +12,6 @@
 //!
 //! - Does not guarantee the generated machine ID was persisted.
 
-use std::path::PathBuf;
-
-use uuid::Uuid;
-
-use crate::dev_log;
-
 /// Loads the persistent machine ID from `machine-id.txt` in `app_data_dir`,
 /// generating and saving a new UUID when the file is missing or empty.
 ///
@@ -101,3 +95,9 @@ pub(crate) async fn Fn(app_data_dir:&PathBuf) -> String {
 
 	super::MachineCache::Const.get_or_init(|| new_machine_id).clone()
 }
+
+use std::path::PathBuf;
+
+use uuid::Uuid;
+
+use crate::dev_log;

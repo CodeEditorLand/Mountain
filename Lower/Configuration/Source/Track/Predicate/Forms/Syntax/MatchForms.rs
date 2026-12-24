@@ -1,11 +1,5 @@
 //! # Track::Predicate::Forms::Syntax::MatchForms: the predicate forms one match states.
 
-use crate::Track::Declaration::Claims::Table::Type as Table;
-use crate::Track::Syntax::Patterns;
-use super::super::super::Enum::Type as Predicate;
-use super::Body::Fn as Body;
-use super::Render::Fn as Render;
-
 /// The predicate forms one `match` states.
 pub(crate) fn Fn(
 	Whole:&syn::Expr,
@@ -58,3 +52,9 @@ pub(crate) fn Fn(
 		false => Predicate::Any(Forms),
 	}
 }
+
+use crate::Track::Declaration::Claims::Table::Type as Table;
+use crate::Track::Syntax::Patterns;
+use super::super::super::Enum::Type as Predicate;
+use super::Body::Fn as Body;
+use super::Render::Fn as Render;

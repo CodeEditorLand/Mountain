@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Get security audit log
@@ -7,3 +5,5 @@ impl Struct {
 		self.audit_log.read().await.iter().rev().take(limit).cloned().collect()
 	}
 }
+
+use super::*;

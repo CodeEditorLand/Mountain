@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::CompressionVersion: leaf
 
+/// Current compressed-envelope version.
+pub(crate) const Const:u64 = 1;
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,5 +30,3 @@ use tauri::Emitter;
 use tokio::fs;
 use crate::Environment::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Current compressed-envelope version.
-pub(crate) const Const:u64 = 1;

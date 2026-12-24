@@ -1,12 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Profiles::ProfileEntry: leaf
 
-use std::path::{Path, PathBuf};
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-use crate::dev_log;
-
-use super::super::Types::ResolvedProfile::Struct as ResolvedProfile;
-use super::StringArrayOf::Fn as StringArrayOf;
 /// Reads one named entry from `terminal.integrated.profiles.<platform>`.
 pub(crate) fn Fn(Profiles:Option<&Value>, Name:&str) -> Option<ResolvedProfile> {
 	let Entry = Profiles?.as_object()?.get(Name)?;
@@ -37,3 +30,11 @@ pub(crate) fn Fn(Profiles:Option<&Value>, Name:&str) -> Option<ResolvedProfile> 
 		Path:Path.to_string(),
 	})
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+use crate::dev_log;
+
+use super::super::Types::ResolvedProfile::Struct as ResolvedProfile;
+use super::StringArrayOf::Fn as StringArrayOf;

@@ -8,11 +8,11 @@
 //!
 //! - Stores the handle only; no event is emitted.
 
-use tauri::AppHandle;
-
-use super::Struct;
-
 impl Struct {
 	/// Wraps the given `AppHandle`.
 	pub fn New(Handle:AppHandle) -> Self { Self { Handle } }
 }
+
+use tauri::AppHandle;
+
+use super::Struct;

@@ -1,12 +1,4 @@
 
-use std::collections::HashMap;
-
-
-use serde::{Deserialize, Serialize};
-
-
-use crate::IPC::Common::MessageType::MessagePriority;
-
 
 
 
@@ -33,3 +25,11 @@ pub enum Enum {
 	/// A cancellation of the in-flight request carrying `CorrelationID`.
 	Cancel { CorrelationID:String },
 }
+
+use std::collections::HashMap;
+
+
+use serde::{Deserialize, Serialize};
+
+
+use crate::IPC::Common::MessageType::MessagePriority;

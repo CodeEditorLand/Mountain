@@ -9,9 +9,6 @@
 //!
 //! - Delegates all validation and file access to `ConfigurationBridge`.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
 /// Returns the current configuration data as JSON for display and editing in
 /// Wind.
 ///
@@ -22,3 +19,6 @@ use tauri::AppHandle;
 pub async fn GetConfigurationData(app:AppHandle) -> Result<Value, String> {
 	crate::IPC::ConfigurationBridge::Commands::GetConfigurationData::get_configuration_data(app).await
 }
+
+use serde_json::Value;
+use tauri::AppHandle;

@@ -1,16 +1,5 @@
 //! # LibraryMountain::Environment::Language::SecretProvider::NotifySecretChanged: fn
 
-use Common::{
-	Error::Common as Error_Common,
-	Secret,
-	Secret::Provider::Trait as _,
-};
-use async_trait::async_trait;
-use keyring_core::{Entry, Error as KeyringError};
-use serde_json::{Value, json};
-use super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-
 /// Sends `$onDidChangePassword` to `cocoon-main` after a secret write/delete.
 ///
 /// Only the extension identifier and key cross the wire; the secret value is
@@ -37,3 +26,14 @@ pub(crate) async fn Fn(ExtensionIdentifier:&str, Key:&str) {
 		);
 	}
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	Secret,
+	Secret::Provider::Trait as _,
+};
+use async_trait::async_trait;
+use keyring_core::{Entry, Error as KeyringError};
+use serde_json::{Value, json};
+use super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;

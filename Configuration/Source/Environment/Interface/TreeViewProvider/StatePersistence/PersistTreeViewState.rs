@@ -14,11 +14,6 @@
 //!
 //! - Does not persist tree items or per-item state.
 
-use Common::{Error::Common as Error_Common};
-use serde_json::json;
-
-use crate::dev_log;
-
 /// Persists the current state of a tree view as JSON.
 ///
 /// # Errors
@@ -57,3 +52,8 @@ pub(crate) async fn Fn(
 		ViewIdentifier:view_identifier,
 	})
 }
+
+use Common::{Error::Common as Error_Common};
+use serde_json::json;
+
+use crate::dev_log;

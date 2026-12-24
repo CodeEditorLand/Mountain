@@ -4,9 +4,6 @@
 /// manual -> RPC family -> Override -> Generated, or `None`.
 #[cfg(feature = "Water_Generated")]
 pub fn Fn(Surface:&str) -> Option<crate::TileSet::Layer::Enum> {
-	use crate::TileSet::Layer::Enum as Layer;
-	use crate::TileSet::Query::Contains;
-
 	if Contains::Fn::<crate::TileSet::Manual::Struct>(Surface) {
 		return Some(Layer::Manual);
 	}
@@ -25,6 +22,9 @@ pub fn Fn(Surface:&str) -> Option<crate::TileSet::Layer::Enum> {
 	if Contains::Fn::<crate::TileSet::Generated::Struct>(Surface) {
 		return Some(Layer::Generated);
 	}
+
+	use crate::TileSet::Layer::Enum as Layer;
+	use crate::TileSet::Query::Contains;
 
 	None
 }

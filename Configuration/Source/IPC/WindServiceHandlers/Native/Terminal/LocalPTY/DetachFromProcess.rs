@@ -12,12 +12,6 @@
 //! - Does not notify the terminal provider or change any state.
 //! - Never returns `Err`; a missing or malformed id is logged as `0`.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Acknowledges a workbench detach from a live PTY without altering it.
 pub async fn Fn(
 	_RunTime:Arc<ApplicationRunTime>,
@@ -46,3 +40,9 @@ pub async fn Fn(
 		"Terminal:DetachFromProcess",
 	))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

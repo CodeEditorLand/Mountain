@@ -1,18 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Document::HydrateNotebook: notebook hydrator
 
-use std::sync::Arc;
-
-use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
-use super::super::super::super::Utilities::{
-	HandleValue::Fn as HandleValue,
-	NowMillis::Fn as NowMillis,
-	ReverseRequest::Fn as ReverseRequest,
-};
-
 /// Deserializes a newly opened notebook through the matching ext-host
 /// serializer (`ExtHostNotebook$dataToNotebook`) and stores the normalized
 /// cells/metadata on the document.
@@ -66,3 +53,16 @@ pub(in super::super) async fn Fn(
 
 	Some(Normalized)
 }
+
+use std::sync::Arc;
+
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
+use super::super::super::super::Utilities::{
+	HandleValue::Fn as HandleValue,
+	NowMillis::Fn as NowMillis,
+	ReverseRequest::Fn as ReverseRequest,
+};

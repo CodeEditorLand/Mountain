@@ -1,18 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Editor::TabFromEditor: fn
 
-use std::collections::BTreeMap;
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Window,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-
 /// Derives a text tab from an editor when no tab record exists.
 pub(crate) fn Fn(Editor:&Window::DTO::Editor::TextEditor::Struct) -> Window::DTO::Tab::Tab::Struct {
 	let Label = Editor
@@ -42,3 +29,16 @@ pub(crate) fn Fn(Editor:&Window::DTO::Editor::TextEditor::Struct) -> Window::DTO
 		Input:json!({ "uri": Editor.DocumentURI.to_string() }),
 	}
 }
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Get pending updates
@@ -13,3 +11,5 @@ impl Struct {
 		pending
 	}
 }
+
+use super::*;

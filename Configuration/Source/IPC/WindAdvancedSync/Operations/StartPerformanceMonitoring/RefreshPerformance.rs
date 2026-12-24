@@ -1,10 +1,3 @@
-use std::sync::{Arc, Mutex};
-use std::time::SystemTime;
-
-use serde_json::Value;
-
-use crate::IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats;
-
 
 /// One monitoring tick: advance the uptime counters and emit
 /// `mountain_performance_update`.
@@ -38,3 +31,10 @@ where
 		None => {},
 	}
 }
+
+use std::sync::{Arc, Mutex};
+use std::time::SystemTime;
+
+use serde_json::Value;
+
+use crate::IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats;

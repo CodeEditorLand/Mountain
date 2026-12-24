@@ -1,17 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Kernel::PullKernelSourceActions: kernel source-action pull
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
-use super::super::super::super::Utilities::{
-	HandleValue::Fn as HandleValue,
-	NowMillis::Fn as NowMillis,
-	ReverseRequest::Fn as ReverseRequest,
-};
-
 /// Pulls the kernel source actions for one provider handle through
 /// `ExtHostNotebookKernels$provideKernelSourceActions` and stores them under
 /// `Notebooks.KernelSourceActions[handle]`.
@@ -49,3 +37,15 @@ pub(in super::super) async fn Fn(
 
 	Actions
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
+use super::super::super::super::Utilities::{
+	HandleValue::Fn as HandleValue,
+	NowMillis::Fn as NowMillis,
+	ReverseRequest::Fn as ReverseRequest,
+};

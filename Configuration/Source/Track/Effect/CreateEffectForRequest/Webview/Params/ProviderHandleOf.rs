@@ -1,7 +1,5 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Webview::Params::ProviderHandleOf: provider handle
 
-use serde_json::Value;
-
 /// Reads a provider handle from a named `providerHandle`/`handle` field or a
 /// scalar first positional argument; `0` asks the provider to mint one.
 pub fn Fn(Parameters:&Value) -> u32 {
@@ -38,3 +36,5 @@ pub fn Fn(Parameters:&Value) -> u32 {
 		_ => 0,
 	}
 }
+
+use serde_json::Value;

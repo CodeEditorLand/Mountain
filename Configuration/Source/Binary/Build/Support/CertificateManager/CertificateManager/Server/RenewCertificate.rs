@@ -9,11 +9,6 @@
 //!
 //! - Generation failures propagate as `anyhow::Error`.
 
-use anyhow::Result;
-
-use super::super::Struct;
-use crate::dev_log;
-
 impl Struct {
 	/// Force renewal of a server certificate
 	///
@@ -53,3 +48,8 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use anyhow::Result;
+
+use super::super::Struct;
+use crate::dev_log;

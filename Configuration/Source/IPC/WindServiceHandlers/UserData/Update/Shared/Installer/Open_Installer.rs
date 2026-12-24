@@ -1,15 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Installer::Open_Installer::Fn: Open_Installer
 //!
 
-use std::{
-	cmp::Ordering,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
-use sha2::Digest;
-
 /// Open the highest-version cached installer after verifying it and checking
 /// that its parsed version is newer than the running build.
 ///
@@ -52,3 +43,12 @@ pub fn Fn() -> Result<PathBuf, String> {
 
 	Ok(Installer)
 }
+
+use std::{
+	cmp::Ordering,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;
+
+use sha2::Digest;

@@ -1,15 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Version::Compare_Version::Fn: Compare_Version
 //!
 
-use std::{
-	cmp::Ordering,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
-use sha2::Digest;
-
 /// Compares two dotted version strings segment by segment, numerically.
 ///
 /// A leading `v` and a `-` pre-release suffix are ignored; a segment with no
@@ -54,3 +45,12 @@ pub fn Fn(Left:&str, Right:&str) -> Ordering {
 
 	Ordering::Equal
 }
+
+use std::{
+	cmp::Ordering,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;
+
+use sha2::Digest;

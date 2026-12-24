@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Remove every equal issue and recalculate; absent issues are a no-op.
@@ -9,3 +7,5 @@ impl Struct {
 		self.Recalculate();
 	}
 }
+
+use super::*;

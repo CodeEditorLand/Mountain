@@ -10,7 +10,6 @@
 //!
 //! - Does not validate the endpoint or resolve the service.
 //! - Does not connect to the remote service.
-use serde::{Deserialize, Serialize};
 
 /// Vine gRPC connection info: identifies a remote gRPC service by name and
 /// endpoint.
@@ -22,3 +21,5 @@ pub struct Struct {
 	/// Endpoint address of the remote gRPC service.
 	pub endpoint:String,
 }
+
+use serde::{Deserialize, Serialize};

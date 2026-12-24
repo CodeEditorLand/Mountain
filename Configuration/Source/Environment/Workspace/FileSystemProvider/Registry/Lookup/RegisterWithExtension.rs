@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::RegisterWithExtension: leaf
 
-use std::collections::HashMap;
-use once_cell::sync::Lazy;
-use parking_lot::RwLock;
-use serde_json::{Value, json};
-use crate::dev_log;
-
-use crate::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityPathCaseSensitive::Const as CapabilityPathCaseSensitive;
-use crate::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityReadonly::Const as CapabilityReadonly;
-use crate::Environment::Workspace::FileSystemProvider::Registry::Constants::DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier;
-use crate::Environment::Workspace::FileSystemProvider::Registry::Types::Registration::Struct as Registration;
-use crate::Environment::Workspace::FileSystemProvider::Registry::State::Registry::Const as Registry;
-use super::ValidScheme::Fn as ValidScheme;
 /// Registers or replaces a provider for `Scheme`, recording the contributing
 /// extension identifier when known.
 ///
@@ -116,3 +104,16 @@ pub fn Fn(
 
 	Ok(Entry)
 }
+
+use std::collections::HashMap;
+use once_cell::sync::Lazy;
+use parking_lot::RwLock;
+use serde_json::{Value, json};
+use crate::dev_log;
+
+use crate::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityPathCaseSensitive::Const as CapabilityPathCaseSensitive;
+use crate::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityReadonly::Const as CapabilityReadonly;
+use crate::Environment::Workspace::FileSystemProvider::Registry::Constants::DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier;
+use crate::Environment::Workspace::FileSystemProvider::Registry::Types::Registration::Struct as Registration;
+use crate::Environment::Workspace::FileSystemProvider::Registry::State::Registry::Const as Registry;
+use super::ValidScheme::Fn as ValidScheme;

@@ -1,20 +1,5 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Editor::EditorFromStored: fn
 
-use std::collections::BTreeMap;
-use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Window,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use super::super::ParseURI;
-use super::super::Session::URIText::Fn as URIText;
-
 /// Builds a `TextEditor` DTO from a stored editor record, or `None` when the
 /// record carries no usable URI.
 pub(crate) fn Fn(Stored:&Value) -> Option<Window::DTO::Editor::TextEditor::Struct> {
@@ -58,3 +43,18 @@ pub(crate) fn Fn(Stored:&Value) -> Option<Window::DTO::Editor::TextEditor::Struc
 		VisibleRanges,
 	})
 }
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use super::super::ParseURI;
+use super::super::Session::URIText::Fn as URIText;

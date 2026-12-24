@@ -1,18 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Webview::Event_Of::Fn: Event_Of
 //!
 
-use std::sync::{
-	Mutex,
-	OnceLock,
-	atomic::{AtomicBool, Ordering},
-};
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Emitter, Wry};
-
-use crate::dev_log;
-
 /// Builds the event name and payload for a forwarded `webview:*` command.
 pub(crate) fn Fn(
 	Command:&str,
@@ -51,3 +39,15 @@ pub(crate) fn Fn(
 		_ => None,
 	}
 }
+
+use std::sync::{
+	Mutex,
+	OnceLock,
+	atomic::{AtomicBool, Ordering},
+};
+
+use serde_json::{Value, json};
+
+use tauri::{AppHandle, Emitter, Wry};
+
+use crate::dev_log;

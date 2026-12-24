@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SearchSessionGuard: leaf
 
+/// Removes an abandoned search session when its invocation future is dropped
+/// before `SettleSearchInvocation` runs.
+pub(crate) struct Struct(pub(crate) u64);
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -35,6 +39,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Removes an abandoned search session when its invocation future is dropped
-/// before `SettleSearchInvocation` runs.
-pub(crate) struct Struct(pub(crate) u64);

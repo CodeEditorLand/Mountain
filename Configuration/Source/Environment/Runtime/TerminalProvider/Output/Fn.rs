@@ -1,5 +1,12 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::Fn: leaf
 
+/// Returns all buffered terminal output for replay - each entry is a
+/// `(terminal_id, bytes)` pair. Called on `sky:replay-events` to
+/// recover output that arrived before SkyBridge's listener was installed.
+pub fn Fn() -> Vec<(u64, Vec<u8>)> {
+	TerminalOutputBuffer().range_cloned::<u64, _>(..).collect()
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,9 +42,3 @@ use crate::{
 };
 
 use super::TerminalOutputBuffer::Fn as TerminalOutputBuffer;
-/// Returns all buffered terminal output for replay - each entry is a
-/// `(terminal_id, bytes)` pair. Called on `sky:replay-events` to
-/// recover output that arrived before SkyBridge's listener was installed.
-pub fn Fn() -> Vec<(u64, Vec<u8>)> {
-	TerminalOutputBuffer().range_cloned::<u64, _>(..).collect()
-}

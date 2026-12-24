@@ -15,11 +15,11 @@ pub(super) fn Fn(
 ) -> Option<String> {
 	#[cfg(target_os = "windows")]
 	{
-		use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 		let Handle = Window.hwnd().ok()?;
 
 		let Raw = Handle.0 as isize;
+
+		use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 
 		Some(B64.encode(Raw.to_ne_bytes()))
 	}

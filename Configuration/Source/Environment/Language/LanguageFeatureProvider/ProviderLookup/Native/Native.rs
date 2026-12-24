@@ -1,5 +1,11 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Native::Native: leaf
 
+/// Replays a generated `Native` handler keyed by `(Surface, Args)`.
+#[cfg(feature = "Water_Generated")]
+pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
+	crate::Generated::Index::Contract::Registry::Native(Surface, Args)
+}
+
 use std::collections::BTreeSet;
 use Common::{
 	Error::Common as Error_Common,
@@ -13,8 +19,3 @@ use crate::{
 };
 
 use self::Fn as Native;
-/// Replays a generated `Native` handler keyed by `(Surface, Args)`.
-#[cfg(feature = "Water_Generated")]
-pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
-	crate::Generated::Index::Contract::Registry::Native(Surface, Args)
-}

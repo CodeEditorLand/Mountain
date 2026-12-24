@@ -14,10 +14,6 @@
 //!
 //! - Does not verify the archive or install anything.
 
-use serde_json::Value;
-
-use crate::dev_log;
-
 /// Reads the full manifest from the VSIX path named by `Args[0]`.
 ///
 /// # Errors
@@ -59,3 +55,7 @@ pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
 		},
 	}
 }
+
+use serde_json::Value;
+
+use crate::dev_log;

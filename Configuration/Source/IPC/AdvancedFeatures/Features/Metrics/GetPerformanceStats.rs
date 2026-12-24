@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Return a refreshed clone of the performance stats.
@@ -9,3 +7,5 @@ impl Struct {
 		Ok(self.CalculatePerformanceStats().await)
 	}
 }
+
+use super::*;

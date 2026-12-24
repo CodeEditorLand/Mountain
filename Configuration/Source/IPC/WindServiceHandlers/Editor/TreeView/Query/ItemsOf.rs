@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Query::ItemsOf: tree child lookup helper
 //!
 
-use serde_json::Value;
-
 /// Extracts the tree items from a vanilla tuple reply or a legacy `{items}`
 /// reply.
 pub(super) fn Fn(Reply:&Value) -> Vec<Value> {
@@ -30,3 +28,5 @@ pub(super) fn Fn(Reply:&Value) -> Vec<Value> {
 		_ => Vec::new(),
 	}
 }
+
+use serde_json::Value;

@@ -11,8 +11,6 @@
 //! - Serde encodes the variant names, not the discriminants; no queue or
 //!   scheduler applies the priority here.
 
-use serde::{Deserialize, Serialize};
-
 
 pub mod ImplDefault;
 
@@ -34,3 +32,5 @@ pub enum Enum {
 	/// Highest priority (`3`).
 	Critical = 3,
 }
+
+use serde::{Deserialize, Serialize};

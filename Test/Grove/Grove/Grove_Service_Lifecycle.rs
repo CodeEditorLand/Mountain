@@ -1,10 +1,5 @@
 //! # LibraryMountain::Test::Grove::Grove::Grove_Service_Lifecycle: Grove_Service_Lifecycle
 
-use crate::Support::Call::Fn as Call;
-
-use LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Route;
-use serde_json::{Value, json};
-
 #[test]
 fn Fn() {
 	let Registration = json!({
@@ -123,3 +118,8 @@ fn Fn() {
 			.is_some_and(|E| E.contains("Unknown service"))
 	);
 }
+
+use crate::Support::Call::Fn as Call;
+
+use LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Route;
+use serde_json::{Value, json};

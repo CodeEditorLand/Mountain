@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardWriteImage::Bytes_From_Args: read image bytes from arguments
 //!
 
-use serde_json::Value;
-
 /// The byte array in the first argument: a bare array or `{ buffer: array }`.
 pub(super) fn Fn(Arguments:&[Value]) -> Vec<u8> {
 	let Collect = |Item:&Vec<Value>| -> Vec<u8> {
@@ -25,3 +23,5 @@ pub(super) fn Fn(Arguments:&[Value]) -> Vec<u8> {
 		_ => Vec::new(),
 	}
 }
+
+use serde_json::Value;

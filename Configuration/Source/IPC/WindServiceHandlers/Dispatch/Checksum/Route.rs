@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Checksum::Route::Fn: Route
 //!
 
-use serde_json::Value;
-
-use sha2::{Digest as _, Sha256};
-
 /// Dispatches one `checksum:*` command, or `None` for an unknown command.
 pub fn Fn(
 	Command:&str,
@@ -24,3 +20,7 @@ pub fn Fn(
 			.map(|Text| Value::String(super::Digest::Fn(&Text))),
 	)
 }
+
+use serde_json::Value;
+
+use sha2::{Digest as _, Sha256};

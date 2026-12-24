@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Validates the channel's required permissions against a security context;
@@ -28,3 +26,5 @@ impl Struct {
 		self.permission_manager.ValidatePermission(&operation, &context).await
 	}
 }
+
+use super::*;

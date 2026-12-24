@@ -1,25 +1,5 @@
 //! # LibraryMountain::Test::RouteSmoke::Window::Electron_Smoke_R7: Electron_Smoke_R7
 
-use std::{
-	io::{BufRead, BufReader},
-	process::{Child, Command, Stdio},
-	sync::{Arc, Mutex},
-	time::{Duration, Instant},
-};
-use LibraryMountain::{
-	ProcessManagement::ServerManagement,
-	Route::{
-		self,
-		Dimension::{ExtensionHost, Shell, Transport, Workbench},
-		Lookup::Preset,
-		Resolution::{self, From_Pairs, Validate},
-		Url::{self, Initial_URL, Initial_URL_With},
-	},
-};
-use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
-use crate::Support::Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths;
-use crate::Support::Rest_File::Fn as Rest_File;
-
 #[test]
 fn Fn() {
 	let R7 = Resolution::From_Pairs::Fn(&[("LandRoute", "Electron")]).expect("electron route");
@@ -53,3 +33,23 @@ fn Fn() {
 
 	assert!(!Route::Branch::Predicate::Embedded_Branch::Fn(&R7));
 }
+
+use std::{
+	io::{BufRead, BufReader},
+	process::{Child, Command, Stdio},
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
+use LibraryMountain::{
+	ProcessManagement::ServerManagement,
+	Route::{
+		self,
+		Dimension::{ExtensionHost, Shell, Transport, Workbench},
+		Lookup::Preset,
+		Resolution::{self, From_Pairs, Validate},
+		Url::{self, Initial_URL, Initial_URL_With},
+	},
+};
+use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
+use crate::Support::Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths;
+use crate::Support::Rest_File::Fn as Rest_File;

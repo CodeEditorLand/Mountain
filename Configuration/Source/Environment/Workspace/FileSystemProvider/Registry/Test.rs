@@ -1,31 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Test: tests
 
-use std::collections::HashMap;
-use once_cell::sync::Lazy;
-use parking_lot::RwLock;
-use serde_json::{Value, json};
-use crate::dev_log;
-
-use super::Constants::CapabilityFileReadWrite::Const as CapabilityFileReadWrite;
-use super::Constants::CapabilityPathCaseSensitive::Const as CapabilityPathCaseSensitive;
-use super::Constants::CapabilityReadonly::Const as CapabilityReadonly;
-use super::Constants::CapabilityTrash::Const as CapabilityTrash;
-use super::Constants::DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier;
-use super::Lookup::SchemeOf::Fn as SchemeOf;
-use super::Lookup::Register::Fn as Register;
-use super::Lookup::UnregisterByHandle::Fn as UnregisterByHandle;
-use super::Lookup::UnregisterByScheme::Fn as UnregisterByScheme;
-use super::Lookup::Lookup::Fn as Lookup;
-use super::Lookup::Snapshot::Fn as Snapshot;
-use super::Parameters::NumberAt::Fn as NumberAt;
-use super::Parameters::RegisterFromParams::Fn as RegisterFromParams;
-use super::Parameters::UnregisterFromParams::Fn as UnregisterFromParams;
-use super::Components::Components::Fn as Components;
-use super::Components::ResourceFrom::Fn as ResourceFrom;
-
-
-	use super::*;
-
 	/// Extracts only non-`file` URI schemes; bare paths and Windows drive
 	/// paths are not schemes.
 	#[test]
@@ -286,3 +260,29 @@ use super::Components::ResourceFrom::Fn as ResourceFrom;
 				.is_err()
 		);
 	}
+
+use std::collections::HashMap;
+use once_cell::sync::Lazy;
+use parking_lot::RwLock;
+use serde_json::{Value, json};
+use crate::dev_log;
+
+use super::Constants::CapabilityFileReadWrite::Const as CapabilityFileReadWrite;
+use super::Constants::CapabilityPathCaseSensitive::Const as CapabilityPathCaseSensitive;
+use super::Constants::CapabilityReadonly::Const as CapabilityReadonly;
+use super::Constants::CapabilityTrash::Const as CapabilityTrash;
+use super::Constants::DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier;
+use super::Lookup::SchemeOf::Fn as SchemeOf;
+use super::Lookup::Register::Fn as Register;
+use super::Lookup::UnregisterByHandle::Fn as UnregisterByHandle;
+use super::Lookup::UnregisterByScheme::Fn as UnregisterByScheme;
+use super::Lookup::Lookup::Fn as Lookup;
+use super::Lookup::Snapshot::Fn as Snapshot;
+use super::Parameters::NumberAt::Fn as NumberAt;
+use super::Parameters::RegisterFromParams::Fn as RegisterFromParams;
+use super::Parameters::UnregisterFromParams::Fn as UnregisterFromParams;
+use super::Components::Components::Fn as Components;
+use super::Components::ResourceFrom::Fn as ResourceFrom;
+
+
+	use super::*;

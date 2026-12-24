@@ -1,5 +1,11 @@
 //! # LibraryMountain::Environment::Language::AuthenticationProvider::SessionKey: fn
 
+/// Builds the session registry key `ProviderID/SessionID`. Shared with the
+/// authentication effect, which used to carry an identical copy.
+pub(crate) fn Fn(ProviderID:&str, SessionID:&str) -> String {
+	format!("{}/{}", ProviderID, SessionID)
+}
+
 use std::sync::Arc;
 use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
 use async_trait::async_trait;
@@ -11,9 +17,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 };
-
-/// Builds the session registry key `ProviderID/SessionID`. Shared with the
-/// authentication effect, which used to carry an identical copy.
-pub(crate) fn Fn(ProviderID:&str, SessionID:&str) -> String {
-	format!("{}/{}", ProviderID, SessionID)
-}

@@ -1,17 +1,4 @@
 
-use std::{
-	fs::{File, OpenOptions, create_dir_all},
-	io::{BufWriter, Write as IOWrite},
-	path::PathBuf,
-	sync::{Mutex, OnceLock},
-};
-
-
-use Common::Probe::Diagnostics;
-
-
-use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};
-
 
 
 /// Log directory under the app-data prefix (or temp fallback) and the session
@@ -26,3 +13,16 @@ pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> PathBuf {
 	})
 	.join(Stamp)
 }
+
+use std::{
+	fs::{File, OpenOptions, create_dir_all},
+	io::{BufWriter, Write as IOWrite},
+	path::PathBuf,
+	sync::{Mutex, OnceLock},
+};
+
+
+use Common::Probe::Diagnostics;
+
+
+use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};

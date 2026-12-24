@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Reply::RemapTokenData: fn
 
-use std::collections::BTreeSet;
-use serde_json::{Value, json};
-use Common::LanguageFeature::DTO::ProviderType;
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
-use super::super::LegendStrings;
-use super::super::NumberOf;
-
 /// Re-encodes a flat semantic-token `data` array from the provider legend into
 /// the extended target legend.
 pub(crate) fn Fn(Data:&[Value], Legend:&Value, Target:&Value) -> Vec<Value> {
@@ -100,3 +90,13 @@ pub(crate) fn Fn(Data:&[Value], Legend:&Value, Target:&Value) -> Vec<Value> {
 
 	Out
 }
+
+use std::collections::BTreeSet;
+use serde_json::{Value, json};
+use Common::LanguageFeature::DTO::ProviderType;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};
+use super::super::LegendStrings;
+use super::super::NumberOf;

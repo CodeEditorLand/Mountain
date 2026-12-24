@@ -12,11 +12,6 @@
 //!
 //! - Removes the temp file on every path; does not fsync.
 
-use std::io::Write;
-use std::path::Path as FsPath;
-
-use super::Record::Struct as Record;
-
 /// Publishes `Record` exclusively: `Ok(true)` when this process created the
 /// lockfile, `Ok(false)` when another instance already owns it.
 pub fn Fn(LockPath:&FsPath, Record:&Record) -> Result<bool, String> {
@@ -68,3 +63,8 @@ pub fn Fn(LockPath:&FsPath, Record:&Record) -> Result<bool, String> {
 
 	Published
 }
+
+use std::io::Write;
+use std::path::Path as FsPath;
+
+use super::Record::Struct as Record;

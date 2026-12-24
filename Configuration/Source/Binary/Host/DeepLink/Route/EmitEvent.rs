@@ -10,9 +10,6 @@
 //!
 //! - Fire-and-forget; an `Ok(())` does not prove the workbench handled it.
 
-use serde_json::Value;
-use tauri::{AppHandle, Emitter, Manager};
-
 /// Emits one `sky://` event on the `main` webview, or app-wide when it does
 /// not exist yet.
 pub(super) fn Fn(
@@ -32,3 +29,6 @@ pub(super) fn Fn(
 			.map_err(|Error| format!("emit '{}': {}", Channel, Error))
 	}
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Emitter, Manager};

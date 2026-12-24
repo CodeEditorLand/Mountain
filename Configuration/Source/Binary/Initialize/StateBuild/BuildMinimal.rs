@@ -10,9 +10,6 @@
 //!
 //! - No environment is created or validated.
 
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-use crate::dev_log;
-
 /// Create minimal state for testing (reduced requirements).
 ///
 /// Ignores `_app_handle` and returns `ApplicationState::default()`; available
@@ -27,3 +24,6 @@ pub fn Fn<Handle>(
 
 	Ok(ApplicationState::default())
 }
+
+use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+use crate::dev_log;

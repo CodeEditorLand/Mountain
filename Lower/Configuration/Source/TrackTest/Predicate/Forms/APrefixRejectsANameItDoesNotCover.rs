@@ -1,12 +1,5 @@
 //! # TrackTest::Predicate::Forms::APrefixRejectsANameItDoesNotCover: Asserts a prefix rejects `dispose`, is extractable and is not enumerable.
 
-use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
-use crate::Track::Predicate::Evaluate;
-use crate::Track::Predicate::Evaluation::Type as Evaluation;
-use crate::Track::Predicate::Extraction;
-use crate::Track::Predicate::Enumeration;
-use crate::Track::Predicate::Forms;
-
 /// Asserts a prefix rejects `dispose`, is extractable and is not enumerable.
 #[test]
 fn Fn() {
@@ -20,3 +13,10 @@ fn Fn() {
 
 	assert!(!Enumeration::Fn(&Form));
 }
+
+use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
+use crate::Track::Predicate::Evaluate;
+use crate::Track::Predicate::Evaluation::Type as Evaluation;
+use crate::Track::Predicate::Extraction;
+use crate::Track::Predicate::Enumeration;
+use crate::Track::Predicate::Forms;

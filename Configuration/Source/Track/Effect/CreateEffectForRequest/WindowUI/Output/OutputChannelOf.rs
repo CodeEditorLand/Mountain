@@ -6,8 +6,6 @@
 //!   `channelId`/`channel` field or the first positional argument; returns `""`
 //!   when absent.
 
-use serde_json::Value;
-
 /// Reads the output-channel id from the named `channelId`/`channel` field or
 /// the first positional argument; returns `""` when absent.
 pub fn Fn(Parameters:&Value) -> String {
@@ -28,3 +26,5 @@ pub fn Fn(Parameters:&Value) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

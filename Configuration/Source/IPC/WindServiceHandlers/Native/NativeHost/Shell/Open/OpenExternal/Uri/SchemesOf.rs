@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Uri::SchemesOf: opener scheme list
 //!
 
-use serde_json::Value;
-
 /// Normalizes a stored `schemes` field (`"http"` or `["http", "https"]`) into
 /// lowercase, deduplicated, non-empty scheme names.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(Value_:&Value) -> Vec<String> {
@@ -32,3 +30,5 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 	Schemes
 }
+
+use serde_json::Value;

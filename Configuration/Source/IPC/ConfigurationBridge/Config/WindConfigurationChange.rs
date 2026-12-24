@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Handle configuration changes from Wind
@@ -32,3 +30,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

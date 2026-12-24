@@ -9,8 +9,6 @@
 //!
 //! - Computed from X.509 `not_after` only; no revocation check.
 
-use chrono::{DateTime, Utc};
-
 /// Certificate validity check result
 #[derive(Debug, Clone)]
 pub(crate) struct Struct {
@@ -26,3 +24,5 @@ pub(crate) struct Struct {
 	/// Certificate expiry time
 	pub(crate) not_after:DateTime<Utc>,
 }
+
+use chrono::{DateTime, Utc};

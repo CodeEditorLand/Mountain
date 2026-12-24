@@ -16,20 +16,6 @@
 //!   checks and the DTO deserialisation.
 //! - Does not create or forward a cancellation token.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::{DTO::Position, Registry},
-};
-use serde_json::Value;
-use tauri::{AppHandle, Wry};
-use url::Url;
-
-use crate::Command::LanguageFeature::Support::{
-	InvokeProvider::InvokeProvider,
-	Validation::ValidateLanguageFeatureRequest,
-};
-use crate::dev_log;
-
 /// Validates the request, parses `uri` and `position`, and delegates to the
 /// provider's `ProvideDocumentHighlights`.
 ///
@@ -69,3 +55,17 @@ pub(in crate::Command::LanguageFeature) async fn ProvideDocumentHighlightsImpl(
 	})
 	.await
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::{DTO::Position, Registry},
+};
+use serde_json::Value;
+use tauri::{AppHandle, Wry};
+use url::Url;
+
+use crate::Command::LanguageFeature::Support::{
+	InvokeProvider::InvokeProvider,
+	Validation::ValidateLanguageFeatureRequest,
+};
+use crate::dev_log;

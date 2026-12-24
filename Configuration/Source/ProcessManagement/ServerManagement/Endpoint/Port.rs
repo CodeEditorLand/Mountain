@@ -9,8 +9,6 @@
 //!
 //! - Falls back to `FallbackPort::Const` when the picker fails.
 
-use super::FallbackPort;
-
 /// Selects the vanilla server port (`LandServerPort` or a free port).
 pub fn Fn() -> u16 {
 	if let Ok(Text) = std::env::var("LandServerPort") {
@@ -23,3 +21,5 @@ pub fn Fn() -> u16 {
 
 	portpicker::pick_unused_port().unwrap_or(FallbackPort::Const)
 }
+
+use super::FallbackPort;

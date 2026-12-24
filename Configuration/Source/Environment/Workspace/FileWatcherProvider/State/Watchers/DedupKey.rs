@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::DedupKey: leaf
 
+/// Composite key used to detect duplicate watcher registrations. Two
+/// extensions (or the same extension activated twice) frequently register
+/// the same `(root, recursive, pattern)` triple within milliseconds of
+/// each other - the typescript-language-features and git extensions are
+/// the worst offenders. Without dedup, each registration spawns its own
+/// notify::Watcher with its own kqueue/inotify subscription tree, doubling
+/// (or worse) FS-event traffic and burning kernel handles.
+pub(crate) type Type = (PathBuf, bool, Option<String>);
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -20,11 +29,3 @@ use serde_json::json;
 use tokio::sync::mpsc as TokioMPSC;
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
-/// Composite key used to detect duplicate watcher registrations. Two
-/// extensions (or the same extension activated twice) frequently register
-/// the same `(root, recursive, pattern)` triple within milliseconds of
-/// each other - the typescript-language-features and git extensions are
-/// the worst offenders. Without dedup, each registration spawns its own
-/// notify::Watcher with its own kqueue/inotify subscription tree, doubling
-/// (or worse) FS-event traffic and burning kernel handles.
-pub(crate) type Type = (PathBuf, bool, Option<String>);

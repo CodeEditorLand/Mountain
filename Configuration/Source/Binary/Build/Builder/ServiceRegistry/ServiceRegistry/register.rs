@@ -9,8 +9,6 @@
 //!
 //! - Overwrites an existing registration; no error channel.
 
-use super::Struct;
-
 impl Struct {
 	/// Registers a plain-HTTP service with an optional health-check path.
 	///
@@ -37,3 +35,5 @@ impl Struct {
 		self.RegisterWithOptions(name, port, None, false, HealthCheckPath);
 	}
 }
+
+use super::Struct;

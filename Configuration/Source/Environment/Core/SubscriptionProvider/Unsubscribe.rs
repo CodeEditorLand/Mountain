@@ -1,12 +1,5 @@
 //! # LibraryMountain::Environment::Core::SubscriptionProvider::Unsubscribe: fn
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	sync::OnceLock,
-};
-use parking_lot::Mutex;
-use super::Registry;
-
 /// Removes `ListenerHandle` from `Channel`.
 pub fn Fn(Channel:&str, ListenerHandle:u32) {
 	let mut Guard = Registry::Fn().lock();
@@ -19,3 +12,10 @@ pub fn Fn(Channel:&str, ListenerHandle:u32) {
 		}
 	}
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	sync::OnceLock,
+};
+use parking_lot::Mutex;
+use super::Registry;

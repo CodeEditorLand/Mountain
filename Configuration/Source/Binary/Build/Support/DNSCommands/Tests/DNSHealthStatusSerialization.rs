@@ -1,7 +1,5 @@
 //! # LibraryMountain::Binary::Build::Support::DNSCommands::Tests::DNSHealthStatusSerialization: health snapshot round-trip
 
-use super::super::DTO::DNSHealthStatus::Struct as DNSHealthStatus;
-
 /// Proves `DNSHealthStatus` JSON round-trip preserves status strings and
 /// `None` last error.
 #[test]
@@ -28,3 +26,5 @@ fn Fn() {
 
 	assert!(deserialized.last_error.is_none());
 }
+
+use super::super::DTO::DNSHealthStatus::Struct as DNSHealthStatus;

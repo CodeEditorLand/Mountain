@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::KeyboardLayout::Route::Fn: Route
 //!
 
-use serde_json::{Value, json};
-
 /// Dispatches one `keyboardLayout:*` command, or `None` for an unknown command.
 pub fn Fn(
 	Command:&str,
@@ -25,3 +23,5 @@ pub fn Fn(
 
 	Some(Ok(super::Info_From::Fn(&super::Read_InputSource::Fn(), &Lang)))
 }
+
+use serde_json::{Value, json};

@@ -1,25 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Archive::Extract::ExtractPayload: ExtractPayload
 
-use std::{
-	fs::{self, File},
-	io::{self, Read},
-	path::{Path, PathBuf},
-	sync::atomic::{AtomicU64, Ordering},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::Value;
-use sha2::{Digest as _, Sha256};
-use zip::ZipArchive;
-use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
-
-use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	dev_log,
-};
-
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
-
 /// Extracts the `extension/` subtree of the archive into `InstalledAt`,
 /// rejecting zip-slip entries and promoting executable bits on Unix.
 pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
@@ -112,8 +92,6 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		// written file has only the default `0o644` read/write mode.
 		#[cfg(unix)]
 		{
-			use std::os::unix::fs::PermissionsExt;
-
 			let PermissionBits =
 				Entry.unix_mode().map(|Mode| Mode & 0o777).unwrap_or(0);
 
@@ -186,8 +164,30 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 					(PermissionBits | 0o644) & 0o755
 				}),
 			);
+
+			use std::os::unix::fs::PermissionsExt;
 		}
 	}
 
 	Ok(())
 }
+
+use std::{
+	fs::{self, File},
+	io::{self, Read},
+	path::{Path, PathBuf},
+	sync::atomic::{AtomicU64, Ordering},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::Value;
+use sha2::{Digest as _, Sha256};
+use zip::ZipArchive;
+use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
+
+use crate::{
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	dev_log,
+};
+
+use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;

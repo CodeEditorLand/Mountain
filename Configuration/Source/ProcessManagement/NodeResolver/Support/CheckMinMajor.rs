@@ -13,8 +13,6 @@
 //! - Does not enforce the minimum version or change the resolved binary.
 //! - Does not warn when `Require` itself is unparseable; it falls back to 20.
 
-use crate::dev_log;
-
 /// Warns when `VersionString` has a major version below `Require`.
 pub fn Fn(VersionString:&str) {
 	let Trimmed = VersionString.trim_start_matches('v');
@@ -38,3 +36,5 @@ pub fn Fn(VersionString:&str) {
 		);
 	}
 }
+
+use crate::dev_log;

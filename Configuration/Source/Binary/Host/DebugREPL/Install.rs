@@ -11,14 +11,6 @@
 //!
 //! - No authentication; one thread per client; no concurrency limit.
 
-use std::net::TcpListener;
-
-use super::super::Config::Booted;
-use super::super::Config::Enabled;
-use super::super::Config::Port;
-use super::Serve;
-use super::Watch;
-
 /// Starts the local debug REPL when the research-preview flag is on.
 pub fn Fn() {
 	if !Enabled::Fn() {
@@ -52,3 +44,11 @@ pub fn Fn() {
 		}
 	});
 }
+
+use std::net::TcpListener;
+
+use super::super::Config::Booted;
+use super::super::Config::Enabled;
+use super::super::Config::Port;
+use super::Serve;
+use super::Watch;

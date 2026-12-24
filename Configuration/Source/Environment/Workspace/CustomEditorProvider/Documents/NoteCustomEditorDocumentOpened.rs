@@ -1,5 +1,26 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorDocumentOpened: leaf
 
+/// Records `ResourceOpened` and returns the new state.
+pub fn Fn(
+	ViewType:&str,
+
+	Resource:&str,
+
+	Sidecar:&str,
+
+	IsEditable:bool,
+) -> CustomEditorDocumentState {
+	let Key = CustomEditorDocumentKey(ViewType, Resource);
+
+	let State = NewDocumentState(ViewType, Resource, Sidecar, IsEditable);
+
+	WithDocuments(|Documents| {
+		let _ = Documents.insert(Key, State.clone());
+	});
+
+	State
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -25,23 +46,3 @@ use super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocume
 use super::super::State::WithDocuments::Fn as WithDocuments;
 use super::super::Operations::CustomEditorDocumentKey::Fn as CustomEditorDocumentKey;
 use super::super::Operations::NewDocumentState::Fn as NewDocumentState;
-/// Records `ResourceOpened` and returns the new state.
-pub fn Fn(
-	ViewType:&str,
-
-	Resource:&str,
-
-	Sidecar:&str,
-
-	IsEditable:bool,
-) -> CustomEditorDocumentState {
-	let Key = CustomEditorDocumentKey(ViewType, Resource);
-
-	let State = NewDocumentState(ViewType, Resource, Sidecar, IsEditable);
-
-	WithDocuments(|Documents| {
-		let _ = Documents.insert(Key, State.clone());
-	});
-
-	State
-}

@@ -25,16 +25,6 @@
 //! - Does not report trait or emit failures to the caller: always returns `Ok`.
 //! - Sets `IsAlignedLeft` true and leaves colour, command, priority and
 //!   accessibility fields `None`.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Common::StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _};
-use Vine::Generated::{
-	CreateStatusBarItemRequest,
-	CreateStatusBarItemResponse,
-};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Registers a status-bar entry and returns its ID as `item_id`.
 pub async fn Fn(
@@ -104,3 +94,14 @@ pub async fn Fn(
 		item_id:Request.id.clone(),
 	}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Common::StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _};
+use Vine::Generated::{
+	CreateStatusBarItemRequest,
+	CreateStatusBarItemResponse,
+};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

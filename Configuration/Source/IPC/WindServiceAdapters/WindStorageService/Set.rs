@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Writes `value` to `key` in workspace scope.
@@ -20,3 +18,5 @@ impl Struct {
 			.map_err(|e:Error_Common::Enum| e.to_string())
 	}
 }
+
+use super::*;

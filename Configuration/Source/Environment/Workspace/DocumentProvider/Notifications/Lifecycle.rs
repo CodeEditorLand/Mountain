@@ -31,8 +31,6 @@ pub mod NotifyModelContentReplaced;
 /// state.
 #[cfg(test)]
 mod Test {
-	use super::*;
-	use serde_json::json;
 
 	/// The event body must carry the workbench's dirty/undo/redo state, not a
 	/// literal `isDirty: true`: a clean edit and an undo back to the saved
@@ -59,4 +57,7 @@ mod Test {
 			json!(true)
 		);
 	}
+
+	use super::*;
+	use serde_json::json;
 }

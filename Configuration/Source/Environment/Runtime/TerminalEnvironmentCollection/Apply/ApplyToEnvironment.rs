@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Apply::ApplyToEnvironment: leaf
 
-use std::{collections::HashMap, sync::OnceLock};
-use bbtree::BBTreeMap;
-use serde_json::{Value, json};
-
-use super::super::Types::MutatorType::Enum as MutatorType;
-use super::super::Types::ExtensionCollection::Struct as ExtensionCollection;
-use super::super::State::Get::Fn as Get;
-use super::super::Mutations::Replace::Fn as Replace;
-use super::super::Mutations::Append::Fn as Append;
-use super::super::Mutations::Prepend::Fn as Prepend;
 /// Apply every registered mutation across every extension to the supplied
 /// env map. Mutations are deterministic per (extensionID, variable);
 /// across extensions the order is iteration-stable but unordered, so
@@ -36,3 +26,14 @@ pub fn Fn(Environment:&mut HashMap<String, String>) {
 		}
 	}
 }
+
+use std::{collections::HashMap, sync::OnceLock};
+use bbtree::BBTreeMap;
+use serde_json::{Value, json};
+
+use super::super::Types::MutatorType::Enum as MutatorType;
+use super::super::Types::ExtensionCollection::Struct as ExtensionCollection;
+use super::super::State::Get::Fn as Get;
+use super::super::Mutations::Replace::Fn as Replace;
+use super::super::Mutations::Append::Fn as Append;
+use super::super::Mutations::Prepend::Fn as Prepend;

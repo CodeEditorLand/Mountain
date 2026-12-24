@@ -20,12 +20,6 @@
 //!   button-label API. Malformed or extension-less `filters` entries are
 //!   skipped by `ParseDialogFilters`.
 
-use serde_json::{Value, json};
-use tauri::AppHandle;
-use tauri_plugin_dialog::DialogExt;
-
-use crate::IPC::WindServiceHandlers::Native::NativeDialog::ParseDialogFilters::Fn as ParseDialogFilters;
-
 /// Opens a native save dialog and returns `{canceled, filePath}`.
 ///
 /// # Errors
@@ -77,3 +71,9 @@ pub async fn Fn(
 		Err(Error) => Err(format!("showSaveDialog join error: {}", Error)),
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+use tauri_plugin_dialog::DialogExt;
+
+use crate::IPC::WindServiceHandlers::Native::NativeDialog::ParseDialogFilters::Fn as ParseDialogFilters;

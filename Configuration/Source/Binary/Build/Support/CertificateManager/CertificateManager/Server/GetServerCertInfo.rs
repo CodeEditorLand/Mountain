@@ -9,9 +9,6 @@
 //!
 //! - Does not generate or renew a certificate.
 
-use super::super::Struct;
-use crate::Binary::Build::Support::CertificateManager::CertificateInfo::Struct as CertificateInfo;
-
 impl Struct {
 	/// Get information about a server certificate
 	///
@@ -40,3 +37,6 @@ impl Struct {
 		self.server_certs.read(hostname, |_, d| d.info.clone())
 	}
 }
+
+use super::super::Struct;
+use crate::Binary::Build::Support::CertificateManager::CertificateInfo::Struct as CertificateInfo;

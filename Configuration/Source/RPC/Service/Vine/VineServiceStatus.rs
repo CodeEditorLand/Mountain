@@ -9,7 +9,6 @@
 //!
 //! - Does not carry an error message or timestamp for the `Error` variant.
 //! - Does not track transitions or perform health checks.
-use serde::{Deserialize, Serialize};
 
 /// Vine gRPC service connection status.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -23,3 +22,5 @@ pub enum Enum {
 	/// The service reported an error.
 	Error,
 }
+
+use serde::{Deserialize, Serialize};

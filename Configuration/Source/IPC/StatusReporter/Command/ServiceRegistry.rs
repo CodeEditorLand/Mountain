@@ -14,16 +14,6 @@
 //! - Returns the cached registry only; it does not trigger discovery.
 //! - The function name is a Tauri wire command pinned by Sky.
 
-use tauri::Manager;
-
-use crate::{
-	IPC::StatusReporter::{
-		Reporter::{Read, Struct as Reporter},
-		ServiceRegistry::Struct as ServiceRegistry,
-	},
-	dev_log,
-};
-
 /// Tauri command that returns the whole discovered service registry.
 ///
 /// # Errors
@@ -43,3 +33,13 @@ pub async fn mountain_get_service_registry(
 		},
 	}
 }
+
+use tauri::Manager;
+
+use crate::{
+	IPC::StatusReporter::{
+		Reporter::{Read, Struct as Reporter},
+		ServiceRegistry::Struct as ServiceRegistry,
+	},
+	dev_log,
+};

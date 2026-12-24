@@ -28,10 +28,6 @@
 //! - Unix `LAND_EXTHOST_SOCKET` length is bounded by `temp_dir()` plus the
 //!   session key; a deeply nested temp dir can exceed the OS socket-path cap.
 
-use std::collections::HashMap;
-
-use Common::Probe::Diagnostics::Trace::{Variable_Record, Variable_Trace};
-
 /// Builds and returns the environment map passed to the Cocoon child process.
 pub(crate) fn Fn() -> HashMap<String, String> {
 	// Exact-name environment variables forwarded to Cocoon besides prefix
@@ -245,3 +241,7 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 
 	Environment
 }
+
+use std::collections::HashMap;
+
+use Common::Probe::Diagnostics::Trace::{Variable_Record, Variable_Trace};

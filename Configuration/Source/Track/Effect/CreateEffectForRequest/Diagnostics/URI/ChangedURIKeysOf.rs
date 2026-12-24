@@ -13,8 +13,6 @@
 //! - Skips an entry whose markers are neither null nor an array, matching the
 //!   provider.
 
-use serde_json::Value;
-
 /// Returns the URI keys changed by an entries payload, deduplicated in order.
 ///
 /// Accepts the vanilla `[uri, markers, isTruncated]` shape, Mountain's
@@ -75,3 +73,5 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 
 	Keys
 }
+
+use serde_json::Value;

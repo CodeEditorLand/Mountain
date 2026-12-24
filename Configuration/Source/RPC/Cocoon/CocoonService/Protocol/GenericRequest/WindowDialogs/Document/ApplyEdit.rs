@@ -14,13 +14,6 @@
 //! - A missing `uri` defaults to `""` (mechanism: `Text_Nested`).
 //! - Delivery only: does not wait for the editor to apply the edits.
 
-use serde_json::{Value, json};
-use tauri::Emitter;
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Emit `sky://editor/applyEdits` for the requested URI and edit list.
 pub fn Fn(
 	RequestID:u64,
@@ -57,3 +50,10 @@ pub fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::Emitter;
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

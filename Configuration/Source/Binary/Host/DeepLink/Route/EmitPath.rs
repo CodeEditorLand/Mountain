@@ -12,16 +12,6 @@
 //! - Does not check that the file exists; a URL-build failure returns
 //!   `Err(String)`.
 
-use std::path::Path;
-
-use serde_json::{Value, json};
-use tauri::AppHandle;
-use url::Url;
-
-use super::EmitDirectory;
-use super::EmitEvent;
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-
 /// Emits a filesystem path as an editor open or a workspace-folder open.
 pub(super) fn Fn(
 	AppHandle:&AppHandle,
@@ -48,3 +38,13 @@ pub(super) fn Fn(
 		json!({ "uri": FileURL.as_str(), "viewColumn": Value::Null }),
 	)
 }
+
+use std::path::Path;
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+use url::Url;
+
+use super::EmitDirectory;
+use super::EmitEvent;
+use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;

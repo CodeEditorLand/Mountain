@@ -1,11 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Utilities::ReverseRequest: non-cancellable reverse request
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Sends one reverse request to the extension host with a raw ext-host method
 /// name (`ExtHostEmbeddings$provideEmbeddings`, ...) and returns its reply.
 pub async fn Fn(
@@ -28,3 +22,9 @@ pub async fn Fn(
 	.await
 	.map_err(|Error| format!("{}: {:?}", Method, Error))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

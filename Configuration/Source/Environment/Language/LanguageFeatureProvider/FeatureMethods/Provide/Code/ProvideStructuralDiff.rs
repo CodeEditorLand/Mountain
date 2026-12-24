@@ -21,13 +21,6 @@
 //! - Matches the provider selector against the modified document only,
 //!   mirroring VS Code's `structuralDiffProvider.ordered(modifiedModel)`.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-use url::Url;
-
 /// Provides a structural diff between the original and modified documents
 /// through the matching `StructuralDiff` provider.
 ///
@@ -61,3 +54,10 @@ pub(crate) async fn Fn(
 	)
 	.await
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use url::Url;

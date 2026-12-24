@@ -10,12 +10,6 @@
 //!
 //! - Compiled only with the AirIntegration feature.
 
-use std::sync::Arc;
-
-use tauri::AppHandle;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Resolves the Air binary, spawns it detached, drains its output, reaps the
 /// child and connects via Vine as `air-main`.
 #[cfg(feature = "AirIntegration")]
@@ -24,10 +18,6 @@ pub(super) async fn Fn(
 
 	_Environment:Arc<MountainEnvironment>,
 ) -> Result<(), String> {
-	use std::path::PathBuf;
-
-	use tauri::Manager;
-
 	dev_log!("grpc", "[AirStart] Resolving Air sidecar binary path...");
 
 	// Air builds into its own per-element Target dir
@@ -138,9 +128,9 @@ pub(super) async fn Fn(
 	match Child.stdout.take() {
 		Some(Stdout) => {
 			tokio::spawn(async move {
-				use tokio::io::{AsyncBufReadExt, BufReader};
-
 				let mut Reader = BufReader::new(Stdout).lines();
+
+				use tokio::io::{AsyncBufReadExt, BufReader};
 
 				while let Ok(Some(Line)) = Reader.next_line().await {
 					dev_log!("grpc", "[Air stdout] {}", Line);
@@ -154,9 +144,9 @@ pub(super) async fn Fn(
 	match Child.stderr.take() {
 		Some(Stderr) => {
 			tokio::spawn(async move {
-				use tokio::io::{AsyncBufReadExt, BufReader};
-
 				let mut Reader = BufReader::new(Stderr).lines();
+
+				use tokio::io::{AsyncBufReadExt, BufReader};
 
 				while let Ok(Some(Line)) = Reader.next_line().await {
 					dev_log!("grpc", "[Air stderr] {}", Line);
@@ -209,5 +199,15 @@ pub(super) async fn Fn(
 		},
 	}
 
+	use std::path::PathBuf;
+
+	use tauri::Manager;
+
 	Ok(())
 }
+
+use std::sync::Arc;
+
+use tauri::AppHandle;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

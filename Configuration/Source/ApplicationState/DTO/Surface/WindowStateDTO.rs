@@ -30,9 +30,6 @@
 //! `DefaultZoomLevel` supply the serde defaults, and `Default` seeds the
 //! focused/active startup flags.
 
-use serde::Deserialize;
-use serde::Serialize;
-
 /// Holds information about the state of the main application window, such as
 /// whether it is focused, active or fullscreen, and its current zoom level.
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -63,3 +60,6 @@ pub mod ZoomIn;
 pub mod ZoomOut;
 pub mod ResetZoom;
 pub mod GetZoomPercent;
+
+use serde::Deserialize;
+use serde::Serialize;

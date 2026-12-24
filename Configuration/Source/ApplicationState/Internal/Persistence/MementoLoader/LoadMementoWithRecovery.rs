@@ -15,16 +15,6 @@
 //! - Does not create missing parent directories or retry.
 //! - Writes a corruption backup only for parse failures, not read failures.
 
-use std::{collections::HashMap, fs, path::Path};
-
-use Common::Error::Common as Error_Common;
-use serde_json::Value;
-
-use crate::{
-	ApplicationState::Internal::Persistence::MementoLoader::CreateCorruptedBackup,
-	dev_log,
-};
-
 /// Loads the memento JSON map from `<StorageFilePath>`, returning an error on
 /// read or parse failure.
 pub fn Fn(
@@ -59,3 +49,13 @@ pub fn Fn(
 		}
 	})
 }
+
+use std::{collections::HashMap, fs, path::Path};
+
+use Common::Error::Common as Error_Common;
+use serde_json::Value;
+
+use crate::{
+	ApplicationState::Internal::Persistence::MementoLoader::CreateCorruptedBackup,
+	dev_log,
+};

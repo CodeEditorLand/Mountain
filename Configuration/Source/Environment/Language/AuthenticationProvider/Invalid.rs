@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Language::AuthenticationProvider::Invalid: fn
 
+/// Builds an `InvalidArgument` error.
+pub(crate) fn Fn(ArgumentName:&str, Reason:String) -> Error_Common::Enum {
+	Error_Common::Enum::InvalidArgument {
+		ArgumentName:ArgumentName.to_string(),
+
+		Reason,
+	}
+}
+
 use std::sync::Arc;
 use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
 use async_trait::async_trait;
@@ -11,12 +20,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 };
-
-/// Builds an `InvalidArgument` error.
-pub(crate) fn Fn(ArgumentName:&str, Reason:String) -> Error_Common::Enum {
-	Error_Common::Enum::InvalidArgument {
-		ArgumentName:ArgumentName.to_string(),
-
-		Reason,
-	}
-}

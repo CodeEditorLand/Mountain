@@ -1,5 +1,19 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::SearchGlobMap: leaf
 
+/// Builds VS Code's glob-map expression (`{ "<glob>": true }`) from a pattern
+/// list.
+pub(crate) fn Fn(Patterns:&[String]) -> Value {
+	let mut Map = serde_json::Map::new();
+
+	for Pattern in Patterns {
+		if !Pattern.is_empty() {
+			Map.insert(Pattern.clone(), Value::Bool(true));
+		}
+	}
+
+	Value::Object(Map)
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -36,16 +50,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Builds VS Code's glob-map expression (`{ "<glob>": true }`) from a pattern
-/// list.
-pub(crate) fn Fn(Patterns:&[String]) -> Value {
-	let mut Map = serde_json::Map::new();
-
-	for Pattern in Patterns {
-		if !Pattern.is_empty() {
-			Map.insert(Pattern.clone(), Value::Bool(true));
-		}
-	}
-
-	Value::Object(Map)
-}

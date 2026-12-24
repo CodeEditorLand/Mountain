@@ -12,8 +12,6 @@
 //! - Does not validate the status strings or derive health from them; the
 //!   command owns the values.
 
-use serde::{Deserialize, Serialize};
-
 /// Aggregated DNS health snapshot returned by `dns_get_health_status`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -29,3 +27,5 @@ pub struct Struct {
 	/// Most recent error message, if any.
 	pub last_error:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

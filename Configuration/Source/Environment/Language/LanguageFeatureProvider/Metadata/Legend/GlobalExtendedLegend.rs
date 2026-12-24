@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Legend::GlobalExtendedLegend: fn
 
-use std::collections::BTreeSet;
-use serde_json::{Value, json};
-use Common::LanguageFeature::DTO::ProviderType;
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::MountainEnvironment::MountainEnvironment,
-};
-use super::super::CanonicalLegend;
-use super::super::LegendStrings;
-use super::super::OptionsOf;
-use super::LegendOf::Fn as LegendOf;
-
 /// Builds the process-wide extended legend: canonical names first, then every
 /// custom semantic-token type/modifier contributed by any registered provider
 /// (providers ordered by handle). Using one global legend keeps every reply's
@@ -64,3 +52,15 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 		"tokenTypes": Types,
 	})
 }
+
+use std::collections::BTreeSet;
+use serde_json::{Value, json};
+use Common::LanguageFeature::DTO::ProviderType;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};
+use super::super::CanonicalLegend;
+use super::super::LegendStrings;
+use super::super::OptionsOf;
+use super::LegendOf::Fn as LegendOf;

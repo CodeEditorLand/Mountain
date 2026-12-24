@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of::Fn: Id_Of
 //!
 
-use serde_json::Value;
-
 /// Extracts an identifier from a string or `{ id | name }` object.
 pub fn Fn(Value:&Value) -> Option<String> {
 	match Value {
@@ -20,3 +18,5 @@ pub fn Fn(Value:&Value) -> Option<String> {
 		_ => None,
 	}
 }
+
+use serde_json::Value;

@@ -21,12 +21,6 @@
 //!   swallows them.
 //! - Does not apply non-default overrides or wait for extensions to react.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Writes one user configuration value and notifies Cocoon of the change.
 ///
 /// # Errors
@@ -38,15 +32,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use Common::{
-		Configuration,
-		Configuration::{
-			DTO::{Overrides, Target},
-			Provider::Trait as _,
-		},
-		Environment::Requires::Trait as _,
-	};
-
 	let key = Arguments
 		.get(0)
 		.ok_or("Missing configuration key".to_string())?
@@ -76,5 +61,20 @@ pub async fn Fn(
 
 	dev_log!("config", "updated: {}", key);
 
+	use Common::{
+		Configuration,
+		Configuration::{
+			DTO::{Overrides, Target},
+			Provider::Trait as _,
+		},
+		Environment::Requires::Trait as _,
+	};
+
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Configuration:Update"))
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

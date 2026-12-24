@@ -13,8 +13,6 @@
 //!
 //! - Does not distinguish an unsupported platform from a probe failure.
 
-use serde_json::{Value, json};
-
 /// Returns process memory usage as `{private, shared, residentSet}` bytes.
 ///
 /// # Errors
@@ -34,3 +32,5 @@ pub async fn process_get_memory_info() -> Result<Value, String> {
 		None => Ok(json!({ "private": 0, "residentSet": 0, "shared": 0 })),
 	}
 }
+
+use serde_json::{Value, json};

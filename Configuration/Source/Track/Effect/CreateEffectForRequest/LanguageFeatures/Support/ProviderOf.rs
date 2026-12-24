@@ -9,8 +9,6 @@
 //!
 //! - Table lookup only.
 
-use Common::LanguageFeature::DTO::ProviderType;
-
 /// Looks up the provider kind registered under `MethodName` in
 /// `Registration::Const`.
 pub fn Fn(MethodName:&str) -> Option<ProviderType::Enum> {
@@ -22,3 +20,5 @@ pub fn Fn(MethodName:&str) -> Option<ProviderType::Enum> {
 
 	None
 }
+
+use Common::LanguageFeature::DTO::ProviderType;

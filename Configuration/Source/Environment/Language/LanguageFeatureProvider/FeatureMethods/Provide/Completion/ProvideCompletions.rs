@@ -30,18 +30,6 @@
 //!   compressed suggest DTO, so protocol callers use
 //!   `ProviderLookup::Lookup::ProvideRawValue::Fn` instead.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::{
-		CompletionContext,
-		CompletionList,
-		Position,
-		ProviderType,
-	},
-};
-use serde_json::{Map, Value, json};
-use url::Url;
-
 /// Provides completion items for the given position through the matching
 /// `Completion` provider.
 ///
@@ -102,3 +90,15 @@ pub(crate) async fn Fn(
 		}
 	})
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{
+		CompletionContext,
+		CompletionList,
+		Position,
+		ProviderType,
+	},
+};
+use serde_json::{Map, Value, json};
+use url::Url;

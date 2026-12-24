@@ -20,16 +20,6 @@
 //! - `productVersion` strips leading `v` characters from the tag; a release
 //!   body without `tag` compares as the empty tag.
 
-use std::cmp::Ordering;
-
-use serde_json::{Value, json};
-
-use super::Shared::{
-	Contract::Current_Version::Fn as Current_Version,
-	Version::Compare_Version::Fn as Compare_Version,
-	Version::Latest_Release::Fn as Latest_Release,
-};
-
 /// Returns the workbench update state for the running version.
 ///
 /// Never returns `Err`; a feed failure is reported in the `error` field.
@@ -77,3 +67,13 @@ pub async fn Fn() -> Result<Value, String> {
 		},
 	}
 }
+
+use std::cmp::Ordering;
+
+use serde_json::{Value, json};
+
+use super::Shared::{
+	Contract::Current_Version::Fn as Current_Version,
+	Version::Compare_Version::Fn as Compare_Version,
+	Version::Latest_Release::Fn as Latest_Release,
+};

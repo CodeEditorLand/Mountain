@@ -13,12 +13,6 @@
 //! - Does not create a view or report a missing view: `update` on an absent key
 //!   is a no-op and the event still emits.
 
-use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-use serde_json::json;
-use tauri::Emitter;
-
-use crate::dev_log;
-
 /// Updates the tree view message displayed in the UI.
 ///
 /// # Errors
@@ -56,3 +50,9 @@ pub(crate) async fn Fn(
 			}
 		})
 }
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::json;
+use tauri::Emitter;
+
+use crate::dev_log;

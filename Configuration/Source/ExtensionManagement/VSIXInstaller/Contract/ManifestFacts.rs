@@ -1,5 +1,17 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Contract::ManifestFacts: ManifestFacts
 
+/// Manifest facts we need before we start writing files.
+pub(in crate::ExtensionManagement::VSIXInstaller) struct Struct {
+	/// Publisher name from the manifest.
+	pub(in crate::ExtensionManagement::VSIXInstaller) Publisher:String,
+
+	/// Extension name from the manifest.
+	pub(in crate::ExtensionManagement::VSIXInstaller) Name:String,
+
+	/// Version string from the manifest.
+	pub(in crate::ExtensionManagement::VSIXInstaller) Version:String,
+}
+
 use std::{
 	fs::{self, File},
 	io::{self, Read},
@@ -17,15 +29,3 @@ use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
 	dev_log,
 };
-
-/// Manifest facts we need before we start writing files.
-pub(in crate::ExtensionManagement::VSIXInstaller) struct Struct {
-	/// Publisher name from the manifest.
-	pub(in crate::ExtensionManagement::VSIXInstaller) Publisher:String,
-
-	/// Extension name from the manifest.
-	pub(in crate::ExtensionManagement::VSIXInstaller) Name:String,
-
-	/// Version string from the manifest.
-	pub(in crate::ExtensionManagement::VSIXInstaller) Version:String,
-}

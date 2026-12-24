@@ -1,12 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Document::HydrateNotebookFromEnvironment: environment hydration entry point
 
-use std::sync::Arc;
-
-use serde_json::Value;
-use tauri::Manager;
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// Environment-based hydration helper for
 /// `NotebookProvider::OpenNotebookDocument`: resolves the managed run time,
 /// deserializes a `file:` notebook through the matching serializer and pulls
@@ -48,3 +41,10 @@ pub async fn Fn(
 
 	Normalized
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+use tauri::Manager;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

@@ -1,5 +1,16 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::WithDocuments: leaf
 
+/// Runs `F` with the document registry locked.
+pub(crate) fn Fn<R>(
+	F:impl FnOnce(&mut BBTreeMap<String, CustomEditorDocumentState>) -> R,
+) -> R {
+	let mut Guard = DocumentRegistry()
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+
+	F(&mut Guard)
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -23,13 +34,3 @@ use crate::{
 
 use super::super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
 use super::super::Registry::DocumentRegistry::Fn as DocumentRegistry;
-/// Runs `F` with the document registry locked.
-pub(crate) fn Fn<R>(
-	F:impl FnOnce(&mut BBTreeMap<String, CustomEditorDocumentState>) -> R,
-) -> R {
-	let mut Guard = DocumentRegistry()
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
-
-	F(&mut Guard)
-}

@@ -1,5 +1,9 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::CountingWriter: leaf
 
+/// Counts the bytes `serde_json` writes without allocating a string, for the
+/// per-value size check on storage writes.
+pub(crate) struct Struct(pub(crate) usize);
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,6 +31,3 @@ use tauri::Emitter;
 use tokio::fs;
 use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Counts the bytes `serde_json` writes without allocating a string, for the
-/// per-value size check on storage writes.
-pub(crate) struct Struct(pub(crate) usize);

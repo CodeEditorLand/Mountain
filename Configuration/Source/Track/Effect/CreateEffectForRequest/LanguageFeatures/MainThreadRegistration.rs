@@ -9,8 +9,6 @@
 //!
 //! - Table lookup only.
 
-use Common::LanguageFeature::DTO::ProviderType;
-
 /// Looks up the provider kind for a camelCase MainThread registration wire.
 pub fn Fn(MethodName:&str) -> Option<ProviderType::Enum> {
 	for (Wire, Kind) in super::MainRegistration::Const {
@@ -21,3 +19,5 @@ pub fn Fn(MethodName:&str) -> Option<ProviderType::Enum> {
 
 	None
 }
+
+use Common::LanguageFeature::DTO::ProviderType;

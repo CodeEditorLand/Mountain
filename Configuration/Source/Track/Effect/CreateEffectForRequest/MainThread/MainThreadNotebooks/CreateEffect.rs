@@ -1,19 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::CreateEffect: notebook effect constructor
 
-use serde_json::{Value, json};
-use tauri::{Emitter, Runtime};
-
-use Common::IPC::SkyEvent;
-
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
-
-use super::super::super::Utilities::{
-	KeyAt::Fn as KeyAt,
-	KeyText::Fn as KeyText,
-	NowMillis::Fn as NowMillis,
-	ValueAt::Fn as ValueAt,
-};
-
 /// Builds the notebook effect for `MethodName`, or `None` when not matched.
 pub fn Fn<R:Runtime>(
 	MethodName:&str,
@@ -1465,3 +1451,17 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::{Emitter, Runtime};
+
+use Common::IPC::SkyEvent;
+
+use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
+
+use super::super::super::Utilities::{
+	KeyAt::Fn as KeyAt,
+	KeyText::Fn as KeyText,
+	NowMillis::Fn as NowMillis,
+	ValueAt::Fn as ValueAt,
+};

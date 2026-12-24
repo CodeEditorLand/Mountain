@@ -1,42 +1,5 @@
 //! # LibraryMountain::ExtensionManagement::Scanner::Scan::Directory::ScanDirectoryForExtensions: ScanDirectoryForExtensions
 
-use std::{cmp::Ordering, path::PathBuf, sync::Arc};
-
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::{
-		DTO::Type,
-		ReadDirectory::Fn as ReadDirectory,
-		ReadFile::Fn as ReadFile,
-	},
-	Probe::ExtensionScan,
-};
-use futures::future::join_all;
-use serde_json::{Map, Value};
-use tauri::Manager;
-
-use crate::{
-	ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-		State::ApplicationState::Struct as ApplicationState,
-	},
-	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
-use crate::ExtensionManagement::Scanner::Nls::LoadNLSBundle;
-use crate::ExtensionManagement::Scanner::Nls::ManifestContainsNLSPlaceholders;
-use crate::ExtensionManagement::Scanner::Nls::ResolveNLSPlaceholdersInner;
-use crate::ExtensionManagement::Scanner::Scan::Directory::IsUserExtensionScanPath;
-use crate::ExtensionManagement::Scanner::Scan::Platform::Identifier_Of;
-use crate::ExtensionManagement::Scanner::Scan::Platform::Platform_From_Folder;
-use crate::ExtensionManagement::Scanner::Scan::Platform::Platform_From_Manifest;
-use crate::ExtensionManagement::Scanner::Scan::Policy::IncludeTestExtensions;
-use crate::ExtensionManagement::Scanner::Scan::Policy::IsDeniedDirectory;
-use crate::ExtensionManagement::Scanner::Scan::Policy::IsTestOnlyExtension;
-
 /// Scans a single directory for valid extensions.
 /// Iterates through the directory looking for subdirectories that contain a
 /// `package.json`, resolves NLS placeholders when a bundle exists, classifies
@@ -434,3 +397,40 @@ pub async fn Fn(
 
 	Ok(FoundExtensions)
 }
+
+use std::{cmp::Ordering, path::PathBuf, sync::Arc};
+
+use Common::{
+	Effect::RunTime::Trait as _,
+	Error::Common as Error_Common,
+	FileSystem::{
+		DTO::Type,
+		ReadDirectory::Fn as ReadDirectory,
+		ReadFile::Fn as ReadFile,
+	},
+	Probe::ExtensionScan,
+};
+use futures::future::join_all;
+use serde_json::{Map, Value};
+use tauri::Manager;
+
+use crate::{
+	ApplicationState::{
+		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+		State::ApplicationState::Struct as ApplicationState,
+	},
+	Environment::Utility,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+use crate::ExtensionManagement::Scanner::Nls::LoadNLSBundle;
+use crate::ExtensionManagement::Scanner::Nls::ManifestContainsNLSPlaceholders;
+use crate::ExtensionManagement::Scanner::Nls::ResolveNLSPlaceholdersInner;
+use crate::ExtensionManagement::Scanner::Scan::Directory::IsUserExtensionScanPath;
+use crate::ExtensionManagement::Scanner::Scan::Platform::Identifier_Of;
+use crate::ExtensionManagement::Scanner::Scan::Platform::Platform_From_Folder;
+use crate::ExtensionManagement::Scanner::Scan::Platform::Platform_From_Manifest;
+use crate::ExtensionManagement::Scanner::Scan::Policy::IncludeTestExtensions;
+use crate::ExtensionManagement::Scanner::Scan::Policy::IsDeniedDirectory;
+use crate::ExtensionManagement::Scanner::Scan::Policy::IsTestOnlyExtension;

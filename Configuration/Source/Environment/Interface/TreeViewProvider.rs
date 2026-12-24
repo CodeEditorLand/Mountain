@@ -16,9 +16,6 @@
 //! - Holds no behaviour of its own; the per-operation invariants live in the
 //!   six private child modules.
 
-use Common::{TreeView, TreeView::Provider::Trait as _};
-use async_trait::async_trait;
-
 // Private helper modules (not re-exported)
 mod Registration;
 
@@ -197,3 +194,6 @@ impl TreeView::Provider::Trait
 			.await
 	}
 }
+
+use Common::{TreeView, TreeView::Provider::Trait as _};
+use async_trait::async_trait;

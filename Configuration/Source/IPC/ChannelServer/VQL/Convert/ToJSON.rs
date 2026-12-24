@@ -1,6 +1,3 @@
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL::Convert::ToJSON::Fn as To_JSON;
-
 
 /// Maps a VQL value to JSON (`Undefined` becomes `null`, buffers become a
 /// number array, `Object` returns the decoded JSON).
@@ -28,3 +25,6 @@ pub fn Fn(Vql:&Value) -> serde_json::Value {
 		Value::Int(Number) => serde_json::Value::from(*Number),
 	}
 }
+
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+use crate::IPC::ChannelServer::VQL::Convert::ToJSON::Fn as To_JSON;

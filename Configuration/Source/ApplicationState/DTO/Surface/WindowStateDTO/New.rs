@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::New: New
 
-use serde::Deserialize;
-use serde::Serialize;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Support::MinZoomLevel::Const as MinZoomLevel;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Support::MaxZoomLevel::Const as MaxZoomLevel;
-
 impl Struct {
 	/// Creates a new `Struct` with validation.
 	///
@@ -32,3 +26,9 @@ impl Struct {
 		Ok(Self { IsFocused, IsActive, IsFullScreen, ZoomLevel })
 	}
 }
+
+use serde::Deserialize;
+use serde::Serialize;
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct;
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::Support::MinZoomLevel::Const as MinZoomLevel;
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::Support::MaxZoomLevel::Const as MaxZoomLevel;

@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::URLHandler::Route::Fn: Route
 //!
 
-use serde_json::{Value, json};
-
-use crate::dev_log;
-
 /// Dispatches one `urlHandler:*` command, or `None` when unknown.
 pub fn Fn(
 	Command:&str,
@@ -47,3 +43,7 @@ pub fn Fn(
 		_ => None,
 	}
 }
+
+use serde_json::{Value, json};
+
+use crate::dev_log;

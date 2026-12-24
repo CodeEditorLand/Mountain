@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Appends `callback` to the listeners registered for `channel`.
@@ -31,3 +29,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

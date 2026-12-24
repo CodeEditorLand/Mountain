@@ -1,6 +1,24 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Identity::Scope_Is_Workspace::Fn: Scope_Is_Workspace
 //!
 
+/// Whether a scope argument names the workspace scope (`true`, `1` or
+/// `"workspace"`). Every other shape targets the global memento.
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(Value:Option<&Value>) -> bool {
+	Value
+		.map(|Each| {
+			match Each {
+				Value::Bool(Flag) => *Flag,
+
+				Value::Number(Number) => Number.as_i64() == Some(1),
+
+				Value::String(Text) => Text.eq_ignore_ascii_case("workspace"),
+
+				_ => false,
+			}
+		})
+		.unwrap_or(false)
+}
+
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
@@ -30,21 +48,3 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-/// Whether a scope argument names the workspace scope (`true`, `1` or
-/// `"workspace"`). Every other shape targets the global memento.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(Value:Option<&Value>) -> bool {
-	Value
-		.map(|Each| {
-			match Each {
-				Value::Bool(Flag) => *Flag,
-
-				Value::Number(Number) => Number.as_i64() == Some(1),
-
-				Value::String(Text) => Text.eq_ignore_ascii_case("workspace"),
-
-				_ => false,
-			}
-		})
-		.unwrap_or(false)
-}

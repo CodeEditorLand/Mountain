@@ -23,14 +23,6 @@
 //!   decay or weighting beyond the fixed per-severity penalty.
 //! - `LastCheck` is skipped by serde.
 
-use std::time::Instant;
-
-
-use serde::Serialize;
-
-
-use crate::IPC::Common::HealthStatus::{HealthIssue, SeverityLevel};
-
 
 pub mod New;
 
@@ -69,3 +61,11 @@ pub struct Struct {
 	#[serde(skip)]
 	pub LastCheck:Instant,
 }
+
+use std::time::Instant;
+
+
+use serde::Serialize;
+
+
+use crate::IPC::Common::HealthStatus::{HealthIssue, SeverityLevel};

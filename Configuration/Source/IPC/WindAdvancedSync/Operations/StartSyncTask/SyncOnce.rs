@@ -1,14 +1,3 @@
-use std::sync::{Arc, Mutex};
-use std::time::SystemTime;
-
-use serde_json::Value;
-
-use crate::{IPC::WindAdvancedSync::{
-	Document::DocumentSynchronization::Struct as DocumentSynchronization,
-	Document::SyncState::Enum as SyncState,
-	UI::WindAdvancedSync::Struct as WindAdvancedSync,
-}, dev_log};
-
 
 /// One synchronization tick: count every modified document, stamp
 /// `last_sync_time`, recompute `sync_status`, and emit
@@ -74,3 +63,14 @@ where
 		None => 0,
 	}
 }
+
+use std::sync::{Arc, Mutex};
+use std::time::SystemTime;
+
+use serde_json::Value;
+
+use crate::{IPC::WindAdvancedSync::{
+	Document::DocumentSynchronization::Struct as DocumentSynchronization,
+	Document::SyncState::Enum as SyncState,
+	UI::WindAdvancedSync::Struct as WindAdvancedSync,
+}, dev_log};

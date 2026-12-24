@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::SessionIdentifier: static
 
+/// Process-lifetime session identifier.
+pub(crate) static Const:OnceLock<String> = OnceLock::new();
+
 use std::{
 	collections::hash_map::DefaultHasher,
 	hash::{Hash, Hasher},
@@ -16,6 +19,3 @@ use tauri::Manager;
 use url::Url;
 use super::super::super::{MountainEnvironment, SubscriptionProvider};
 use crate::Environment::Terminal;
-
-/// Process-lifetime session identifier.
-pub(crate) static Const:OnceLock<String> = OnceLock::new();

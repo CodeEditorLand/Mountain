@@ -19,8 +19,6 @@
 //!
 //! - Deserialise-only: the type does not implement `Serialize`.
 
-use serde::Deserialize;
-
 /// A line and column-based range in a text document, compatible with VS Code
 /// LSP position/range definitions.
 #[derive(Deserialize, Debug, Clone, PartialEq, Eq)]
@@ -45,3 +43,5 @@ pub mod New;
 pub mod IsEmpty;
 pub mod Position;
 pub mod LineRange;
+
+use serde::Deserialize;

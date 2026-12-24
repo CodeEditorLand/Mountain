@@ -1,4 +1,19 @@
 
+
+
+/// Editor layout state
+#[derive(Clone, Debug)]
+pub struct Struct {
+	/// Editor group identifiers.
+	pub editor_groups:Vec<String>,
+
+	/// Index of the active editor group.
+	pub active_group:u32,
+
+	/// Grid dimensions for the groups.
+	pub grid_layout:GridLayout,
+}
+
 use std::{
 	collections::HashMap,
 	sync::{Arc, Mutex},
@@ -22,18 +37,3 @@ use crate::{
 use crate::IPC::WindAdvancedSync::UI::GridLayout::Struct as GridLayout;
 
 use crate::IPC::WindAdvancedSync::UI::LayoutState::Struct as LayoutState;
-
-
-
-/// Editor layout state
-#[derive(Clone, Debug)]
-pub struct Struct {
-	/// Editor group identifiers.
-	pub editor_groups:Vec<String>,
-
-	/// Index of the active editor group.
-	pub active_group:u32,
-
-	/// Grid dimensions for the groups.
-	pub grid_layout:GridLayout,
-}

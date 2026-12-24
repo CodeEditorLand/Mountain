@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Cell::NotebookCellDtoOf: cell DTO mapper
 
-use serde_json::{Value, json};
-
 /// Maps one stored notebook cell into the ext-host `NotebookCellDto` shape
 /// (`INotebookModelAddedData.cells`), accepting both the ext-host cell-data
 /// spelling (`kind`/`value`/`languageId`) and the raw cell spelling.
@@ -65,3 +63,5 @@ pub(in super::super) fn Fn(
 		"uri": super::CellUriOf::Fn(Cell, NotebookURI, DocumentKey, Index),
 	})
 }
+
+use serde_json::{Value, json};

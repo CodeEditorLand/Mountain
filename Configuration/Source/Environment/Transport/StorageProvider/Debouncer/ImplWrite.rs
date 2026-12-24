@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::ImplWrite: leaf
 
+impl std::io::Write for CountingWriter {
+	fn write(&mut self, Buffer:&[u8]) -> std::io::Result<usize> {
+		self.0 += Buffer.len();
+
+		Ok(Buffer.len())
+	}
+
+	fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -29,12 +39,3 @@ use super::super::super::super::super::{MountainEnvironment::MountainEnvironment
 use crate::dev_log;
 
 use super::CountingWriter::Struct as CountingWriter;
-impl std::io::Write for CountingWriter {
-	fn write(&mut self, Buffer:&[u8]) -> std::io::Result<usize> {
-		self.0 += Buffer.len();
-
-		Ok(Buffer.len())
-	}
-
-	fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
-}

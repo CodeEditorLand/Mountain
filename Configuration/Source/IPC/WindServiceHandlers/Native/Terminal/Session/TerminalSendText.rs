@@ -15,16 +15,6 @@
 //! - Treats a missing or non-string text argument as an empty string.
 //! - Does not check that the terminal id exists before sending.
 
-use std::sync::Arc;
-
-use Common::{Terminal, Terminal::Provider::Trait as _};
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Writes text to the stdin of the terminal named by the first argument.
 ///
 /// # Errors
@@ -51,3 +41,13 @@ pub async fn Fn(
 		.map(|()| Value::Null)
 		|> Context("terminal:sendText failed"))
 }
+
+use std::sync::Arc;
+
+use Common::{Terminal, Terminal::Provider::Trait as _};
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

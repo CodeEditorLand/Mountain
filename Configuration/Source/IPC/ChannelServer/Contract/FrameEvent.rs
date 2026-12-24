@@ -1,4 +1,8 @@
 
+
+/// Tauri event name for server-pushed frames.
+pub const Const:&str = "MountainChannelFrame";
+
 use std::sync::Arc;
 
 
@@ -24,7 +28,3 @@ use crate::IPC::ChannelServer::Server::{
 };
 
 use crate::IPC::ChannelServer::Dispatch::Command::MountainChannelFrame as MountainChannelFrame;
-
-
-/// Tauri event name for server-pushed frames.
-pub const Const:&str = "MountainChannelFrame";

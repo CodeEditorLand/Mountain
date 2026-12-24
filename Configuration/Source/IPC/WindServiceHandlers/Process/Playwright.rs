@@ -18,8 +18,6 @@
 //! - Does not drive the webview or run browser automation.
 //! - Arguments are ignored.
 
-use serde_json::Value;
-
 /// Dispatches one `playwright:*` command, or `None` when unknown.
 pub fn Route(
 	Command:&str,
@@ -87,7 +85,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	#[test]
 	fn Playwright_Acks_And_Returns_Null_Media() {
@@ -116,4 +113,8 @@ mod Test {
 
 		assert!(Route("playwright:unknown", &[]).is_none());
 	}
+
+	use super::*;
 }
+
+use serde_json::Value;

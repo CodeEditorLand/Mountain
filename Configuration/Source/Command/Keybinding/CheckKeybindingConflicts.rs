@@ -17,22 +17,6 @@
 //! - An empty rule list yields an empty `conflicts` array.
 //! - Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	Keybinding,
-	Keybinding::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, Wry, command};
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct as Runtime,
-	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
-	dev_log,
-};
-
 #[command]
 /// Reports resolved keybindings that conflict with the candidate key.
 ///
@@ -88,3 +72,19 @@ pub async fn CheckKeybindingConflicts(
 
 	Ok(json!({ "conflicts": Conflicts }))
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Keybinding,
+	Keybinding::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, Wry, command};
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct as Runtime,
+	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
+	dev_log,
+};

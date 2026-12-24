@@ -1,31 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Position::PositionFrom::Fn: PositionFrom
 //!
 
-use std::sync::Arc;
-
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::{
-		DTO::{Position, ProviderType},
-		Registry::Trait as _,
-	},
-};
-
-use serde::Serialize;
-
-use serde_json::{Value, json};
-
-use url::Url;
-
-use crate::{
-	Environment::Language::LanguageFeatureProvider::{
-		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
-		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Converts one `{line, character}` (0-based) or `{lineNumber, column}`
 /// (1-based) value into the zero-based provider position DTO.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Value:&Value) -> Position::Struct {
@@ -55,3 +30,28 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) f
 
 	Position::Struct { LineNumber, Column }
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::{
+		DTO::{Position, ProviderType},
+		Registry::Trait as _,
+	},
+};
+
+use serde::Serialize;
+
+use serde_json::{Value, json};
+
+use url::Url;
+
+use crate::{
+	Environment::Language::LanguageFeatureProvider::{
+		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
+		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

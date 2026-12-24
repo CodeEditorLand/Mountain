@@ -1,19 +1,5 @@
 //! # LibraryMountain::Test::Wiring::Graph::Graph_Declares_Expected_Nodes_And_Edges: Graph_Declares_Expected_Nodes_And_Edges
 
-use Compositional::Graph::{
-	Structure::{Connection::Struct as Connection, Connective::Struct as Connective},
-	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
-};
-use Composite::Structure::Atlas::Atlas::Struct as Atlas;
-use LibraryMountain::{
-	AtlasNodes,
-	ExtHostRPC::MainThreadCommandsShape::executeCommand,
-	Generated,
-	Wiring,
-};
-use crate::Support::Assert_Edge::Fn as Assert_Edge;
-use crate::Support::Attribute::Fn as Attribute;
-
 /// The expected nodes and typed edges are declared.
 #[test]
 fn Fn() {
@@ -64,3 +50,17 @@ fn Fn() {
 		Assert_Edge(&Graph, Wiring::Node::Gate::Fn(), Edge::Guards, Guarded);
 	}
 }
+
+use Compositional::Graph::{
+	Structure::{Connection::Struct as Connection, Connective::Struct as Connective},
+	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
+};
+use Composite::Structure::Atlas::Atlas::Struct as Atlas;
+use LibraryMountain::{
+	AtlasNodes,
+	ExtHostRPC::MainThreadCommandsShape::executeCommand,
+	Generated,
+	Wiring,
+};
+use crate::Support::Assert_Edge::Fn as Assert_Edge;
+use crate::Support::Attribute::Fn as Attribute;

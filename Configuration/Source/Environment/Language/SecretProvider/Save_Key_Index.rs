@@ -1,17 +1,5 @@
 //! # LibraryMountain::Environment::Language::SecretProvider::Save_Key_Index: fn
 
-use Common::{
-	Error::Common as Error_Common,
-	Secret,
-	Secret::Provider::Trait as _,
-};
-use async_trait::async_trait;
-use keyring_core::{Entry, Error as KeyringError};
-use serde_json::{Value, json};
-use super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-use super::Keys_Path;
-
 /// Writes the persisted key index atomically, best-effort.
 pub(crate) fn Fn(Entries:&serde_json::Map<String, Value>) {
 	let Target = Keys_Path::Fn();
@@ -41,3 +29,15 @@ pub(crate) fn Fn(Entries:&serde_json::Map<String, Value>) {
 		}
 	}
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	Secret,
+	Secret::Provider::Trait as _,
+};
+use async_trait::async_trait;
+use keyring_core::{Entry, Error as KeyringError};
+use serde_json::{Value, json};
+use super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;
+use super::Keys_Path;

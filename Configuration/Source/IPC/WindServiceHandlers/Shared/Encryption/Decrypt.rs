@@ -15,13 +15,6 @@
 //! - Non-UTF-8 plaintext is decoded lossily rather than rejected.
 //! - Callers cannot distinguish a corrupt blob from an empty secret.
 
-use base64::{Engine, engine::general_purpose::STANDARD as B64};
-use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
-use serde_json::{Value, json};
-
-use crate::dev_log;
-use super::Key::Dispatch::Fn::Fn as DeriveKey;
-
 /// Decrypts the base64 AES-256-GCM value at `Arguments[0]` and answers the
 /// plaintext, or `""` when it cannot be opened.
 ///
@@ -98,3 +91,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 	}
 }
+
+use base64::{Engine, engine::general_purpose::STANDARD as B64};
+use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
+use serde_json::{Value, json};
+
+use crate::dev_log;
+use super::Key::Dispatch::Fn::Fn as DeriveKey;

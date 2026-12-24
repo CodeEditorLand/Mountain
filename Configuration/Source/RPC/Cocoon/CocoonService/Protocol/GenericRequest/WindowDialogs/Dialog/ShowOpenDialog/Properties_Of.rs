@@ -1,7 +1,5 @@
 //! # WindowDialogs::Dialog::ShowOpenDialog::Properties_Of: properties list reader
 
-use serde_json::Value;
-
 /// Reads the Electron-style `properties` string list from `<Options>`.
 pub(super) fn Fn(Options:&Value) -> Vec<String> {
 	Options
@@ -16,3 +14,5 @@ pub(super) fn Fn(Options:&Value) -> Vec<String> {
 		})
 		.unwrap_or_default()
 }
+
+use serde_json::Value;

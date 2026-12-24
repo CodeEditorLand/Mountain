@@ -19,23 +19,6 @@
 //!
 //! - Does not build the app or state; `Window` and `State` own those steps.
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicBool, Ordering},
-};
-
-use Echo::Scheduler::Struct as Scheduler;
-use tauri::{Manager, RunEvent};
-
-use crate::{
-	Binary::Shutdown::{
-		RuntimeShutdown::RuntimeShutdown,
-		SchedulerShutdown::SchedulerShutdown,
-	},
-	dev_log,
-};
-use super::StartupTime::Const as StartupTimeMilliseconds;
-
 /// Runs the Tauri event loop for the built application.
 pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 	App.run(move |app_handle:&tauri::AppHandle, event:tauri::RunEvent| {
@@ -163,3 +146,20 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 		"[Lifecycle] [Exit] Mountain application has shut down."
 	);
 }
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicBool, Ordering},
+};
+
+use Echo::Scheduler::Struct as Scheduler;
+use tauri::{Manager, RunEvent};
+
+use crate::{
+	Binary::Shutdown::{
+		RuntimeShutdown::RuntimeShutdown,
+		SchedulerShutdown::SchedulerShutdown,
+	},
+	dev_log,
+};
+use super::StartupTime::Const as StartupTimeMilliseconds;

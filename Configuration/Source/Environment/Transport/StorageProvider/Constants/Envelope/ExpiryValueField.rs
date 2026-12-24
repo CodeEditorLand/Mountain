@@ -1,5 +1,8 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::ExpiryValueField: leaf
 
+/// Field name of the wrapped value inside an expiry envelope.
+pub(crate) const Const:&str = "$land.value";
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -27,5 +30,3 @@ use tauri::Emitter;
 use tokio::fs;
 use crate::Environment::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
-/// Field name of the wrapped value inside an expiry envelope.
-pub(crate) const Const:&str = "$land.value";

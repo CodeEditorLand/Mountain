@@ -17,22 +17,6 @@
 //! - Sends a fire-and-forget notification; it does not await a reply.
 //! - Does not validate `Handle` or `Message`.
 
-use std::sync::Arc;
-
-use Common::{
-	Environment::Requires::Trait as _,
-	IPC,
-	IPC::Provider::Trait as _,
-};
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// A specific Tauri command handler for a Webview guest to post a message back
 /// to the extension host.
 ///
@@ -82,3 +66,19 @@ pub async fn MountainWebviewPostMessageFromGuest(
 
 	Ok(())
 }
+
+use std::sync::Arc;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	IPC,
+	IPC::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

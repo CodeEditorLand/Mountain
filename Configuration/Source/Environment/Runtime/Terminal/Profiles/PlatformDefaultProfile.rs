@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Profiles::PlatformDefaultProfile: leaf
 
-use std::path::{Path, PathBuf};
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-use crate::dev_log;
-
-use super::super::Discovery::ShellName::Fn as ShellName;
-use super::super::Types::ResolvedProfile::Struct as ResolvedProfile;
-use super::super::Discovery::FindExecutable::Fn as FindExecutable;
 /// Returns the platform default shell profile.
 pub fn Fn(Platform:&str) -> Option<ResolvedProfile> {
 	if Platform == "windows" {
@@ -81,3 +73,12 @@ pub fn Fn(Platform:&str) -> Option<ResolvedProfile> {
 
 	None
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+use crate::dev_log;
+
+use super::super::Discovery::ShellName::Fn as ShellName;
+use super::super::Types::ResolvedProfile::Struct as ResolvedProfile;
+use super::super::Discovery::FindExecutable::Fn as FindExecutable;

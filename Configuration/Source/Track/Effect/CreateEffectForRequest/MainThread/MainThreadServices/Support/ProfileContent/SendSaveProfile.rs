@@ -1,7 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::ProfileContent::SendSaveProfile: profile save request
 
-use serde_json::{Value, json};
-
 /// Sends `ExtHostProfileContentHandlers$saveProfile` and stores the saved
 /// profile content under `ProfileContent[ID]`.
 ///
@@ -46,3 +44,5 @@ pub async fn Fn(
 
 	Ok(Result)
 }
+
+use serde_json::{Value, json};

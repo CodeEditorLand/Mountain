@@ -17,11 +17,6 @@
 //!   `Err` leaves the server partially disposed.
 //! - Does not emit a status event or wake a waiting sender.
 
-use std::sync::atomic::Ordering;
-
-use super::super::Server::TauriIPCServer::Struct as TauriIPCServer;
-use crate::dev_log;
-
 /// Clears listeners and the queue and marks the server disconnected.
 ///
 /// # Errors
@@ -54,3 +49,8 @@ pub(crate) fn Fn(Server:&TauriIPCServer) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::sync::atomic::Ordering;
+
+use super::super::Server::TauriIPCServer::Struct as TauriIPCServer;
+use crate::dev_log;

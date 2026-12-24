@@ -15,10 +15,6 @@
 //! - Non-object values pass through without a tag, so the renderer will not
 //!   revive them.
 
-use serde_json::{Value, json};
-
-use crate::VSCode::base::common::marshallingIDs::MarshalledID::URI;
-
 /// Stamps `$mid: 1` on an object; other values pass through.
 pub fn Fn(Input:Value) -> Value {
 	match Input {
@@ -35,3 +31,7 @@ pub fn Fn(Input:Value) -> Value {
 /// Surface id constant.
 #[path = "toJSON/Surface.rs"]
 pub mod Surface;
+
+use serde_json::{Value, json};
+
+use crate::VSCode::base::common::marshallingIDs::MarshalledID::URI;

@@ -10,9 +10,6 @@
 //!
 //! - Read-only; `source` echoes the selected name without inspecting files.
 
-use super::super::Config::Booted;
-use super::Buffer;
-
 /// Answers one declared form, returning `refused: ...` for unknown forms.
 pub(in super::super) fn Fn(Line:&str) -> String {
 	let mut Words = Line.split_whitespace();
@@ -79,3 +76,6 @@ pub(in super::super) fn Fn(Line:&str) -> String {
 		_ => format!("refused: unknown form `{Form}`"),
 	}
 }
+
+use super::super::Config::Booted;
+use super::Buffer;

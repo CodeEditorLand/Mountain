@@ -1,22 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageModelProvider::VectorsOf: fn
 
-use std::sync::Arc;
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Manager;
-use url::Url;
-use uuid::Uuid;
-use Common::{
-	Error::Common as Error_Common,
-	LanguageModel,
-	LanguageModel::DTO,
-};
-use super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-};
-
 /// Parses a `number[][]` embedding reply into float vectors.
 pub(crate) fn Fn(
 	Answer:&Value,
@@ -55,3 +38,20 @@ pub(crate) fn Fn(
 
 	Ok(Vectors)
 }
+
+use std::sync::Arc;
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Manager;
+use url::Url;
+use uuid::Uuid;
+use Common::{
+	Error::Common as Error_Common,
+	LanguageModel,
+	LanguageModel::DTO,
+};
+use super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

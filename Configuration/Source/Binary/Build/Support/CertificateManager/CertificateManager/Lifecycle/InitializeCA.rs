@@ -11,11 +11,6 @@
 //! - Keyring access, CA generation or storage failures propagate as
 //!   `anyhow::Error`.
 
-use anyhow::Result;
-
-use super::super::Struct;
-use crate::dev_log;
-
 impl Struct {
 	/// Initialize or load the CA certificate
 	///
@@ -71,3 +66,8 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use anyhow::Result;
+
+use super::super::Struct;
+use crate::dev_log;

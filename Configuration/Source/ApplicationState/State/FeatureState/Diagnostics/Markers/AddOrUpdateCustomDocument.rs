@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Markers::AddOrUpdateCustomDocument: AddOrUpdateCustomDocument
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU32;
-use std::sync::atomic::Ordering as AtomicOrdering;
-use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Diagnostics::Markers::Struct as MarkerState;
-
 impl MarkerState {
 	/// Adds or updates a custom document.
 	pub fn AddOrUpdateCustomDocument(
@@ -23,3 +14,12 @@ impl MarkerState {
 		dev_log!("extensions", "[MarkerState] Custom document added/updated");
 	}
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::AtomicU32;
+use std::sync::atomic::Ordering as AtomicOrdering;
+use bbtree::BBTreeMap;
+use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Diagnostics::Markers::Struct as MarkerState;

@@ -22,12 +22,6 @@
 //!   event.
 //! - Does not report emission failures: the result is discarded.
 //! - Does not verify that the panel exists.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{DisposeWebviewPanelRequest, Empty};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits `sky://webview/dispose` for `Request.handle` and returns `Empty`.
 pub async fn Fn(
@@ -48,3 +42,10 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{DisposeWebviewPanelRequest, Empty};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

@@ -15,11 +15,6 @@
 //! - Does not validate or parse arguments; `ProvideDocumentHighlightsImpl` owns
 //!   validation and URI parsing.
 
-use serde_json::Value;
-use tauri::{AppHandle, Wry, command};
-
-use crate::{Command::LanguageFeature::Providers::Highlights, dev_log};
-
 #[command]
 /// Tauri command returning document highlights for a URI and position.
 ///
@@ -43,3 +38,8 @@ pub async fn MountainProvideDocumentHighlights(
 	Highlights::ProvideDocumentHighlightsImpl(application_handle, uri, position)
 		.await
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Wry, command};
+
+use crate::{Command::LanguageFeature::Providers::Highlights, dev_log};

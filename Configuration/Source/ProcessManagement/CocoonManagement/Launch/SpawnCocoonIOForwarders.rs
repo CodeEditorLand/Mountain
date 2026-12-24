@@ -18,10 +18,6 @@
 //! - Tagging applies to stdout only; stderr classification is substring-based.
 //! - Does not guarantee ordering between stdout and stderr tasks.
 
-use tokio::io::{AsyncBufReadExt, BufReader};
-
-use crate::{ProcessManagement::ExtractDevTag::Fn as ExtractDevTag, dev_log};
-
 /// Spawns background tasks that forward Cocoon stdout and stderr to the dev
 /// log.
 pub(crate) fn Fn(Process:&mut tokio::process::Child) {
@@ -216,3 +212,7 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 		},
 	}
 }
+
+use tokio::io::{AsyncBufReadExt, BufReader};
+
+use crate::{ProcessManagement::ExtractDevTag::Fn as ExtractDevTag, dev_log};

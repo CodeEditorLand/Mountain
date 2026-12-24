@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Create the state with empty counters, an empty cache and an empty
@@ -31,3 +29,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

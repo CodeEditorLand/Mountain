@@ -1,34 +1,5 @@
 //! # LibraryMountain::Test::FactTable::FactTable::Const_Only_Tables_Adapt_Generated_Values: Const_Only_Tables_Adapt_Generated_Values
 
-use std::path::Path;
-
-use LibraryMountain::{
-	FactTable,
-	FactTable::{
-		Contract::{
-			Contains,
-			Count,
-			Find,
-			Rows,
-			Trait::Trait as FactTable_Trait,
-			Walk,
-		},
-		Tables::{
-			Generated::{Commands, Environment, Freezes, Terminals},
-			Rest::{
-				AgentDirectories,
-				Constants,
-				EffectClaims,
-				Lifecycle,
-				TauriConfig,
-			},
-		},
-	},
-};
-
-use crate::Support::Generated_Const_Count::Fn as Generated_Const_Count;
-use crate::Support::Row_Count::Fn as Row_Count;
-
 #[test]
 fn Fn() {
 	assert_eq!(Constants::Struct::NAME, "Constants");
@@ -68,3 +39,32 @@ fn Fn() {
 	assert_eq!(Ready.Phase, LibraryMountain::Tables::Lifecycle::Ready);
 
 }
+
+use std::path::Path;
+
+use LibraryMountain::{
+	FactTable,
+	FactTable::{
+		Contract::{
+			Contains,
+			Count,
+			Find,
+			Rows,
+			Trait::Trait as FactTable_Trait,
+			Walk,
+		},
+		Tables::{
+			Generated::{Commands, Environment, Freezes, Terminals},
+			Rest::{
+				AgentDirectories,
+				Constants,
+				EffectClaims,
+				Lifecycle,
+				TauriConfig,
+			},
+		},
+	},
+};
+
+use crate::Support::Generated_Const_Count::Fn as Generated_Const_Count;
+use crate::Support::Row_Count::Fn as Row_Count;

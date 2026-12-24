@@ -20,12 +20,6 @@
 //! - Does not await the fan-back; a queued or failed send is invisible here.
 //! - Ignores the result of `emit_to`; a failed emit is not reported.
 
-use Common::IPC::Provider::Trait as _;
-use serde_json::{Value, json};
-use tauri::Emitter;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Forward a `debug.*` notification to its Sky channel.
 pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 	let Suffix = Method.strip_prefix("debug.").unwrap_or(Method);
@@ -96,3 +90,9 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 		});
 	}
 }
+
+use Common::IPC::Provider::Trait as _;
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

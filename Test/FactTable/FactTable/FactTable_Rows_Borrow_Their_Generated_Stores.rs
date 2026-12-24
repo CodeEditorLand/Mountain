@@ -1,33 +1,5 @@
 //! # LibraryMountain::Test::FactTable::FactTable::FactTable_Rows_Borrow_Their_Generated_Stores: FactTable_Rows_Borrow_Their_Generated_Stores
 
-use std::path::Path;
-
-use LibraryMountain::{
-	FactTable,
-	FactTable::{
-		Contract::{
-			Contains,
-			Count,
-			Find,
-			Rows,
-			Trait::Trait as FactTable_Trait,
-			Walk,
-		},
-		Tables::{
-			Generated::{Commands, Environment, Freezes, Terminals},
-			Rest::{
-				AgentDirectories,
-				Constants,
-				EffectClaims,
-				Lifecycle,
-				TauriConfig,
-			},
-		},
-	},
-};
-
-use crate::Support::Row_Count::Fn as Row_Count;
-
 #[test]
 fn Fn() {
 	assert_eq!(AgentDirectories::Struct::NAME, "AgentDirectories");
@@ -90,3 +62,31 @@ fn Fn() {
 	);
 
 }
+
+use std::path::Path;
+
+use LibraryMountain::{
+	FactTable,
+	FactTable::{
+		Contract::{
+			Contains,
+			Count,
+			Find,
+			Rows,
+			Trait::Trait as FactTable_Trait,
+			Walk,
+		},
+		Tables::{
+			Generated::{Commands, Environment, Freezes, Terminals},
+			Rest::{
+				AgentDirectories,
+				Constants,
+				EffectClaims,
+				Lifecycle,
+				TauriConfig,
+			},
+		},
+	},
+};
+
+use crate::Support::Row_Count::Fn as Row_Count;

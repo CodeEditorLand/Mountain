@@ -230,17 +230,6 @@ Grammar::ModuleTree! {
 #[path = "Library/Tables.rs"]
 pub mod Tables;
 
-/// Rest-fact table aliases re-exported at the crate root for existing
-/// consumers (`crate::AgentDirectories`, `crate::Constants`,
-/// `crate::EffectClaims`, `crate::Lifecycle`, `crate::TauriConfig`).
-pub use Tables::{
-	AgentDirectories,
-	Constants,
-	EffectClaims,
-	Lifecycle,
-	TauriConfig,
-};
-
 /// Water-generated tile tree (`Configuration/Generated/Water/`, written by
 /// `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): one module
 /// per mapped surface with `TILE`/`SURFACE`/`MATCH` consts, plus `Matrix::TILE`
@@ -281,3 +270,14 @@ pub mod Override;
 #[allow(unexpected_cfgs)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn main() { Binary::Main::Entry::Boot::Fn(); }
+
+/// Rest-fact table aliases re-exported at the crate root for existing
+/// consumers (`crate::AgentDirectories`, `crate::Constants`,
+/// `crate::EffectClaims`, `crate::Lifecycle`, `crate::TauriConfig`).
+pub use Tables::{
+	AgentDirectories,
+	Constants,
+	EffectClaims,
+	Lifecycle,
+	TauriConfig,
+};

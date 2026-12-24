@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Hierarchy::UrlOf: fn
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::Value;
-use url::Url;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-
 /// Parses a URI string or `UriComponents` object into a URL.
 pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 	let Text = match Value {
@@ -49,3 +41,11 @@ pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 		false => Url::parse(&Text).ok(),
 	}
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::Value;
+use url::Url;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;

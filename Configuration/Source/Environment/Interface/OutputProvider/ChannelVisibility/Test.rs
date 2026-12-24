@@ -1,27 +1,5 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Test: tests
 
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
-};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-	Environment::Utility,
-	dev_log,
-};
-
-use super::Types::ChannelsState::Type as ChannelsState;
-use super::Operations::RevealChannel_With::Fn as RevealChannel_With;
-use super::Operations::CloseChannel_With::Fn as CloseChannel_With;
-
-	use std::time::Duration;
-
 
 	
 
@@ -119,3 +97,25 @@ use super::Operations::CloseChannel_With::Fn as CloseChannel_With;
 			!Observer.read("build", |_, State| State.IsVisible).unwrap_or(true)
 		);
 	}
+
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use crate::{
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	Environment::Utility,
+	dev_log,
+};
+
+use super::Types::ChannelsState::Type as ChannelsState;
+use super::Operations::RevealChannel_With::Fn as RevealChannel_With;
+use super::Operations::CloseChannel_With::Fn as CloseChannel_With;
+
+	use std::time::Duration;

@@ -21,14 +21,6 @@
 //! - Does not validate `defaultPath`; an invalid directory is passed to the
 //!   dialog plugin.
 
-use serde_json::{Value, json};
-use tauri::AppHandle;
-
-use crate::{
-	IPC::WindServiceHandlers::Native::NativeDialog::ParseDialogFilters::Fn as ParseDialogFilters,
-	dev_log,
-};
-
 /// Opens a native file or folder picker and returns the selection.
 ///
 /// # Errors
@@ -39,8 +31,6 @@ pub async fn Fn(
 
 	Args:Vec<Value>,
 ) -> Result<Value, String> {
-	use tauri_plugin_dialog::DialogExt;
-
 	dev_log!("folder", "showOpenDialog: {:?}", Args);
 
 	// Electron passes `(windowID, options)`; `options` is always the last
@@ -137,6 +127,8 @@ pub async fn Fn(
 	.await
 	|> Context("showOpenDialog join error"))?;
 
+	use tauri_plugin_dialog::DialogExt;
+
 	if Selected.is_empty() {
 		dev_log!("folder", "showOpenDialog cancelled by user");
 
@@ -155,3 +147,11 @@ pub async fn Fn(
 		Ok(json!({ "canceled": false, "filePaths": Selected }))
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+
+use crate::{
+	IPC::WindServiceHandlers::Native::NativeDialog::ParseDialogFilters::Fn as ParseDialogFilters,
+	dev_log,
+};

@@ -1,14 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadChat::PromptFiles::EnsurePromptFileResources: unpulled prompt-file provider sweep
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
-use super::PullPromptFileResources::Fn as PullPromptFileResources;
-
 /// Pulls every registered prompt-file provider of `Type` that has not been
 /// pulled yet (the registration-time pull failed or the ext host was not
 /// ready).
@@ -49,3 +40,12 @@ pub(in super::super) async fn Fn(
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
+use super::PullPromptFileResources::Fn as PullPromptFileResources;

@@ -1,5 +1,11 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::MarkTerminalProviderPhase: leaf
 
+/// Records one phase transition for a terminal provider callback family.
+pub(crate) fn Fn(Key:&str, Phase:&str) {
+	let _ =
+		TerminalProviderPhaseMap().insert(Key.to_string(), Phase.to_string());
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -35,8 +41,3 @@ use crate::{
 };
 
 use super::TerminalProviderPhaseMap::Fn as TerminalProviderPhaseMap;
-/// Records one phase transition for a terminal provider callback family.
-pub(crate) fn Fn(Key:&str, Phase:&str) {
-	let _ =
-		TerminalProviderPhaseMap().insert(Key.to_string(), Phase.to_string());
-}

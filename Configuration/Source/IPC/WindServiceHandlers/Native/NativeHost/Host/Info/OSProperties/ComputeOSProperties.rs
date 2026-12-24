@@ -1,13 +1,9 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::OSProperties::ComputeOSProperties: compute host properties
 //!
 
-use serde_json::{Value, json};
-
 /// Computes the Electron-shaped OS properties from platform commands and
 /// sysinfo.
 pub(super) fn Fn() -> Value {
-	use sysinfo::System;
-
 	let OSType = match std::env::consts::OS {
 		"macos" => "Darwin",
 
@@ -89,6 +85,8 @@ pub(super) fn Fn() -> Value {
 			.collect()
 	}) |> Default);
 
+	use sysinfo::System;
+
 	json!({
 		"arch": std::env::consts::ARCH,
 		"cpus": CPUs,
@@ -97,3 +95,5 @@ pub(super) fn Fn() -> Value {
 		"type": OSType
 	})
 }
+
+use serde_json::{Value, json};

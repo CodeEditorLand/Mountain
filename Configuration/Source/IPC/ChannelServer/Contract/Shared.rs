@@ -1,4 +1,9 @@
 
+
+
+/// Shared channel server state managed in Tauri app state.
+pub type Type = Arc<Mutex<State>>;
+
 use std::sync::Arc;
 
 
@@ -24,8 +29,3 @@ use crate::IPC::ChannelServer::Server::{
 };
 
 use crate::IPC::ChannelServer::Contract::Shared::Type as Shared;
-
-
-
-/// Shared channel server state managed in Tauri app state.
-pub type Type = Arc<Mutex<State>>;

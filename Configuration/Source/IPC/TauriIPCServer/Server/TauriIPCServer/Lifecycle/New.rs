@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Creates a server with empty registries, queues and default permissions.
@@ -27,3 +25,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

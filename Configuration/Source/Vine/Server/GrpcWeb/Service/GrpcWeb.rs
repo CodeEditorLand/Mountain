@@ -11,8 +11,6 @@
 //! - Binary gRPC-Web only; base64 (`application/grpc-web-text`) is refused with
 //!   `415`.
 
-use tonic::body::Body as TonicBody;
-
 pub mod ImplService;
 
 /// Service produced by `GrpcWebLayer`.
@@ -20,3 +18,5 @@ pub mod ImplService;
 pub struct Struct<S> {
 	pub(super) Inner:S,
 }
+
+use tonic::body::Body as TonicBody;

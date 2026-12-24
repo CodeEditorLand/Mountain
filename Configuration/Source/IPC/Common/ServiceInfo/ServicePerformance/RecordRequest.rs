@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Record one request and fold its response time into the average.
@@ -18,3 +16,5 @@ impl Struct {
 		self.LastUpdated = Instant::now();
 	}
 }
+
+use super::*;

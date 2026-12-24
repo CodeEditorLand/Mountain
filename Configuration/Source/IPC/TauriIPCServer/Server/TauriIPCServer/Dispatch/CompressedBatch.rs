@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Decodes a base64 `compressed_batch` payload and dispatches each message
@@ -35,3 +33,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Synchronize configuration between Mountain and Wind
@@ -27,3 +25,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::*;

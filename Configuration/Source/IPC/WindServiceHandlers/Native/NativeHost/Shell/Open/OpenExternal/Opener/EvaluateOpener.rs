@@ -1,10 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Opener::EvaluateOpener: canOpenUri evaluation
 //!
 
-use super::super::Contract::{OpenerCandidate, OpenerEvaluation, UriOpenerTimeoutMs};
-use super::super::Uri::{UriStringOf};
-use serde_json::{Value, json};
-
 /// Calls `ExtHostUriOpeners$canOpenUri` for one candidate and normalizes the
 /// numeric-or-object reply.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) async fn Fn(
@@ -68,3 +64,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 	Evaluation
 }
+
+use super::super::Contract::{OpenerCandidate, OpenerEvaluation, UriOpenerTimeoutMs};
+use super::super::Uri::{UriStringOf};
+use serde_json::{Value, json};

@@ -17,17 +17,6 @@
 //!   previously downloaded installer only, not an available online release.
 //! - Version detection is file-name based, not manifest based.
 
-use std::cmp::Ordering;
-
-use serde_json::{Value, json};
-
-use super::Shared::{
-	Cache::Cached_Installer::Fn as Cached_Installer,
-	Contract::Current_Version::Fn as Current_Version,
-	Version::Compare_Version::Fn as Compare_Version,
-	Version::Version_From_Name::Fn as Version_From_Name,
-};
-
 /// Returns the staged-installer state or the idle state.
 pub async fn Fn() -> Result<Value, String> {
 	dev_log!("update", "update:_getInitialState");
@@ -65,7 +54,6 @@ pub async fn Fn() -> Result<Value, String> {
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	/// The version is the first dotted numeric run in the installer name.
 	#[test]
@@ -82,4 +70,17 @@ mod Test {
 
 		assert_eq!(Version_From_Name("land_amd64.deb"), None);
 	}
+
+	use super::*;
 }
+
+use std::cmp::Ordering;
+
+use serde_json::{Value, json};
+
+use super::Shared::{
+	Cache::Cached_Installer::Fn as Cached_Installer,
+	Contract::Current_Version::Fn as Current_Version,
+	Version::Compare_Version::Fn as Compare_Version,
+	Version::Version_From_Name::Fn as Version_From_Name,
+};

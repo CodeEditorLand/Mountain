@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::UrlFromCanonicalValue: leaf
 
+/// Reads a canonical-URI reply (URI components, `{ external }`/`{ value }` or
+/// a URL string) into a URL.
+pub(crate) fn Fn(Value:&Value) -> Option<Url> {
+	match Value {
+		Value::String(Text) => Url::parse(Text).ok(),
+
+		_ => WillUriStringOf(Value).and_then(|Text| Url::parse(&Text).ok()),
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -38,12 +48,3 @@ use crate::{
 };
 
 use super::super::Operations::WillUriStringOf::Fn as WillUriStringOf;
-/// Reads a canonical-URI reply (URI components, `{ external }`/`{ value }` or
-/// a URL string) into a URL.
-pub(crate) fn Fn(Value:&Value) -> Option<Url> {
-	match Value {
-		Value::String(Text) => Url::parse(Text).ok(),
-
-		_ => WillUriStringOf(Value).and_then(|Text| Url::parse(&Text).ok()),
-	}
-}

@@ -1,9 +1,5 @@
 //! # TrackTest::Predicate::Forms::AcceptsAPrefixOnTheMethodBinding: Asserts `MethodName.starts_with` becomes `Prefix`.
 
-use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
-use crate::Track::Predicate::Enum::Type as Predicate;
-use crate::Track::Predicate::Forms;
-
 /// Asserts `MethodName.starts_with` becomes `Prefix`.
 #[test]
 fn Fn() {
@@ -12,3 +8,7 @@ fn Fn() {
 		Predicate::Prefix("register_".to_string())
 	);
 }
+
+use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
+use crate::Track::Predicate::Enum::Type as Predicate;
+use crate::Track::Predicate::Forms;

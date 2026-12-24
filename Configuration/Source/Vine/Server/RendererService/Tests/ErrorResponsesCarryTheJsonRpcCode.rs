@@ -1,5 +1,3 @@
-use super::super::Protocol::ErrorResponse;
-
 #[test]
 fn Error_Responses_Carry_The_JsonRpc_Code() {
 	let Response_ = ErrorResponse::Fn(7, -32602, "bad".to_string(), None);
@@ -10,3 +8,5 @@ fn Error_Responses_Carry_The_JsonRpc_Code() {
 
 	assert!(Response_.result.is_empty());
 }
+
+use super::super::Protocol::ErrorResponse;

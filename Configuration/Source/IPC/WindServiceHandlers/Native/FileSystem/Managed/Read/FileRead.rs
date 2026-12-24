@@ -15,14 +15,6 @@
 //!   that wire name.
 //! - Returns a base64 string, not a number array.
 
-use std::{path::PathBuf, sync::Arc};
-
-use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
-use serde_json::{Value, json};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 /// Reads `Arguments[0]` through the run time's `Reader` as base64.
 ///
 /// # Errors
@@ -51,3 +43,11 @@ pub async fn Fn(
 
 	Ok(json!({ "buffer": B64.encode(&content) }))
 }
+
+use std::{path::PathBuf, sync::Arc};
+
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
+use serde_json::{Value, json};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

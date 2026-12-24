@@ -13,10 +13,6 @@
 //!
 //! - Does not validate that the sidecar exists or is connected.
 
-use Common::Error::Common as Error_Common;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Records a debug configuration provider for `DebugType`.
 ///
 /// # Errors
@@ -63,3 +59,7 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use Common::Error::Common as Error_Common;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

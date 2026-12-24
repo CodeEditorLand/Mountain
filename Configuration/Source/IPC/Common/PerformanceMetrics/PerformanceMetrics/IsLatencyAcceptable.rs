@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// True when average latency is at most `ThresholdMs` and peak latency is
@@ -9,3 +7,5 @@ impl Struct {
 			&& self.PeakLatencyMs <= ThresholdMs * 2.0
 	}
 }
+
+use super::*;

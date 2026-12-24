@@ -1,5 +1,21 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::PrepareStoredValue: leaf
 
+/// Prepares a caller value for storage: seals sensitive keys, compresses large
+/// values and wraps the result in an expiry envelope when requested.
+pub(crate) async fn Fn(
+	Key:&str,
+
+	Value:&Value,
+
+	ExpiresAt:Option<u64>,
+) -> Value {
+	let Sealed = SealStorageValueRef(Key, Value).await;
+
+	let Compressed = CompressStoredValue(&Sealed);
+
+	WrapStoredValueWithExpiry(Compressed, ExpiresAt)
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -31,18 +47,3 @@ use crate::dev_log;
 use super::super::Compression::CompressStoredValue::Fn as CompressStoredValue;
 use super::super::Compression::WrapStoredValueWithExpiry::Fn as WrapStoredValueWithExpiry;
 use super::SealStorageValueRef::Fn as SealStorageValueRef;
-/// Prepares a caller value for storage: seals sensitive keys, compresses large
-/// values and wraps the result in an expiry envelope when requested.
-pub(crate) async fn Fn(
-	Key:&str,
-
-	Value:&Value,
-
-	ExpiresAt:Option<u64>,
-) -> Value {
-	let Sealed = SealStorageValueRef(Key, Value).await;
-
-	let Compressed = CompressStoredValue(&Sealed);
-
-	WrapStoredValueWithExpiry(Compressed, ExpiresAt)
-}

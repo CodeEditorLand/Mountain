@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Count one sent message of `Bytes` bytes.
@@ -9,3 +7,5 @@ impl Struct {
 		self.BytesSent += Bytes;
 	}
 }
+
+use super::*;

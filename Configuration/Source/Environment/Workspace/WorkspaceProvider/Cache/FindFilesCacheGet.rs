@@ -1,5 +1,14 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheGet: leaf
 
+/// Returns a cached result when present and not older than
+/// `FindFilesCacheTTL`.
+pub(crate) fn Fn(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
+	FindFilesCache().lock().ok()?.get(Key).and_then(|Entry| {
+		(Entry.StoredAt.elapsed() <= FindFilesCacheTTL)
+			.then(|| Entry.Result.clone())
+	})
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -40,11 +49,3 @@ use crate::{
 use super::super::State::FindFilesCacheTTL::Const as FindFilesCacheTTL;
 use super::super::State::FindFilesCacheKey::Struct as FindFilesCacheKey;
 use super::super::State::FindFilesCache::Fn as FindFilesCache;
-/// Returns a cached result when present and not older than
-/// `FindFilesCacheTTL`.
-pub(crate) fn Fn(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
-	FindFilesCache().lock().ok()?.get(Key).and_then(|Entry| {
-		(Entry.StoredAt.elapsed() <= FindFilesCacheTTL)
-			.then(|| Entry.Result.clone())
-	})
-}

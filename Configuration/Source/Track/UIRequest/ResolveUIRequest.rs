@@ -18,16 +18,6 @@
 //! - Does not check whether a request id was already resolved beyond the
 //!   `remove` result; a second call logs a warning and succeeds.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-use tauri::{State, command};
-
-use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	dev_log,
-};
-
 /// A specific Tauri command handler for the UI to send back the result of a
 /// request-response interaction (like a dialog or message box).
 ///
@@ -78,3 +68,13 @@ pub async fn ResolveUIRequest(
 
 	Ok(())
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+use tauri::{State, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

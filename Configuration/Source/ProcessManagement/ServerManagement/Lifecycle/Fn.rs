@@ -11,25 +11,6 @@
 //! - Returns `FileSystemNotFound` for a missing `serve.js`, and `IPCError` for
 //!   a spawn failure, data-dir failure or health timeout.
 
-use std::{
-	path::{Path, PathBuf},
-	process::Stdio,
-	time::Duration,
-};
-
-use Common::Error::Common as Error_Common;
-use tauri::AppHandle;
-use tokio::process::Command;
-
-use crate::ProcessManagement::ServerManagement::{
-	Discovery::ResolveServeScript,
-	Endpoint::{Args, DataDir, Port, URL},
-	Health::{HealthTimeoutSeconds, WaitHealthy},
-	Lifecycle::{ForwardIO, SharedState, Stop},
-};
-
-use crate::{ProcessManagement::NodeResolver, dev_log};
-
 /// Launches the vanilla Node server for the `Workbench=Server` route and
 /// returns its URL once healthy.
 ///
@@ -134,3 +115,22 @@ pub(crate) async fn Fn(
 
 	Ok(ServerURL)
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::Stdio,
+	time::Duration,
+};
+
+use Common::Error::Common as Error_Common;
+use tauri::AppHandle;
+use tokio::process::Command;
+
+use crate::ProcessManagement::ServerManagement::{
+	Discovery::ResolveServeScript,
+	Endpoint::{Args, DataDir, Port, URL},
+	Health::{HealthTimeoutSeconds, WaitHealthy},
+	Lifecycle::{ForwardIO, SharedState, Stop},
+};
+
+use crate::{ProcessManagement::NodeResolver, dev_log};

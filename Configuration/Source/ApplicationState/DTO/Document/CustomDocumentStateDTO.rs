@@ -20,12 +20,6 @@
 //! - `AddEdit` does not validate the edit payload or key; it only enforces the
 //!   map entry count.
 
-use std::collections::HashMap;
-use serde::Deserialize;
-use serde::Serialize;
-use url::Url;
-use Common::Utility::URLSerializationHelper;
-
 /// Holds the state for a document handled by a custom editor, tracked in
 /// `ApplicationState`.
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -67,3 +61,9 @@ pub mod GetEditCount;
 
 #[cfg(test)]
 mod Test;
+
+use std::collections::HashMap;
+use serde::Deserialize;
+use serde::Serialize;
+use url::Url;
+use Common::Utility::URLSerializationHelper;

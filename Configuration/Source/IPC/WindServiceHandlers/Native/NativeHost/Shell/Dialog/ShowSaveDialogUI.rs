@@ -21,12 +21,6 @@
 //!   button-label API. Malformed or extension-less `filters` entries are
 //!   skipped by `ParseDialogFilters`.
 
-use serde_json::{Value, json};
-use tauri::AppHandle;
-use tauri_plugin_dialog::DialogExt;
-
-use crate::IPC::WindServiceHandlers::Native::NativeDialog::ParseDialogFilters::Fn as ParseDialogFilters;
-
 /// Opens a native save dialog and returns the chosen path string or `null`.
 ///
 /// # Errors
@@ -83,3 +77,9 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+use tauri_plugin_dialog::DialogExt;
+
+use crate::IPC::WindServiceHandlers::Native::NativeDialog::ParseDialogFilters::Fn as ParseDialogFilters;

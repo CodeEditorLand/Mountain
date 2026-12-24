@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::FlatRange: fn
 
-use Common::LanguageFeature::DTO::{
-	Location as LocationDTO,
-	Position as PositionDTO,
-	Range as RangeDTO,
-	TextEdit as TextEditDTO,
-};
-use serde_json::{Map, Value, json};
-use url::Url;
-use super::Range;
-
 /// Reads a flat one-based range value as `(startLine, startColumn, endLine,
 /// endColumn)`.
 pub(crate) fn Fn(Value:&Value) -> Option<(u32, u32, u32, u32)> {
@@ -32,3 +22,13 @@ pub(crate) fn Fn(Value:&Value) -> Option<(u32, u32, u32, u32)> {
 		u32::try_from(EndColumn).ok()?,
 	))
 }
+
+use Common::LanguageFeature::DTO::{
+	Location as LocationDTO,
+	Position as PositionDTO,
+	Range as RangeDTO,
+	TextEdit as TextEditDTO,
+};
+use serde_json::{Map, Value, json};
+use url::Url;
+use super::Range;

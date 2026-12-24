@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewRuntime: WebviewRuntime
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use serde_json::Value;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewPerformance::Struct as WebviewPerformance;
-
 /// Per-panel runtime state that is not part of the serialisable panel DTO.
 #[derive(Clone, Default)]
 pub struct Struct {
@@ -32,3 +24,11 @@ pub struct Struct {
 	/// Abort handle of the visibility monitor task, when one is running.
 	pub Monitor:Option<tokio::task::AbortHandle>,
 }
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use serde_json::Value;
+use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewPerformance::Struct as WebviewPerformance;

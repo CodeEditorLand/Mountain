@@ -1,5 +1,12 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Registry::NoteCustomEditorProviderUnregistered: leaf
 
+/// Records provider unregistration.
+pub fn Fn(ViewType:&str) {
+	WithProviderOptions(|Providers| {
+		let _ = Providers.remove(&ViewType.to_string());
+	});
+}
+
 use std::sync::{Arc, Mutex, OnceLock};
 use bbtree::BBTreeMap;
 use Common::{
@@ -22,9 +29,3 @@ use crate::{
 };
 
 use super::super::State::WithProviderOptions::Fn as WithProviderOptions;
-/// Records provider unregistration.
-pub fn Fn(ViewType:&str) {
-	WithProviderOptions(|Providers| {
-		let _ = Providers.remove(&ViewType.to_string());
-	});
-}

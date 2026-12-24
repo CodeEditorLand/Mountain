@@ -9,13 +9,6 @@
 //!
 //! - Returns `Err` when the path is missing or invalid, or metadata fails.
 
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path,
-	dev_log,
-};
-
 /// Returns metadata for the path at arg 0: timestamps, size, type flags,
 /// `readonly`, and Unix `permissions`.
 ///
@@ -67,9 +60,9 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 
 	#[cfg(unix)]
 	let (readonly, permissions) = {
-		use std::os::unix::fs::PermissionsExt;
-
 		let mode = metadata.permissions().mode();
+
+		use std::os::unix::fs::PermissionsExt;
 
 		(mode & 0o222 == 0, Some(mode & 0o777))
 	};
@@ -102,3 +95,10 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 
 	Ok(result)
 }
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path,
+	dev_log,
+};

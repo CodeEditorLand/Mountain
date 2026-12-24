@@ -12,9 +12,6 @@
 //!
 //! - Returns no updated configuration; only `null` on success.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
 /// Applies configuration updates from the Wind frontend through the bridge and
 /// returns `null`.
 ///
@@ -37,3 +34,6 @@ pub async fn MountainUpdateConfigurationFromWind(
 		"BinaryIPC:ConfigurationUpdateCommand",
 	))
 }
+
+use serde_json::Value;
+use tauri::AppHandle;

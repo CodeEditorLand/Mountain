@@ -35,17 +35,6 @@
 //!   provider is queried again when Sky's refreshed `IDecorationsService`
 //!   provider calls `decorations.provide`.
 
-use Common::IPC::SkyEvent;
-use serde_json::{Value, json};
-use tonic::Response;
-use Vine::Generated::GenericResponse;
-
-use crate::{
-	Environment::MountainEnvironment::MountainEnvironment,
-	IPC::SkyEmit::LogSkyEmit,
-	dev_log,
-};
-
 /// Forward a decoration provider's change to Sky and acknowledge it.
 pub fn Fn(
 	RequestID:u64,
@@ -79,3 +68,14 @@ pub fn Fn(
 
 	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true }))
 }
+
+use Common::IPC::SkyEvent;
+use serde_json::{Value, json};
+use tonic::Response;
+use Vine::Generated::GenericResponse;
+
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	IPC::SkyEmit::LogSkyEmit,
+	dev_log,
+};

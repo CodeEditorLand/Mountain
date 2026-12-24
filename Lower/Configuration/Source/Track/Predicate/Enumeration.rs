@@ -1,7 +1,5 @@
 //! # Track::Predicate::Enumeration: can every accepted name be listed
 
-use super::Enum::Type as Predicate;
-
 
 /// Whether the accepted set can be enumerated from this form alone.
 pub fn Fn(Form:&Predicate) -> bool {
@@ -19,3 +17,5 @@ pub fn Fn(Form:&Predicate) -> bool {
 		Predicate::Unsupported(_) => false,
 	}
 }
+
+use super::Enum::Type as Predicate;

@@ -1,7 +1,5 @@
 //! # Protocol::Wire::Dispatch::Read::VocabularyConstant: the wire a vocabulary constant resolves to.
 
-use std::collections::BTreeMap;
-
 /// The wire a `Store::Foundation::Vocabulary::IPC::<Name>` path resolves to.
 pub(crate) fn Fn(
 	Path:&syn::Path,
@@ -28,3 +26,5 @@ pub(crate) fn Fn(
 		.filter(|Wire| Wire.contains(':') && !Wire.contains(' '))
 		.cloned()
 }
+
+use std::collections::BTreeMap;

@@ -10,10 +10,6 @@
 //!
 //! - Unknown status codes map to `OK`; no keep-alive.
 
-use std::io::{self, Write};
-
-use serde_json::Value;
-
 /// Sends a JSON response with the given status code.
 pub(super) fn Fn(
 	stream:&mut std::net::TcpStream,
@@ -60,3 +56,7 @@ pub(super) fn Fn(
 
 	Ok(())
 }
+
+use std::io::{self, Write};
+
+use serde_json::Value;

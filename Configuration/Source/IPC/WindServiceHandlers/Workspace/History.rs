@@ -17,24 +17,6 @@
 //! - Dispatch matches the exact wire string; there is no prefix or alias
 //!   matching.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::{
-	IPC::WindServiceHandlers::Workspace::Navigation::History::{
-		HistoryCanGoBack::Fn as HistoryCanGoBack,
-		HistoryCanGoForward::Fn as HistoryCanGoForward,
-		HistoryClear::Fn as HistoryClear,
-		HistoryGetStack::Fn as HistoryGetStack,
-		HistoryGoBack::Fn as HistoryGoBack,
-		HistoryGoForward::Fn as HistoryGoForward,
-		HistoryPush::Fn as HistoryPush,
-	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
-
 /// Routes history commands, returning `Some(result)` for handled commands
 /// and `None` otherwise.
 ///
@@ -74,3 +56,21 @@ pub(crate) async fn route(
 		Fallback: None,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::Workspace::Navigation::History::{
+		HistoryCanGoBack::Fn as HistoryCanGoBack,
+		HistoryCanGoForward::Fn as HistoryCanGoForward,
+		HistoryClear::Fn as HistoryClear,
+		HistoryGetStack::Fn as HistoryGetStack,
+		HistoryGoBack::Fn as HistoryGoBack,
+		HistoryGoForward::Fn as HistoryGoForward,
+		HistoryPush::Fn as HistoryPush,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

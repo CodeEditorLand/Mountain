@@ -1,14 +1,5 @@
 //! # Protocol::Delegation::Stat::Fn: derive the four realisations from one Mountain root.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use super::Sources::Const as SOURCES;
-use super::Subject::Const as SUBJECT;
-use super::Read::SubjectLookup::Fn as Subject;
-use super::Read::Body::Fn as Body;
-use super::Read::Everything::Fn as Everything;
-use crate::Protocol::Delegation::Realization;
-
 /// Derive the four realisations from one Mountain root.
 pub fn Fn(Root:&Path) -> Result<Vec<Realization::Struct>, Vec<String>> {
 	let mut Out:Vec<Realization::Struct> = Vec::new();
@@ -74,3 +65,12 @@ pub fn Fn(Root:&Path) -> Result<Vec<Realization::Struct>, Vec<String>> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use super::Sources::Const as SOURCES;
+use super::Subject::Const as SUBJECT;
+use super::Read::SubjectLookup::Fn as Subject;
+use super::Read::Body::Fn as Body;
+use super::Read::Everything::Fn as Everything;
+use crate::Protocol::Delegation::Realization;

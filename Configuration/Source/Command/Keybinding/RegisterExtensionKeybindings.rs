@@ -16,16 +16,6 @@
 //!   stores them verbatim.
 //! - Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-use tauri::{AppHandle, Manager, Wry, command};
-
-use crate::{
-	RunTime::ApplicationRunTime::Struct as Runtime,
-	dev_log,
-};
-
 #[command]
 /// Registers runtime-contributed keybindings for an extension.
 ///
@@ -95,3 +85,13 @@ pub async fn RegisterExtensionKeybindings(
 
 	Ok(json!({ "registered": Registered, "skipped": Skipped, "success": true }))
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, Wry, command};
+
+use crate::{
+	RunTime::ApplicationRunTime::Struct as Runtime,
+	dev_log,
+};

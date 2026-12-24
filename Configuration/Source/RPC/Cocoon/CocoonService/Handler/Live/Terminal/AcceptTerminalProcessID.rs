@@ -19,12 +19,6 @@
 //!
 //! - Does not report emission failures: the result is discarded.
 //! - Does not validate the PID against a live process.
-use serde_json::json;
-use tauri::Emitter;
-use tonic::{Response, Status};
-use Vine::Generated::{Empty, TerminalProcessIdNotification};
-
-use crate::{RPC::CocoonService::Struct, dev_log};
 
 /// Emits `sky://terminal/processId` with the terminal ID and resolved PID.
 pub async fn Fn(
@@ -46,3 +40,10 @@ pub async fn Fn(
 
 	Ok(Response::new(Empty {}))
 }
+
+use serde_json::json;
+use tauri::Emitter;
+use tonic::{Response, Status};
+use Vine::Generated::{Empty, TerminalProcessIdNotification};
+
+use crate::{RPC::CocoonService::Struct, dev_log};

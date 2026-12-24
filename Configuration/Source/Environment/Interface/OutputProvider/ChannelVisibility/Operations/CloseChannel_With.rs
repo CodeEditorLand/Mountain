@@ -1,22 +1,5 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Operations::CloseChannel_With: leaf
 
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use Common::{
-	Environment::Requires::Trait as _,
-	Error::Common as Error_Common,
-	IPC,
-	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
-};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-	Environment::Utility,
-	dev_log,
-};
-
-use super::super::Types::ChannelsState::Type as ChannelsState;
 /// Marks the named channel hidden, then emits `OutputReveal`.
 pub(crate) fn Fn<F>(
 	Channels:&ChannelsState,
@@ -64,3 +47,21 @@ where
 
 	Ok(())
 }
+
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use crate::{
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	Environment::Utility,
+	dev_log,
+};
+
+use super::super::Types::ChannelsState::Type as ChannelsState;

@@ -1,7 +1,5 @@
 //! # LibraryMountain::Test::Depth::Support::Read_Tree: read a source file or module tree
 
-use std::path::PathBuf;
-
 /// Reads `Relative.rs` when present plus every `.rs` file under the `Relative`
 /// module directory.
 pub fn Fn(Relative:&str) -> String {
@@ -43,3 +41,5 @@ pub fn Fn(Relative:&str) -> String {
 
 	Out
 }
+
+use std::path::PathBuf;

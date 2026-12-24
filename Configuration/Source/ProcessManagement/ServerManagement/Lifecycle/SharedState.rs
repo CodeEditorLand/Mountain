@@ -8,12 +8,12 @@
 //!
 //! - Lazily initialized once; private to `ServerManagement`.
 
+/// Shared vanilla-server process state.
+pub(crate) static Const:Lazy<Arc<Mutex<ServerState::Struct>>> =
+	Lazy::new(|| Arc::new(Mutex::new(ServerState::Struct::default())));
+
 use std::sync::{Arc, Mutex};
 
 use once_cell::sync::Lazy;
 
 use super::ServerState;
-
-/// Shared vanilla-server process state.
-pub(crate) static Const:Lazy<Arc<Mutex<ServerState::Struct>>> =
-	Lazy::new(|| Arc::new(Mutex::new(ServerState::Struct::default())));

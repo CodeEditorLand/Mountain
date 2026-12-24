@@ -14,16 +14,6 @@
 //! - A fresh random nonce is used per call; ciphertext is not deterministic.
 //! - Does not authenticate associated data (AAD is empty).
 
-use base64::{Engine, engine::general_purpose::STANDARD as B64};
-use ring::{
-	aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey},
-	rand::{SecureRandom, SystemRandom},
-};
-use serde_json::{Value, json};
-
-use crate::dev_log;
-use super::Key::Dispatch::Fn::Fn as DeriveKey;
-
 /// Encrypts the plaintext at `Arguments[0]` and answers a base64
 /// nonce-prefixed AES-256-GCM blob, or `""` for empty input.
 ///
@@ -72,3 +62,13 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Ok(json!(B64.encode(&Out)))
 }
+
+use base64::{Engine, engine::general_purpose::STANDARD as B64};
+use ring::{
+	aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey},
+	rand::{SecureRandom, SystemRandom},
+};
+use serde_json::{Value, json};
+
+use crate::dev_log;
+use super::Key::Dispatch::Fn::Fn as DeriveKey;

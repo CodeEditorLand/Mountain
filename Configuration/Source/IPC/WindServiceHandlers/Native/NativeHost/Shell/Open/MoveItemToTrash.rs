@@ -22,8 +22,6 @@
 //!   variable, and `trash` is tried only when `gio trash` fails.
 //! - Logs the path under the `nativehost` topic; always `Ok`, never `Err`.
 
-use serde_json::{Value, json};
-
 /// Moves argument 0 to the OS trash and reports whether the command succeeded.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Path = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
@@ -104,3 +102,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		})
 	))
 }
+
+use serde_json::{Value, json};

@@ -18,19 +18,6 @@
 //! - Does not validate options beyond deserialising `Options::Struct`.
 //! - Hard-codes the sidecar identifier to `cocoon-main`.
 
-use Common::{
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	TreeView::DTO::Options::Struct,
-};
-use serde_json::json;
-use tauri::Emitter;
-
-use crate::{
-	ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO,
-	dev_log,
-};
-
 /// Registers a new tree data provider.
 ///
 /// # Errors
@@ -108,3 +95,16 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	TreeView::DTO::Options::Struct,
+};
+use serde_json::json;
+use tauri::Emitter;
+
+use crate::{
+	ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO,
+	dev_log,
+};

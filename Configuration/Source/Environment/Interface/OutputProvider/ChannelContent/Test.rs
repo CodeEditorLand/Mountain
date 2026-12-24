@@ -1,23 +1,5 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Test: tests
 
-use std::sync::Arc;
-use bbtree::BBTreeMap;
-use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use crate::{
-	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
-	Environment::Utility,
-	dev_log,
-};
-
-use super::Types::ChannelsState::Type as ChannelsState;
-use super::Operations::AppendToChannel_With::Fn as AppendToChannel_With;
-use super::Operations::ReplaceChannel::Fn as ReplaceChannel;
-use super::Operations::ClearChannel_With::Fn as ClearChannel_With;
-
-	use std::time::Duration;
-
 
 	
 
@@ -159,3 +141,21 @@ use super::Operations::ClearChannel_With::Fn as ClearChannel_With;
 				.unwrap_or(false)
 		);
 	}
+
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use crate::{
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	Environment::Utility,
+	dev_log,
+};
+
+use super::Types::ChannelsState::Type as ChannelsState;
+use super::Operations::AppendToChannel_With::Fn as AppendToChannel_With;
+use super::Operations::ReplaceChannel::Fn as ReplaceChannel;
+use super::Operations::ClearChannel_With::Fn as ClearChannel_With;
+
+	use std::time::Duration;

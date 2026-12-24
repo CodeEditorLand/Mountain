@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkSpaceDelta::WorkspaceWire: WorkspaceWire
 
-use Common::IPC::SkyEvent;
-use serde_json::Value;
-use serde_json::json;
-use Vine::Client;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-use crate::IPC::SkyEmit::LogSkyEmit;
-use crate::dev_log;
-use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::FolderToWire::Fn as FolderToWire;
-
 /// Builds the full vanilla `IWorkspaceData` shape for the current workspace
 /// state: `{ id, name, configuration, folders, isUntitled, transient }`.
 /// Mirrors `InitializationData::ExtensionHost::ConstructExtensionHostInitializationData::Fn`
@@ -41,11 +32,11 @@ pub(crate) fn Fn(
 	// Same stable identifier as `ApplicationState::GetWorkSpaceIdentifier`:
 	// the configuration path when present, else the first folder URI.
 	let Identifier = {
-		use std::hash::{Hash, Hasher};
-
 		let mut Hasher = std::collections::hash_map::DefaultHasher::new();
 
 		Key.hash(&mut Hasher);
+
+		use std::hash::{Hash, Hasher};
 
 		format!("{:016x}", Hasher.finish())
 	};
@@ -61,3 +52,12 @@ pub(crate) fn Fn(
 		"transient": false,
 	})
 }
+
+use Common::IPC::SkyEvent;
+use serde_json::Value;
+use serde_json::json;
+use Vine::Client;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+use crate::IPC::SkyEmit::LogSkyEmit;
+use crate::dev_log;
+use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::FolderToWire::Fn as FolderToWire;

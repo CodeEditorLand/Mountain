@@ -15,8 +15,6 @@
 //!
 //! - Checks only the marker file; it does not read its contents.
 
-use std::path::Path;
-
 /// Whether the profile at `AppDataDir` is still a new app install: `true`
 /// while `User/globalStorage/storage.json` does not exist and `false` once it
 /// does.
@@ -29,3 +27,5 @@ use std::path::Path;
 pub fn Fn(AppDataDir:&Path) -> bool {
 	!super::NewInstallMarker::Fn(AppDataDir).exists()
 }
+
+use std::path::Path;

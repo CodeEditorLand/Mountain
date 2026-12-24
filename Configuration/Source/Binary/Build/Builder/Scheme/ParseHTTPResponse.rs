@@ -14,8 +14,6 @@
 //! - Header lines without `:` are ignored.
 //! - Does not decode chunked transfer encoding or validate header syntax.
 
-use std::collections::HashMap;
-
 /// Parses a raw HTTP response into `(status, body, headers)`.
 ///
 /// Operates on raw bytes so binary bodies (PNG, JPEG, WASM, etc.) are never
@@ -71,3 +69,5 @@ pub(crate) fn Fn(
 
 	Ok((status, body, headers))
 }
+
+use std::collections::HashMap;

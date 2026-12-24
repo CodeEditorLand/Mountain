@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Counts active and healthy handles and reports the available permits.
@@ -31,3 +29,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::*;

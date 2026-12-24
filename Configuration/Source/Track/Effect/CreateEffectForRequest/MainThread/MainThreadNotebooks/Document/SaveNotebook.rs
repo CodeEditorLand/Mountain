@@ -1,18 +1,5 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Document::SaveNotebook: notebook save effect
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
-use super::super::super::super::Utilities::{
-	HandleValue::Fn as HandleValue,
-	KeyText::Fn as KeyText,
-	NowMillis::Fn as NowMillis,
-	ReverseRequest::Fn as ReverseRequest,
-};
-
 /// Serializes the stored notebook document through its matching serializer
 /// (`ExtHostNotebook$notebookToData`) and sends the real bytes to Sky's
 /// `sky://workspace/save` request; marks the document saved and mirrors the
@@ -129,3 +116,16 @@ pub async fn Fn(
 
 	Ok(true)
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+
+use super::super::super::super::Utilities::{
+	HandleValue::Fn as HandleValue,
+	KeyText::Fn as KeyText,
+	NowMillis::Fn as NowMillis,
+	ReverseRequest::Fn as ReverseRequest,
+};

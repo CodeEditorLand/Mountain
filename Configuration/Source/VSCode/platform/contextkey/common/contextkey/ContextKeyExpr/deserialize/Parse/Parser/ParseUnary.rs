@@ -1,9 +1,5 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseUnary: negation or primary
 
-use super::Struct;
-use super::super::super::Contract::Token::Enum as Token;
-use super::super::super::Contract::WhenExpression::Enum as WhenExpression;
-
 impl Struct {
 	/// `unary := '!' unary | primary`
 	pub(in super::super) fn ParseUnary(&mut self) -> Result<WhenExpression, String> {
@@ -16,3 +12,7 @@ impl Struct {
 		self.ParsePrimary()
 	}
 }
+
+use super::Struct;
+use super::super::super::Contract::Token::Enum as Token;
+use super::super::super::Contract::WhenExpression::Enum as WhenExpression;

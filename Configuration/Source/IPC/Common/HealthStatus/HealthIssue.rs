@@ -16,11 +16,6 @@
 //! - The description is an opaque string and the severity is fixed per variant;
 //!   a caller cannot pass a severity with a `Custom` issue.
 
-use serde::{Deserialize, Serialize};
-
-
-use crate::IPC::Common::HealthStatus::SeverityLevel;
-
 
 pub mod Severity;
 
@@ -51,3 +46,8 @@ pub enum Enum {
 	/// Caller-defined issue, carrying its description.
 	Custom(String),
 }
+
+use serde::{Deserialize, Serialize};
+
+
+use crate::IPC::Common::HealthStatus::SeverityLevel;

@@ -1,7 +1,5 @@
 //! # LanguageProviders::Dispatch::LabelOf: label/extension reader
 
-use serde_json::Value;
-
 /// Reads the second positional string or named `label`/`extensionId` field.
 pub(super) fn Fn(Params:&Value) -> String {
 	match Params {
@@ -22,3 +20,5 @@ pub(super) fn Fn(Params:&Value) -> String {
 		_ => String::new(),
 	}
 }
+
+use serde_json::Value;

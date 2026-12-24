@@ -1,15 +1,5 @@
 //! # LibraryMountain::Test::RPC_Dispatch::Dispatch::Explicit_Gaps_Are_Reported: Explicit_Gaps_Are_Reported
 
-use LibraryMountain::{
-	Generated,
-	RPC::Dispatch::{
-		Outcome::Enum as Outcome,
-		Resolve::Fn as Resolve,
-		Resolve_Method::Fn as Resolve_Method,
-	},
-};
-use crate::Support::Assert_Handler::Fn as Assert_Handler;
-
 /// Asserts the 3 explicit gap shapes report `Gap` and have no rows.
 #[test]
 fn Fn() {
@@ -85,3 +75,13 @@ fn Fn() {
 		);
 	}
 }
+
+use LibraryMountain::{
+	Generated,
+	RPC::Dispatch::{
+		Outcome::Enum as Outcome,
+		Resolve::Fn as Resolve,
+		Resolve_Method::Fn as Resolve_Method,
+	},
+};
+use crate::Support::Assert_Handler::Fn as Assert_Handler;

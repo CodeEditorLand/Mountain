@@ -1,11 +1,5 @@
 //! # LibraryMountain::Test::ChannelCoverage::Support::Vocabulary: shared test helper
 
-use std::{collections::BTreeSet, path::Path};
-use LibraryMountain::IPC::ChannelServer::Registry;
-use crate::Support::Commands::Fn as Commands;
-use crate::Support::Handler_Sources::Fn as Handler_Sources;
-use crate::Support::Starts_With_Prefixes::Fn as Starts_With_Prefixes;
-
 /// Parses `pub const Name:&str = "value";` rows from `Text` (allowing line
 /// breaks between `=` and the string literal).
 pub fn Fn(Text:&str) -> Vec<(String, String)> {
@@ -56,3 +50,9 @@ pub fn Fn(Text:&str) -> Vec<(String, String)> {
 
 	Out
 }
+
+use std::{collections::BTreeSet, path::Path};
+use LibraryMountain::IPC::ChannelServer::Registry;
+use crate::Support::Commands::Fn as Commands;
+use crate::Support::Handler_Sources::Fn as Handler_Sources;
+use crate::Support::Starts_With_Prefixes::Fn as Starts_With_Prefixes;

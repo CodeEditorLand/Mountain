@@ -1,9 +1,5 @@
 //! # VSCodeAPI::workspace::save::Effect::Resolve: tile function
 
-use serde_json::Value;
-use serde_json::json;
-use super::super::Contract::EVENT::Const as EVENT;
-
 /// The pure decision for one call.
 ///
 /// # Errors
@@ -39,3 +35,7 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 
 	Ok(json!({ "event":EVENT, "payload":Text }).to_string())
 }
+
+use serde_json::Value;
+use serde_json::json;
+use super::super::Contract::EVENT::Const as EVENT;

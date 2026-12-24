@@ -13,10 +13,6 @@
 //! - Second precision only, and no date component.
 //! - In-memory only; the value is not persisted.
 
-use std::time::{SystemTime, UNIX_EPOCH};
-
-use super::Const::Const;
-
 /// Records the current UTC wall clock as the DNS bind instant once.
 pub fn Fn() {
 	let _ = Const.set(
@@ -35,3 +31,7 @@ pub fn Fn() {
 			.unwrap_or_else(|_| "unknown".to_string()),
 	);
 }
+
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use super::Const::Const;

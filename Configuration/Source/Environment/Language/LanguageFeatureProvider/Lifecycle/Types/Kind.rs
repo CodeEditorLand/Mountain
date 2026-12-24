@@ -1,12 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Kind: leaf
 
-use std::{
-	collections::BTreeMap,
-	sync::{LazyLock, Mutex},
-};
-use Common::LanguageFeature::DTO::ProviderType;
-use serde_json::Value;
-use crate::dev_log;
 /// The lifecycle-relevant provider kinds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Enum {
@@ -54,3 +47,11 @@ pub(crate) enum Enum {
 }
 
 pub mod FromProvider;
+
+use std::{
+	collections::BTreeMap,
+	sync::{LazyLock, Mutex},
+};
+use Common::LanguageFeature::DTO::ProviderType;
+use serde_json::Value;
+use crate::dev_log;

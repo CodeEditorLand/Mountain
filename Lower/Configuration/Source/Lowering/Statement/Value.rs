@@ -1,16 +1,5 @@
 //! # Lowering::Statement::Value: lower one expression.
 
-use proc_macro2::{Ident, Span, TokenStream as Token};
-use quote::quote;
-use crate::Model::Expression::Arithmetic::Enum as Arithmetic;
-use crate::Model::Expression::Comparison::Enum as Comparison;
-use crate::Model::Expression::Expression::Enum as Expression;
-use crate::Model::Expression::Intrinsic::Enum as Intrinsic;
-use crate::Model::Expression::Logic::Enum as Logic;
-use super::super::Contract::Context::Struct as Context;
-use super::super::Operation::Argument::Fn as Argument_;
-use super::super::Type::Snake::Fn as Snake;
-
 /// Lower one expression.
 pub(crate) fn Fn(
 	Expression:&Expression,
@@ -286,3 +275,14 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use proc_macro2::{Ident, Span, TokenStream as Token};
+use quote::quote;
+use crate::Model::Expression::Arithmetic::Enum as Arithmetic;
+use crate::Model::Expression::Comparison::Enum as Comparison;
+use crate::Model::Expression::Expression::Enum as Expression;
+use crate::Model::Expression::Intrinsic::Enum as Intrinsic;
+use crate::Model::Expression::Logic::Enum as Logic;
+use super::super::Contract::Context::Struct as Context;
+use super::super::Operation::Argument::Fn as Argument_;
+use super::super::Type::Snake::Fn as Snake;

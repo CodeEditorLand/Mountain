@@ -32,13 +32,6 @@
 //! - File data is only available when the renderer embedded it in
 //!   `fileData.data`; an item without bytes fails the resolver explicitly.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::{Value, json};
-use url::Url;
-
 /// Provides paste edits for the given ranges through the matching
 /// `DocumentPasteEdit` provider.
 ///
@@ -93,3 +86,10 @@ pub(crate) async fn Fn(
 		)
 	}))
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use url::Url;

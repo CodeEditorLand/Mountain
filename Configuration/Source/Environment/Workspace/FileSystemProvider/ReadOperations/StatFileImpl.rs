@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::ReadOperations::StatFileImpl: fn
 
-use std::path::PathBuf;
-use Common::{
-	Error::Common as Error_Common,
-	FileSystem::DTO::{Stat, Type},
-};
-use tokio::fs;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-
 /// Returns metadata for `path` with symlink detection and ms timestamps.
 ///
 /// # Errors
@@ -76,3 +68,11 @@ pub(crate) async fn Fn(
 		Size:metadata.len(),
 	})
 }
+
+use std::path::PathBuf;
+use Common::{
+	Error::Common as Error_Common,
+	FileSystem::DTO::{Stat, Type},
+};
+use tokio::fs;
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};

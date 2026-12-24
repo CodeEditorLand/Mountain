@@ -13,11 +13,6 @@
 //! - Requires the Tauri `devtools` feature to have an effect.
 //! - Does not report whether the inspector opened; `_Arguments` is ignored.
 
-use serde_json::Value;
-use tauri::{AppHandle, Manager};
-
-use crate::dev_log;
-
 /// Opens the WebKit inspector for the `main` window.
 ///
 /// Always returns `Ok(Value::Null)`; a missing `main` window is ignored.
@@ -42,3 +37,8 @@ pub async fn Fn(
 
 	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:OpenDevTools"))
 }
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+
+use crate::dev_log;

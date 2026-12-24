@@ -16,10 +16,6 @@
 //!   only.
 //! - Does not wait for listeners to acknowledge `sky://lifecycle/willShutdown`.
 
-use tauri::Emitter;
-
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
 impl ApplicationRunTime {
 	/// Emits `sky://lifecycle/willShutdown`, then runs `ShutdownWithRecovery`
 	/// and logs the outcome.
@@ -68,3 +64,7 @@ impl ApplicationRunTime {
 		}
 	}
 }
+
+use tauri::Emitter;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};

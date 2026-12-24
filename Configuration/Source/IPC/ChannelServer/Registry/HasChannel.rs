@@ -1,4 +1,8 @@
 
+
+/// Whether a vanilla channel is registered.
+pub fn Fn(Channel:&str) -> bool { Prefix(Channel).is_some() }
+
 use serde_json::Value;
 
 
@@ -10,7 +14,3 @@ use crate::Transport::RendererAdapter::{
 use crate::IPC::ChannelServer::StorageChannel;
 
 use crate::IPC::ChannelServer::Registry::Prefix::Fn as Prefix;
-
-
-/// Whether a vanilla channel is registered.
-pub fn Fn(Channel:&str) -> bool { Prefix(Channel).is_some() }

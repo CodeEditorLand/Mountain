@@ -1,10 +1,5 @@
 //! # Protocol::Wire::Dispatch::Collector::ImplVisit: the syn visitor for dispatch matches.
 
-use bbtree::unsync::BBTreeSet;
-use super::Struct::Struct;
-use super::super::Read::ChannelNames::Fn as ChannelNames;
-use super::super::Read::WalkTokens::Fn as WalkTokens;
-
 impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 	fn visit_expr_match(&mut self, Node:&'ast syn::ExprMatch) {
 		let mut Names:BBTreeSet<String> = BBTreeSet::new();
@@ -36,3 +31,8 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 		syn::visit::visit_macro(self, Node);
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+use super::Struct::Struct;
+use super::super::Read::ChannelNames::Fn as ChannelNames;
+use super::super::Read::WalkTokens::Fn as WalkTokens;

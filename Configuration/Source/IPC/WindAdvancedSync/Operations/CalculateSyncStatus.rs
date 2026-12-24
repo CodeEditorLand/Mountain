@@ -15,14 +15,6 @@
 //!   conflicted + offline` can be less than `total_documents`.
 //! - Does not measure a sync duration.
 
-use std::collections::HashMap;
-
-use crate::IPC::WindAdvancedSync::{
-	Document::SyncState::Enum as SyncState,
-	Document::SyncStatus::Struct as SyncStatus,
-	Document::SynchronizedDocument::Struct as SynchronizedDocument,
-};
-
 /// Derives a `SyncStatus` snapshot from `documents`.
 pub(crate) fn Fn(
 	documents:&HashMap<String, SynchronizedDocument>,
@@ -52,3 +44,11 @@ pub(crate) fn Fn(
 		total_documents:total,
 	}
 }
+
+use std::collections::HashMap;
+
+use crate::IPC::WindAdvancedSync::{
+	Document::SyncState::Enum as SyncState,
+	Document::SyncStatus::Struct as SyncStatus,
+	Document::SynchronizedDocument::Struct as SynchronizedDocument,
+};

@@ -30,19 +30,6 @@
 //!   Cocoon.
 //! - Does not retry the Cocoon request.
 //! - Does not support `forceNewSession: true`; it always sends false.
-use Common::LanguageFeature::DTO::ProviderType;
-use serde_json::json;
-use tonic::{Response, Status};
-use Vine::Generated::{
-	GetAuthenticationSessionRequest,
-	GetAuthenticationSessionResponse,
-};
-
-use crate::{
-	RPC::CocoonService::Struct,
-	Vine::Client::Dispatch::SendRequest,
-	dev_log,
-};
 
 /// Fetches an authentication session from Cocoon for `Request.provider_id`.
 ///
@@ -190,3 +177,17 @@ pub async fn Fn(
 		},
 	}
 }
+
+use Common::LanguageFeature::DTO::ProviderType;
+use serde_json::json;
+use tonic::{Response, Status};
+use Vine::Generated::{
+	GetAuthenticationSessionRequest,
+	GetAuthenticationSessionResponse,
+};
+
+use crate::{
+	RPC::CocoonService::Struct,
+	Vine::Client::Dispatch::SendRequest,
+	dev_log,
+};

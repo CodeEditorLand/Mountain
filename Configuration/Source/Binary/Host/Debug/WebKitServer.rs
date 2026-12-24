@@ -29,11 +29,6 @@
 //! Schema index: this file holds the `Fn` entry point and declares its helper
 //! children.
 
-use std::sync::Arc;
-
-use tauri::{WebviewWindow, Wry};
-use Common::Probe::DebugServer;
-
 /// Global webview window storage.
 pub mod Window;
 
@@ -81,3 +76,8 @@ pub fn Fn(window:&WebviewWindow<Wry>) {
 		);
 	}
 }
+
+use std::sync::Arc;
+
+use tauri::{WebviewWindow, Wry};
+use Common::Probe::DebugServer;

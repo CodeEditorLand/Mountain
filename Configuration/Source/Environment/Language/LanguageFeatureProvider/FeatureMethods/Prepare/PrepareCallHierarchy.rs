@@ -23,13 +23,6 @@
 //!   returned with `_providerHandle` added to every item.
 //! - Does not distinguish an absent provider from a `null` reply.
 
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::{Position, ProviderType},
-};
-use serde_json::{Value, json};
-use url::Url;
-
 /// Prepares the call-hierarchy root item at the given position through
 /// `$prepareCallHierarchy`.
 ///
@@ -63,3 +56,10 @@ pub(crate) async fn Fn(
 		)
 	}))
 }
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{Position, ProviderType},
+};
+use serde_json::{Value, json};
+use url::Url;

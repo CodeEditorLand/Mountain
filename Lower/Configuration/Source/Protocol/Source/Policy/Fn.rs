@@ -1,9 +1,5 @@
 //! # Protocol::Source::Policy::Fn: every policy value under one root.
 
-use std::path::Path;
-use super::Struct::Struct;
-use super::Collector::Struct::Struct as Collector;
-
 /// Every policy value under one root.
 pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 	let Files =
@@ -39,3 +35,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 		false => Ok(Out),
 	}
 }
+
+use std::path::Path;
+use super::Struct::Struct;
+use super::Collector::Struct::Struct as Collector;

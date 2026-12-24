@@ -1,5 +1,17 @@
 //! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::ResolveUriScheme: fn
 
+/// Resolves the product URI scheme from `ProductUrlProtocol` (runtime env
+/// overrides the generated environment table), lowercased and validated,
+/// falling back to `fiddee`.
+pub fn Fn() -> String {
+	let Candidate = crate::LandFixTier::Resolve("ProductUrlProtocol")
+		.unwrap_or_else(|| "fiddee".to_string());
+
+	let Normalized = Candidate.trim().to_ascii_lowercase();
+
+	if IsScheme::Fn(&Normalized) { Normalized } else { "fiddee".to_string() }
+}
+
 use std::{
 	collections::hash_map::DefaultHasher,
 	hash::{Hash, Hasher},
@@ -17,15 +29,3 @@ use url::Url;
 use super::super::super::{MountainEnvironment, SubscriptionProvider};
 use crate::Environment::Terminal;
 use super::super::IsScheme;
-
-/// Resolves the product URI scheme from `ProductUrlProtocol` (runtime env
-/// overrides the generated environment table), lowercased and validated,
-/// falling back to `fiddee`.
-pub fn Fn() -> String {
-	let Candidate = crate::LandFixTier::Resolve("ProductUrlProtocol")
-		.unwrap_or_else(|| "fiddee".to_string());
-
-	let Normalized = Candidate.trim().to_ascii_lowercase();
-
-	if IsScheme::Fn(&Normalized) { Normalized } else { "fiddee".to_string() }
-}

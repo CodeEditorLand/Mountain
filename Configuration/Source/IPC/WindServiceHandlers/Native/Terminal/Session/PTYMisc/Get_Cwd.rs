@@ -1,12 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_Cwd::Fn: Get_Cwd
 //!
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 /// `localPty:getCwd(id)`: the terminal process's current directory.
 pub fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
@@ -35,3 +29,9 @@ pub fn Fn(
 		},
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

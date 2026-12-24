@@ -9,8 +9,6 @@
 //!
 //! - Non-array values yield an empty list; unreadable items are skipped.
 
-use serde_json::Value;
-
 /// Reads an array of string or `{ value }` DTOs.
 pub(super) fn Fn(Value:Option<&Value>) -> Vec<String> {
 	Value
@@ -20,3 +18,5 @@ pub(super) fn Fn(Value:Option<&Value>) -> Vec<String> {
 		})
 		.unwrap_or_default()
 }
+
+use serde_json::Value;

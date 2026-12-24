@@ -1,7 +1,5 @@
 //! # Model::Expression::Comparison: a comparison the consumer has a lowering for.
 
-use serde::Deserialize;
-
 /// A comparison the consumer has a lowering for.
 #[derive(Deserialize)]
 pub(crate) enum Enum {
@@ -29,3 +27,5 @@ pub(crate) enum Enum {
 	/// `a != b`
 	NotEqual,
 }
+
+use serde::Deserialize;

@@ -1,5 +1,18 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::SearchFolderComponents: leaf
 
+/// Serialises one folder URI as VS Code's `UriComponents` with the `$mid: 1`
+/// marker so `ExtHostSearch.reviveQuery` revives it into a real `URI`.
+pub(crate) fn Fn(Folder:&Url) -> Value {
+	json!({
+		"$mid": 1,
+		"authority": Folder.authority(),
+		"fragment": Folder.fragment().unwrap_or(""),
+		"path": Folder.path(),
+		"query": Folder.query().unwrap_or(""),
+		"scheme": Folder.scheme(),
+	})
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	path::PathBuf,
@@ -36,15 +49,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-/// Serialises one folder URI as VS Code's `UriComponents` with the `$mid: 1`
-/// marker so `ExtHostSearch.reviveQuery` revives it into a real `URI`.
-pub(crate) fn Fn(Folder:&Url) -> Value {
-	json!({
-		"$mid": 1,
-		"authority": Folder.authority(),
-		"fragment": Folder.fragment().unwrap_or(""),
-		"path": Folder.path(),
-		"query": Folder.query().unwrap_or(""),
-		"scheme": Folder.scheme(),
-	})
-}

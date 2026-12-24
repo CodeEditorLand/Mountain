@@ -1,8 +1,5 @@
 //! # LibraryMountain::Environment::Core::Utility::ProcessMetrics::CPUPercent: fn
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
-use std::process::Command;
-
 /// Average CPU share of the current process as a percentage since it started
 /// (`ps -o %cpu=` on macOS, `/proc/self/stat` ticks over `/proc/uptime` on
 /// Linux; `0.0` elsewhere or on a failed probe).
@@ -94,3 +91,6 @@ pub fn Fn() -> f64 {
 	#[allow(unreachable_code)]
 	0.0
 }
+
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+use std::process::Command;

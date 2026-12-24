@@ -9,11 +9,6 @@
 //!
 //! - Propagates the delegate's `Err` (dialog worker join failure).
 
-use serde_json::Value;
-use tauri::AppHandle;
-
-use crate::dev_log;
-
 /// Dispatches `dialog:*` to the native dialog handlers.
 ///
 /// `dialog:showOpenDialog` mirrors `DispatchMatch`'s
@@ -77,3 +72,8 @@ pub(super) async fn Fn(
 		},
 	}
 }
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+use crate::dev_log;

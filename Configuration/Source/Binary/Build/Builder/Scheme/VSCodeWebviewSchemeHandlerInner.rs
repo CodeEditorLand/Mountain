@@ -19,12 +19,6 @@
 //! - Response-build failure returns a plain `500` response without COEP/CORP
 //!   headers.
 
-use tauri::http::response::{Builder, Response};
-
-use super::MIMEFromExtension;
-use super::super::State::Response::BuildErrorResponse;
-use crate::dev_log;
-
 /// Resolves one `vscode-webview://` request to a `pre/` shell asset response.
 pub(crate) fn Fn<R:tauri::Runtime>(
 	AppHandle:&tauri::AppHandle<R>,
@@ -192,3 +186,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	BuildErrorResponse::Fn(404, &format!("Not Found: {}", ResolvedPath))
 }
+
+use tauri::http::response::{Builder, Response};
+
+use super::MIMEFromExtension;
+use super::super::State::Response::BuildErrorResponse;
+use crate::dev_log;

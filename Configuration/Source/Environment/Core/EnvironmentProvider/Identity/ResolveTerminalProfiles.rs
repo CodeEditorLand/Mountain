@@ -1,25 +1,5 @@
 //! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::ResolveTerminalProfiles: fn
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-	sync::OnceLock,
-};
-use Common::{
-	Environment::Values::DTO::LogLevel::Enum as LogLevel,
-	Environment::Values::DTO::UiKind::Enum as UiKind,
-	Error::Common as Error_Common,
-};
-use async_trait::async_trait;
-use serde_json::Value;
-use tauri::Manager;
-use url::Url;
-use super::super::super::{MountainEnvironment, SubscriptionProvider};
-use crate::Environment::Terminal;
-use super::super::ConfigurationLookup;
-use super::super::ConfigurationText;
-use super::super::ConfigurationTextArray;
-
 /// Resolves the default and automation terminal profiles from the
 /// `terminal.integrated.*` configuration and platform defaults.
 ///
@@ -121,3 +101,23 @@ pub async fn Fn(
 
 	(DefaultProfile, AutomationProfile)
 }
+
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+	sync::OnceLock,
+};
+use Common::{
+	Environment::Values::DTO::LogLevel::Enum as LogLevel,
+	Environment::Values::DTO::UiKind::Enum as UiKind,
+	Error::Common as Error_Common,
+};
+use async_trait::async_trait;
+use serde_json::Value;
+use tauri::Manager;
+use url::Url;
+use super::super::super::{MountainEnvironment, SubscriptionProvider};
+use crate::Environment::Terminal;
+use super::super::ConfigurationLookup;
+use super::super::ConfigurationText;
+use super::super::ConfigurationTextArray;

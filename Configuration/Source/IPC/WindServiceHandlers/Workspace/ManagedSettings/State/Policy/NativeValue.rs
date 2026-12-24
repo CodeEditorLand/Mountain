@@ -15,14 +15,6 @@
 //! - Windows `REG_DWORD` values are returned as numbers regardless of the
 //!   declared kind; `REG_SZ` parsing honours `Kind::Enum`.
 
-use serde_json::Value;
-
-use super::Kind;
-use super::super::Platform::{MacOSBundle, MacOSManagedPlist, WindowsRegistry};
-
-#[cfg(target_os = "macos")]
-use super::ParseDefaults;
-
 /// Read one watched definition from the OS-native policy store.
 #[cfg(target_os = "macos")]
 pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
@@ -51,8 +43,6 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 /// Read one watched definition from the Windows policy registry.
 #[cfg(target_os = "windows")]
 pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
-	use serde_json::json;
-
 	let Output = std::process::Command::new("reg")
 		.args(["query", WindowsRegistry::Const, "/v", Key])
 		.output()
@@ -115,6 +105,8 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 		}
 	}
 
+	use serde_json::json;
+
 	None
 }
 
@@ -125,3 +117,11 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 
 	None
 }
+
+use serde_json::Value;
+
+use super::Kind;
+use super::super::Platform::{MacOSBundle, MacOSManagedPlist, WindowsRegistry};
+
+#[cfg(target_os = "macos")]
+use super::ParseDefaults;

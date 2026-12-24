@@ -1,5 +1,15 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::StorageWriteDebouncer::new: leaf
 
+impl StorageWriteDebouncer {
+/// Creates a debouncer with no pending write and no scheduled flush.
+	pub(crate) fn new() -> Arc<Self> {
+		Arc::new(Self {
+			FlushScheduled:AtomicBool::new(false),
+			Pending:Mutex::new(None),
+		})
+	}
+}
+
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -28,13 +38,3 @@ use tokio::fs;
 use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 use super::Struct as StorageWriteDebouncer;
-
-impl StorageWriteDebouncer {
-/// Creates a debouncer with no pending write and no scheduled flush.
-	pub(crate) fn new() -> Arc<Self> {
-		Arc::new(Self {
-			FlushScheduled:AtomicBool::new(false),
-			Pending:Mutex::new(None),
-		})
-	}
-}

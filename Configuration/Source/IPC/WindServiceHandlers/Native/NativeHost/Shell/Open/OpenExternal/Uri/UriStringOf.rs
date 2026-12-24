@@ -1,8 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Uri::UriStringOf: target URI text
 //!
 
-use serde_json::Value;
-
 /// Converts a `targetUri` result (string or URI components object) into a URI
 /// string.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(Value_:&Value) -> Option<String> {
@@ -65,3 +63,5 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		_ => None,
 	}
 }
+
+use serde_json::Value;

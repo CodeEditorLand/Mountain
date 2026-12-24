@@ -18,8 +18,6 @@
 //! - Does not check `Trace` tags; only `Capture`, `OTLP` and `debug_assertions`
 //!   gate it.
 
-use crate::Binary::Build::Support::Telemetry::Constants;
-
 /// Emit one completed span if capture, OTLP and debug assertions allow it.
 pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 	if !cfg!(debug_assertions) {
@@ -38,3 +36,5 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 		Name, "mountain", StartNano, EndNano, Attributes, None, true,
 	);
 }
+
+use crate::Binary::Build::Support::Telemetry::Constants;

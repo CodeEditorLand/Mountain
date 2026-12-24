@@ -1,7 +1,5 @@
 //! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::Environment::IsPortableEnvironmentName: leaf
 
-use std::time::Duration;
-
 /// Reject keys with characters outside the portable POSIX set so a
 /// hostile rc-file can't sneak shell metacharacters into our env via a
 /// crafted `Key=` line. Standard env-var names are
@@ -17,3 +15,5 @@ pub(crate) fn Fn(Name:&str) -> bool {
 
 	Chars.all(|C| C.is_ascii_alphanumeric() || C == '_')
 }
+
+use std::time::Duration;

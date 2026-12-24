@@ -16,9 +16,6 @@
 //! - The exit code is fixed at `0`; no caller-supplied code or reason is
 //!   accepted.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
 /// Exits the application with code `0` under the `LifecycleShutdown` id.
 ///
 /// # Errors
@@ -35,3 +32,6 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 		"UI:LifecycleRequestShutdown",
 	))
 }
+
+use serde_json::Value;
+use tauri::AppHandle;

@@ -1,11 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles::Default_Profile: built-in default profile
 //!
 
-use serde_json::{Value, json};
-
-use super::Profile_Location;
-use super::Profiles_Root;
-
 /// The built-in `default` profile.
 pub(super) fn Fn() -> Value {
 	json!({
@@ -17,3 +12,8 @@ pub(super) fn Fn() -> Value {
 		"workspaces": [],
 	})
 }
+
+use serde_json::{Value, json};
+
+use super::Profile_Location;
+use super::Profiles_Root;

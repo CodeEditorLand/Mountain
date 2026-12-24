@@ -50,18 +50,6 @@
 //!   `registerFileSystemProvider` / `unregisterFileSystemProvider` spellings
 //!   are routed by the generic-request dispatcher to
 //!   `FileSystem::RegisterProvider` / `UnregisterProvider` instead.
-use Common::LanguageFeature::DTO::ProviderType;
-use serde_json::{Value, json};
-
-use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::{
-		FileSystemProvider::Registry,
-		MountainEnvironment::MountainEnvironment,
-	},
-	RPC::CocoonService::Struct,
-	dev_log,
-};
 
 /// Reads the extHost provider handle from a positional `[handle, ...]` array
 /// or a named `handle`/`providerHandle` field.
@@ -379,3 +367,16 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 
 	true
 }
+
+use Common::LanguageFeature::DTO::ProviderType;
+use serde_json::{Value, json};
+
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::{
+		FileSystemProvider::Registry,
+		MountainEnvironment::MountainEnvironment,
+	},
+	RPC::CocoonService::Struct,
+	dev_log,
+};

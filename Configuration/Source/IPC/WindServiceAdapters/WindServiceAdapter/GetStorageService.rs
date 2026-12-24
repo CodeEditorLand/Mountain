@@ -1,5 +1,3 @@
-use super::*;
-
 impl Struct {
 
 	/// Builds the Wind storage service from the runtime's storage provider.
@@ -18,3 +16,5 @@ impl Struct {
 		}))
 	}
 }
+
+use super::*;

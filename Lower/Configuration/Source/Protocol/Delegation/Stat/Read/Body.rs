@@ -1,9 +1,5 @@
 //! # Protocol::Delegation::Stat::Read::Body: every path segment named in one function body.
 
-use bbtree::unsync::BBTreeSet;
-use super::Method::Fn as Method;
-use super::Names::Fn as Names;
-
 /// Every path segment named in one function body.
 pub(crate) fn Fn(
 	Source:&syn::File,
@@ -16,3 +12,7 @@ pub(crate) fn Fn(
 		None => Method(Source, Name),
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+use super::Method::Fn as Method;
+use super::Names::Fn as Names;

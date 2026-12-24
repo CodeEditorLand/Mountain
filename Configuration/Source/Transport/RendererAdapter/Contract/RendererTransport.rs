@@ -10,9 +10,6 @@
 //!
 //! - Two methods only: dispatch handle lookup and event emission.
 
-use serde_json::Value;
-use tauri::AppHandle;
-
 /// The renderer link: one dispatch handle and one event sink.
 pub trait Trait: Send + Sync {
 	/// Tauri handle owning the managed `ApplicationRunTime`; `None` when the
@@ -26,3 +23,6 @@ pub trait Trait: Send + Sync {
 	/// Returns the transport error text when the event cannot be delivered.
 	fn Emit(&self, Channel:&str, Payload:Value) -> Result<(), String>;
 }
+
+use serde_json::Value;
+use tauri::AppHandle;
