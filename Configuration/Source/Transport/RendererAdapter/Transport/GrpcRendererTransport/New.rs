@@ -1,0 +1,25 @@
+//! # LibraryMountain::Transport::RendererAdapter::Transport::GrpcRendererTransport::New: wrap handle
+//!
+//! ## Contract
+//!
+//! - `New(<Handle>) -> Self`: wraps the host `AppHandle` with no emitter
+//!   attached.
+//!
+//! ## Limits
+//!
+//! - Stores the handle only; `Emit` refuses until `Attach` is called.
+
+use std::sync::Arc;
+
+use parking_lot::RwLock;
+use tauri::AppHandle;
+
+use super::Struct;
+
+#[cfg(feature = "RouteCocoon")]
+impl Struct {
+	/// Wraps the host `AppHandle`.
+	pub fn New(Handle:AppHandle) -> Self {
+		Self { Handle, Attached:Arc::new(RwLock::new(None)) }
+	}
+}
