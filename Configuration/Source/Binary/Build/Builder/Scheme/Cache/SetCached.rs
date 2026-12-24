@@ -1,0 +1,44 @@
+//! # LibraryMountain::Binary::Build::Builder::Scheme::Cache::SetCached: store a cached response
+//!
+//! ## Contract
+//!
+//! - `Fn(<Path>, <CacheEntry>)`: stores a response; when the cache is full it
+//!   first prunes expired entries and then evicts the oldest entry.
+//!
+//! ## Limits
+//!
+//! - Keyed only by path; a poisoned lock or unset cache is a no-op.
+
+use super::Cache::Static as Cache;
+use super::CacheEntry::Struct as CacheEntry;
+use super::CacheTTL::Const as CacheTTL;
+use super::MaxCacheEntries::Const as MaxCacheEntries;
+
+/// Store a response in the cache
+pub(crate) fn Fn(path:&str, entry:CacheEntry) {
+	let Ok(mut cache) = Cache.write() else {
+		return;
+	};
+
+	match cache.as_mut() {
+		Some(cache) => {
+			if !cache.contains_key(path) && cache.len() >= MaxCacheEntries {
+				cache.retain(|_, entry| entry.cached_at.elapsed() <= CacheTTL);
+
+				if cache.len() >= MaxCacheEntries {
+					if let Some(oldest) = cache
+						.iter()
+						.min_by_key(|(_, entry)| entry.cached_at)
+						.map(|(key, _)| key.clone())
+					{
+						cache.remove(&oldest);
+					}
+				}
+			}
+
+			cache.insert(path.to_string(), entry);
+		},
+
+		None => {},
+	}
+}
