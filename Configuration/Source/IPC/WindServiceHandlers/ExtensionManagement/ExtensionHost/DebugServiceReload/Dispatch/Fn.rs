@@ -1,0 +1,192 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugServiceReload::Dispatch::Fn: extensionhostdebugservice reload handler
+//!
+
+use std::{sync::Arc, time::Duration};
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+
+use crate::{
+	ProcessManagement::CocoonManagement::{
+		Lifecycle::{
+			CancelReloadRestart::Fn as CancelReloadRestart,
+			HardKillCocoon::Fn as HardKillCocoon,
+			PollCocoonExit::Fn as PollCocoonExit,
+			PrepareReloadRestart::Fn as PrepareReloadRestart,
+			ScheduleReloadRestart::Fn as ScheduleReloadRestart,
+		},
+		State::GetCocoonPID::Fn as GetCocoonPID,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+/// Emits the debug-reload event, tells Cocoon to reload, and waits for the
+/// health-monitor respawn to reattach a fresh host.
+///
+/// # Errors
+///
+/// Returns an explicit error when the extension host is not ready, the
+/// `extensionHost.reload` notification cannot be sent, or no new Cocoon PID
+/// appears within the reattach/recovery budgets.
+pub async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	RunTime:Arc<ApplicationRunTime>,
+
+	SessionID:String,
+) -> Result<Value, String> {
+	let SessionLabel =
+		if SessionID.is_empty() { "-" } else { SessionID.as_str() };
+
+	dev_log!("exthost", "extensionhostdebugservice:reload id={}", SessionLabel);
+
+	let SideCar = crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::Shared::SideCarOf::Fn(&RunTime, &SessionID);
+
+	let OldPID = match GetCocoonPID() {
+		Some(PID) => PID,
+
+		None => {
+			return Err(format!(
+				"extensionhostdebugservice:reload: extension host not ready: \
+				 no Cocoon process is running (session '{}', sidecar '{}')",
+				SessionLabel, SideCar
+			));
+		},
+	};
+
+	if !crate::Vine::Client::Connection::IsClientConnected::Fn(&SideCar) {
+		return Err(format!(
+			"extensionhostdebugservice:reload: extension host not ready: \
+			 sidecar '{}' is not connected (session '{}')",
+			SideCar, SessionLabel
+		));
+	}
+
+	super::super::Lifecycle::EmitReloadPhase::Fn(
+		&ApplicationHandle,
+		json!({
+			"phase": "Reloading",
+			"sessionId": SessionID.as_str(),
+			"sidecar": SideCar.as_str(),
+		}),
+	);
+
+	// User-initiated reload: clear any shutdown suppression and arm the
+	// one-shot budget-bypassing restart before the ext host is told to reload.
+	PrepareReloadRestart().await;
+
+	let Parameters = if SessionID.is_empty() {
+		json!({})
+	} else {
+		json!({ "sessionId": SessionID.as_str() })
+	};
+
+	if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
+		SideCar.clone(),
+		"extensionHost.reload".to_string(),
+		Parameters,
+	)
+	.await
+	{
+		CancelReloadRestart().await;
+
+		dev_log!(
+			"exthost",
+			"warn: extensionhostdebugservice:reload notify failed: {}",
+			Error
+		);
+
+		super::super::Lifecycle::EmitReloadPhase::Fn(
+			&ApplicationHandle,
+			json!({
+				"error": Error.to_string(),
+				"phase": "Failed",
+				"sessionId": SessionID.as_str(),
+				"sidecar": SideCar.as_str(),
+			}),
+		);
+
+		return Err(format!(
+			"extensionhostdebugservice:reload: failed to notify sidecar '{}' \
+			 (session '{}'): {}",
+			SideCar, SessionLabel, Error
+		));
+	}
+
+	let mut NewPID = super::super::Lifecycle::WaitForNewPID::Fn(
+		OldPID,
+		super::super::Contract::ReattachBudgetMilliseconds::Const,
+	)
+	.await;
+
+	if NewPID.is_none() {
+		dev_log!(
+			"exthost",
+			"warn: extensionhostdebugservice:reload: no reattached Cocoon \
+			 within {} ms; hard-killing the old host (session '{}')",
+			super::super::Contract::ReattachBudgetMilliseconds::Const,
+			SessionLabel
+		);
+
+		HardKillCocoon().await;
+
+		// `HardKillCocoon` takes the child handle without recording an exit, so
+		// the health monitor cannot schedule the respawn for this path. Queue
+		// it directly on the restart worker.
+		ScheduleReloadRestart().await;
+
+		NewPID = super::super::Lifecycle::WaitForNewPID::Fn(
+			OldPID,
+			super::super::Contract::RecoveryBudgetMilliseconds::Const,
+		)
+		.await;
+	}
+
+	match NewPID {
+		Some(PID) => {
+			super::super::Lifecycle::EmitReloadPhase::Fn(
+				&ApplicationHandle,
+				json!({
+					"phase": "Reattached",
+					"pid": PID,
+					"sessionId": SessionID.as_str(),
+					"sidecar": SideCar.as_str(),
+				}),
+			);
+
+			dev_log!(
+				"exthost",
+				"extensionhostdebugservice:reload: reattached new Cocoon PID \
+				 {} (session '{}')",
+				PID,
+				SessionLabel
+			);
+
+			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
+				"ExtensionHost:DebugServiceReload",
+			))
+		},
+
+		None => {
+			super::super::Lifecycle::EmitReloadPhase::Fn(
+				&ApplicationHandle,
+				json!({
+					"phase": "Failed",
+					"sessionId": SessionID.as_str(),
+					"sidecar": SideCar.as_str(),
+				}),
+			);
+
+			Err(format!(
+				"extensionhostdebugservice:reload: extension host did not \
+				 reattach within {} ms + {} ms recovery (session '{}', \
+				 sidecar '{}')",
+				super::super::Contract::ReattachBudgetMilliseconds::Const,
+				super::super::Contract::RecoveryBudgetMilliseconds::Const,
+				SessionLabel,
+				SideCar
+			))
+		},
+	}
+}
