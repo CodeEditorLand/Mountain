@@ -1,0 +1,44 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenDevTools: opens the main window inspector
+//!
+//! ## Contract
+//!
+//! - `Fn(ApplicationHandle, _Arguments) -> Result<Value, String>`: logs the
+//!   call and opens the WebKit inspector for the `main` window, returning
+//!   `null`.
+//! - `MUST` ignore a missing `main` window and still return `Ok(Value::Null)`
+//!   (mechanism: `match` with an empty `None` arm).
+//!
+//! ## Limits
+//!
+//! - Requires the Tauri `devtools` feature to have an effect.
+//! - Does not report whether the inspector opened; `_Arguments` is ignored.
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+
+use crate::dev_log;
+
+/// Opens the WebKit inspector for the `main` window.
+///
+/// Always returns `Ok(Value::Null)`; a missing `main` window is ignored.
+pub async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	_Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	dev_log!(
+		"devtools",
+		"{}",
+		Store::Foundation::Vocabulary::IPC::Native_Host_Open_Dev_Tools
+	);
+
+	match ApplicationHandle.get_webview_window("main") {
+		Some(Window) => {
+			Window.open_devtools();
+		},
+
+		None => {},
+	}
+
+	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:OpenDevTools"))
+}
