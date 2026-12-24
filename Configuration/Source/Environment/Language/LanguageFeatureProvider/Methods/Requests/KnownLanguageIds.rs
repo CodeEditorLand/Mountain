@@ -1,0 +1,36 @@
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::KnownLanguageIds: leaf
+
+use Common::{
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	LanguageFeature::{
+		DTO::{
+			CompletionContext,
+			CompletionList,
+			HoverResult,
+			LanguageStatusItem,
+			Location,
+			Position,
+			ProviderType,
+			SyntaxHighlighting,
+			TextEdit,
+		},
+		Registry,
+		Registry::Trait as _,
+	},
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
+use super::super::super::State::LanguageIdsOf::Fn as LanguageIdsOf;
+impl MountainEnvironment {
+/// Returns the known language ids: the builtin baseline merged with every
+	/// scanned extension's `contributes.languages[].id`, sorted and
+	/// deduplicated.
+	pub(crate) fn KnownLanguageIds(&self) -> Vec<String> {
+		LanguageIdsOf(&self.ApplicationState.Extension.ScannedExtensions)
+	}
+}
