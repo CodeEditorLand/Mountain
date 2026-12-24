@@ -1,0 +1,55 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::KillProcess: force-kill a process
+//!
+//! ## Contract
+//!
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: sends `SIGKILL`
+//!   (`kill -9`) on Unix or `taskkill /F /PID` on Windows to the PID in
+//!   argument 0 (truncated to `u32`), returning `null`.
+//! - Refuses PID `0` or a missing/non-integer argument when ... returns `null`
+//!   without spawning anything (mechanism: early `if PID == 0` return).
+//! - Refuses a spawn or kill failure when ... ignored, still returning `null`
+//!   (mechanism: `let _` on `status()`).
+//!
+//! ## Limits
+//!
+//! - Does not verify the PID exists, belongs to a child of this process, or was
+//!   killed.
+//! - Truncates argument 0 to `u32` and does not wait for termination.
+//! - Always `Ok`, never `Err`.
+
+use serde_json::Value;
+
+use crate::dev_log;
+
+/// Force-kills the argument-0 PID and returns `null`.
+pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+	let PID =
+		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(0)
+			as u32;
+
+	if PID == 0 {
+		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
+			"NativeHost:KillProcess",
+		));
+	}
+
+	dev_log!("process", "nativeHost:killProcess pid={}", PID);
+
+	#[cfg(unix)]
+	{
+		use std::process::Command;
+
+		let _ = Command::new("kill").args(["-9", &PID.to_string()]).status();
+	}
+
+	#[cfg(windows)]
+	{
+		use std::process::Command;
+
+		let _ = Command::new("taskkill")
+			.args(["/F", "/PID", &PID.to_string()])
+			.status();
+	}
+
+	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:KillProcess"))
+}
