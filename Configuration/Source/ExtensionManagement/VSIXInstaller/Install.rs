@@ -1,0 +1,33 @@
+//! # LibraryMountain::ExtensionManagement::VSIXInstaller::Install: VSIX installation
+//!
+//! ## Contract
+//!
+//! - `InstallVSIX::Fn`: installs a VSIX under an install root.
+//! - `InstallVSIX_WithPlatform::Fn`: platform-specific install.
+//! - `UninstallExtension::Fn`: removes an install directory.
+//! - `HealExecutableBits::Fn` (Unix): promotes executable bits on an existing
+//!   install.
+//! - `BuildDescription::Fn`: parses an installed manifest into a description.
+//! - `CreateParent::Fn`: creates the install path's parent directory.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; the children own each function.
+
+/// Installs a VSIX under an install root.
+pub mod InstallVSIX;
+
+/// Installs a platform-specific VSIX.
+pub mod InstallVSIX_WithPlatform;
+
+/// Removes an install directory.
+pub mod UninstallExtension;
+
+/// Heals executable bits on an existing install (Unix).
+pub mod HealExecutableBits;
+
+/// Builds a description from an installed manifest.
+pub mod BuildDescription;
+
+/// Creates the parent directory of the install path.
+pub mod CreateParent;
