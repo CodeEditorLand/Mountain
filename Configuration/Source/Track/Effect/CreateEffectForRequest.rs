@@ -16,105 +16,48 @@
 //! - Refuses a claimed method with no handler with `Err` naming the method and
 //!   domain, and an unknown method with `Err("Unknown method: ...")`
 //!   (mechanism: `match` fallthrough).
+//! - Domain modules are grouped by the `Domains` category routers, which point
+//!   with `#[path]` at each thin router `<Root>/<Name>.rs`; `Lower::Track` reads
+//!   `<Root>/<Name>/Matches.rs` and `<Root>/<Name>/CreateEffect.rs` and requires
+//!   `Matches::Fn` and `CreateEffect::Fn` there, and the dispatcher macros call
+//!   `$Module::Matches::Fn` and `$Module::CreateEffect::Fn::<R>` on the module
+//!   name.
 //!
 //! ## Limits
 //!
 //! - Does not construct effects itself; the domain modules own each effect.
+//! - `Fn` stays in this file so `Lower::Track` can read the `Try!` sequence;
+//!   `Finish` is the only helper leaf beside it.
 
 /// Shared utilities (param parsing, proxy helpers).
 pub mod Utilities;
 
-/// Shim interception layer - gets first crack at every gRPC method.
-pub mod Shim;
-
-/// Authentication effect constructors.
-pub mod Authentication;
-
-/// MainThread shape fallback effect constructors.
+/// MainThread shape fallback effect constructors; owns its `MainThread/` child
+/// modules.
 pub mod MainThread;
 
-/// Clipboard effect constructors.
-pub mod Clipboard;
+/// Category routers for the effect domains; each child points at its thin
+/// `<Root>/<Name>.rs` router.
+pub mod Domains;
 
-/// Commands effect constructors.
-pub mod Commands;
+pub use Domains::Files::*;
 
-/// Configuration effect constructors.
-pub mod Configuration;
+pub use Domains::Workspace::*;
 
-/// Debug effect constructors.
-pub mod Debug;
+pub use Domains::Editor::*;
 
-/// Diagnostics effect constructors.
-pub mod Diagnostics;
+pub use Domains::Interface::*;
 
-/// Documents effect constructors.
-pub mod Documents;
+pub use Domains::Host::*;
 
-/// File system effect constructors.
-pub mod FileSystem;
+pub use Domains::Runtime::*;
 
-/// File watcher effect constructors.
-pub mod FileWatcher;
-
-/// Git effect constructors.
-pub mod Git;
-
-/// Keybinding effect constructors.
-pub mod Keybinding;
-
-/// Language features effect constructors.
-pub mod LanguageFeatures;
-
-/// Languages effect constructors.
-pub mod Languages;
-
-/// Native host effect constructors.
-pub mod NativeHost;
-
-/// Source control management effect constructors.
-pub mod SCM;
-
-/// Search effect constructors.
-pub mod Search;
-
-/// Secrets effect constructors.
-pub mod Secrets;
-
-/// Grove service registry effect constructors.
-pub mod Grove;
-
-/// Status bar effect constructors.
-pub mod StatusBar;
-
-/// Storage effect constructors.
-pub mod Storage;
-
-/// Task effect constructors.
-pub mod Task;
-
-/// Terminal effect constructors.
-pub mod Terminal;
-
-/// Tree view effect constructors.
-pub mod TreeView;
-
-/// User interface effect constructors.
-pub mod UserInterface;
-
-/// Webview effect constructors.
-pub mod Webview;
-
-/// Window UI effect constructors.
-pub mod WindowUI;
-
-/// Workspace effect constructors.
-pub mod Workspace;
+mod Finish;
 
 use serde_json::Value;
 use tauri::{AppHandle, Runtime};
 
-use crate::Track::Effect::MappedEffectType::MappedEffect;
+use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
 
 /// Maps a string-based method name (command or RPC) to its corresponding
 /// effect constructor, returning a boxed closure ([`MappedEffect`]) that can
@@ -147,28 +90,28 @@ pub fn Fn<R:Runtime>(
 	Parameters:Value,
 ) -> Result<MappedEffect, String> {
 	#[cfg(feature = "Telemetry")]
-	let EffectStart = crate::Diagnostics::NowNano();
+	let EffectStart = crate::Diagnostics::NowNano::Fn();
 
 	#[cfg(not(feature = "Telemetry"))]
 	let EffectStart = 0u64;
 
 	macro_rules! Try {
 		($Module:ident) => {
-			if $Module::Matches(MethodName) {
+			if $Module::Matches::Fn(MethodName) {
 				// `Parameters` is moved, not cloned: every path after a
 				// successful predicate returns, so the owned value has no
 				// subsequent consumer. On the fall-through path the move
 				// never happened, which is why the later `Try!` arms still
 				// compile.
-				match $Module::CreateEffect::<R>(MethodName, Parameters) {
+				match $Module::CreateEffect::Fn::<R>(MethodName, Parameters) {
 					Some(Result) => {
-						return Finish(MethodName, EffectStart, Result);
+						return Finish::Fn(MethodName, EffectStart, Result);
 					},
 
 					None => {},
 				}
 
-				return Finish(
+				return Finish::Fn(
 					MethodName,
 					EffectStart,
 					Err(format!(
@@ -190,11 +133,11 @@ pub fn Fn<R:Runtime>(
 	// is the shim, whose gate is off by default.
 	macro_rules! TryDeclining {
 		($Module:ident) => {
-			if $Module::Matches(MethodName) {
-				match $Module::CreateEffect::<R>(MethodName, Parameters.clone())
+			if $Module::Matches::Fn(MethodName) {
+				match $Module::CreateEffect::Fn::<R>(MethodName, Parameters.clone())
 				{
 					Some(Result) => {
-						return Finish(MethodName, EffectStart, Result);
+						return Finish::Fn(MethodName, EffectStart, Result);
 					},
 
 					None => {},
@@ -213,7 +156,7 @@ pub fn Fn<R:Runtime>(
 			MethodName
 		);
 
-		return Finish(
+		return Finish::Fn(
 			MethodName,
 			EffectStart,
 			Err(format!("Unknown method: {}", MethodName)),
@@ -285,33 +228,9 @@ pub fn Fn<R:Runtime>(
 
 	dev_log!("ipc", "warn: [EffectCreation] Unknown method: {}", MethodName);
 
-	Finish(
+	Finish::Fn(
 		MethodName,
 		EffectStart,
 		Err(format!("Unknown method: {}", MethodName)),
 	)
-}
-
-/// Record the `mountain:track:effect` span for one outcome and pass the
-/// outcome through; the span compiles out when `Telemetry` is off.
-#[inline]
-fn Finish(
-	MethodName:&str,
-
-	Start:u64,
-
-	Outcome:Result<MappedEffect, String>,
-) -> Result<MappedEffect, String> {
-	let _ = (MethodName, Start);
-
-	crate::otel_span!(
-		"mountain:track:effect",
-		Start,
-		&[
-			("track.method", MethodName),
-			("track.outcome", if Outcome.is_ok() { "ok" } else { "err" }),
-		]
-	);
-
-	Outcome
 }
