@@ -1,0 +1,12 @@
+//! # LibraryMountain::Route::Lookup::Preset: named preset lookup
+
+use crate::Route::Record::Struct;
+use crate::Route::Table::Presets;
+
+/// Looks up a named preset.
+pub fn Fn(Name:&str) -> Option<Struct> {
+	Presets::Const
+		.iter()
+		.find(|Row| Row.0 == Name)
+		.map(|Row| super::Build::Fn(Row.0, Row.1, Row.2, Row.3, Row.4, Row.5))
+}
