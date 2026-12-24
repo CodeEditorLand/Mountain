@@ -1,0 +1,15 @@
+//! # LibraryMountain::Diagnostics::Write::DebugWrite: debug_log line writer
+
+#[cfg(feature = "Debug")]
+use crate::IPC::DevLog::Sink::WriteToFile;
+
+/// Write one `debug_log!` line in the `dev_log!` format to stderr and the
+/// session file sink.
+#[cfg(feature = "Debug")]
+pub fn Fn(Tag:&str, Message:&str) {
+	let Formatted = format!("[DEV:{}] {}", Tag.to_uppercase(), Message);
+
+	eprintln!("{}", Formatted);
+
+	WriteToFile::Fn(&Formatted);
+}
