@@ -1,0 +1,15 @@
+//! # Model::Shape::Projection: one selected source module, as the consumer reads it.
+
+use serde::Deserialize;
+
+use super::Module::Struct as Module;
+
+/// One selected source module, as the consumer reads it.
+#[derive(Deserialize)]
+pub(crate) struct Struct {
+	/// The schema the producer wrote.
+	pub(crate) Schema:String,
+
+	/// The selected types.
+	pub(crate) Module:Module,
+}
