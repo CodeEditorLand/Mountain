@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Handle>, <Channel>, <Value>) -> bool`: wraps `<Handle>` in a
 //!   `TauriRendererEmitter` and delegates to
-//!   `Vine::Server::Notification::OutputChannelCoalesce::Fn`; `true` means the
+//!   `Vine::Server::Notification::Output::OutputChannelCoalesce::Fn`; `true` means the
 //!   append was queued for coalesced flushing, `false` means the caller must
 //!   flush inline.
 //!
@@ -19,14 +19,14 @@ use std::sync::Arc;
 
 use tauri::AppHandle;
 
-use crate::Vine::Server::VineHostImpl::TauriRendererEmitter;
+use crate::Vine::Server::VineHostImpl::TauriRendererEmitter::Struct;
 
 /// Coalesces one output-channel append through the canonical Vine buffer.
 ///
 /// Returns `true` when queued, `false` when the caller must flush inline.
 pub fn Fn(Handle:&AppHandle, Channel:String, Value:String) -> bool {
-	Vine::Server::Notification::OutputChannelCoalesce::Fn(
-		Arc::new(TauriRendererEmitter::New(Handle.clone())),
+	Vine::Server::Notification::Output::OutputChannelCoalesce::Fn(
+		Arc::new(Struct::New(Handle.clone())),
 		Channel,
 		Value,
 	)

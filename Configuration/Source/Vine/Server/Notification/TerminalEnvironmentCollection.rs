@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `TerminalEnvironmentCollectionDispatch(<Service>, <MethodName>,
-//!   <Parameter>) -> ()`: strips the `terminal.envCollection.` prefix and
+//! - `Fn(<Service>, <MethodName>, <Parameter>) -> ()`: strips the
+//!   `terminal.envCollection.` prefix and
 //!   applies `replace`, `append`, `prepend`, `delete`, `clear`, `setPersistent`
 //!   or `setDescription` to the process-global
 //!   `Environment::TerminalEnvironmentCollection` registry that later terminal
@@ -18,14 +18,14 @@
 //!   no error for a dropped or unknown operation.
 //! - `clear`, `setPersistent` and `setDescription` are allowed with an empty
 //!   `extensionId`; they operate on the global bucket.
-//! - Relies on `Environment::TerminalEnvironmentCollection::ParsePayload` for
+//! - Relies on `Environment::TerminalEnvironmentCollection::Apply::ParsePayload::Fn` for
 //!   field extraction; missing fields become empty strings.
 
 use serde_json::Value;
 
 use crate::{
 	Environment::TerminalEnvironmentCollection,
-	Vine::Server::MountainVinegRPCService::MountainVinegRPCService,
+	Vine::Server::MountainVinegRPCService::MountainVinegRPCService::Struct as MountainVinegRPCService,
 	dev_log,
 };
 
@@ -33,7 +33,7 @@ use crate::{
 ///
 /// Per-variable operations without an `extensionId` are logged and dropped;
 /// unknown suffixes are logged and ignored.
-pub async fn TerminalEnvironmentCollectionDispatch(
+pub async fn Fn(
 	_Service:&MountainVinegRPCService,
 
 	MethodName:&str,
@@ -45,7 +45,7 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		.unwrap_or(MethodName);
 
 	let (ExtensionID, Variable, ValueStr) =
-		TerminalEnvironmentCollection::ParsePayload(Parameter);
+		TerminalEnvironmentCollection::Apply::ParsePayload::Fn(Parameter);
 
 	if ExtensionID.is_empty()
 		&& Suffix != "clear"
@@ -66,7 +66,7 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 
 	match Suffix {
 		"replace" => {
-			TerminalEnvironmentCollection::Replace(
+			TerminalEnvironmentCollection::Mutations::Replace::Fn(
 				&ExtensionID,
 				Variable,
 				ValueStr,
@@ -74,7 +74,7 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		},
 
 		"append" => {
-			TerminalEnvironmentCollection::Append(
+			TerminalEnvironmentCollection::Mutations::Append::Fn(
 				&ExtensionID,
 				Variable,
 				ValueStr,
@@ -82,7 +82,7 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		},
 
 		"prepend" => {
-			TerminalEnvironmentCollection::Prepend(
+			TerminalEnvironmentCollection::Mutations::Prepend::Fn(
 				&ExtensionID,
 				Variable,
 				ValueStr,
@@ -90,20 +90,20 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		},
 
 		"delete" => {
-			TerminalEnvironmentCollection::Delete(&ExtensionID, &Variable)
+			TerminalEnvironmentCollection::Mutations::Delete::Fn(&ExtensionID, &Variable)
 		},
 
-		"clear" => TerminalEnvironmentCollection::Clear(&ExtensionID),
+		"clear" => TerminalEnvironmentCollection::Mutations::Clear::Fn(&ExtensionID),
 
 		"setPersistent" => {
-			TerminalEnvironmentCollection::SetPersistent(
+			TerminalEnvironmentCollection::Mutations::SetPersistent::Fn(
 				&ExtensionID,
 				M!(Parameter |> Key("persistent") |> Flagged |> Or(false)),
 			);
 		},
 
 		"setDescription" => {
-			TerminalEnvironmentCollection::SetDescription(
+			TerminalEnvironmentCollection::Mutations::SetDescription::Fn(
 				&ExtensionID,
 				M!(Parameter
 				|> Key("description")
