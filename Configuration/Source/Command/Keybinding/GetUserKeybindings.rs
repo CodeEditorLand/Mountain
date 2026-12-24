@@ -25,7 +25,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry, command};
 
 use crate::{
-	RunTime::ApplicationRunTime::ApplicationRunTime as Runtime,
+	RunTime::ApplicationRunTime::Struct as Runtime,
 	dev_log,
 };
 

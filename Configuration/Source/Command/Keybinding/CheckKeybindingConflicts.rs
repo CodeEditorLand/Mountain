@@ -28,7 +28,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry, command};
 
 use crate::{
-	RunTime::ApplicationRunTime::ApplicationRunTime as Runtime,
+	RunTime::ApplicationRunTime::Struct as Runtime,
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 	dev_log,
 };
@@ -59,7 +59,7 @@ pub async fn CheckKeybindingConflicts(
 		.await
 		|> Text)?;
 
-	let Normalized = deserialize::NormalizeKeyExpression(&Keybinding);
+	let Normalized = deserialize::Key::NormalizeKeyExpression::Fn(&Keybinding);
 
 	let Conflicts:Vec<Value> = M!(Rules
 		|> Arrayed
@@ -69,7 +69,7 @@ pub async fn CheckKeybindingConflicts(
 					M!(Rule
 						|> Key("key")
 						|> Texted
-						|> Map(|Key| deserialize::NormalizeKeyExpression(Key)
+						|> Map(|Key| deserialize::Key::NormalizeKeyExpression::Fn(Key)
 							== Normalized)
 						|> Default)
 				})
