@@ -1,0 +1,31 @@
+
+use std::time::{Duration, Instant};
+
+
+use serde::{Deserialize, Serialize};
+
+use crate::IPC::Common::ConnectionStatus::ConnectionState::Enum as ConnectionState;
+
+
+
+/// The current state of an IPC connection
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Enum {
+	/// Connection is active and healthy
+	Connected,
+
+	/// Connection is being established
+	Connecting,
+
+	/// Connection is temporarily unavailable
+	Disconnected,
+
+	/// Connection has failed and needs recovery
+	Failed,
+
+	/// Connection is being closed gracefully
+	Closing,
+
+	/// Connection is closed and will not reopen
+	Closed,
+}
