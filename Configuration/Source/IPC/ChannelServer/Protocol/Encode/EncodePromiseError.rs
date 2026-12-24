@@ -1,0 +1,17 @@
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+use crate::IPC::ChannelServer::VQL;
+use crate::IPC::ChannelServer::Protocol::Shape::ResponseType;
+
+
+/// `ResponseType::PromiseError` frame `[202, ID]` + `{name, message, stack}`.
+pub fn Fn(ID:i64, Name:&str, Message:&str) -> Vec<u8> {
+	let Data = serde_json::json!({
+		"message": Message,
+		"name": Name,
+	});
+
+	VQL::Codec::WriteFrame::Fn(
+		&VQL::Convert::Header::Fn(vec![VQL::Convert::Int::Fn(ResponseType::PromiseError::Const), VQL::Convert::Int::Fn(ID)]),
+		&VQL::Convert::FromJSON::Fn(&Data),
+	)
+}
