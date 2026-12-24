@@ -1,0 +1,30 @@
+//! # LibraryMountain::Environment::Interface::WindowProvider::Session::ParseURI: fn
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+
+/// Parses `Text` as a URI, falling back to a filesystem path.
+pub(super) fn Fn(Text:&str) -> Result<Url, Error_Common::Enum> {
+	if let Ok(Parsed) = Url::parse(Text) {
+		return Ok(Parsed);
+	}
+
+	if let Ok(Parsed) = Url::from_file_path(Text) {
+		return Ok(Parsed);
+	}
+
+	Err(Error_Common::Enum::InvalidArgument {
+		ArgumentName:"URI".to_string(),
+		Reason:format!("Cannot parse URI '{}'", Text),
+	})
+}
