@@ -1,0 +1,53 @@
+//! # Protocol::Source::Literal::Fn: the literals of one file or directory.
+
+use std::path::Path;
+use super::Struct::Struct;
+use super::Collector::Struct::Struct as Collector;
+
+/// The literals of one file or directory.
+///
+/// When `<Root>/<Relative>` is a directory, visits every `.rs` file under it
+/// recursively in sorted path order; each row's `Source` is that file's path
+/// relative to `Root`, and its `Owner` is the enclosing function or the file.
+pub fn Fn(Root:&Path, Relative:&str) -> Result<Vec<Struct>, Vec<String>> {
+	let Base = Root.join(Relative);
+
+	let Directory = Base.is_dir();
+
+	let Files = match Directory {
+		true => Hosted::Walk::Files::Fn(&Base, Some("rs")),
+
+		false => vec![Base],
+	};
+
+	let mut Out:Vec<Struct> = Vec::new();
+
+	for Each in Files {
+		let Parsed = crate::Track::Syntax::Read::Fn(&Each)?;
+
+		let Source = match Directory {
+			true => Each
+				.strip_prefix(Root)
+				.map(|One| One.to_string_lossy().replace('\\', "/"))
+				.unwrap_or_else(|_| {
+					Each.to_string_lossy().replace('\\', "/")
+				}),
+
+			false => Relative.to_string(),
+		};
+
+		let mut Found = Collector {
+			Out:Vec::new(),
+
+			Owner:Source.clone(),
+
+			Source,
+		};
+
+		syn::visit::Visit::visit_file(&mut Found, &Parsed);
+
+		Out.append(&mut Found.Out);
+	}
+
+	Ok(Out)
+}
