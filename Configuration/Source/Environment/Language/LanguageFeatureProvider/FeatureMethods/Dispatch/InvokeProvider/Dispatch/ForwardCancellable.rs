@@ -1,0 +1,119 @@
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::Dispatch::ForwardCancellable: leaf
+
+use std::sync::Arc;
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use tokio::sync::watch;
+use Vine::{Client::Dispatch::SendRequest::Cancellable, Error::VineError::Enum as VineError};
+use bbtree::BBTreeMap;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
+	dev_log,
+};
+
+use super::super::State::ForwardTimeoutMilliseconds::Const as ForwardTimeoutMilliseconds;
+use super::Fn::Fn as Fn;
+use super::super::State::CancelOnDrop::Struct as CancelOnDrop;
+/// Sends `Method` to `SideCarIdentifier` on a detached task wired to a
+/// cancel-on-drop guard; dropping the returned future delivers
+/// `CocoonService.CancelOperation` for the allocated wire request id.
+///
+/// When `RequestIdentifier` is `Some`, the cancel sender is also stored in
+/// `Cancellations` so that `language:cancelRequest` can flip it externally
+/// before the future is dropped.
+///
+/// # Errors
+///
+/// Returns `Error_Common::Enum::IPCError` when the request is cancelled, Vine
+/// returns an error or the spawned task cannot be joined.
+pub(crate) async fn Fn(
+	SideCarIdentifier:String,
+
+	Method:String,
+
+	Arguments:Value,
+
+	Cancellations:Arc<BBTreeMap<String, watch::Sender<bool>>>,
+
+	RequestIdentifier:Option<String>,
+) -> Result<Value, Error_Common::Enum> {
+	let (CancelSender, CancelReceiver) = watch::channel(false);
+
+	// If the renderer provided a request identifier, register the sender
+	// so that `language:cancelRequest` can trigger cancellation externally.
+	match RequestIdentifier {
+		Some(ref ID) => {
+			let _ = Cancellations.insert(ID.clone(), CancelSender.clone());
+		},
+
+		None => {},
+	}
+
+	let MethodForLog = Method.clone();
+
+	let SideCarForLog = SideCarIdentifier.clone();
+
+	let mut Guard = CancelOnDrop { Armed:true, Sender:CancelSender };
+
+	let Outcome = tokio::spawn(async move {
+		Cancellable::Fn(
+			&SideCarIdentifier,
+			Method,
+			Arguments,
+			ForwardTimeoutMilliseconds,
+			CancelReceiver,
+		)
+		.await
+	})
+	.await;
+
+	Guard.Armed = false;
+
+	// Remove the cancellation entry now that the forward has finished.
+	match RequestIdentifier {
+		Some(ref ID) => {
+			Cancellations.remove(ID);
+		},
+
+		None => {},
+	}
+
+	match Outcome {
+		Ok(Ok(Response)) => Ok(Response),
+
+		Ok(Err(VineError::RequestCanceled {
+			SideCarIdentifier,
+			MethodName,
+		})) => {
+			Err(Error_Common::Enum::IPCError {
+				Description:format!(
+					"request canceled: {}::{}",
+					SideCarIdentifier, MethodName
+				),
+			})
+		},
+
+		Ok(Err(Error)) => {
+			Err(Error_Common::Enum::IPCError { Description:Error.to_string() })
+		},
+
+		Err(JoinError) => {
+			dev_log!(
+				"grpc",
+				"warn: [InvokeProvider] forward task for '{}::{}' failed to \
+				 join: {}",
+				SideCarForLog,
+				MethodForLog,
+				JoinError
+			);
+
+			Err(Error_Common::Enum::IPCError {
+				Description:format!("forward task join error: {}", JoinError),
+			})
+		},
+	}
+}
