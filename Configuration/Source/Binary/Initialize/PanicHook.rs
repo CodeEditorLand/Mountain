@@ -4,7 +4,7 @@
 //!
 //! - `Install()`: replaces the panic hook with one that writes the panic
 //!   message, source location and thread name to stderr and to the Mountain dev
-//!   log (`IPC::DevLog::WriteToFile`), appends a captured backtrace when
+//!   log (`IPC::DevLog::Sink::WriteToFile`), appends a captured backtrace when
 //!   `RUST_BACKTRACE` is set and non-`0`, then delegates to the previous hook.
 //! - `MUST` preserve default abort/unwind behaviour: the previous hook is
 //!   always called last.
@@ -61,7 +61,7 @@ pub fn Install() {
 
 		eprintln!("{}", Line);
 
-		crate::IPC::DevLog::WriteToFile::Fn(&Line);
+		crate::IPC::DevLog::Sink::WriteToFile::Fn(&Line);
 
 		match env::var("RUST_BACKTRACE") {
 			Ok(Value) if Value != "0" => {
@@ -72,7 +72,7 @@ pub fn Install() {
 
 				eprintln!("{}", Text);
 
-				crate::IPC::DevLog::WriteToFile::Fn(&Text);
+				crate::IPC::DevLog::Sink::WriteToFile::Fn(&Text);
 			},
 
 			_ => {},
