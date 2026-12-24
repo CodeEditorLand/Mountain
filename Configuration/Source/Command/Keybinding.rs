@@ -12,9 +12,9 @@
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; the children own each command.
-//! - `deserialize::NormalizeKeyExpression` (used by `CheckKeybindingConflicts`)
-//!   lives in `VSCode/platform/contextkey/common/contextkey/ContextKeyExpr/
-//!   deserialize`.
+//! - `deserialize::Key::NormalizeKeyExpression::Fn` (used by
+//!   `CheckKeybindingConflicts`) lives in
+//!   `VSCode/platform/contextkey/common/contextkey/ContextKeyExpr/deserialize`.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
