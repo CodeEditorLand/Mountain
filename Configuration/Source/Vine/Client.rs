@@ -2,13 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the Vine client children: `CheckSideCarHealth`,
-//!   `ConnectToSideCar`, `DisconnectFromSideCar`, `IsClientConnected`,
-//!   `IsShuttingDown`, `MarkShutdown`, `PublishNotification`,
-//!   `PublishNotificationFromMux`, `SendNotification`, `SendRequest`,
-//!   `SubscribeNotifications`, `SubscriberCount`, `TryConnectSingle` and
-//!   `WaitForClientConnection`. Shared client state is reached directly at
-//!   `Vine::Client::Shared` (no Mountain facade).
+//! - Declares the Vine client categories: `Connection` (connect, disconnect,
+//!   health and readiness), `Dispatch` (request/notification fan-out) and
+//!   `Lifecycle` (shutdown flag and subscriber count). Shared client state is
+//!   reached directly at `Vine::Client::State::Shared` (no Mountain facade).
 //! - `MUST NOT` hold any executable definition in this file.
 //!
 //! ## Limits
@@ -18,45 +15,11 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Checks the health of a sidecar connection.
-pub mod CheckSideCarHealth;
+/// Connection pool operations, health checks and readiness waits.
+pub mod Connection;
 
-/// Establishes a gRPC connection to a sidecar.
-pub mod ConnectToSideCar;
+/// Request/notification dispatch and the notification broadcast.
+pub mod Dispatch;
 
-/// Disconnects an active gRPC connection to a sidecar.
-pub mod DisconnectFromSideCar;
-
-/// Reports whether a sidecar client is connected.
-pub mod IsClientConnected;
-
-/// Reports whether the client is marked for shutdown.
-pub mod IsShuttingDown;
-
-/// Marks the Vine client for shutdown.
-pub mod MarkShutdown;
-
-/// Fans out one outgoing notification frame on Vine's broadcast channel.
-pub mod PublishNotification;
-
-/// Fans out a multiplexer notification frame (delegates to
-/// PublishNotification).
-pub mod PublishNotificationFromMux;
-
-/// Sends a fire-and-forget notification to the sidecar.
-pub mod SendNotification;
-
-/// Sends a request to the sidecar and awaits a response.
-pub mod SendRequest;
-
-/// Subscribes to the notification broadcast channel.
-pub mod SubscribeNotifications;
-
-/// Reports the number of active broadcast subscribers.
-pub mod SubscriberCount;
-
-/// Attempts a single gRPC connection without retry.
-pub mod TryConnectSingle;
-
-/// Blocks until the sidecar client establishes a connection.
-pub mod WaitForClientConnection;
+/// Shutdown flag and broadcast subscriber count.
+pub mod Lifecycle;
