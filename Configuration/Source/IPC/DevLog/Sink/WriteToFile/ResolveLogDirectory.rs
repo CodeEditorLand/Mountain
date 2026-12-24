@@ -1,0 +1,28 @@
+
+use std::{
+	fs::{File, OpenOptions, create_dir_all},
+	io::{BufWriter, Write as IOWrite},
+	path::PathBuf,
+	sync::{Mutex, OnceLock},
+};
+
+
+use Common::Probe::Diagnostics;
+
+
+use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};
+
+
+
+/// Log directory under the app-data prefix (or temp fallback) and the session
+/// stamp.
+pub(in crate::IPC::DevLog::Sink::WriteToFile) fn Fn() -> PathBuf {
+	let Stamp = SessionTimestamp::Fn();
+
+	(match AppDataPrefix::Fn() {
+		Some(Prefix) => PathBuf::from(Prefix).join("logs"),
+
+		None => std::env::temp_dir().join("land-editor-logs"),
+	})
+	.join(Stamp)
+}
