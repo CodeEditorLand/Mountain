@@ -1,0 +1,216 @@
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::SendLifecycleNotification: fn
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{Position, ProviderType},
+};
+use serde_json::{Value, json};
+use url::Url;
+use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
+use super::CocoonSideCar;
+use super::Fn;
+
+/// Sends one lifecycle notification with a literal extHost method name so the
+/// static reverse audit can map every sender.
+pub(in super::super) async fn Fn(Method:&str, Args:Value) {
+	let Outcome = match Method {
+		"$releaseCompletionItems" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$releaseCompletionItems".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$releaseCodeActions" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$releaseCodeActions".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$releaseInlayHints" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$releaseInlayHints".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$releaseDocumentLinks" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$releaseDocumentLinks".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$releaseWorkspaceSymbols" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$releaseWorkspaceSymbols".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$releasePasteEdits" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$releasePasteEdits".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$releaseDocumentOnDropEdits" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$releaseDocumentOnDropEdits".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$releaseCodeLenses" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$releaseCodeLenses".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$releaseHover" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$releaseHover".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$releaseSignatureHelp" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$releaseSignatureHelp".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$releaseDocumentSemanticTokens" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$releaseDocumentSemanticTokens".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$releaseCallHierarchy" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$releaseCallHierarchy".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$releaseTypeHierarchy" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$releaseTypeHierarchy".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$handleInlineCompletionDidShow" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$handleInlineCompletionDidShow".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$handleInlineCompletionPartialAccept" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$handleInlineCompletionPartialAccept".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$handleInlineCompletionEndOfLifetime" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$handleInlineCompletionEndOfLifetime".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$handleInlineCompletionRejection" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$handleInlineCompletionRejection".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$freeInlineCompletionsList" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$freeInlineCompletionsList".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$handleInlineCompletionSetCurrentModelId" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$handleInlineCompletionSetCurrentModelId".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		"$handleInlineCompletionSetProviderOption" => {
+			crate::Vine::Client::Dispatch::SendNotification::Fn(
+				CocoonSideCar::Const.to_string(),
+				"$handleInlineCompletionSetProviderOption".to_string(),
+				Args,
+			)
+			.await
+		},
+
+		_ => {
+			dev_log!(
+				"language",
+				"warn: [Resolve] unknown lifecycle notification '{}'",
+				Method
+			);
+
+			return;
+		},
+	};
+
+	if let Err(Error) = Outcome {
+		dev_log!(
+			"language",
+			"warn: [Resolve] lifecycle notification '{}' failed: {}",
+			Method,
+			Error
+		);
+	}
+}
