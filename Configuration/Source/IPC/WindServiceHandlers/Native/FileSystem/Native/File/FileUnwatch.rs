@@ -1,0 +1,84 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileUnwatch
+//!
+//! ## Contract
+//!
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: unregisters the watcher
+//!   token `Arguments[0]` (string or number) via `UnregisterWatcher` and
+//!   returns `null`.
+//! - `MUST` also accept VS Code's `DiskFileSystemProviderClient.unwatch` shape
+//!   `[sessionId, requestId]`: the token becomes the session-scoped handle
+//!   `<sessionId>:<requestId>` registered by `FileWatch`.
+//! - `MUST NOT` fail on an empty or missing token: returns `Ok(null)`
+//!   (mechanism: `if Token.is_empty()` early return).
+//! - Refuses unregister failures as `"file:unwatch: <error>"` (mechanism:
+//!   `map_err` on `Result`).
+//!
+//! ## Limits
+//!
+//! - Does not verify that the token belonged to a live watcher; the environment
+//!   owns that check.
+
+use std::sync::Arc;
+
+use Common::FileSystem::{Watcher, Watcher::Trait as _};
+use serde_json::Value;
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+
+/// Unregisters a filesystem watcher by token.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the environment refuses the unregister; an
+/// empty or missing token returns `null` instead.
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	// VS Code's `DiskFileSystemProviderClient.unwatch` sends
+	// `[sessionId, requestId]`; `FileWatch` derives the same session-scoped
+	// handle `<sessionId>:<requestId>`. A single argument is already a handle.
+	let Token = match (Arguments.get(0), Arguments.get(1)) {
+		(Some(Session), Some(RequestId))
+			if Session.is_string()
+				&& (RequestId.is_string() || RequestId.is_number()) =>
+		{
+			let RequestText = RequestId
+				.as_str()
+				.map(str::to_string)
+				.or_else(|| RequestId.as_u64().map(|N| N.to_string()))
+				.unwrap_or_default();
+
+			format!("{}:{}", Session.as_str().unwrap_or_default(), RequestText)
+		},
+
+		_ => {
+			M!(Arguments
+				.first()
+				.and_then(|V| {
+					// Handle both numeric and string tokens.
+					V.as_str()
+						.map(str::to_owned)
+						.or_else(|| V.as_u64().map(|N| N.to_string()))
+				})
+				|> Default)
+		},
+	};
+
+	if Token.is_empty() {
+		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
+			"FileSystem:FileUnwatch",
+		));
+	}
+
+	dev_log!("filewatcher", "file:unwatch handle={}", Token);
+
+	RunTime
+		.Environment
+		.UnregisterWatcher(Token)
+		.await
+		.map_err(|E| format!("file:unwatch: {E}"))?;
+
+	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("FileSystem:FileUnwatch"))
+}
