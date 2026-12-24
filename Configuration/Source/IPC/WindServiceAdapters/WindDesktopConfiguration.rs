@@ -17,7 +17,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::IPC::WindServiceAdapters::{
+use crate::IPC::WindServiceAdapters::Types::{
 	FileToDiff,
 	FileToOpenOrCreate,
 	FilesToWait,

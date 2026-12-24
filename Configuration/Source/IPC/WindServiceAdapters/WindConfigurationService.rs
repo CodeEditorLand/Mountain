@@ -19,6 +19,7 @@
 
 use std::sync::Arc;
 
+
 use Common::{
 	Configuration,
 	Configuration::{
@@ -27,65 +28,16 @@ use Common::{
 	},
 };
 
+
+pub mod New;
+
+pub mod GetValue;
+
+pub mod UpdateValue;
+
+
 /// Wind-shaped configuration service backed by a configuration provider.
 pub struct Struct {
 	/// Configuration provider used for reads and writes.
-	pub(super) provider:Arc<dyn Configuration::Provider::Trait>,
-}
-
-impl Struct {
-	/// Creates a service over `provider`.
-	pub fn new(provider:Arc<dyn Configuration::Provider::Trait>) -> Self {
-		Self { provider }
-	}
-
-	/// Reads the value of `key` with default overrides.
-	///
-	/// # Errors
-	///
-	/// Returns the provider's error stringified when the read fails.
-	pub async fn GetValue(
-		&self,
-
-		key:String,
-	) -> Result<serde_json::Value, String> {
-		M!(self
-			.provider
-			.GetConfigurationValue(
-				Some(key.to_string()),
-
-				Overrides::Struct::default(),
-			)
-			.await
-			|> Text)
-	}
-
-	/// Writes `value` for `key` to user settings with default overrides.
-	///
-	/// # Errors
-	///
-	/// Returns the provider's error stringified when the write fails.
-	pub async fn UpdateValue(
-		&self,
-
-		key:String,
-
-		value:serde_json::Value,
-	) -> Result<(), String> {
-		M!(self
-			.provider
-			.UpdateConfigurationValue(
-				key,
-
-				value,
-
-				Target::Enum::User,
-
-				Overrides::Struct::default(),
-
-				None,
-			)
-			.await
-			|> Text)
-	}
+	pub(in crate::IPC::WindServiceAdapters) provider:Arc<dyn Configuration::Provider::Trait>,
 }

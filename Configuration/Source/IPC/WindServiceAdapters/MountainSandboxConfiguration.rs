@@ -20,11 +20,17 @@
 
 use std::collections::HashMap;
 
+
 use serde::{Deserialize, Serialize};
+
+
+
+
+
 
 /// Mountain's sandbox-configuration payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(super) struct Struct {
+pub(in crate::IPC::WindServiceAdapters) struct Struct {
 	/// Window identifier string parsed to `u32` by the adapter.
 	pub window_id:String,
 
@@ -62,7 +68,7 @@ pub(super) struct Struct {
 	pub arch:String,
 
 	/// Component versions.
-	pub versions:Versions,
+	pub versions:Versions::Struct,
 
 	/// Executable path.
 	pub exec_path:String,
@@ -86,59 +92,17 @@ pub(super) struct Struct {
 	pub vscode_cwd:String,
 
 	/// Natural-language support data.
-	pub nls:NLSConfiguration,
+	pub nls:NLSConfiguration::Struct,
 
 	/// Product identity and packaging data.
-	pub product_configuration:ProductConfiguration,
+	pub product_configuration:ProductConfiguration::Struct,
 
 	/// Initial zoom level.
 	pub zoom_level:f64,
 }
 
-/// Component version strings for the host and embedded runtime.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub(super) struct Versions {
-	/// Mountain version string.
-	pub mountain:String,
+pub mod Versions;
 
-	/// Electron version string.
-	pub electron:String,
+pub mod NLSConfiguration;
 
-	/// Chromium version string.
-	pub chrome:String,
-
-	/// Node.js version string.
-	pub node:String,
-}
-
-/// Natural-language support configuration.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub(super) struct NLSConfiguration {
-	/// Localized message table.
-	pub messages:HashMap<String, String>,
-
-	/// Selected language code.
-	pub language:String,
-
-	/// Available language code to display name map.
-	pub available_languages:HashMap<String, String>,
-}
-
-/// Product identity and packaging flags.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub(super) struct ProductConfiguration {
-	/// Short product name.
-	pub name_short:String,
-
-	/// Long product name.
-	pub name_long:String,
-
-	/// Application name.
-	pub application_name:String,
-
-	/// Embedder identifier.
-	pub embedder_identifier:String,
-
-	/// Whether the application is packaged.
-	pub is_packaged:bool,
-}
+pub mod ProductConfiguration;

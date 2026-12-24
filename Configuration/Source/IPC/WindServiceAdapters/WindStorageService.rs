@@ -18,54 +18,23 @@
 
 use std::sync::Arc;
 
+
 use Common::{
 	Error::Common as Error_Common,
 	Storage,
 	Storage::Provider::Trait as _,
 };
 
+
+pub mod New;
+
+pub mod Get;
+
+pub mod Set;
+
+
 /// Wind-shaped storage service backed by a storage provider.
 pub struct Struct {
 	/// Storage provider used for workspace-scope reads and writes.
-	pub(super) provider:Arc<dyn Storage::Provider::Trait>,
-}
-
-impl Struct {
-	/// Creates a storage service over `provider`.
-	pub fn new(provider:Arc<dyn Storage::Provider::Trait>) -> Self {
-		Self { provider }
-	}
-
-	/// Reads the value stored at `key` in workspace scope.
-	///
-	/// # Errors
-	///
-	/// Returns `"Storage key not found"` when the key is absent, or the
-	/// provider's error stringified when the read fails.
-	pub async fn get(&self, key:String) -> Result<serde_json::Value, String> {
-		Ok(self
-			.provider
-			.GetStorageValue(false, &key)
-			.await
-			.map_err(|e:Error_Common::Enum| e.to_string())?
-			.ok_or_else(|| "Storage key not found".to_string())?)
-	}
-
-	/// Writes `value` to `key` in workspace scope.
-	///
-	/// # Errors
-	///
-	/// Returns the provider's error stringified when the write fails.
-	pub async fn set(
-		&self,
-
-		key:String,
-
-		value:serde_json::Value,
-	) -> Result<(), String> {
-		self.provider
-			.UpdateStorageValue(false, key.to_string(), Some(value))
-			.await
-			.map_err(|e:Error_Common::Enum| e.to_string())
-	}
+	pub(in crate::IPC::WindServiceAdapters) provider:Arc<dyn Storage::Provider::Trait>,
 }
