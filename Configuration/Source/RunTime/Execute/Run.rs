@@ -5,7 +5,8 @@
 //! - `Trait::Run(Effect) -> Result<TOutput, TError>`: applies `Effect` to the
 //!   required capability provider; off an Echo worker the work is submitted to
 //!   the scheduler at `Priority::Normal` and awaited over a oneshot channel.
-//! - `MUST` apply the effect inline when `Echo::Scheduler::InWorker()` holds:
+//! - `MUST` apply the effect inline when `Echo::Scheduler::InWorker::Fn()`
+//!   holds:
 //!   submitting to the same bounded pool can stall when every worker waits on a
 //!   child and costs a second scheduler hop.
 //! - Refuses a closed oneshot reply channel with `Error_Common::Enum::IPCError`
@@ -29,7 +30,7 @@ use Common::{
 use Echo::Task::Priority::Enum as Priority;
 use async_trait::async_trait;
 
-use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 
 #[async_trait]
 impl Trait for ApplicationRunTime {
@@ -60,7 +61,7 @@ impl Trait for ApplicationRunTime {
 		// Already on an Echo worker: awaiting another submission to the same
 		// bounded pool can stall it when every worker is a parent waiting on
 		// a child, and it costs a second scheduler hop. Run the effect inline.
-		if Echo::Scheduler::InWorker() {
+	if Echo::Scheduler::InWorker::Fn() {
 			return Effect.Apply(CapabilityProvider).await;
 		}
 

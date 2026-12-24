@@ -21,7 +21,7 @@ use Common::{
 	Error::Common as Error_Common,
 };
 
-use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
 
 impl ApplicationRunTime {
 	/// Runs `Effect` through `Trait::Run`, failing when it exceeds `Timeout`.
