@@ -1,0 +1,14 @@
+use super::*;
+
+impl Struct {
+
+	/// Create a new configuration bridge
+	pub fn new(runtime:Arc<ApplicationRunTime>) -> Self {
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Creating configuration bridge"
+		);
+
+		Self { runtime }
+	}
+}
