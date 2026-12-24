@@ -1,0 +1,36 @@
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Legend::LegendOf: fn
+
+use std::collections::BTreeSet;
+use serde_json::{Value, json};
+use Common::LanguageFeature::DTO::ProviderType;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};
+use super::super::ArgumentAt;
+
+/// Reads the semantic-token legend from registration options.
+pub(super) fn Fn(Options:&Value) -> Option<Value> {
+	let Candidate = ArgumentAt::Fn(Options, 2)
+		.filter(|Value| {
+			Value.get("tokenTypes").is_some()
+				|| Value.get("tokenModifiers").is_some()
+		})
+		.or_else(|| {
+			Options.get("legend").filter(|Value| {
+				Value.get("tokenTypes").is_some()
+					|| Value.get("tokenModifiers").is_some()
+			})
+		})
+		.or_else(|| {
+			if Options.get("tokenTypes").is_some()
+				|| Options.get("tokenModifiers").is_some()
+			{
+				Some(Options)
+			} else {
+				None
+			}
+		})?;
+
+	Some(Candidate.clone())
+}
