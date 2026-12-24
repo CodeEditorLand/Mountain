@@ -1,0 +1,53 @@
+//! # LibraryMountain::Environment::Workspace::SearchProvider: `Search::Trait` over `grep-searcher`
+//!
+//! ## Contract
+//!
+//! - `TextSearch(<Query>, <Options>) -> Result<Value, Error_Common::Enum>`:
+//!   compiles the pattern (plain text escaped unless `isRegExp`;
+//!   case/word/multiline flags), walks workspace folders in parallel via
+//!   `WalkBuilder` (`.gitignore`/`.ignore` aware), searches each file with a
+//!   sink, and returns `FileMatch` objects (`resource`, 1-based `lineNumber`,
+//!   `preview` capped at 512 bytes, `columns` as 0-based character ranges).
+//! - `MUST` honour cancellation flags from `Feature::SearchCancellationFlags`,
+//!   include/exclude globs, hidden files, symlinks, context lines, max file
+//!   size, timeout, `max_results`, `offset` and progressive
+//!   `sky://search/progress` batches keyed by `clientId` (mechanism: walker
+//!   predicate and `PerFileSink`).
+//! - Refuses an invalid regex with `InvalidArgument` and propagates query
+//!   deserialisation errors (mechanism: `Result`); unreadable files are logged
+//!   and skipped; non-UTF-8 bytes are converted lossily.
+//! - `MUST` return `Ok(json!([]))` when no workspace folder is open and no
+//!   explicit `folders` option is given (the renderer passes `folders` from
+//!   `ITextQuery.folderQueries` so a `?folder=` workspace searches without a
+//!   main-process workspace sync).
+//!
+//! ## Limits
+//!
+//! - Regex capture groups are extracted per line into `captures` (1-based
+//!   `index`, 0-based character `start`/`end`); unmatched optional groups are
+//!   omitted. The capture list is flat across all matches on the line and is
+//!   bounded by the same per-line match cap as `columns`.
+//! - Options that fail to deserialise fall back to
+//!   `TextSearchOptions::default`; only the query is required.
+//! - Invalid include/exclude globs are silently dropped.
+//! - Pagination (`offset` / `max_results`) is applied only after all files
+//!   matched by the walk have been sorted by `resource`, so pages are
+//!   deterministic and agree with one another. The walk is not capped before
+//!   sorting: capping in completion order would drop files that belong on the
+//!   requested page. Cancellation and `timeout_ms` still bound the walk.
+//! - Progressive progress events are emitted only when `clientId` is present
+//!   and non-empty.
+//! - `TextSearch` returns results to Sky and does not drive the ext-host
+//!   `$handleTextSearchResult` callback: Mountain has no streaming
+//!   `$startTextSearch` request/response session, so the callback is only
+//!   reached through the workbench's own `MainThreadWorkspace` proxy path.
+//! - `PruneSearchProviders(<Environment>, <Handle>, <Scheme>)`: removes the
+//!   search-provider registrations owned by `Handle` (and any file/text row
+//!   registered under a non-empty `Scheme`) from
+//!   `MainThread.Services.{FileSearchProviders, TextSearchProviders,
+//!   AITextSearchProviders}`; called by the shared bare `$unregisterProvider`
+//!   atom so a disposed extension search provider stops being invoked.
+
+pub mod Contract;
+pub mod Helpers;
+pub mod Types;
