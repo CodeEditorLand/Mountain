@@ -1,0 +1,14 @@
+//! # LibraryMountain::Test::Route::Support::Find: shared test helper
+
+
+use LibraryMountain::Route::{
+	self,
+	Dimension::{ExtensionHost, Shell, Transport, Workbench},
+	Lookup::{Overlay_Route, Preset, Profile_Route},
+	Resolution::{From_Pairs, Validate},
+	Url::{Initial_URL, Initial_URL_With_Dev},
+};
+
+pub fn Fn<'a>(Pairs:&'a [(&str, &str)], Key:&str) -> Option<&'a str> {
+	Pairs.iter().find(|Row| Row.0 == Key).map(|Row| Row.1)
+}
