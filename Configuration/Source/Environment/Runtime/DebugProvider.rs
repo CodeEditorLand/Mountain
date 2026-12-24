@@ -1,0 +1,115 @@
+//! # LibraryMountain::Environment::Runtime::DebugProvider: debug provider facade
+//!
+//! ## Contract
+//!
+//! - `Debug::Trait` for `MountainEnvironment`: the impl delegates
+//!   `RegisterDebugConfigurationProvider`,
+//!   `RegisterDebugAdapterDescriptorFactory`, `StartDebugging`, `SendCommand`
+//!   and `StopDebugging` to the child modules. `StartDebugging` also records
+//!   the session metadata in `MainThread.Services.DebugSessions`, focuses the
+//!   new session in `Feature.Debug.ActiveDebugSessionID` and fans
+//!   `ExtHostDebugService.$acceptDebugSessionActiveChanged` out to the owning
+//!   sidecar; `StopDebugging` clears or promotes the focused session and fans
+//!   the same notification when the focused session changed.
+//! - Defaults are backed by state/registries: `GetDebugSessions` and
+//!   `GetActiveDebugSession` read `Feature.Debug` sessions plus the MainThread
+//!   name/configuration metadata; `GetActiveStackItem` reads the focused DAP
+//!   stack item; `GetActiveDebugConsole` reads the per-session console buffer
+//!   for the focused session (falling back to the global `""` console when no
+//!   session is focused); `GetBreakpoints`/`AddBreakpoints`/`RemoveBreakpoints`
+//!   read and mutate `Feature.Debug.Breakpoints`, emit
+//!   `sky://debug/breakpointsChanged` and send `$onDidChangeBreakpoints` to
+//!   Cocoon; both deltas carry normalized breakpoint records (preserved `id`,
+//!   `type`/`kind`, `uri`, 0-based `line`/`character` and 1-based
+//!   `lineNumber`/`column` for source breakpoints, function/data identifying
+//!   fields for the other kinds), and `RemoveBreakpoints` emits the stored
+//!   record for each removed id (or `{ id }` when the id was not stored)
+//!   instead of bare id strings; `RegisterDebugAdapterTrackerFactory` stores in
+//!   `MainThread.Services.DebugTrackerFactories` and the two visualization
+//!   registrations store in `DebugVisualizers`/`DebugVisualizerTrees`;
+//!   `Evaluate` sends a DAP `evaluate` command through `SendCommand` only when
+//!   the named session (or its inline adapter handle) exists; `FetchDebugTasks`
+//!   returns the stored task definitions;
+//!   `ResolveDebugConfiguration`/`ProvideDebugConfigurations` reverse-call
+//!   `ExtHostDebugService.$resolveDebugConfiguration`/
+//!   `$provideDebugConfigurations` for every provider registered for the debug
+//!   type (in registration order), caching the result in
+//!   `Feature.Debug.ResolvedConfigurations`/`ProvidedConfigurations`; every
+//!   `OnDid*` subscription records its handle through `SubscriptionProvider`.
+//! - `MUST` propagate child errors as `Error_Common::Enum`.
+//!
+//! ## Limits
+//!
+//! - Active-session, stack-item, console-buffer and configuration caches are
+//!   process-local and are not persisted across restarts.
+//! - `ResolveDebugConfiguration` returns the input configuration unchanged when
+//!   no provider or no resolve method is registered, and `None` when the
+//!   provider returns null; `ProvideDebugConfigurations` returns cached
+//!   configurations or an empty list when no provider is registered.
+//! - `Evaluate` refuses an unknown session id; a known session without a live
+//!   stdin pipe or inline adapter handle still falls through `SendCommand`'s
+//!   legacy reverse-RPC path. On the stdio and inline-adapter paths
+//!   `SendCommand` now registers a pending request by DAP `seq` and awaits the
+//!   correlated `response` (resolved from the adapter reader tasks and
+//!   `ObserveDapMessage`) for up to 15 s, returning the real DAP response; only
+//!   a timeout or an unreadable adapter returns the transport ack.
+//! - Spawned/connected adapter reader tasks resolve pending DAP requests and,
+//!   when the adapter stream ends, unregister the session, emit
+//!   `sky://debug/sessionEnd` and notify the owning sidecar
+//!   `$acceptDebugSessionTerminated` (`HandleAdapterExit`).
+//! - Stack-item and console state are observed from messages routed through the
+//!   `debug.dap-response`/`acceptDAMessage`/`acceptDAError`/`acceptDAExit`
+//!   effects and through `ObserveDapMessage`; the spawned/connected adapter
+//!   readers also route every parsed DAP message through `ObserveDapMessage`
+//!   before the next frame, so they share the same stack-item, console and
+//!   custom-event fan-out path.
+//! - The active-session and custom-event fan-out notifications use the vanilla
+//!   `ExtHostDebugService` method names; Cocoon's reverse dispatcher must map
+//!   them to the ext-host proxy for delivery.
+//! - `FetchDebugTasks` returns every stored task definition; it does not filter
+//!   by debug-configuration task references.
+//! - `MainThread.Services.DebugTrackerFactories` is bookkeeping only: Mountain
+//!   records each `RegisterDebugAdapterTrackerFactory` registration there but
+//!   never reads the registry. The compiled extension host keeps its own
+//!   tracker-factory list (`ExtHostDebugService._trackerFactories`) and creates
+//!   trackers only inside `$startDASession` for inline `implementation`
+//!   adapters, which `StartDebugging` already calls for that descriptor type.
+//!   Adapters Mountain spawns or connects itself (`executable`, `server`,
+//!   `pipeServer`) do not receive tracker callbacks; this matches vanilla VS
+//!   Code, where extension trackers attach to the extension-host
+//!   `ExtensionHostDebugAdapter` only.
+//! - The `OnDid*` overrides record listener handles in the reserved
+//!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
+//!   nothing; debug events fan out out-of-band through Cocoon
+//!   `ExtHostDebugService` `$accept*` notifications and `sky://debug/*` events.
+//!
+//! Cohesive mechanism: the Debug::Trait impl delegates to the child modules;
+//! splitting the impl would separate one provider surface.
+
+/// Connects to a debug adapter over a Unix pipe or Windows named pipe.
+pub mod ConnectPipeServerAdapter;
+
+/// Connects to a debug adapter via a TCP host:port endpoint.
+pub mod ConnectServerAdapter;
+
+/// Registers adapter descriptor factories keyed by debug type.
+pub mod RegisterDebugAdapterDescriptorFactory;
+
+/// Registers configuration provider callbacks keyed by debug type.
+pub mod RegisterDebugConfigurationProvider;
+
+/// Forwards a DAP command to an active debug adapter session.
+pub mod SendCommand;
+
+/// Spawns a debug adapter as a child process from a configured executable.
+pub mod SpawnExecutableAdapter;
+
+/// Initiates a new debug session from a folder URI and configuration.
+pub mod StartDebugging;
+
+/// Gracefully disconnects and tears down a running debug session.
+pub mod StopDebugging;
+
+pub mod Contract;
+pub mod Helpers;
+pub mod Methods;

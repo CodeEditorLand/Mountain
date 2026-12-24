@@ -1,0 +1,54 @@
+//! # LibraryMountain::Environment::Runtime::Terminal: shell integration injection for the integrated terminal
+//!
+//! ## Contract
+//!
+//! - `Compute(<AppHandle>, <ShellPath>) -> Option<Injection>`: resolves the
+//!   resource-dir script
+//!   `scripts/shell-integration/{bash.rc,zsh.zsh,fish.fish,powershell.ps1}` and
+//!   returns an `Injection` setting `VSCODE_SHELL_INTEGRATION=1`.
+//! - bash appends `--init-file <script>`; zsh writes a temp `ZDOTDIR` `.zshrc`
+//!   that sources the script and exports `LAND_ORIG_ZDOTDIR`; fish appends
+//!   `--init-command source "<script>"`; PowerShell appends `-NoExit -Command .
+//!   "<script>"` (the same shape upstream uses for `powershell.exe`/`pwsh`).
+//! - Refuses `LAND_SHELL_INTEGRATION=0`, a missing script, an unsupported shell
+//!   or a temp-dir/`.zshrc` write failure with `None` (mechanism: `Option`).
+//! - `MUST NOT` return an `Injection` for a shell other than `bash`, `zsh`,
+//!   `fish`, `powershell.exe`, `powershell`, `pwsh.exe` or `pwsh` (mechanism:
+//!   `match` default arm).
+//! - `PlatformKey() -> &'static str`: `windows`, `osx` or `linux` for the
+//!   terminal platform-suffixed settings (`terminal.integrated.*.<platform>`).
+//! - `FindExecutable(<Name>) -> Option<String>`: resolves an executable on
+//!   `PATH` (Windows probes `PATHEXT`) or an existing absolute/relative path
+//!   without spawning a process.
+//! - `ResolveDefaultProfile(<Platform>, <LegacyShell>, <LegacyShellArgs>,
+//!   <DefaultProfileName>, <Profiles>) -> ResolvedProfile`: applies
+//!   `terminal.integrated.shell.<platform>`, then
+//!   `terminal.integrated.defaultProfile.<platform>` (a configured entry in
+//!   `terminal.integrated.profiles.<platform>`, a known profile name such as
+//!   `PowerShell`/`Command Prompt`/`Git Bash`/`bash`/`zsh`/`fish`/`cmd`, or a
+//!   resolvable executable), then the platform default (`pwsh` -> `powershell`
+//!   -> `cmd`/`%COMSPEC%` on Windows; `$SHELL` -> `bash` -> `zsh` -> `fish` ->
+//!   `sh` elsewhere). Empty/missing settings fall through; a configured profile
+//!   entry with a non-empty `path` wins over the known name mapping and carries
+//!   its `args`.
+//! - `ResolveAutomationProfile(<Automation>, <Default>) -> ResolvedProfile`:
+//!   uses `terminal.integrated.automationProfile.<platform>` (`{ path, args,
+//!   name }`) when it has a non-empty `path`, otherwise the default profile.
+//!
+//! ## Limits
+//!
+//! - The zsh temp directory `land-zsh-integration-<pid>` is never removed by
+//!   this module.
+//! - `ScriptPath` reads the bundled resource dir only; a missing resource dir
+//!   or script yields `None`.
+//! - `ShellName` matches the exact file name, so `bash.exe` or versioned names
+//!   do not match.
+//! - Shell resolution only probes the filesystem (`PATH`, `PATHEXT`, absolute
+//!   paths); it never executes a candidate shell to validate it, so a broken
+//!   executable still resolves. A configured profile `path` is returned as
+//!   written and is not checked for existence.
+
+pub mod Computation;
+pub mod Discovery;
+pub mod Profiles;
+pub mod Types;
