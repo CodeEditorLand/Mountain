@@ -1,0 +1,138 @@
+//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Request::SendUserInterfaceRequest: leaf
+
+use std::path::PathBuf;
+use Common::{
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	UserInterface::{
+		DTO::{
+			InputBox,
+			OpenDialog,
+			QuickPick,
+			QuickPickItem,
+			SaveDialog,
+			Severity,
+		},
+		Provider,
+	},
+};
+use async_trait::async_trait;
+use serde::Serialize;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use tauri_plugin_dialog::{DialogExt, FilePath};
+use tokio::time::{Duration, timeout};
+use uuid::Uuid;
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
+
+use super::super::Types::UserInterfaceRequest::Struct as UserInterfaceRequest;
+/// Sends a UI request to the Sky (Tauri) frontend and waits for a response.
+///
+/// Used by the `UserInterfaceProvider` trait methods (`ShowMessage`,
+/// `ShowQuickPick`, `ShowInputBox`) and by effect creators (`applyEdit`,
+/// `showTextDocument`, `Task.Execute`, etc.) that need a blocking UI
+/// interaction rather than a fire-and-forget emit.
+///
+/// Generates a UUID request identifier, stores a `tokio::sync::oneshot::Sender`
+/// in `ApplicationState.UI.PendingUserInterfaceRequest`, emits the event with
+/// `{RequestIdentifier, Payload}`, and awaits the response with a 300-second
+/// timeout. The frontend resolves it via `DispatchLogic::ResolveUIRequest`.
+///
+/// # Errors
+///
+/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails,
+/// the response channel closes, or the timeout elapses. The pending entry is
+/// removed on every failure path (emit failure, closed channel and timeout) so
+/// a failed request cannot leak a dead sender in
+/// `ApplicationState.UI.PendingUserInterfaceRequest`. An error delivered on
+/// the channel is returned unchanged.
+pub(crate) async fn Fn<TPayload:Serialize + Clone>(
+	Environment:&MountainEnvironment,
+
+	EventName:&str,
+
+	Payload:TPayload,
+) -> Result<Value, Error_Common::Enum> {
+	let RequestIdentifier = Uuid::new_v4().to_string();
+
+	let (Sender, Receiver) = tokio::sync::oneshot::channel();
+
+	{
+		let mut PendingRequestsGuard =
+			Environment.ApplicationState.UI.PendingUserInterfaceRequest.lock();
+
+		PendingRequestsGuard.insert(RequestIdentifier.clone(), Sender);
+	}
+
+	if let Err(Error) = Environment.ApplicationHandle.emit(
+		EventName,
+		UserInterfaceRequest {
+			Payload,
+
+			RequestIdentifier:RequestIdentifier.clone(),
+		},
+	) {
+		Environment
+			.ApplicationState
+			.UI
+			.PendingUserInterfaceRequest
+			.lock()
+			.remove(&RequestIdentifier);
+
+		return Err(Error_Common::Enum::UserInterfaceInteraction {
+			Reason:format!(
+				"Failed to emit UI request '{}': {}",
+				EventName,
+				Error.to_string()
+			),
+		});
+	}
+
+	match timeout(Duration::from_secs(300), Receiver).await {
+		Ok(Ok(Ok(Value))) => Ok(Value),
+
+		Ok(Ok(Err(Error))) => Err(Error),
+
+		Ok(Err(_)) => {
+			Environment
+				.ApplicationState
+				.UI
+				.PendingUserInterfaceRequest
+				.lock()
+				.remove(&RequestIdentifier);
+
+			Err(Error_Common::Enum::UserInterfaceInteraction {
+				Reason:format!(
+					"UI response channel closed for request ID: {}",
+					RequestIdentifier
+				),
+			})
+		},
+
+		Err(_) => {
+			dev_log!(
+				"window",
+				"warn: [UserInterfaceProvider] UI request '{}' with ID {} \
+				 timed out.",
+				EventName,
+				RequestIdentifier
+			);
+
+			let mut Guard = Environment
+				.ApplicationState
+				.UI
+				.PendingUserInterfaceRequest
+				.lock();
+
+			Guard.remove(&RequestIdentifier);
+
+			Err(Error_Common::Enum::UserInterfaceInteraction {
+				Reason:format!(
+					"UI request timed out for request ID: {}",
+					RequestIdentifier
+				),
+			})
+		},
+	}
+}
