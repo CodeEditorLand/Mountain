@@ -17,6 +17,12 @@
 
 use serde::{Deserialize, Serialize};
 
+
+pub mod Success;
+
+pub mod Error;
+
+
 /// An IPC response envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -35,44 +41,4 @@ pub struct Struct {
 
 	/// UTC timestamp in milliseconds.
 	pub Timestamp:u64,
-}
-
-impl Struct {
-	/// Build a success response for `CorrelationID` with `Data`.
-	pub fn Success(
-		CorrelationID:impl Into<String>,
-
-		Data:serde_json::Value,
-	) -> Self {
-		Self {
-			CorrelationID:CorrelationID.into(),
-
-			Data,
-
-			Error:None,
-
-			Success:true,
-
-			Timestamp:chrono::Utc::now().timestamp_millis() as u64,
-		}
-	}
-
-	/// Build a failure response for `CorrelationID` with `Error` text.
-	pub fn Error(
-		CorrelationID:impl Into<String>,
-
-		Error:impl Into<String>,
-	) -> Self {
-		Self {
-			CorrelationID:CorrelationID.into(),
-
-			Data:serde_json::Value::Null,
-
-			Error:Some(Error.into()),
-
-			Success:false,
-
-			Timestamp:chrono::Utc::now().timestamp_millis() as u64,
-		}
-	}
 }

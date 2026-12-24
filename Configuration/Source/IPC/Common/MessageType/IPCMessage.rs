@@ -18,7 +18,18 @@
 
 use serde::{Deserialize, Serialize};
 
+
 use crate::IPC::Common::MessageType::MessagePriority;
+
+
+pub mod New;
+
+pub mod WithPayload;
+
+pub mod WithCorrelationID;
+
+pub mod WithPriority;
+
 
 /// A standard IPC message envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -42,49 +53,4 @@ pub struct Struct {
 
 	/// Message priority.
 	pub Priority:MessagePriority::Enum,
-}
-
-impl Struct {
-	/// Build a message with a fresh UUID, `null` payload, no correlation id
-	/// and `Normal` priority.
-	pub fn new(Command:impl Into<String>) -> Self {
-		Self {
-			Command:Command.into(),
-
-			CorrelationID:None,
-
-			ID:uuid::Uuid::new_v4().to_string(),
-
-			Payload:serde_json::Value::Null,
-
-			Priority:MessagePriority::Enum::Normal,
-
-			Timestamp:chrono::Utc::now().timestamp_millis() as u64,
-		}
-	}
-
-	/// Replace the payload.
-	pub fn WithPayload(mut self, Payload:serde_json::Value) -> Self {
-		self.Payload = Payload;
-
-		self
-	}
-
-	/// Attach a correlation id.
-	pub fn WithCorrelationID(
-		mut self,
-
-		CorrelationID:impl Into<String>,
-	) -> Self {
-		self.CorrelationID = Some(CorrelationID.into());
-
-		self
-	}
-
-	/// Set the message priority.
-	pub fn WithPriority(mut self, Priority:MessagePriority::Enum) -> Self {
-		self.Priority = Priority;
-
-		self
-	}
 }

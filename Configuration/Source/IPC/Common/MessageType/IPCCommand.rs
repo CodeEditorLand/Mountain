@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: command kind, `Request` (default, skipped on the wire) or `Cancel
+//! - `Enum::Enum`: command kind, `Request` (default, skipped on the wire) or `Cancel
 //!   { CorrelationID }` targeting the in-flight request by its existing id.
 //! - `Struct`: command request envelope with `Command`, positional `Args`,
 //!   named `Params`, `Priority` and `Kind`.
@@ -21,45 +21,26 @@
 
 use std::collections::HashMap;
 
+
 use serde::{Deserialize, Serialize};
+
 
 use crate::IPC::Common::MessageType::MessagePriority;
 
-/// Kind of an IPC command envelope.
-///
-/// `Request` is the pre-existing shape and stays first, so downstream
-/// matches keep their ordering and the wire format of a normal request is
-/// unchanged (`Kind` is skipped by serde in this form). `Cancel` is the
-/// caller-side cancellation variant: it is keyed by the SAME
-/// `CorrelationID` the request already carries (copied from
-/// `IPCMessage::Struct::CorrelationID`), not by a second identifier scheme.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Enum {
-	/// A normal request; the default and omitted from the wire.
-	Request,
 
-	/// A cancellation of the in-flight request carrying `CorrelationID`.
-	Cancel { CorrelationID:String },
-}
 
-impl Default for Enum {
-	fn default() -> Self { Self::Request }
-}
+pub mod New;
 
-impl Enum {
-	/// True only for the implicit normal form; used by serde to keep the
-	/// `Kind` key off the wire for normal requests.
-	pub fn IsRequest(&self) -> bool { matches!(self, Self::Request) }
+pub mod WithArg;
 
-	/// The existing correlation id carried by a `Cancel` variant.
-	pub fn CorrelationID(&self) -> Option<&str> {
-		match self {
-			Self::Request => None,
+pub mod WithParam;
 
-			Self::Cancel { CorrelationID } => Some(CorrelationID.as_str()),
-		}
-	}
-}
+pub mod WithPriority;
+
+pub mod WithCancel;
+
+pub mod IsCancel;
+
 
 /// An IPC command request envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -83,58 +64,4 @@ pub struct Struct {
 	pub Kind:Enum,
 }
 
-impl Struct {
-	/// Build a `Request` command with `Normal` priority and empty arguments.
-	pub fn new(Command:impl Into<String>) -> Self {
-		Self {
-			Args:Vec::new(),
-
-			Command:Command.into(),
-
-			Kind:Enum::Request,
-
-			Params:HashMap::new(),
-
-			Priority:MessagePriority::Enum::Normal,
-		}
-	}
-
-	/// Append one positional argument.
-	pub fn WithArg(mut self, Argument:impl Into<String>) -> Self {
-		self.Args.push(Argument.into());
-
-		self
-	}
-
-	/// Insert or replace one named parameter.
-	pub fn WithParam(
-		mut self,
-
-		Key:impl Into<String>,
-
-		Value:serde_json::Value,
-	) -> Self {
-		self.Params.insert(Key.into(), Value);
-
-		self
-	}
-
-	/// Set the command priority.
-	pub fn WithPriority(mut self, Priority:MessagePriority::Enum) -> Self {
-		self.Priority = Priority;
-
-		self
-	}
-
-	/// Mark this command as the cancellation of `CorrelationID`. The id is
-	/// the one already assigned to the in-flight request - no new id is
-	/// minted. Callers that lack an id simply leave `Kind` as `Request`.
-	pub fn WithCancel(mut self, CorrelationID:impl Into<String>) -> Self {
-		self.Kind = Enum::Cancel { CorrelationID:CorrelationID.into() };
-
-		self
-	}
-
-	/// True when this command is the `Cancel` variant.
-	pub fn IsCancel(&self) -> bool { self.Kind.CorrelationID().is_some() }
-}
+pub mod Enum;

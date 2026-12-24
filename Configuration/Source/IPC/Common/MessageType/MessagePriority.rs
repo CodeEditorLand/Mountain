@@ -13,6 +13,10 @@
 
 use serde::{Deserialize, Serialize};
 
+
+pub mod ImplDefault;
+
+
 /// Priority carried by an `IPCMessage::Struct` or `IPCCommand::Struct`.
 #[derive(
 	Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
@@ -29,8 +33,4 @@ pub enum Enum {
 
 	/// Highest priority (`3`).
 	Critical = 3,
-}
-
-impl Default for Enum {
-	fn default() -> Self { Self::Normal }
 }
