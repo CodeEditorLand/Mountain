@@ -1,0 +1,29 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData: user-data and update channel index
+//!
+//! ## Contract
+//!
+//! - `MUST` declare the user-data handlers (`UserDataProfiles`, `UserDataSync`,
+//!   `UserDataSyncUtil`) and the update handlers (`Update`, `Download`).
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; the children own each handler.
+//!
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
+
+/// `download:download` - fetch a URL to a local path.
+pub mod Download;
+
+pub mod Update;
+
+/// User data profiles channel (`userDataProfiles`).
+pub mod UserDataProfiles;
+
+/// User data sync family (`userDataSync`, `userDataSyncAccount`,
+/// `userDataSyncStoreManagement`, `userDataAutoSync`, `userDataSyncMachines`,
+/// `IUserDataSyncResourceProviderService`).
+pub mod UserDataSync;
+
+/// User data sync util channel (`userDataSyncUtil`).
+pub mod UserDataSyncUtil;

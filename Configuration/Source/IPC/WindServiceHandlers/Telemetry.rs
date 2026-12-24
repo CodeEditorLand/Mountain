@@ -1,121 +1,31 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Telemetry: telemetry appender channels
+//! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::Telemetry: telemetry and diagnostics channel index
 //!
 //! ## Contract
 //!
-//! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers the
-//!   telemetry appender channels:
-//!   - `telemetryAppender:log(event)`: forwards the event payload to
-//!     `dev_log!("telemetry", ...)` and acks `Telemetry:Logged`;
-//!   - `telemetryAppender:flush()`: acks `Telemetry:Flushed`;
-//!   - `customEndpointTelemetry:publicLog(name, data)` and
-//!     `customEndpointTelemetry:publicLogError(name, data)`: forward to
-//!     `dev_log!("telemetry", ...)` and ack `Telemetry:CustomEndpoint`;
-//!   - unknown `telemetryAppender:*` / `customEndpointTelemetry:*` commands
-//!     return `None`.
-//! - `MUST` never send events off-device: both channels are local log
-//!   forwarding only (mechanism: `dev_log!` is the only sink).
+//! - `MUST` declare the telemetry appender channels (`Telemetry`), the test
+//!   result channel (`TestResults`), the browser view group channel
+//!   (`BrowserViewGroup`), the V8 inspector profiling channel
+//!   (`V8InspectProfiling`) and the diagnostics channel (`Diagnostics`).
 //!
 //! ## Limits
 //!
-//! - Does not batch, persist or upload telemetry; `flush` is a synchronous ack
-//!   because the local log sink is unbuffered per line.
-//! - Payloads are serialised to JSON text for the log line and truncated by
-//!   `dev_log!` filtering like every other dev-log tag.
+//! - Nothing at this level: declaration file; the children own each handler.
+//!
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
-use serde_json::Value;
+/// Browser view group channel (`browserViewGroup`).
+pub mod BrowserViewGroup;
 
-use crate::dev_log;
+/// Diagnostics channel (`diagnostics`).
+pub mod Diagnostics;
 
-/// Dispatches one telemetry appender command, or `None` when unknown.
-pub fn Route(
-	Command:&str,
+/// Telemetry appender channels (`telemetryAppender`,
+/// `customEndpointTelemetry`).
+pub mod Telemetry;
 
-	Arguments:&[Value],
-) -> Option<Result<Value, String>> {
-	match Command {
-		"telemetryAppender:log" => {
-			dev_log!(
-				"telemetry",
-				"[Telemetry] log {}",
-				Arguments
-					.first()
-					.map(|Each| Each.to_string())
-					.unwrap_or_else(|| "null".to_string())
-			);
+/// Test result channel (`test`).
+pub mod TestResults;
 
-			Some(Store::Discard::Ack(Store::Discard::Reason::New(
-				"Telemetry:Logged",
-			)))
-		},
-
-		"telemetryAppender:flush" => {
-			Some(Store::Discard::Ack(Store::Discard::Reason::New(
-				"Telemetry:Flushed",
-			)))
-		},
-
-		"customEndpointTelemetry:publicLog"
-		| "customEndpointTelemetry:publicLogError" => {
-			let Data = Arguments
-				.get(1)
-				.map(|Each| Each.to_string())
-				.unwrap_or_else(|| "null".to_string());
-
-			dev_log!(
-				"telemetry",
-				"[Telemetry] {} {} {}",
-				Command.trim_start_matches("customEndpointTelemetry:"),
-				Arguments
-					.first()
-					.and_then(Value::as_str)
-					.unwrap_or("<unnamed>"),
-				Data
-			);
-
-			Some(Store::Discard::Ack(Store::Discard::Reason::New(
-				"Telemetry:CustomEndpoint",
-			)))
-		},
-
-		_ => None,
-	}
-}
-
-#[cfg(test)]
-mod Test {
-	use serde_json::json;
-
-	use super::*;
-
-	#[test]
-	fn Telemetry_Appender_Forwards_To_Log() {
-		assert!(
-			Route("telemetryAppender:log", &[json!({ "eventName": "x" })])
-				.expect("log arm")
-				.is_ok()
-		);
-
-		assert!(
-			Route("telemetryAppender:flush", &[]).expect("flush arm").is_ok()
-		);
-
-		assert!(
-			Route(
-				"customEndpointTelemetry:publicLog",
-				&[json!("name"), json!({ "k": 1 })]
-			)
-			.expect("public arm")
-			.is_ok()
-		);
-
-		assert!(
-			Route("customEndpointTelemetry:publicLogError", &[json!("err")])
-				.expect("error arm")
-				.is_ok()
-		);
-
-		assert!(Route("telemetryAppender:unknown", &[]).is_none());
-
-		assert!(Route("customEndpointTelemetry:unknown", &[]).is_none());
-	}
-}
+/// V8 inspector profiling channel (`v8InspectProfiling`).
+pub mod V8InspectProfiling;
