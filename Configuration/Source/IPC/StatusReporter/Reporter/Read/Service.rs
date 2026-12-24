@@ -14,7 +14,7 @@
 
 use crate::IPC::StatusReporter::{
 	Reporter::Struct,
-	ServiceInfo::Struct as ServiceInfo,
+	Health::ServiceInfo::Struct as ServiceInfo,
 };
 
 /// Returns a copy of one discovered service record by name.

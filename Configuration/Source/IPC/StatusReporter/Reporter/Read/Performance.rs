@@ -14,7 +14,7 @@
 //!   reflected in the copy.
 
 use crate::IPC::StatusReporter::{
-	PerformanceMetrics::Struct as PerformanceMetrics,
+	Report::PerformanceMetrics::Struct as PerformanceMetrics,
 	Reporter::Struct,
 };
 

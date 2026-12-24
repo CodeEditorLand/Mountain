@@ -14,7 +14,7 @@
 
 use crate::IPC::StatusReporter::{
 	Reporter::Struct,
-	ServiceRegistry::Struct as ServiceRegistry,
+	Health::ServiceRegistry::Struct as ServiceRegistry,
 };
 
 /// Returns a copy of the discovered-service registry.

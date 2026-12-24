@@ -13,7 +13,7 @@
 //!   owned by `Reporter::Generate::Report`.
 
 use crate::IPC::StatusReporter::{
-	IPCStatusReport::Struct as IPCStatusReport,
+	Report::IPCStatusReport::Struct as IPCStatusReport,
 	Reporter::Struct,
 };
 

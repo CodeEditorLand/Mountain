@@ -13,7 +13,7 @@
 //!   and later writes are not reflected in the copy.
 
 use crate::IPC::StatusReporter::{
-	HealthMonitor::Struct as HealthMonitor,
+	Health::HealthMonitor::Struct as HealthMonitor,
 	Reporter::Struct,
 };
 
