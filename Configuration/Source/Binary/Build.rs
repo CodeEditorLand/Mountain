@@ -2,50 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare the builder configuration modules: `TauriBuild`,
-//!   `WindowBuild`, `LoggingPlugin`, `LocalhostPlugin`, `Scheme`,
-//!   `ServiceRegistry`, `DNSCommands` (only with the `MistDNS` feature),
-//!   `CertificateManager`, `Telemetry` and `AppMenu`.
+//! - `MUST` declare the builder configuration categories: `Builder` (the Tauri
+//!   builder, window, plugins, URI scheme handlers and service registry) and
+//!   `Support` (the Mist DNS commands, TLS certificate manager, telemetry
+//!   constants and macOS app menu).
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the children own each builder,
-//!   plugin, scheme handler and command group.
+//! - Nothing at this level: declaration file; the category routers own their
+//!   children.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Construct and return the configured `tauri::Builder`.
-pub mod TauriBuild;
+/// Tauri builder, window construction, plugins, URI scheme handlers and the
+/// local service registry.
+pub mod Builder;
 
-/// Configure and create the primary application window.
-#[cfg(feature = "RouteWindow")]
-pub mod WindowBuild;
-
-/// Tauri logging plugin builder with Stdout, log-file and Webview targets.
-pub mod LoggingPlugin;
-
-/// Tauri plugin serving workbench assets over localhost with CORS and MIME
-/// overrides.
-pub mod LocalhostPlugin;
-
-/// Custom URI scheme handlers for `land://`, `vscode-file://` and
-/// `vscode-webview://`.
-pub mod Scheme;
-
-/// Service registry: maps service identifiers to their factory functions.
-pub mod ServiceRegistry;
-
-/// Tauri commands and resolver for DNS lookups.
-#[cfg(feature = "MistDNS")]
-pub mod DNSCommands;
-
-/// TLS certificate manager: CA generation and keyring storage, server
-/// certificate cache and renewal.
-pub mod CertificateManager;
-
-/// Debug-only compile-time OTLP telemetry constants and env hydration.
-pub mod Telemetry;
-
-/// macOS app menu override - removes Undo/Redo so Cmd+Z reaches Monaco.
-pub mod AppMenu;
+/// Mist DNS commands, TLS certificate management, telemetry and app menu.
+pub mod Support;

@@ -5,7 +5,7 @@
 //! - Declares `Entry` (Tokio runtime, Tauri builder, event loop), `IPCCommands`
 //!   (empty shim; commands live under `Binary/IPC`), `AppLifecycle` (setup
 //!   hook) and `Tray` (empty shim; tray commands live under `Binary/Tray`).
-//! - `Entry::Fn` logs and returns on fatal runtime or Tauri build failures; it
+//! - `Entry::Boot::Fn` logs and returns on fatal runtime or Tauri build failures; it
 //!   does not panic for them.
 //! - `MUST NOT` re-export child items: callers use full paths, no `pub use`.
 //!
@@ -39,7 +39,7 @@ pub mod IPCCommands;
 
 /// Application lifecycle management.
 ///
-/// Exports `AppLifecycleSetup()` which runs inside the Tauri setup hook:
+/// Exports `Setup::Fn()` which runs inside the Tauri setup hook:
 /// tray initialization, command registration, IPC server setup, window
 /// creation, environment configuration, and async service startup.
 pub mod AppLifecycle;
