@@ -1,0 +1,18 @@
+//! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingCache: ResolvedKeybindingCache
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use parking_lot::Mutex;
+use serde::Deserialize;
+use serde::Serialize;
+use crate::dev_log;
+use crate::ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp;
+
+/// Cached resolved rule list paired with the stamp it was built from.
+#[derive(Clone)]
+pub(super) struct Struct {
+	Stamp:ResolvedKeybindingStamp,
+
+	Rules:serde_json::Value,
+}
