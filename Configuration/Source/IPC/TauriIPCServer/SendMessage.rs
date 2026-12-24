@@ -21,7 +21,7 @@
 
 use std::sync::atomic::Ordering;
 
-use super::{TauriIPCMessage, TauriIPCServer};
+use super::super::Server::{TauriIPCMessage::Struct as TauriIPCMessage, TauriIPCServer::Struct as TauriIPCServer};
 use crate::dev_log;
 
 /// Sends `data` on `channel`, queueing it while the connection is down.

@@ -20,11 +20,11 @@
 //!   manager on each call.
 //! - An unknown role contributes no permissions.
 
-use super::{
-	PermissionManager,
-	SecurityContext,
-	SecurityEvent,
-	SecurityEventType,
+use super::super::Security::{
+	PermissionManager::Struct as PermissionManager,
+	SecurityContext::Struct as SecurityContext,
+	SecurityEvent::Struct as SecurityEvent,
+	SecurityEventType::Enum as SecurityEventType,
 };
 
 /// Validates `operation` against the context's direct and role permissions.

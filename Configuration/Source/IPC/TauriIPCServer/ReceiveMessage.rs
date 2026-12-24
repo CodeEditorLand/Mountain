@@ -41,78 +41,23 @@
 
 use std::collections::HashSet;
 
+
 use tauri::Manager;
 
-use super::{
-	SecurityEvent,
-	SecurityEventType,
-	TauriIPCMessage,
-	TauriIPCServer,
+
+use crate::IPC::TauriIPCServer::{
+	Security::SecurityEvent::Struct as SecurityEvent,
+	Security::SecurityEventType::Enum as SecurityEventType,
+	Server::TauriIPCMessage::Struct as TauriIPCMessage,
+	Server::TauriIPCServer::Struct as TauriIPCServer,
 };
+
 use crate::dev_log;
 
-/// Hard ceiling on the per-server cancel/settle tombstones. The two removal
-/// sites (settle and cancel-consumption) keep the working set small; this cap
-/// guarantees the sets never grow without bound even when ids are never
-/// reused. On overflow the registry is cleared with a warning, so duplicate
-/// detection degrades instead of the IPC server.
-const RegistryLimit:usize = 4096;
 
-/// Scope key for the cancel/settle registry. The message channel is the
-/// per-session discriminator present on every envelope; pairing it with the
-/// caller-supplied correlation id means two sessions that reuse the same id
-/// can no longer see each other's tombstones. A blank channel cannot be
-/// scoped: warn and return `None` so the caller degrades rather than poisoning
-/// a shared entry.
-fn RegistryKey(Channel:&str, ID:&str) -> Option<(String, String)> {
-	if Channel.trim().is_empty() {
-		dev_log!(
-			"ipc",
-			"warn: [TauriIPCServer] registry key has no channel - degrading \
-			 without session scope"
-		);
 
-		return None;
-	}
 
-	Some((Channel.to_string(), ID.to_string()))
-}
 
-/// Warn and clear a registry that reached `RegistryLimit` so it stays bounded.
-/// Late/duplicate-cancel detection degrades for a single window; the IPC
-/// server itself never panics.
-fn BoundRegistry(Name:&str, Guard:&mut HashSet<(String, String)>) {
-	if Guard.len() >= RegistryLimit {
-		dev_log!(
-			"ipc",
-			"warn: [TauriIPCServer] {} registry reached {} entries - clearing \
-			 to stay bounded",
-			Name,
-			RegistryLimit
-		);
-
-		Guard.clear();
-	}
-}
-
-/// True when the incoming envelope carries the `Cancel` variant, either as
-/// the typed command `Kind` or as the Cocoon `Type: "cancel"` request type.
-fn IsCancelMessage(Message:&TauriIPCMessage) -> bool {
-	match M!(Message.data |> Key("Kind") |> Texted) {
-		Some("Cancel") => true,
-
-		_ => {
-			matches!(M!(Message.data |> Key("Type") |> Texted), Some("cancel"))
-		},
-	}
-}
-
-/// Reuse the request's existing correlation id; never mint a parallel one.
-fn CorrelationIDOf(Message:&TauriIPCMessage) -> Option<String> {
-	["CorrelationId", "correlationId", "correlation_id"].into_iter().find_map(
-		|Key| M!(Message.data |> Key(Key) |> Texted |> Map(str::to_string)),
-	)
-}
 
 /// Handles one envelope from Wind: a cancel envelope is answered here, any
 /// other envelope is permission-checked and dispatched.
@@ -138,8 +83,8 @@ pub(crate) async fn Fn(
 			// Envelope-level cancellation. A `Cancel` variant is keyed by the
 			// request's existing CorrelationID and is acknowledged with a
 			// cancelled completion instead of being dispatched to a handler.
-			if IsCancelMessage(&Message) {
-				let ID = match CorrelationIDOf(&Message) {
+			if IsCancelMessage::Fn(&Message) {
+				let ID = match CorrelationIDOf::Fn(&Message) {
 					Some(ID) if !ID.trim().is_empty() => ID,
 
 					_ => {
@@ -156,7 +101,7 @@ pub(crate) async fn Fn(
 				// Scope key = (channel, correlation id). A blank channel
 				// yields None: skip the registry checks but still emit the
 				// completion so the caller cannot hang (graceful degradation).
-				let Key = RegistryKey(&Message.channel, &ID);
+				let Key = RegistryKey::Fn(&Message.channel, &ID);
 
 				// Already-settled request: a cancel can no longer affect work.
 				match Key {
@@ -227,7 +172,7 @@ pub(crate) async fn Fn(
 							return Ok(());
 						}
 
-						BoundRegistry("cancel", &mut *Guard);
+						BoundRegistry::Fn("cancel", &mut *Guard);
 
 						Guard.insert((*Key).clone());
 					},
@@ -243,7 +188,7 @@ pub(crate) async fn Fn(
 				// cooperative stop is flagged and finishes; the completion
 				// below still settles the caller so it cannot hang.
 
-				match crate::IPC::Cancellation::Consume(
+	match crate::IPC::Cancellation::Consume::Fn(
 					&app_handle,
 					&Message.channel,
 					&ID,
@@ -347,7 +292,7 @@ pub(crate) async fn Fn(
 			// Read the correlation id and channel before the message moves
 			// into the listeners: cloning the whole envelope cloned its
 			// `serde_json::Value` payload for no reason.
-			let CorrelationID = CorrelationIDOf(&Message);
+			let CorrelationID = CorrelationIDOf::Fn(&Message);
 
 			let Channel = Message.channel.clone();
 
@@ -359,7 +304,7 @@ pub(crate) async fn Fn(
 			// prior cancel.
 			match CorrelationID {
 				Some(ID) => {
-					match RegistryKey(&Channel, &ID) {
+					match RegistryKey::Fn(&Channel, &ID) {
 						Some(Key) => {
 							match ipc_server.cancel_registry.lock() {
 								Ok(mut Guard) => {
@@ -379,7 +324,7 @@ pub(crate) async fn Fn(
 
 							match ipc_server.settled_registry.lock() {
 								Ok(mut Guard) => {
-									BoundRegistry("settled", &mut *Guard);
+									BoundRegistry::Fn("settled", &mut *Guard);
 
 									if !Guard.insert(Key) {
 										dev_log!(
@@ -424,3 +369,13 @@ pub(crate) async fn Fn(
 		None => Err("IPC Server not found in application state".to_string()),
 	}
 }
+
+pub mod RegistryLimit;
+
+pub mod RegistryKey;
+
+pub mod BoundRegistry;
+
+pub mod IsCancelMessage;
+
+pub mod CorrelationIDOf;

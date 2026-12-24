@@ -27,7 +27,12 @@ use ring::{
 	hmac,
 };
 
-use super::{EncryptedMessage, SecureMessageChannel, TauriIPCMessage};
+use super::super::Security::{
+	EncryptedMessage::Struct as EncryptedMessage,
+	SecureMessageChannel::Struct as SecureMessageChannel,
+};
+
+use super::super::Server::TauriIPCMessage::Struct as TauriIPCMessage;
 
 /// Verifies the HMAC, opens the ciphertext and deserialises the message.
 ///

@@ -22,7 +22,7 @@
 
 use std::time::Duration;
 
-use super::ConnectionPool;
+use super::super::Connection::ConnectionPool::Struct as ConnectionPool;
 use crate::dev_log;
 
 /// Spawns the 30 s health monitor for `connection_id`.

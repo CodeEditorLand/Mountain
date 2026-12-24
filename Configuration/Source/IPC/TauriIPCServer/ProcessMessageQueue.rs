@@ -19,7 +19,7 @@
 //!   the remaining queued messages before it.
 //! - Does not retry an emit failure and reports it only through `dev_log!`.
 
-use super::TauriIPCServer;
+use super::super::Server::TauriIPCServer::Struct as TauriIPCServer;
 use crate::dev_log;
 
 /// Drains queued messages, stopping at the first emit failure.

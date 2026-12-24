@@ -19,7 +19,7 @@
 
 use std::sync::atomic::Ordering;
 
-use super::TauriIPCServer;
+use super::super::Server::TauriIPCServer::Struct as TauriIPCServer;
 use crate::dev_log;
 
 /// Clears listeners and the queue and marks the server disconnected.
