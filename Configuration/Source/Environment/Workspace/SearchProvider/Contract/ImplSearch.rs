@@ -1,0 +1,448 @@
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Contract::ImplSearch: leaf
+
+use std::{
+	io,
+	path::PathBuf,
+	sync::{Arc, Mutex},
+};
+use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use async_trait::async_trait;
+use bbtree::unsync::BBTreeMap;
+use globset::{Glob, GlobMatcher};
+use grep_matcher::{Captures as _, Matcher};
+use grep_regex::{RegexMatcher, RegexMatcherBuilder};
+use grep_searcher::{
+	Searcher,
+	SearcherBuilder,
+	Sink,
+	SinkContext,
+	SinkFinish,
+	SinkMatch,
+};
+use ignore::WalkBuilder;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
+
+use super::super::Types::TextSearchQuery::Struct as TextSearchQuery;
+use super::super::Types::TextSearchOptions::Struct as TextSearchOptions;
+use super::super::Helpers::Folder_Path::Fn as Folder_Path;
+use super::super::Types::FileMatch::Struct as FileMatch;
+use super::super::Types::SearchResults::Struct as SearchResults;
+use super::super::Types::PerFileSink::Struct as PerFileSink;
+#[async_trait]
+impl Search::Trait for MountainEnvironment {
+	/// Runs a text search over the open workspace folders and returns the
+	/// matching files as a JSON array of `FileMatch` objects.
+	///
+	/// # Errors
+	///
+	/// Returns `InvalidArgument` when the pattern fails to compile, and
+	/// propagates query deserialisation errors.
+	async fn TextSearch(
+		&self,
+
+		QueryValue:Value,
+
+		OptionsValue:Value,
+	) -> Result<Value, Error_Common::Enum> {
+		let Query:TextSearchQuery = serde_json::from_value(QueryValue)?;
+
+		let Options:TextSearchOptions =
+			M!(serde_json::from_value(OptionsValue) |> Default);
+
+		dev_log!(
+			"search",
+			"[SearchProvider] Performing text search for: {:?}",
+			Query
+		);
+
+		let mut Builder = RegexMatcherBuilder::new();
+
+		Builder
+			.case_insensitive(!Query.is_case_sensitive.unwrap_or(false))
+			.word(Query.is_word_match.unwrap_or(false))
+			.multi_line(Query.is_multiline.unwrap_or(false));
+
+		// When `isRegExp` is false/missing (the default for the Search
+		// view's plain-text mode), escape the pattern so literal
+		// searches for strings containing regex metacharacters
+		// (`.`, `(`, `[`, `*`, `?`, etc.) don't crash the compiler
+		// or silently match the wrong thing.
+		let CompiledPattern = if Query.is_reg_exp.unwrap_or(false) {
+			Query.pattern.clone()
+		} else {
+			regex::escape(&Query.pattern)
+		};
+
+		let Matcher = Builder.build(&CompiledPattern).map_err(|Error| {
+			Error_Common::Enum::InvalidArgument {
+				ArgumentName:"pattern".into(),
+				Reason:Error.to_string(),
+			}
+		})?;
+
+		// Pre-compile include/exclude glob patterns so the walker can
+		// filter files cheaply without regex overhead per-entry.
+		let IncludePatterns:Vec<GlobMatcher> = M!(Options.include |> Default)
+			.iter()
+			.filter_map(|P| Glob::new(P).ok().map(|G| G.compile_matcher()))
+			.collect();
+
+		let ExcludePatterns:Vec<GlobMatcher> = M!(Options.exclude |> Default)
+			.iter()
+			.filter_map(|P| Glob::new(P).ok().map(|G| G.compile_matcher()))
+			.collect();
+
+		let MaxResults = Options.max_results.unwrap_or(10_000);
+
+		let Offset = Options.offset.unwrap_or(0);
+
+		// Pagination is applied after the deterministic resource sort below.
+		// Do not cap the walk at `max_results + offset` in completion order:
+		// the parallel walk appends files in completion order, so an early
+		// cap would drop files that sort onto the requested page.
+
+		let MaxFileSize = Options.max_file_size;
+
+		let TimeoutMs = Options.timeout_ms;
+
+		let BeforeContext = Options.before_context.unwrap_or(0);
+
+		let AfterContext = Options.after_context.unwrap_or(0);
+
+		let AllMatches = Arc::new(Mutex::new(SearchResults::default()));
+
+		let Folders:Vec<PathBuf> = match Options.folders.as_deref() {
+			Some(Explicit) if !Explicit.is_empty() => {
+				Explicit.iter().filter_map(|Each| Folder_Path(Each)).collect()
+			},
+
+			_ => {
+				self.ApplicationState
+					.Workspace
+					.GetWorkSpaceFolders()
+					.clone()
+					.into_iter()
+					.filter_map(|Folder| Folder.URI.to_file_path().ok())
+					.collect()
+			},
+		};
+
+		if Folders.is_empty() {
+			dev_log!(
+				"search",
+				"warn: [SearchProvider] No workspace folders to search in."
+			);
+
+			return Ok(json!([]));
+		}
+
+		// Cooperative cancellation: the wire handler registered a flag
+		// under `__searchID` before calling us. The walker polls it per
+		// entry - this is the only mechanism that can stop the
+		// synchronous parallel walk mid-flight (task aborts only land at
+		// await points).
+		let CancelFlag:Option<Arc<std::sync::atomic::AtomicBool>> =
+			Options.search_id.and_then(|ID| {
+				self.ApplicationState
+					.Feature
+					.SearchCancellationFlags
+					.read(&ID, |_, F| F.clone())
+			});
+
+		let AllMatchesRef = AllMatches.clone();
+
+		let IncludeHidden = Options.include_hidden.unwrap_or(false);
+
+		let FollowSymlinks = Options.follow_symlinks.unwrap_or(true);
+
+		let WalkMatcher = Matcher.clone();
+
+		// Progressive results: when the caller supplied a `clientId`, a
+		// task snapshots the matches every 200 ms and emits only the
+		// files that appeared since the previous tick on
+		// `sky://search/progress`, so the search view fills in while the
+		// walk is still running.
+		let ProgressDone = Arc::new(std::sync::atomic::AtomicBool::new(false));
+
+		let ProgressTask = match Options.client_id.clone() {
+			Some(ClientID) if !ClientID.is_empty() => {
+				let Matches = AllMatches.clone();
+
+				let Done = ProgressDone.clone();
+
+				let Handle = self.ApplicationHandle.clone();
+
+				Some(tokio::spawn(async move {
+					let mut Emitted = 0usize;
+
+					loop {
+						tokio::time::sleep(std::time::Duration::from_millis(
+							200,
+						))
+						.await;
+
+						let Batch:Vec<Value> = {
+							let Guard = match Matches.lock() {
+								Ok(Guard) => Guard,
+
+								Err(Poisoned) => Poisoned.into_inner(),
+							};
+
+							let New:Vec<Value> = Guard
+								.Files
+								.iter()
+								.skip(Emitted)
+								.map(|Each| json!(Each))
+								.collect();
+
+							Emitted = Guard.Files.len();
+
+							New
+						};
+
+						if !Batch.is_empty() {
+							let _ = Handle.emit(
+								"sky://search/progress",
+								json!({ "clientId": ClientID, "files": Batch }),
+							);
+						}
+
+						if Done.load(std::sync::atomic::Ordering::Relaxed) {
+							break;
+						}
+					}
+
+					let Batch:Vec<Value> = {
+						(match Matches.lock() {
+							Ok(Guard) => Guard,
+
+							Err(Poisoned) => Poisoned.into_inner(),
+						})
+						.Files
+						.iter()
+						.skip(Emitted)
+						.map(|Each| json!(Each))
+						.collect()
+					};
+
+					if !Batch.is_empty() {
+						let _ = Handle.emit(
+							"sky://search/progress",
+							json!({ "clientId": ClientID, "files": Batch }),
+						);
+					}
+				}))
+			},
+
+			_ => None,
+		};
+
+		// The parallel walk is pure blocking CPU/IO work; running it on
+		// the async executor would pin a tokio worker thread for the
+		// whole search AND make the task abort in `search:cancel`
+		// meaningless. `spawn_blocking` moves it to the blocking pool.
+
+		match tokio::task::spawn_blocking(move || {
+			for FolderPath in Folders {
+				if CancelFlag.as_ref().is_some_and(|F| {
+					F.load(std::sync::atomic::Ordering::Relaxed)
+				}) {
+					break;
+				}
+
+				{
+					{
+						let mut WalkBuilderInst = WalkBuilder::new(&FolderPath);
+
+						// Hidden files: off by default unless caller opts in.
+						WalkBuilderInst.hidden(!IncludeHidden);
+
+						// Symlinks: follow by default.
+						WalkBuilderInst.follow_links(FollowSymlinks);
+
+						let Matcher = WalkMatcher.clone();
+
+						let AllMatchesWalker = AllMatchesRef.clone();
+
+						let IncludePatterns = IncludePatterns.clone();
+
+						let ExcludePatterns = ExcludePatterns.clone();
+
+						let FolderPathClone = FolderPath.clone();
+
+						let CancelFlag = CancelFlag.clone();
+
+						WalkBuilderInst.build_parallel().run(move || {
+							let mut Searcher = SearcherBuilder::new()
+								.line_number(true)
+								.before_context(BeforeContext)
+								.after_context(AfterContext)
+								.build();
+
+							let Matcher = Matcher.clone();
+
+							let AllMatches = AllMatchesWalker.clone();
+
+							let IncludePatterns = IncludePatterns.clone();
+
+							let ExcludePatterns = ExcludePatterns.clone();
+
+							let FolderPath = FolderPathClone.clone();
+
+							let CancelFlag = CancelFlag.clone();
+
+							let Deadline = TimeoutMs.map(|Ms| {
+								std::time::Instant::now()
+									+ std::time::Duration::from_millis(Ms)
+							});
+
+							Box::new(move |EntryResult| {
+								// Cancelled via search:cancel - stop all walker
+								// threads.
+								if CancelFlag.as_ref().is_some_and(|F| {
+									F.load(std::sync::atomic::Ordering::Relaxed)
+								}) {
+									return ignore::WalkState::Quit;
+								}
+
+								// Timed out - stop the walk the same way.
+								if Deadline.is_some_and(|Limit| {
+									std::time::Instant::now() >= Limit
+								}) {
+									return ignore::WalkState::Quit;
+								}
+
+								match EntryResult {
+									Ok(Entry) => {
+										if Entry
+											.file_type()
+											.map_or(false, |ft| ft.is_file())
+										{
+											let EntryPath = Entry.path();
+
+											// Apply include/exclude glob
+											// patterns relative
+											// to the workspace folder so
+											// `**/*.ts` matches
+											// nested files without requiring
+											// absolute paths.
+											let RelPath = EntryPath
+												.strip_prefix(&FolderPath)
+												.unwrap_or(EntryPath)
+												.to_string_lossy();
+
+											// Exclude takes priority over
+											// include.
+
+											if !ExcludePatterns.is_empty()
+												&& ExcludePatterns.iter().any(
+													|P| P.is_match(&*RelPath),
+												) {
+												return ignore::WalkState::Continue;
+											}
+
+											if !(IncludePatterns.is_empty()
+												|| IncludePatterns.iter().any(
+													|P| P.is_match(&*RelPath),
+												)) {
+												return ignore::WalkState::Continue;
+											}
+
+											// Skip files over the configured
+											// size cap.
+											if let Some(Cap) = MaxFileSize {
+												if let Ok(Meta) =
+													Entry.metadata()
+												{
+													if Meta.len() > Cap {
+														return ignore::WalkState::Continue;
+													}
+												}
+											}
+
+											let Sink = PerFileSink {
+												after_cap:AfterContext,
+												after_remaining:0,
+												before:Vec::new(),
+												before_cap:BeforeContext,
+												matcher:Matcher.clone(),
+												own:Vec::new(),
+												path:EntryPath.to_path_buf(),
+												results:AllMatches.clone(),
+											};
+
+											match Searcher.search_path(
+												&Matcher, EntryPath, Sink,
+											) {
+												Err(Error) => {
+													dev_log!(
+														"search",
+														"warn: [SearchProvider] Error \
+														 searching path {}: {}",
+														EntryPath.display(),
+														Error
+													);
+												},
+
+												Ok(_) => {},
+											}
+										}
+									},
+
+									Err(_) => {},
+								}
+
+								ignore::WalkState::Continue
+							})
+						});
+					}
+				}
+			}
+		})
+		.await
+		{
+			Err(Error) => {
+				dev_log!(
+					"search",
+					"warn: [SearchProvider] search walk task failed: {}",
+					Error
+				);
+			},
+
+			Ok(_) => {},
+		}
+
+		ProgressDone.store(true, std::sync::atomic::Ordering::Relaxed);
+
+		if let Some(Task) = ProgressTask {
+			let _ = Task.await;
+		}
+
+		let mut FinalMatches = M!(Locked(AllMatches)).Files.clone();
+
+		// Deterministic order so paginated calls agree on which files are
+		// on which page: the parallel walk appends in completion order.
+		FinalMatches.sort_by(|Left, Right| Left.resource.cmp(&Right.resource));
+
+		let FinalMatches:Vec<FileMatch> =
+			FinalMatches.into_iter().skip(Offset).take(MaxResults).collect();
+
+		let TotalLineMatches:usize =
+			FinalMatches.iter().map(|F| F.matches.len()).sum();
+
+		dev_log!(
+			"search",
+			"[SearchProvider] returned {} files / {} line-matches for \
+			 pattern={:?}",
+			FinalMatches.len(),
+			TotalLineMatches,
+			Query.pattern
+		);
+
+		Ok(json!(FinalMatches))
+	}
+}
