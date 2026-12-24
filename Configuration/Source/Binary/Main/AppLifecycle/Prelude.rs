@@ -17,7 +17,7 @@
 use crate::dev_log;
 
 /// Runs the setup preamble and registers the localhost URL.
-pub fn Fn(localhost_url:&str, Route:&crate::Route::Struct) {
+pub fn Fn(localhost_url:&str, Route:&crate::Route::Record::Struct) {
 	dev_log!("lifecycle", "[Lifecycle] [Setup] Setup hook started.");
 
 	crate::otel_event!(
@@ -30,9 +30,9 @@ pub fn Fn(localhost_url:&str, Route:&crate::Route::Struct) {
 
 	#[cfg(feature = "DebugREPL")]
 	{
-		crate::Binary::DebugREPL::Watch("[lifecycle] setup");
+		crate::Binary::Host::DebugREPL::Watch::Fn("[lifecycle] setup");
 
-		crate::Binary::DebugREPL::Install();
+		crate::Binary::Host::DebugREPL::Install::Fn();
 	}
 
 	dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostUrl={}", localhost_url);
@@ -40,10 +40,10 @@ pub fn Fn(localhost_url:&str, Route:&crate::Route::Struct) {
 	dev_log!(
 		"lifecycle",
 		"[Lifecycle] [Setup] {}",
-		crate::Route::Describe(Route)
+		crate::Route::Describe::Fn(Route)
 	);
 
-	crate::IPC::WindServiceHandlers::Utilities::LocalhostURL::Set::Fn(
+	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::LocalhostURL::Set::Fn(
 		localhost_url.to_string(),
 	);
 }

@@ -19,7 +19,7 @@
 use std::sync::Arc;
 
 use crate::{
-	ApplicationState::State::ApplicationState::ApplicationState,
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	dev_log,
 };
 

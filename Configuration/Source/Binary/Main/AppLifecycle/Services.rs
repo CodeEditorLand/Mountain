@@ -6,7 +6,7 @@
 //!   Arc<MountainEnvironment>`: creates `MountainEnvironment` and
 //!   `ApplicationRunTime`, manages the runtime on the app handle, registers the
 //!   status reporter and advanced features, and registers Wind advanced sync
-//!   when `Route::Uses_Shims` is true.
+//!   when `Route::Branch::Predicate::Uses_Shims::Fn` is true.
 //! - Non-critical registration failures (status reporter, advanced features,
 //!   Wind sync) are logged only (mechanism: `match` on each register call).
 //!
@@ -24,14 +24,14 @@ use tauri::Manager;
 use Echo::Scheduler::Struct as Scheduler;
 
 use crate::{
-	ApplicationState::State::ApplicationState::ApplicationState,
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	Binary::Register::{
 		AdvancedFeaturesRegister::AdvancedFeaturesRegister,
 		StatusReporterRegister::StatusReporterRegister,
 		WindSyncRegister::WindSyncRegister,
 	},
 	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::ApplicationRunTime,
+	RunTime::ApplicationRunTime::Struct,
 	dev_log,
 };
 
@@ -43,7 +43,7 @@ pub fn Fn(
 
 	app_state:&Arc<ApplicationState>,
 
-	Route:&crate::Route::Struct,
+	Route:&crate::Route::Record::Struct,
 ) -> Arc<MountainEnvironment> {
 	// -------------------------------------------------------------------------
 	// [Backend] [Environment] Mountain environment
@@ -106,7 +106,7 @@ pub fn Fn(
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [IPC] Initialize Wind Advanced Sync
 	// -------------------------------------------------------------------------
-	if crate::Route::Uses_Shims(Route) {
+	if crate::Route::Branch::Predicate::Uses_Shims::Fn(Route) {
 		match WindSyncRegister(app_handle, Runtime.clone()) {
 			Err(e) => {
 				dev_log!(
@@ -124,7 +124,7 @@ pub fn Fn(
 			"lifecycle",
 			"[Route] Wind shims SKIPPED for {} (Workbench={})",
 			Route.Route,
-			crate::Route::Workbench::As_Str(Route.Workbench)
+			crate::Route::Dimension::Workbench::As_Str::Fn(Route.Workbench)
 		);
 	}
 

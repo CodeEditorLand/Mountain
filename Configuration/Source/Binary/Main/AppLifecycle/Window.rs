@@ -9,7 +9,7 @@
 //!   from the menu, and installs debug-build DevTools auto-open and DebugServer
 //!   hooks.
 //! - `MUST` propagate window-build failure: `WindowBuild` errors return `Err`.
-//! - `Inspect` (`Common::Probe::Diagnostics::Variable_Inspect`) gates
+//! - `Inspect` (`Common::Probe::Diagnostics::Disable::Variable_Inspect::Const`) gates
 //!   debug-build DevTools auto-open.
 //!
 //! ## Limits
@@ -20,11 +20,11 @@
 //! Because: the window must exist before the close intercept and reveal timers
 //! can attach to it.
 
-use crate::{Binary::Build::AppMenu::SetAppMenu, dev_log};
+use crate::{Binary::Build::Support::AppMenu::SetAppMenu, dev_log};
 #[cfg(debug_assertions)]
-use crate::Binary::Debug::WebKitServer;
+use crate::Binary::Host::Debug::WebKitServer;
 #[cfg(feature = "RouteWindow")]
-use crate::Binary::Build::WindowBuild::WindowBuild;
+use crate::Binary::Build::Builder::WindowBuild::WindowBuild::Fn as WindowBuild;
 
 /// Builds the main window for the route and installs its reveal and debug
 /// hooks.
@@ -35,7 +35,7 @@ pub fn Fn(
 
 	localhost_url:String,
 
-	Route:&crate::Route::Struct,
+	Route:&crate::Route::Record::Struct,
 ) -> Result<Option<tauri::WebviewWindow<tauri::Wry>>, Box<dyn std::error::Error>>
 {
 	// -------------------------------------------------------------------------
@@ -48,9 +48,10 @@ pub fn Fn(
 	// webview at its URL. `Workbench=RemoteWeb` does the same when no
 	// `LandRemoteURL` is set: the window then loads the local server instead
 	// of an empty URL. Every other route leaves `ServerURL` empty.
-	let Needs_Server = crate::Route::Server_Branch(Route)
-		|| (crate::Route::Workbench::As_Str(Route.Workbench) == "RemoteWeb"
-			&& crate::Route::Remote_URL().is_empty());
+	let Needs_Server = crate::Route::Branch::Predicate::Server_Branch::Fn(Route)
+		|| (crate::Route::Dimension::Workbench::As_Str::Fn(Route.Workbench)
+			== "RemoteWeb"
+			&& crate::Route::Url::Remote_URL::Fn().is_empty());
 
 	let ServerURL = if Needs_Server {
 		#[cfg(feature = "RouteServer")]
@@ -76,7 +77,7 @@ pub fn Fn(
 							format!("ServerManagement runtime: {Error}")
 						})?
 						.block_on(
-							crate::ProcessManagement::ServerManagement::Fn(
+							crate::ProcessManagement::ServerManagement::Lifecycle::Fn::Fn(
 								&AppForServer,
 							),
 						)
@@ -112,7 +113,7 @@ pub fn Fn(
 	};
 
 	let MainWindow:Option<tauri::WebviewWindow<tauri::Wry>> =
-		if crate::Route::Opens_Window(Route) {
+		if crate::Route::Branch::Predicate::Opens_Window::Fn(Route) {
 			#[cfg(feature = "RouteWindow")]
 			{
 				Some(WindowBuild(app, localhost_url.clone(), ServerURL, Route)?)
@@ -127,15 +128,15 @@ pub fn Fn(
 				);
 			}
 		} else {
-			let Path = crate::Route::Runtime_Path(Route);
+			let Path = crate::Route::Branch::Path::Runtime_Path::Fn(Route);
 
 			dev_log!(
 				"lifecycle",
 				"[Route] path={} (Shell={}, Workbench={}): main window \
 				 SKIPPED{}",
 				Path,
-				crate::Route::Shell::As_Str(Route.Shell),
-				crate::Route::Workbench::As_Str(Route.Workbench),
+				crate::Route::Dimension::Shell::As_Str::Fn(Route.Shell),
+				crate::Route::Dimension::Workbench::As_Str::Fn(Route.Workbench),
 				match Path {
 					"electron-service" =>
 						" (Electron host owns the renderer and ElectronIPC \
@@ -153,7 +154,7 @@ pub fn Fn(
 
 	#[cfg(feature = "DebugREPL")]
 	{
-		crate::Binary::DebugREPL::Watch("[lifecycle] window built");
+		crate::Binary::Host::DebugREPL::Watch::Fn("[lifecycle] window built");
 	}
 
 	dev_log!("lifecycle", "[UI] [Window] Main window ready.");
@@ -165,7 +166,7 @@ pub fn Fn(
 	// `WindowBuild`; this re-focuses it after 1 s, and reveals a hidden window
 	// after 3 s on every route.
 	if let Some(MainWindow) = MainWindow.as_ref() {
-		let Dev = !crate::Route::Dev_URL().is_empty();
+		let Dev = !crate::Route::Url::Dev_URL::Fn().is_empty();
 
 		let EmergencyWindow = MainWindow.clone();
 
@@ -204,7 +205,7 @@ pub fn Fn(
 	// Remove Undo/Redo from the native macOS Edit menu so Cmd+Z routes to
 	// VS Code's Monaco keybinding handler instead of WKWebView's native
 	// text-buffer undo. No-op on Windows/Linux.
-	SetAppMenu(app);
+	SetAppMenu::Fn(app);
 
 	// DevTools auto-open is opt-in via the PascalCase env var
 	// `Inspect=1` (or any non-empty value other than `0`). Naming
@@ -221,7 +222,7 @@ pub fn Fn(
 	// work when needed.
 	#[cfg(debug_assertions)]
 	{
-		if std::env::var(Common::Probe::Diagnostics::Variable_Inspect)
+		if std::env::var(Common::Probe::Diagnostics::Disable::Variable_Inspect::Const)
 			.map(|Value| !Value.is_empty() && Value != "0")
 			.unwrap_or(false)
 		{
@@ -244,19 +245,19 @@ pub fn Fn(
 
 	#[cfg(debug_assertions)]
 	{
-		if Common::Probe::DebugServer::Active() {
+		if Common::Probe::DebugServer::Query::Active::Fn() {
 			// The DebugServer surface (mode aliases, variable names, default
 			// ports) lives in `Common::Probe::DebugServer`.
 			dev_log!(
 				"lifecycle",
 				"[Debug] [Webkit] DebugServer mode={:?} Mountain-port={} \
 				 Cocoon-port={}",
-				Common::Probe::DebugServer::Mode(),
-				Common::Probe::DebugServer::MountainPort(),
-				Common::Probe::DebugServer::CocoonPort()
+				Common::Probe::DebugServer::Mode::Parse::Fn(),
+				Common::Probe::DebugServer::Query::MountainPort::Fn(),
+				Common::Probe::DebugServer::Query::CocoonPort::Fn()
 			);
 
-			WebKitServer::install(
+			WebKitServer::Fn(
 				MainWindow.as_ref().expect("debug server needs a window"),
 			);
 		}

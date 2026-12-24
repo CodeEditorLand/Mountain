@@ -13,7 +13,7 @@
 //!
 //! ## Limits
 //!
-//! - Runs in a detached task; `AppLifecycleSetup` returns before it finishes.
+//! - Runs in a detached task; `Setup::Fn` returns before it finishes.
 //!
 //! Because: configuration, extension scan and sidecar startup are long-running
 //! and must not block the Tauri setup hook.
@@ -22,12 +22,12 @@ use std::sync::Arc;
 
 use crate::{
 	Binary::{
-		Extension::{
+		Host::Extension::{
 			ExtensionPopulate::Fn as ExtensionPopulateFn,
-			ScanPathConfigure::ScanPathConfigure,
+			ScanPathConfigure::Fn as ScanPathConfigureFn,
 		},
 		Service::{
-			AirStart::Fn as AirStartFn,
+			AirStart::Start::Fn as AirStartFn,
 			CocoonStart::Fn as CocoonStartFn,
 			ConfigurationInitialize::Fn as ConfigurationInitializeFn,
 		},
@@ -37,7 +37,7 @@ use crate::{
 };
 #[cfg(feature = "RouteCocoon")]
 use crate::Binary::Service::VineStart::Fn as VineStartFn;
-use super::Gate;
+use super::super::Support::Gate;
 
 /// Spawns the async post-setup sequence and lifecycle phase fallbacks.
 pub fn Fn(
@@ -45,7 +45,7 @@ pub fn Fn(
 
 	PostSetupEnvironment:Arc<MountainEnvironment>,
 
-	PostSetupRoute:crate::Route::Struct,
+	PostSetupRoute:crate::Route::Record::Struct,
 
 	DirsReady:tauri::async_runtime::JoinHandle<()>,
 ) {
@@ -100,7 +100,7 @@ pub fn Fn(
 				#[cfg(feature = "Telemetry")]
 				let ExtScanStart = crate::IPC::DevLog::NowNano::Fn();
 
-				let _ = ScanPathConfigure(&AppStateForSetup);
+				let _ = ScanPathConfigureFn(&AppStateForSetup);
 
 				// [Extensions] [Scan]
 				let _ = ExtensionPopulateFn(
@@ -180,11 +180,11 @@ pub fn Fn(
 				// workbench loads without an extension host. Useful for
 				// bisecting whether typing-input regressions originate in
 				// Cocoon's gRPC handlers or upstream / Tauri / WKWebView.
-				if !crate::Route::Spawns_Cocoon(&PostSetupRoute) {
+				if !crate::Route::Branch::Predicate::Spawns_Cocoon::Fn(&PostSetupRoute) {
 					dev_log!(
 						"cocoon",
 						"[Route] ExtensionHost={}: Cocoon spawn SKIPPED",
-						crate::Route::ExtensionHost::As_Str(
+						crate::Route::Dimension::ExtensionHost::As_Str::Fn(
 							PostSetupRoute.ExtensionHost
 						)
 					);

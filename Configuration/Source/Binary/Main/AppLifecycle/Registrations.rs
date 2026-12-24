@@ -18,13 +18,13 @@
 use std::sync::Arc;
 
 use crate::{
-	ApplicationState::State::ApplicationState::ApplicationState,
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	Binary::{
 		Register::{
 			CommandRegister::CommandRegister,
 			IPCServerRegister::IPCServerRegister,
 		},
-		Tray::EnableTray as EnableTrayFn,
+		Host::Tray::EnableTray::Fn as EnableTrayFn,
 	},
 	dev_log,
 };
@@ -43,7 +43,7 @@ pub fn Fn(
 	// -------------------------------------------------------------------------
 	dev_log!("lifecycle", "[UI] [Tray] Initializing system tray...");
 
-	match EnableTrayFn::enable_tray(app) {
+	match EnableTrayFn(app) {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
@@ -69,7 +69,7 @@ pub fn Fn(
 	// `sky://` string is compiled. See `Command::Composition`.
 	#[Rail::when("Capability/CommandRelay")]
 	let Relay:crate::Command::Composition::Relay = Some(Arc::new(
-		crate::Command::Relay::SkyCommandRelay::New(app_handle.clone()),
+		crate::Command::Relay::SkyCommandRelay::Struct::New(app_handle.clone()),
 	));
 
 	#[Rail::unless("Capability/CommandRelay")]
