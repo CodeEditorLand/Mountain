@@ -1,0 +1,1196 @@
+//! # LibraryMountain::Environment::Runtime::TestProvider::Contract::ImplTesting: leaf
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	Testing,
+	Testing::Trait as _,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+
+use super::super::Helpers::TestRunKey::Fn as TestRunKey;
+use super::super::Helpers::ResultStateName::Fn as ResultStateName;
+use super::super::Helpers::RunStatusFromResults::Fn as RunStatusFromResults;
+use super::super::Helpers::TestIDOf::Fn as TestIDOf;
+use super::super::Helpers::TestItemOf::Fn as TestItemOf;
+use super::super::Helpers::ControllerKnown::Fn as ControllerKnown;
+use super::super::Helpers::NowMillis::Fn as NowMillis;
+use super::super::Helpers::ResolveProfileIdentifier::Fn as ResolveProfileIdentifier;
+use super::super::TestControllerState;
+use super::super::TestRun;
+use super::super::TestRunStatus;
+#[async_trait]
+impl Testing::Trait for MountainEnvironment {
+	/// Registers a test controller owned by `cocoon-main` and emits
+	/// `TestRegistered`.
+	///
+	/// # Errors
+	///
+	/// Returns `IPCError` when the event cannot be emitted.
+	async fn RegisterTestController(
+		&self,
+
+		ControllerID:String,
+
+		Label:String,
+	) -> Result<(), Error_Common::Enum> {
+		dev_log!(
+			"extensions",
+			"[TestProvider] Registering test controller '{}' with label '{}'",
+			ControllerID,
+			Label
+		);
+
+		let ControllerState = TestControllerState::Struct {
+			ControllerIdentifier:ControllerID.clone(),
+
+			IsActive:true,
+
+			Label:Label.clone(),
+
+			SideCarIdentifier:Some("cocoon-main".to_string()),
+
+			SupportedTestTypes:vec![
+				"unit".to_string(),
+				"integration".to_string(),
+			],
+		};
+
+		let mut StateGuard = self.ApplicationState.TestProviderState.write();
+
+		StateGuard.Controllers.insert(ControllerID.clone(), ControllerState);
+
+		drop(StateGuard);
+
+		// Mirror into the shared MainThread testing registry so profile and
+		// run-update operations keyed by the controller id see it.
+		let MainThreadControllers =
+			&self.ApplicationState.Feature.MainThread.Testing.Controllers;
+
+		if !MainThreadControllers.Contains(&ControllerID) {
+			MainThreadControllers.Insert(
+				ControllerID.clone(),
+				json!({
+					"capabilities": 0,
+					"controllerId": ControllerID,
+					"label": Label,
+				}),
+			);
+		}
+
+		self.ApplicationHandle
+			.emit(
+				SkyEvent::Enum::TestRegistered.AsStr(),
+				json!({ "ControllerIdentifier": ControllerID }),
+			)
+			.map_err(|Error| {
+				Error_Common::Enum::IPCError {
+					Description:format!(
+						"Failed to emit test registration event: {}",
+						Error
+					),
+				}
+			})?;
+
+		let _ = self.ApplicationHandle.emit(
+			SkyEvent::Enum::TestsControllerCreated.AsStr(),
+			json!({
+				"capabilities": 0,
+				"controllerId": ControllerID,
+				"label": Label,
+			}),
+		);
+
+		dev_log!(
+			"extensions",
+			"[TestProvider] Test controller '{}' registered successfully",
+			ControllerID
+		);
+
+		Ok(())
+	}
+
+	/// Starts a test run for the named controller.
+	///
+	/// Proxied controllers run through Cocoon; controllers without a sidecar
+	/// are marked `Skipped`.
+	///
+	/// # Errors
+	///
+	/// Returns `TestControllerNotFound` for an unknown controller, `IPCError`
+	/// when `TestRunStarted` cannot be emitted or the proxy call fails.
+	async fn RunTests(
+		&self,
+
+		ControllerIdentifier:String,
+
+		TestRunRequest:Value,
+	) -> Result<(), Error_Common::Enum> {
+		dev_log!(
+			"extensions",
+			"[TestProvider] Running tests for controller '{}': {:?}",
+			ControllerIdentifier,
+			TestRunRequest
+		);
+
+		let ControllerState = {
+			let Found = {
+				let StateGuard = self.ApplicationState.TestProviderState.read();
+
+				StateGuard.Controllers.get(&ControllerIdentifier).cloned()
+			};
+
+			match Found {
+				Some(State) => State,
+
+				None => {
+					let FeatureController = self
+						.ApplicationState
+						.Feature
+						.MainThread
+						.Testing
+						.Controllers
+						.Get(&ControllerIdentifier);
+
+					match FeatureController {
+						Some(Record) => {
+							TestControllerState::Struct {
+								ControllerIdentifier:ControllerIdentifier
+									.clone(),
+
+								IsActive:true,
+
+								Label:Record
+									.get("label")
+									.and_then(Value::as_str)
+									.map(str::to_string)
+									.unwrap_or_else(|| {
+										ControllerIdentifier.clone()
+									}),
+
+								SideCarIdentifier:Some(
+									"cocoon-main".to_string(),
+								),
+
+								SupportedTestTypes:vec![
+									"unit".to_string(),
+									"integration".to_string(),
+								],
+							}
+						},
+
+						None => {
+							return Err(
+								Error_Common::Enum::TestControllerNotFound {
+									ControllerIdentifier:ControllerIdentifier
+										.clone(),
+								},
+							);
+						},
+					}
+				},
+			}
+		};
+
+		// Use the numeric `test-run-<N>` key so `GetTestRuns` can recover the
+		// numeric `TestRun.ID` and `EndTestRun`/`GetTestResults` find the run.
+		let RunIdentifier = TestRunKey(
+			self.ApplicationState.Feature.MainThread.Testing.NextRunID.Next()
+				as u32,
+		);
+
+		let ProfileIdentifier = ResolveProfileIdentifier(
+			self,
+			&ControllerIdentifier,
+			&TestRunRequest,
+		);
+
+		let Include = TestRunRequest
+			.get("include")
+			.or_else(|| TestRunRequest.get("testIds"))
+			.cloned()
+			.unwrap_or_else(|| json!([ControllerIdentifier.clone()]));
+
+		let Exclude = TestRunRequest
+			.get("exclude")
+			.or_else(|| TestRunRequest.get("excludeExtIds"))
+			.cloned()
+			.unwrap_or_else(|| json!([]));
+
+		let Group = TestRunRequest.get("group").cloned().unwrap_or(Value::Null);
+
+		let PreserveFocus = TestRunRequest
+			.get("preserveFocus")
+			.cloned()
+			.unwrap_or_else(|| json!(true));
+
+		let Continuous = TestRunRequest
+			.get("continuous")
+			.and_then(Value::as_bool)
+			.unwrap_or(false);
+
+		let TestRunRecord = TestRun::Struct {
+			ControllerIdentifier:ControllerIdentifier.clone(),
+
+			Results:std::collections::HashMap::new(),
+
+			RunIdentifier:RunIdentifier.clone(),
+
+			StartedAt:std::time::Instant::now(),
+
+			Status:TestRunStatus::Enum::Queued,
+		};
+
+		{
+			let mut StateGuard =
+				self.ApplicationState.TestProviderState.write();
+
+			StateGuard.ActiveRuns.insert(RunIdentifier.clone(), TestRunRecord);
+		}
+
+		// Mirror the run in the shared MainThread testing registry so the
+		// ext host's `$applyTestRunUpdates` notifications (which key on the
+		// run id) land on the same record and can flow back to Sky.
+		self.ApplicationState.Feature.MainThread.Testing.Runs.Insert(
+			RunIdentifier.clone(),
+			json!({
+				"continuous": Continuous,
+				"controllerId": ControllerIdentifier,
+				"exclude": Exclude,
+				"group": Group,
+				"include": Include,
+				"phase": "RunStarted",
+				"preserveFocus": PreserveFocus,
+				"profileId": ProfileIdentifier,
+				"results": {},
+				"runId": RunIdentifier,
+				"startedAt": NowMillis(),
+				"status": "running",
+				"tasks": {},
+			}),
+		);
+
+		if let Err(Error) = self.ApplicationHandle.emit(
+			SkyEvent::Enum::TestsRunStarted.AsStr(),
+			json!({
+				"continuous": Continuous,
+				"controllerId": ControllerIdentifier,
+				"exclude": Exclude,
+				"id": RunIdentifier,
+				"include": Include,
+				"preserveFocus": PreserveFocus,
+				"profileId": ProfileIdentifier,
+				"runId": RunIdentifier,
+				"source": "providerRunTests",
+			}),
+		) {
+			self.ApplicationState
+				.TestProviderState
+				.write()
+				.ActiveRuns
+				.remove(&RunIdentifier);
+
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Testing
+				.Runs
+				.Remove(&RunIdentifier);
+
+			return Err(Error_Common::Enum::IPCError {
+				Description:format!(
+					"Failed to emit test run started event: {}",
+					Error
+				),
+			});
+		}
+
+		if let Err(Error) = self.ApplicationHandle.emit(
+			SkyEvent::Enum::TestRunStarted.AsStr(),
+
+			json!({ "ControllerIdentifier": ControllerIdentifier, "RunIdentifier": RunIdentifier }),
+		) {
+			self.ApplicationState
+				.TestProviderState
+				.write()
+				.ActiveRuns
+				.remove(&RunIdentifier);
+
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Testing
+				.Runs
+				.Remove(&RunIdentifier);
+
+			return Err(Error_Common::Enum::IPCError {
+				Description:format!(
+					"Failed to emit test run started event: {}",
+
+					Error
+				),
+			});
+		}
+
+		match &ControllerState.SideCarIdentifier {
+			Some(SideCarIdentifier) => {
+				Self::RunProxiedTests(
+					self,
+					SideCarIdentifier,
+					&ControllerIdentifier,
+					&ProfileIdentifier,
+					&RunIdentifier,
+					TestRunRequest,
+				)
+				.await?;
+			},
+
+			None => {
+				dev_log!(
+					"extensions",
+					"warn: [TestProvider] Native test controllers not yet \
+					 implemented for '{}'",
+					ControllerIdentifier
+				);
+
+				let _ = Self::UpdateRunStatus(
+					self,
+					&RunIdentifier,
+					TestRunStatus::Enum::Skipped,
+				)
+				.await;
+
+				let Reason = "native test controller has no runner: Mountain \
+				              has no in-process test runner and the controller \
+				              has no ext-host sidecar";
+
+				self.ApplicationState.Feature.MainThread.Testing.Runs.Update(
+					&RunIdentifier,
+					|Entry| {
+						if let Some(Object) = Entry.as_object_mut() {
+							Object
+								.insert("status".to_string(), json!("skipped"));
+
+							Object
+								.insert("unsupported".to_string(), json!(true));
+
+							Object.insert("reason".to_string(), json!(Reason));
+
+							Object.insert(
+								"finishedAt".to_string(),
+								json!(NowMillis()),
+							);
+						}
+					},
+				);
+
+				let _ = self.ApplicationHandle.emit(
+					SkyEvent::Enum::TestsRunEnded.AsStr(),
+					json!({
+						"controllerId": ControllerIdentifier,
+						"reason": Reason,
+						"results": {},
+						"runId": RunIdentifier,
+						"status": "skipped",
+						"unsupported": true,
+					}),
+				);
+
+				self.ApplicationState
+					.TestProviderState
+					.write()
+					.ActiveRuns
+					.remove(&RunIdentifier);
+
+				let _ = self.PublishTestRunResults(&RunIdentifier).await;
+
+				self.RetainFinishedRunsAndDispose().await;
+			},
+		}
+
+		Ok(())
+	}
+
+	/// Registers a test follow-up provider in the MainThread service registry.
+	async fn RegisterTestFollowupProvider(
+		&self,
+
+		ProviderHandle:u32,
+
+		SideCarIdentifier:String,
+	) -> Result<(), Error_Common::Enum> {
+		self.ApplicationState
+			.Feature
+			.MainThread
+			.Services
+			.TestFollowupProviders
+			.Insert(
+				ProviderHandle.to_string(),
+				json!({
+					"handle": ProviderHandle,
+					"sidecar": SideCarIdentifier,
+				}),
+			);
+
+		self.ApplicationHandle
+			.emit(
+				SkyEvent::Enum::TestPayload.AsStr(),
+				json!({
+					"handle": ProviderHandle,
+					"kind": "testFollowupProviderRegistered",
+					"sidecar": SideCarIdentifier,
+				}),
+			)
+			.map_err(|Error| {
+				Error_Common::Enum::IPCError {
+					Description:format!(
+						"Failed to emit test follow-up provider event: {}",
+						Error
+					),
+				}
+			})?;
+
+		Ok(())
+	}
+
+	/// Creates a numeric-handle test run for `ControllerID`.
+	async fn CreateTestRun(
+		&self,
+
+		ControllerID:String,
+
+		Request:Value,
+	) -> Result<u32, Error_Common::Enum> {
+		if !ControllerKnown(self, &ControllerID) {
+			return Err(Error_Common::Enum::TestControllerNotFound {
+				ControllerIdentifier:ControllerID,
+			});
+		}
+
+		let State = &self.ApplicationState.Feature.MainThread.Testing;
+
+		let RunID = State.NextRunID.Next() as u32;
+
+		let RunKey = TestRunKey(RunID);
+
+		let ProfileID = Request
+			.get("profileId")
+			.or_else(|| Request.get("profileID"))
+			.or_else(|| Request.get("profile"))
+			.and_then(|Each| {
+				Each.as_str().or_else(|| Each.get("id").and_then(Value::as_str))
+			})
+			.unwrap_or("")
+			.to_string();
+
+		let IsDebug =
+			Request.get("isDebug").and_then(Value::as_bool).unwrap_or(false);
+
+		let Exclude =
+			Request.get("exclude").cloned().unwrap_or_else(|| json!([]));
+
+		let Include = Request.get("include").cloned().unwrap_or(Value::Null);
+
+		let StartedAt = std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.map(|Duration| Duration.as_millis() as u64)
+			.unwrap_or(0);
+
+		State.Runs.Insert(
+			RunKey.clone(),
+			json!({
+				"controllerId": ControllerID,
+				"exclude": Exclude,
+				"include": Include,
+				"isDebug": IsDebug,
+				"phase": "RunStarted",
+				"profileId": ProfileID,
+				"results": {},
+				"runId": RunKey,
+				"startedAt": StartedAt,
+				"status": "queued",
+				"tasks": {},
+			}),
+		);
+
+		if let Err(Error) = self.ApplicationHandle.emit(
+			SkyEvent::Enum::TestsRunStarted.AsStr(),
+			json!({
+				"controllerId": ControllerID,
+				"isDebug": IsDebug,
+				"profileId": ProfileID,
+				"runId": RunKey,
+			}),
+		) {
+			State.Runs.Remove(&RunKey);
+
+			return Err(Error_Common::Enum::IPCError {
+				Description:format!(
+					"Failed to emit test run started event: {}",
+					Error
+				),
+			});
+		}
+
+		Ok(RunID)
+	}
+
+	/// Ends the numeric-handle test run identified by `RunID`.
+	async fn EndTestRun(&self, RunID:u32) -> Result<(), Error_Common::Enum> {
+		let RunKey = TestRunKey(RunID);
+
+		let State = &self.ApplicationState.Feature.MainThread.Testing;
+
+		let Some(Run) = State.Runs.Get(&RunKey) else {
+			return Err(Error_Common::Enum::TestRunNotFound {
+				RunIdentifier:RunKey,
+			});
+		};
+
+		let ControllerID = Run
+			.get("controllerId")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
+
+		let Results = Run.get("results").cloned().unwrap_or_else(|| json!({}));
+
+		let Status = RunStatusFromResults(&Results);
+
+		State.Runs.Update(&RunKey, |Entry| {
+			if let Some(Object) = Entry.as_object_mut() {
+				Object.insert(
+					"status".to_string(),
+					Value::String(Status.to_string()),
+				);
+
+				Object.insert(
+					"finishedAt".to_string(),
+					json!(
+						std::time::SystemTime::now()
+							.duration_since(std::time::UNIX_EPOCH)
+							.map(|Duration| Duration.as_millis() as u64)
+							.unwrap_or(0)
+					),
+				);
+			}
+		});
+
+		let EmitResult = self.ApplicationHandle.emit(
+			SkyEvent::Enum::TestsRunEnded.AsStr(),
+			json!({
+				"controllerId": ControllerID,
+				"results": Results,
+				"runId": RunKey,
+				"status": Status,
+			}),
+		);
+
+		let Emitted = EmitResult.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Failed to emit test run ended event: {}",
+					Error
+				),
+			}
+		});
+
+		self.ApplicationState
+			.TestProviderState
+			.write()
+			.ActiveRuns
+			.remove(&RunKey);
+
+		let _ = self.PublishTestRunResults(&RunKey).await;
+
+		self.RetainFinishedRunsAndDispose().await;
+
+		Emitted?;
+
+		Ok(())
+	}
+
+	/// Publishes per-test results for the numeric-handle run `RunID`.
+	async fn PublishTestResults(
+		&self,
+
+		RunID:u32,
+
+		Results:Vec<Value>,
+	) -> Result<(), Error_Common::Enum> {
+		let RunKey = TestRunKey(RunID);
+
+		let State = &self.ApplicationState.Feature.MainThread.Testing;
+
+		let Some(Run) = State.Runs.Get(&RunKey) else {
+			return Err(Error_Common::Enum::TestRunNotFound {
+				RunIdentifier:RunKey,
+			});
+		};
+
+		let ControllerID = Run
+			.get("controllerId")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
+
+		let mut Records:Vec<(String, Value)> = Vec::new();
+
+		let mut Updates:Vec<Value> = Vec::new();
+
+		for (Index, Result) in Results.iter().enumerate() {
+			let TestID = TestIDOf(Result, &format!("result-{}", Index));
+
+			let mut Record = Result.clone();
+
+			if let Some(Object) = Record.as_object_mut() {
+				Object.insert("testId".to_string(), json!(TestID));
+
+				Object.insert("taskId".to_string(), json!("run"));
+			}
+
+			Records.push((TestID, Record));
+		}
+
+		State.Runs.UpdateEntry(&RunKey, |Run| {
+			let ResultsMap =
+				Run.entry("results".to_string()).or_insert_with(|| json!({}));
+
+			if let Some(Object) = ResultsMap.as_object_mut() {
+				for (TestID, Record) in &Records {
+					Object.insert(TestID.clone(), Record.clone());
+				}
+			}
+		});
+
+		for (TestID, Record) in &Records {
+			let StateValue =
+				Record.get("state").and_then(Value::as_u64).unwrap_or(0);
+
+			let Label = Record
+				.get("name")
+				.or_else(|| Record.get("fullName"))
+				.or_else(|| Record.get("label"))
+				.and_then(Value::as_str)
+				.unwrap_or(TestID.as_str())
+				.to_string();
+
+			Updates.push(json!({
+				"tests": [{
+					"extId": TestID,
+					"label": Label,
+					"range": null,
+					"tags": [],
+				}],
+				"type": "tests",
+			}));
+
+			Updates.push(json!({
+				"duration": Record.get("duration").cloned().unwrap_or(Value::Null),
+				"state": StateValue,
+				"taskId": "run",
+				"testId": TestID,
+				"type": "state",
+			}));
+
+			self.ApplicationHandle
+				.emit(
+					SkyEvent::Enum::TestsResult.AsStr(),
+					json!({
+						"controllerId": ControllerID,
+						"duration": Record.get("duration").cloned().unwrap_or(Value::Null),
+						"message": Record.get("message").cloned().unwrap_or(Value::Null),
+						"runId": RunKey,
+						"state": StateValue,
+						"stateName": ResultStateName(StateValue),
+						"taskId": "run",
+						"testId": TestID,
+					}),
+				)
+				.map_err(|Error| {
+					Error_Common::Enum::IPCError {
+						Description:format!(
+							"Failed to emit test result event: {}",
+							Error
+						),
+					}
+				})?;
+		}
+
+		if !Updates.is_empty() {
+			let _ = self.ApplicationHandle.emit(
+				"sky://tests/run-updated",
+				json!({
+					"controllerId": ControllerID,
+					"runId": RunKey,
+					"updates": Updates,
+				}),
+			);
+		}
+
+		Ok(())
+	}
+
+	/// Replaces/merges the test items reported by `ControllerID`.
+	async fn UpdateTestItems(
+		&self,
+
+		ControllerID:String,
+
+		Items:Vec<Value>,
+	) -> Result<(), Error_Common::Enum> {
+		if !ControllerKnown(self, &ControllerID) {
+			return Err(Error_Common::Enum::TestControllerNotFound {
+				ControllerIdentifier:ControllerID,
+			});
+		}
+
+		let State = &self.ApplicationState.Feature.MainThread.Testing;
+
+		let mut Count = 0usize;
+
+		for (Index, Item) in Items.iter().enumerate() {
+			let TestID = TestIDOf(Item, &format!("item-{}", Index));
+
+			let mut Stored = Item.clone();
+
+			if let Some(Object) = Stored.as_object_mut() {
+				Object.insert("controllerId".to_string(), json!(ControllerID));
+			}
+
+			State.Items.Insert(TestID, Stored);
+
+			Count += 1;
+		}
+
+		self.ApplicationHandle
+			.emit(
+				SkyEvent::Enum::TestPayload.AsStr(),
+				json!({
+					"controllerId": ControllerID,
+					"count": Count,
+					"kind": "testItemsUpdated",
+				}),
+			)
+			.map_err(|Error| {
+				Error_Common::Enum::IPCError {
+					Description:format!(
+						"Failed to emit test items update event: {}",
+						Error
+					),
+				}
+			})?;
+
+		Ok(())
+	}
+
+	/// Returns the stored test runs and per-test results.
+	async fn GetTestResults(&self) -> Result<Value, Error_Common::Enum> {
+		let State = &self.ApplicationState.Feature.MainThread.Testing;
+
+		let RunIDs = State.Runs.Keys();
+
+		let mut Runs = serde_json::Map::new();
+
+		let mut Results:Vec<Value> = Vec::new();
+
+		for RunID in RunIDs {
+			let Some(Run) = State.Runs.Get(&RunID) else {
+				continue;
+			};
+
+			let ControllerID = Run
+				.get("controllerId")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string();
+
+			if let Some(ResultsMap) =
+				Run.get("results").and_then(Value::as_object)
+			{
+				for (TestID, Result) in ResultsMap {
+					let mut Entry = Result.clone();
+
+					if let Some(Object) = Entry.as_object_mut() {
+						Object.insert(
+							"controllerId".to_string(),
+							json!(ControllerID),
+						);
+
+						Object.insert("runId".to_string(), json!(RunID));
+
+						Object
+							.entry("testId".to_string())
+							.or_insert_with(|| json!(TestID));
+					}
+
+					Results.push(Entry);
+				}
+			}
+
+			Runs.insert(RunID, Run);
+		}
+
+		let ProviderRuns:Vec<Value> = {
+			let StateGuard = self.ApplicationState.TestProviderState.read();
+
+			StateGuard
+				.ActiveRuns
+				.iter()
+				.map(|(RunID, Run)| {
+					let Results:Vec<Value> = Run
+						.Results
+						.values()
+						.filter_map(|Each| serde_json::to_value(Each).ok())
+						.collect();
+
+					json!({
+						"controllerId": Run.ControllerIdentifier,
+						"results": Results,
+						"runId": RunID,
+						"status": Run.Status,
+					})
+				})
+				.collect()
+		};
+
+		Ok(json!({
+			"providerRuns": ProviderRuns,
+			"results": Results,
+			"runs": Value::Object(Runs),
+		}))
+	}
+
+	/// Returns every test item reported by `ControllerID`.
+	async fn GetTestItems(
+		&self,
+
+		ControllerID:String,
+	) -> Result<Vec<Testing::DTO::TestItem>, Error_Common::Enum> {
+		let State = &self.ApplicationState.Feature.MainThread.Testing;
+
+		let mut Items:Vec<Testing::DTO::TestItem> = Vec::new();
+
+		for Key in State.Items.Keys() {
+			let Some(Stored) = State.Items.Get(&Key) else {
+				continue;
+			};
+
+			let Belongs = Stored
+				.get("controllerId")
+				.and_then(Value::as_str)
+				.map(|Owner| Owner == ControllerID.as_str())
+				.unwrap_or(false);
+
+			if Belongs {
+				Items.push(TestItemOf(&Stored));
+			}
+		}
+
+		if Items.is_empty() && !ControllerKnown(self, &ControllerID) {
+			return Err(Error_Common::Enum::TestControllerNotFound {
+				ControllerIdentifier:ControllerID,
+			});
+		}
+
+		Ok(Items)
+	}
+
+	/// Reverse-calls Cocoon `test.refreshTests` for `ControllerID` and emits a
+	/// refresh payload for Sky.
+	async fn RefreshTestController(
+		&self,
+
+		ControllerID:String,
+	) -> Result<(), Error_Common::Enum> {
+		if !ControllerKnown(self, &ControllerID) {
+			return Err(Error_Common::Enum::TestControllerNotFound {
+				ControllerIdentifier:ControllerID,
+			});
+		}
+
+		// Resolve the owning sidecar from the provider registry; a controller
+		// known only through the MainThread registry is ext-host backed.
+		let SideCar = {
+			let StateGuard = self.ApplicationState.TestProviderState.read();
+
+			match StateGuard.Controllers.get(&ControllerID) {
+				Some(Controller) => Controller.SideCarIdentifier.clone(),
+
+				None => Some("cocoon-main".to_string()),
+			}
+		};
+
+		// Record the refresh request in the shared MainThread testing
+		// registry so `GetTestResults`/Sky can observe the reverse state.
+		let MainThreadControllers =
+			&self.ApplicationState.Feature.MainThread.Testing.Controllers;
+
+		if MainThreadControllers.Contains(&ControllerID) {
+			MainThreadControllers.UpdateEntry(&ControllerID, |Controller| {
+				Controller
+					.insert("refreshStatus".to_string(), json!("refreshing"));
+
+				Controller.insert(
+					"refreshRequestedAt".to_string(),
+					json!(NowMillis()),
+				);
+			});
+		}
+
+		// A controller without a sidecar is native and has no runner/refresh
+		// handler: record and announce the explicit unsupported state instead
+		// of pretending a refresh ran.
+		if SideCar.is_none() {
+			if MainThreadControllers.Contains(&ControllerID) {
+				MainThreadControllers.UpdateEntry(
+					&ControllerID,
+					|Controller| {
+						Controller.insert(
+							"refreshStatus".to_string(),
+							json!("unsupported"),
+						);
+
+						Controller.insert(
+							"refreshFinishedAt".to_string(),
+							json!(NowMillis()),
+						);
+					},
+				);
+			}
+
+			self.ApplicationHandle
+				.emit(
+					SkyEvent::Enum::TestPayload.AsStr(),
+					json!({
+						"controllerId": ControllerID,
+						"kind": "refreshTestController",
+						"reason": "native test controller has no runner to refresh",
+						"status": "unsupported",
+					}),
+				)
+				.map_err(|Error| {
+					Error_Common::Enum::IPCError {
+						Description:format!(
+							"Failed to emit test controller refresh event: {}",
+							Error
+						),
+					}
+				})?;
+
+			return Ok(());
+		}
+
+		let SideCar = SideCar.unwrap_or_default();
+
+		let Refreshed = crate::Vine::Client::Dispatch::SendRequest::Fn(
+			&SideCar,
+			"test.refreshTests".to_string(),
+			json!({ "controllerId": ControllerID }),
+			30_000,
+		)
+		.await;
+
+		if let Err(Error) = Refreshed {
+			if MainThreadControllers.Contains(&ControllerID) {
+				MainThreadControllers.UpdateEntry(
+					&ControllerID,
+					|Controller| {
+						Controller.insert(
+							"refreshStatus".to_string(),
+							json!("failed"),
+						);
+
+						Controller.insert(
+							"lastRefreshError".to_string(),
+							json!(format!("{:?}", Error)),
+						);
+
+						Controller.insert(
+							"refreshFinishedAt".to_string(),
+							json!(NowMillis()),
+						);
+					},
+				);
+			}
+
+			let Description = format!(
+				"Failed to refresh test controller '{}': {}",
+				ControllerID, Error
+			);
+
+			let _ = self.ApplicationHandle.emit(
+				SkyEvent::Enum::TestPayload.AsStr(),
+				json!({
+					"controllerId": ControllerID,
+					"error": Description,
+					"kind": "refreshTestController",
+					"status": "failed",
+				}),
+			);
+
+			return Err(Error_Common::Enum::IPCError { Description });
+		}
+
+		if MainThreadControllers.Contains(&ControllerID) {
+			MainThreadControllers.UpdateEntry(&ControllerID, |Controller| {
+				Controller
+					.insert("refreshStatus".to_string(), json!("completed"));
+
+				Controller
+					.insert("lastRefreshedAt".to_string(), json!(NowMillis()));
+
+				Controller.insert(
+					"refreshFinishedAt".to_string(),
+					json!(NowMillis()),
+				);
+
+				let Count = Controller
+					.get("refreshCount")
+					.and_then(Value::as_u64)
+					.unwrap_or(0)
+					+ 1;
+
+				Controller.insert("refreshCount".to_string(), json!(Count));
+			});
+		}
+
+		self.ApplicationHandle
+			.emit(
+				SkyEvent::Enum::TestPayload.AsStr(),
+				json!({
+					"controllerId": ControllerID,
+					"kind": "refreshTestController",
+					"status": "completed",
+				}),
+			)
+			.map_err(|Error| {
+				Error_Common::Enum::IPCError {
+					Description:format!(
+						"Failed to emit test controller refresh event: {}",
+						Error
+					),
+				}
+			})?;
+
+		Ok(())
+	}
+
+	/// Returns the numeric-handle runs stored in the MainThread testing state.
+	async fn GetTestRuns(
+		&self,
+	) -> Result<Vec<Testing::DTO::TestRun>, Error_Common::Enum> {
+		let State = &self.ApplicationState.Feature.MainThread.Testing;
+
+		let mut Runs:Vec<Testing::DTO::TestRun> = Vec::new();
+
+		for Key in State.Runs.Keys() {
+			let Some(Run) = State.Runs.Get(&Key) else {
+				continue;
+			};
+
+			let RunID = Key
+				.strip_prefix("test-run-")
+				.and_then(|Text| Text.parse::<u32>().ok())
+				.unwrap_or(0);
+
+			let ControllerID = Run
+				.get("controllerId")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string();
+
+			let Name = Run
+				.get("name")
+				.or_else(|| Run.get("label"))
+				.and_then(Value::as_str)
+				.map(str::to_string);
+
+			let IsDebug =
+				Run.get("isDebug").and_then(Value::as_bool).unwrap_or(false);
+
+			let Status =
+				Run.get("status").and_then(Value::as_str).unwrap_or("");
+
+			let Completed = Run.get("finishedAt").is_some()
+				|| matches!(
+					Status,
+					"passed" | "failed" | "skipped" | "errored"
+				);
+
+			Runs.push(Testing::DTO::TestRun {
+				Completed,
+				ControllerID,
+				ID:RunID,
+				IsDebug,
+				Name,
+			});
+		}
+
+		Runs.sort_by_key(|Run| Run.ID);
+
+		Ok(Runs)
+	}
+
+	/// Subscribes to test-item changes.
+	async fn OnDidChangeTestItems(
+		&self,
+
+		ListenerHandle:u32,
+	) -> Result<(), Error_Common::Enum> {
+		SubscriptionProvider::Subscribe::Fn(
+			"tests.onDidChangeTestItems",
+			ListenerHandle,
+		);
+
+		Ok(())
+	}
+
+	/// Subscribes to test-run creation.
+	async fn OnDidCreateTestRun(
+		&self,
+
+		ListenerHandle:u32,
+	) -> Result<(), Error_Common::Enum> {
+		SubscriptionProvider::Subscribe::Fn(
+			"tests.onDidCreateTestRun",
+			ListenerHandle,
+		);
+
+		Ok(())
+	}
+
+	/// Subscribes to test-run completion.
+	async fn OnDidEndTestRun(
+		&self,
+
+		ListenerHandle:u32,
+	) -> Result<(), Error_Common::Enum> {
+		SubscriptionProvider::Subscribe::Fn(
+			"tests.onDidEndTestRun",
+			ListenerHandle,
+		);
+
+		Ok(())
+	}
+
+	/// Subscribes to test-result changes.
+	async fn OnDidChangeTestResults(
+		&self,
+
+		ListenerHandle:u32,
+	) -> Result<(), Error_Common::Enum> {
+		SubscriptionProvider::Subscribe::Fn(
+			"tests.onDidChangeTestResults",
+			ListenerHandle,
+		);
+
+		Ok(())
+	}
+}
