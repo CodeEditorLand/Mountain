@@ -1,0 +1,310 @@
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::RunProxiedTests: leaf
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	Testing,
+	Testing::Trait as _,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use super::super::super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+
+use super::super::super::super::Helpers::RunStatusFromResults::Fn as RunStatusFromResults;
+use super::super::super::super::Helpers::NowMillis::Fn as NowMillis;
+use super::super::super::super::Helpers::TestRunStatusNumber::Fn as TestRunStatusNumber;
+use super::super::super::super::TestResult;
+use super::super::super::super::TestRunStatus;
+impl MountainEnvironment {
+/// Runs a registered test run through the sidecar and stores its results.
+	///
+	/// # Errors
+	///
+	/// Returns `IPCError` when the Cocoon reverse-RPC fails; result-parse and
+	/// status-update failures are logged and swallowed.
+	pub(in crate::Environment::Runtime::TestProvider) async fn RunProxiedTests(
+		&self,
+
+		SideCarIdentifier:&str,
+
+		ControllerIdentifier:&str,
+
+		ProfileIdentifier:&str,
+
+		RunIdentifier:&str,
+
+		TestRunRequest:Value,
+	) -> Result<(), Error_Common::Enum> {
+		dev_log!(
+			"extensions",
+			"[TestProvider] Running proxied tests for run '{}' on sidecar '{}'",
+			RunIdentifier,
+			SideCarIdentifier
+		);
+
+		let _ = Self::UpdateRunStatus(
+			self,
+			RunIdentifier,
+			TestRunStatus::Enum::Running,
+		)
+		.await;
+
+		let run_time:Arc<ApplicationRunTime> = self
+			.ApplicationHandle
+			.state::<Arc<ApplicationRunTime>>()
+			.inner()
+			.clone();
+
+		let Include = TestRunRequest
+			.get("include")
+			.or_else(|| TestRunRequest.get("testIds"))
+			.cloned()
+			.unwrap_or_else(|| json!([ControllerIdentifier]));
+
+		let Exclude = TestRunRequest
+			.get("exclude")
+			.or_else(|| TestRunRequest.get("excludeExtIds"))
+			.cloned()
+			.unwrap_or_else(|| json!([]));
+
+		// The vanilla reverse bridge (`RunControllerTestsOf`) reads
+		// `include`/`exclude` from `TestRunRequest`, so normalize the provider
+		// request into that shape while keeping the run id stable.
+		let HostRequest = json!({
+			"controllerId": ControllerIdentifier,
+			"exclude": Exclude,
+			"include": Include,
+			"profileId": ProfileIdentifier,
+		});
+
+		let RPCParams = json!({
+			"ControllerIdentifier": ControllerIdentifier,
+			"ProfileIdentifier": ProfileIdentifier,
+			"RunIdentifier": RunIdentifier,
+			"TestRunRequest": HostRequest,
+		});
+
+		let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> =
+			run_time.Environment.Require();
+
+		let Response = IPCProvider
+			.SendRequestToSideCar(
+				SideCarIdentifier.to_string(),
+				format!(
+					"{}$runControllerTests",
+					Target::Enum::ExtHostTesting.GetTargetPrefix()
+				),
+				RPCParams,
+				300000,
+			)
+			.await
+			.map_err(|Error| format!("{:?}", Error));
+
+		// `$applyTestRunUpdates` is a fire-and-forget notification from the
+		// ext host; give it a short window to land in the shared MainThread
+		// testing run before deriving the final status.
+		for _ in 0..10 {
+			let HasResults = self
+				.ApplicationState
+				.Feature
+				.MainThread
+				.Testing
+				.Runs
+				.Get(RunIdentifier)
+				.map(|Run| {
+					Run.get("results")
+						.and_then(Value::as_object)
+						.map(|Map| !Map.is_empty())
+						.unwrap_or(false)
+				})
+				.unwrap_or(false);
+
+			if HasResults {
+				break;
+			}
+
+			tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+		}
+
+		let mut ParseFailed = false;
+
+		match &Response {
+			Ok(ResponseValue) => {
+				match serde_json::from_value::<Vec<TestResult::Struct>>(
+					ResponseValue.clone(),
+				) {
+					Ok(Results) => {
+						let _ = Self::StoreTestResults(
+							self,
+							RunIdentifier,
+							Results.clone(),
+						)
+						.await;
+
+						Self::StoreMainThreadResults(
+							self,
+							RunIdentifier,
+							&Results,
+						);
+
+						if !Results.is_empty() {
+							let mut Updates:Vec<Value> = Vec::new();
+
+							for Result in &Results {
+								let StateValue =
+									TestRunStatusNumber(&Result.Status);
+
+								let Label = if Result.FullName.is_empty() {
+									Result.TestIdentifier.clone()
+								} else {
+									Result.FullName.clone()
+								};
+
+								Updates.push(json!({
+									"tests": [{
+										"extId": Result.TestIdentifier,
+										"label": Label,
+										"range": null,
+										"tags": [],
+									}],
+									"type": "tests",
+								}));
+
+								Updates.push(json!({
+									"duration": Result.DurationMs,
+									"state": StateValue,
+									"taskId": "run",
+									"testId": Result.TestIdentifier,
+									"type": "state",
+								}));
+							}
+
+							let _ = self.ApplicationHandle.emit(
+								"sky://tests/run-updated",
+								json!({
+									"controllerId": ControllerIdentifier,
+									"runId": RunIdentifier,
+									"updates": Updates,
+								}),
+							);
+						}
+					},
+
+					Err(_) => {
+						ParseFailed = true;
+
+						dev_log!(
+							"extensions",
+							"error: [TestProvider] Failed to parse test \
+							 results for run '{}'",
+							RunIdentifier
+						);
+					},
+				}
+			},
+
+			Err(Error) => {
+				dev_log!(
+					"extensions",
+					"error: [TestProvider] Failed to run tests: {}",
+					Error
+				);
+			},
+		}
+
+		// Read the real per-test outcomes from the shared MainThread testing
+		// registry, which the ext host's `$applyTestRunUpdates` notifications
+		// populated while the run was in flight.
+		let (Controller, Results) = {
+			let State = &self.ApplicationState.Feature.MainThread.Testing;
+
+			let Run = State.Runs.Get(RunIdentifier);
+
+			let Controller = Run
+				.as_ref()
+				.and_then(|Each| Each.get("controllerId"))
+				.and_then(Value::as_str)
+				.unwrap_or(ControllerIdentifier)
+				.to_string();
+
+			let Results = Run
+				.as_ref()
+				.and_then(|Each| Each.get("results"))
+				.cloned()
+				.unwrap_or_else(|| json!({}));
+
+			(Controller, Results)
+		};
+
+		let StatusName = if Response.is_err() || ParseFailed {
+			"errored"
+		} else {
+			RunStatusFromResults(&Results)
+		};
+
+		let FinalStatus = match StatusName {
+			"errored" => TestRunStatus::Enum::Errored,
+
+			"failed" => TestRunStatus::Enum::Failed,
+
+			"skipped" => TestRunStatus::Enum::Skipped,
+
+			_ => TestRunStatus::Enum::Passed,
+		};
+
+		let _ = Self::UpdateRunStatus(self, RunIdentifier, FinalStatus).await;
+
+		self.ApplicationState.Feature.MainThread.Testing.Runs.Update(
+			RunIdentifier,
+			|Entry| {
+				if let Some(Object) = Entry.as_object_mut() {
+					Object.insert(
+						"status".to_string(),
+						Value::String(StatusName.to_string()),
+					);
+
+					Object.insert("finishedAt".to_string(), json!(NowMillis()));
+				}
+			},
+		);
+
+		let _ = self.ApplicationHandle.emit(
+			SkyEvent::Enum::TestsRunEnded.AsStr(),
+			json!({
+				"controllerId": Controller,
+				"results": Results,
+				"runId": RunIdentifier,
+				"status": StatusName,
+			}),
+		);
+
+		// The run is terminal now; keep `ActiveRuns` limited to in-flight runs
+		// and prune the oldest finished records in the shared run registry.
+		self.ApplicationState
+			.TestProviderState
+			.write()
+			.ActiveRuns
+			.remove(RunIdentifier);
+
+		let _ = self.PublishTestRunResults(RunIdentifier).await;
+
+		self.RetainFinishedRunsAndDispose().await;
+
+		dev_log!(
+			"extensions",
+			"[TestProvider] Test run '{}' completed with status {:?}",
+			RunIdentifier,
+			FinalStatus
+		);
+
+		if let Err(Error) = Response {
+			return Err(Error_Common::Enum::IPCError { Description:Error });
+		}
+
+		Ok(())
+	}
+}
