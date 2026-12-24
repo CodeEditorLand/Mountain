@@ -3,31 +3,22 @@
 // constants fact.
 
 /// `MANAGED_SETTINGS_MACOS_FILE_PATH` from `platform/policy/common/copilotManagedSettings.ts` (vs/platform/policy/common/copilotManagedSettings.ts:919).
-pub const ManagedSettingsMacOS:&str = "/Library/Application Support/GitHubCopilot/managed-settings.json";
-
+pub const ManagedSettingsMacOS: &str = "/Library/Application Support/GitHubCopilot/managed-settings.json";
 /// `MANAGED_SETTINGS_LINUX_FILE_PATH` from `platform/policy/common/copilotManagedSettings.ts` (vs/platform/policy/common/copilotManagedSettings.ts:922).
-pub const ManagedSettingsLinux:&str = "/etc/github-copilot/managed-settings.json";
-
+pub const ManagedSettingsLinux: &str = "/etc/github-copilot/managed-settings.json";
 /// `MANAGED_SETTINGS_WINDOWS_DIR` from `platform/policy/common/copilotManagedSettings.ts` (vs/platform/policy/common/copilotManagedSettings.ts:925).
-pub const ManagedSettingsWindowsVendor:&str = "GitHubCopilot";
-
+pub const ManagedSettingsWindowsVendor: &str = "GitHubCopilot";
 /// `FOLDER_CONFIG_FOLDER_NAME` from `workbench/services/configuration/common/configuration.ts` (vs/workbench/services/configuration/common/configuration.ts:18).
-pub const FolderConfigFolderName:&str = ".vscode";
-
+pub const FolderConfigFolderName: &str = ".vscode";
 /// `FOLDER_SETTINGS_NAME` from `workbench/services/configuration/common/configuration.ts` (vs/workbench/services/configuration/common/configuration.ts:19).
-pub const FolderSettingsName:&str = "settings";
-
+pub const FolderSettingsName: &str = "settings";
 /// `FOLDER_SETTINGS_PATH` from `workbench/services/configuration/common/configuration.ts` (vs/workbench/services/configuration/common/configuration.ts:20).
-pub const FolderSettingsPath:&str = ".vscode/settings.json";
-
+pub const FolderSettingsPath: &str = ".vscode/settings.json";
 /// `EXTENSIONS_CONFIG` from `workbench/services/extensionRecommendations/common/workspaceExtensionsConfig.ts` (vs/workbench/services/extensionRecommendations/common/workspaceExtensionsConfig.ts:23).
-pub const ExtensionsConfig:&str = ".vscode/extensions.json";
-
+pub const ExtensionsConfig: &str = ".vscode/extensions.json";
 /// `DISABLED_EXTENSIONS_STORAGE_PATH` from `platform/extensionManagement/common/extensionManagement.ts` (vs/platform/extensionManagement/common/extensionManagement.ts:667).
-pub const DisabledExtensionsStoragePath:&str = "extensionsIdentifiers/disabled";
-
+pub const DisabledExtensionsStoragePath: &str = "extensionsIdentifiers/disabled";
 /// `ENABLED_EXTENSIONS_STORAGE_PATH` from `platform/extensionManagement/common/extensionManagement.ts` (vs/platform/extensionManagement/common/extensionManagement.ts:668).
-pub const EnabledExtensionsStoragePath:&str = "extensionsIdentifiers/enabled";
-
+pub const EnabledExtensionsStoragePath: &str = "extensionsIdentifiers/enabled";
 /// Basename of `MANAGED_SETTINGS_MACOS_FILE_PATH` (vs/platform/policy/common/copilotManagedSettings.ts:919).
-pub const ManagedSettingsFileName:&str = "managed-settings.json";
+pub const ManagedSettingsFileName: &str = "managed-settings.json";

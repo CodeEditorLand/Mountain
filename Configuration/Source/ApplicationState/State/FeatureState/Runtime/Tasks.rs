@@ -62,7 +62,11 @@ pub struct Struct {
 	pub TaskDefinitions:Arc<BBTreeMap<u64, Value>>,
 
 	/// Registered extHost task providers: handle → `{ handle, type }`.
-	pub TaskProviders:Arc<BBTreeMap<u32, Value>>,
+	///
+	/// The key is widened to `u64` because a shared `bbtree::BBTreeMap`
+	/// needs inline keys, which `Auto` gives to 64- and 128-bit integers
+	/// but not to `u32`.
+	pub TaskProviders:Arc<BBTreeMap<u64, Value>>,
 
 	/// Canonical task signature → run-ID minted by `$createTaskId`.
 	pub TaskSignatures:Arc<BBTreeMap<String, u64>>,

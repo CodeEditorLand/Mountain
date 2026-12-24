@@ -4,7 +4,7 @@ impl Struct {
 	/// Returns every registered task provider as `{ handle, type }`.
 	pub fn Providers(&self) -> Vec<Value> {
 		self.TaskProviders
-			.range_cloned::<u32, _>(..)
+			.range_cloned::<u64, _>(..)
 			.map(|(_, Provider)| Provider)
 			.collect()
 	}

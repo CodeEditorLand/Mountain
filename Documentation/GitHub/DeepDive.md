@@ -1,980 +1,750 @@
-<table>
-	<tr>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				Mountain
-			</h3>
-		</td>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				⛰️
-			</h3>
-		</td>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				+
-			</h3>
-		</td>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				<a href="https://Editor.Land" target="_blank">
-					<picture>
-						<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg" />
-						<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg" />
-						<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg" />
-					</picture>
-				</a>
-			</h3>
-		</td>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				<a href="https://Editor.Land" target="_blank">
-					Land
-				</a>
-			</h3>
-		</td>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				🏞️
-			</h3>
-		</td>
-	</tr>
-</table>
+# Mountain ⛰️ Deep Dive and Architecture
+
+`Mountain` provides the native foundation for the Land services: it implements
+the abstract service traits from `Common`, hosts the `Vine` gRPC server, manages
+application state, dispatches `Tauri` commands and orchestrates the `Cocoon` and
+`Air` sidecars. This document details the concrete modules behind the
+[Architecture](Architecture.md) overview.
 
 ---
 
-# **Mountain**&#x2001;⛰️&#x2001;Deep Dive & Architecture
+## Table of Contents 📑
 
-**Mountain** provides the technical foundation for implementing VSCode services
-as native Rust services within the Land project. **Mountain** serves as the
-concrete implementation layer that brings VSCode service compatibility through
-native Rust implementations, Tauri integration, and gRPC communication.
-
----
-
-## Core Architecture Principles
-
-| Principle                         | Description                                                                                                                                                    | Key Components Involved                          |
-| :-------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------- |
-| **Native Service Implementation** | Provide concrete implementations of all abstract service `trait`s defined in the `Common` crate, delivering native-speed performance for core operations.      | `Environment/*` providers                        |
-| **Effect System Execution**       | Execute declarative `ActionEffect`s through a sophisticated `ApplicationRunTime` that bridges abstract effect descriptions with concrete native capabilities.  | `RunTime/*`, `Track/EffectCreation.rs`, `Common` |
-| **Centralized State Management**  | Maintain a single, thread-safe `ApplicationState` struct managed by Tauri to ensure data consistency across the entire application lifecycle.                  | `ApplicationState/*`                             |
-| **gRPC-Powered IPC**              | Utilize `tonic`-based gRPC for all communication with the `Cocoon` sidecar, ensuring a strongly-typed, high-performance API boundary.                          | `Vine/*`                                         |
-| **Tauri Integration Excellence**  | Leverage Tauri's capabilities for cross-platform windowing, system integration, and secure communication while maintaining native performance characteristics. | `Binary.rs`, Tauri plugins                       |
-| **Sidecar Orchestration**         | Reliably launch, manage, and communicate with the `Cocoon` Node.js extension host sidecar via robust process management and health monitoring.                 | `ProcessManagement/*`                            |
+1. [Core Architecture Principles](#core-architecture-principles)
+2. [ApplicationRunTime and Dispatch](#applicationruntime-and-dispatch)
+3. [ApplicationState and Persistence](#applicationstate-and-persistence)
+4. [Vine gRPC Communication](#vine-grpc-communication)
+5. [Process Management and Cocoon](#process-management-and-cocoon)
+6. [Initialization Data](#initialization-data)
+7. [IPC Handler Architecture](#ipc-handler-architecture)
+8. [Encryption Provider](#encryption-provider)
+9. [Extension Scanning and Cache](#extension-scanning-and-cache)
+10. [Telemetry and Diagnostics](#telemetry-and-diagnostics)
+11. [Security and Boundaries](#security-and-boundaries)
+12. [Development Guidelines](#development-guidelines)
+13. [Related Documentation](#related-documentation)
 
 ---
 
-## Deep Dive into `Mountain`'s Concrete Components
+## Core Architecture Principles 🏗️
 
-### 1. The `ApplicationRunTime` Engine: Concrete Effect Execution
+| Principle                         | Description                                                                                                                                            | Key Components Involved                                                                                                            |
+| :-------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| **Native Service Implementation** | Provide concrete implementations of the abstract service `trait`s defined in the `Common` crate.                                                       | `Environment/*` providers                                                                                                          |
+| **Effect System Execution**       | Execute declarative `ActionEffect`s through `ApplicationRunTime`, which bridges effect descriptions with native capabilities and the `Echo` scheduler. | `RunTime/*`, `Track/*`, `Common`                                                                                                   |
+| **Centralized State Management**  | Maintain a single, thread-safe `ApplicationState` struct managed by `Tauri` for consistency across the application lifecycle.                          | `ApplicationState/*`                                                                                                               |
+| **gRPC-Powered IPC**              | Use `tonic`-based gRPC for communication with the `Cocoon` sidecar and the renderer, with a shared loopback, token-authenticated router.               | `Vine/*`, `RPC/*`, `Transport/*`                                                                                                   |
+| **Tauri Integration**             | Use `Tauri` for windowing, system integration, menus, tray, deep links and secure renderer communication.                                              | `Binary/*`, Tauri plugins                                                                                                          |
+| **Sidecar Orchestration**         | Launch, manage, monitor and connect the `Cocoon` Node.js extension host and the optional `Air` daemon.                                                 | `ProcessManagement/*`, `Binary/Service/*`                                                                                          |
+| **Derived Surface Layering**      | Resolve surfaces through manual tiles, the RPC family, the authored override tree and the Water-generated tree, with a Passthrough relay fallback.     | `Configuration/Source/Path.rs`, `Configuration/Source/Tile.rs`, `Configuration/Source/TileSet.rs`, `Configuration/Source/Relay.rs` |
+| **Product-Plane Boundary**        | Keep research keys, driver crates and local classification ledgers out of the product build; scan generated row counts and silent nulls.               | `Boundary/*`                                                                                                                       |
 
-The `ApplicationRunTime` serves as the bridge between the declarative effect
-system defined in `Common` and the concrete native implementations provided by
-Mountain.
+---
 
-#### **Concrete Effect Execution Flow**
+## ApplicationRunTime and Dispatch ⚙️
+
+`Configuration/Source/RunTime/ApplicationRunTime` is the bridge between
+declarative effects defined in `Common` and the concrete providers in
+`MountainEnvironment`:
+
+```rust
+#[derive(Clone)]
+pub struct Struct {
+    pub Scheduler: Arc<Scheduler>,
+    pub Environment: Arc<MountainEnvironment>,
+}
+```
+
+`Configuration/Source/RunTime/ApplicationRunTime/Create.rs` constructs the
+runtime from the shared `Echo` scheduler and environment.
+`ApplicationRunTime::Create` is called from
+`Configuration/Source/Binary/Main/AppLifecycle/Services.rs`, which manages the
+runtime in `Tauri` state so both `Tauri` commands and the gRPC services can
+resolve it.
+
+### Effect Execution Flow 🔄
 
 ```mermaid
 sequenceDiagram
-    participant UI as Wind UI
+    participant UI as Wind UI or Cocoon
+    participant IPC as Tauri IPC or Vine RPC
     participant Track as Track Dispatcher
     participant Runtime as ApplicationRunTime
-    participant Effect as ActionEffect
     participant Env as MountainEnvironment
     participant Native as Native OS
 
-    UI->>Track: Tauri Command Request
-    Track->>Runtime: Dispatch Effect
-    Runtime->>Effect: Resolve Required Capability
-    Effect->>Env: Execute with Concrete Implementation
-    Env->>Native: Perform Native Operation
-    Native->>Env: Return Native Result
-    Env->>Effect: Convert to Effect Result
-    Effect->>Runtime: Return Execution Result
-    Runtime->>Track: Provide Response
-    Track->>UI: Tauri Event Response
+    UI->>IPC: Tauri invoke or gRPC request
+    IPC->>Track: Route request to a domain handler
+    Track->>Runtime: Run ActionEffect
+    Runtime->>Env: Require capability provider
+    Env->>Native: Perform native operation
+    Native->>Env: Return native result
+    Env->>Runtime: Return effect result
+    Runtime->>Track: Provide response
+    Track->>UI: Tauri event, response or gRPC reply
 ```
 
-#### **Concrete Implementation**
+`Configuration/Source/RunTime/Execute` contains the execution strategies:
+
+| Module                                                   | Behaviour                                                                                                            |
+| :------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| `Configuration/Source/RunTime/Execute/Run.rs`            | Applies the effect inline on an `Echo` worker, otherwise submits it at `Priority::Normal` and awaits a oneshot reply |
+| `Configuration/Source/RunTime/Execute/RunWithRetry.rs`   | Retries a failing effect up to a maximum count, doubling the initial delay after each failure                        |
+| `Configuration/Source/RunTime/Execute/RunWithTimeout.rs` | Bounds effect execution with a timeout                                                                               |
+
+`Configuration/Source/RunTime/Shutdown` owns graceful shutdown.
+`ShutdownWithRecovery` runs Cocoon shutdown, terminal disposal, state save and
+pending-operation flush in order and collects sub-step failures into one
+summary; `Shutdown::Shutdown` emits `sky://lifecycle/willShutdown` before
+calling it.
+
+`Track` is the central request dispatcher:
+
+| Module                                         | Responsibility                                                             |
+| :--------------------------------------------- | :------------------------------------------------------------------------- |
+| `Configuration/Source/Track/Effect`            | Effect creation and routing for frontend, sidecar, UI and webview requests |
+| `Configuration/Source/Track/FrontendCommand`   | `DispatchFrontendCommand` Tauri command and frontend routing               |
+| `Configuration/Source/Track/SideCarRequest.rs` | Sidecar RPC request dispatch through `EffectClaims`                        |
+| `Configuration/Source/Track/UIRequest`         | `ResolveUIRequest` response handling                                       |
+| `Configuration/Source/Track/Webview`           | Webview message forwarding                                                 |
+| `Configuration/Source/Track/Predicate.rs`      | Predicate grammar for domain `Matches` declarations                        |
+| `Configuration/Source/Track/Evaluation.rs`     | Three-valued predicate answers                                             |
+| `Configuration/Source/Track/Evaluate.rs`       | One derived predicate against one method name                              |
+| `Configuration/Source/Track/Projection.rs`     | Dispatch model derived from the dispatcher source                          |
+
+---
+
+## ApplicationState and Persistence 🗄️
+
+`Configuration/Source/ApplicationState/State/ApplicationState` is the aggregated
+state container:
 
 ```rust
-// Mountain's ApplicationRunTime implementation
-pub struct MountainRunTime {
-    environment: Arc<MountainEnvironment>,
-    scheduler: Arc<Echo::Scheduler::Struct>,
-}
-
-impl ApplicationRunTime for MountainRunTime {
-    async fn run<C, E, T>(&self, effect: ActionEffect<C, E, T>) -> Result<T, E>
-    where
-        C: Send + Sync + 'static,
-        E: std::error::Error + Send + Sync + 'static,
-        T: Send + Sync + 'static,
-    {
-        // Resolve capability from environment
-        let capability = self.environment.resolve_capability::<C>().await?;
-
-        // Execute effect using the scheduler
-        self.scheduler.submit(effect.execute(capability)).await
-    }
+pub struct Struct {
+    pub Workspace: WorkspaceState,
+    pub Configuration: ConfigurationState,
+    pub Extension: ExtensionState,
+    pub Feature: FeatureState,
+    pub UI: UIState,
+    pub TestProviderState: Arc<RwLock<TestProviderState>>,
+    pub GlobalMementoPath: Arc<Mutex<PathBuf>>,
+    pub WorkSpaceMementoPath: Arc<Mutex<Option<PathBuf>>>,
 }
 ```
 
-### 2. Concrete State Management Architecture
+### State Groups 🧩
 
-The `ApplicationState` system provides concrete state management with advanced
-concurrency guarantees:
+| Module                                                           | Responsibility                                                                 |
+| :--------------------------------------------------------------- | :----------------------------------------------------------------------------- |
+| `Configuration/Source/ApplicationState/State/WorkspaceState`     | Workspace folders, trust and active document                                   |
+| `Configuration/Source/ApplicationState/State/ConfigurationState` | Configuration and storage state                                                |
+| `Configuration/Source/ApplicationState/State/ExtensionState`     | Extension registry, provider registration and scanned extensions               |
+| `Configuration/Source/ApplicationState/State/FeatureState`       | Diagnostics, documents, terminals, webviews, markers, editor and runtime state |
+| `Configuration/Source/ApplicationState/State/UIState`            | User interface request state                                                   |
+| `Configuration/Source/ApplicationState/State/TestProviderState`  | Test controller registry and active runs                                       |
 
-```mermaid
-graph TB
-    subgraph "State Management Architecture"
-        AppState["ApplicationState<br/>Central State Store"]
-        DocumentState["Document State<br/>Open Documents & Editors"]
-        ExtensionState["Extension State<br/>Loaded Extensions"]
-        UIState["UI State<br/>Window Layout & Preferences"]
+`FeatureState` is further split into `Diagnostics`, `Editor`,
+`ExtensionMetadata`, `Runtime` and `Surface`. `Surface` owns output channels,
+terminals, tree views and webviews; `Runtime` owns lifecycle phase, tasks, debug
+state, main-thread feature registries and test runs; `Editor` owns documents,
+decorations, keybindings, navigation history and working-copy state.
 
-        AppState --> DocumentState
-        AppState --> ExtensionState
-        AppState --> UIState
-    end
+### Persistence and Recovery 💾
 
-    subgraph "Concurrency Implementation"
-        RwLock["RwLock Protection"]
-        Atomic["Atomic Operations"]
-        Channel["Tauri Events"]
-        Cache["State Caching"]
+- `Configuration/Source/ApplicationState/Internal/Persistence/MementoLoader`
+  loads global and workspace mementos, backs up corrupted files and attempts
+  recovery
+- `Configuration/Source/ApplicationState/Internal/Persistence/MementoSaver.rs`
+  writes mementos back to the configured paths
+- `Configuration/Source/ApplicationState/Internal/Recovery/RecoverState`
+  validates and cleans state with retry and timeout helpers
+- `Configuration/Source/ApplicationState/Internal/ExtensionScanner` loads the
+  extension manifest cache and performs the live scan fallback
+- `Configuration/Source/ApplicationState/Internal/PathResolution.rs`,
+  `Serialization` and `TextProcessing` provide shared path, JSON and text
+  helpers
 
-        RwLock --> Atomic
-        Atomic --> Channel
-        Channel --> Cache
-    end
-```
+`GetWorkSpaceIdentifier` hashes the configuration path or first workspace folder
+URI to a 16-hex-digit id and returns `"NO_WORKSPACE"` when neither exists. The
+digest uses `DefaultHasher`, so it is an identifier, not a cryptographic value.
 
-#### **Concrete State Implementation**
+---
 
-```rust
-#[derive(Debug)]
-pub struct ApplicationState {
-    // Thread-safe state management
-    pub documents: Arc<RwLock<HashMap<String, Document>>>,
-    pub extensions: Arc<RwLock<Vec<Extension>>>,
-    pub ui_state: Arc<RwLock<UIState>>,
-    pub preferences: Arc<RwLock<Preferences>>,
-}
+## Vine gRPC Communication 🌿
 
-impl ApplicationState {
-    pub async fn add_document(&self, document: Document) -> Result<(), CommonError> {
-        let mut documents = self.documents.write().await;
-        documents.insert(document.id.clone(), document);
-
-        // Notify all listeners via Tauri events
-        self.emit_event("document_added").await
-    }
-
-    pub async fn get_document(&self, id: &str) -> Option<Document> {
-        let documents = self.documents.read().await;
-        documents.get(id).cloned()
-    }
-}
-```
-
-### 3. Concrete gRPC Communication System
-
-The `Vine` gRPC layer provides concrete communication with the `Cocoon`
-extension host:
+`Vine` is the gRPC layer. `Configuration/Source/Vine/Server` implements the
+server and `Configuration/Source/Vine/Client` implements sidecar connections and
+dispatch.
 
 ```mermaid
 graph LR
-    subgraph "Vine gRPC Implementation"
-        Server["Vine gRPC Server<br/>tonic implementation"]
-        Client["Vine gRPC Client<br/>Extension Host Communication"]
-        Protocol["Protocol Buffer<br/>Strongly-typed Contracts"]
-        Serialization["Serialization Layer<br/>DTO Conversion"]
+    subgraph "Vine gRPC Server"
+        SERVER["Vine/Server/Initialize<br/>tonic router"]
+        MOUNTAIN["MountainVinegRPCService<br/>MountainService"]
+        COCOON["RPC/Cocoon/CocoonService<br/>CocoonService"]
+        RENDERER["Vine/Server/RendererService<br/>RendererService"]
+        AUTH["Session interceptor<br/>x-vine-auth-token"]
+        WEB["GrpcWebLayer<br/>binary gRPC-Web + CORS"]
 
-        Server --> Protocol
-        Client --> Protocol
-        Protocol --> Serialization
+        SERVER --> MOUNTAIN
+        SERVER --> COCOON
+        SERVER --> RENDERER
+        SERVER --> AUTH
+        SERVER --> WEB
     end
 
-    subgraph "Communication Patterns"
-        Unary["Unary RPC<br/>Request-Response"]
-        Streaming["Streaming RPC<br/>Real-time Data"]
-        Bidirectional["Bidirectional Streams"]
-
-        Unary --> Streaming
-        Streaming --> Bidirectional
-    end
-```
-
-#### **Concrete gRPC Implementation**
-
-```rust
-// Vine gRPC service implementation
-#[tonic::async_trait]
-impl VineService for MountainVineService {
-    async fn execute_command(
-        &self,
-        request: Request<CommandRequest>,
-    ) -> Result<Response<CommandResponse>, Status> {
-        let command_request = request.into_inner();
-
-        // Convert gRPC request to Common effect
-        let effect = convert_to_effect(command_request);
-
-        // Execute via ApplicationRunTime
-        let result = self.runtime.run(effect).await;
-
-        // Convert result back to gRPC response
-        let response = convert_to_response(result);
-        Ok(Response::new(response))
-    }
-}
-```
-
-### 4. Concrete Process Management System
-
-The process management system provides concrete sidecar orchestration:
-
-```mermaid
-sequenceDiagram
-    participant Mountain as Mountain Core
-    participant ProcessMgr as Process Manager
-    participant Cocoon as Cocoon Process
-    participant OS as Operating System
-
-    Mountain->>ProcessMgr: Launch Cocoon Sidecar
-    ProcessMgr->>OS: Spawn Node.js Process
-    OS->>Cocoon: Start Extension Host
-    Cocoon->>ProcessMgr: Process Ready Signal
-    ProcessMgr->>Mountain: Sidecar Ready
-
-    loop Health Monitoring
-        ProcessMgr->>Cocoon: Health Check
-        Cocoon->>ProcessMgr: Health Status
-        ProcessMgr->>Mountain: Health Report
-    end
-
-    Mountain->>ProcessMgr: Graceful Shutdown
-    ProcessMgr->>Cocoon: Termination Signal
-    Cocoon->>ProcessMgr: Clean Exit
-    ProcessMgr->>Mountain: Process Terminated
-```
-
-#### **Concrete Process Management**
-
-```rust
-pub struct ProcessManager {
-    cocoon_process: Option<Child>,
-    health_check_interval: Duration,
-}
-
-impl ProcessManager {
-    pub async fn launch_cocoon(&mut self) -> Result<(), CommonError> {
-        let command = Command::new("node")
-            .arg("./Target/Cocoon.js")
-            .env("VINE_PORT", self.vine_port.to_string())
-            .spawn()?;
-
-        self.cocoon_process = Some(command);
-
-        // Start health monitoring
-        self.start_health_monitoring().await;
-
-        Ok(())
-    }
-
-    async fn start_health_monitoring(&self) {
-        tokio::spawn(async move {
-            loop {
-                tokio::time::sleep(self.health_check_interval).await;
-                if !self.is_cocoon_healthy().await {
-                    self.restart_cocoon().await;
-                }
-            }
-        });
-    }
-}
-```
-
----
-
-## Concrete VSCode Service Lifting Implementation
-
-### 1. File System Service Implementation
-
-Mountain provides concrete implementations of VSCode file system services:
-
-```rust
-#[async_trait]
-impl FileSystemService for MountainEnvironment {
-    async fn ReadFile(&self, uri: &str) -> Result<Vec<u8>, CommonError> {
-        let path = convert_uri_to_path(uri)?;
-
-        // Use tokio for async file operations
-        match tokio::fs::read(&path).await {
-            Ok(content) => Ok(content),
-            Err(e) => Err(CommonError::FileSystemError(e.to_string())),
-        }
-    }
-
-    async fn WriteFile(&self, uri: &str, content: &[u8]) -> Result<(), CommonError> {
-        let path = convert_uri_to_path(uri)?;
-
-        // Create directory if it doesn't exist
-        if let Some(parent) = path.parent() {
-            tokio::fs::create_dir_all(parent).await?;
-        }
-
-        tokio::fs::write(&path, content).await
-            .map_err(|e| CommonError::FileSystemError(e.to_string()))
-    }
-
-    async fn stat(&self, uri: &str) -> Result<FileStat, CommonError> {
-        let path = convert_uri_to_path(uri)?;
-        let metadata = tokio::fs::metadata(&path).await?;
-
-        Ok(FileStat {
-            is_file: metadata.is_file(),
-            is_directory: metadata.is_dir(),
-            size: metadata.len(),
-            mtime: metadata.modified()?,
-            atime: metadata.accessed()?,
-        })
-    }
-}
-```
-
-### 2. Window Management Service Implementation
-
-Concrete implementation of VSCode window management services:
-
-```rust
-#[async_trait]
-impl WindowService for MountainEnvironment {
-    async fn create_terminal(&self, options: TerminalOptions) -> Result<Terminal, CommonError> {
-        // Use portable-pty for native terminal creation
-        let pair = portable_pty::main::PtyPair::new(&options)?;
-
-        let terminal = Terminal {
-            id: generate_terminal_id(),
-            pty_pair: Arc::new(pair),
-            options,
-        };
-
-        // Add to application state
-        self.app_state.add_terminal(terminal.clone()).await?;
-
-        Ok(terminal)
-    }
-
-    async fn ShowInformationMessage(&self, message: &str) -> Result<(), CommonError> {
-        // Use Tauri's notification system
-        tauri::api::notification::Notification::new(&self.app_handle)
-            .title("Information")
-            .body(message)
-            .show()?;
-
-        Ok(())
-    }
-}
-```
-
-### 3. Workspace Service Implementation
-
-Concrete workspace management for VSCode compatibility:
-
-```rust
-#[async_trait]
-impl WorkspaceService for MountainEnvironment {
-    async fn get_workspace_folders(&self) -> Result<Vec<WorkspaceFolder>, CommonError> {
-        let state = self.app_state.read().await;
-        Ok(state.workspace_folders.clone())
-    }
-
-    async fn UpdateWorkspaceFolders(&self, folders: Vec<WorkspaceFolder>) -> Result<(), CommonError> {
-        let mut state = self.app_state.write().await;
-        state.workspace_folders = folders;
-
-        // Notify all listeners
-        self.emit_workspace_changed_event().await?;
-
-        Ok(())
-    }
-
-    async fn open_text_document(&self, uri: &str) -> Result<TextDocument, CommonError> {
-        let content = self.ReadFile(uri).await?;
-        let language_id = detect_language_id(uri);
-
-        let document = TextDocument {
-            uri: uri.to_string(),
-            language_id,
-            version: 1,
-            content: String::from_utf8(content)?,
-        };
-
-        // Add to open documents
-        self.app_state.add_document(document.clone()).await?;
-
-        Ok(document)
-    }
-}
-```
-
----
-
-## Practical Performance Optimization
-
-### 1. File System Caching Strategy
-
-Mountain implements practical file system caching for performance:
-
-```rust
-pub struct FileSystemCache {
-    cache: Arc<RwLock<LruCache<String, Vec<u8>>>>,
-    max_size: usize,
-}
-
-impl FileSystemCache {
-    pub async fn get(&self, path: &str) -> Option<Vec<u8>> {
-        let cache = self.cache.read().await;
-        cache.get(path).cloned()
-    }
-
-    pub async fn put(&self, path: String, content: Vec<u8>) {
-        let mut cache = self.cache.write().await;
-
-        // Evict oldest entries if cache is full
-        while cache.len() >= self.max_size {
-            cache.pop_lru();
-        }
-
-        cache.put(path, content);
-    }
-}
-```
-
-### 2. Terminal Performance Optimization
-
-Practical terminal performance optimizations:
-
-```rust
-pub struct TerminalManager {
-    terminals: Arc<RwLock<HashMap<String, Terminal>>>,
-    output_buffers: Arc<RwLock<HashMap<String, VecDeque<u8>>>>,
-}
-
-impl TerminalManager {
-    pub async fn write_to_terminal(&self, terminal_id: &str, data: &[u8]) -> Result<(), CommonError> {
-        // Batch small writes for performance
-        if data.len() < 1024 {
-            self.buffer_small_write(terminal_id, data).await
-        } else {
-            self.immediate_write(terminal_id, data).await
-        }
-    }
-
-    async fn buffer_small_write(&self, terminal_id: &str, data: &[u8]) -> Result<(), CommonError> {
-        let mut buffers = self.output_buffers.write().await;
-        let buffer = buffers.entry(terminal_id.to_string()).or_insert_with(VecDeque::new);
-
-        // Aggregate small writes
-        buffer.extend(data);
-
-        // Flush if buffer reaches threshold
-        if buffer.len() >= 512 {
-            self.flush_buffer(terminal_id, buffer).await?;
-        }
-
-        Ok(())
-    }
-}
-```
-
-### 3. gRPC Connection Pooling
-
-Practical gRPC connection management:
-
-```rust
-pub struct ConnectionPool {
-    connections: Arc<RwLock<Vec<Channel>>>,
-    max_connections: usize,
-}
-
-impl ConnectionPool {
-    pub async fn get_connection(&self) -> Result<Channel, CommonError> {
-        let mut connections = self.connections.write().await;
-
-        // Reuse existing connection if available
-        if let Some(channel) = connections.pop() {
-            if channel.ready().await.is_ok() {
-                return Ok(channel);
-            }
-        }
-
-        // Create new connection
-        if connections.len() < self.max_connections {
-            let channel = Channel::from_static("http://[::1]:50051")
-                .connect()
-                .await?;
-
-            Ok(channel)
-        } else {
-            Err(CommonError::ResourceExhausted("Connection pool exhausted".to_string()))
-        }
-    }
-
-    pub async fn return_connection(&self, channel: Channel) {
-        let mut connections = self.connections.write().await;
-        connections.push(channel);
-    }
-}
-```
-
----
-
-## Concrete Security Implementation
-
-### 1. File Path Sanitization
-
-Practical security measures for file operations:
-
-```rust
-pub fn sanitize_file_path(path: &str) -> Result<PathBuf, CommonError> {
-    let path = PathBuf::from(path);
-
-    // Prevent directory traversal attacks
-    if path.components().any(|c| matches!(c, Component::ParentDir)) {
-        return Err(CommonError::SecurityError("Path traversal attempt detected".to_string()));
-    }
-
-    // Normalize path
-    let normalized = path.canonicalize()?;
-
-    // Ensure path is within allowed directories
-    if !normalized.starts_with(allowed_base_directory()) {
-        return Err(CommonError::SecurityError("Path outside allowed directory".to_string()));
-    }
-
-    Ok(normalized)
-}
-```
-
-### 2. Extension Sandboxing
-
-Practical extension security measures:
-
-```rust
-pub struct ExtensionSecurity {
-    allowed_apis: HashSet<String>,
-    resource_limits: ResourceLimits,
-}
-
-impl ExtensionSecurity {
-    pub fn validate_api_call(&self, api_name: &str) -> Result<(), CommonError> {
-        if self.allowed_apis.contains(api_name) {
-            Ok(())
-        } else {
-            Err(CommonError::SecurityError(format!("API {} not allowed", api_name)))
-        }
-    }
-
-    pub fn check_resource_limits(&self, extension_id: &str) -> Result<(), CommonError> {
-        let usage = self.get_resource_usage(extension_id)?;
-
-        if usage.memory > self.resource_limits.max_memory {
-            return Err(CommonError::ResourceExhausted("Memory limit exceeded".to_string()));
-        }
-
-        if usage.cpu_time > self.resource_limits.max_cpu_time {
-            return Err(CommonError::ResourceExhausted("CPU time limit exceeded".to_string()));
-        }
-
-        Ok(())
-    }
-}
-```
-
----
-
-## Practical Monitoring and Diagnostics
-
-### 1. Performance Metrics Collection
-
-Concrete performance monitoring implementation:
-
-```rust
-pub struct PerformanceMetrics {
-    effect_executions: AtomicU64,
-    average_latency: AtomicU64,
-    error_count: AtomicU64,
-}
-
-impl PerformanceMetrics {
-    pub fn record_effect_execution(&self, duration: Duration) {
-        self.effect_executions.fetch_add(1, Ordering::Relaxed);
-
-        // Update rolling average
-        let current_avg = self.average_latency.load(Ordering::Relaxed);
-        let new_avg = (current_avg + duration.as_micros() as u64) / 2;
-        self.average_latency.store(new_avg, Ordering::Relaxed);
-    }
-
-    pub fn get_metrics(&self) -> MetricsSnapshot {
-        MetricsSnapshot {
-            executions_per_second: self.calculate_eps(),
-            average_latency_micros: self.average_latency.load(Ordering::Relaxed),
-            error_rate: self.error_count.load(Ordering::Relaxed) as f64 /
-                       self.effect_executions.load(Ordering::Relaxed) as f64,
-        }
-    }
-}
-```
-
-### 2. Health Check System
-
-Practical health monitoring:
-
-```rust
-pub struct HealthMonitor {
-    last_healthy: AtomicU64,
-    check_interval: Duration,
-}
-
-impl HealthMonitor {
-    pub async fn start_monitoring(&self) {
-        loop {
-            tokio::time::sleep(self.check_interval).await;
-
-            if !self.perform_health_check().await {
-                log::error!("Health check failed");
-                self.trigger_recovery().await;
-            } else {
-                self.last_healthy.store(
-                    std::time::SystemTime::now()
-                        .duration_since(std::time::UNIX_EPOCH)
-                        .unwrap()
-                        .as_secs(),
-                    Ordering::Relaxed
-                );
-            }
-        }
-    }
-
-    async fn perform_health_check(&self) -> bool {
-        // Check critical system components
-        self.check_file_system().await &&
-        self.check_memory().await &&
-        self.check_extension_host().await
-    }
-}
-```
-
----
-
-## Concrete Development Guidelines
-
-### 1. Adding New VSCode Services
-
-When implementing new VSCode services in Mountain:
-
-```rust
-// 1. Define the service trait in Common
-#[async_trait]
-pub trait NewVSCodeService: Send + Sync {
-    async fn operation1(&self, param: ParamType) -> Result<ReturnType, CommonError>;
-    async fn operation2(&self) -> Result<OtherType, CommonError>;
-}
-
-// 2. Implement effect constructors in Common
-pub fn operation1_effect(param: ParamType) -> ActionEffect<Arc<dyn NewVSCodeService>, CommonError, ReturnType> {
-    ActionEffect::new(move |service: Arc<dyn NewVSCodeService>| {
-        Box::pin(async move { service.operation1(param).await })
-    })
-}
-
-// 3. Implement concrete service in Mountain
-#[async_trait]
-impl NewVSCodeService for MountainEnvironment {
-    async fn operation1(&self, param: ParamType) -> Result<ReturnType, CommonError> {
-        // Concrete implementation using native APIs
-        native_operation(param).await
-    }
-}
-```
-
-### 2. Performance Testing Patterns
-
-Practical performance testing strategies:
-
-```rust
-#[cfg(test)]
-mod performance_tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn test_file_read_performance() {
-        let environment = MountainEnvironment::new();
-        let test_data = generate_test_data(1024 * 1024); // 1MB test data
-
-        // Measure execution time
-        let start = std::time::Instant::now();
-        let result = environment.ReadFile("test://large-file").await;
-        let duration = start.elapsed();
-
-        assert!(result.is_ok());
-        assert!(duration < std::time::Duration::from_millis(100));
-    }
-}
-```
-
-### Concrete VSCode Service Lifting Architecture
-
-```mermaid
-graph TD
-    subgraph "Mountain Service Implementation"
-        CommonTraits["Common Traits"]
-        MountainImpl["Mountain Implementation"]
-        Tauri["Tauri Integration"]
-        gRPC["gRPC Server"]
-
-        CommonTraits --> MountainImpl
-        MountainImpl --> Tauri
-        MountainImpl --> gRPC
-    end
-
-    subgraph "Service Communication"
-        Wind["Wind UI Services"]
-        Cocoon["Cocoon Extension Host"]
-
-        Tauri --> Wind
-        gRPC --> Cocoon
-    end
-
-    subgraph "Native Integration"
-        FileSystem["Native File System"]
-        ProcessMgmt["Process Management"]
-        WindowMgmt["Window Management"]
-
-        MountainImpl --> FileSystem
-        MountainImpl --> ProcessMgmt
-        MountainImpl --> WindowMgmt
+    subgraph "Vine Client"
+        CONNECT["Vine/Client/Connection<br/>ConnectToSideCar"]
+        DISPATCH["Vine/Client/Dispatch<br/>SendRequest, SendNotification"]
     end
 ```
 
-#### Service Implementation Table
+### Server 📡
 
-| VSCode Service          | Common Trait           | Mountain Implementation | Communication Protocol |
-| :---------------------- | :--------------------- | :---------------------- | :--------------------- |
-| `IFileService`          | `FileSystemService`    | `MountainFileSystem`    | gRPC + Tauri           |
-| `IWorkspaceService`     | `WorkspaceService`     | `MountainWorkspace`     | gRPC + Tauri           |
-| `IConfigurationService` | `ConfigurationService` | `MountainConfiguration` | gRPC + Tauri           |
-| `ICommandService`       | `CommandService`       | `MountainCommand`       | gRPC + Tauri           |
-| `IDocumentService`      | `DocumentProvider`     | `MountainDocument`      | gRPC + Tauri           |
+`Configuration/Source/Vine/Server/Initialize.rs` validates the Mountain and
+Cocoon socket addresses, retrieves `Arc<ApplicationRunTime>` from `Tauri` state,
+creates the three service implementations and mounts them on one authenticated
+router:
+
+- `MountainService` handles `ProcessCocoonRequest`, `SendCocoonNotification`,
+  `CancelOperation` and `OpenChannelFromCocoon`
+- `CocoonService` handles `ProcessMountainRequest`, `SendMountainNotification`,
+  `CancelOperation` and `OpenChannelFromMountain`
+- `RendererService` handles `Call`, `Notify`, `Cancel`, `OpenStream` and `Watch`
+
+The router:
+
+- validates both addresses as non-empty, at most 256 characters, parseable and
+  loopback; port `0` is accepted as ephemeral and a port below 1024 logs a
+  warning
+- never binds the Cocoon address; that address is validated and logged only
+- keeps the session-token interceptor and the 4 MB message-size cap on every
+  service
+- accepts HTTP/1.1 with `Server::accept_http1(true)` and installs `GrpcWebLayer`
+  for binary gRPC-Web; `application/grpc-web-text` is refused with 415
+- uses `Configuration/Source/Vine/Server/GrpcWeb` for CORS headers, trailer
+  framing and status encoding
+
+### Security 🔐
+
+- The per-session shared secret comes from
+  `Vine::Security::Token::SessionToken`: it reads `VINE_AUTH_TOKEN` when set and
+  non-empty, otherwise generates and caches a token for the process lifetime
+- Clients send the token in the `x-vine-auth-token` metadata key
+- Optional TLS is enabled with `MOUNTAIN_ENABLE_TLS`; certificate, key and CA
+  paths come from `Vine::Security::Env`
+- Route policy from `Vine::Route::PolicyResolve::Policy_From_Env` refuses
+  non-loopback binds on loopback-only routes and requires TLS on remote routes
+
+### Ports 🔌
+
+| Endpoint        | Default           | Source                                                                                |
+| :-------------- | :---------------- | :------------------------------------------------------------------------------------ |
+| MountainService | `127.0.0.1:50051` | `Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs` passes `127.0.0.1:50051` |
+| Cocoon gRPC     | `127.0.0.1:50052` | `Configuration/Source/ProcessManagement/CocoonManagement/Contract/CocoonGRPCPort.rs`  |
+| Air gRPC        | `[::1]:50053`     | `Vine::Policy::Endpoint::AirAddress`                                                  |
+
+`NetworkMountainPort` and `NetworkCocoonPort` override the Mountain and Cocoon
+ports at compile time. `CocoonGRPCPort` and `MountainGRPCPort` use those
+overrides when present and fall back to the `Vine` endpoint defaults.
+
+### Client 🔗
+
+`Configuration/Source/Vine/Client/Connection/ConnectToSideCar.rs` owns the retry
+and backoff loop for sidecar connections with a 30-second budget, 200 ms initial
+delay and 2-second ceiling.
+`Configuration/Source/Vine/Client/Connection/WaitForClientConnection.rs` lets
+IPC handlers wait for a named client such as `cocoon-main` or `air-main`.
+`Configuration/Source/Vine/Client/Dispatch` sends requests and notifications and
+subscribes to notifications.
 
 ---
 
-## IPC Handler Architecture
+## Process Management and Cocoon 🦋
 
-### Atomization Pattern
+`Configuration/Source/ProcessManagement/CocoonManagement` owns the Cocoon
+sidecar lifecycle.
 
-Every IPC command exposed to the Wind/Sky frontend lives in its own dedicated
-`.rs` file. The top-level `mod.rs` (`IPC/WindServiceHandlers/mod.rs`, ~2 500
-lines) imports every atom and dispatches via a single `match` arm per command
-string. Nothing is implemented inline in `mod.rs` except trivially short
-responses that are not reused anywhere.
+### Launch Sequence 🚀
 
-**File and struct naming** follow PascalCase throughout:
+| Step              | Module                                                                                                                | Notes                                                                                                                      |
+| :---------------- | :-------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
+| Resolve entry     | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/ResolveBootstrapScript.rs`                            | Probes resources, executable-relative and cwd-relative paths for Cocoon's `Target/Bootstrap/Implementation/Cocoon/Main.js` |
+| Build init data   | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | Writes `CocoonInitData.json` under the application data directory                                                          |
+| Build environment | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs`                            | Builds the child environment map                                                                                           |
+| Spawn Node        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs`                      | `tokio::process::Command` with the resolved Node binary and piped IO                                                       |
+| Forward IO        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/SpawnCocoonIOForwarders.rs`                           | Forwards stdout and stderr into the dev log                                                                                |
+| Connect           | `Configuration/Source/Vine/Client/Connection/ConnectToSideCar.rs`                                                     | Connects as `cocoon-main` to `http://127.0.0.1:50052`                                                                      |
+| Monitor           | `Configuration/Source/ProcessManagement/CocoonManagement/Health/MonitorCocoonHealthTask`                              | Polls health and schedules restarts                                                                                        |
+| Restart           | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/SpawnRestartHandler.rs`                               | Sleeps the backoff delay then respawns                                                                                     |
+| Shutdown          | `Configuration/Source/ProcessManagement/CocoonManagement/Lifecycle`                                                   | Suppresses restart, hard-kills the child and clears extension registries                                                   |
 
-```
-NativeHost/Quit.rs       → pub struct NativeQuit; impl Fn(...)
-NativeHost/Relaunch.rs   → pub struct NativeRelaunch; impl Fn(...)
-Encryption/Key.rs        → pub fn Fn() -> Result<[u8;32], String>
-Terminal/LocalPTYCreateProcess.rs → pub struct LocalPTYCreateProcess; ...
-```
+### Cocoon Runtime Model 🧵
 
-**Domain subdirectories** currently in `WindServiceHandlers/`:
+Cocoon's default hosting path is a single-process Node.js host of the vanilla VS
+Code extension host compiled by `Rest`; the Child, Worker and Stdio hosting
+variants remain available for opt-in configurations. On the default path, the
+sidecar imports `extensionHostProcess.js`, drives the `RPCProtocol` handshake
+(`Ready` -> `IExtensionHostInitData` -> `Initialized`) and serves its own gRPC
+server on the Cocoon port. `Mountain` launches the Node sidecar, writes the init
+payload to `CocoonInitData.json` and passes its path in `LAND_INIT_DATA_FILE`.
+The child environment map includes:
 
-| Directory        | Responsibility                                                                                                                                                                                                       |
-| :--------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Cocoon/`        | `cocoon:request`, `cocoon:notify`, `cocoon:extensionHostMessage`                                                                                                                                                     |
-| `Commands/`      | `commands:*` execution and registration                                                                                                                                                                              |
-| `Configuration/` | `config:*` read/write/watch                                                                                                                                                                                          |
-| `Encryption/`    | `encryption:encrypt` / `encryption:decrypt`                                                                                                                                                                          |
-| `Extension/`     | Per-extension info queries                                                                                                                                                                                           |
-| `ExtensionHost/` | `extensionHostStarter:*`, `extensionhostdebugservice:*`                                                                                                                                                              |
-| `Extensions/`    | `extensions:*` scan, install, get-installed                                                                                                                                                                          |
-| `FileSystem/`    | `file:*` read, write, watch, stat, fd table                                                                                                                                                                          |
-| `Git/`           | `git:*` operations                                                                                                                                                                                                   |
-| `Model/`         | `sky:model:*` content sync                                                                                                                                                                                           |
-| `NativeDialog/`  | `nativeDialog:*` file/folder pickers                                                                                                                                                                                 |
-| `NativeHost/`    | `nativeHost:*` OS-level helpers (clipboard, paths, dialogs)                                                                                                                                                          |
-| `Navigation/`    | `editor:*` navigation requests                                                                                                                                                                                       |
-| `Output/`        | Output channel forwarding                                                                                                                                                                                            |
-| `Search/`        | `search:*` file-content search                                                                                                                                                                                       |
-| `Sky/`           | `sky:replay-events` and related Sky bridge handlers                                                                                                                                                                  |
-| `Storage/`       | `storage:get` / `storage:set` key-value persistence                                                                                                                                                                  |
-| `Terminal/`      | `localPty:*` - PTY create, resize, attach, revive                                                                                                                                                                    |
-| `TreeView/`      | `tree:getChildren`, `tree:selectionChanged`, reveal                                                                                                                                                                  |
-| `UI/`            | `window:*`, decorations, progress                                                                                                                                                                                    |
-| `Update/`        | `update:*` lifecycle: `update:checkForUpdates` reads the release feed and compares versions; download/apply/quit-and-install handlers exist; `update:setEarlyStagingDefault` / `update:setInternalOrg` are stub acks |
-| `Utilities/`     | Shared helpers used across handler files                                                                                                                                                                             |
+| Variable                        | Purpose                                                             |
+| :------------------------------ | :------------------------------------------------------------------ |
+| `VSCODE_PIPE_LOGGING`           | Enables pipe logging for the extension host                         |
+| `VSCODE_VERBOSE_LOGGING`        | Enables verbose extension-host logging                              |
+| `VSCODE_PARENT_PID`             | Parent process id for extension-host shutdown semantics             |
+| `CocoonSessionId`               | Shares Mountain's session identity with the extension host          |
+| `LAND_EXTHOST_SOCKET`           | Deterministic named pipe or Unix socket path for extension-host IPC |
+| `LAND_EXTHOST_TRANSPORT`        | Pinned to `Pipe`                                                    |
+| `MOUNTAIN_GRPC_PORT`            | Mountain's Vine port                                                |
+| `COCOON_GRPC_PORT`              | Cocoon's own gRPC port                                              |
+| `VINE_AUTH_TOKEN`               | Per-session shared secret for Vine authentication                   |
+| `COCOON_WS_PORT`                | Optional WebSocket port when `TierWebSocket` is not `Disabled`      |
+| `COCOON_WS_SECRET`              | Optional WebSocket shared secret                                    |
+| `PATH`, `HOME`                  | Host paths forwarded to the child                                   |
+| `Product*`, `Tier*`, `Network*` | Forwarded configuration and tier prefixes                           |
+| `NODE_ENV`, `TAURI_ENV_DEBUG`   | Node and Tauri environment hints                                    |
+
+### Health and Restart ❤️
+
+| Constant                          | Value    | Meaning                                            |
+| :-------------------------------- | :------- | :------------------------------------------------- |
+| `HealthCheckIntervalSeconds`      | `5`      | Interval between Cocoon health polls               |
+| `GRPCConnectBudgetMilliseconds`   | `30_000` | Total Mountain-to-Cocoon gRPC connect budget       |
+| `GRPCConnectInitialMilliseconds`  | `200`    | Initial connect retry delay                        |
+| `GRPCConnectMaxDelayMilliseconds` | `2_000`  | Maximum connect retry delay                        |
+| `HandshakeTimeoutMilliseconds`    | `60_000` | Timeout constant for extension-host initialization |
+| `MaxRestartAttempts`              | `5`      | Crash-loop restart ceiling                         |
+| `RestartWindowSeconds`            | `300`    | Quiet window after which the restart budget resets |
+
+The health monitor records crash exits, applies backoff and asks the restart
+handler to respawn the sidecar. Deliberate shutdown and close suppress restart;
+a reload request clears the suppression and requests one budget-bypassing
+restart. `SweepStaleCocoon` probes the Cocoon port and terminates a stale
+listener before a fresh launch.
+
+### Post-Connect Pushes 📤
+
+After the `cocoon-main` connection is established, Mountain sends:
+
+- `ExtHostTelemetry$initializeTelemetryLevel` with the configured telemetry
+  level
+- language ids through `LanguageFeatureProvider::NotifyLanguageIds`
+- the resolved default terminal profile through
+  `TerminalProvider::Profiles::Launch::SendDefaultProfileAtInit`
+- existing status-bar entries through
+  `StatusBarProvider::EntryManagement::ReplayStatusBarEntries`
+
+Each push is repeated across a short handshake window (500 ms, 1.5 s, 3 s and 6
+s) so an early notification dropped before the reverse bridge is installed does
+not leave the extension host without state.
+
+### Air Sidecar 🪁
+
+`Configuration/Source/Binary/Service/AirStart` spawns `Air` only when the
+`AirIntegration` feature is compiled in and `Spawn` is not `0` or `false`.
+`Configuration/Source/Binary/Service/AirStart/LaunchAndConnectAir.rs` resolves
+the Air binary, spawns it detached with `VINE_AUTH_TOKEN`, `AIR_GRPC_ADDRESS`,
+`AIR_GRPC_BIND_ADDRESS` and `AIR_LOG_DIR`, drains stdout and stderr, reaps the
+child and connects as `air-main` to `http://[::1]:50053`. Failure is non-fatal:
+the workbench continues without Air.
 
 ---
 
-## ISandboxConfiguration
+## Initialization Data 🧾
 
-`ProcessManagement/InitializationData.rs` contains two builders that fire at
-application startup:
+`Configuration/Source/ProcessManagement/InitializationData` builds the startup
+payloads:
 
-- **`ConstructSandboxConfiguration`** - produces the `ISandboxConfiguration`
-  JSON payload delivered to the Sky (VS Code workbench) frontend.
-- **`ConstructExtensionHostInitializationData`** - produces the
-  `IExtensionHostInitData` JSON payload delivered to Cocoon.
+| Builder                               | Module                                                                                                                | Consumer                     |
+| :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------- | :--------------------------- |
+| `ISandboxConfiguration`               | `Configuration/Source/ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs`                  | Sky workbench frontend       |
+| `IExtensionHostInitData`              | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | Cocoon extension host        |
+| `IConfigurationInitData`              | `Configuration/Source/ProcessManagement/InitializationData/Configuration/ConstructConfigurationInitializationData.rs` | Cocoon configuration service |
+| Session, machine and install identity | `Configuration/Source/ProcessManagement/InitializationData/Identity`                                                  | Both payloads                |
 
-### Critical ISandboxConfiguration fields
+`ConstructSandboxConfiguration` builds the `ISandboxConfiguration` payload from
+the application handle and state: host paths, platform and architecture mapping,
+versions, machine and session ids, user environment, storage paths, profiles,
+product configuration, `appLanguage` and `appUriScheme`.
+`ConstructExtensionHostInitializationData` builds the extension-host payload
+with environment URLs, resolved language and URI scheme, enabled extensions,
+workspace folders, telemetry ids, version, quality and commit, plus
+`landConfiguration`. Both builders reuse one session id and one cached machine
+id.
 
-Several fields that VS Code's `NativeWorkbenchEnvironmentService` accesses
-without null-guards must always be present. Omitting any of them causes a boot
-crash in the bundled workbench:
+### Critical ISandboxConfiguration Fields ⚠️
 
-| Field                  | Consumer                                                              | Notes                                                  |
-| :--------------------- | :-------------------------------------------------------------------- | :----------------------------------------------------- |
-| `logsPath`             | `NativeWorkbenchEnvironmentService.logsHome`                          | URI string                                             |
-| `dataFolderName`       | Extension path construction - **primary crash source when undefined** | `URI.joinPath(userHome, dataFolderName, "extensions")` |
-| `sharedDataFolderName` | `appSharedDataHome`                                                   |                                                        |
-| `version`              | Extension compatibility checks                                        |                                                        |
-| `perfMarks`            | Required non-optional array                                           | Must be `[]`                                           |
-| `colorScheme`          | Window theming                                                        | Must be `{ dark: bool, highContrast: bool }`           |
-| `loggers`              | Required non-optional array                                           | Must be `[]`                                           |
-| `mainPid`              | Shared-process communication                                          | `std::process::id()` as number                         |
-| `os`                   | OS-specific code paths                                                | `{ release, hostname, arch }`                          |
-| `profiles`             | `reviveProfile()` called on every URI field                           | See below                                              |
+Several fields that VS Code's `NativeWorkbenchEnvironmentService` reads without
+null guards must be present. Omitting any of them causes a boot crash in the
+bundled workbench:
 
-### profiles section
+| Field                  | Consumer                                                          | Notes                                                  |
+| :--------------------- | :---------------------------------------------------------------- | :----------------------------------------------------- |
+| `logsPath`             | `NativeWorkbenchEnvironmentService.logsHome`                      | URI string                                             |
+| `dataFolderName`       | Extension path construction - primary crash source when undefined | `URI.joinPath(userHome, dataFolderName, "extensions")` |
+| `sharedDataFolderName` | `appSharedDataHome`                                               |                                                        |
+| `version`              | Extension compatibility checks                                    |                                                        |
+| `perfMarks`            | Required non-optional array                                       | Must be `[]`                                           |
+| `colorScheme`          | Window theming                                                    | Must be `{ dark: bool, highContrast: bool }`           |
+| `loggers`              | Required non-optional array                                       | Must be `[]`                                           |
+| `mainPid`              | Shared-process communication                                      | `std::process::id()` as number                         |
+| `os`                   | OS-specific code paths                                            | `{ release, hostname, arch }`                          |
+| `profiles`             | `reviveProfile()` called on every URI field                       | See below                                              |
 
-`profiles` must contain `home`, `all` (array), and a default `profile` object.
-The default profile itself must carry **all 13 URI fields** - including
-`languageModelsResource` - as `{ scheme, authority, path, query, fragment }`
+### Profiles Section 👤
+
+`profiles` must contain `home`, `all` (array) and a default `profile` object.
+The default profile carries all 13 URI fields, including
+`languageModelsResource`, as `{ scheme, authority, path, query, fragment }`
 objects, because VS Code calls `.with(...)` on every one without a null check.
 
-To avoid hitting `json!` macro recursion limits, all sub-objects
+To avoid hitting `json!` macro recursion limits, the sub-objects
 (`ProfilesSection`, `ProductConfig`, `NlsSection`, `OSSection`) are pre-built as
 `serde_json::Value` bindings before the main `json!({...})` call.
 
+### Configuration Init Data ⚙️
+
+`ConstructConfigurationInitializationData` builds the vanilla
+`IConfigurationInitData` shape (`defaults`, `policy`, `application`,
+`userLocal`, `userRemote`, `workspace`, `folders`, `configurationScopes`) from
+Mountain's merged configuration plus the user, workspace and per-folder
+`settings.json` files, normalizing dotted keys into the nested tree
+`ConfigurationModel` expects. `SendCocoonConfigurationChanged` sends the full
+configuration plus the vanilla `IConfigurationChange` to `cocoon-main` as
+`configuration.changed`.
+
 ---
 
-## Encryption Provider
+## IPC Handler Architecture 🔌
 
-Three files in `IPC/WindServiceHandlers/Encryption/` back the
-`encryption:encrypt` and `encryption:decrypt` IPC commands that Cocoon uses for
-`context.secrets`:
+### Atomization Pattern 🧱
 
-### `Key.rs`
+Every IPC command exposed to the Wind/Sky frontend lives in its own dedicated
+`.rs` file. Each category router at the root of
+`Configuration/Source/IPC/WindServiceHandlers` imports the handler atoms and
+dispatches by command string.
+`Configuration/Source/IPC/WindServiceHandlers/Entry/RegisterWindIpcHandlers.rs`
+registers the routers, and
+`Configuration/Source/IPC/WindServiceHandlers/DispatchMatch` handles the invoke
+and envelope entry points. Nothing is implemented inline in a router except
+trivially short responses that are not reused anywhere.
 
-Derives a machine-stable 256-bit key once per process:
+**File and struct naming** follow PascalCase throughout:
 
+```text
+Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Clipboard/ClipboardWriteText.rs -> pub async fn Fn(Arguments)
+Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/LocalPTY/LocalPTYCreateProcess.rs -> pub async fn Fn(RunTime, Arguments)
+Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key/Dispatch/Fn.rs -> pub fn Fn() -> Result<[u8;32], String>
 ```
+
+**Domain subdirectories** under `Configuration/Source/IPC/WindServiceHandlers/`:
+
+| Directory                                                           | Responsibility                                                                                                                                                                                                            |
+| :------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Configuration/Source/IPC/WindServiceHandlers/Dispatch/`            | Shared argument, checksum, command and Sky dispatch helpers                                                                                                                                                               |
+| `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/`       | Invoke, model, tab, test and tier dispatch matching                                                                                                                                                                       |
+| `Configuration/Source/IPC/WindServiceHandlers/Editor/`              | Configuration, model, output, search, storage, tree view, UI, webview, workbench and workspace handlers                                                                                                                   |
+| `Configuration/Source/IPC/WindServiceHandlers/Entry/`               | `MountainIpcInvoke`, `MountainIpcInvokeCorrelated` and `RegisterWindIpcHandlers`                                                                                                                                          |
+| `Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/` | `Cocoon`, `Extension`, `ExtensionGalleryManifest`, `ExtensionHost`, `ExtensionLock`, `Extensions`, `ExtensionTipsService`, `Grove`, `LanguageDetection`, `LanguageFeatures`, `LanguagePacks`, `SharedWebContentExtractor` |
+| `Configuration/Source/IPC/WindServiceHandlers/Native/`              | External terminal, file system, keyboard layout, native dialog, native host, terminal and watcher handlers                                                                                                                |
+| `Configuration/Source/IPC/WindServiceHandlers/Process/`             | `MCP`, `Playwright`, `ProcessTunnel`, `RemoteTunnel`, `UtilityProcessWorker`                                                                                                                                              |
+| `Configuration/Source/IPC/WindServiceHandlers/Shared/`              | Channels, encryption, logger registry, platform opener, policy, signing, URL handler, URL service and utilities                                                                                                           |
+| `Configuration/Source/IPC/WindServiceHandlers/SourceControl/`       | Debug, diagnostic and Git handlers                                                                                                                                                                                        |
+| `Configuration/Source/IPC/WindServiceHandlers/Telemetry/`           | Browser view group, diagnostics, telemetry, test results and V8 inspect profiling                                                                                                                                         |
+| `Configuration/Source/IPC/WindServiceHandlers/UserData/`            | Download, update, user data profiles, user data sync and sync utilities                                                                                                                                                   |
+| `Configuration/Source/IPC/WindServiceHandlers/Workspace/`           | History, keybinding, label, lifecycle, managed settings, navigation, notification and themes                                                                                                                              |
+
+### Request Entry Points 🚪
+
+- `Configuration/Source/IPC/TauriIPCServer` exposes `mountain_ipc_invoke`,
+  `mountain_ipc_receive_message` and the status and performance commands
+- `Configuration/Source/IPC/ChannelServer` serves the `MountainChannelFrame`
+  channel protocol when `RouteIPC` is compiled in
+- `Configuration/Source/IPC/AdvancedFeatures` tracks collaboration sessions,
+  message cache, performance metrics and lifecycle monitoring
+- `Configuration/Source/IPC/Cancellation` provides correlation-id cooperative
+  cancellation shared by the invoke and envelope paths
+- `Configuration/Source/IPC/WindServiceAdapters` and
+  `Configuration/Source/IPC/WindAdvancedSync` bridge Wind sync and advanced
+  feature commands
+- `Configuration/Source/IPC/StatusReporter` records IPC status history and
+  health snapshots
+
+---
+
+## Encryption Provider 🔐
+
+Three files in `Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/`
+back the `encryption:encrypt` and `encryption:decrypt` IPC commands that Cocoon
+uses for `context.secrets`.
+
+### Key Derivation 🗝️
+
+`Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key` derives a
+machine-stable 256-bit key once per process:
+
+```text
 key = SHA-256("Land-Encryption-v1" ++ machine_id)
 ```
 
 The machine ID is read from the OS-native source:
 
-- **macOS**: `ioreg -rd1 -c IOPlatformExpertDevice` → `IOPlatformUUID`
+- **macOS**: `ioreg -rd1 -c IOPlatformExpertDevice` -> `IOPlatformUUID`
 - **Linux**: `/etc/machine-id` or `/var/lib/dbus/machine-id`
 - **Windows**: Registry `HKLM\SOFTWARE\Microsoft\Cryptography\MachineGuid`
 
-If the machine ID cannot be obtained the function returns `Err` so callers
-surface a meaningful error rather than falling back to a predictable constant.
-The derived key is stored in a `OnceLock<Option<[u8;32]>>` - computed once,
-reused for the lifetime of the process.
+If the machine ID cannot be obtained, `Dispatch::Fn` returns
+`"encryption unavailable: machine ID lookup failed"` so callers surface a
+meaningful error instead of using a predictable constant. The derived key is
+cached for the process lifetime in
+`Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key/State/DerivedKey.rs`,
+including a failed lookup.
 
-### `Encrypt.rs` / `Decrypt.rs`
+### Encrypt and Decrypt 🔏
 
 AES-256-GCM symmetric encryption:
 
-- `encryption:encrypt` → returns `{ ciphertext, nonce }` (base-64 encoded)
-- `encryption:decrypt` → accepts `{ ciphertext, nonce }`, returns plaintext
-
-Used by Cocoon's `context.secrets` API (`secrets.get` / `secrets.store` /
-`secrets.delete` IPC calls route through Mountain's storage backed by these two
-handlers).
+- `encryption:encrypt` encrypts the plaintext with a fresh random 12-byte nonce
+  and answers a base64 blob of `<12-byte nonce><ciphertext+tag>`; empty input
+  answers `""`
+- `encryption:decrypt` accepts the base64 blob and returns the plaintext
+- Additional authenticated data is empty and ciphertext is not deterministic
+- Cocoon's `context.secrets` calls route through Mountain storage backed by
+  these handlers
 
 ---
 
-## Extension Scanning and Cache
+## Extension Scanning and Cache ⚡
 
-### Boot-time cache (`LoadFromCache.rs`)
+### Boot-Time Cache 🚀
 
-`Maintain/Build/Manifest/PreBake.ts` runs as a `beforeBundleCommand` hook (fires
-in all build paths: direct `pnpm tauri build`, `Build.sh`, CI). It walks every
-extension root and writes `extensions.manifest.json` into the bundle resources.
+`Maintain::Build::Transaction::Mountain` ensures the extension manifest is
+present for the bundle. At runtime
+`Configuration/Source/ApplicationState/Internal/ExtensionScanner/LoadFromCache`
+reads `extensions.manifest.json` from the binary directory or the bundled
+resources directory and hydrates the extension descriptors.
 
-At runtime `ApplicationState/Internal/ExtensionScanner/LoadFromCache.rs` reads
-that pre-baked manifest. Cold load time: **<50 ms** vs ~1 200 ms for a live
-directory scan.
+- Bundled caches skip the 24-hour staleness check
+- A missing, stale, unreadable, unparseable, wrong-version or empty cache
+  returns `Ok(None)` and falls back to the live scan
+- Only version 1 of the cache format is accepted
+- Installation metadata that the cache blob does not store is hydrated with
+  neutral defaults
 
-### Fallback (`ScanAndPopulateExtensions.rs`)
+### Fallback Scan 🔍
 
-If the cache file is absent (first run from source, dev builds without
-`beforeBundleCommand`), `ScanAndPopulateExtensions.rs` falls back to a parallel
-`join_all` scan over all extension roots, then writes the result for subsequent
-runs.
+`Configuration/Source/ApplicationState/Internal/ExtensionScanner/ScanAndPopulateExtensions`
+scans every extension root in parallel and writes the result for subsequent
+runs. `Configuration/Source/ExtensionManagement/Scanner` parses `package.json`,
+resolves NLS placeholders, stamps locations and identifiers, applies persisted
+metadata and collects extension configuration defaults.
 
-### Per-request cache (`ExtensionsGetInstalled.rs`)
+### Per-Request Cache 📦
 
 `ExtensionsGetInstalled` is called on every `extensions:getInstalled` IPC
-request. Results are cached in a `OnceLock` keyed by `ExtensionTypeFilter`
-variant (Builtin / User / All) so the first call per filter pays the scan cost
-and subsequent calls are free.
+request. Results are cached per `ExtensionTypeFilter` (builtin, user, all) and
+per scan generation through
+`Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsGetInstalled/Cache/CacheIndex.rs`
+and
+`Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsGetInstalled/State/InstalledCache.rs`,
+so the first call per filter pays the scan cost and subsequent calls reuse the
+cached result. The cache exposes size and generation state so a rescan
+invalidates older entries.
 
 ---
 
-## Cocoon Management
+## Telemetry and Diagnostics 📊
 
-`ProcessManagement/CocoonManagement.rs` spawns and monitors the Cocoon Node.js
-sidecar:
+Telemetry is OTLP-only and dev-opt-in.
 
-| Detail                       | Value / Notes                                                    |
-| :--------------------------- | :--------------------------------------------------------------- |
-| Cocoon gRPC port             | 50052 (Mountain's Vine gRPC server is on **50051**)              |
-| Mountain gRPC connect budget | `GRPC_CONNECT_BUDGET_MS = 30_000` (30 seconds)                   |
-| IO forwarder runtime         | `tauri::async_runtime::spawn` - **not** `tokio::spawn`           |
-| Bootstrap script             | `scripts/cocoon/bootstrap-fork.js` (bundled sidecar)             |
-| WebSocket config             | Port picked at spawn time via `portpicker`, stored in `OnceLock` |
+### Configuration ⚙️
 
-The 30-second budget exists to give Cocoon enough time to complete its own
-bootstrap stages (especially the `RPCServer` stage that must bind port 50052
-before Mountain attempts a gRPC handshake).
+The build reads the Land root `.env.Land.Telemetry` keys `Pipe`, `Emit`,
+`Capture`, `Trace` and `Record`. The checked-in overlay sets
+`Pipe=http://127.0.0.1:4318`, `Emit=false`, `Capture=false`, `Trace=` (empty)
+and `Record=0`. Code fallback defaults are `Emit=true`, `Capture=true` and
+`Trace=all`; the overlay overrides them to the off state.
 
-### Component Block Map
+`Record` gates Mountain's session dev-log file sink
+(`Configuration/Source/IPC/DevLog/Sink/WriteToFile`), not an OTLP payload
+mirror. The sink is enabled when `Record` is `1`, `true`, `yes` or `on`, or when
+`Record` is unset and both debug assertions and a `Trace` selection hold.
 
-```mermaid
-graph TB
-    subgraph "Mountain Architecture Blocks"
-        ApplicationState["ApplicationState<br/>Central State"]
-        ApplicationRunTime["ApplicationRunTime<br/>Effect Execution"]
-        Environment["Environment<br/>Service Implementations"]
-        ProcessManager["ProcessManager<br/>Sidecar Orchestration"]
-        VineServer["Vine Server<br/>gRPC Communication"]
-    end
+### Instrumentation Macros 🧪
 
-    subgraph "External Dependencies"
-        Common["Common Traits"]
-        Tauri["Tauri Framework"]
-        Tokio["Tokio Runtime"]
-        Echo["Echo Scheduler"]
-    end
+`Diagnostics` declares four macros:
 
-    Common --> Environment
-    Common --> ApplicationRunTime
-    Tauri --> ApplicationState
-    Tauri --> ProcessManager
-    Tokio --> VineServer
-    Echo --> ApplicationRunTime
+| Macro                                       | Purpose                                                                     |
+| :------------------------------------------ | :-------------------------------------------------------------------------- |
+| `debug_log!`                                | Tag-filtered dev logging to stderr and the session file sink                |
+| `ResearchPreview!`                          | Research-preview instrumentation, gated by `ResearchPreview` or `DebugREPL` |
+| `otel_span!(Name, StartNano[, Attributes])` | Emits one completed span with Unix-epoch nanosecond start and end           |
+| `otel_event!(Name[, Attributes])`           | Emits a zero-duration span for a point-in-time event                        |
 
-    ApplicationState --> Environment
-    ApplicationRunTime --> Environment
-    Environment --> VineServer
-    ProcessManager --> VineServer
-```
+Span names follow the conventions `lifecycle:*`, `extensions:*`, dotted IPC
+names (`webview.postMessage`) and `mountain:<subsystem>:<verb>` parity probes.
+`Configuration/Source/Diagnostics/NowNano.rs` and
+`Configuration/Source/IPC/DevLog/NowNano.rs` produce Unix-epoch nanosecond
+timestamps. Event spans have zero duration because the OTLP emission path
+carries only start and end nanoseconds.
+
+### Emission and Gating 🚦
+
+- `Configuration/Source/Diagnostics/Emit/EmitSpan.rs` and
+  `Configuration/Source/Diagnostics/Emit/EmitEvent.rs` emit through
+  `Console::Telemetry`;
+  `Configuration/Source/Diagnostics/Emit/EmissionAllowed.rs` applies the
+  `Capture` and `OTLP` constants plus `debug_assertions`
+- `Configuration/Source/IPC/DevLog/EmitOTLPSpan.rs` is the gated span path; it
+  refuses release builds and disabled capture or OTLP
+- `Configuration/Source/RPC/Service/Telemetry/TelemetryService` captures
+  `Common::Telemetry::Allowed::OTLP` at construction and records events, metrics
+  and spans through the `telemetry` dev-log tag
+- `Configuration/Source/Diagnostics/Gate/TelemetryEnabled.rs` requires the
+  `Telemetry` feature, debug assertions and a `Trace` value that selects the
+  span tag; an unset `Trace` emits telemetry spans
+- `Configuration/Source/IPC/DevLog/IsEnabled` parses `Trace` into lowercase
+  tags: `all` enables everything, `short` enables everything outside the muted
+  tag list, and an unset or empty `Trace` disables every dev-log tag
+- `Configuration/Source/Binary/Build/Support/Telemetry/HydrateRuntimeEnvironment.rs`
+  copies non-empty `Pipe`, `Emit` and `Capture` values into the process
+  environment in debug builds when the variable is unset
+- Release builds compile telemetry out: the `Telemetry` feature is off by
+  default and every emission path requires `debug_assertions`
+
+---
+
+## Security and Boundaries 🛡️
+
+### Vine Security 🌿
+
+The Vine gRPC contract is loopback-only, token-authenticated and optionally
+TLS-wrapped. Address validation rejects non-loopback or unparseable addresses
+before binding. The session token is generated once per session or read from
+`VINE_AUTH_TOKEN`, is never logged and is attached by the interceptor in the
+`x-vine-auth-token` metadata key. `Vine::Security::Loopback::AssertLoopback`
+enforces loopback for default endpoints, and route policy refuses non-loopback
+binds on loopback-only routes.
+
+### Product-Plane Boundary 🧱
+
+`Boundary` is the product-plane gate. It scans `Configuration/Source`,
+`Configuration/Override/Water`, `Configuration/Generated/Water`,
+`Configuration/Generated/Rest` and `Configuration/Build.rs` for:
+
+- forbidden research artifacts (`Keys.json`, `Keys.rs`, `Research`,
+  `Policy.json`, `Schema.json`, `Dictionary.json`, `Protocol.json`,
+  `Shortcuts.json`)
+- forbidden research and driver dependencies (`Water`, `Schema`, `Policy`,
+  `Extension`, `Harness`, `Oracle`, `Shock`, `Coverage`, `Parity`, `Reverse`,
+  `Flow`, `Addon`, `Script`, `Compile`, `Keys`, `Research`, `Driver`)
+- local classification ledgers and cross-plane `pub use` facades
+- generated candidate rows, unpromoted generated rows and silent nulls
+
+`Configuration/Source/Boundary/Check.rs` exposes the hard gate through its `Fn`,
+and `Configuration/Source/Boundary/Report.rs` produces the deterministic summary
+through its `Fn`.
+
+### Extension Install Security 📦
+
+`Configuration/Source/ExtensionManagement/VSIXInstaller/Verify/Verify_SHA256.rs`
+compares a VSIX file's SHA-256 with an expected hex value when the gallery
+metadata or install request carries one. `Verify_Signature` is the explicit
+refusal a request that requires CMS/PKCS#7 signature verification receives: it
+returns `InstallError::SignatureUnsupported` because no CMS/PKCS#7 verifier
+exists in the crate's dependencies.
+
+### Shim Layer 🛡️
+
+`Configuration/Source/Shim/Gate` reads the compile-time `TierShim` value and
+reports no shim active when it is `None`. `Configuration/Source/Shim/SwallowMap`
+holds the ordered rule table deciding whether an IPC method is swallowed, passed
+through or redirected, and `Configuration/Source/Shim/NativeBus` provides direct
+Rust handlers for redirected methods.
+
+---
+
+## Development Guidelines 🛠️
+
+### Adding a Provider 🧩
+
+1. Define or extend the trait in `Common`
+2. Add the provider under `Environment/<Group>/<Domain>Provider`
+3. Implement the trait in
+   `Configuration/Source/Environment/Core/MountainEnvironment/ProviderImpl` and
+   register it through
+   `Configuration/Source/Environment/Core/ProviderTraitImplMacro.rs`
+4. Add the provider module to the group router in `Environment/<Group>.rs`
+5. Use the provider through `Common::Environment::Requires<T>` from
+   `ApplicationRunTime` or a handler
+
+### Adding an IPC Handler 🔌
+
+1. Create one `.rs` file per command under the matching
+   `IPC/WindServiceHandlers/<Category>/<Domain>` directory
+2. Add the module to the domain router and the command string to the category
+   router
+3. Add the Tauri command to the `generate_handler!` list in
+   `Configuration/Source/Binary/Main/Entry/Window/Build.rs` when it is invoked
+   directly
+4. Route the handler through `Configuration/Source/Track` and
+   `ApplicationRunTime` when it needs an effect or provider
+5. Add tests under the domain's `Test.rs` or `Test/` directory
+
+### Adding a Surface 🗺️
+
+1. Add the hand-authored file under `Configuration/Source/<Surface>.rs` or
+   `Configuration/Source/<Surface>/...` for a manual tile
+2. Or add the authored override under
+   `Configuration/Override/Water/<Surface>.rs`
+3. Let `Water` emit the generated row under `Configuration/Generated/Water/`;
+   never edit generated files by hand
+4. Register the surface in the manual tile registry when it is a manual tile
+5. Verify the lookup order: manual -> `RPC::Family` -> override -> generated ->
+   `Relay` Passthrough fallback
+
+### Build and Check 🏗️
+
+`Maintain` owns the build, update and format CLI. `Maintain Build` accepts
+`--Profile <name>` and `--Variant <name>`, and its Mountain transaction runs the
+ordered pipeline that emits the derived tables and hands the configuration to
+`tauri_build::build()`. `Configuration/Build.rs` is the thin Tauri hook.
+`Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh` is Mountain's shell
+helper and stays in the source tree.
+
+### Naming and Layout 📝
+
+Follow the rules in [Naming Conventions](NamingConventions.md): PascalCase for
+Rust types, modules, functions, fields and locals; `Struct` for the primary type
+of a one-item module; camelCase wire fields through
+`serde(rename_all = "camelCase")`; one module per item in a hierarchy with
+nameless leaves; and the provider, DTO and handler naming patterns described
+there.
+
+---
+
+## Related Documentation 📚
+
+- [README](README.md) - Mountain documentation index and source map
+- [Architecture](Architecture.md) - System architecture and lifecycle
+- [Naming Conventions](NamingConventions.md) - Naming rules and source layout
+- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) -
+  Abstract trait definitions
+- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) -
+  `gRPC` protocol definitions
+- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) -
+  Node.js extension host
+- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) -
+  Background daemon
+- [Echo](https://github.com/CodeEditorLand/Echo/tree/Current/Documentation/GitHub/Architecture.md) -
+  Work-stealing scheduler
+
+---
+
+**Project Maintainers:** Source Open
+([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
+[GitHub Repository](https://github.com/CodeEditorLand/Mountain) |
+[Report an Issue](https://github.com/CodeEditorLand/Mountain/issues)

@@ -4,7 +4,7 @@ impl Struct {
 	/// Registers an extHost task provider handle and its task type.
 	pub fn RegisterProvider(&self, handle:u32, task_type:&str) {
 		let _ = self.TaskProviders.insert(
-			handle,
+			u64::from(handle),
 			serde_json::json!({
 				"handle": handle,
 				"type": task_type,

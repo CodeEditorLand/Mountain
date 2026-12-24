@@ -1,128 +1,96 @@
-<table>
-	<tr>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				Mountain
-			</h3>
-		</td>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				⛰️
-			</h3>
-		</td>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				+
-			</h3>
-		</td>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				<a href="https://Editor.Land" target="_blank">
-					<picture>
-						<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg" />
-						<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg" />
-						<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg" />
-					</picture>
-				</a>
-			</h3>
-		</td>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				<a href="https://Editor.Land" target="_blank">
-					Land
-				</a>
-			</h3>
-		</td>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				🏞️
-			</h3>
-		</td>
-	</tr>
-</table>
+# Naming Conventions 📝
+
+This document defines the naming conventions used throughout the `Mountain`
+codebase and the broader `Land` ecosystem. The conventions keep the `Rust`
+backend consistent with its `TypeScript`, `Node.js` and `Protocol Buffer`
+counterparts and make cross-language boundaries predictable.
 
 ---
 
-# **Naming Conventions**&#x2001;📝
+## Table of Contents 📑
 
-This document defines the comprehensive naming conventions used throughout the
-**Mountain** codebase and the broader Land ecosystem. These conventions ensure
-consistency, maintainability, and alignment with cross-language interoperability
-requirements.
-
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Rationale](#rationale)
-- [Complete Naming Patterns](#complete-naming-patterns)
-- [Examples by Category](#examples-by-category)
-- [Allowed Exceptions](#allowed-exceptions)
-- [Migration Guidelines](#migration-guidelines)
-- [Implementation Status](#implementation-status)
+1. [Overview](#overview)
+2. [Rationale](#rationale)
+3. [Complete Naming Patterns](#complete-naming-patterns)
+4. [Provider and DTO Naming](#provider-and-dto-naming)
+5. [Module and File Layout](#module-and-file-layout)
+6. [Allowed Exceptions](#allowed-exceptions)
+7. [Enforcement and Checks](#enforcement-and-checks)
+8. [Quick Reference Card](#quick-reference-card)
+9. [Further Reading](#further-reading)
 
 ---
 
-## Overview
+## Overview 📋
 
-**Mountain** adopts **PascalCase** as the primary naming convention for nearly
-all Rust elements, diverging from Rust's traditional `snake_case` conventions.
-This intentional design choice serves critical ecosystem requirements:
-
-- **Cross-Language DTO Alignment**: All Data Transfer Objects (DTOs) must map
-  directly between Rust, TypeScript, and gRPC Protocol Buffers
-- **gRPC/Protocol Buffer Compatibility**: gRPC services and messages use
-  PascalCase by specification
-- **Ecosystem Consistency**: Other components (Cocoon/Node.js sidecar,
-  Wind/TypeScript UI) use PascalCase
-- **TypeScript Interoperability**: Seamless translation between Rust types and
-  TypeScript interfaces
-
-The following attribute is placed at the top of all modules that follow this
-convention:
+`Mountain` uses **PascalCase** as the primary naming convention for `Rust`
+identifiers and files. The crate-wide allow list at the top of
+`Configuration/Source/Library.rs` permits this style:
 
 ```rust
-#![allow(non_snake_case, non_camel_case_types)]
+#![allow(
+    non_snake_case,
+    non_camel_case_types,
+    non_upper_case_globals,
+    // ...
+)]
 ```
 
-This attribute signals to the Rust compiler and developers that the intentional
-deviation from Rust conventions is deliberate and approved.
+The allow list is declared once at the crate root so every module compiles with
+the convention without repeating a per-file attribute. Individual modules add a
+local allow only when they need a narrower exception, such as
+`Configuration/Source/Binary/Shutdown/Exit.rs`.
+
+The convention covers:
+
+- **Cross-language DTO alignment**: `Rust` DTOs map to `TypeScript` interfaces
+  and `Protocol Buffer` messages
+- **gRPC and Protocol Buffer compatibility**: service and message names use
+  PascalCase and this project's `.proto` fields also use PascalCase
+- **Ecosystem consistency**: `Common`, `Cocoon`, `Wind`, `Vine` and `Mountain`
+  share the same type names
+- **TypeScript interoperability**: generated and hand-written interfaces use the
+  same identifiers on both sides of the wire
+
+Wire JSON fields are the one deliberate exception: DTO structs use
+`#[serde(rename_all = "camelCase")]` so the JSON consumed by `Cocoon` and the
+workbench uses camelCase field names while the `Rust` fields remain PascalCase.
 
 ---
 
-## Rationale
+## Rationale 🧭
 
-### 1. Ecosystem Consistency
+### 1. Ecosystem Consistency 🌍
 
-The Land ecosystem consists of multiple language-specific components that must
-interoperate seamlessly:
+The Land ecosystem consists of multiple language-specific components that
+interoperate:
 
-| Component     | Language           | Naming Convention                |
-| ------------- | ------------------ | -------------------------------- |
-| **Mountain**  | Rust               | **PascalCase** (this convention) |
-| **Cocoon**    | Node.js/TypeScript | **PascalCase**                   |
-| **Wind**      | TypeScript/React   | **PascalCase**                   |
-| **Common**    | Rust (shared)      | **PascalCase**                   |
-| **Vine gRPC** | Protocol Buffers   | **PascalCase**                   |
+| Component     | Language           | Naming Convention                  |
+| ------------- | ------------------ | ---------------------------------- |
+| **Mountain**  | Rust               | **PascalCase** (this convention)   |
+| **Cocoon**    | Node.js/TypeScript | **PascalCase**                     |
+| **Wind**      | TypeScript/React   | **PascalCase**                     |
+| **Common**    | Rust (shared)      | **PascalCase**                     |
+| **Vine gRPC** | Protocol Buffers   | **PascalCase** services and fields |
 
-Using PascalCase across all components eliminates cognitive overhead during
-cross-language development and ensures type safety in gRPC interfaces.
+Using PascalCase across the components eliminates cognitive overhead during
+cross-language development and keeps gRPC contracts type-safe.
 
-### 2. DTO Alignment
+### 2. DTO Alignment 📐
 
-Data Transfer Objects (DTOs) in Rust map directly to:
+Data Transfer Objects in `Rust` map directly to:
 
 - **Protocol Buffer Messages** (gRPC service contracts)
-- **TypeScript Interfaces** (Wind UI)
-- **JSON Schema** ( serialization/deserialization)
+- **TypeScript Interfaces** (Wind UI and workbench payloads)
+- **JSON** (serialization and deserialization with camelCase wire fields)
 
 Example of DTO alignment:
 
 ```rust
-// Rust DTO in Mountain/Common
-#[derive(Serialize, Deserialize, Clone, Debug)]
-pub struct WorkSpaceFolderStateDTO {
+// Rust DTO in Configuration/Source/ApplicationState/DTO/Workspace
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Struct {
     pub URI: url::Url,
     pub Name: String,
     pub Index: usize,
@@ -147,240 +115,239 @@ interface WorkSpaceFolderStateDTO {
 }
 ```
 
-### 3. gRPC Compatibility
+### 3. gRPC Compatibility 🌿
 
-gRPC services and Protocol Buffer messages **require** PascalCase by
-specification. Using PascalCase in Rust eliminates the need for custom field
-name mappings and serialization aliases.
+`Proto/Vine.proto` declares service names, message names and fields in
+PascalCase, matching the `Rust` and `TypeScript` types on either side of the
+wire. The generic `MountainService`, `CocoonService` and `RendererService`
+contracts use `GenericRequest`, `GenericResponse`, `GenericNotification` and
+`Envelope` messages with the same field spellings in every language.
 
-### 4. Implementation Benefits
+### 4. Implementation Benefits ✅
 
-- **Simplified Interop Protocol**: No need for `#[serde(rename = "...")]`
-  attributes for DTOs
-- **Type Safety**: Direct mapping prevents typos between Rust and TypeScript
-- **Developer Experience**: Consistent naming across the entire stack
-- **Build Simplicity**: No custom protobuf code generation filters needed
-
----
-
-## Complete Naming Patterns
-
-| Element Type            | Convention               | Example                       | Notes                              |
-| ----------------------- | ------------------------ | ----------------------------- | ---------------------------------- |
-| **Structs**             | PascalCase               | `WorkSpaceFolderStateDTO`     | All structs, including DTOs        |
-| **Enums**               | PascalCase               | `CommandHandler`              | All enum variants                  |
-| **Traits**              | PascalCase               | `ConfigurationProvider`       | All trait names                    |
-| **Functions**           | PascalCase               | `GetConfigurationValue`       | All public and private functions   |
-| **Methods**             | PascalCase               | `CreateWorkSpace`             | All instance methods               |
-| **Modules**             | PascalCase               | `ApplicationState`            | File and module names PascalCase   |
-| **Constants**           | PascalCase               | `MAX_CONNECTIONS`             | Global constants                   |
-| **Static Items**        | PascalCase               | `SIDECAR_CLIENTS`             | Static variables                   |
-| **Type Aliases**        | PascalCase               | `CocoonClient`                | Type aliases and generic types     |
-| **Generics**            | PascalCase               | `TCapabilityProvider`         | Type parameters with 'T' prefix    |
-| **Lifetimes**           | lowercase with 'a prefix | `'a`, `'result`               | Standard Rust lifetime conventions |
-| **Local Variables**     | PascalCase               | `WorkSpaceIdentifier`         | All local variables                |
-| **Function Parameters** | PascalCase               | `ApplicationHandle:AppHandle` | All parameters                     |
-| **Fields**              | PascalCase               | `ActiveDocuments`             | All struct fields                  |
-| **File Names**          | PascalCase               | `ApplicationState.rs`         | Rust source files                  |
+- **Direct mapping**: DTO field names align with generated types and wire
+  contracts
+- **Type safety**: shared spellings prevent mismatches between `Rust` and
+  `TypeScript`
+- **Developer experience**: one naming vocabulary across the stack
+- **Readable paths**: module paths mirror the domain hierarchy and type names
 
 ---
 
-## Examples by Category
+## Complete Naming Patterns 📏
 
-### Structs
+| Element Type            | Convention                  | Example                        | Notes                                     |
+| ----------------------- | --------------------------- | ------------------------------ | ----------------------------------------- |
+| **Structs**             | PascalCase                  | `WorkSpaceFolderStateDTO`      | Leaf modules often name the type `Struct` |
+| **Enums**               | PascalCase                  | `CommandHandler`               | Enum variants use PascalCase              |
+| **Traits**              | PascalCase                  | `ConfigurationProvider`        | Trait names match their `Common` contract |
+| **Functions**           | PascalCase                  | `GetConfigurationValue`        | Leaf modules expose `Fn`                  |
+| **Methods**             | PascalCase                  | `CreateWorkSpace`              | Instance and associated methods           |
+| **Modules**             | PascalCase                  | `ApplicationState`             | File and module names use PascalCase      |
+| **Constants**           | PascalCase module + `Const` | `MaxRestartAttempts::Const`    | One constant per leaf module              |
+| **Static Items**        | PascalCase                  | `CocoonState::Const`           | Static cells use `Const`                  |
+| **Type Aliases**        | PascalCase                  | `CocoonClient`                 | Aliases and generic types                 |
+| **Generics**            | PascalCase                  | `TCapabilityProvider`          | Type parameters use a `T` prefix          |
+| **Lifetimes**           | lowercase with `'` prefix   | `'a`, `'result`                | Standard Rust lifetime convention         |
+| **Local Variables**     | PascalCase                  | `WorkSpaceIdentifier`          | Locals inside functions                   |
+| **Function Parameters** | PascalCase                  | `ApplicationHandle: AppHandle` | Parameters use the same style             |
+| **Fields**              | PascalCase                  | `ActiveDocuments`              | Struct fields, including DTOs             |
+| **File Names**          | PascalCase                  | `ApplicationState.rs`          | Rust source files                         |
+| **Wire JSON Fields**    | camelCase                   | `languageIdentifier`           | Via `serde(rename_all = "camelCase")`     |
 
-```rust
-// Data Transfer Objects
-pub struct WorkSpaceFolderStateDTO {
-    pub URI: url::Url,
-    pub Name: String,
-    pub Index: usize,
-}
+### Leaf Item Names 🍃
 
-pub struct MergedConfigurationStateDTO { /* ... */ }
-
-// Core Environment
-pub struct MountainEnvironment {
-    pub ApplicationHandle: AppHandle<Wry>,
-    pub ApplicationState: Arc<ApplicationState>,
-}
-
-// Service Providers
-pub struct ApplicationRunTime {
-    pub Scheduler: Arc<Scheduler>,
-    pub Environment: Arc<MountainEnvironment>,
-}
-
-// Application State
-pub struct ApplicationState {
-    pub WorkSpaceFolders: Arc<StandardMutex<Vec<WorkSpaceFolderStateDTO>>>,
-    pub Configuration: Arc<StandardMutex<MergedConfigurationStateDTO>>,
-    // ... more fields
-}
-```
-
-### Enums
+The codebase decomposes modules into one item per file. A leaf file usually
+names its primary item by its role rather than repeating the file name:
 
 ```rust
-// Command Handler Types
-pub enum CommandHandler<R: Runtime + 'static> {
-    Native(
-        fn(
-            AppHandle<R>,
-            WebviewWindow<R>,
-            Arc<ApplicationRunTime>,
-            Value,
-        ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>>,
-    ),
-    Proxied {
-        SideCarIdentifier: String,
-        CommandIdentifier: String,
-    },
-}
-```
-
-### Traits
-
-```rust
-// Service Traits from Common
-#[async_trait]
-impl ConfigurationProvider for MountainEnvironment {
-    async fn GetConfigurationValue(
-        &self,
-        Section: Option<String>,
-        Overrides: ConfigurationOverridesDTO,
-    ) -> Result<Value, CommonError> {
-        // Implementation
-    }
-}
-
-// Provider Implementation
-#[async_trait]
-impl DocumentProvider for MountainEnvironment {
-    async fn OpenTextDocument(&self, URI: String) -> Result<TextDocument, CommonError> {
-        // Implementation
+// Configuration/Source/RunTime/ApplicationRunTime/Create.rs
+impl Struct {
+    pub fn Create(
+        Scheduler: Arc<Scheduler>,
+        Environment: Arc<MountainEnvironment>,
+    ) -> Self {
+        Self { Environment, Scheduler }
     }
 }
 ```
 
-### Functions and Methods
+```rust
+// Configuration/Source/ApplicationState/DTO/Document/DocumentStateDTO.rs
+pub struct Struct {
+    pub URI: Url,
+    pub LanguageIdentifier: String,
+    pub Version: i64,
+    // ...
+}
+```
+
+The module path (`ApplicationState::DTO::Document::DocumentStateDTO`) carries
+the semantic name, the file holds `Struct`, and the behaviour lives in child
+modules such as `Create`, `GetText`, `ApplyChanges` and `ToDTO`. Handler files
+follow the same pattern and expose `pub async fn Fn` or a named command type.
+
+### Module Header Comments 📝
+
+Each file opens with a `//! # LibraryMountain::<ModulePath>: <summary>` header
+followed by `## Contract`, `## Limits` and, where useful, `## Hierarchy` or
+`## Runtime gates` sections. The header states the function contract, the
+refusal mechanism and the boundaries of the module.
 
 ```rust
-// Public API Functions
-pub async fn ExecuteCommand(&self, CommandIdentifier: String, Argument: Value) -> Result<Value, CommonError> {
-    // Implementation
-}
-
-// Internal Helper Functions
-pub fn GetConfigurationValue(&self, Section: Option<String>) -> Result<Value, CommonError> {
-    // Implementation
-}
-
-// Builder/Factory Methods
-pub fn Create(Scheduler: Arc<Scheduler>, Environment: Arc<MountainEnvironment>) -> Self {
-    Self { Scheduler, Environment }
-}
-
-// Utility Functions
-pub fn ParseWorkSpaceFile(
-    WorkSpaceFilePath: &Path,
-    FileContent: &str,
-) -> Result<Vec<WorkSpaceFolderStateDTO>, CommonError> {
-    // Implementation
-}
+//! # LibraryMountain::RunTime::ApplicationRunTime::Create: construct runtime
+//!
+//! ## Contract
+//!
+//! - `Create(Scheduler, Environment) -> Struct`: constructs the runtime from
+//!   both handles.
+//!
+//! ## Limits
+//!
+//! - Infallible: neither handle is validated.
 ```
 
-### Modules and Files
+---
 
+## Provider and DTO Naming 🧩
+
+### Provider Naming ⚙️
+
+Providers live under the six `Environment` groups and are named after the
+capability they implement:
+
+```text
+Configuration/Source/Environment/Core/MountainEnvironment        - dependency injection container
+Configuration/Source/Environment/Workspace/FileSystemProvider    - FileSystem::Reader/Writer
+Configuration/Source/Environment/Workspace/ConfigurationProvider - Configuration::Provider
+Configuration/Source/Environment/Workspace/DocumentProvider      - Document::Provider
+Configuration/Source/Environment/Runtime/TerminalProvider        - Terminal::Provider
+Configuration/Source/Environment/Interface/WindowProvider        - Window::Trait
+Configuration/Source/Environment/Transport/StorageProvider       - Storage::Provider
 ```
-Source/
+
+- Provider files use the `<Domain>Provider.rs` pattern
+- Provider trait implementations live under
+  `Configuration/Source/Environment/Core/MountainEnvironment/ProviderImpl/<Group>/`
+  as `ImplProvider_<Trait>.rs`
+- `Configuration/Source/Environment/Core/ProviderTraitImplMacro.rs` generates
+  the `Requires<dyn T>` boilerplate through `impl_provider!`
+- A provider group router (`Configuration/Source/Environment/Workspace.rs`,
+  `Configuration/Source/Environment/Language.rs` and so on) declares its
+  provider modules and is the provider registry for that group
+
+### DTO Naming 📦
+
+DTOs live under `Configuration/Source/ApplicationState/DTO/<Group>/` and use the
+`*DTO` suffix:
+
+| Group       | Example DTOs                                                                                         |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| `Document`  | `DocumentStateDTO`, `CustomDocumentStateDTO`, `RPCModelContentChangeDTO`, `RPCRangeDTO`              |
+| `Extension` | `ExtensionDescriptionStateDTO`, `ProviderRegistrationDTO`                                            |
+| `Marker`    | `MarkerDataDTO`, `MarkerSeverity`                                                                    |
+| `Surface`   | `OutputChannelStateDTO`, `TerminalStateDTO`, `TreeViewStateDTO`, `WebviewStateDTO`, `WindowStateDTO` |
+| `Workspace` | `WorkSpaceFolderStateDTO`, `MergedConfigurationStateDTO`                                             |
+
+- The DTO type is `pub struct Struct` in a module named after the DTO
+- DTO fields are PascalCase in `Rust` and camelCase on the wire through
+  `#[serde(rename_all = "camelCase")]`
+- A DTO's validation and conversion helpers live in child modules beside the
+  type, for example `New`, `Create`, `ToDTO` and `Validate`
+- `Configuration/Source/ApplicationState/DTO.rs` is the group router; each group
+  has its own `<Group>.rs` router
+
+### Handler Naming 🔌
+
+Handlers live under
+`Configuration/Source/IPC/WindServiceHandlers/<Category>/<Domain>/` and are
+named after the command or operation they serve:
+
+```text
+Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Clipboard/ClipboardWriteText.rs
+Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/LocalPTY/LocalPTYCreateProcess.rs
+Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key/Dispatch/Fn.rs
+Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsGetInstalled.rs
+```
+
+- Category routers at the root of `Configuration/Source/IPC/WindServiceHandlers`
+  (`Editor.rs`, `Native.rs`, `Workspace.rs` and so on) dispatch command strings
+  to the domain handlers
+- Domain routers use the `<Domain>Router.rs` pattern, for example
+  `Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs`
+- Handler atoms expose `pub async fn Fn(Arguments)` or a command type and are
+  registered through
+  `Configuration/Source/IPC/WindServiceHandlers/Entry/RegisterWindIpcHandlers.rs`
+
+---
+
+## Module and File Layout 🗂️
+
+Source files live under `Configuration/Source/`; the crate root is
+`Configuration/Source/Library.rs` and the binary root is
+`Configuration/Source/Main.rs`. Module roots are files named after the module,
+with a sibling directory holding the children:
+
+```text
+Configuration/Source/
 ├── ApplicationState/
-│   ├── ApplicationUserState.rs
-│   ├── mod.rs
-│   └── DTO/
-│       ├── WorkSpaceFolderStateDTO.rs
-│       └── ConfigurationStateDTO.rs
+│   ├── ApplicationState.rs          # module root
+│   ├── DTO/
+│   │   ├── Document/
+│   │   │   ├── DocumentStateDTO.rs
+│   │   │   └── DocumentStateDTO/    # nameless leaves for the DTO
+│   │   └── Workspace/
+│   │       └── WorkSpaceFolderStateDTO.rs
+│   ├── Internal/
+│   │   ├── ExtensionScanner/
+│   │   │   ├── LoadFromCache.rs
+│   │   │   └── ScanAndPopulateExtensions.rs
+│   │   └── Persistence/
+│   └── State/
+│       ├── ApplicationState.rs
+│       ├── FeatureState.rs
+│       └── FeatureState/
+│           ├── State.rs
+│           └── Surface/
 ├── Environment/
-│   ├── MountainEnvironment.rs
-│   ├── CommandProvider.rs
-│   └── ConfigurationProvider.rs
+│   ├── Core/
+│   │   └── MountainEnvironment/
+│   ├── Workspace/
+│   │   └── FileSystemProvider.rs
+│   └── ...
 ├── RunTime/
-│   └── ApplicationRunTime.rs
+│   ├── ApplicationRunTime.rs
+│   └── ApplicationRunTime/
+│       └── Create.rs
 └── IPC/
     ├── TauriIPCServer.rs
-    └── WindServiceHandlers.rs
+    └── WindServiceHandlers/
+        ├── Native.rs
+        └── Native/
+            └── NativeHost/
 ```
 
-### Constants and Statics
-
-```rust
-// Global Constants
-pub const MAX_CONNECTIONS: usize = 100;
-pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
-
-// Static Variables
-lazy_static! {
-    static ref SIDECAR_CLIENTS: Arc<Mutex<HashMap<String, CocoonClient>>> =
-        Arc::new(Mutex::new(HashMap::new()));
-}
-
-// Type Aliases
-type CocoonClient = CocoonServiceClient<Channel>;
-```
-
-### Generics and Type Parameters
-
-```rust
-// Generic Types with PascalCase
-pub fn CreateEffectForRequest<R: Runtime>(
-    ApplicationHandle: &AppHandle<R>,
-    Command: &str,
-    Argument: Value,
-) -> Result<EffectFn<R>, String> {
-    // Implementation
-}
-
-// Type Constraints with PascalCase
-async fn Run<TCapabilityProvider, TError, TOutput>(
-    &self,
-    Effect: ActionEffect<Arc<TCapabilityProvider>, TError, TOutput>,
-) -> Result<TOutput, TError>
-where
-    TCapabilityProvider: ?Sized + Send + Sync + 'static,
-    TError: From<CommonError> + Send + Sync + 'static,
-    TOutput: Send + Sync + 'static,
-{
-    // Implementation
-}
-```
-
-### Local Variables and Parameters
-
-```rust
-async fn ProcessRequest(&self, RequestIdentifier: String) -> Result<Value, CommonError> {
-    let WorkSpaceIdentifier = self.GetWorkSpaceIdentifier()?;
-
-    let ConfigurationGuard = self
-        .ApplicationState
-        .Configuration
-        .lock()
-        .map_err(MapLockError)?;
-
-    let FilePath = WorkSpaceIdentifier.to_string();
-
-    // Processing logic
-    Ok(Value::Null)
-}
-```
+- Every directory has a matching `<Name>.rs` module root; `mod.rs` is used only
+  at `Configuration/Source/IPC/WindServiceHandlers/Shared/Product/mod.rs`
+- Leaf modules hold one item and are named after that item's role (`Create`,
+  `Get`, `State`, `Fn`, `Struct`)
+- Secondary items live as nameless leaves under the same-named directory as the
+  primary item
+- Generated trees follow their own owners: `Configuration/Generated/Water/` is
+  emitted by `Water`, `Configuration/Override/Water/` is authored by Mountain
+  and wins over the generated tree, and `Configuration/Generated/Rest/` holds
+  build-derived tables walked by `Configuration/Source/Surface.rs`
+- `Configuration/Source/VSCode/`, `Configuration/Source/VSCodeAPI/` and
+  `Configuration/Source/ExtHostRPC/` are derived at compile time by
+  `Grammar::ModuleTree!` from their files and the Water surface tables
 
 ---
 
-## Allowed Exceptions
+## Allowed Exceptions ⚠️
 
-### 1. External Crate Types
+### 1. External Crate Types 📦
 
-**Exception**: Types from external crates retain their original naming
-conventions.
+Types from external crates retain their original naming conventions:
 
 ```rust
 // tokio::spawn, tokio::time::sleep - retain original crate conventions
@@ -388,7 +355,7 @@ tokio::spawn(async move { /* ... */ });
 tokio::time::sleep(Duration::from_millis(500)).await;
 
 // tauri::AppHandle, tauri::Manager - retain Tauri's conventions
-pub struct MountainEnvironment {
+pub struct Struct {
     pub ApplicationHandle: AppHandle<Wry>,
 }
 
@@ -396,9 +363,9 @@ pub struct MountainEnvironment {
 let Data: Value = json!({ "Key": "Value" });
 ```
 
-### 2. Standard Library Types
+### 2. Standard Library Types 📚
 
-**Exception**: Standard library types and methods retain Rust conventions.
+Standard library types and methods retain Rust conventions:
 
 ```rust
 use std::{
@@ -407,19 +374,13 @@ use std::{
     path::PathBuf,
 };
 
-// Standard library types
 let Map: HashMap<String, Value> = HashMap::new();
 let Path = PathBuf::from("/path/to/file");
-
-// Standard library methods
-Path.extension();
-File.read_to_string(&mut Buffer)?;
 ```
 
-### 3. Lifetime Parameters
+### 3. Lifetime Parameters ⏳
 
-**Exception**: Lifetime parameters use Rust convention (lowercase with 'a
-prefix).
+Lifetime parameters use the Rust convention (lowercase with a `'` prefix):
 
 ```rust
 pub struct BorrowHolder<'a> {
@@ -431,16 +392,16 @@ pub fn Compare<'a, 'b>(First: &'a str, Second: &'b str) -> bool {
 }
 ```
 
-### 4. Attributes and Macros
+### 4. Attributes and Macros 🏷️
 
-**Exception**: Built-in attributes and macros retain Rust conventions.
+Built-in attributes and macros retain Rust conventions:
 
 ```rust
 #[derive(Debug, Clone, Serialize)]
-pub struct MyStruct { /* ... */ }
+pub struct Struct { /* ... */ }
 
 #[async_trait]
-impl MyTrait for MyStruct { /* ... */ }
+impl Trait for Struct { /* ... */ }
 
 #[command]
 pub async fn MyCommand(Payload: Value) -> Result<Value, String> {
@@ -448,9 +409,9 @@ pub async fn MyCommand(Payload: Value) -> Result<Value, String> {
 }
 ```
 
-### 5. Raw Identifiers and System Constants
+### 5. Raw Identifiers and System Constants 🔤
 
-**Exception**: Raw identifiers and system-level constants may use lowercase.
+Raw identifiers and system-level constants may use lowercase:
 
 ```rust
 // Raw identifiers for keywords
@@ -463,219 +424,43 @@ const PATH_SEPARATOR: char = std::path::MAIN_SEPARATOR;
 std::env::var("PATH")?;
 ```
 
----
+### 6. Wire Field Names 📡
 
-## Migration Guidelines
-
-### For New Code
-
-**Rule**: All new code in Mountain must follow PascalCase conventions.
-
-**Checklist** when creating new modules:
-
-1.&#x2001;✅ Add `#![allow(non_snake_case, non_camel_case_types)]` at the top
-2.&#x2001;✅ Use PascalCase for struct/enum/trait names 3.&#x2001;✅ Use
-PascalCase for all functions and methods 4.&#x2001;✅ Use PascalCase for all
-fields and variables 5.&#x2001;✅ Align DTO fields with Protocol Buffer message
-fields 6.&#x2001;✅ Use PascalCase for generic type parameters with 'T' prefix
-7.&#x2001;✅ Use PascalCase for file names
-
-**Example**:
-
-```rust
-#![allow(non_snake_case, non_camel_case_types)]
-
-//! # MyNewModule
-//!
-//! Brief description of the module.
-//!
-//! This module follows the Land ecosystem's PascalCase naming convention.
-//! See https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/NamingConventions.md
-
-use std::sync::Arc;
-
-pub struct MyNewService {
-    pub ApplicationState: Arc<ApplicationState>,
-}
-
-impl MyNewService {
-    pub fn Create(ApplicationState: Arc<ApplicationState>) -> Self {
-        Self { ApplicationState }
-    }
-
-    pub async fn ProcessRequest(&self, RequestID: String) -> Result<Value, CommonError> {
-        // Implementation
-        Ok(Value::Null)
-    }
-}
-```
-
-### For Existing Code
-
-**Gradual Migration**:
-
-1. **High-Priority Files**: Start with files that are frequently modified or
-   shared with other components
-    - DTO files (all `*DTO.rs` files)
-    - IPC and gRPC interfaces
-    - Provider implementations
-
-2. **Medium-Priority Files**: Service implementations and state management
-    - Environment providers
-    - Application state components
-    - Runtime components
-
-3. **Low-Priority Files**: Utilities, helpers, and isolated modules
-
-**Migration Steps**:
-
-1. Add the header comment with the naming convention reference
-2. Verify all struct/enum/field names use PascalCase
-3. Update function/method names to PascalCase
-4. Update local variable names to PascalCase
-5. Run tests to ensure no breaking changes
-6. Update documentation if needed
-
-**Example Migration**:
-
-```rust
-// Before (snake_case)
-pub struct my_struct {
-    pub field_name: String,
-}
-
-impl my_struct {
-    pub fn new(value: String) -> Self {
-        Self { field_name: value }
-    }
-
-    pub fn do_something(&self, param: &str) -> Result<(), Error> {
-        Ok(())
-    }
-}
-
-// After (PascalCase)
-pub struct MyStruct {
-    pub FieldName: String,
-}
-
-impl MyStruct {
-    pub fn Create(Value: String) -> Self {
-        Self { FieldName: Value }
-    }
-
-    pub fn DoSomething(&self, Param: &str) -> Result<(), Error> {
-        Ok(())
-    }
-}
-```
-
-### Renaming Impact Assessment
-
-Before renaming, assess the impact:
-
-1. **Public API**: Does this rename break the public API?
-    - If yes, consider adding a deprecated alias first
-    - Document the breaking change in CHANGELOG.md
-
-2. **gRPC Interfaces**: Does this affect Protocol Buffer definitions?
-    - Must update `.proto` files and regenerate code
-    - Verify compatibility with Cocoon and Wind
-
-3. **Tests**: Update all test references to use new names
-    - Unit tests
-    - Integration tests
-    - E2E tests
-
-4. **Documentation**: Update inline documentation and comments
+DTOs that cross the `Cocoon` or workbench boundary use camelCase JSON field
+names through `#[serde(rename_all = "camelCase")]`; the `Rust` field identifiers
+stay PascalCase. Protocol Buffer fields keep PascalCase to match the `Rust` and
+`TypeScript` names.
 
 ---
 
-## Implementation Status
+## Enforcement and Checks ✅
 
-### Core Modules&#x2001;✅
-
-| Module             | Status      | Notes                                                |
-| ------------------ | ----------- | ---------------------------------------------------- |
-| `ApplicationState` | ✅ Complete | All structs, DTOs, and methods follow PascalCase     |
-| `Environment`      | ✅ Complete | All providers and helpers follow PascalCase          |
-| `RunTime`          | ✅ Complete | ApplicationRunTime and all helpers follow PascalCase |
-| `Track`            | ✅ Complete | DispatchLogic and EffectCreation follow PascalCase   |
-| `Vine`             | ✅ Complete | Server and gRPC integration follow PascalCase        |
-| `IPC`              | ✅ Complete | All IPC handlers and adapters follow PascalCase      |
-| `WorkSpace`        | ✅ Complete | WorkspaceProvider follows PascalCase                 |
-
-### DTOs&#x2001;✅
-
-All DTO files in `ApplicationState/DTO/` follow PascalCase conventions:
-
-- `CustomDocumentStateDTO.rs`
-- `DocumentStateDTO.rs`
-- `ExtensionDescriptionStateDTO.rs`
-- `MarkerDataDTO.rs`
-- `MergedConfigurationStateDTO.rs`
-- `OutputChannelStateDTO.rs`
-- `ProviderRegistrationDTO.rs`
-- `RPCModelContentChangeDTO.rs`
-- `TerminalStateDTO.rs`
-- `TreeViewStateDTO.rs`
-- `WebViewStateDTO.rs`
-- `WindowStateDTO.rs`
-- `WorkSpaceFolderStateDTO.rs`
-
-### Environment Providers&#x2001;✅
-
-All provider implementations in `Environment/` follow PascalCase:
-
-- `MountainEnvironment.rs`
-- `CommandProvider.rs`
-- `ConfigurationProvider.rs`
-- `CustomEditorProvider.rs`
-- `DebugProvider.rs`
-- `DiagnosticProvider.rs`
-- `DocumentProvider.rs`
-- `FileSystemProvider.rs`
-- `IPCProvider.rs`
-- `KeybindingProvider.rs`
-- `LanguageFeatureProvider.rs`
-- `OutputProvider.rs`
-- `SearchProvider.rs`
-- `SecretProvider.rs`
-- `SourceControlManagementProvider.rs`
-- `StatusBarProvider.rs`
-- `StorageProvider.rs`
-- `SynchronizationProvider.rs`
-- `TerminalProvider.rs`
-- `TestProvider.rs`
-- `TreeViewProvider.rs`
-- `UserInterfaceProvider.rs`
-- `WebViewProvider.rs`
-- `WorkSpaceProvider.rs`
-
-### Module Headers&#x2001;✅
-
-All modules include the naming convention header:
-
-```rust
-// At the top of each .rs file (after the initial doc comments):
-//! This module follows the Land ecosystem's PascalCase naming convention.
-//! See https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/NamingConventions.md
-```
+- **Crate allow list**: `Configuration/Source/Library.rs` declares the
+  crate-wide
+  `#![allow(non_snake_case, non_camel_case_types, non_upper_case_globals, ...)]`
+  list so PascalCase compiles everywhere
+- **Local allows**: a module adds its own `#![allow(...)]` only for a narrower
+  exception, as `Configuration/Source/Binary/Shutdown/Exit.rs` does for its
+  generated terminal table
+- **Module tree checks**: `Grammar::ModuleTree!` derives the `VSCodeAPI`,
+  `ExtHostRPC` and `VSCode` module trees from their files and the Water surface
+  table, so a file that does not follow the layout is rejected at compile time
+- **Path checks**: `Configuration/Source/Tile.rs` validates that every manual
+  tile's source file exists and that the surface id round-trips through the path
+  scheme
+- **Evidence checks**: manual tiles carry `file:line` evidence rows checked by
+  `Configuration/Source/Tile/Evidence/Evidence_Errors.rs`
+- **Boundary checks**: `Boundary` rejects cross-plane facades and forbidden
+  artifacts in the product source
+- **Module headers**: each file states its contract and limits in the
+  `//! # LibraryMountain::...` header, and the naming rules apply to the
+  identifiers and module paths named there
 
 ---
 
-## Further Reading
+## Quick Reference Card 🗺️
 
-- [Deep Dive & Architecture](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/DeepDive.md)
-- [Common Crate Documentation](https://github.com/CodeEditorLand/Common)
-- [gRPC Best Practices](https://grpc.io/docs/guides/)
-- [Protocol Buffers Style Guide](https://developers.google.com/protocol-buffers/docs/style)
-
----
-
-## Quick Reference Card
-
-```
+```text
 Rust in Mountain/Cocoon/Wind
 ├── Structs:        PascalCase    WorkSpaceFolderStateDTO
 ├── Enums:          PascalCase    CommandHandler
@@ -683,27 +468,33 @@ Rust in Mountain/Cocoon/Wind
 ├── Functions:      PascalCase    GetConfigurationValue
 ├── Methods:        PascalCase    CreateWorkSpace
 ├── Modules:        PascalCase    ApplicationState
-├── Constants:      PascalCase    MAX_CONNECTIONS
+├── Constants:      PascalCase    MaxRestartAttempts::Const
 ├── TypeAlias:      PascalCase    CocoonClient
 ├── Generics:       PascalCase    T (single), TCapability (multi)
 ├── Fields:         PascalCase    ActiveDocuments
 ├── Variables:      PascalCase    WorkSpaceIdentifier
 ├── Parameters:     PascalCase    ApplicationHandle
 ├── File Names:     PascalCase    ApplicationState.rs
+├── Module Roots:   PascalCase    ApplicationState.rs + ApplicationState/
+├── Leaf Items:     Role name     Struct, Fn, Create, Get
+├── Wire JSON:      camelCase     languageIdentifier
 └── Attributes:     PascalCase    #[allow(non_snake_case, non_camel_case_types)]
 ```
 
 ---
 
-## Changelog
+## Further Reading 📚
 
-| Date       | Version | Changes                                  |
-| ---------- | ------- | ---------------------------------------- |
-| 2026-01-28 | 1.0.0   | Initial naming conventions documentation |
+- [README](README.md) - Mountain documentation index and source map
+- [Architecture](Architecture.md) - System architecture and lifecycle
+- [Deep Dive](DeepDive.md) - Module-level implementation details
+- [Common Crate Documentation](https://github.com/CodeEditorLand/Common)
+- [gRPC Best Practices](https://grpc.io/docs/guides/)
+- [Protocol Buffers Style Guide](https://developers.google.com/protocol-buffers/docs/style)
 
 ---
 
-**Maintained by**: [CodeEditorLand Team](https://Editor.Land)
-
-**License**: See
-[LICENSE](https://github.com/CodeEditorLand/Mountain/tree/Current/LICENSE)
+**Project Maintainers:** Source Open
+([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
+[GitHub Repository](https://github.com/CodeEditorLand/Mountain) |
+[Report an Issue](https://github.com/CodeEditorLand/Mountain/issues)

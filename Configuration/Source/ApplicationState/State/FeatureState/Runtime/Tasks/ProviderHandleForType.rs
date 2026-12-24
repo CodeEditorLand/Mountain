@@ -3,7 +3,7 @@
 impl Struct {
 	/// Returns the handle registered for `task_type`, if any.
 	pub fn ProviderHandleForType(&self, task_type:&str) -> Option<u32> {
-		self.TaskProviders.range_cloned::<u32, _>(..).find_map(
+		self.TaskProviders.range_cloned::<u64, _>(..).find_map(
 			|(_, Provider)| {
 				let Type = Provider.get("type").and_then(Value::as_str);
 

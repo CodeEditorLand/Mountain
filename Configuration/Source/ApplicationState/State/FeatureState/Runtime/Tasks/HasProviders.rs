@@ -3,7 +3,7 @@
 impl Struct {
 	/// Returns whether at least one task provider is registered.
 	pub fn HasProviders(&self) -> bool {
-		self.TaskProviders.range_cloned::<u32, _>(..).next().is_some()
+		self.TaskProviders.range_cloned::<u64, _>(..).next().is_some()
 	}
 }
 

@@ -3,13 +3,10 @@
 // lifecyclePhase fact.
 
 /// `Starting` from `vs/workbench/services/lifecycle/common/lifecycle.ts:201`.
-pub const Starting:u8 = 1;
-
+pub const Starting: u8 = 1;
 /// `Ready` from `vs/workbench/services/lifecycle/common/lifecycle.ts:209`.
-pub const Ready:u8 = 2;
-
+pub const Ready: u8 = 2;
 /// `Restored` from `vs/workbench/services/lifecycle/common/lifecycle.ts:215`.
-pub const Restored:u8 = 3;
-
+pub const Restored: u8 = 3;
 /// `Eventually` from `vs/workbench/services/lifecycle/common/lifecycle.ts:221`.
-pub const Eventually:u8 = 4;
+pub const Eventually: u8 = 4;

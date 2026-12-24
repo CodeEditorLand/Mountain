@@ -3,7 +3,7 @@
 impl Struct {
 	/// Removes an extHost task provider handle.
 	pub fn UnregisterProvider(&self, handle:u32) {
-		self.TaskProviders.remove(&handle);
+		self.TaskProviders.remove(&u64::from(handle));
 
 		dev_log!(
 			"task",

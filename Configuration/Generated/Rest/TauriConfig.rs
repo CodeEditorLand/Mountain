@@ -3,13 +3,10 @@
 // tauriConfig fact.
 
 /// `identifier` (Element/Mountain/tauri.conf.json:142).
-pub const Identifier:&str = "fiddee.editor.binary";
-
+pub const Identifier: &str = "fiddee.editor.binary";
 /// `productName` (Element/Mountain/tauri.conf.json:143).
-pub const ProductName:&str = "Mountain";
-
+pub const ProductName: &str = "Mountain";
 /// `version` (Element/Mountain/tauri.conf.json:144).
-pub const Version:&str = "0.0.1";
-
+pub const Version: &str = "0.0.1";
 /// `bundle.externalBin[0]` (Element/Mountain/tauri.conf.json:72).
-pub const ExternalBinNode:&str = "Binary/node";
+pub const ExternalBinNode: &str = "Binary/node";
