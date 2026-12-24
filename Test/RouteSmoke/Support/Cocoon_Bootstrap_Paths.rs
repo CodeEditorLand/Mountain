@@ -1,0 +1,47 @@
+//! # LibraryMountain::Test::RouteSmoke::Support::Cocoon_Bootstrap_Paths: shared test helper
+
+use std::{
+	io::{BufRead, BufReader},
+	process::{Child, Command, Stdio},
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
+use LibraryMountain::{
+	ProcessManagement::ServerManagement,
+	Route::{
+		self,
+		Dimension::{ExtensionHost, Shell, Transport, Workbench},
+		Lookup::Preset,
+		Resolution::{From_Pairs, Validate},
+		Url::{Initial_URL, Initial_URL_With},
+	},
+};
+use crate::Support::ChildGuard::Struct as Child_Guard;
+use crate::Support::Rest_File::Fn as Rest_File;
+
+/// Finds the Cocoon sidecar bootstrap entry (`Main.js`).
+pub fn Fn() -> Vec<std::path::PathBuf> {
+	let mut Candidates = Vec::new();
+
+	if let Ok(Cwd) = std::env::current_dir() {
+		Candidates.push(
+			Cwd.join(
+				"../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
+			),
+		);
+
+		Candidates.push(Cwd.join(
+			"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
+		));
+	}
+
+	if let Ok(Exe) = std::env::current_exe() {
+		if let Some(Dir) = Exe.parent() {
+			Candidates.push(Dir.join(
+				"../../../../Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
+			));
+		}
+	}
+
+	Candidates
+}
