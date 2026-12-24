@@ -1,0 +1,24 @@
+use super::*;
+
+impl Struct {
+
+	/// Builds the Wind configuration service from the runtime's configuration
+	/// provider.
+	///
+	/// Returns `Ok` unconditionally.
+	pub async fn GetConfigurationService(
+		&self,
+	) -> Result<WindConfigurationService, String> {
+		dev_log!(
+			"ipc",
+			"[WindServiceAdapters] Getting Wind configuration service"
+		);
+
+		Ok(WindConfigurationService::new({
+			let Eliminated:Arc<dyn Configuration::Provider::Trait> =
+				self.runtime.Environment.Require();
+
+			Eliminated
+		}))
+	}
+}
