@@ -27,13 +27,22 @@
 
 use std::time::SystemTime;
 
+
 use crate::{
 	IPC::{
 		StatusReporter::Reporter::{Read, Struct},
-		TauriIPCServer::ConnectionStats,
+		TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats,
 	},
 	dev_log,
 };
+
+
+
+
+
+
+
+
 
 /// Recomputes every cached performance metric from the server stats and report
 /// history.
@@ -47,19 +56,19 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	let Stats = M!(Server.GetConnectionStats().await |> Default);
 
-	let Rate = Rate(Reporter);
+	let Rate = Rate::Fn(Reporter);
 
-	let Average = Average(Reporter);
+	let Average = Average::Fn(Reporter);
 
-	let Peak = Peak(Reporter);
+	let Peak = Peak::Fn(Reporter);
 
-	let Ratio = Ratio();
+	let Ratio = Ratio::Fn();
 
-	let Utilization = Utilization(&Stats);
+	let Utilization = Utilization::Fn(&Stats);
 
-	let Memory = Memory();
+	let Memory = Memory::Fn();
 
-	let Processor = Processor();
+	let Processor = Processor::Fn();
 
 	let Updated = M!(SystemTime::now()
 		.duration_since(SystemTime::UNIX_EPOCH)
@@ -101,95 +110,16 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	Ok(())
 }
 
-/// Messages per second across the five newest reports.
-fn Rate(Reporter:&Struct) -> f64 {
-	let History =
-		M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
+pub mod Rate;
 
-	if History.len() < 2 {
-		return 0.0;
-	}
+pub mod Average;
 
-	let Recent:Vec<&crate::IPC::StatusReporter::IPCStatusReport::Struct> =
-		History.iter().rev().take(5).collect();
+pub mod Peak;
 
-	let Total:u32 = Recent
-		.iter()
-		.map(|Report| {
-			Report
-				.recent_messages
-				.iter()
-				.map(|Message| Message.message_count)
-				.sum::<u32>()
-		})
-		.sum();
+pub mod Ratio;
 
-	let Span = match (Recent.first(), Recent.last()) {
-		(Some(First), Some(Last)) => {
-			(Last.timestamp - First.timestamp) as f64 / 1000.0
-		},
+pub mod Utilization;
 
-		_ => 1.0,
-	};
+pub mod Memory;
 
-	Total as f64 / Span.max(1.0)
-}
-
-/// Mean processing time across the ten newest reports.
-fn Average(Reporter:&Struct) -> f64 {
-	let History =
-		M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
-
-	if History.is_empty() {
-		return 0.0;
-	}
-
-	let Recent:Vec<&crate::IPC::StatusReporter::IPCStatusReport::Struct> =
-		History.iter().rev().take(10).collect();
-
-	let Total:f64 = Recent
-		.iter()
-		.flat_map(|Report| &Report.recent_messages)
-		.map(|Message| Message.average_processing_time_ms)
-		.sum();
-
-	let Count =
-		Recent.iter().flat_map(|Report| &Report.recent_messages).count();
-
-	Total / Count.max(1) as f64
-}
-
-/// Slowest processing time in the whole ring.
-fn Peak(Reporter:&Struct) -> f64 {
-	let History =
-		M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
-
-	History
-		.iter()
-		.flat_map(|Report| &Report.recent_messages)
-		.map(|Message| Message.average_processing_time_ms)
-		.fold(0.0, f64::max)
-}
-
-/// Aggregate gzip ratio over every compressed IPC batch; `1.0` when nothing
-/// has been compressed yet.
-fn Ratio() -> f64 { crate::IPC::TauriIPCServer::CompressionRatio() }
-
-/// Share of the pool's connection slots in use.
-fn Utilization(Stats:&ConnectionStats) -> f64 {
-	if Stats.total_connections == 0 {
-		return 0.0;
-	}
-
-	Stats.total_connections as f64 / Stats.max_connections as f64
-}
-
-/// Resident memory of the Mountain process, in megabytes.
-fn Memory() -> f64 {
-	crate::Environment::Utility::ProcessMetrics::ResidentMegabytes()
-}
-
-/// CPU share of the Mountain process, as a percentage.
-fn Processor() -> f64 {
-	crate::Environment::Utility::ProcessMetrics::CPUPercent()
-}
+pub mod Processor;
