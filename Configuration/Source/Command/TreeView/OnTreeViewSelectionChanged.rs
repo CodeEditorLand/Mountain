@@ -34,9 +34,9 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{
-	ApplicationState::State::ApplicationState::ApplicationState,
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::ApplicationRunTime,
+	RunTime::ApplicationRunTime::Struct,
 	dev_log,
 };
 
