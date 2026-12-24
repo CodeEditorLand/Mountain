@@ -16,7 +16,7 @@ use crate::Support::Derived_Profiles::Fn as Derived_Profiles;
 use crate::Support::Struct_Of::Fn as Struct_Of;
 
 /// Whether two records carry the same dimensions.
-pub fn Fn(Left:&Record::{self, Struct}, Right:&Record::Struct) -> bool {
+pub fn Fn(Left:&Record::Struct, Right:&Record::Struct) -> bool {
 	Left.Shell == Right.Shell
 		&& Left.Workbench == Right.Workbench
 		&& Left.ExtensionHost == Right.ExtensionHost

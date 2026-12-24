@@ -34,80 +34,21 @@
 //! - `getGalleryServers` never reaches the network; `getLatest` reads the
 //!   stored gallery manifest only.
 
-use std::sync::{Mutex, OnceLock};
-
-use bbtree::unsync::BBTreeMap;
 use serde_json::{Value, json};
 
-/// In-memory MCP registry: installed servers plus the gallery manifest.
-struct Registry {
-	Installed:BBTreeMap<String, Value>,
+#[path = "MCP/Registry.rs"]
+mod Registry;
 
-	/// Installed server ids in insertion order (lists `Installed`).
-	Order:Vec<String>,
+#[path = "MCP/State.rs"]
+mod State;
 
-	Manifest:Option<Value>,
-}
+#[path = "MCP/Clear.rs"]
+mod Clear;
 
-impl Registry {
-	fn New() -> Self {
-		Self { Installed:BBTreeMap::new(), Order:Vec::new(), Manifest:None }
-	}
+#[path = "MCP/Install.rs"]
+mod Install;
 
-	fn List(&self) -> Vec<Value> {
-		self.Order
-			.iter()
-			.filter_map(|ID| self.Installed.get(ID).cloned())
-			.collect()
-	}
-
-	fn Remove(&mut self, ID:&str) {
-		let _ = self.Installed.remove(ID);
-
-		self.Order.retain(|Each| Each != ID);
-	}
-}
-
-/// The process-wide MCP registry.
-fn State() -> &'static Mutex<Registry> {
-	static Registry:OnceLock<Mutex<Registry>> = OnceLock::new();
-
-	Registry.get_or_init(|| Mutex::new(Registry::New()))
-}
-
-/// Drops installed servers and the gallery manifest (tests).
-pub fn Clear() {
-	if let Ok(mut Guard) = State().lock() {
-		*Guard = Registry::New();
-	}
-}
-
-/// Stores `Server` under its id and returns the stored object.
-fn Install(Guard:&mut Registry, Server:Value) -> Result<Value, String> {
-	let Value::Object(mut Object) = Server else {
-		return Err("install: server must be an object".to_string());
-	};
-
-	let ID = Object
-		.get("id")
-		.or_else(|| Object.get("name"))
-		.and_then(Value::as_str)
-		.filter(|ID| !ID.is_empty())
-		.map(str::to_string)
-		.unwrap_or_else(|| uuid::Uuid::new_v4().simple().to_string());
-
-	let _ = Object.insert("id".to_string(), json!(ID));
-
-	let Stored = Value::Object(Object);
-
-	if !Guard.Installed.contains_key(&ID) {
-		Guard.Order.push(ID.clone());
-	}
-
-	let _ = Guard.Installed.insert(ID, Stored.clone());
-
-	Ok(Stored)
-}
+pub use Clear::Fn as Clear;
 
 /// Dispatches one MCP channel command, or `None` when unknown.
 pub fn Route(
@@ -117,7 +58,7 @@ pub fn Route(
 ) -> Option<Result<Value, String>> {
 	let (Channel, Method) = Command.split_once(':')?;
 
-	let Ok(mut Guard) = State().lock() else {
+	let Ok(mut Guard) = State::Fn().lock() else {
 		return Some(Err(format!("{}: MCP registry unavailable", Method)));
 	};
 
@@ -136,7 +77,7 @@ pub fn Route(
 				));
 			};
 
-			Some(Install(&mut Guard, Server))
+			Some(Install::Fn(&mut Guard, Server))
 		},
 
 		("mcpManagement", "installFromGallery") => {
@@ -156,7 +97,7 @@ pub fn Route(
 
 			let _ = Object.insert("source".to_string(), json!("gallery"));
 
-			Some(Install(&mut Guard, Value::Object(Object)))
+			Some(Install::Fn(&mut Guard, Value::Object(Object)))
 		},
 
 		("mcpManagement", "uninstall")
@@ -263,98 +204,5 @@ pub fn Route(
 }
 
 #[cfg(test)]
-mod Test {
-	use super::*;
-
-	#[test]
-	fn Mcp_Registry_Installs_Lists_Updates_And_Uninstalls() {
-		Clear();
-
-		assert_eq!(
-			Route(
-				"mcpManagement:install",
-				&[json!({ "command": "npx", "name": "filesystem" })],
-			)
-			.expect("install arm")
-			.expect("install ok")["id"],
-			json!("filesystem")
-		);
-
-		assert_eq!(
-			Route("mcpManagement:getInstalled", &[])
-				.expect("list arm")
-				.expect("list ok")
-				.as_array()
-				.expect("array")
-				.len(),
-			1
-		);
-
-		assert_eq!(
-			Route("mcpWorkbenchManagement:getLocalServers", &[])
-				.expect("local arm")
-				.expect("local ok")
-				.as_array()
-				.expect("array")
-				.len(),
-			1
-		);
-
-		assert_eq!(
-			Route(
-				"mcpManagement:updateMetadata",
-				&[json!("filesystem"), json!({ "version": "1.2.3" })],
-			)
-			.expect("update arm")
-			.expect("update ok")["version"],
-			json!("1.2.3")
-		);
-
-		Route(
-			"mcpGalleryManifest:setMcpGalleryManifest",
-			&[
-				json!({ "servers": [{ "name": "filesystem", "version": "2.0.0" }] }),
-			],
-		)
-		.expect("manifest arm")
-		.expect("manifest ok");
-
-		assert_eq!(
-			Route("mcpManagement:getLatest", &[json!("filesystem")])
-				.expect("latest arm")
-				.expect("latest ok")["version"],
-			json!("2.0.0")
-		);
-
-		assert_eq!(
-			Route("mcpManagement:getLatest", &[json!("missing")])
-				.expect("latest arm")
-				.expect("latest ok"),
-			Value::Null
-		);
-
-		assert_eq!(
-			Route("mcpManagement:getGalleryServers", &[])
-				.expect("gallery arm")
-				.expect("gallery ok"),
-			json!([])
-		);
-
-		Route("mcpManagement:uninstall", &[json!("filesystem")])
-			.expect("uninstall arm")
-			.expect("uninstall ok");
-
-		assert!(
-			Route("mcpManagement:getInstalled", &[])
-				.expect("list arm")
-				.expect("list ok")
-				.as_array()
-				.expect("array")
-				.is_empty()
-		);
-
-		assert!(Route("mcpGateway:anything", &[]).is_none());
-
-		Clear();
-	}
-}
+#[path = "MCP/Test.rs"]
+mod Test;

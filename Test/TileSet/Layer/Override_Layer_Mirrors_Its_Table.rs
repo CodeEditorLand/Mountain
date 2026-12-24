@@ -9,6 +9,8 @@ use LibraryMountain::{
 		Layer,
 		Manual,
 		Query::Find,
+		RPC,
+		Trait::Trait as TileSet_Trait,
 	},
 };
 
