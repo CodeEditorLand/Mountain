@@ -1,0 +1,93 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::NotifyCocoonDeltaExtensions::Fn::Fn: post-install Cocoon notification
+//!
+
+use serde_json::{Value, json};
+
+use super::CocoonDeltaTimeoutMilliseconds::Const as CocoonDeltaTimeoutMilliseconds;
+use crate::dev_log;
+
+/// Notifies Cocoon of added/removed extensions, pushes the refreshed language
+/// registry and activates `onStartupFinished` without blocking the caller.
+pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>, LanguageIds:Vec<String>) {
+	tokio::spawn(async move {
+		match crate::Vine::Client::Dispatch::SendRequest::Fn(
+			&crate::Relay::Target::Const.to_string(),
+			"$deltaExtensions".to_string(),
+			json!({
+				"toAdd": ToAdd,
+				"toRemove": ToRemove,
+			}),
+			CocoonDeltaTimeoutMilliseconds,
+		)
+		.await
+		{
+			Ok(Response) => {
+				dev_log!(
+					"extensions",
+					"$deltaExtensions applied: {}",
+					Response
+				);
+			},
+			Err(Error) => {
+				dev_log!(
+					"extensions",
+					"warn: $deltaExtensions failed (non-fatal): {}",
+					Error
+				);
+
+				// Skip the activation burst when delta itself failed.
+				return;
+			},
+		}
+
+		// Push the refreshed language registry before activating: an extension
+		// that calls `vscode.languages.getLanguages()` during activation must
+		// see the installed/removed languages.
+		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
+			crate::Relay::Target::Const.to_string(),
+			"$acceptLanguageIds".to_string(),
+			json!({ "ids": LanguageIds }),
+		)
+		.await
+		{
+			dev_log!(
+				"languages",
+				"warn: $acceptLanguageIds failed (non-fatal): {}",
+				Error
+			);
+		}
+
+		// Only `onStartupFinished` is fired post-delta - the one event
+		// guaranteed to be already satisfied by the time user
+		// interaction could reach the install handler (lifecycle phase
+		// Ready). Firing `"*"` would over-activate lazy extensions.
+		for Event in ["onStartupFinished"] {
+			match crate::Vine::Client::Dispatch::SendRequest::Fn(
+				&crate::Relay::Target::Const.to_string(),
+				"$activateByEvent".to_string(),
+				json!({ "activationEvent": Event }),
+				CocoonDeltaTimeoutMilliseconds,
+			)
+			.await
+			{
+				Ok(Response) => {
+					dev_log!(
+						"extensions",
+						"$activateByEvent({}) post-delta applied: {}",
+						Event,
+						Response
+					);
+				},
+				Err(Error) => {
+					dev_log!(
+						"extensions",
+						"warn: $activateByEvent({}) post-delta failed \
+						 (non-fatal): {}",
+						Event,
+						Error
+					);
+				},
+			}
+		}
+	});
+}
