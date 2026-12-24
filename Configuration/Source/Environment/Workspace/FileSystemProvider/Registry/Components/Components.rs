@@ -1,0 +1,94 @@
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Components::Components: leaf
+
+use std::collections::HashMap;
+use once_cell::sync::Lazy;
+use parking_lot::RwLock;
+use serde_json::{Value, json};
+use crate::dev_log;
+/// Builds URI components from a URI string; a string without a parseable
+/// scheme yields an empty-scheme object.
+pub fn Fn(Text:&str) -> Value {
+	let Trimmed = Text.trim();
+
+	match url::Url::parse(Trimmed) {
+		Ok(Parsed) => {
+			let mut Authority = String::new();
+
+			if !Parsed.username().is_empty() {
+				Authority.push_str(Parsed.username());
+
+				if let Some(Password) = Parsed.password() {
+					Authority.push(':');
+
+					Authority.push_str(Password);
+				}
+
+				Authority.push('@');
+			}
+
+			Authority.push_str(Parsed.host_str().unwrap_or(""));
+
+			if let Some(Port) = Parsed.port() {
+				Authority.push(':');
+
+				Authority.push_str(&Port.to_string());
+			}
+
+			json!({
+				"authority": Authority,
+				"fragment": crate::VSCode::base::common::uri::URI::percentDecode::Fn(
+					Parsed.fragment().unwrap_or("")
+				),
+				"path": crate::VSCode::base::common::uri::URI::percentDecode::Fn(
+					Parsed.path()
+				),
+				"query": crate::VSCode::base::common::uri::URI::percentDecode::Fn(
+					Parsed.query().unwrap_or("")
+				),
+				"scheme": Parsed.scheme(),
+			})
+		},
+
+		Err(_) => {
+			// Fallback: split `scheme:rest` manually so an unusual scheme that
+			// `url` refuses still reaches the ext host with its components.
+			match Trimmed.split_once(':') {
+				Some((Scheme, Rest)) => {
+					let (Authority, Path) = match Rest.strip_prefix("//") {
+						Some(AfterAuthority) => {
+							match AfterAuthority.split_once('/') {
+								Some((Host, Tail)) => {
+									(Host.to_string(), format!("/{Tail}"))
+								},
+
+								None => {
+									(AfterAuthority.to_string(), String::new())
+								},
+							}
+						},
+
+						None => (String::new(), Rest.to_string()),
+					};
+
+					json!({
+						"authority": Authority,
+						"fragment": "",
+						"path": Path,
+						"query": "",
+						"scheme": Scheme.to_ascii_lowercase(),
+					})
+				},
+
+				None => {
+					json!({
+						"authority": "",
+						"fragment": "",
+						"path": Trimmed,
+						"query": "",
+						"scheme": "",
+					})
+				},
+			}
+		},
+	}
+}
