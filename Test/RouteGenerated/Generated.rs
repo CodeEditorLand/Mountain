@@ -1,0 +1,10 @@
+//! # LibraryMountain::Test::RouteGenerated::Generated: category router
+
+pub mod Generated_Grpc_Combinations_Require_RouteCocoon;
+pub mod Generated_Invariants_Name_A_Field;
+pub mod Generated_Overlay_Rows_Match_Mountain_OVERLAYS;
+pub mod Generated_Profile_Rows_Match_Mountain_PROFILES;
+pub mod Generated_Route_Rows_Have_A_Matching_Preset;
+pub mod Generated_Valid_Combinations_Pass_Mountain_Validate;
+pub mod Generated_VineGRPCWeb_Combinations_Are_Present;
+pub mod Generated_VineGRPC_Combinations_Are_Present;
