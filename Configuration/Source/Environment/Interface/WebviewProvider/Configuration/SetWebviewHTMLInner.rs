@@ -1,0 +1,92 @@
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Configuration::SetWebviewHTMLInner: fn
+
+use std::{collections::HashMap, sync::Arc};
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent},
+};
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
+use super::HasContentSecurityPolicy;
+
+/// Stores the HTML and emits it on the target webview window.
+pub(super) async fn Fn(
+	env:&MountainEnvironment,
+
+	handle:String,
+
+	html:String,
+) -> Result<(), Error_Common::Enum> {
+	dev_log!(
+		"extensions",
+		"[WebviewProvider] Setting HTML for Webview: {} ({} bytes)",
+		handle,
+		html.len()
+	);
+
+	// Capture the HTML on the webview state so reveal can re-serve it.
+	env.ApplicationState.Feature.Webviews.SetHTML(&handle, html.clone());
+
+	let HtmlBytes = html.len() as u64;
+
+	let Now = super::super::Runtime::NowMilliseconds::Fn();
+
+	let _ =
+		env.ApplicationState.Feature.Webviews.UpdateRuntime(&handle, |State| {
+			State.Performance.HtmlBytes = HtmlBytes;
+
+			State.Performance.LastActivityAtMs = Now;
+		});
+
+	// Refresh the cross-panel content cache keyed by (extension, view type)
+	// so a reopened panel of the same kind paints its last content.
+	if let Some(Webview) = env.ApplicationState.Feature.Webviews.Get(&handle) {
+		super::super::Cache::Put(
+			&Webview.ExtensionIdentifier,
+			&Webview.ViewType,
+			&html,
+		);
+	}
+
+	if !HasContentSecurityPolicy::Fn(&html) {
+		if let Some(Webview) =
+			env.ApplicationState.Feature.Webviews.Get(&handle)
+		{
+			let IPCProvider:Arc<dyn IPC::Provider::Trait> = env.Require();
+
+			let _ = IPCProvider
+				.SendNotificationToSideCar(
+					"cocoon-main".to_string(),
+					"ExtHostWebviews$onMissingCsp".to_string(),
+					json!([handle.clone(), Webview.ExtensionIdentifier]),
+				)
+				.await;
+		}
+	}
+
+	match env.ApplicationHandle.get_webview_window(&handle) {
+		Some(webview_window) => {
+			webview_window
+				.emit::<Value>(
+					SkyEvent::Enum::WebviewSetHTML.AsStr(),
+					json!({ "handle": handle, "html": html }),
+				)
+				.map_err(|error| {
+					Error_Common::Enum::IPCError {
+						Description:format!(
+							"Failed to set Webview HTML: {}",
+							error
+						),
+					}
+				})?;
+
+			Ok(())
+		},
+
+		None => Err(Error_Common::Enum::WebviewNotFound { Handle:handle }),
+	}
+}
