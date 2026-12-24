@@ -1,0 +1,13 @@
+use super::*;
+
+impl Struct {
+
+	/// Logs the registration call; registers no commands.
+	pub fn RegisterCommands(
+		_app:&mut tauri::App,
+	) -> Result<(), Box<dyn std::error::Error>> {
+		dev_log!("ipc", "Registering Wind Advanced Sync IPC commands");
+
+		Ok(())
+	}
+}
