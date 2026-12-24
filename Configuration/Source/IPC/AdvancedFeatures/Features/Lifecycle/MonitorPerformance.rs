@@ -1,0 +1,36 @@
+use super::*;
+
+impl Struct {
+
+	/// Emit `ipc-performance-stats` every 10 seconds; an emit failure is
+	/// logged and the loop continues.
+	pub(in crate::IPC::AdvancedFeatures::Features) async fn MonitorPerformance(&self) {
+		let mut interval = interval(Duration::from_secs(10));
+
+		loop {
+			interval.tick().await;
+
+			let stats = self.CalculatePerformanceStats().await;
+
+			match self
+				.runtime
+				.Environment
+				.ApplicationHandle
+				.emit("ipc-performance-stats", &stats)
+			{
+				Err(e) => {
+					dev_log!(
+						"ipc",
+						"error: [AdvancedFeatures] Failed to emit performance \
+						 stats: {}",
+						e
+					);
+				},
+
+				Ok(_) => {},
+			}
+
+			dev_log!("lifecycle", "Performance stats updated");
+		}
+	}
+}
