@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `DispatchSideCarRequest<R: Runtime>(AppHandle<R>, Arc<ApplicationRunTime>,
-//!   &str, String, Value) -> Result<Value, String>`: logs at `grpc-verbose`,
-//!   creates the effect via `CreateEffectForRequest` and runs it with the
-//!   runtime.
+//! - `Fn<R: Runtime>(AppHandle<R>, Arc<ApplicationRunTime>, &str, String,
+//!   Value) -> Result<Value, String>`: logs at `grpc-verbose`, creates the
+//!   effect via `CreateEffectForRequest` and runs it with the runtime.
 //! - Refuses a creation failure by logging it and returning `Err(String)`
 //!   (mechanism: `match`/`Result`).
 //! - Refuses an effect failure by propagating its `Err(String)` (mechanism:
@@ -22,7 +21,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Runtime};
 
 use crate::{
-	RunTime::ApplicationRunTime::ApplicationRunTime,
+	RunTime::ApplicationRunTime::Struct,
 	Track::Effect::CreateEffectForRequest::Fn as CreateEffectForRequest,
 	dev_log,
 };
@@ -33,7 +32,7 @@ use crate::{
 /// # Errors
 ///
 /// Returns the effect creation error or the executed effect's error string.
-pub async fn DispatchSideCarRequest<R:Runtime>(
+pub async fn Fn<R:Runtime>(
 	ApplicationHandle:AppHandle<R>,
 
 	RunTime:Arc<ApplicationRunTime>,
@@ -57,7 +56,7 @@ pub async fn DispatchSideCarRequest<R:Runtime>(
 	);
 
 	#[cfg(feature = "Telemetry")]
-	let RPCStart = crate::Diagnostics::NowNano();
+	let RPCStart = crate::Diagnostics::NowNano::Fn();
 
 	let Outcome = match CreateEffectForRequest(
 		&ApplicationHandle,
