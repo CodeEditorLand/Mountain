@@ -1,0 +1,67 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Editor::Workspaces::CreateUntitledWorkSpace: untitled workspace creation
+//!
+//! ## Contract
+//!
+//! - `Fn(ApplicationHandle: AppHandle) -> Result<Value, String>`: creates the
+//!   app-data `.untitled-workspaces` directory, writes an empty
+//!   `Untitled-<Uuid>.code-workspace` file (`{"folders":[],"settings":{}}`) and
+//!   returns `{"configPath": <Path>, "id": <Uuid>}`.
+//! - `MUST` use a fresh v4 UUID for the file name and returned id.
+//! - Refuses app-data, directory-creation or write failures with `Err(String)`
+//!   naming the step (mechanism: `Result`/`map_err`).
+//!
+//! ## Limits
+//!
+//! - Does not clean up the directory or file if a later step fails.
+//! - Does not guarantee the file is visible to another process immediately.
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager};
+
+use crate::dev_log;
+
+/// Creates a new empty untitled `.code-workspace` file and returns its
+/// `configPath` and `id`.
+///
+/// # Errors
+///
+/// Returns a formatted error string when the app-data directory cannot be
+/// resolved, the `.untitled-workspaces` directory cannot be created, or the
+/// workspace file cannot be written.
+pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
+	let PathResolver = ApplicationHandle.path();
+
+	let AppDataDir = PathResolver.app_data_dir().map_err(|E| {
+		format!("workspaces:createUntitledWorkspace app_data_dir: {}", E)
+	})?;
+
+	let UntitledDir = AppDataDir.join(".untitled-workspaces");
+
+	tokio::fs::create_dir_all(&UntitledDir).await.map_err(|E| {
+		format!("workspaces:createUntitledWorkspace mkdir: {}", E)
+	})?;
+
+	let ID = uuid::Uuid::new_v4();
+
+	let FileName = format!("Untitled-{}.code-workspace", ID);
+
+	let FilePath = UntitledDir.join(&FileName);
+
+	tokio::fs::write(
+		&FilePath,
+		include_str!("CreateUntitledWorkSpace/Empty.code-workspace"),
+	)
+	.await
+	.map_err(|E| format!("workspaces:createUntitledWorkspace write: {}", E))?;
+
+	let FilePathStr = M!(FilePath |> Lossy);
+
+	dev_log!(
+		"workspaces",
+		"createUntitledWorkspace: id={} path={}",
+		ID,
+		FilePathStr
+	);
+
+	Ok(json!({ "configPath": FilePathStr, "id": ID.to_string() }))
+}
