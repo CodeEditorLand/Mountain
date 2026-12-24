@@ -1,0 +1,11 @@
+//! # LibraryMountain::Test::TileCohort::Layers: category router
+
+pub mod Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Native;
+pub mod Every_Generated_Surface_Has_An_Owner;
+pub mod Manual_Tile_Registry_Dispatches_Before_Generated_And_Unknown_Is_None;
+pub mod RPC_Family_Tile_Serves_Any_Shape_Method_Surface;
+pub mod RPC_Family_Tile_Serves_Shape_Level_Surfaces;
+pub mod Relay_Tile_Serves_Passthrough_Rows_And_Leaves_Owned_Rows_Alone;
+pub mod Tile_Dispatch_Is_The_Runtime_Boundary;
+pub mod Tile_Evidence_Rows_Resolve_To_Real_Files_And_Lines;
+pub mod Tile_Path_Scheme_Round_Trips_Manual_Files;
