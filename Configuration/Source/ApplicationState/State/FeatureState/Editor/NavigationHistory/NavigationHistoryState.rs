@@ -23,3 +23,11 @@ pub mod GoForward;
 pub mod Push;
 pub mod Clear;
 pub mod GetStack;
+
+#[cfg(test)]
+impl Struct {
+	/// Test-only access to the shared history guard for invariant checks.
+	pub(crate) fn Test_Inner(&self) -> &Arc<Mutex<History>> {
+		&self.Inner
+	}
+}

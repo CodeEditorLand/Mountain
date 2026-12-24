@@ -18,8 +18,10 @@
 pub const MAPPED_COUNT: usize = 1;
 pub mod ApplicationState {
     pub mod DTO {
-        pub mod WindowStateDTO {
-            pub type WindowStateDTO = Common::Window::DTO::State::WindowStateSnapshot::Struct;
+        pub mod Surface {
+            pub mod WindowStateDTO {
+                pub type Struct = Common::Window::DTO::State::WindowStateSnapshot::Struct;
+            }
         }
     }
 }

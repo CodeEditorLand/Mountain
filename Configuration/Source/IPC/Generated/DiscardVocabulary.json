@@ -24,11 +24,11 @@
 		},
 		{
 			"Reason": "Cocoon:ExtensionHostMessage",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Cocoon/ExtensionHostMessage.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/ExtensionHostMessage.rs"
 		},
 		{
 			"Reason": "Cocoon:Notify",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Cocoon/Notify.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/Notify.rs"
 		},
 		{
 			"Reason": "CocoonDeferredRejected",
@@ -52,15 +52,15 @@
 		},
 		{
 			"Reason": "Configuration:Router",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Configuration/Router.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Configuration/Router.rs"
 		},
 		{
 			"Reason": "Configuration:Update",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Configuration/Update.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Configuration/Update.rs"
 		},
 		{
 			"Reason": "Diagnostic:BootMarks",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Diagnostic/BootMarks.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Diagnostic/BootMarks.rs"
 		},
 		{
 			"Reason": "Diagnostic:Logged",
@@ -72,115 +72,115 @@
 		},
 		{
 			"Reason": "Extension:ExtensionInstall",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Extension/ExtensionInstall.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extension/ExtensionInstall.rs"
 		},
 		{
 			"Reason": "Extension:ExtensionUninstall",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Extension/ExtensionUninstall.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extension/ExtensionUninstall.rs"
 		},
 		{
 			"Reason": "ExtensionHost:DebugServiceClose",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionHost/DebugServiceClose.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceClose.rs"
 		},
 		{
 			"Reason": "ExtensionHost:DebugServiceReload",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionHost/DebugServiceReload.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceReload.rs"
 		},
 		{
 			"Reason": "ExtensionHost:ExtensionHostRouter",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionHost/ExtensionHostRouter.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/ExtensionHostRouter.rs"
 		},
 		{
 			"Reason": "ExtensionHost:StarterKill",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionHost/StarterKill.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/StarterKill.rs"
 		},
 		{
 			"Reason": "ExtensionLock:Acquire",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionLock/Acquire.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionLock/Acquire.rs"
 		},
 		{
 			"Reason": "ExtensionLock:Release",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionLock/Release.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionLock/Release.rs"
 		},
 		{
 			"Reason": "Extensions:ExtensionsRouter",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Extensions/ExtensionsRouter.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/ExtensionsRouter.rs"
 		},
 		{
 			"Reason": "FileSystem:FileCloneNative",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileCloneNative.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileCloneNative.rs"
 		},
 		{
 			"Reason": "FileSystem:FileCloseFd",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileCloseFd.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/Descriptor/FileCloseFd.rs"
 		},
 		{
 			"Reason": "FileSystem:FileCopy",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileCopy.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Managed/Write/FileCopy.rs"
 		},
 		{
 			"Reason": "FileSystem:FileDelete",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileDelete.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Managed/Write/FileDelete.rs"
 		},
 		{
 			"Reason": "FileSystem:FileDeleteNative",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileDeleteNative.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileDeleteNative.rs"
 		},
 		{
 			"Reason": "FileSystem:FileMkdir",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileMkdir.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Managed/Write/FileMkdir.rs"
 		},
 		{
 			"Reason": "FileSystem:FileMkdirNative",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileMkdirNative.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileMkdirNative.rs"
 		},
 		{
 			"Reason": "FileSystem:FileMove",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileMove.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Managed/Write/FileMove.rs"
 		},
 		{
 			"Reason": "FileSystem:FileRenameNative",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileRenameNative.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileRenameNative.rs"
 		},
 		{
 			"Reason": "FileSystem:FileUnwatch",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileUnwatch.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileUnwatch.rs"
 		},
 		{
 			"Reason": "FileSystem:FileWrite",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileWrite.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Managed/Write/FileWrite.rs"
 		},
 		{
 			"Reason": "FileSystem:FileWriteBinary",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileWriteBinary.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Managed/Write/FileWriteBinary.rs"
 		},
 		{
 			"Reason": "Git:HandleCancel",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Git/HandleCancel.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git/Handle/HandleCancel.rs"
 		},
 		{
 			"Reason": "Git:HandleCheckout",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Git/HandleCheckout.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git/Handle/HandleCheckout.rs"
 		},
 		{
 			"Reason": "Git:HandleClone",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Git/HandleClone.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git/Handle/HandleClone.rs"
 		},
 		{
 			"Reason": "Git:HandleFetch",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Git/HandleFetch.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git/Handle/HandleFetch.rs"
 		},
 		{
 			"Reason": "IUserDataSyncResourceProviderService:GetMachineId",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "IUserDataSyncResourceProviderService:ResolveContent",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "KeyboardLayout:SetWaylandKeymapDefault",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/KeyboardLayout.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/KeyboardLayout.rs"
 		},
 		{
 			"Reason": "Language:CancellationAcknowledged",
@@ -188,11 +188,11 @@
 		},
 		{
 			"Reason": "LanguageDetection:DetectLanguage",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/LanguageDetection.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageDetection.rs"
 		},
 		{
 			"Reason": "LanguagePacks:GetBuiltInExtensionTranslationsUri",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/LanguagePacks.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguagePacks.rs"
 		},
 		{
 			"Reason": "Logger:Deregistered",
@@ -224,11 +224,11 @@
 		},
 		{
 			"Reason": "Mcp:ManifestSet",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/MCP.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/MCP.rs"
 		},
 		{
 			"Reason": "Mcp:Uninstalled",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/MCP.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/MCP.rs"
 		},
 		{
 			"Reason": "Menubar:Ack",
@@ -240,231 +240,231 @@
 		},
 		{
 			"Reason": "Model:ModelClose",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/ModelClose.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Model/Document/ModelClose.rs"
 		},
 		{
 			"Reason": "Model:ModelGet",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/ModelGet.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Model/Document/ModelGet.rs"
 		},
 		{
 			"Reason": "Model:TextfileWrite",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/TextfileWrite.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Model/Textfile/TextfileWrite.rs"
 		},
 		{
 			"Reason": "NativeHost:ClipboardWriteBuffer",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/ClipboardWriteBuffer.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Clipboard/ClipboardWriteBuffer.rs"
 		},
 		{
 			"Reason": "NativeHost:ClipboardWriteImage",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/ClipboardWriteImage.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Clipboard/ClipboardWriteImage.rs"
 		},
 		{
 			"Reason": "NativeHost:CloseWindow",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/CloseWindow.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Chrome/CloseWindow.rs"
 		},
 		{
 			"Reason": "NativeHost:Exit",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/Exit.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/Exit.rs"
 		},
 		{
 			"Reason": "NativeHost:FocusWindow",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/FocusWindow.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Chrome/FocusWindow.rs"
 		},
 		{
 			"Reason": "NativeHost:HostMisc",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/HostMisc.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/HostMisc.rs"
 		},
 		{
 			"Reason": "NativeHost:KillProcess",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/KillProcess.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/KillProcess.rs"
 		},
 		{
 			"Reason": "NativeHost:MaximizeWindow",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/MaximizeWindow.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Geometry/MaximizeWindow.rs"
 		},
 		{
 			"Reason": "NativeHost:MinimizeWindow",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/MinimizeWindow.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Geometry/MinimizeWindow.rs"
 		},
 		{
 			"Reason": "NativeHost:OnDidChangeMaximizeState",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/OnDidChangeMaximizeState.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Chrome/OnDidChangeMaximizeState.rs"
 		},
 		{
 			"Reason": "NativeHost:OpenDevTools",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/OpenDevTools.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Open/OpenDevTools.rs"
 		},
 		{
 			"Reason": "NativeHost:PickFolder",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/PickFolder.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Dialog/PickFolder.rs"
 		},
 		{
 			"Reason": "NativeHost:PositionWindow",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/PositionWindow.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Geometry/PositionWindow.rs"
 		},
 		{
 			"Reason": "NativeHost:PowerSaveBlocker",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/PowerSaveBlocker.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Power/PowerSaveBlocker.rs"
 		},
 		{
 			"Reason": "NativeHost:Quit",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/Quit.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/Quit.rs"
 		},
 		{
 			"Reason": "NativeHost:Reload",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/Reload.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/Reload.rs"
 		},
 		{
 			"Reason": "NativeHost:Router",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/Router.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Router.rs"
 		},
 		{
 			"Reason": "NativeHost:ScreenCapture",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/ScreenCapture.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Capture/ScreenCapture.rs"
 		},
 		{
 			"Reason": "NativeHost:SetDocumentEdited",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/SetDocumentEdited.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Chrome/SetDocumentEdited.rs"
 		},
 		{
 			"Reason": "NativeHost:SetMinimumSize",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/SetMinimumSize.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Geometry/SetMinimumSize.rs"
 		},
 		{
 			"Reason": "NativeHost:SetRepresentedFilename",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/SetRepresentedFilename.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Chrome/SetRepresentedFilename.rs"
 		},
 		{
 			"Reason": "NativeHost:SetTitle",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/SetTitle.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Chrome/SetTitle.rs"
 		},
 		{
 			"Reason": "NativeHost:SetWindowAlwaysOnTop",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/SetWindowAlwaysOnTop.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Chrome/SetWindowAlwaysOnTop.rs"
 		},
 		{
 			"Reason": "NativeHost:ShowSaveDialogUI",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/ShowSaveDialogUI.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Dialog/ShowSaveDialogUI.rs"
 		},
 		{
 			"Reason": "NativeHost:ToggleDevTools",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/ToggleDevTools.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Shell/Open/ToggleDevTools.rs"
 		},
 		{
 			"Reason": "NativeHost:ToggleFullScreen",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/ToggleFullScreen.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Geometry/ToggleFullScreen.rs"
 		},
 		{
 			"Reason": "NativeHost:UnmaximizeWindow",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/UnmaximizeWindow.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Geometry/UnmaximizeWindow.rs"
 		},
 		{
 			"Reason": "NativeHost:WindowExtras",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/WindowExtras.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Window/Chrome/WindowExtras.rs"
 		},
 		{
 			"Reason": "Navigation:HistoryClear",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryClear.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Workspace/Navigation/History/HistoryClear.rs"
 		},
 		{
 			"Reason": "Navigation:HistoryPush",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Navigation/HistoryPush.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Workspace/Navigation/History/HistoryPush.rs"
 		},
 		{
 			"Reason": "OpenTextDocument:Relayed",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/ModelRouter.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Model/ModelRouter.rs"
 		},
 		{
 			"Reason": "Output:OutputAppend",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Output/OutputAppend.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Output/OutputAppend.rs"
 		},
 		{
 			"Reason": "Output:OutputAppendLine",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Output/OutputAppendLine.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Output/OutputAppendLine.rs"
 		},
 		{
 			"Reason": "Output:OutputClear",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Output/OutputClear.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Output/OutputClear.rs"
 		},
 		{
 			"Reason": "Output:OutputDispose",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Output/OutputDispose.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Output/OutputDispose.rs"
 		},
 		{
 			"Reason": "Output:OutputReplace",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Output/OutputReplace.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Output/OutputReplace.rs"
 		},
 		{
 			"Reason": "Output:OutputShow",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Output/OutputShow.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Output/OutputShow.rs"
 		},
 		{
 			"Reason": "Playwright:Clicked",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Playwright.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/Playwright.rs"
 		},
 		{
 			"Reason": "Playwright:Dragged",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Playwright.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/Playwright.rs"
 		},
 		{
 			"Reason": "Playwright:Evaluate",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Playwright.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/Playwright.rs"
 		},
 		{
 			"Reason": "Playwright:Filled",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Playwright.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/Playwright.rs"
 		},
 		{
 			"Reason": "Playwright:Hovered",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Playwright.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/Playwright.rs"
 		},
 		{
 			"Reason": "Playwright:Initialized",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Playwright.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/Playwright.rs"
 		},
 		{
 			"Reason": "Playwright:Screenshot",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Playwright.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/Playwright.rs"
 		},
 		{
 			"Reason": "Playwright:Selected",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Playwright.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/Playwright.rs"
 		},
 		{
 			"Reason": "Playwright:Snapshot",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Playwright.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/Playwright.rs"
 		},
 		{
 			"Reason": "Policy:ChangeRegistered",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Policy.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Policy.rs"
 		},
 		{
 			"Reason": "ProcessTunnel:DestroyTunnel",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ProcessTunnel.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/ProcessTunnel.rs"
 		},
 		{
 			"Reason": "ProcessTunnel:SetAddress",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ProcessTunnel.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/ProcessTunnel.rs"
 		},
 		{
 			"Reason": "ProcessTunnel:SetTunnelInUse",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ProcessTunnel.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/ProcessTunnel.rs"
 		},
 		{
 			"Reason": "RemoteTunnel:GetAccount",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/RemoteTunnel.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/RemoteTunnel.rs"
 		},
 		{
 			"Reason": "RemoteTunnel:GetSessionToken",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/RemoteTunnel.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/RemoteTunnel.rs"
 		},
 		{
 			"Reason": "RemoteTunnel:GetTunnelName",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/RemoteTunnel.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/RemoteTunnel.rs"
 		},
 		{
 			"Reason": "RemoteTunnel:Stopped",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/RemoteTunnel.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/RemoteTunnel.rs"
 		},
 		{
 			"Reason": "SCM:ActiveProviderSet",
@@ -472,19 +472,19 @@
 		},
 		{
 			"Reason": "Search:CacheCleared",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Search/SearchRouter.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Search/SearchRouter.rs"
 		},
 		{
 			"Reason": "Search:EventAck",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Search/SearchRouter.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Search/SearchRouter.rs"
 		},
 		{
 			"Reason": "Search:SearchRouter",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Search/SearchRouter.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Search/SearchRouter.rs"
 		},
 		{
 			"Reason": "SharedWebContentExtractor:ReadImage",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SharedWebContentExtractor.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/SharedWebContentExtractor.rs"
 		},
 		{
 			"Reason": "ShimSwallowed",
@@ -548,23 +548,23 @@
 		},
 		{
 			"Reason": "Storage:Router",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Storage/Router.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Storage/Router.rs"
 		},
 		{
 			"Reason": "Storage:StorageDelete",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Storage/StorageDelete.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Storage/Operations/StorageDelete.rs"
 		},
 		{
 			"Reason": "Storage:StorageGet",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Storage/StorageGet.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Storage/Operations/StorageGet.rs"
 		},
 		{
 			"Reason": "Storage:StorageSet",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Storage/StorageSet.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Storage/Operations/StorageSet.rs"
 		},
 		{
 			"Reason": "Storage:StorageUpdateItems",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Storage/StorageUpdateItems.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Storage/Operations/StorageUpdateItems.rs"
 		},
 		{
 			"Reason": "Telemetry:CustomEndpoint",
@@ -580,39 +580,39 @@
 		},
 		{
 			"Reason": "Terminal:AttachToProcess",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/AttachToProcess.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/LocalPTY/AttachToProcess.rs"
 		},
 		{
 			"Reason": "Terminal:DetachFromProcess",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/DetachFromProcess.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/LocalPTY/DetachFromProcess.rs"
 		},
 		{
 			"Reason": "Terminal:LocalPTYFreePortKillProcess",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYFreePortKillProcess.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/LocalPTY/LocalPTYFreePortKillProcess.rs"
 		},
 		{
 			"Reason": "Terminal:LocalPTYResize",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/LocalPTYResize.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/LocalPTY/LocalPTYResize.rs"
 		},
 		{
 			"Reason": "Terminal:PTYMisc",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/PTYMisc.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/Session/PTYMisc.rs"
 		},
 		{
 			"Reason": "Terminal:ReviveTerminalProcesses",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/ReviveTerminalProcesses.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/Session/ReviveTerminalProcesses.rs"
 		},
 		{
 			"Reason": "Terminal:TerminalRouter",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/TerminalRouter.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"
 		},
 		{
 			"Reason": "Test:ResultAdded",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/TestResults.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Telemetry/TestResults.rs"
 		},
 		{
 			"Reason": "Test:ResultsCleared",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/TestResults.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Telemetry/TestResults.rs"
 		},
 		{
 			"Reason": "Tree:EventForwarded",
@@ -624,71 +624,71 @@
 		},
 		{
 			"Reason": "UI:DecorationsClear",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/DecorationsClear.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Decorations/DecorationsClear.rs"
 		},
 		{
 			"Reason": "UI:DecorationsGet",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/DecorationsGet.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Decorations/DecorationsGet.rs"
 		},
 		{
 			"Reason": "UI:DecorationsSet",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/DecorationsSet.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Decorations/DecorationsSet.rs"
 		},
 		{
 			"Reason": "UI:KeybindingAdd",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingAdd.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Keybinding/KeybindingAdd.rs"
 		},
 		{
 			"Reason": "UI:KeybindingRemove",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/KeybindingRemove.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Keybinding/KeybindingRemove.rs"
 		},
 		{
 			"Reason": "UI:LifecycleRequestShutdown",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/LifecycleRequestShutdown.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Lifecycle/LifecycleRequestShutdown.rs"
 		},
 		{
 			"Reason": "UI:LifecycleWhenPhase",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/LifecycleWhenPhase.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Lifecycle/LifecycleWhenPhase.rs"
 		},
 		{
 			"Reason": "UI:NotificationEndProgress",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/NotificationEndProgress.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Notification/NotificationEndProgress.rs"
 		},
 		{
 			"Reason": "UI:NotificationUpdateProgress",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/NotificationUpdateProgress.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Notification/NotificationUpdateProgress.rs"
 		},
 		{
 			"Reason": "UI:ProgressEnd",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ProgressEnd.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Progress/ProgressEnd.rs"
 		},
 		{
 			"Reason": "UI:ProgressReport",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ProgressReport.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Progress/ProgressReport.rs"
 		},
 		{
 			"Reason": "UI:QuickInputShowQuickPick",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/QuickInputShowQuickPick.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/QuickInput/QuickInputShowQuickPick.rs"
 		},
 		{
 			"Reason": "UI:ThemesSet",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ThemesSet.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Themes/ThemesSet.rs"
 		},
 		{
 			"Reason": "UI:WorkSpacesAddFolder",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkSpacesAddFolder.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Workspaces/WorkSpacesAddFolder.rs"
 		},
 		{
 			"Reason": "UI:WorkSpacesRemoveFolder",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkSpacesRemoveFolder.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/Workspaces/WorkSpacesRemoveFolder.rs"
 		},
 		{
 			"Reason": "UI:WorkingCopySetDirty",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/WorkingCopySetDirty.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/UI/WorkingCopy/WorkingCopySetDirty.rs"
 		},
 		{
 			"Reason": "URL:HandlerRegistered",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/URLService.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/URLService.rs"
 		},
 		{
 			"Reason": "URL:OpenerRegistered",
@@ -696,11 +696,11 @@
 		},
 		{
 			"Reason": "Update:ApplyUpdate",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Update/ApplyUpdate.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/Update/ApplyUpdate.rs"
 		},
 		{
 			"Reason": "Update:QuitAndInstall",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Update/QuitAndInstall.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/Update/QuitAndInstall.rs"
 		},
 		{
 			"Reason": "Update:StubAck",
@@ -708,139 +708,139 @@
 		},
 		{
 			"Reason": "UrlHandler:Handled",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/URLHandler.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/URLHandler.rs"
 		},
 		{
 			"Reason": "UrlHandler:Registered",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/URLHandler.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/URLHandler.rs"
 		},
 		{
 			"Reason": "UserDataAutoSync:TriggerSync",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataAutoSync:TurnOff",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataAutoSync:TurnOn",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataProfiles:CleanedUp",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataProfiles.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataProfiles.rs"
 		},
 		{
 			"Reason": "UserDataProfiles:Removed",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataProfiles.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataProfiles.rs"
 		},
 		{
 			"Reason": "UserDataProfiles:WorkspaceProfileSet",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataProfiles.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataProfiles.rs"
 		},
 		{
 			"Reason": "UserDataProfiles:WorkspacesReset",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataProfiles.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataProfiles.rs"
 		},
 		{
 			"Reason": "UserDataSync:Accept",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSync:Pull",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSync:Replace",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSync:Reset",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSync:ResolveContent",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSync:Stop",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSync:TurnOff",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSync:TurnOn",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSyncAccount:GetAccount",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSyncAccount:GetInitialData",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSyncMachines:AddCurrentMachine",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSyncMachines:RemoveCurrentMachine",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSyncMachines:RenameMachine",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSyncMachines:SetEnablements",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UserDataSyncStoreManagement:GetInitialData",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserDataSync.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs"
 		},
 		{
 			"Reason": "UtilityProcessWorker:Disposed",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UtilityProcessWorker.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Process/UtilityProcessWorker.rs"
 		},
 		{
 			"Reason": "Watcher:VerboseLogging",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Watcher.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Watcher.rs"
 		},
 		{
 			"Reason": "Webview:ContextMenu",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Webview.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Webview.rs"
 		},
 		{
 			"Reason": "Webview:EventAck",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Webview.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Webview.rs"
 		},
 		{
 			"Reason": "Webview:Forwarded",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Webview.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Webview.rs"
 		},
 		{
 			"Reason": "Webview:MenuShortcuts",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Webview.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Webview.rs"
 		},
 		{
 			"Reason": "Webview:ReferenceHidden",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Webview.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Webview.rs"
 		},
 		{
 			"Reason": "Webview:ReferenceShown",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Webview.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Webview.rs"
 		},
 		{
 			"Reason": "WindServiceHandlers:Debug",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Debug.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Debug.rs"
 		},
 		{
 			"Reason": "WindServiceHandlers:Download",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Download.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/Download.rs"
 		},
 		{
 			"Reason": "Window:TitleSet",
@@ -848,11 +848,11 @@
 		},
 		{
 			"Reason": "Workspaces:DeleteUntitledWorkSpace",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Workspaces/DeleteUntitledWorkSpace.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Workspaces/DeleteUntitledWorkSpace.rs"
 		},
 		{
 			"Reason": "Workspaces:EnterWorkSpace",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Workspaces/EnterWorkSpace.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Workspaces/EnterWorkSpace.rs"
 		},
 		{
 			"Reason": "Workspaces:EventAck",
@@ -860,7 +860,7 @@
 		},
 		{
 			"Reason": "Workspaces:WorkSpacesRouter",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Workspaces/WorkSpacesRouter.rs"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Workspaces/WorkSpacesRouter.rs"
 		}
 	]
 }

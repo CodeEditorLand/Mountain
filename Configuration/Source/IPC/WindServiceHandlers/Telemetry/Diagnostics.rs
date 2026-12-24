@@ -29,6 +29,8 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
+	use serde_json::json;
+
 	use super::{
 	Memory::Fn as Memory,
 	Route::Fn as Route,

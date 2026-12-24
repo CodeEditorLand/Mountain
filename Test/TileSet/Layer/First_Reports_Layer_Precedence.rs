@@ -1,5 +1,16 @@
 //! # LibraryMountain::Test::TileSet::Layer::First_Reports_Layer_Precedence: First_Reports_Layer_Precedence
 
+use LibraryMountain::{
+	Generated,
+	Tile,
+	TileSet::{
+		self,
+		First,
+		Layer,
+		Manual,
+		Query::Find,
+	},
+};
 
 #[test]
 fn Fn() {

@@ -19,8 +19,12 @@ pub const MAPPED_COUNT: usize = 1;
 pub mod ApplicationState {
     pub mod State {
         pub mod FeatureState {
-            pub mod Decorations {
-                pub type DecorationData = Common::Decoration::DTO::FileDecoration;
+            pub mod Editor {
+                pub mod Decorations {
+                    pub mod DecorationData {
+                        pub type Struct = Common::Decoration::DTO::FileDecoration;
+                    }
+                }
             }
         }
     }

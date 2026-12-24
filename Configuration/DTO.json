@@ -2,121 +2,121 @@
 	"Schema": 1,
 	"Mapped": [
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/WorkSpaceFolderStateDTO.rs",
-			"Struct": "WorkSpaceFolderStateDTO",
-			"Common": "Workspace::DTO::WorkspaceFolder",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/Workspace/WorkSpaceFolderStateDTO.rs",
+			"Struct": "Struct",
+			"Common": "Workspace::DTO::Folder::WorkspaceFolder::Struct",
 			"Mode": "Adapt"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Decorations.rs",
-			"Struct": "DecorationData",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Editor/Decorations/DecorationData.rs",
+			"Struct": "Struct",
 			"Common": "Decoration::DTO::FileDecoration",
 			"Mode": "Adapt"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/RPCRangeDTO.rs",
-			"Struct": "RPCRangeDTO",
-			"Common": "LanguageFeature::DTO::Range::Struct",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/Document/RPCRangeDTO.rs",
+			"Struct": "Struct",
+			"Common": "LanguageFeature::DTO::Span::Range::Struct",
 			"Mode": "Adapt"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/TestProvider/TestRunStatus.rs",
+			"Path": "Element/Mountain/Configuration/Source/Environment/Runtime/TestProvider/TestRunStatus.rs",
 			"Struct": "Enum",
-			"Common": "Testing::DTO::TestResultState",
+			"Common": "Testing::DTO::Item::TestResultState::Enum",
 			"Mode": "Alias"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/SearchProvider.rs",
-			"Struct": "TextSearchQuery",
-			"Common": "Workspace::DTO::TextSearchQuery",
+			"Path": "Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/TextSearchQuery.rs",
+			"Struct": "Struct",
+			"Common": "Workspace::DTO::Search::TextSearch::TextSearchQuery::Struct",
 			"Mode": "Alias"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Binary/IPC/WorkSpaceFolderCommand.rs",
-			"Struct": "WorkSpaceFolderPayload",
-			"Common": "Workspace::DTO::WorkspaceFolder",
+			"Path": "Element/Mountain/Configuration/Source/Binary/IPC/Workspace/WorkSpaceFolderCommand/WorkSpaceFolderPayload.rs",
+			"Struct": "Struct",
+			"Common": "Workspace::DTO::Folder::WorkspaceFolder::Struct",
 			"Mode": "Adapt"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/SearchProvider.rs",
-			"Struct": "TextSearchOptions",
-			"Common": "Workspace::DTO::TextSearchRequestOptions",
-			"Mode": "Alias"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/SearchProvider.rs",
-			"Struct": "ColumnRange",
-			"Common": "Workspace::DTO::ColumnRange",
-			"Mode": "Alias"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/SearchProvider.rs",
-			"Struct": "CaptureGroup",
-			"Common": "Workspace::DTO::CaptureGroup",
-			"Mode": "Alias"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/SearchProvider.rs",
-			"Struct": "TextMatch",
-			"Common": "Workspace::DTO::TextMatch",
-			"Mode": "Alias"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/SearchProvider.rs",
-			"Struct": "FileMatch",
-			"Common": "Workspace::DTO::FileMatch",
-			"Mode": "Alias"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/RPC/Workspace/WorkspaceFolder.rs",
+			"Path": "Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/TextSearchOptions.rs",
 			"Struct": "Struct",
-			"Common": "Workspace::DTO::WorkspaceFolderRef",
+			"Common": "Workspace::DTO::Match::TextSearchRequestOptions::Struct",
 			"Mode": "Alias"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/WindowStateDTO.rs",
-			"Struct": "WindowStateDTO",
-			"Common": "Window::DTO::WindowStateSnapshot",
-			"Mode": "Alias"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/MarkerDataDTO.rs",
-			"Struct": "MarkerDataDTO",
-			"Common": "Diagnostic::DTO::MarkerData",
-			"Mode": "Alias"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/RPCModelContentChangeDTO.rs",
-			"Struct": "RPCModelContentChangeDTO",
-			"Common": "Document::DTO::ModelContentChange",
-			"Mode": "Alias"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/RPC/Workspace/TextDocumentInfo.rs",
+			"Path": "Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/ColumnRange.rs",
 			"Struct": "Struct",
-			"Common": "Document::DTO::TextDocumentInfo",
+			"Common": "Workspace::DTO::Match::ColumnRange::Struct",
 			"Mode": "Alias"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Debug.rs",
-			"Struct": "BreakpointEntry",
-			"Common": "Debug::DTO::BreakpointEntry",
-			"Mode": "Alias"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/TestProvider/TestResult.rs",
+			"Path": "Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/CaptureGroup.rs",
 			"Struct": "Struct",
-			"Common": "Testing::DTO::TestResult",
+			"Common": "Workspace::DTO::Match::CaptureGroup::Struct",
 			"Mode": "Alias"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/RPC/Configuration/ConfigurationUpdate.rs",
+			"Path": "Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/TextMatch.rs",
+			"Struct": "Struct",
+			"Common": "Workspace::DTO::Match::TextMatch::Struct",
+			"Mode": "Alias"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Types/FileMatch.rs",
+			"Struct": "Struct",
+			"Common": "Workspace::DTO::Match::FileMatch::Struct",
+			"Mode": "Alias"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/RPC/Service/Workspace/WorkspaceFolder.rs",
+			"Struct": "Struct",
+			"Common": "Workspace::DTO::Folder::WorkspaceFolderRef::Struct",
+			"Mode": "Alias"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/Surface/WindowStateDTO.rs",
+			"Struct": "Struct",
+			"Common": "Window::DTO::State::WindowStateSnapshot::Struct",
+			"Mode": "Alias"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/Marker/MarkerDataDTO.rs",
+			"Struct": "Struct",
+			"Common": "Diagnostic::DTO::MarkerData::Struct",
+			"Mode": "Alias"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/Document/RPCModelContentChangeDTO.rs",
+			"Struct": "Struct",
+			"Common": "Document::DTO::ModelContentChange::Struct",
+			"Mode": "Alias"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/RPC/Service/Workspace/TextDocumentInfo.rs",
+			"Struct": "Struct",
+			"Common": "Document::DTO::TextDocumentInfo::Struct",
+			"Mode": "Alias"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/Debug/BreakpointEntry.rs",
+			"Struct": "Struct",
+			"Common": "Debug::DTO::Breakpoint::BreakpointEntry::Struct",
+			"Mode": "Alias"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/Environment/Runtime/TestProvider/TestResult.rs",
+			"Struct": "Struct",
+			"Common": "Testing::DTO::Run::TestResult::Struct",
+			"Mode": "Alias"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/RPC/Service/Configuration/ConfigurationUpdate.rs",
 			"Struct": "Struct",
 			"Common": "Configuration::DTO::Update::Struct",
 			"Mode": "Alias"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/RPC/Configuration/ConfigurationScope.rs",
+			"Path": "Element/Mountain/Configuration/Source/RPC/Service/Configuration/ConfigurationScope.rs",
 			"Struct": "Enum",
 			"Common": "Configuration::DTO::ProviderScope::Enum",
 			"Mode": "Alias"
@@ -136,120 +136,120 @@
 	],
 	"Pending": [
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Keybindings.rs",
-			"Struct": "KeybindingEntry",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Editor/Keybindings/KeybindingEntry.rs",
+			"Struct": "Struct",
 			"Family": "Keybinding",
 			"Missing": "Common Keybinding has no DTO module for KeybindingEntry.",
 			"Owner": "Common::Keybinding"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/KeybindingProvider.rs",
-			"Struct": "KeybindingRule",
+			"Path": "Element/Mountain/Configuration/Source/Environment/Language/KeybindingProvider/State/KeybindingRule.rs",
+			"Struct": "Struct",
 			"Family": "Keybinding",
 			"Missing": "Common Keybinding has no DTO module for KeybindingRule.",
 			"Owner": "Common::Keybinding"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/RPC/Telemetry/TraceSpan.rs",
+			"Path": "Element/Mountain/Configuration/Source/RPC/Service/Telemetry/TraceSpan.rs",
 			"Struct": "Struct",
 			"Family": "Telemetry",
 			"Missing": "Common Telemetry has no DTO module for TraceSpan.",
 			"Owner": "Common::Telemetry"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/RPC/Telemetry/ServiceMetrics.rs",
+			"Path": "Element/Mountain/Configuration/Source/RPC/Service/Telemetry/ServiceMetrics.rs",
 			"Struct": "Struct",
 			"Family": "Telemetry",
 			"Missing": "Common Telemetry has no DTO module for ServiceMetrics.",
 			"Owner": "Common::Telemetry"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/RPC/Vine/VineServiceStatus.rs",
+			"Path": "Element/Mountain/Configuration/Source/RPC/Service/Vine/VineServiceStatus.rs",
 			"Struct": "Enum",
 			"Family": "Vine",
 			"Missing": "Common has no Vine DTO module for VineServiceStatus.",
 			"Owner": "Common::Vine"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/RPC/Vine/VineConnectionInfo.rs",
+			"Path": "Element/Mountain/Configuration/Source/RPC/Service/Vine/VineConnectionInfo.rs",
 			"Struct": "Struct",
 			"Family": "Vine",
 			"Missing": "Common has no Vine DTO module for VineConnectionInfo.",
 			"Owner": "Common::Vine"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Binary/IPC/VineSubscribeCommand.rs",
-			"Struct": "NotificationFramePayload",
+			"Path": "Element/Mountain/Configuration/Source/Binary/IPC/Workspace/VineSubscribeCommand/NotificationFramePayload.rs",
+			"Struct": "Struct",
 			"Family": "Vine",
 			"Missing": "Common has no Vine DTO module for NotificationFramePayload.",
 			"Owner": "Common::Vine"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/RPC/Commands/Command.rs",
+			"Path": "Element/Mountain/Configuration/Source/RPC/Service/Commands/Command.rs",
 			"Struct": "Struct",
 			"Family": "Command",
 			"Missing": "Common Command has no DTO module for Command::Struct.",
 			"Owner": "Common::Command"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/UserInterfaceProvider.rs",
-			"Struct": "UserInterfaceRequest",
+			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider/Types/UserInterfaceRequest.rs",
+			"Struct": "Struct",
 			"Family": "UserInterface",
 			"Missing": "Common UserInterface::DTO lacks the UserInterfaceRequest<TPayload> envelope.",
 			"Owner": "Common::UserInterface"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/WebviewProvider/Messaging.rs",
-			"Struct": "WebviewMessage",
-			"Family": "Webview",
-			"Missing": "Common Webview::DTO lacks WebviewMessage.",
-			"Owner": "Common::Webview"
-		},
-		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/WebviewProvider/WebviewMessage.rs",
+			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Messaging/Types/WebviewMessage.rs",
 			"Struct": "Struct",
 			"Family": "Webview",
 			"Missing": "Common Webview::DTO lacks WebviewMessage.",
 			"Owner": "Common::Webview"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/ConfigurationBridge.rs",
-			"Struct": "ConfigurationStatus",
+			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/WebviewMessage.rs",
+			"Struct": "Struct",
+			"Family": "Webview",
+			"Missing": "Common Webview::DTO lacks WebviewMessage.",
+			"Owner": "Common::Webview"
+		},
+		{
+			"Path": "Element/Mountain/Configuration/Source/IPC/ConfigurationBridge/ConfigurationStatus.rs",
+			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks ConfigurationStatus.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/ChannelServer.rs",
-			"Struct": "ChannelFrame",
+			"Path": "Element/Mountain/Configuration/Source/IPC/ChannelServer/Contract/ChannelFrame.rs",
+			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks ChannelFrame.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/ChannelServer.rs",
-			"Struct": "ChannelReply",
+			"Path": "Element/Mountain/Configuration/Source/IPC/ChannelServer/Contract/ChannelReply.rs",
+			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks ChannelReply.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer.rs",
-			"Struct": "TauriIPCMessage",
+			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Server/TauriIPCMessage.rs",
+			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks TauriIPCMessage.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer.rs",
-			"Struct": "ConnectionStatus",
+			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Server/ConnectionStatus.rs",
+			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks the TauriIPCServer ConnectionStatus.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer.rs",
-			"Struct": "EncryptedMessage",
+			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Security/EncryptedMessage.rs",
+			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks EncryptedMessage.",
 			"Owner": "Common::IPC"
@@ -318,147 +318,147 @@
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Profiles.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/Profiles.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks Profiles.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/OSInfo.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/OSInfo.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks OSInfo.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Logger.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/Logger.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks Logger.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/FileToOpenOrCreate.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/FileToOpenOrCreate.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks FileToOpenOrCreate.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/FileToDiff.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/FileToDiff.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks FileToDiff.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/FilesToWait.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/FilesToWait.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks FilesToWait.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindAdvancedSync.rs",
-			"Struct": "SyncStatus",
+			"Path": "Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/Document/SyncStatus.rs",
+			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks SyncStatus.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindAdvancedSync.rs",
-			"Struct": "RealTimeUpdate",
+			"Path": "Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/UI/RealTimeUpdate.rs",
+			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks RealTimeUpdate.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/HealthMonitor.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/HealthMonitor.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks StatusReporter::HealthMonitor.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/HealthIssueType.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/HealthIssueType.rs",
 			"Struct": "Enum",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks StatusReporter::HealthIssueType.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/HealthIssue.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/HealthIssue.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks StatusReporter::HealthIssue.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/ConnectionStatus.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/ConnectionStatus.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks StatusReporter::ConnectionStatus.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/ComprehensiveStatusReport.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/ComprehensiveStatusReport.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks StatusReporter::ComprehensiveStatusReport.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/SeverityLevel.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/SeverityLevel.rs",
 			"Struct": "Enum",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks StatusReporter::SeverityLevel.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/ServiceStatus.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceStatus.rs",
 			"Struct": "Enum",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks StatusReporter::ServiceStatus.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/ServiceRegistry.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceRegistry.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks StatusReporter::ServiceRegistry.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/ServiceMetrics.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceMetrics.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks StatusReporter::ServiceMetrics.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/ServiceInfo.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceInfo.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks StatusReporter::ServiceInfo.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/PerformanceMetrics.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/PerformanceMetrics.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks StatusReporter::PerformanceMetrics.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/MessageStats.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/MessageStats.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks StatusReporter::MessageStats.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/IPCStatusReport.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/IPCStatusReport.rs",
 			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks StatusReporter::IPCStatusReport.",
@@ -479,21 +479,21 @@
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/Common/ConnectionStatus.rs",
-			"Struct": "ConnectionState",
+			"Path": "Element/Mountain/Configuration/Source/IPC/Common/ConnectionStatus/ConnectionState.rs",
+			"Struct": "Enum",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks ConnectionState.",
 			"Owner": "Common::IPC"
 		},
 		{
 			"Path": "Element/Mountain/Configuration/Source/IPC/Common/ConnectionStatus.rs",
-			"Struct": "ConnectionStatus",
+			"Struct": "Struct",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks the Common ConnectionStatus.",
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCCommand.rs",
+			"Path": "Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCCommand/Enum.rs",
 			"Struct": "Enum",
 			"Family": "IPC",
 			"Missing": "Common IPC::DTO lacks IPCCommand::Enum.",
@@ -521,42 +521,42 @@
 			"Owner": "Common::IPC"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Binary/Build/DNSCommands/ZoneRecord.rs",
+			"Path": "Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/ZoneRecord.rs",
 			"Struct": "Struct",
 			"Family": "DNS",
 			"Missing": "Common has no DNS DTO module for ZoneRecord.",
 			"Owner": "Common::DNS"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Binary/Build/DNSCommands/ForwardAllowList.rs",
+			"Path": "Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/ForwardAllowList.rs",
 			"Struct": "Struct",
 			"Family": "DNS",
 			"Missing": "Common has no DNS DTO module for ForwardAllowList.",
 			"Owner": "Common::DNS"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Binary/Build/DNSCommands/ZoneInfo.rs",
+			"Path": "Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/ZoneInfo.rs",
 			"Struct": "Struct",
 			"Family": "DNS",
 			"Missing": "Common has no DNS DTO module for ZoneInfo.",
 			"Owner": "Common::DNS"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Binary/Build/DNSCommands/DNSResolutionResult.rs",
+			"Path": "Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/DNSResolutionResult.rs",
 			"Struct": "Struct",
 			"Family": "DNS",
 			"Missing": "Common has no DNS DTO module for DNSResolutionResult.",
 			"Owner": "Common::DNS"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Binary/Build/DNSCommands/DNSServerInfo.rs",
+			"Path": "Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/DNSServerInfo.rs",
 			"Struct": "Struct",
 			"Family": "DNS",
 			"Missing": "Common has no DNS DTO module for DNSServerInfo.",
 			"Owner": "Common::DNS"
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Binary/Build/DNSCommands/DNSHealthStatus.rs",
+			"Path": "Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/DNSHealthStatus.rs",
 			"Struct": "Struct",
 			"Family": "DNS",
 			"Missing": "Common has no DNS DTO module for DNSHealthStatus.",
@@ -565,103 +565,103 @@
 	],
 	"Allow": [
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/WebviewStateDTO.rs",
-			"Struct": "WebviewStateDTO",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/Surface/WebviewStateDTO.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal per-webview state cache; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/TerminalStateDTO.rs",
-			"Struct": "TerminalStateDTO",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/Surface/TerminalStateDTO.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal per-terminal state; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/DocumentStateDTO.rs",
-			"Struct": "DocumentStateDTO",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/Document/DocumentStateDTO.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal per-document state; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/CustomDocumentStateDTO.rs",
-			"Struct": "CustomDocumentStateDTO",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/Document/CustomDocumentStateDTO.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal custom-document state; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/ExtensionDescriptionStateDTO.rs",
-			"Struct": "ExtensionDescriptionStateDTO",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/Extension/ExtensionDescriptionStateDTO.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal extension-description cache; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/MergedConfigurationStateDTO.rs",
-			"Struct": "MergedConfigurationStateDTO",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/Workspace/MergedConfigurationStateDTO.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal merged configuration cache; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/OutputChannelStateDTO.rs",
-			"Struct": "OutputChannelStateDTO",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/Surface/OutputChannelStateDTO.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal output-channel state; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/ProviderRegistrationDTO.rs",
-			"Struct": "ProviderRegistrationDTO",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/DTO/Extension/ProviderRegistrationDTO.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal provider registration record; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/Internal/ExtensionScanner/LoadFromCache.rs",
-			"Struct": "CachedEntry",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/Internal/ExtensionScanner/LoadFromCache/CachedEntry.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal extension-scanner cache entry; persisted locally, not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/ApplicationState/Internal/ExtensionScanner/LoadFromCache.rs",
-			"Struct": "CacheBlob",
+			"Path": "Element/Mountain/Configuration/Source/ApplicationState/Internal/ExtensionScanner/LoadFromCache/CacheBlob.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal extension-scanner cache blob; persisted locally, not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/WebviewProvider/WebviewLifecycleState.rs",
+			"Path": "Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/WebviewLifecycleState.rs",
 			"Struct": "Enum",
 			"Reason": "Mountain-internal webview lifecycle state machine; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Environment/TestProvider/TestControllerState.rs",
+			"Path": "Element/Mountain/Configuration/Source/Environment/Runtime/TestProvider/TestControllerState.rs",
 			"Struct": "Struct",
 			"Reason": "Mountain-internal test-controller state; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Binary/SingleInstance/Lock.rs",
-			"Struct": "Record",
+			"Path": "Element/Mountain/Configuration/Source/Binary/Host/SingleInstance/Lock/Record.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal single-instance lock record; persisted locally, not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/Binary/Build/CertificateManager.rs",
-			"Struct": "CertificateInfo",
+			"Path": "Element/Mountain/Configuration/Source/Binary/Build/Support/CertificateManager/CertificateInfo.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal TLS certificate metadata; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/RPC/Windows.rs",
-			"Struct": "WindowRecord",
+			"Path": "Element/Mountain/Configuration/Source/RPC/Service/Windows/WindowRecord.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal window registry record; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer.rs",
-			"Struct": "SecurityContext",
+			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Security/SecurityContext.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal IPC security context; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer.rs",
-			"Struct": "SecurityEvent",
+			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Security/SecurityEvent.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal IPC security audit event; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer.rs",
-			"Struct": "SecurityEventType",
+			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Security/SecurityEventType.rs",
+			"Struct": "Enum",
 			"Reason": "Mountain-internal IPC security event kind; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer.rs",
-			"Struct": "Role",
+			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Security/Role.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal IPC security role; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer.rs",
-			"Struct": "Permission",
+			"Path": "Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Security/Permission.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal IPC security permission; not a wire DTO."
 		},
 		{
@@ -680,18 +680,18 @@
 			"Reason": "Mountain-internal sandbox configuration; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/MountainSandboxConfiguration.rs",
-			"Struct": "Versions",
+			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/MountainSandboxConfiguration/Versions.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal sandbox version manifest; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/MountainSandboxConfiguration.rs",
-			"Struct": "NLSConfiguration",
+			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/MountainSandboxConfiguration/NLSConfiguration.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal sandbox NLS configuration; not a wire DTO."
 		},
 		{
-			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/MountainSandboxConfiguration.rs",
-			"Struct": "ProductConfiguration",
+			"Path": "Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/MountainSandboxConfiguration/ProductConfiguration.rs",
+			"Struct": "Struct",
 			"Reason": "Mountain-internal sandbox product configuration; not a wire DTO."
 		}
 	]

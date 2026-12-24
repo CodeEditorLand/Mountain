@@ -18,15 +18,19 @@
 pub const MAPPED_COUNT: usize = 2;
 pub mod ApplicationState {
     pub mod DTO {
-        pub mod RPCModelContentChangeDTO {
-            pub type RPCModelContentChangeDTO = Common::Document::DTO::ModelContentChange::Struct;
+        pub mod Document {
+            pub mod RPCModelContentChangeDTO {
+                pub type Struct = Common::Document::DTO::ModelContentChange::Struct;
+            }
         }
     }
 }
 pub mod RPC {
-    pub mod Workspace {
-        pub mod TextDocumentInfo {
-            pub type Struct = Common::Document::DTO::TextDocumentInfo::Struct;
+    pub mod Service {
+        pub mod Workspace {
+            pub mod TextDocumentInfo {
+                pub type Struct = Common::Document::DTO::TextDocumentInfo::Struct;
+            }
         }
     }
 }

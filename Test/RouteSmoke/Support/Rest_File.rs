@@ -12,11 +12,11 @@ use LibraryMountain::{
 		self,
 		Dimension::{ExtensionHost, Shell, Transport, Workbench},
 		Lookup::Preset,
-		Resolution::{From_Pairs, Validate},
-		Url::{Initial_URL, Initial_URL_With},
+		Resolution::{self, From_Pairs, Validate},
+		Url::{self, Initial_URL, Initial_URL_With},
 	},
 };
-use crate::Support::ChildGuard::Struct as Child_Guard;
+use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
 use crate::Support::Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths;
 
 /// Finds a file under Rest's compiled tree (`Rest/Target/Microsoft/VSCode`).

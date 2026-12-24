@@ -1,5 +1,16 @@
 //! # LibraryMountain::Test::TileSet::Layer::Override_Layer_Mirrors_Its_Table: Override_Layer_Mirrors_Its_Table
 
+use LibraryMountain::{
+	Generated,
+	Tile,
+	TileSet::{
+		self,
+		First,
+		Layer,
+		Manual,
+		Query::Find,
+	},
+};
 
 #[cfg(feature = "Water_Override")]
 #[test]

@@ -149,7 +149,6 @@ mod Test {
 		Identity::Id_From_Value::Fn as Id_From_Value,
 		Identity::Version_From_Args::Fn as Version_From_Args,
 		Identity::Scope_Is_Workspace::Fn as Scope_Is_Workspace,
-		Query::Text_Of::Fn as Text_Of,
 		Query::Sort_Order_Text::Fn as Sort_Order_Text,
 		Query::Looks_Like_Platform::Fn as Looks_Like_Platform,
 		Query::Extract_Category::Fn as Extract_Category,

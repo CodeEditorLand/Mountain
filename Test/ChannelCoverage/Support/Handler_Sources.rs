@@ -18,7 +18,7 @@ pub fn Fn(Dir:&Path) -> String {
 		let At = Entry.path();
 
 		if At.is_dir() {
-			Out.push_str(&Handler_Sources(&At));
+			Out.push_str(&Fn(&At));
 		} else if At.extension().is_some_and(|Extension| Extension == "rs") {
 			if let Ok(Text) = std::fs::read_to_string(&At) {
 				Out.push_str(&Text);

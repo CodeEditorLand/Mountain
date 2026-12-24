@@ -17,12 +17,14 @@
 /// The number of Mountain DTO aliases in this generated family.
 pub const MAPPED_COUNT: usize = 2;
 pub mod Environment {
-    pub mod TestProvider {
-        pub mod TestResult {
-            pub type Struct = Common::Testing::DTO::Run::TestResult::Struct;
-        }
-        pub mod TestRunStatus {
-            pub type Enum = Common::Testing::DTO::Item::TestResultState::Enum;
+    pub mod Runtime {
+        pub mod TestProvider {
+            pub mod TestResult {
+                pub type Struct = Common::Testing::DTO::Run::TestResult::Struct;
+            }
+            pub mod TestRunStatus {
+                pub type Enum = Common::Testing::DTO::Item::TestResultState::Enum;
+            }
         }
     }
 }

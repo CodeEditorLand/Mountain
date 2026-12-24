@@ -17,12 +17,14 @@
 /// The number of Mountain DTO aliases in this generated family.
 pub const MAPPED_COUNT: usize = 2;
 pub mod RPC {
-    pub mod Configuration {
-        pub mod ConfigurationScope {
-            pub type Enum = Common::Configuration::DTO::ProviderScope::Enum;
-        }
-        pub mod ConfigurationUpdate {
-            pub type Struct = Common::Configuration::DTO::Update::Struct;
+    pub mod Service {
+        pub mod Configuration {
+            pub mod ConfigurationScope {
+                pub type Enum = Common::Configuration::DTO::ProviderScope::Enum;
+            }
+            pub mod ConfigurationUpdate {
+                pub type Struct = Common::Configuration::DTO::Update::Struct;
+            }
         }
     }
 }

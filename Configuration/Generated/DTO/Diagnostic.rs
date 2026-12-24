@@ -18,8 +18,10 @@
 pub const MAPPED_COUNT: usize = 1;
 pub mod ApplicationState {
     pub mod DTO {
-        pub mod MarkerDataDTO {
-            pub type MarkerDataDTO = Common::Diagnostic::DTO::MarkerData::Struct;
+        pub mod Marker {
+            pub mod MarkerDataDTO {
+                pub type Struct = Common::Diagnostic::DTO::MarkerData::Struct;
+            }
         }
     }
 }

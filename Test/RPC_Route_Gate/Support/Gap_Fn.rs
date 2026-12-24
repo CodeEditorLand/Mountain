@@ -20,7 +20,7 @@ use LibraryMountain::{
 		Verification::Evaluate::Fn as Evaluate,
 	},
 };
-use crate::Support::FixtureLookup::Struct as Fixture_Lookup;
+use crate::Support::FixtureLookup::Struct::Struct as Fixture_Lookup;
 use crate::Support::Dispatch_Fn::Fn as Dispatch_Fn;
 use crate::Support::Fixture_Input::Fn as Fixture_Input;
 use crate::Support::Surface_Fn::Fn as Surface_Fn;

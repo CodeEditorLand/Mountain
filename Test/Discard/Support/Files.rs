@@ -16,7 +16,7 @@ pub fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
 		let Path = Entry.path();
 
 		if Path.is_dir() {
-			Files(&Path, Out);
+			Fn(&Path, Out);
 		} else if Path.extension().and_then(|Ext| Ext.to_str()) == Some("rs") {
 			Out.push(Path);
 		}

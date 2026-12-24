@@ -214,11 +214,11 @@ fn Fn() {
 	// PromiseCancel: [101, 0] + undefined.
 	let Cancel = Hex_Bytes("04020665060000");
 
-	assert_eq!(EncodeCancel::Fn(RequestType::Promise::ConstCancel::Const, 0), Cancel);
+	assert_eq!(EncodeCancel::Fn(RequestType::PromiseCancel::Const, 0), Cancel);
 
 	assert_eq!(
 		Decode::Fn(&Cancel, false).expect("cancel frame"),
-		Frame::Cancel { Type:RequestType::Promise::ConstCancel::Const, ID:0 }
+		Frame::Cancel { Type:RequestType::PromiseCancel::Const, ID:0 }
 	);
 
 	// EventDispose: [103, 1] + undefined.

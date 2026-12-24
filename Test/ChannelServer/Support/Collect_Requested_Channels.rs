@@ -52,7 +52,7 @@ pub fn Fn(
 		let Path = Entry.path();
 
 		if Path.is_dir() {
-			Collect_Requested_Channels(&Path, Names);
+			Fn(&Path, Names);
 
 			continue;
 		}

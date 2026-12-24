@@ -270,8 +270,8 @@ mod Test {
 		);
 
 		assert_eq!(
-			RegistrationFor::Fn("landtest-missing"),
-			Err(Registry::UnsupportedSchemeMessage("landtest-missing"))
+			RegistrationFor::Fn("landtest-missing").err(),
+			Some(Registry::UnsupportedSchemeMessage("landtest-missing"))
 		);
 
 		let _ = Registry::UnregisterByHandle(Entry.Handle);

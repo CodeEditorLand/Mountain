@@ -53,14 +53,10 @@ use super::State::Watchers::DedupKey::Type as DedupKey;
 		}
 
 		{
-			let mut Guard = {
-				let Eliminated:Arc<Mutex<BBTreeMap<String, Vec<String>>>> =
-					Arc::new(Mutex::new(BBTreeMap::new()));
+			let Eliminated:Arc<Mutex<BBTreeMap<String, Vec<String>>>> =
+				Arc::new(Mutex::new(BBTreeMap::new()));
 
-				Eliminated
-			}
-			.lock()
-			.expect("aliases lock");
+			let mut Guard = Eliminated.lock().expect("aliases lock");
 
 			let _ =
 				Guard.insert("primary".to_string(), vec!["alias".to_string()]);

@@ -19,8 +19,12 @@ pub const MAPPED_COUNT: usize = 1;
 pub mod ApplicationState {
     pub mod State {
         pub mod FeatureState {
-            pub mod Debug {
-                pub type BreakpointEntry = Common::Debug::DTO::Breakpoint::BreakpointEntry::Struct;
+            pub mod Runtime {
+                pub mod Debug {
+                    pub mod BreakpointEntry {
+                        pub type Struct = Common::Debug::DTO::Breakpoint::BreakpointEntry::Struct;
+                    }
+                }
             }
         }
     }

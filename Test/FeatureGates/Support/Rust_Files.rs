@@ -19,7 +19,7 @@ pub fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
 			let Path = Entry.path();
 
 			if Path.is_dir() {
-				Rust_Files(&Path, Out);
+				Fn(&Path, Out);
 			} else if Path.extension().is_some_and(|Ext| Ext == "rs") {
 				Out.push(Path);
 			}

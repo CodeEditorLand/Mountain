@@ -18,8 +18,10 @@
 pub const MAPPED_COUNT: usize = 1;
 pub mod ApplicationState {
     pub mod DTO {
-        pub mod RPCRangeDTO {
-            pub type RPCRangeDTO = Common::LanguageFeature::DTO::Range::Struct;
+        pub mod Document {
+            pub mod RPCRangeDTO {
+                pub type Struct = Common::LanguageFeature::DTO::Span::Range::Struct;
+            }
         }
     }
 }

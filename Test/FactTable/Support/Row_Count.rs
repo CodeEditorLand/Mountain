@@ -10,7 +10,7 @@ use LibraryMountain::{
 			Count,
 			Find,
 			Rows,
-			Trait as FactTable_Trait,
+			Trait::Trait as FactTable_Trait,
 			Walk,
 		},
 		Tables::{

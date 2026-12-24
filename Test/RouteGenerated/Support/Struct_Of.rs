@@ -5,9 +5,9 @@ use LibraryMountain::{
 	Route::{
 		self,
 		Dimension::{ExtensionHost, Shell, Transport, Workbench},
-		Lookup::{Overlay_Route, Preset, Profile_Route},
-		Record::Struct,
-		Resolution::Validate,
+		Lookup::{self, Overlay_Route, Preset, Profile_Route},
+		Record::{self, Struct},
+		Resolution::{self, Validate},
 	},
 };
 use crate::Support::Compile_For::Fn as Compile_For;
@@ -18,7 +18,7 @@ use crate::Support::Same_Dims::Fn as Same_Dims;
 /// Parses one generated row into a Mountain `Route::Record::Struct`.
 ///
 /// Returns `Err` naming the field for an unknown dimension spelling.
-pub fn Fn(Row:&Row, Name:&str) -> Result<Record::Struct, String> {
+pub fn Fn(Row:&Row, Name:&str) -> Result<Record::{self, Struct}, String> {
 	let Shell_Value = Shell::From_Str::Fn(Row.Shell)
 		.ok_or_else(|| format!("{}: unknown Shell {}", Row.ID, Row.Shell))?;
 

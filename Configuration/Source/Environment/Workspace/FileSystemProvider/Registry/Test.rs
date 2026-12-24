@@ -84,7 +84,7 @@ use super::Components::ResourceFrom::Fn as ResourceFrom;
 
 		let _ = UnregisterByHandle(101);
 
-		assert_eq!(Lookup("landtest-reg"), None);
+		assert!(Lookup("landtest-reg").is_none());
 	}
 
 	/// Lookup, snapshot, unregister-by-handle and unregister-by-scheme keep
@@ -107,14 +107,14 @@ use super::Components::ResourceFrom::Fn as ResourceFrom;
 			Some("landtest-lookup-a".to_string())
 		);
 
-		assert_eq!(Lookup("landtest-lookup-a"), None);
+		assert!(Lookup("landtest-lookup-a").is_none());
 
 		assert_eq!(
 			UnregisterByScheme("LANDTEST-LOOKUP-B").map(|Entry| Entry.Handle),
 			Some(202)
 		);
 
-		assert_eq!(Lookup("landtest-lookup-b"), None);
+		assert!(Lookup("landtest-lookup-b").is_none());
 
 		let Snapshot = Snapshot();
 
@@ -134,7 +134,7 @@ use super::Components::ResourceFrom::Fn as ResourceFrom;
 		// Same handle re-registered under a new scheme removes the old scheme.
 		let _ = Register("landtest-replace-c", 301, 2, None, "s").expect("c");
 
-		assert_eq!(Lookup("landtest-replace-a"), None);
+		assert!(Lookup("landtest-replace-a").is_none());
 
 		assert_eq!(
 			Lookup("landtest-replace-c").map(|Entry| Entry.Handle),
@@ -149,7 +149,7 @@ use super::Components::ResourceFrom::Fn as ResourceFrom;
 			Some(303)
 		);
 
-		assert_eq!(UnregisterByHandle(302), None);
+		assert!(UnregisterByHandle(302).is_none());
 
 		assert_eq!(
 			UnregisterByHandle(303).map(|Entry| Entry.Scheme),

@@ -15,8 +15,8 @@ use std::{sync::Arc, time::Duration};
 use bbtree::BBTreeMap;
 use serde_json::{Value, json};
 
-use super::super::RestoreTreeViewStateWith::Fn as RestoreTreeViewState_With;
-use super::super::TreeViewsState::Type as TreeViewsState;
+use super::RestoreTreeViewStateWith::Fn as RestoreTreeViewState_With;
+use super::TreeViewsState::Type as TreeViewsState;
 use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;
 
 /// Asserts `RestoreTreeViewState_With` completes when its emit callback

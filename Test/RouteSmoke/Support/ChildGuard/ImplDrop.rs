@@ -2,7 +2,7 @@
 
 use std::process::Child;
 
-use crate::Support::ChildGuard::Struct as Child_Guard;
+use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
 
 impl Drop for Child_Guard {
 	fn drop(&mut self) {

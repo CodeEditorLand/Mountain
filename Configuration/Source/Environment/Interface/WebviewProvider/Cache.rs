@@ -34,4 +34,5 @@ pub(crate) use Operations::KeyOf::Fn as KeyOf;
 pub(crate) use Operations::Put::Fn as Put;
 
 #[cfg(test)]
+#[path = "Cache/Test.rs"]
 mod Test;

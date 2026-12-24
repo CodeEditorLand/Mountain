@@ -18,32 +18,56 @@
 pub const MAPPED_COUNT: usize = 9;
 pub mod ApplicationState {
     pub mod DTO {
-        pub mod WorkSpaceFolderStateDTO {
-            pub type WorkSpaceFolderStateDTO = Common::Workspace::DTO::Folder::WorkspaceFolder::Struct;
+        pub mod Workspace {
+            pub mod WorkSpaceFolderStateDTO {
+                pub type Struct = Common::Workspace::DTO::Folder::WorkspaceFolder::Struct;
+            }
         }
     }
 }
 pub mod Binary {
     pub mod IPC {
-        pub mod WorkSpaceFolderCommand {
-            pub type WorkSpaceFolderPayload = Common::Workspace::DTO::Folder::WorkspaceFolder::Struct;
+        pub mod Workspace {
+            pub mod WorkSpaceFolderCommand {
+                pub mod WorkSpaceFolderPayload {
+                    pub type Struct = Common::Workspace::DTO::Folder::WorkspaceFolder::Struct;
+                }
+            }
         }
     }
 }
 pub mod Environment {
-    pub mod SearchProvider {
-        pub type CaptureGroup = Common::Workspace::DTO::Match::CaptureGroup::Struct;
-        pub type ColumnRange = Common::Workspace::DTO::Match::ColumnRange::Struct;
-        pub type FileMatch = Common::Workspace::DTO::Match::FileMatch::Struct;
-        pub type TextMatch = Common::Workspace::DTO::Match::TextMatch::Struct;
-        pub type TextSearchOptions = Common::Workspace::DTO::Match::TextSearchRequestOptions::Struct;
-        pub type TextSearchQuery = Common::Workspace::DTO::Search::TextSearchQuery::Struct;
+    pub mod Workspace {
+        pub mod SearchProvider {
+            pub mod Types {
+                pub mod CaptureGroup {
+                    pub type Struct = Common::Workspace::DTO::Match::CaptureGroup::Struct;
+                }
+                pub mod ColumnRange {
+                    pub type Struct = Common::Workspace::DTO::Match::ColumnRange::Struct;
+                }
+                pub mod FileMatch {
+                    pub type Struct = Common::Workspace::DTO::Match::FileMatch::Struct;
+                }
+                pub mod TextMatch {
+                    pub type Struct = Common::Workspace::DTO::Match::TextMatch::Struct;
+                }
+                pub mod TextSearchOptions {
+                    pub type Struct = Common::Workspace::DTO::Match::TextSearchRequestOptions::Struct;
+                }
+                pub mod TextSearchQuery {
+                    pub type Struct = Common::Workspace::DTO::Search::TextSearch::TextSearchQuery::Struct;
+                }
+            }
+        }
     }
 }
 pub mod RPC {
-    pub mod Workspace {
-        pub mod WorkspaceFolder {
-            pub type Struct = Common::Workspace::DTO::Folder::WorkspaceFolderRef::Struct;
+    pub mod Service {
+        pub mod Workspace {
+            pub mod WorkspaceFolder {
+                pub type Struct = Common::Workspace::DTO::Folder::WorkspaceFolderRef::Struct;
+            }
         }
     }
 }
