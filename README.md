@@ -99,8 +99,8 @@ Mountain also handles updates through `Air` 🪁 and keeps the editor's state 
 when windows close or crash.
 
 The whole crate now lives under `Configuration/`: `Configuration/Source/` is the
-crate root, `Maintain::Build::Mountain`
-(`Element/Maintain/Configuration/Source/Build/Mountain.rs`) is the ordered build
+crate root, `Maintain::Build::Transaction::Mountain`
+(`Element/Maintain/Configuration/Source/Build/Transaction/Mountain.rs`) is the ordered build
 pipeline, `Configuration/Build.rs` is the thin Tauri hook,
 `Configuration/Generated/Water/` is the tile tree **Water** 💧 emits, and
 `Configuration/Override/Water/` is Mountain's authored overlay that wins over
@@ -301,7 +301,7 @@ writes into `Configuration/Generated/Rest/`.
     `LanguageModelProvider` limit, `Command/Bootstrap` dead registration, legacy
     marks on `RPC/{SCM,Processes,Debug,Commands/CommandValidation}`) and
     semantic-token edits (`WindServiceHandlers/LanguageFeatures.rs`,
-    `CreateEffectForRequest/LanguageFeatures.rs`, `LanguageFeatureProvider.rs`
+    `CreateEffectForRequest/LanguageFeatures/CreateEffect.rs`, `LanguageFeatureProvider.rs`
     and its `FeatureMethods` semantic-token modules forward `previousResultId`)
     are static-only; no build, typecheck or test has exercised them.
 
@@ -379,7 +379,7 @@ writes into `Configuration/Generated/Rest/`.
     secrets, call/type hierarchy, provider acknowledgements
     (`registerUriHandler`, `registerTaskProvider`, `registerFileSystemProvider`,
     ...), `asExternalUri` and decoration-change notifications; any other method
-    falls back to `Track::SideCarRequest::DispatchSideCarRequest` for methods
+    falls back to `Track::SideCarRequest::Fn` for methods
     claimed by `EffectClaims`. An unclaimed method answers `-32601` ("Method
     '<method>' not found"). Handler atoms read parameters through
     `GenericRequest/Parameters.rs`, which accepts both the object shape and the
@@ -451,7 +451,7 @@ writes into `Configuration/Generated/Rest/`.
 
 - **Build-Time Generation.**
 
-    `Maintain::Build::Mountain` is one ordered pipeline: prewarm the environment
+    `Maintain::Build::Transaction::Mountain` is one ordered pipeline: prewarm the environment
     from every `.env.Land*` overlay, emit tier defaults and tier features,
     ensure the extension manifest, emit the derived tables, then hand the Tauri
     configuration to `tauri_build::build()`. The emitters live beside it:
@@ -477,7 +477,7 @@ writes into `Configuration/Generated/Rest/`.
 
     `Configuration/Source/Editor.rs` consumes the generated `Model` type and its
     operations, produced from the `Editor` plan in `Knowledge.redb` by the build
-    script through `Lower::Plan`. `Lower/` is a macro over one string literal
+    script through `Lower::Lowering::Entry::Plan::Fn`. `Lower/` is a macro over one string literal
     holding a `Land.BehaviouralIR/0` projection. It refuses anything it has no
     lowering for and emits the struct, its realised operations, and an
     `UNSUPPORTED` list naming the members it refused. It never reads a file,
@@ -491,7 +491,7 @@ writes into `Configuration/Generated/Rest/`.
     boot banner listing every tier key the build discovered. The `Shim` layer
     (`Gate`, `NativeBus`, `SwallowMap`) is gated behind the `TierShim`
     environment variable (default `None`, zero overhead). Tier features are
-    declared in `Cargo.toml` and mirrored in `Maintain::Build::Mountain`
+    declared in `Cargo.toml` and mirrored in `Maintain::Build::Transaction::Mountain`
     (`Configuration/Source/Build/Mountain.rs`).
 
 ---
@@ -547,7 +547,7 @@ graph LR
         subgraph RPC_LAYER["RPC/ - gRPC Handlers"]
             CocoonRPC["CocoonService generic RPCs (typed families legacy)"]:::mountain
         end
-        subgraph BUILD["Maintain::Build::Mountain - Build Pipeline"]
+        subgraph BUILD["Maintain::Build::Transaction::Mountain - Build Pipeline"]
             Emitters["Maintain/.../Build/Mountain/ - Cfg \ Environment \ Model \ Registry \ Tauri"]:::water
         end
         CommonCrate["Common 🧑🏻‍🏭 - Traits & DTOs 📐"]:::common
@@ -613,9 +613,9 @@ graph LR
 | FactTable           | `Configuration/Source/FactTable.rs`                   | Generic Rest-fact row sets (`FactTable` markers for `AgentDirectories`, `Constants`, `TauriConfig`, `Lifecycle`, `EffectClaims`, `Freezes`, `Commands`, `Environment`, `Terminals`; `Rows`, `Walk`, `Find`, `Contains`, `Count`).                                                                                                                                                                                                                                                                     |
 | Relay               | `Configuration/Source/Relay.rs`                       | Generic `Passthrough` relay tile: forwards a generated `Passthrough` row to Cocoon over Vine, applied after Override and Generated `Native` replay.                                                                                                                                                                                                                                                                                                                                                   |
 | Boundary            | `Configuration/Source/Boundary.rs`                    | Product-plane boundary gate: forbidden research keys/deps/files/ledgers, silent nulls, candidate rows and unpromoted generated rows (`RouteState.json` `ProductTile`).                                                                                                                                                                                                                                                                                                                                |
-| Editor              | `Configuration/Source/Editor.rs`                      | Native editor primitives realised from the `Editor` plan through `Lower::Plan`.                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Editor              | `Configuration/Source/Editor.rs`                      | Native editor primitives realised from the `Editor` plan through `Lower::Lowering::Entry::Plan::Fn`.                                                                                                                                                                                                                                                                                                                                                                                                  |
 | LandFixTier         | `Configuration/Source/LandFixTier.rs`                 | Boot tier banner listing every tier key the build discovered (`Generated/Rest/Environment.rs`).                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Build Pipeline      | `Maintain::Build::Mountain`, `Configuration/Build.rs` | Ordered pipeline in Maintain (`Mountain/Cfg.rs`, `Environment.rs`, `Model.rs`, `Registry.rs`, `Tauri.rs`); Mountain's `Configuration/Build.rs` is the thin Tauri hook.                                                                                                                                                                                                                                                                                                                                |
+| Build Pipeline      | `Maintain::Build::Transaction::Mountain`, `Configuration/Build.rs` | Ordered pipeline in Maintain (`Mountain/Cfg.rs`, `Environment.rs`, `Model.rs`, `Registry.rs`, `Tauri.rs`); Mountain's `Configuration/Build.rs` is the thin Tauri hook.                                                                                                                                                                                                                                                                                                                                |
 | Generated (Water)   | `Configuration/Generated/Water/`                      | `Contract.rs`, `Matrix.rs`, `Module.rs`, `Surfaces.rs`, `VSCodeAPI/` - emitted by Water, never edited by hand.                                                                                                                                                                                                                                                                                                                                                                                        |
 | Override            | `Configuration/Override/Water/`                       | Authored overlay: `Matrix.rs`, `Module.rs`, `Surfaces.rs`, `VSCodeAPI/languages/`; wins over Generated.                                                                                                                                                                                                                                                                                                                                                                                               |
 | Generated (Rest)    | `Configuration/Generated/Rest/`                       | Build-derived tables (`Boundaries` ... `Views`, `Environment`, `Commands`, `Routes`, `Terminals`); store + walker per file.                                                                                                                                                                                                                                                                                                                                                                           |
@@ -656,7 +656,7 @@ Element/Mountain/
 │   │   ├── Surface.rs              # Derived-table walker over Generated/Rest/<Name>.rs
 │   │   ├── TileSet.rs              # Generic Water layer rows + precedence lookup
 │   │   ├── FactTable.rs            # Generic Rest-fact row sets
-│   │   ├── Editor.rs               # Projected editor primitives (Lower::Plan)
+│   │   ├── Editor.rs               # Projected editor primitives (Lower::Lowering::Entry::Plan::Fn)
 │   │   ├── LandFixTier.rs          # Boot tier banner (Generated/Rest/Environment.rs)
 │   │   ├── ApplicationState/       # DTO, Internal, State
 │   │   ├── Binary/                 # Build, Debug, DebugREPL, Extension, Initialize,
@@ -740,7 +740,7 @@ component in the `Land` 🏞️ monorepo. It depends on:
 | **Air** 🪁                                                       | Background daemon (OTA updates, indexing, search); optional behind `AirIntegration`       |
 | **Vine** 🌿                                                      | gRPC protocol definitions and multiplexer                                                 |
 | **Cache** 📦                                                     | Memory-mapped asset and path caches                                                       |
-| **Lower**                                                        | `Model!` projection → Rust tokens, driven by `Lower::Plan` at build time                  |
+| **Lower**                                                        | `Model!` projection → Rust tokens, driven by `Lower::Lowering::Entry::Plan::Fn` at build time |
 | **Core** 💧                                                      | Build-dependency: FeatureSurface map, name map and the generated tree                     |
 | **Lexeme**, **Connective**, **Composite**, **Console**, **Rail** | Workspace substrates: lexeme shapes, cfg/tier emission, composition, logging and rails    |
 | **Store**                                                        | bbtree-backed store: `Knowledge.redb` plans and queries                                   |
@@ -795,7 +795,7 @@ surface id is the slash-separated relative path of a hand-authored file under
 
 ### The Build Rule 📏
 
-`Maintain::Build::Mountain` is the only writer of derived tables. It declares
+`Maintain::Build::Transaction::Mountain` is the only writer of derived tables. It declares
 every input with `rerun-if-changed` (`Knowledge.redb`, `Cargo.toml`,
 `tauri.conf.json`, `tauri.conf.json5`, `Proto/Vine.proto`), prewarms the
 environment from every `.env.Land*` overlay, emits the tier defaults and tier
@@ -843,10 +843,10 @@ cargo build --release
 # never execute). A route branch that is compiled out logs/returns an explicit
 # refusal instead of failing silently:
 #   RouteServer   - Workbench=Server sidecar host (ProcessManagement::ServerManagement)
-#   RouteWindow   - Tauri window builder (Binary::Build::WindowBuild)
+#   RouteWindow   - Tauri window builder (Binary::Build::Builder::WindowBuild::Fn)
 #   RouteEmbedded - Tauri asset-protocol workbench branch (R30/R31)
 #   RouteIPC      - R5 vanilla ChannelServer over MountainChannelFrame
-#   RouteCocoon   - Vine gRPC server, RPC::CocoonService, Binary::Service::VineStart
+#   RouteCocoon   - Vine gRPC server, RPC::Cocoon::CocoonService, Binary::Service::VineStart
 cargo build --release --no-default-features --features "RouteServer,RouteWindow"
 cargo build --release --no-default-features --features "RouteIPC,RouteWindow"
 cargo build --release --no-default-features --features "RouteCocoon,RouteWindow,RouteEmbedded"
@@ -855,8 +855,8 @@ cargo build --release --no-default-features
 
 # Water_Generated and Water_Override are part of `default`: the product build
 # compiles the ProductTile generated tree (`Contract`/`Surfaces`/`RPC`/
-# `Matrix`) and the override overlay, and `Tile::Dispatch` routes IPC/RPC
-# handlers through `ProviderLookup::Handle`. Passing them explicitly is a no-op.
+# `Matrix`) and the override overlay, and `Tile::Layer::Dispatch::Fn` routes IPC/RPC
+# handlers through `ProviderLookup::Native::Handle::Fn`. Passing them explicitly is a no-op.
 cargo build --release --features Water_Generated
 cargo build --release --features Water_Override
 
@@ -905,7 +905,7 @@ cargo run --release -p Mountain
 
 ### Route (build organization) 🧭
 
-Mountain resolves one **Route record** at boot (`Mountain::Route::Resolve`) from
+Mountain resolves one **Route record** at boot (`Mountain::Route::Resolution::Resolve::Fn`) from
 the environment and refuses an invalid combination naming the field
 (`Invalid_Route: <Field>=<value>: ...`, exit code 2) before any service starts.
 Dimensions: `Shell` (`Tauri`, `Browser`, `Node`, `Electron`), `Workbench`
@@ -970,7 +970,7 @@ Route branches in the boot path:
   localhost plugin; `ExtensionHost=None` (Minimal) skips Cocoon.
 - `Workbench=RemoteWeb` (R12/R20/R38) and `Workbench=None` (headless R33) skip
   the Wind shims and localhost plugin; `Workbench=None` also skips the main
-  window (`Route::Opens_Window`).
+  window (`Route::Branch::Predicate::Opens_Window::Fn`).
 - `Transport=TauriChannel`/`TauriIPC` (non-`Sky` workbench, R5): Mountain
   manages `IPC::ChannelServer` state and registers the `MountainChannelFrame`
   Tauri command/event (`{ frame: number[] }` request/reply, server-pushed frames

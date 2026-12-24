@@ -12,6 +12,7 @@ description = "Mountain ⛰️ - The native Tauri backend for Land."
 edition.workspace = true
 include = [
 	"Configuration/Build.rs",
+	"Configuration/Build/**/*",
 	"Configuration/Generated/**/*",
 	"Configuration/Override/**/*",
 	"capabilities/**/*",

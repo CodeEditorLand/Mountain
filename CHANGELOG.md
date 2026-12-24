@@ -31,7 +31,7 @@ rejections per workspace session** to **zero**.
   (`~/.roo/skills-*`, `.vscode/settings.json` in fresh workspaces) stop counting
   against the breaker.
 - **`FileWatcher.Register` handle accepts `Value::Number`** in
-  `Track/Effect/CreateEffectForRequest/FileWatcher.rs`. Cocoon's numeric
+  `Track/Effect/CreateEffectForRequest/FileWatcher/CreateEffect.rs`. Cocoon's numeric
   `NextProviderHandle()` no longer collapses 136 watcher handles to a single
   empty-string entry.
 - **Canonical-path comparison** in
