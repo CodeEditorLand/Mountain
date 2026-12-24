@@ -1,0 +1,84 @@
+//! # LibraryMountain::Environment::Interface::TreeViewProvider::UIState::SetTreeViewBadge: tree-view badge update
+//!
+//! ## Contract
+//!
+//! - `Fn(<Environment>, <ViewIdentifier>, <Badge>) -> Result<(),
+//!   Error_Common::Enum>`: stores `Badge.to_string()` via `SetBadge` when `Some`
+//!   and emits `TreeViewSetBadge` with `{badge, viewId}`.
+//! - Refuses an emit failure with
+//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`); a
+//!   `SetBadge` failure is logged and does not fail the call (mechanism:
+//!   `match` on the `Result`).
+//!
+//! ## Limits
+//!
+//! - Does not create a view or report a missing view: `update` on an absent key
+//!   is a no-op and the event still emits.
+//! - Does not clear a stored badge when `Badge` is `None`; only the event is
+//!   emitted.
+//! - Does not return a badge-set failure to the caller.
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::json;
+use tauri::Emitter;
+
+use crate::dev_log;
+
+/// Sets a badge on the tree view.
+///
+/// # Errors
+///
+/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails;
+/// a `SetBadge` failure is only logged.
+pub(in crate::Environment::Interface::TreeViewProvider) async fn Fn(
+	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	view_identifier:String,
+
+	badge:Option<serde_json::Value>,
+) -> Result<(), Error_Common::Enum> {
+	dev_log!(
+		"extensions",
+		"[TreeViewProvider] Setting badge for view '{}': {:?}",
+		view_identifier,
+		badge
+	);
+
+	// Update the stored badge; a failure is logged, not returned.
+	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
+		&view_identifier,
+		|_, view_state| {
+			// Store the badge as its JSON string form.
+			match &badge {
+				Some(badge_value) => {
+					match view_state.SetBadge(badge_value.to_string()) {
+						Err(e) => {
+							dev_log!(
+								"extensions",
+								"warn: Failed to set badge for view '{}': {}",
+								view_identifier,
+								e
+							);
+						},
+
+						Ok(_) => {},
+					}
+				},
+
+				None => {},
+			}
+		},
+	);
+
+	// Emit to frontend
+	env.ApplicationHandle
+		.emit(
+			SkyEvent::Enum::TreeViewSetBadge.AsStr(),
+			json!({ "badge": badge, "viewId": view_identifier }),
+		)
+		.map_err(|Error| {
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:format!("Failed to emit tree view badge: {}", Error),
+			}
+		})
+}

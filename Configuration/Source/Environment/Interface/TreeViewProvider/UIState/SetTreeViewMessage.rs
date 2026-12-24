@@ -1,0 +1,58 @@
+//! # LibraryMountain::Environment::Interface::TreeViewProvider::UIState::SetTreeViewMessage: tree-view message update
+//!
+//! ## Contract
+//!
+//! - `Fn(<Environment>, <ViewIdentifier>, <Message>) -> Result<(),
+//!   Error_Common::Enum>`: updates `ActiveTreeViews` `Message` and emits
+//!   `TreeViewSetMessage` with `{message, viewId}`.
+//! - Refuses an emit failure with
+//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`).
+//!
+//! ## Limits
+//!
+//! - Does not create a view or report a missing view: `update` on an absent key
+//!   is a no-op and the event still emits.
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::json;
+use tauri::Emitter;
+
+use crate::dev_log;
+
+/// Updates the tree view message displayed in the UI.
+///
+/// # Errors
+///
+/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails.
+pub(in crate::Environment::Interface::TreeViewProvider) async fn Fn(
+	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	view_identifier:String,
+
+	message:Option<String>,
+) -> Result<(), Error_Common::Enum> {
+	dev_log!(
+		"extensions",
+		"[TreeViewProvider] Setting message for view '{}': {:?}",
+		view_identifier,
+		message
+	);
+
+	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
+		&view_identifier,
+		|_, view_state| {
+			view_state.Message = message.clone();
+		},
+	);
+
+	env.ApplicationHandle
+		.emit(
+			SkyEvent::Enum::TreeViewSetMessage.AsStr(),
+			json!({ "message": message, "viewId": view_identifier }),
+		)
+		.map_err(|Error| {
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:format!("Failed to emit tree view message: {}", Error),
+			}
+		})
+}

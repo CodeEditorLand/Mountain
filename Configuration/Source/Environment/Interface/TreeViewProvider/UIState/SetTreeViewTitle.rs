@@ -1,0 +1,67 @@
+//! # LibraryMountain::Environment::Interface::TreeViewProvider::UIState::SetTreeViewTitle: tree-view title update
+//!
+//! ## Contract
+//!
+//! - `Fn(<Environment>, <ViewIdentifier>, <Title>, <Description>) ->
+//!   Result<(), Error_Common::Enum>`: updates `Title` and `Description` and
+//!   emits `TreeViewSetTitle` with `{description, title, viewId}`.
+//! - Refuses an emit failure with
+//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`).
+//!
+//! ## Limits
+//!
+//! - Does not create a view or report a missing view: `update` on an absent key
+//!   is a no-op and the event still emits.
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::json;
+use tauri::Emitter;
+
+use crate::dev_log;
+
+/// Updates the tree view's title and description.
+///
+/// # Errors
+///
+/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails.
+pub(in crate::Environment::Interface::TreeViewProvider) async fn Fn(
+	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	view_identifier:String,
+
+	title:Option<String>,
+
+	description:Option<String>,
+) -> Result<(), Error_Common::Enum> {
+	dev_log!(
+		"extensions",
+		"[TreeViewProvider] Setting title/description for view '{}': {:?} {:?}",
+		view_identifier,
+		title,
+		description
+	);
+
+	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
+		&view_identifier,
+		|_, view_state| {
+			view_state.Title = title.clone();
+
+			view_state.Description = description.clone();
+		},
+	);
+
+	env.ApplicationHandle
+		.emit(
+			SkyEvent::Enum::TreeViewSetTitle.AsStr(),
+			json!({
+				"description": description,
+				"title": title,
+				"viewId": view_identifier,
+			}),
+		)
+		.map_err(|Error| {
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:format!("Failed to emit tree view title: {}", Error),
+			}
+		})
+}
