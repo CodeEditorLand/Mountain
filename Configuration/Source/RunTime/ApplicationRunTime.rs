@@ -2,14 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `ApplicationRunTime`: Echo-scheduler-backed runtime holding a shared
-//!   `Scheduler` and a shared `MountainEnvironment`.
-//! - `Create(Scheduler, Environment) -> Self`: constructs the runtime from both
-//!   handles.
+//! - `Struct`: Echo-scheduler-backed runtime holding a shared `Scheduler` and
+//!   a shared `MountainEnvironment`.
+//! - `Create::Fn(Scheduler, Environment) -> Struct`: constructs the runtime
+//!   from both handles.
 //! - `MUST` expose the same `MountainEnvironment` through `Has::Trait`: the
 //!   handle is shared, not copied (mechanism: `Arc::clone` in
 //!   `GetEnvironment`).
-//! - `Environment::Trait` is implemented as an empty marker impl.
+//! - `ImplEnvironment`: `Environment::Trait` is implemented as an empty marker
+//!   impl.
 //!
 //! ## Limits
 //!
@@ -19,43 +20,23 @@
 
 use std::sync::Arc;
 
-use Common::Environment::{self, Has};
 use Echo::Scheduler::Struct as Scheduler;
 
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+
+pub mod Create;
+
+pub mod ImplEnvironment;
+
+pub mod ImplHas;
 
 #[derive(Clone)]
 /// Echo-backed runtime that drives `Action::Struct` pipelines through the
 /// work-stealing scheduler.
-pub struct ApplicationRunTime {
+pub struct Struct {
 	/// Shared handle to the application's central Echo scheduler.
 	pub Scheduler:Arc<Scheduler>,
 
 	/// Shared handle to the `MountainEnvironment` capability provider.
 	pub Environment:Arc<MountainEnvironment>,
 }
-
-impl ApplicationRunTime {
-	/// Creates a new runtime instance with the given scheduler and environment.
-	pub fn Create(
-		Scheduler:Arc<Scheduler>,
-
-		Environment:Arc<MountainEnvironment>,
-	) -> Self {
-		dev_log!("lifecycle", "new Echo-based instance created");
-
-		Self { Environment, Scheduler }
-	}
-}
-
-impl Has::Trait for ApplicationRunTime {
-	/// Capability provider exposed by the runtime.
-	type EnvironmentType = MountainEnvironment;
-
-	/// Returns a shared clone of the runtime's environment handle.
-	fn GetEnvironment(&self) -> Arc<Self::EnvironmentType> {
-		self.Environment.clone()
-	}
-}
-
-impl Environment::Trait for ApplicationRunTime {}
