@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>) -> Result<(), String>`: initialises and merges the
-//!   application configurations via `ConfigurationProvider::Loading::Fn`.
+//!   application configurations via `ConfigurationProvider::Loading::Load::Fn::Fn`.
 //! - Refuses a merge failure: logged and returned as `Err("Failed to initialize
 //!   and merge configurations: <Error>")` (mechanism: `Result`/`match`).
 //!
@@ -14,7 +14,7 @@
 
 use crate::{
 	Environment::{
-		ConfigurationProvider::Loading::Fn as initialize_and_merge_configurations,
+		ConfigurationProvider::Loading::Load::Fn::Fn as initialize_and_merge_configurations,
 		MountainEnvironment::MountainEnvironment,
 	},
 	dev_log,

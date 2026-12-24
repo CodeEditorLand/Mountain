@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<ApplicationHandle>, <PrimaryAddress>, <SecondaryAddress>) ->
 //!   Result<(), String>`: starts the Vine gRPC server at the primary and
-//!   secondary addresses via `Vine::Server::Initialize::Initialize`.
+//!   secondary addresses via `Vine::Server::Initialize::Fn`.
 //! - Refuses a bind or initialisation failure: logged and returned as
 //!   `Err("Failed to start Vine gRPC server: <Error>")` (mechanism:
 //!   `Result`/`match`).
@@ -27,7 +27,7 @@ pub async fn Fn(
 
 	SecondaryAddress:String,
 ) -> Result<(), String> {
-	match crate::Vine::Server::Initialize::Initialize(
+	match crate::Vine::Server::Initialize::Fn(
 		ApplicationHandle,
 		PrimaryAddress,
 		SecondaryAddress,
