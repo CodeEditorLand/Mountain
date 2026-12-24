@@ -1,0 +1,27 @@
+//! # LibraryMountain::Vine::Server::VineHostImpl::TauriRendererEmitter: Tauri emitter
+//!
+//! ## Contract
+//!
+//! - `Struct { Handle }`: satisfies `Vine::Host::RendererEmitter::Trait` by forwarding
+//!   events to a Tauri `AppHandle`.
+//! - `New(<Handle>) -> Self`: wraps the given `AppHandle`.
+//! - `Emit(<Channel>, <Payload>)`: forwards the event through the renderer
+//!   transport port (`Transport::RendererAdapter::Operations::EmitOn::Fn`).
+//!
+//! ## Limits
+//!
+//! - `Emit` discards the transport emit result because the `RendererEmitter`
+//!   trait returns `()`; a delivery failure is invisible to the caller.
+
+use tauri::AppHandle;
+
+pub mod ImplRendererEmitter;
+
+pub mod New;
+
+/// Satisfies `Vine::Host::RendererEmitter::Trait` by forwarding events to a
+/// Tauri `AppHandle`.
+pub struct Struct {
+	/// The Tauri handle used for every emitted event.
+	Handle:AppHandle,
+}
