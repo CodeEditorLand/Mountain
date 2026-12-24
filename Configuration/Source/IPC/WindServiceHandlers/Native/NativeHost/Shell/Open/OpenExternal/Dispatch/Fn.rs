@@ -1,0 +1,306 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Dispatch::Fn: open a URI
+//!
+
+use super::super::Contract::{OpenerEvaluation, UriOpenerTimeoutMs};
+use super::super::Uri::{NowMillis, SchemeOf};
+use super::super::Opener::{ChooseOpener, EvaluateOpener, OpenerCandidatesOf};
+use super::super::Attempt::{RecordAttempt};
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+
+/// Opens `uri` through a registered extension opener or the platform handler.
+///
+/// # Errors
+///
+/// Returns `Err` when a chosen extension opener's `$openUri` request fails, a
+/// `targetUri` cannot be opened, or the platform opener cannot be spawned or
+/// exits unsuccessfully (Linux records only spawn errors).
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	// Accept both a plain URI string and the object shape
+	// `{ uri: "..." }` that some VS Code callers emit.
+	let url_str = match Arguments.first() {
+		Some(Value::String(S)) => S.as_str(),
+
+		Some(Value::Object(Obj)) => {
+			M!(Alias_Text(Obj, "uri", "url", ""))
+		},
+
+		_ => return Ok(Value::Bool(false)),
+	};
+
+	if url_str.is_empty() {
+		return Ok(Value::Bool(false));
+	}
+
+	dev_log!("lifecycle", "openExternal: {}", url_str);
+
+	let url_scheme = SchemeOf::Fn(url_str);
+
+	// Block `file://` (arbitrary filesystem access) and URIs with no scheme
+	// before consulting any opener. `AllowedSchemes` only classifies known
+	// schemes for the log; an unknown scheme is still forwarded to the OS
+	// default handler.
+	if url_scheme == "file" || url_scheme.is_empty() || !url_str.contains(':') {
+		dev_log!(
+			"lifecycle",
+			"warn: [OpenExternal] blocked scheme '{}' for uri '{}'",
+			url_scheme,
+			url_str
+		);
+
+		return Ok(Value::Bool(false));
+	}
+
+	let Candidates = OpenerCandidatesOf::Fn(&RunTime, &url_scheme);
+
+	if !Candidates.is_empty() {
+		RecordAttempt::Fn(
+			&RunTime,
+			url_str,
+			&url_scheme,
+			"CandidateListed",
+			&Candidates,
+			&[],
+			None,
+			None,
+			None,
+		);
+
+		let mut Evaluations:Vec<OpenerEvaluation::Struct> =
+			Vec::with_capacity(Candidates.len());
+
+		for Candidate in &Candidates {
+			let Evaluation = EvaluateOpener::Fn(Candidate, url_str).await;
+
+			if let Some(Error) = &Evaluation.Error {
+				dev_log!(
+					"lifecycle",
+					"openExternal: canOpenUri failed for opener '{}': {}",
+					Candidate.OpenerID,
+					Error
+				);
+			}
+
+			Evaluations.push(Evaluation);
+		}
+
+		let Chosen = ChooseOpener::Fn(&Evaluations);
+
+		RecordAttempt::Fn(
+			&RunTime,
+			url_str,
+			&url_scheme,
+			"CanOpenEvaluated",
+			&Candidates,
+			&Evaluations,
+			Chosen.as_ref(),
+			None,
+			None,
+		);
+
+		if let Some(Chosen) = Chosen {
+			dev_log!(
+				"lifecycle",
+				"openExternal: scheme '{}' chose opener '{}' (ext {}, priority {})",
+				url_scheme,
+				Chosen.OpenerID,
+				Chosen.ExtensionID,
+				Chosen.Priority
+			);
+
+			if let Some(TargetUri) = Chosen.TargetUri.as_deref() {
+				let TargetScheme = SchemeOf::Fn(TargetUri);
+
+				if !matches!(
+					TargetScheme.as_str(),
+					"http" | "https" | "command"
+				) {
+					let Error = format!(
+						"opener '{}' returned unsupported targetUri scheme '{}'",
+						Chosen.OpenerID, TargetScheme
+					);
+
+					RecordAttempt::Fn(
+						&RunTime,
+						url_str,
+						&url_scheme,
+						"OpenFailed",
+						&Candidates,
+						&Evaluations,
+						Some(&Chosen),
+						Some(TargetUri),
+						Some(&Error),
+					);
+
+					return Err(format!("openExternal: {}", Error));
+				}
+
+				if let Err(Error) =
+					crate::IPC::WindServiceHandlers::Shared::PlatformOpener::Open_And_Wait::Fn(
+						TargetUri,
+					)
+
+				{
+					RecordAttempt::Fn(
+						&RunTime,
+
+						url_str,
+
+						&url_scheme,
+
+						"OpenFailed",
+
+						&Candidates,
+
+						&Evaluations,
+
+						Some(&Chosen),
+
+						Some(TargetUri),
+
+						Some(&Error),
+					);
+
+					return Err(Error);
+				}
+
+				RecordAttempt::Fn(
+					&RunTime,
+					url_str,
+					&url_scheme,
+					"Opened",
+					&Candidates,
+					&Evaluations,
+					Some(&Chosen),
+					Some(TargetUri),
+					None,
+				);
+
+				return Ok(Value::Bool(true));
+			}
+
+			let Reply = crate::Vine::Client::Dispatch::SendRequest::Fn(
+				"cocoon-main",
+				"ExtHostUriOpeners$openUri".to_string(),
+				json!({
+					"context": {
+						"resolvedUri": url_str,
+						"sourceUri": url_str,
+						"viewColumn": -1,
+					},
+					"id": Chosen.OpenerID.clone(),
+				}),
+				UriOpenerTimeoutMs::Const,
+			)
+			.await;
+
+			match Reply {
+				Ok(_) => {
+					RecordAttempt::Fn(
+						&RunTime,
+						url_str,
+						&url_scheme,
+						"Opened",
+						&Candidates,
+						&Evaluations,
+						Some(&Chosen),
+						None,
+						None,
+					);
+
+					return Ok(Value::Bool(true));
+				},
+
+				Err(Error) => {
+					let Message = format!(
+						"opener '{}' failed: {}",
+						Chosen.OpenerID, Error
+					);
+
+					dev_log!("lifecycle", "openExternal: {}", Message);
+
+					RecordAttempt::Fn(
+						&RunTime,
+						url_str,
+						&url_scheme,
+						"OpenFailed",
+						&Candidates,
+						&Evaluations,
+						Some(&Chosen),
+						None,
+						Some(&Message),
+					);
+
+					return Err(format!("openExternal: {}", Message));
+				},
+			}
+		}
+	}
+
+	if ![
+		"http",
+		"https",
+		"mailto",
+		"ftp",
+		"vscode",
+		"fcd",
+		"ssh",
+		"git",
+		"x-github-client",
+		"github-windows",
+		"slack",
+		"teams",
+		"zoommtg",
+		"tel",
+		"callto",
+	]
+	.contains(&url_scheme.as_str())
+	{
+		dev_log!(
+			"lifecycle",
+			"[OpenExternal] unknown scheme '{}' - forwarding to OS anyway",
+			url_scheme
+		);
+	}
+
+	if let Err(Error) =
+		crate::IPC::WindServiceHandlers::Shared::PlatformOpener::Open_And_Wait::Fn(url_str)
+	{
+		let Services =
+			&RunTime.Environment.ApplicationState.Feature.MainThread.Services;
+
+		let _ = Services.UriOpenAttempts.UpdateEntry(url_str, |Object| {
+			Object.insert("at".to_string(), json!(NowMillis::Fn()));
+
+			Object.insert("error".to_string(), json!(Error.clone()));
+
+			Object.insert("state".to_string(), json!("OpenFailed"));
+		});
+
+		return Err(Error);
+	}
+
+	{
+		let Services =
+			&RunTime.Environment.ApplicationState.Feature.MainThread.Services;
+
+		let _ = Services.UriOpenAttempts.UpdateEntry(url_str, |Object| {
+			Object.insert("at".to_string(), json!(NowMillis::Fn()));
+
+			Object.insert("chosen".to_string(), Value::Null);
+
+			Object.insert("state".to_string(), json!("Opened"));
+		});
+	}
+
+	dev_log!("lifecycle", "opened URL: {}", url_str);
+
+	Ok(Value::Bool(true))
+}
