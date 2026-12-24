@@ -1,0 +1,32 @@
+//! # LibraryMountain::Binary::Build::Builder::Scheme::Handlers: scheme entry points and handlers
+//!
+//! Router for the URI entry points, `land://` router and asset resolvers; each
+//! child owns one handler module.
+
+/// Public scheme entry points and URI parsing.
+#[path = "Entry.rs"]
+pub mod Entry;
+
+/// Local HTTP forwarding to a registered service.
+#[path = "ForwardHTTPRequest.rs"]
+pub mod ForwardHTTPRequest;
+
+/// `land://` request router.
+#[path = "LandSchemeHandler.rs"]
+pub mod LandSchemeHandler;
+
+/// Extension to MIME lookup.
+#[path = "MIMEFromExtension.rs"]
+pub mod MIMEFromExtension;
+
+/// Raw HTTP response parser.
+#[path = "ParseHTTPResponse.rs"]
+pub mod ParseHTTPResponse;
+
+/// `vscode-file://` asset resolver.
+#[path = "VSCodeFileSchemeHandlerInner.rs"]
+pub mod VSCodeFileSchemeHandlerInner;
+
+/// `vscode-webview://` asset resolver.
+#[path = "VSCodeWebviewSchemeHandlerInner.rs"]
+pub mod VSCodeWebviewSchemeHandlerInner;
