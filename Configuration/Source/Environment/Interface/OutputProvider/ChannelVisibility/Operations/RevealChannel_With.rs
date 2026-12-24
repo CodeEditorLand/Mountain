@@ -1,0 +1,77 @@
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Operations::RevealChannel_With: leaf
+
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use crate::{
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	Environment::Utility,
+	dev_log,
+};
+
+use super::super::Types::ChannelsState::Type as ChannelsState;
+/// Marks the named channel visible, then emits `OutputReveal`.
+pub(in crate::Environment::Interface::OutputProvider::ChannelVisibility) fn Fn<F>(
+	Channels:&ChannelsState,
+
+	ChannelIdentifier:&str,
+
+	PreserveFocus:bool,
+
+	Emit:F,
+) -> Result<(), Error_Common::Enum>
+where
+	F: Fn(&str, Value) -> Result<(), String>, {
+	// One visible output channel at a time: hide every other row before marking
+	// this one visible so Close/Dispose report the real owner. Done before the
+	// target update because `update` holds the map's write lock.
+	let Others:Vec<String> = Channels
+		.range_cloned::<String, _>(..)
+		.map(|(Identifier, _)| Identifier)
+		.filter(|Identifier| Identifier != ChannelIdentifier)
+		.collect();
+
+	for Other in Others {
+		let _ = Channels.update(Other.as_str(), |_, State| {
+			State.IsVisible = false;
+		});
+	}
+
+	let Payload:Option<Value> =
+		Channels.update(ChannelIdentifier, |_, ChannelState| {
+			ChannelState.IsVisible = true;
+
+			json!({
+				"channel": ChannelIdentifier,
+				"preserveFocus": PreserveFocus,
+			})
+		});
+
+	match Payload {
+		Some(Payload) => {
+			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
+				.map_err(|Error| {
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:Error,
+					}
+				});
+		},
+
+		None => {},
+	}
+
+	dev_log!(
+		"output",
+		"warn: [OutputProvider] Channel '{}' not found for reveal.",
+		ChannelIdentifier
+	);
+
+	Ok(())
+}

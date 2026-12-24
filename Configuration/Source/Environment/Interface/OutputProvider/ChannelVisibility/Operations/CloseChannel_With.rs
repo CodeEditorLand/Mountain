@@ -1,0 +1,66 @@
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Operations::CloseChannel_With: leaf
+
+use std::sync::Arc;
+use bbtree::BBTreeMap;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use crate::{
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	Environment::Utility,
+	dev_log,
+};
+
+use super::super::Types::ChannelsState::Type as ChannelsState;
+/// Marks the named channel hidden, then emits `OutputReveal`.
+pub(in crate::Environment::Interface::OutputProvider::ChannelVisibility) fn Fn<F>(
+	Channels:&ChannelsState,
+
+	ChannelIdentifier:&str,
+
+	Emit:F,
+) -> Result<(), Error_Common::Enum>
+where
+	F: Fn(&str, Value) -> Result<(), String>, {
+	let Payload:Option<Value> =
+		Channels.update(ChannelIdentifier, |_, ChannelState| {
+			ChannelState.IsVisible = false;
+
+			// Re-use OutputReveal with `preserveFocus: true` and
+			// `visible: false` to push the updated visibility state -
+			// SkyEvent has no dedicated Hide variant; the renderer's
+			// reveal handler is idempotent and reads the latest IsVisible
+			// from state.
+			json!({
+				"channel": ChannelIdentifier,
+				"preserveFocus": true,
+				"visible": false,
+			})
+		});
+
+	match Payload {
+		Some(Payload) => {
+			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
+				.map_err(|Error| {
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:Error,
+					}
+				});
+		},
+
+		None => {},
+	}
+
+	dev_log!(
+		"output",
+		"warn: [OutputProvider] Channel '{}' not found for close.",
+		ChannelIdentifier
+	);
+
+	Ok(())
+}
