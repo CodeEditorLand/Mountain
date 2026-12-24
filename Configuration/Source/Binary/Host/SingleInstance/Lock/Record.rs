@@ -1,0 +1,26 @@
+//! # LibraryMountain::Binary::Host::SingleInstance::Lock::Record: lockfile record
+//!
+//! ## Contract
+//!
+//! - `Struct`: JSON record `{ pid, port, token }` published by the primary
+//!   instance; `pid` is diagnostic only, `port` is the loopback TCP port and
+//!   `token` is the handshake secret.
+//!
+//! ## Limits
+//!
+//! - Carries data only; `Read`/`Publish` own the file I/O.
+
+use serde::{Deserialize, Serialize};
+
+/// The lockfile record published by the primary instance.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// Process id of the primary (diagnostic only).
+	pub pid:u32,
+
+	/// Loopback TCP port the primary accepts forwarded argv on.
+	pub port:u16,
+
+	/// Random handshake token; a local client must present it.
+	pub token:String,
+}
