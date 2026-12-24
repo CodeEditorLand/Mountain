@@ -1,0 +1,30 @@
+//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::ConfigurationText: fn
+
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+	sync::OnceLock,
+};
+use Common::{
+	Environment::Values::DTO::{LogLevel, UiKind},
+	Error::Common as Error_Common,
+};
+use async_trait::async_trait;
+use serde_json::Value;
+use tauri::Manager;
+use url::Url;
+use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::Environment::Terminal;
+use super::ConfigurationLookup;
+
+/// Reads a non-empty string configuration value.
+pub(in super::super) async fn Fn(
+	Environment:&MountainEnvironment,
+
+	Key:&str,
+) -> Option<String> {
+	ConfigurationLookup::Fn(Environment, Key)
+		.await
+		.and_then(|Each| Each.as_str().map(str::to_string))
+		.filter(|Each| !Each.is_empty())
+}
