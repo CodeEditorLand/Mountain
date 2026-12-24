@@ -1,0 +1,382 @@
+//! # LibraryMountain::ProcessManagement::InitializationData::Sandbox::ConstructSandboxConfiguration: ISandboxConfiguration builder
+//!
+//! ## Contract
+//!
+//! - `Fn(<ApplicationHandle>, <ApplicationState>) -> Result<Value,
+//!   Error_Common::Enum>`: builds the `ISandboxConfiguration` payload for Sky
+//!   (host paths, platform/arch mapping, versions, machine/session ids, user
+//!   env, storage paths, profiles, product configuration, `appLanguage` from
+//!   `GetLanguage`/`locale`, `appUriScheme` from `ProductUrlProtocol`).
+//! - Refuses unresolvable host directories, paths or URLs by returning
+//!   `Error_Common::Enum::ConfigurationLoad` (mechanism: `Result` and `?`).
+//! - Refuses a workspace-identifier error from `ApplicationState` by
+//!   propagating it (mechanism: `Result` and `?`).
+//!
+//! ## Limits
+//!
+//! - Does not guarantee `logsPath` exists; directory creation is best-effort.
+//! - Does not guarantee the generated machine ID was persisted; write and
+//!   directory failures are logged and the ID is still returned.
+
+use std::{collections::HashMap, env, sync::Arc};
+
+use Common::{
+	Error::Common as Error_Common,
+	Profile::Layout::{Storage, Table},
+};
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager, Wry};
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};
+
+/// Constructs the `ISandboxConfiguration` payload needed by the `Sky` frontend.
+///
+/// # Errors
+///
+/// Returns `Error_Common::Enum::ConfigurationLoad` when a host directory cannot
+/// be resolved or the workspace identifier fails.
+pub async fn Fn(
+	ApplicationHandle:&AppHandle<Wry>,
+
+	ApplicationState:&Arc<ApplicationState>,
+) -> Result<Value, Error_Common::Enum> {
+	dev_log!(
+		"cocoon",
+		"[InitializationData] Constructing ISandboxConfiguration for Sky."
+	);
+
+	let PathResolver = ApplicationHandle.path();
+
+	let AppRootURI = PathResolver.resource_dir().map_err(|Error| {
+		Error_Common::Enum::ConfigurationLoad {
+			Description:format!(
+				"Failed to resolve resource directory (app root): {}",
+				Error
+			),
+		}
+	})?;
+
+	let AppDataDir = PathResolver.app_data_dir().map_err(|Error| {
+		Error_Common::Enum::ConfigurationLoad {
+			Description:format!(
+				"Failed to resolve app data directory: {}",
+				Error
+			),
+		}
+	})?;
+
+	let HomeDir = PathResolver.home_dir().map_err(|Error| {
+		Error_Common::Enum::ConfigurationLoad {
+			Description:format!("Failed to resolve home directory: {}", Error),
+		}
+	})?;
+
+	let TmpDir = env::temp_dir();
+
+	let BackupPath = AppDataDir
+		.join("Backups")
+		.join(ApplicationState.GetWorkSpaceIdentifier()?);
+
+	// `logsPath` is a required field of `ISandboxConfiguration`. VS Code reads
+	// it via `NativeWorkbenchEnvironmentService.logsHome` →
+	// `URI.file(logsPath)`. Missing it leaves logsPath=undefined →
+	// URI.file(undefined).fsPath=undefined → path.join(undefined,"...") →
+	// "The path argument must be of type string".
+	let LogsPath = AppDataDir
+		.join("logs")
+		.join(crate::IPC::DevLog::SessionTimestamp::Fn());
+
+	let _ = std::fs::create_dir_all(&LogsPath);
+
+	let Platform = match env::consts::OS {
+		"windows" => "win32",
+
+		"macos" => "darwin",
+
+		"linux" => "linux",
+
+		_ => "unknown",
+	};
+
+	let Arch = match env::consts::ARCH {
+		"x86_64" => "x64",
+
+		"aarch64" => "arm64",
+
+		"x86" => "ia32",
+
+		_ => "unknown",
+	};
+
+	let Node = crate::ProcessManagement::NodeResolver::Resolve::ResolveNodeBinary::Fn::Fn(
+		ApplicationHandle,
+	);
+
+	let Versions = json!({
+		// The actual system webview version
+		"chrome": tauri::webview_version().unwrap_or_else(|_| "unknown".to_string()),
+
+		// Explicitly signal we are not in Electron
+		"electron": "0.0.0-tauri",
+
+		"mountain": ApplicationHandle.package_info().version.to_string(),
+
+		// The resolved Node binary the extension host runs on
+		"node": crate::ProcessManagement::NodeResolver::Support::QueryNodeVersion::Fn(
+			&Node.Path,
+		)
+		.map(|Each| Each.trim_start_matches('v').to_string())
+		.unwrap_or_else(|| "unknown".to_string())
+	});
+
+	// Load or generate persistent machine ID
+	let machine_id = super::super::Identity::GetOrGenerateMachineID::Fn(&AppDataDir).await;
+
+	// Build the `profiles` section outside the main `json!` call to avoid
+	// exceeding the macro's recursion limit (default 64). Each nested json!
+	// call here is shallow enough to compile without issue.
+	let UserProfile = AppDataDir.join(Storage::UserDir::Const);
+
+	// Helper closure: build a URI payload object for a filesystem
+	// path. `file::Fn` puts the path in URI form (Windows drive paths
+	// become `/C:/...`, UNC hosts go to `authority`), which `URI.revive` on
+	// the extension-host side expects.
+	let FileURI = |P:std::path::PathBuf| -> serde_json::Value {
+		crate::VSCode::base::common::uri::URI::file::Fn(P.to_string_lossy())
+	};
+
+	// Every default-profile resource path comes from `Common::Profile::Layout`.
+	let mut DefaultProfileMap = serde_json::Map::new();
+
+	for (Key, Path) in Table::Resources::Const {
+		DefaultProfileMap
+			.insert((*Key).to_string(), FileURI(AppDataDir.join(Path)));
+	}
+
+	DefaultProfileMap.insert(
+		"id".to_string(),
+		json!(Storage::DefaultProfileID::Const),
+	);
+
+	DefaultProfileMap.insert("isDefault".to_string(), json!(true));
+
+	DefaultProfileMap
+		.insert("location".to_string(), FileURI(UserProfile.clone()));
+
+	DefaultProfileMap.insert(
+		"name".to_string(),
+		json!(Storage::DefaultProfileName::Const),
+	);
+
+	let DefaultProfile = Value::Object(DefaultProfileMap);
+
+	let ProfilesSection = json!({
+		"all": [DefaultProfile.clone()],
+		"home": FileURI(AppDataDir.join(Storage::ProfilesDir::Const)),
+		"profile": DefaultProfile
+	});
+
+	// Pre-build other nested sections that contribute heavily to the token
+	// count of the outer json! call and could push it past the limit.
+	let NLSSection = json!({
+		"availableLanguages": super::SandboxAvailableLanguages::Fn(ApplicationState.as_ref()),
+		"language": super::SandboxLanguage::Fn(ApplicationState.as_ref()),
+		"messages": []
+	});
+
+	// Product identity comes from the frozen product descriptor
+	// (`Generated/Rest/Freezes.rs`, sealed by the build's Lock), falling back
+	// to the generated environment table when no freeze row exists. A frozen
+	// value wins over the process environment, so the identity cannot drift
+	// at launch.
+	fn Unquote(Raw:&str) -> String {
+		M!(Take_Ok_Or(
+			serde_json::from_str::<String>(Raw),
+			Each,
+			_,
+			Raw.to_string()
+		))
+	}
+
+	let Frozen = |Field:&str| -> Option<String> {
+		let Variant = M!(env::var("ProductFlavor") |> Default);
+
+		let mut Fallback:Option<&'static str> = None;
+
+		for (_, Row_Variant, Kind, _, Row_Key, Raw, ..) in
+			crate::Surface::Freezes::ALL
+		{
+			if *Kind != "Product" || *Row_Key != Field {
+				continue;
+			}
+
+			if !Variant.is_empty() && *Row_Variant == Variant {
+				return Some(Unquote(Raw));
+			}
+
+			if Fallback.is_none() {
+				Fallback = Some(*Raw);
+			}
+		}
+
+		Fallback.map(Unquote)
+	};
+
+	let Product = |Field:&str, Env_Key:&str| {
+		M!(Take_Some_Or(
+			Frozen(Field),
+			Each,
+			M!(crate::LandFixTier::Resolve(Env_Key) |> Default)
+		))
+	};
+
+	let OSSection = json!({
+		"arch": env::consts::ARCH,
+		"hostname": "land",
+		"release": "22.0.0",
+	});
+
+	// The workbench's `IProductService` is the full product document, not a
+	// hand-picked subset: VS Code reads many upstream product fields
+	// unguarded (`builtInExtensionsEnabledWithAutoUpdates`, `quality`,
+	// `extensionsGallery`, ...). Read the same `product.json` the page loads
+	// from the application root (`Sky/Target/product.json` in dev,
+	// `Resources/product.json` in the bundle) and overlay the frozen
+	// identity fields so the identity cannot drift; the subset stays as the
+	// fallback when the file is missing or unreadable.
+	let IdentitySection = json!({
+		"applicationName": Product("applicationName", "ProductApplicationName"),
+		"dataFolderName": Product("dataFolderName", "ProductDataFolderName"),
+		"embedderIdentifier": Product("embedderIdentifier", "ProductEmbedderIdentifier"),
+		"nameLong": Product("nameLong", "ProductNameLong"),
+		"nameShort": Product("nameShort", "ProductNameShort"),
+		"sharedDataFolderName": Product("sharedDataFolderName", "ProductDataFolderName"),
+		"version": Product("version", "ProductVersion"),
+	});
+
+	let ProductSection = match crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()
+
+	{
+		Some(Root) => {
+			let ProductPath = std::path::Path::new(&Root).join("product.json");
+
+			match std::fs::read_to_string(&ProductPath)
+				.ok()
+				.and_then(|Text| serde_json::from_str::<Value>(&Text).ok())
+
+			{
+				Some(Value::Object(mut Base)) => {
+					if let Some(Overlay) = IdentitySection.as_object() {
+						for (Key, Entry) in Overlay {
+							Base.insert(Key.clone(), Entry.clone());
+						}
+					}
+
+					Value::Object(Base)
+				},
+
+				_ => IdentitySection.clone(),
+			}
+		},
+
+		None => IdentitySection.clone(),
+	};
+
+	Ok(json!({
+		// During rapid startup/restart the "main" webview window may not
+		// exist yet; fall back to its known label instead of panicking.
+		"windowId": ApplicationHandle
+			.get_webview_window("main")
+			.map(|Window| Window.label().to_string())
+			.unwrap_or_else(|| "main".to_string()),
+
+		// Persistent machine ID loaded from or written to `machine-id.txt` in
+		// the app data directory.
+		"machineId": machine_id,
+
+		"sessionId": super::super::Identity::SessionID::Fn(),
+
+		"logLevel": log::max_level() as i32,
+
+		"userEnv": env::vars().collect::<HashMap<_,_>>(),
+
+		// `INativeWindowConfiguration.appRoot` - plain OS filesystem path.
+		// VS Code's `AbstractNativeEnvironmentService.appRoot` returns this
+		// string directly and passes it to `path.join(appRoot, ...)`.
+		// Previously sent as a `file://` URL which caused `URI.file(fileUrl)`
+		// to construct a URI with path `/file:///...` (double-scheme), making
+		// every downstream `path.join` operate on a malformed base.
+		"appRoot": AppRootURI.to_string_lossy(),
+
+		"appName": ApplicationHandle.package_info().name.clone(),
+
+		"appUriScheme": crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveUriScheme::Fn(),
+
+		"appLanguage": super::SandboxLanguage::Fn(ApplicationState.as_ref()),
+
+		"appHost": "desktop",
+
+		"platform": Platform,
+
+		"arch": Arch,
+
+		"versions": Versions,
+
+		"execPath": M!(env::current_exe() |> Default).to_string_lossy(),
+
+		// Plain OS paths for all home/data/tmp/backup.
+		// VS Code wraps these in `URI.file(path)` and `path.join(path, ...)`;
+		// both require a real filesystem path, not a `file://` URL string.
+		"homeDir": HomeDir.to_string_lossy(),
+
+		"tmpDir": TmpDir.to_string_lossy(),
+
+		"userDataDir": AppDataDir.to_string_lossy(),
+
+		"backupPath": BackupPath.to_string_lossy(),
+
+		"logsPath": LogsPath.to_string_lossy(),
+
+		// `ISandboxConfiguration.codeCachePath` - read without a null-guard
+		// by the bundled workbench's V8 code-cache loader.
+		"codeCachePath": AppDataDir.join("code-cache").to_string_lossy(),
+
+		// Required non-optional fields in INativeWindowConfiguration.
+		// Missing these causes crashes in NativeWorkbenchEnvironmentService getters
+		// that access them without null-checks.
+		"perfMarks": [],
+
+		"colorScheme": { "dark": false, "highContrast": false },
+
+		"loggers": [],
+
+		"mainPid": std::process::id(),
+
+		"os": OSSection,
+
+		"nls": NLSSection,
+
+		// Pre-built above to keep this json! call under the macro recursion
+		// limit.
+		"productConfiguration": ProductSection,
+
+		"resourcesPath": M!(PathResolver.resource_dir() |> Default).to_string_lossy(),
+
+		"VSCODE_CWD": M!(env::current_dir() |> Default).to_string_lossy(),
+
+		// Pre-built outside json! to avoid macro recursion limit (see above).
+		"profiles": ProfilesSection,
+
+		// Required non-optional fields added defensively to avoid future
+		// workbench crashes on properties accessed without null-checks.
+		"sqmId": "",
+		"devDeviceId": "",
+		"isPortable": false,
+		"autoDetectHighContrast": true,
+		"accessibilitySupport": false,
+		"isInitialStartup": false,
+	}))
+}
