@@ -1,0 +1,15 @@
+//! # LibraryMountain::Test::RouteSmoke::Support::ChildGuard::ImplDrop: kill the child on drop
+
+use std::process::Child;
+
+use crate::Support::ChildGuard::Struct as Child_Guard;
+
+impl Drop for Child_Guard {
+	fn drop(&mut self) {
+		if let Some(mut Child) = self.0.take() {
+			let _ = Child.kill();
+
+			let _ = Child.wait();
+		}
+	}
+}
