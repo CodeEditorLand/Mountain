@@ -18,7 +18,14 @@
 
 use serde::{Deserialize, Serialize};
 
+
 use crate::IPC::Common::HealthStatus::SeverityLevel;
+
+
+pub mod Severity;
+
+pub mod Description;
+
 
 /// A tagged health issue with a human-readable description.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -43,38 +50,4 @@ pub enum Enum {
 
 	/// Caller-defined issue, carrying its description.
 	Custom(String),
-}
-
-impl Enum {
-	/// Return the fixed severity of this issue tag.
-	pub fn Severity(&self) -> SeverityLevel::Enum {
-		match self {
-			Enum::HighLatency(_) => SeverityLevel::Enum::Medium,
-
-			Enum::MemoryPressure(_) => SeverityLevel::Enum::Medium,
-
-			Enum::ConnectionLoss(_) => SeverityLevel::Enum::High,
-
-			Enum::QueueOverflow(_) => SeverityLevel::Enum::High,
-
-			Enum::SecurityViolation(_) => SeverityLevel::Enum::Critical,
-
-			Enum::PerformanceDegradation(_) => SeverityLevel::Enum::Medium,
-
-			Enum::Custom(_) => SeverityLevel::Enum::Low,
-		}
-	}
-
-	/// Return the description carried by the variant.
-	pub fn Description(&self) -> &str {
-		match self {
-			Enum::HighLatency(D)
-			| Enum::MemoryPressure(D)
-			| Enum::ConnectionLoss(D)
-			| Enum::QueueOverflow(D)
-			| Enum::SecurityViolation(D)
-			| Enum::PerformanceDegradation(D)
-			| Enum::Custom(D) => D,
-		}
-	}
 }
