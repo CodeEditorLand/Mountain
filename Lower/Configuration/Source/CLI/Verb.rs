@@ -31,16 +31,16 @@ pub enum Enum {
 	#[command(name = "Observe")]
 	Observe {
 		/// The Mountain root the Track model is derived from
-		#[arg(long = "MountainRoot")]
+		#[arg(long = "MountainRoot", aliases = ["mountainroot", "mountain-root"])]
 		MountainRoot:PathBuf,
 
 		/// The path the observation text is written to
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:PathBuf,
 
 		/// The upstream editor root, when the observation compares against
 		/// one
-		#[arg(long = "EditorRoot")]
+		#[arg(long = "EditorRoot", aliases = ["editorroot", "editor-root"])]
 		EditorRoot:Option<PathBuf>,
 	},
 }

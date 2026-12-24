@@ -31,11 +31,11 @@ pub enum Enum {
 	#[command(name = "Open")]
 	Open {
 		/// A folder to open as a workspace folder; repeatable
-		#[arg(long = "Folder", short = 'F')]
+		#[arg(long = "Folder", short = 'F', alias = "folder")]
 		Folder:Vec<PathBuf>,
 
 		/// A `.code-workspace` file to open
-		#[arg(long = "Workspace")]
+		#[arg(long = "Workspace", alias = "workspace")]
 		Workspace:Option<PathBuf>,
 	},
 }
