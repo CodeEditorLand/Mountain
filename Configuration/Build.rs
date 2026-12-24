@@ -5,13 +5,17 @@
 //! - `main()`: run the Maintain-owned Mountain build composition
 //!   (`Maintain::Build::Mountain::Fn`) and then `tauri_build::build()` unless
 //!   this is a doc build or a Tauri dev run.
-//! - `Scripts() -> Result<(), Box<dyn Error>>`: compiles every `.ts`/`.cts`
-//!   under `Configuration/Source` with the OXC pipeline into
-//!   `OUT_DIR/<relative>.js`, watching each source, so the crate can
-//!   `include_str!` the emitted JavaScript through `Script!`. The extension map
-//!   and parse are the shared `Syntactic::TypeScript::SourceType::Fn` /
-//!   `Syntactic::TypeScript::Parse::Fn` boundary (`.cts` stays TypeScript
+//! - `Build/Scripts.rs` (`Scripts::Fn() -> Result<(), Box<dyn Error>>`):
+//!   compiles every `.ts`/`.cts` under `Configuration/Source` with the OXC
+//!   pipeline into `OUT_DIR/<relative>.js`, watching each source, so the crate
+//!   can `include_str!` the emitted JavaScript through `Script!`. The extension
+//!   map and parse are the shared `Syntactic::TypeScript::SourceType::Fn::Fn` /
+//!   `Syntactic::TypeScript::Parse::Fn::Fn` boundary (`.cts` stays TypeScript
 //!   CommonJS so a fragment keeps top-level `return`).
+//! - `Build/Walk.rs` (`Walk::Fn(<Root>, <Dir>, <Target>)`): descends the
+//!   `Configuration/Source` tree and compiles each `.ts`/`.cts` through
+//!   `Build/Transpile.rs` (`Transpile::Fn(<File>)`), writing the JavaScript
+//!   under `OUT_DIR`.
 //! - Watches the Source module-tree directories and Water tables read by
 //!   `Grammar::ModuleTree!` (`Configuration/Source/VSCodeAPI`,
 //!   `Configuration/Source/ExtHostRPC`, `Configuration/Source/VSCode`,
@@ -49,6 +53,12 @@ use std::{
 	path::Path,
 };
 
+mod Scripts;
+
+mod Transpile;
+
+mod Walk;
+
 /// Run the Maintain-owned Mountain composition, then Tauri's build hook.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -85,7 +95,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	println!("cargo:rustc-env=LAND_SERVER_ENTRY={ServerEntry}");
 
-	Scripts()?;
+	Scripts::Fn()?;
 
 	// `Grammar::ModuleTree!` derives the VSCodeAPI, ExtHostRPC and VSCode
 	// module trees from these directories and tables at compile time. Cargo
@@ -123,185 +133,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	if std::env::var("CARGO_BUILDING_DOCS").is_err() && !IsDev {
 		tauri_build::build();
-	}
-
-	Ok(())
-}
-
-/// Compile every TypeScript script under `Configuration/Source` into
-/// `OUT_DIR/<relative>.js`.
-///
-/// A script is a `.ts`/`.cts` file beside the Rust module that places it
-/// (e.g. `Binary/Build/WindowBuild/TauriDiag.ts` beside `WindowBuild.rs`):
-/// real code, compiled by OXC to the JavaScript the crate includes through
-/// `Script!`. The tree is walked, so adding a script needs no change here.
-fn Scripts() -> Result<(), Box<dyn std::error::Error>> {
-	use std::path::PathBuf;
-
-	let Source = Path::new(env!("CARGO_MANIFEST_DIR"))
-		.join("Configuration")
-		.join("Source");
-
-	let Target = PathBuf::from(std::env::var("OUT_DIR")?);
-
-	Walk(&Source, &Source, &Target)?;
-
-	Ok(())
-}
-
-/// Compile one TypeScript script to JavaScript with the OXC pipeline.
-fn Transpile(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
-	use oxc_allocator::Allocator;
-	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
-	use oxc_semantic::SemanticBuilder;
-	use oxc_span::SourceType;
-	use oxc_transformer::{
-		EnvOptions,
-		Module as OxcModule,
-		TransformOptions,
-		Transformer,
-		TypeScriptOptions,
-	};
-
-	let Source = std::fs::read_to_string(File)?;
-
-	let FilePath = File.display().to_string();
-
-	let Allocator = Allocator::default();
-
-	let Kind = Syntactic::TypeScript::SourceType::Fn(File)
-		.unwrap_or_else(SourceType::unambiguous);
-
-	let Return = Syntactic::TypeScript::Parse::Fn(&Allocator, &Source, Kind);
-
-	if !Return.diagnostics.is_empty() {
-		let Messages:Vec<String> =
-			Syntactic::TypeScript::Parse::Diagnostics(&Return);
-
-		return Err(format!(
-			"Cannot compile {}: parse errors: {}",
-			FilePath,
-			Messages.join("; ")
-		)
-		.into());
-	}
-
-	let mut Program = Return.program;
-
-	Program.source_type = Kind;
-
-	let Semantic = SemanticBuilder::new().with_enum_eval(true).build(&Program);
-
-	if Semantic.diagnostics.has_errors() {
-		let Messages:Vec<String> =
-			Semantic.diagnostics.iter().map(|Each| Each.to_string()).collect();
-
-		return Err(format!(
-			"Cannot compile {}: semantic errors: {}",
-			FilePath,
-			Messages.join("; ")
-		)
-		.into());
-	}
-
-	let Scoping = Semantic.semantic.into_scoping();
-
-	let mut Environment =
-		EnvOptions::from_target("esnext").map_err(|Cause| {
-			format!(
-				"Cannot compile {}: unknown target esnext: {Cause}",
-				FilePath
-			)
-		})?;
-
-	Environment.module = OxcModule::Preserve;
-
-	let mut TypeScript = TypeScriptOptions::default();
-
-	TypeScript.only_remove_type_imports = false;
-
-	let Options = TransformOptions {
-		env:Environment,
-
-		typescript:TypeScript,
-
-		..TransformOptions::default()
-	};
-
-	let Built = Transformer::new(&Allocator, File, &Options)
-		.build_with_scoping(Scoping, &mut Program);
-
-	if Built.diagnostics.has_errors() {
-		let Messages:Vec<String> =
-			Built.diagnostics.iter().map(|Each| Each.to_string()).collect();
-
-		return Err(format!(
-			"Cannot compile {}: transform errors: {}",
-			FilePath,
-			Messages.join("; ")
-		)
-		.into());
-	}
-
-	Ok(Codegen::new()
-		.with_options(CodegenOptions {
-			comments:CommentOptions {
-				normal:false,
-
-				jsdoc:false,
-
-				annotation:true,
-
-				legal:LegalComment::Inline,
-			},
-
-			..CodegenOptions::default()
-		})
-		.with_source_type(Kind)
-		.build(&Program)
-		.code)
-}
-
-/// Compile every `.ts`/`.cts` under one directory, descending into
-/// subdirectories.
-fn Walk(
-	Root:&Path,
-
-	Dir:&Path,
-
-	Target:&Path,
-) -> Result<(), Box<dyn std::error::Error>> {
-	for Each in std::fs::read_dir(Dir)? {
-		let Each = Each?;
-
-		let Path = Each.path();
-
-		if Path.is_dir() {
-			Walk(Root, &Path, Target)?;
-
-			continue;
-		}
-
-		let Extension = Path.extension().and_then(|Each| Each.to_str());
-
-		// `.ts` is a module script; `.cts` is a fragment placed inside a
-		// function body, where a top-level `return` is valid in CommonJS but
-		// rejected in an ECMAScript module.
-		if Extension != Some("ts") && Extension != Some("cts") {
-			continue;
-		}
-
-		let Out = Target.join(Path.strip_prefix(Root)?).with_extension("js");
-
-		if let Some(Parent) = Out.parent() {
-			std::fs::create_dir_all(Parent)?;
-		}
-
-		println!("cargo:rerun-if-changed={}", Path.display());
-
-		let Code = Transpile(&Path)?;
-
-		std::fs::write(&Out, Code)?;
 	}
 
 	Ok(())
