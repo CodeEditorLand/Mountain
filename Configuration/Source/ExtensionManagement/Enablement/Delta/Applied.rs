@@ -1,0 +1,15 @@
+//! # LibraryMountain::ExtensionManagement::Enablement::Delta::Applied: Applied
+
+use std::sync::Mutex;
+
+use Common::{
+	Environment::Requires::Trait as _,
+	Storage,
+	Storage::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
+/// The disabled set the extension host was last given.
+pub(in crate::ExtensionManagement::Enablement) static Const:Mutex<Option<Vec<String>>> = Mutex::new(None);
