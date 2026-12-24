@@ -1,0 +1,31 @@
+//! # LibraryMountain::Environment::Language::CommentsProvider::Support::URIText: fn
+
+use std::sync::Arc;
+use Common::{Comments, Error::Common as Error_Common};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};
+
+/// Reads a URI-shaped JSON value into its string form.
+fn Fn(Value_:&Value) -> String {
+	match Value_ {
+		Value::String(Text) => Text.clone(),
+
+		Value::Object(Object) => {
+			Object
+				.get("external")
+				.or_else(|| Object.get("value"))
+				.or_else(|| Object.get("path"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
+
+		_ => String::new(),
+	}
+}

@@ -1,0 +1,22 @@
+//! # LibraryMountain::Environment::Language::CommentsProvider::Support::RuntimeOf: fn
+
+use std::sync::Arc;
+use Common::{Comments, Error::Common as Error_Common};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{Emitter, Manager};
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};
+
+/// Returns the managed `ApplicationRunTime`, or `None` when it is absent.
+pub(super) fn Fn(
+	Environment:&MountainEnvironment,
+) -> Option<Arc<ApplicationRunTime>> {
+	Environment
+		.ApplicationHandle
+		.try_state::<Arc<ApplicationRunTime>>()
+		.map(|State| State.inner().clone())
+}
