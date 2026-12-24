@@ -22,7 +22,7 @@ use crate::IPC::StatusReporter::Reporter::Struct;
 pub(crate) fn Fn(
 	Reporter:&mut Struct,
 
-	Server:Arc<crate::IPC::TauriIPCServer::TauriIPCServer>,
+	Server:Arc<crate::IPC::TauriIPCServer::Server::TauriIPCServer::Struct>,
 ) {
 	Reporter.ipc_server = Some(Server);
 }
