@@ -1,0 +1,41 @@
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Request::RequireWritable: fn
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use serde_json::{Value, json};
+use Common::FileSystem::DTO::{Stat, Type};
+use super::super::super::Registry::{self, Registration};
+
+/// Refuses a mutating call against a read-only provider.
+pub(super) fn Fn(Registration:&Registration) -> Result<(), String> {
+	match Registration.ReadOnly {
+		true => {
+			let Base = format!(
+				"File system provider for scheme '{}' is read-only",
+				Registration.Scheme
+			);
+
+			let Reason = match Registration.ReadOnlyMessage.as_ref() {
+				Some(Value::String(Text)) if !Text.is_empty() => {
+					Some(Text.as_str())
+				},
+
+				Some(Message) => {
+					Message
+						.get("value")
+						.and_then(Value::as_str)
+						.filter(|Text| !Text.is_empty())
+				},
+
+				None => None,
+			};
+
+			Err(match Reason {
+				Some(Text) => format!("{}: {}", Base, Text),
+
+				None => Base,
+			})
+		},
+
+		false => Ok(()),
+	}
+}
