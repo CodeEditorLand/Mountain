@@ -19,38 +19,10 @@
 //! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
 //! cannot be parsed and then silently ignored.
 //!
-//! Implementation detail: `Observe` is a private helper used by the `Observe`
-//! arm alone.
-
-use std::path::Path;
+//! Implementation detail: `RunObserve` is a private helper used by the
+//! `Observe` arm alone.
 
 use crate::CLI::Verb::Enum;
-
-/// Derive the Track model and write one observation file.
-fn Observe(
-	Root:&Path,
-
-	Out:&Path,
-
-	Upstream:Option<&Path>,
-) -> Result<(), String> {
-	let Model =
-		crate::Track::Derive::Fn(Root).map_err(|Each| Each.join("\n"))?;
-
-	let Text = crate::Track::Observation::Fn(Root, &Model, Upstream)
-		.map_err(|Cause| format!("observation refused: {Cause}"))?;
-
-	std::fs::write(Out, format!("{Text}\n"))
-		.map_err(|Cause| format!("observation write refused: {Cause}"))?;
-
-	println!(
-		"{}: {} bindings",
-		Out.display(),
-		Model.Provider.len() + Model.Delegate.len()
-	);
-
-	Ok(())
-}
 
 /// Dispatch one parsed verb to the helper that owns it.
 ///
@@ -60,7 +32,11 @@ fn Observe(
 pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 	match Verb {
 		Some(Enum::Observe { MountainRoot, Out, EditorRoot }) => {
-			Observe(&MountainRoot, &Out, EditorRoot.as_deref())
+			crate::CLI::RunObserve::Fn(
+				&MountainRoot,
+				&Out,
+				EditorRoot.as_deref(),
+			)
 		},
 
 		None => {
