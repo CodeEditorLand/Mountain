@@ -1,0 +1,40 @@
+//! # LibraryMountain::Binary::IPC::Message::MessageReceiveCommand: receive IPC messages
+//!
+//! ## Contract
+//!
+//! - `MountainIPCReceiveMessage(app_handle, message) -> Result<Value, String>`:
+//!   parses `message` into the expected structure, delegates to
+//!   `TauriIPCServer::mountain_ipc_receive_message` and returns `Value::Null`.
+//! - Refuses unparseable messages or handler failures with error strings
+//!   (mechanism: `Result`, `M!`).
+//!
+//! ## Limits
+//!
+//! - Does not inspect or retry failed messages.
+
+use serde_json::Value;
+use tauri::AppHandle;
+
+/// Parses a JSON message from Wind and delegates it to the Tauri IPC server;
+/// returns `null` on success.
+///
+/// # Errors
+///
+/// Returns an error if the message cannot be parsed into the expected
+/// structure or the server rejects it.
+#[tauri::command]
+pub async fn MountainIPCReceiveMessage(
+	app_handle:AppHandle,
+
+	message:Value,
+) -> Result<Value, String> {
+	crate::IPC::TauriIPCServer::Server::MountainIpcReceiveMessage::mountain_ipc_receive_message(
+		app_handle,
+		M!(serde_json::from_value(message) |> Text)?,
+	)
+	.await?;
+
+	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
+		"BinaryIPC:MessageReceiveCommand",
+	))
+}
