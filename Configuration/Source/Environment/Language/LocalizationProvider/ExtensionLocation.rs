@@ -1,0 +1,23 @@
+//! # LibraryMountain::Environment::Language::LocalizationProvider::ExtensionLocation: fn
+
+use Common::{
+	Environment::Values::Trait as _,
+	Error::Common as Error_Common,
+	ExtensionManagement::Trait as _,
+	Localization,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use url::Url;
+use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
+
+/// Reads the extension location out of a scanned extension record.
+pub(super) fn Fn(Extension:&Value) -> String {
+	Extension
+		.get("ExtensionLocation")
+		.or_else(|| Extension.get("extensionLocation"))
+		.and_then(Value::as_str)
+		.unwrap_or("")
+		.to_string()
+}
