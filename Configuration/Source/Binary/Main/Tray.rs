@@ -8,5 +8,5 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: organizational shim; `Binary::Tray` owns the tray
+//! - Nothing at this level: organizational shim; `Binary::Host::Tray` owns the tray
 //!   surface.
