@@ -1,0 +1,52 @@
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::SendDocumentMetadata: fn
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	IPC,
+	IPC::Provider::Trait as _,
+};
+use serde_json::{Value, json};
+use url::Url;
+use crate::dev_log;
+
+/// Sends one document-metadata notification with the tagged URI components.
+pub(in super::super) async fn Fn(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	method:&str,
+
+	uri:&Url,
+
+	value:Value,
+) {
+	dev_log!("model", "[DocumentProvider] Notifying {} for: {}", method, uri);
+
+	let payload =
+		json!([json!({ "$mid": 1, "external": uri.to_string() }), value]);
+
+	match {
+		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
+		Eliminated
+	}
+	.SendNotificationToSideCar(
+		"cocoon-main".to_string(),
+		method.to_string(),
+		payload,
+	)
+	.await
+	{
+		Err(error) => {
+			dev_log!(
+				"model",
+				"error: [DocumentProvider] Failed to send {} for {}: {}",
+				method,
+				uri,
+				error
+			);
+		},
+
+		Ok(_) => {},
+	}
+}
