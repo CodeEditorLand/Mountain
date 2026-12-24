@@ -102,7 +102,7 @@ sequenceDiagram
 // Mountain's ApplicationRunTime implementation
 pub struct MountainRunTime {
     environment: Arc<MountainEnvironment>,
-    scheduler: Arc<Echo::Scheduler::Scheduler>,
+    scheduler: Arc<Echo::Scheduler::Struct>,
 }
 
 impl ApplicationRunTime for MountainRunTime {
