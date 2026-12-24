@@ -1,0 +1,19 @@
+//! # ExtHostRPC::MainThreadCommandsShape::executeCommand::ImplSurface: `Surface` implementation for `Struct`
+//!
+//! ## Contract
+//!
+//! - `Surface::Handle(Args)`: delegates to `Resolve::Fn(Args)`; `Args` is not
+//!   read because the decision comes from the generated tables.
+//!
+//! ## Limits
+//!
+//! - Compiled only under `Water_Generated`.
+
+#[cfg(feature = "Water_Generated")]
+impl crate::Generated::Index::Contract::Surface for super::Struct {
+	const TILE:&'static str = super::Contract::TILE::Const;
+
+	const SURFACE:&'static str = super::Contract::SURFACE::Const;
+
+	fn Handle(&self, Args:&str) -> Result<String, String> { super::Resolve::Fn(Args) }
+}
