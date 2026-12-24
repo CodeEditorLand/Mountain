@@ -1,0 +1,17 @@
+use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
+
+
+/// Extracts a string from a header element.
+pub(in crate::IPC::ChannelServer::Protocol) fn Fn(Header:&Value, Index:usize) -> Result<String, String> {
+	match Header {
+		Value::Array(Items) => {
+			match Items.get(Index) {
+				Some(Value::String(Text)) => Ok(Text.clone()),
+
+				_ => Err(format!("protocol: header[{Index}] must be a string")),
+			}
+		},
+
+		_ => Err("protocol: header must be an array".to_string()),
+	}
+}
