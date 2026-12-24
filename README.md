@@ -701,7 +701,8 @@ Element/Mountain/
 ├── permissions/
 │   └── default.toml                # Tauri permission set
 ├── gen/                            # Tauri project scaffolds: apple/, android/, schemas/
-├── icons/                          # Application icons
+├── app-icon.svg                    # One app-icon source; Maintain renders variants
+├── icons/                          # Checked-in baseline icon set
 ├── scripts/
 │   └── shell-integration/          # bash.rc, zsh.zsh, fish.fish, powershell.ps1
 ├── Documentation/
@@ -724,6 +725,13 @@ Element/Mountain/
 ├── Cargo.toml
 └── README.md
 ```
+
+`app-icon.svg` is the one Land-local art input. `Maintain Icon` renders a
+variant's accent into the SVG's `data-icon-role="accent"` slots, then
+rasterises the PNG, ICO and ICNS files. `Maintain Build` generates the resolved
+variant under `Target/Icon/<key>/` and passes those paths to Tauri through the
+effective `--config` override. The checked-in `icons/` set remains the baseline
+for `Maintain Run`, `tauri dev` and plain Cargo builds.
 
 ---
 

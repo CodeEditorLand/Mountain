@@ -22,6 +22,6 @@
 /// on the configured tray icon.
 pub mod EnableTray;
 
-/// `#[tauri::command]` that sets the tray icon from the embedded
-/// `icons/32x32.png` bytes.
+/// `#[tauri::command]` that restores the tray icon embedded from the effective
+/// Tauri config.
 pub mod SwitchTrayIcon;

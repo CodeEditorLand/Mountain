@@ -4,12 +4,12 @@
 //!
 //! - `SwitchTrayIcon(<App>, <IsDarkMode>)`: `#[tauri::command]` that looks up
 //!   the configured tray by id `Tray` (falling back to legacy `tray`) and sets
-//!   its icon from the embedded `icons/32x32.png` bytes.
-//! - `MUST NOT` panic: a missing tray, undecodable bytes or a failed `set_icon`
+//!   its icon from the icon embedded by the effective Tauri config.
+//! - `MUST NOT` panic: a missing tray, icon or failed `set_icon`
 //!   is logged as a warning or error and the command returns (mechanism:
 //!   `match` arms log and fall through).
-//! - `IsDarkMode` selects between the dark and light byte constants; both
-//!   currently embed the same `icons/32x32.png`.
+//! - `IsDarkMode` is retained for the command signature; the configured icon
+//!   is currently the same for both themes.
 //!
 //! ## Limits
 //!
@@ -19,9 +19,9 @@
 
 /// Switches the tray icon for the given theme.
 ///
-/// Looks up the tray by id `tray` and sets the embedded `icons/32x32.png`
-/// bytes; a missing tray, undecodable bytes or a failed `set_icon` is logged
-/// and does not panic.
+/// Looks up the tray by id `tray` and restores the icon embedded from the
+/// effective Tauri config. A missing tray or icon, or a failed `set_icon`, is
+/// logged and does not panic.
 #[tauri::command]
 pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 	dev_log!(
@@ -30,23 +30,16 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 		IsDarkMode
 	);
 
-	let IconBytes = match IsDarkMode {
-		true => {
-			let Eliminated:&[u8] = include_bytes!(concat!(
-				env!("CARGO_MANIFEST_DIR"),
-				"/icons/32x32.png"
-			));
+	let Icon = match App.default_window_icon().cloned() {
+		Some(Icon) => Icon,
 
-			Eliminated
-		},
+		None => {
+			dev_log!(
+				"window",
+				"warn: [UI] [Tray] No embedded app icon to restore"
+			);
 
-		false => {
-			let Eliminated:&[u8] = include_bytes!(concat!(
-				env!("CARGO_MANIFEST_DIR"),
-				"/icons/32x32.png"
-			));
-
-			Eliminated
+			return;
 		},
 	};
 
@@ -54,25 +47,13 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 	// lowercase id as a fallback so older configs still switch icons.
 	match App.tray_by_id("Tray").or_else(|| App.tray_by_id("tray")) {
 		Some(Tray) => {
-			match Image::from_bytes(IconBytes) {
-				Ok(IconImage) => {
-					match Tray.set_icon(Some(IconImage)) {
-						Ok(()) => {},
-
-						Err(e) => {
-							dev_log!(
-								"window",
-								"error: [UI] [Tray] Failed to set icon: {}",
-								e
-							)
-						},
-					}
-				},
+			match Tray.set_icon(Some(Icon)) {
+				Ok(()) => {},
 
 				Err(e) => {
 					dev_log!(
 						"window",
-						"error: [UI] [Tray] Failed to load icon bytes: {}",
+						"error: [UI] [Tray] Failed to set icon: {}",
 						e
 					)
 				},
@@ -88,6 +69,6 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 	}
 }
 
-use tauri::{AppHandle, image::Image};
+use tauri::{AppHandle, Manager};
 
 use crate::dev_log;

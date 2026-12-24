@@ -5,7 +5,7 @@
 //! - `Fn(<App>) -> Result<(), String>`: enhances the tray icon declared in
 //!   `tauri.conf.json` (`app.trayIcon.id` = `Tray`) with a Show/Hide/Quit menu,
 //!   a tooltip and click handlers; when no configured tray exists it builds one
-//!   from the embedded `icons/32x32.png` bytes.
+//!   from Tauri's embedded default window icon.
 //! - `MUST` reuse the configured tray instead of creating a second icon
 //!   (mechanism: `tray_by_id` lookup before `TrayIconBuilder`).
 //! - Menu events: `Show Land` reveals, unminimizes and focuses the `main`
@@ -74,11 +74,12 @@ pub fn Fn(app:&App) -> Result<(), String> {
 				"[Tray] No configured tray found; building one from embedded icon"
 			);
 
-			let Icon = Image::from_bytes(include_bytes!(concat!(
-				env!("CARGO_MANIFEST_DIR"),
-				"/icons/32x32.png"
-			)))
-			.map_err(|Error| format!("tray icon decode: {}", Error))?;
+			let Icon = app
+				.default_window_icon()
+				.cloned()
+				.ok_or_else(|| {
+					String::from("tray icon: no embedded app icon")
+				})?;
 
 			TrayIconBuilder::with_id(TrayID::Const)
 				.icon(Icon)
@@ -95,6 +96,6 @@ pub fn Fn(app:&App) -> Result<(), String> {
 	Ok(())
 }
 
-use tauri::{App, Manager, image::Image, tray::TrayIconBuilder};
+use tauri::{App, Manager, tray::TrayIconBuilder};
 
 use crate::dev_log;
