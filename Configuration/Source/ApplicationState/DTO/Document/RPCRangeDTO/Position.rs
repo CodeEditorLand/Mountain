@@ -1,0 +1,16 @@
+//! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::Position: Position
+
+use serde::Deserialize;
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct;
+
+impl Struct {
+	/// Creates an empty range at a specific position.
+	///
+	/// # Errors
+	///
+	/// Returns the validation error from `New` when the line or column exceeds
+	/// 1,000,000.
+	pub fn Position(LineNumber:usize, Column:usize) -> Result<Self, String> {
+		Self::New(LineNumber, Column, LineNumber, Column)
+	}
+}
