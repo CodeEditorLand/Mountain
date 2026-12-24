@@ -27,52 +27,15 @@
 //! Implementation detail: `CachedEntry` and `CacheBlob` are private serde
 //! schemas used only by `Fn`.
 
-use std::{collections::HashMap, path::PathBuf, time::Duration};
-
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::time::Duration;
 use Common::Error::Common as Error_Common;
 use serde::Deserialize;
 use serde_json::Value;
-
-use crate::{
-	ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO,
-	dev_log,
-};
-
-/// One entry in the pre-baked cache file.
-#[derive(Debug, Deserialize)]
-struct CachedEntry {
-	/// Extension identifier used as the map key.
-	id:String,
-
-	/// Recorded extension path; built-ins are resolved under `ScanPaths`.
-	path:String,
-
-	/// True when the entry came from the placed built-in tree; its `path` is
-	/// then relative to the extensions root and resolved at load time.
-	#[serde(default)]
-	builtin:bool,
-
-	/// Raw `package.json` manifest value.
-	manifest:Value,
-}
-
-/// Top-level cache blob.
-#[derive(Debug, Deserialize)]
-struct CacheBlob {
-	/// Cache format version; only `1` is accepted.
-	version:u32,
-
-	/// Number of entries recorded when the cache was written.
-	count:u32,
-
-	/// Cached extension entries.
-	extensions:Vec<CachedEntry>,
-}
-
-/// Maximum cache age for dev/repo runs (binary sits next to the cache file).
-/// 24 hours: extensions don't change between builds; the build always
-/// regenerates the cache, so 10 min was too tight for normal dev workflows.
-const MaxCacheAge:Duration = Duration::from_secs(86_400);
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
+use crate::dev_log;
+use crate::ApplicationState::Internal::ExtensionScanner::LoadFromCache::MaxCacheAge::Const as MaxCacheAge;
 
 /// Tries to load extension descriptors from the pre-baked manifest cache.
 ///
@@ -157,7 +120,7 @@ pub async fn Fn(
 		return Ok(None);
 	}));
 
-	let Blob:CacheBlob = M!(Take_Ok(serde_json::from_slice(&Bytes), B, E, {
+	let Blob:CacheBlob::Struct = M!(Take_Ok(serde_json::from_slice(&Bytes), B, E, {
 		dev_log!(
 			"extensions",
 			"warn: [ExtensionCache] Parse error: {}; falling back to live scan",
@@ -299,7 +262,7 @@ pub async fn Fn(
 			// Windows `\\?\` verbatim prefix that `canonicalize()` returns, so
 			// the URL is `file:///C:/...` rather than `file://///?/C:/...`.
 			ExtensionLocation:Value::String(
-				crate::VSCode::base::common::uri::URI::file::URL(
+				crate::VSCode::base::common::uri::URI::file::URL::Fn(
 					std::path::Path::new(Path),
 				),
 			),
@@ -375,3 +338,7 @@ pub async fn Fn(
 
 	Ok(Some(Map))
 }
+
+mod CachedEntry;
+mod CacheBlob;
+mod MaxCacheAge;

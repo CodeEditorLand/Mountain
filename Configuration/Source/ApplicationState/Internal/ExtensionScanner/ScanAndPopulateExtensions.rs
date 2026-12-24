@@ -24,22 +24,21 @@
 //!
 //! Cohesive mechanism: `ScanExtensionsWithRecovery` wraps `Fn` with one retry.
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
-
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::Arc;
 use Common::Error::Common as Error_Common;
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter, Manager};
-
-use crate::{
-	ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO,
-	ExtensionManagement,
-	IPC::WindServiceHandlers::{
-		Extension::NotifyCocoonDeltaExtensions::Fn as NotifyCocoonDeltaExtensions,
-		Extensions::ExtensionsGetInstalled::BumpScanGeneration,
-	},
-	RunTime::ApplicationRunTime::ApplicationRunTime,
-	dev_log,
-};
+use serde_json::Value;
+use serde_json::json;
+use tauri::AppHandle;
+use tauri::Emitter;
+use tauri::Manager;
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
+use crate::ExtensionManagement;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::NotifyCocoonDeltaExtensions::Fn::Fn as NotifyCocoonDeltaExtensions;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled::Generation::BumpScanGeneration::Fn as BumpScanGeneration;
+use crate::RunTime::ApplicationRunTime::Struct;
+use crate::dev_log;
 
 /// Scans the extension directories and populates `ScannedExtensions`, using
 /// the pre-baked manifest cache when available.
@@ -51,7 +50,7 @@ use crate::{
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
-	_State:&crate::ApplicationState::State::ExtensionState::State::State,
+	_State:&crate::ApplicationState::State::ExtensionState::State::Struct,
 ) -> Result<(), Error_Common::Enum> {
 	dev_log!("extensions", "[ExtensionScanner] Starting extension scan...");
 
@@ -288,7 +287,7 @@ pub async fn Fn(
 
 									Vec::new(),
 
-									crate::Environment::LanguageFeatureProvider::LanguageIdsOf(
+									crate::Environment::LanguageFeatureProvider::State::LanguageIdsOf::Fn(
 										&ScannedExtensions,
 									),
 								);
@@ -303,7 +302,7 @@ pub async fn Fn(
 
 										json!({
 											"identifier": Identifier,
-											"location": crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::LocationURI(&Description.ExtensionLocation).unwrap_or_default(),
+											"location": crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::LocationURI::Fn(&Description.ExtensionLocation).unwrap_or_default(),
 											"version": Description.Version,
 										}),
 									) {
@@ -334,7 +333,7 @@ pub async fn Fn(
 										let Environment =
 											RunTime.inner().Environment.clone();
 
-										match crate::Environment::ConfigurationProvider::Loading::Fn(&Environment).await
+										match crate::Environment::ConfigurationProvider::Loading::Load::Fn::Fn(&Environment).await
 										{
 											Ok(()) => {},
 											Err(Error) => {
@@ -508,40 +507,4 @@ pub async fn Fn(
 	Ok(())
 }
 
-/// Retries `Fn` once on failure.
-///
-/// # Errors
-///
-/// Returns the second `Fn` result; the current `Fn` never returns `Err`, so
-/// the retry is dormant.
-pub(crate) async fn ScanExtensionsWithRecovery(
-	ApplicationHandle:AppHandle,
-
-	State:&crate::ApplicationState::State::ExtensionState::State::State,
-) -> Result<(), Error_Common::Enum> {
-	dev_log!(
-		"extensions",
-		"[ExtensionScanner] Starting robust extension scan..."
-	);
-
-	match Fn(ApplicationHandle.clone(), State).await {
-		Ok(()) => {
-			dev_log!(
-				"extensions",
-				"[ExtensionScanner] Robust scan completed successfully"
-			);
-
-			Ok(())
-		},
-
-		Err(Error) => {
-			dev_log!(
-				"extensions",
-				"error: [ExtensionScanner] Scan failed: {}; retrying once",
-				Error
-			);
-
-			Fn(ApplicationHandle, State).await
-		},
-	}
-}
+pub(crate) mod ScanExtensionsWithRecovery;
