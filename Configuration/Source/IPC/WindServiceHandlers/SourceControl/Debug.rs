@@ -1,0 +1,121 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Debug: debug command router
+//!
+//! ## Contract
+//!
+//! - `route(_ApplicationHandle, RunTime, command, Arguments) ->
+//!   Option<Result<Value, String>>`: handles `debug:startDebugging`,
+//!   `debug:addBreakpoints`, `debug:removeBreakpoints`, `debug:getBreakpoints`,
+//!   `debug:stopDebugging`, `debug:getSessions`, `debug:breakpoints`,
+//!   `debug:activeDebugSession`, `debug:activeDebugConsole`,
+//!   `debug:activeStackItem`, `debug:asDebugSourceUri`, the Grove dot
+//!   registration/lifecycle methods (`debug.startDebugging`,
+//!   `debug.stopDebugging`, `debug.registerDebugConfigurationProvider`,
+//!   `debug.registerDebugAdapterDescriptorFactory`,
+//!   `debug.registerDebugAdapterTrackerFactory` and their unregister spellings)
+//!   and the `debug.onDid*` subscriptions.
+//! - `debug:startDebugging` runs the `Debug.Start` effect then forwards to
+//!   Cocoon; `debug.addBreakpoints` and `debug:removeBreakpoints` delegate to
+//!   `Debug::Trait` (one shared breakpoint store and fan-out path);
+//!   `debug:getBreakpoints` and `debug:breakpoints` answer from the provider;
+//!   active-session/stack/console queries answer from the provider state; the
+//!   dot registration methods register through `Debug::Trait` or the debug
+//!   state; `debug:stopDebugging` runs `Debug.Stop` then forwards to Cocoon;
+//!   `debug:getSessions` answers from the provider with a Cocoon fallback only
+//!   when Mountain tracks no session.
+//! - The colon start/stop/session fallback and unclaimed debug wires forward to
+//!   Cocoon with a 10 s timeout and answer `null` when Cocoon is disconnected
+//!   or the RPC fails.
+//! - Refuses any other command with `None` (mechanism: `match`).
+//!
+//! ## Limits
+//!
+//! - Colon effect build/run failures are logged and the command still relays;
+//!   dot start/stop return the effect error.
+//! - Non-array breakpoint arguments are ignored locally and not forwarded.
+//! - `debug:asDebugSourceUri` handles `path` and `sourceReference` sources;
+//!   other DAP source fields are passed through as-is.
+//!
+//! Cohesive mechanism: ForwardToCocoon, BreakpointEntries and route share the
+//! debug wire contract; splitting would separate breakpoint parsing from the
+//! arms that store its entries.
+
+pub mod ForwardToCocoon;
+
+pub mod HandleOf;
+
+pub mod PayloadValue;
+
+pub mod PayloadText;
+
+pub mod PayloadHandle;
+
+pub mod SourceURI;
+
+pub mod BreakpointEntries;
+
+pub mod route;
+
+#[cfg(test)]
+mod Test {
+	use serde_json::json;
+
+	use super::{
+		HandleOf::Fn as HandleOf,
+		PayloadHandle::Fn as PayloadHandle,
+		PayloadText::Fn as PayloadText,
+		SourceURI::Fn as SourceURI,
+	};
+
+	/// Object and positional payloads yield their handles and text fields.
+	#[test]
+	fn ReadsDebugPayloads() {
+		let Object = vec![json!({
+			"handle": 4,
+			"sessionId": "session-a",
+			"type": "node",
+		})];
+
+		assert_eq!(PayloadHandle(&Object, "handle", 1), Some(4));
+
+		assert_eq!(PayloadText(&Object, "sessionId", 0), "session-a");
+
+		assert_eq!(PayloadText(&Object, "type", 0), "node");
+
+		let Positional = vec![json!("node"), json!(8)];
+
+		assert_eq!(PayloadHandle(&Positional, "handle", 1), Some(8));
+
+		assert_eq!(PayloadText(&Positional, "type", 0), "node");
+
+		assert_eq!(HandleOf(&json!(9)), Some(9));
+
+		assert_eq!(HandleOf(&json!("10")), Some(10));
+
+		assert_eq!(HandleOf(&json!({ "handle": 11 })), Some(11));
+	}
+
+	/// A DAP source resolves to a file URI or a sourceReference URI.
+	#[test]
+	fn BuildsDebugSourceUris() {
+		let Source = json!({ "name": "main.ts", "path": "C:\\work\\main.ts" });
+
+		let FileUri = SourceURI(&Source, "");
+
+		assert!(
+			FileUri.as_str().is_some_and(|Text| {
+				Text.starts_with("file://") && Text.contains("main.ts")
+			}),
+			"file source resolves: {FileUri}"
+		);
+
+		let Reference =
+			SourceURI(&json!({ "sourceReference": 3 }), "session-a");
+
+		assert_eq!(
+			Reference,
+			json!("debug:sourceReference?sourceReference=3&session=session-a")
+		);
+
+		assert_eq!(SourceURI(&json!({ "name": "none" }), ""), json!(null));
+	}
+}
