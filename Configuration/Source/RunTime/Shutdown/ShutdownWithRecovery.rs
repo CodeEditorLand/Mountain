@@ -17,7 +17,7 @@
 
 use Common::Error::Common as Error_Common;
 
-use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
 	/// Runs every shutdown step, collecting errors into one summary.

@@ -7,22 +7,27 @@
 //!   attempts, waiting 1 s between failed sends. The notification is
 //!   fire-and-forget: a delivered send only means Cocoon accepted the frame,
 //!   not that the extension host has exited.
-//! - `MUST` mark the current exit deliberate (`SuppressRestart`) before sending
+//! - `MUST` mark the current exit deliberate
+//!   (`Lifecycle::SuppressRestart::Fn`) before sending
 //!   so the health monitor records the exit without scheduling a respawn.
 //! - After a delivered send, `MUST` wait up to 8 s for the Cocoon child to exit
-//!   (polling `PollCocoonExit` / `GetCocoonPID` / `Last_Exit` every 100 ms).
-//!   `PollCocoonExit` checks the child directly, so detection does not wait for
+//!   (polling `Lifecycle::PollCocoonExit::Fn` / `State::GetCocoonPID::Fn` /
+//!   `State::Last_Exit::Fn` every 100 ms).
+//!   `Lifecycle::PollCocoonExit::Fn` checks the child directly, so detection
+//!   does not wait for
 //!   the health monitor's 5 s tick; the budget still covers the vanilla
 //!   ext-host termination budget (5 s for extension locks + `_deactivateAll`)
 //!   and the Cocoon exit gate's storage flush (1.5 s).
 //! - `MUST` mark the Vine client shutting down and call
-//!   `CocoonManagement::HardKillCocoon` after the wait, even when the graceful
-//!   notification fails. `HardKillCocoon` itself only sends SIGKILL when the
+//!   `CocoonManagement::Lifecycle::HardKillCocoon::Fn` after the wait, even
+//!   when the graceful notification fails. `HardKillCocoon::Fn` itself only
+//!   sends SIGKILL when the
 //!   child is still alive, so a graceful exit is never hard-killed; the
 //!   hard-kill cleanup runs only when the 8 s budget expires (or the send
 //!   failed and no graceful path exists), and SIGKILLs only a still-alive
 //!   child.
-//! - When the exit was observed before the budget, `MUST` call `HardKillCocoon`
+//! - When the exit was observed before the budget, `MUST` call
+//!   `Lifecycle::HardKillCocoon::Fn`
 //!   again after a 1.25 s settle delay as a defensive reap for a restart that
 //!   was already queued before `SuppressRestart` took effect; the suppression
 //!   flag makes a new respawn unlikely.
@@ -41,7 +46,8 @@
 //!   force-killed after the budget.
 //! - Does not guarantee the `Unknown` fallback error is returned: the loop
 //!   always runs at least once, so `LastError` is `Some` on failure.
-//! - Exit observation is polled at 100 ms through `PollCocoonExit`, not awaited
+//! - Exit observation is polled at 100 ms through
+//!   `Lifecycle::PollCocoonExit::Fn`, not awaited
 //!   as a future on the child handle. A health-monitor restart that was already
 //!   sent on the restart channel before `SuppressRestart` is dropped by
 //!   `SpawnRestartHandler`'s re-check, but a launch already in progress can
@@ -53,64 +59,27 @@ use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent},
+	IPC::Provider::Trait as _,
 };
-use tauri::Emitter;
 
 use crate::{
 	ProcessManagement::CocoonManagement::{
-		GetCocoonPID,
-		HardKillCocoon,
-		Last_Exit,
-		PollCocoonExit,
-		SuppressRestart,
+		Lifecycle::{HardKillCocoon, PollCocoonExit, SuppressRestart},
+		State::{GetCocoonPID, Last_Exit},
 	},
-	RunTime::ApplicationRunTime::ApplicationRunTime,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
 
-/// Sidecar identifier Cocoon is registered under in the Vine pool.
-const SideCarIdentifier:&str = "cocoon-main";
+mod EmitExtHostPhase;
 
-/// Ext-host deactivation budget (5 s) plus the Cocoon flush gate (1.5 s) and a
-/// spawn/poll margin. Exit observation is polled directly through
-/// `PollCocoonExit`, so the health-monitor tick is not part of this budget.
-const GracefulExitBudgetMilliseconds:u64 = 8_000;
+mod ExitPollMilliseconds;
 
-/// Interval between exit-observation polls.
-const ExitPollMilliseconds:u64 = 100;
+mod GracefulExitBudgetMilliseconds;
 
-/// Wait that covers the health monitor's 1 s restart backoff after an observed
-/// exit so a racing respawn is reaped before shutdown continues.
-const RestartSettleMilliseconds:u64 = 1_250;
+mod RestartSettleMilliseconds;
 
-/// Emits one ext-host lifecycle phase on the existing
-/// `sky://exthost/debug-close` channel; an emit failure is logged and never
-/// fails shutdown.
-fn EmitExtHostPhase<R:tauri::Runtime>(
-	ApplicationHandle:&tauri::AppHandle<R>,
-
-	Phase:&str,
-
-	Forced:bool,
-) {
-	let Payload = serde_json::json!({
-		"forced": Forced,
-		"phase": Phase,
-		"reason": "quit",
-		"sidecar": SideCarIdentifier,
-	});
-
-	if let Err(Error) = ApplicationHandle
-		.emit(SkyEvent::Enum::ExtHostDebugClose.AsStr(), Payload)
-	{
-		dev_log!(
-			"lifecycle",
-			"warn: [ApplicationRunTime] ext-host lifecycle emit failed: {}",
-			Error
-		);
-	}
-}
+mod SideCarIdentifier;
 
 impl ApplicationRunTime {
 	/// Sends `$shutdown` to Cocoon with up to 3 attempts, waits for the ext
@@ -130,7 +99,7 @@ impl ApplicationRunTime {
 		// Mark this exit as deliberate before any frame is sent: a monitor
 		// tick that races the send then records the exit without scheduling a
 		// respawn.
-		SuppressRestart().await;
+		SuppressRestart::Fn().await;
 
 		let MaximumAttempts = 3u32;
 
@@ -142,10 +111,10 @@ impl ApplicationRunTime {
 
 		// Whether a host was running before the notification; gates the Sky
 		// lifecycle events so a no-host shutdown stays silent.
-		let RunningBeforeSend = GetCocoonPID().is_some();
+		let RunningBeforeSend = GetCocoonPID::Fn().is_some();
 
 		if RunningBeforeSend {
-			EmitExtHostPhase(
+			EmitExtHostPhase::Fn(
 				&self.Environment.ApplicationHandle,
 				"ShutdownRequested",
 				false,
@@ -155,7 +124,7 @@ impl ApplicationRunTime {
 		while Attempts < MaximumAttempts {
 			match IPCProvider
 				.SendNotificationToSideCar(
-					SideCarIdentifier.to_string(),
+					SideCarIdentifier::Const.to_string(),
 					"$shutdown".to_string(),
 					serde_json::Value::Null,
 				)
@@ -190,9 +159,9 @@ impl ApplicationRunTime {
 		// Capture the running host AFTER the send loop so a crash/restart
 		// during retries is not mistaken for the exit of the host that
 		// accepted `$shutdown`.
-		let InitialPID = GetCocoonPID();
+		let InitialPID = GetCocoonPID::Fn();
 
-		let InitialExit = Last_Exit();
+		let InitialExit = Last_Exit::Fn();
 
 		// A host that was running before the send and already has no PID
 		// exited before the capture; the health monitor may have scheduled a
@@ -202,16 +171,16 @@ impl ApplicationRunTime {
 
 		if GracefulOk && InitialPID.is_some() {
 			let Deadline = tokio::time::Instant::now()
-				+ Duration::from_millis(GracefulExitBudgetMilliseconds);
+				+ Duration::from_millis(GracefulExitBudgetMilliseconds::Const);
 
 			loop {
 				// Check the stored child directly so an exit is observed on
 				// the next 100 ms poll instead of the monitor's 5 s tick.
-				let _ = PollCocoonExit().await;
+				let _ = PollCocoonExit::Fn().await;
 
-				let CurrentPID = GetCocoonPID();
+				let CurrentPID = GetCocoonPID::Fn();
 
-				let CurrentExit = Last_Exit();
+				let CurrentExit = Last_Exit::Fn();
 
 				if CurrentPID != InitialPID || CurrentExit != InitialExit {
 					ExitObserved = true;
@@ -223,8 +192,10 @@ impl ApplicationRunTime {
 					break;
 				}
 
-				tokio::time::sleep(Duration::from_millis(ExitPollMilliseconds))
-					.await;
+				tokio::time::sleep(Duration::from_millis(
+					ExitPollMilliseconds::Const,
+				))
+				.await;
 			}
 
 			if !ExitObserved {
@@ -232,7 +203,7 @@ impl ApplicationRunTime {
 					"lifecycle",
 					"warn: [ApplicationRunTime] Cocoon did not exit within \
 					 {} ms after $shutdown; forcing cleanup",
-					GracefulExitBudgetMilliseconds
+					GracefulExitBudgetMilliseconds::Const
 				);
 			}
 		}
@@ -243,27 +214,27 @@ impl ApplicationRunTime {
 		// background tokio task firing `SendNotification` after this flips
 		// short-circuits instead of attempting a TCP connect to the dead
 		// socket and logging a false-positive `Connection refused`.
-		Vine::Client::MarkShutdown::Fn();
+		Vine::Client::Lifecycle::MarkShutdown::Fn();
 
 		// `HardKillCocoon` is a no-op kill when the child already exited; it
 		// only sends SIGKILL when the child is still alive, so hard-kill
 		// happens only on timeout (or when the graceful send failed).
-		HardKillCocoon().await;
+		HardKillCocoon::Fn().await;
 
 		if ExitObserved {
 			// The health monitor observed the graceful exit and schedules a
 			// restart after a 1 s backoff. Reap a respawn that races the
 			// remainder of shutdown.
 			tokio::time::sleep(Duration::from_millis(
-				RestartSettleMilliseconds,
+				RestartSettleMilliseconds::Const,
 			))
 			.await;
 
-			HardKillCocoon().await;
+			HardKillCocoon::Fn().await;
 		}
 
 		if RunningBeforeSend {
-			EmitExtHostPhase(
+			EmitExtHostPhase::Fn(
 				&self.Environment.ApplicationHandle,
 				"Exited",
 				Forced,

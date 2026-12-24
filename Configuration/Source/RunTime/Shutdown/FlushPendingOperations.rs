@@ -14,7 +14,7 @@
 
 use Common::Error::Common as Error_Common;
 
-use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
 	/// Drains pending UI requests and replies to each with a shutdown error.
