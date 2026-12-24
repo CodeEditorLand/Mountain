@@ -1,0 +1,20 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::State::Policy::Watched: watched table cell
+//!
+//! ## Contract
+//!
+//! - `Const`: process-wide watched definition table, initialized on first
+//!   access.
+//!
+//! ## Limits
+//!
+//! - Private to `State`; `Definitions::Fn` initializes it.
+
+use std::{collections::HashMap, sync::OnceLock};
+
+use parking_lot::Mutex;
+
+use super::Kind;
+
+/// Process-wide watched definition table, initialized on first access.
+pub(super) static Const:OnceLock<Mutex<HashMap<String, Kind::Enum>>> =
+	OnceLock::new();

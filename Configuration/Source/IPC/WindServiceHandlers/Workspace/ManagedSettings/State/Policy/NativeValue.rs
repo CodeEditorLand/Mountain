@@ -1,0 +1,127 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::State::Policy::NativeValue: native policy read
+//!
+//! ## Contract
+//!
+//! - `Fn(Key, Kind) -> Option<Value>`: reads one watched definition from the
+//!   OS-native policy store: macOS `defaults` (`com.github.copilot`, then
+//!   `/Library/Managed Preferences/com.github.copilot.plist`), Windows
+//!   `HKLM\SOFTWARE\Policies\GitHubCopilot` via `reg query`, or `None` on other
+//!   platforms.
+//!
+//! ## Limits
+//!
+//! - Shells out to `defaults`/`reg`; a missing tool, failed command or
+//!   unparseable output yields `None`.
+//! - Windows `REG_DWORD` values are returned as numbers regardless of the
+//!   declared kind; `REG_SZ` parsing honours `Kind::Enum`.
+
+use serde_json::Value;
+
+use super::Kind;
+use super::super::Platform::{MacOSBundle, MacOSManagedPlist, WindowsRegistry};
+
+#[cfg(target_os = "macos")]
+use super::ParseDefaults;
+
+/// Read one watched definition from the OS-native policy store.
+#[cfg(target_os = "macos")]
+pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
+	for Domain in [MacOSBundle::Const, MacOSManagedPlist::Const] {
+		let Ok(Output) = std::process::Command::new("defaults")
+			.args(["read", Domain, Key])
+			.output()
+		else {
+			continue;
+		};
+
+		if !Output.status.success() {
+			continue;
+		}
+
+		if let Some(Parsed) =
+			ParseDefaults::Fn(&String::from_utf8_lossy(&Output.stdout), Kind)
+		{
+			return Some(Parsed);
+		}
+	}
+
+	None
+}
+
+/// Read one watched definition from the Windows policy registry.
+#[cfg(target_os = "windows")]
+pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
+	use serde_json::json;
+
+	let Output = std::process::Command::new("reg")
+		.args(["query", WindowsRegistry::Const, "/v", Key])
+		.output()
+		.ok()?;
+
+	if !Output.status.success() {
+		return None;
+	}
+
+	let Text = String::from_utf8_lossy(&Output.stdout);
+
+	for Line in Text.lines() {
+		let Line = Line.trim();
+
+		if !Line.starts_with(Key) {
+			continue;
+		}
+
+		let Parts:Vec<&str> = Line.split_whitespace().collect();
+
+		let Some(Position) =
+			Parts.iter().position(|Part| Part.starts_with("REG_"))
+		else {
+			continue;
+		};
+
+		let Data = Parts[Position + 1..].join(" ");
+
+		match (Parts[Position], Kind) {
+			("REG_DWORD", _) => {
+				if let Ok(Number) = u64::from_str_radix(
+					Data.trim().trim_start_matches("0x"),
+					16,
+				) {
+					return Some(json!(Number));
+				}
+			},
+
+			("REG_SZ", Kind::Enum::Boolean) => {
+				match Data.trim() {
+					"1" | "true" | "TRUE" => return Some(json!(true)),
+
+					"0" | "false" | "FALSE" => return Some(json!(false)),
+
+					_ => {},
+				}
+			},
+
+			("REG_SZ", Kind::Enum::Number) => {
+				if let Ok(Number) = Data.trim().parse::<i64>() {
+					return Some(json!(Number));
+				}
+			},
+
+			("REG_SZ", Kind::Enum::String) => {
+				return Some(json!(Data.trim()));
+			},
+
+			_ => {},
+		}
+	}
+
+	None
+}
+
+/// No native MDM policy store exists on other platforms.
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
+	let _ = (Key, Kind);
+
+	None
+}
