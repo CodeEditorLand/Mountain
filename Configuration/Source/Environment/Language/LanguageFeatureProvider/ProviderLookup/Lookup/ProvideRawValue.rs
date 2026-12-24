@@ -1,0 +1,42 @@
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::ProvideRawValue: leaf
+
+use std::collections::BTreeSet;
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use url::Url;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::LanguageFeatureProvider::Lifecycle,
+	dev_log,
+};
+/// Forwards one provider request and returns the raw sidecar reply.
+///
+/// The Wind IPC language-feature bridge uses this for provider kinds whose
+/// extension-host reply is not shaped like the typed `Common::LanguageFeature`
+/// DTOs: URI fields arrive as `$mid` URI components and completion results
+/// arrive as the compressed suggest DTO. The raw reply is returned unchanged
+/// so the renderer can revive URIs and inflate suggestions.
+///
+/// # Errors
+///
+/// Propagates provider-lookup and forward failures as
+/// `Error_Common::Enum`.
+pub(crate) async fn Fn(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	Provider:ProviderType::Enum,
+
+	DocumentURI:&Url,
+
+	Parameters:Vec<serde_json::Value>,
+) -> Result<Option<serde_json::Value>, Error_Common::Enum> {
+	super::super::super::Support::FeatureMethods::Forward::Request::Fn(
+		Environment,
+		Provider,
+		DocumentURI,
+		Parameters,
+	)
+	.await
+}
