@@ -1,0 +1,76 @@
+use std::sync::{Arc, Mutex};
+use std::time::SystemTime;
+
+use serde_json::Value;
+
+use crate::{IPC::WindAdvancedSync::{
+	Document::DocumentSynchronization::Struct as DocumentSynchronization,
+	Document::SyncState::Enum as SyncState,
+	UI::WindAdvancedSync::Struct as WindAdvancedSync,
+}, dev_log};
+
+
+/// One synchronization tick: count every modified document, stamp
+/// `last_sync_time`, recompute `sync_status`, and emit
+/// `mountain_sync_status_update` after releasing the lock.
+///
+/// `Emit` is the sink, `(event, payload) -> accepted`; `Fn` passes the Tauri
+/// handle's `emit` behind the environment gate, the tests pass a listener that
+/// re-enters the state.
+///
+/// Returns the number of modified documents when `Emit` accepts the event,
+/// otherwise 0; a poisoned lock or an empty modified set also returns 0.
+pub(in crate::IPC::WindAdvancedSync::Operations::StartSyncTask) fn Fn<F>(
+	DocumentSync:&Arc<Mutex<DocumentSynchronization>>,
+
+	Emit:F,
+) -> usize
+where
+	F: Fn(&str, Value) -> bool, {
+	let Payload:Option<(Value, usize)> = {
+		let Ok(mut Sync) = DocumentSync.lock() else {
+			return 0;
+		};
+
+		let ModifiedDocuments:Vec<String> = Sync
+			.synchronized_documents
+			.iter()
+			.filter(|(_, Document)| Document.sync_state == SyncState::Modified)
+			.map(|(DocumentID, _)| DocumentID.clone())
+			.collect();
+
+		if ModifiedDocuments.is_empty() {
+			None
+		} else {
+			dev_log!(
+				"ipc",
+				"Synchronizing {} documents",
+				ModifiedDocuments.len()
+			);
+
+			// Simulate synchronization process
+			Sync.last_sync_time = M!(SystemTime::now()
+				.duration_since(SystemTime::UNIX_EPOCH)
+				|> Default)
+			.as_millis() as u64;
+
+			// Update sync status
+			Sync.sync_status = WindAdvancedSync::CalculateSyncStatus(
+				&Sync.synchronized_documents,
+			);
+
+			Some((
+				serde_json::to_value(&Sync.sync_status).unwrap_or(Value::Null),
+				ModifiedDocuments.len(),
+			))
+		}
+	};
+
+	match Payload {
+		Some((Payload, Count)) => {
+			if Emit("mountain_sync_status_update", Payload) { Count } else { 0 }
+		},
+
+		None => 0,
+	}
+}
