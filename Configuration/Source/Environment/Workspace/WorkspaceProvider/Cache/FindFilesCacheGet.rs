@@ -1,0 +1,50 @@
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheGet: leaf
+
+use std::{
+	collections::{HashMap, HashSet},
+	path::PathBuf,
+	sync::{
+		Arc,
+		Mutex,
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	DTO::Struct,
+	Error::Common as Error_Common,
+	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
+	Storage::Provider::Trait as _,
+	Workspace,
+	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
+};
+use async_trait::async_trait;
+use globset::GlobBuilder;
+use ignore::WalkBuilder;
+use serde_json::{Value, json};
+use tokio::sync::Notify;
+use url::Url;
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
+	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::LinePosToOffset,
+	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractGlobPattern,
+	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
+	dev_log,
+};
+
+use super::super::State::FindFilesCacheTTL::Const as FindFilesCacheTTL;
+use super::super::State::FindFilesCacheKey::Struct as FindFilesCacheKey;
+use super::super::State::FindFilesCache::Fn as FindFilesCache;
+/// Returns a cached result when present and not older than
+/// `FindFilesCacheTTL`.
+pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
+	FindFilesCache().lock().ok()?.get(Key).and_then(|Entry| {
+		(Entry.StoredAt.elapsed() <= FindFilesCacheTTL)
+			.then(|| Entry.Result.clone())
+	})
+}
