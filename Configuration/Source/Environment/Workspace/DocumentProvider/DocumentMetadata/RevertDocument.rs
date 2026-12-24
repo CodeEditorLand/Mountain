@@ -1,0 +1,23 @@
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::DocumentMetadata::RevertDocument: leaf
+
+use Common::{Document, Document::Provider::Trait as _};
+use async_trait::async_trait;
+
+use super::super::Metadata;
+impl crate::Environment::MountainEnvironment::MountainEnvironment {
+	/// Reloads the open `file://` document at `URI` from disk, clears its dirty
+	/// flag and notifies Cocoon via a full-content `$acceptModelChanged` and
+	/// `$acceptDirtyStateChanged`.
+	///
+	/// # Errors
+	///
+	/// Returns `Common::Enum` when the URI is not a file URI, the document is
+	/// not open or the file cannot be read as UTF-8.
+	pub(crate) async fn RevertDocument(
+		&self,
+
+		URI:&url::Url,
+	) -> Result<bool, Common::Error::Common::Enum> {
+		Metadata::RevertDocument::Fn(self, URI).await
+	}
+}
