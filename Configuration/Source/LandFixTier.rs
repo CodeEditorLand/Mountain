@@ -15,7 +15,7 @@
 //! - Logs only; does not validate tier values or fail when a key is missing.
 //! - `Expand` leaves unknown `$Key` and `${Key}` references unexpanded.
 //!
-//! Because: `Binary::Main::Entry::Fn` calls `LogResolvedTiers` before the Tokio
+//! Because: `Binary::Main::Entry::Boot::Fn` calls `LogResolvedTiers` before the Tokio
 //! runtime spawns tasks, and the banner must agree with Cocoon's and Sky's
 //! tier lines.
 

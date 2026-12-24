@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - Declares the transport-neutral renderer seam: `RendererAdapter` owns the
-//!   `RendererTransport` trait, the Tauri and gRPC transport implementations,
-//!   the central `dispatch_renderer_method` path and the `emit` port.
+//!   `RendererTransport::Trait` trait, the Tauri and gRPC transport
+//!   implementations, the central `DispatchRendererMethod::Fn` path and the
+//!   `Emit::Fn` port.
 //! - `MUST NOT` hold any executable definition in this file.
 //!
 //! ## Limits

@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Schema index: declares `CocoonManagement`, `ExtractDevTag`,
-//!   `InitializationData` and `NodeResolver`; holds no definition of its own.
+//!   `InitializationData`, `NodeResolver` and (under `RouteServer`)
+//!   `ServerManagement`; holds no definition of its own.
 //!
 //! ## Limits
 //!

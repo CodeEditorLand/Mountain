@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare the startup child modules: `Main`, `Build`, `Register`,
-//!   `Service`, `Initialize`, `IPC`, `Tray`, `Extension`, `Shutdown`, `Debug`,
-//!   `SingleInstance`, `DeepLink` and feature-gated `DebugREPL`.
+//! - `MUST` declare the startup child modules: `Main`, `Build`, `Service`,
+//!   `Initialize`, `IPC`, `Register`, `Shutdown` and the `Host` category
+//!   (`Tray`, `Extension`, `SingleInstance`, `DeepLink`, `Debug` and the
+//!   feature-gated `DebugREPL`).
 //! - Callers spell the full reverse-hierarchical path; there is no `pub use`.
 //!
 //! ## Limits
@@ -20,9 +21,6 @@ pub mod Main;
 /// Tauri application builder configuration.
 pub mod Build;
 
-/// Command and service registration.
-pub mod Register;
-
 /// Service initialization (Vine, Cocoon, Configuration).
 pub mod Service;
 
@@ -32,24 +30,12 @@ pub mod Initialize;
 /// IPC command handlers bridging the frontend invoke calls to Rust.
 pub mod IPC;
 
-/// System tray integration.
-pub mod Tray;
-
-/// Extension startup and management.
-pub mod Extension;
+/// Command and service registration.
+pub mod Register;
 
 /// Graceful shutdown handling.
 pub mod Shutdown;
 
-/// Debug and trace logging utilities.
-pub mod Debug;
-
-/// Single-instance lock, argv forwarding and readiness-gated delivery.
-pub mod SingleInstance;
-
-/// argv file/URI deep-link parsing, routing and runtime protocol registration.
-pub mod DeepLink;
-
-/// Feature-gated debug REPL interface.
-#[cfg(feature = "DebugREPL")]
-pub mod DebugREPL;
+/// Desktop host integration: tray, extension, single-instance, deep-link and
+/// debug surfaces.
+pub mod Host;

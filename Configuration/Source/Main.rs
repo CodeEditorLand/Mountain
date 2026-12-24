@@ -9,7 +9,7 @@
 //! ## Limits
 //!
 //! - Does not own behaviour beyond forwarding to the library; startup logic
-//!   belongs to `Library::main` / `Binary::Main::Entry::Fn`.
+//!   belongs to `Library::main` / `Binary::Main::Entry::Boot::Fn`.
 //!
 //! Because: `Source/Library.rs` is also a `pub fn main` for embedders, and
 //! Cargo rejects one source file shared by the library and binary targets

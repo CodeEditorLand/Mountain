@@ -2,19 +2,31 @@
 //!
 //! ## Contract
 //!
-//! - Crate root: declares `Template`, `Assembly`, `IPC`, `Track`,
-//!   `ApplicationState`, `Environment`, `RunTime`, `Vine`, `RPC`, `Wiring`,
+//! - Crate root: declares `Script`, `Template`, `CLI`, `Assembly`,
+//!   `Diagnostics`, `IPC`, `Track`, `ApplicationState`, `Environment`,
+//!   `RunTime`, `Vine`, `RPC`, `Transport`, `Wiring`, `AtlasNodes`,
 //!   `ProcessManagement`, `FileSystem`, `ExtensionManagement`, `Command`,
 //!   `Editor`, `Workspace`, `LandFixTier`, `Binary`, `Shim`, `Surface`, `Path`,
-//!   `VSCode`, `VSCodeAPI` and the feature-gated `Generated`/`Override` trees;
-//!   also declares `Generated_Transport` over
-//!   `Configuration/Generated/Transport/Manifest.rs`; owns `main`.
+//!   `Tile`, `TileSet`, `Route`, `Boundary`, `Relay`, `VSCode`, `Tables`,
+//!   `Generated`, `Generated_Transport`, `Generated_DTO`, `Override`,
+//!   `VSCodeAPI` and `ExtHostRPC`; owns `main`.
+//! - `Script` (`Script!`): includes one compiled script from `OUT_DIR/<Path>.js`
+//!   (the build's esbuild output).
+//! - `Tables` (`Tables::AgentDirectories`, `Tables::Constants`,
+//!   `Tables::TauriConfig`, `Tables::Lifecycle`, `Tables::EffectClaims`,
+//!   `Tables::Walk`, `Tables::Find`): Rest-fact tables compiled into the binary
+//!   from `Configuration/Generated/Rest/`.
+//! - `Generated` (`Water_Generated`): the Water-generated tile tree
+//!   (`Configuration/Generated/Water/`), declared over the generated files.
+//! - `Generated_Transport`: generated transport manifest rows over
+//!   `Configuration/Generated/Transport/Manifest.rs`.
+//! - `Generated_DTO`: generated DTO aliases over `Configuration/Generated/DTO/`.
+//! - `Override` (`Water_Override`): the authored override tree over
+//!   `Configuration/Override/Water/`.
 //! - `VSCodeAPI` and `ExtHostRPC` are derived at compile time by
 //!   `Grammar::ModuleTree!` from their Source files, checked against the Water
 //!   `Surfaces.rs`/`RPC.rs` surface rows; no hand-authored module list.
-//! - `main()`: calls `Binary::Main::Entry::Fn` and starts the application.
-//! - `Script!`: includes one compiled script from `OUT_DIR/<Path>.js` (the
-//!   build's esbuild output).
+//! - `main()`: calls `Binary::Main::Entry::Boot::Fn` and starts the application.
 //! - `MUST` keep the crate-wide `allow` list so PascalCase and `match` control
 //!   flow compile without per-file attributes.
 //!
@@ -50,11 +62,9 @@
 // Core Infrastructure
 
 /// Include one compiled script from `OUT_DIR/<Path>.js`.
-macro_rules! Script {
-	($Path:literal) => {
-		include_str!(concat!(env!("OUT_DIR"), "/", $Path, ".js"))
-	};
-}
+#[macro_use]
+#[path = "Library/Script.rs"]
+pub mod Script;
 
 /// Crate-specific lexemes for Mountain's parameter extraction.
 #[macro_use]
@@ -214,59 +224,15 @@ Grammar::ModuleTree! {
 /// Rest-fact tables compiled into the binary (each one `include!`d from
 /// `Configuration/Generated/Rest/`): `AgentDirectories` (`promptLocations`),
 /// `Constants` (`constants`), `TauriConfig` (`tauriConfig`), `Lifecycle`
-/// (`lifecyclePhase`) and `EffectClaims` (`effectClaims`). Grouped here so the
-/// crate root's module list stays the layer order; the same names are
-/// re-exported at the crate root.
-pub mod Tables {
-	/// Agent and prompt directories reflected by the build from Rest's
-	/// `promptLocations` fact
-	/// (`Configuration/Generated/Rest/AgentDirectories.rs`).
-	pub mod AgentDirectories {
-		include!("../Generated/Rest/AgentDirectories.rs");
-	}
+/// (`lifecyclePhase`) and `EffectClaims` (`effectClaims`), plus the generic
+/// `Walk`/`Find` wrappers. Grouped here so the crate root's module list stays
+/// the layer order.
+#[path = "Library/Tables.rs"]
+pub mod Tables;
 
-	/// Upstream constants reflected by the build from Rest's `constants` fact
-	/// (`Configuration/Generated/Rest/Constants.rs`).
-	pub mod Constants {
-		include!("../Generated/Rest/Constants.rs");
-	}
-
-	/// Tauri configuration values reflected by the build from Rest's
-	/// `tauriConfig` fact (`Configuration/Generated/Rest/TauriConfig.rs`).
-	pub mod TauriConfig {
-		include!("../Generated/Rest/TauriConfig.rs");
-	}
-
-	/// Upstream lifecycle phases reflected by the build from Rest's
-	/// `lifecyclePhase` fact (`Configuration/Generated/Rest/Lifecycle.rs`).
-	pub mod Lifecycle {
-		include!("../Generated/Rest/Lifecycle.rs");
-	}
-
-	/// Effect claim table derived by the build from Rest's `effectClaims` fact
-	/// (`Configuration/Generated/Rest/EffectClaims.rs`).
-	pub mod EffectClaims {
-		include!("../Generated/Rest/EffectClaims.rs");
-	}
-
-	/// Visits every row of a Rest-fact table generically
-	/// (`FactTable::Walk`).
-	pub fn Walk<Table:crate::FactTable::FactTable>(
-		Visit:impl FnMut(&'static Table::Row),
-	) {
-		crate::FactTable::Walk::<Table>(Visit);
-	}
-
-	/// Returns the first row of a Rest-fact table whose key equals `Key`
-	/// (`FactTable::Find`).
-	pub fn Find<Table:crate::FactTable::FactTable>(
-		Key:&str,
-		Key_Of:impl Fn(&'static Table::Row) -> &'static str,
-	) -> Option<&'static Table::Row> {
-		crate::FactTable::Find::<Table>(Key, Key_Of)
-	}
-}
-
+/// Rest-fact table aliases re-exported at the crate root for existing
+/// consumers (`crate::AgentDirectories`, `crate::Constants`,
+/// `crate::EffectClaims`, `crate::Lifecycle`, `crate::TauriConfig`).
 pub use Tables::{
 	AgentDirectories,
 	Constants,
@@ -282,30 +248,8 @@ pub use Tables::{
 /// `Water_Generated`: Water owns the tree, and the default build compiles
 /// without it.
 #[cfg(feature = "Water_Generated")]
-pub mod Generated {
-	use Common::LanguageFeature::DTO::ProviderType;
-
-	// Included as a module file because Water emits inner doc comments at its
-	// top; `include!` rejects those after the module opening brace.
-	#[path = "../../Generated/Water/Module.rs"]
-	pub mod Index;
-
-	// Generated `ProviderType` -> VS Code surface map
-	// (`Configuration/Generated/Water/ILanguageFeaturesService.rs`).
-	include!("../Generated/Water/ILanguageFeaturesService.rs");
-
-	/// Active tile table emitted by Water
-	/// (`Configuration/Generated/Water/Matrix.rs`).
-	pub mod Matrix {
-		include!("../Generated/Water/Matrix.rs");
-	}
-
-	/// Generated RPC handler, method, dispatch and gap rows
-	/// (`Configuration/Generated/Water/RPC.rs`). Declared directly so dispatch
-	/// consumers reach `Generated::RPC` without a `pub use` re-export.
-	#[path = "../../Generated/Water/RPC.rs"]
-	pub mod RPC;
-}
+#[path = "Library/Generated.rs"]
+pub mod Generated;
 
 /// Generated transport manifest rows
 /// (`Configuration/Generated/Transport/Manifest.rs`): `Entries()`,
@@ -318,85 +262,8 @@ pub mod Generated_Transport;
 /// Generated DTO aliases (`Configuration/Generated/DTO/`, written by
 /// `Maintain Codegen DTO`): one module per Common DTO family, each holding
 /// `pub type` aliases from the Mountain wire types to their Common targets.
-pub mod Generated_DTO {
-	#[path = "../../Generated/DTO/Authentication.rs"]
-	pub mod Authentication;
-
-	#[path = "../../Generated/DTO/Chat.rs"]
-	pub mod Chat;
-
-	#[path = "../../Generated/DTO/Comments.rs"]
-	pub mod Comments;
-
-	#[path = "../../Generated/DTO/Configuration.rs"]
-	pub mod Configuration;
-
-	#[path = "../../Generated/DTO/Debug.rs"]
-	pub mod Debug;
-
-	#[path = "../../Generated/DTO/Decoration.rs"]
-	pub mod Decoration;
-
-	#[path = "../../Generated/DTO/Diagnostic.rs"]
-	pub mod Diagnostic;
-
-	#[path = "../../Generated/DTO/Document.rs"]
-	pub mod Document;
-
-	#[path = "../../Generated/DTO/DTO.rs"]
-	pub mod DTO;
-
-	#[path = "../../Generated/DTO/FileSystem.rs"]
-	pub mod FileSystem;
-
-	#[path = "../../Generated/DTO/IPC.rs"]
-	pub mod IPC;
-
-	#[path = "../../Generated/DTO/LanguageFeature.rs"]
-	pub mod LanguageFeature;
-
-	#[path = "../../Generated/DTO/LanguageModel.rs"]
-	pub mod LanguageModel;
-
-	#[path = "../../Generated/DTO/Localization.rs"]
-	pub mod Localization;
-
-	#[path = "../../Generated/DTO/Notebook.rs"]
-	pub mod Notebook;
-
-	#[path = "../../Generated/DTO/Progress.rs"]
-	pub mod Progress;
-
-	#[path = "../../Generated/DTO/SourceControlManagement.rs"]
-	pub mod SourceControlManagement;
-
-	#[path = "../../Generated/DTO/StatusBar.rs"]
-	pub mod StatusBar;
-
-	#[path = "../../Generated/DTO/Storage.rs"]
-	pub mod Storage;
-
-	#[path = "../../Generated/DTO/Tasks.rs"]
-	pub mod Tasks;
-
-	#[path = "../../Generated/DTO/Testing.rs"]
-	pub mod Testing;
-
-	#[path = "../../Generated/DTO/TreeView.rs"]
-	pub mod TreeView;
-
-	#[path = "../../Generated/DTO/UserInterface.rs"]
-	pub mod UserInterface;
-
-	#[path = "../../Generated/DTO/Webview.rs"]
-	pub mod Webview;
-
-	#[path = "../../Generated/DTO/Window.rs"]
-	pub mod Window;
-
-	#[path = "../../Generated/DTO/Workspace.rs"]
-	pub mod Workspace;
-}
+#[path = "Library/Generated_DTO.rs"]
+pub mod Generated_DTO;
 
 /// Authored override tree (`Configuration/Override/Water/`): each
 /// `<Surface>.rs` replaces the Water-generated file for that surface without
@@ -407,16 +274,10 @@ pub mod Generated_DTO {
 /// tree is not compiled and lookup falls from manual Source straight to
 /// Generated.
 #[cfg(feature = "Water_Override")]
-pub mod Override {
-	include!("../Override/Water/Module.rs");
-
-	/// Override tile table (`Configuration/Override/Water/Matrix.rs`).
-	pub mod Matrix {
-		include!("../Override/Water/Matrix.rs");
-	}
-}
+#[path = "Library/Override.rs"]
+pub mod Override;
 
 /// Main entry point for both mobile and desktop builds.
 #[allow(unexpected_cfgs)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn main() { Binary::Main::Entry::Fn(); }
+pub fn main() { Binary::Main::Entry::Boot::Fn(); }
