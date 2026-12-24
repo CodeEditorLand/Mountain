@@ -22,7 +22,7 @@
 use std::sync::Mutex;
 
 use crate::IPC::StatusReporter::{
-	HealthMonitor::Struct as HealthMonitor,
+	Health::HealthMonitor::Struct as HealthMonitor,
 	Reporter::Alert::Threshold::Const as Threshold,
 };
 
@@ -66,7 +66,7 @@ mod Test {
 		time::Duration,
 	};
 
-	use crate::IPC::StatusReporter::HealthMonitor::Struct as HealthMonitor;
+	use crate::IPC::StatusReporter::Health::HealthMonitor::Struct as HealthMonitor;
 
 	/// An emit that holds the guard across the listener blocks forever, so the
 	/// bound is what turns the hang into a failure instead of a stuck suite.
