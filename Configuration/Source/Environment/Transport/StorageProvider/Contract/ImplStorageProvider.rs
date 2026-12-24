@@ -1,0 +1,885 @@
+//! # LibraryMountain::Environment::Transport::StorageProvider::Contract::ImplStorageProvider: leaf
+
+use std::{
+	collections::{HashMap, HashSet},
+	io::{Read, Write},
+	path::PathBuf,
+	sync::{
+		Arc,
+		Mutex,
+		OnceLock,
+		atomic::{AtomicBool, AtomicU64, Ordering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+use bbtree::BBTreeMap;
+use Common::{
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Storage,
+	Storage::Provider::Trait as _,
+};
+use async_trait::async_trait;
+use flate2::{Compression, read::GzDecoder, write::GzEncoder};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use tokio::fs;
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
+
+use super::super::Constants::Limits::MaximumKeyBytes::Const as MaximumKeyBytes;
+use super::super::Constants::Limits::MaximumValueBytes::Const as MaximumValueBytes;
+use super::super::Constants::Envelope::CurrentSchemaVersion::Const as CurrentSchemaVersion;
+use super::super::Constants::Envelope::ExpiryEnvelopeField::Const as ExpiryEnvelopeField;
+use super::super::Constants::Envelope::ExpiryValueField::Const as ExpiryValueField;
+use super::super::Constants::Limits::MaximumSyncKeys::Const as MaximumSyncKeys;
+use super::super::Compression::EncodedSize::Fn as EncodedSize;
+use super::super::Validation::NowMilliseconds::Fn as NowMilliseconds;
+use super::super::Validation::IsReservedKey::Fn as IsReservedKey;
+use super::super::Validation::ValidateStorageKey::Fn as ValidateStorageKey;
+use super::super::Compression::WrapStoredValueWithExpiry::Fn as WrapStoredValueWithExpiry;
+use super::super::Compression::OpenOutcome::Enum as OpenOutcome;
+use super::super::Sealing::PrepareStoredValue::Fn as PrepareStoredValue;
+use super::super::Sealing::OpenStorageEntry::Fn as OpenStorageEntry;
+use super::super::Migration::MigrateStorageMap::Fn as MigrateStorageMap;
+use super::super::Quota::QuotaError::Fn as QuotaError;
+use super::super::Quota::CheckSingleWriteQuota::Fn as CheckSingleWriteQuota;
+use super::super::Quota::CheckMapQuota::Fn as CheckMapQuota;
+use super::super::Quota::ReplaceStorageMap::Fn as ReplaceStorageMap;
+use super::super::Sync::SyncKeys::Fn as SyncKeys;
+use super::super::Sync::SyncRegistryKey::Fn as SyncRegistryKey;
+use super::super::Sync::RegisteredSyncKeys::Fn as RegisteredSyncKeys;
+use super::super::Sealing::DecodeBinaryValue::Fn as DecodeBinaryValue;
+use super::super::Debouncer::QueueStorageWrite::Fn as QueueStorageWrite;
+use super::super::Events::EmitStorageChanged::Fn as EmitStorageChanged;
+use super::super::Events::UpdateStorageValueInternal::Fn as UpdateStorageValueInternal;
+#[async_trait]
+impl Storage::Provider::Trait for MountainEnvironment {
+	/// Retrieves a value from either global or workspace storage.
+	///
+	/// Returns `Ok(None)` for an empty key.
+	///
+	/// # Errors
+	///
+	/// Returns `InvalidArgument` when the key exceeds 1024 bytes.
+	async fn GetStorageValue(
+		&self,
+
+		IsGlobalScope:bool,
+
+		Key:&str,
+	) -> Result<Option<Value>, Error_Common::Enum> {
+		dev_log!(
+			"storage",
+			"[StorageProvider] Getting value from {} scope for key: {}",
+			(if IsGlobalScope { "Global" } else { "Workspace" }),
+			Key
+		);
+
+		// Validate key to prevent injection or invalid storage paths
+		if Key.is_empty() {
+			return Ok(None);
+		}
+
+		if Key.len() > MaximumKeyBytes {
+			return Err(Error_Common::Enum::InvalidArgument {
+				ArgumentName:"Key".into(),
+				Reason:"Key length exceeds maximum allowed length of 1024 \
+				        characters"
+					.into(),
+			});
+		}
+
+		if IsReservedKey(Key) {
+			return Ok(None);
+		}
+
+		let StorageMap = if IsGlobalScope {
+			&self.ApplicationState.Configuration.MementoGlobalStorage
+		} else {
+			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
+		};
+
+		if MigrateStorageMap(StorageMap) {
+			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		}
+
+		let Stored = StorageMap.read(Key, |_, Value| Value.clone());
+
+		match Stored {
+			Some(Stored) => {
+				match OpenStorageEntry(Key, &Stored, NowMilliseconds()).await {
+					OpenOutcome::Value(Value) => Ok(Some(Value)),
+
+					OpenOutcome::Expired => {
+						StorageMap.remove(Key);
+
+						QueueStorageWrite(
+							self,
+							IsGlobalScope,
+							Arc::clone(StorageMap),
+						);
+
+						EmitStorageChanged(
+							self,
+							IsGlobalScope,
+							Some(Key),
+							true,
+							None,
+						);
+
+						Ok(None)
+					},
+
+					OpenOutcome::Omitted => Ok(None),
+				}
+			},
+
+			None => Ok(None),
+		}
+	}
+
+	/// Updates or deletes a value in either global or workspace storage.
+	///
+	/// A `None` value deletes the key. Validates the key length and the
+	/// encoded value size, enforces the per-scope quota, seals a sensitive
+	/// value, then queues a debounced write and emits `sky://storage/changed`.
+	///
+	/// # Errors
+	///
+	/// Returns `InvalidArgument` for an empty or overlong key, a value whose
+	/// encoded JSON exceeds 10 MB, or a write that would exceed the 64 MB
+	/// per-scope quota.
+	async fn UpdateStorageValue(
+		&self,
+
+		IsGlobalScope:bool,
+
+		Key:String,
+
+		ValueToSet:Option<Value>,
+	) -> Result<(), Error_Common::Enum> {
+		UpdateStorageValueInternal(self, IsGlobalScope, Key, ValueToSet, None)
+			.await
+	}
+
+	/// Updates or deletes a value with an optional absolute expiry timestamp.
+	async fn UpdateStorageValueWithExpiry(
+		&self,
+
+		IsGlobalScope:bool,
+
+		Key:String,
+
+		ValueToSet:Option<Value>,
+
+		ExpiresAtUnixMilliseconds:Option<u64>,
+	) -> Result<(), Error_Common::Enum> {
+		UpdateStorageValueInternal(
+			self,
+			IsGlobalScope,
+			Key,
+			ValueToSet,
+			ExpiresAtUnixMilliseconds,
+		)
+		.await
+	}
+
+	/// Retrieves the entire storage map for a given scope.
+	async fn GetAllStorage(
+		&self,
+
+		IsGlobalScope:bool,
+	) -> Result<Value, Error_Common::Enum> {
+		dev_log!(
+			"storage-verbose",
+			"[StorageProvider] Getting all values from {} scope.",
+			(if IsGlobalScope { "Global" } else { "Workspace" })
+		);
+
+		let StorageMap = if IsGlobalScope {
+			&self.ApplicationState.Configuration.MementoGlobalStorage
+		} else {
+			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
+		};
+
+		if MigrateStorageMap(StorageMap) {
+			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		}
+
+		// Snapshot the entries first, then open any sealed/compressed/expiring
+		// envelopes. The scan closure is synchronous, so decryption cannot run
+		// inside it.
+		let mut Entries:Vec<(String, Value)> = Vec::new();
+
+		let _ = StorageMap.scan::<String, ()>(.., |Key, Value| {
+			if !IsReservedKey(Key) {
+				Entries.push((Key.clone(), Value.clone()));
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		let mut Object = serde_json::Map::new();
+
+		let NowMs = NowMilliseconds();
+
+		let mut ExpiredKeys = Vec::new();
+
+		for (Key, Stored) in Entries {
+			match OpenStorageEntry(&Key, &Stored, NowMs).await {
+				OpenOutcome::Value(Value) => {
+					Object.insert(Key, Value);
+				},
+
+				OpenOutcome::Expired => {
+					ExpiredKeys.push(Key);
+				},
+
+				OpenOutcome::Omitted => {},
+			}
+		}
+
+		if !ExpiredKeys.is_empty() {
+			for Key in &ExpiredKeys {
+				StorageMap.remove(Key.as_str());
+			}
+
+			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+
+			for Key in &ExpiredKeys {
+				EmitStorageChanged(
+					self,
+					IsGlobalScope,
+					Some(Key.as_str()),
+					true,
+					None,
+				);
+			}
+		}
+
+		Ok(Value::Object(Object))
+	}
+
+	/// Overwrites the entire storage map for a given scope and persists it.
+	///
+	/// # Errors
+	///
+	/// Returns a serde error when `FullState` is not a JSON object of values,
+	/// and `InvalidArgument` when the sealed state would exceed the 64 MB
+	/// per-scope quota.
+	async fn SetAllStorage(
+		&self,
+
+		IsGlobalScope:bool,
+
+		FullState:Value,
+	) -> Result<(), Error_Common::Enum> {
+		dev_log!(
+			"storage-verbose",
+			"[StorageProvider] Setting all values for {} scope.",
+			(if IsGlobalScope { "Global" } else { "Workspace" })
+		);
+
+		let mut DeserializedState:HashMap<String, Value> =
+			serde_json::from_value(FullState)?;
+
+		// Reserved metadata supplied by the caller is dropped: the provider
+		// owns `$land.*`.
+		DeserializedState.retain(|Key, _| !IsReservedKey(Key));
+
+		// Validate every key and value before sealing so a refused bulk write
+		// leaves the existing state untouched.
+		for (Key, Value) in &DeserializedState {
+			ValidateStorageKey(Key)?;
+
+			if EncodedSize(Value) > MaximumValueBytes {
+				return Err(QuotaError(
+					"FullState",
+					format!(
+						"Value for key '{}' exceeds the maximum allowed size \
+						 of 10MB",
+						Key
+					),
+				));
+			}
+		}
+
+		// Seal sensitive entries and compress large ones before they enter the
+		// map. Validate the quotas before mutating anything.
+		let ExistingKeys:Vec<String> =
+			DeserializedState.keys().cloned().collect();
+
+		for ExistingKey in ExistingKeys {
+			if let Some(Value) = DeserializedState.remove(&ExistingKey) {
+				let Stored =
+					PrepareStoredValue(&ExistingKey, &Value, None).await;
+
+				DeserializedState.insert(ExistingKey, Stored);
+			}
+		}
+
+		CheckMapQuota(&DeserializedState, "FullState")?;
+
+		let StorageMap = if IsGlobalScope {
+			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
+		} else {
+			self.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
+		};
+
+		ReplaceStorageMap(&StorageMap, &DeserializedState);
+
+		QueueStorageWrite(self, IsGlobalScope, StorageMap);
+
+		EmitStorageChanged(self, IsGlobalScope, None, false, None);
+
+		Ok(())
+	}
+
+	/// Enumerates every readable key in one scope.
+	async fn GetStorageKeys(
+		&self,
+
+		IsGlobalScope:bool,
+	) -> Result<Vec<String>, Error_Common::Enum> {
+		let All = <Self as Storage::Provider::Trait>::GetAllStorage(
+			self,
+			IsGlobalScope,
+		)
+		.await?;
+
+		Ok(All
+			.as_object()
+			.map(|Object| Object.keys().cloned().collect::<Vec<String>>())
+			.unwrap_or_default())
+	}
+
+	/// Enumerates every readable key/value pair in one scope.
+	async fn GetStorageEntries(
+		&self,
+
+		IsGlobalScope:bool,
+	) -> Result<Vec<Storage::DTO::StorageEntry>, Error_Common::Enum> {
+		let All = <Self as Storage::Provider::Trait>::GetAllStorage(
+			self,
+			IsGlobalScope,
+		)
+		.await?;
+
+		Ok(All
+			.as_object()
+			.map(|Object| {
+				Object
+					.iter()
+					.map(|(Key, Value)| {
+						Storage::DTO::StorageEntry {
+							Key:Key.clone(),
+							Value:Value.clone(),
+						}
+					})
+					.collect::<Vec<Storage::DTO::StorageEntry>>()
+			})
+			.unwrap_or_default())
+	}
+
+	/// Changes the expiry timestamp of an existing key without rewriting its
+	/// value. `None` removes the expiry.
+	async fn SetStorageExpiry(
+		&self,
+
+		IsGlobalScope:bool,
+
+		Key:String,
+
+		ExpiresAtUnixMilliseconds:Option<u64>,
+	) -> Result<(), Error_Common::Enum> {
+		ValidateStorageKey(&Key)?;
+
+		let StorageMap = if IsGlobalScope {
+			&self.ApplicationState.Configuration.MementoGlobalStorage
+		} else {
+			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
+		};
+
+		if MigrateStorageMap(StorageMap) {
+			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		}
+
+		let Stored =
+			match StorageMap.read(Key.as_str(), |_, Value| Value.clone()) {
+				Some(Stored) => Stored,
+
+				None => return Ok(()),
+			};
+
+		let mut Inner = Stored.clone();
+
+		if Stored.get(ExpiryEnvelopeField).is_some() {
+			match Stored.get(ExpiryValueField) {
+				Some(Value) => Inner = Value.clone(),
+
+				None => {
+					return Err(Error_Common::Enum::InvalidArgument {
+						ArgumentName:"Key".into(),
+						Reason:format!(
+							"Stored expiry envelope for '{}' has no value field",
+							Key
+						),
+					});
+				},
+			}
+		}
+
+		let NewStored =
+			WrapStoredValueWithExpiry(Inner, ExpiresAtUnixMilliseconds);
+
+		CheckSingleWriteQuota(
+			StorageMap,
+			&Key,
+			Some(&NewStored),
+			"ExpiresAtUnixMilliseconds",
+		)?;
+
+		let NewStoredForOpen = NewStored.clone();
+
+		let _ = StorageMap.insert(Key.clone(), NewStored);
+
+		QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+
+		match OpenStorageEntry(&Key, &NewStoredForOpen, NowMilliseconds()).await
+		{
+			OpenOutcome::Value(Value) => {
+				EmitStorageChanged(
+					self,
+					IsGlobalScope,
+					Some(Key.as_str()),
+					false,
+					Some(&Value),
+				);
+			},
+
+			OpenOutcome::Expired | OpenOutcome::Omitted => {
+				StorageMap.remove(Key.as_str());
+
+				QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+
+				EmitStorageChanged(
+					self,
+					IsGlobalScope,
+					Some(Key.as_str()),
+					true,
+					None,
+				);
+			},
+		}
+
+		Ok(())
+	}
+
+	/// Returns the absolute expiry timestamp for a key, or `None`.
+	async fn GetStorageExpiry(
+		&self,
+
+		IsGlobalScope:bool,
+
+		Key:&str,
+	) -> Result<Option<u64>, Error_Common::Enum> {
+		if Key.is_empty() || IsReservedKey(Key) {
+			return Ok(None);
+		}
+
+		if Key.len() > MaximumKeyBytes {
+			return Err(Error_Common::Enum::InvalidArgument {
+				ArgumentName:"Key".into(),
+				Reason:"Key length exceeds maximum allowed length of 1024 \
+				        characters"
+					.into(),
+			});
+		}
+
+		let StorageMap = if IsGlobalScope {
+			&self.ApplicationState.Configuration.MementoGlobalStorage
+		} else {
+			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
+		};
+
+		let Stored = StorageMap.read(Key, |_, Value| Value.clone());
+
+		Ok(Stored.and_then(|Stored| {
+			Stored.get(ExpiryEnvelopeField).and_then(Value::as_u64)
+		}))
+	}
+
+	/// Stores raw binary bytes as a base64 JSON string.
+	async fn SetStorageBinary(
+		&self,
+
+		IsGlobalScope:bool,
+
+		Key:String,
+
+		Bytes:Vec<u8>,
+	) -> Result<(), Error_Common::Enum> {
+		ValidateStorageKey(&Key)?;
+
+		if Bytes.len() > MaximumValueBytes {
+			return Err(Error_Common::Enum::InvalidArgument {
+				ArgumentName:"Bytes".into(),
+				Reason:"Binary value exceeds maximum allowed size of 10MB"
+					.into(),
+			});
+		}
+
+		let Encoded = B64.encode(&Bytes);
+
+		let ValueToSet = Value::String(Encoded.clone());
+
+		let StorageMap = if IsGlobalScope {
+			&self.ApplicationState.Configuration.MementoGlobalStorage
+		} else {
+			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
+		};
+
+		if MigrateStorageMap(StorageMap) {
+			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		}
+
+		let Stored = PrepareStoredValue(&Key, &ValueToSet, None).await;
+
+		CheckSingleWriteQuota(StorageMap, &Key, Some(&Stored), "Bytes")?;
+
+		let _ = StorageMap.insert(Key.clone(), Stored);
+
+		QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+
+		EmitStorageChanged(
+			self,
+			IsGlobalScope,
+			Some(Key.as_str()),
+			false,
+			Some(&ValueToSet),
+		);
+
+		Ok(())
+	}
+
+	/// Reads raw binary bytes stored under a key.
+	async fn GetStorageBinary(
+		&self,
+
+		IsGlobalScope:bool,
+
+		Key:&str,
+	) -> Result<Option<Vec<u8>>, Error_Common::Enum> {
+		if Key.is_empty() || IsReservedKey(Key) {
+			return Ok(None);
+		}
+
+		if Key.len() > MaximumKeyBytes {
+			return Err(Error_Common::Enum::InvalidArgument {
+				ArgumentName:"Key".into(),
+				Reason:"Key length exceeds maximum allowed length of 1024 \
+				        characters"
+					.into(),
+			});
+		}
+
+		let StorageMap = if IsGlobalScope {
+			&self.ApplicationState.Configuration.MementoGlobalStorage
+		} else {
+			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
+		};
+
+		if MigrateStorageMap(StorageMap) {
+			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		}
+
+		let Stored = match StorageMap.read(Key, |_, Value| Value.clone()) {
+			Some(Stored) => Stored,
+
+			None => return Ok(None),
+		};
+
+		match OpenStorageEntry(Key, &Stored, NowMilliseconds()).await {
+			OpenOutcome::Value(Value) => Ok(DecodeBinaryValue(&Value)),
+
+			OpenOutcome::Expired => {
+				StorageMap.remove(Key);
+
+				QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+
+				EmitStorageChanged(self, IsGlobalScope, Some(Key), true, None);
+
+				Ok(None)
+			},
+
+			OpenOutcome::Omitted => Ok(None),
+		}
+	}
+
+	/// Applies a batch of `(key, Option<value>)` operations atomically.
+	async fn ApplyStorageTransaction(
+		&self,
+
+		IsGlobalScope:bool,
+
+		Operations:Vec<(String, Option<Value>)>,
+	) -> Result<(), Error_Common::Enum> {
+		let StorageMap = if IsGlobalScope {
+			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
+		} else {
+			self.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
+		};
+
+		if MigrateStorageMap(&StorageMap) {
+			QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
+		}
+
+		// Stage every operation into a plain snapshot first. Any validation or
+		// quota failure returns before the live map is touched, so the
+		// rollback is simply "never mutate".
+		let mut Staged:HashMap<String, Value> = StorageMap
+			.range_cloned::<String, _>(..)
+			.filter(|(Key, _)| !IsReservedKey(Key))
+			.collect();
+
+		let mut Emitted:Vec<(String, bool, Option<Value>)> = Vec::new();
+
+		for (Key, ValueToSet) in Operations {
+			ValidateStorageKey(&Key)?;
+
+			match ValueToSet {
+				Some(Value) => {
+					if EncodedSize(&Value) > MaximumValueBytes {
+						return Err(Error_Common::Enum::InvalidArgument {
+							ArgumentName:"Operations".into(),
+							Reason:format!(
+								"Value for key '{}' exceeds the maximum \
+								 allowed size of 10MB",
+								Key
+							),
+						});
+					}
+
+					let Stored = PrepareStoredValue(&Key, &Value, None).await;
+
+					Staged.insert(Key.clone(), Stored);
+
+					Emitted.push((Key, false, Some(Value)));
+				},
+
+				None => {
+					Staged.remove(&Key);
+
+					Emitted.push((Key, true, None));
+				},
+			}
+		}
+
+		CheckMapQuota(&Staged, "Operations")?;
+
+		ReplaceStorageMap(&StorageMap, &Staged);
+
+		QueueStorageWrite(self, IsGlobalScope, StorageMap);
+
+		for (Key, Deleted, Value) in Emitted {
+			EmitStorageChanged(
+				self,
+				IsGlobalScope,
+				Some(Key.as_str()),
+				Deleted,
+				Value.as_ref(),
+			);
+		}
+
+		Ok(())
+	}
+
+	/// Records the keys one extension wants included in Settings Sync.
+	async fn RegisterStorageKeysToSync(
+		&self,
+
+		IsGlobalScope:bool,
+
+		ExtensionID:String,
+
+		Keys:Vec<String>,
+	) -> Result<(), Error_Common::Enum> {
+		if ExtensionID.is_empty() || ExtensionID.len() > 128 {
+			return Err(Error_Common::Enum::InvalidArgument {
+				ArgumentName:"ExtensionID".into(),
+				Reason:"ExtensionID must be between 1 and 128 bytes".into(),
+			});
+		}
+
+		if Keys.len() > MaximumSyncKeys {
+			return Err(Error_Common::Enum::InvalidArgument {
+				ArgumentName:"Keys".into(),
+				Reason:format!(
+					"At most {} keys may be registered for sync",
+					MaximumSyncKeys
+				),
+			});
+		}
+
+		let mut Seen = HashSet::new();
+
+		let mut Validated = Vec::new();
+
+		for Key in Keys {
+			ValidateStorageKey(&Key)?;
+
+			if Seen.insert(Key.clone()) {
+				Validated.push(Key);
+			}
+		}
+
+		let RegistryKey = SyncRegistryKey(IsGlobalScope, &ExtensionID);
+
+		let mut Guard = match SyncKeys().lock() {
+			Ok(Guard) => Guard,
+
+			Err(Error) => Error.into_inner(),
+		};
+
+		let _ = Guard.insert(RegistryKey, Validated);
+
+		Ok(())
+	}
+
+	/// Exports the registered sync keys for one scope as
+	/// `{ schemaVersion, entries, updatedAt }`.
+	async fn GetStorageSyncPayload(
+		&self,
+
+		IsGlobalScope:bool,
+	) -> Result<Value, Error_Common::Enum> {
+		let StorageMap = if IsGlobalScope {
+			&self.ApplicationState.Configuration.MementoGlobalStorage
+		} else {
+			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
+		};
+
+		if MigrateStorageMap(StorageMap) {
+			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		}
+
+		let Keys = RegisteredSyncKeys(IsGlobalScope);
+
+		let mut Entries = serde_json::Map::new();
+
+		let NowMs = NowMilliseconds();
+
+		let mut ExpiredKeys = Vec::new();
+
+		for Key in Keys {
+			let Stored =
+				match StorageMap.read(Key.as_str(), |_, Value| Value.clone()) {
+					Some(Stored) => Stored,
+
+					None => continue,
+				};
+
+			match OpenStorageEntry(&Key, &Stored, NowMs).await {
+				OpenOutcome::Value(Value) => {
+					Entries.insert(Key, Value);
+				},
+
+				OpenOutcome::Expired => ExpiredKeys.push(Key),
+
+				OpenOutcome::Omitted => {},
+			}
+		}
+
+		if !ExpiredKeys.is_empty() {
+			for Key in &ExpiredKeys {
+				StorageMap.remove(Key.as_str());
+			}
+
+			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+
+			for Key in &ExpiredKeys {
+				EmitStorageChanged(
+					self,
+					IsGlobalScope,
+					Some(Key.as_str()),
+					true,
+					None,
+				);
+			}
+		}
+
+		Ok(json!({
+			"entries": Value::Object(Entries),
+			"schemaVersion": CurrentSchemaVersion,
+			"updatedAt": NowMs,
+		}))
+	}
+
+	/// Merges a sync payload (`{ entries, schemaVersion? }` or a bare entries
+	/// object) into one scope. Returns the number of keys in the payload.
+	async fn ApplyStorageSyncPayload(
+		&self,
+
+		IsGlobalScope:bool,
+
+		Payload:Value,
+	) -> Result<usize, Error_Common::Enum> {
+		if let Some(Version) =
+			Payload.get("schemaVersion").and_then(Value::as_u64)
+		{
+			if Version > CurrentSchemaVersion {
+				return Err(Error_Common::Enum::InvalidArgument {
+					ArgumentName:"Payload".into(),
+					Reason:format!(
+						"Sync payload schema version {} is newer than the \
+						 supported version {}",
+						Version, CurrentSchemaVersion
+					),
+				});
+			}
+		}
+
+		let Entries = Payload.get("entries").cloned().unwrap_or(Payload);
+
+		let Object = Entries.as_object().ok_or_else(|| {
+			Error_Common::Enum::InvalidArgument {
+				ArgumentName:"Payload".into(),
+				Reason:"Sync payload must contain an entries object".into(),
+			}
+		})?;
+
+		let mut Operations = Vec::new();
+
+		for (Key, Value) in Object {
+			Operations.push((Key.clone(), Some(Value.clone())));
+		}
+
+		let Count = Operations.len();
+
+		<Self as Storage::Provider::Trait>::ApplyStorageTransaction(
+			self,
+			IsGlobalScope,
+			Operations,
+		)
+		.await?;
+
+		Ok(Count)
+	}
+
+	/// Records a listener for storage changes.
+	async fn OnDidChangeStorage(
+		&self,
+
+		ListenerHandle:u32,
+	) -> Result<(), Error_Common::Enum> {
+		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
+			"storage.onDidChangeStorage",
+
+			ListenerHandle,
+		);
+
+		Ok(())
+	}
+}
