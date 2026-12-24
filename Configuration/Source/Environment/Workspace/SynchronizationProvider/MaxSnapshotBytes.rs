@@ -1,0 +1,16 @@
+//! # LibraryMountain::Environment::Workspace::SynchronizationProvider::MaxSnapshotBytes: const
+
+use std::path::PathBuf;
+use Common::{
+	Error::Common as Error_Common,
+	Synchronization,
+	Synchronization::Trait as _,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::dev_log;
+
+/// Maximum size of a serialised sync envelope written by `PushUserData`.
+/// Larger payloads are refused rather than written to disk unbounded.
+pub(super) const Const:usize = 16 * 1024 * 1024;
