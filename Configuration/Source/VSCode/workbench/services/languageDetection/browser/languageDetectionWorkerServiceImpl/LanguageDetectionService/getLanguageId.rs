@@ -8,7 +8,7 @@
 //!   `markdown`, `json` to `json`, `html` to `html`, `css` to `css`.
 //! - Refuses an unknown or missing extension with `"plaintext"` (mechanism:
 //!   `Compositional::Lookup!` fallback).
-//! - `SURFACE`: `VSCode/workbench/services/languageDetection/browser/
+//! - `Surface::Const`: `VSCode/workbench/services/languageDetection/browser/
 //!   languageDetectionWorkerServiceImpl/LanguageDetectionService/getLanguageId`
 //!   (upstream counterpart: `vs/workbench/services/languageDetection/browser/
 //!   languageDetectionWorkerServiceImpl.ts` `LanguageDetectionService.
@@ -21,10 +21,6 @@
 //!   `"plaintext"`.
 
 use std::{ffi::OsStr, path::Path};
-
-/// Surface id of this module in the `VSCode/<module-path>/<Symbol>/<member>`
-/// grammar.
-pub const SURFACE:&str = "VSCode/workbench/services/languageDetection/browser/languageDetectionWorkerServiceImpl/LanguageDetectionService/getLanguageId";
 
 /// Infers a language identifier string from the extension of a file path.
 pub fn Fn(Path:&Path) -> String {
@@ -55,3 +51,6 @@ pub fn Fn(Path:&Path) -> String {
 	}
 	.to_string()
 }
+
+/// Surface id constant.
+pub mod Surface;
