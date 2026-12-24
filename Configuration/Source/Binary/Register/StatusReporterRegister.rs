@@ -17,7 +17,7 @@ use std::sync::Arc;
 
 use crate::{
 	IPC::StatusReporter::InitializeStatusReporter::InitializeStatusReporter,
-	RunTime::ApplicationRunTime::ApplicationRunTime,
+	RunTime::ApplicationRunTime::Struct,
 	dev_log,
 };
 

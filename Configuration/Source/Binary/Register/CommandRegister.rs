@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `CommandRegister(<ApplicationHandle>, <AppState>, <Relay>) -> Result<(),
-//!   String>`: delegates to `Command::Bootstrap::RegisterNativeCommands`, which
+//!   String>`: delegates to
+//!   `Command::Bootstrap::Registration::RegisterNativeCommands::Fn`, which
 //!   registers the local `mountain.*` commands, the routes from
 //!   `Command::Registry::Routes()` and the explorer tree-view provider.
 //! - `MUST` pass the composition's `Relay` through unchanged: relay-owned
@@ -21,7 +22,7 @@
 use std::sync::Arc;
 
 use crate::{
-	ApplicationState::State::ApplicationState::ApplicationState,
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	Command::{self, Composition},
 };
 
@@ -33,7 +34,7 @@ use crate::{
 /// # Errors
 ///
 /// Returns `Err("Failed to register native commands: <Error>")` when
-/// `Command::Bootstrap::RegisterNativeCommands` fails.
+/// `Command::Bootstrap::Registration::RegisterNativeCommands::Fn` fails.
 pub fn CommandRegister(
 	ApplicationHandle:&tauri::AppHandle,
 
@@ -41,7 +42,7 @@ pub fn CommandRegister(
 
 	Relay:Composition::Relay,
 ) -> Result<(), String> {
-	Command::Bootstrap::RegisterNativeCommands(
+	Command::Bootstrap::Registration::RegisterNativeCommands::Fn(
 		ApplicationHandle,
 		AppState,
 		Relay,
