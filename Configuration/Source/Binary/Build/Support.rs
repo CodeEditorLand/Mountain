@@ -1,0 +1,25 @@
+//! # LibraryMountain::Binary::Build::Support: build-time support surfaces
+//!
+//! ## Contract
+//!
+//! - `MUST` declare `DNSCommands` (only with the `MistDNS` feature),
+//!   `CertificateManager`, `Telemetry` and `AppMenu`.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; the children own each support
+//!   surface.
+
+/// Tauri commands and resolver for DNS lookups.
+#[cfg(feature = "MistDNS")]
+pub mod DNSCommands;
+
+/// TLS certificate manager: CA generation and keyring storage, server
+/// certificate cache and renewal.
+pub mod CertificateManager;
+
+/// Debug-only compile-time OTLP telemetry constants and env hydration.
+pub mod Telemetry;
+
+/// macOS app menu override - removes Undo/Redo so Cmd+Z reaches Monaco.
+pub mod AppMenu;
