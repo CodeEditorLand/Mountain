@@ -1,0 +1,278 @@
+//! # LibraryMountain::Environment::Language::LocalizationProvider: `Localization::Trait` over live host state
+//!
+//! ## Contract
+//!
+//! - Implements `Common::Localization::Trait` for `MountainEnvironment` on top
+//!   of `ApplicationState.Feature.MainThread.Services.LocalizationBundles`
+//!   (bundle key -> `{ uri, contents, registeredAt }`), the active locale from
+//!   `Environment::Values::Trait::GetLanguage` and the extension `l10n`
+//!   directories resolved through `ExtensionManagement::Trait::GetExtension`.
+//! - `RegisterLocalizationBundle` stores `{ uri, contents, registeredAt }`
+//!   under the bundle URI (or `default` when the bundle has no URI).
+//! - `GetBundle` answers from the registry (trying `BundleID/Locale`, then
+//!   `BundleID`, then `default`); when nothing is registered it resolves the
+//!   extension's `l10n/bundle.l10n.<locale>.json` (then `bundle.l10n.json`),
+//!   parses it and returns the object; a missing bundle is `{}` and a malformed
+//!   bundle is `SerializationError`.
+//! - `Translate` looks `Key` up in the bundle, substitutes `{0}`, `{1}`, ...
+//!   with `Args` verbatim in one pass (unknown/out-of-range placeholders stay
+//!   verbatim) and falls back to the key itself when the bundle has no entry.
+//! - `GetUri` returns the registered bundle URI, or the extension's
+//!   `l10n/bundle.l10n.json` file URL when present, or `None`.
+//! - `GetLocale` returns the active language identifier from `GetLanguage`
+//!   (`locale` configuration, then
+//!   `VSCODE_NLS_CONFIG`/`VSLANG`/`LC_ALL`/`LANG`, normalized, then `en`);
+//!   `GetLocales` returns `en` plus the active locale and every locale-looking
+//!   suffix of a registered bundle key.
+//! - `OnDidChangeLocale` records its `ListenerHandle` through
+//!   `SubscriptionProvider` under `l10n.onDidChangeLocale`.
+//! - Refuses an invalid URI with `InvalidArgument` (mechanism: `Result`).
+//!
+//! ## Limits
+//!
+//! - Does not discover locale packs installed outside registered bundles and
+//!   extension `l10n` directories; `GetLocales` uses a built-in display label
+//!   for common locale identifiers and falls back to the identifier itself for
+//!   unknown ones.
+//! - `Translate` does not validate placeholders or plural forms: arguments are
+//!   substituted verbatim in a single pass (`{0}`, `{1}`, ...); out-of-range or
+//!   non-numeric placeholders are left verbatim and substituted arguments are
+//!   not rescanned, so an argument containing `{1}` is not expanded again.
+//!   Missing keys echo the key.
+//! - Bundle lookups by extension id use the scanned extension's
+//!   `ExtensionLocation`; an unreadable bundle file yields `{}`.
+//! - `OnDidChangeLocale` records its listener handle in the reserved
+//!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
+//!   nothing; locale-change delivery is out-of-band.
+
+use Common::{
+	Environment::Values::Trait as _,
+	Error::Common as Error_Common,
+	ExtensionManagement::Trait as _,
+	Localization,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use url::Url;
+
+use super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
+
+
+
+
+
+
+
+
+
+
+
+
+
+#[async_trait]
+impl Localization::Trait for MountainEnvironment {
+	/// Returns the registered bundle, or the extension's `l10n` file when one
+	/// exists.
+	async fn GetBundle(
+		&self,
+
+		BundleID:String,
+
+		Locale:Option<String>,
+	) -> Result<Value, Error_Common::Enum> {
+		let State = &self.ApplicationState.Feature.MainThread.Services;
+
+		let mut Candidates = Vec::new();
+
+		if let Some(Locale) = &Locale {
+			Candidates.push(format!("{}/{}", BundleID, Locale));
+		}
+
+		Candidates.push(BundleID.clone());
+
+		Candidates.push("default".to_string());
+
+		for Key in Candidates {
+			let Some(Entry) = State.LocalizationBundles.Get(&Key) else {
+				continue;
+			};
+
+			if let Some(Contents) = Entry.get("contents") {
+				return Ok(Contents.clone());
+			}
+		}
+
+		let Active = match Locale {
+			Some(Locale) => Locale,
+
+			None => {
+				self.GetLanguage().await.unwrap_or_else(|_| "en".to_string())
+			},
+		};
+
+		match ReadExtensionBundle::Fn(self, &BundleID, &Active).await? {
+			Some(Bundle) => Ok(Bundle),
+
+			None => Ok(json!({})),
+		}
+	}
+
+	/// Translates `Key` in the bundle and substitutes `Args`.
+	async fn Translate(
+		&self,
+
+		BundleID:String,
+
+		Key:String,
+
+		Args:Vec<String>,
+	) -> Result<String, Error_Common::Enum> {
+		let Bundle = self.GetBundle(BundleID, None).await?;
+
+		let Some(Template) = Bundle.get(&Key).and_then(Value::as_str) else {
+			return Ok(Key);
+		};
+
+		Ok(SubstituteArgs::Fn(Template, &Args))
+	}
+
+	/// Returns the bundle URI, or `None` when the bundle has no file.
+	async fn GetUri(
+		&self,
+
+		BundleID:String,
+	) -> Result<Option<Url>, Error_Common::Enum> {
+		let State = &self.ApplicationState.Feature.MainThread.Services;
+
+		if let Some(Entry) = State.LocalizationBundles.Get(&BundleID) {
+			if let Some(URI) = Entry.get("uri").and_then(Value::as_str) {
+				if URI.is_empty() {
+					return Ok(None);
+				}
+
+				return Ok(Url::parse(URI).ok());
+			}
+		}
+
+		let Extension = match self.GetExtension(BundleID).await {
+			Ok(Some(Extension)) => Extension,
+
+			Ok(None) => return Ok(None),
+
+			Err(Error) => return Err(Error),
+		};
+
+		let Location = ExtensionLocation::Fn(&Extension);
+
+		if Location.is_empty() {
+			return Ok(None);
+		}
+
+		let Path =
+			crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&Location)
+				.join("l10n")
+				.join("bundle.l10n.json");
+
+		if !Path.is_file() {
+			return Ok(None);
+		}
+
+		Ok(Url::from_file_path(&Path).ok())
+	}
+
+	/// Returns the active locale identifier.
+	async fn GetLocale(&self) -> Result<String, Error_Common::Enum> {
+		self.GetLanguage().await
+	}
+
+	/// Returns the selectable locales known to the host.
+	async fn GetLocales(
+		&self,
+	) -> Result<Vec<Localization::DTO::Locale>, Error_Common::Enum> {
+		let Active =
+			self.GetLanguage().await.unwrap_or_else(|_| "en".to_string());
+
+		let State = &self.ApplicationState.Feature.MainThread.Services;
+
+		let mut Ids = vec!["en".to_string()];
+
+		if !Active.is_empty() && !Ids.contains(&Active) {
+			Ids.push(Active);
+		}
+
+		for Locale in RegisteredLocales::Fn(State) {
+			if !Ids.contains(&Locale) {
+				Ids.push(Locale);
+			}
+		}
+
+		Ok(Ids
+			.into_iter()
+			.map(|ID| Localization::DTO::Locale { Label:LocaleLabel(&ID), ID })
+			.collect())
+	}
+
+	/// Registers a localization bundle under its URI (or `default`).
+	async fn RegisterLocalizationBundle(
+		&self,
+
+		Bundle:Localization::DTO::Bundle,
+	) -> Result<(), Error_Common::Enum> {
+		let Key = Bundle
+			.URI
+			.clone()
+			.filter(|URI| !URI.is_empty())
+			.unwrap_or_else(|| "default".to_string());
+
+		self.ApplicationState
+			.Feature
+			.MainThread
+			.Services
+			.LocalizationBundles
+			.Insert(
+				Key.clone(),
+				json!({
+					"contents": Bundle.Contents,
+
+					"registeredAt": NowMillis::Fn(),
+
+					"uri": Bundle.URI,
+				}),
+			);
+
+		Ok(())
+	}
+
+	/// Subscribes to locale changes.
+	async fn OnDidChangeLocale(
+		&self,
+
+		ListenerHandle:u32,
+	) -> Result<(), Error_Common::Enum> {
+		SubscriptionProvider::Subscribe::Fn(
+			"l10n.onDidChangeLocale",
+			ListenerHandle,
+		);
+
+		Ok(())
+	}
+}
+
+/// NowMillis.
+pub mod NowMillis;
+
+/// ExtensionLocation.
+pub mod ExtensionLocation;
+
+/// ReadExtensionBundle.
+pub mod ReadExtensionBundle;
+
+/// RegisteredLocales.
+pub mod RegisteredLocales;
+
+/// LocaleLabel.
+pub mod LocaleLabel;
+
+/// SubstituteArgs.
+pub mod SubstituteArgs;
