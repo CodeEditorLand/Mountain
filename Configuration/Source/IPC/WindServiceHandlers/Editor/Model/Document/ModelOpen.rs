@@ -1,0 +1,180 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Editor::Model::Document::ModelOpen: open a text model from disk
+//!
+//! ## Contract
+//!
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `model:open`; reads the file from disk, derives the language id from the
+//!   extension, increments or starts the version, registers a
+//!   `DocumentStateDTO` in `Documents`, sets the active document URI, notifies
+//!   Cocoon `window.didChangeActiveTextEditor`, and returns `{ uri, content,
+//!   version, languageId }`.
+//! - Sets `IsReadonly` from the on-disk read-only permission bit (a failed stat
+//!   is treated as writable).
+//! - `MUST` strip a literal `file://` prefix for the disk read and use the
+//!   original URI as the document key.
+//! - Refuses a missing URI by returning `"model:open requires uri"` and a read
+//!   failure by returning `"model:open read failed for ..."` (mechanism:
+//!   `M!`/`Require` and `Result`).
+//! - Refuses to register a URI that `url::Url::parse` rejects, while still
+//!   setting the active URI, notifying Cocoon and returning the content
+//!   (mechanism: `match`).
+//!
+//! ## Limits
+//!
+//! - Does not wait for the Cocoon notification and ignores its error.
+//! - Stored `Lines` come from `str::lines()` while the returned `content` is
+//!   the verbatim file read, so a trailing newline is not represented in
+//!   `Lines`.
+//! - The language id is a fixed extension table with `plaintext` fallback; it
+//!   does not consult installed language extensions.
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{
+	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};
+
+/// Opens a text model from disk and returns its snapshot.
+///
+/// # Errors
+///
+/// Returns an error string when the URI argument is missing or not a string,
+/// or when the file cannot be read.
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let URI = M!(
+		Arguments
+			|> First
+			|> Texted
+			|> Require("model:open requires uri")
+	)?
+	.to_owned();
+
+	// Decode a `file://` URI into a native path (percent escapes and the
+	// Windows `/C:/...` drive form); a bare path passes through unchanged.
+	let FilePath = crate::VSCode::base::common::uri::URI::file::ToPath(&URI)
+		.to_string_lossy()
+		.into_owned();
+
+	let Content =
+		tokio::fs::read_to_string(&FilePath).await.map_err(|Error| {
+			format!("model:open read failed for {}: {}", FilePath, Error)
+		})?;
+
+	let LanguageID = M!(
+		std::path::Path::new(&FilePath)
+			|> Extension
+			|> Map(|Ext| {
+				Compositional::Lookup! {
+					Match: Ext,
+					Rows: {
+						"rs" => "rust",
+						"ts" | "tsx" => "typescript",
+						"js" | "jsx" | "mjs" | "cjs" => "javascript",
+						"json" | "jsonc" => "json",
+						"toml" => "toml",
+						"yaml" | "yml" => "yaml",
+						"md" => "markdown",
+						"html" | "htm" => "html",
+						"css" | "scss" | "less" => "css",
+						"sh" | "bash" | "zsh" => "shellscript",
+						"py" => "python",
+						"go" => "go",
+						"c" | "h" => "c",
+						"cpp" | "cc" | "cxx" | "hpp" => "cpp",
+					},
+					Fallback: "plaintext",
+				}
+			})
+			|> Or("plaintext")
+	)
+	.to_owned();
+
+	let Version = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.Get(&URI)
+		.map(|D| D.Version + 1)
+		.unwrap_or(1);
+
+	// The initial read-only flag follows the on-disk permission bit; a file
+	// that cannot be stat'ed is treated as writable (matching Create).
+	let IsReadonly = tokio::fs::metadata(&FilePath)
+		.await
+		.map(|Meta| Meta.permissions().readonly())
+		.unwrap_or(false);
+
+	match url::Url::parse(&URI) {
+		Ok(ParsedURI) => {
+			let Lines:Vec<String> =
+				Content.lines().map(|L| L.to_owned()).collect();
+
+			RunTime.Environment.ApplicationState.Feature.Documents.AddOrUpdate(
+				URI.clone(),
+				DocumentStateDTO {
+					EOL:if Content.contains("\r\n") { "\r\n" } else { "\n" }
+						.to_owned(),
+
+					Encoding:"utf-8".to_owned(),
+
+					IsDirty:false,
+
+					IsReadonly,
+
+					LanguageIdentifier:LanguageID.clone(),
+
+					Lines,
+
+					URI:ParsedURI,
+
+					Version,
+
+					VersionIdentifier:Version,
+				},
+			);
+		},
+
+		Err(_) => {},
+	}
+
+	// Track the active document so `nativeHost:getWindows` and the Cocoon
+	// `vscode.window.activeTextEditor` shim stay in sync.
+	RunTime
+		.Environment
+		.ApplicationState
+		.Workspace
+		.SetActiveDocumentURI(Some(URI.clone()));
+
+	// Fire-and-forget: notify Cocoon so its `window.activeTextEditor` shim
+	// updates. The notification is cheap (~gRPC framing + 1 JSON field); if
+	// Cocoon isn't connected yet the `SendNotification` error is swallowed.
+	let NotifyURI = URI.clone();
+
+	let NotifyLang = LanguageID.clone();
+
+	tokio::spawn(async move {
+		let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+			"cocoon-main".to_string(),
+
+			"window.didChangeActiveTextEditor".to_string(),
+
+			serde_json::json!({ "languageId": NotifyLang, "uri": NotifyURI, "version": Version }),
+		)
+		.await;
+	});
+
+	Ok(json!({
+		"content": Content,
+		"languageId": LanguageID,
+		"uri": URI,
+		"version": Version,
+	}))
+}
