@@ -1,0 +1,20 @@
+//! # LibraryMountain::Binary::Build::Support::DNSCommands::DTO::ForwardAllowList: allowlist DTO
+//!
+//! ## Contract
+//!
+//! - `Struct` serializes and deserializes the allowed external domains under
+//!   the `domains` JSON key (mechanism: `serde` field name).
+//!
+//! ## Limits
+//!
+//! - Carries data only; the DNS server owns enforcement.
+
+use serde::{Deserialize, Serialize};
+
+/// The allowed external domains the DNS server may forward queries to,
+/// returned by `dns_get_forward_allowlist`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// Allowed external domains, with trailing dot.
+	pub domains:Vec<String>,
+}
