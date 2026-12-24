@@ -1,0 +1,61 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::GetColorScheme::Fn::Fn: OS colour scheme probe
+//!
+
+use serde_json::{Value, json};
+
+use super::{DarkModeCache::Const as DarkModeCache, DetectDarkMode::Fn as DetectDarkMode};
+
+/// Returns the cached dark-mode flag and the current high-contrast flag.
+pub async fn Fn() -> Result<Value, String> {
+	Ok(
+		json!({ "dark": (*DarkModeCache.get_or_init(DetectDarkMode)), "highContrast": ({
+		#[cfg(target_os = "windows")]
+		{
+			std::process::Command::new("reg")
+				.args([
+					"query",
+
+					"HKCU\\Control Panel\\Accessibility\\HighContrast",
+
+					"/v",
+
+					"Flags",
+				])
+				.output()
+				.ok()
+				.map(|O| {
+					let Output = String::from_utf8_lossy(&O.stdout);
+
+					Output.contains("0x1") || Output.contains("REG_DWORD    1")
+				})
+				.unwrap_or(false)
+		}
+
+		#[cfg(not(target_os = "windows"))]
+		{
+			#[cfg(target_os = "linux")]
+			{
+				std::process::Command::new("gsettings")
+					.args([
+						"get",
+
+						"org.gnome.desktop.a11y.interface",
+
+						"high-contrast",
+					])
+					.output()
+					.ok()
+					.map(|O| {
+						String::from_utf8_lossy(&O.stdout).trim() == "true"
+					})
+					.unwrap_or(false)
+			}
+
+			#[cfg(not(target_os = "linux"))]
+			{
+				false
+			}
+		}
+	}) }),
+	)
+}
