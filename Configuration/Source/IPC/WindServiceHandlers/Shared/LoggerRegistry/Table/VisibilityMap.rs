@@ -1,0 +1,22 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::VisibilityMap: visibility table
+//!
+//! ## Contract
+//!
+//! - `Fn() -> &'static Mutex<BTreeMap<String, bool>>`: process-wide logger
+//!   visibility flags keyed by logger name.
+//!
+//! ## Limits
+//!
+//! - Initialized once; private to `LoggerRegistry`.
+
+use std::{
+	collections::BTreeMap,
+	sync::{Mutex, OnceLock},
+};
+
+/// Process-wide logger visibility flags keyed by logger name.
+pub(super) fn Fn() -> &'static Mutex<BTreeMap<String, bool>> {
+	static Visible:OnceLock<Mutex<BTreeMap<String, bool>>> = OnceLock::new();
+
+	Visible.get_or_init(|| Mutex::new(BTreeMap::new()))
+}
