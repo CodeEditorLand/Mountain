@@ -1,0 +1,94 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Editor::UI::QuickInput::QuickInputShowInputBox: show an input box
+//!
+//! ## Contract
+//!
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `quickInput:showInputBox`; builds `InputBox::Struct` from the object in
+//!   argument 0 (`prompt`, `placeholder`, `password`, `value`, `title`,
+//!   `ignoreFocusOut`), calls `ShowInputBox` and returns the entered string, or
+//!   `null` when cancelled.
+//! - `MUST` treat a missing or non-string option as `None`, with `password`
+//!   defaulting to `false` (mechanism: `M!`/`Texted`/`Flagged`/`Default`).
+//! - Refuses a provider failure by returning `"quickInput:showInputBox failed:
+//!   <error>"` (mechanism: `Result`/`map_err`).
+//!
+//! ## Limits
+//!
+//! - Does not validate the option values or anything beyond the provider call.
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
+/// Shows an input box built from argument 0 and returns the entered text.
+///
+/// # Errors
+///
+/// Returns `quickInput:showInputBox failed: <error>` when the provider fails.
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	use Common::UserInterface::{DTO::InputBox, Provider::Trait as _};
+
+	let Result = RunTime
+		.Environment
+		.ShowInputBox(Some(InputBox::Struct {
+			IgnoreFocusOut:Some(M!(
+				Arguments
+					|> First
+					|> Child("ignoreFocusOut")
+					|> Flagged
+					|> Default
+			)),
+
+			IsPassword:Some(M!(
+				Arguments
+					|> First
+					|> Child("password")
+					|> Flagged
+					|> Default
+			)),
+
+			PlaceHolder:M!(
+				Arguments
+					|> First
+					|> Child("placeholder")
+					|> Texted
+					|> Map(|S| S.to_string())
+			),
+
+			Prompt:M!(
+				Arguments
+					|> First
+					|> Child("prompt")
+					|> Texted
+					|> Map(|S| S.to_string())
+			),
+
+			Title:M!(
+				Arguments
+					|> First
+					|> Child("title")
+					|> Texted
+					|> Map(|S| S.to_string())
+			),
+
+			Value:M!(
+				Arguments
+					|> First
+					|> Child("value")
+					|> Texted
+					|> Map(|S| S.to_string())
+			),
+		}))
+		.await
+		.map_err(|Error| {
+			format!("quickInput:showInputBox failed: {}", Error)
+		})?;
+
+	Ok(Result.map(|S| json!(S)).unwrap_or(Value::Null))
+}
