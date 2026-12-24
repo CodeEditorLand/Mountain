@@ -1,0 +1,51 @@
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::SessionsFor: fn
+
+use std::sync::Arc;
+use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Manager;
+use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+};
+
+/// Reads every stored session of `ProviderID` from `State`.
+pub(super) fn Fn(
+	State:&ServiceState,
+
+	ProviderID:&str,
+) -> Result<Vec<Authentication::DTO::AuthenticationSession>, Error_Common::Enum>
+{
+	let Prefix = format!("{}/", ProviderID);
+
+	let mut Sessions = Vec::new();
+
+	for Key in State.AuthenticationSessions.Keys() {
+		if !Key.starts_with(&Prefix) {
+			continue;
+		}
+
+		let Some(Stored) = State.AuthenticationSessions.Get(&Key) else {
+			continue;
+		};
+
+		let Parsed = serde_json::from_value::<
+			Authentication::DTO::AuthenticationSession,
+		>(Stored)
+		.map_err(|Error| {
+			Error_Common::Enum::SerializationError {
+				Description:format!(
+					"AuthenticationSessions['{}']: {}",
+					Key, Error
+				),
+			}
+		})?;
+
+		Sessions.push(Parsed);
+	}
+
+	Ok(Sessions)
+}

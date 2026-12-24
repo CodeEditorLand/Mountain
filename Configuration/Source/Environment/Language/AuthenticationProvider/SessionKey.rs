@@ -1,0 +1,19 @@
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::SessionKey: fn
+
+use std::sync::Arc;
+use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Manager;
+use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+};
+
+/// Builds the session registry key `ProviderID/SessionID`. Shared with the
+/// authentication effect, which used to carry an identical copy.
+pub(crate) fn Fn(ProviderID:&str, SessionID:&str) -> String {
+	format!("{}/{}", ProviderID, SessionID)
+}

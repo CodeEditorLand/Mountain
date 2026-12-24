@@ -1,0 +1,35 @@
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::InternalSession: fn
+
+use std::sync::Arc;
+use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Manager;
+use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+};
+
+/// Builds the fake internal-provider session (`fake-session` /
+/// `fake-access-token`, account id = provider id, default account label).
+pub(super) fn Fn(
+	ProviderID:&str,
+
+	Scopes:&[String],
+) -> Authentication::DTO::AuthenticationSession {
+	Authentication::DTO::AuthenticationSession {
+		ID:"fake-session".to_string(),
+
+		AccessToken:"fake-access-token".to_string(),
+
+		Account:Authentication::DTO::AuthenticationAccount {
+			ID:ProviderID.to_string(),
+
+			Label:"Language Models".to_string(),
+		},
+
+		Scopes:Scopes.to_vec(),
+	}
+}

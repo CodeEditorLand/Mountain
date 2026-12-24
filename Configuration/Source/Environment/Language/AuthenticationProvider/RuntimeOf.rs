@@ -1,0 +1,23 @@
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::RuntimeOf: fn
+
+use std::sync::Arc;
+use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Manager;
+use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+};
+
+/// Returns the managed `ApplicationRunTime`, or `None` when it is absent.
+pub(super) fn Fn(
+	Environment:&MountainEnvironment,
+) -> Option<Arc<ApplicationRunTime>> {
+	Environment
+		.ApplicationHandle
+		.try_state::<Arc<ApplicationRunTime>>()
+		.map(|State| State.inner().clone())
+}

@@ -1,0 +1,22 @@
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::ScopesMatch: fn
+
+use std::sync::Arc;
+use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Manager;
+use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+};
+
+/// Reports whether `Session` grants every requested scope.
+pub(super) fn Fn(
+	Session:&Authentication::DTO::AuthenticationSession,
+
+	Requested:&[String],
+) -> bool {
+	Requested.iter().all(|Scope| Session.Scopes.contains(Scope))
+}

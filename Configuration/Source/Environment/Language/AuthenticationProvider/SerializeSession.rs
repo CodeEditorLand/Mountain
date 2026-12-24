@@ -1,0 +1,24 @@
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::SerializeSession: fn
+
+use std::sync::Arc;
+use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Manager;
+use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+};
+
+/// Serializes one session DTO for storage or return.
+pub(super) fn Fn(
+	Session:&Authentication::DTO::AuthenticationSession,
+) -> Result<Value, Error_Common::Enum> {
+	serde_json::to_value(Session).map_err(|Error| {
+		Error_Common::Enum::SerializationError {
+			Description:format!("AuthenticationSession: {}", Error),
+		}
+	})
+}
