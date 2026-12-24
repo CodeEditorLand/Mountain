@@ -1,0 +1,11 @@
+use super::*;
+
+impl Struct {
+
+	/// Count one sent message of `Bytes` bytes.
+	pub fn RecordSent(&mut self, Bytes:u64) {
+		self.MessagesSent += 1;
+
+		self.BytesSent += Bytes;
+	}
+}
