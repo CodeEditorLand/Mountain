@@ -1,0 +1,7 @@
+use super::*;
+
+impl Struct {
+
+	/// Creates a fresh connection state.
+	pub fn new() -> Self { Self::default() }
+}
