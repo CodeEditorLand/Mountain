@@ -1,0 +1,22 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::Types::OSInfo: minimal OS slice
+//!
+//! ## Contract
+//!
+//! - `Struct`: serializable OS slice carrying the `release` identifier string
+//!   surfaced to Wind.
+//! - `MUST` keep `release` as the serde wire key (mechanism: derived
+//!   `Serialize` / `Deserialize` with no rename).
+//!
+//! ## Limits
+//!
+//! - Carries no version, kernel or platform detail beyond one string.
+
+use serde::{Deserialize, Serialize};
+
+/// Minimal OS slice surfaced to Wind.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// OS identifier string, for example `macos`; the adapter sets it from
+	/// `std::env::consts::OS`.
+	pub release:String,
+}

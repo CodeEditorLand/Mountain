@@ -1,0 +1,21 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::Types::FileToOpenOrCreate: open/create URI
+//!
+//! ## Contract
+//!
+//! - `Struct`: one file URI scheduled for open or create, carried inside
+//!   `WindDesktopConfiguration::Struct::files_to_open_or_create`.
+//! - `MUST` keep `file_uri` as the serde wire key (mechanism: derived
+//!   `Serialize` / `Deserialize` with no rename).
+//!
+//! ## Limits
+//!
+//! - Does not carry an open-versus-create flag; the consumer decides.
+
+use serde::{Deserialize, Serialize};
+
+/// One file URI scheduled for open or create.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// URI of the file to open or create.
+	pub file_uri:String,
+}
