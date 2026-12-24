@@ -1,0 +1,14 @@
+//! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::History: History
+
+use std::sync::Arc;
+use parking_lot::Mutex;
+use crate::dev_log;
+
+/// The history entries and the active cursor, read and moved together.
+pub(super) struct Struct {
+	/// The ordered list of visited URIs (oldest first).
+	Stack:Vec<String>,
+
+	/// Current position in the stack (0-based). Points to the active entry.
+	Index:usize,
+}
