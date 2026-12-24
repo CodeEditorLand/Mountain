@@ -1,0 +1,1964 @@
+//! # CreateEffectForRequest::MainThread::Families::MainThreadTesting::CreateEffect: testing family effect constructor
+//!
+//! ## Contract
+//!
+//! - `Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect, String>>`:
+//!   builds the effect for each claimed method, or returns `None` when the
+//!   method is not in the set.
+//! - The claimed method set is `Matches::Fn` in the sibling `Matches` leaf.
+//! - `MUST` keep real state in `ApplicationState.Feature.MainThread.Testing`:
+//!   controllers, test items, runs (results/tasks/status), profiles, run
+//!   configurations, output, coverage, messages, diffs and retirement marks.
+//! - `registerTestController` / `unregisterTestController` mirror the
+//!   controller into `ApplicationState.TestProviderState.Controllers` (and drop
+//!   its active runs on unregister) so `Testing::Trait::RunTests` can resolve
+//!   controllers created through the ext-host path.
+//! - `addTestsToRun` / `applyTestRunUpdates` accept `id` / `extId` / `testId`
+//!   item keys and stamp `controllerId` from the run when the item does not
+//!   carry one.
+//! - `MUST` fan the lifecycle out to Sky: `registerTestController` emits
+//!   `sky://tests/controller-created`; `runTests`/`startedExtensionTestRun`
+//!   emit `sky://tests/run-started`; `startedTestRunTask`/`finishedTestRunTask`
+//!   emit `sky://tests/task-started`/`sky://tests/task-finished`;
+//!   `applyTestRunUpdates` (and the direct `appendOutputToRun`/
+//!   `appendTestMessagesInRun`/`updateTestStateInRun` arms) emit
+//!   `sky://tests/run-updated` with the ordered ext-host updates;
+//!   `finishedExtensionTestRun` and the completed `runTests` proxy emit
+//!   `sky://tests/run-ended`; `publishTestRunProfile`, `updateTestRunConfig`
+//!   and `removeTestProfile` emit `sky://tests/profile`,
+//!   `sky://tests/profile-updated` and `sky://tests/profile-removed`;
+//!   `publishDiff` emits `sky://tests/diff`; result state updates still emit
+//!   `sky://tests/result` for DOM mirrors. Every emit failure is logged and
+//!   swallowed.
+//! - `runTests` drives the real ext-host run: it records a `test-run-<N>` run
+//!   in `Feature.MainThread.Testing.Runs`, calls Cocoon
+//!   `ExtHostTesting$runControllerTests` with that run id, merges the returned
+//!   error envelopes (emitting synthetic test/state updates for them),
+//!   finalizes the status from the stored per-test results and emits
+//!   `sky://tests/run-ended`.
+//! - `MUST` answer awaited calls with typed values: `runTests` returns the
+//!   minted run id (or `null` when the request has no targets) and every
+//!   notification returns `null`.
+//! - `getCoverageDetails` implements the vanilla `(resultId, taskIndex, uri,
+//!   token)` contract: it resolves the stored `$appendCoverage` entry for the
+//!   run (by task index, or a task id string for legacy senders) and URI, then
+//!   reverse-calls Cocoon `ExtHostTesting$getCoverageDetails(coverageId,
+//!   undefined, token)` so the real per-line details come from the ext host's
+//!   coverage tracker. When the entry carries no coverage id, or the reverse
+//!   call fails, it falls back to any stored `detailedCoverage` array and
+//!   answers `[]` otherwise.
+//! - Refuses an unknown run/controller silently: updates are dropped, removals
+//!   are no-ops (mechanism: `Registry` `Option`/`bool` returns).
+//! - Extension-host callback state machine: every run record starts with
+//!   `phase: "RunStarted"`. When `runTests` or `finishedExtensionTestRun`
+//!   finalizes a run, the real stored results are published to Cocoon through
+//!   `ExtHostTesting$publishTestResults` (`PublishTestRunResults`), which fires
+//!   the extension host's `onDidChangeTestResults`, and the run moves to
+//!   `phase: "ResultsPublished"`. Pruned runs are sent
+//!   `ExtHostTesting$disposeRun` (`RetainFinishedRunsAndDispose`), and
+//!   `unregisterTestController` disposes every removed run (`phase:
+//!   "RunDisposed"` when the record survives) after sending
+//!   `ExtHostTesting$cancelExtensionTestRun(runId, undefined)` for each
+//!   non-terminal run.
+//! - `publishTestRunProfile`, `updateTestRunConfig`, `removeTestProfile` and
+//!   `unregisterTestController` refresh the extension host's default-profile
+//!   view by sending `ExtHostTesting$setDefaultRunProfiles` with the
+//!   `isDefault` profiles from `Feature.MainThread.Testing.Profiles`;
+//!   `updateTestRunConfig` also merges its patch into the stored profile so
+//!   `isDefault`/`label`/`tag` changes are visible there.
+//! - `publishDiff` accumulates every batch per controller in
+//!   `Feature.MainThread.Testing.Diffs`. `subscribeToDiffs` builds a full
+//!   reviver batch (mirroring the workbench `getReviverDiff()`): an
+//!   `IncrementPendingExtHosts` op, Add ops for every test item in
+//!   `Feature.MainThread.Testing.Items`, then every accumulated `publishDiff`
+//!   batch in publish order, and sends it as `ExtHostTesting$acceptDiff` so the
+//!   ext host's mirrored test collection receives the same diff state Mountain
+//!   holds.
+//! - `cancelExtensionTestRun` is the standalone Mountain cancel command:
+//!   accepts `{ runId, taskId }` or positional `(runId, taskId)` (`null`/empty
+//!   ids cancel every run / every task), sends
+//!   `ExtHostTesting$cancelExtensionTestRun(runId, taskId)`, and finalizes the
+//!   matching in-flight Mountain run records as `cancelled` (or every
+//!   non-terminal run when no run id is given): `status: "cancelled"`,
+//!   `finishedAt`, `cancelledAt`, `phase: "Cancelled"`, emits
+//!   `sky://tests/run-ended`, drops the `ActiveRuns` entry and publishes the
+//!   stored results once (`PublishTestRunResults`, phase `ResultsPublished`).
+//!   State machine: `RunStarted -> Cancelled -> ResultsPublished`. An unknown
+//!   run id is still forwarded to the ext host so it can cancel its tracker.
+//!
+//! ## Limits
+//!
+//! - Does not execute tests itself: the extension host remains the test runner
+//!   and reports results through `applyTestRunUpdates`/`finished*`.
+//! - `runTests` awaits the Cocoon run RPC (300 s timeout); a proxy failure
+//!   finalizes the run as `errored`; multiple targets run sequentially because
+//!   each proxy call is awaited for its final status.
+//! - Coverage is stored in `Feature.MainThread.Testing.Coverage` and emitted as
+//!   `sky://tests/coverage`; applying coverage to the workbench and pulling
+//!   detailed per-line coverage for the workbench `TestCoverage` object is
+//!   owned by Rest's `ApplyTestCoverage`/`__CEL_SERVICES__` relay (the
+//!   `test.getCoverageDetails` Cocoon reverse route). Mountain's own
+//!   `getCoverageDetails` only serves the ext-host/extension
+//!   `getDetailedCoverage` path. Its numeric `taskIndex` addresses the stored
+//!   coverage entries (one per `$appendCoverage` call) rather than the run's
+//!   full task list, so a multi-task run with only some tasks covered can shift
+//!   the index; a task id string still matches `taskId` exactly.
+//! - Finished runs are pruned to the most recent `MaxFinishedRuns` entries by
+//!   `TestingState::RetainFinishedRuns` after `runTests` completes and on
+//!   `finishedExtensionTestRun` (their outputs, coverage and messages are
+//!   dropped with them); retired items and diffs are retained in memory and
+//!   nothing is persisted.
+//! - Emit failures never fail the effect; they are logged at warn level.
+//! - The ext-host callbacks are fire-and-forget notifications; a failed send is
+//!   logged and the run stays publishable until a later attempt succeeds.
+//! - `finishedExtensionTestRun` publishes the result before pruning; a run that
+//!   never receives a terminal status is never published.
+//! - `subscribeToDiffs` builds the reviver Add ops from Mountain's
+//!   `Feature.MainThread.Testing.Items` registry (items reported through
+//!   `UpdateTestItems`/`addTestsToRun`/`applyTestRunUpdates`) plus the
+//!   accumulated `publishDiff` ops; it is not the workbench's own live
+//!   collection diff. The accumulated per-controller diff history is retained
+//!   until `unregisterTestController` clears it.
+
+use Common::IPC::DTO::Target as IPCTarget;
+use serde_json::{Value, json};
+use tauri::{Emitter, Runtime};
+
+use crate::{
+	Environment::TestProvider::{RunStatusFromResults, TestControllerState},
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
+		MappedEffectType::MappedEffect::Type as MappedEffect,
+	},
+};
+use super::StateName::Fn as StateName;
+use super::super::super::Utilities::{KeyAt::Fn as KeyAt, KeyText::Fn as KeyText, NowMillis::Fn as NowMillis, ValueAt::Fn as ValueAt};
+
+/// Builds the testing effect for `MethodName`, or `None` when not matched.
+pub fn Fn<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
+	match MethodName {
+		"registerTestController" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let ControllerID = KeyAt(&Parameters, 0);
+
+				if ControllerID.is_empty() {
+					return Ok(json!(null));
+				}
+
+				let Label = KeyAt(&Parameters, 1);
+
+				let Capabilities = ValueAt(&Parameters, 2);
+
+				State.Controllers.Insert(
+					ControllerID.clone(),
+					json!({
+						"capabilities": Capabilities,
+						"controllerId": ControllerID,
+						"label": Label,
+					}),
+				);
+
+				// Keep the Testing trait registry in sync so a
+				// provider-initiated `Testing::Trait::RunTests` can find a
+				// controller created through the ext-host `MainThreadTesting`
+				// path.
+				{
+					let mut ProviderState = run_time
+						.Environment
+						.ApplicationState
+						.TestProviderState
+						.write();
+
+					ProviderState.Controllers.insert(
+						ControllerID.clone(),
+						TestControllerState::Struct {
+							ControllerIdentifier:ControllerID.clone(),
+
+							IsActive:true,
+
+							Label:Label.clone(),
+
+							SideCarIdentifier:Some("cocoon-main".to_string()),
+
+							SupportedTestTypes:vec![
+								"unit".to_string(),
+								"integration".to_string(),
+							],
+						},
+					);
+				}
+
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://tests/controller-created",
+					json!({
+						"capabilities": Capabilities,
+						"controllerId": ControllerID,
+						"label": Label,
+					}),
+				);
+
+				Ok(json!(null))
+			})
+		},
+
+		"unregisterTestController" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let ControllerID = KeyAt(&Parameters, 0);
+
+				if ControllerID.is_empty() {
+					return Ok(json!(null));
+				}
+
+				State.Controllers.Remove(&ControllerID);
+
+				{
+					let mut ProviderState = run_time
+						.Environment
+						.ApplicationState
+						.TestProviderState
+						.write();
+
+					ProviderState.Controllers.remove(&ControllerID);
+
+					ProviderState.ActiveRuns.retain(|_, Run| {
+						Run.ControllerIdentifier != ControllerID
+					});
+				}
+
+				let ProfilePrefix = format!("{}/", ControllerID);
+
+				for Key in State.Profiles.Keys() {
+					if Key.starts_with(&ProfilePrefix) {
+						State.Profiles.Remove(&Key);
+
+						if let Some(ProfileID) =
+							Key.strip_prefix(&ProfilePrefix)
+						{
+							let _ =
+								run_time.Environment.ApplicationHandle.emit(
+									"sky://tests/profile-removed",
+									json!({
+										"controllerId": ControllerID,
+										"profileId": ProfileID,
+									}),
+								);
+						}
+					}
+				}
+
+				for Key in State.RunConfigs.Keys() {
+					if Key.starts_with(&ProfilePrefix) {
+						State.RunConfigs.Remove(&Key);
+					}
+				}
+
+				for Key in State.Items.Keys() {
+					let Belongs = State
+						.Items
+						.Get(&Key)
+						.and_then(|Item| {
+							Item.get("controllerId")
+								.and_then(Value::as_str)
+								.map(|Text| Text == ControllerID.as_str())
+						})
+						.unwrap_or(false);
+
+					if Belongs {
+						State.Items.Remove(&Key);
+					}
+				}
+
+				let mut RunIDs = Vec::new();
+
+				for Key in State.Runs.Keys() {
+					let Belongs = State
+						.Runs
+						.Get(&Key)
+						.and_then(|Run| {
+							Run.get("controllerId")
+								.and_then(Value::as_str)
+								.map(|Text| Text == ControllerID.as_str())
+						})
+						.unwrap_or(false);
+
+					if Belongs {
+						RunIDs.push(Key);
+					}
+				}
+
+				for RunID in RunIDs {
+					let Active = State
+						.Runs
+						.Get(&RunID)
+						.map(|Run| {
+							let Status = Run
+								.get("status")
+								.and_then(Value::as_str)
+								.unwrap_or("");
+
+							!matches!(
+								Status,
+								"passed"
+									| "failed"
+									| "skipped"
+									| "errored"
+									| "cancelled"
+							)
+						})
+						.unwrap_or(false);
+
+					if Active {
+						let _ = run_time
+							.Environment
+							.SendTestingNotification(
+								"cancelExtensionTestRun",
+								json!([RunID.clone(), Value::Null]),
+							)
+							.await;
+					}
+
+					State.Runs.Remove(&RunID);
+
+					State.Outputs.Remove(&RunID);
+
+					State.Coverage.Remove(&RunID);
+
+					State.Messages.Remove(&RunID);
+
+					run_time.Environment.DisposeTestRun(&RunID).await;
+				}
+
+				State.Diffs.Remove(&ControllerID);
+
+				run_time.Environment.PublishDefaultRunProfiles().await;
+
+				Ok(json!(null))
+			})
+		},
+
+		"updateController" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let ControllerID = KeyAt(&Parameters, 0);
+
+				let Update = ValueAt(&Parameters, 1);
+
+				if ControllerID.is_empty() {
+					return Ok(json!(null));
+				}
+
+				if !State.Controllers.Contains(&ControllerID) {
+					State.Controllers.Insert(
+						ControllerID.clone(),
+						json!({ "controllerId": ControllerID }),
+					);
+				}
+
+				State.Controllers.Merge(ControllerID, Update);
+
+				Ok(json!(null))
+			})
+		},
+
+		"publishTestRunProfile" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let Profile = ValueAt(&Parameters, 0);
+
+				let ControllerID = Profile
+					.get("controllerId")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let ProfileID = Profile
+					.get("profileId")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				if !ControllerID.is_empty() && !ProfileID.is_empty() {
+					State.Profiles.Insert(
+						format!("{}/{}", ControllerID, ProfileID),
+						Profile.clone(),
+					);
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/profile",
+						json!({ "profile": Profile }),
+					);
+
+					run_time.Environment.PublishDefaultRunProfiles().await;
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"removeTestProfile" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let ControllerID = KeyAt(&Parameters, 0);
+
+				let ProfileIDValue = ValueAt(&Parameters, 1);
+
+				let ProfileID = KeyText(&ProfileIDValue);
+
+				let Key = format!("{}/{}", ControllerID, ProfileID);
+
+				State.Profiles.Remove(&Key);
+
+				State.RunConfigs.Remove(&Key);
+
+				if !ControllerID.is_empty() {
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/profile-removed",
+						json!({
+							"controllerId": ControllerID,
+							"profileId": ProfileIDValue,
+						}),
+					);
+
+					run_time.Environment.PublishDefaultRunProfiles().await;
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"updateTestRunConfig" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let ControllerID = KeyAt(&Parameters, 0);
+
+				let ProfileIDValue = ValueAt(&Parameters, 1);
+
+				let ProfileID = KeyText(&ProfileIDValue);
+
+				let Update = ValueAt(&Parameters, 2);
+
+				let Key = format!("{}/{}", ControllerID, ProfileID);
+
+				if State.Profiles.Contains(&Key) {
+					State.Profiles.Merge(Key.clone(), Update.clone());
+				}
+
+				if State.RunConfigs.Contains(&Key) {
+					State.RunConfigs.Merge(Key, Update.clone());
+				} else {
+					State.RunConfigs.Insert(Key, Update.clone());
+				}
+
+				if !ControllerID.is_empty() {
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/profile-updated",
+						json!({
+							"controllerId": ControllerID,
+							"profileId": ProfileIDValue,
+							"update": Update,
+						}),
+					);
+
+					run_time.Environment.PublishDefaultRunProfiles().await;
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"runTests" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let Request = ValueAt(&Parameters, 0);
+
+				let Group =
+					Request.get("group").cloned().unwrap_or(Value::Null);
+
+				let Exclude = Request
+					.get("exclude")
+					.cloned()
+					.unwrap_or_else(|| json!([]));
+
+				let PreserveFocus = Request
+					.get("preserveFocus")
+					.cloned()
+					.unwrap_or_else(|| json!(true));
+
+				let Targets = Request
+					.get("targets")
+					.and_then(Value::as_array)
+					.cloned()
+					.unwrap_or_default();
+
+				let mut FirstRunID = Value::Null;
+
+				for TargetRequest in Targets {
+					let ControllerID = TargetRequest
+						.get("controllerId")
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string();
+
+					let mut ProfileID = TargetRequest
+						.get("profileId")
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string();
+
+					if ProfileID.is_empty() {
+						let Prefix = format!("{}/", ControllerID);
+
+						ProfileID = State
+							.Profiles
+							.Keys()
+							.into_iter()
+							.find_map(|Key| {
+								Key.strip_prefix(&Prefix).map(str::to_string)
+							})
+							.unwrap_or_default();
+					}
+
+					let TestIDs = TargetRequest
+						.get("testIds")
+						.cloned()
+						.unwrap_or_else(|| json!([]));
+
+					let RunID = format!("test-run-{}", State.NextRunID.Next());
+
+					State.Runs.Insert(
+						RunID.clone(),
+						json!({
+							"controllerId": ControllerID,
+							"exclude": Exclude,
+							"group": Group,
+							"include": TestIDs,
+							"phase": "RunStarted",
+							"preserveFocus": PreserveFocus,
+							"profileId": ProfileID,
+							"results": {},
+							"runId": RunID,
+							"startedAt": NowMillis(),
+							"status": "running",
+							"tasks": {},
+						}),
+					);
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/run-started",
+						json!({
+							"continuous": false,
+							"controllerId": ControllerID,
+							"exclude": Exclude,
+							"group": Group,
+							"id": RunID,
+							"include": TestIDs,
+							"preserveFocus": PreserveFocus,
+							"profileId": ProfileID,
+							"runId": RunID,
+							"source": "runTests",
+							"target": TargetRequest,
+						}),
+					);
+
+					if FirstRunID.is_null() {
+						FirstRunID = json!(RunID);
+					}
+
+					// Drive the ext-host run with the minted run id so its
+					// `$applyTestRunUpdates` notifications land on the same
+					// `Feature.MainThread.Testing.Runs` record and flow back to
+					// Sky through `sky://tests/run-updated`.
+					let HostRequest = json!({
+						"controllerId": ControllerID,
+						"exclude": Exclude,
+						"include": TestIDs,
+						"profileId": ProfileID,
+					});
+
+					let RPCParams = json!({
+						"ControllerIdentifier": ControllerID,
+						"ProfileIdentifier": ProfileID,
+						"RunIdentifier": RunID,
+						"TestRunRequest": HostRequest,
+					});
+
+					let Response = ProxyCocoon(
+						&run_time,
+						IPCTarget::Enum::ExtHostTesting,
+						"runControllerTests",
+						RPCParams,
+						300000,
+					)
+					.await;
+
+					// `$applyTestRunUpdates` is a fire-and-forget notification
+					// from the ext host; give it a short window to land before
+					// deriving the run status. Runs with no per-test states
+					// settle after the bounded wait.
+					for _ in 0..10 {
+						let HasResults = State
+							.Runs
+							.Get(&RunID)
+							.map(|Run| {
+								Run.get("results")
+									.and_then(Value::as_object)
+									.map(|Map| !Map.is_empty())
+									.unwrap_or(false)
+							})
+							.unwrap_or(false);
+
+						if HasResults {
+							break;
+						}
+
+						tokio::time::sleep(std::time::Duration::from_millis(
+							25,
+						))
+						.await;
+					}
+
+					let mut ErrorUpdates:Vec<Value> = Vec::new();
+
+					if let Ok(Value::Array(Envelopes)) = &Response {
+						for Envelope in Envelopes {
+							let TestID = Envelope
+								.get("TestIdentifier")
+								.and_then(Value::as_str)
+								.unwrap_or("")
+								.to_string();
+
+							if TestID.is_empty() {
+								continue;
+							}
+
+							let StatusName = Envelope
+								.get("Status")
+								.and_then(Value::as_str)
+								.unwrap_or("Errored");
+
+							let TestState = match StatusName {
+								"Passed" => 3u64,
+								"Failed" => 4,
+								"Skipped" => 5,
+								_ => 6,
+							};
+
+							let Record = json!({
+								"duration": Envelope.get("DurationMs").cloned().unwrap_or(Value::Null),
+								"message": Envelope.get("ErrorMessage").cloned().unwrap_or(Value::Null),
+								"state": TestState,
+								"taskId": "run",
+								"testId": TestID,
+							});
+
+							State.Runs.UpdateEntry(&RunID, |Run| {
+								let Results = Run
+									.entry("results".to_string())
+									.or_insert_with(|| json!({}));
+
+								if let Some(Object) = Results.as_object_mut() {
+									Object
+										.insert(TestID.clone(), Record.clone());
+								}
+							});
+
+							let Label = Envelope
+								.get("FullName")
+								.and_then(Value::as_str)
+								.filter(|Text| !Text.is_empty())
+								.unwrap_or(TestID.as_str())
+								.to_string();
+
+							ErrorUpdates.push(json!({
+								"tests": [{
+									"extId": TestID,
+									"label": Label,
+									"range": null,
+									"tags": [],
+								}],
+								"type": "tests",
+							}));
+
+							ErrorUpdates.push(json!({
+								"duration": Envelope.get("DurationMs").cloned().unwrap_or(Value::Null),
+								"state": TestState,
+								"taskId": "run",
+								"testId": TestID,
+								"type": "state",
+							}));
+						}
+					}
+
+					if !ErrorUpdates.is_empty() {
+						let _ = run_time.Environment.ApplicationHandle.emit(
+							"sky://tests/run-updated",
+							json!({
+								"controllerId": ControllerID,
+								"runId": RunID,
+								"updates": ErrorUpdates,
+							}),
+						);
+					}
+
+					let Results = State
+						.Runs
+						.Get(&RunID)
+						.and_then(|Run| Run.get("results").cloned())
+						.unwrap_or_else(|| json!({}));
+
+					let Status = if Response.is_err() {
+						"errored"
+					} else {
+						RunStatusFromResults(&Results)
+					};
+
+					State.Runs.Update(&RunID, |Entry| {
+						if let Some(Object) = Entry.as_object_mut() {
+							Object.insert(
+								"status".to_string(),
+								Value::String(Status.to_string()),
+							);
+
+							Object.insert(
+								"finishedAt".to_string(),
+								json!(NowMillis()),
+							);
+						}
+					});
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/run-ended",
+						json!({
+							"controllerId": ControllerID,
+							"results": Results,
+							"runId": RunID,
+							"status": Status,
+						}),
+					);
+
+					let _ = run_time
+						.Environment
+						.PublishTestRunResults(&RunID)
+						.await;
+
+					run_time.Environment.RetainFinishedRunsAndDispose().await;
+				}
+
+				Ok(FirstRunID)
+			})
+		},
+
+		"startedExtensionTestRun" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let DTO = ValueAt(&Parameters, 0);
+
+				let ControllerID = DTO
+					.get("controllerId")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let RunID = DTO
+					.get("id")
+					.and_then(Value::as_str)
+					.map(str::to_string)
+					.unwrap_or_else(|| {
+						format!("test-run-{}", State.NextRunID.Next())
+					});
+
+				let ProfileID = DTO
+					.pointer("/profile/id")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let Continuous = DTO
+					.get("continuous")
+					.and_then(Value::as_bool)
+					.unwrap_or(false);
+
+				let Exclude =
+					DTO.get("exclude").cloned().unwrap_or_else(|| json!([]));
+
+				let Include =
+					DTO.get("include").cloned().unwrap_or_else(|| json!([]));
+
+				let PreserveFocus = DTO
+					.get("preserveFocus")
+					.cloned()
+					.unwrap_or_else(|| json!(true));
+
+				let Persist =
+					DTO.get("persist").cloned().unwrap_or_else(|| json!(true));
+
+				State.Runs.Insert(
+					RunID.clone(),
+					json!({
+						"continuous": Continuous,
+						"controllerId": ControllerID,
+						"exclude": Exclude,
+						"include": Include,
+						"phase": "RunStarted",
+						"persist": Persist,
+						"preserveFocus": PreserveFocus,
+						"profileId": ProfileID,
+						"results": {},
+						"runId": RunID,
+						"startedAt": NowMillis(),
+						"status": "running",
+						"tasks": {},
+					}),
+				);
+
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://tests/run-started",
+					json!({
+						"continuous": Continuous,
+						"controllerId": ControllerID,
+						"exclude": Exclude,
+						"id": RunID,
+						"include": Include,
+						"persist": Persist,
+						"preserveFocus": PreserveFocus,
+						"profile": DTO.get("profile").cloned().unwrap_or(Value::Null),
+						"profileId": ProfileID,
+						"runId": RunID,
+						"source": "startedExtensionTestRun",
+					}),
+				);
+
+				Ok(json!(null))
+			})
+		},
+
+		"finishedExtensionTestRun" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let RunID = KeyAt(&Parameters, 0);
+
+				let Some(Run) = State.Runs.Get(&RunID) else {
+					return Ok(json!(null));
+				};
+
+				let ControllerID = Run
+					.get("controllerId")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let Results =
+					Run.get("results").cloned().unwrap_or_else(|| json!({}));
+
+				let Status = RunStatusFromResults(&Results);
+
+				State.Runs.Update(&RunID, |Entry| {
+					if let Some(Object) = Entry.as_object_mut() {
+						Object.insert(
+							"status".to_string(),
+							Value::String(Status.to_string()),
+						);
+
+						Object.insert(
+							"finishedAt".to_string(),
+							json!(NowMillis()),
+						);
+					}
+				});
+
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://tests/run-ended",
+					json!({
+						"controllerId": ControllerID,
+						"results": Results,
+						"runId": RunID,
+						"status": Status,
+					}),
+				);
+
+				let _ =
+					run_time.Environment.PublishTestRunResults(&RunID).await;
+
+				run_time.Environment.RetainFinishedRunsAndDispose().await;
+
+				Ok(json!(null))
+			})
+		},
+
+		"startedTestRunTask" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let RunID = KeyAt(&Parameters, 0);
+
+				let Task = ValueAt(&Parameters, 1);
+
+				let TaskID = Task
+					.get("id")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				if !TaskID.is_empty() {
+					State.Runs.UpdateEntry(&RunID, |Run| {
+						let Tasks = Run
+							.entry("tasks".to_string())
+							.or_insert_with(|| json!({}));
+
+						if let Some(Object) = Tasks.as_object_mut() {
+							Object.insert(TaskID.clone(), Task.clone());
+						}
+					});
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/task-started",
+						json!({
+							"runId": RunID,
+							"task": Task,
+						}),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"finishedTestRunTask" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let RunID = KeyAt(&Parameters, 0);
+
+				let TaskID = KeyAt(&Parameters, 1);
+
+				if !TaskID.is_empty() {
+					State.Runs.UpdateEntry(&RunID, |Run| {
+						if let Some(Tasks) =
+							Run.get_mut("tasks").and_then(Value::as_object_mut)
+						{
+							Tasks.remove(&TaskID);
+						}
+					});
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/task-finished",
+						json!({
+							"runId": RunID,
+							"taskId": TaskID,
+						}),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"applyTestRunUpdates" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let ControllerID = KeyAt(&Parameters, 0);
+
+				let RunID = KeyAt(&Parameters, 1);
+
+				let Raw = ValueAt(&Parameters, 2);
+
+				let Updates = Raw
+					.get("value")
+					.and_then(Value::as_array)
+					.cloned()
+					.or_else(|| Raw.as_array().cloned())
+					.unwrap_or_default();
+
+				for Update in &Updates {
+					let UpdateType = Update
+						.get("type")
+						.and_then(Value::as_str)
+						.unwrap_or("");
+
+					match UpdateType {
+						"state" => {
+							let TestID = Update
+								.get("testId")
+								.and_then(Value::as_str)
+								.unwrap_or("")
+								.to_string();
+
+							let TestState = Update
+								.get("state")
+								.and_then(Value::as_u64)
+								.unwrap_or(0);
+
+							if !TestID.is_empty() {
+								let Record = json!({
+									"duration": Update.get("duration").cloned().unwrap_or(Value::Null),
+									"message": Update.get("message").cloned().unwrap_or(Value::Null),
+									"state": TestState,
+									"taskId": Update.get("taskId").cloned().unwrap_or(Value::Null),
+									"testId": TestID,
+								});
+
+								State.Runs.UpdateEntry(&RunID, |Run| {
+									let Results = Run
+										.entry("results".to_string())
+										.or_insert_with(|| json!({}));
+
+									if let Some(Object) =
+										Results.as_object_mut()
+									{
+										Object.insert(
+											TestID.clone(),
+											Record.clone(),
+										);
+									}
+								});
+
+								let _ = run_time
+									.Environment
+									.ApplicationHandle
+									.emit(
+										"sky://tests/result",
+										json!({
+											"controllerId": ControllerID,
+											"duration": Update.get("duration").cloned().unwrap_or(Value::Null),
+											"message": Update.get("message").cloned().unwrap_or(Value::Null),
+											"runId": RunID,
+											"state": TestState,
+											"stateName": StateName(TestState),
+											"taskId": Update.get("taskId").cloned().unwrap_or(Value::Null),
+											"testId": TestID,
+										}),
+									);
+							}
+						},
+
+						"output" => {
+							State.Outputs.Append(RunID.clone(), Update.clone());
+						},
+
+						"messages" => {
+							State
+								.Messages
+								.Append(RunID.clone(), Update.clone());
+						},
+
+						"tests" => {
+							if let Some(Tests) =
+								Update.get("tests").and_then(Value::as_array)
+							{
+								for Test in Tests {
+									let TestID = Test
+										.get("id")
+										.or_else(|| Test.get("extId"))
+										.or_else(|| Test.get("testId"))
+										.and_then(Value::as_str)
+										.unwrap_or("")
+										.to_string();
+
+									if !TestID.is_empty() {
+										let mut Stored = Test.clone();
+
+										if let Some(Object) =
+											Stored.as_object_mut()
+										{
+											Object.insert(
+												"controllerId".to_string(),
+												json!(ControllerID),
+											);
+										}
+
+										State.Items.Insert(TestID, Stored);
+									}
+								}
+							}
+						},
+
+						"markRetired" => {
+							if let Some(TestIDs) =
+								Update.get("testIds").and_then(Value::as_array)
+							{
+								for TestID in TestIDs {
+									let Key = KeyText(TestID);
+
+									if !Key.is_empty() {
+										State.Retired.Insert(Key, json!(true));
+									}
+								}
+							}
+						},
+
+						_ => {},
+					}
+				}
+
+				let _ = run_time.Environment.ApplicationHandle.emit(
+					"sky://tests/run-updated",
+					json!({
+						"controllerId": ControllerID,
+						"runId": RunID,
+						"updates": Updates,
+					}),
+				);
+
+				Ok(json!(null))
+			})
+		},
+
+		"appendOutputToRun" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let RunID = KeyAt(&Parameters, 0);
+
+				let TaskID = ValueAt(&Parameters, 1);
+
+				let Output = ValueAt(&Parameters, 2);
+
+				let Location = ValueAt(&Parameters, 3);
+
+				let TestID = ValueAt(&Parameters, 4);
+
+				if !RunID.is_empty() {
+					let Update = json!({
+						"location": Location,
+						"output": Output,
+						"taskId": TaskID,
+						"testId": TestID,
+						"type": "output",
+					});
+
+					State.Outputs.Append(RunID.clone(), Update.clone());
+
+					let ControllerID = State
+						.Runs
+						.Get(&RunID)
+						.and_then(|Run| Run.get("controllerId").cloned())
+						.unwrap_or(Value::Null);
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/run-updated",
+						json!({
+							"controllerId": ControllerID,
+							"runId": RunID,
+							"updates": [Update],
+						}),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"appendCoverage" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let RunID = KeyAt(&Parameters, 0);
+
+				let TaskID = ValueAt(&Parameters, 1);
+
+				let Coverage = ValueAt(&Parameters, 2);
+
+				if !RunID.is_empty() {
+					State.Coverage.Append(
+						RunID.clone(),
+						json!({
+							"coverage": Coverage,
+							"taskId": TaskID,
+						}),
+					);
+
+					let ControllerID = State
+						.Runs
+						.Get(&RunID)
+						.and_then(|Run| Run.get("controllerId").cloned())
+						.unwrap_or(Value::Null);
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/coverage",
+						json!({
+							"controllerId": ControllerID,
+							"coverage": Coverage,
+							"runId": RunID,
+							"taskId": TaskID,
+						}),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"appendTestMessagesInRun" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let RunID = KeyAt(&Parameters, 0);
+
+				let TaskID = ValueAt(&Parameters, 1);
+
+				let TestID = ValueAt(&Parameters, 2);
+
+				let Messages = ValueAt(&Parameters, 3);
+
+				if !RunID.is_empty() {
+					let Update = json!({
+						"messages": Messages,
+						"taskId": TaskID,
+						"testId": TestID,
+						"type": "messages",
+					});
+
+					State.Messages.Append(RunID.clone(), Update.clone());
+
+					let ControllerID = State
+						.Runs
+						.Get(&RunID)
+						.and_then(|Run| Run.get("controllerId").cloned())
+						.unwrap_or(Value::Null);
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/run-updated",
+						json!({
+							"controllerId": ControllerID,
+							"runId": RunID,
+							"updates": [Update],
+						}),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"updateTestStateInRun" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let RunID = KeyAt(&Parameters, 0);
+
+				let TaskID = ValueAt(&Parameters, 1);
+
+				let TestID = KeyAt(&Parameters, 2);
+
+				let TestState = ValueAt(&Parameters, 3);
+
+				let Duration = ValueAt(&Parameters, 4);
+
+				let TestStateValue = TestState.as_u64().unwrap_or(0);
+
+				if !RunID.is_empty() && !TestID.is_empty() {
+					State.Runs.UpdateEntry(&RunID, |Run| {
+						let Results = Run
+							.entry("results".to_string())
+							.or_insert_with(|| json!({}));
+
+						if let Some(Object) = Results.as_object_mut() {
+							Object.insert(
+								TestID.clone(),
+								json!({
+									"duration": Duration,
+									"state": TestStateValue,
+									"taskId": TaskID,
+									"testId": TestID,
+								}),
+							);
+						}
+					});
+
+					let ControllerID = State
+						.Runs
+						.Get(&RunID)
+						.and_then(|Run| Run.get("controllerId").cloned())
+						.unwrap_or(Value::Null);
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/result",
+						json!({
+							"controllerId": ControllerID,
+							"duration": Duration,
+							"runId": RunID,
+							"state": TestStateValue,
+							"stateName": StateName(TestStateValue),
+							"taskId": TaskID,
+							"testId": TestID,
+						}),
+					);
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/run-updated",
+						json!({
+							"controllerId": ControllerID,
+							"runId": RunID,
+							"updates": [{
+								"duration": Duration,
+								"state": TestStateValue,
+								"taskId": TaskID,
+								"testId": TestID,
+								"type": "state",
+							}],
+						}),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"addTestsToRun" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let ControllerID = KeyAt(&Parameters, 0);
+
+				let RunID = KeyAt(&Parameters, 1);
+
+				let Tests = ValueAt(&Parameters, 2);
+
+				let Items = Tests
+					.as_array()
+					.cloned()
+					.or_else(|| {
+						Tests.get("tests").and_then(Value::as_array).cloned()
+					})
+					.unwrap_or_default();
+
+				let ControllerID = if ControllerID.is_empty() {
+					State
+						.Runs
+						.Get(&RunID)
+						.and_then(|Run| {
+							Run.get("controllerId")
+								.and_then(Value::as_str)
+								.map(str::to_string)
+						})
+						.unwrap_or_default()
+				} else {
+					ControllerID
+				};
+
+				for Test in &Items {
+					let TestID = Test
+						.get("id")
+						.or_else(|| Test.get("extId"))
+						.or_else(|| Test.get("testId"))
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string();
+
+					if !TestID.is_empty() {
+						let mut Stored = Test.clone();
+
+						if !ControllerID.is_empty() {
+							if let Some(Object) = Stored.as_object_mut() {
+								Object
+									.entry("controllerId".to_string())
+									.or_insert_with(|| json!(ControllerID));
+							}
+						}
+
+						State.Items.Insert(TestID, Stored);
+					}
+				}
+
+				if !RunID.is_empty() {
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/run-updated",
+						json!({
+							"controllerId": ControllerID,
+							"runId": RunID,
+							"updates": [{
+								"tests": Items,
+								"type": "tests",
+							}],
+						}),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"markTestRetired" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let TestIDs = ValueAt(&Parameters, 0);
+
+				let Keys:Vec<String> = match &TestIDs {
+					Value::Array(Array) => Array.iter().map(KeyText).collect(),
+
+					Value::Null => Vec::new(),
+
+					Other => vec![KeyText(Other)],
+				};
+
+				for Key in Keys {
+					if !Key.is_empty() {
+						State.Retired.Insert(Key, json!(true));
+					}
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"publishDiff" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let ControllerID = KeyAt(&Parameters, 0);
+
+				if !ControllerID.is_empty() {
+					let Diff = ValueAt(&Parameters, 1);
+
+					// Accumulate every published batch per controller (vanilla
+					// MainThreadTesting keeps the workbench collection, whose
+					// reviver diff is the whole tree). The accumulated ops feed
+					// the full reviver batch sent by `subscribeToDiffs`.
+					let Incoming = Diff.as_array().cloned().unwrap_or_default();
+
+					let mut Accumulated = match State.Diffs.Get(&ControllerID) {
+						Some(Value::Array(Batch)) => Batch,
+
+						_ => Vec::new(),
+					};
+
+					Accumulated.extend(Incoming);
+
+					State.Diffs.Insert(
+						ControllerID.clone(),
+						Value::Array(Accumulated),
+					);
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/diff",
+						json!({
+							"controllerId": ControllerID,
+							"diff": Diff,
+						}),
+					);
+				}
+
+				Ok(json!(null))
+			})
+		},
+
+		"subscribeToDiffs" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				State.DiffSubscribers.Insert("active".to_string(), json!(true));
+
+				let mut Diff:Vec<Value> = Vec::new();
+
+				// Full reviver batch, mirroring the workbench
+				// `MainThreadTestCollection.getReviverDiff()`: start with
+				// `IncrementPendingExtHosts` and Add ops for every test item
+				// Mountain holds, then replay every stored `publishDiff` batch
+				// in publish order (removals/updates included).
+				Diff.push(json!({ "amount": 0, "op": 4 }));
+
+				for Key in State.Items.Keys() {
+					let Some(Item) = State.Items.Get(&Key) else {
+						continue;
+					};
+
+					let TestID = Item
+						.get("extId")
+						.or_else(|| Item.get("id"))
+						.or_else(|| Item.get("testId"))
+						.and_then(Value::as_str)
+						.unwrap_or(Key.as_str())
+						.to_string();
+
+					let Label = Item
+						.get("label")
+						.and_then(Value::as_str)
+						.unwrap_or(TestID.as_str())
+						.to_string();
+
+					Diff.push(json!({
+						"item": {
+							"expand": Item
+								.get("expand")
+								.and_then(Value::as_u64)
+								.unwrap_or(0),
+							"item": {
+								"busy": Item
+									.get("busy")
+									.and_then(Value::as_bool)
+									.unwrap_or(false),
+								"children": Value::Null,
+								"description": Item
+									.get("description")
+									.cloned()
+									.unwrap_or(Value::Null),
+								"error": Item
+									.get("error")
+									.cloned()
+									.unwrap_or(Value::Null),
+								"extId": TestID,
+								"label": Label,
+								"range": Item
+									.get("range")
+									.cloned()
+									.unwrap_or(Value::Null),
+								"sortText": Item
+									.get("sortText")
+									.cloned()
+									.unwrap_or(Value::Null),
+								"tags": Item
+									.get("tags")
+									.cloned()
+									.unwrap_or_else(|| json!([])),
+								"uri": Item
+									.get("uri")
+									.or_else(|| Item.get("resource"))
+									.cloned()
+									.unwrap_or(Value::Null),
+							},
+						},
+						"op": 0,
+					}));
+				}
+
+				for Key in State.Diffs.Keys() {
+					if let Some(Value::Array(Batch)) = State.Diffs.Get(&Key) {
+						Diff.extend(Batch);
+					}
+				}
+
+				let _ = run_time
+					.Environment
+					.SendTestingNotification("acceptDiff", json!([Diff]))
+					.await;
+
+				Ok(json!(null))
+			})
+		},
+
+		"unsubscribeFromDiffs" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				State
+					.DiffSubscribers
+					.Insert("active".to_string(), json!(false));
+
+				Ok(json!(null))
+			})
+		},
+
+		"getCoverageDetails" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let RunID = KeyAt(&Parameters, 0);
+
+				let TaskArg = ValueAt(&Parameters, 1);
+
+				let UriArg = ValueAt(&Parameters, 2);
+
+				let URI = KeyText(&UriArg);
+
+				let Some(Coverage) = State.Coverage.Get(&RunID) else {
+					return Ok(json!([]));
+				};
+
+				let TaskID = KeyText(&TaskArg);
+
+				let TaskIndex = TaskArg.as_u64().map(|Number| Number as usize);
+
+				let mut Details:Vec<Value> = Vec::new();
+
+				if let Some(Array) = Coverage.as_array() {
+					for (Index, Entry) in Array.iter().enumerate() {
+						// Vanilla `$getCoverageDetails(resultId, taskIndex,
+						// uri)` addresses the task by index; accept a task id
+						// string as well for legacy senders.
+						let SameTask = match TaskIndex {
+							Some(Wanted) => Index == Wanted,
+
+							None => {
+								TaskID.is_empty()
+									|| Entry
+										.get("taskId")
+										.map(KeyText)
+										.map(|Text| Text == TaskID)
+										.unwrap_or(true)
+							},
+						};
+
+						if !SameTask {
+							continue;
+						}
+
+						let Coverage = Entry
+							.get("coverage")
+							.cloned()
+							.unwrap_or(Value::Null);
+
+						let Matches = if URI.is_empty() {
+							true
+						} else {
+							let StoredUri = Coverage
+								.get("uri")
+								.cloned()
+								.unwrap_or(Value::Null);
+
+							// Compare the external form, or the path/authority
+							// components when the two sides cached different
+							// URI spellings.
+							KeyText(&StoredUri) == URI
+								|| (StoredUri.get("path").is_some()
+									&& StoredUri.get("path")
+										== UriArg.get("path"))
+								|| (StoredUri.get("external").is_some()
+									&& StoredUri.get("external")
+										== UriArg.get("external"))
+						};
+
+						if Matches {
+							// The real detailed coverage lives in the ext host
+							// (`runTracker.publishedCoverage`), keyed by the
+							// coverage id stored with `$appendCoverage`. Pull
+							// it through `ExtHostTesting.$getCoverageDetails`.
+							let CoverageID = Coverage
+								.get("id")
+								.and_then(Value::as_str)
+								.unwrap_or("")
+								.to_string();
+
+							let mut Pulled = false;
+
+							if !CoverageID.is_empty() {
+								if let Ok(Value::Array(Items)) = ProxyCocoon(
+									&run_time,
+									IPCTarget::Enum::ExtHostTesting,
+									"getCoverageDetails",
+									json!([CoverageID, Value::Null,]),
+									15000,
+								)
+								.await
+								{
+									Details.extend(Items.into_iter());
+
+									Pulled = true;
+								}
+							}
+
+							if !Pulled {
+								if let Some(Detailed) = Coverage
+									.get("detailedCoverage")
+									.and_then(Value::as_array)
+								{
+									Details.extend(Detailed.iter().cloned());
+								}
+							}
+						}
+					}
+				}
+
+				Ok(Value::Array(Details))
+			})
+		},
+
+		"cancelExtensionTestRun" => {
+			effect!(run_time, {
+				let State = &run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Testing;
+
+				let RunRaw = Parameters
+					.get("runId")
+					.or_else(|| Parameters.get(0))
+					.cloned()
+					.unwrap_or(Value::Null);
+
+				let TaskRaw = Parameters
+					.get("taskId")
+					.or_else(|| Parameters.get(1))
+					.cloned()
+					.unwrap_or(Value::Null);
+
+				let RunID = KeyText(&RunRaw);
+
+				let TaskID = KeyText(&TaskRaw);
+
+				let RunOption =
+					if RunID.is_empty() { None } else { Some(RunID.clone()) };
+
+				let TaskOption =
+					if TaskID.is_empty() { None } else { Some(TaskID.clone()) };
+
+				// State machine: `RunStarted` -> `Cancelled` (Mountain's run
+				// record is finalized and the workbench sees `run-ended`) ->
+				// `ResultsPublished` (`PublishTestRunResults` sends the stored
+				// results once). An unknown run id is still forwarded so the
+				// ext host can cancel it.
+				let Notified = run_time
+					.Environment
+					.SendTestingNotification(
+						"cancelExtensionTestRun",
+						json!([
+							RunOption
+								.clone()
+								.map(Value::String)
+								.unwrap_or(Value::Null),
+							TaskOption
+								.clone()
+								.map(Value::String)
+								.unwrap_or(Value::Null),
+						]),
+					)
+					.await;
+
+				let Targets:Vec<String> = match &RunOption {
+					Some(RunKey) => vec![RunKey.clone()],
+
+					None => {
+						State
+							.Runs
+							.Keys()
+							.into_iter()
+							.filter(|Key| {
+								State
+									.Runs
+									.Get(Key)
+									.map(|Run| {
+										let Status = Run
+											.get("status")
+											.and_then(Value::as_str)
+											.unwrap_or("");
+
+										Run.get("finishedAt").is_none()
+											&& !matches!(
+												Status,
+												"passed"
+													| "failed"
+													| "skipped"
+													| "errored"
+													| "cancelled"
+											)
+									})
+									.unwrap_or(false)
+							})
+							.collect()
+					},
+				};
+
+				let mut Cancelled:Vec<String> = Vec::new();
+
+				for RunKey in Targets {
+					let Some(Run) = State.Runs.Get(&RunKey) else {
+						continue;
+					};
+
+					let ControllerID = Run
+						.get("controllerId")
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string();
+
+					let Results = Run
+						.get("results")
+						.cloned()
+						.unwrap_or_else(|| json!({}));
+
+					let CancelledAt = NowMillis();
+
+					State.Runs.Update(&RunKey, |Entry| {
+						if let Some(Object) = Entry.as_object_mut() {
+							Object.insert(
+								"cancelledAt".to_string(),
+								json!(CancelledAt),
+							);
+
+							Object.insert(
+								"finishedAt".to_string(),
+								json!(CancelledAt),
+							);
+
+							Object.insert(
+								"phase".to_string(),
+								json!("Cancelled"),
+							);
+
+							Object.insert(
+								"status".to_string(),
+								json!("cancelled"),
+							);
+						}
+					});
+
+					let _ = run_time.Environment.ApplicationHandle.emit(
+						"sky://tests/run-ended",
+						json!({
+							"controllerId": ControllerID,
+							"results": Results,
+							"runId": RunKey,
+							"status": "cancelled",
+						}),
+					);
+
+					run_time
+						.Environment
+						.ApplicationState
+						.TestProviderState
+						.write()
+						.ActiveRuns
+						.remove(&RunKey);
+
+					let _ = run_time
+						.Environment
+						.PublishTestRunResults(&RunKey)
+						.await;
+
+					Cancelled.push(RunKey);
+				}
+
+				if !Cancelled.is_empty() {
+					run_time.Environment.RetainFinishedRunsAndDispose().await;
+				}
+
+				Ok(json!({
+					"cancelled": Cancelled,
+					"notified": Notified,
+					"runId": RunOption,
+					"taskId": TaskOption,
+				}))
+			})
+		},
+
+		_ => None,
+	}
+}
