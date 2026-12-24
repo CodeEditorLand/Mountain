@@ -1,0 +1,29 @@
+//! # LibraryMountain::Binary::IPC::Workspace::WorkSpaceFolderCommand::WorkSpaceFolderPayload: folder payload
+//!
+//! ## Contract
+//!
+//! - `Struct`: JSON-serialisable record returned to Sky for every folder in the
+//!   set.
+//!
+//! ## Limits
+//!
+//! - Carries data only; conversion from `WorkSpaceFolderStateDTO` lives in
+//!   `ImplFrom`.
+
+use serde::{Deserialize, Serialize};
+
+pub mod ImplFrom;
+
+/// JSON-serialisable record returned to Sky for every folder in the set.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Struct {
+	/// Directory URL (`file://...`) for the folder.
+	pub URI:String,
+
+	/// Display name (last path component, or the raw input as fallback).
+	pub Name:String,
+
+	/// Zero-based position of the folder in the open set.
+	pub Index:usize,
+}
