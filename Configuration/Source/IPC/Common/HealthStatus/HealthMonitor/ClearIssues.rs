@@ -1,0 +1,13 @@
+use super::*;
+
+impl Struct {
+
+	/// Empty the issue list, reset the score to 100 and stamp `LastCheck`.
+	pub fn ClearIssues(&mut self) {
+		self.Issues.clear();
+
+		self.HealthScore = 100;
+
+		self.LastCheck = Instant::now();
+	}
+}
