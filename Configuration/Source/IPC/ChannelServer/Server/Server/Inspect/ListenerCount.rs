@@ -1,0 +1,7 @@
+use super::*;
+
+impl Struct {
+
+	/// Number of active event listeners.
+	pub fn Listener_Count(&self) -> usize { self.Listeners.len() }
+}
