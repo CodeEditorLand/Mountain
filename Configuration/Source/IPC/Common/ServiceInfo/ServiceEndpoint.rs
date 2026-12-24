@@ -15,6 +15,12 @@
 
 use serde::{Deserialize, Serialize};
 
+
+pub mod New;
+
+pub mod NewUnix;
+
+
 /// One network endpoint.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -29,38 +35,4 @@ pub struct Struct {
 
 	/// Optional Unix domain socket path.
 	pub Path:Option<String>,
-}
-
-impl Struct {
-	/// Build an endpoint with no `Path`.
-	pub fn new(
-		Protocol:impl Into<String>,
-
-		Address:impl Into<String>,
-
-		Port:u16,
-	) -> Self {
-		Self {
-			Address:Address.into(),
-
-			Path:None,
-
-			Port,
-
-			Protocol:Protocol.into(),
-		}
-	}
-
-	/// Build a Unix domain socket endpoint (`Protocol: "unix"`, `Port: 0`).
-	pub fn NewUnix(Path:impl Into<String>) -> Self {
-		Self {
-			Address:String::new(),
-
-			Path:Some(Path.into()),
-
-			Port:0,
-
-			Protocol:"unix".to_string(),
-		}
-	}
 }
