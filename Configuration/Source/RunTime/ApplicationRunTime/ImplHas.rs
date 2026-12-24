@@ -1,0 +1,28 @@
+//! # LibraryMountain::RunTime::ApplicationRunTime::ImplHas: capability provider
+//!
+//! ## Contract
+//!
+//! - `Has::Trait` exposes the shared `MountainEnvironment` handle through
+//!   `GetEnvironment`.
+//!
+//! ## Limits
+//!
+//! - Returns a shared clone of the handle, not a copy of the environment.
+
+use std::sync::Arc;
+
+use Common::Environment::Has;
+
+use super::Struct;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;
+
+impl Has::Trait for Struct {
+	/// Capability provider exposed by the runtime.
+	type EnvironmentType = MountainEnvironment;
+
+	/// Returns a shared clone of the runtime's environment handle.
+	fn GetEnvironment(&self) -> Arc<Self::EnvironmentType> {
+		self.Environment.clone()
+	}
+}
