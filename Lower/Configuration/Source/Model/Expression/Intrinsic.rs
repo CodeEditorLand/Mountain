@@ -1,0 +1,13 @@
+//! # Model::Expression::Intrinsic: a qualified intrinsic the consumer has a lowering for.
+
+use serde::Deserialize;
+
+/// A qualified intrinsic the consumer has a lowering for.
+#[derive(Deserialize)]
+pub(crate) enum Enum {
+	/// `Math.max(a, b)`
+	Max,
+
+	/// `Math.min(a, b)`
+	Min,
+}
