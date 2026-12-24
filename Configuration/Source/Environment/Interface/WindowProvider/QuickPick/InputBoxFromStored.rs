@@ -1,0 +1,57 @@
+//! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::InputBoxFromStored: fn
+
+use std::collections::BTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Error::Common as Error_Common,
+	IPC::SkyEvent,
+	Window,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+
+/// Rebuilds an input-box session DTO from its stored snapshot.
+pub(super) fn Fn(
+	SessionID:u32,
+
+	Stored:&Value,
+) -> Window::DTO::InputBoxSession {
+	Window::DTO::InputBoxSession {
+		ID:Stored.get("id").and_then(Value::as_u64).unwrap_or(SessionID as u64)
+			as u32,
+
+		Value:Stored
+			.get("value")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string(),
+
+		Title:Stored.get("title").and_then(Value::as_str).map(str::to_string),
+
+		PlaceHolder:Stored
+			.get("placeHolder")
+			.or_else(|| Stored.get("placeholder"))
+			.and_then(Value::as_str)
+			.map(str::to_string),
+
+		Prompt:Stored.get("prompt").and_then(Value::as_str).map(str::to_string),
+
+		Password:Stored
+			.get("password")
+			.and_then(Value::as_bool)
+			.unwrap_or(false),
+
+		ValidationMessage:Stored
+			.get("validationMessage")
+			.and_then(Value::as_str)
+			.map(str::to_string),
+
+		Severity:Stored
+			.get("severity")
+			.and_then(Value::as_u64)
+			.map(|Number| Number as u8),
+	}
+}
