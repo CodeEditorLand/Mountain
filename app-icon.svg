@@ -2,11 +2,12 @@
 	Land-local app icon source.
 	Origin: CodeEditorLand/Asset@66c0899, Logo/Square/Glyph/Land.svg.
 	Asset is a one-time design source; this repository does not read it at build time.
-	The accent slots are filled by Maintain::Icon from the resolved build variant.
+	The top accent slot is filled by Maintain::Icon from the resolved build variant;
+	the bottom rectangle keeps the original mark color.
 -->
 <svg width="1880" height="1880" viewBox="0 0 1880 1880" fill="none" xmlns="http://www.w3.org/2000/svg">
 	<rect data-icon-role="accent" width="1005.28" height="620.771" rx="91.3889"
 		transform="matrix(-0.93358 0.358368 0 1 940 141)" fill="#151515" fill-opacity="0.21" />
-	<rect data-icon-role="accent" width="1005.28" height="620.771" rx="91.3889"
+	<rect width="1005.28" height="620.771" rx="91.3889"
 		transform="matrix(-0.93358 0.358368 0 1 1880 758.963)" fill="#151515" fill-opacity="0.21" />
 </svg>
