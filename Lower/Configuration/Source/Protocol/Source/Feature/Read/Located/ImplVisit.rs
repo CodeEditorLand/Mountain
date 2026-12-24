@@ -1,0 +1,43 @@
+//! # Protocol::Source::Feature::Read::Located::ImplVisit: the syn visitor for feature attributes.
+
+use quote::ToTokens;
+use crate::Protocol::Source::Feature::Contract::Struct::Struct;
+use super::Struct::Struct as Located;
+
+impl<'ast> syn::visit::Visit<'ast> for Located<'_> {
+	fn visit_attribute(&mut self, Node:&'ast syn::Attribute) {
+		use syn::spanned::Spanned;
+
+		let Text = Node.to_token_stream().to_string();
+
+		let Marker = "feature = \"";
+
+		let mut Rest = Text.as_str();
+
+		while let Some(At) = Rest.find(Marker) {
+			let Tail = &Rest[At + Marker.len()..];
+
+			let End = M!(Take_Some_Or(Tail.find('"'), Each, break));
+
+			let Name = Tail[..End].to_string();
+
+			match self.Declared.contains(&Name) {
+				true => {},
+
+				false => {
+					self.Out.push(Struct {
+						Line:Node.span().start().line,
+
+						Name,
+
+						Source:self.Source.to_string(),
+					});
+				},
+			}
+
+			Rest = &Tail[End..];
+		}
+
+		syn::visit::visit_attribute(self, Node);
+	}
+}
