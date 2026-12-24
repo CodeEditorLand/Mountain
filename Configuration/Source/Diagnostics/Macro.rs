@@ -1,0 +1,37 @@
+//! # LibraryMountain::Diagnostics::Macro: instrumentation macros
+//!
+//! ## Contract
+//!
+//! - `debug_log!(Tag, Format, Args...)`: expands to a `dev_log!`-formatted line
+//!   (`[DEV:<TAG>] ...` plus the session file sink) only when the `Debug` Cargo
+//!   feature is compiled in and `Gate::DebugEnabled::Fn(Tag)` holds; otherwise
+//!   the call site compiles out to `()`.
+//! - `ResearchPreview!(Tag, Format, Args...)`: expands to a `[PREVIEW:<TAG>]
+//!   ...` line plus the session file sink only when the `ResearchPreview` Cargo
+//!   feature is compiled in and `Gate::ResearchPreviewEnabled::Fn()` holds;
+//!   otherwise it compiles out to `()`.
+//! - `otel_span!(Name, StartNano[, Attributes])`: emits one completed span
+//!   through the host-neutral `Console::Telemetry::Span_Gated` pipe (tier
+//!   `mountain`) only when the `Telemetry` Cargo feature is compiled in,
+//!   `Gate::TelemetryEnabled::Fn(Name)` holds and the Mountain build constants
+//!   allow emission.
+//! - `otel_event!(Name[, Attributes])`: emits a zero-duration span (a point
+//!   event) through `Console::Telemetry::Event_Gated`, with the same gates.
+//! - `MUST` keep the existing span naming conventions: `lifecycle:*`,
+//!   `extensions:*`, dotted IPC names (`webview.postMessage`), and the
+//!   standardized `mountain:<subsystem>:<verb>` names for parity probes.
+//!
+//! ## Limits
+//!
+//! - `ResearchPreview` is implied by `DebugREPL` (the in-process debugger
+//!   feature); both are off by default.
+//! - Nothing at this level: declaration file; the children own each macro.
+
+#[macro_use]
+pub mod DebugLog;
+#[macro_use]
+pub mod OtelEvent;
+#[macro_use]
+pub mod OtelSpan;
+#[macro_use]
+pub mod ResearchPreview;
