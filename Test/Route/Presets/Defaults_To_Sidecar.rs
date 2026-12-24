@@ -1,0 +1,33 @@
+//! # LibraryMountain::Test::Route::Presets::Defaults_To_Sidecar: Defaults_To_Sidecar
+
+use LibraryMountain::Route::{
+	self,
+	Dimension::{ExtensionHost, Shell, Transport, Workbench},
+	Lookup::{Overlay_Route, Preset, Profile_Route},
+	Resolution::{From_Pairs, Validate},
+	Url::{Initial_URL, Initial_URL_With_Dev},
+};
+
+use crate::Support::Find::Fn as Find;
+
+#[test]
+fn Fn() {
+	let Route = Resolution::From_Pairs::Fn(&[]).expect("default route");
+
+	assert_eq!(Route.Route, "Sidecar");
+
+	assert_eq!(Route.Shell, Shell::Enum::Enum::Tauri);
+
+	assert_eq!(Route.Workbench, Workbench::Enum::Enum::Static);
+
+	assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::Enum::CocoonNode);
+
+	assert_eq!(Route.Transport, Transport::Enum::Enum::TauriIPC);
+
+	assert_eq!(
+		Route.Compile,
+		vec!["Static".to_string(), "ExtensionHost".to_string()]
+	);
+
+	assert_eq!(Resolution::Validate::Fn(&Route), Ok(()));
+}

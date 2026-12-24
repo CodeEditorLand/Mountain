@@ -1,0 +1,51 @@
+//! # LibraryMountain::Test::Route::Presets::From_Pairs_Applies_Field_Overrides: From_Pairs_Applies_Field_Overrides
+
+use LibraryMountain::Route::{
+	self,
+	Dimension::{ExtensionHost, Shell, Transport, Workbench},
+	Lookup::{Overlay_Route, Preset, Profile_Route},
+	Resolution::{From_Pairs, Validate},
+	Url::{Initial_URL, Initial_URL_With_Dev},
+};
+
+use crate::Support::Find::Fn as Find;
+
+#[test]
+fn Fn() {
+	let Route = Resolution::From_Pairs::Fn(&[
+		("LandRoute", "Sidecar"),
+		("LandWorkbench", "Embedded"),
+		("LandExtensionHost", "None"),
+		("LandCompile", "Static"),
+	])
+	.expect("overrides");
+
+	assert_eq!(Route.Route, "Sidecar");
+
+	assert_eq!(Route.Workbench, Workbench::Enum::Enum::Embedded);
+
+	assert_eq!(Route.ExtensionHost, ExtensionHost::Enum::Enum::None);
+
+	assert_eq!(Route.Compile, vec!["Static".to_string()]);
+
+	assert_eq!(Resolution::Validate::Fn(&Route), Ok(()));
+
+	let By_Profile =
+		Resolution::From_Pairs::Fn(&[("LandProfile", "debug-server")]).expect("profile");
+
+	assert_eq!(By_Profile.Route, "Server");
+
+	assert_eq!(By_Profile.Workbench, Workbench::Enum::Enum::Server);
+
+	assert_eq!(Resolution::Validate::Fn(&By_Profile), Ok(()));
+
+	let By_Preset = Resolution::From_Pairs::Fn(&[("LandRoute", "IPC")]).expect("preset");
+
+	assert_eq!(By_Preset.Route, "IPC");
+
+	assert_eq!(By_Preset.Transport, Transport::Enum::Enum::TauriChannel);
+
+	assert_eq!(By_Preset.Compile, vec!["IPC".to_string()]);
+
+	assert_eq!(Resolution::Validate::Fn(&By_Preset), Ok(()));
+}
