@@ -2,67 +2,35 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare `Debug`, `Decorations`, `Diagnostics`, `Documents`,
-//!   `ExtensionMetadata`, `Keybindings`, `LifecyclePhase`, `Markers`,
+//! - `MUST` declare `Editor`, `Diagnostics`, `Runtime`, `Surface`,
+//!   `ExtensionMetadata` and `State`, which group the feature-state slices:
+//!   `Debug`, `Decorations`, `Diagnostics`, `Documents`, `ExtensionMetadata`,
+//!   `Keybindings`, `LifecyclePhase`, `Markers`, `MainThreadFeatures`,
 //!   `NavigationHistory`, `OutputChannels`, `State`, `Tasks`, `Terminals`,
 //!   `TreeViews`, `Webviews` and `WorkingCopy`.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the children own each feature
-//!   slice.
+//! - Nothing at this level: declaration file; the category routers own each
+//!   feature family.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Debug session state.
-pub mod Debug;
+/// Editor document, keybinding, decoration, history and working-copy state.
+pub mod Editor;
 
-/// Text editor decoration state.
-pub mod Decorations;
-
-/// Diagnostic markers state.
+/// Diagnostic and marker state.
 pub mod Diagnostics;
 
-/// Document state.
-pub mod Documents;
+/// Debug, lifecycle, task and main-thread feature state.
+pub mod Runtime;
+
+/// Output channel, terminal, tree-view and webview state.
+pub mod Surface;
 
 /// Process-local extension metadata overrides (`pinned`, `preRelease`, ...).
 pub mod ExtensionMetadata;
 
-/// Keybinding state.
-pub mod Keybindings;
-
-/// Lifecycle phase tracking.
-pub mod LifecyclePhase;
-
-/// General marker state.
-pub mod Markers;
-
-/// MainThread feature registries: testing, notebooks, chat, language models,
-/// editors and service providers.
-pub mod MainThreadFeatures;
-
-/// Navigation history state.
-pub mod NavigationHistory;
-
-/// Output channel state.
-pub mod OutputChannels;
-
 /// Aggregate state container for FeatureState sub-states.
 pub mod State;
-
-/// Terminal instance state.
-pub mod Terminals;
-
-/// Task execution state.
-pub mod Tasks;
-
-/// Tree view panel state.
-pub mod TreeViews;
-
-/// Webview panel state.
-pub mod Webviews;
-
-/// Working copy (unsaved/backup) state.
-pub mod WorkingCopy;

@@ -13,8 +13,8 @@
 //!   caller holds the lock); completed runs are not pruned.
 
 use std::collections::HashMap;
-
-use crate::Environment::TestProvider::{TestControllerState, TestRun};
+use crate::Environment::TestProvider::TestControllerState;
+use crate::Environment::TestProvider::TestRun;
 
 /// Aggregate state for the TestProvider.
 ///
@@ -29,13 +29,5 @@ pub struct Struct {
 	pub ActiveRuns:HashMap<String, TestRun::Struct>,
 }
 
-impl Struct {
-	/// Creates a new empty `TestProviderState`.
-	pub fn new() -> Self {
-		Self { ActiveRuns:HashMap::new(), Controllers:HashMap::new() }
-	}
-}
-
-impl Default for Struct {
-	fn default() -> Self { Self::new() }
-}
+pub mod New;
+pub mod ImplDefault;
