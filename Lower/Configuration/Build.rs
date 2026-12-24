@@ -5,8 +5,8 @@
 //! - `main() -> Result<(), Box<dyn std::error::Error>>`: emits
 //!   `CARGO_PKG_VERSION` from the manifest and the identity directives
 //!   (`LAND_BUILD_IDENTITY`, `LAND_BUILD_IDENTITY_JSON`) for this package.
-//! - `MUST` derive the identity through `Identity::Emit::Fn`, so the watch list
-//!   and the hashed list are the same list.
+//! - `MUST` derive the identity through `Identity::Emit::Standard::Fn`, so the
+//!   watch list and the hashed list are the same list.
 //! - Refuses an unreadable manifest or an identity capture failure (mechanism:
 //!   `Result` propagated with `?`).
 //!
@@ -17,7 +17,7 @@
 //!   state one.
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-	Identity::Emit::Standard()?;
+	Identity::Emit::Standard::Fn()?;
 
 	Ok(())
 }
