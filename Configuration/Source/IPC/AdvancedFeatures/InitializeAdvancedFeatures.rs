@@ -20,7 +20,7 @@ use tauri::Manager;
 
 use crate::{
 	IPC::AdvancedFeatures::Features::Struct as Features,
-	RunTime::ApplicationRunTime::ApplicationRunTime,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
 
