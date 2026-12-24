@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - Declares the `Command` namespace (one Tauri command per child file,
-//!   including nested `Start::{Discovery, Report}` and `Status`) and the wire
-//!   and state modules `ComprehensiveStatusReport`, `ConnectionStatus`,
-//!   `HealthIssue`, `HealthIssueType`, `HealthMonitor`,
+//!   including nested `Start::{Discovery, Report}` and `Status`), `Reporter`,
+//!   the `Report` category (`ComprehensiveStatusReport`, `ConnectionStatus`,
 //!   `InitializeStatusReporter`, `IPCStatusReport`, `MessageStats`,
-//!   `PerformanceMetrics`, `Reporter`, `ServiceInfo`, `ServiceMetrics`,
-//!   `ServiceRegistry`, `ServiceStatus` and `SeverityLevel`.
+//!   `PerformanceMetrics`) and the `Health` category (`HealthIssue`,
+//!   `HealthIssueType`, `HealthMonitor`, `ServiceInfo`, `ServiceMetrics`,
+//!   `ServiceRegistry`, `ServiceStatus`, `SeverityLevel`).
 //! - `MUST` keep the `mountain_*` command names because Sky invokes them by
 //!   that wire name.
 //!
@@ -46,32 +46,8 @@ pub mod Command {
 	pub mod Status;
 }
 
-pub mod ComprehensiveStatusReport;
-
-pub mod ConnectionStatus;
-
-pub mod HealthIssue;
-
-pub mod HealthIssueType;
-
-pub mod HealthMonitor;
-
-pub mod InitializeStatusReporter;
-
-pub mod IPCStatusReport;
-
-pub mod MessageStats;
-
-pub mod PerformanceMetrics;
-
 pub mod Reporter;
 
-pub mod ServiceInfo;
+pub mod Report;
 
-pub mod ServiceMetrics;
-
-pub mod ServiceRegistry;
-
-pub mod ServiceStatus;
-
-pub mod SeverityLevel;
+pub mod Health;

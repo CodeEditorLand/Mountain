@@ -8,28 +8,16 @@
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; the children own each adapter.
-//! - `FileToDiff`, `FileToOpenOrCreate`, `FilesToWait`, `Logger`,
-//!   `MountainSandboxConfiguration`, `OSInfo`, `Profiles`,
+//! - `FileToDiff`, `FileToOpenOrCreate`, `FilesToWait`, `Logger`, `OSInfo` and
+//!   `Profiles` live under the `Types` category; `MountainSandboxConfiguration`,
 //!   `WindConfigurationService`, `WindDesktopConfiguration`,
 //!   `WindEnvironmentService`, `WindFileService`, `WindServiceAdapter` and
-//!   `WindStorageService` are the complete child set.
+//!   `WindStorageService` are the remaining children.
 //!
 //! Schema index: this file declares its children and holds no definition of
 //! its own.
 
-pub mod FileToDiff;
-
-pub mod FileToOpenOrCreate;
-
-pub mod FilesToWait;
-
-pub mod Logger;
-
 pub mod MountainSandboxConfiguration;
-
-pub mod OSInfo;
-
-pub mod Profiles;
 
 pub mod WindConfigurationService;
 
@@ -42,3 +30,5 @@ pub mod WindFileService;
 pub mod WindServiceAdapter;
 
 pub mod WindStorageService;
+
+pub mod Types;
