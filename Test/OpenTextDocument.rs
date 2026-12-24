@@ -30,81 +30,8 @@
 	unused_mut
 )]
 
-use LibraryMountain::{
-	Generated::Index::Contract::Surface,
-	VSCodeAPI::workspace::openTextDocument::{
-		EVENT,
-		EVIDENCE,
-		Relay,
-		SURFACE,
-		TILE,
-		Tile,
-	},
-};
+#[path = "OpenTextDocument/Tile.rs"]
+pub mod Tile;
 
-/// The expected relay instruction for `URI`.
-fn Instruction(URI:&str) -> String {
-	serde_json::json!({ "event":EVENT, "payload":{ "uri":URI } }).to_string()
-}
-
-#[test]
-fn Relay_Emits_Show_Text_Document_For_Array_And_Object_Args() {
-	assert_eq!(
-		Relay(r#"["file:///a.ts"]"#).expect("array args"),
-		Instruction("file:///a.ts")
-	);
-
-	assert_eq!(
-		Relay(r#"{"uri":"file:///b.ts"}"#).expect("object uri"),
-		Instruction("file:///b.ts")
-	);
-
-	assert_eq!(
-		Relay(r#"{"0":"file:///c.ts"}"#).expect("object index"),
-		Instruction("file:///c.ts")
-	);
-}
-
-#[test]
-fn Relay_Acks_Null_For_Empty_Or_Missing_Uri() {
-	assert_eq!(Relay(r#"[""]"#).expect("empty uri"), "null");
-
-	assert_eq!(Relay(r#"[]"#).expect("empty array"), "null");
-
-	assert_eq!(Relay(r#"[42]"#).expect("non-string"), "null");
-
-	assert_eq!(Relay(r#"{}"#).expect("empty object"), "null");
-}
-
-#[test]
-fn Relay_Refuses_Invalid_Args() {
-	let Error = Relay("not json").expect_err("invalid args must refuse");
-
-	assert!(Error.starts_with("Invalid_Args:"), "{Error}");
-}
-
-#[test]
-fn Tile_Implements_Surface_Contract_And_Names_Its_Evidence() {
-	assert_eq!(Tile::TILE, "Mountain/VSCodeAPI/workspace/openTextDocument");
-
-	assert_eq!(Tile::SURFACE, "VSCodeAPI/workspace/openTextDocument");
-
-	assert_eq!(Tile::TILE, TILE);
-
-	assert_eq!(Tile::SURFACE, SURFACE);
-
-	assert_eq!(
-		Tile.Handle(r#"["file:///a.ts"]"#).expect("handle"),
-		Instruction("file:///a.ts")
-	);
-
-	assert!(
-		EVIDENCE.iter().any(|Row| Row.contains("Model/ModelRouter.rs:125")),
-		"{EVIDENCE:?}"
-	);
-
-	assert!(
-		EVIDENCE.iter().any(|Row| Row.contains("DispatchMatch.rs:2987")),
-		"{EVIDENCE:?}"
-	);
-}
+#[path = "OpenTextDocument/Support.rs"]
+mod Support;
