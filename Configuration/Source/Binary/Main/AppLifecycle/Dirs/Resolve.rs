@@ -1,0 +1,255 @@
+//! # LibraryMountain::Binary::Main::AppLifecycle::Dirs::Resolve: userdata directory preparation
+//!
+//! ## Contract
+//!
+//! - `Fn(App, ApplicationState) -> JoinHandle<()>`: resolves the Tauri app-data/home
+//!   dirs and the static application root, publishes the Wind userdata and
+//!   application-root paths, hands the global memento path to Memento, and
+//!   returns the blocking task that creates the userdata directories, writes
+//!   default files and seeds Common::Profile::Layout::TrustSettingKey. 
+//!
+//! ## Limits
+//!
+//! - Directory creation, default-file writes and trust-key injection run on the
+//!   blocking pool; callers must await the returned handle.
+
+use std::sync::Arc;
+
+use tauri::Manager;
+
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};
+
+/// Resolves userdata paths and spawns the blocking directory/trust setup task.
+pub fn Fn(
+	app:&tauri::App,
+
+	app_state:&Arc<ApplicationState>,
+) -> tauri::async_runtime::JoinHandle<()> {
+	// -------------------------------------------------------------------------
+	// [Backend] [Dirs] Ensure userdata directories exist
+	//
+	// The cheap, order-sensitive pieces stay synchronous (path-root statics
+	// the IPC handlers read, memento hydration the first `storage:getItems`
+	// depends on). The 14 `create_dir_all` calls, default-file writes, and
+	// the settings.json trust-key injection move to the blocking pool;
+	// PostSetup awaits `DirsReady` before its first configuration merge so
+	// the trust key is always present when settings.json is read.
+	// -------------------------------------------------------------------------
+	let PathResolver = app.path();
+
+	let AppDataDir = M!(PathResolver.app_data_dir() |> Default);
+
+	// Same path InitializationData publishes as `logsPath`
+	// (`<app_data_dir>/logs/<session stamp>`): the workbench writes and
+	// stats under it, so the created `window1` dir must live there, not in
+	// Tauri's `app_log_dir()`. Only the window route creates `window1`.
+	#[cfg(feature = "RouteWindow")]
+	let LogDir = AppDataDir
+		.join("logs")
+		.join(crate::IPC::DevLog::SessionTimestamp::Fn());
+
+	let HomeDir = M!(PathResolver.home_dir() |> Default);
+
+	// Set the canonical userdata base so WindServiceHandlers resolves
+	// /User/... paths to the real Tauri app_data_dir (not hardcoded
+	// "FIDDEE").
+	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Set::Fn(
+		M!(AppDataDir |> Lossy),
+	);
+
+	// Set the real filesystem root for /Static/Application/ path mapping.
+	// In dev mode, Tauri serves from ../Sky/Target relative to Mountain.
+	// Tauri's resource_dir gives us the frontendDist path.
+	// Resolve Sky/Target via Tauri first; fall back to executable-
+	// relative bundle and monorepo layouts so raw-binary launches
+	// (e.g. running `Target/release/<bin>` directly from a terminal)
+	// still resolve `STATIC_APPLICATION_ROOT` correctly. Without this
+	// fallback, release binaries launched outside `.app` had an
+	// empty static root, causing extension-contributed icons served
+	// via `vscode-file://` to 404 (GitLens / Roo / Claude side bar
+	// icons missing).
+	let SkyTargetDir = super::DevSkyTargetDir::Fn().unwrap_or_else(|| {
+		PathResolver
+			.resource_dir()
+			.ok()
+			.filter(|P| !P.as_os_str().is_empty() && P.exists())
+			.unwrap_or_else(|| {
+				let ExeParent = M!(std::env::current_exe()
+					.ok()
+					.and_then(|Exe| Exe.parent().map(|P| P.to_path_buf()))
+					|> Default);
+
+				// `.app/Contents/MacOS/<bin>` → `Contents/Resources/`
+				let BundleResources = ExeParent.join("../Resources");
+
+				if BundleResources.exists() {
+					return BundleResources;
+				}
+
+				// Monorepo layout:
+				// `Element/Mountain/Target/<profile>/<bin>` → `Element/Sky/
+				// Target/`. Used by both debug runs and raw-
+				// release launches from inside the repo.
+				let RepoSky = ExeParent.join("../../../Sky/Target");
+
+				if RepoSky.exists() {
+					return RepoSky;
+				}
+
+				// Last resort: alongside the binary. A broken bundle layout
+				// then surfaces as visible "asset not found" 404s instead
+				// of silent empty-string joins.
+				ExeParent
+			})
+	});
+
+	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Set::Fn(
+		M!(SkyTargetDir |> Lossy),
+	);
+
+	dev_log!(
+		"lifecycle",
+		"[Lifecycle] [Dirs] Static application root: {}",
+		SkyTargetDir.display()
+	);
+
+	// Set GlobalMementoPath now that we know the real Tauri app data dir
+	let GlobalMementoFile =
+		AppDataDir.join(Common::Profile::Layout::GlobalStateFile);
+
+	super::super::super::Support::Memento::Fn(app_state, &GlobalMementoFile);
+
+	tauri::async_runtime::spawn_blocking(move || {
+		// Every directory VS Code may stat or readdir during startup.
+		// The app-data layout is owned by `Common::Profile::Layout`;
+		// route-specific directories are feature-gated so a Server-only
+		// or headless build never creates window/app-shell paths.
+		let mut Dirs:Vec<std::path::PathBuf> = Common::Profile::Layout::Dirs
+			.iter()
+			.map(|Each| AppDataDir.join(Each))
+			.collect();
+
+		// Log directories - VS Code stats {logsPath}/window1/output_{ts}
+		#[cfg(feature = "RouteWindow")]
+		Dirs.push(LogDir.join("window1"));
+
+		// System extensions directory - VS Code scans
+		// appRoot/../extensions which resolves to
+		// /Static/Application/extensions (mapped to Sky Target).
+		#[cfg(any(
+			feature = "RouteWindow",
+			feature = "RouteServer",
+			feature = "RouteEmbedded"
+		))]
+		Dirs.push(SkyTargetDir.join("Static/Application/extensions"));
+
+		// Agent directories VS Code probes for (create to avoid stat
+		// errors). The paths come from Rest's `promptLocations` fact,
+		// reflected into `Generated/Rest/AgentDirectories.rs` by the build;
+		// the policy and toggles live in `Common::Agent::Directory`.
+		#[cfg(any(
+			feature = "RouteWindow",
+			feature = "RouteServer",
+			feature = "RouteEmbedded"
+		))]
+		{
+			for Entry in crate::AgentDirectories::Creatable() {
+				Dirs.push(HomeDir.join(Entry.Path));
+			}
+		}
+
+		for Directory in &Dirs {
+			match std::fs::create_dir_all(Directory) {
+				Err(Error) => {
+					dev_log!(
+						"lifecycle",
+						"warn: [Lifecycle] [Dirs] Failed to create {}: {}",
+						Directory.display(),
+						Error
+					);
+				},
+
+				Ok(_) => {},
+			}
+		}
+
+		// Default empty files VS Code reads on startup
+		for (Path, DefaultContent) in Common::Profile::Layout::Files {
+			let FilePath = AppDataDir.join(Path);
+
+			if !FilePath.exists() {
+				let _ = std::fs::write(&FilePath, DefaultContent);
+			}
+		}
+
+		// Ensure `security.workspace.trust.enabled: false` lives
+		// in User/settings.json. Without it, opening the Land repo as a
+		// workspace triggers VS Code's workspace-trust gate: built-in
+		// extensions whose `location` is inside the picked folder are
+		// marked `DisabledByTrustRequirement` (see
+		// `extensionEnablementService.ts:549`). Since our built-ins ship
+		// under `Element/Sky/Target/Static/Application/extensions/` -
+		// which IS inside the repo - any user picking the repo as a
+		// workspace hits this filter for every extension. Disabling the
+		// trust system wholesale is the correct Land-level policy; we're
+		// a personal editor, not a multi-user sandbox. Users can opt
+		// back in by flipping this key in their User/settings.json.
+		{
+			let SettingsPath =
+				AppDataDir.join(Common::Profile::Layout::SettingsFile);
+
+			let Current = std::fs::read_to_string(&SettingsPath)
+				.unwrap_or_else(|_| "{}".to_string());
+
+			let TrustKey = Common::Profile::Layout::TrustSettingKey;
+
+			if !Current.contains(&format!("\"{TrustKey}\"")) {
+				match serde_json::from_str::<serde_json::Value>(&Current) {
+					Ok(mut Parsed) => {
+						if !Parsed.is_object() {
+							Parsed = serde_json::json!({});
+						}
+
+						match Parsed.as_object_mut() {
+							Some(Obj) => {
+								Obj.insert(
+									TrustKey.to_string(),
+									serde_json::Value::Bool(false),
+								);
+							},
+
+							None => {},
+						}
+
+						match serde_json::to_string_pretty(&Parsed) {
+							Ok(Serialized) => {
+								let _ =
+									std::fs::write(&SettingsPath, Serialized);
+
+								dev_log!(
+									"lifecycle",
+									"[Lifecycle] [Dirs] Injected default '{}' = false into {}",
+									TrustKey,
+									SettingsPath.display()
+								);
+							},
+
+							Err(_) => {},
+						}
+					},
+
+					Err(_) => {},
+				}
+			}
+		}
+
+		dev_log!(
+			"lifecycle",
+			"[Lifecycle] [Dirs] Userdata directories ensured at {}",
+			AppDataDir.display()
+		);
+	})
+}
