@@ -1,0 +1,20 @@
+//! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Test::InvalidIndex: test_invalid_index
+
+use serde::Deserialize;
+use serde::Serialize;
+use url::Url;
+use Common::Utility::URLSerializationHelper;
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+
+/// A folder index of 100 is refused.
+#[test]
+fn test_invalid_index() {
+	assert!(
+		WorkSpaceFolderStateDTO::New(
+			Url::parse("file:///workspace/project").unwrap(),
+			"project".to_string(),
+			100
+		)
+		.is_err()
+	);
+}
