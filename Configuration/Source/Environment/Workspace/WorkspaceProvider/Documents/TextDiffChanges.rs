@@ -1,0 +1,151 @@
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Documents::TextDiffChanges: leaf
+
+use std::{
+	collections::{HashMap, HashSet},
+	path::PathBuf,
+	sync::{
+		Arc,
+		Mutex,
+		OnceLock,
+		atomic::{AtomicU64, Ordering as AtomicOrdering},
+	},
+	time::{Duration, Instant},
+};
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
+	DTO::Struct,
+	Error::Common as Error_Common,
+	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
+	Storage::Provider::Trait as _,
+	Workspace,
+	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
+};
+use async_trait::async_trait;
+use globset::GlobBuilder;
+use ignore::WalkBuilder;
+use serde_json::{Value, json};
+use tokio::sync::Notify;
+use url::Url;
+use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
+	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::LinePosToOffset,
+	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractGlobPattern,
+	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
+	dev_log,
+};
+
+use super::LineRange::Fn as LineRange;
+/// Computes line-level text-diff changes between two documents.
+///
+/// The common prefix and suffix are trimmed first, then an LCS walk emits
+/// contiguous changed blocks. Very large remainders fall back to one coarse
+/// block and report `MayBeIncomplete`.
+pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(
+	Original:&[String],
+
+	Modified:&[String],
+
+	IgnoreWhitespace:bool,
+) -> (Vec<Common::Workspace::DTO::TextDiff::TextDiffChange::Struct>, bool) {
+	let Normalize = |Line:&String| {
+		if IgnoreWhitespace { Line.trim().to_string() } else { Line.clone() }
+	};
+
+	let A:Vec<String> = Original.iter().map(Normalize).collect();
+
+	let B:Vec<String> = Modified.iter().map(Normalize).collect();
+
+	let (N, M) = (A.len(), B.len());
+
+	let mut Prefix = 0usize;
+
+	while Prefix < N && Prefix < M && A[Prefix] == B[Prefix] {
+		Prefix += 1;
+	}
+
+	let mut Suffix = 0usize;
+
+	while Suffix < N.saturating_sub(Prefix)
+		&& Suffix < M.saturating_sub(Prefix)
+		&& A[N - 1 - Suffix] == B[M - 1 - Suffix]
+	{
+		Suffix += 1;
+	}
+
+	let (ALen, BLen) = (N - Prefix - Suffix, M - Prefix - Suffix);
+
+	let mut Changes = Vec::new();
+
+	if ALen == 0 && BLen == 0 {
+		return (Changes, false);
+	}
+
+	if ALen > 2000 || BLen > 2000 {
+		Changes.push(Common::Workspace::DTO::TextDiff::TextDiffChange::Struct {
+			InnerChanges:None,
+
+			ModifiedRange:LineRange(Prefix, M - Suffix),
+
+			OriginalRange:LineRange(Prefix, N - Suffix),
+		});
+
+		return (Changes, true);
+	}
+
+	let A = &A[Prefix..N - Suffix];
+
+	let B = &B[Prefix..M - Suffix];
+
+	let mut Table = vec![vec![0u32; BLen + 1]; ALen + 1];
+
+	for I in (0..ALen).rev() {
+		for J in (0..BLen).rev() {
+			Table[I][J] = if A[I] == B[J] {
+				Table[I + 1][J + 1] + 1
+			} else {
+				Table[I + 1][J].max(Table[I][J + 1])
+			};
+		}
+	}
+
+	let (mut I, mut J) = (0usize, 0usize);
+
+	while I < ALen || J < BLen {
+		if I < ALen && J < BLen && A[I] == B[J] {
+			I += 1;
+
+			J += 1;
+
+			continue;
+		}
+
+		let (StartI, StartJ) = (I, J);
+
+		while I < ALen || J < BLen {
+			if I < ALen && J < BLen && A[I] == B[J] {
+				break;
+			}
+
+			if I < ALen && (J >= BLen || Table[I + 1][J] >= Table[I][J + 1]) {
+				I += 1;
+			} else if J < BLen {
+				J += 1;
+			} else {
+				break;
+			}
+		}
+
+		Changes.push(Common::Workspace::DTO::TextDiff::TextDiffChange::Struct {
+			InnerChanges:None,
+
+			ModifiedRange:LineRange(Prefix + StartJ, Prefix + J),
+
+			OriginalRange:LineRange(Prefix + StartI, Prefix + I),
+		});
+	}
+
+	(Changes, false)
+}
