@@ -1,0 +1,16 @@
+
+use std::time::SystemTime;
+
+
+use crate::{
+	IPC::{
+		StatusReporter::Reporter::{Read, Struct},
+		TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats,
+	},
+	dev_log,
+};
+
+
+/// Aggregate gzip ratio over every compressed IPC batch; `1.0` when nothing
+/// has been compressed yet.
+pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn() -> f64 { crate::IPC::TauriIPCServer::Compression::CompressionRatio::Fn() }
