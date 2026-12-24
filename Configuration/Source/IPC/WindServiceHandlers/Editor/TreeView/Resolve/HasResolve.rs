@@ -1,0 +1,73 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Resolve::HasResolve: tree resolve probe
+//!
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
+/// Answers whether a tree view's provider implements `resolveTreeItem` by
+/// sending `ExtHostTreeViews$hasResolve` and mirroring the result.
+///
+/// # Errors
+///
+/// Returns `Err` when the `viewId` argument is empty.
+pub async fn Fn(
+	_ApplicationHandle:AppHandle,
+
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
+
+	let ViewID = Payload
+		.get("viewId")
+		.or_else(|| Payload.get("treeViewId"))
+		.and_then(Value::as_str)
+		.unwrap_or("")
+		.to_string();
+
+	if ViewID.is_empty() {
+		return Err("tree:hasResolve requires viewId".to_string());
+	}
+
+	let _ =
+		crate::Vine::Client::Connection::WaitForClientConnection::Fn("cocoon-main", 5000)
+			.await;
+
+	let Answer = crate::Vine::Client::Dispatch::SendRequest::Fn(
+		"cocoon-main",
+		"ExtHostTreeViews$hasResolve".to_string(),
+		json!([ViewID]),
+		5000,
+	)
+	.await
+	.ok()
+	.and_then(|Reply| {
+		match Reply {
+			Value::Bool(Flag) => Some(Flag),
+
+			Value::Object(Object) => {
+				Object.get("hasResolve").and_then(Value::as_bool)
+			},
+
+			_ => None,
+		}
+	})
+	.unwrap_or(false);
+
+	let _ = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.TreeViews
+		.ActiveTreeViews
+		.update(&ViewID, |_, View| {
+			View.HasResolve = Answer;
+		});
+
+	Ok(json!(Answer))
+}
