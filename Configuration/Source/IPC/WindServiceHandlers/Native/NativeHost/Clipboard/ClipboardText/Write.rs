@@ -1,0 +1,23 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardText::Write::Fn: Write
+//!
+
+use serde_json::{Value, json};
+
+/// Writes argument 0 as clipboard text and acks `Reason`.
+pub async fn Fn(
+	Arguments:Vec<Value>,
+
+	Reason:&'static str,
+) -> Result<Value, String> {
+	let Text = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
+
+	match arboard::Clipboard::new() {
+		Ok(mut Cb) => {
+			let _ = Cb.set_text(Text);
+		},
+
+		Err(_) => {},
+	}
+
+	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(Reason))
+}
