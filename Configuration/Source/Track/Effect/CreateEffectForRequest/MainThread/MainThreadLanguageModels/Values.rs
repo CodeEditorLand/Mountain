@@ -1,0 +1,31 @@
+//! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Values: chat and embedding payload helpers
+//!
+//! ## Contract
+//!
+//! - `EstimateTokens::Fn(&Value) -> u64`: estimates a token count from the
+//!   serialized size of a value.
+//! - `ArrayOf::Fn(&Value) -> Vec<Value>`: extracts an array from a bare array
+//!   or a `{ value: [...] }` envelope.
+//! - `VerifyChatBinaryParts::Fn(&Value, &str) -> Result<(), String>`: verifies
+//!   the base64 binary envelope of chat messages and response parts.
+//! - `UrlOfValue::Fn(&Value) -> Option<Url>`: parses a URI string or component
+//!   record into a `Url`.
+//!
+//! ## Limits
+//!
+//! - The helpers are pure and hold no state.
+//!
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
+
+/// Token estimate.
+pub mod EstimateTokens;
+
+/// Array payload reader.
+pub mod ArrayOf;
+
+/// Chat binary envelope guard.
+pub mod VerifyChatBinaryParts;
+
+/// URI parser.
+pub mod UrlOfValue;
