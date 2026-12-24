@@ -1,0 +1,48 @@
+//! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::DisposeStatusBarEntryImpl: fn
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
+	StatusBar::DTO::Struct,
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::dev_log;
+
+/// Removes a status bar entry and emits `StatusBarDisposeEntry`.
+///
+/// # Errors
+///
+/// Returns `UserInterfaceInteraction` when the event cannot be emitted.
+pub(in crate::Environment::Interface::StatusBarProvider) async fn Fn(
+	env:&MountainEnvironment,
+
+	entry_identifier:String,
+) -> Result<(), Error_Common::Enum> {
+	dev_log!(
+		"lifecycle",
+		"[StatusBarProvider] Disposing entry: {}",
+		entry_identifier
+	);
+
+	env.ApplicationState
+		.Feature
+		.Markers
+		.ActiveStatusBarItems
+		.remove(&entry_identifier);
+
+	env.ApplicationHandle
+		.emit(
+			SkyEvent::Enum::StatusBarDisposeEntry.AsStr(),
+			json!({ "id": entry_identifier }),
+		)
+		.map_err(|error| {
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:error.to_string(),
+			}
+		})
+}
