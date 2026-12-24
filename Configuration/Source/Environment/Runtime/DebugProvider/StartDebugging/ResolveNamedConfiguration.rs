@@ -1,0 +1,102 @@
+//! # LibraryMountain::Environment::Runtime::DebugProvider::StartDebugging::ResolveNamedConfiguration: fn
+
+use std::sync::Arc;
+use Common::{
+	Environment::Requires::Trait as _,
+	Error::Common as Error_Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
+};
+use serde_json::{Value, json};
+use tauri::Emitter;
+use url::Url;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+use super::StripJsonc;
+
+/// Resolves a configuration given by name against cached provider
+/// configurations and `<folder>/.vscode/launch.json`.
+pub(super) fn Fn(
+	Environment:&MountainEnvironment,
+
+	FolderURI:Option<&Url>,
+
+	Configuration:Value,
+) -> Value {
+	if Configuration.get("type").and_then(Value::as_str).is_some() {
+		return Configuration;
+	}
+
+	let Some(Name) = Configuration.get("name").and_then(Value::as_str) else {
+		return Configuration;
+	};
+
+	if Name.is_empty() {
+		return Configuration;
+	}
+
+	let Debug = &Environment.ApplicationState.Feature.Debug;
+
+	let mut Candidates:Vec<Value> = Vec::new();
+
+	for (_, Cached) in
+		Debug.ProvidedConfigurations.range_cloned::<String, _>(..)
+	{
+		match Cached {
+			Value::Array(Items) => Candidates.extend(Items),
+
+			Value::Object(_) => Candidates.push(Cached),
+
+			_ => {},
+		}
+	}
+
+	for (_, Cached) in
+		Debug.ResolvedConfigurations.range_cloned::<String, _>(..)
+	{
+		if let Value::Object(_) = Cached {
+			Candidates.push(Cached);
+		}
+	}
+
+	if let Some(Found) = Candidates.into_iter().find(|Candidate| {
+		Candidate.get("name").and_then(Value::as_str) == Some(Name)
+			&& Candidate.get("type").and_then(Value::as_str).is_some()
+	}) {
+		return Found;
+	}
+
+	if let Some(Folder) = FolderURI {
+		if Folder.scheme() == "file" {
+			if let Ok(Base) = Folder.to_file_path() {
+				let LaunchPath = Base.join(".vscode").join("launch.json");
+
+				if let Ok(Text) = std::fs::read_to_string(&LaunchPath) {
+					if let Ok(Parsed) =
+						serde_json::from_str::<Value>(&StripJsonc::Fn(&Text))
+					{
+						if let Some(Items) = Parsed
+							.get("configurations")
+							.and_then(Value::as_array)
+						{
+							if let Some(Found) =
+								Items.iter().find(|Candidate| {
+									Candidate
+										.get("name")
+										.and_then(Value::as_str)
+										== Some(Name)
+										&& Candidate
+											.get("type")
+											.and_then(Value::as_str)
+											.is_some()
+								}) {
+								return Found.clone();
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	Configuration
+}
