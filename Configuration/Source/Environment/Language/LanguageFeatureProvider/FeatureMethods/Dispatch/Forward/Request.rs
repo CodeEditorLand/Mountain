@@ -1,0 +1,50 @@
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Forward::Request: fn
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::{Value, json};
+use url::Url;
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+
+/// Resolves the matching provider and invokes it with `[handle,
+/// Parameters...]`.
+pub(crate) async fn Fn(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	Provider:ProviderType::Enum,
+
+	Document_URI:&Url,
+
+	Parameters:Vec<Value>,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	let provider = super::super::super::super::super::ProviderLookup::Lookup::GetMatchingProvider::Fn(
+		Environment,
+		Document_URI,
+		Provider,
+	)
+	.await?;
+
+	match provider {
+		Some(registration) => {
+			let mut Args:Vec<Value> = Vec::with_capacity(1 + Parameters.len());
+
+			Args.push(json!(registration.Handle));
+
+			Args.extend(Parameters);
+
+			let response =
+				super::super::InvokeProvider::Dispatch::Fn::Fn(Environment, &registration, Args)
+					.await?;
+
+			Ok(match response.is_null() {
+				true => None,
+
+				false => Some(response),
+			})
+		},
+
+		None => Ok(None),
+	}
+}
