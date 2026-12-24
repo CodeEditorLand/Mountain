@@ -39,6 +39,6 @@ pub fn Fn(Path:&str) -> bool {
 		Path
 	};
 
-	Common::Probe::Benign::Fn(Path)
+	Common::Probe::Benign::Fn::Fn(Path)
 		|| crate::AgentDirectories::Benign().any(|Needle| Path.contains(Needle))
 }

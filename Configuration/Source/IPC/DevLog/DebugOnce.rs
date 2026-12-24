@@ -25,19 +25,14 @@ use std::{
 	sync::{Mutex, OnceLock},
 };
 
-use crate::IPC::DevLog::{IsEnabled, WriteToFile};
 
-/// Process-wide set of keys already emitted.
-static DebugOnceCache:OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+use crate::IPC::DevLog::{IsEnabled, Sink::WriteToFile};
 
-/// Lazily initialise and borrow the emitted-key set.
-fn DebugOnceKeys() -> &'static Mutex<HashSet<String>> {
-	DebugOnceCache.get_or_init(|| Mutex::new(HashSet::new()))
-}
+
 
 /// Emit `Line` once for `Key`, tagging the line with `Tag`.
 pub fn Fn(Tag:&str, Key:&str, Line:&str) {
-	match DebugOnceKeys().lock() {
+	match DebugOnceKeys::Fn().lock() {
 		Ok(mut Keys) => {
 			if !Keys.insert(Key.to_string()) {
 				return;
@@ -57,3 +52,7 @@ pub fn Fn(Tag:&str, Key:&str, Line:&str) {
 		WriteToFile::Fn(&format!("[DEV:{}/once] {}", Tag.to_uppercase(), Line));
 	}
 }
+
+pub mod DebugOnceCache;
+
+pub mod DebugOnceKeys;

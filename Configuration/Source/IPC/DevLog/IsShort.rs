@@ -13,12 +13,14 @@
 
 use std::sync::OnceLock;
 
+
 use crate::IPC::DevLog::IsEnabled;
 
-/// Cached result of the `short` trace check.
-static Const:OnceLock<bool> = OnceLock::new();
+
 
 /// Whether `Trace` includes the `short` mode.
 pub fn Fn() -> bool {
-	*Const.get_or_init(|| IsEnabled::EnabledTags().iter().any(|T| T == "short"))
+	*Const::Static.get_or_init(|| IsEnabled::EnabledTags::Fn().iter().any(|T| T == "short"))
 }
+
+pub mod Const;

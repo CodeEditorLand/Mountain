@@ -21,30 +21,15 @@
 
 use std::sync::OnceLock;
 
+
 use Common::Probe::Diagnostics;
 
-/// Parsed lowercase `Trace` tag list, initialised on first use.
-static TagCache:OnceLock<Vec<String>> = OnceLock::new();
 
-/// The short-mode mute list lives in `Console::DevLog` so every embedder
-/// hides the same firehose tags.
-const ShortModeMutedTags:&[&str] = Console::DevLog::ShortModeMutedTags;
 
-/// Borrow the cached, lowercased `Trace` tag list.
-pub(super) fn EnabledTags() -> &'static Vec<String> {
-	TagCache.get_or_init(|| {
-		match std::env::var(Diagnostics::Variable_Trace) {
-			Ok(Val) => {
-				Val.split(',').map(|S| S.trim().to_lowercase()).collect()
-			},
-			Err(_) => vec![],
-		}
-	})
-}
 
 /// Whether `Tag` is selected by the cached `Trace` rules.
 pub fn Fn(Tag:&str) -> bool {
-	let Tags = EnabledTags();
+	let Tags = EnabledTags::Fn();
 
 	if Tags.is_empty() {
 		return false;
@@ -61,10 +46,16 @@ pub fn Fn(Tag:&str) -> bool {
 	}
 
 	if Tags.iter().any(|T| T == "short") {
-		return !ShortModeMutedTags
+		return !ShortModeMutedTags::Const
 			.iter()
 			.any(|Muted| *Muted == Lower.as_str());
 	}
 
 	false
 }
+
+pub mod TagCache;
+
+pub mod ShortModeMutedTags;
+
+pub mod EnabledTags;
