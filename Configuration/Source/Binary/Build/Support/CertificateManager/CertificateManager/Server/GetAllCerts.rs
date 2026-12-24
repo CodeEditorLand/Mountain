@@ -1,0 +1,46 @@
+//! # LibraryMountain::Binary::Build::Support::CertificateManager::CertificateManager::Server::GetAllCerts: all cert metadata
+//!
+//! ## Contract
+//!
+//! - `GetAllCerts() -> HashMap<String, CertificateInfo>`: maps every cached
+//!   hostname to its certificate metadata.
+//!
+//! ## Limits
+//!
+//! - In-memory cache only; clones the metadata.
+
+use std::collections::HashMap;
+
+use super::super::Struct;
+use crate::Binary::Build::Support::CertificateManager::CertificateInfo::Struct as CertificateInfo;
+
+impl Struct {
+	/// Get all cached server certificates
+	///
+	/// # Returns
+	///
+	/// A HashMap mapping hostnames to certificate info
+	///
+	/// # Examples
+	///
+	/// ```rust,no_run
+	/// # use LibraryMountain::Binary::Build::Support::CertificateManager::CertificateManager::Struct as CertificateManager;
+	/// # async fn example() -> anyhow::Result<()> {
+	/// let mut cert_manager = CertificateManager::new("myapp").await?;
+	/// cert_manager.InitializeCA().await?;
+	/// cert_manager.GetServerCert("code.editor.land").await?;
+	/// cert_manager.GetServerCert("api.editor.land").await?;
+	/// let all_certs = cert_manager.GetAllCerts();
+	/// for (hostname, info) in all_certs {
+	/// 	println!("{}: valid until {}", hostname, info.valid_until);
+	/// }
+	/// # Ok(())
+	/// # }
+	/// ```
+	pub fn GetAllCerts(&self) -> HashMap<String, CertificateInfo> {
+		self.server_certs
+			.range_cloned::<String, _>(..)
+			.map(|(K, V)| (K, V.info))
+			.collect()
+	}
+}
