@@ -1,0 +1,9 @@
+//! # LibraryMountain::Test::RPC_Route_Gate::Gate: category router
+
+pub mod Current_Generated_Artifacts_Track_The_Route_Partition;
+pub mod Route_Gate_Fails_On_Missing_Gap_Shape;
+pub mod Route_Gate_Fails_On_Silent_Null;
+pub mod Route_Gate_Fails_On_Unclassified_Passthrough;
+pub mod Route_Gate_Fails_On_Unresolved_Dispatch;
+pub mod Route_Gate_Passes_When_All_Passthrough_Rows_Are_Classified;
+pub mod Route_Gate_Passes_When_Tables_Resolve_Gaps_Are_Explicit_And_Passthrough_Is_Classified;
