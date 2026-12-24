@@ -1,0 +1,25 @@
+//! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::Mcp::McpDefinitionSnapshot: stored MCP definition snapshot
+
+use serde_json::Value;
+
+/// Collects the stored MCP server definitions (objects carrying a `launch`)
+/// in registry order for `$onDidChangeMcpServerDefinitions`.
+pub(crate) fn Fn(
+	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct,
+) -> Vec<Value> {
+	let mut Definitions = Vec::new();
+
+	for Key in State.McpServers.Keys() {
+		let Some(Server) = State.McpServers.Get(&Key) else {
+			continue;
+		};
+
+		if Server.get("launch").is_some()
+			&& (Server.get("label").is_some() || Server.get("id").is_some())
+		{
+			Definitions.push(Server);
+		}
+	}
+
+	Definitions
+}
