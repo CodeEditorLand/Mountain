@@ -1,0 +1,1400 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Routing::Route::Fn: Route
+//!
+
+use std::sync::Arc;
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::{
+		DTO::{Position, ProviderType},
+		Registry::Trait as _,
+	},
+};
+
+use serde::Serialize;
+
+use serde_json::{Value, json};
+
+use url::Url;
+
+use crate::{
+	Environment::Language::LanguageFeatureProvider::{
+		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
+		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+
+/// Routes one language-feature IPC call.
+///
+/// # Errors
+///
+/// Returns an error only for an unknown channel; provider errors and missing
+/// URIs answer `Value::Null`.
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Command:&str,
+
+	Arguments:&[Value],
+) -> Result<Value, String> {
+	let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
+
+	let RequestId = super::super::Payload::RequestIdOf::Fn(&Payload);
+
+	crate::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::ReconcileLifecycle::Fn(
+		&RunTime.Environment,
+	);
+
+	RunTime
+		.Environment
+		.WithRequestIdentifier(RequestId, async {
+			let Outcome = match Command {
+				"language:provideHover" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					// Forward the ext-host `HoverContext` (includeDeclaration,
+					// verbosity) when the caller supplied an object; default
+					// to an empty context otherwise.
+					let Context = match Payload.get("context") {
+						Some(Value::Object(_)) => {
+							Payload.get("context").cloned().unwrap_or_else(|| json!({}))
+						},
+
+						_ => json!({}),
+					};
+
+					super::super::Payload::JsonOf::Fn(
+						ProvideRawValue(
+							&RunTime.Environment,
+
+							ProviderType::Enum::Hover,
+
+							&URI,
+
+							vec![
+								super::super::Payload::TaggedUri::Fn(&URI),
+
+								super::super::Position::WirePosition::Fn(&Position_),
+
+								Context,
+							],
+						)
+						.await,
+					)
+				},
+
+				"language:provideCompletions" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					// Monaco's completion context uses the extension-host wire
+					// discriminants (0 Invoke, 1 TriggerCharacter, 2 Incomplete), so
+					// it is forwarded raw instead of through the 1/2-only
+					// `CompletionContext` DTO.
+					let Context = Payload
+						.get("context")
+						.cloned()
+						.unwrap_or_else(|| json!({ "triggerKind": 0 }));
+
+					let Token = Payload.get("token").cloned().unwrap_or(Value::Null);
+
+					super::super::Payload::JsonOf::Fn(
+						Resolve::CompletionItemsRaw::Fn(
+							&RunTime.Environment,
+
+							URI,
+
+							Position_,
+
+							Context,
+
+							Token,
+						)
+						.await,
+					)
+				},
+
+				"language:provideDefinition"
+				| "language:provideTypeDefinition"
+				| "language:provideDeclaration"
+				| "language:provideImplementation" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					let Provider = match Command {
+						"language:provideTypeDefinition" => {
+							ProviderType::Enum::TypeDefinition
+						},
+
+						"language:provideDeclaration" => {
+							ProviderType::Enum::Declaration
+						},
+
+						"language:provideImplementation" => {
+							ProviderType::Enum::Implementation
+						},
+
+						_ => ProviderType::Enum::Definition,
+					};
+
+					super::super::Payload::JsonOf::Fn(
+						ProvideRawValue(
+							&RunTime.Environment,
+
+							Provider,
+
+							&URI,
+
+							vec![super::super::Payload::TaggedUri::Fn(&URI), super::super::Position::WirePosition::Fn(&Position_)],
+						)
+						.await,
+					)
+				},
+
+				"language:provideReferences" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					let Context = Payload
+						.get("context")
+						.cloned()
+						.unwrap_or_else(|| json!({ "includeDeclaration": true }));
+
+					super::super::Payload::JsonOf::Fn(
+						ProvideRawValue(
+							&RunTime.Environment,
+
+							ProviderType::Enum::References,
+
+							&URI,
+
+							vec![
+								super::super::Payload::TaggedUri::Fn(&URI),
+
+								super::super::Position::WirePosition::Fn(&Position_),
+
+								Context,
+							],
+						)
+						.await,
+					)
+				},
+
+				"language:provideDocumentSymbols" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideDocumentSymbols(URI).await)
+				},
+
+				"language:provideCodeActions" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Range =
+						Payload.get("range").cloned().unwrap_or(Value::Null);
+
+					let Context = Payload.get("context").cloned().unwrap_or(json!({}));
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideCodeActions(URI, Range, Context)
+							.await,
+					)
+				},
+
+				"language:provideCodeLenses" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideCodeLenses(URI).await)
+				},
+
+				"language:provideDocumentFormattingEdits" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Options =
+						Payload.get("options").cloned().unwrap_or(json!({}));
+
+					super::super::Payload::JsonOf::Fn(
+						ProvideRawValue(
+							&RunTime.Environment,
+
+							ProviderType::Enum::DocumentFormatting,
+
+							&URI,
+
+							vec![super::super::Payload::TaggedUri::Fn(&URI), Options],
+						)
+						.await,
+					)
+				},
+
+				"language:provideDocumentRangeFormattingEdits" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Range =
+						Payload.get("range").cloned().unwrap_or(Value::Null);
+
+					let Options =
+						Payload.get("options").cloned().unwrap_or(json!({}));
+
+					super::super::Payload::JsonOf::Fn(
+						ProvideRawValue(
+							&RunTime.Environment,
+
+							ProviderType::Enum::DocumentRangeFormatting,
+
+							&URI,
+
+							vec![super::super::Payload::TaggedUri::Fn(&URI), Range, Options],
+						)
+						.await,
+					)
+				},
+
+				"language:provideOnTypeFormattingEdits" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					let Character = Payload
+						.get("character")
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string();
+
+					let Options =
+						Payload.get("options").cloned().unwrap_or(json!({}));
+
+					super::super::Payload::JsonOf::Fn(
+						ProvideRawValue(
+							&RunTime.Environment,
+
+							ProviderType::Enum::OnTypeFormatting,
+
+							&URI,
+
+							vec![
+								super::super::Payload::TaggedUri::Fn(&URI),
+
+								super::super::Position::WirePosition::Fn(&Position_),
+
+								json!(Character),
+
+								Options,
+							],
+						)
+						.await,
+					)
+				},
+
+				"language:provideRenameEdits" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					let NewName = Payload
+						.get("newName")
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string();
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideRenameEdits(URI, Position_, NewName)
+							.await,
+					)
+				},
+
+				"language:prepareRename" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					super::super::Payload::JsonOf::Fn(RunTime.Environment.PrepareRename(URI, Position_).await)
+				},
+
+				"language:provideInlayHints" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Range =
+						Payload.get("range").cloned().unwrap_or(Value::Null);
+
+					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideInlayHints(URI, Range).await)
+				},
+
+				"language:provideFoldingRanges" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideFoldingRanges(URI).await)
+				},
+
+				"language:provideSemanticTokens" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let PreviousResultId = super::super::Payload::PreviousResultIdOf::Fn(&Payload);
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideSemanticTokensFullWithPrevious(
+								URI,
+
+								PreviousResultId,
+							)
+							.await,
+					)
+				},
+
+				"language:provideDocumentRangeSemanticTokens" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Range =
+						Payload.get("range").cloned().unwrap_or(Value::Null);
+
+					let PreviousResultId = super::super::Payload::PreviousResultIdOf::Fn(&Payload);
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideDocumentRangeSemanticTokensWithPrevious(
+								URI,
+
+								Range,
+
+								PreviousResultId,
+							)
+							.await,
+					)
+				},
+
+				"language:provideSignatureHelp" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					let Context = Payload.get("context").cloned().unwrap_or(json!({}));
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideSignatureHelp(URI, Position_, Context)
+							.await,
+					)
+				},
+
+				"language:provideSelectionRanges" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Positions = super::super::Position::PositionsOf::Fn(&Payload);
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideSelectionRanges(URI, Positions)
+							.await,
+					)
+				},
+
+				"language:provideLinkedEditingRanges" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideLinkedEditingRanges(URI, Position_)
+							.await,
+					)
+				},
+
+				"language:provideDocumentHighlights" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideDocumentHighlights(URI, Position_)
+							.await,
+					)
+				},
+
+				"language:provideDocumentLinks" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideDocumentLinks(URI).await)
+				},
+
+				"language:provideDocumentColors" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideDocumentColors(URI).await)
+				},
+
+				"language:provideInlineValues" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Range =
+						Payload.get("range").cloned().unwrap_or(Value::Null);
+
+					let Context = Payload.get("context").cloned().unwrap_or(json!({}));
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideInlineValues(URI, Range, Context)
+							.await,
+					)
+				},
+
+				"language:provideEvaluatableExpression" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideEvaluatableExpression(URI, Position_)
+							.await,
+					)
+				},
+
+				"language:provideNewSymbolNames" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Range =
+						Payload.get("range").cloned().unwrap_or(Value::Null);
+
+					let TriggerKind =
+						Payload.get("triggerKind").cloned().unwrap_or(json!(0));
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideNewSymbolNames(URI, Range, TriggerKind)
+							.await,
+					)
+				},
+
+				"language:provideStructuralDiff" => {
+					let Some(OriginalURI) = Payload
+						.get("originalUri")
+						.and_then(Value::as_str)
+						.and_then(|Text| Url::parse(Text).ok())
+
+					else {
+						return Ok(Value::Null);
+					};
+
+					let Some(ModifiedURI) = Payload
+						.get("modifiedUri")
+						.and_then(Value::as_str)
+						.and_then(|Text| Url::parse(Text).ok())
+
+					else {
+						return Ok(Value::Null);
+					};
+
+					let OriginalVersion = Payload
+						.get("originalVersion")
+						.cloned()
+						.unwrap_or(Value::Null);
+
+					let ModifiedVersion = Payload
+						.get("modifiedVersion")
+						.cloned()
+						.unwrap_or(Value::Null);
+
+					let Context = Payload.get("context").cloned().unwrap_or(json!({}));
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideStructuralDiff(
+								OriginalURI,
+
+								OriginalVersion,
+
+								ModifiedURI,
+
+								ModifiedVersion,
+
+								Context,
+							)
+							.await,
+					)
+				},
+
+				"language:provideWorkspaceSymbols" => {
+					let Query = Payload
+						.get("query")
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string();
+
+					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideWorkSpaceSymbols(Query).await)
+				},
+
+				"language:provideDocumentRangesFormattingEdits" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Ranges =
+						Payload.get("ranges").cloned().unwrap_or(json!([]));
+
+					let Options =
+						Payload.get("options").cloned().unwrap_or(json!({}));
+
+					super::super::Payload::JsonOf::Fn(
+						Forward::Request_Method::Fn(
+							&RunTime.Environment,
+
+							ProviderType::Enum::DocumentRangeFormatting,
+
+							&URI,
+
+							"$provideDocumentRangesFormattingEdits",
+
+							vec![
+								super::super::Payload::TaggedUri::Fn(&URI),
+
+								Wire::Ranges::Fn(&Ranges),
+
+								Options,
+							],
+						)
+						.await,
+					)
+				},
+
+				"language:provideColorPresentations" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let ColorInfo = match Payload.get("colorInfo") {
+						Some(Info) => Info.clone(),
+
+						None => match (Payload.get("color"), Payload.get("range")) {
+							(Some(Color), Some(Range)) => {
+								json!({ "color": Color, "range": Range })
+							},
+
+							_ => {
+								Payload.get("color").cloned().unwrap_or(json!({}))
+							},
+						},
+					};
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideColorPresentations(URI, ColorInfo)
+							.await,
+					)
+				},
+
+				"language:provideMultiDocumentHighlights" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					let OtherDocuments = Payload
+						.get("otherDocuments")
+						.or_else(|| Payload.get("otherModels"))
+						.cloned()
+						.unwrap_or(json!([]));
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideMultiDocumentHighlights(
+								URI,
+
+								Position_,
+
+								OtherDocuments,
+							)
+							.await,
+					)
+				},
+
+				"language:provideDocumentOnDropEdits" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					let DataTransfer = Payload
+						.get("dataTransfer")
+						.or_else(|| Payload.get("dataTransferDto"))
+						.cloned()
+						.unwrap_or(json!({ "items": [] }));
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideDocumentOnDropEdits(
+								URI,
+
+								Position_,
+
+								DataTransfer,
+							)
+							.await,
+					)
+				},
+
+				"language:prepareDocumentPaste" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Ranges =
+						Payload.get("ranges").cloned().unwrap_or(json!([]));
+
+					let DataTransfer = Payload
+						.get("dataTransfer")
+						.or_else(|| Payload.get("dataTransferDto"))
+						.cloned()
+						.unwrap_or(json!({ "items": [] }));
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.PrepareDocumentPaste(URI, Ranges, DataTransfer)
+							.await,
+					)
+				},
+
+				"language:providePasteEdits" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Ranges =
+						Payload.get("ranges").cloned().unwrap_or(json!([]));
+
+					let DataTransfer = Payload
+						.get("dataTransfer")
+						.or_else(|| Payload.get("dataTransferDto"))
+						.cloned()
+						.unwrap_or(json!({ "items": [] }));
+
+					let Context =
+						Payload.get("context").cloned().unwrap_or(json!({}));
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvidePasteEdits(
+								URI,
+
+								Ranges,
+
+								DataTransfer,
+
+								Context,
+							)
+							.await,
+					)
+				},
+
+				// ---- call/type hierarchy ----
+				"language:prepareCallHierarchy" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.PrepareCallHierarchy(URI, Position_)
+							.await,
+					)
+				},
+
+				"language:provideCallHierarchyIncomingCalls" => {
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideCallHierarchyIncomingCalls(Payload.clone())
+							.await,
+					)
+				},
+
+				"language:provideCallHierarchyOutgoingCalls" => {
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideCallHierarchyOutgoingCalls(Payload.clone())
+							.await,
+					)
+				},
+
+				"language:prepareTypeHierarchy" => {
+					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+						return Ok(Value::Null);
+					};
+
+					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
+
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.PrepareTypeHierarchy(URI, Position_)
+							.await,
+					)
+				},
+
+				"language:provideTypeHierarchySupertypes" => {
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideTypeHierarchySupertypes(Payload.clone())
+							.await,
+					)
+				},
+
+				"language:provideTypeHierarchySubtypes" => {
+					super::super::Payload::JsonOf::Fn(
+						RunTime
+							.Environment
+							.ProvideTypeHierarchySubtypes(Payload.clone())
+							.await,
+					)
+				},
+
+				// ---- two-phase resolve callbacks ----
+				"language:resolveCompletionItem" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					super::super::Payload::JsonOf::Fn(
+						Resolve::Fn::Fn(
+							&RunTime.Environment,
+
+							ProviderType::Enum::Completion,
+
+							"$resolveCompletionItem",
+
+							Handle,
+
+							vec![super::super::Payload::FieldOf::Fn(&Payload, "id")],
+						)
+						.await,
+					)
+				},
+
+				"language:resolveCodeAction" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					super::super::Payload::JsonOf::Fn(
+						Resolve::Fn::Fn(
+							&RunTime.Environment,
+
+							ProviderType::Enum::CodeAction,
+
+							"$resolveCodeAction",
+
+							Handle,
+
+							vec![super::super::Payload::FieldOf::Fn(&Payload, "id")],
+						)
+						.await,
+					)
+				},
+
+				"language:resolveInlayHint" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					super::super::Payload::JsonOf::Fn(
+						Resolve::Fn::Fn(
+							&RunTime.Environment,
+
+							ProviderType::Enum::InlayHint,
+
+							"$resolveInlayHint",
+
+							Handle,
+
+							vec![super::super::Payload::FieldOf::Fn(&Payload, "id")],
+						)
+						.await,
+					)
+				},
+
+				"language:resolveDocumentLink" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					super::super::Payload::JsonOf::Fn(
+						Resolve::Fn::Fn(
+							&RunTime.Environment,
+
+							ProviderType::Enum::DocumentLink,
+
+							"$resolveDocumentLink",
+
+							Handle,
+
+							vec![super::super::Payload::FieldOf::Fn(&Payload, "id")],
+						)
+						.await,
+					)
+				},
+
+				"language:resolveWorkspaceSymbol" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "symbol") else {
+						return Ok(Value::Null);
+					};
+
+					super::super::Payload::JsonOf::Fn(
+						Resolve::Fn::Fn(
+							&RunTime.Environment,
+
+							ProviderType::Enum::WorkspaceSymbol,
+
+							"$resolveWorkspaceSymbol",
+
+							Handle,
+
+							vec![super::super::Payload::FieldOf::Fn(&Payload, "symbol")],
+						)
+						.await,
+					)
+				},
+
+				"language:resolvePasteEdit" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					super::super::Payload::JsonOf::Fn(
+						Resolve::Fn::Fn(
+							&RunTime.Environment,
+
+							ProviderType::Enum::DocumentPasteEdit,
+
+							"$resolvePasteEdit",
+
+							Handle,
+
+							vec![super::super::Payload::FieldOf::Fn(&Payload, "id")],
+						)
+						.await,
+					)
+				},
+
+				"language:resolveDropEdit" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					super::super::Payload::JsonOf::Fn(
+						Resolve::Fn::Fn(
+							&RunTime.Environment,
+
+							ProviderType::Enum::DocumentDropEdit,
+
+							"$resolveDropEdit",
+
+							Handle,
+
+							vec![super::super::Payload::FieldOf::Fn(&Payload, "id")],
+						)
+						.await,
+					)
+				},
+
+				"language:resolveCodeLens" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "symbol") else {
+						return Ok(Value::Null);
+					};
+
+					super::super::Payload::JsonOf::Fn(
+						Resolve::Fn::Fn(
+							&RunTime.Environment,
+
+							ProviderType::Enum::CodeLens,
+
+							"$resolveCodeLens",
+
+							Handle,
+
+							vec![super::super::Payload::FieldOf::Fn(&Payload, "symbol")],
+						)
+						.await,
+					)
+				},
+
+				// ---- release callbacks ----
+				"language:releaseCompletionItems" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::Release::Fn(
+						&RunTime.Environment,
+
+						ProviderType::Enum::Completion,
+
+						"$releaseCompletionItems",
+
+						Handle,
+
+						super::super::Payload::FieldOf::Fn(&Payload, "id"),
+					)
+					.await)
+				},
+
+				"language:releaseCodeActions" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::Release::Fn(
+						&RunTime.Environment,
+
+						ProviderType::Enum::CodeAction,
+
+						"$releaseCodeActions",
+
+						Handle,
+
+						super::super::Payload::FieldOf::Fn(&Payload, "id"),
+					)
+					.await)
+				},
+
+				"language:releaseInlayHints" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::Release::Fn(
+						&RunTime.Environment,
+
+						ProviderType::Enum::InlayHint,
+
+						"$releaseInlayHints",
+
+						Handle,
+
+						super::super::Payload::FieldOf::Fn(&Payload, "id"),
+					)
+					.await)
+				},
+
+				"language:releaseDocumentLinks" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::Release::Fn(
+						&RunTime.Environment,
+
+						ProviderType::Enum::DocumentLink,
+
+						"$releaseDocumentLinks",
+
+						Handle,
+
+						super::super::Payload::FieldOf::Fn(&Payload, "id"),
+					)
+					.await)
+				},
+
+				"language:releaseWorkspaceSymbols" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::Release::Fn(
+						&RunTime.Environment,
+
+						ProviderType::Enum::WorkspaceSymbol,
+
+						"$releaseWorkspaceSymbols",
+
+						Handle,
+
+						super::super::Payload::FieldOf::Fn(&Payload, "id"),
+					)
+					.await)
+				},
+
+				"language:releasePasteEdits" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::Release::Fn(
+						&RunTime.Environment,
+
+						ProviderType::Enum::DocumentPasteEdit,
+
+						"$releasePasteEdits",
+
+						Handle,
+
+						super::super::Payload::FieldOf::Fn(&Payload, "id"),
+					)
+					.await)
+				},
+
+				"language:releaseDocumentOnDropEdits" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::Release::Fn(
+						&RunTime.Environment,
+
+						ProviderType::Enum::DocumentDropEdit,
+
+						"$releaseDocumentOnDropEdits",
+
+						Handle,
+
+						super::super::Payload::FieldOf::Fn(&Payload, "id"),
+					)
+					.await)
+				},
+
+				"language:releaseCodeLenses" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::Release::Fn(
+						&RunTime.Environment,
+
+						ProviderType::Enum::CodeLens,
+
+						"$releaseCodeLenses",
+
+						Handle,
+
+						super::super::Payload::FieldOf::Fn(&Payload, "id"),
+					)
+					.await)
+				},
+
+				"language:releaseHover" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::Release::Fn(
+						&RunTime.Environment,
+
+						ProviderType::Enum::Hover,
+
+						"$releaseHover",
+
+						Handle,
+
+						super::super::Payload::FieldOf::Fn(&Payload, "id"),
+					)
+					.await)
+				},
+
+				"language:releaseSignatureHelp" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::Release::Fn(
+						&RunTime.Environment,
+
+						ProviderType::Enum::SignatureHelp,
+
+						"$releaseSignatureHelp",
+
+						Handle,
+
+						super::super::Payload::FieldOf::Fn(&Payload, "id"),
+					)
+					.await)
+				},
+
+				"language:releaseDocumentSemanticTokens" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::Release::Fn(
+						&RunTime.Environment,
+
+						ProviderType::Enum::SemanticTokens,
+
+						"$releaseDocumentSemanticTokens",
+
+						Handle,
+
+						super::super::Payload::FieldOf::Fn(&Payload, "id"),
+					)
+					.await)
+				},
+
+				"language:releaseCallHierarchy" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::Release::Fn(
+						&RunTime.Environment,
+
+						ProviderType::Enum::CallHierarchy,
+
+						"$releaseCallHierarchy",
+
+						Handle,
+
+						super::super::Payload::FieldOf::Fn(&Payload, "id"),
+					)
+					.await)
+				},
+
+				"language:releaseTypeHierarchy" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::Release::Fn(
+						&RunTime.Environment,
+
+						ProviderType::Enum::TypeHierarchy,
+
+						"$releaseTypeHierarchy",
+
+						Handle,
+
+						super::super::Payload::FieldOf::Fn(&Payload, "id"),
+					)
+					.await)
+				},
+
+				// ---- inline-completion lifecycle callbacks ----
+				"language:handleInlineCompletionDidShow" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::InlineLifecycle::Fn(
+						"$handleInlineCompletionDidShow",
+
+						vec![
+							json!(Handle),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "pid"),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "idx"),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "updatedInsertText"),
+						],
+					)
+					.await)
+				},
+
+				"language:handleInlineCompletionPartialAccept" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::InlineLifecycle::Fn(
+						"$handleInlineCompletionPartialAccept",
+
+						vec![
+							json!(Handle),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "pid"),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "idx"),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "acceptedCharacters"),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "info"),
+						],
+					)
+					.await)
+				},
+
+				"language:handleInlineCompletionEndOfLifetime" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::InlineLifecycle::Fn(
+						"$handleInlineCompletionEndOfLifetime",
+
+						vec![
+							json!(Handle),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "pid"),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "idx"),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "reason"),
+						],
+					)
+					.await)
+				},
+
+				"language:handleInlineCompletionRejection" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::InlineLifecycle::Fn(
+						"$handleInlineCompletionRejection",
+
+						vec![
+							json!(Handle),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "pid"),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "idx"),
+						],
+					)
+					.await)
+				},
+
+				"language:freeInlineCompletionsList" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::InlineLifecycle::Fn(
+						"$freeInlineCompletionsList",
+
+						vec![
+							json!(Handle),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "pid"),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "reason"),
+						],
+					)
+					.await)
+				},
+
+				"language:handleInlineCompletionSetCurrentModelId" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::InlineLifecycle::Fn(
+						"$handleInlineCompletionSetCurrentModelId",
+
+						vec![json!(Handle), super::super::Payload::FieldOf::Fn(&Payload, "modelId")],
+					)
+					.await)
+				},
+
+				"language:handleInlineCompletionSetProviderOption" => {
+					let Some(Handle) = super::super::Payload::HandleOf::Fn(&Payload, "id") else {
+						return Ok(Value::Null);
+					};
+
+					Ok(Resolve::InlineLifecycle::Fn(
+						"$handleInlineCompletionSetProviderOption",
+
+						vec![
+							json!(Handle),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "optionId"),
+
+							super::super::Payload::FieldOf::Fn(&Payload, "valueId"),
+						],
+					)
+					.await)
+				},
+
+				"language:getRegistrationMetadata" => {
+					Ok(crate::Environment::Language::LanguageFeatureProvider::Metadata::Registration::RegistrationMetadata::Fn(
+						&RunTime.Environment,
+					))
+				},
+
+				_ => return Err(format!("Method not found: {}", Command)),
+			};
+
+			Outcome
+		})
+		.await
+}
