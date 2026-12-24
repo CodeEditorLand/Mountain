@@ -7,52 +7,23 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the child modules own each DTO.
+//! - Nothing at this level: declaration file; the category routers own each DTO
+//!   family.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Custom document state DTO.
-pub mod CustomDocumentStateDTO;
+/// Document and RPC edit DTOs.
+pub mod Document;
 
-/// Standard document state DTO.
-pub mod DocumentStateDTO;
+/// Extension description and provider registration DTOs.
+pub mod Extension;
 
-/// Extension description state DTO.
-pub mod ExtensionDescriptionStateDTO;
+/// Diagnostic marker DTOs.
+pub mod Marker;
 
-/// Marker (diagnostic) data DTO.
-pub mod MarkerDataDTO;
+/// Output channel, terminal, tree view, webview and window DTOs.
+pub mod Surface;
 
-/// Marker severity levels enumeration.
-pub mod MarkerSeverity;
-
-/// Merged configuration state DTO.
-pub mod MergedConfigurationStateDTO;
-
-/// Output channel state DTO.
-pub mod OutputChannelStateDTO;
-
-/// Provider registration state DTO.
-pub mod ProviderRegistrationDTO;
-
-/// LSP-compatible range DTO for IPC transmission.
-pub mod RPCRangeDTO;
-
-/// Model content change DTO for IPC transmission.
-pub mod RPCModelContentChangeDTO;
-
-/// Terminal instance state DTO.
-pub mod TerminalStateDTO;
-
-/// Tree view panel state DTO.
-pub mod TreeViewStateDTO;
-
-/// Webview panel state DTO.
-pub mod WebviewStateDTO;
-
-/// Window state DTO.
-pub mod WindowStateDTO;
-
-/// Workspace folder state DTO.
-pub mod WorkSpaceFolderStateDTO;
+/// Merged configuration and workspace folder DTOs.
+pub mod Workspace;
