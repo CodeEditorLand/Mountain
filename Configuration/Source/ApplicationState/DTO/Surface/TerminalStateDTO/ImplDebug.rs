@@ -1,0 +1,48 @@
+//! # LibraryMountain::ApplicationState::DTO::Surface::TerminalStateDTO::ImplDebug: ImplDebug
+
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::Arc;
+use parking_lot::Mutex;
+use portable_pty::MasterPty;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::sync::Mutex as TokioMutex;
+use tokio::sync::mpsc as TokioMPSC;
+use tokio::task::JoinHandle;
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct;
+
+impl std::fmt::Debug for Struct {
+	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		Formatter
+			.debug_struct("TerminalStateDTO")
+			.field("Identifier", &self.Identifier)
+			.field("Name", &self.Name)
+			.field("OSProcessIdentifier", &self.OSProcessIdentifier)
+			.field("ShellPath", &self.ShellPath)
+			.field("ShellArguments", &self.ShellArguments)
+			.field("CurrentWorkingDirectory", &self.CurrentWorkingDirectory)
+			.field("EnvironmentVariables", &self.EnvironmentVariables)
+			.field("IsPTY", &self.IsPTY)
+			.field("Title", &self.Title)
+			.field("ShellType", &self.ShellType)
+			.field(
+				"PTYInputTransmitter",
+				&self.PTYInputTransmitter.as_ref().map(|_| "<channel>"),
+			)
+			.field(
+				"ReaderTaskHandle",
+				&self.ReaderTaskHandle.as_ref().map(|_| "<task>"),
+			)
+			.field(
+				"ProcessWaitHandle",
+				&self.ProcessWaitHandle.as_ref().map(|_| "<task>"),
+			)
+			.field(
+				"PTYMaster",
+				&self.PTYMaster.as_ref().map(|_| "<master-pty>"),
+			)
+			.finish()
+	}
+}
