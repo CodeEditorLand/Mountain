@@ -1,0 +1,17 @@
+//! # LibraryMountain::Binary::Build::Support::CertificateManager::CertificateManager::Keyring::KeyringCACertificate: CA cert entry
+//!
+//! ## Contract
+//!
+//! - `KeyringCACertificate::Const`: keyring entry suffix for the CA certificate
+//!   (`ca_certificate`).
+//!
+//! ## Limits
+//!
+//! - Constant only.
+
+use super::super::Struct;
+
+impl Struct {
+	/// Keyring entry name for CA certificate
+	pub(crate) const KeyringCACertificate:&'static str = "ca_certificate";
+}
