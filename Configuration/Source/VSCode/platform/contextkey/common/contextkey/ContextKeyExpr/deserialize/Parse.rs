@@ -1,0 +1,48 @@
+//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse: parse a when clause
+//!
+//! ## Contract
+//!
+//! - `Fn(<Source>) -> Result<Contract::WhenExpression::Enum, String>`: parses a
+//!   when-clause string with the precedence and operators in the parent
+//!   module contract.
+//! - `Tokenize::Fn(<Source>) -> Result<Vec<Contract::Token::Enum>, String>`:
+//!   tokenizes the clause; regex literals are only valid after `=~`.
+//! - `Parser::Struct`: recursive-descent parser over the token stream; its
+//!   methods live under `Parser`.
+//! - Refuses malformed input with `Err(String)`.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level beyond the entry point; the children own the
+//!   tokenizer and the parser methods.
+
+use super::Contract::WhenExpression::Enum as WhenExpression;
+
+/// Parse a when-clause string into its expression tree.
+pub(crate) fn Fn(Source:&str) -> Result<WhenExpression, String> {
+	let Trimmed = Source.trim();
+
+	if Trimmed.is_empty() {
+		return Ok(WhenExpression::True);
+	}
+
+	let mut Machine =
+		Parser::Struct { Position:0, Tokens:Tokenize::Fn(Trimmed)? };
+
+	let Expression = Machine.ParseOr()?;
+
+	if Machine.Position != Machine.Tokens.len() {
+		return Err(format!(
+			"Trailing tokens after expression in when clause '{}'",
+			Trimmed
+		));
+	}
+
+	Ok(Expression)
+}
+
+/// Recursive-descent parser.
+pub mod Parser;
+
+/// Tokenizer.
+pub mod Tokenize;

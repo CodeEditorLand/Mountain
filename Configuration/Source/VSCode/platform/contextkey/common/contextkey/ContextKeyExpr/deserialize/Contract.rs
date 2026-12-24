@@ -1,0 +1,11 @@
+//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Contract: when-clause expression types
+//!
+//! ## Contract
+//!
+//! - `WhenExpression::Enum`: parsed form of a when clause.
+//! - `CompareOperator::Enum`: relational comparison operator.
+//! - `Token::Enum`: lexical token produced by `Parse::Tokenize::Fn`.
+
+pub mod CompareOperator;
+pub mod Token;
+pub mod WhenExpression;
