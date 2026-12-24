@@ -21,8 +21,16 @@
 Table! {
 	Table = Requirement,
 	Tuple = (&str, &str, &str, &str),
-	Digest = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+	Digest = "95af6dfa0dd444a06099e1788cfce53144e3535ff1f66b5ecf6971702103c31c",
 	Lookup = Known,
 	Rows = [
+		("Channels.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
+		("Commands.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
+		("Conditions.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
+		("Extensions.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
+		("Proxies.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
+		("Schemas.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
+		("Services.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
+		("Workarounds.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
 	],
 }

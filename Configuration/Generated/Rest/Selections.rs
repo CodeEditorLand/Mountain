@@ -21,8 +21,9 @@
 Table! {
 	Table = Selections,
 	Tuple = (&str, &str, &str),
-	Digest = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+	Digest = "4a98a71712a6c56bc3cc1fa36b88842412b65bbec545cc0b9d05db5613524b64",
 	Lookup = Known,
 	Rows = [
+		("Active", "Desktop+Sky", "Desktop"),
 	],
 }

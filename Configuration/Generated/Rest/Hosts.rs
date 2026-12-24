@@ -21,8 +21,13 @@
 Table! {
 	Table = Hosts,
 	Tuple = (&str, &str, &str),
-	Digest = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+	Digest = "66ba7e0e561d9c22d348bc2a272d9337d69c70ba645d1e72a6e7691775940635",
 	Lookup = Known,
 	Rows = [
+		("Node", "Element/Rest/Target/Microsoft/VSCode", ""),
+		("Sky", "/Static/Application", ""),
+		("Tauri", "Contents/Resources", "Target/frontend"),
+		("Tauri-Embed", "Contents/Resources", "Target/frontend"),
+		("Tauri-Server", "Contents/Resources", "http://127.0.0.1:8129/"),
 	],
 }

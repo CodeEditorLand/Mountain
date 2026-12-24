@@ -116,12 +116,58 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
             Some(
                 crate::Track::Predicate::Enum::Any(
                     vec![
-                        crate ::Track::Predicate::Enum::Prefix(String::from("$tree:")),
-                        crate ::Track::Predicate::Enum::Prefix(String::from("tree.")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("logResolveTreeNodeFailure")),
+                        ::Track::Predicate::Enum::Exact(String::from("$tree:register")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("resolveDropFileData"))
+                        ::Track::Predicate::Enum::Exact(String::from("tree.register")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$tree:registerTreeDataProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("tree.registerTreeDataProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("tree.unregister")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("tree.dispose")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$tree:unregister")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$tree:dispose")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$tree:disposeTree")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("tree.disposeTree")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("tree.reveal")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$tree:reveal")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$tree:refresh")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("tree.refresh")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$tree:setMessage")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("tree.setMessage")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$tree:setTitle")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("tree.setTitle")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$tree:setBadge")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("tree.setBadge")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$tree:resolveDropFileData")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("tree.resolveDropFileData")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("resolveDropFileData")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$tree:logResolveTreeNodeFailure")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("tree.logResolveTreeNodeFailure")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("logResolveTreeNodeFailure"))
                     ],
                 ),
             )
@@ -140,43 +186,151 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
                 crate::Track::Predicate::Enum::Any(
                     vec![
                         crate
-                        ::Track::Predicate::Enum::Prefix(String::from("$terminal:")),
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:create")),
                         crate
-                        ::Track::Predicate::Enum::Prefix(String::from("Terminal.")),
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.CreateTerminal")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("registerCompletionProvider")),
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.Create")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("registerProcessSupport")),
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:createTerminal")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("registerProfileProvider")),
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:sendText")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("registerQuickFixProvider")),
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.SendText")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.SendTextToTerminal")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:dispose")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.Dispose")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.DisposeTerminal")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.Resize")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:resize")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.GetProcessId")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.GetProcessID")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:show")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.Show")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.ShowTerminal")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:hide")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.Hide")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.HideTerminal")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.SendProcessData")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:sendProcessData")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("sendProcessData")),
                         crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.SendProcessExit")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:sendProcessExit")),
+                        crate
                         ::Track::Predicate::Enum::Exact(String::from("sendProcessExit")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.SendProcessProperty")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:sendProcessProperty")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("sendProcessProperty")),
                         crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.SendProcessReady")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:sendProcessReady")),
+                        crate
                         ::Track::Predicate::Enum::Exact(String::from("sendProcessReady")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("startLinkProvider")),
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.GetProviders")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("startSendingCommandEvents")),
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.ProvideLinks")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("startSendingDataEvents")),
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:provideLinks")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("stopLinkProvider")),
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.ActivateLink")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("stopSendingCommandEvents")),
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:activateLink")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("stopSendingDataEvents")),
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.ProvideTerminalCompletions")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("unregisterCompletionProvider")),
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:provideTerminalCompletions")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.ProvideTerminalQuickFixes")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:provideTerminalQuickFixes")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.CreateContributedProfileTerminal")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:createContributedProfileTerminal")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.RegisterProfileProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("registerProfileProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.UnregisterProfileProvider")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("unregisterProfileProvider")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("unregisterQuickFixProvider"))
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.RegisterCompletionProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("registerCompletionProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.UnregisterCompletionProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("unregisterCompletionProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.RegisterQuickFixProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("registerQuickFixProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.UnregisterQuickFixProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("unregisterQuickFixProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.StartLinkProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("startLinkProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.StopLinkProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("stopLinkProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.RegisterProcessSupport")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:registerProcessSupport")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("registerProcessSupport")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.StartSendingDataEvents")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("startSendingDataEvents")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.StopSendingDataEvents")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("stopSendingDataEvents")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.StartSendingCommandEvents")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("startSendingCommandEvents")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.StopSendingCommandEvents")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("stopSendingCommandEvents")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Terminal.SetEnvironmentVariableCollection")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$terminal:setEnvironmentVariableCollection")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("setEnvironmentVariableCollection"))
                     ],
                 ),
             )
@@ -260,7 +414,23 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
                 crate::Track::Predicate::Enum::Any(
                     vec![
                         crate
-                        ::Track::Predicate::Enum::Prefix(String::from("$statusBar:")),
+                        ::Track::Predicate::Enum::Exact(String::from("$statusBar:set")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$statusBar:dispose")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$statusBar:set-entry")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$statusBar:setEntry")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$statusBar:update")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$statusBar:dispose-entry")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$statusBar:disposeEntry")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$statusBar:set-message")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$statusBar:dispose-message")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("$setStatusBarMessage")),
                         crate
@@ -274,7 +444,23 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
                 crate::Track::Predicate::Enum::Any(
                     vec![
                         crate
-                        ::Track::Predicate::Enum::Prefix(String::from("UserInterface.")),
+                        ::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowQuickPick")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("showQuickPick")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowInputBox")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("showInputBox")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowOpenDialog")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("showOpenDialog")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowSaveDialog")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("showSaveDialog")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("UserInterface.ShowMessage")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("showMessage")),
                         crate
@@ -283,14 +469,6 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
                         ::Track::Predicate::Enum::Exact(String::from("showWarningMessage")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("showErrorMessage")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("showQuickPick")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("showInputBox")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("showOpenDialog")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("showSaveDialog")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("withProgress"))
                     ],
@@ -301,7 +479,19 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
             Some(
                 crate::Track::Predicate::Enum::Any(
                     vec![
-                        crate ::Track::Predicate::Enum::Prefix(String::from("Window.")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Window.GetInitialState")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("getInitialState")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Window.OpenUri")),
+                        crate ::Track::Predicate::Enum::Exact(String::from("openUri")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Window.AsExternalUri")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Window.RevealRange")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Window.ShowTextDocument")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("setStatusBarMessage")),
                         crate
@@ -309,25 +499,34 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("createOutputChannel")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("createOrUpdate")),
+                        ::Track::Predicate::Enum::Exact(String::from("Window.ShowMessage")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("getInitialState")),
-                        crate ::Track::Predicate::Enum::Exact(String::from("input")),
+                        ::Track::Predicate::Enum::Exact(String::from("Window.ShowQuickPick")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("MainThreadQuickOpenShape.dispose")),
+                        ::Track::Predicate::Enum::Exact(String::from("Window.ShowInputBox")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("MainThreadQuickOpenShape.show")),
-                        crate ::Track::Predicate::Enum::Exact(String::from("openUri")),
+                        ::Track::Predicate::Enum::Exact(String::from("Window.ShowOpenDialog")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("Window.ShowSaveDialog")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("output.create")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("output.dispose")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("output.replace")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("output.show")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("output.dispose")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("createOrUpdate")),
+                        crate ::Track::Predicate::Enum::Exact(String::from("setItems")),
                         crate ::Track::Predicate::Enum::Exact(String::from("setError")),
-                        crate ::Track::Predicate::Enum::Exact(String::from("setItems"))
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("MainThreadQuickOpenShape.dispose")),
+                        crate ::Track::Predicate::Enum::Exact(String::from("dispose")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("MainThreadQuickOpenShape.show")),
+                        crate ::Track::Predicate::Enum::Exact(String::from("show")),
+                        crate ::Track::Predicate::Enum::Exact(String::from("input"))
                     ],
                 ),
             )
@@ -337,12 +536,57 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
                 crate::Track::Predicate::Enum::Any(
                     vec![
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("$resolveCustomEditor")),
+                        ::Track::Predicate::Enum::Exact(String::from("webview.registerView")),
                         crate
-                        ::Track::Predicate::Enum::Prefix(String::from("$webview:")),
-                        crate ::Track::Predicate::Enum::Prefix(String::from("webview.")),
+                        ::Track::Predicate::Enum::Exact(String::from("webview.unregisterView")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("resolveCustomEditor")),
+                        ::Track::Predicate::Enum::Exact(String::from("webview.customEditor.create")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.customEditor.resolve")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.customEditor.dispose")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.customEditor.save")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.customEditor.saveAs")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.customEditor.undo")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.customEditor.redo")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.customEditor.revert")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.customEditor.disposeEdits")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$webview:create")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.create")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.setTitle")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.setIconPath")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.setHtml")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.setOptions")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.postMessage")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.reveal")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.dispose")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.registerCustomEditor")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.unregisterCustomEditor")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.setViewTitle")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.setViewDescription")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.setViewBadge")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("webview.show")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("$createWebviewPanel")),
                         crate
@@ -392,6 +636,14 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
                         crate ::Track::Predicate::Enum::Exact(String::from("$show")),
                         crate ::Track::Predicate::Enum::Exact(String::from("show")),
                         crate
+                        ::Track::Predicate::Enum::Exact(String::from("$registerSerializer")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("registerSerializer")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$unregisterSerializer")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("unregisterSerializer")),
+                        crate
                         ::Track::Predicate::Enum::Exact(String::from("$registerCustomEditorProvider")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("registerCustomEditorProvider")),
@@ -400,13 +652,9 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("unregisterEditorProvider")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("$registerSerializer")),
+                        ::Track::Predicate::Enum::Exact(String::from("$resolveCustomEditor")),
                         crate
-                        ::Track::Predicate::Enum::Exact(String::from("registerSerializer")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("$unregisterSerializer")),
-                        crate
-                        ::Track::Predicate::Enum::Exact(String::from("unregisterSerializer"))
+                        ::Track::Predicate::Enum::Exact(String::from("resolveCustomEditor"))
                     ],
                 ),
             )
@@ -429,10 +677,61 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("git.openFile"))]),
                         crate ::Track::Predicate::Enum::Any(vec![crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:createSourceControl")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:updateSourceControl")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:updateGroup")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:registerInputBox")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:registerSourceControl")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:unregisterSourceControl")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:registerGroups")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:updateGroupLabel")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:unregisterGroup")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:spliceResourceStates")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:setInputBoxValue")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:setInputBoxPlaceholder")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:setInputBoxEnablement")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:setInputBoxVisibility")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:setValidationProviderIsEnabled")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:showValidationMessage")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:onInputBoxValueChange")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:setSelectedSourceControl")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:executeResourceCommand")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:onDidChangeHistoryProviderHistoryItemRefs")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:onDidChangeArtifacts")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:registerQuickDiffProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:unregisterQuickDiffProvider")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:createSourceControlDiffInformation")),
+                        crate
+                        ::Track::Predicate::Enum::Exact(String::from("$scm:disposeSourceControlDiffInformation")),
+                        crate
                         ::Track::Predicate::Enum::Exact(String::from("vscode.diff")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("$scm:openDiff")),
-                        crate ::Track::Predicate::Enum::Prefix(String::from("$scm:")),
                         crate
                         ::Track::Predicate::Enum::Exact(String::from("git.openChange")),
                         crate
@@ -479,8 +778,8 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
         }
         "Grove" => {
             Some(
-                crate::Track::Predicate::Enum::Any(
-                    vec![crate ::Track::Predicate::Enum::Prefix(String::from("grove:"))],
+                crate::Track::Predicate::Enum::Unsupported(
+                    String::from("EffectClaims::Gate(Grove)"),
                 ),
             )
         }
@@ -594,9 +893,6 @@ pub fn Provider(MethodName: &str) -> Option<ProviderType::Enum> {
 /// `(kind, domain, subject)`.
 pub fn Finding() -> &'static [(&'static str, &'static str, &'static str)] {
     &[
-        ("Unclaimed", "Terminal", "setEnvironmentVariableCollection"),
-        ("Unclaimed", "WindowUI", "dispose"),
-        ("Unclaimed", "WindowUI", "show"),
         ("Unresolved", "Configuration", "config.get"),
         ("Unresolved", "Configuration", "config.update"),
         ("Unresolved", "Configuration", "Configuration.Inspect"),

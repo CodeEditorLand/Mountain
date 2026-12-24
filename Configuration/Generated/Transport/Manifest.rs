@@ -30,7 +30,7 @@ pub const ENTRY_COUNT: usize = 2088usize;
 /// The number of generated manifest channels.
 pub const CHANNEL_COUNT: usize = 266usize;
 /// The number of classified source rows.
-pub const CLASSIFIED_COUNT: usize = 717usize;
+pub const CLASSIFIED_COUNT: usize = 728usize;
 /// One classified source row that is not a manifest row.
 #[derive(Clone, Copy, Debug)]
 pub struct Classified {
@@ -1070,6 +1070,11 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "EffectClaim",
+        ID: "Diagnostics/*/Gate",
+        Reason: "ClaimPattern",
+    },
+    Classified {
+        Source: "EffectClaim",
         ID: "Documents/Document.SaveAs/Exact",
         Reason: "ClaimWithoutTransportRow",
     },
@@ -1100,7 +1105,7 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "EffectClaim",
-        ID: "Grove/grove:/Prefix",
+        ID: "Grove/*/Gate",
         Reason: "ClaimPattern",
     },
     Classified {
@@ -1130,17 +1135,12 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "EffectClaim",
-        ID: "MainThread/startAiSettingsSearch/Exact",
+        ID: "SCM/$scm:openDiff/Exact",
         Reason: "ClaimWithoutTransportRow",
     },
     Classified {
         Source: "EffectClaim",
-        ID: "SCM/$scm:/Prefix",
-        Reason: "ClaimPattern",
-    },
-    Classified {
-        Source: "EffectClaim",
-        ID: "SCM/$scm:openDiff/Exact",
+        ID: "SCM/$scm:registerInputBox/Exact",
         Reason: "ClaimWithoutTransportRow",
     },
     Classified {
@@ -1185,8 +1185,23 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "EffectClaim",
-        ID: "StatusBar/$statusBar:/Prefix",
-        Reason: "ClaimPattern",
+        ID: "StatusBar/$statusBar:dispose-entry/Exact",
+        Reason: "ClaimWithoutTransportRow",
+    },
+    Classified {
+        Source: "EffectClaim",
+        ID: "StatusBar/$statusBar:dispose-message/Exact",
+        Reason: "ClaimWithoutTransportRow",
+    },
+    Classified {
+        Source: "EffectClaim",
+        ID: "StatusBar/$statusBar:set-entry/Exact",
+        Reason: "ClaimWithoutTransportRow",
+    },
+    Classified {
+        Source: "EffectClaim",
+        ID: "StatusBar/$statusBar:set-message/Exact",
+        Reason: "ClaimWithoutTransportRow",
     },
     Classified {
         Source: "EffectClaim",
@@ -1200,28 +1215,38 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "EffectClaim",
-        ID: "Terminal/$terminal:/Prefix",
-        Reason: "ClaimPattern",
+        ID: "Terminal/Terminal.DisposeTerminal/Exact",
+        Reason: "ClaimWithoutTransportRow",
     },
     Classified {
         Source: "EffectClaim",
-        ID: "Terminal/Terminal./Prefix",
-        Reason: "ClaimPattern",
+        ID: "Terminal/Terminal.GetProviders/Exact",
+        Reason: "ClaimWithoutTransportRow",
     },
     Classified {
         Source: "EffectClaim",
-        ID: "TreeView/$tree:/Prefix",
-        Reason: "ClaimPattern",
+        ID: "Terminal/Terminal.HideTerminal/Exact",
+        Reason: "ClaimWithoutTransportRow",
     },
     Classified {
         Source: "EffectClaim",
-        ID: "TreeView/tree./Prefix",
-        Reason: "ClaimPattern",
+        ID: "Terminal/Terminal.SendTextToTerminal/Exact",
+        Reason: "ClaimWithoutTransportRow",
     },
     Classified {
         Source: "EffectClaim",
-        ID: "UserInterface/UserInterface./Prefix",
-        Reason: "ClaimPattern",
+        ID: "Terminal/Terminal.ShowTerminal/Exact",
+        Reason: "ClaimWithoutTransportRow",
+    },
+    Classified {
+        Source: "EffectClaim",
+        ID: "TreeView/$tree:registerTreeDataProvider/Exact",
+        Reason: "ClaimWithoutTransportRow",
+    },
+    Classified {
+        Source: "EffectClaim",
+        ID: "TreeView/tree.registerTreeDataProvider/Exact",
+        Reason: "ClaimWithoutTransportRow",
     },
     Classified {
         Source: "EffectClaim",
@@ -1245,18 +1270,48 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "EffectClaim",
-        ID: "Webview/$webview:/Prefix",
-        Reason: "ClaimPattern",
+        ID: "Webview/webview.customEditor.saveAs/Exact",
+        Reason: "ClaimWithoutTransportRow",
     },
     Classified {
         Source: "EffectClaim",
-        ID: "Webview/webview./Prefix",
-        Reason: "ClaimPattern",
+        ID: "Webview/webview.registerCustomEditor/Exact",
+        Reason: "ClaimWithoutTransportRow",
     },
     Classified {
         Source: "EffectClaim",
-        ID: "WindowUI/Window./Prefix",
-        Reason: "ClaimPattern",
+        ID: "Webview/webview.registerView/Exact",
+        Reason: "ClaimWithoutTransportRow",
+    },
+    Classified {
+        Source: "EffectClaim",
+        ID: "Webview/webview.setViewBadge/Exact",
+        Reason: "ClaimWithoutTransportRow",
+    },
+    Classified {
+        Source: "EffectClaim",
+        ID: "Webview/webview.setViewDescription/Exact",
+        Reason: "ClaimWithoutTransportRow",
+    },
+    Classified {
+        Source: "EffectClaim",
+        ID: "Webview/webview.setViewTitle/Exact",
+        Reason: "ClaimWithoutTransportRow",
+    },
+    Classified {
+        Source: "EffectClaim",
+        ID: "Webview/webview.unregisterCustomEditor/Exact",
+        Reason: "ClaimWithoutTransportRow",
+    },
+    Classified {
+        Source: "EffectClaim",
+        ID: "Webview/webview.unregisterView/Exact",
+        Reason: "ClaimWithoutTransportRow",
+    },
+    Classified {
+        Source: "EffectClaim",
+        ID: "WindowUI/Window.ShowTextDocument/Exact",
+        Reason: "ClaimWithoutTransportRow",
     },
     Classified {
         Source: "EffectClaim",
@@ -3775,9 +3830,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("decorations:clear",
-        "Editor::UI::Decorations::DecorationsClear", "Fn",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Diagnostics",
-        "clear",)), ChannelId :
+        "Editor::UI::Decorations::DecorationsClear", "Fn",), EffectClaim : None,
+        ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/decorations")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -3838,9 +3892,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("diagnostic:log",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "log",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/diagnostic")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Low, Owner :
@@ -4866,9 +4918,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("history:clear",
-        "Workspace::Navigation::History::HistoryClear", "Fn",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Diagnostics",
-        "clear",)), ChannelId :
+        "Workspace::Navigation::History::HistoryClear", "Fn",), EffectClaim : None,
+        ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/history")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -5165,9 +5216,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("log:createLogger",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "createLogger",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/log")), Cancellation
         : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
         Common::IPC::Channel::Priority::Enum::Low, Owner :
@@ -5182,9 +5231,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("log:registerLogger",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerLogger",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/log")), Cancellation
         : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
         Common::IPC::Channel::Priority::Enum::Low, Owner :
@@ -5199,9 +5246,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("logger:createLogger",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "createLogger",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/logger")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Low, Owner :
@@ -5246,9 +5291,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("logger:deregisterLogger",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "deregisterLogger",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/logger")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Low, Owner :
@@ -5278,9 +5321,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("logger:flush", "Unhandled",
-        "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "flush",)), ChannelId :
+        "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/logger")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Low, Owner :
@@ -5338,9 +5379,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("logger:log", "Unhandled",
-        "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "log",)), ChannelId :
+        "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/logger")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Low, Owner :
@@ -5355,9 +5394,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("logger:registerLogger",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerLogger",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/logger")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Low, Owner :
@@ -5387,9 +5424,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("logger:setVisibility",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "setVisibility",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/logger")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Low, Owner :
@@ -5771,9 +5806,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("output:clear",
-        "Editor::Output::OutputClear", "Fn",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Diagnostics",
-        "clear",)), ChannelId :
+        "Editor::Output::OutputClear", "Fn",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/output")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -5803,7 +5836,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("output:dispose",
-        "Editor::Output::OutputDispose", "Fn",), EffectClaim : None, ChannelId :
+        "Editor::Output::OutputDispose", "Fn",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("WindowUI",
+        "dispose",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/output")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -6343,8 +6378,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("terminal:create",
-        "Native::Terminal::Session::TerminalCreate", "Fn",), EffectClaim : None,
-        ChannelId :
+        "Native::Terminal::Session::TerminalCreate", "Fn",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
+        "$terminal:create",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/terminal")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::High, Owner :
@@ -6359,8 +6395,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("terminal:dispose",
-        "Native::Terminal::Session::TerminalDispose", "Fn",), EffectClaim : None,
-        ChannelId :
+        "Native::Terminal::Session::TerminalDispose", "Fn",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
+        "$terminal:dispose",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/terminal")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::High, Owner :
@@ -6375,8 +6412,10 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("terminal:hide",
-        "Native::Terminal::Session::TerminalHide", "Fn",), EffectClaim : None, ChannelId
-        : Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/terminal")),
+        "Native::Terminal::Session::TerminalHide", "Fn",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
+        "$terminal:hide",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/terminal")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::High, Owner :
         Common::Transport::Manifest::Entry::Plane::Tauri, Transports :
@@ -6390,8 +6429,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("terminal:sendText",
-        "Native::Terminal::Session::TerminalSendText", "Fn",), EffectClaim : None,
-        ChannelId :
+        "Native::Terminal::Session::TerminalSendText", "Fn",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
+        "$terminal:sendText",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/terminal")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::High, Owner :
@@ -6407,8 +6447,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("terminal:show",
         "Native::Terminal::Session::TerminalShow", "Fn",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
-        "$show",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
+        "$terminal:show",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/terminal")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::High, Owner :
@@ -7089,8 +7129,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("tree:reveal", "Unhandled",
         "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
-        "$reveal",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("TreeView",
+        "$tree:reveal",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/tree")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -7165,7 +7205,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("scm:createSourceControl",
-        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:createSourceControl",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/scm")), Cancellation
         : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
         Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -7432,7 +7474,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("UserInterface.ShowOpenDialog",
         "Unhandled", "Unhandled",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("UserInterface",
-        "showOpenDialog",)), ChannelId :
+        "UserInterface.ShowOpenDialog",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/UserInterface.ShowOpenDialog")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -7449,7 +7491,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("UserInterface.ShowSaveDialog",
         "Unhandled", "Unhandled",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("UserInterface",
-        "showSaveDialog",)), ChannelId :
+        "UserInterface.ShowSaveDialog",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/UserInterface.ShowSaveDialog")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -9689,9 +9731,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("telemetryAppender:log",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "log",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/telemetryAppender")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -9706,9 +9746,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("telemetryAppender:flush",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "flush",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/telemetryAppender")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -9723,9 +9761,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("customEndpointTelemetry:publicLog",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "publicLog",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/customEndpointTelemetry")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -10660,7 +10696,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("localPty:dispose",
-        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("WindowUI",
+        "dispose",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/localPty")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -11163,9 +11201,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("nativeHost:getCurrentThermalState",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getCurrentThermalState",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/nativeHost")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -11270,9 +11306,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("nativeHost:getSystemIdleState",
-        "Native::NativeHost::Host::Info::GetSystemIdleState", "Fn",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getSystemIdleState",)), ChannelId :
+        "Native::NativeHost::Host::Info::GetSystemIdleState", "Fn",), EffectClaim : None,
+        ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/nativeHost")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -11287,9 +11322,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("nativeHost:getSystemIdleTime",
-        "Native::NativeHost::Host::Info::GetSystemIdleTime", "Fn",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getSystemIdleTime",)), ChannelId :
+        "Native::NativeHost::Host::Info::GetSystemIdleTime", "Fn",), EffectClaim : None,
+        ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/nativeHost")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -11429,9 +11463,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("nativeHost:isOnBatteryPower",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "isOnBatteryPower",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/nativeHost")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -11462,9 +11494,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("nativeHost:isPowerSaveBlockerStarted",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "isPowerSaveBlockerStarted",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/nativeHost")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -12201,9 +12231,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("nativeHost:startPowerSaveBlocker",
-        "Native::NativeHost::Power::StartPowerSaveBlocker", "Fn",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "startPowerSaveBlocker",)), ChannelId :
+        "Native::NativeHost::Power::StartPowerSaveBlocker", "Fn",), EffectClaim : None,
+        ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/nativeHost")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -12218,9 +12247,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::Wire::TauriIPC, Shape :
         Common::Transport::Manifest::Entry::ShapeRef::None(), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("nativeHost:stopPowerSaveBlocker",
-        "Unhandled", "Unhandled",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "stopPowerSaveBlocker",)), ChannelId :
+        "Unhandled", "Unhandled",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("IPC/nativeHost")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -17960,7 +17987,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostTerminalService",
         "ExtHostTerminalServiceShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("$activateLink",
-        "Protocol/Reverse.ts", "$activateLink",), EffectClaim : None, ChannelId :
+        "Protocol/Reverse.ts", "$activateLink",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
+        "$terminal:activateLink",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
         : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
         Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -18086,9 +18115,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostTunnelService",
         "ExtHostTunnelServiceShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("$closeTunnel",
-        "Protocol/Reverse.ts", "$closeTunnel",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "closeTunnel",)), ChannelId :
+        "Protocol/Reverse.ts", "$closeTunnel",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
         : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
         Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -18124,12 +18151,10 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostDataChannels",
         "ExtHostDataChannelsShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("$createLinkPresentationWatcher",
-        "Protocol/Reverse.ts", "$createLinkPresentationWatcher",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "createLinkPresentationWatcher",)), ChannelId :
-        Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
-        : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
-        Common::IPC::Channel::Priority::Enum::Normal, Owner :
+        "Protocol/Reverse.ts", "$createLinkPresentationWatcher",), EffectClaim : None,
+        ChannelId : Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")),
+        Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
+        : Common::IPC::Channel::Priority::Enum::Normal, Owner :
         Common::Transport::Manifest::Entry::Plane::ExtHostMain, Transports :
         vec![Common::Transport::Manifest::Entry::Wire::GrpcNative,
         Common::Transport::Manifest::Entry::Wire::GrpcWeb], },
@@ -18198,9 +18223,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostComments",
         "ExtHostCommentsShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("$deleteCommentThread",
-        "Protocol/Reverse.ts", "$deleteCommentThread",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "deleteCommentThread",)), ChannelId :
+        "Protocol/Reverse.ts", "$deleteCommentThread",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
         : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
         Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -18273,12 +18296,10 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostDataChannels",
         "ExtHostDataChannelsShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("$disposeLinkPresentationWatcher",
-        "Protocol/Reverse.ts", "$disposeLinkPresentationWatcher",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "disposeLinkPresentationWatcher",)), ChannelId :
-        Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
-        : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
-        Common::IPC::Channel::Priority::Enum::Normal, Owner :
+        "Protocol/Reverse.ts", "$disposeLinkPresentationWatcher",), EffectClaim : None,
+        ChannelId : Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")),
+        Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
+        : Common::IPC::Channel::Priority::Enum::Normal, Owner :
         Common::Transport::Manifest::Entry::Plane::ExtHostMain, Transports :
         vec![Common::Transport::Manifest::Entry::Wire::GrpcNative,
         Common::Transport::Manifest::Entry::Wire::GrpcWeb], },
@@ -18329,10 +18350,12 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostSCM",
         "ExtHostSCMShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("$executeResourceCommand",
-        "Protocol/Reverse.ts", "$executeResourceCommand",), EffectClaim : None, ChannelId
-        : Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")),
-        Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
-        : Common::IPC::Channel::Priority::Enum::Normal, Owner :
+        "Protocol/Reverse.ts", "$executeResourceCommand",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:executeResourceCommand",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
+        : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
+        Common::IPC::Channel::Priority::Enum::Normal, Owner :
         Common::Transport::Manifest::Entry::Plane::ExtHostMain, Transports :
         vec![Common::Transport::Manifest::Entry::Wire::GrpcNative,
         Common::Transport::Manifest::Entry::Wire::GrpcWeb], },
@@ -19058,9 +19081,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostWebviews",
         "ExtHostWebviewsShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("$onDidReceiveMessage",
-        "Protocol/Reverse.ts", "$onDidReceiveMessage",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidReceiveMessage",)), ChannelId :
+        "Protocol/Reverse.ts", "$onDidReceiveMessage",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
         : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
         Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -19205,10 +19226,12 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostSCM",
         "ExtHostSCMShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("$onInputBoxValueChange",
-        "Protocol/Reverse.ts", "$onInputBoxValueChange",), EffectClaim : None, ChannelId
-        : Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")),
-        Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
-        : Common::IPC::Channel::Priority::Enum::Normal, Owner :
+        "Protocol/Reverse.ts", "$onInputBoxValueChange",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:onInputBoxValueChange",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
+        : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
+        Common::IPC::Channel::Priority::Enum::Normal, Owner :
         Common::Transport::Manifest::Entry::Plane::ExtHostMain, Transports :
         vec![Common::Transport::Manifest::Entry::Wire::GrpcNative,
         Common::Transport::Manifest::Entry::Wire::GrpcWeb], },
@@ -19297,7 +19320,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("$openUri",
         "Protocol/Reverse.ts", "$openUri",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("WindowUI",
-        "openUri",)), ChannelId :
+        "Window.OpenUri",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
         : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
         Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -20584,10 +20607,12 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostSCM",
         "ExtHostSCMShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("$setSelectedSourceControl",
-        "Protocol/Reverse.ts", "$setSelectedSourceControl",), EffectClaim : None,
-        ChannelId : Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")),
-        Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
-        : Common::IPC::Channel::Priority::Enum::Normal, Owner :
+        "Protocol/Reverse.ts", "$setSelectedSourceControl",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:setSelectedSourceControl",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
+        : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
+        Common::IPC::Channel::Priority::Enum::Normal, Owner :
         Common::Transport::Manifest::Entry::Plane::ExtHostMain, Transports :
         vec![Common::Transport::Manifest::Entry::Wire::GrpcNative,
         Common::Transport::Manifest::Entry::Wire::GrpcWeb], },
@@ -21017,9 +21042,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostComments",
         "ExtHostCommentsShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("$updateCommentThread",
-        "Protocol/Reverse.ts", "$updateCommentThread",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateCommentThread",)), ChannelId :
+        "Protocol/Reverse.ts", "$updateCommentThread",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
         : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
         Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -26835,12 +26858,10 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostComments",
         "ExtHostCommentsShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("comments.deleteCommentThread",
-        "Protocol/Reverse.ts", "comments.deleteCommentThread",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "deleteCommentThread",)), ChannelId :
-        Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
-        : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
-        Common::IPC::Channel::Priority::Enum::Normal, Owner :
+        "Protocol/Reverse.ts", "comments.deleteCommentThread",), EffectClaim : None,
+        ChannelId : Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")),
+        Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
+        : Common::IPC::Channel::Priority::Enum::Normal, Owner :
         Common::Transport::Manifest::Entry::Plane::ExtHostMain, Transports :
         vec![Common::Transport::Manifest::Entry::Wire::GrpcNative,
         Common::Transport::Manifest::Entry::Wire::GrpcWeb], },
@@ -26909,12 +26930,10 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostComments",
         "ExtHostCommentsShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("comments.updateCommentThread",
-        "Protocol/Reverse.ts", "comments.updateCommentThread",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateCommentThread",)), ChannelId :
-        Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
-        : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
-        Common::IPC::Channel::Priority::Enum::Normal, Owner :
+        "Protocol/Reverse.ts", "comments.updateCommentThread",), EffectClaim : None,
+        ChannelId : Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")),
+        Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
+        : Common::IPC::Channel::Priority::Enum::Normal, Owner :
         Common::Transport::Manifest::Entry::Plane::ExtHostMain, Transports :
         vec![Common::Transport::Manifest::Entry::Wire::GrpcNative,
         Common::Transport::Manifest::Entry::Wire::GrpcWeb], },
@@ -27074,12 +27093,10 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostEditorInsets",
         "ExtHostEditorInsetsShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("editorInsets.onDidReceiveMessage",
-        "Protocol/Reverse.ts", "editorInsets.onDidReceiveMessage",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidReceiveMessage",)), ChannelId :
-        Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
-        : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
-        Common::IPC::Channel::Priority::Enum::Normal, Owner :
+        "Protocol/Reverse.ts", "editorInsets.onDidReceiveMessage",), EffectClaim : None,
+        ChannelId : Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")),
+        Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
+        : Common::IPC::Channel::Priority::Enum::Normal, Owner :
         Common::Transport::Manifest::Entry::Plane::ExtHostMain, Transports :
         vec![Common::Transport::Manifest::Entry::Wire::GrpcNative,
         Common::Transport::Manifest::Entry::Wire::GrpcWeb], },
@@ -28261,12 +28278,10 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostTesting",
         "ExtHostTestingShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("test.cancelExtensionTestRun",
-        "Protocol/Reverse.ts", "test.cancelExtensionTestRun",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "cancelExtensionTestRun",)), ChannelId :
-        Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
-        : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
-        Common::IPC::Channel::Priority::Enum::Normal, Owner :
+        "Protocol/Reverse.ts", "test.cancelExtensionTestRun",), EffectClaim : None,
+        ChannelId : Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")),
+        Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
+        : Common::IPC::Channel::Priority::Enum::Normal, Owner :
         Common::Transport::Manifest::Entry::Plane::ExtHostMain, Transports :
         vec![Common::Transport::Manifest::Entry::Wire::GrpcNative,
         Common::Transport::Manifest::Entry::Wire::GrpcWeb], },
@@ -28371,12 +28386,10 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostTesting",
         "ExtHostTestingShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("test.getCoverageDetails",
-        "Protocol/Reverse.ts", "test.getCoverageDetails",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getCoverageDetails",)), ChannelId :
-        Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
-        : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
-        Common::IPC::Channel::Priority::Enum::Normal, Owner :
+        "Protocol/Reverse.ts", "test.getCoverageDetails",), EffectClaim : None, ChannelId
+        : Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")),
+        Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
+        : Common::IPC::Channel::Priority::Enum::Normal, Owner :
         Common::Transport::Manifest::Entry::Plane::ExtHostMain, Transports :
         vec![Common::Transport::Manifest::Entry::Wire::GrpcNative,
         Common::Transport::Manifest::Entry::Wire::GrpcWeb], },
@@ -28499,9 +28512,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostTesting",
         "ExtHostTestingShape",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("test.runTests",
-        "Protocol/Reverse.ts", "test.runTests",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "runTests",)), ChannelId :
+        "Protocol/Reverse.ts", "test.runTests",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
         : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
         Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -28698,7 +28709,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Some(Common::Transport::Manifest::Entry::ProxyRef::New("ExtHostWebviewViews|ExtHostWebviewPanels",
         "ExtHostWebviewViews|ExtHostWebviewPanels",)), Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("webview.dispose",
-        "Protocol/Reverse.ts", "webview.dispose",), EffectClaim : None, ChannelId :
+        "Protocol/Reverse.ts", "webview.dispose",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
+        "webview.dispose",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("Reverse")), Cancellation
         : Common::Transport::Manifest::Entry::Cancellation::None(), Priority :
         Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -28804,9 +28817,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadAiEmbeddingVectorShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadAiEmbeddingVectorShape/$registerAiEmbeddingVectorProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerAiEmbeddingVectorProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadAiEmbeddingVectorShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -28822,9 +28833,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadAiEmbeddingVectorShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadAiEmbeddingVectorShape/$unregisterAiEmbeddingVectorProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterAiEmbeddingVectorProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadAiEmbeddingVectorShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -28840,9 +28849,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadAiRelatedInformationShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadAiRelatedInformationShape/$getAiRelatedInformation",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getAiRelatedInformation",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadAiRelatedInformationShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -28858,9 +28865,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadAiRelatedInformationShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadAiRelatedInformationShape/$registerAiRelatedInformationProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerAiRelatedInformationProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadAiRelatedInformationShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -28876,9 +28881,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadAiRelatedInformationShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadAiRelatedInformationShape/$unregisterAiRelatedInformationProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterAiRelatedInformationProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadAiRelatedInformationShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -28894,9 +28897,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadAiSettingsSearchShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadAiSettingsSearchShape/$handleSearchResult",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "handleSearchResult",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadAiSettingsSearchShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -28912,9 +28913,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadAiSettingsSearchShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadAiSettingsSearchShape/$registerAiSettingsSearchProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerAiSettingsSearchProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadAiSettingsSearchShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -28930,9 +28929,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadAiSettingsSearchShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadAiSettingsSearchShape/$unregisterAiSettingsSearchProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterAiSettingsSearchProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadAiSettingsSearchShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29236,9 +29233,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadBrowserTunnelProxyShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadBrowserTunnelProxyShape/$closeNetworkConnection",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "closeNetworkConnection",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadBrowserTunnelProxyShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29254,9 +29249,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadBrowserTunnelProxyShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadBrowserTunnelProxyShape/$endNetworkConnection",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "endNetworkConnection",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadBrowserTunnelProxyShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29272,9 +29265,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadBrowserTunnelProxyShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadBrowserTunnelProxyShape/$openNetworkConnection",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "openNetworkConnection",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadBrowserTunnelProxyShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29290,9 +29281,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadBrowserTunnelProxyShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadBrowserTunnelProxyShape/$readNetworkConnection",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "readNetworkConnection",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadBrowserTunnelProxyShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29308,9 +29297,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadBrowserTunnelProxyShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadBrowserTunnelProxyShape/$writeNetworkConnection",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "writeNetworkConnection",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadBrowserTunnelProxyShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29326,9 +29313,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadBrowsersShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadBrowsersShape/$closeBrowserTab",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "closeBrowserTab",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadBrowsersShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29344,9 +29329,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadBrowsersShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadBrowsersShape/$closeCDPSession",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "closeCDPSession",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadBrowsersShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29362,9 +29345,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadBrowsersShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadBrowsersShape/$openBrowserTab",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "openBrowserTab",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadBrowsersShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29380,9 +29361,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadBrowsersShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadBrowsersShape/$sendCDPMessage",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "sendCDPMessage",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadBrowsersShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29398,9 +29377,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadBrowsersShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadBrowsersShape/$startCDPSession",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "startCDPSession",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadBrowsersShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29452,9 +29429,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$onDidChangeCustomizations",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidChangeCustomizations",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29470,9 +29445,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$onDidChangePromptFiles",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidChangePromptFiles",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29488,9 +29461,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$provideCustomAgents",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "provideCustomAgents",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29506,9 +29477,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$provideHooks",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "provideHooks",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29524,9 +29493,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$provideInstructions",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "provideInstructions",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29542,9 +29509,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$providePlugins",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "providePlugins",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29560,9 +29525,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$provideSkills",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "provideSkills",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29578,9 +29541,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$provideSlashCommands",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "provideSlashCommands",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29596,9 +29557,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$registerAgent",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerAgent",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29614,9 +29573,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$registerAgentCompletionsProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerAgentCompletionsProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29632,9 +29589,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$registerChatParticipantDetectionProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerChatParticipantDetectionProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29650,9 +29605,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$registerChatSessionCustomizationProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerChatSessionCustomizationProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29668,9 +29621,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$registerPromptFileProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerPromptFileProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29686,9 +29637,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$transferActiveChatSession",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "transferActiveChatSession",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29704,9 +29653,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$unregisterAgent",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterAgent",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29722,9 +29669,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$unregisterAgentCompletionsProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterAgentCompletionsProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29740,9 +29685,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$unregisterChatParticipantDetectionProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterChatParticipantDetectionProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29758,9 +29701,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$unregisterChatSessionCustomizationProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterChatSessionCustomizationProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29776,9 +29717,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$unregisterPromptFileProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterPromptFileProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29794,9 +29733,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatAgentsShape2",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatAgentsShape2/$updateAgent",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateAgent",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatAgentsShape2")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29812,9 +29749,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatArtifactIntegrationsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$disableAutomation",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "disableAutomation",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29830,9 +29765,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatArtifactIntegrationsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$onDidChangeDetails",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidChangeDetails",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29848,9 +29781,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatArtifactIntegrationsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$onDidChangeIntegration",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidChangeIntegration",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29866,9 +29797,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatArtifactIntegrationsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$onDidChangeProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidChangeProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29884,9 +29813,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatArtifactIntegrationsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$reconcileAutomationRun",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "reconcileAutomationRun",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29902,9 +29829,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatArtifactIntegrationsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$registerProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29920,9 +29845,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatArtifactIntegrationsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$runAutomation",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "runAutomation",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29954,9 +29877,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatArtifactIntegrationsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$writeAutomationState",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "writeAutomationState",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatArtifactIntegrationsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29972,9 +29893,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatContextShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatContextShape/$executeChatContextItemCommand",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "executeChatContextItemCommand",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatContextShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -29990,9 +29909,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatContextShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatContextShape/$registerChatExplicitContextProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerChatExplicitContextProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatContextShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30008,9 +29925,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatContextShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatContextShape/$registerChatResourceContextProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerChatResourceContextProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatContextShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30026,9 +29941,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatContextShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatContextShape/$registerChatWorkspaceContextProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerChatWorkspaceContextProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatContextShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30044,9 +29957,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatContextShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatContextShape/$unregisterChatContextProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterChatContextProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatContextShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30062,9 +29973,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatContextShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatContextShape/$updateWorkspaceContextItems",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateWorkspaceContextItems",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatContextShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30080,9 +29989,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatDebugShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatDebugShape/$acceptChatDebugEvent",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "acceptChatDebugEvent",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatDebugShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30098,9 +30005,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatDebugShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatDebugShape/$registerChatDebugLogProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerChatDebugLogProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatDebugShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30116,9 +30021,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatDebugShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatDebugShape/$subscribeToCoreDebugEvents",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "subscribeToCoreDebugEvents",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatDebugShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30134,9 +30037,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatDebugShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatDebugShape/$unregisterChatDebugLogProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterChatDebugLogProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatDebugShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30152,9 +30053,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatDebugShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatDebugShape/$unsubscribeFromCoreDebugEvents",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unsubscribeFromCoreDebugEvents",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatDebugShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30170,9 +30069,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatInputNotificationShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatInputNotificationShape/$disposeNotification",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "disposeNotification",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatInputNotificationShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30188,9 +30085,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatInputNotificationShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatInputNotificationShape/$setNotification",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "setNotification",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatInputNotificationShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30206,9 +30101,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatOutputRendererShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatOutputRendererShape/$registerChatOutputRenderer",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerChatOutputRenderer",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatOutputRendererShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30224,9 +30117,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatOutputRendererShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatOutputRendererShape/$unregisterChatOutputRenderer",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterChatOutputRenderer",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatOutputRendererShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30242,9 +30133,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatQuotaShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatQuotaShape/$updateQuotas",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateQuotas",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatQuotaShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30260,9 +30149,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$addOrUpdateChatSessionItem",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "addOrUpdateChatSessionItem",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30278,9 +30165,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$handleAnchorResolve",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "handleAnchorResolve",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30296,9 +30181,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$handleProgressChunk",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "handleProgressChunk",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30314,9 +30197,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$handleProgressComplete",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "handleProgressComplete",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30332,9 +30213,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$onDidChangeChatSessionOptions",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidChangeChatSessionOptions",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30350,9 +30229,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$onDidChangeChatSessionProviderOptions",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidChangeChatSessionProviderOptions",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30368,9 +30245,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$onDidCommitChatSessionItem",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidCommitChatSessionItem",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30386,9 +30261,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$registerChatSessionContentProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerChatSessionContentProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30404,9 +30277,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$registerChatSessionItemController",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerChatSessionItemController",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30422,9 +30293,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$unregisterChatSessionContentProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterChatSessionContentProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30440,9 +30309,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$unregisterChatSessionItemController",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterChatSessionItemController",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30458,9 +30325,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$updateChatSessionInputState",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateChatSessionInputState",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30476,9 +30341,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$updateChatSessionItemControllerCapabilities",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateChatSessionItemControllerCapabilities",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30494,9 +30357,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadChatSessionsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatSessionsShape/$updateChatSessionItems",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateChatSessionItems",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatSessionsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30513,8 +30374,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatStatusShape/$disposeEntry",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "disposeEntry",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("StatusBar",
+        "$statusBar:disposeEntry",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatStatusShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30531,8 +30392,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadChatStatusShape/$setEntry",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "setEntry",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("StatusBar",
+        "$statusBar:setEntry",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadChatStatusShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30584,9 +30445,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCodeMapperShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCodeMapperShape/$handleProgress",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "handleProgress",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCodeMapperShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30602,9 +30461,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCodeMapperShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCodeMapperShape/$registerCodeMapperProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerCodeMapperProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCodeMapperShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30620,9 +30477,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCodeMapperShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCodeMapperShape/$unregisterCodeMapperProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterCodeMapperProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCodeMapperShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30728,9 +30583,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCommentThreadsViewShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCommentThreadsViewShape/$createCommentThread",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "createCommentThread",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCommentThreadsViewShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30746,9 +30599,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCommentThreadsViewShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCommentThreadsViewShape/$createCommentThreadsView",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "createCommentThreadsView",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCommentThreadsViewShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30764,9 +30615,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCommentThreadsViewShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCommentThreadsViewShape/$disposeCommentThreadsView",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "disposeCommentThreadsView",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCommentThreadsViewShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30782,9 +30631,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCommentThreadsViewShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCommentThreadsViewShape/$runCommentThreadAction",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "runCommentThreadAction",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCommentThreadsViewShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30800,9 +30647,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCommentsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCommentsShape/$createCommentThread",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "createCommentThread",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCommentsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30818,9 +30663,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCommentsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCommentsShape/$deleteCommentThread",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "deleteCommentThread",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCommentsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30836,9 +30679,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCommentsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCommentsShape/$hideCommentThread",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "hideCommentThread",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCommentsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30854,9 +30695,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCommentsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCommentsShape/$registerCommentController",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerCommentController",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCommentsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30872,9 +30711,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCommentsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCommentsShape/$revealCommentThread",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "revealCommentThread",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCommentsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30890,9 +30727,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCommentsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCommentsShape/$unregisterCommentController",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterCommentController",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCommentsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30908,9 +30743,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCommentsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCommentsShape/$updateCommentControllerFeatures",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateCommentControllerFeatures",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCommentsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30926,9 +30759,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCommentsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCommentsShape/$updateCommentThread",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateCommentThread",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCommentsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30944,9 +30775,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCommentsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCommentsShape/$updateCommentingRanges",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateCommentingRanges",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCommentsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -30998,9 +30827,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadConsoleShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadConsoleShape/$logExtensionHostMessage",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "logExtensionHostMessage",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadConsoleShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31016,9 +30843,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCustomEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCustomEditorsShape/$onContentChange",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onContentChange",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCustomEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31034,9 +30859,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCustomEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCustomEditorsShape/$onDidChangeCustomEditorOutline",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidChangeCustomEditorOutline",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCustomEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31052,9 +30875,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCustomEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCustomEditorsShape/$onDidChangeCustomTextEditorSelection",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidChangeCustomTextEditorSelection",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCustomEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31070,9 +30891,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadCustomEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadCustomEditorsShape/$onDidEdit",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidEdit",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadCustomEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31142,9 +30961,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadDataChannelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadDataChannelsShape/$acceptLinkPresentationProviderData",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "acceptLinkPresentationProviderData",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadDataChannelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31160,9 +30977,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadDataChannelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadDataChannelsShape/$createLinkPresentationWatcher",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "createLinkPresentationWatcher",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadDataChannelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31178,9 +30993,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadDataChannelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadDataChannelsShape/$disposeLinkPresentationWatcher",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "disposeLinkPresentationWatcher",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadDataChannelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31196,9 +31009,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadDataChannelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadDataChannelsShape/$registerLinkPresentationProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerLinkPresentationProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadDataChannelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31214,9 +31025,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadDataChannelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadDataChannelsShape/$unregisterLinkPresentationProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterLinkPresentationProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadDataChannelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31660,7 +31469,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadDiaglogsShape/$showOpenDialog",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("UserInterface",
-        "showOpenDialog",)), ChannelId :
+        "UserInterface.ShowOpenDialog",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadDiaglogsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31678,7 +31487,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadDiaglogsShape/$showSaveDialog",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("UserInterface",
-        "showSaveDialog",)), ChannelId :
+        "UserInterface.ShowSaveDialog",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadDiaglogsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31694,9 +31503,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadDiagnosticsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadDiagnosticsShape/$changeMany",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Diagnostics",
-        "changeMany",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadDiagnosticsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31712,9 +31519,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadDiagnosticsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadDiagnosticsShape/$clear",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Diagnostics",
-        "Diagnostic.Clear",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadDiagnosticsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31730,9 +31535,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadDocumentContentProvidersShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadDocumentContentProvidersShape/$onVirtualDocumentChange",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onVirtualDocumentChange",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadDocumentContentProvidersShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31780,9 +31583,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadDocumentDiffShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadDocumentDiffShape/$computeDocumentDiff",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "computeDocumentDiff",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadDocumentDiffShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31870,9 +31671,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadEditorInsetsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadEditorInsetsShape/$createEditorInset",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "createEditorInset",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadEditorInsetsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31888,9 +31687,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadEditorInsetsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadEditorInsetsShape/$disposeEditorInset",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "disposeEditorInset",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadEditorInsetsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31907,8 +31704,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadEditorInsetsShape/$postMessage",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "MainThreadEditorInsetsShape.postMessage",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
+        "$postMessage",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadEditorInsetsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31925,8 +31722,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadEditorInsetsShape/$setHtml",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "MainThreadEditorInsetsShape.setHtml",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
+        "$setHtml",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadEditorInsetsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31943,8 +31740,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadEditorInsetsShape/$setOptions",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "MainThreadEditorInsetsShape.setOptions",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
+        "$setOptions",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadEditorInsetsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31960,9 +31757,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadEditorTabsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadEditorTabsShape/$closeGroup",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "closeGroup",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadEditorTabsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31978,9 +31773,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadEditorTabsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadEditorTabsShape/$closeTab",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "closeTab",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadEditorTabsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -31996,9 +31789,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadEditorTabsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadEditorTabsShape/$moveTab",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "moveTab",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadEditorTabsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32014,9 +31805,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadEmbeddingsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadEmbeddingsShape/$computeEmbeddings",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "computeEmbeddings",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadEmbeddingsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32032,9 +31821,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadEmbeddingsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadEmbeddingsShape/$registerEmbeddingProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerEmbeddingProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadEmbeddingsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32050,9 +31837,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadEmbeddingsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadEmbeddingsShape/$unregisterEmbeddingProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterEmbeddingProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadEmbeddingsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32068,9 +31853,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadErrorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadErrorsShape/$onUnexpectedError",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onUnexpectedError",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadErrorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32086,9 +31869,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadExtensionServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadExtensionServiceShape/$acquireExtensionLock",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "acquireExtensionLock",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadExtensionServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32104,9 +31885,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadExtensionServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadExtensionServiceShape/$activateExtension",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "activateExtension",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadExtensionServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32140,9 +31919,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadExtensionServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadExtensionServiceShape/$getExtension",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getExtension",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadExtensionServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32158,9 +31935,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadExtensionServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadExtensionServiceShape/$onDidActivateExtension",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidActivateExtension",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadExtensionServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32176,9 +31951,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadExtensionServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadExtensionServiceShape/$onExtensionActivationError",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onExtensionActivationError",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadExtensionServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32194,9 +31967,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadExtensionServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadExtensionServiceShape/$onExtensionRuntimeError",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onExtensionRuntimeError",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadExtensionServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32212,9 +31983,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadExtensionServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadExtensionServiceShape/$onWillActivateExtension",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onWillActivateExtension",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadExtensionServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32230,9 +31999,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadExtensionServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadExtensionServiceShape/$releaseExtensionLock",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "releaseExtensionLock",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadExtensionServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32248,9 +32015,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadExtensionServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadExtensionServiceShape/$setPerformanceMarks",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "setPerformanceMarks",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadExtensionServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32834,9 +32599,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLabelServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLabelServiceShape/$registerResourceLabelFormatter",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerResourceLabelFormatter",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLabelServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -32852,9 +32615,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLabelServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLabelServiceShape/$unregisterResourceLabelFormatter",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterResourceLabelFormatter",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLabelServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33734,9 +33495,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelToolsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelToolsShape/$acceptToolProgress",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "acceptToolProgress",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelToolsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33752,9 +33511,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelToolsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelToolsShape/$countTokensForInvocation",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "countTokensForInvocation",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelToolsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33770,9 +33527,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelToolsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelToolsShape/$getTools",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getTools",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelToolsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33788,9 +33543,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelToolsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelToolsShape/$invokeTool",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "invokeTool",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelToolsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33806,9 +33559,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelToolsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelToolsShape/$registerTool",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerTool",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelToolsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33824,9 +33575,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelToolsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelToolsShape/$registerToolWithDefinition",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerToolWithDefinition",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelToolsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33842,9 +33591,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelToolsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelToolsShape/$unregisterTool",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterTool",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelToolsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33860,9 +33607,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelsShape/$cancelLanguageModelChatRequest",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "cancelLanguageModelChatRequest",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33878,9 +33623,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelsShape/$countTokens",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "countTokens",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33896,9 +33639,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelsShape/$fileIsIgnored",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "fileIsIgnored",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33914,9 +33655,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelsShape/$onLMProviderChange",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onLMProviderChange",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33932,9 +33671,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelsShape/$registerFileIgnoreProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerFileIgnoreProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33950,9 +33687,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelsShape/$registerLanguageModelProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerLanguageModelProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33968,9 +33703,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelsShape/$reportResponseDone",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "reportResponseDone",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -33986,9 +33719,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelsShape/$reportResponsePart",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "reportResponsePart",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34004,9 +33735,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelsShape/$selectChatModels",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "selectChatModels",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34022,9 +33751,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelsShape/$tryStartChatRequest",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "tryStartChatRequest",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34040,9 +33767,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLanguageModelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLanguageModelsShape/$unregisterFileIgnoreProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterFileIgnoreProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLanguageModelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34164,9 +33889,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLocalizationShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLocalizationShape/$fetchBuiltInBundleUri",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "fetchBuiltInBundleUri",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLocalizationShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34182,9 +33905,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLocalizationShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLocalizationShape/$fetchBundleContents",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "fetchBundleContents",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLocalizationShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34200,9 +33921,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLoggerShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLoggerShape/$createLogger",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "createLogger",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLoggerShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34218,9 +33937,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLoggerShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLoggerShape/$deregisterLogger",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "deregisterLogger",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLoggerShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34236,9 +33953,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLoggerShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLoggerShape/$flush",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "flush",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLoggerShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34254,9 +33969,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLoggerShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLoggerShape/$log",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "log",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLoggerShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34272,9 +33985,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLoggerShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLoggerShape/$registerLogger",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerLogger",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLoggerShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34290,9 +34001,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadLoggerShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadLoggerShape/$setVisibility",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "setVisibility",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadLoggerShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34308,9 +34017,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadManagedSocketsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadManagedSocketsShape/$onDidManagedSocketClose",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidManagedSocketClose",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadManagedSocketsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34326,9 +34033,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadManagedSocketsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadManagedSocketsShape/$onDidManagedSocketEnd",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidManagedSocketEnd",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadManagedSocketsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34344,9 +34049,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadManagedSocketsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadManagedSocketsShape/$onDidManagedSocketHaveData",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidManagedSocketHaveData",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadManagedSocketsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34362,9 +34065,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadManagedSocketsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadManagedSocketsShape/$registerSocketFactory",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerSocketFactory",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadManagedSocketsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34380,9 +34081,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadManagedSocketsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadManagedSocketsShape/$unregisterSocketFactory",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterSocketFactory",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadManagedSocketsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34398,9 +34097,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadMcpShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadMcpShape/$checkMcpServerAllowed",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "checkMcpServerAllowed",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadMcpShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34416,9 +34113,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadMcpShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadMcpShape/$deleteMcpCollection",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "deleteMcpCollection",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadMcpShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34434,9 +34129,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadMcpShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadMcpShape/$getTokenForProviderId",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getTokenForProviderId",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadMcpShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34452,9 +34145,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadMcpShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadMcpShape/$getTokenFromServerMetadata",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getTokenFromServerMetadata",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadMcpShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34470,9 +34161,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadMcpShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadMcpShape/$logMcpAuthSetup",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "logMcpAuthSetup",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadMcpShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34488,9 +34177,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadMcpShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadMcpShape/$onDidChangeState",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidChangeState",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadMcpShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34506,9 +34193,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadMcpShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadMcpShape/$onDidPublishLog",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidPublishLog",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadMcpShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34524,9 +34209,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadMcpShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadMcpShape/$onDidReceiveMessage",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onDidReceiveMessage",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadMcpShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34542,9 +34225,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadMcpShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadMcpShape/$upsertMcpCollection",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "upsertMcpCollection",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadMcpShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34562,7 +34243,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadMessageServiceShape/$showMessage",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("UserInterface",
-        "showMessage",)), ChannelId :
+        "UserInterface.ShowMessage",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadMessageServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34578,9 +34259,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookDocumentsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookDocumentsShape/$tryCreateNotebook",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "tryCreateNotebook",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookDocumentsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34596,9 +34275,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookDocumentsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookDocumentsShape/$tryOpenNotebook",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "tryOpenNotebook",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookDocumentsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34614,9 +34291,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookDocumentsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookDocumentsShape/$trySaveNotebook",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "trySaveNotebook",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookDocumentsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34632,9 +34307,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookEditorsShape/$tryRevealRange",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "tryRevealRange",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34650,9 +34323,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookEditorsShape/$trySetSelections",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "trySetSelections",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34668,9 +34339,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookEditorsShape/$tryShowNotebookDocument",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "tryShowNotebookDocument",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34686,9 +34355,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$addKernel",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "addKernel",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34704,9 +34371,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$addKernelDetectionTask",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "addKernelDetectionTask",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34722,9 +34387,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$addKernelSourceActionProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "addKernelSourceActionProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34740,9 +34403,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$beginNotebookExecution",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "beginNotebookExecution",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34758,9 +34419,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$completeExecution",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "completeExecution",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34776,9 +34435,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$completeNotebookExecution",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "completeNotebookExecution",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34794,9 +34451,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$createExecution",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "createExecution",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34812,9 +34467,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$createNotebookExecution",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "createNotebookExecution",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34830,9 +34483,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$emitNotebookKernelSourceActionsChangeEvent",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "emitNotebookKernelSourceActionsChangeEvent",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34849,8 +34500,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$postMessage",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "MainThreadEditorInsetsShape.postMessage",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
+        "$postMessage",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34866,9 +34517,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$receiveVariable",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "receiveVariable",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34884,9 +34533,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$removeKernel",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "removeKernel",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34902,9 +34549,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$removeKernelDetectionTask",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "removeKernelDetectionTask",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34920,9 +34565,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$removeKernelSourceActionProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "removeKernelSourceActionProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34938,9 +34581,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$updateExecution",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateExecution",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34956,9 +34597,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$updateKernel",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateKernel",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34974,9 +34613,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$updateNotebookPriority",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateNotebookPriority",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -34992,9 +34629,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookKernelsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookKernelsShape/$variablesUpdated",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "variablesUpdated",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookKernelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35011,8 +34646,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookRenderersShape/$postMessage",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "MainThreadEditorInsetsShape.postMessage",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
+        "$postMessage",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookRenderersShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35028,9 +34663,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookShape/$emitCellStatusBarEvent",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "emitCellStatusBarEvent",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35046,9 +34679,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookShape/$registerNotebookCellStatusBarItemProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerNotebookCellStatusBarItemProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35064,9 +34695,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookShape/$registerNotebookSerializer",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerNotebookSerializer",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35082,9 +34711,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookShape/$unregisterNotebookCellStatusBarItemProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterNotebookCellStatusBarItemProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35100,9 +34727,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadNotebookShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadNotebookShape/$unregisterNotebookSerializer",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterNotebookSerializer",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadNotebookShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35135,8 +34760,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadOutputServiceShape/$dispose",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("WindowUI",
-        "MainThreadQuickOpenShape.dispose",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("StatusBar",
+        "$statusBar:dispose",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadOutputServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35171,8 +34796,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadOutputServiceShape/$reveal",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
-        "$reveal",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("TreeView",
+        "$tree:reveal",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadOutputServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35206,9 +34831,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadPowerShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadPowerShape/$getCurrentThermalState",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getCurrentThermalState",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadPowerShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35224,9 +34847,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadPowerShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadPowerShape/$getSystemIdleState",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getSystemIdleState",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadPowerShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35242,9 +34863,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadPowerShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadPowerShape/$getSystemIdleTime",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getSystemIdleTime",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadPowerShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35260,9 +34879,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadPowerShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadPowerShape/$isOnBatteryPower",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "isOnBatteryPower",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadPowerShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35278,9 +34895,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadPowerShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadPowerShape/$isPowerSaveBlockerStarted",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "isPowerSaveBlockerStarted",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadPowerShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35296,9 +34911,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadPowerShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadPowerShape/$startPowerSaveBlocker",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "startPowerSaveBlocker",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadPowerShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35314,9 +34927,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadPowerShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadPowerShape/$stopPowerSaveBlocker",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "stopPowerSaveBlocker",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadPowerShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35332,9 +34943,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadProfileContentHandlersShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadProfileContentHandlersShape/$registerProfileContentHandler",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerProfileContentHandler",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadProfileContentHandlersShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35350,9 +34959,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadProfileContentHandlersShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadProfileContentHandlersShape/$unregisterProfileContentHandler",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterProfileContentHandler",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadProfileContentHandlersShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35422,7 +35029,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadQuickDiffShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadQuickDiffShape/$createSourceControlDiffInformation",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:createSourceControlDiffInformation",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadQuickDiffShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35438,7 +35047,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadQuickDiffShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadQuickDiffShape/$disposeSourceControlDiffInformation",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:disposeSourceControlDiffInformation",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadQuickDiffShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35454,7 +35065,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadQuickDiffShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadQuickDiffShape/$registerQuickDiffProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:registerQuickDiffProvider",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadQuickDiffShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35470,7 +35083,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadQuickDiffShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadQuickDiffShape/$unregisterQuickDiffProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:unregisterQuickDiffProvider",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadQuickDiffShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35505,8 +35120,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadQuickOpenShape/$dispose",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("WindowUI",
-        "MainThreadQuickOpenShape.dispose",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("StatusBar",
+        "$statusBar:dispose",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadQuickOpenShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35577,8 +35192,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadQuickOpenShape/$show",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
-        "$show",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
+        "$terminal:show",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadQuickOpenShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35594,9 +35209,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadRemoteAgentHostsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadRemoteAgentHostsShape/$registerRemoteAgentHost",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerRemoteAgentHost",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadRemoteAgentHostsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35612,9 +35225,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadRemoteAgentHostsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadRemoteAgentHostsShape/$unregisterRemoteAgentHost",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterRemoteAgentHost",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadRemoteAgentHostsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35630,7 +35241,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$onDidChangeArtifacts",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:onDidChangeArtifacts",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35646,7 +35259,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$onDidChangeHistoryProviderCurrentHistoryItemRefs",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35662,7 +35277,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$onDidChangeHistoryProviderHistoryItemRefs",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:onDidChangeHistoryProviderHistoryItemRefs",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35678,7 +35295,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$registerGroups",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:registerGroups",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35694,7 +35313,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$registerSourceControl",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:registerSourceControl",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35710,7 +35331,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$setInputBoxEnablement",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:setInputBoxEnablement",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35726,7 +35349,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$setInputBoxPlaceholder",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:setInputBoxPlaceholder",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35742,7 +35367,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$setInputBoxValue",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:setInputBoxValue",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35758,7 +35385,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$setInputBoxVisibility",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:setInputBoxVisibility",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35774,7 +35403,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$setValidationProviderIsEnabled",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:setValidationProviderIsEnabled",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35790,7 +35421,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$showValidationMessage",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:showValidationMessage",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35806,7 +35439,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$spliceResourceStates",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:spliceResourceStates",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35822,7 +35457,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$unregisterGroup",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:unregisterGroup",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35838,7 +35475,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$unregisterSourceControl",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:unregisterSourceControl",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35854,7 +35493,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$updateGroup",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:updateGroup",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35870,7 +35511,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$updateGroupLabel",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:updateGroupLabel",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -35886,7 +35529,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSCMShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSCMShape/$updateSourceControl",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("SCM",
+        "$scm:updateSourceControl",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSCMShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36116,9 +35761,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadShareShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadShareShape/$registerShareProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerShareProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadShareShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36134,9 +35777,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadShareShape", Common::Transport::Manifest::Entry::ShapeSource::Water,),
         Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadShareShape/$unregisterShareProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterShareProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadShareShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36152,9 +35793,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSpeechShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSpeechShape/$emitKeywordRecognitionEvent",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "emitKeywordRecognitionEvent",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSpeechShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36170,9 +35809,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSpeechShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSpeechShape/$emitSpeechToTextEvent",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "emitSpeechToTextEvent",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSpeechShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36188,9 +35825,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSpeechShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSpeechShape/$emitTextToSpeechEvent",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "emitTextToSpeechEvent",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSpeechShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36206,9 +35841,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSpeechShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSpeechShape/$registerProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSpeechShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36224,9 +35857,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadSpeechShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadSpeechShape/$registerVoiceLiveSessionProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerVoiceLiveSessionProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadSpeechShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36259,8 +35890,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadStatusBarShape/$disposeEntry",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "disposeEntry",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("StatusBar",
+        "$statusBar:disposeEntry",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadStatusBarShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36277,8 +35908,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadStatusBarShape/$setEntry",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "setEntry",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("StatusBar",
+        "$statusBar:setEntry",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadStatusBarShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36524,9 +36155,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTelemetryShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTelemetryShape/$publicLog",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "publicLog",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTelemetryShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36542,9 +36171,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTelemetryShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTelemetryShape/$publicLog2",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "publicLog2",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTelemetryShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36560,7 +36187,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTerminalServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$createTerminal",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
+        "$terminal:createTerminal",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36577,8 +36206,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$dispose",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("WindowUI",
-        "MainThreadQuickOpenShape.dispose",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("StatusBar",
+        "$statusBar:dispose",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36594,7 +36223,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTerminalServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$hide",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
+        "$terminal:hide",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36612,7 +36243,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$registerCompletionProvider",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "registerCompletionProvider",)), ChannelId :
+        "Terminal.RegisterCompletionProvider",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36630,7 +36261,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$registerProcessSupport",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "registerProcessSupport",)), ChannelId :
+        "$terminal:registerProcessSupport",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36648,7 +36279,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$registerProfileProvider",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "registerProfileProvider",)), ChannelId :
+        "Terminal.RegisterProfileProvider",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36666,7 +36297,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$registerQuickFixProvider",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "registerQuickFixProvider",)), ChannelId :
+        "Terminal.RegisterQuickFixProvider",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36684,7 +36315,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$sendProcessData",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "sendProcessData",)), ChannelId :
+        "$terminal:sendProcessData",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36702,7 +36333,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$sendProcessExit",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "sendProcessExit",)), ChannelId :
+        "$terminal:sendProcessExit",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36720,7 +36351,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$sendProcessProperty",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "sendProcessProperty",)), ChannelId :
+        "$terminal:sendProcessProperty",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36738,7 +36369,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$sendProcessReady",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "sendProcessReady",)), ChannelId :
+        "$terminal:sendProcessReady",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36754,7 +36385,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTerminalServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$sendText",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
+        "$terminal:sendText",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36770,7 +36403,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTerminalServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$setEnvironmentVariableCollection",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
+        "$terminal:setEnvironmentVariableCollection",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36787,8 +36422,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$show",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
-        "$show",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
+        "$terminal:show",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36806,7 +36441,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$startLinkProvider",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "startLinkProvider",)), ChannelId :
+        "Terminal.StartLinkProvider",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36824,7 +36459,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$startSendingCommandEvents",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "startSendingCommandEvents",)), ChannelId :
+        "Terminal.StartSendingCommandEvents",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36842,7 +36477,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$startSendingDataEvents",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "startSendingDataEvents",)), ChannelId :
+        "Terminal.StartSendingDataEvents",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36860,7 +36495,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$stopLinkProvider",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "stopLinkProvider",)), ChannelId :
+        "Terminal.StopLinkProvider",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36878,7 +36513,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$stopSendingCommandEvents",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "stopSendingCommandEvents",)), ChannelId :
+        "Terminal.StopSendingCommandEvents",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36896,7 +36531,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$stopSendingDataEvents",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "stopSendingDataEvents",)), ChannelId :
+        "Terminal.StopSendingDataEvents",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36914,7 +36549,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$unregisterCompletionProvider",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "unregisterCompletionProvider",)), ChannelId :
+        "Terminal.UnregisterCompletionProvider",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36932,7 +36567,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$unregisterProfileProvider",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "unregisterProfileProvider",)), ChannelId :
+        "Terminal.UnregisterProfileProvider",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36950,7 +36585,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTerminalServiceShape/$unregisterQuickFixProvider",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
-        "unregisterQuickFixProvider",)), ChannelId :
+        "Terminal.UnregisterQuickFixProvider",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTerminalServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -36984,9 +36619,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$addTestsToRun",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "addTestsToRun",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37002,9 +36635,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$appendCoverage",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "appendCoverage",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37020,9 +36651,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$appendOutputToRun",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "appendOutputToRun",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37038,9 +36667,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$appendTestMessagesInRun",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "appendTestMessagesInRun",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37056,9 +36683,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$applyTestRunUpdates",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "applyTestRunUpdates",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37074,9 +36699,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$finishedExtensionTestRun",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "finishedExtensionTestRun",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37092,9 +36715,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$finishedTestRunTask",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "finishedTestRunTask",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37110,9 +36731,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$getCoverageDetails",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getCoverageDetails",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37128,9 +36747,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$markTestRetired",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "markTestRetired",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37146,9 +36763,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$publishDiff",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "publishDiff",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37164,9 +36779,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$publishTestRunProfile",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "publishTestRunProfile",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37182,9 +36795,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$registerTestController",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerTestController",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37200,9 +36811,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$removeTestProfile",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "removeTestProfile",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37218,9 +36827,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$runTests",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "runTests",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37236,9 +36843,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$startedExtensionTestRun",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "startedExtensionTestRun",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37254,9 +36859,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$startedTestRunTask",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "startedTestRunTask",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37272,9 +36875,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$subscribeToDiffs",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "subscribeToDiffs",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37290,9 +36891,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$unregisterTestController",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterTestController",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37308,9 +36907,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$unsubscribeFromDiffs",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unsubscribeFromDiffs",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37326,9 +36923,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$updateController",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateController",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37344,9 +36939,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$updateTestRunConfig",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateTestRunConfig",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37362,9 +36955,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTestingShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTestingShape/$updateTestStateInRun",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "updateTestStateInRun",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTestingShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37380,9 +36971,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTextEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTextEditorsShape/$getDiffInformation",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getDiffInformation",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTextEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37398,9 +36987,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTextEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTextEditorsShape/$registerTextEditorDecorationType",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerTextEditorDecorationType",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTextEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37416,9 +37003,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTextEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTextEditorsShape/$removeTextEditorDecorationType",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "removeTextEditorDecorationType",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTextEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37434,9 +37019,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTextEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTextEditorsShape/$tryApplyEdits",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "tryApplyEdits",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTextEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37452,9 +37035,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTextEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTextEditorsShape/$tryHideEditor",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "tryHideEditor",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTextEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37470,9 +37051,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTextEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTextEditorsShape/$tryInsertSnippet",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "tryInsertSnippet",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTextEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37488,9 +37067,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTextEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTextEditorsShape/$tryRevealRange",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "tryRevealRange",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTextEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37506,9 +37083,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTextEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTextEditorsShape/$trySetDecorations",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "trySetDecorations",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTextEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37524,9 +37099,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTextEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTextEditorsShape/$trySetDecorationsFast",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "trySetDecorationsFast",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTextEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37542,9 +37115,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTextEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTextEditorsShape/$trySetOptions",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "trySetOptions",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTextEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37560,9 +37131,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTextEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTextEditorsShape/$trySetSelections",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "trySetSelections",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTextEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37578,9 +37147,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTextEditorsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTextEditorsShape/$tryShowEditor",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "tryShowEditor",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTextEditorsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37612,9 +37179,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTimelineShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTimelineShape/$emitTimelineChangeEvent",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "emitTimelineChangeEvent",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTimelineShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37630,9 +37195,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTimelineShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTimelineShape/$emitWorkspaceTimelineChangeEvent",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "emitWorkspaceTimelineChangeEvent",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTimelineShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37648,9 +37211,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTimelineShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTimelineShape/$registerTimelineProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerTimelineProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTimelineShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37666,9 +37227,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTimelineShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTimelineShape/$registerWorkspaceTimelineProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerWorkspaceTimelineProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTimelineShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37684,9 +37243,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTimelineShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTimelineShape/$unregisterTimelineProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterTimelineProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTimelineShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37702,9 +37259,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTimelineShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTimelineShape/$unregisterWorkspaceTimelineProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterWorkspaceTimelineProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTimelineShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37720,7 +37275,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTreeViewsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTreeViewsShape/$disposeTree",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("TreeView",
+        "$tree:disposeTree",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTreeViewsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37738,7 +37295,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTreeViewsShape/$logResolveTreeNodeFailure",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("TreeView",
-        "logResolveTreeNodeFailure",)), ChannelId :
+        "$tree:logResolveTreeNodeFailure",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTreeViewsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37754,7 +37311,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTreeViewsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTreeViewsShape/$refresh",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("TreeView",
+        "$tree:refresh",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTreeViewsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37788,7 +37347,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTreeViewsShape/$resolveDropFileData",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("TreeView",
-        "resolveDropFileData",)), ChannelId :
+        "$tree:resolveDropFileData",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTreeViewsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37805,8 +37364,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTreeViewsShape/$reveal",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
-        "$reveal",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("TreeView",
+        "$tree:reveal",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTreeViewsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37822,7 +37381,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTreeViewsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTreeViewsShape/$setBadge",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("TreeView",
+        "$tree:setBadge",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTreeViewsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37838,7 +37399,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTreeViewsShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTreeViewsShape/$setMessage",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("TreeView",
+        "$tree:setMessage",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTreeViewsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37855,8 +37418,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTreeViewsShape/$setTitle",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
-        "$setTitle",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("TreeView",
+        "$tree:setTitle",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTreeViewsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37872,9 +37435,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTunnelServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTunnelServiceShape/$closeTunnel",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "closeTunnel",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTunnelServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37890,9 +37451,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTunnelServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTunnelServiceShape/$getTunnels",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "getTunnels",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTunnelServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37908,9 +37467,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTunnelServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTunnelServiceShape/$hasTunnelProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "hasTunnelProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTunnelServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37926,9 +37483,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTunnelServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTunnelServiceShape/$onFoundNewCandidates",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "onFoundNewCandidates",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTunnelServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37944,9 +37499,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTunnelServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTunnelServiceShape/$openTunnel",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "openTunnel",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTunnelServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37962,9 +37515,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTunnelServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTunnelServiceShape/$registerPortsAttributesProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerPortsAttributesProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTunnelServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37980,9 +37531,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTunnelServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTunnelServiceShape/$setCandidateFilter",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "setCandidateFilter",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTunnelServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -37998,9 +37547,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTunnelServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTunnelServiceShape/$setCandidatePortSource",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "setCandidatePortSource",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTunnelServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38016,9 +37563,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTunnelServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTunnelServiceShape/$setRemoteTunnelService",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "setRemoteTunnelService",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTunnelServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38034,9 +37579,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTunnelServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTunnelServiceShape/$setTunnelProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "setTunnelProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTunnelServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38052,9 +37595,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadTunnelServiceShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadTunnelServiceShape/$unregisterPortsAttributesProvider",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterPortsAttributesProvider",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadTunnelServiceShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38070,9 +37611,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadUriOpenersShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadUriOpenersShape/$registerUriOpener",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "registerUriOpener",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadUriOpenersShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38088,9 +37627,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadUriOpenersShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadUriOpenersShape/$unregisterUriOpener",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "unregisterUriOpener",)), ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadUriOpenersShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38211,8 +37748,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadWebviewPanelsShape/$reveal",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
-        "$reveal",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("TreeView",
+        "$tree:reveal",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadWebviewPanelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38247,8 +37784,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadWebviewPanelsShape/$setTitle",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
-        "$setTitle",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("TreeView",
+        "$tree:setTitle",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadWebviewPanelsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38355,8 +37892,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadWebviewViewsShape/$show",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
-        "$show",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Terminal",
+        "$terminal:show",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadWebviewViewsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38391,8 +37928,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadWebviewsShape/$postMessage",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "MainThreadEditorInsetsShape.postMessage",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
+        "$postMessage",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadWebviewsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38409,8 +37946,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadWebviewsShape/$setHtml",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "MainThreadEditorInsetsShape.setHtml",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
+        "$setHtml",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadWebviewsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38427,8 +37964,8 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadWebviewsShape/$setOptions",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
-        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("MainThread",
-        "MainThreadEditorInsetsShape.setOptions",)), ChannelId :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("Webview",
+        "$setOptions",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadWebviewsShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38444,7 +37981,9 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         "MainThreadWindowShape",
         Common::Transport::Manifest::Entry::ShapeSource::Water,), Proxy : None, Handler :
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadWindowShape/$asExternalUri",
-        "Generated::Water::RPC", "Dispatch",), EffectClaim : None, ChannelId :
+        "Generated::Water::RPC", "Dispatch",), EffectClaim :
+        Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("WindowUI",
+        "Window.AsExternalUri",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadWindowShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38462,7 +38001,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadWindowShape/$getInitialState",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("WindowUI",
-        "getInitialState",)), ChannelId :
+        "Window.GetInitialState",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadWindowShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :
@@ -38480,7 +38019,7 @@ pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
         Common::Transport::Manifest::Entry::HandlerRef::New("ExtHostRPC/MainThreadWindowShape/$openUri",
         "Generated::Water::RPC", "Dispatch",), EffectClaim :
         Some(Common::Transport::Manifest::Entry::EffectClaimRef::New("WindowUI",
-        "openUri",)), ChannelId :
+        "Window.OpenUri",)), ChannelId :
         Some(Common::Transport::Manifest::Entry::ChannelId::New("ExtHostRPC/MainThreadWindowShape")),
         Cancellation : Common::Transport::Manifest::Entry::Cancellation::None(), Priority
         : Common::IPC::Channel::Priority::Enum::Normal, Owner :

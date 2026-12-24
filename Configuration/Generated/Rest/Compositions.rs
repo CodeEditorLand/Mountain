@@ -21,8 +21,10 @@
 Table! {
 	Table = Compositions,
 	Tuple = (&str, usize, usize),
-	Digest = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+	Digest = "9c406742f9d2c293dd2070971dba69daf3ba5409728ee818918d76a37d85a6b4",
 	Lookup = Known,
 	Rows = [
+		("Desktop+Sky", 3, 0),
+		("Headless", 0, 1),
 	],
 }
