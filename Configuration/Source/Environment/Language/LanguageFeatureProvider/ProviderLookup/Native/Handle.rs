@@ -1,0 +1,74 @@
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Native::Handle: leaf
+
+use std::collections::BTreeSet;
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use url::Url;
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	Environment::LanguageFeatureProvider::Lifecycle,
+	dev_log,
+};
+
+use super::super::Resolution::ResolveRow::Fn as ResolveRow;
+use super::Native::Fn as Native;
+use self::Fn as Handle;
+/// Dispatches a surface through the manual tile registry, the authored
+/// override table (under `Water_Override`, selected by `TileSet::First::Fn`), the
+/// generated registry (`Native` replay), and finally the generic `Relay` tile
+/// for a generated `Passthrough` row.
+#[cfg(feature = "Water_Generated")]
+pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
+	if let Some(Result) = crate::Tile::Layer::Handle::Fn(Surface, Args) {
+		return Result;
+	}
+
+	#[cfg(feature = "Water_Override")]
+	if matches!(
+		crate::TileSet::First::Fn(Surface),
+		Some(crate::TileSet::Layer::Enum::Override)
+	) {
+		let Some(Row) = ResolveRow(Surface) else {
+			return Err(format!("Unknown_Surface:{}", Surface));
+		};
+
+		return match Row.Provider {
+			"Native" => Native(Surface, Args),
+
+			"Relay" => {
+				match crate::Relay::Handle::Fn(Surface, Args) {
+					Some(Result) => Result,
+
+					None => Err(format!("Relay:{}", Surface)),
+				}
+			},
+
+			"Discard" => Ok(String::new()),
+
+			_ => {
+				match crate::Relay::Handle::Fn(Surface, Args) {
+					Some(Result) => Result,
+
+					None => Err(format!("Passthrough:{}", Surface)),
+				}
+			},
+		};
+	}
+
+	let Outcome =
+		crate::Generated::Index::Contract::Registry::Handle(Surface, Args);
+
+	match Outcome {
+		Err(Error) if Error.starts_with("Passthrough:") => {
+			match crate::Relay::Handle::Fn(Surface, Args) {
+				Some(Result) => Result,
+
+				None => Err(Error),
+			}
+		},
+
+		Other => Other,
+	}
+}
