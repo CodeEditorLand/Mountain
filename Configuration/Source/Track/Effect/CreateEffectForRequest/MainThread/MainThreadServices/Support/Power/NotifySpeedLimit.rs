@@ -1,0 +1,16 @@
+//! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::Power::NotifySpeedLimit: speed-limit notifier
+
+use serde_json::json;
+
+/// Sends `ExtHostPower$onDidChangeSpeedLimit(limit)` to the extension host.
+///
+/// No platform signal for CPU speed limits is available to this module, so the
+/// sender is exposed for a future native probe; see the module limits.
+pub async fn Fn(Limit:f64) {
+	let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+		"cocoon-main".to_string(),
+		"ExtHostPower$onDidChangeSpeedLimit".to_string(),
+		json!([Limit]),
+	)
+	.await;
+}
