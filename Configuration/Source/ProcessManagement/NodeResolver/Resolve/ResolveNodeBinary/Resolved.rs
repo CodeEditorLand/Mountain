@@ -1,0 +1,16 @@
+//! # LibraryMountain::ProcessManagement::NodeResolver::Resolve::ResolveNodeBinary::Resolved: process cache
+//!
+//! ## Contract
+//!
+//! - `Const`: process-lifetime cache of the resolved Node binary.
+//!
+//! ## Limits
+//!
+//! - Private to `ResolveNodeBinary`; only `Fn::Fn` reads and sets it.
+
+use std::sync::OnceLock;
+
+use crate::ProcessManagement::NodeResolver::Contract::ResolvedNode;
+
+/// Process-lifetime cache of the resolved Node binary.
+pub(super) static Const:OnceLock<ResolvedNode::Struct> = OnceLock::new();
