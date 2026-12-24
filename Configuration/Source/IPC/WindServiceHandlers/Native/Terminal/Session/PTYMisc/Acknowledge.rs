@@ -1,0 +1,15 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn: Acknowledge
+//!
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
+/// `localPty:{setParentWindow,setNextCommandId,setUnicodeVersion,
+/// requestDetachInstance,acceptDetachInstanceReply,getWslPath}`: no detached
+/// pty host and no Windows WSL, so these acknowledge with `null`.
+pub fn Fn() -> Result<Value, String> {
+	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"))
+}

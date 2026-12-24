@@ -1,0 +1,55 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Send_Signal::Fn: Send_Signal
+//!
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
+/// `localPty:sendSignal(id, signal)`: send `signal` (a name like `SIGINT` or a
+/// number) to the terminal's process.
+pub fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:&[Value],
+) -> Result<Value, String> {
+	let ID = super::Id_From_Args::Fn(Arguments);
+
+	let Signal = match Arguments.get(1) {
+		Some(Value::String(Text)) => Text.clone(),
+
+		Some(Value::Number(Number)) => {
+			Number.as_u64().map(|Each| Each.to_string()).unwrap_or_default()
+		},
+
+		_ => String::new(),
+	};
+
+	if ID == 0 || Signal.is_empty() {
+		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
+			"Terminal:PTYMisc",
+		));
+	}
+
+	let PID = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Terminals
+		.Get(ID)
+		.and_then(|State| State.OSProcessIdentifier);
+
+	if let Some(PID) = PID {
+		#[cfg(unix)]
+		{
+			let _ = std::process::Command::new("kill")
+				.args(["-s", &Signal, &PID.to_string()])
+				.status();
+		}
+
+		let _ = PID;
+	}
+
+	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"))
+}
