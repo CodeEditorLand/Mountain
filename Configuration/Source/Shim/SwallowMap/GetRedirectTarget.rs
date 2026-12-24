@@ -1,0 +1,25 @@
+//! # LibraryMountain::Shim::SwallowMap::GetRedirectTarget: redirect target lookup
+//!
+//! ## Contract
+//!
+//! - `Fn(&str) -> RedirectTarget::Enum`: returns the rule's target only for
+//!   `Swallow` and `Mixed`; otherwise `None`.
+//! - Refuses to report a redirect for a passthrough or discard method
+//!   (mechanism: `match` on the action).
+//!
+//! ## Limits
+//!
+//! - Delegates rule matching to `Decide::Fn`.
+
+use super::{Decide, RedirectTarget, SwallowAction};
+
+/// Get the redirect target for a method.
+pub fn Fn(method:&str) -> RedirectTarget::Enum {
+	let (action, Target) = Decide::Fn(method);
+
+	if matches!(action, SwallowAction::Enum::Swallow | SwallowAction::Enum::Mixed) {
+		Target
+	} else {
+		RedirectTarget::Enum::None
+	}
+}
