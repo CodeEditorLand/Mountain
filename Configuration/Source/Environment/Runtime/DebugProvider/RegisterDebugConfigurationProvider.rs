@@ -1,0 +1,65 @@
+//! # LibraryMountain::Environment::Runtime::DebugProvider::RegisterDebugConfigurationProvider: register
+//!
+//! ## Contract
+//!
+//! - `Fn(<Environment>, <DebugType>, <ProviderHandle>, <SideCarIdentifier>) ->
+//!   Result<(), Error_Common::Enum>`: records the debug configuration provider
+//!   handle and owning sidecar for `DebugType` in `ApplicationState`.
+//! - Refuses empty `DebugType` (mechanism: `Result` returning
+//!   `InvalidArgument`) and store failures (mechanism: `map_err` returning
+//!   `Unknown`).
+//!
+//! ## Limits
+//!
+//! - Does not validate that the sidecar exists or is connected.
+
+use Common::Error::Common as Error_Common;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
+/// Records a debug configuration provider for `DebugType`.
+///
+/// # Errors
+///
+/// Returns `InvalidArgument` when `DebugType` is empty, or `Unknown` when
+/// storing the registration fails.
+pub(crate) async fn Fn(
+	Environment:&MountainEnvironment,
+
+	DebugType:String,
+
+	ProviderHandle:u32,
+
+	SideCarIdentifier:String,
+) -> Result<(), Error_Common::Enum> {
+	// Validate debug type is non-empty
+	if DebugType.is_empty() {
+		return Err(Error_Common::Enum::InvalidArgument {
+			ArgumentName:"DebugType".to_string(),
+			Reason:"DebugType cannot be empty".to_string(),
+		});
+	}
+
+	dev_log!(
+		"exthost",
+		"[DebugProvider] Registering DebugConfigurationProvider for type '{}' \
+		 (handle: {}, sidecar: {})",
+		DebugType,
+		ProviderHandle,
+		SideCarIdentifier
+	);
+
+	// Store debug configuration provider registration in ApplicationState
+	Environment
+		.ApplicationState
+		.Feature
+		.Debug
+		.RegisterDebugConfigurationProvider(
+			DebugType,
+			ProviderHandle,
+			SideCarIdentifier,
+		)
+		.map_err(|e| Error_Common::Enum::Unknown { Description:e })?;
+
+	Ok(())
+}
