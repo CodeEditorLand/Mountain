@@ -1,0 +1,24 @@
+//! # LibraryMountain::RPC::Service::Terminals::GetTerminalProcessID: read a terminal process id
+
+use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
+
+use super::super::Struct;
+
+impl Struct {
+	/// Reads a terminal's process id through the attached provider.
+	///
+	/// # Errors
+	///
+	/// Returns `Unknown` when no provider is attached, or the provider's error.
+	pub async fn GetTerminalProcessID(
+		&self,
+
+		TerminalID:u64,
+	) -> Result<Option<u32>, Error_Common::Enum> {
+		match &self.Provider {
+			Some(Provider) => Provider.GetTerminalProcessID(TerminalID).await,
+
+			None => Err(Self::Missing()),
+		}
+	}
+}

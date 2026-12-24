@@ -1,0 +1,30 @@
+//! # LibraryMountain::RPC::Service::Terminals::ResizeTerminal: resize a terminal
+
+use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
+
+use super::super::Struct;
+
+impl Struct {
+	/// Resizes a terminal through the attached provider.
+	///
+	/// # Errors
+	///
+	/// Returns `Unknown` when no provider is attached, or the provider's error.
+	pub async fn ResizeTerminal(
+		&self,
+
+		TerminalID:u64,
+
+		Columns:u16,
+
+		Rows:u16,
+	) -> Result<(), Error_Common::Enum> {
+		match &self.Provider {
+			Some(Provider) => {
+				Provider.ResizeTerminal(TerminalID, Columns, Rows).await
+			},
+
+			None => Err(Self::Missing()),
+		}
+	}
+}

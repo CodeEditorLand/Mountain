@@ -1,0 +1,24 @@
+//! # LibraryMountain::RPC::Service::Terminals::DisposeTerminal: dispose a terminal
+
+use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
+
+use super::super::Struct;
+
+impl Struct {
+	/// Disposes a terminal through the attached provider.
+	///
+	/// # Errors
+	///
+	/// Returns `Unknown` when no provider is attached, or the provider's error.
+	pub async fn DisposeTerminal(
+		&self,
+
+		TerminalID:u64,
+	) -> Result<(), Error_Common::Enum> {
+		match &self.Provider {
+			Some(Provider) => Provider.DisposeTerminal(TerminalID).await,
+
+			None => Err(Self::Missing()),
+		}
+	}
+}
