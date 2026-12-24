@@ -7,11 +7,11 @@
 //!   an object with a `scheme` field is cloned and stamped; a string is parsed
 //!   by `parse`; an object with a `value` string is parsed by `parse`.
 //! - `MUST` return a `$mid: 1` object for every input (mechanism: every arm
-//!   ends in `toJSON::Fn`, `parse::Fn` or `file::Fn`).
+//!   ends in `toJSON::Fn::Fn`, `parse::Fn` or `file::Fn`).
 //! - Refuses a missing value, a non-string `value` field and any other shape by
 //!   substituting `file::Fn("/extensions/unknown")` (mechanism: `match`
 //!   fallback arms).
-//! - `SURFACE`: `VSCode/base/common/uri/URI/revive`.
+//! - `Surface::Const`: `VSCode/base/common/uri/URI/revive`.
 //!
 //! ## Limits
 //!
@@ -23,16 +23,12 @@ use serde_json::Value;
 
 use crate::VSCode::base::common::uri::URI::{file, parse, toJSON};
 
-/// Surface id of this module in the `VSCode/<module-path>/<Symbol>/<member>`
-/// grammar.
-pub const SURFACE:&str = "VSCode/base/common/uri/URI/revive";
-
 /// Normalises `Raw` into a tagged URI payload, falling back to
 /// `file:///extensions/unknown`.
 pub fn Fn(Raw:Option<&Value>) -> Value {
 	match Raw {
 		Some(Value::Object(Map)) if Map.contains_key("scheme") => {
-			toJSON::Fn(Value::Object(Map.clone()))
+			toJSON::Fn::Fn(Value::Object(Map.clone()))
 		},
 
 		Some(Value::String(URL)) => parse::Fn(URL),
@@ -51,3 +47,6 @@ pub fn Fn(Raw:Option<&Value>) -> Value {
 		_ => file::Fn("/extensions/unknown"),
 	}
 }
+
+/// Surface id constant.
+pub mod Surface;

@@ -8,7 +8,8 @@
 //! - `MUST NOT` drop bytes or corrupt multi-byte UTF-8 sequences.
 //! - Refuses malformed `%XX` sequences by passing them through verbatim
 //!   (mechanism: `match` on the `HexDigit` `Option`).
-//! - `SURFACE`: `VSCode/base/common/uri/URI/percentDecode` (upstream
+//! - `HexDigit::Fn(Byte) -> Option<u8>`: maps one ASCII hex digit to its nibble.
+//! - `Surface::Const`: `VSCode/base/common/uri/URI/percentDecode` (upstream
 //!   counterpart: `vs/base/common/uri.ts` `percentDecode`, the private helper
 //!   used by `URI.parse`).
 //!
@@ -19,10 +20,6 @@
 //!   through verbatim.
 //!
 //! Because: byte-accurate decoding avoids corrupting non-ASCII paths.
-
-/// Surface id of this module in the `VSCode/<module-path>/<Symbol>/<member>`
-/// grammar.
-pub const SURFACE:&str = "VSCode/base/common/uri/URI/percentDecode";
 
 /// Decode percent-encoded characters in URI paths, handling multi-byte UTF-8
 /// sequences correctly. Accumulates raw decoded bytes then validates as UTF-8,
@@ -36,9 +33,9 @@ pub fn Fn(Input:&str) -> String {
 
 	while I < Bytes.len() {
 		if Bytes[I] == b'%' && I + 2 < Bytes.len() {
-			let High = HexDigit(Bytes[I + 1]);
+			let High = HexDigit::Fn(Bytes[I + 1]);
 
-			match (High, HexDigit(Bytes[I + 2])) {
+			match (High, HexDigit::Fn(Bytes[I + 2])) {
 				(Some(H), Some(L)) => {
 					DecodedBytes.push(H * 16 + L);
 
@@ -61,15 +58,8 @@ pub fn Fn(Input:&str) -> String {
 	})
 }
 
-/// Maps one ASCII hex digit to its nibble, or `None` for a non-hex byte.
-fn HexDigit(Byte:u8) -> Option<u8> {
-	match Byte {
-		b'0'..=b'9' => Some(Byte - b'0'),
+/// ASCII hex-digit mapping helper.
+pub mod HexDigit;
 
-		b'a'..=b'f' => Some(Byte - b'a' + 10),
-
-		b'A'..=b'F' => Some(Byte - b'A' + 10),
-
-		_ => None,
-	}
-}
+/// Surface id constant.
+pub mod Surface;

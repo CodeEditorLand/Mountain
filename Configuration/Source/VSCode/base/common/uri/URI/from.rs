@@ -7,7 +7,7 @@
 //!   `path` (plus optional `authority`, `query`, `fragment`), in that order.
 //! - Refuses an unparseable URI or unrecognised shape with
 //!   `Error_Common::Enum::InvalidArgument` (mechanism: `Result`/`map_err`).
-//! - `SURFACE`: `VSCode/base/common/uri/URI/from` (upstream counterpart:
+//! - `Surface::Const`: `VSCode/base/common/uri/URI/from` (upstream counterpart:
 //!   `vs/base/common/uri.ts` `URI.from` for untrusted components, with
 //!   `URI.parse` / `URI.revive` covering the string and `external` wire forms).
 //!
@@ -21,10 +21,6 @@
 
 use url::Url;
 use Common::Error::Common as Error_Common;
-
-/// Surface id of this module in the `VSCode/<module-path>/<Symbol>/<member>`
-/// grammar.
-pub const SURFACE:&str = "VSCode/base/common/uri/URI/from";
 
 /// Parses a `serde_json::Value` into a `Url`, accepting three wire formats:
 /// - A plain URI string (e.g., `"file:///path/to/file"`)
@@ -119,3 +115,6 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
 			.to_string(),
 	})
 }
+
+/// Surface id constant.
+pub mod Surface;

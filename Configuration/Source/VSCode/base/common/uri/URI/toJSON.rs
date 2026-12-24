@@ -3,11 +3,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Input:Value) -> Value`: inserts `"$mid": URI::Value` into a JSON
+//! - `Fn(Input:Value) -> Value`: inserts `"$mid": URI::Value::Const` into a JSON
 //!   object and returns any other value unchanged.
 //! - `MUST NOT` overwrite an existing `$mid` (mechanism:
 //!   `Map::entry(...).or_insert(...)`).
-//! - `SURFACE`: `VSCode/base/common/uri/URI/toJSON`.
+//! - `Surface::Const`: `VSCode/base/common/uri/URI/toJSON`.
 //!
 //! ## Limits
 //!
@@ -19,15 +19,11 @@ use serde_json::{Value, json};
 
 use crate::VSCode::base::common::marshallingIDs::MarshalledID::URI;
 
-/// Surface id of this module in the `VSCode/<module-path>/<Symbol>/<member>`
-/// grammar.
-pub const SURFACE:&str = "VSCode/base/common/uri/URI/toJSON";
-
 /// Stamps `$mid: 1` on an object; other values pass through.
 pub fn Fn(Input:Value) -> Value {
 	match Input {
 		Value::Object(mut Map) => {
-			Map.entry("$mid".to_string()).or_insert(json!(URI::Value));
+			Map.entry("$mid".to_string()).or_insert(json!(URI::Value::Const));
 
 			Value::Object(Map)
 		},
@@ -35,3 +31,6 @@ pub fn Fn(Input:Value) -> Value {
 		Other => Other,
 	}
 }
+
+/// Surface id constant.
+pub mod Surface;

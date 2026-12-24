@@ -10,8 +10,9 @@
 //!   `path` are decoded, matching VS Code's URI `path` (which stores the
 //!   decoded path).
 //! - `MUST` return a tagged object for every input (mechanism: every arm ends
-//!   in `toJSON::Fn`).
-//! - `SURFACE`: `VSCode/base/common/uri/URI/parse`.
+//!   in `toJSON::Fn::Fn`).
+//! - `Decode::Fn(Path) -> String`: decodes percent escapes in a URI path.
+//! - `Surface::Const`: `VSCode/base/common/uri/URI/parse`.
 //!
 //! ## Limits
 //!
@@ -25,10 +26,6 @@ use serde_json::{Value, json};
 
 use crate::VSCode::base::common::uri::URI::toJSON;
 
-/// Surface id of this module in the `VSCode/<module-path>/<Symbol>/<member>`
-/// grammar.
-pub const SURFACE:&str = "VSCode/base/common/uri/URI/parse";
-
 /// Splits `URL` into a tagged URI payload.
 pub fn Fn(URL:&str) -> Value {
 	match URL.strip_prefix("file://") {
@@ -41,10 +38,10 @@ pub fn Fn(URL:&str) -> Value {
 				None => ("", ""),
 			};
 
-			return toJSON::Fn(json!({
+			return toJSON::Fn::Fn(json!({
 				"authority": Authority,
 				"fragment": "",
-				"path": Decode(Path),
+				"path": Decode::Fn(Path),
 				"query": "",
 				"scheme": "file",
 			}));
@@ -65,10 +62,10 @@ pub fn Fn(URL:&str) -> Value {
 				None => ("", Trimmed),
 			};
 
-			return toJSON::Fn(json!({
+			return toJSON::Fn::Fn(json!({
 				"authority": Authority,
 				"fragment": "",
-				"path": Decode(Path),
+				"path": Decode::Fn(Path),
 				"query": "",
 				"scheme": Scheme,
 			}));
@@ -77,18 +74,17 @@ pub fn Fn(URL:&str) -> Value {
 		_ => {},
 	}
 
-	toJSON::Fn(json!({
+	toJSON::Fn::Fn(json!({
 		"authority": "",
 		"fragment": "",
-		"path": Decode(URL),
+		"path": Decode::Fn(URL),
 		"query": "",
 		"scheme": "file",
 	}))
 }
 
-/// Decodes percent escapes in a URI path. VS Code's URI `path` is
-/// the decoded path; leaving `%20` in it makes a later `URI.revive`/`fsPath`
-/// address a file whose name literally contains `%20`.
-fn Decode(Path:&str) -> String {
-	crate::VSCode::base::common::uri::URI::percentDecode::Fn(Path)
-}
+/// Percent-decoding helper for URI paths.
+pub mod Decode;
+
+/// Surface id constant.
+pub mod Surface;
