@@ -27,7 +27,7 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 /// Local `tauri-plugin-dialog` save picker used when the Sky dialog request
 /// fails.
-pub(in crate::Environment::Interface::UserInterfaceProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
 	Options:Option<SaveDialog::Struct>,

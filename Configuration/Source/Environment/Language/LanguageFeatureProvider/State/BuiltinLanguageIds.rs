@@ -25,7 +25,7 @@ use tauri::Emitter;
 use url::Url;
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 /// Builtin language ids every Mountain language registry starts with.
-pub(in crate::Environment::Language::LanguageFeatureProvider) const Const:&[&str] = &[
+pub(crate) const Const:&[&str] = &[
 	"plaintext",
 	"typescript",
 	"javascript",

@@ -8,7 +8,7 @@ use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct;
 
 impl Struct {
 	/// Extracts the folder name from a URI.
-	pub(super) fn ExtractFolderName(URI:&Url) -> String {
+	pub(crate) fn ExtractFolderName(URI:&Url) -> String {
 		URI.path_segments()
 			.and_then(|Segments| Segments.last())
 			.map(String::from)

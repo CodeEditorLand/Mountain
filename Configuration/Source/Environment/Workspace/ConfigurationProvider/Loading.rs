@@ -79,5 +79,35 @@ pub mod Merge;
 pub mod Paths;
 pub mod State;
 
+pub(crate) use Language::HasLanguageOverride::Fn as HasLanguageOverride;
+pub(crate) use Language::IsLanguageOverrideKey::Fn as IsLanguageOverrideKey;
+pub(crate) use Language::LanguageIdentifiersFor::Fn as LanguageIdentifiersFor;
+pub(crate) use Language::LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey;
+pub(crate) use Language::LanguageLayerFor::Fn as LanguageLayerFor;
+pub(crate) use Language::LanguageValueFor::Fn as LanguageValueFor;
+pub(crate) use Language::LookupDottedMap::Fn as LookupDottedMap;
+pub(crate) use Language::MatchingLanguageBlocks::Fn as MatchingLanguageBlocks;
+pub(crate) use Load::CollectDefaultConfigurations::Fn as CollectDefaultConfigurations;
+pub(crate) use Load::Fn::Fn as Fn;
+pub(crate) use Load::InsertDottedDefault::Fn as InsertDottedDefault;
+pub(crate) use Merge::ApplySettingsWrite::Fn as ApplySettingsWrite;
+pub(crate) use Merge::InsertDottedEntry::Fn as InsertDottedEntry;
+pub(crate) use Merge::MergeSettingsTrees::Fn as MergeSettingsTrees;
+pub(crate) use Merge::MergeValues::Fn as MergeValues;
+pub(crate) use Merge::NormalizeSettingsTree::Fn as NormalizeSettingsTree;
+pub(crate) use Merge::RemoveDottedRecursive::Fn as RemoveDottedRecursive;
+pub(crate) use Merge::RemoveDottedValue::Fn as RemoveDottedValue;
+pub(crate) use Merge::SetDottedValue::Fn as SetDottedValue;
+pub(crate) use Paths::EffectiveConfigurationForRead::Fn as EffectiveConfigurationForRead;
+pub(crate) use Paths::FolderContainingResource::Fn as FolderContainingResource;
+pub(crate) use Paths::FolderSettingsPath::Fn as FolderSettingsPath;
+pub(crate) use Paths::FolderSettingsPathsForRead::Fn as FolderSettingsPathsForRead;
+pub(crate) use Paths::LoadFolderLayerForRead::Fn as LoadFolderLayerForRead;
+pub(crate) use Paths::ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile;
+pub(crate) use Paths::ResourceURLOf::Fn as ResourceURLOf;
+pub(crate) use State::ClearSettingsFileCache::Fn as ClearSettingsFileCache;
+pub(crate) use State::SettingsFileCache::Fn as SettingsFileCache;
+pub(crate) use State::SettingsFileCacheTTLMilliseconds::Const as SettingsFileCacheTTLMilliseconds;
+
 #[cfg(test)]
 mod Test;

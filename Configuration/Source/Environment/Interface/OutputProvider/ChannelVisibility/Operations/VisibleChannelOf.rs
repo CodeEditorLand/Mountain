@@ -18,7 +18,7 @@ use crate::{
 
 use super::super::Types::ChannelsState::Type as ChannelsState;
 /// Returns the first channel marked visible in `Channels`, if any.
-pub(in crate::Environment::Interface::OutputProvider) fn Fn(Channels:&ChannelsState) -> Option<String> {
+pub(crate) fn Fn(Channels:&ChannelsState) -> Option<String> {
 	Channels
 		.range_cloned::<String, _>(..)
 		.find(|(_, State)| State.IsVisible)

@@ -17,4 +17,4 @@ use Vine::Client;
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 /// Maximum number of concurrent priority-scheduled requests per sidecar.
-pub(in crate::Environment::Transport::IPCProvider) const Const:usize = 8;
+pub(crate) const Const:usize = 8;

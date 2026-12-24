@@ -13,7 +13,7 @@ use super::super::super::MountainEnvironment::{MountainEnvironment, Subscription
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
 
 /// Reads the extension location out of a scanned extension record.
-pub(super) fn Fn(Extension:&Value) -> String {
+pub(crate) fn Fn(Extension:&Value) -> String {
 	Extension
 		.get("ExtensionLocation")
 		.or_else(|| Extension.get("extensionLocation"))

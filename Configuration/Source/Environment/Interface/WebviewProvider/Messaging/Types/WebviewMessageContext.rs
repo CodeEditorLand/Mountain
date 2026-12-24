@@ -10,13 +10,13 @@ use uuid::Uuid;
 use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 /// Webview message handler context
-pub(in crate::Environment::Interface::WebviewProvider::Support::Messaging) struct Struct {
+pub(crate) struct Struct {
 	/// Webview window handle.
-	pub(in crate::Environment::Interface::WebviewProvider::Support::Messaging) Handle:String,
+	pub(crate) Handle:String,
 
 	/// Sidecar that owns the extension host.
-	pub(in crate::Environment::Interface::WebviewProvider::Support::Messaging) SideCarIdentifier:Option<String>,
+	pub(crate) SideCarIdentifier:Option<String>,
 
 	/// Pending response senders keyed by message identifier.
-	pub(in crate::Environment::Interface::WebviewProvider::Support::Messaging) PendingResponses:HashMap<String, tokio::sync::oneshot::Sender<Value>>,
+	pub(crate) PendingResponses:HashMap<String, tokio::sync::oneshot::Sender<Value>>,
 }

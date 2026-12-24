@@ -15,4 +15,5 @@
 //! own.
 
 /// Secret key and extension identifier extractor.
+#[path = "Parameters/ExtractSecretKey.rs"]
 pub mod ExtractSecretKey;

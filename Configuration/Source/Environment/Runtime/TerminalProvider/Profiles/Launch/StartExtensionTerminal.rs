@@ -34,9 +34,8 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 /// Sends `$startExtensionTerminal` and awaits the ext host's acknowledgement.
-pub(in crate::Environment::Runtime::TerminalProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Provider:&Arc<dyn IPC::Provider::Trait>,
 
 	TerminalID:u64,

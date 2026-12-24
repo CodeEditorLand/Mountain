@@ -25,19 +25,25 @@
 //! own.
 
 /// URI text reader.
+#[path = "Uri/URIText.rs"]
 pub mod URIText;
 
 /// Positional URI reader.
+#[path = "Uri/URIAt.rs"]
 pub mod URIAt;
 
 /// Opener scheme normalizer.
+#[path = "Uri/UriOpenerSchemesOf.rs"]
 pub mod UriOpenerSchemesOf;
 
 /// Opener extension id reader.
+#[path = "Uri/UriOpenerExtensionIDOf.rs"]
 pub mod UriOpenerExtensionIDOf;
 
 /// Opener priority reader.
+#[path = "Uri/UriOpenerPriorityOf.rs"]
 pub mod UriOpenerPriorityOf;
 
 /// Legacy opener mirror.
+#[path = "Uri/MirrorExternalURIOpener.rs"]
 pub mod MirrorExternalURIOpener;

@@ -17,10 +17,13 @@
 //! own.
 
 /// Chat model registry and access helpers.
+#[path = "Models/ChatModels.rs"]
 pub mod ChatModels;
 
 /// Embedding model registry helpers.
+#[path = "Models/Embeddings.rs"]
 pub mod Embeddings;
 
 /// Language-model tool helpers.
+#[path = "Models/Tools.rs"]
 pub mod Tools;

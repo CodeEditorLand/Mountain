@@ -15,7 +15,9 @@
 //!   this constant.
 
 /// Surface id constant.
+#[path = "URI/Surface.rs"]
 pub mod Surface;
 
 /// The `$mid` tag value constant.
+#[path = "URI/Value.rs"]
 pub mod Value;

@@ -14,7 +14,7 @@ use tauri::{Emitter, Manager};
 use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 /// Whether `ControllerID` is registered through either controller registry.
-pub(in crate::Environment::Runtime::TestProvider) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	ControllerID:&str,

@@ -34,11 +34,17 @@
 //! - The compiled-regex cache is unbounded and process-wide; compile failures
 //!   are not cached.
 
+#[path = "deserialize/Contract.rs"]
 pub mod Contract;
+#[path = "deserialize/Evaluate.rs"]
 pub mod Evaluate;
+#[path = "deserialize/Key.rs"]
 pub mod Key;
+#[path = "deserialize/Parse.rs"]
 pub mod Parse;
+#[path = "deserialize/Surface.rs"]
 pub mod Surface;
 
 #[cfg(test)]
+#[path = "deserialize/Test.rs"]
 mod Test;

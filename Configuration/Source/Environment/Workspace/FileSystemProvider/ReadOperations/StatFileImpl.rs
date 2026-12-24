@@ -13,7 +13,7 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 /// # Errors
 ///
 /// Returns `Err` when path security rejects `path` or IO fails.
-pub(in crate::Environment::Workspace::FileSystemProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,

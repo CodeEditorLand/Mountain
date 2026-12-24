@@ -6,4 +6,4 @@ use url::Url;
 use Common::Utility::URLSerializationHelper;
 
 /// Maximum folder name length
-pub(in super::super) const Const:usize = 256;
+pub(crate) const Const:usize = 256;

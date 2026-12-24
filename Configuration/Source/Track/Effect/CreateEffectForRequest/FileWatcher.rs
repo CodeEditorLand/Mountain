@@ -72,22 +72,29 @@
 //! own.
 
 /// File-watcher method predicate.
+#[path = "FileWatcher/Matches.rs"]
 pub mod Matches;
 
 /// File-watcher effect constructor.
+#[path = "FileWatcher/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Provider-scheme file event fan-out.
+#[path = "FileWatcher/EmitProviderFileEvents.rs"]
 pub mod EmitProviderFileEvents;
 
 /// Watch handle and handle coercion helpers.
+#[path = "FileWatcher/Handle.rs"]
 pub mod Handle;
 
 /// Provider-scheme watch table and session helpers.
+#[path = "FileWatcher/Provider.rs"]
 pub mod Provider;
 
 /// Watch option, filter and registry helpers.
+#[path = "FileWatcher/Watch.rs"]
 pub mod Watch;
 
 /// Watch resource URI and path helpers.
+#[path = "FileWatcher/Path.rs"]
 pub mod Path;

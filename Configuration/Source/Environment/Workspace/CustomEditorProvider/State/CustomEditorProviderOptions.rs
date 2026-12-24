@@ -21,5 +21,5 @@ use crate::{
 	dev_log,
 };
 /// Process-global provider options keyed by view type.
-pub(in crate::Environment::Workspace::CustomEditorProvider) static Const:OnceLock<Mutex<BBTreeMap<String, Value>>> =
+pub(crate) static Const:OnceLock<Mutex<BBTreeMap<String, Value>>> =
 	OnceLock::new();

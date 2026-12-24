@@ -10,7 +10,9 @@
 //!   wire-path conversion.
 
 /// Empty-path validator.
+#[path = "Paths/RequireNonEmptyPath.rs"]
 pub mod RequireNonEmptyPath;
 
 /// Wire-path converter.
+#[path = "Paths/LocalPathOf.rs"]
 pub mod LocalPathOf;

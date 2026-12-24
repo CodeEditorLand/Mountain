@@ -14,7 +14,7 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 /// Merges option fields into a session snapshot, mirroring camelCase aliases.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Target:&mut serde_json::Map<String, Value>,
 
 	Source:&serde_json::Map<String, Value>,

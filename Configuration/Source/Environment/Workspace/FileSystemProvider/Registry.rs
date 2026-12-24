@@ -67,5 +67,35 @@ pub mod Parameters;
 pub mod State;
 pub mod Types;
 
+pub use Types::Registration::Struct as Registration;
+
+pub use Lookup::Registration::Register::Fn as Register;
+pub use Lookup::Registration::RegisterWithExtension::Fn as RegisterWithExtension;
+pub use Lookup::Registration::UnregisterByHandle::Fn as UnregisterByHandle;
+pub use Lookup::Registration::UnregisterByScheme::Fn as UnregisterByScheme;
+pub use Lookup::Queries::Clear::Fn as Clear;
+pub use Lookup::Queries::Lookup::Fn as Lookup;
+pub use Lookup::Queries::SchemeOf::Fn as SchemeOf;
+pub use Lookup::Queries::Snapshot::Fn as Snapshot;
+pub use Lookup::Queries::UnsupportedSchemeMessage::Fn as UnsupportedSchemeMessage;
+
+pub(crate) use Components::Components::Fn as Components;
+pub(crate) use Components::ComponentsFromObject::Fn as ComponentsFromObject;
+pub(crate) use Components::FindUriObject::Fn as FindUriObject;
+pub(crate) use Components::ResourceFrom::Fn as ResourceFrom;
+
+pub(crate) use Constants::CapabilityFileFolderCopy::Const as CapabilityFileFolderCopy;
+pub(crate) use Constants::CapabilityFileReadWrite::Const as CapabilityFileReadWrite;
+pub(crate) use Constants::CapabilityPathCaseSensitive::Const as CapabilityPathCaseSensitive;
+pub(crate) use Constants::CapabilityReadonly::Const as CapabilityReadonly;
+pub(crate) use Constants::CapabilityTrash::Const as CapabilityTrash;
+pub(crate) use Constants::DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier;
+
+pub(crate) use Parameters::NumberAt::Fn as NumberAt;
+pub(crate) use Parameters::NumberValue::Fn as NumberValue;
+pub(crate) use Parameters::RegisterFromParams::Fn as RegisterFromParams;
+pub(crate) use Parameters::TextField::Fn as TextField;
+pub(crate) use Parameters::UnregisterFromParams::Fn as UnregisterFromParams;
+
 #[cfg(test)]
 mod Test;

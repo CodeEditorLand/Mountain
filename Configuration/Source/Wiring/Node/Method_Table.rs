@@ -1,6 +1,6 @@
 //! # LibraryMountain::Wiring::Node::Method_Table: generated method table node
 
-use Compositional::Graph::Node;
+use Compositional::Graph::Vocabulary::Node::Enum as Node;
 
 /// The generated method table node.
 pub fn Fn() -> Node {

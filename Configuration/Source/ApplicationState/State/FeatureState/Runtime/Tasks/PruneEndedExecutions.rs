@@ -12,7 +12,7 @@ use crate::ApplicationState::State::FeatureState::Runtime::Tasks::MaxRetainedExe
 impl Struct {
 	/// Evicts the oldest ended executions beyond `MaxRetainedExecutions` and
 	/// drops their stored task definitions. Active entries are never evicted.
-	pub(super) fn PruneEndedExecutions(&self) {
+	pub(crate) fn PruneEndedExecutions(&self) {
 		let Ended:Vec<u64> = self
 			.ActiveExecutions
 			.range_cloned::<u64, _>(..)

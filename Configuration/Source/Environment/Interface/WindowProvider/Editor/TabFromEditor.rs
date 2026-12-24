@@ -14,7 +14,7 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 /// Derives a text tab from an editor when no tab record exists.
-pub(super) fn Fn(Editor:&Window::DTO::TextEditor) -> Window::DTO::Tab {
+pub(crate) fn Fn(Editor:&Window::DTO::Editor::TextEditor::Struct) -> Window::DTO::Tab::Tab::Struct {
 	let Label = Editor
 		.DocumentURI
 		.path()
@@ -24,7 +24,7 @@ pub(super) fn Fn(Editor:&Window::DTO::TextEditor) -> Window::DTO::Tab {
 		.unwrap_or("Untitled")
 		.to_string();
 
-	Window::DTO::Tab {
+	Window::DTO::Tab::Tab::Struct {
 		Label,
 
 		IsActive:Editor.IsActive,
@@ -37,7 +37,7 @@ pub(super) fn Fn(Editor:&Window::DTO::TextEditor) -> Window::DTO::Tab {
 
 		IsGroupActive:Editor.IsActive,
 
-		InputKind:Window::DTO::TabInputKind::TextInput,
+		InputKind:Window::DTO::Tab::TabInputKind::Enum::TextInput,
 
 		Input:json!({ "uri": Editor.DocumentURI.to_string() }),
 	}

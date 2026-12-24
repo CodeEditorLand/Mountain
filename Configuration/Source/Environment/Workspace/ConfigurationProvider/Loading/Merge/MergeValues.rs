@@ -23,10 +23,9 @@ use crate::{
 };
 
 use self::Fn as MergeValues;
-use super::super::Load::Fn::Fn as Fn;
 /// Deep-merges `Overlay` into `Base`: objects merge recursively, while arrays
 /// and scalars are replaced by the overlay value.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(Base:&mut Value, Overlay:Value) {
+pub(crate) fn Fn(Base:&mut Value, Overlay:Value) {
 	match Overlay {
 		Value::Object(OverlayMap) => {
 			if let Some(BaseMap) = Base.as_object_mut() {

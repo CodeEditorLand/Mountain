@@ -12,7 +12,7 @@
 use serde_json::Value;
 
 /// Normalises `service_type` (variant name string or numeric tag).
-pub(super) fn Fn(Value:Option<&Value>) -> Result<String, String> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Value:Option<&Value>) -> Result<String, String> {
 	match Value {
 		None | Some(Value::Null) => Ok("ExtensionHost".to_string()),
 

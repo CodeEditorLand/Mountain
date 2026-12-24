@@ -22,7 +22,7 @@ impl Progress::Trait for MountainEnvironment {
 	async fn BeginProgress(
 		&self,
 
-		Location:Progress::DTO::ProgressLocation,
+		Location:Progress::DTO::ProgressLocation::Enum,
 
 		Options:Value,
 	) -> Result<u32, Error_Common::Enum> {

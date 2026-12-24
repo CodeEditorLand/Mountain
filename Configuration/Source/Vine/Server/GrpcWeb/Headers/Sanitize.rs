@@ -10,6 +10,6 @@
 //! - Replaces each CR/LF with a single space; performs no other escaping.
 
 /// Strip CR/LF so a message cannot break the trailer header line.
-pub(super) fn Fn(Message:String) -> String {
+pub(crate) fn Fn(Message:String) -> String {
 	Message.replace(['\r', '\n'], " ")
 }

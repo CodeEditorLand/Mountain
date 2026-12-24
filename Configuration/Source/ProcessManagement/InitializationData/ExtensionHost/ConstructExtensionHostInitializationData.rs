@@ -87,7 +87,7 @@ pub async fn Fn(
 	// them so the user can enable them again) but are left out of the host's
 	// registry, so startup activation events cannot reach them.
 	let Disabled =
-		crate::ExtensionManagement::Enablement::Disabled(Environment);
+		crate::ExtensionManagement::Enablement::Query::Disabled::Fn(Environment);
 
 	let ExtensionsDTO:Vec<Value> = ExtensionsDTO
 		.into_iter()
@@ -151,7 +151,7 @@ pub async fn Fn(
 		})
 		.collect();
 
-	crate::ExtensionManagement::Enablement::Remember(Environment);
+	crate::ExtensionManagement::Enablement::Delta::Remember::Fn(Environment);
 
 	let WorkspaceProvider:Arc<dyn Workspace::Provider::Trait> =
 		Environment.Require();

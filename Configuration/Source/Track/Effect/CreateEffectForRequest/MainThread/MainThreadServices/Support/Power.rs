@@ -23,22 +23,29 @@
 //! own.
 
 /// OS power probes.
+#[path = "Power/Probes.rs"]
 pub mod Probes;
 
 /// Last observed power state.
+#[path = "Power/PowerSnapshot.rs"]
 pub mod PowerSnapshot;
 
 /// Suspend/resume notification registration.
+#[path = "Power/PowerNotify.rs"]
 pub mod PowerNotify;
 
 /// Publishes changed power state to the extension host.
+#[path = "Power/PublishPowerSnapshot.rs"]
 pub mod PublishPowerSnapshot;
 
 /// Polls the OS power state until the process exits.
+#[path = "Power/MonitorPowerEvents.rs"]
 pub mod MonitorPowerEvents;
 
 /// Starts the power monitor once for the process.
+#[path = "Power/EnsurePowerMonitor.rs"]
 pub mod EnsurePowerMonitor;
 
 /// Sends `ExtHostPower$onDidChangeSpeedLimit`.
+#[path = "Power/NotifySpeedLimit.rs"]
 pub mod NotifySpeedLimit;

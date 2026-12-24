@@ -45,4 +45,4 @@ use crate::{
 /// during Cmd+P fuzzy match (typically 5-10 calls in 200 ms) AND per
 /// breadcrumb / quick-pick refresh; each walk traverses tens of thousands of
 /// files, so a cache lookup short-circuits all but the first walk in a burst.
-pub(in crate::Environment::Workspace::WorkspaceProvider) const Const:Duration = Duration::from_millis(2500);
+pub(crate) const Const:Duration = Duration::from_millis(2500);

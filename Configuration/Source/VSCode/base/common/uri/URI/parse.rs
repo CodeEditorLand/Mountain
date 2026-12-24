@@ -10,7 +10,7 @@
 //!   `path` are decoded, matching VS Code's URI `path` (which stores the
 //!   decoded path).
 //! - `MUST` return a tagged object for every input (mechanism: every arm ends
-//!   in `toJSON::Fn::Fn`).
+//!   in `toJSON::Fn`).
 //! - `Decode::Fn(Path) -> String`: decodes percent escapes in a URI path.
 //! - `Surface::Const`: `VSCode/base/common/uri/URI/parse`.
 //!
@@ -38,7 +38,7 @@ pub fn Fn(URL:&str) -> Value {
 				None => ("", ""),
 			};
 
-			return toJSON::Fn::Fn(json!({
+			return toJSON::Fn(json!({
 				"authority": Authority,
 				"fragment": "",
 				"path": Decode::Fn(Path),
@@ -62,7 +62,7 @@ pub fn Fn(URL:&str) -> Value {
 				None => ("", Trimmed),
 			};
 
-			return toJSON::Fn::Fn(json!({
+			return toJSON::Fn(json!({
 				"authority": Authority,
 				"fragment": "",
 				"path": Decode::Fn(Path),
@@ -74,7 +74,7 @@ pub fn Fn(URL:&str) -> Value {
 		_ => {},
 	}
 
-	toJSON::Fn::Fn(json!({
+	toJSON::Fn(json!({
 		"authority": "",
 		"fragment": "",
 		"path": Decode::Fn(URL),
@@ -84,7 +84,9 @@ pub fn Fn(URL:&str) -> Value {
 }
 
 /// Percent-decoding helper for URI paths.
+#[path = "parse/Decode.rs"]
 pub mod Decode;
 
 /// Surface id constant.
+#[path = "parse/Surface.rs"]
 pub mod Surface;

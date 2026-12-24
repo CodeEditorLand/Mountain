@@ -39,7 +39,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::Struct,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
 

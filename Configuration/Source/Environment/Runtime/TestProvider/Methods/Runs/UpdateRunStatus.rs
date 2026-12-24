@@ -22,7 +22,7 @@ impl MountainEnvironment {
 	///
 	/// Returns `TestRunNotFound` for an unknown run id and `IPCError` when the
 	/// event cannot be emitted.
-	pub(in crate::Environment::Runtime::TestProvider) async fn UpdateRunStatus(
+	pub(crate) async fn UpdateRunStatus(
 		&self,
 
 		RunIdentifier:&str,

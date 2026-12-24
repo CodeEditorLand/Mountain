@@ -53,6 +53,8 @@ pub fn Fn(Tag:&str, Key:&str, Line:&str) {
 	}
 }
 
+#[path = "DebugOnce/DebugOnceCache.rs"]
 pub mod DebugOnceCache;
 
+#[path = "DebugOnce/DebugOnceKeys.rs"]
 pub mod DebugOnceKeys;

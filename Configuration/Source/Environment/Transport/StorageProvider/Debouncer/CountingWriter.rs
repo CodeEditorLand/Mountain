@@ -29,4 +29,4 @@ use super::super::super::super::super::{MountainEnvironment::MountainEnvironment
 use crate::dev_log;
 /// Counts the bytes `serde_json` writes without allocating a string, for the
 /// per-value size check on storage writes.
-pub(in crate::Environment::Transport::StorageProvider) struct Struct(pub(in crate::Environment::Transport::StorageProvider) usize);
+pub(crate) struct Struct(pub(crate) usize);

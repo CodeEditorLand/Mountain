@@ -35,16 +35,21 @@
 //! own.
 
 /// Prompt-file resource normalizer.
+#[path = "PromptFiles/NormalizePromptResource.rs"]
 pub mod NormalizePromptResource;
 
 /// Prompt-file type to `Chat.*` registry lookup.
+#[path = "PromptFiles/PromptFileRegistry.rs"]
 pub mod PromptFileRegistry;
 
 /// Prompt-file provider resource pull.
+#[path = "PromptFiles/PullPromptFileResources.rs"]
 pub mod PullPromptFileResources;
 
 /// Unpulled prompt-file provider sweep.
+#[path = "PromptFiles/EnsurePromptFileResources.rs"]
 pub mod EnsurePromptFileResources;
 
 /// Ext-host prompt-file change notification.
+#[path = "PromptFiles/NotifyPromptFileChange.rs"]
 pub mod NotifyPromptFileChange;

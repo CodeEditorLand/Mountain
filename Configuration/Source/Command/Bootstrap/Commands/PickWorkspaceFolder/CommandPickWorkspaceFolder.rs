@@ -28,7 +28,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, WebviewWindow, Wry};
 
 use super::{PickWorkspaceFolderOptions, WorkspaceFolderParent};
-use crate::{RunTime::ApplicationRunTime::Struct, dev_log};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 
 /// Native implementation of VS Code's `_workbench.pickWorkspaceFolder`.
 ///

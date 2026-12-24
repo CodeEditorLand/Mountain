@@ -25,12 +25,11 @@ use crate::{
 use super::LookupDottedMap::Fn as LookupDottedMap;
 use super::MatchingLanguageBlocks::Fn as MatchingLanguageBlocks;
 use super::super::Merge::MergeValues::Fn as MergeValues;
-use super::super::Load::Fn::Fn as Fn;
 /// Returns the language-specific value of `Key` for `Identifier` in `Layer`:
 /// every `[<a>][<b>]` block naming `Identifier` contributes, with matching
 /// blocks merged recursively (multi-identifier blocks first, the single
 /// `[<Identifier>]` block last).
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(
+pub(crate) fn Fn(
 	Layer:&Value,
 
 	Identifier:&str,

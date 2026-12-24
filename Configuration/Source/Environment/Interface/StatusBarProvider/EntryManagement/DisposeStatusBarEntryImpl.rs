@@ -18,7 +18,7 @@ use crate::dev_log;
 /// # Errors
 ///
 /// Returns `UserInterfaceInteraction` when the event cannot be emitted.
-pub(in crate::Environment::Interface::StatusBarProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	entry_identifier:String,

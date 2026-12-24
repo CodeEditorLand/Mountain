@@ -41,6 +41,7 @@ use crate::IPC::{
 	WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync,
 };
 
+#[path = "StartPerformanceMonitoring/RefreshPerformance.rs"]
 pub mod RefreshPerformance;
 
 

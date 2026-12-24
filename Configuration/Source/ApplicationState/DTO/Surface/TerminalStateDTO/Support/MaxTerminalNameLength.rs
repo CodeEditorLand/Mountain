@@ -13,4 +13,4 @@ use tokio::sync::mpsc as TokioMPSC;
 use tokio::task::JoinHandle;
 
 /// Maximum terminal name length
-pub(in super::super) const Const:usize = 128;
+pub(crate) const Const:usize = 128;

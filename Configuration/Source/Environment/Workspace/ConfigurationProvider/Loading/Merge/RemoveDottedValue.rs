@@ -23,11 +23,10 @@ use crate::{
 };
 
 use super::RemoveDottedRecursive::Fn as RemoveDottedRecursive;
-use super::super::Load::Fn::Fn as Fn;
 /// Removes the value at the dotted path `Key` from the nested `Tree`, pruning
 /// intermediate objects that become empty. Returns `true` when a value was
 /// removed.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(
+pub(crate) fn Fn(
 	Tree:&mut Map<String, Value>,
 
 	Key:&str,

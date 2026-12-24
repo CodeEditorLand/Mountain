@@ -8,7 +8,7 @@ use super::super::super::super::super::{MountainEnvironment::MountainEnvironment
 use crate::{ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO, dev_log};
 
 /// Closes the window, drops state and emits `WebviewDisposed`.
-pub(super) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	handle:String,

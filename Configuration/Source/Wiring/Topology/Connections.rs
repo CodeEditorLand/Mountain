@@ -1,6 +1,7 @@
 //! # LibraryMountain::Wiring::Topology::Connections: every wiring graph edge
 
-use Compositional::Graph::{Connection, Edge};
+use Compositional::Graph::Structure::Connection::Struct as Connection;
+use Compositional::Graph::Vocabulary::Edge::Enum as Edge;
 
 /// Every typed edge declared by the `$executeCommand` wiring graph.
 pub fn Fn() -> Vec<Connection> {

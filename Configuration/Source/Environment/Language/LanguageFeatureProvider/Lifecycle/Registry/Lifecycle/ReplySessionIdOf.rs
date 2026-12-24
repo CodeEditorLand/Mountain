@@ -11,7 +11,7 @@ use crate::dev_log;
 use super::super::super::Types::Kind::Enum as Kind;
 use super::SessionIdOf::Fn as SessionIdOf;
 /// Extracts the session id carried by a provide reply.
-pub(in crate::Environment::Language::LanguageFeatureProvider::Lifecycle) fn Fn(Kind:Kind, Reply:&Value) -> Option<u64> {
+pub(crate) fn Fn(Kind:Kind, Reply:&Value) -> Option<u64> {
 	match Reply {
 		Value::Object(Object) => {
 			let Candidate = match Kind {

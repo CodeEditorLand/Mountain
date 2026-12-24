@@ -30,5 +30,5 @@ use crate::dev_log;
 
 use super::super::StorageWriteDebouncer::Struct as StorageWriteDebouncer;
 /// Process-wide debouncer for workspace-scope memento writes.
-pub(in crate::Environment::Transport::StorageProvider) static Const:OnceLock<Arc<StorageWriteDebouncer>> =
+pub(crate) static Const:OnceLock<Arc<StorageWriteDebouncer>> =
 	OnceLock::new();

@@ -7,6 +7,8 @@ use Common::{
 use serde_json::Value;
 use url::Url;
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
+use super::TextOf::Fn as TextOf;
+use super::UrlOf::Fn as UrlOf;
 
 /// Resolves the provider for a hierarchy item and forwards `[handle,
 /// sessionId, itemId]` to `Method`.
@@ -14,7 +16,7 @@ use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as 
 /// # Errors
 ///
 /// Propagates provider-lookup and forward failures as `Error_Common::Enum`.
-pub(in crate::Environment::Language::LanguageFeatureProvider::Support::FeatureMethods) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	Provider:ProviderType::Enum,

@@ -19,7 +19,7 @@ use crate::{
 use super::NotifyVisibleChannel::Fn as NotifyVisibleChannel;
 use super::super::Operations::RevealChannel_With::Fn as RevealChannel_With;
 /// Reveals an output channel in the UI.
-pub(in crate::Environment::Interface::OutputProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,

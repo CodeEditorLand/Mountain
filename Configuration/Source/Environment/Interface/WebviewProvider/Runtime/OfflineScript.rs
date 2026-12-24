@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Content-script event evaluated when offline mode changes.
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn(Offline:bool) -> String {
+pub(crate) fn Fn(Offline:bool) -> String {
 	format!(
 		"window.__LAND_WEBVIEW_OFFLINE__ = {}; window.dispatchEvent(new \
 		 CustomEvent('land:webview-offline', {{ detail: {{ offline: {} }} }})); \

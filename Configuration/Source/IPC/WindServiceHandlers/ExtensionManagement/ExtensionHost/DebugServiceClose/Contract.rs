@@ -11,8 +11,11 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Contract/ExitBudgetMilliseconds.rs"]
 pub mod ExitBudgetMilliseconds;
 
+#[path = "Contract/ExitPollMilliseconds.rs"]
 pub mod ExitPollMilliseconds;
 
+#[path = "Contract/EmitClosePhase.rs"]
 pub mod EmitClosePhase;

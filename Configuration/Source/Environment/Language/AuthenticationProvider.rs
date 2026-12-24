@@ -194,7 +194,7 @@ impl Authentication::Trait for MountainEnvironment {
 		}
 
 		if let Ok(Session) = serde_json::from_value::<
-			Authentication::DTO::AuthenticationSession,
+			Authentication::DTO::Session::AuthenticationSession::Struct,
 		>(Answer.clone())
 		{
 			if let Ok(Serialized) = serde_json::to_value(&Session) {
@@ -433,7 +433,7 @@ impl Authentication::Trait for MountainEnvironment {
 		}
 
 		let Session = serde_json::from_value::<
-			Authentication::DTO::AuthenticationSession,
+			Authentication::DTO::Session::AuthenticationSession::Struct,
 		>(Answer.clone())
 		.map_err(|Error| {
 			Error_Common::Enum::SerializationError {
@@ -561,12 +561,12 @@ impl Authentication::Trait for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<
-		Vec<Authentication::DTO::AuthenticationSession>,
+		Vec<Authentication::DTO::Session::AuthenticationSession::Struct>,
 		Error_Common::Enum,
 	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		let Stored:Vec<Authentication::DTO::AuthenticationSession> =
+		let Stored:Vec<Authentication::DTO::Session::AuthenticationSession::Struct> =
 			SessionsFor::Fn(State, &ProviderID)?
 				.into_iter()
 				.filter(|Session| ScopesMatch::Fn(Session, &Scopes))
@@ -613,7 +613,7 @@ impl Authentication::Trait for MountainEnvironment {
 		if let Some(Items) = Answer.as_array() {
 			for Raw in Items {
 				if let Ok(Session) = serde_json::from_value::<
-					Authentication::DTO::AuthenticationSession,
+					Authentication::DTO::Session::AuthenticationSession::Struct,
 				>(Raw.clone())
 				{
 					if let Ok(Serialized) = serde_json::to_value(&Session) {
@@ -708,7 +708,7 @@ impl Authentication::Trait for MountainEnvironment {
 		if let Some(Items) = Answer.as_array() {
 			for Raw in Items {
 				if let Ok(Session) = serde_json::from_value::<
-					Authentication::DTO::AuthenticationSession,
+					Authentication::DTO::Session::AuthenticationSession::Struct,
 				>(Raw.clone())
 				{
 					if let Ok(Serialized) = serde_json::to_value(&Session) {
@@ -795,7 +795,7 @@ impl Authentication::Trait for MountainEnvironment {
 		}
 
 		let Session = serde_json::from_value::<
-			Authentication::DTO::AuthenticationSession,
+			Authentication::DTO::Session::AuthenticationSession::Struct,
 		>(Answer.clone())
 		.map_err(|Error| {
 			Error_Common::Enum::SerializationError {

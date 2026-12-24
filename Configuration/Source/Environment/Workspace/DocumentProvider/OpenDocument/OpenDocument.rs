@@ -31,7 +31,7 @@ use super::AlreadyOpenEvent;
 ///
 /// Returns `Err` for an invalid URI, unreadable or non-UTF-8 disk content, or
 /// invalid custom-scheme content.
-pub(in crate::Environment::Workspace::DocumentProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri_components_dto:Value,

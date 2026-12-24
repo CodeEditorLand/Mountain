@@ -24,5 +24,5 @@ use crate::{
 /// Populated by `RegisterCustomEditorProvider`, consumed by
 /// `ResolveCustomEditor` to route the save/resolve RPC to the
 /// correct extension host sidecar.
-pub(in crate::Environment::Workspace::CustomEditorProvider) static Const:OnceLock<BBTreeMap<String, String>> =
+pub(crate) static Const:OnceLock<BBTreeMap<String, String>> =
 	OnceLock::new();

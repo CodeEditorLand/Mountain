@@ -16,7 +16,7 @@ use crate::dev_log;
 ///
 /// Returns `Err` when path security rejects `path`, the parent is a file, or
 /// directory creation fails.
-pub(in crate::Environment::Workspace::FileSystemProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,

@@ -22,7 +22,7 @@ use crate::{
 
 /// Emits one `sky://configuration/changed` event for `Key`; failures are
 /// logged and swallowed.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	Key:&str,

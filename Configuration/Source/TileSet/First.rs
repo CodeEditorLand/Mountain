@@ -12,7 +12,7 @@ pub fn Fn(Surface:&str) -> Option<crate::TileSet::Layer::Enum> {
 	}
 
 	if Contains::Fn::<crate::TileSet::RPC::Struct>(Surface)
-		|| Surface.starts_with(crate::RPC::Family::PREFIX)
+		|| Surface.starts_with(crate::RPC::Generated::Family::PREFIX::Const)
 	{
 		return Some(Layer::RPC);
 	}

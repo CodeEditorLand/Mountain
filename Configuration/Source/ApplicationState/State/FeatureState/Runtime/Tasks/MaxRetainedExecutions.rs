@@ -8,4 +8,4 @@ use serde_json::Value;
 use crate::dev_log;
 
 /// Maximum number of ended executions retained for `Get` after `Finish`.
-pub(super) const Const:usize = 256;
+pub(crate) const Const:usize = 256;

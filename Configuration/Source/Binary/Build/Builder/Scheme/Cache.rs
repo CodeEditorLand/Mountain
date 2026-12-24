@@ -20,25 +20,33 @@
 //! own.
 
 /// One cached static-asset response.
+#[path = "Cache/CacheEntry.rs"]
 pub mod CacheEntry;
 
 /// The process-wide static-asset cache.
+#[path = "Cache/Cache.rs"]
 pub mod Cache;
 
 /// Maximum number of cached responses.
+#[path = "Cache/MaxCacheEntries.rs"]
 pub mod MaxCacheEntries;
 
 /// Time-to-live for a cached response.
+#[path = "Cache/CacheTTL.rs"]
 pub mod CacheTTL;
 
 /// Initialize the cache on first use.
+#[path = "Cache/InitCache.rs"]
 pub mod InitCache;
 
 /// Read a cached response, expiring entries past their TTL.
+#[path = "Cache/GetCached.rs"]
 pub mod GetCached;
 
 /// Store a response, evicting the oldest entry when full.
+#[path = "Cache/SetCached.rs"]
 pub mod SetCached;
 
 /// Classify a path as a cacheable static asset.
+#[path = "Cache/ShouldCache.rs"]
 pub mod ShouldCache;

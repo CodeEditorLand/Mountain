@@ -26,11 +26,15 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "StorageIsUsed/Normalize.rs"]
 pub mod Normalize;
 
+#[path = "StorageIsUsed/Contains.rs"]
 pub mod Contains;
 
+#[path = "StorageIsUsed/Fn.rs"]
 pub mod Fn;
 
 #[cfg(test)]
+#[path = "StorageIsUsed/Test.rs"]
 mod Test;

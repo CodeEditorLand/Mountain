@@ -93,7 +93,7 @@ impl MountainEnvironment {
 	///
 	/// Returns `Error_Common::Enum::FileSystemIO` when the directory or one of
 	/// its entries cannot be read.
-	pub(in crate::Environment::Core::MountainEnvironment) async fn ScanExtensionDirectory(
+	pub(crate) async fn ScanExtensionDirectory(
 		&self,
 
 		path:&std::path::PathBuf,

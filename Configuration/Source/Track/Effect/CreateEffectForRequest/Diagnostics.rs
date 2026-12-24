@@ -45,12 +45,17 @@
 //!   concurrent write to the same owner between the two reads can make the
 //!   delta reflect the later state for that URI.
 
+#[path = "Diagnostics/Matches.rs"]
 pub mod Matches;
 
+#[path = "Diagnostics/CreateEffect.rs"]
 pub mod CreateEffect;
 
+#[path = "Diagnostics/URI.rs"]
 pub mod URI;
 
+#[path = "Diagnostics/Origin.rs"]
 pub mod Origin;
 
+#[path = "Diagnostics/Mirror.rs"]
 pub mod Mirror;

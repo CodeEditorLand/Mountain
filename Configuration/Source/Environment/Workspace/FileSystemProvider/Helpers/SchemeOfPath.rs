@@ -17,6 +17,6 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 use crate::Environment::Workspace::FileSystemProvider::Registry;
 /// Returns the non-`file` URI scheme embedded in `Path`, if any.
-pub(in crate::Environment::Workspace::FileSystemProvider) fn Fn(Path:&PathBuf) -> Option<String> {
+pub(crate) fn Fn(Path:&PathBuf) -> Option<String> {
 	Registry::Lookup::SchemeOf::Fn(&Path.to_string_lossy())
 }

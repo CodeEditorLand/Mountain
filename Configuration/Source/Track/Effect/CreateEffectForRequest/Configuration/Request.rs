@@ -24,16 +24,21 @@
 //! own.
 
 /// Normalized configuration update/remove request.
+#[path = "Request/ConfigurationRequest.rs"]
 pub mod ConfigurationRequest;
 
 /// Legacy request parser.
+#[path = "Request/LegacyRequestOf.rs"]
 pub mod LegacyRequestOf;
 
 /// MainThreadConfiguration request parser.
+#[path = "Request/MainThreadRequestOf.rs"]
 pub mod MainThreadRequestOf;
 
 /// `Configuration.Update` shape detector.
+#[path = "Request/ConfigurationUpdateRequestOf.rs"]
 pub mod ConfigurationUpdateRequestOf;
 
 /// Inspect request parser.
+#[path = "Request/InspectRequestOf.rs"]
 pub mod InspectRequestOf;

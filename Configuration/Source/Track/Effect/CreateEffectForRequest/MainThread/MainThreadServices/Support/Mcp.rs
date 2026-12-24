@@ -14,4 +14,5 @@
 //! own.
 
 /// Stored MCP definition snapshot.
+#[path = "Mcp/McpDefinitionSnapshot.rs"]
 pub mod McpDefinitionSnapshot;

@@ -30,7 +30,7 @@ use crate::dev_log;
 ///
 /// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails;
 /// a `SetBadge` failure is only logged.
-pub(in crate::Environment::Interface::TreeViewProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,

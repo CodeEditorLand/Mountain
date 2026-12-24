@@ -11,10 +11,10 @@ use crate::dev_log;
 use super::Phase::Enum as Phase;
 /// One inline-completion list entry.
 #[derive(Clone, Debug)]
-pub(in crate::Environment::Language::LanguageFeatureProvider::Lifecycle) struct Struct {
+pub(crate) struct Struct {
 	/// Request id that produced the list, when the caller supplied one.
-	pub(in crate::Environment::Language::LanguageFeatureProvider::Lifecycle) RequestId:Option<String>,
+	pub(crate) RequestId:Option<String>,
 
 	/// Current phase.
-	pub(in crate::Environment::Language::LanguageFeatureProvider::Lifecycle) Phase:Phase,
+	pub(crate) Phase:Phase,
 }

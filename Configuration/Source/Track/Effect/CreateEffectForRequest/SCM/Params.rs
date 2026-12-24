@@ -16,13 +16,17 @@
 //! - Named object fields take precedence over positional slots.
 
 /// Numeric handle reader.
+#[path = "Params/HandleParamOf.rs"]
 pub mod HandleParamOf;
 
 /// String value reader.
+#[path = "Params/StringParamOf.rs"]
 pub mod StringParamOf;
 
 /// Optional numeric handle reader.
+#[path = "Params/OptionalHandleParamOf.rs"]
 pub mod OptionalHandleParamOf;
 
 /// Boolean flag reader.
+#[path = "Params/BoolParamOf.rs"]
 pub mod BoolParamOf;

@@ -19,7 +19,9 @@
 //! own.
 
 /// Mirror pair builder.
+#[path = "Mirror/MirrorPairsFor.rs"]
 pub mod MirrorPairsFor;
 
 /// Cocoon mirror notification sender.
+#[path = "Mirror/NotifyDiagnosticsChanged.rs"]
 pub mod NotifyDiagnosticsChanged;

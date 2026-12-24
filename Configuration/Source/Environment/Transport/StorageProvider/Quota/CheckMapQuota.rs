@@ -36,7 +36,7 @@ use super::OwnerEncodedBytesInMap::Fn as OwnerEncodedBytesInMap;
 use super::TotalEncodedBytesInMap::Fn as TotalEncodedBytesInMap;
 use super::QuotaError::Fn as QuotaError;
 /// Checks the scope and per-owner quotas for a complete plain map.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(
+pub(crate) fn Fn(
 	Map:&HashMap<String, Value>,
 
 	ArgumentName:&str,

@@ -38,6 +38,8 @@
 //! - Provider registrations record the default `cocoon-main` sidecar because
 //!   the Track effect receives no sidecar identifier.
 
+#[path = "Search/Matches.rs"]
 pub mod Matches;
 
+#[path = "Search/CreateEffect.rs"]
 pub mod CreateEffect;

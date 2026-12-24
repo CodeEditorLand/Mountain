@@ -1,6 +1,6 @@
 //! # LibraryMountain::Wiring::Topology::Graph: folded wiring graph
 
-use Compositional::Graph::Connective;
+use Compositional::Graph::Structure::Connective::Struct as Connective;
 
 /// Fold and validate the `$executeCommand` wiring graph.
 ///

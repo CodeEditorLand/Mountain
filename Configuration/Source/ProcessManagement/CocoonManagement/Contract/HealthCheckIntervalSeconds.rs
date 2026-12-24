@@ -9,4 +9,4 @@
 //! - Seconds.
 
 /// Interval in seconds between Cocoon health checks.
-pub(in super::super::super) const Const:u64 = 5;
+pub(crate) const Const:u64 = 5;

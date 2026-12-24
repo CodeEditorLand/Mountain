@@ -61,7 +61,6 @@
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
-use Common::FileSystem::DTO::{Stat, Type};
 
 use super::Registry::{self, Registration};
 
@@ -109,6 +108,7 @@ use super::Registry::{self, Registration};
 
 #[cfg(test)]
 mod Test {
+	use Common::FileSystem::DTO::{Stat, Type};
 	use serde_json::json;
 
 	use super::*;

@@ -52,7 +52,7 @@ pub async fn GetUserKeybindings(
 		.app_config_dir()
 
 		|> Context("Cannot find app config dir"))?
-	.join(Common::Profile::Layout::KeybindingsFile))).await {
+	.join(Common::Profile::Layout::File::KeybindingsFile::Const))).await {
 		Ok(Content) => {
 			match serde_json::from_slice::<Value>(&Content) {
 				Ok(Value::Array(Rules)) => Rules,

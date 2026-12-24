@@ -24,4 +24,4 @@ use crate::{
 /// Short TTL cache for parsed `settings.json` reads: repeated reads within
 /// `SettingsFileCacheTTLMilliseconds` reuse the parsed `Value`; 250 ms keeps
 /// user edits visible within a quarter-second.
-pub(in crate::Environment::Workspace::ConfigurationProvider::Loading) const Const:u64 = 250;
+pub(crate) const Const:u64 = 250;

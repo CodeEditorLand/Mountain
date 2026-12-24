@@ -44,6 +44,7 @@ use std::sync::Arc;
 
 use tauri::{AppHandle, Manager};
 use tonic::{service::interceptor::InterceptedService, transport::Server};
+use tower::Layer as _;
 use Vine::{
 	Error::VineError::Enum as VineError,
 	Generated::{
@@ -59,7 +60,7 @@ use super::{
 	RendererService::Service::RendererService::Struct as RendererService,
 };
 use crate::{
-	RPC::CocoonService::CocoonServiceImpl,
+	RPC::Cocoon::CocoonService::Struct as CocoonServiceImpl,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
@@ -194,7 +195,7 @@ pub fn Fn(
 	// server accepts HTTP/1.1 with this flag; `GrpcWebLayer` rewrites the
 	// gRPC-Web request to gRPC, adds CORS headers and emits the gRPC-Web
 	// trailer frame. Native HTTP/2 clients are unchanged.
-	let mut Builder = Builder.accept_http1(true).layer(GrpcWebLayer);
+	let mut Builder = Builder.accept_http1(true);
 
 	dev_log!(
 		"grpc",
@@ -207,7 +208,7 @@ pub fn Fn(
 	// `ConnectionLimit::Limit::Fn` (`Constants::MaxConnections::Const` /
 	// `ConnectionTimeout`) and spawn the serve task.
 	let Router = Builder
-		.add_service(InterceptedService::new(
+		.add_service(GrpcWebLayer.layer(InterceptedService::new(
 			MountainServiceServer::new(MountainService)
 				.max_decoding_message_size(
 				Vine::Server::Constants::MaxMessageSize::Const,
@@ -216,8 +217,8 @@ pub fn Fn(
 				Vine::Server::Constants::MaxMessageSize::Const,
 				),
 			Interceptor.clone(),
-		))
-		.add_service(InterceptedService::new(
+		)))
+		.add_service(GrpcWebLayer.layer(InterceptedService::new(
 			CocoonServiceServer::new(cocoon_service_impl)
 				.max_decoding_message_size(
 				Vine::Server::Constants::MaxMessageSize::Const,
@@ -226,8 +227,8 @@ pub fn Fn(
 				Vine::Server::Constants::MaxMessageSize::Const,
 				),
 			Interceptor.clone(),
-		))
-		.add_service(InterceptedService::new(
+		)))
+		.add_service(GrpcWebLayer.layer(InterceptedService::new(
 			RendererServiceServer::new(renderer_service_impl)
 				.max_decoding_message_size(
 				Vine::Server::Constants::MaxMessageSize::Const,
@@ -236,7 +237,7 @@ pub fn Fn(
 				Vine::Server::Constants::MaxMessageSize::Const,
 				),
 			Interceptor,
-		));
+		)));
 
 	let _ServerHandle = Vine::Server::SpawnBindTask::Fn(
 		"MountainService".to_string(),

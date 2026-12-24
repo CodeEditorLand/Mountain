@@ -19,7 +19,7 @@ use std::sync::Arc;
 
 use tauri::Manager;
 
-use crate::{RunTime::ApplicationRunTime::Struct, dev_log};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 
 /// Shuts down the `ApplicationRunTime` and its services.
 ///

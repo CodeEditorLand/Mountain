@@ -10,16 +10,16 @@ use crate::dev_log;
 
 /// One lock's worth of workspace state: the folder list, configuration path,
 /// window state and active document URI are read and written together.
-pub(super) struct Struct {
+pub(crate) struct Struct {
 	/// Currently open workspace folders.
-	WorkSpaceFolders:Vec<WorkSpaceFolderStateDTO>,
+	pub(crate) WorkSpaceFolders:Vec<WorkSpaceFolderStateDTO>,
 
 	/// Path to the workspace configuration file (if any).
-	WorkSpaceConfigurationPath:Option<std::path::PathBuf>,
+	pub(crate) WorkSpaceConfigurationPath:Option<std::path::PathBuf>,
 
 	/// Main window presentation state.
-	WindowState:WindowStateDTO,
+	pub(crate) WindowState:WindowStateDTO,
 
 	/// Currently active document URI.
-	ActiveDocumentURI:Option<String>,
+	pub(crate) ActiveDocumentURI:Option<String>,
 }

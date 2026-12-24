@@ -24,7 +24,7 @@ use crate::dev_log;
 use super::NormalizedPathText::Fn as NormalizedPathText;
 /// Tolerant base-URI check: `Path` must equal `Root` or be below it. Relative
 /// roots and non-absolute event paths are left to the OS watcher scope.
-pub(in crate::Environment::Workspace::FileWatcherProvider) fn Fn(Root:&std::path::Path, Path:&std::path::Path) -> bool {
+pub(crate) fn Fn(Root:&std::path::Path, Path:&std::path::Path) -> bool {
 	if !Root.is_absolute() || !Path.is_absolute() {
 		return true;
 	}

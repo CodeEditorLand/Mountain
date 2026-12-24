@@ -13,8 +13,8 @@ use crate::{
 };
 
 /// Serializes one session DTO for storage or return.
-pub(super) fn Fn(
-	Session:&Authentication::DTO::AuthenticationSession,
+pub(crate) fn Fn(
+	Session:&Authentication::DTO::Session::AuthenticationSession::Struct,
 ) -> Result<Value, Error_Common::Enum> {
 	serde_json::to_value(Session).map_err(|Error| {
 		Error_Common::Enum::SerializationError {

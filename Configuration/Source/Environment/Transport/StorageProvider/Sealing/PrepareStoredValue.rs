@@ -33,7 +33,7 @@ use super::super::Compression::WrapStoredValueWithExpiry::Fn as WrapStoredValueW
 use super::SealStorageValueRef::Fn as SealStorageValueRef;
 /// Prepares a caller value for storage: seals sensitive keys, compresses large
 /// values and wraps the result in an expiry envelope when requested.
-pub(in crate::Environment::Transport::StorageProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Key:&str,
 
 	Value:&Value,

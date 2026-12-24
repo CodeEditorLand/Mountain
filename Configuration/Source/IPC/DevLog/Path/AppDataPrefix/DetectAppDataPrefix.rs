@@ -6,7 +6,7 @@ use crate::IPC::DevLog::Path::AppDataPrefix::BinarySignature::Fn as BinarySignat
 
 /// Scan the app-data base directory for a `SegmentPrefix*MountainSegment`
 /// entry, preferring one that ends with the binary signature.
-pub(in crate::IPC::DevLog::Path::AppDataPrefix) fn Fn() -> Option<String> {
+pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn() -> Option<String> {
 	let Home = std::env::var(Common::Probe::ToolInstall::Environment::HomeEnv::Const).ok()?;
 
 	let Base = Common::Probe::Root::Lookup::Resolve::Fn(

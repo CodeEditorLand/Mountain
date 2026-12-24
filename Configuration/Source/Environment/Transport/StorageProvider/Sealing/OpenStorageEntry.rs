@@ -36,7 +36,7 @@ use super::OpenStorageValue::Fn as OpenStorageValue;
 /// Opens one stored entry end to end: expiry check, decompression, then
 /// decryption. Expired and unreadable entries are distinguished so callers
 /// can lazily drop the former and silently omit the latter.
-pub(in crate::Environment::Transport::StorageProvider) async fn Fn(Key:&str, Stored:&Value, NowMs:u64) -> OpenOutcome {
+pub(crate) async fn Fn(Key:&str, Stored:&Value, NowMs:u64) -> OpenOutcome {
 	let mut Current = Stored.clone();
 
 	if Current.get(ExpiryEnvelopeField).is_some() {

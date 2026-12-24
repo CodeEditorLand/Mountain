@@ -6,7 +6,8 @@ use std::{
 	sync::OnceLock,
 };
 use Common::{
-	Environment::Values::DTO::{LogLevel, UiKind},
+	Environment::Values::DTO::LogLevel::Enum as LogLevel,
+	Environment::Values::DTO::UiKind::Enum as UiKind,
 	Error::Common as Error_Common,
 };
 use async_trait::async_trait;
@@ -17,7 +18,7 @@ use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionP
 use crate::Environment::Terminal;
 
 /// Looks `Key` up as a dot path in `Root`; `Null` counts as absent.
-pub(in super::super) fn Fn(Root:&Value, Key:&str) -> Option<Value> {
+pub(crate) fn Fn(Root:&Value, Key:&str) -> Option<Value> {
 	let mut Current = Root;
 
 	for Segment in Key.split('.') {

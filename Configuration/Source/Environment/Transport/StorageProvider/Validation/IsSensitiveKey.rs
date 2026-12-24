@@ -30,7 +30,7 @@ use crate::dev_log;
 
 use super::super::Constants::Envelope::SensitiveKeyMarkers::Const as SensitiveKeyMarkers;
 /// Returns whether `Key` names a sensitive value that must be sealed at rest.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Key:&str) -> bool {
+pub(crate) fn Fn(Key:&str) -> bool {
 	let Lower = Key.to_ascii_lowercase();
 
 	SensitiveKeyMarkers.iter().any(|Marker| Lower.contains(Marker))

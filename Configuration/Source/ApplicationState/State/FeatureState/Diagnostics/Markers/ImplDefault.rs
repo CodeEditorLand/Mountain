@@ -5,15 +5,11 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicU32;
 use std::sync::atomic::Ordering as AtomicOrdering;
 use bbtree::BBTreeMap;
-use Common::SourceControlManagement::DTO::Group;
-use Common::SourceControlManagement::DTO::Provider;
-use Common::SourceControlManagement::DTO::Resource;
-use Common::StatusBar::DTO::Struct;
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO;
 use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Diagnostics::Markers::Struct;
+use crate::ApplicationState::State::FeatureState::Diagnostics::Markers::Struct as MarkerState;
 
-impl Default for Struct {
+impl Default for MarkerState {
 	fn default() -> Self {
 		dev_log!(
 			"extensions",

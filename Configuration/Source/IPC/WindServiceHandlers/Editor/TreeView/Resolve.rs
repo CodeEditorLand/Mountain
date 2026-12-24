@@ -11,4 +11,5 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Resolve/HasResolve.rs"]
 pub mod HasResolve;

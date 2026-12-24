@@ -16,12 +16,17 @@
 //!
 //! - This router holds no logic; each child leaf owns one normaliser.
 
+#[path = "Shapes/SelectorOf.rs"]
 pub mod SelectorOf;
 
+#[path = "Shapes/PositionOf.rs"]
 pub mod PositionOf;
 
+#[path = "Shapes/HierarchyItemOf.rs"]
 pub mod HierarchyItemOf;
 
+#[path = "Shapes/UrlOf.rs"]
 pub mod UrlOf;
 
+#[path = "Shapes/JsonOf.rs"]
 pub mod JsonOf;

@@ -5,10 +5,10 @@ use parking_lot::Mutex;
 use crate::dev_log;
 
 /// The history entries and the active cursor, read and moved together.
-pub(super) struct Struct {
+pub(crate) struct Struct {
 	/// The ordered list of visited URIs (oldest first).
-	Stack:Vec<String>,
+	pub(crate) Stack:Vec<String>,
 
 	/// Current position in the stack (0-based). Points to the active entry.
-	Index:usize,
+	pub(crate) Index:usize,
 }

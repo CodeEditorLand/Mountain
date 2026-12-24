@@ -8,6 +8,8 @@ use Common::LanguageFeature::DTO::{
 };
 use serde_json::{Map, Value, json};
 use url::Url;
+use super::UrlOf::Fn as UrlOf;
+use super::super::RangeWire::FlatRange::Fn as FlatRange;
 
 /// Maps an extHost location or `LocationLink` DTO array to typed locations.
 pub(crate) fn Fn(Value:&Value) -> Option<Vec<LocationDTO::Struct>> {

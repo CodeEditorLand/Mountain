@@ -135,7 +135,7 @@ pub(crate) async fn route(
 					serde_json::to_string(&Arguments).unwrap_or_else(|_| "[]".to_string());
 
 				if let Ok(Text) = crate::Tile::Layer::Dispatch::Fn(
-					crate::VSCodeAPI::workspace::openTextDocument::SURFACE,
+					crate::VSCodeAPI::workspace::openTextDocument::Contract::SURFACE::Const,
 
 					&Args_JSON,
 				)

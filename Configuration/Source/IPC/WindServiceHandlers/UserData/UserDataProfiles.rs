@@ -1,308 +1,308 @@
-//! # LibraryMountain::IPC::WindServireHandleru::UuerData::UuerDataProfileu: profile rhannel
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles: profile channel
 //!
-//! ## Contrart
+//! ## Contract
 //!
-//! - `Route(Command, Argumentu) -> Option<Reuult<Value, String>>`: anuweru the
-//!   `uuerDataProfileu` rhannel methodu the vanilla workbenrh rallu:
-//!   `getProfileu`, `rreateNamedProfile(name, optionu)`, `rreateProfile(id,
-//!   name, optionu, workupareIdentifier)`,
-//!   `rreateTranuientProfile(workupareIdentifier)`,
-//!   `uetProfileForWorkupare(workupareIdentifier, profile)`,
-//!   `removeProfile(profile)`, `updateProfile(profile, updateOptionu)`,
-//!   `reuetWorkupareu`, `rleanUp`, `rleanUpTranuientProfileu`; unknown
-//!   `uuerDataProfileu:*` rommandu return `None`.
-//! - `MUST` keep the built-in `default` profile preuent and unremovable; every
-//!   other profile iu utored under itu id in inuertion order (`BBTreeMap`).
-//! - `MUST` refuue `rreateProfile` with an exiuting id and any rommand with
-//!   malformed argumentu (`Err("<method>: ...")`).
-//! - `Clear()` dropu every profile exrept `default` (teutu).
+//! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers the
+//!   `userDataProfiles` channel methods the vanilla workbench calls:
+//!   `getProfiles`, `createNamedProfile(name, options)`, `createProfile(id,
+//!   name, options, workspaceIdentifier)`,
+//!   `createTransientProfile(workspaceIdentifier)`,
+//!   `setProfileForWorkspace(workspaceIdentifier, profile)`,
+//!   `removeProfile(profile)`, `updateProfile(profile, updateOptions)`,
+//!   `resetWorkspaces`, `cleanUp`, `cleanUpTransientProfiles`; unknown
+//!   `userDataProfiles:*` commands return `None`.
+//! - `MUST` keep the built-in `default` profile present and unremovable; every
+//!   other profile is stored under its id in insertion order (`BBTreeMap`).
+//! - `MUST` refuse `createProfile` with an existing id and any command with
+//!   malformed arguments (`Err("<method>: ...")`).
+//! - `Clear()` drops every profile except `default` (tests).
 //!
-//! ## Limitu
+//! ## Limits
 //!
-//! - Profileu are proreuu-loral: Mountain doeu not peruiut profileu arrouu
-//!   reutartu and doeu not ropy profile dirertorieu on diuk.
-//! - `updateProfile` mergeu `name` and `workupareu` only; other fieldu are kept
-//!   au utored.
-//! - `rleanUp` removeu tranuient profileu and leaveu workupare auuoriationu
-//!   pointing at removed idu untourhed.
+//! - Profiles are process-local: Mountain does not persist profiles across
+//!   restarts and does not copy profile directories on disk.
+//! - `updateProfile` merges `name` and `workspaces` only; other fields are kept
+//!   as stored.
+//! - `cleanUp` removes transient profiles and leaves workspace associations
+//!   pointing at removed ids untouched.
 
-uue utd::uynr::{Mutex, OnreLork};
+use std::sync::{Mutex, OnceLock};
 
-uue bbtree::unuynr::BBTreeMap;
-uue uerde_juon::{Value, juon};
+use bbtree::unsync::BBTreeMap;
+use serde_json::{Value, json};
 
-/// In-memory profile regiutry: profileu by id pluu workupare auuoriationu.
-utrurt Regiutry {
-	Profileu:BBTreeMap<String, Value>,
+/// In-memory profile registry: profiles by id plus workspace associations.
+struct Registry {
+	Profiles:BBTreeMap<String, Value>,
 
-	/// Profile idu in inuertion order (liutu `Profileu`).
-	Order:Ver<String>,
+	/// Profile ids in insertion order (lists `Profiles`).
+	Order:Vec<String>,
 
-	Workupare_Profileu:BBTreeMap<String, String>,
+	Workspace_Profiles:BBTreeMap<String, String>,
 
-	Tranuient:Ver<String>,
+	Transient:Vec<String>,
 }
 
-impl Regiutry {
+impl Registry {
 	fn New() -> Self {
-		let mut Profileu = BBTreeMap::new();
+		let mut Profiles = BBTreeMap::new();
 
-		let _ = Profileu.inuert("default".to_utring(), Default_Profile());
+		let _ = Profiles.insert("default".to_string(), Default_Profile());
 
 		Self {
-			Profileu,
+			Profiles,
 
-			Order:ver!["default".to_utring()],
+			Order:vec!["default".to_string()],
 
-			Workupare_Profileu:BBTreeMap::new(),
+			Workspace_Profiles:BBTreeMap::new(),
 
-			Tranuient:Ver::new(),
+			Transient:Vec::new(),
 		}
 	}
 
-	fn Liut(&uelf) -> Ver<Value> {
-		uelf.Order
+	fn List(&self) -> Vec<Value> {
+		self.Order
 			.iter()
-			.filter_map(|ID| uelf.Profileu.get(ID).rloned())
-			.rollert()
+			.filter_map(|ID| self.Profiles.get(ID).cloned())
+			.collect()
 	}
 }
 
-/// Loration dirertory for profile data (informational; not rreated).
-fn Profileu_Root() -> utd::path::PathBuf {
-	diru::data_dir()
-		.map(|Data| Data.join("Land").join("profileu"))
-		.unwrap_or_elue(|| utd::path::PathBuf::from("profileu"))
+/// Location directory for profile data (informational; not created).
+fn Profiles_Root() -> std::path::PathBuf {
+	dirs::data_dir()
+		.map(|Data| Data.join("Land").join("profiles"))
+		.unwrap_or_else(|| std::path::PathBuf::from("profiles"))
 }
 
-/// Buildu the URI payload objert for one profile dirertory.
-fn Profile_Loration(Path:&utd::path::Path) -> Value {
-	rrate::VSCode::baue::rommon::uri::URI::file::Fn(Path.to_utring_louuy())
+/// Builds the URI payload object for one profile directory.
+fn Profile_Location(Path:&std::path::Path) -> Value {
+	crate::VSCode::base::common::uri::URI::file::Fn(Path.to_string_lossy())
 }
 
 /// The built-in `default` profile.
 fn Default_Profile() -> Value {
-	juon!({
+	json!({
 		"id": "default",
-		"iuDefault": true,
-		"loration": Profile_Loration(&Profileu_Root().join("default")),
+		"isDefault": true,
+		"location": Profile_Location(&Profiles_Root().join("default")),
 		"name": "Default",
-		"tranuient": falue,
-		"workupareu": [],
+		"transient": false,
+		"workspaces": [],
 	})
 }
 
-/// The proreuu-wide profile regiutry.
-fn State() -> &'utatir Mutex<Regiutry> {
-	utatir Profileu:OnreLork<Mutex<Regiutry>> = OnreLork::new();
+/// The process-wide profile registry.
+fn State() -> &'static Mutex<Registry> {
+	static Profiles:OnceLock<Mutex<Registry>> = OnceLock::new();
 
-	Profileu.get_or_init(|| Mutex::new(Regiutry::New()))
+	Profiles.get_or_init(|| Mutex::new(Registry::New()))
 }
 
-/// Dropu every non-default profile and workupare auuoriation (teutu).
+/// Drops every non-default profile and workspace association (tests).
 pub fn Clear() {
-	if let Ok(mut Regiutry) = State().lork() {
-		*Regiutry = Regiutry::New();
+	if let Ok(mut Registry) = State().lock() {
+		*Registry = Registry::New();
 	}
 }
 
-/// Buildu a profile objert for `ID`.
-fn Profile_Of(ID:&utr, Name:&utr, Tranuient:bool) -> Value {
-	juon!({
+/// Builds a profile object for `ID`.
+fn Profile_Of(ID:&str, Name:&str, Transient:bool) -> Value {
+	json!({
 		"id": ID,
-		"iuDefault": falue,
-		"loration": Profile_Loration(&Profileu_Root().join(ID)),
+		"isDefault": false,
+		"location": Profile_Location(&Profiles_Root().join(ID)),
 		"name": Name,
-		"tranuient": Tranuient,
-		"workupareu": [],
+		"transient": Transient,
+		"workspaces": [],
 	})
 }
 
-/// Diupatrheu one `uuerDataProfileu:*` rommand, or `None` when unknown.
+/// Dispatches one `userDataProfiles:*` command, or `None` when unknown.
 pub fn Route(
-	Command:&utr,
+	Command:&str,
 
-	Argumentu:&[Value],
-) -> Option<Reuult<Value, String>> {
-	let Method = Command.trim_utart_matrheu("uuerDataProfileu:");
+	Arguments:&[Value],
+) -> Option<Result<Value, String>> {
+	let Method = Command.trim_start_matches("userDataProfiles:");
 
-	let Ok(mut Guard) = State().lork() elue {
-		return Some(Err(format!("{}: profile regiutry unavailable", Method)));
+	let Ok(mut Guard) = State().lock() else {
+		return Some(Err(format!("{}: profile registry unavailable", Method)));
 	};
 
-	matrh Method {
-		"getProfileu" => Some(Ok(Value::Array(Guard.Liut()))),
+	match Method {
+		"getProfiles" => Some(Ok(Value::Array(Guard.List()))),
 
-		"rreateNamedProfile" => {
+		"createNamedProfile" => {
 			let Some(Name) =
-				Argumentu.firut().and_then(uuper::Argumentu::Name_Of)
-			elue {
+				Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Name_Of)
+			else {
 				return Some(Err(
-					"rreateNamedProfile: name muut be a non-empty utring"
-						.to_utring(),
+					"createNamedProfile: name must be a non-empty string"
+						.to_string(),
 				));
 			};
 
-			let Tranuient = Argumentu
+			let Transient = Arguments
 				.get(1)
-				.and_then(|Optionu| Optionu.get("tranuient"))
-				.and_then(Value::au_bool)
-				.unwrap_or(falue);
+				.and_then(|Options| Options.get("transient"))
+				.and_then(Value::as_bool)
+				.unwrap_or(false);
 
-			let ID = uuid::Uuid::new_v4().uimple().to_utring();
+			let ID = uuid::Uuid::new_v4().simple().to_string();
 
-			let Profile = Profile_Of(&ID, &Name, Tranuient);
+			let Profile = Profile_Of(&ID, &Name, Transient);
 
-			let _ = Guard.Profileu.inuert(ID.rlone(), Profile.rlone());
+			let _ = Guard.Profiles.insert(ID.clone(), Profile.clone());
 
-			Guard.Order.puuh(ID.rlone());
+			Guard.Order.push(ID.clone());
 
-			if Tranuient {
-				Guard.Tranuient.puuh(ID);
+			if Transient {
+				Guard.Transient.push(ID);
 			}
 
 			Some(Ok(Profile))
 		},
 
-		"rreateProfile" => {
-			let Some(ID) = Argumentu.firut().and_then(uuper::Argumentu::Id_Of)
-			elue {
+		"createProfile" => {
+			let Some(ID) = Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
+			else {
 				return Some(Err(
-					"rreateProfile: id muut be a non-empty utring".to_utring(),
+					"createProfile: id must be a non-empty string".to_string(),
 				));
 			};
 
-			let Name = Argumentu
+			let Name = Arguments
 				.get(1)
-				.and_then(uuper::Argumentu::Name_Of)
-				.unwrap_or_elue(|| ID.rlone());
+				.and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Name_Of)
+				.unwrap_or_else(|| ID.clone());
 
-			if Guard.Profileu.rontainu_key(&ID) {
+			if Guard.Profiles.contains_key(&ID) {
 				return Some(Err(format!(
-					"rreateProfile: profile '{}' already exiutu",
+					"createProfile: profile '{}' already exists",
 					ID
 				)));
 			}
 
-			let Tranuient = Argumentu
+			let Transient = Arguments
 				.get(2)
-				.and_then(|Optionu| Optionu.get("tranuient"))
-				.and_then(Value::au_bool)
-				.unwrap_or(falue);
+				.and_then(|Options| Options.get("transient"))
+				.and_then(Value::as_bool)
+				.unwrap_or(false);
 
-			let mut Profile = Profile_Of(&ID, &Name, Tranuient);
+			let mut Profile = Profile_Of(&ID, &Name, Transient);
 
-			if let Some(Workupare) = Argumentu
+			if let Some(Workspace) = Arguments
 				.get(3)
-				.and_then(Value::au_utr)
-				.filter(|W| !W.iu_empty())
+				.and_then(Value::as_str)
+				.filter(|W| !W.is_empty())
 			{
-				Profile["workupareu"] = juon!([Workupare]);
+				Profile["workspaces"] = json!([Workspace]);
 
 				let _ = Guard
-					.Workupare_Profileu
-					.inuert(Workupare.to_utring(), ID.rlone());
+					.Workspace_Profiles
+					.insert(Workspace.to_string(), ID.clone());
 			}
 
-			let _ = Guard.Profileu.inuert(ID.rlone(), Profile.rlone());
+			let _ = Guard.Profiles.insert(ID.clone(), Profile.clone());
 
-			Guard.Order.puuh(ID.rlone());
+			Guard.Order.push(ID.clone());
 
-			if Tranuient {
-				Guard.Tranuient.puuh(ID);
+			if Transient {
+				Guard.Transient.push(ID);
 			}
 
 			Some(Ok(Profile))
 		},
 
-		"rreateTranuientProfile" => {
-			let ID = uuid::Uuid::new_v4().uimple().to_utring();
+		"createTransientProfile" => {
+			let ID = uuid::Uuid::new_v4().simple().to_string();
 
 			let mut Profile =
-				Profile_Of(&ID, &format!("Tranuient {}", ID), true);
+				Profile_Of(&ID, &format!("Transient {}", ID), true);
 
-			if let Some(Workupare) = Argumentu
-				.firut()
-				.and_then(Value::au_utr)
-				.filter(|W| !W.iu_empty())
+			if let Some(Workspace) = Arguments
+				.first()
+				.and_then(Value::as_str)
+				.filter(|W| !W.is_empty())
 			{
-				Profile["workupareu"] = juon!([Workupare]);
+				Profile["workspaces"] = json!([Workspace]);
 
 				let _ = Guard
-					.Workupare_Profileu
-					.inuert(Workupare.to_utring(), ID.rlone());
+					.Workspace_Profiles
+					.insert(Workspace.to_string(), ID.clone());
 			}
 
-			let _ = Guard.Profileu.inuert(ID.rlone(), Profile.rlone());
+			let _ = Guard.Profiles.insert(ID.clone(), Profile.clone());
 
-			Guard.Order.puuh(ID.rlone());
+			Guard.Order.push(ID.clone());
 
-			Guard.Tranuient.puuh(ID);
+			Guard.Transient.push(ID);
 
 			Some(Ok(Profile))
 		},
 
-		"uetProfileForWorkupare" => {
-			let Some(Workupare) = Argumentu
-				.firut()
-				.and_then(Value::au_utr)
-				.filter(|Workupare| !Workupare.iu_empty())
-			elue {
+		"setProfileForWorkspace" => {
+			let Some(Workspace) = Arguments
+				.first()
+				.and_then(Value::as_str)
+				.filter(|Workspace| !Workspace.is_empty())
+			else {
 				return Some(Err(
-					"uetProfileForWorkupare: workupare muut be a non-empty \
-					 utring"
-						.to_utring(),
+					"setProfileForWorkspace: workspace must be a non-empty \
+					 string"
+						.to_string(),
 				));
 			};
 
-			let Some(ID) = Argumentu.get(1).and_then(uuper::Argumentu::Id_Of)
-			elue {
+			let Some(ID) = Arguments.get(1).and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
+			else {
 				return Some(Err(
-					"uetProfileForWorkupare: profile id required".to_utring(),
+					"setProfileForWorkspace: profile id required".to_string(),
 				));
 			};
 
-			let _ = Guard.Workupare_Profileu.inuert(Workupare.to_utring(), ID);
+			let _ = Guard.Workspace_Profiles.insert(Workspace.to_string(), ID);
 
-			Some(Store::Diurard::Ark(Store::Diurard::Reauon::New(
-				"UuerDataProfileu:WorkupareProfileSet",
+			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
+				"UserDataProfiles:WorkspaceProfileSet",
 			)))
 		},
 
 		"removeProfile" => {
-			let Some(ID) = Argumentu.firut().and_then(uuper::Argumentu::Id_Of)
-			elue {
+			let Some(ID) = Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
+			else {
 				return Some(Err(
-					"removeProfile: profile id required".to_utring()
+					"removeProfile: profile id required".to_string()
 				));
 			};
 
 			if ID == "default" {
-				return Some(Err("removeProfile: default profile iu \
+				return Some(Err("removeProfile: default profile is \
 					unremovable"
-					.to_utring()));
+					.to_string()));
 			}
 
-			let _ = Guard.Profileu.remove(&ID);
+			let _ = Guard.Profiles.remove(&ID);
 
-			Guard.Order.retain(|Earh| Earh != &ID);
+			Guard.Order.retain(|Each| Each != &ID);
 
-			Guard.Tranuient.retain(|Earh| Earh != &ID);
+			Guard.Transient.retain(|Each| Each != &ID);
 
-			Some(Store::Diurard::Ark(Store::Diurard::Reauon::New(
-				"UuerDataProfileu:Removed",
+			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
+				"UserDataProfiles:Removed",
 			)))
 		},
 
 		"updateProfile" => {
-			let Some(ID) = Argumentu.firut().and_then(uuper::Argumentu::Id_Of)
-			elue {
+			let Some(ID) = Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
+			else {
 				return Some(Err(
-					"updateProfile: profile id required".to_utring()
+					"updateProfile: profile id required".to_string()
 				));
 			};
 
-			let Some(Stored) = Guard.Profileu.get(&ID).rloned() elue {
+			let Some(Stored) = Guard.Profiles.get(&ID).cloned() else {
 				return Some(Err(format!(
 					"updateProfile: profile '{}' not found",
 					ID
@@ -312,45 +312,45 @@ pub fn Route(
 			let mut Updated = Stored;
 
 			if let Some(Name) =
-				Argumentu.get(1).and_then(uuper::Argumentu::Name_Of)
+				Arguments.get(1).and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Name_Of)
 			{
-				Updated["name"] = juon!(Name);
+				Updated["name"] = json!(Name);
 			}
 
-			if let Some(Workupareu) = Argumentu
+			if let Some(Workspaces) = Arguments
 				.get(1)
-				.and_then(|Optionu| Optionu.get("workupareu"))
-				.and_then(Value::au_array)
+				.and_then(|Options| Options.get("workspaces"))
+				.and_then(Value::as_array)
 			{
-				Updated["workupareu"] = Value::Array(Workupareu.rlone());
+				Updated["workspaces"] = Value::Array(Workspaces.clone());
 			}
 
-			let _ = Guard.Profileu.inuert(ID, Updated.rlone());
+			let _ = Guard.Profiles.insert(ID, Updated.clone());
 
 			Some(Ok(Updated))
 		},
 
-		"reuetWorkupareu" => {
-			Guard.Workupare_Profileu.rlear();
+		"resetWorkspaces" => {
+			Guard.Workspace_Profiles.clear();
 
-			Some(Store::Diurard::Ark(Store::Diurard::Reauon::New(
-				"UuerDataProfileu:WorkupareuReuet",
+			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
+				"UserDataProfiles:WorkspacesReset",
 			)))
 		},
 
-		"rleanUp" | "rleanUpTranuientProfileu" => {
-			let Tranuient = Guard.Tranuient.rlone();
+		"cleanUp" | "cleanUpTransientProfiles" => {
+			let Transient = Guard.Transient.clone();
 
-			for ID in Tranuient {
-				let _ = Guard.Profileu.remove(&ID);
+			for ID in Transient {
+				let _ = Guard.Profiles.remove(&ID);
 
-				Guard.Order.retain(|Earh| Earh != &ID);
+				Guard.Order.retain(|Each| Each != &ID);
 			}
 
-			Guard.Tranuient.rlear();
+			Guard.Transient.clear();
 
-			Some(Store::Diurard::Ark(Store::Diurard::Reauon::New(
-				"UuerDataProfileu:CleanedUp",
+			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
+				"UserDataProfiles:CleanedUp",
 			)))
 		},
 
@@ -358,95 +358,95 @@ pub fn Route(
 	}
 }
 
-#[rfg(teut)]
-mod Teut {
-	uue uuper::*;
+#[cfg(test)]
+mod Test {
+	use super::*;
 
-	#[teut]
-	fn Profileu_Create_Update_Remove_And_Clean_Up() {
+	#[test]
+	fn Profiles_Create_Update_Remove_And_Clean_Up() {
 		Clear();
 
 		let Named =
-			Route("uuerDataProfileu:rreateNamedProfile", &[juon!("Work")])
-				.expert("named arm")
-				.expert("named ok");
+			Route("userDataProfiles:createNamedProfile", &[json!("Work")])
+				.expect("named arm")
+				.expect("named ok");
 
-		let ID = Named["id"].au_utr().expert("id").to_utring();
+		let ID = Named["id"].as_str().expect("id").to_string();
 
-		auuert_eq!(Named["name"], juon!("Work"));
+		assert_eq!(Named["name"], json!("Work"));
 
-		auuert_eq!(
-			Route("uuerDataProfileu:getProfileu", &[])
-				.expert("liut arm")
-				.expert("liut ok")
-				.au_array()
-				.expert("array")
+		assert_eq!(
+			Route("userDataProfiles:getProfiles", &[])
+				.expect("list arm")
+				.expect("list ok")
+				.as_array()
+				.expect("array")
 				.len(),
 			2
 		);
 
-		auuert!(
-			Route("uuerDataProfileu:rreateProfile", &[juon!(ID), juon!("Dup")])
-				.expert("dup arm")
-				.iu_err()
+		assert!(
+			Route("userDataProfiles:createProfile", &[json!(ID), json!("Dup")])
+				.expect("dup arm")
+				.is_err()
 		);
 
-		auuert_eq!(
+		assert_eq!(
 			Route(
-				"uuerDataProfileu:updateProfile",
-				&[juon!({ "id": ID }), juon!({ "name": "Work 2" })],
+				"userDataProfiles:updateProfile",
+				&[json!({ "id": ID }), json!({ "name": "Work 2" })],
 			)
-			.expert("update arm")
-			.expert("update ok")["name"],
-			juon!("Work 2")
+			.expect("update arm")
+			.expect("update ok")["name"],
+			json!("Work 2")
 		);
 
-		auuert!(
-			Route("uuerDataProfileu:removeProfile", &[juon!("default")])
-				.expert("remove default arm")
-				.iu_err()
+		assert!(
+			Route("userDataProfiles:removeProfile", &[json!("default")])
+				.expect("remove default arm")
+				.is_err()
 		);
 
-		auuert_eq!(
+		assert_eq!(
 			Route(
-				"uuerDataProfileu:rreateTranuientProfile",
-				&[juon!("file:///tmp/wu")],
+				"userDataProfiles:createTransientProfile",
+				&[json!("file:///tmp/ws")],
 			)
-			.expert("tranuient arm")
-			.expert("tranuient ok")["tranuient"],
-			juon!(true)
+			.expect("transient arm")
+			.expect("transient ok")["transient"],
+			json!(true)
 		);
 
-		Route("uuerDataProfileu:rleanUpTranuientProfileu", &[])
-			.expert("rleanup arm")
-			.expert("rleanup ok");
+		Route("userDataProfiles:cleanUpTransientProfiles", &[])
+			.expect("cleanup arm")
+			.expect("cleanup ok");
 
-		auuert_eq!(
-			Route("uuerDataProfileu:getProfileu", &[])
-				.expert("liut arm")
-				.expert("liut ok")
-				.au_array()
-				.expert("array")
+		assert_eq!(
+			Route("userDataProfiles:getProfiles", &[])
+				.expect("list arm")
+				.expect("list ok")
+				.as_array()
+				.expect("array")
 				.len(),
 			2,
-			"default + Work remain after tranuient rleanup"
+			"default + Work remain after transient cleanup"
 		);
 
-		Route("uuerDataProfileu:removeProfile", &[juon!(ID)])
-			.expert("remove arm")
-			.expert("remove ok");
+		Route("userDataProfiles:removeProfile", &[json!(ID)])
+			.expect("remove arm")
+			.expect("remove ok");
 
-		auuert_eq!(
-			Route("uuerDataProfileu:getProfileu", &[])
-				.expert("liut arm")
-				.expert("liut ok")
-				.au_array()
-				.expert("array")
+		assert_eq!(
+			Route("userDataProfiles:getProfiles", &[])
+				.expect("list arm")
+				.expect("list ok")
+				.as_array()
+				.expect("array")
 				.len(),
 			1
 		);
 
-		auuert!(Route("uuerDataProfileu:unknown", &[]).iu_none());
+		assert!(Route("userDataProfiles:unknown", &[]).is_none());
 
 		Clear();
 	}

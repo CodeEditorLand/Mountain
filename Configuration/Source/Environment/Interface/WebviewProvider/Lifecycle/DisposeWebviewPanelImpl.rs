@@ -10,7 +10,7 @@ use super::DisposeWebviewPanelInner;
 
 /// Disposes a Webview panel and cleans up all associated resources. Emits the
 /// `webview.dispose` OTLP span.
-pub(in crate::Environment::Interface::WebviewProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	handle:String,

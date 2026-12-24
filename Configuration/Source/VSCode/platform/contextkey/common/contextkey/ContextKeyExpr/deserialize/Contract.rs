@@ -6,6 +6,9 @@
 //! - `CompareOperator::Enum`: relational comparison operator.
 //! - `Token::Enum`: lexical token produced by `Parse::Tokenize::Fn`.
 
+#[path = "Contract/CompareOperator.rs"]
 pub mod CompareOperator;
+#[path = "Contract/Token.rs"]
 pub mod Token;
+#[path = "Contract/WhenExpression.rs"]
 pub mod WhenExpression;

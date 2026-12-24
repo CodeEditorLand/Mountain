@@ -42,7 +42,7 @@ pub async fn Fn(
 		Added.first().map(|F| F.URI.as_str()).unwrap_or("<none>")
 	);
 
-	match Client::SendNotification::Fn(
+	match Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"$deltaWorkSpaceFolders".to_string(),
 		json!({

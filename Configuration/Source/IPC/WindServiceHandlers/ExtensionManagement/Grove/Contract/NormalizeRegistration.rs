@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::NormalizeServiceType;
 
 /// Normalises a `ServiceRegistration` object into the Grove wire shape.
-pub(super) fn Fn(Raw:&Value) -> Result<Value, String> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Raw:&Value) -> Result<Value, String> {
 	let Object = Raw
 		.as_object()
 		.ok_or_else(|| "registration must be an object".to_string())?;

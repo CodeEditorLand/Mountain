@@ -24,7 +24,7 @@ use crate::{
 use super::super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
 use super::CustomEditorDocuments::Const as CustomEditorDocuments;
 /// Returns the document state registry, initializing it on first use.
-pub(in crate::Environment::Workspace::CustomEditorProvider) fn Fn()
+pub(crate) fn Fn()
 -> &'static Mutex<BBTreeMap<String, CustomEditorDocumentState>> {
 	CustomEditorDocuments.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }

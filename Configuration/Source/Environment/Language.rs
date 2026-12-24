@@ -1,11 +1,11 @@
 //! # LibraryMountain::Environment::Language: language provider group
 //!
-## Contract
+//! ## Contract
 //!
 //! - Declares the `{cat}` provider modules: `LanguageFeatureProvider`, `LanguageModelProvider`, `LocalizationProvider`, `KeybindingProvider`, `ChatProvider`, `CommentsProvider`, `AuthenticationProvider`, `SecretProvider`.
 //! - `MUST` keep each provider at its declared module path; the module tree is the provider registry.
 //!
-## Limits
+//! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its provider.
 //!

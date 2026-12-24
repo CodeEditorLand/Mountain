@@ -12,7 +12,7 @@ use crate::{
 };
 
 /// Removes the provider registered under `handle`, warning when none exists.
-pub(in crate::Environment::Language::LanguageFeatureProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	handle:u32,

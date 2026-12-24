@@ -19,7 +19,9 @@
 //! own.
 
 /// Configuration update operation.
+#[path = "Operation/UpdateConfigurationValueAndNotify.rs"]
 pub mod UpdateConfigurationValueAndNotify;
 
 /// Configuration inspect operation.
+#[path = "Operation/InspectValue.rs"]
 pub mod InspectValue;

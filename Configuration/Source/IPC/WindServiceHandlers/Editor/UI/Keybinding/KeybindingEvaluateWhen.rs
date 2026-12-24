@@ -46,7 +46,7 @@ pub async fn Fn(
 	let Clause = Arguments.first().and_then(|V| V.as_str());
 
 	if let Some(Context) = Arguments.get(1).filter(|V| V.is_object()) {
-		return Ok(json!(deserialize::EvaluateClause(Clause, Context)));
+		return Ok(json!(deserialize::Evaluate::EvaluateClause::Fn(Clause, Context)));
 	}
 
 	// No caller snapshot: evaluate against the provider's live state context

@@ -25,6 +25,8 @@ use std::{
 /// `DevLog`.
 pub fn Fn(_Line:&str) {}
 
+#[path = "WriteToFileStub/Empty.rs"]
 pub mod Empty;
 
+#[path = "WriteToFileStub/InitFileSink.rs"]
 pub mod InitFileSink;

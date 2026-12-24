@@ -1,11 +1,11 @@
 //! # LibraryMountain::Environment::Transport: transport provider group
 //!
-## Contract
+//! ## Contract
 //!
 //! - Declares the `{cat}` provider modules: `IPCProvider`, `StorageProvider`, `SourceControlManagementProvider`.
 //! - `MUST` keep each provider at its declared module path; the module tree is the provider registry.
 //!
-## Limits
+//! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its provider.
 //!

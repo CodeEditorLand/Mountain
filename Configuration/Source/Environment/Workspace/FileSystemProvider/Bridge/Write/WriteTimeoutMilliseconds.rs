@@ -7,4 +7,4 @@ use super::super::super::Registry::{self, Registration};
 
 /// Timeout for mutating provider operations (writeFile, mkdir, delete, rename,
 /// copy).
-pub(super) const Const:u64 = 30_000;
+pub(crate) const Const:u64 = 30_000;

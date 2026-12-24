@@ -29,5 +29,5 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 /// Process-wide registry of extension-declared sync keys, keyed by
 /// `scope\u{1f}extensionId`.
-pub(in crate::Environment::Transport::StorageProvider) static Const:OnceLock<Mutex<HashMap<String, Vec<String>>>> =
+pub(crate) static Const:OnceLock<Mutex<HashMap<String, Vec<String>>>> =
 	OnceLock::new();

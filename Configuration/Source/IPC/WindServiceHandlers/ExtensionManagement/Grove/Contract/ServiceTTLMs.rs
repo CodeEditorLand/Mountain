@@ -11,4 +11,4 @@
 
 /// How long a registration stays alive without a heartbeat/update before the
 /// next registry command sweeps it.
-pub(super) const Const:u64 = 5 * 60 * 1000;
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) const Const:u64 = 5 * 60 * 1000;

@@ -35,8 +35,7 @@ use crate::{
 };
 
 use super::OutputBuffer::Const as OutputBuffer;
-use super::Fn::Fn as Fn;
 /// Returns the initialised replay-buffer map.
-pub(in crate::Environment::Runtime::TerminalProvider) fn Fn() -> &'static BBTreeMap<u64, Vec<u8>> {
+pub(crate) fn Fn() -> &'static BBTreeMap<u64, Vec<u8>> {
 	OutputBuffer.get_or_init(BBTreeMap::new)
 }

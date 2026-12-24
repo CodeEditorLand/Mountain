@@ -36,5 +36,5 @@ use crate::{
 
 use super::ExtensionTerminal::Struct as ExtensionTerminal;
 /// Extension-owned pseudoterminals keyed by the host terminal id.
-pub(in crate::Environment::Runtime::TerminalProvider) static Const:OnceLock<BBTreeMap<u64, ExtensionTerminal>> =
+pub(crate) static Const:OnceLock<BBTreeMap<u64, ExtensionTerminal>> =
 	OnceLock::new();

@@ -17,11 +17,19 @@ pub(super) struct Struct {
 	pub(super) Position:usize,
 }
 
+#[path = "Parser/Advance.rs"]
 pub mod Advance;
+#[path = "Parser/ParseAnd.rs"]
 pub mod ParseAnd;
+#[path = "Parser/ParseNumber.rs"]
 pub mod ParseNumber;
+#[path = "Parser/ParseOperand.rs"]
 pub mod ParseOperand;
+#[path = "Parser/ParseOr.rs"]
 pub mod ParseOr;
+#[path = "Parser/ParsePrimary.rs"]
 pub mod ParsePrimary;
+#[path = "Parser/ParseUnary.rs"]
 pub mod ParseUnary;
+#[path = "Parser/Peek.rs"]
 pub mod Peek;

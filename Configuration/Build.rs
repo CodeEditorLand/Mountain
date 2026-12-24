@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `main()`: run the Maintain-owned Mountain build composition
-//!   (`Maintain::Build::Mountain::Fn`) and then `tauri_build::build()` unless
+//!   (`Maintain::Build::Transaction::Mountain::Fn`) and then `tauri_build::build()` unless
 //!   this is a doc build or a Tauri dev run.
 //! - `Build/Scripts.rs` (`Scripts::Fn() -> Result<(), Box<dyn Error>>`):
 //!   compiles every `.ts`/`.cts` under `Configuration/Source` with the OXC
@@ -22,7 +22,7 @@
 //!   `Configuration/Generated/Water/Surfaces.rs`), because a proc macro's
 //!   directory reads are invisible to Cargo.
 //! - `MUST` keep only the Tauri build hook here; generation and Tauri config
-//!   composition live in `Maintain::Build::Mountain` (mechanism: one call).
+//!   composition live in `Maintain::Build::Transaction::Mountain` (mechanism: one call).
 //! - `MUST` emit `cargo:rerun-if-changed=tauri.conf.json` and a
 //!   `cargo:rustc-env=MOUNTAIN_TAURI_CONFIG_HASH=<hash>` of the rewritten
 //!   config: `Configure_Tauri` rewrites `tauri.conf.json` during this build
@@ -40,7 +40,7 @@
 //! ## Limits
 //!
 //! - Does not emit generated files or Tauri config itself; `Maintain` owns the
-//!   composition (mechanism: `Maintain::Build::Mountain::Fn`).
+//!   composition (mechanism: `Maintain::Build::Transaction::Mountain::Fn`).
 //! - The config hash uses `std::collections::hash_map::DefaultHasher` (fixed
 //!   keys, deterministic within one toolchain) as a change detector, not a
 //!   cryptographic digest.
@@ -53,10 +53,13 @@ use std::{
 	path::Path,
 };
 
+#[path = "Build/Scripts.rs"]
 mod Scripts;
 
+#[path = "Build/Transpile.rs"]
 mod Transpile;
 
+#[path = "Build/Walk.rs"]
 mod Walk;
 
 /// Run the Maintain-owned Mountain composition, then Tauri's build hook.
@@ -89,9 +92,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	println!("cargo:rerun-if-env-changed=LandPreset");
 
 	// The bundled server entry path the runtime launcher probes comes from
-	// the same host record (`Build::Host::Server_Entry`), not a hand-copied
+	// the same host record (`Build::Resolution::Host::Server_Entry`), not a hand-copied
 	// constant in the launcher.
-	let ServerEntry = Maintain::Build::Host::Server_Entry();
+	let ServerEntry = Maintain::Build::Resolution::Host::Server_Entry::Fn();
 
 	println!("cargo:rustc-env=LAND_SERVER_ENTRY={ServerEntry}");
 
@@ -110,7 +113,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		println!("cargo:rerun-if-changed={}", Root.join(Each).display());
 	}
 
-	Maintain::Build::Mountain::Fn(Root, IsDev)
+	Maintain::Build::Transaction::Mountain::Fn(Root, IsDev)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	// `Configure_Tauri` rewrote `tauri.conf.json` above; make Cargo watch it

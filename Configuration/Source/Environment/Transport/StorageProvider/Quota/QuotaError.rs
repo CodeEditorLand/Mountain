@@ -28,7 +28,7 @@ use tokio::fs;
 use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 /// Builds the quota error for a refused write.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(ArgumentName:&str, Reason:String) -> Error_Common::Enum {
+pub(crate) fn Fn(ArgumentName:&str, Reason:String) -> Error_Common::Enum {
 	Error_Common::Enum::InvalidArgument {
 		ArgumentName:ArgumentName.to_string(),
 

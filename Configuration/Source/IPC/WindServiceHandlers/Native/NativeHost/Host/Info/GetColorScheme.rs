@@ -26,8 +26,11 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "GetColorScheme/DarkModeCache.rs"]
 pub mod DarkModeCache;
 
+#[path = "GetColorScheme/DetectDarkMode.rs"]
 pub mod DetectDarkMode;
 
+#[path = "GetColorScheme/Fn.rs"]
 pub mod Fn;

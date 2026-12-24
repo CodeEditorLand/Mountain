@@ -16,7 +16,7 @@ use super::Persist_Key;
 /// registry. The OS keyring has no enumeration API, so this registry is the
 /// host's view of the keys read or written during the current process
 /// lifetime.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	ExtensionIdentifier:&str,

@@ -29,7 +29,7 @@ use super::FileUriOf::Fn as FileUriOf;
 /// `ExtHostFileSystemEventService.$onFileEvent`; `handle`, `kind` and `path`
 /// stay in the payload as the legacy-compatible alias fields and `session` is
 /// included only for `fs-event-<session>` watchers.
-pub(in crate::Environment::Workspace::FileWatcherProvider) fn Fn(
+pub(crate) fn Fn(
 	Handle:&str,
 
 	Kind:&Common::FileSystem::Watcher::EventKind::Enum,

@@ -45,7 +45,7 @@ use super::Fn;
 /// check. The set is intentionally narrow: it unblocks Land's *own*
 /// bookkeeping reads + cooperating neighbour-tool probes without
 /// handing extensions an unbounded filesystem.
-pub(super) fn Fn(PathToCheck:&Path) -> bool {
+pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 	// Canonicalising is best-effort - when the path doesn't exist yet
 	// (e.g. first-boot probes for `globalStorage/<extension>/state.json`)
 	// `canonicalize` returns Err and we compare against the raw path.

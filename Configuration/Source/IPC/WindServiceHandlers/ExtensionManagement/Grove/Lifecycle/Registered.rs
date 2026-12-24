@@ -13,10 +13,10 @@
 use serde_json::Value;
 
 /// One registered Grove service.
-pub(super) struct Struct {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) struct Struct {
 	/// Normalised `ServiceRegistration` JSON.
-	pub(super) Registration:Value,
+	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) Registration:Value,
 
 	/// Last heartbeat/update time in epoch milliseconds.
-	pub(super) Last_Seen:u64,
+	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) Last_Seen:u64,
 }

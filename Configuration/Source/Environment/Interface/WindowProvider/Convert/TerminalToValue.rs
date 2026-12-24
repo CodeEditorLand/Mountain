@@ -14,7 +14,7 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 /// Converts a terminal record to the opaque terminal payload shape.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Terminal:&crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct,
 ) -> Value {
 	json!({

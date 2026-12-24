@@ -20,6 +20,6 @@ use crate::dev_log;
 use super::super::Types::DedupEntry::Struct as DedupEntry;
 use super::DedupRequests::Const as DedupRequests;
 /// Returns the deduplication table, initialising it on first use.
-pub(in crate::Environment::Transport::IPCProvider) fn Fn() -> &'static Mutex<HashMap<String, DedupEntry>> {
+pub(crate) fn Fn() -> &'static Mutex<HashMap<String, DedupEntry>> {
 	DedupRequests.get_or_init(|| Mutex::new(HashMap::new()))
 }

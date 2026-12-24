@@ -10,7 +10,7 @@ use crate::{
 use super::NowMilliseconds;
 
 /// Creates the default runtime entry for a newly created panel.
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn(env:&MountainEnvironment, Handle:&str) {
+pub(crate) fn Fn(env:&MountainEnvironment, Handle:&str) {
 	if env.ApplicationState.Feature.Webviews.GetRuntime(Handle).is_some() {
 		return;
 	}

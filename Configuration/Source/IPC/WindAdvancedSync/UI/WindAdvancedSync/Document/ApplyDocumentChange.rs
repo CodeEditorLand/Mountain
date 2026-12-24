@@ -8,6 +8,6 @@ impl Struct {
 
 		change:DocumentChange,
 	) -> Result<(), String> {
-		ApplyDocumentChange::Fn(self, change).await
+		crate::IPC::WindAdvancedSync::Operations::ApplyDocumentChange::Fn(self, change).await
 	}
 }

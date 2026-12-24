@@ -29,7 +29,7 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 /// Returns the extension owner of `Key`: the segment before the first `:` or
 /// `/`, or `default` when the key has no separator or starts with one.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Key:&str) -> &str {
+pub(crate) fn Fn(Key:&str) -> &str {
 	match Key.find(|Character:char| Character == ':' || Character == '/') {
 		Some(Index) if Index > 0 => &Key[..Index],
 

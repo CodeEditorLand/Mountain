@@ -20,10 +20,13 @@
 //! own.
 
 /// Watch resource URI reader.
+#[path = "Path/WatchResourceURI.rs"]
 pub mod WatchResourceURI;
 
 /// URI path extractor.
+#[path = "Path/PathOfURI.rs"]
 pub mod PathOfURI;
 
 /// Watch root containment check.
+#[path = "Path/ChangeWithinRoot.rs"]
 pub mod ChangeWithinRoot;

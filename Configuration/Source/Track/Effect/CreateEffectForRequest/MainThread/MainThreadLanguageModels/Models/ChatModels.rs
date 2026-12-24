@@ -25,19 +25,25 @@
 //! own.
 
 /// Chat model-list change notification.
+#[path = "ChatModels/NotifyChatModelsChanged.rs"]
 pub mod NotifyChatModelsChanged;
 
 /// Chat model identifier collection.
+#[path = "ChatModels/CollectChatModelIds.rs"]
 pub mod CollectChatModelIds;
 
 /// Chat model-set refresh.
+#[path = "ChatModels/RefreshChatModelSet.rs"]
 pub mod RefreshChatModelSet;
 
 /// Internal auth-session check.
+#[path = "ChatModels/HasAuthSession.rs"]
 pub mod HasAuthSession;
 
 /// Extension identifier record.
+#[path = "ChatModels/IdentifierRecord.rs"]
 pub mod IdentifierRecord;
 
 /// Model access-list notification.
+#[path = "ChatModels/NotifyModelAccessChanged.rs"]
 pub mod NotifyModelAccessChanged;

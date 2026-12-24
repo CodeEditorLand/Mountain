@@ -24,10 +24,13 @@
 //! own.
 
 /// Base64-encoded native window handle bytes for the window.
+#[path = "Close/EncodedNativeHandle.rs"]
 pub mod EncodedNativeHandle;
 
 /// Releases every extension lock and waiter owned by the closing window.
+#[path = "Close/ReleaseExtensionLocks.rs"]
 pub mod ReleaseExtensionLocks;
 
 /// Installs the CloseRequested intercept and Destroyed lock cleanup.
+#[path = "Close/Intercept.rs"]
 pub mod Intercept;

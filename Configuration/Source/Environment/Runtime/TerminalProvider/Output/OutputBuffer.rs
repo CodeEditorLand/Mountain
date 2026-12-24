@@ -34,4 +34,4 @@ use crate::{
 	dev_log,
 };
 /// Process-wide replay buffers keyed by terminal id.
-pub(in crate::Environment::Runtime::TerminalProvider) static Const:OnceLock<BBTreeMap<u64, Vec<u8>>> = OnceLock::new();
+pub(crate) static Const:OnceLock<BBTreeMap<u64, Vec<u8>>> = OnceLock::new();

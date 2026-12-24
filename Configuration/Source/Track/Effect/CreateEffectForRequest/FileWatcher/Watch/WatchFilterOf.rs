@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use crate::Environment::FileWatcherProvider::WatchFilter;
+use crate::Environment::Workspace::FileWatcherProvider::State::Filters::WatchFilter::Struct as WatchFilter;
 
 /// Reads per-kind ignore flags from a watch options object. Accepts the
 /// ext-host camelCase flags and the correlated `filter` bitmask

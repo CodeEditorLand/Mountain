@@ -28,7 +28,7 @@ use tokio::fs;
 use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 /// Result of opening one stored entry.
-pub(in crate::Environment::Transport::StorageProvider) enum Enum {
+pub(crate) enum Enum {
 	/// The entry is readable; the value is unsealed and decompressed.
 	Value(Value),
 

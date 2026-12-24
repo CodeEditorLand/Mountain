@@ -39,7 +39,7 @@ use crate::{
 
 use super::SearchInvocations::Fn as SearchInvocations;
 /// Removes a search session and returns the streamed batches it collected.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Session:u64) -> Vec<Value> {
+pub(crate) fn Fn(Session:u64) -> Vec<Value> {
 	SearchInvocations()
 		.lock()
 		.ok()

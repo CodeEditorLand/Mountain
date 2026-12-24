@@ -51,3 +51,7 @@ pub mod Reporter;
 pub mod Report;
 
 pub mod Health;
+
+pub use Report::*;
+
+pub use Health::*;

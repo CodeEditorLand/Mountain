@@ -12,4 +12,4 @@
 use std::sync::OnceLock;
 
 /// Per-spawn WebSocket port cell, filled once by `InitializeWsConfig`.
-pub(in super::super::super) static Const:OnceLock<u16> = OnceLock::new();
+pub(crate) static Const:OnceLock<u16> = OnceLock::new();

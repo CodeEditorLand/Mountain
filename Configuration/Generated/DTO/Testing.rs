@@ -19,10 +19,10 @@ pub const MAPPED_COUNT: usize = 2;
 pub mod Environment {
     pub mod TestProvider {
         pub mod TestResult {
-            pub type Struct = Common::Testing::DTO::TestResult;
+            pub type Struct = Common::Testing::DTO::Run::TestResult::Struct;
         }
         pub mod TestRunStatus {
-            pub type Enum = Common::Testing::DTO::TestResultState;
+            pub type Enum = Common::Testing::DTO::Item::TestResultState::Enum;
         }
     }
 }

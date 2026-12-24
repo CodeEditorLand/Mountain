@@ -23,7 +23,7 @@ use crate::dev_log;
 
 use super::super::Watchers::WatcherState::Struct as WatcherState;
 /// Removes the filter entry for a disposed handle.
-pub(in crate::Environment::Workspace::FileWatcherProvider) fn Fn(State:&Arc<WatcherState>, Handle:&str) {
+pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) {
 	if let Ok(mut Guard) = State.Filters.lock() {
 		let _ = Guard.remove(Handle);
 	}

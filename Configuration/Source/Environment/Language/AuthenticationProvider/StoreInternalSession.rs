@@ -17,12 +17,12 @@ use super::SessionKey;
 
 /// Stores a synthesized internal-provider session, notifies Cocoon and
 /// re-evaluates the chat model access list.
-pub(super) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
 	ProviderID:&str,
 
-	Session:&Authentication::DTO::AuthenticationSession,
+	Session:&Authentication::DTO::Session::AuthenticationSession::Struct,
 ) -> Result<Value, Error_Common::Enum> {
 	let Serialized = SerializeSession::Fn(Session)?;
 

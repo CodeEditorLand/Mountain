@@ -14,7 +14,7 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 /// Builds a browser-tab DTO from its stored record.
-pub(super) fn Fn(Stored:&Value) -> Option<Window::DTO::BrowserTab> {
+pub(crate) fn Fn(Stored:&Value) -> Option<Window::DTO::Session::BrowserTab::Struct> {
 	let ID = Stored.get("id").and_then(Value::as_str)?.to_string();
 
 	let URL =
@@ -35,5 +35,5 @@ pub(super) fn Fn(Stored:&Value) -> Option<Window::DTO::BrowserTab> {
 
 	let State = Stored.get("state").filter(|Value_| !Value_.is_null()).cloned();
 
-	Some(Window::DTO::BrowserTab { ID, URL, Title, ViewColumn, Active, State })
+	Some(Window::DTO::Session::BrowserTab::Struct { ID, URL, Title, ViewColumn, Active, State })
 }

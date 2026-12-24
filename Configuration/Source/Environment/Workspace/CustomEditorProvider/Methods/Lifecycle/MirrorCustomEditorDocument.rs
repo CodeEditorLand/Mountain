@@ -26,7 +26,7 @@ use super::super::super::super::Operations::CustomEditorDocumentKey::Fn as Custo
 use super::super::super::super::Operations::CustomDocumentDTOOf::Fn as CustomDocumentDTOOf;
 impl MountainEnvironment {
 /// Mirrors one document state into `ApplicationState`.
-	pub(in crate::Environment::Workspace::CustomEditorProvider) fn MirrorCustomEditorDocument(&self, State:&CustomEditorDocumentState) {
+	pub(crate) fn MirrorCustomEditorDocument(&self, State:&CustomEditorDocumentState) {
 		if let Some(DTO) = CustomDocumentDTOOf(State) {
 			self.ApplicationState.Feature.Markers.AddOrUpdateCustomDocument(
 				CustomEditorDocumentKey(&State.ViewType, &State.Resource),

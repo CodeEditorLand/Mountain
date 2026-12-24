@@ -38,7 +38,7 @@ use crate::{
 };
 /// Reads a URI string from an ext-host URI value (string, `{ external }`,
 /// `{ value }` or URI components).
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Value:&Value) -> Option<String> {
+pub(crate) fn Fn(Value:&Value) -> Option<String> {
 	match Value {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 

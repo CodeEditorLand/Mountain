@@ -12,7 +12,7 @@ use super::super::State::WaitBudgetMilliseconds::Const as WaitBudgetMilliseconds
 use super::PopFront::Fn as PopFront;
 use super::DropQueue::Fn as DropQueue;
 /// Waits for the sidecar connection, then drains the queue in order.
-pub(in crate::Environment::Transport::IPCProvider::Queue) async fn Fn(SideCarIdentifier:String) {
+pub(crate) async fn Fn(SideCarIdentifier:String) {
 	if !Client::Connection::WaitForClientConnection::Fn(
 		&SideCarIdentifier,
 		WaitBudgetMilliseconds,

@@ -16,7 +16,7 @@ use crate::dev_log;
 /// on the webview window. We forward it to Cocoon via
 /// `SendNotificationToSideCar("cocoon-main", "webview.message", {handle,
 /// message})` so the extension host's `onDidReceiveMessage` subscriber fires.
-pub(in crate::Environment::Interface::WebviewProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	handle:String,

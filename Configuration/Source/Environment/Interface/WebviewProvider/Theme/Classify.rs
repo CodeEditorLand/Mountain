@@ -6,7 +6,7 @@ use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 
 /// Classifies a color-theme id into the workbench's theme-kind vocabulary.
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn(ID:&str) -> &'static str {
+pub(crate) fn Fn(ID:&str) -> &'static str {
 	let Lower = ID.to_lowercase();
 
 	if Lower.contains("high contrast light") {

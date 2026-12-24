@@ -33,6 +33,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "KeybindingResolve/SourceWeight.rs"]
 pub mod SourceWeight;
 
+#[path = "KeybindingResolve/Fn.rs"]
 pub mod Fn;

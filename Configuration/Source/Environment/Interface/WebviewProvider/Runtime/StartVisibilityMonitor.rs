@@ -14,7 +14,7 @@ use super::ResumeScript;
 
 /// Starts the visibility monitor task for `Handle` and stores its abort handle
 /// in the runtime entry.
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn(
+pub(crate) fn Fn(
 	env:&MountainEnvironment,
 
 	Handle:String,

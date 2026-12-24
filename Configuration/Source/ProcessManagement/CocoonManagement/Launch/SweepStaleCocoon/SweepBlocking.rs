@@ -19,7 +19,7 @@
 use crate::dev_log;
 
 /// TCP-probes `Port`, resolves any listener PID via `lsof`, and kills it.
-pub(super) fn Fn(Port:u16) {
+pub(crate) fn Fn(Port:u16) {
 	use std::{
 		net::{SocketAddr, TcpStream},
 		time::Duration,

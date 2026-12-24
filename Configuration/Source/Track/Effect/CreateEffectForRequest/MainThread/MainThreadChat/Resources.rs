@@ -18,7 +18,9 @@
 //! own.
 
 /// Provided-resource registry key reader.
+#[path = "Resources/ResourceKey.rs"]
 pub mod ResourceKey;
 
 /// `provide*` payload merge and registry snapshot.
+#[path = "Resources/ProvideResources.rs"]
 pub mod ProvideResources;

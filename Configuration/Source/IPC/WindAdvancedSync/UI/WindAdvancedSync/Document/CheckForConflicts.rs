@@ -8,6 +8,6 @@ impl Struct {
 
 		change:&DocumentChange,
 	) -> Result<(), String> {
-		CheckForConflicts::Fn(self, change).await
+		crate::IPC::WindAdvancedSync::Operations::CheckForConflicts::Fn(self, change).await
 	}
 }

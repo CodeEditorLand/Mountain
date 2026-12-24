@@ -1,6 +1,6 @@
 //! # LibraryMountain::Wiring::Node::Tile: tile invocation node
 
-use Compositional::Graph::Node;
+use Compositional::Graph::Vocabulary::Node::Enum as Node;
 
 /// The tile invocation node.
 pub fn Fn() -> Node {

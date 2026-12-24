@@ -6,4 +6,4 @@ use Common::TreeView;
 use Common::TreeView::Provider::Trait as _;
 
 /// Maximum message length
-pub(in super::super) const Const:usize = 1024;
+pub(crate) const Const:usize = 1024;

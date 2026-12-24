@@ -10,7 +10,7 @@ use serde_json::{Map, Value, json};
 use url::Url;
 
 /// Reads a URI string or `UriComponents` object into a URL.
-fn Fn(Value:&Value) -> Option<Url> {
+pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 	let Text = match Value {
 		Value::String(Text) => Text.clone(),
 

@@ -20,7 +20,7 @@ pub mod ApplicationState {
     pub mod State {
         pub mod FeatureState {
             pub mod Debug {
-                pub type BreakpointEntry = Common::Debug::DTO::BreakpointEntry;
+                pub type BreakpointEntry = Common::Debug::DTO::Breakpoint::BreakpointEntry::Struct;
             }
         }
     }

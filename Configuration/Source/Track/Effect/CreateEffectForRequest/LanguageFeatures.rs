@@ -132,18 +132,26 @@
 //!   `Support::Params::*` and `Support::Shapes::*`. This router holds no
 //!   definitions of its own.
 
+#[path = "LanguageFeatures/Matches.rs"]
 pub mod Matches;
 
+#[path = "LanguageFeatures/CreateEffect.rs"]
 pub mod CreateEffect;
 
+#[path = "LanguageFeatures/Registration.rs"]
 pub mod Registration;
 
+#[path = "LanguageFeatures/MainRegistration.rs"]
 pub mod MainRegistration;
 
+#[path = "LanguageFeatures/MainThreadRegistration.rs"]
 pub mod MainThreadRegistration;
 
+#[path = "LanguageFeatures/CreateMainThreadRegistration.rs"]
 pub mod CreateMainThreadRegistration;
 
+#[path = "LanguageFeatures/CreateSupportEffect.rs"]
 pub mod CreateSupportEffect;
 
+#[path = "LanguageFeatures/Support.rs"]
 pub mod Support;

@@ -19,7 +19,7 @@ use crate::{
 /// Extracts `(uri, markers, isTruncated)` from one entry in either the vanilla
 /// `[uri, markers, isTruncated]` shape or the `{ uri, markers }` object shape.
 /// Returns `None` for a malformed entry or a non-array `markers` value.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Entry:&Value,
 ) -> Option<(Value, Option<Vec<MarkerDataDTO>>, bool)> {
 	let (URIValue, MarkersValue, Truncated) = match Entry {

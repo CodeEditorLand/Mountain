@@ -14,7 +14,7 @@ use crate::dev_log;
 use super::HasContentSecurityPolicy;
 
 /// Stores the HTML and emits it on the target webview window.
-pub(super) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	handle:String,

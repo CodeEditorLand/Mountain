@@ -11,4 +11,4 @@ use crate::{
 	dev_log,
 };
 /// The shared channel map owned by `OutputChannelState`.
-pub(in crate::Environment::Interface::OutputProvider::ChannelContent) type Type = Arc<BBTreeMap<String, OutputChannelStateDTO>>;
+pub(crate) type Type = Arc<BBTreeMap<String, OutputChannelStateDTO>>;

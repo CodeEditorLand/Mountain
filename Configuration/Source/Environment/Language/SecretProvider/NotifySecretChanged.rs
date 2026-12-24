@@ -15,7 +15,7 @@ use crate::dev_log;
 ///
 /// Only the extension identifier and key cross the wire; the secret value is
 /// never included or logged. A missing extension host is logged and swallowed.
-pub(super) async fn Fn(ExtensionIdentifier:&str, Key:&str) {
+pub(crate) async fn Fn(ExtensionIdentifier:&str, Key:&str) {
 	if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"$onDidChangePassword".to_string(),

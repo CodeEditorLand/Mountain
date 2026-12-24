@@ -35,7 +35,7 @@ use super::super::Compression::CompressStoredValue::Fn as CompressStoredValue;
 /// Migrates `Map` in place to `CurrentSchemaVersion`. Returns whether the map
 /// changed (so the caller can queue a write). Version 0/1 maps gain the
 /// version marker and large plain values are compressed.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Map:&BBTreeMap<String, Value>) -> bool {
+pub(crate) fn Fn(Map:&BBTreeMap<String, Value>) -> bool {
 	let Current = Map
 		.read(SchemaVersionField, |_, Value| Value.as_u64())
 		.flatten()

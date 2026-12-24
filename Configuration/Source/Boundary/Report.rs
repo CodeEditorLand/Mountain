@@ -234,7 +234,7 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 			.map_err(|Error| format!("boundary: README.md: {Error}"))?
 			.contains("Product plane");
 
-	let Classified = Gate::Route_Classified(WaterDir)?;
+	let Classified = Gate::Route_Classified::Fn(WaterDir)?;
 
 	Summary.Unclassified = SURFACES
 		.iter()
@@ -243,7 +243,7 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 		.filter(|Surface| !Classified.contains(Surface))
 		.collect();
 
-	Summary.Silent = Gate::Scan_Tree(&Configuration.join("Source"))?.Silent;
+	Summary.Silent = Gate::Scan_Tree::Fn(&Configuration.join("Source"))?.Silent;
 
 	Ok(Summary)
 }

@@ -7,4 +7,4 @@ use url::Url;
 use Common::Utility::URLSerializationHelper;
 
 /// Maximum number of edits to track per document
-pub(super) const Const:usize = 1000;
+pub(crate) const Const:usize = 1000;

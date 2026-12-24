@@ -14,7 +14,7 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 /// Reads a URI-shaped JSON value into its string form.
-pub(super) fn Fn(Value_:&Value) -> Option<String> {
+pub(crate) fn Fn(Value_:&Value) -> Option<String> {
 	match Value_ {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 

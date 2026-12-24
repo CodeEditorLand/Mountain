@@ -11,6 +11,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Lifecycle/EmitReloadPhase.rs"]
 pub mod EmitReloadPhase;
 
+#[path = "Lifecycle/WaitForNewPID.rs"]
 pub mod WaitForNewPID;

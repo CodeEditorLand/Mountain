@@ -24,6 +24,6 @@ use crate::{
 use super::CustomEditorRegistry::Const as CustomEditorRegistry;
 /// Returns the process-wide custom editor registry, initializing it on first
 /// use.
-pub(in crate::Environment::Workspace::CustomEditorProvider) fn Fn() -> &'static BBTreeMap<String, String> {
+pub(crate) fn Fn() -> &'static BBTreeMap<String, String> {
 	CustomEditorRegistry.get_or_init(BBTreeMap::new)
 }

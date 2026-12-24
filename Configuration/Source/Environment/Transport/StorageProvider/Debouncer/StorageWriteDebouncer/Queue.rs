@@ -34,7 +34,7 @@ use super::Struct as StorageWriteDebouncer;
 impl StorageWriteDebouncer {
 /// Stores the latest `Path`/`Map` pair and schedules one flush 100 ms
 	/// later if none is scheduled.
-	pub(in crate::Environment::Transport::StorageProvider) fn Queue(
+	pub(crate) fn Queue(
 		&self,
 
 		Path:PathBuf,

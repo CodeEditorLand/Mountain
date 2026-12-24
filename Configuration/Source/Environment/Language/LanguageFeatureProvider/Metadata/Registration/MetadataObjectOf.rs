@@ -11,7 +11,7 @@ use super::ArgumentAt;
 use super::ArgumentsOf;
 
 /// Reads an object-shaped metadata argument at index 2 or `metadata`.
-pub(in super::super) fn Fn(Options:&Value) -> Option<&serde_json::Map<String, Value>> {
+pub(crate) fn Fn(Options:&Value) -> Option<&serde_json::Map<String, Value>> {
 	ArgumentAt::Fn(Options, 2)
 		.and_then(Value::as_object)
 		.or_else(|| Options.get("metadata").and_then(Value::as_object))

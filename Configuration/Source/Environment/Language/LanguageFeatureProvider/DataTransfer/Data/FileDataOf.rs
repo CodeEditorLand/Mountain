@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use super::BytesOf::Fn as BytesOf;
 /// Reads the file descriptor of one data-transfer item.
-pub(in crate::Environment::Language::LanguageFeatureProvider::DataTransfer) fn Fn(Item:&Value) -> Option<(String, Vec<u8>)> {
+pub(crate) fn Fn(Item:&Value) -> Option<(String, Vec<u8>)> {
 	let File = Item.get("fileData")?;
 
 	let Object = File.as_object()?;

@@ -22,7 +22,9 @@
 //! own.
 
 /// Git method predicate.
+#[path = "Git/Matches.rs"]
 pub mod Matches;
 
 /// Git effect constructor.
+#[path = "Git/CreateEffect.rs"]
 pub mod CreateEffect;

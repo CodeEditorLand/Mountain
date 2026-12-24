@@ -34,7 +34,6 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::ExtensionTerminalMap::Fn as ExtensionTerminalMap;
 use super::ForgetExtHostTerminal::Fn as ForgetExtHostTerminal;
 /// Removes an extension terminal from the registry; returns whether it existed.

@@ -15,36 +15,36 @@ use super::super::super::super::MountainEnvironment::{MountainEnvironment, Subsc
 use super::super::TextField;
 
 /// Builds a tab DTO from a stored tab record.
-pub(super) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab {
+pub(crate) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab::Tab::Struct {
 	let Kind =
 		Stored.get("inputKind").and_then(Value::as_u64).unwrap_or(1) as u8;
 
 	let InputKind = match Kind {
-		0 => Window::DTO::TabInputKind::UnknownInput,
+		0 => Window::DTO::Tab::TabInputKind::Enum::UnknownInput,
 
-		1 => Window::DTO::TabInputKind::TextInput,
+		1 => Window::DTO::Tab::TabInputKind::Enum::TextInput,
 
-		2 => Window::DTO::TabInputKind::TextDiffInput,
+		2 => Window::DTO::Tab::TabInputKind::Enum::TextDiffInput,
 
-		3 => Window::DTO::TabInputKind::TextMergeInput,
+		3 => Window::DTO::Tab::TabInputKind::Enum::TextMergeInput,
 
-		4 => Window::DTO::TabInputKind::NotebookInput,
+		4 => Window::DTO::Tab::TabInputKind::Enum::NotebookInput,
 
-		5 => Window::DTO::TabInputKind::NotebookDiffInput,
+		5 => Window::DTO::Tab::TabInputKind::Enum::NotebookDiffInput,
 
-		6 => Window::DTO::TabInputKind::CustomEditorInput,
+		6 => Window::DTO::Tab::TabInputKind::Enum::CustomEditorInput,
 
-		7 => Window::DTO::TabInputKind::WebviewEditorInput,
+		7 => Window::DTO::Tab::TabInputKind::Enum::WebviewEditorInput,
 
-		8 => Window::DTO::TabInputKind::TerminalEditorInput,
+		8 => Window::DTO::Tab::TabInputKind::Enum::TerminalEditorInput,
 
-		9 => Window::DTO::TabInputKind::InteractiveEditorInput,
+		9 => Window::DTO::Tab::TabInputKind::Enum::InteractiveEditorInput,
 
-		10 => Window::DTO::TabInputKind::ChatEditorInput,
+		10 => Window::DTO::Tab::TabInputKind::Enum::ChatEditorInput,
 
-		11 => Window::DTO::TabInputKind::MultiDiffInput,
+		11 => Window::DTO::Tab::TabInputKind::Enum::MultiDiffInput,
 
-		_ => Window::DTO::TabInputKind::UnknownInput,
+		_ => Window::DTO::Tab::TabInputKind::Enum::UnknownInput,
 	};
 
 	let Label =
@@ -54,7 +54,7 @@ pub(super) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab {
 		|| json!({ "uri": Stored.get("uri").cloned().unwrap_or(Value::Null) }),
 	);
 
-	Window::DTO::Tab {
+	Window::DTO::Tab::Tab::Struct {
 		Label,
 
 		IsActive:Stored

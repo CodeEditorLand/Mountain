@@ -46,4 +46,4 @@ use crate::{
 // startup; tail-cropping preserves the prompt the user actually needs to
 // see.
 /// Maximum bytes kept per terminal in the replay buffer.
-pub(in crate::Environment::Runtime::TerminalProvider) const Const:usize = 64 * 1024;
+pub(crate) const Const:usize = 64 * 1024;

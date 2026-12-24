@@ -14,4 +14,4 @@ use super::super::Operations::Get::Fn as Get;
 use super::super::Operations::Put::Fn as Put;
 use super::super::Operations::Clear::Fn as Clear;
 /// Maximum number of cached `(extension, view type)` payloads.
-pub(in crate::Environment::Interface::WebviewProvider::Support::Cache) const Const:usize = 64;
+pub(crate) const Const:usize = 64;

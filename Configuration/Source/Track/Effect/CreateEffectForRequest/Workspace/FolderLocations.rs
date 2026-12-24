@@ -14,4 +14,5 @@
 //! - A failed notification send is ignored.
 
 /// Workspace folder-location notification sender.
+#[path = "FolderLocations/SendWorkspaceFolderLocations.rs"]
 pub mod SendWorkspaceFolderLocations;

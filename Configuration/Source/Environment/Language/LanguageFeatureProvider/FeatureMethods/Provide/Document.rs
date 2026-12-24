@@ -32,8 +32,10 @@
 //! Schema index: this file declares its categories and holds no definition of
 //! its own.
 
+#[path = "Document/Syntax.rs"]
 pub mod Syntax;
 
+#[path = "Document/Edits.rs"]
 pub mod Edits;
 
 pub use Syntax::*;

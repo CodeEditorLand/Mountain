@@ -38,7 +38,7 @@ use super::QuotaError::Fn as QuotaError;
 /// Checks the scope and per-owner quotas for a single projected write against
 /// the live map. `StoredValue` is the already-prepared value; `None` means a
 /// deletion, which is always allowed.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(
+pub(crate) fn Fn(
 	Map:&BBTreeMap<String, Value>,
 
 	Key:&str,

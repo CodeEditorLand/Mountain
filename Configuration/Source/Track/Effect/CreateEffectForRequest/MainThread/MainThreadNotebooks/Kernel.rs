@@ -24,22 +24,29 @@
 //! own.
 
 /// Close-notebook effect.
+#[path = "Kernel/CloseNotebook.rs"]
 pub mod CloseNotebook;
 
 /// Renderer-to-extension message forwarder.
+#[path = "Kernel/PostRendererMessage.rs"]
 pub mod PostRendererMessage;
 
 /// Kernel source-action entry point.
+#[path = "Kernel/ProvideKernelSourceActions.rs"]
 pub mod ProvideKernelSourceActions;
 
 /// Notebook variable entry point.
+#[path = "Kernel/ProvideVariables.rs"]
 pub mod ProvideVariables;
 
 /// Kernel source-action pull helper.
+#[path = "Kernel/PullKernelSourceActions.rs"]
 pub mod PullKernelSourceActions;
 
 /// Kernel variable pull helper.
+#[path = "Kernel/PullKernelVariables.rs"]
 pub mod PullKernelVariables;
 
 /// Variable request id counter.
+#[path = "Kernel/NextVariablesRequestID.rs"]
 pub mod NextVariablesRequestID;

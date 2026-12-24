@@ -84,7 +84,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 				&TmpDir.join(".zshrc"),
 
 				format!(
-					include_str!("Terminal/ZSHrc.sh"),
+					include_str!("../ZSHrc.sh"),
 
 				M!(std::env::var("ZDOTDIR") |> Or(M!(std::env::var("HOME") |> Default))).replace('"', "\\\""),
 

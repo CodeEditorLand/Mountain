@@ -5,4 +5,4 @@ use serde::Serialize;
 use serde_json::Value;
 
 /// Maximum number of activation events
-pub(in super::super) const Const:usize = 100;
+pub(crate) const Const:usize = 100;

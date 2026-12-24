@@ -23,8 +23,8 @@ use serde_json::Value;
 use tauri::AppHandle;
 
 use crate::Transport::RendererAdapter::{
-	DispatchRendererMethod,
-	TauriRendererTransport,
+	Operations::DispatchRendererMethod,
+	Transport::TauriRendererTransport,
 };
 
 /// Invokes a method through the transport-neutral renderer dispatch path and

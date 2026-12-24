@@ -1,11 +1,11 @@
 //! # LibraryMountain::Environment::Runtime: runtime provider group
 //!
-## Contract
+//! ## Contract
 //!
 //! - Declares the `{cat}` provider modules: `TerminalProvider`, `Terminal`, `TerminalEnvironmentCollection`, `TasksProvider`, `DebugProvider`, `TestProvider`, `DiagnosticProvider`.
 //! - `MUST` keep each provider at its declared module path; the module tree is the provider registry.
 //!
-## Limits
+//! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its provider.
 //!

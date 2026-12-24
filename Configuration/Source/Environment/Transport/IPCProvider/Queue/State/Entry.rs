@@ -9,10 +9,10 @@ use Vine::Client;
 use crate::dev_log;
 /// Queue plus its single-flusher flag for one sidecar.
 #[derive(Default)]
-pub(in crate::Environment::Transport::IPCProvider::Queue) struct Struct {
+pub(crate) struct Struct {
 	/// Pending `(method, parameters)` notifications in FIFO order.
-	pub(in crate::Environment::Transport::IPCProvider::Queue) Queue:VecDeque<(String, Value)>,
+	pub(crate) Queue:VecDeque<(String, Value)>,
 
 	/// Whether a flusher task is already running for this sidecar.
-	pub(in crate::Environment::Transport::IPCProvider::Queue) Flushing:bool,
+	pub(crate) Flushing:bool,
 }

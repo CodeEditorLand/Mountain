@@ -42,7 +42,9 @@ pub(crate) fn Fn(Source:&str) -> Result<WhenExpression, String> {
 }
 
 /// Recursive-descent parser.
+#[path = "Parse/Parser.rs"]
 pub mod Parser;
 
 /// Tokenizer.
+#[path = "Parse/Tokenize.rs"]
 pub mod Tokenize;

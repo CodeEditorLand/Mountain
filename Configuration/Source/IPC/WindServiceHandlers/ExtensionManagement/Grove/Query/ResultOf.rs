@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::NowMs;
 
 /// Builds a `ServiceRegistrationResult` object.
-pub(super) fn Fn(
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	Success:bool,
 
 	Service_ID:Option<String>,

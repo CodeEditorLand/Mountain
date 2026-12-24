@@ -12,7 +12,7 @@ use super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 
 /// Constructs the service name for the keyring entry.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	ExtensionIdentifier:&str,

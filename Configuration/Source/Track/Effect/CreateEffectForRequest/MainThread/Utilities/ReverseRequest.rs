@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use crate::RunTime::ApplicationRunTime::Struct;
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
 
 /// Sends one reverse request to the extension host with a raw ext-host method
 /// name (`ExtHostEmbeddings$provideEmbeddings`, ...) and returns its reply.

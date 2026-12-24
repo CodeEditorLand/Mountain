@@ -23,9 +23,8 @@ use crate::{
 };
 
 use self::Fn as RemoveDottedRecursive;
-use super::super::Load::Fn::Fn as Fn;
 /// Recursive worker for `RemoveDottedValue`.
-pub(in crate::Environment::Workspace::ConfigurationProvider::Loading) fn Fn(Tree:&mut Map<String, Value>, Parts:&[&str]) -> bool {
+pub(crate) fn Fn(Tree:&mut Map<String, Value>, Parts:&[&str]) -> bool {
 	let Some((Head, Rest)) = Parts.split_first() else {
 		return false;
 	};

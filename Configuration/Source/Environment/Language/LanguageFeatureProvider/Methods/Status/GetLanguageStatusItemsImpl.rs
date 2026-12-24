@@ -26,7 +26,7 @@ use url::Url;
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 impl MountainEnvironment {
 /// Returns every language status item.
-	pub(in crate::Environment::Language::LanguageFeatureProvider) async fn GetLanguageStatusItemsImpl(
+	pub(crate) async fn GetLanguageStatusItemsImpl(
 		&self,
 	) -> Result<Vec<LanguageStatusItem::Struct>, Error_Common::Enum> {
 		let Items = self

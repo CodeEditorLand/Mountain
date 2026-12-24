@@ -28,7 +28,7 @@ use super::super::State::Filters::RemoveFilter::Fn as RemoveFilter;
 /// Records an absent-path registration and starts a poller that re-arms it
 /// once `Root` exists. Only the first deferred entry for `Handle` spawns a
 /// poller; a repeated absent attempt reuses the existing one.
-pub(in crate::Environment::Workspace::FileWatcherProvider) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	State:&Arc<WatcherState>,

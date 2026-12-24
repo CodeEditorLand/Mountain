@@ -17,7 +17,7 @@ use tokio::sync::Mutex;
 use super::CocoonProcessState;
 
 /// Shared Cocoon process lifecycle state behind a Tokio mutex.
-pub(in super::super::super) static Const:Lazy<Arc<Mutex<CocoonProcessState::Struct>>> =
+pub(crate) static Const:Lazy<Arc<Mutex<CocoonProcessState::Struct>>> =
 	Lazy::new(|| {
 		Arc::new(Mutex::new(CocoonProcessState::Struct::default()))
 	});

@@ -35,10 +35,10 @@ use super::FileMatch::Struct as FileMatch;
 /// linear scan over every file already found into one tree lookup. Slots
 /// never move because `Files` only grows during a search.
 #[derive(Default)]
-pub(in crate::Environment::Workspace::SearchProvider) struct Struct {
+pub(crate) struct Struct {
 	/// Matched files in merge-completion order.
-	pub(in crate::Environment::Workspace::SearchProvider) Files:Vec<FileMatch>,
+	pub(crate) Files:Vec<FileMatch>,
 
 	/// `resource` URI to slot in `Files`.
-	pub(in crate::Environment::Workspace::SearchProvider) Index:BBTreeMap<String, usize>,
+	pub(crate) Index:BBTreeMap<String, usize>,
 }

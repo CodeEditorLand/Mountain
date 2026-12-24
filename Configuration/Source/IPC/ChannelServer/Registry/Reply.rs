@@ -14,6 +14,7 @@ use crate::IPC::ChannelServer::Registry::Published::Struct as Published;
 use crate::IPC::ChannelServer::Registry::Reply::Struct as Reply;
 
 
+#[path = "Reply/Plain.rs"]
 pub mod Plain;
 
 

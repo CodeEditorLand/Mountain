@@ -25,7 +25,7 @@ use crate::{
 /// A missing file yields `Some(empty)`; malformed individual entries are
 /// logged and skipped. A file that is not a JSON array is logged and returns
 /// `None` so the caller leaves the file untouched.
-pub(in crate::Environment::Language::KeybindingProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Path:&std::path::Path,
 ) -> Option<Vec<KeybindingEntry>> {
 	let Content = match tokio::fs::read(Path).await {

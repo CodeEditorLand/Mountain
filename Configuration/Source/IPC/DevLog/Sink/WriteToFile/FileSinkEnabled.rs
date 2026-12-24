@@ -14,7 +14,7 @@ use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimesta
 
 
 /// Whether the `Record`/`Trace` environment enables the file sink.
-pub(in crate::IPC::DevLog::Sink::WriteToFile) fn Fn() -> bool {
+pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> bool {
 	static Enabled:OnceLock<bool> = OnceLock::new();
 
 	*Enabled.get_or_init(|| {

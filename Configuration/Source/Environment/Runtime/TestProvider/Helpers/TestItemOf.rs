@@ -18,7 +18,7 @@ use super::TestIDOf::Fn as TestIDOf;
 use super::UriTextOf::Fn as UriTextOf;
 use self::Fn as TestItemOf;
 /// Converts a stored item record into the Common `TestItem` DTO.
-pub(in crate::Environment::Runtime::TestProvider) fn Fn(Record:&Value) -> Testing::DTO::TestItem {
+pub(crate) fn Fn(Record:&Value) -> Testing::DTO::Item::TestItem::Struct {
 	let ID = TestIDOf(Record, "");
 
 	let Label = Record
@@ -52,7 +52,7 @@ pub(in crate::Environment::Runtime::TestProvider) fn Fn(Record:&Value) -> Testin
 		})
 	});
 
-	Testing::DTO::TestItem {
+	Testing::DTO::Item::TestItem::Struct {
 		Children,
 
 		Description,

@@ -25,7 +25,6 @@ use crate::{
 use super::super::Merge::NormalizeSettingsTree::Fn as NormalizeSettingsTree;
 use super::super::Merge::MergeSettingsTrees::Fn as MergeSettingsTrees;
 use super::LoadFolderLayerForRead::Fn as LoadFolderLayerForRead;
-use super::super::Load::Fn::Fn as Fn;
 /// Returns the effective configuration for a read with `Resource`: the merged
 /// `GlobalConfiguration` base, overlaid with the workspaceFolder layer that
 /// applies to `Resource` (see `LoadFolderLayerForRead`), then with the

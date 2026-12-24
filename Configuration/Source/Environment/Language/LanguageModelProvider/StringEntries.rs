@@ -18,7 +18,7 @@ use crate::{
 };
 
 /// Returns the string entries of an array-valued field on one ignore entry.
-pub(super) fn Fn(Entry:&Value, Field:&str) -> Vec<String> {
+pub(crate) fn Fn(Entry:&Value, Field:&str) -> Vec<String> {
 	Entry
 		.get(Field)
 		.and_then(Value::as_array)

@@ -13,6 +13,6 @@ use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct as 
 use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
 
 /// Converts a 0-based character column into a byte offset within one line.
-pub(in super::super) fn Fn(Line:&str, Column:usize) -> usize {
+pub(crate) fn Fn(Line:&str, Column:usize) -> usize {
 	Line.char_indices().nth(Column).map_or(Line.len(), |(Offset, _)| Offset)
 }

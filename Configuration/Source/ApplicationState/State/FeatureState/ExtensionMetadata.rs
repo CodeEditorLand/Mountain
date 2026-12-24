@@ -34,3 +34,8 @@ pub mod Merge;
 pub mod Get;
 pub mod Remove;
 pub mod Clear;
+
+pub(crate) use Clear::Fn as Clear;
+pub(crate) use Get::Fn as Get;
+pub(crate) use Merge::Fn as Merge;
+pub(crate) use Remove::Fn as Remove;

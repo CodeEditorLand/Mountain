@@ -10,20 +10,21 @@ use crate::{
 	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 };
+use super::URIText::Fn as URIText;
 
 /// Rebuilds a `CommentThread` DTO from a stored snapshot.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Key:&str,
 
 	Stored:&Value,
-) -> Result<Comments::DTO::CommentThread, Error_Common::Enum> {
+) -> Result<Comments::DTO::Thread::CommentThread::Struct, Error_Common::Enum> {
 	let URI = Stored.get("uri").map(URIText).unwrap_or_default();
 
 	let Range = Stored.get("range").cloned().unwrap_or(Value::Null);
 
 	let CommentList = match Stored.get("comments") {
 		Some(Value::Array(Items)) => {
-			serde_json::from_value::<Vec<Comments::DTO::Comment>>(Value::Array(
+			serde_json::from_value::<Vec<Comments::DTO::Content::Comment::Struct>>(Value::Array(
 				Items.clone(),
 			))
 			.map_err(|Error| {
@@ -43,7 +44,7 @@ pub(super) fn Fn(
 		Some(Value_) if !Value_.is_null() => {
 			Some(
 				serde_json::from_value::<
-					Comments::DTO::CommentThreadCollapsibleState,
+					Comments::DTO::Thread::CommentThreadCollapsibleState::Enum,
 				>(Value_.clone())
 				.map_err(|Error| {
 					Error_Common::Enum::SerializationError {
@@ -62,7 +63,7 @@ pub(super) fn Fn(
 	let State =
 		match Stored.get("state") {
 			Some(Value_) if !Value_.is_null() => Some(
-				serde_json::from_value::<Comments::DTO::CommentThreadState>(
+				serde_json::from_value::<Comments::DTO::Thread::CommentThreadState::Enum>(
 					Value_.clone(),
 				)
 				.map_err(|Error| {
@@ -82,7 +83,7 @@ pub(super) fn Fn(
 		Some(Value_) if !Value_.is_null() => {
 			Some(
 				serde_json::from_value::<
-					Comments::DTO::CommentThreadApplicability,
+					Comments::DTO::Thread::CommentThreadApplicability::Enum,
 				>(Value_.clone())
 				.map_err(|Error| {
 					Error_Common::Enum::SerializationError {
@@ -103,7 +104,7 @@ pub(super) fn Fn(
 
 	let Label = Stored.get("label").and_then(Value::as_str).map(str::to_string);
 
-	Ok(Comments::DTO::CommentThread {
+	Ok(Comments::DTO::Thread::CommentThread::Struct {
 		URI,
 		Range,
 		Comments:CommentList,

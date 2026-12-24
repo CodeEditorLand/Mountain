@@ -13,7 +13,7 @@ use super::super::super::MountainEnvironment::{MountainEnvironment, Subscription
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
 
 /// Collects the locale identifiers known from the bundle registry.
-pub(super) fn Fn(State:&ServiceState) -> Vec<String> {
+pub(crate) fn Fn(State:&ServiceState) -> Vec<String> {
 	let mut Locales = Vec::new();
 
 	for Key in State.LocalizationBundles.Keys() {

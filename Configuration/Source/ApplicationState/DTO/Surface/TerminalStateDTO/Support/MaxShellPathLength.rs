@@ -13,4 +13,4 @@ use tokio::sync::mpsc as TokioMPSC;
 use tokio::task::JoinHandle;
 
 /// Maximum shell path length
-pub(in super::super) const Const:usize = 1024;
+pub(crate) const Const:usize = 1024;

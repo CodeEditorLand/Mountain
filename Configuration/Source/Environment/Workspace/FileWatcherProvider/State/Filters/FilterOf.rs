@@ -24,7 +24,7 @@ use crate::dev_log;
 use super::WatchFilter::Struct as WatchFilter;
 use super::super::Watchers::WatcherState::Struct as WatcherState;
 /// Reads the filter entry for a handle (default: honor every kind).
-pub(in crate::Environment::Workspace::FileWatcherProvider) fn Fn(State:&Arc<WatcherState>, Handle:&str) -> WatchFilter {
+pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) -> WatchFilter {
 	State
 		.Filters
 		.lock()

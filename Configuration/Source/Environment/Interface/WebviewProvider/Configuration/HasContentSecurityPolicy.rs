@@ -13,6 +13,6 @@ use super::super::super::super::super::{MountainEnvironment::MountainEnvironment
 use crate::dev_log;
 
 /// Returns whether `HTML` mentions a Content-Security-Policy token.
-pub(super) fn Fn(HTML:&str) -> bool {
+pub(crate) fn Fn(HTML:&str) -> bool {
 	HTML.to_ascii_lowercase().contains("content-security-policy")
 }

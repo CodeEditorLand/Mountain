@@ -30,7 +30,7 @@ impl MountainEnvironment {
 	/// The extension host assigns its own status-item handles through
 	/// `$setLanguageStatus`, so an update inserts the item when the handle is
 	/// not present yet and replaces it otherwise.
-	pub(in crate::Environment::Language::LanguageFeatureProvider) async fn UpdateLanguageStatusItemImpl(
+	pub(crate) async fn UpdateLanguageStatusItemImpl(
 		&self,
 
 		Handle:u32,

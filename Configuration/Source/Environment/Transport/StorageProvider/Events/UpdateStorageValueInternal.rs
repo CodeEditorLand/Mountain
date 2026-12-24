@@ -41,7 +41,7 @@ use super::NotifyExtHostStorageValue::Fn as NotifyExtHostStorageValue;
 /// `UpdateStorageValueWithExpiry`: validates, seals, compresses, checks the
 /// scope and per-owner quotas, mutates the live map, queues one debounced
 /// write and emits the change event.
-pub(in crate::Environment::Transport::StorageProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	IsGlobalScope:bool,

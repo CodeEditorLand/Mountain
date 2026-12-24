@@ -13,7 +13,7 @@ use crate::dev_log;
 /// 50 entries (the VS Code default). Swallows every error - a failed write
 /// must not prevent the workspace change. The dotfile root is resolved
 /// through the `FiddeeRoot` atom so a future rename touches a single file.
-pub(super) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
+pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
 	match Added.is_empty() {
 		true => return,
 

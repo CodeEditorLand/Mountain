@@ -16,7 +16,9 @@
 //! own.
 
 /// URI-shaped value to string conversion.
+#[path = "Uri/UriString.rs"]
 pub mod UriString;
 
 /// URI parser with labelled errors.
+#[path = "Uri/ParsedURI.rs"]
 pub mod ParsedURI;

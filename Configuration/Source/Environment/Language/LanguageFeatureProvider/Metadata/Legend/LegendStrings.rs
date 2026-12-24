@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Reads a string array field from a legend object.
-pub(super) fn Fn(Legend:&Value, Key:&str) -> Vec<String> {
+pub(crate) fn Fn(Legend:&Value, Key:&str) -> Vec<String> {
 	Legend
 		.get(Key)
 		.and_then(Value::as_array)

@@ -16,7 +16,7 @@
 
 use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
-	ProcessManagement::CocoonManagement::Lifecycle::InitializeCocoon::Fn,
+	ProcessManagement::CocoonManagement::Lifecycle::InitializeCocoon::Fn as InitializeCocoon,
 	dev_log,
 };
 

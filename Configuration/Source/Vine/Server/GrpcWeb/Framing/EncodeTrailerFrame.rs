@@ -19,7 +19,7 @@ use super::super::Headers::Sanitize;
 
 /// Encode one gRPC-Web trailer frame from tonic trailers (or the initial
 /// trailers-only status when the body ends without trailers).
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Headers:&HeaderMap,
 
 	Fallback:Option<(u16, String)>,

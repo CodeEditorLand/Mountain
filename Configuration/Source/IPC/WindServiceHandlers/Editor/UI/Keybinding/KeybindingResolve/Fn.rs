@@ -42,7 +42,7 @@ pub async fn Fn(
 		|> Filtered(|V| V.is_object())
 		|> Or(EmptyContext));
 
-	let NormalizedInput = deserialize::NormalizeKeyExpression(KeyExpression);
+	let NormalizedInput = deserialize::Key::NormalizeKeyExpression::Fn(KeyExpression);
 
 	let Provider:Arc<dyn Keybinding::Trait> = RunTime.Environment.Require();
 
@@ -59,7 +59,7 @@ pub async fn Fn(
 					Rule.get("key")
 						.and_then(|V| V.as_str())
 						.map(|Key| {
-							deserialize::NormalizeKeyExpression(Key)
+							deserialize::Key::NormalizeKeyExpression::Fn(Key)
 
 								== NormalizedInput
 						})
@@ -72,21 +72,21 @@ pub async fn Fn(
 					let Clause = Rule.get("when").and_then(|V| V.as_str());
 
 					let Expression =
-						Clause.and_then(|Clause| deserialize::Parse(Clause).ok());
+						Clause.and_then(|Clause| deserialize::Parse::Fn(Clause).ok());
 
 					let Pass = match &Expression {
 						Some(Expression) => {
-							deserialize::Evaluate(Expression, &Context)
+							deserialize::Evaluate::Fn(Expression, &Context)
 						},
 
-						None => deserialize::EvaluateClause(Clause, &Context),
+						None => deserialize::Evaluate::EvaluateClause::Fn(Clause, &Context),
 					};
 
 					match Pass {
 						true => {
 							let Specificity = Expression
 								.as_ref()
-								.map(deserialize::SpecificityOf)
+								.map(deserialize::Key::SpecificityOf::Fn)
 								.unwrap_or(0);
 
 							Some((Rule, Specificity))

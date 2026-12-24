@@ -9,7 +9,7 @@ use url::Url;
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
 
 /// Parses a URI string or `UriComponents` object into a URL.
-fn Fn(Value:&Value) -> Option<Url> {
+pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 	let Text = match Value {
 		Value::String(Text) => Text.clone(),
 

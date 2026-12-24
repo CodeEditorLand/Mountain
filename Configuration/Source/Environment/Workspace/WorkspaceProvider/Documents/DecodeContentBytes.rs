@@ -40,7 +40,7 @@ use crate::{
 use self::Fn as DecodeContentBytes;
 /// Extracts raw bytes from a decoded content DTO (`Uint8Array` array, text or
 /// `{ value }` carrier).
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Content:&Value) -> Vec<u8> {
+pub(crate) fn Fn(Content:&Value) -> Vec<u8> {
 	match Content {
 		Value::Array(Items) => {
 			Items

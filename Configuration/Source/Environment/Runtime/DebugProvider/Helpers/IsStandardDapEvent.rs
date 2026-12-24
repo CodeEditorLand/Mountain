@@ -23,7 +23,7 @@ use crate::{
 };
 /// Returns whether `EventName` is a DAP event the workbench's raw debug
 /// session handles itself (and therefore not a custom session event).
-pub(in crate::Environment::Runtime::DebugProvider) fn Fn(EventName:&str) -> bool {
+pub(crate) fn Fn(EventName:&str) -> bool {
 	matches!(
 		EventName,
 		"initialized"

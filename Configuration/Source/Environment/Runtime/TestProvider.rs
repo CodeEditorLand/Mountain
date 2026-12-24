@@ -103,7 +103,7 @@
 //!   results, providerRuns }` from `Feature.MainThread.Testing.Runs` plus the
 //!   in-flight runs in `TestProviderState.ActiveRuns` (completed runs are
 //!   removed from that registry).
-//! - `GetTestItems(<ControllerID>) -> Result<Vec<Testing::DTO::TestItem>,
+//! - `GetTestItems(<ControllerID>) -> Result<Vec<Testing::DTO::Item::TestItem::Struct>,
 //!   ...>`: maps the stored item JSON to `TestItem`; an unknown controller with
 //!   no items returns `TestControllerNotFound`.
 //! - `RefreshTestController(<ControllerID>) -> Result<(), Error_Common::Enum>`:
@@ -118,7 +118,7 @@
 //!   controller entry is marked `refreshStatus: "unsupported"` and the payload
 //!   carries `status: "unsupported"` plus a reason; a failed reverse call emits
 //!   `status: "failed"` and returns `IPCError`.
-//! - `GetTestRuns() -> Result<Vec<Testing::DTO::TestRun>, Error_Common::Enum>`:
+//! - `GetTestRuns() -> Result<Vec<Testing::DTO::Run::TestRun::Struct>, Error_Common::Enum>`:
 //!   maps the numeric `test-run-<N>` runs from
 //!   `Feature.MainThread.Testing.Runs` to `TestRun` DTOs.
 //! - `OnDidChangeTestItems` / `OnDidCreateTestRun` / `OnDidEndTestRun` /

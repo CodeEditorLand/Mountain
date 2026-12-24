@@ -123,7 +123,7 @@ pub(crate) enum Enum {
 		Callee:Box<Enum>,
 
 		/// The arguments, in source order.
-		Argument:Vec<Expression>,
+		Argument:Vec<Enum>,
 	},
 
 	/// Compare two expressions.
@@ -159,7 +159,7 @@ pub(crate) enum Enum {
 		Method:String,
 
 		/// The arguments.
-		Argument:Vec<Expression>,
+		Argument:Vec<Enum>,
 	},
 
 	/// Invoke a realised instance operation on the receiver.
@@ -168,7 +168,7 @@ pub(crate) enum Enum {
 		Name:String,
 
 		/// The arguments.
-		Argument:Vec<Expression>,
+		Argument:Vec<Enum>,
 	},
 
 	/// Call one qualified intrinsic.
@@ -177,7 +177,7 @@ pub(crate) enum Enum {
 		Intrinsic:Intrinsic,
 
 		/// The arguments.
-		Argument:Vec<Expression>,
+		Argument:Vec<Enum>,
 	},
 
 	/// Construct the selected type from its fields.
@@ -186,6 +186,6 @@ pub(crate) enum Enum {
 		Type:String,
 
 		/// The field values, in the projected field order.
-		Argument:Vec<Expression>,
+		Argument:Vec<Enum>,
 	},
 }

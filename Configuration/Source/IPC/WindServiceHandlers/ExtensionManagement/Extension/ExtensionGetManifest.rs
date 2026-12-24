@@ -43,7 +43,7 @@ pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
 
 	let Path = std::path::PathBuf::from(&VSIXPath);
 
-	match crate::ExtensionManagement::VSIXInstaller::ReadFullManifest(&Path) {
+	match crate::ExtensionManagement::VSIXInstaller::Archive::Read::ReadFullManifest::Fn(&Path) {
 		Ok(Manifest) => Ok(Manifest),
 
 		Err(Error) => {

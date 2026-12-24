@@ -34,9 +34,8 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::ExtensionTerminalMap::Fn as ExtensionTerminalMap;
 /// Whether `TerminalID` is an extension-owned pseudoterminal.
-pub(in crate::Environment::Runtime::TerminalProvider) fn Fn(TerminalID:u64) -> bool {
+pub(crate) fn Fn(TerminalID:u64) -> bool {
 	ExtensionTerminalMap().read(&TerminalID, |_, _| ()).is_some()
 }

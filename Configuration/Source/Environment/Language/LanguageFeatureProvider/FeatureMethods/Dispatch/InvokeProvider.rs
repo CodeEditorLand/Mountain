@@ -32,5 +32,9 @@
 //!   `Cancellations`; `CancelOperation` delivery is not guaranteed before the
 //!   peer completes.
 
+#[path = "InvokeProvider/Dispatch.rs"]
 pub mod Dispatch;
+#[path = "InvokeProvider/State.rs"]
 pub mod State;
+
+pub(crate) use Dispatch::ForwardCancellable::Fn as ForwardCancellable;

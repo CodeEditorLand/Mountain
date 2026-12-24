@@ -50,3 +50,20 @@
 
 pub mod Registry;
 pub mod Types;
+
+pub(crate) use Registry::Lifecycle::EnsureProvider::Fn as EnsureProvider;
+pub(crate) use Registry::Lifecycle::LifecycleRegistry::Const as LifecycleRegistry;
+pub(crate) use Registry::Lifecycle::ProviderRegistered::Fn as ProviderRegistered;
+pub(crate) use Registry::Lifecycle::ProviderUnregistered::Fn as ProviderUnregistered;
+pub(crate) use Registry::Lifecycle::Reconcile::Fn as Reconcile;
+pub(crate) use Registry::Lifecycle::ReplySessionIdOf::Fn as ReplySessionIdOf;
+pub(crate) use Registry::Lifecycle::SessionIdOf::Fn as SessionIdOf;
+pub(crate) use Registry::Sessions::InlineListAlive::Fn as InlineListAlive;
+pub(crate) use Registry::Sessions::InlineRequestOf::Fn as InlineRequestOf;
+pub(crate) use Registry::Sessions::RecordInlineList::Fn as RecordInlineList;
+pub(crate) use Registry::Sessions::RecordItem::Fn as RecordItem;
+pub(crate) use Registry::Sessions::ReleaseInlineList::Fn as ReleaseInlineList;
+pub(crate) use Registry::Sessions::Released::Fn as Released;
+pub(crate) use Registry::Sessions::ResolveRequested::Fn as ResolveRequested;
+pub(crate) use Registry::Sessions::Resolved::Fn as Resolved;
+pub(crate) use Types::Kind::Enum as Kind;

@@ -29,7 +29,7 @@ use super::super::super::Support::Registration;
 impl MountainEnvironment {
 /// Returns the match score of `SelectorDTO` against the document at `URI`
 	/// with `LanguageID`.
-	pub(in crate::Environment::Language::LanguageFeatureProvider) async fn MatchImpl(
+	pub(crate) async fn MatchImpl(
 		&self,
 
 		SelectorDTO:Value,

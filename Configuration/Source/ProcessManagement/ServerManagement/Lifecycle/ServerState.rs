@@ -11,10 +11,10 @@
 
 /// Running server state.
 #[derive(Default)]
-pub(super) struct Struct {
-	pub(super) Child:Option<tokio::process::Child>,
+pub(crate) struct Struct {
+	pub(crate) Child:Option<tokio::process::Child>,
 
-	pub(super) Pid:Option<u32>,
+	pub(crate) Pid:Option<u32>,
 
-	pub(super) URL:Option<String>,
+	pub(crate) URL:Option<String>,
 }

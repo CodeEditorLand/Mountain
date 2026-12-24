@@ -7,5 +7,5 @@ use std::{
 use parking_lot::Mutex;
 
 /// Channel -> set of listener handles.
-pub(in super::super) static Const:OnceLock<Mutex<BTreeMap<String, BTreeSet<u32>>>> =
+pub(crate) static Const:OnceLock<Mutex<BTreeMap<String, BTreeSet<u32>>>> =
 	OnceLock::new();

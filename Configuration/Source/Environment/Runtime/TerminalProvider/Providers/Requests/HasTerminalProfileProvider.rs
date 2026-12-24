@@ -34,9 +34,8 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::super::Output::Fn::Fn as Fn;
 /// Returns whether a terminal-profile provider is registered for `ProviderID`.
-pub(in crate::Environment::Runtime::TerminalProvider) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	ProviderID:&str,

@@ -17,7 +17,7 @@ macro_rules! forward_to_cocoon {
 		if crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
 			Ok(crate::Vine::Client::Dispatch::SendRequest::Fn(
 				"cocoon-main",
-				$command.clone(),
+				$command.to_string(),
 				Payload,
 				10_000,
 			)

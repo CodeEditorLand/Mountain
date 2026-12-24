@@ -62,5 +62,7 @@
 //!   from OSC 633 sequences; it reports the terminal's cwd and shell type with
 //!   `isTrusted: true` and `hasRichCommandDetection: false`.
 
+#[path = "OrphanProvider/Contract.rs"]
 pub mod Contract;
+#[path = "OrphanProvider/Reconnect.rs"]
 pub mod Reconnect;

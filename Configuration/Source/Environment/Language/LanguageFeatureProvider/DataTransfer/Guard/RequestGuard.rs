@@ -9,5 +9,5 @@ use serde_json::Value;
 /// Drop guard that releases one request's cached file data.
 pub(crate) struct Struct {
 	/// Request id whose entries are released on drop.
-	pub(in crate::Environment::Language::LanguageFeatureProvider::DataTransfer) RequestId:u64,
+	pub(crate) RequestId:u64,
 }

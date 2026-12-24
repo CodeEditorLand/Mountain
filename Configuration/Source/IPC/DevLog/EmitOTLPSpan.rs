@@ -34,7 +34,7 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 		return;
 	}
 
-	Console::Telemetry::Span_Gated(
+	Console::Telemetry::Emit::Traces::Span_Gated::Fn(
 		Name, "mountain", StartNano, EndNano, Attributes, None, true,
 	);
 }

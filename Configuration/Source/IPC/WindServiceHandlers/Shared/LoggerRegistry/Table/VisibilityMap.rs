@@ -15,7 +15,7 @@ use std::{
 };
 
 /// Process-wide logger visibility flags keyed by logger name.
-pub(super) fn Fn() -> &'static Mutex<BTreeMap<String, bool>> {
+pub(in crate::IPC::WindServiceHandlers::Shared::LoggerRegistry) fn Fn() -> &'static Mutex<BTreeMap<String, bool>> {
 	static Visible:OnceLock<Mutex<BTreeMap<String, bool>>> = OnceLock::new();
 
 	Visible.get_or_init(|| Mutex::new(BTreeMap::new()))

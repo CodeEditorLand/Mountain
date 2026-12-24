@@ -30,7 +30,7 @@ use crate::dev_log;
 /// Decodes the JSON representation of a binary value: a base64 string, a
 /// `{ "$land.binary": <base64> }` envelope, or a byte array. Returns `None`
 /// for any other shape.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Value:&Value) -> Option<Vec<u8>> {
+pub(crate) fn Fn(Value:&Value) -> Option<Vec<u8>> {
 	match Value {
 		Value::String(Encoded) => B64.decode(Encoded).ok(),
 

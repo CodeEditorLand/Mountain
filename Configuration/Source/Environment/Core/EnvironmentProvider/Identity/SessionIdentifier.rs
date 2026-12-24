@@ -6,7 +6,8 @@ use std::{
 	sync::OnceLock,
 };
 use Common::{
-	Environment::Values::DTO::{LogLevel, UiKind},
+	Environment::Values::DTO::LogLevel::Enum as LogLevel,
+	Environment::Values::DTO::UiKind::Enum as UiKind,
 	Error::Common as Error_Common,
 };
 use async_trait::async_trait;
@@ -17,4 +18,4 @@ use super::super::super::{MountainEnvironment, SubscriptionProvider};
 use crate::Environment::Terminal;
 
 /// Process-lifetime session identifier.
-pub(super) static Const:OnceLock<String> = OnceLock::new();
+pub(crate) static Const:OnceLock<String> = OnceLock::new();

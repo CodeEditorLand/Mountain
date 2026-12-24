@@ -22,10 +22,9 @@ use crate::{
 	dev_log,
 };
 
-use super::super::Load::Fn::Fn as Fn;
 /// Returns `true` for a `[<language>]` override block key (`[rust]`,
 /// `[typescript][javascript]`). Dotted keys inside such blocks are normalized
 /// like top-level settings keys.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(Key:&str) -> bool {
+pub(crate) fn Fn(Key:&str) -> bool {
 	Key.starts_with('[') && Key.ends_with(']')
 }

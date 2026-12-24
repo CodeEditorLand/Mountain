@@ -65,12 +65,17 @@ pub fn Fn() -> Option<&'static str> {
 	None
 }
 
+#[path = "AppDataPrefix/Resolved.rs"]
 pub mod Resolved;
 
+#[path = "AppDataPrefix/Retry.rs"]
 pub mod Retry;
 
+#[path = "AppDataPrefix/BinarySignature.rs"]
 pub mod BinarySignature;
 
+#[path = "AppDataPrefix/SplitPascalCaseIntoWords.rs"]
 pub mod SplitPascalCaseIntoWords;
 
+#[path = "AppDataPrefix/DetectAppDataPrefix.rs"]
 pub mod DetectAppDataPrefix;

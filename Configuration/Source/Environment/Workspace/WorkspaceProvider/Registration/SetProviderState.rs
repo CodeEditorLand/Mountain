@@ -37,7 +37,7 @@ use crate::{
 	dev_log,
 };
 /// Records one provider state transition on the entry keyed by `Scheme`.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(
+pub(crate) fn Fn(
 	Registry:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct,
 
 	Scheme:&str,

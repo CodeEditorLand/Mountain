@@ -29,7 +29,7 @@ use crate::{Environment::Utility, dev_log};
 /// # Errors
 ///
 /// Returns `Err` when the document model rejects the change.
-pub(super) async fn ApplyDocumentChanges(
+pub(crate) async fn ApplyDocumentChanges(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:Url,

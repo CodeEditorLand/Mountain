@@ -24,7 +24,7 @@ use crate::{
 use super::super::super::Types::CustomEditorPhase::Enum as CustomEditorPhase;
 use super::super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
 /// Builds a fresh `ResourceOpened` state for one document.
-pub(in crate::Environment::Workspace::CustomEditorProvider) fn Fn(
+pub(crate) fn Fn(
 	ViewType:&str,
 
 	Resource:&str,

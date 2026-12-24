@@ -33,14 +33,20 @@
 //! `Is_Always_On_Top`; the remaining probes are independent nativeHost atoms
 //! grouped in this file.
 
+#[path = "HostProbe/AlwaysOnTop.rs"]
 pub mod AlwaysOnTop;
 
+#[path = "HostProbe/Window_Count.rs"]
 pub mod Window_Count;
 
+#[path = "HostProbe/Is_Always_On_Top.rs"]
 pub mod Is_Always_On_Top;
 
+#[path = "HostProbe/Toggle_Always_On_Top.rs"]
 pub mod Toggle_Always_On_Top;
 
+#[path = "HostProbe/Thermal_State.rs"]
 pub mod Thermal_State;
 
+#[path = "HostProbe/Is_Admin.rs"]
 pub mod Is_Admin;

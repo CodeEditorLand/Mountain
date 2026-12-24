@@ -24,12 +24,11 @@ use crate::{
 
 use super::IsLanguageOverrideKey::Fn as IsLanguageOverrideKey;
 use super::LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey;
-use super::super::Load::Fn::Fn as Fn;
 /// Collects the override blocks in `Layer` that name `Identifier`, ordered
 /// least-specific first: multi-identifier blocks before the single
 /// `[<Identifier>]` block, so a single-language block wins when both define the
 /// same key.
-pub(in crate::Environment::Workspace::ConfigurationProvider::Loading) fn Fn<'a>(
+pub(crate) fn Fn<'a>(
 	Layer:&'a Value,
 
 	Identifier:&str,

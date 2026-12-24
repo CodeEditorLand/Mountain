@@ -31,7 +31,7 @@
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use Common::StatusBar::{DTO::Struct, Provider::Trait as _};
+use Common::StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _};
 use Vine::Generated::{Empty, SetStatusBarTextRequest};
 
 use crate::{RPC::CocoonService::Struct, dev_log};
@@ -51,7 +51,7 @@ pub async fn Fn(
 
 	match Service
 		.Environment
-		.SetStatusBarEntry(Struct {
+		.SetStatusBarEntry(StatusBarStruct {
 			AccessibilityInformation:None,
 
 			BackgroundColor:None,

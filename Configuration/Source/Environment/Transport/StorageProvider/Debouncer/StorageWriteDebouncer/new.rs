@@ -31,7 +31,7 @@ use super::Struct as StorageWriteDebouncer;
 
 impl StorageWriteDebouncer {
 /// Creates a debouncer with no pending write and no scheduled flush.
-	pub(in crate::Environment::Transport::StorageProvider) fn new() -> Arc<Self> {
+	pub(crate) fn new() -> Arc<Self> {
 		Arc::new(Self {
 			FlushScheduled:AtomicBool::new(false),
 			Pending:Mutex::new(None),

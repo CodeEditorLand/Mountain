@@ -7,7 +7,7 @@
 //!   manages the shared state, installs the setup hook, registers the
 //!   `fcd` / `vscode-*` URI scheme protocols, adds the dialog and fs plugins,
 //!   registers the invoke handler and builds the application.
-//! - `MountainChannelFrame::MountainChannelFrame`: Tauri command delegating to
+//! - `MountainChannelFrame::MountainChannelFrameCommand`: Tauri command delegating to
 //!   `IPC::ChannelServer::Dispatch::Command::MountainChannelFrame` when `RouteIPC` is compiled, or
 //!   returning an explicit error when it is off.
 //! - Refuses a Tauri build failure by logging and returning `None`.

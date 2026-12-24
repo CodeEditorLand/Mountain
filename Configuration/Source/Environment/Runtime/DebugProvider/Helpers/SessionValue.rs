@@ -24,7 +24,7 @@ use crate::{
 /// Builds the session DTO returned by `GetDebugSessions` and
 /// `GetActiveDebugSession` from the tracked session entry and the MainThread
 /// name/configuration metadata.
-pub(in crate::Environment::Runtime::DebugProvider) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	Session:&DebugSessionEntry,

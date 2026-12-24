@@ -24,6 +24,9 @@
 #[cfg(feature = "Water_Generated")]
 pub struct Struct;
 
+#[path = "createWebviewPanel/Contract.rs"]
 pub mod Contract;
+#[path = "createWebviewPanel/Effect.rs"]
 pub mod Effect;
+#[path = "createWebviewPanel/ImplSurface.rs"]
 pub mod ImplSurface;

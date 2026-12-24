@@ -59,8 +59,10 @@
 //! Schema index: this file declares its categories and holds no definition of
 //! its own.
 
+#[path = "SubscriptionProvider/Model.rs"]
 pub mod Model;
 
+#[path = "SubscriptionProvider/Access.rs"]
 pub mod Access;
 
 pub use Model::*;

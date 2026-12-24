@@ -6,5 +6,5 @@ impl Struct {
 	///
 	/// # Errors
 	/// Returns a string error when the queue lock is poisoned.
-	pub fn dispose(&self) -> Result<(), String> { Dispose::Fn(self) }
+	pub fn dispose(&self) -> Result<(), String> { crate::IPC::TauriIPCServer::Dispose::Fn(self) }
 }

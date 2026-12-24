@@ -13,5 +13,5 @@
 
 /// Relative path from the resolved Cocoon package root to the bundled entry
 /// module; `ResolveBootstrapScript` uses it as a resource probe.
-pub(in super::super::super) const Const:&str =
+pub(crate) const Const:&str =
 	"../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js";

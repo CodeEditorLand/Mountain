@@ -70,8 +70,10 @@
 //! Schema index: this file declares its categories and holds no definition of
 //! its own.
 
+#[path = "WindowExtras/Visibility.rs"]
 pub mod Visibility;
 
+#[path = "WindowExtras/State.rs"]
 pub mod State;
 
 pub use Visibility::*;

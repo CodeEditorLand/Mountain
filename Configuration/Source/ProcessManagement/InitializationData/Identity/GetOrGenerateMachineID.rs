@@ -23,7 +23,7 @@ use crate::dev_log;
 ///
 /// Read, directory-creation and write failures are logged; the generated ID is
 /// returned and cached even when it could not be persisted.
-pub(in super::super) async fn Fn(app_data_dir:&PathBuf) -> String {
+pub(crate) async fn Fn(app_data_dir:&PathBuf) -> String {
 	// Process-lifetime cache: the second caller per boot skips the disk
 	// read entirely.
 	match super::MachineCache::Const.get() {

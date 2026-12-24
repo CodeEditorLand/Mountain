@@ -23,8 +23,15 @@
 //! after every close/reopen; caching the last HTML lets the next panel of the
 //! same kind paint immediately while the extension re-renders.
 
+#[path = "Cache/Operations.rs"]
 pub mod Operations;
+#[path = "Cache/State.rs"]
 pub mod State;
+
+pub(crate) use Operations::Clear::Fn as Clear;
+pub(crate) use Operations::Get::Fn as Get;
+pub(crate) use Operations::KeyOf::Fn as KeyOf;
+pub(crate) use Operations::Put::Fn as Put;
 
 #[cfg(test)]
 mod Test;

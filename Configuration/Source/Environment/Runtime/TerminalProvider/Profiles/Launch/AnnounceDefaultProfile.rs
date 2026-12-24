@@ -34,7 +34,6 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::super::Default::SendDefaultProfile::Fn as SendDefaultProfile;
 use super::super::Default::MarkDefaultProfilePhase::Fn as MarkDefaultProfilePhase;
 use super::LastNotifiedShellSlot::Fn as LastNotifiedShellSlot;
@@ -43,7 +42,7 @@ use super::LastNotifiedShellSlot::Fn as LastNotifiedShellSlot;
 /// When `OnlyWhenChanged` is true the notification is skipped (and
 /// `ChangedNotified` is not recorded) when the resolved default shell path
 /// matches the last one Cocoon accepted.
-pub(in crate::Environment::Runtime::TerminalProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
 	DefaultProfile:&super::super::super::super::super::Terminal::Types::ResolvedProfile::Struct,

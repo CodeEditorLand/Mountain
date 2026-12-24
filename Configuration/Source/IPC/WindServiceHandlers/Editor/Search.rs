@@ -12,8 +12,11 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Search/FindFiles.rs"]
 pub mod FindFiles;
 
+#[path = "Search/FindInFiles.rs"]
 pub mod FindInFiles;
 
+#[path = "Search/SearchRouter.rs"]
 pub mod SearchRouter;

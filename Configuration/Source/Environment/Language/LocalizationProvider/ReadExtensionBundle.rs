@@ -15,7 +15,7 @@ use super::ExtensionLocation;
 
 /// Reads the `l10n` bundle file for `ExtensionID` in `Locale`, preferring the
 /// locale-specific file and falling back to the default bundle.
-pub(super) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
 	ExtensionID:&str,

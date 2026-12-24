@@ -19,6 +19,8 @@
 //! Because: the text and find-text clipboard handlers repeated the same
 //! `arboard` open/read/write body; one owner keeps the failure policy in step.
 
+#[path = "ClipboardText/Write.rs"]
 pub mod Write;
 
+#[path = "ClipboardText/Read.rs"]
 pub mod Read;

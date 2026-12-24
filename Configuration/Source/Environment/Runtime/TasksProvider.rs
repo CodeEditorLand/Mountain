@@ -19,10 +19,10 @@
 //!   flow: local pid kill first, otherwise reverse `terminateTask`; marks the
 //!   execution `ended`.
 //! - `GetTaskExecution(TaskExecutionID)` returns the stored execution as a
-//!   `Tasks::DTO::TaskExecution` (id, task, pid, exitCode, isCompleted) or
+//!   `Tasks::DTO::Execution::TaskExecution::Struct` (id, task, pid, exitCode, isCompleted) or
 //!   `Ok(None)` when the id is unknown/malformed.
 //! - `GetTaskExecutions()` returns every non-ended execution as a
-//!   `Tasks::DTO::TaskExecution` value.
+//!   `Tasks::DTO::Execution::TaskExecution::Struct` value.
 //! - `OnDidStartTask`, `OnDidEndTask`, `OnDidStartTaskProcess` and
 //!   `OnDidEndTaskProcess` subscribe the listener handle through
 //!   `SubscriptionProvider` on `tasks.onDidStartTask`, `tasks.onDidEndTask`,

@@ -360,7 +360,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		&self,
 
 		IsGlobalScope:bool,
-	) -> Result<Vec<Storage::DTO::StorageEntry>, Error_Common::Enum> {
+	) -> Result<Vec<Storage::DTO::StorageEntry::Struct>, Error_Common::Enum> {
 		let All = <Self as Storage::Provider::Trait>::GetAllStorage(
 			self,
 			IsGlobalScope,
@@ -373,12 +373,12 @@ impl Storage::Provider::Trait for MountainEnvironment {
 				Object
 					.iter()
 					.map(|(Key, Value)| {
-						Storage::DTO::StorageEntry {
+						Storage::DTO::StorageEntry::Struct {
 							Key:Key.clone(),
 							Value:Value.clone(),
 						}
 					})
-					.collect::<Vec<Storage::DTO::StorageEntry>>()
+					.collect::<Vec<Storage::DTO::StorageEntry::Struct>>()
 			})
 			.unwrap_or_default())
 	}

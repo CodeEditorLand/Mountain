@@ -13,7 +13,7 @@ use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::C
 /// `MainThreadChatAgents2` DTOs send `uri` as URI components (with `scheme`/
 /// `path`/`external`); the registry keeps that object shape for the ext host's
 /// `URI.revive` on the way back, so the getters convert it at read time.
-pub(super) fn Fn(Stored:&Value) -> Value {
+pub(crate) fn Fn(Stored:&Value) -> Value {
 	let mut Record = Stored.clone();
 
 	if let Some(Object) = Record.as_object_mut() {

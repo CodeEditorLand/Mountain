@@ -10,7 +10,7 @@ use super::RevealWebviewPanelInner;
 
 /// Reveals (shows and focuses) a Webview panel. Emits the `webview.reveal`
 /// OTLP span.
-pub(in crate::Environment::Interface::WebviewProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	handle:String,

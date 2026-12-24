@@ -14,7 +14,7 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 /// Parses `Text` as a URI, falling back to a filesystem path.
-pub(super) fn Fn(Text:&str) -> Result<Url, Error_Common::Enum> {
+pub(crate) fn Fn(Text:&str) -> Result<Url, Error_Common::Enum> {
 	if let Ok(Parsed) = Url::parse(Text) {
 		return Ok(Parsed);
 	}

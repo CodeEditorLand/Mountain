@@ -878,7 +878,7 @@ impl Chat::Trait for MountainEnvironment {
 
 		Handle:u32,
 
-		Item:Chat::DTO::ChatStatusItem,
+		Item:Chat::DTO::Resource::ChatStatusItem::Struct,
 	) -> Result<(), Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Chat;
 
@@ -932,7 +932,7 @@ impl Chat::Trait for MountainEnvironment {
 	async fn UpdateChatQuotas(
 		&self,
 
-		Quotas:Chat::DTO::ChatQuotaSnapshots,
+		Quotas:Chat::DTO::Quota::ChatQuotaSnapshots::Struct,
 	) -> Result<(), Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Chat;
 
@@ -956,7 +956,7 @@ impl Chat::Trait for MountainEnvironment {
 	/// Returns every custom agent stored in `Chat.CustomAgents`.
 	async fn GetCustomAgents(
 		&self,
-	) -> Result<Vec<Chat::DTO::ChatCustomAgent>, Error_Common::Enum> {
+	) -> Result<Vec<Chat::DTO::Resource::ChatCustomAgent::Struct>, Error_Common::Enum> {
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.CustomAgents,
 			"Chat.CustomAgents",
@@ -966,7 +966,7 @@ impl Chat::Trait for MountainEnvironment {
 	/// Returns every instruction resource stored in `Chat.Instructions`.
 	async fn GetInstructions(
 		&self,
-	) -> Result<Vec<Chat::DTO::ChatInstruction>, Error_Common::Enum> {
+	) -> Result<Vec<Chat::DTO::Resource::ChatInstruction::Struct>, Error_Common::Enum> {
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.Instructions,
 			"Chat.Instructions",
@@ -976,7 +976,7 @@ impl Chat::Trait for MountainEnvironment {
 	/// Returns every skill resource stored in `Chat.Skills`.
 	async fn GetSkills(
 		&self,
-	) -> Result<Vec<Chat::DTO::ChatSkill>, Error_Common::Enum> {
+	) -> Result<Vec<Chat::DTO::Resource::ChatSkill::Struct>, Error_Common::Enum> {
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.Skills,
 			"Chat.Skills",
@@ -986,7 +986,7 @@ impl Chat::Trait for MountainEnvironment {
 	/// Returns every slash-command resource stored in `Chat.SlashCommands`.
 	async fn GetSlashCommands(
 		&self,
-	) -> Result<Vec<Chat::DTO::ChatSlashCommand>, Error_Common::Enum> {
+	) -> Result<Vec<Chat::DTO::Resource::ChatSlashCommand::Struct>, Error_Common::Enum> {
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.SlashCommands,
 			"Chat.SlashCommands",
@@ -996,7 +996,7 @@ impl Chat::Trait for MountainEnvironment {
 	/// Returns every hook configuration stored in `Chat.Hooks`.
 	async fn GetHooks(
 		&self,
-	) -> Result<Vec<Chat::DTO::ChatHook>, Error_Common::Enum> {
+	) -> Result<Vec<Chat::DTO::Resource::ChatHook::Struct>, Error_Common::Enum> {
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.Hooks,
 			"Chat.Hooks",
@@ -1006,7 +1006,7 @@ impl Chat::Trait for MountainEnvironment {
 	/// Returns every agent plugin stored in `Chat.Plugins`.
 	async fn GetPlugins(
 		&self,
-	) -> Result<Vec<Chat::DTO::ChatPlugin>, Error_Common::Enum> {
+	) -> Result<Vec<Chat::DTO::Resource::ChatPlugin::Struct>, Error_Common::Enum> {
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.Plugins,
 			"Chat.Plugins",

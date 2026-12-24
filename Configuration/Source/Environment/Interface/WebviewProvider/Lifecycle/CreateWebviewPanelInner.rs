@@ -9,7 +9,7 @@ use crate::{ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewSt
 
 /// Creates the webview window, stores its state, installs the listener and
 /// emits `WebviewCreated`.
-pub(super) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	extension_data_value:Value,
@@ -128,7 +128,7 @@ pub(super) async fn Fn(
 		)
 	})
 	.initialization_script(
-		&Script!("Environment/WebviewProvider/InitialState").replace(
+		&Script!("Environment/Interface/WebviewProvider/InitialState").replace(
 			"__LAND_INITIAL_STATE__",
 			&json!({
 				"CachedHTML": CachedHTML.clone().unwrap_or_default(),

@@ -46,13 +46,17 @@
 //! own.
 
 /// User-interface method predicate.
+#[path = "UserInterface/Matches.rs"]
 pub mod Matches;
 
 /// User-interface effect constructors.
+#[path = "UserInterface/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Value-to-DTO mapping helpers.
+#[path = "UserInterface/Mapping.rs"]
 pub mod Mapping;
 
 /// Parameter readers for dialog and message payloads.
+#[path = "UserInterface/Parameters.rs"]
 pub mod Parameters;

@@ -119,19 +119,25 @@
 //! own.
 
 /// Method-name predicate for the editor, tab and inset family.
+#[path = "MainThreadEditors/Matches.rs"]
 pub mod Matches;
 
 /// Effect constructor for the editor, tab and inset family.
+#[path = "MainThreadEditors/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Snippet insertion (`tryInsertSnippet`) effect.
+#[path = "MainThreadEditors/TryInsertSnippet.rs"]
 pub mod TryInsertSnippet;
 
 /// Document context used by snippet variables.
+#[path = "MainThreadEditors/SnippetContext.rs"]
 pub mod SnippetContext;
 
 /// Argument, editor-id and URI helpers.
+#[path = "MainThreadEditors/Arguments.rs"]
 pub mod Arguments;
 
 /// Snippet text expansion and range helpers.
+#[path = "MainThreadEditors/Snippet.rs"]
 pub mod Snippet;

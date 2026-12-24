@@ -14,7 +14,7 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 /// Emits the hide/dispose payload on `sky://quickpick/hide`.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	SessionID:u32,

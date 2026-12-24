@@ -28,11 +28,11 @@ use tauri::Runtime;
 
 use crate::{
 	Environment::LanguageFeatureProvider::{
-		FeatureMethods::{Forward, Resolve, Wire},
+		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
 		Lifecycle,
-		ProviderLookup::Lookup::ProvideRawValue::Fn,
+		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
 	},
-	RunTime::ApplicationRunTime::Struct,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{Object::ObjStr::Fn as ObjStr, Value::ObjVal::Fn as ObjVal},
 		MappedEffectType::MappedEffect::Type as MappedEffect,
@@ -87,7 +87,7 @@ pub fn Fn<R:Runtime>(
 					.ProviderRegistration
 					.UnregisterProvider(Handle);
 
-				Lifecycle::ProviderUnregistered(Handle);
+				Lifecycle::Registry::Lifecycle::ProviderUnregistered::Fn(Handle);
 
 				Ok(json!(null))
 			})

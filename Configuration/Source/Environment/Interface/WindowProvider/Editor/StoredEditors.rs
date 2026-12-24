@@ -17,11 +17,11 @@ use super::super::ParseURI;
 
 /// Collects the tracked text editors, marking the one matching `ActiveURI` as
 /// active.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	ActiveURI:Option<&str>,
-) -> Vec<Window::DTO::TextEditor> {
+) -> Vec<Window::DTO::Editor::TextEditor::Struct> {
 	let Registry =
 		&Environment.ApplicationState.Feature.MainThread.Editors.TextEditors;
 

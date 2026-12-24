@@ -41,7 +41,7 @@ use crate::{
 /// each subsequent edit's offsets stay valid. Errors propagate as
 /// `Error::Common::Enum::FromStandardIOError` for read/write failures and
 /// `Error::Common::Enum::InvalidArgument` for an unsupported URI scheme.
-pub(in crate::Environment::Workspace::WorkspaceProvider) async fn Fn(
+pub(crate) async fn Fn(
 	URIString:&str,
 
 	TextEdits:&[Value],

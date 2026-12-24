@@ -25,6 +25,9 @@
 #[cfg(feature = "Water_Generated")]
 pub struct Struct;
 
+#[path = "showSaveDialog/Contract.rs"]
 pub mod Contract;
+#[path = "showSaveDialog/Effect.rs"]
 pub mod Effect;
+#[path = "showSaveDialog/ImplSurface.rs"]
 pub mod ImplSurface;

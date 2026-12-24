@@ -5,7 +5,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Manager};
 use crate::dev_log;
 /// Returns the executable extensions probed on Windows, lower-cased.
-pub(in crate::Environment::Runtime::Terminal) fn Fn() -> Vec<String> {
+pub(crate) fn Fn() -> Vec<String> {
 	let Raw = std::env::var("PATHEXT")
 		.unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".to_string());
 

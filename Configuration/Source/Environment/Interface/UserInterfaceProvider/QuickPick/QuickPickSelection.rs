@@ -33,7 +33,7 @@ use super::QuickPickLabel::Fn as QuickPickLabel;
 /// a one-item selection; an array is a multi-item selection whose entries may
 /// each be a label string or an item object. Anything else is malformed and
 /// reported as `SerializationError`.
-pub(in crate::Environment::Interface::UserInterfaceProvider) fn Fn(
+pub(crate) fn Fn(
 	Response:Value,
 ) -> Result<Option<Vec<String>>, Error_Common::Enum> {
 	let Malformed = |Detail:String| {

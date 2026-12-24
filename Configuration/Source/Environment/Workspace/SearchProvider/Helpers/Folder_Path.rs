@@ -26,7 +26,7 @@ use tauri::Emitter;
 use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 /// Resolve one `folders` entry (`file://` URI or absolute path) to a path.
-pub(in crate::Environment::Workspace::SearchProvider) fn Fn(Text:&str) -> Option<PathBuf> {
+pub(crate) fn Fn(Text:&str) -> Option<PathBuf> {
 	match url::Url::parse(Text) {
 		Ok(Url) => Url.to_file_path().ok(),
 

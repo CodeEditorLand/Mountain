@@ -37,4 +37,4 @@ use crate::{
 	dev_log,
 };
 /// Transport timeout for one edit-session identity request.
-pub(in crate::Environment::Workspace::WorkspaceProvider) const Const:u64 = 10_000;
+pub(crate) const Const:u64 = 10_000;

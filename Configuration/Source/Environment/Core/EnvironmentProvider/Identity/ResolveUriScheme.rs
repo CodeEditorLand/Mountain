@@ -6,7 +6,8 @@ use std::{
 	sync::OnceLock,
 };
 use Common::{
-	Environment::Values::DTO::{LogLevel, UiKind},
+	Environment::Values::DTO::LogLevel::Enum as LogLevel,
+	Environment::Values::DTO::UiKind::Enum as UiKind,
 	Error::Common as Error_Common,
 };
 use async_trait::async_trait;

@@ -37,7 +37,7 @@ use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struc
 use crate::ExtensionManagement;
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::NotifyCocoonDeltaExtensions::Fn::Fn as NotifyCocoonDeltaExtensions;
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled::Generation::BumpScanGeneration::Fn as BumpScanGeneration;
-use crate::RunTime::ApplicationRunTime::Struct;
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
 use crate::dev_log;
 
 /// Scans the extension directories and populates `ScannedExtensions`, using
@@ -132,7 +132,7 @@ pub async fn Fn(
 								.GetExtensionScanPaths()
 								.into_iter()
 								.filter(|P| {
-									ExtensionManagement::Scanner::IsUserExtensionScanPath(P)
+									ExtensionManagement::Scanner::Scan::Directory::IsUserExtensionScanPath::Fn(P)
 								})
 								.collect();
 
@@ -165,7 +165,7 @@ pub async fn Fn(
 										async move {
 											let Display = Path.display().to_string();
 
-											match ExtensionManagement::Scanner::ScanDirectoryForExtensions(Handle, Path)
+											match ExtensionManagement::Scanner::Scan::Directory::ScanDirectoryForExtensions::Fn(Handle, Path)
 												.await
 											{
 												Ok(Found) => {
@@ -401,7 +401,7 @@ pub async fn Fn(
 				async move {
 					let Display = Path.display().to_string();
 
-					match ExtensionManagement::Scanner::ScanDirectoryForExtensions(
+					match ExtensionManagement::Scanner::Scan::Directory::ScanDirectoryForExtensions::Fn(
 					Handle, Path,
 				)
 				.await

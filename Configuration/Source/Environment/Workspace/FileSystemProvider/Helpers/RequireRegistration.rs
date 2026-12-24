@@ -17,7 +17,7 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 use crate::Environment::Workspace::FileSystemProvider::Registry;
 /// Looks up the registration for `Scheme` or refuses it with a typed error.
-pub(in crate::Environment::Workspace::FileSystemProvider) fn Fn(
+pub(crate) fn Fn(
 	Scheme:&str,
 
 	ArgumentName:&str,

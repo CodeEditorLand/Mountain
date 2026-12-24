@@ -22,7 +22,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 		let Overrides = Object
 			.get("overrides")
 			.or_else(|| Object.get("scope"))
-			.map(OverridesOf)
+			.map(|Value| OverridesOf(Some(Value)))
 			.unwrap_or_default();
 
 		return (Key, Overrides);

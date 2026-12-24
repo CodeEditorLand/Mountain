@@ -5,7 +5,9 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Notebook,
-	Notebook::DTO::{NotebookCell, NotebookCellKind, NotebookDocument},
+	Notebook::DTO::Cell::NotebookCell::Struct as NotebookCell,
+	Notebook::DTO::Cell::NotebookCellKind::Enum as NotebookCellKind,
+	Notebook::DTO::Document::NotebookDocument::Struct as NotebookDocument,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -15,7 +17,7 @@ use super::super::{MountainEnvironment, SubscriptionProvider};
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
 
 /// Maps a stored notebook-document JSON value to the live DTO.
-pub(super) fn Fn(Key:&str, Document:&Value) -> NotebookDocument {
+pub(crate) fn Fn(Key:&str, Document:&Value) -> NotebookDocument {
 	let URI = Document
 		.get("uri")
 		.and_then(Value::as_str)

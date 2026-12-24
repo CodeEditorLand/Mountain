@@ -18,6 +18,12 @@
 
 use tauri::{AppHandle, Wry};
 
+/// Relay constructor.
+pub mod New;
+
+/// `CommandRelay::Trait` implementation.
+pub mod ImplCommandRelay;
+
 /// Relay for a composition that carries a Sky workbench.
 ///
 /// Emits `sky://command/execute`, which

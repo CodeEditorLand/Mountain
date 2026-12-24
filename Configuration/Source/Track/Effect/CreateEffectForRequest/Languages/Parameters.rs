@@ -10,7 +10,9 @@
 //!   source/language-id extraction.
 
 /// Language-status handle reader.
+#[path = "Parameters/StatusHandleOf.rs"]
 pub mod StatusHandleOf;
 
 /// Source and language-id reader.
+#[path = "Parameters/SourceAndLanguageOf.rs"]
 pub mod SourceAndLanguageOf;

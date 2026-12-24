@@ -6,7 +6,7 @@ use Common::IPC::DTO::Target as IPCTarget;
 use serde_json::{Value, json};
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
-use crate::RunTime::ApplicationRunTime::Struct;
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
 use crate::Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon;
 use crate::dev_log;
 

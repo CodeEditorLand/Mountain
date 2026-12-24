@@ -28,4 +28,4 @@ use tokio::fs;
 use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 /// Maximum encoded size of one scope's whole memento map in bytes (64 MB).
-pub(in crate::Environment::Transport::StorageProvider) const Const:usize = 64 * 1024 * 1024;
+pub(crate) const Const:usize = 64 * 1024 * 1024;

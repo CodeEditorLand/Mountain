@@ -13,4 +13,4 @@ use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct as 
 use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
 
 /// Maximum line count for a document to prevent memory exhaustion
-pub(in super::super) const Const:usize = 1_000_000;
+pub(crate) const Const:usize = 1_000_000;

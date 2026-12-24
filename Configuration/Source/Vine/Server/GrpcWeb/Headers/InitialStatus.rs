@@ -14,7 +14,7 @@ use http::HeaderMap;
 use super::Sanitize;
 
 /// Read a trailers-only status from the inner response headers.
-pub(super) fn Fn(Headers:&HeaderMap) -> Option<(u16, String)> {
+pub(crate) fn Fn(Headers:&HeaderMap) -> Option<(u16, String)> {
 	let Status = Headers
 		.get("grpc-status")
 		.and_then(|Value| Value.to_str().ok())

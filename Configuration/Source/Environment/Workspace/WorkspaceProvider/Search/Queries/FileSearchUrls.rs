@@ -40,7 +40,7 @@ use crate::{
 use super::UrlFromSearchResource::Fn as UrlFromSearchResource;
 /// Flattens the streamed `$handleFileMatch` batches into deduplicated file
 /// URIs.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Batches:&[Value]) -> Vec<Url> {
+pub(crate) fn Fn(Batches:&[Value]) -> Vec<Url> {
 	let mut Seen = HashSet::new();
 
 	let mut URLs = Vec::new();

@@ -30,4 +30,4 @@ use crate::dev_log;
 
 use super::super::Constants::Envelope::ReservedPrefix::Const as ReservedPrefix;
 /// Returns whether `Key` is reserved provider metadata.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Key:&str) -> bool { Key.starts_with(ReservedPrefix) }
+pub(crate) fn Fn(Key:&str) -> bool { Key.starts_with(ReservedPrefix) }

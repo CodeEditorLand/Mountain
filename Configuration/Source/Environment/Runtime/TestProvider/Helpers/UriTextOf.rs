@@ -14,7 +14,7 @@ use tauri::{Emitter, Manager};
 use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 /// Extracts a URI string from a string, `{ external }`, or URI components.
-pub(in crate::Environment::Runtime::TestProvider) fn Fn(Value:&Value) -> Option<String> {
+pub(crate) fn Fn(Value:&Value) -> Option<String> {
 	match Value {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 

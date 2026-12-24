@@ -31,7 +31,7 @@ use crate::dev_log;
 use super::super::Compression::EncodedSize::Fn as EncodedSize;
 use super::super::Validation::IsReservedKey::Fn as IsReservedKey;
 /// Returns the encoded size of one whole scope map, including key bytes.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Map:&BBTreeMap<String, Value>) -> usize {
+pub(crate) fn Fn(Map:&BBTreeMap<String, Value>) -> usize {
 	let mut Total = 0usize;
 
 	let _ = Map.scan::<String, ()>(.., |Key, Value| {

@@ -28,7 +28,7 @@ use tokio::fs;
 use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 /// Builds the registry key for one scope and extension.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(IsGlobalScope:bool, ExtensionID:&str) -> String {
+pub(crate) fn Fn(IsGlobalScope:bool, ExtensionID:&str) -> String {
 	format!(
 		"{}\u{1f}{}",
 		if IsGlobalScope { "global" } else { "workspace" },

@@ -14,7 +14,7 @@ use tauri::{Emitter, Manager};
 use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 /// Current wall-clock time in milliseconds since the Unix epoch.
-pub(in crate::Environment::Runtime::TestProvider) fn Fn() -> u64 {
+pub(crate) fn Fn() -> u64 {
 	std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|Duration| Duration.as_millis() as u64)

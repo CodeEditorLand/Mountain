@@ -38,7 +38,7 @@ use crate::{
 };
 /// Reads the text of `URI` from the open-document mirror, falling back to
 /// reading a `file:` URI from disk.
-pub(in crate::Environment::Workspace::WorkspaceProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
 	URI:&Url,

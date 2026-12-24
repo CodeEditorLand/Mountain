@@ -14,7 +14,7 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 /// Strips JSONC `//`/`/* */` comments and trailing commas so `serde_json` can
 /// parse `.vscode/launch.json`.
-pub(super) fn Fn(Text:&str) -> String {
+pub(crate) fn Fn(Text:&str) -> String {
 	let Source:Vec<char> = Text.chars().collect();
 
 	let mut WithoutComments = String::with_capacity(Text.len());

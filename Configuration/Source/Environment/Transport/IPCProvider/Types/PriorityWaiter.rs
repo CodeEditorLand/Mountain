@@ -17,13 +17,13 @@ use Vine::Client;
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 /// One caller waiting for a priority-scheduled sidecar slot.
-pub(in crate::Environment::Transport::IPCProvider) struct Struct {
+pub(crate) struct Struct {
 	/// Lower numbers are served first.
-	pub(in crate::Environment::Transport::IPCProvider) Priority:u8,
+	pub(crate) Priority:u8,
 
 	/// Arrival order, used to break ties.
-	pub(in crate::Environment::Transport::IPCProvider) Sequence:u64,
+	pub(crate) Sequence:u64,
 
 	/// Receives the owned permit when the dispatcher grants the slot.
-	pub(in crate::Environment::Transport::IPCProvider) Grant:oneshot::Sender<OwnedSemaphorePermit>,
+	pub(crate) Grant:oneshot::Sender<OwnedSemaphorePermit>,
 }

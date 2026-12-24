@@ -34,9 +34,8 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::DefaultProfilePhaseStore::Const as DefaultProfilePhaseStore;
 /// Returns the default-profile phase map.
-pub(in crate::Environment::Runtime::TerminalProvider) fn Fn() -> &'static BBTreeMap<String, String> {
+pub(crate) fn Fn() -> &'static BBTreeMap<String, String> {
 	DefaultProfilePhaseStore.get_or_init(BBTreeMap::new)
 }

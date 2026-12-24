@@ -94,7 +94,9 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Notebook,
-	Notebook::DTO::{NotebookCell, NotebookCellKind, NotebookDocument},
+	Notebook::DTO::Cell::NotebookCell::Struct as NotebookCell,
+	Notebook::DTO::Cell::NotebookCellKind::Enum as NotebookCellKind,
+	Notebook::DTO::Document::NotebookDocument::Struct as NotebookDocument,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -696,4 +698,5 @@ impl Notebook::Trait for MountainEnvironment {
 }
 
 /// NotebookDocumentOf.
+#[path = "NotebookProvider/NotebookDocumentOf.rs"]
 pub mod NotebookDocumentOf;

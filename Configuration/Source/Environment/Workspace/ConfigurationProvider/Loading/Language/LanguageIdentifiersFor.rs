@@ -25,11 +25,10 @@ use crate::{
 use super::IsLanguageOverrideKey::Fn as IsLanguageOverrideKey;
 use super::LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey;
 use super::LookupDottedMap::Fn as LookupDottedMap;
-use super::super::Load::Fn::Fn as Fn;
 /// Lists every language identifier whose `[<a>][<b>]` block in `Layer` defines
 /// `Key` (dotted lookup), splitting multi-identifier blocks and de-duplicating
 /// in block-key order.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(Layer:&Value, Key:&str) -> Vec<String> {
+pub(crate) fn Fn(Layer:&Value, Key:&str) -> Vec<String> {
 	let Some(Object) = Layer.as_object() else {
 		return Vec::new();
 	};

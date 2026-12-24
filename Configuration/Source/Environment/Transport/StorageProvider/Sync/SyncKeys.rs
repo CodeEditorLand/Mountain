@@ -30,6 +30,6 @@ use crate::dev_log;
 
 use super::SyncKeyRegistry::Const as SyncKeyRegistry;
 /// Returns the sync-key registry, initialising it on first use.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn() -> &'static Mutex<HashMap<String, Vec<String>>> {
+pub(crate) fn Fn() -> &'static Mutex<HashMap<String, Vec<String>>> {
 	SyncKeyRegistry.get_or_init(|| Mutex::new(HashMap::new()))
 }

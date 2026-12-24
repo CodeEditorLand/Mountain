@@ -18,4 +18,4 @@ use std::sync::OnceLock;
 /// `ConstructSandboxConfiguration` and
 /// `ConstructExtensionHostInitializationData` need the ID; without the
 /// cache the machine-id file is read from disk twice per boot.
-pub(in super::super) static Const:OnceLock<String> = OnceLock::new();
+pub(crate) static Const:OnceLock<String> = OnceLock::new();

@@ -32,7 +32,7 @@ use crate::dev_log;
 /// and `value`; `value` is the unsealed value for a non-delete key update and
 /// `null` for a delete or a whole-map replacement. Emission failures are
 /// logged and never fail the write.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(
+pub(crate) fn Fn(
 	env:&MountainEnvironment,
 
 	IsGlobalScope:bool,

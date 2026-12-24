@@ -47,7 +47,7 @@ pub const Rows:&[Row] = &[
 
 /// Whether one row is switched on (the one toggle parser).
 pub fn Enabled(Row:&Row) -> bool {
-	Common::Agent::Directory::Enabled(Row.Toggle)
+	Common::Agent::Directory::Policy::Enabled::Fn(Row.Toggle)
 }
 
 /// The startup directories: enabled rows with `Create`.

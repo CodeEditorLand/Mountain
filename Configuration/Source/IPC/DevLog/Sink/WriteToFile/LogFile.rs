@@ -14,4 +14,4 @@ use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimesta
 
 
 /// Lazy session log writer; `None` when the sink is disabled or failed to open.
-pub(in crate::IPC::DevLog::Sink::WriteToFile) static Static:OnceLock<Mutex<Option<BufWriter<File>>>> = OnceLock::new();
+pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) static Static:OnceLock<Mutex<Option<BufWriter<File>>>> = OnceLock::new();

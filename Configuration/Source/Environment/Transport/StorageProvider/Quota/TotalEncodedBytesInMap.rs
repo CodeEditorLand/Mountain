@@ -31,7 +31,7 @@ use crate::dev_log;
 use super::super::Compression::EncodedSize::Fn as EncodedSize;
 use super::super::Validation::IsReservedKey::Fn as IsReservedKey;
 /// Returns the encoded size of every non-reserved entry in a plain map.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Map:&HashMap<String, Value>) -> usize {
+pub(crate) fn Fn(Map:&HashMap<String, Value>) -> usize {
 	Map.iter().filter(|(Key, _)| !IsReservedKey(Key.as_str())).fold(
 		0usize,
 		|Total, (Key, Value)| {

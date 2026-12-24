@@ -16,7 +16,7 @@ use super::CommandIDOf;
 use super::TooltipTextOf;
 
 /// Builds the `StatusBarItemDto` the ext host's static-entry map stores.
-pub(super) fn Fn(entry:&Struct) -> Value {
+pub(crate) fn Fn(entry:&Struct) -> Value {
 	let mut StatusBarItem = json!({
 		"accessibilityInformation": entry.AccessibilityInformation.clone(),
 		"alignLeft": entry.IsAlignedLeft,

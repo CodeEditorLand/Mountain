@@ -54,8 +54,11 @@ pub fn Fn(Tag:&str) -> bool {
 	false
 }
 
+#[path = "IsEnabled/TagCache.rs"]
 pub mod TagCache;
 
+#[path = "IsEnabled/ShortModeMutedTags.rs"]
 pub mod ShortModeMutedTags;
 
+#[path = "IsEnabled/EnabledTags.rs"]
 pub mod EnabledTags;

@@ -11,4 +11,4 @@
 
 /// Returns the selected Cocoon WebSocket port, or `0` before
 /// `InitializeWsConfig` runs.
-pub fn Fn() -> u16 { *super::CocoonWSPortCell::Const.get().unwrap_or(&0) }
+pub fn Fn() -> u16 { *super::super::State::CocoonWSPortCell::Const.get().unwrap_or(&0) }

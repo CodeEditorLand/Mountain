@@ -64,10 +64,14 @@ pub fn Fn(Line:&str) {
 	}
 }
 
+#[path = "WriteToFile/LogFile.rs"]
 pub mod LogFile;
 
+#[path = "WriteToFile/InitFileSink.rs"]
 pub mod InitFileSink;
 
+#[path = "WriteToFile/FileSinkEnabled.rs"]
 pub mod FileSinkEnabled;
 
+#[path = "WriteToFile/ResolveLogDirectory.rs"]
 pub mod ResolveLogDirectory;

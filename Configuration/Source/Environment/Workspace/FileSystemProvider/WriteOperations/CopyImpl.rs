@@ -18,7 +18,7 @@ use super::CopyDirectoryRecursive;
 /// Returns `Err` when path security rejects either path, the source is
 /// missing, copying to itself, the target exists without `overwrite`, or IO
 /// fails.
-pub(in crate::Environment::Workspace::FileSystemProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	source:&PathBuf,
@@ -39,7 +39,7 @@ pub(in crate::Environment::Workspace::FileSystemProvider) async fn Fn(
 
 	// Call StatFileImpl from the ReadOperations module
 	let source_metadata =
-		super::ReadOperations::StatFileImpl::Fn(env, source).await?;
+		super::super::ReadOperations::StatFileImpl::Fn(env, source).await?;
 
 	let SourceIsDir =
 		(source_metadata.FileType & Type::Enum::Directory as u8) != 0;

@@ -23,7 +23,9 @@
 //! own.
 
 /// Clipboard method predicate.
+#[path = "Clipboard/Matches.rs"]
 pub mod Matches;
 
 /// Clipboard effect constructor.
+#[path = "Clipboard/CreateEffect.rs"]
 pub mod CreateEffect;

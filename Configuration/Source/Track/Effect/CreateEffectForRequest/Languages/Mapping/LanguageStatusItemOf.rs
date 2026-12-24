@@ -20,11 +20,11 @@ use serde_json::Value;
 /// `Severity` discriminant (1 Information, 2 Warning, 3 Error).
 pub(crate) fn Fn(Status:&Value) -> LanguageStatusItem::Struct {
 	let Severity = match Status.get("severity").and_then(Value::as_u64) {
-		Some(3) => LanguageStatusItem::LanguageStatusSeverity::Error,
+		Some(3) => LanguageStatusItem::LanguageStatusSeverity::Enum::Error,
 
-		Some(2) => LanguageStatusItem::LanguageStatusSeverity::Warning,
+		Some(2) => LanguageStatusItem::LanguageStatusSeverity::Enum::Warning,
 
-		_ => LanguageStatusItem::LanguageStatusSeverity::Information,
+		_ => LanguageStatusItem::LanguageStatusSeverity::Enum::Information,
 	};
 
 	LanguageStatusItem::Struct {

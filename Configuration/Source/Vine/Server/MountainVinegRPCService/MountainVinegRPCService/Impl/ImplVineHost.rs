@@ -62,7 +62,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 	) {
 		use tauri::Wry;
 
-		use crate::Environment::CommandProvider::Types::CommandHandler::Enum;
+		use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
 
 		self.RunTime
 			.Environment

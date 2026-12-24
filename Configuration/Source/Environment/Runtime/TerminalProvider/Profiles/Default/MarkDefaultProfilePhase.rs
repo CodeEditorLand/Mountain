@@ -34,7 +34,6 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::DefaultProfilePhaseMap::Fn as DefaultProfilePhaseMap;
 /// Records the current default-profile state-machine phase.
 pub(crate) fn Fn(Phase:&str) {

@@ -33,7 +33,7 @@ use super::super::Validation::IsSensitiveKey::Fn as IsSensitiveKey;
 /// Seals a borrowed value for a sensitive key into a
 /// `{ "$land.encrypted": <base64> }` envelope. Non-sensitive keys and sealing
 /// failures keep the plain value.
-pub(in crate::Environment::Transport::StorageProvider) async fn Fn(Key:&str, Value:&Value) -> Value {
+pub(crate) async fn Fn(Key:&str, Value:&Value) -> Value {
 	if !IsSensitiveKey(Key) {
 		return Value.clone();
 	}

@@ -15,5 +15,5 @@ use once_cell::sync::Lazy;
 use super::ServerState;
 
 /// Shared vanilla-server process state.
-pub(super) static Const:Lazy<Arc<Mutex<ServerState::Struct>>> =
+pub(crate) static Const:Lazy<Arc<Mutex<ServerState::Struct>>> =
 	Lazy::new(|| Arc::new(Mutex::new(ServerState::Struct::default())));

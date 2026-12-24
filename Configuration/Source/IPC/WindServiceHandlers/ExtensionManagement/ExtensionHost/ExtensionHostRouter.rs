@@ -31,8 +31,11 @@
 //!   already registered); a session without a PID keeps `None`.
 //! - Does not validate the port argument.
 
+#[path = "ExtensionHostRouter/Attach_Arguments.rs"]
 pub mod Attach_Arguments;
 
+#[path = "ExtensionHostRouter/Session_Argument.rs"]
 pub mod Session_Argument;
 
+#[path = "ExtensionHostRouter/route.rs"]
 pub mod route;

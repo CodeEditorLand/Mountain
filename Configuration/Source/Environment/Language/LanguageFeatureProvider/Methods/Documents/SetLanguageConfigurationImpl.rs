@@ -27,7 +27,7 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 impl MountainEnvironment {
 /// Stores the language configuration for `LanguageID` and emits
 	/// `sky://language/configure`.
-	pub(in crate::Environment::Language::LanguageFeatureProvider) async fn SetLanguageConfigurationImpl(
+	pub(crate) async fn SetLanguageConfigurationImpl(
 		&self,
 
 		LanguageID:String,

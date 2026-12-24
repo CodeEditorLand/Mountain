@@ -16,7 +16,7 @@ use crate::{
 ///
 /// Returns `Common::Enum` when the URI is not a file URI, the document is not
 /// open or the file cannot be read as UTF-8.
-pub(in crate::Environment::Workspace::DocumentProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:&Url,

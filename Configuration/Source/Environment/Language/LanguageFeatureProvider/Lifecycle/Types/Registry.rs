@@ -14,13 +14,13 @@ use super::Provider::Struct as Provider;
 use super::InlineList::Struct as InlineList;
 /// The process-local lifecycle registry.
 #[derive(Default)]
-pub(in crate::Environment::Language::LanguageFeatureProvider::Lifecycle) struct Struct {
+pub(crate) struct Struct {
 	/// Registered providers by handle.
-	pub(in crate::Environment::Language::LanguageFeatureProvider::Lifecycle) Providers:BTreeMap<u32, Provider>,
+	pub(crate) Providers:BTreeMap<u32, Provider>,
 
 	/// Sessions by `(handle, kind, sessionId)`.
-	pub(in crate::Environment::Language::LanguageFeatureProvider::Lifecycle) Sessions:BTreeMap<(u32, Kind, u64), Session>,
+	pub(crate) Sessions:BTreeMap<(u32, Kind, u64), Session>,
 
 	/// Inline-completion lists by `(handle, pid)`.
-	pub(in crate::Environment::Language::LanguageFeatureProvider::Lifecycle) InlineLists:BTreeMap<(u32, u64), InlineList>,
+	pub(crate) InlineLists:BTreeMap<(u32, u64), InlineList>,
 }

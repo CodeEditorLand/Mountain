@@ -4,6 +4,6 @@ impl Struct {
 
 	/// Synchronize documents between Wind and Mountain
 	pub(in crate::IPC::WindAdvancedSync) async fn SynchronizeDocuments(&self) {
-		SynchronizeDocuments::Fn(self).await
+		crate::IPC::WindAdvancedSync::Operations::SynchronizeDocuments::Fn(self).await
 	}
 }

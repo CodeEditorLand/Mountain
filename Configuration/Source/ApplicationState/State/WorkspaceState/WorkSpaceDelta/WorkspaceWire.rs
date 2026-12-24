@@ -14,7 +14,7 @@ use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::FolderToWire
 /// Mirrors `InitializationData::ExtensionHost::ConstructExtensionHostInitializationData::Fn`
 /// (same identifier hash and folder wire shape) so the extension host's
 /// workspace object stays stable across folder deltas.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
 ) -> Value {
 	let Folders = State.GetWorkSpaceFolders();

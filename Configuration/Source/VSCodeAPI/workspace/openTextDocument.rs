@@ -32,7 +32,10 @@
 #[cfg(feature = "Water_Generated")]
 pub struct Struct;
 
+#[path = "openTextDocument/Contract.rs"]
 pub mod Contract;
+#[path = "openTextDocument/Effect.rs"]
 pub mod Effect;
+#[path = "openTextDocument/ImplSurface.rs"]
 pub mod ImplSurface;
 

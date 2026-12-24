@@ -227,7 +227,7 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 			if status == 200 && ShouldCache::Fn(&path) {
 				SetCached::Fn(
 					&path,
-					CacheEntry::Struct {
+					CacheEntry {
 						body,
 
 						cached_at:std::time::Instant::now(),

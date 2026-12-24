@@ -17,6 +17,6 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 use crate::Environment::Workspace::FileSystemProvider::Registry;
 /// Builds URI components for a provider-scheme path.
-pub(in crate::Environment::Workspace::FileSystemProvider) fn Fn(Path:&PathBuf) -> Value {
+pub(crate) fn Fn(Path:&PathBuf) -> Value {
 	Registry::Components::Components::Fn(&Path.to_string_lossy())
 }

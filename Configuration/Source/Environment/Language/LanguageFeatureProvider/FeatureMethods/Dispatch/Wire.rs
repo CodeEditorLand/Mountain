@@ -59,8 +59,10 @@
 //! Schema index: this file declares its categories and holds no definition of
 //! its own.
 
+#[path = "Wire/RangeWire.rs"]
 pub mod RangeWire;
 
+#[path = "Wire/PositionWire.rs"]
 pub mod PositionWire;
 
 pub use RangeWire::*;

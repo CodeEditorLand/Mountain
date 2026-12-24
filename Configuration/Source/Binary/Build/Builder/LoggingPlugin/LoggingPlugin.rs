@@ -118,7 +118,7 @@ pub fn Fn<R:tauri::Runtime>(LogLevel:LevelFilter) -> TauriPlugin<R> {
 					"[{:<5}] [{}] {}",
 					record.level(),
 					ShortTarget,
-					DevLog::AliasPath::Fn(&format!("{}", message))
+					DevLog::Path::AliasPath::Fn(&format!("{}", message))
 				))
 			} else {
 				out.finish(format_args!(

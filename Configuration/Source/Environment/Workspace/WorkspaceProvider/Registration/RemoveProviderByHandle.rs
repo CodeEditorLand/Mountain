@@ -38,7 +38,7 @@ use crate::{
 };
 /// Removes the provider registered under `ProviderHandle` from `Registry` and
 /// returns its scheme.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(
+pub(crate) fn Fn(
 	Registry:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct,
 
 	ProviderHandle:u32,

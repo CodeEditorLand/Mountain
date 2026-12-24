@@ -14,7 +14,7 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 /// Reads a string field from a stored JSON record, trying each alias.
-pub(super) fn Fn(Stored:&Value, Names:&[&str]) -> Option<String> {
+pub(crate) fn Fn(Stored:&Value, Names:&[&str]) -> Option<String> {
 	let Object = Stored.as_object()?;
 
 	for Name in Names {

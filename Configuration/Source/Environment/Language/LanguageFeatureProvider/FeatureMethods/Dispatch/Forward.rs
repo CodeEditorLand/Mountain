@@ -42,16 +42,21 @@ use url::Url;
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
 
 /// Request.
+#[path = "Forward/Request.rs"]
 pub mod Request;
 
 /// Request_Method.
+#[path = "Forward/Request_Method.rs"]
 pub mod Request_Method;
 
 /// Request_Registration.
+#[path = "Forward/Request_Registration.rs"]
 pub mod Request_Registration;
 
 /// Request_With_Handle.
+#[path = "Forward/Request_With_Handle.rs"]
 pub mod Request_With_Handle;
 
 /// Request_Method_With_Handle.
+#[path = "Forward/Request_Method_With_Handle.rs"]
 pub mod Request_Method_With_Handle;

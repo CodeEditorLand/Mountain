@@ -15,11 +15,11 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	let TargetPlatform = super::super::Parse::Target_Platform_From_Args::Fn(Arguments);
 
-	let Options = Gallery::Query_Options::From_Args(Arguments);
+	let Options = Gallery::Options::Query_Options::Struct::From_Args(Arguments);
 
 	let Outcome = match Identifiers.len() > 1 {
 		true => {
-			Gallery::Query_Latest_Options(
+			Gallery::Api::Query::Query_Latest_Options::Fn(
 				&Identifiers,
 				&TargetPlatform,
 				&Options,
@@ -28,7 +28,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		},
 
 		false => {
-			Gallery::Query_With_Options(
+			Gallery::Api::Query::Query_With_Options::Fn(
 				&Identifiers,
 				"",
 				&TargetPlatform,

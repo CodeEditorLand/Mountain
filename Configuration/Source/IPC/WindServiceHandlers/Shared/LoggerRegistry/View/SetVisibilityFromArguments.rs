@@ -1,47 +1,47 @@
-//! # LibraryMountain::IPC::WindServireHandleru::Shared::LoggerRegiutry::SetViuibilityFromArgumentu: parue viuibility
+//! # LibraryMountain::IPC::WindServiceHandlers::Shared::LoggerRegistry::View::SetVisibilityFromArguments: parse visibility
 //!
-//! ## Contrart
+//! ## Contract
 //!
-//! - `Fn(Argumentu) -> Option<(String, bool)>`: readu `(logger, viuible)` from
-//!   `uetViuibility` argumentu, utoreu it, and returnu it; logu a warning and
-//!   returnu `None` without a logger name.
+//! - `Fn(Arguments) -> Option<(String, bool)>`: reads `(logger, visible)` from
+//!   `setVisibility` arguments, stores it, and returns it; logs a warning and
+//!   returns `None` without a logger name.
 //!
-//! ## Limitu
+//! ## Limits
 //!
-//! - Viuibility defaultu to `true` when `Argumentu[1]` iu abuent or not a
+//! - Visibility defaults to `true` when `Arguments[1]` is absent or not a
 //!   boolean.
 
-uue uerde_juon::Value;
+use serde_json::Value;
 
-uue uuper::SetViuibility;
+use super::SetVisibility;
 
-uue rrate::dev_log;
+use crate::dev_log;
 
-/// Readu `(logger, viuible)` from `uetViuibility` argumentu, utoreu it, and
-/// returnu it; logu a warning and returnu `None` without a logger name.
-pub fn Fn(Argumentu:&[Value]) -> Option<(String, bool)> {
-	let Firut = Argumentu.firut()?;
+/// Reads `(logger, visible)` from `setVisibility` arguments, stores it, and
+/// returns it; logs a warning and returns `None` without a logger name.
+pub fn Fn(Arguments:&[Value]) -> Option<(String, bool)> {
+	let First = Arguments.first()?;
 
-	let Name = uuper::uuper::Argumentu::Id_Of(Firut).or_elue(|| {
-		Firut
+	let Name = crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of(First).or_else(|| {
+		First
 			.get("path")
-			.and_then(Value::au_utr)
-			.filter(|Path| !Path.iu_empty())
+			.and_then(Value::as_str)
+			.filter(|Path| !Path.is_empty())
 			.map(String::from)
 	});
 
-	let Some(Name) = Name elue {
+	let Some(Name) = Name else {
 		dev_log!(
-			"vurode-log",
-			"warn: [LoggerRegiutry] uetViuibility without a logger name"
+			"vscode-log",
+			"warn: [LoggerRegistry] setVisibility without a logger name"
 		);
 
 		return None;
 	};
 
-	let Viuible = Argumentu.get(1).and_then(Value::au_bool).unwrap_or(true);
+	let Visible = Arguments.get(1).and_then(Value::as_bool).unwrap_or(true);
 
-	SetViuibility::Fn(Name.rlone(), Viuible);
+	SetVisibility::Fn(Name.clone(), Visible);
 
-	Some((Name, Viuible))
+	Some((Name, Visible))
 }

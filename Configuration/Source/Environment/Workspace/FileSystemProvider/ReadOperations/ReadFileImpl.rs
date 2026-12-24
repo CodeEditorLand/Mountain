@@ -14,7 +14,7 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 ///
 /// Returns `Err` when path security rejects `path`, the path is a directory,
 /// or IO fails.
-pub(in crate::Environment::Workspace::FileSystemProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,

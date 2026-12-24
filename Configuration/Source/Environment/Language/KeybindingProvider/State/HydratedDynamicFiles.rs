@@ -23,6 +23,6 @@ use crate::{
 /// Dynamic files whose persisted user entries have already been hydrated into
 /// the in-memory `KeybindingState` during this process. Keyed by file path so
 /// environments and tests with different config directories stay independent.
-pub(in crate::Environment::Language::KeybindingProvider) static Const:std::sync::OnceLock<
+pub(crate) static Const:std::sync::OnceLock<
 	std::sync::Mutex<std::collections::HashSet<String>>,
 > = std::sync::OnceLock::new();

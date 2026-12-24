@@ -15,7 +15,7 @@ use super::StripJsonc;
 
 /// Resolves a configuration given by name against cached provider
 /// configurations and `<folder>/.vscode/launch.json`.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	FolderURI:Option<&Url>,

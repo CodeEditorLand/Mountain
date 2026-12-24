@@ -27,7 +27,7 @@ use crate::{
 /// Opening an already-open document is a focus operation: the workbench
 /// already has the tab, so re-announcing `sky://documents/open` makes it
 /// treat an existing document as a new one.
-pub(super) fn Fn(uri:&Url) -> (&'static str, Value) {
+pub(crate) fn Fn(uri:&Url) -> (&'static str, Value) {
 	(
 		SkyEvent::Enum::WindowShowTextDocument.AsStr(),
 		json!({ "uri": uri.as_str() }),

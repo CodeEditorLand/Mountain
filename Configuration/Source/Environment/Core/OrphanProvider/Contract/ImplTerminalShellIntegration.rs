@@ -155,7 +155,7 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 
 		TerminalID:u64,
 	) -> Result<
-		Option<Terminal::ShellIntegration::DTO::TerminalShellType>,
+		Option<Terminal::ShellIntegration::DTO::TerminalShellType::Enum>,
 		Error_Common::Enum,
 	> {
 		let Some(Terminal) =

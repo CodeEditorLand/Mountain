@@ -12,7 +12,7 @@ use crate::{
 };
 
 /// Registers a provider and returns its minted handle.
-pub(in crate::Environment::Language::LanguageFeatureProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	side_car_identifier:String,

@@ -11,7 +11,7 @@
 use crate::dev_log;
 
 /// Forwards the server's stdout/stderr lines to the dev log.
-pub(super) fn Fn(Process:&mut tokio::process::Child) {
+pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 	use tokio::io::{AsyncBufReadExt, BufReader};
 
 	if let Some(Stdout) = Process.stdout.take() {

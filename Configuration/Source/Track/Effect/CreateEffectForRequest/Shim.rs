@@ -26,10 +26,13 @@
 //! own.
 
 /// This domain may decline a method it claimed.
+#[path = "Shim/Declining.rs"]
 pub mod Declining;
 
 /// Shim method predicate.
+#[path = "Shim/Matches.rs"]
 pub mod Matches;
 
 /// Shim effect constructor.
+#[path = "Shim/CreateEffect.rs"]
 pub mod CreateEffect;

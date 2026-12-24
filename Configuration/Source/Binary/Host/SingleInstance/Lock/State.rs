@@ -16,10 +16,13 @@
 //! own.
 
 /// The lockfile currently owned by this process.
+#[path = "State/Owned.rs"]
 pub mod Owned;
 
 /// Process-wide owned-lockfile cell.
+#[path = "State/OwnedCell.rs"]
 pub mod OwnedCell;
 
 /// Accessor for the owned-lockfile cell.
+#[path = "State/OwnedSlot.rs"]
 pub mod OwnedSlot;

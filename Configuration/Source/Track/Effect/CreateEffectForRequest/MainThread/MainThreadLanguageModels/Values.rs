@@ -19,13 +19,17 @@
 //! own.
 
 /// Token estimate.
+#[path = "Values/EstimateTokens.rs"]
 pub mod EstimateTokens;
 
 /// Array payload reader.
+#[path = "Values/ArrayOf.rs"]
 pub mod ArrayOf;
 
 /// Chat binary envelope guard.
+#[path = "Values/VerifyChatBinaryParts.rs"]
 pub mod VerifyChatBinaryParts;
 
 /// URI parser.
+#[path = "Values/UrlOfValue.rs"]
 pub mod UrlOfValue;

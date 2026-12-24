@@ -16,7 +16,7 @@ use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Regi
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::ServiceTTLMs;
 
 /// Removes registrations whose `Last_Seen` is older than `ServiceTTLMs`.
-pub(super) fn Fn(Services:&mut BTreeMap<String, Registered::Struct>) {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Services:&mut BTreeMap<String, Registered::Struct>) {
 	let Now = NowMs::Fn();
 
 	Services.retain(|_, Entry| {

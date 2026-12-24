@@ -37,7 +37,7 @@ use crate::dev_log;
 ///
 /// Returns `TreeViewProviderNotFound` when the view is unknown or has no
 /// provider, and propagates native, RPC and reply-parse errors.
-pub(in crate::Environment::Interface::TreeViewProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,

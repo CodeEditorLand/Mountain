@@ -21,22 +21,28 @@
 
 /// Pending suspend flag (Windows).
 #[cfg(target_os = "windows")]
+#[path = "PowerNotify/PendingSuspend.rs"]
 pub mod PendingSuspend;
 
 /// Pending resume flag (Windows).
 #[cfg(target_os = "windows")]
+#[path = "PowerNotify/PendingResume.rs"]
 pub mod PendingResume;
 
 /// Suspend/resume system callback (Windows).
 #[cfg(target_os = "windows")]
+#[path = "PowerNotify/Callback.rs"]
 pub mod Callback;
 
 /// Suspend/resume notification registration payload (Windows).
 #[cfg(target_os = "windows")]
+#[path = "PowerNotify/SubscribeParameters.rs"]
 pub mod SubscribeParameters;
 
 /// Registers the process-wide suspend/resume callback once.
+#[path = "PowerNotify/Register.rs"]
 pub mod Register;
 
 /// Consumes the pending suspend/resume flags.
+#[path = "PowerNotify/Take.rs"]
 pub mod Take;

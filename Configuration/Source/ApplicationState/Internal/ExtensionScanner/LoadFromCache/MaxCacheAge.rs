@@ -12,4 +12,4 @@ use crate::dev_log;
 /// Maximum cache age for dev/repo runs (binary sits next to the cache file).
 /// 24 hours: extensions don't change between builds; the build always
 /// regenerates the cache, so 10 min was too tight for normal dev workflows.
-pub(super) const Const:Duration = Duration::from_secs(86_400);
+pub(crate) const Const:Duration = Duration::from_secs(86_400);

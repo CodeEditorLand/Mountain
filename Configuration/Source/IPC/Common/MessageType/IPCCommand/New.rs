@@ -9,7 +9,7 @@ impl Struct {
 
 			Command:Command.into(),
 
-			Kind:Enum::Request,
+			Kind:Enum::Enum::Request,
 
 			Params:HashMap::new(),
 

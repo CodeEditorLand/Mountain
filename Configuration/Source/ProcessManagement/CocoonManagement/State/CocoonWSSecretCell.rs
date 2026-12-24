@@ -13,4 +13,4 @@ use std::sync::OnceLock;
 
 /// Per-spawn WebSocket shared-secret cell, filled once by
 /// `InitializeWsConfig`.
-pub(in super::super::super) static Const:OnceLock<String> = OnceLock::new();
+pub(crate) static Const:OnceLock<String> = OnceLock::new();

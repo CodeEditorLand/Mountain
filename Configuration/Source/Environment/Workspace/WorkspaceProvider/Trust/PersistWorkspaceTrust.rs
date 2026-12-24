@@ -40,7 +40,7 @@ use crate::{
 use super::WorkspaceTrustStorageKey::Fn as WorkspaceTrustStorageKey;
 /// Persists an explicit trust decision for the current workspace. Storage
 /// failures are logged and never fail the caller.
-pub(in crate::Environment::Workspace::WorkspaceProvider) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
+pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
 	let Some(Key) = WorkspaceTrustStorageKey(Environment) else {
 		return;
 	};

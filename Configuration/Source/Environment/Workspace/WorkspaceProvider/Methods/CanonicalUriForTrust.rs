@@ -43,7 +43,7 @@ impl MountainEnvironment {
 /// Resolves `URI` through the canonical-URI provider registered for its
 	/// scheme; returns `URI` unchanged when no provider exists or the reverse
 	/// call fails. Plain `file` URIs are never resolved.
-	pub(in crate::Environment::Workspace::WorkspaceProvider) async fn CanonicalUriForTrust(&self, URI:&Url) -> Url {
+	pub(crate) async fn CanonicalUriForTrust(&self, URI:&Url) -> Url {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if URI.scheme() == "file"

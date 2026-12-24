@@ -872,10 +872,10 @@ impl Testing::Trait for MountainEnvironment {
 		&self,
 
 		ControllerID:String,
-	) -> Result<Vec<Testing::DTO::TestItem>, Error_Common::Enum> {
+	) -> Result<Vec<Testing::DTO::Item::TestItem::Struct>, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
-		let mut Items:Vec<Testing::DTO::TestItem> = Vec::new();
+		let mut Items:Vec<Testing::DTO::Item::TestItem::Struct> = Vec::new();
 
 		for Key in State.Items.Keys() {
 			let Some(Stored) = State.Items.Get(&Key) else {
@@ -1085,10 +1085,10 @@ impl Testing::Trait for MountainEnvironment {
 	/// Returns the numeric-handle runs stored in the MainThread testing state.
 	async fn GetTestRuns(
 		&self,
-	) -> Result<Vec<Testing::DTO::TestRun>, Error_Common::Enum> {
+	) -> Result<Vec<Testing::DTO::Run::TestRun::Struct>, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
-		let mut Runs:Vec<Testing::DTO::TestRun> = Vec::new();
+		let mut Runs:Vec<Testing::DTO::Run::TestRun::Struct> = Vec::new();
 
 		for Key in State.Runs.Keys() {
 			let Some(Run) = State.Runs.Get(&Key) else {
@@ -1124,7 +1124,7 @@ impl Testing::Trait for MountainEnvironment {
 					"passed" | "failed" | "skipped" | "errored"
 				);
 
-			Runs.push(Testing::DTO::TestRun {
+			Runs.push(Testing::DTO::Run::TestRun::Struct {
 				Completed,
 				ControllerID,
 				ID:RunID,

@@ -15,4 +15,4 @@ use crate::{
 	dev_log,
 };
 /// Per-forward timeout in milliseconds.
-pub(in crate::Environment::Language::LanguageFeatureProvider::Support::FeatureMethods::Dispatch::InvokeProvider) const Const:u64 = 5000;
+pub(crate) const Const:u64 = 5000;

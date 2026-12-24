@@ -16,5 +16,5 @@ use super::Port;
 /// The Cocoon gRPC port; `NetworkCocoonPort` overrides the 50052 default at
 /// compile time so parallel sessions can pick distinct ports without editing
 /// code.
-pub(in super::super::super) const Const:u16 =
+pub(crate) const Const:u16 =
 	Port::Fn(option_env!("NetworkCocoonPort"), Vine::Policy::Endpoint::CocoonPort::Const);

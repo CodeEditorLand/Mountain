@@ -95,19 +95,25 @@
 //! `TerminalID`, `Params` and `Create` route the payload helpers.
 
 /// Terminal method predicate.
+#[path = "Terminal/Matches.rs"]
 pub mod Matches;
 
 /// Terminal effect constructor.
+#[path = "Terminal/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Terminal provider identity helpers.
+#[path = "Terminal/Provider.rs"]
 pub mod Provider;
 
 /// Terminal id helpers.
+#[path = "Terminal/TerminalID.rs"]
 pub mod TerminalID;
 
 /// Terminal payload readers.
+#[path = "Terminal/Params.rs"]
 pub mod Params;
 
 /// Terminal creation payload helpers.
+#[path = "Terminal/Create.rs"]
 pub mod Create;

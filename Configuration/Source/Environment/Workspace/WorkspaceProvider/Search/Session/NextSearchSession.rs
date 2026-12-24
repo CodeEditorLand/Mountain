@@ -38,4 +38,4 @@ use crate::{
 };
 /// Monotonic session identifier for one reverse-bridged search-provider
 /// invocation.
-pub(in crate::Environment::Workspace::WorkspaceProvider) static Const:AtomicU64 = AtomicU64::new(1);
+pub(crate) static Const:AtomicU64 = AtomicU64::new(1);

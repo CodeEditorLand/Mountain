@@ -5,7 +5,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
-use crate::RunTime::ApplicationRunTime::Struct;
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
 
 use super::PullPromptFileResources::Fn as PullPromptFileResources;
 

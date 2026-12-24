@@ -31,7 +31,7 @@ use crate::dev_log;
 use super::super::Debouncer::CountingWriter::Struct as CountingWriter;
 /// Returns the encoded JSON size of `Value` in bytes, or 0 when it cannot be
 /// serialised.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Value:&Value) -> usize {
+pub(crate) fn Fn(Value:&Value) -> usize {
 	let mut Counter = CountingWriter(0);
 
 	match serde_json::to_writer(&mut Counter, Value) {

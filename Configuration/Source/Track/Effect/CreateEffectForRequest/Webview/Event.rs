@@ -14,4 +14,5 @@
 //! own.
 
 /// Webview Sky event emitter.
+#[path = "Event/EmitWebviewEvent.rs"]
 pub mod EmitWebviewEvent;

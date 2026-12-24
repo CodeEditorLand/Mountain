@@ -13,10 +13,14 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "WorkingCopy/WorkingCopyGetAllDirty.rs"]
 pub mod WorkingCopyGetAllDirty;
 
+#[path = "WorkingCopy/WorkingCopyGetDirtyCount.rs"]
 pub mod WorkingCopyGetDirtyCount;
 
+#[path = "WorkingCopy/WorkingCopyIsDirty.rs"]
 pub mod WorkingCopyIsDirty;
 
+#[path = "WorkingCopy/WorkingCopySetDirty.rs"]
 pub mod WorkingCopySetDirty;

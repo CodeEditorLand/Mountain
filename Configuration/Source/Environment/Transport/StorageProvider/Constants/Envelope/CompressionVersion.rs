@@ -28,4 +28,4 @@ use tokio::fs;
 use crate::Environment::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 /// Current compressed-envelope version.
-pub(in crate::Environment::Transport::StorageProvider) const Const:u64 = 1;
+pub(crate) const Const:u64 = 1;

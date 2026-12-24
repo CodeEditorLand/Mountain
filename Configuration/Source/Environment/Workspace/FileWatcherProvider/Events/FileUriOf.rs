@@ -22,7 +22,7 @@ use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 /// Builds a `file:` URI string for `Path`, falling back to the raw path when
 /// the URL conversion fails (Cocoon then converts it with `pathToFileURL`).
-pub(in crate::Environment::Workspace::FileWatcherProvider) fn Fn(Path:&std::path::Path) -> String {
+pub(crate) fn Fn(Path:&std::path::Path) -> String {
 	match url::Url::from_file_path(Path) {
 		Ok(Url) => Url.to_string(),
 

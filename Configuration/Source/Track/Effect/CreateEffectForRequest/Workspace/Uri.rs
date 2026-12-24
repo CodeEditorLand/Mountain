@@ -10,4 +10,5 @@
 //! - Returns `None` for an unparseable or non-URI value.
 
 /// URI-value parser.
+#[path = "Uri/UrlFromValue.rs"]
 pub mod UrlFromValue;

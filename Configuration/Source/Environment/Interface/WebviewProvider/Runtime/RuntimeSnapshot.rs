@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Serialises one runtime entry for `GetWebviewRuntime`.
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn(Runtime:&WebviewRuntime) -> Value {
+pub(crate) fn Fn(Runtime:&WebviewRuntime) -> Value {
 	json!({
 		"cluster": Runtime.Cluster.clone(),
 		"customProtocols": Runtime.CustomProtocols.clone(),

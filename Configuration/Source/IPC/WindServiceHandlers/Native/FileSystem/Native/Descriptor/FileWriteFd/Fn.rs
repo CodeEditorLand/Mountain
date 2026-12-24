@@ -7,7 +7,7 @@ use tokio::io::{AsyncSeekExt, AsyncWriteExt};
 use super::ExtractBytes::Fn as ExtractBytes;
 use crate::{
 	IPC::WindServiceHandlers::{
-		Native::FileSystem::Native::Descriptor::FileOpenFd::Query::GetFdTable::Fn,
+		Native::FileSystem::Native::Descriptor::FileOpenFd::Query::GetFdTable::Fn as GetFdTable,
 		Shared::Utilities::Wire::JSONValueHelpers::ArgU64::Fn as ArgU64,
 	},
 	dev_log,

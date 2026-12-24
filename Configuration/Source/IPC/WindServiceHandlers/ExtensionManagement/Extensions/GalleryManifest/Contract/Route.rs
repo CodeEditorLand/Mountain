@@ -22,10 +22,10 @@ pub(crate) async fn Fn(
 		"download" => Some(super::super::Query::Download::Fn(Arguments).await),
 
 		"getTargetPlatform" => {
-			Some(Ok(json!(Gallery::Current_TargetPlatform())))
+			Some(Ok(json!(Gallery::Platform::Target::Current_TargetPlatform::Fn())))
 		},
 
-		"getExtensionsControlManifest" => Some(Ok(Gallery::ControlManifest())),
+		"getExtensionsControlManifest" => Some(Ok(Gallery::Api::Manifest::ControlManifest::Fn())),
 
 		"getGalleryManifest" => {
 			Some(super::Product_Gallery::Fn().ok_or_else(|| {

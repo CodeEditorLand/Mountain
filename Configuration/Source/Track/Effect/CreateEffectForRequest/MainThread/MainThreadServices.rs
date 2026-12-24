@@ -279,26 +279,34 @@
 //! own.
 
 /// Service method predicate.
+#[path = "MainThreadServices/Matches.rs"]
 pub mod Matches;
 
 /// Service effect constructor.
+#[path = "MainThreadServices/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Startup hook: begins the OS power monitor before the first extension-host
 /// service call.
+#[path = "MainThreadServices/StartPowerMonitor.rs"]
 pub mod StartPowerMonitor;
 
 /// Sends `ExtHostPower$onWillShutdown()` to the extension host.
+#[path = "MainThreadServices/NotifyWillShutdown.rs"]
 pub mod NotifyWillShutdown;
 
 /// Sends `ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState`.
+#[path = "MainThreadServices/SendInlineCompletionsUnificationState.rs"]
 pub mod SendInlineCompletionsUnificationState;
 
 /// Sends `ExtHostLanguageFeatures$setWordDefinitions`.
+#[path = "MainThreadServices/SendSetWordDefinitions.rs"]
 pub mod SendSetWordDefinitions;
 
 /// Sends `ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind`.
+#[path = "MainThreadServices/SendSupportsAutomaticNewSymbolNamesTriggerKind.rs"]
 pub mod SendSupportsAutomaticNewSymbolNamesTriggerKind;
 
 /// Shared service helpers grouped by concern.
+#[path = "MainThreadServices/Support.rs"]
 pub mod Support;

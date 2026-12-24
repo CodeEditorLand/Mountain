@@ -14,7 +14,7 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 
 /// Reads a plain-string tooltip; markdown tooltips are omitted.
-pub(super) fn Fn(Tooltip:&Option<Value>) -> Option<String> {
+pub(crate) fn Fn(Tooltip:&Option<Value>) -> Option<String> {
 	match Tooltip {
 		Some(Value::String(Text)) => Some(Text.clone()),
 

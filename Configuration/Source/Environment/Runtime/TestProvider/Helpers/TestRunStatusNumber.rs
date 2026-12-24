@@ -16,7 +16,7 @@ use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 
 use crate::Environment::Runtime::TestProvider::TestRunStatus;
 /// Maps a provider run status to the extHost `TestResultState` number.
-pub(in crate::Environment::Runtime::TestProvider) fn Fn(Status:&TestRunStatus::Enum) -> u64 {
+pub(crate) fn Fn(Status:&TestRunStatus::Enum) -> u64 {
 	match Status {
 		TestRunStatus::Enum::Queued => 1,
 

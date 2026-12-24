@@ -343,7 +343,7 @@ pub(crate) async fn Fn(
 
 	match DescriptorType.as_str() {
 		"executable" => {
-			let (Sender, PID) = super::SpawnExecutableAdapter::Fn(
+			let (Sender, PID) = super::super::SpawnExecutableAdapter::Fn(
 				Environment,
 				&Descriptor,
 				&SessionID,
@@ -358,7 +358,7 @@ pub(crate) async fn Fn(
 
 		"server" => {
 			AdapterStdinSender = Some(
-				super::ConnectServerAdapter::Fn(
+				super::super::ConnectServerAdapter::Fn(
 					Environment,
 					&Descriptor,
 					&SessionID,
@@ -372,7 +372,7 @@ pub(crate) async fn Fn(
 
 		"pipeServer" => {
 			AdapterStdinSender = Some(
-				super::ConnectPipeServerAdapter::Fn(
+				super::super::ConnectPipeServerAdapter::Fn(
 					Environment,
 					&Descriptor,
 					&SessionID,

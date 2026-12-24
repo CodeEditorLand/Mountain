@@ -135,13 +135,17 @@ pub(crate) fn Fn(Expression:&WhenExpression, Context:&Value) -> bool {
 }
 
 /// Comparison string coercion helper.
+#[path = "Evaluate/ValueToComparableString.rs"]
 pub mod ValueToComparableString;
 
 /// JavaScript truthiness helper.
+#[path = "Evaluate/IsTruthy.rs"]
 pub mod IsTruthy;
 
 /// Compiled regex cache.
+#[path = "Evaluate/CompiledRegex.rs"]
 pub mod CompiledRegex;
 
 /// Clause evaluation helper.
+#[path = "Evaluate/EvaluateClause.rs"]
 pub mod EvaluateClause;

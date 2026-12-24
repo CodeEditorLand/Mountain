@@ -21,7 +21,7 @@ use crate::{
 	dev_log,
 };
 /// Emits one Sky event, logging (but not propagating) a failure.
-pub(in crate::Environment::Workspace::CustomEditorProvider) fn Fn(
+pub(crate) fn Fn(
 	ApplicationHandle:&tauri::AppHandle<tauri::Wry>,
 
 	Channel:&str,

@@ -21,10 +21,13 @@
 //! own.
 
 /// Ext-host column mapper.
+#[path = "ShowTextDocument/ShowViewColumnFromPosition.rs"]
 pub mod ShowViewColumnFromPosition;
 
 /// View column reader.
+#[path = "ShowTextDocument/ShowViewColumnOf.rs"]
 pub mod ShowViewColumnOf;
 
 /// Show-text-document payload normalizer.
+#[path = "ShowTextDocument/ShowTextDocumentPayload.rs"]
 pub mod ShowTextDocumentPayload;

@@ -22,16 +22,21 @@
 //! own.
 
 /// Canonical JSON serializer.
+#[path = "Registry/CanonicalJSON.rs"]
 pub mod CanonicalJSON;
 
 /// Task DTO signature builder.
+#[path = "Registry/TaskSignature.rs"]
 pub mod TaskSignature;
 
 /// Stored task definition resolver.
+#[path = "Registry/ResolveTaskDTO.rs"]
 pub mod ResolveTaskDTO;
 
 /// Stable task id assigner.
+#[path = "Registry/EnsureTaskID.rs"]
 pub mod EnsureTaskID;
 
 /// Fetched task registrar.
+#[path = "Registry/RegisterFetchedTask.rs"]
 pub mod RegisterFetchedTask;

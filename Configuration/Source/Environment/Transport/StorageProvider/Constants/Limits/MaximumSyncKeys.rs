@@ -28,4 +28,4 @@ use tokio::fs;
 use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 /// Maximum number of keys one extension may register for sync.
-pub(in crate::Environment::Transport::StorageProvider) const Const:usize = 1024;
+pub(crate) const Const:usize = 1024;

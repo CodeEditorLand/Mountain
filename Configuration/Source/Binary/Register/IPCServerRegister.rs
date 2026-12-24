@@ -17,7 +17,10 @@
 
 use tauri::Manager;
 
-use crate::{IPC::TauriIPCServer::TauriIPCServer, dev_log};
+use crate::{
+	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
+	dev_log,
+};
 
 /// Creates and initialises the Tauri IPC server and stores it in Tauri state.
 ///

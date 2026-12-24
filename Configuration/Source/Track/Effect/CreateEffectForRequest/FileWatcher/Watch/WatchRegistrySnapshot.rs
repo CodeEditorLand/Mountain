@@ -1,6 +1,6 @@
 //! # CreateEffectForRequest::FileWatcher::Watch::WatchRegistrySnapshot: watcher registry snapshot reader
 
-use crate::Environment::FileWatcherProvider::WatcherState;
+use crate::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherState::Struct as WatcherState;
 
 /// Reads the live watcher registry into primary and alias handle lists.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(

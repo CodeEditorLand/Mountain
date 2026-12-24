@@ -2,6 +2,8 @@
 
 use serde_json::Value;
 
+use super::{URIPathToNative, URIToPath};
+
 /// Extract a `base` directory from a `RelativePattern`-shaped value.
 /// VS Code's `RelativePattern` carries `{ base, pattern }` or
 /// `{ baseUri, pattern }`. When present, the file walk is restricted to

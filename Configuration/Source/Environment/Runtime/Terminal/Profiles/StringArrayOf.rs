@@ -5,7 +5,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Manager};
 use crate::dev_log;
 /// Reads a JSON string array (for example a profile's `args`).
-pub(in crate::Environment::Runtime::Terminal) fn Fn(Value:Option<&Value>) -> Vec<String> {
+pub(crate) fn Fn(Value:Option<&Value>) -> Vec<String> {
 	Value
 		.and_then(Value::as_array)
 		.map(|Items| {

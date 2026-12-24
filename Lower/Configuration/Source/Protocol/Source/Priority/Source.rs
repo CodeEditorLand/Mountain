@@ -2,4 +2,4 @@
 
 /// The table, relative to Mountain's root.
 pub const Const:&str =
-	"Configuration/Source/RPC/EchoAction/ResolveMethodPriority.rs";
+	"Configuration/Source/RPC/Service/EchoAction/ResolveMethodPriority.rs";

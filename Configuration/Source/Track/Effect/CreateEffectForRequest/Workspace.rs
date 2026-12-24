@@ -95,13 +95,17 @@
 //! own.
 
 /// Workspace method predicate.
+#[path = "Workspace/Matches.rs"]
 pub mod Matches;
 
 /// Workspace effect constructors.
+#[path = "Workspace/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Workspace folder-location notifications.
+#[path = "Workspace/FolderLocations.rs"]
 pub mod FolderLocations;
 
 /// Workspace URI helpers.
+#[path = "Workspace/Uri.rs"]
 pub mod Uri;

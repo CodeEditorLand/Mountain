@@ -22,7 +22,7 @@ use crate::{
 };
 /// Sends one `ExtHostCustomEditors$<method_suffix>` request to `Sidecar` and
 /// returns the reply, mirroring `ProxyCocoon`'s method/error handling.
-pub(in crate::Environment::Workspace::CustomEditorProvider) async fn Fn(
+pub(crate) async fn Fn(
 	run_time:&Arc<ApplicationRunTime>,
 
 	Sidecar:&str,

@@ -9,7 +9,7 @@
 //!   readiness-gated deep-link delivery, userdata directories, memento hydration,
 //!   environment/runtime creation, status reporter, advanced features, Wind sync
 //!   and async post-setup services.
-//! - MUST seed Common::Profile::Layout::TrustSettingKey (alse).
+//! - MUST seed Common::Profile::Layout::TrustSettingKey (false).
 //! - MUST propagate window-build failure: WindowBuild errors return Err.
 //!
 //! ## Limits

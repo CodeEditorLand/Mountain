@@ -322,7 +322,7 @@ impl Comments::Trait for MountainEnvironment {
 		};
 
 		let Parsed =
-			serde_json::from_value::<Comments::DTO::CommentThreadUpdate>(
+			serde_json::from_value::<Comments::DTO::Thread::CommentThreadUpdate::Struct>(
 				Update,
 			)
 			.map_err(|Error| {
@@ -494,7 +494,7 @@ impl Comments::Trait for MountainEnvironment {
 		&self,
 
 		ControllerHandle:u32,
-	) -> Result<Vec<Comments::DTO::CommentThread>, Error_Common::Enum> {
+	) -> Result<Vec<Comments::DTO::Thread::CommentThread::Struct>, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let ControllerText = ControllerHandle.to_string();
@@ -531,7 +531,7 @@ impl Comments::Trait for MountainEnvironment {
 
 		ThreadHandle:u32,
 
-		State_:Comments::DTO::CommentThreadCollapsibleState,
+		State_:Comments::DTO::Thread::CommentThreadCollapsibleState::Enum,
 	) -> Result<(), Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 

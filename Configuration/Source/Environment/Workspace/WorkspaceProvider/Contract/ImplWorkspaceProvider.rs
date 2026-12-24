@@ -27,6 +27,7 @@ use ignore::WalkBuilder;
 use serde_json::{Value, json};
 use tokio::sync::Notify;
 use url::Url;
+use tauri::Emitter;
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
 	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,

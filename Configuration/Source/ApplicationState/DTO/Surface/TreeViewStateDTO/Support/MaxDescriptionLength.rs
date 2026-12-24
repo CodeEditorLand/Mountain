@@ -6,4 +6,4 @@ use Common::TreeView;
 use Common::TreeView::Provider::Trait as _;
 
 /// Maximum description length
-pub(in super::super) const Const:usize = 512;
+pub(crate) const Const:usize = 512;

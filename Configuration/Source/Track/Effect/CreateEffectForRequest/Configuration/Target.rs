@@ -20,10 +20,13 @@
 //! own.
 
 /// ExtHost internal target number mapping.
+#[path = "Target/TargetFromInternal.rs"]
 pub mod TargetFromInternal;
 
 /// Legacy Sky/Wind target number mapping.
+#[path = "Target/TargetFromLegacy.rs"]
 pub mod TargetFromLegacy;
 
 /// Legacy target value mapping.
+#[path = "Target/LegacyTargetOf.rs"]
 pub mod LegacyTargetOf;

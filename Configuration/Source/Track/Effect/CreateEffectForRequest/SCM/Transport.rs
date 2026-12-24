@@ -14,7 +14,9 @@
 //! - Both helpers swallow transport errors and return `null`.
 
 /// Sky UI request helper.
+#[path = "Transport/SkyRequest.rs"]
 pub mod SkyRequest;
 
 /// Sky SCM command helper.
+#[path = "Transport/Command.rs"]
 pub mod Command;

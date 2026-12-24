@@ -30,7 +30,7 @@ impl MountainEnvironment {
 	/// Known language ids are encoded as their 1-based index in the sorted
 	/// `GetLanguages` list; an unknown id gets a stable non-zero hash so the
 	/// encoding stays deterministic for the process lifetime.
-	pub(in crate::Environment::Language::LanguageFeatureProvider) async fn GetEncodedLanguageIDImpl(
+	pub(crate) async fn GetEncodedLanguageIDImpl(
 		&self,
 
 		LanguageID:String,

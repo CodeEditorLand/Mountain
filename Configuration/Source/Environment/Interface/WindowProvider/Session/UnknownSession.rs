@@ -14,7 +14,7 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 /// Builds the `InvalidArgument` error for an unknown session handle.
-pub(super) fn Fn(Kind:&str, SessionID:u32) -> Error_Common::Enum {
+pub(crate) fn Fn(Kind:&str, SessionID:u32) -> Error_Common::Enum {
 	Error_Common::Enum::InvalidArgument {
 		ArgumentName:"SessionID".to_string(),
 

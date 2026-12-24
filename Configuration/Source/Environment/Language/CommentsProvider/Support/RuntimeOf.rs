@@ -12,7 +12,7 @@ use crate::{
 };
 
 /// Returns the managed `ApplicationRunTime`, or `None` when it is absent.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 ) -> Option<Arc<ApplicationRunTime>> {
 	Environment

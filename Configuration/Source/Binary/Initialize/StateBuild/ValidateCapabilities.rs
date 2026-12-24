@@ -12,6 +12,7 @@
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
+use tauri::Manager;
 
 /// Validate required capabilities are available.
 ///

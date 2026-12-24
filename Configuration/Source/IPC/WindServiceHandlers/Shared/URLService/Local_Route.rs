@@ -41,3 +41,4 @@ pub(crate) fn Fn(
 
 		_ => None,
 	}
+}

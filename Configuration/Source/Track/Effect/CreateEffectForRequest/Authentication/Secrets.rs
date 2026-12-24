@@ -22,16 +22,21 @@
 //! own.
 
 /// App-level keyring namespace.
+#[path = "Secrets/AuthSecretNamespace.rs"]
 pub mod AuthSecretNamespace;
 
 /// Dynamic-provider client registration key.
+#[path = "Secrets/ClientRegistrationKey.rs"]
 pub mod ClientRegistrationKey;
 
 /// Dynamic-provider token array key.
+#[path = "Secrets/DynamicSessionsKey.rs"]
 pub mod DynamicSessionsKey;
 
 /// Keyring secret reader.
+#[path = "Secrets/ReadSecret.rs"]
 pub mod ReadSecret;
 
 /// Keyring secret writer.
+#[path = "Secrets/WriteSecret.rs"]
 pub mod WriteSecret;

@@ -20,7 +20,7 @@ use crate::dev_log;
 ///
 /// Returns `Err` when a directory or file operation fails or a file target
 /// exists without `overwrite`.
-pub(super) async fn Fn(
+pub(crate) async fn Fn(
 	source:&PathBuf,
 
 	Target:&PathBuf,

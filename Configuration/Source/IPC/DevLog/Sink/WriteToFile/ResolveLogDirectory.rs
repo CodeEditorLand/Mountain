@@ -16,7 +16,7 @@ use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimesta
 
 /// Log directory under the app-data prefix (or temp fallback) and the session
 /// stamp.
-pub(in crate::IPC::DevLog::Sink::WriteToFile) fn Fn() -> PathBuf {
+pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> PathBuf {
 	let Stamp = SessionTimestamp::Fn();
 
 	(match AppDataPrefix::Fn() {

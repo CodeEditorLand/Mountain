@@ -9,7 +9,7 @@ use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::F
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
 
 /// Builds an `InvalidArgument` error.
-pub(super) fn Fn(ArgumentName:&str, Reason:String) -> Error_Common::Enum {
+pub(crate) fn Fn(ArgumentName:&str, Reason:String) -> Error_Common::Enum {
 	Error_Common::Enum::InvalidArgument {
 		ArgumentName:ArgumentName.to_string(),
 

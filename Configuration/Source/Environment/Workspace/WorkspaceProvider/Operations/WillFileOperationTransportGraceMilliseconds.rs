@@ -38,4 +38,4 @@ use crate::{
 };
 /// Extra transport budget on top of the participant timeout for the
 /// `$onWillRunFileOperation` round trip.
-pub(in crate::Environment::Workspace::WorkspaceProvider) const Const:u64 = 5_000;
+pub(crate) const Const:u64 = 5_000;

@@ -15,6 +15,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "StarterCreate/NextHostID.rs"]
 pub mod NextHostID;
 
+#[path = "StarterCreate/Fn.rs"]
 pub mod Fn;

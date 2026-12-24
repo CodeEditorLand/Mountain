@@ -22,4 +22,4 @@ use crate::{
 };
 /// File holding user-level dynamic keybindings (`keybinding:add`) across
 /// restarts, beside the user `keybindings.json` in the app config dir.
-pub(in crate::Environment::Language::KeybindingProvider) const Const:&str = "dynamic-keybindings.json";
+pub(crate) const Const:&str = "dynamic-keybindings.json";

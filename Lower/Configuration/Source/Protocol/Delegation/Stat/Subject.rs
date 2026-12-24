@@ -5,5 +5,5 @@ pub const Const:&[(&str, &str)] = &[
 	("NativeIPC", "Fn"),
 	("ManagedIPC", "Fn"),
 	("CocoonRPC", "Fn"),
-	("CommonReader", "StatFileImpl"),
+	("CommonReader", "Fn"),
 ];

@@ -37,5 +37,5 @@ pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
 			|> Texted
 			|> Map(str::to_string))))?;
 
-	Some(crate::VSCode::base::common::uri::URI::file::ToPath(&RawString))
+	Some(crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&RawString))
 }

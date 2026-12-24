@@ -18,10 +18,13 @@
 //! own.
 
 /// Ext-host tool DTO builder.
+#[path = "Tools/ToolDtoOf.rs"]
 pub mod ToolDtoOf;
 
 /// Sorted tool DTO list.
+#[path = "Tools/ToolDtos.rs"]
 pub mod ToolDtos;
 
 /// Tool DTO change notification.
+#[path = "Tools/NotifyToolsChanged.rs"]
 pub mod NotifyToolsChanged;

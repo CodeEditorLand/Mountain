@@ -70,19 +70,25 @@
 //! own.
 
 /// Configuration method predicate.
+#[path = "Configuration/Matches.rs"]
 pub mod Matches;
 
 /// Configuration effect constructor.
+#[path = "Configuration/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Configuration target mapping helpers.
+#[path = "Configuration/Target.rs"]
 pub mod Target;
 
 /// Configuration overrides parsing helpers.
+#[path = "Configuration/Overrides.rs"]
 pub mod Overrides;
 
 /// Configuration request parsing helpers.
+#[path = "Configuration/Request.rs"]
 pub mod Request;
 
 /// Configuration inspection and update operations.
+#[path = "Configuration/Operation.rs"]
 pub mod Operation;

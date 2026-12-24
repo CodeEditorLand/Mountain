@@ -14,7 +14,7 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 /// Evaluates a session validation rule against `Input`.
-pub(super) fn Fn(Validator:&Value, Input:&str) -> Option<(String, u8)> {
+pub(crate) fn Fn(Validator:&Value, Input:&str) -> Option<(String, u8)> {
 	let Object = Validator.as_object()?;
 
 	let Message = Object

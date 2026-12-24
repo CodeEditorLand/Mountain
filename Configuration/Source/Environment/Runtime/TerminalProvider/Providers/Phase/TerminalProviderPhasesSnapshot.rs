@@ -34,7 +34,6 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::TerminalProviderPhaseMap::Fn as TerminalProviderPhaseMap;
 /// Returns every tracked provider phase as `[{ key, phase }]` in key order.
 pub(crate) fn Fn() -> Vec<Value> {

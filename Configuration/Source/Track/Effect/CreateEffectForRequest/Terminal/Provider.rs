@@ -14,10 +14,13 @@
 //! own.
 
 /// Stable provider handle.
+#[path = "Provider/ProviderHandleOf.rs"]
 pub mod ProviderHandleOf;
 
 /// Provider id reader.
+#[path = "Provider/ProviderIDOf.rs"]
 pub mod ProviderIDOf;
 
 /// Contributing extension id reader.
+#[path = "Provider/ExtensionIDOf.rs"]
 pub mod ExtensionIDOf;

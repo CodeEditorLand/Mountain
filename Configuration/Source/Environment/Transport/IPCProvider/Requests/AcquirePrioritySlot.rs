@@ -25,7 +25,7 @@ use super::super::super::State::PriorityTable::Fn as PriorityTable;
 use super::RunPriorityDispatcher::Fn as RunPriorityDispatcher;
 use super::super::super::Queue;
 /// Enqueues one waiter and awaits its granted permit.
-pub(in crate::Environment::Transport::IPCProvider) async fn Fn(
+pub(crate) async fn Fn(
 	SideCarIdentifier:&str,
 
 	Priority:u8,

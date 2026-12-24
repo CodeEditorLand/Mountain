@@ -12,7 +12,7 @@ use super::super::State::Entry::Struct as Entry;
 use super::super::State::State::Fn as State;
 /// Pops the next queued notification; clears the flusher flag when the queue
 /// runs empty (same lock, so a concurrent `Enqueue` cannot be lost).
-pub(in crate::Environment::Transport::IPCProvider::Queue) fn Fn(SideCarIdentifier:&str) -> Option<(String, Value)> {
+pub(crate) fn Fn(SideCarIdentifier:&str) -> Option<(String, Value)> {
 	let mut Guard = match State().lock() {
 		Ok(Guard) => Guard,
 

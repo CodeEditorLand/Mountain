@@ -15,18 +15,26 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Output/OutputAppend.rs"]
 pub mod OutputAppend;
 
+#[path = "Output/OutputAppendLine.rs"]
 pub mod OutputAppendLine;
 
+#[path = "Output/OutputClear.rs"]
 pub mod OutputClear;
 
+#[path = "Output/OutputCreate.rs"]
 pub mod OutputCreate;
 
+#[path = "Output/OutputDispose.rs"]
 pub mod OutputDispose;
 
+#[path = "Output/OutputReplace.rs"]
 pub mod OutputReplace;
 
+#[path = "Output/OutputShow.rs"]
 pub mod OutputShow;
 
+#[path = "Output/OutputRouter.rs"]
 pub mod OutputRouter;

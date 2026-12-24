@@ -12,8 +12,11 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Themes/ThemesGetActive.rs"]
 pub mod ThemesGetActive;
 
+#[path = "Themes/ThemesList.rs"]
 pub mod ThemesList;
 
+#[path = "Themes/ThemesSet.rs"]
 pub mod ThemesSet;

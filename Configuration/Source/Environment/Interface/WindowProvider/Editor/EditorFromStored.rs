@@ -13,10 +13,11 @@ use tauri::Emitter;
 use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 use super::super::ParseURI;
+use super::super::Session::URIText::Fn as URIText;
 
 /// Builds a `TextEditor` DTO from a stored editor record, or `None` when the
 /// record carries no usable URI.
-pub(super) fn Fn(Stored:&Value) -> Option<Window::DTO::TextEditor> {
+pub(crate) fn Fn(Stored:&Value) -> Option<Window::DTO::Editor::TextEditor::Struct> {
 	let Text = Stored
 		.get("uri")
 		.or_else(|| Stored.get("documentURI"))
@@ -47,7 +48,7 @@ pub(super) fn Fn(Stored:&Value) -> Option<Window::DTO::TextEditor> {
 		.cloned()
 		.unwrap_or_default();
 
-	Some(Window::DTO::TextEditor {
+	Some(Window::DTO::Editor::TextEditor::Struct {
 		DocumentURI,
 		ViewColumn,
 		IsActive,

@@ -73,16 +73,21 @@
 //! own.
 
 /// SCM method predicate.
+#[path = "SCM/Matches.rs"]
 pub mod Matches;
 
 /// SCM effect constructors.
+#[path = "SCM/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// SCM parameter readers.
+#[path = "SCM/Params.rs"]
 pub mod Params;
 
 /// SCM Sky transport helpers.
+#[path = "SCM/Transport.rs"]
 pub mod Transport;
 
 /// SCM URI helpers.
+#[path = "SCM/Uri.rs"]
 pub mod Uri;

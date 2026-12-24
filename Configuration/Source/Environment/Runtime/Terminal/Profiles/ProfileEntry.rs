@@ -8,7 +8,7 @@ use crate::dev_log;
 use super::super::Types::ResolvedProfile::Struct as ResolvedProfile;
 use super::StringArrayOf::Fn as StringArrayOf;
 /// Reads one named entry from `terminal.integrated.profiles.<platform>`.
-pub(in crate::Environment::Runtime::Terminal) fn Fn(Profiles:Option<&Value>, Name:&str) -> Option<ResolvedProfile> {
+pub(crate) fn Fn(Profiles:Option<&Value>, Name:&str) -> Option<ResolvedProfile> {
 	let Entry = Profiles?.as_object()?.get(Name)?;
 
 	if Entry.is_null() {

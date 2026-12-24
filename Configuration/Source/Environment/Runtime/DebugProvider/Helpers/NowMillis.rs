@@ -22,7 +22,7 @@ use crate::{
 	dev_log,
 };
 /// Current wall-clock time in milliseconds since the Unix epoch.
-pub(in crate::Environment::Runtime::DebugProvider) fn Fn() -> u64 {
+pub(crate) fn Fn() -> u64 {
 	std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|Duration| Duration.as_millis() as u64)

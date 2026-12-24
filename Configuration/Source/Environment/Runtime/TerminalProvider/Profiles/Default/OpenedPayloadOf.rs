@@ -34,9 +34,8 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 /// Builds the `$acceptTerminalOpened` payload from creation options.
-pub(in crate::Environment::Runtime::TerminalProvider) fn Fn(
+pub(crate) fn Fn(
 	TerminalID:u64,
 
 	Name:&str,

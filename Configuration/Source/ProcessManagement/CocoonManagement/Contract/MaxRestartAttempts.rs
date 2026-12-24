@@ -11,4 +11,4 @@
 //!   budget once.
 
 /// Restart-attempt ceiling for the health monitor's crash-loop budget.
-pub(in super::super::super) const Const:u32 = 5;
+pub(crate) const Const:u32 = 5;

@@ -23,6 +23,6 @@ use crate::{
 
 use super::super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
 /// Process-global custom-editor document state keyed by `<viewType>|<uri>`.
-pub(in crate::Environment::Workspace::CustomEditorProvider) static Const:OnceLock<
+pub(crate) static Const:OnceLock<
 	Mutex<BBTreeMap<String, CustomEditorDocumentState>>,
 > = OnceLock::new();

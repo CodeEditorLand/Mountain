@@ -23,6 +23,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "OpenAuxiliaryWindow/NextAux.rs"]
 pub mod NextAux;
 
+#[path = "OpenAuxiliaryWindow/Fn.rs"]
 pub mod Fn;

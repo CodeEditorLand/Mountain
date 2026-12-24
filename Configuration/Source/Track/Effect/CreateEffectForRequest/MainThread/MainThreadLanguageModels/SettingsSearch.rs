@@ -20,10 +20,13 @@
 //! own.
 
 /// AI settings-search fan-out.
+#[path = "SettingsSearch/StartAiSettingsSearch.rs"]
 pub mod StartAiSettingsSearch;
 
 /// Cancellable reverse request.
+#[path = "SettingsSearch/ReverseRequestCancellable.rs"]
 pub mod ReverseRequestCancellable;
 
 /// Process-wide cancellation state.
+#[path = "SettingsSearch/Cancellation.rs"]
 pub mod Cancellation;

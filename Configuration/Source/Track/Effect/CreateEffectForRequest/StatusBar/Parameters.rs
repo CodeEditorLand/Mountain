@@ -18,7 +18,9 @@
 //! own.
 
 /// Status-bar entry builder.
+#[path = "Parameters/EntryFromParameters.rs"]
 pub mod EntryFromParameters;
 
 /// Status-bar identifier reader.
+#[path = "Parameters/IDOf.rs"]
 pub mod IDOf;

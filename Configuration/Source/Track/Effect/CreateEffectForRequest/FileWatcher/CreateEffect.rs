@@ -235,12 +235,12 @@ pub fn Fn<R:Runtime>(
 
 				let URI = WatchResourceURI(&Resource);
 
-				if let Some(Scheme) = Registry::SchemeOf(&URI) {
+				if let Some(Scheme) = Registry::Lookup::SchemeOf::Fn(&URI) {
 					let Registration =
-						Registry::Lookup(&Scheme).ok_or_else(|| {
+						Registry::Lookup::Lookup::Fn(&Scheme).ok_or_else(|| {
 							format!(
 								"watch: {}",
-								Registry::UnsupportedSchemeMessage(&Scheme)
+								Registry::Lookup::UnsupportedSchemeMessage::Fn(&Scheme)
 							)
 						})?;
 
@@ -265,7 +265,7 @@ pub fn Fn<R:Runtime>(
 
 					if let Some(Previous) = Previous {
 						if let Some(OldRegistration) =
-							Registry::Lookup(&Previous.Scheme)
+							Registry::Lookup::Lookup::Fn(&Previous.Scheme)
 						{
 							let _ = Bridge::Watch::Unwatch::Fn(
 								&OldRegistration,
@@ -280,7 +280,7 @@ pub fn Fn<R:Runtime>(
 
 					Bridge::Watch::Watch::Fn(
 						&Registration,
-						Registry::Components(&URI),
+						Registry::Components::Components::Fn(&URI),
 						NumericSession,
 						Options,
 					)
@@ -370,7 +370,7 @@ pub fn Fn<R:Runtime>(
 
 					if let Some(Watch) = Watch {
 						if let Some(Registration) =
-							Registry::Lookup(&Watch.Scheme)
+							Registry::Lookup::Lookup::Fn(&Watch.Scheme)
 						{
 							Bridge::Watch::Unwatch::Fn(
 								&Registration,

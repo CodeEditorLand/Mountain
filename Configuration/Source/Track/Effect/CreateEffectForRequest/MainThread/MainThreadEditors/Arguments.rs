@@ -25,16 +25,21 @@
 //! own.
 
 /// Handle-ish value reader.
+#[path = "Arguments/KeyText.rs"]
 pub mod KeyText;
 
 /// Positional text reader.
+#[path = "Arguments/KeyAt.rs"]
 pub mod KeyAt;
 
 /// Positional value reader.
+#[path = "Arguments/ValueAt.rs"]
 pub mod ValueAt;
 
 /// Positional or named argument reader.
+#[path = "Arguments/ArgAt.rs"]
 pub mod ArgAt;
 
 /// Editor id to URI resolver.
+#[path = "Arguments/ResolveEditorURI.rs"]
 pub mod ResolveEditorURI;

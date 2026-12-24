@@ -69,7 +69,7 @@ pub(crate) async fn Fn(
 
 				if ExtensionID.is_empty() {
 					Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter")))
-				} else if crate::ExtensionManagement::Enablement::IsDisabled(
+				} else if crate::ExtensionManagement::Enablement::Query::IsDisabled::Fn(
 					&RunTime.Environment,
 					&ExtensionID,
 				) {
@@ -364,7 +364,7 @@ pub(crate) async fn Fn(
 					.to_string();
 
 				let Options =
-					crate::ExtensionManagement::Gallery::Query_Options::From_Args(
+					crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::From_Args(
 						&Arguments,
 					);
 
@@ -394,7 +394,7 @@ pub(crate) async fn Fn(
 
 				let Outcome = match IDs.len() > 1 {
 					true => {
-						crate::ExtensionManagement::Gallery::Query_Latest_Options(
+						crate::ExtensionManagement::Gallery::Api::Query::Query_Latest_Options::Fn(
 							&IDs,
 
 							&TargetPlatform,
@@ -405,7 +405,7 @@ pub(crate) async fn Fn(
 					},
 
 					false => {
-						crate::ExtensionManagement::Gallery::Query_With_Options(
+						crate::ExtensionManagement::Gallery::Api::Query::Query_With_Options::Fn(
 							&IDs,
 
 							&RequestedVersion,
@@ -460,7 +460,7 @@ pub(crate) async fn Fn(
 				) = super::super::Query::Search_Arguments::Fn(&Arguments);
 
 				let Options =
-					crate::ExtensionManagement::Gallery::Query_Options::From_Args(
+					crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::From_Args(
 						&Arguments,
 					);
 
@@ -486,7 +486,7 @@ pub(crate) async fn Fn(
 					TargetPlatform
 				);
 
-				match crate::ExtensionManagement::Gallery::Search_With_Options(
+				match crate::ExtensionManagement::Gallery::Api::Search::Search_With_Options::Fn(
 					&Query,
 
 					Offset,
@@ -529,7 +529,7 @@ pub(crate) async fn Fn(
 			// disabled-extension list here so Mountain can keep the extension
 			// host in step with the UI.
 			Store::Foundation::Vocabulary::IPC::Extensions_Set_Disabled => {
-				let IDs = crate::ExtensionManagement::Enablement::Parse(
+				let IDs = crate::ExtensionManagement::Enablement::Query::Parse::Fn(
 					Arguments.first().unwrap_or(&Value::Null),
 				);
 
@@ -549,7 +549,7 @@ pub(crate) async fn Fn(
 					Workspace
 				);
 
-				crate::ExtensionManagement::Enablement::SetDisabledScoped(
+				crate::ExtensionManagement::Enablement::Persist::SetDisabledScoped::Fn(
 					&RunTime.Environment,
 
 					&IDs,
@@ -558,7 +558,7 @@ pub(crate) async fn Fn(
 				)
 				.await;
 
-				crate::ExtensionManagement::Enablement::Sync(&RunTime.Environment);
+				crate::ExtensionManagement::Enablement::Delta::Sync::Fn(&RunTime.Environment);
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter")))
 			},
@@ -568,7 +568,7 @@ pub(crate) async fn Fn(
 			// Mountain subtracts the stored ids from the effective disabled set
 			// and pushes the delta to Cocoon.
 			"extensions:setEnabled" | "extensions:updateEnabled" => {
-				let IDs = crate::ExtensionManagement::Enablement::Parse(
+				let IDs = crate::ExtensionManagement::Enablement::Query::Parse::Fn(
 					Arguments.first().unwrap_or(&Value::Null),
 				);
 
@@ -584,7 +584,7 @@ pub(crate) async fn Fn(
 					Workspace
 				);
 
-				crate::ExtensionManagement::Enablement::SetEnabledScoped(
+				crate::ExtensionManagement::Enablement::Persist::SetEnabledScoped::Fn(
 					&RunTime.Environment,
 
 					&IDs,
@@ -593,7 +593,7 @@ pub(crate) async fn Fn(
 				)
 				.await;
 
-				crate::ExtensionManagement::Enablement::Sync(&RunTime.Environment);
+				crate::ExtensionManagement::Enablement::Delta::Sync::Fn(&RunTime.Environment);
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Extensions:ExtensionsRouter")))
 			},
@@ -629,7 +629,7 @@ pub(crate) async fn Fn(
 					.to_string();
 
 				let Options =
-					crate::ExtensionManagement::Gallery::Query_Options::From_Args(
+					crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::From_Args(
 						&Arguments,
 					);
 
@@ -653,7 +653,7 @@ pub(crate) async fn Fn(
 					},
 				);
 
-				match crate::ExtensionManagement::Gallery::Download_With_Options(
+				match crate::ExtensionManagement::Gallery::Api::Download::Download_With_Options::Fn(
 					&Identifier,
 
 					&Version,
@@ -674,7 +674,7 @@ pub(crate) async fn Fn(
 				dev_log!("extensions", "{} (control manifest)", command);
 
 				Some(Ok(
-					crate::ExtensionManagement::Gallery::ControlManifest(),
+					crate::ExtensionManagement::Gallery::Api::Manifest::ControlManifest::Fn(),
 				))
 			},
 
@@ -709,9 +709,9 @@ pub(crate) async fn Fn(
 						.map(str::to_string)
 						.unwrap_or(Key);
 
-					let _ = ExtensionMetadata::Merge(&ID.to_lowercase(), &Fields);
+					let _ = ExtensionMetadata::Merge::Fn(&ID.to_lowercase(), &Fields);
 
-					let _ = crate::ExtensionManagement::Enablement::Metadata::Merge(
+					let _ = crate::ExtensionManagement::Enablement::Metadata::Record::Merge::Fn(
 						&ID.to_lowercase(),
 
 						&Fields,
@@ -786,7 +786,7 @@ pub(crate) async fn Fn(
 					ExtID
 				);
 
-				match crate::ExtensionManagement::Gallery::Download(&ExtID, "").await {
+				match crate::ExtensionManagement::Gallery::Api::Download::Download::Fn(&ExtID, "").await {
 					Ok(URI) => {
 						Some(
 							ExtensionInstall::Fn::Fn(
@@ -878,7 +878,7 @@ pub(crate) async fn Fn(
 					}
 				}
 
-				let Merged = ExtensionMetadata::Merge(
+				let Merged = ExtensionMetadata::Merge::Fn(
 					&LocalID.to_lowercase(),
 
 					&Metadata,
@@ -899,7 +899,7 @@ pub(crate) async fn Fn(
 						Other => Other.to_string(),
 					});
 
-				let _ = crate::ExtensionManagement::Enablement::Metadata::Merge_Profile(
+				let _ = crate::ExtensionManagement::Enablement::Metadata::Record::Merge_Profile::Fn(
 					&LocalID.to_lowercase(),
 
 					&Metadata,
@@ -1103,13 +1103,13 @@ pub(crate) async fn Fn(
 								Value::Bool(Toggled),
 							);
 
-							let _ = ExtensionMetadata::Merge(
+							let _ = ExtensionMetadata::Merge::Fn(
 								&ID.to_lowercase(),
 
 								&Metadata,
 							);
 
-							let _ = crate::ExtensionManagement::Enablement::Metadata::Merge(
+							let _ = crate::ExtensionManagement::Enablement::Metadata::Record::Merge::Fn(
 								&ID.to_lowercase(),
 
 								&Metadata,

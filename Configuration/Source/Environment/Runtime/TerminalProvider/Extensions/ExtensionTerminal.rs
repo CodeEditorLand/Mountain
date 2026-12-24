@@ -35,7 +35,7 @@ use crate::{
 };
 /// One extension-owned pseudoterminal (no native PTY is spawned).
 #[derive(Clone)]
-pub(in crate::Environment::Runtime::TerminalProvider) struct Struct {
+pub(crate) struct Struct {
 	/// The extension host's UUID terminal id, when supplied.
-	pub(in crate::Environment::Runtime::TerminalProvider) ExtHostTerminalId:Option<String>,
+	pub(crate) ExtHostTerminalId:Option<String>,
 }

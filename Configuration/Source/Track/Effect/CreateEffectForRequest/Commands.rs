@@ -30,16 +30,21 @@
 //! own.
 
 /// Command method predicate.
+#[path = "Commands/Matches.rs"]
 pub mod Matches;
 
 /// Command effect constructors.
+#[path = "Commands/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Parsed command invocation record.
+#[path = "Commands/CommandInvocation.rs"]
 pub mod CommandInvocation;
 
 /// Command invocation parsing and execution helpers.
+#[path = "Commands/Invocation.rs"]
 pub mod Invocation;
 
 /// Command registration helpers.
+#[path = "Commands/Registration.rs"]
 pub mod Registration;

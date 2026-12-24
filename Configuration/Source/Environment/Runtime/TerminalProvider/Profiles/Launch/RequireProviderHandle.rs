@@ -34,9 +34,8 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 /// Refuses a zero provider handle for a terminal provider registration.
-pub(in crate::Environment::Runtime::TerminalProvider) fn Fn(ProviderHandle:u32) -> Result<(), Error_Common::Enum> {
+pub(crate) fn Fn(ProviderHandle:u32) -> Result<(), Error_Common::Enum> {
 	if ProviderHandle == 0 {
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"ProviderHandle".into(),

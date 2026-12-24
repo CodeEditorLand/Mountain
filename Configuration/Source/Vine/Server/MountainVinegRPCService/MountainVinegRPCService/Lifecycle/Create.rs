@@ -20,6 +20,7 @@ use Vine::Generated::{
 	GenericRequest,
 	GenericResponse,
 	RpcError as RPCError,
+	mountain_service_server::MountainService as _,
 };
 
 use super::super::Struct;

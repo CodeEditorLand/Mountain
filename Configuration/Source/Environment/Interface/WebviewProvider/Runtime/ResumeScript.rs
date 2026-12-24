@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Content-script event evaluated when a panel becomes visible again.
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn() -> &'static str {
+pub(crate) fn Fn() -> &'static str {
 	"window.__LAND_WEBVIEW_PAUSED__ = false; window.dispatchEvent(new \
 	 CustomEvent('land:webview-resume')); true"
 }

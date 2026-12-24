@@ -26,16 +26,21 @@
 //! - Returns `None` for plain glob strings from `ExtractRelativeBase`.
 
 /// Glob-string extraction.
+#[path = "to/ExtractGlobPattern.rs"]
 pub mod ExtractGlobPattern;
 
 /// Relative-base extraction.
+#[path = "to/ExtractRelativeBase.rs"]
 pub mod ExtractRelativeBase;
 
 /// Surface id constant.
+#[path = "to/Surface.rs"]
 pub mod Surface;
 
 /// `baseUri.path` conversion.
+#[path = "to/URIPathToNative.rs"]
 pub mod URIPathToNative;
 
 /// `file://` URI conversion.
+#[path = "to/URIToPath.rs"]
 pub mod URIToPath;

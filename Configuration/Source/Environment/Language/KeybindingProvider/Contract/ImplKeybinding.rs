@@ -54,7 +54,7 @@ impl Keybinding::Trait for MountainEnvironment {
 					),
 				}
 			})?
-			.join(Common::Profile::Layout::KeybindingsFile);
+			.join(Common::Profile::Layout::File::KeybindingsFile::Const);
 
 		let DynamicKeybindingsPath = self
 			.ApplicationHandle

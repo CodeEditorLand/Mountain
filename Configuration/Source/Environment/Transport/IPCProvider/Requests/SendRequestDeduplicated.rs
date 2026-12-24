@@ -21,7 +21,7 @@ use super::SendRequestRaw::Fn as SendRequestRaw;
 use super::super::super::Types::DedupEntry::Struct as DedupEntry;
 use super::super::super::State::DedupTable::Fn as DedupTable;
 /// Runs one deduplicated request and fans its result out to every waiter.
-pub(in crate::Environment::Transport::IPCProvider) async fn Fn(
+pub(crate) async fn Fn(
 	SideCarIdentifier:String,
 
 	Method:String,

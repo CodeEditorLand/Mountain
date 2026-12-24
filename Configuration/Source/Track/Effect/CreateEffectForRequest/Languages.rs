@@ -37,13 +37,17 @@
 //! own.
 
 /// Language method predicate.
+#[path = "Languages/Matches.rs"]
 pub mod Matches;
 
 /// Language effect constructors.
+#[path = "Languages/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Value-to-DTO mapping helpers.
+#[path = "Languages/Mapping.rs"]
 pub mod Mapping;
 
 /// Parameter readers for language-status and tokenization payloads.
+#[path = "Languages/Parameters.rs"]
 pub mod Parameters;

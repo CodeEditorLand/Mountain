@@ -48,6 +48,8 @@
 //! Cohesive mechanism: `Matches::Fn` and `CreateEffect::Fn` form one `Try!`
 //! domain arm.
 
+#[path = "TreeView/Matches.rs"]
 pub mod Matches;
 
+#[path = "TreeView/CreateEffect.rs"]
 pub mod CreateEffect;

@@ -22,7 +22,9 @@
 //! own.
 
 /// Native-host method predicate.
+#[path = "NativeHost/Matches.rs"]
 pub mod Matches;
 
 /// Native-host effect constructor.
+#[path = "NativeHost/CreateEffect.rs"]
 pub mod CreateEffect;

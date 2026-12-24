@@ -18,7 +18,7 @@ use crate::{
 };
 
 /// Parses a `number[][]` embedding reply into float vectors.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Answer:&Value,
 
 	Context:&str,

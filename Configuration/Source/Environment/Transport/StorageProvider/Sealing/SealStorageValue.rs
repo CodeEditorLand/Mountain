@@ -31,6 +31,6 @@ use crate::dev_log;
 use super::SealStorageValueRef::Fn as SealStorageValueRef;
 /// Seals an owned value for a sensitive key; wrapper around
 /// `SealStorageValueRef` for callers that already own the value.
-pub(in crate::Environment::Transport::StorageProvider) async fn Fn(Key:&str, Value:Value) -> Value {
+pub(crate) async fn Fn(Key:&str, Value:Value) -> Value {
 	SealStorageValueRef(Key, &Value).await
 }

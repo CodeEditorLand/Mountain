@@ -9,7 +9,7 @@ use crate::dev_log;
 use super::super::State::Registry::Const as Registry;
 /// Reads a string field from an object parameter, unwrapping `{ "value": ...
 /// }`.
-pub(in crate::Environment::Workspace::FileSystemProvider::Registry) fn Fn(Params:&Value, Key:&str) -> Option<String> {
+pub(crate) fn Fn(Params:&Value, Key:&str) -> Option<String> {
 	let Value::Object(Map) = Params else {
 		return None;
 	};

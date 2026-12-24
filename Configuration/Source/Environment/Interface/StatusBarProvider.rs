@@ -25,7 +25,7 @@ use serde_json::Value;
 use super::super::MountainEnvironment::MountainEnvironment;
 
 // Private submodules containing the actual implementation
-mod EntryManagement;
+pub(crate) mod EntryManagement;
 
 /// Replays the active status bar entries to a freshly connected extension
 /// host.

@@ -5,4 +5,4 @@ use serde::Serialize;
 use serde_json::Value;
 
 /// Maximum length for publisher name
-pub(in super::super) const Const:usize = 64;
+pub(crate) const Const:usize = 64;

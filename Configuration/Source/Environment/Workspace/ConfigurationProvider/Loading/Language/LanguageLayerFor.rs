@@ -24,12 +24,11 @@ use crate::{
 
 use super::MatchingLanguageBlocks::Fn as MatchingLanguageBlocks;
 use super::super::Merge::MergeSettingsTrees::Fn as MergeSettingsTrees;
-use super::super::Load::Fn::Fn as Fn;
 /// Merges every `[<a>][<b>]` override block in `Layer` that names `Identifier`
 /// into one settings map (multi-identifier blocks first, the single
 /// `[<Identifier>]` block last). Used by `GetConfigurationValue` to overlay
 /// language values on the effective base.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(
+pub(crate) fn Fn(
 	Layer:&Value,
 
 	Identifier:&str,

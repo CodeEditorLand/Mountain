@@ -14,7 +14,7 @@ use crate::dev_log;
 use super::SetWebviewHTMLInner;
 
 /// Sets the HTML content of a Webview. Emits the `webview.setHtml` OTLP span.
-pub(in crate::Environment::Interface::WebviewProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	handle:String,

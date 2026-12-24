@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn::Fn(Root) -> Result<Vec<Delegate::Struct>, Vec<String>>`: reads
-//!   `RPC/CocoonService.rs`, finds the `impl CocoonService` block, and returns
+//!   `RPC/Cocoon/CocoonService/Method/ImplCocoonService.rs`, finds the `impl CocoonService` block, and returns
 //!   one row per method with its request type, response type, delegation shape
 //!   and written call.
 //! - `Body::Shape::Fn` MUST be `Uniform` when the body is one `.await` call

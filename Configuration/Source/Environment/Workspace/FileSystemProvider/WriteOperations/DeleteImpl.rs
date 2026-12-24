@@ -19,7 +19,7 @@ use crate::dev_log;
 /// # Errors
 ///
 /// Returns `Err` when path security rejects `path` or deletion fails.
-pub(in crate::Environment::Workspace::FileSystemProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,

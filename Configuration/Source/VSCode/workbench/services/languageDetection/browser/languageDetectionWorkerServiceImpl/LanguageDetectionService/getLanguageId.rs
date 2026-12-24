@@ -53,4 +53,5 @@ pub fn Fn(Path:&Path) -> String {
 }
 
 /// Surface id constant.
+#[path = "getLanguageId/Surface.rs"]
 pub mod Surface;

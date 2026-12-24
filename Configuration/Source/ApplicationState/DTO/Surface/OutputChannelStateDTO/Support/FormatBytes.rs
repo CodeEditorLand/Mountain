@@ -4,7 +4,7 @@ use serde::Deserialize;
 use serde::Serialize;
 
 /// Formats a byte count into a human-readable string.
-pub(in super::super) fn Fn(Bytes:usize) -> String {
+pub(crate) fn Fn(Bytes:usize) -> String {
 	const Units:&[&str] = &["B", "KB", "MB", "GB"];
 
 	if Bytes == 0 {

@@ -14,7 +14,7 @@ use crate::dev_log;
 ///
 /// `IsDirty` is the workbench's answer to "is the model dirty after this
 /// change", so an undo back to the saved state arrives as `false`.
-pub(in super::super) fn Fn(
+pub(crate) fn Fn(
 	NewVersion:i64,
 
 	Changes:Value,

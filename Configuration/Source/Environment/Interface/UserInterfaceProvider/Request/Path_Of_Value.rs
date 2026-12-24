@@ -29,7 +29,7 @@ use crate::dev_log;
 
 /// Extracts a filesystem path from one dialog reply item (bare path string or
 /// `{ fsPath | path }` object).
-pub(in crate::Environment::Interface::UserInterfaceProvider) fn Fn(Value:&Value) -> Option<PathBuf> {
+pub(crate) fn Fn(Value:&Value) -> Option<PathBuf> {
 	match Value {
 		Value::String(Text) => {
 			match Text.is_empty() {

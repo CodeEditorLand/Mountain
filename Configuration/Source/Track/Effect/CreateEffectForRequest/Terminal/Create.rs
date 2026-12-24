@@ -12,7 +12,9 @@
 //! - This router holds no logic; the leaves own the normalization.
 
 /// Terminal creation argument extractor.
+#[path = "Create/TerminalCreateArgumentsOf.rs"]
 pub mod TerminalCreateArgumentsOf;
 
 /// Ext host terminal id injector.
+#[path = "Create/WithExtHostTerminalId.rs"]
 pub mod WithExtHostTerminalId;

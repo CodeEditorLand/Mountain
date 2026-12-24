@@ -22,4 +22,4 @@ use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 /// Interval at which a deferred registration re-checks whether its root path
 /// exists.
-pub(in crate::Environment::Workspace::FileWatcherProvider) const Const:Duration = Duration::from_millis(500);
+pub(crate) const Const:Duration = Duration::from_millis(500);

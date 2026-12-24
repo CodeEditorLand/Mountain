@@ -122,7 +122,8 @@ pub async fn Fn(
 			}
 		}
 
-		crate::RPC::CocoonService::CHANNEL_REGISTRY.remove(&ChannelID);
+		crate::RPC::Cocoon::CocoonService::CHANNEL_REGISTRY::Const
+			.remove(&ChannelID);
 
 		dev_log!(
 			"grpc",

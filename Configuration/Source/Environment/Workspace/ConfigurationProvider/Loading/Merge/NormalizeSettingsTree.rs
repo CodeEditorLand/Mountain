@@ -25,7 +25,6 @@ use crate::{
 use super::super::Language::IsLanguageOverrideKey::Fn as IsLanguageOverrideKey;
 use super::InsertDottedEntry::Fn as InsertDottedEntry;
 use self::Fn as NormalizeSettingsTree;
-use super::super::Load::Fn::Fn as Fn;
 /// Normalizes a raw settings object into the nested configuration tree:
 /// dotted top-level keys (`editor.fontSize`) and dotted keys inside
 /// `[<language>]` blocks are split into nested objects. Map-valued settings

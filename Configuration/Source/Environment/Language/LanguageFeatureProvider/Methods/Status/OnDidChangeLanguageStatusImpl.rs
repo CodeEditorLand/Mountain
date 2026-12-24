@@ -26,7 +26,7 @@ use url::Url;
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 impl MountainEnvironment {
 /// Subscribes to language status item changes.
-	pub(in crate::Environment::Language::LanguageFeatureProvider) async fn OnDidChangeLanguageStatusImpl(
+	pub(crate) async fn OnDidChangeLanguageStatusImpl(
 		&self,
 
 		ListenerHandle:u32,

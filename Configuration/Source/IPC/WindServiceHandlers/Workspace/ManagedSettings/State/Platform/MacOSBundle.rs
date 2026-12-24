@@ -10,4 +10,4 @@
 //! - Private to `State`.
 
 /// macOS CFPreferences application id for GitHub Copilot managed preferences.
-pub(super) const Const:&str = "com.github.copilot";
+pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::State) const Const:&str = "com.github.copilot";

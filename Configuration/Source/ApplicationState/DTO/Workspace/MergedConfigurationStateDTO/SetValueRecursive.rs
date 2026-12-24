@@ -8,7 +8,7 @@ use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct
 
 impl Struct {
 	/// Recursively navigates and sets values in nested structure.
-	pub(super) fn SetValueRecursive(
+	pub(crate) fn SetValueRecursive(
 		Data:&mut Value,
 
 		Keys:&[&str],

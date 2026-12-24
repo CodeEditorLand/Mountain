@@ -10,9 +10,9 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	let (Query, Size, Offset, SortBy, SortOrder, Category, TargetPlatform) =
 		super::super::Parse::Search_Params::Fn(Arguments);
 
-	let Options = Gallery::Query_Options::From_Args(Arguments);
+	let Options = Gallery::Options::Query_Options::Struct::From_Args(Arguments);
 
-	Gallery::Search_With_Options(
+	Gallery::Api::Search::Search_With_Options::Fn(
 		&Query,
 		Offset,
 		Size,

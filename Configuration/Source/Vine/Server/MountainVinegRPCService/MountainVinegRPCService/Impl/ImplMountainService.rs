@@ -66,13 +66,13 @@ impl MountainService for Struct {
 	{
 		use futures_util::StreamExt;
 
-		let ChannelID = crate::RPC::CocoonService::NextChannelID
+		let ChannelID = crate::RPC::Cocoon::CocoonService::NextChannelID::Const
 			.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
 		let (OutTx, OutRx) =
 			tokio::sync::mpsc::channel::<Vine::Generated::Envelope>(1024);
 
-		let _ = crate::RPC::CocoonService::CHANNEL_REGISTRY
+		let _ = crate::RPC::Cocoon::CocoonService::CHANNEL_REGISTRY::Const
 			.insert(ChannelID, OutTx.clone());
 
 		dev_log!(

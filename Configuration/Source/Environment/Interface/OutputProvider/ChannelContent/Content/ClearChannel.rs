@@ -13,7 +13,7 @@ use crate::{
 
 use super::super::Operations::ClearChannel_With::Fn as ClearChannel_With;
 /// Clears all content from an output channel.
-pub(in crate::Environment::Interface::OutputProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,

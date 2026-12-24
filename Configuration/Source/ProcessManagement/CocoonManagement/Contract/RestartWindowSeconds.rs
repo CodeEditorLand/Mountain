@@ -10,4 +10,4 @@
 //! - Seconds.
 
 /// Quiet window after which the health monitor resets its restart budget.
-pub(in super::super::super) const Const:u64 = 300;
+pub(crate) const Const:u64 = 300;

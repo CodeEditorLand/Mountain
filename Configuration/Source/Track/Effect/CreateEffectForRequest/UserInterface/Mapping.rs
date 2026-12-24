@@ -9,4 +9,5 @@
 //! - This router holds no logic; the leaf owns the severity mapping.
 
 /// Severity value mapper.
+#[path = "Mapping/SeverityOf.rs"]
 pub mod SeverityOf;

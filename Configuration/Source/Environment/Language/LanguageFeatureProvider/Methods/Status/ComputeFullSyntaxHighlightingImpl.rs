@@ -29,7 +29,7 @@ impl MountainEnvironment {
 	///
 	/// Without a TextMate grammar engine in this host, the source is returned
 	/// as one token covering the whole document with the default foreground.
-	pub(in crate::Environment::Language::LanguageFeatureProvider) async fn ComputeFullSyntaxHighlightingImpl(
+	pub(crate) async fn ComputeFullSyntaxHighlightingImpl(
 		&self,
 
 		Source:String,
@@ -43,7 +43,7 @@ impl MountainEnvironment {
 		let mut Tokens = Vec::new();
 
 		if Length > 0 {
-			Tokens.push(SyntaxHighlighting::Token {
+			Tokens.push(SyntaxHighlighting::Token::Struct {
 				FontStyle:0,
 
 				Foreground:0,

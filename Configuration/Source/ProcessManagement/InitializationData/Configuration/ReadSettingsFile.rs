@@ -13,7 +13,7 @@ use serde_json::Value;
 
 /// Reads one settings file into a JSON object; missing, unreadable or
 /// non-object files yield `{}`.
-pub(in super::super) fn Fn(Path:Option<&std::path::Path>) -> Value {
+pub(crate) fn Fn(Path:Option<&std::path::Path>) -> Value {
 	Path.and_then(|File| std::fs::read_to_string(File).ok())
 		.and_then(|Text| serde_json::from_str::<Value>(&Text).ok())
 		.filter(Value::is_object)

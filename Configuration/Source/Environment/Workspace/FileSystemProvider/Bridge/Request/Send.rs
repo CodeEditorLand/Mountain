@@ -6,7 +6,7 @@ use Common::FileSystem::DTO::{Stat, Type};
 use super::super::super::Registry::{self, Registration};
 
 /// Sends one reverse request to the sidecar that owns the provider.
-pub(super) async fn Fn(
+pub(crate) async fn Fn(
 	Registration:&Registration,
 
 	Method:&str,

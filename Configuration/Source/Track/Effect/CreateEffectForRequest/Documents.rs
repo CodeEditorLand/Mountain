@@ -26,13 +26,17 @@
 //! own.
 
 /// Document method predicate.
+#[path = "Documents/Matches.rs"]
 pub mod Matches;
 
 /// Document effect constructor.
+#[path = "Documents/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Document URI helpers.
+#[path = "Documents/Uri.rs"]
 pub mod Uri;
 
 /// Document save helper.
+#[path = "Documents/Save.rs"]
 pub mod Save;

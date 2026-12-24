@@ -17,7 +17,7 @@ use std::{
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Registered;
 
 /// Process-wide Grove service registry keyed by `service_id`.
-pub(super) fn Fn() -> &'static Mutex<BTreeMap<String, Registered::Struct>> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn() -> &'static Mutex<BTreeMap<String, Registered::Struct>> {
 	static Services:OnceLock<Mutex<BTreeMap<String, Registered::Struct>>> =
 		OnceLock::new();
 

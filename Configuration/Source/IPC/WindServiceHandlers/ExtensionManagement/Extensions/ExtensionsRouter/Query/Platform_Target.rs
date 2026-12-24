@@ -34,5 +34,5 @@ use crate::{
 /// The current platform in VS Code's `TargetPlatform` spelling
 /// (`darwin-arm64`, `win32-x64`, `linux-x64`, ...).
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn() -> String {
-	crate::ExtensionManagement::Gallery::Current_TargetPlatform()
+	crate::ExtensionManagement::Gallery::Platform::Target::Current_TargetPlatform::Fn()
 }

@@ -21,7 +21,7 @@ use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::ResultOf
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::SweepExpired;
 
 /// `grove:registerService`: stores a new registration and assigns an id.
-pub(super) fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	let Some(Raw) = Payload::Fn(Arguments) else {
 		return Ok(ResultOf::Fn(
 			false,

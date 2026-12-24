@@ -11,7 +11,7 @@ use url::Url;
 use crate::dev_log;
 
 /// Sends one document-metadata notification with the tagged URI components.
-pub(in super::super) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	method:&str,

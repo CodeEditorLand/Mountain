@@ -7,10 +7,10 @@ use std::time::Duration;
 /// with a bounded deadline and merges the result into `std::env`.
 pub struct Struct {
 	/// Spawned interactive shell process.
-	Child:std::process::Child,
+	pub(crate) Child:std::process::Child,
 
 	/// Instant after which the probe stops waiting for the shell.
-	Deadline:std::time::Instant,
+	pub(crate) Deadline:std::time::Instant,
 }
 
 pub mod Finish;

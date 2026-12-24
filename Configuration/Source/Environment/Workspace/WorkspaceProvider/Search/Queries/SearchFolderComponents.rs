@@ -38,7 +38,7 @@ use crate::{
 };
 /// Serialises one folder URI as VS Code's `UriComponents` with the `$mid: 1`
 /// marker so `ExtHostSearch.reviveQuery` revives it into a real `URI`.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Folder:&Url) -> Value {
+pub(crate) fn Fn(Folder:&Url) -> Value {
 	json!({
 		"$mid": 1,
 		"authority": Folder.authority(),

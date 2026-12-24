@@ -15,11 +15,10 @@ use crate::{
 	dev_log,
 };
 
-use super::Fn::Fn as Fn;
 /// Exact `ExtHostLanguageFeaturesShape` method for each single-method provider
 /// kind, mirroring Water's generated `Provide_Methods` table so the fallback
 /// stays vanilla even when the generated table is not compiled in.
-pub(in crate::Environment::Language::LanguageFeatureProvider::Support::FeatureMethods::Dispatch::InvokeProvider) fn Fn(ProviderKind:ProviderType::Enum) -> Option<&'static str> {
+pub(crate) fn Fn(ProviderKind:ProviderType::Enum) -> Option<&'static str> {
 	Some(match ProviderKind {
 		ProviderType::Enum::Completion => "$provideCompletionItems",
 		ProviderType::Enum::Hover => "$provideHover",

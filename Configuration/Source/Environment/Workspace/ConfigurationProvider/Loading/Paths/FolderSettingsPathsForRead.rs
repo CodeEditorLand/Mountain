@@ -24,9 +24,8 @@ use crate::{
 
 use super::FolderContainingResource::Fn as FolderContainingResource;
 use super::FolderSettingsPath::Fn as FolderSettingsPath;
-use super::super::Load::Fn::Fn as Fn;
 /// Returns the settings paths whose values apply to a read with `Resource`.
-pub(in crate::Environment::Workspace::ConfigurationProvider::Loading) fn Fn(
+pub(crate) fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	Resource:Option<&Value>,

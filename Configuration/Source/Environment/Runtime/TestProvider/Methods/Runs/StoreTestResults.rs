@@ -21,7 +21,7 @@ impl MountainEnvironment {
 	/// # Errors
 	///
 	/// Returns `TestRunNotFound` for an unknown run id.
-	pub(in crate::Environment::Runtime::TestProvider) async fn StoreTestResults(
+	pub(crate) async fn StoreTestResults(
 		&self,
 
 		RunIdentifier:&str,

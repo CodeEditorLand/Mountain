@@ -1,6 +1,6 @@
 //! # LibraryMountain::Wiring::Node::Gate: feature gate node
 
-use Compositional::Graph::Node;
+use Compositional::Graph::Vocabulary::Node::Enum as Node;
 
 /// The `Water_Generated` feature gate node.
 pub fn Fn() -> Node {

@@ -27,12 +27,16 @@ pub(crate) fn Fn(
 		format!("mountain_route: {}: {Error}", Path.display())
 	})?;
 
-	let Value:serde_json::Value = serde_json::from_str(&Text).map_err(|Error| {
+	let Document:serde_json::Value =
+		serde_json::from_str(&Text).map_err(|Error| {
 		format!("mountain_route: {}: {Error}", Path.display())
 	})?;
 
 	let Route =
-		Value.get("route").and_then(Value::as_object).ok_or_else(|| {
+		Document
+			.get("route")
+			.and_then(serde_json::Value::as_object)
+			.ok_or_else(|| {
 			format!(
 				"mountain_route: {}: missing route partition",
 				Path.display()
@@ -43,7 +47,10 @@ pub(crate) fn Fn(
 
 	for Key in ["observed", "policySkipped", "unobservable", "control"] {
 		let Items =
-			Route.get(Key).and_then(Value::as_array).ok_or_else(|| {
+			Route
+				.get(Key)
+				.and_then(serde_json::Value::as_array)
+				.ok_or_else(|| {
 				format!(
 					"mountain_route: {}: route.{} missing",
 					Path.display(),

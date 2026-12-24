@@ -13,4 +13,4 @@ use tokio::sync::mpsc as TokioMPSC;
 use tokio::task::JoinHandle;
 
 /// Maximum number of environment variables
-pub(in super::super) const Const:usize = 1000;
+pub(crate) const Const:usize = 1000;

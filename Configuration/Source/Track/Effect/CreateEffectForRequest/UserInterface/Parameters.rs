@@ -10,7 +10,9 @@
 //!   command extraction.
 
 /// Dialog-options deserializer.
+#[path = "Parameters/DialogOptionsOf.rs"]
 pub mod DialogOptionsOf;
 
 /// Message-commands reader.
+#[path = "Parameters/MessageCommandsOf.rs"]
 pub mod MessageCommandsOf;

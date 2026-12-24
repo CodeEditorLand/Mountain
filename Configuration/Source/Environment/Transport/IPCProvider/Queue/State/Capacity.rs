@@ -8,4 +8,4 @@ use serde_json::Value;
 use Vine::Client;
 use crate::dev_log;
 /// Per-sidecar cap on queued notifications.
-pub(in crate::Environment::Transport::IPCProvider::Queue) const Const:usize = 64;
+pub(crate) const Const:usize = 64;

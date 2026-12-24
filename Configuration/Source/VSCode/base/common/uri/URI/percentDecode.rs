@@ -59,7 +59,9 @@ pub fn Fn(Input:&str) -> String {
 }
 
 /// ASCII hex-digit mapping helper.
+#[path = "percentDecode/HexDigit.rs"]
 pub mod HexDigit;
 
 /// Surface id constant.
+#[path = "percentDecode/Surface.rs"]
 pub mod Surface;

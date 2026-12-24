@@ -10,7 +10,7 @@ use super::CreateWebviewPanelInner;
 
 /// Lifecycle operations implementation for MountainEnvironment. Emits the
 /// `webview.create` OTLP span around the inner body.
-pub(in crate::Environment::Interface::WebviewProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	extension_data_value:Value,

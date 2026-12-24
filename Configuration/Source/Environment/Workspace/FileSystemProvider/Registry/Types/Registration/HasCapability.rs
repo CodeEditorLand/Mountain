@@ -5,7 +5,7 @@ use once_cell::sync::Lazy;
 use parking_lot::RwLock;
 use serde_json::{Value, json};
 use crate::dev_log;
-use super::super::super::super::Struct as Registration;
+use super::Struct as Registration;
 
 impl Registration {
 /// Whether every bit of `Flag` is set in `Capabilities`.

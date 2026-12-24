@@ -14,7 +14,6 @@ use std::{
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
-	DTO::Struct,
 	Error::Common as Error_Common,
 	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
 	Storage::Provider::Trait as _,
@@ -38,4 +37,4 @@ use crate::{
 };
 /// Removes an abandoned search session when its invocation future is dropped
 /// before `SettleSearchInvocation` runs.
-pub(in crate::Environment::Workspace::WorkspaceProvider) struct Struct(pub(in crate::Environment::Workspace::WorkspaceProvider) u64);
+pub(crate) struct Struct(pub(crate) u64);

@@ -6,4 +6,4 @@ use Common::FileSystem::DTO::{Stat, Type};
 use crate::Environment::Workspace::FileSystemProvider::Registry::{self, Registration};
 
 /// Timeout for read-only provider operations (stat, readdir, readFile).
-pub(in super::super) const Const:u64 = 15_000;
+pub(crate) const Const:u64 = 15_000;

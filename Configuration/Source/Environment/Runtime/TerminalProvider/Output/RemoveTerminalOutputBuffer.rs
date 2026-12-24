@@ -35,7 +35,6 @@ use crate::{
 };
 
 use super::TerminalOutputBuffer::Fn as TerminalOutputBuffer;
-use super::Fn::Fn as Fn;
 /// Drops the replay buffer for `TerminalID`.
 pub(crate) fn Fn(TerminalID:u64) {
 	TerminalOutputBuffer().remove(&TerminalID);

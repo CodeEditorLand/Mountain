@@ -30,7 +30,7 @@ use crate::dev_log;
 /// Substrings that mark a storage key as sensitive. Matching is
 /// case-insensitive and intentionally conservative; non-sensitive keys keep
 /// plain JSON on disk.
-pub(in crate::Environment::Transport::StorageProvider) const Const:&[&str] = &[
+pub(crate) const Const:&[&str] = &[
 	"secret",
 	"password",
 	"passwd",

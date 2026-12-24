@@ -22,7 +22,7 @@ use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
 /// and null becomes the empty argument list so the renderer does not silently
 /// drop it.
 #[Rail::when("Capability/CommandRelay")]
-pub(in crate::Environment::Workspace::CommandProvider) fn Fn(Argument:Value) -> Value {
+pub(crate) fn Fn(Argument:Value) -> Value {
 	if Argument.is_null() {
 		json!([])
 	} else if Argument.is_array() {

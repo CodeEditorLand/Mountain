@@ -15,7 +15,7 @@ use crate::dev_log;
 /// one-element buffer list. The emitted JSON keeps the `WebviewMessage`
 /// envelope fields and adds the canonical `{ handle, message, buffers }` keys
 /// the Sky handler reads.
-pub(in crate::Environment::Interface::WebviewProvider::Support::Messaging) fn Fn(Message:Value) -> (Value, Value) {
+pub(crate) fn Fn(Message:Value) -> (Value, Value) {
 	if let Value::Object(Object) = &Message {
 		if Object.contains_key("message") {
 			let Buffers = Object

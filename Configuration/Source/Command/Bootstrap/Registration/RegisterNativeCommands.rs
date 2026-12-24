@@ -35,9 +35,10 @@ use Common::Error::Common as Error_Common;
 use tauri::{AppHandle, Wry};
 
 use super::RegisterWorkbenchRelayCommands;
+use super::super::Commands::PickWorkspaceFolder::CommandPickWorkspaceFolder;
 use super::super::Commands::{
 	CommandFormatDocument, CommandHelloWorld, CommandOpenFile,
-	CommandPickWorkspaceFolder, CommandReloadWindow, CommandSaveDocument,
+	CommandReloadWindow, CommandSaveDocument,
 	CommandSetContext, VSCodeOpen,
 };
 use crate::{

@@ -40,7 +40,7 @@ use crate::{
 use super::UrlFromSearchResource::Fn as UrlFromSearchResource;
 /// Flattens the streamed `$handleTextMatch` batches into the returned
 /// `IFileMatch`-shaped array, normalising each `resource` to a URI string.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Batches:Vec<Value>) -> Value {
+pub(crate) fn Fn(Batches:Vec<Value>) -> Value {
 	let mut Matches = Vec::new();
 
 	for Batch in Batches {

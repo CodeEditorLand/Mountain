@@ -2,7 +2,7 @@
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
-use Common::FileSystem::DTO::{Stat, Type};
+use Common::FileSystem::DTO::Type;
 use super::super::super::Registry::{self, Registration};
 use super::super::RequireWritable;
 use super::super::Send;

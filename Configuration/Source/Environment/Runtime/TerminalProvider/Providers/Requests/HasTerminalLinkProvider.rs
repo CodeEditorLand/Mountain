@@ -34,9 +34,8 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::super::Output::Fn::Fn as Fn;
 /// Returns whether any terminal-link provider is registered.
-pub(in crate::Environment::Runtime::TerminalProvider) fn Fn(Environment:&MountainEnvironment) -> bool {
+pub(crate) fn Fn(Environment:&MountainEnvironment) -> bool {
 	Environment
 		.ApplicationState
 		.Extension

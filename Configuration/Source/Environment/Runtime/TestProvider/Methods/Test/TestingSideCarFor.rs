@@ -16,7 +16,7 @@ use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 impl MountainEnvironment {
 /// Resolves the sidecar that owns the controller/run named by a testing
 	/// callback payload, falling back to `cocoon-main`.
-	pub(in crate::Environment::Runtime::TestProvider) fn TestingSideCarFor(&self, Method:&str, Parameters:&Value) -> String {
+	pub(crate) fn TestingSideCarFor(&self, Method:&str, Parameters:&Value) -> String {
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
 		let ControllerID = match Method {

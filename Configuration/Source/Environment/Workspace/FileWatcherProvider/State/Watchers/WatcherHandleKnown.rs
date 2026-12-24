@@ -23,7 +23,7 @@ use crate::dev_log;
 
 use super::WatcherState::Struct as WatcherState;
 /// Whether `Handle` is a live primary, alias or deferred registration.
-pub(in crate::Environment::Workspace::FileWatcherProvider) fn Fn(State:&Arc<WatcherState>, Handle:&str) -> bool {
+pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) -> bool {
 	if State
 		.Entries
 		.lock()

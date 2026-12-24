@@ -7,4 +7,4 @@ use url::Url;
 use Common::Utility::URLSerializationHelper;
 
 /// Maximum length for ViewType string to prevent allocation attacks
-pub(super) const Const:usize = 256;
+pub(crate) const Const:usize = 256;

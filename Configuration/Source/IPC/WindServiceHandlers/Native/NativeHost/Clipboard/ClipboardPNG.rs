@@ -29,14 +29,20 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "ClipboardPNG/Chunk.rs"]
 pub mod Chunk;
 
+#[path = "ClipboardPNG/Fn.rs"]
 pub mod Fn;
 
+#[path = "ClipboardPNG/Chunk_View.rs"]
 pub mod Chunk_View;
 
+#[path = "ClipboardPNG/Read_Chunks.rs"]
 pub mod Read_Chunks;
 
+#[path = "ClipboardPNG/Paeth.rs"]
 pub mod Paeth;
 
+#[path = "ClipboardPNG/Decode.rs"]
 pub mod Decode;

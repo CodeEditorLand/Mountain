@@ -13,7 +13,7 @@ use crate::{
 
 use super::super::Types::ChannelsState::Type as ChannelsState;
 /// Clears the buffer of the named channel, then emits `OutputClear`.
-pub(in crate::Environment::Interface::OutputProvider::ChannelContent) fn Fn<F>(
+pub(crate) fn Fn<F>(
 	Channels:&ChannelsState,
 
 	ChannelIdentifier:&str,

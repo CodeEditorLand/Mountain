@@ -33,4 +33,5 @@ pub fn Fn(Input:Value) -> Value {
 }
 
 /// Surface id constant.
+#[path = "toJSON/Surface.rs"]
 pub mod Surface;

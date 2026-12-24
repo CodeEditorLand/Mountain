@@ -42,7 +42,7 @@ use super::SearchInvocation::Struct as SearchInvocation;
 use super::SearchInvocations::Fn as SearchInvocations;
 /// Registers a fresh session for a reverse-bridged search invocation and
 /// returns its numeric session id.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Handle:u64) -> u64 {
+pub(crate) fn Fn(Handle:u64) -> u64 {
 	let Session = NextSearchSession.fetch_add(1, AtomicOrdering::Relaxed);
 
 	if let Ok(mut Invocations) = SearchInvocations().lock() {

@@ -31,7 +31,10 @@ use tauri::Emitter;
 
 use crate::{
 	Environment::{
-		DebugProvider::{HandleAdapterExit, ObserveDapMessage},
+		DebugProvider::{
+			HandleAdapterExit::Fn as HandleAdapterExit,
+			ObserveDapMessage::Fn as ObserveDapMessage,
+		},
 		MountainEnvironment::MountainEnvironment,
 	},
 	dev_log,

@@ -24,7 +24,7 @@ use Common::{
 };
 use serde_json::Value;
 
-use crate::RunTime::ApplicationRunTime::Struct;
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
 
 /// Sends a request to `cocoon-main` for `Target` and `method_suffix` and
 /// awaits the reply within `timeout_ms`.

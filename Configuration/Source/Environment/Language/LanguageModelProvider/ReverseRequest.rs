@@ -20,7 +20,7 @@ use super::RuntimeOf;
 
 /// Sends one reverse request to the extension host with a raw ext-host method
 /// name and maps transport failures to `IPCError`.
-pub(super) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
 	Method:&str,

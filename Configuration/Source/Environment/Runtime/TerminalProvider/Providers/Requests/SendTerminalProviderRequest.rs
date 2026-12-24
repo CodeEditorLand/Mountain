@@ -34,10 +34,9 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::super::Output::Fn::Fn as Fn;
 /// Sends one terminal provider callback request to `cocoon-main` and awaits
 /// the ext host's reply.
-pub(in crate::Environment::Runtime::TerminalProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
 	Method:&str,

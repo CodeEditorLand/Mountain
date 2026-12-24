@@ -14,7 +14,7 @@ use crate::{
 use super::super::Operations::AppendToChannel_With::Fn as AppendToChannel_With;
 /// Appends text to an output channel.
 /// Includes buffer size validation to prevent memory exhaustion.
-pub(in crate::Environment::Interface::OutputProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,

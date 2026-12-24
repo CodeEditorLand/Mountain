@@ -23,11 +23,10 @@ use crate::{
 };
 
 use super::MergeValues::Fn as MergeValues;
-use super::super::Load::Fn::Fn as Fn;
 /// Splits one dotted configuration key into nested object nodes and merges
 /// `Entry` into the leaf. Non-dotted keys merge object values recursively;
 /// scalars and arrays replace the existing value.
-pub(in crate::Environment::Workspace::ConfigurationProvider::Loading) fn Fn(Tree:&mut Map<String, Value>, Key:&str, Entry:Value) {
+pub(crate) fn Fn(Tree:&mut Map<String, Value>, Key:&str, Entry:Value) {
 	let Parts:Vec<&str> = Key.split('.').collect();
 
 	let Some((Last, Parents)) = Parts.split_last() else {

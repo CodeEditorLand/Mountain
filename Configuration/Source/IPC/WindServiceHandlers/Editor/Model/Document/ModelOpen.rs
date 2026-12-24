@@ -58,7 +58,7 @@ pub async fn Fn(
 
 	// Decode a `file://` URI into a native path (percent escapes and the
 	// Windows `/C:/...` drive form); a bare path passes through unchanged.
-	let FilePath = crate::VSCode::base::common::uri::URI::file::ToPath(&URI)
+	let FilePath = crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&URI)
 		.to_string_lossy()
 		.into_owned();
 

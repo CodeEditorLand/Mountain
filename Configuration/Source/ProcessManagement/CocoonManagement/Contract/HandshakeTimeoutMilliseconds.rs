@@ -11,4 +11,4 @@
 
 /// Timeout in milliseconds for the `InitializeExtensionHost` handshake
 /// request.
-pub(in super::super::super) const Const:u64 = 60000;
+pub(crate) const Const:u64 = 60000;

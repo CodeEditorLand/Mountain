@@ -19,7 +19,7 @@ use crate::dev_log;
 
 use super::super::Diagnostics::MapVineError::Fn as MapVineError;
 /// Sends one plain request to `SideCarIdentifier`, mapping the transport error.
-pub(in crate::Environment::Transport::IPCProvider) async fn Fn(
+pub(crate) async fn Fn(
 	SideCarIdentifier:&str,
 
 	Method:String,

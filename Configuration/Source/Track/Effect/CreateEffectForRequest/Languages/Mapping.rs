@@ -10,7 +10,9 @@
 //!   status item mapping.
 
 /// URI value parser.
+#[path = "Mapping/UrlOf.rs"]
 pub mod UrlOf;
 
 /// Language status item mapper.
+#[path = "Mapping/LanguageStatusItemOf.rs"]
 pub mod LanguageStatusItemOf;

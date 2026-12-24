@@ -33,7 +33,7 @@ use crate::dev_log;
 /// Returns `None` when the provider is unknown, or `Some(previous)` with the
 /// value that was stored before the update (itself `None` when the provider
 /// had no input box yet).
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	ProviderHandle:u32,

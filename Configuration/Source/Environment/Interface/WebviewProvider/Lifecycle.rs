@@ -54,19 +54,25 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::{ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO, dev_log};
 
 /// CreateWebviewPanelImpl.
+#[path = "Lifecycle/CreateWebviewPanelImpl.rs"]
 pub mod CreateWebviewPanelImpl;
 
 /// CreateWebviewPanelInner.
+#[path = "Lifecycle/CreateWebviewPanelInner.rs"]
 pub mod CreateWebviewPanelInner;
 
 /// DisposeWebviewPanelImpl.
+#[path = "Lifecycle/DisposeWebviewPanelImpl.rs"]
 pub mod DisposeWebviewPanelImpl;
 
 /// DisposeWebviewPanelInner.
+#[path = "Lifecycle/DisposeWebviewPanelInner.rs"]
 pub mod DisposeWebviewPanelInner;
 
 /// RevealWebviewPanelImpl.
+#[path = "Lifecycle/RevealWebviewPanelImpl.rs"]
 pub mod RevealWebviewPanelImpl;
 
 /// RevealWebviewPanelInner.
+#[path = "Lifecycle/RevealWebviewPanelInner.rs"]
 pub mod RevealWebviewPanelInner;

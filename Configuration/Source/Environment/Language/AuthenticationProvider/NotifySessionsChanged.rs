@@ -14,7 +14,7 @@ use crate::{
 
 /// Sends `$onDidChangeAuthenticationSessions` to `cocoon-main`, logging and
 /// swallowing failures.
-pub(super) async fn Fn(
+pub(crate) async fn Fn(
 	ProviderID:&str,
 
 	Added:Vec<Value>,

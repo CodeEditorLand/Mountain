@@ -6,7 +6,8 @@ use std::{
 	sync::OnceLock,
 };
 use Common::{
-	Environment::Values::DTO::{LogLevel, UiKind},
+	Environment::Values::DTO::LogLevel::Enum as LogLevel,
+	Environment::Values::DTO::UiKind::Enum as UiKind,
 	Error::Common as Error_Common,
 };
 use async_trait::async_trait;
@@ -18,7 +19,7 @@ use crate::Environment::Terminal;
 
 /// Whether `Value` is a valid RFC 3986 URI scheme name: an ASCII letter
 /// followed by letters, digits, `+`, `-` or `.`.
-pub(super) fn Fn(Value:&str) -> bool {
+pub(crate) fn Fn(Value:&str) -> bool {
 	let mut Chars = Value.chars();
 
 	match Chars.next() {

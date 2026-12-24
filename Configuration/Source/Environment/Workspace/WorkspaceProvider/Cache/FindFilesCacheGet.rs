@@ -42,7 +42,7 @@ use super::super::State::FindFilesCacheKey::Struct as FindFilesCacheKey;
 use super::super::State::FindFilesCache::Fn as FindFilesCache;
 /// Returns a cached result when present and not older than
 /// `FindFilesCacheTTL`.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
+pub(crate) fn Fn(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
 	FindFilesCache().lock().ok()?.get(Key).and_then(|Entry| {
 		(Entry.StoredAt.elapsed() <= FindFilesCacheTTL)
 			.then(|| Entry.Result.clone())

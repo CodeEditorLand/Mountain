@@ -30,13 +30,16 @@ fn Fn() {
 		 CreateEffect.rs",
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/Shim/\
 		 Declining.rs",
-		"Configuration/Source/RPC/CocoonService.rs",
-		"Configuration/Source/RPC/CocoonService/FileSystem/Stat.rs",
-		"Configuration/Source/Environment/FileSystemProvider/ReadOperations.rs",
-		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/\
-		 FileStatNative.rs",
-		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/\
-		 FileStat.rs",
+		"Configuration/Source/RPC/Cocoon/CocoonService/Method/\
+		 ImplCocoonService.rs",
+		"Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/\
+		 FileSystem/Stat.rs",
+		"Configuration/Source/Environment/Workspace/FileSystemProvider/\
+		 ReadOperations/StatFileImpl.rs",
+		"Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/\
+		 File/FileStatNative.rs",
+		"Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Managed/\
+		 Read/FileStat.rs",
 	] {
 		assert!(
 			First.Input.iter().any(|One| One == Each),

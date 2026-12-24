@@ -13,4 +13,4 @@ use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct as 
 use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
 
 /// Maximum line length to prevent line-based denial of service
-pub(in super::super) const Const:usize = 100_000;
+pub(crate) const Const:usize = 100_000;

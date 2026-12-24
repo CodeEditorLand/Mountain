@@ -8,5 +8,7 @@
 //!   modifiers to `ctrl`/`shift`/`alt`/`cmd`, orders them
 //!   `ctrl shift alt cmd` and joins chord strokes with single spaces.
 
+#[path = "Key/NormalizeKeyExpression.rs"]
 pub mod NormalizeKeyExpression;
+#[path = "Key/SpecificityOf.rs"]
 pub mod SpecificityOf;

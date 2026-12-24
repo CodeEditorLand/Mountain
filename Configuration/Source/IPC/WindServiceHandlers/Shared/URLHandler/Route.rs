@@ -46,3 +46,4 @@ pub fn Fn(
 
 		_ => None,
 	}
+}

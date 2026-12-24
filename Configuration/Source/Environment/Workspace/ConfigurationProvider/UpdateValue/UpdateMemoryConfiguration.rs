@@ -22,7 +22,7 @@ use crate::{
 
 /// Applies a `Memory` target update and releases the state lock before the
 /// async caller re-merges configuration.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	key:&str,
@@ -37,7 +37,7 @@ pub(super) fn Fn(
 		Environment.ApplicationState.Configuration.MemoryConfiguration.lock();
 
 	let mut Root = match &*Guard {
-		Value::Object(Object) => super::Loading::NormalizeSettingsTree(Object),
+		Value::Object(Object) => super::super::Loading::NormalizeSettingsTree(Object),
 
 		_ => Map::new(),
 	};
@@ -46,13 +46,13 @@ pub(super) fn Fn(
 	// layer has no existing language override for this key.
 	if scope_to_language.is_none() {
 		if let Some(LangID) = LanguageOverride.as_deref() {
-			if !super::Loading::HasLanguageOverride(&Root, LangID, key) {
+			if !super::super::Loading::HasLanguageOverride(&Root, LangID, key) {
 				*LanguageOverride = None;
 			}
 		}
 	}
 
-	super::Loading::ApplySettingsWrite(
+	super::super::Loading::ApplySettingsWrite(
 		&mut Root,
 		key,
 		value.clone(),

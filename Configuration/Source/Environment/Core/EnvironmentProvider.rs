@@ -100,7 +100,8 @@ use std::{
 };
 
 use Common::{
-	Environment::Values::DTO::{LogLevel, UiKind},
+	Environment::Values::DTO::LogLevel::Enum as LogLevel,
+	Environment::Values::DTO::UiKind::Enum as UiKind,
 	Error::Common as Error_Common,
 };
 use async_trait::async_trait;
@@ -363,8 +364,10 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	}
 }
 
+#[path = "EnvironmentProvider/Configuration.rs"]
 pub mod Configuration;
 
+#[path = "EnvironmentProvider/Identity.rs"]
 pub mod Identity;
 
 pub use Configuration::*;

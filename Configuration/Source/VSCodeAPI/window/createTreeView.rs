@@ -25,7 +25,10 @@
 #[cfg(feature = "Water_Generated")]
 pub struct Struct;
 
+#[path = "createTreeView/Contract.rs"]
 pub mod Contract;
+#[path = "createTreeView/Effect.rs"]
 pub mod Effect;
+#[path = "createTreeView/ImplSurface.rs"]
 pub mod ImplSurface;
 

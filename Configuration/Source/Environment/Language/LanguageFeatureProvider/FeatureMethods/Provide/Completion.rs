@@ -30,8 +30,10 @@
 //! Schema index: this file declares its categories and holds no definition of
 //! its own.
 
+#[path = "Completion/Completions.rs"]
 pub mod Completions;
 
+#[path = "Completion/Tokens.rs"]
 pub mod Tokens;
 
 pub use Completions::*;

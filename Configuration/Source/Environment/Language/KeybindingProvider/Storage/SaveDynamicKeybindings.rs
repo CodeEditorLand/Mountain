@@ -25,7 +25,7 @@ use crate::{
 ///
 /// Returns the write error so the caller can log it; the in-memory state has
 /// already been updated.
-pub(in crate::Environment::Language::KeybindingProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Path:&std::path::Path,
 
 	Entries:&[KeybindingEntry],

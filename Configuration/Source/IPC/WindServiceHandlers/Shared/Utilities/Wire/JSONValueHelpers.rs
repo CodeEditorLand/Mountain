@@ -34,3 +34,9 @@ pub mod Text;
 pub mod Number;
 
 pub mod Flag;
+
+pub use Text::*;
+
+pub use Number::*;
+
+pub use Flag::*;

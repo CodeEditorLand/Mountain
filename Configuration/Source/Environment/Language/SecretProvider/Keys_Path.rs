@@ -14,7 +14,7 @@ use crate::dev_log;
 /// The persisted secret-key index path: extension id -> `{ keys: [...] }`.
 ///
 /// Only key names are stored; values stay in the OS keyring.
-pub(super) fn Fn() -> std::path::PathBuf {
+pub(crate) fn Fn() -> std::path::PathBuf {
 	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn()
 		.join("secrets.keys.json")
 }

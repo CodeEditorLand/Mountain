@@ -54,7 +54,7 @@ pub async fn Fn(
 	);
 
 	// Notify Cocoon so `onWillDeleteFiles` participants run before the delete.
-	let FileURI = crate::VSCode::base::common::uri::URI::file::URL(
+	let FileURI = crate::VSCode::base::common::uri::URI::file::URL::Fn(
 		std::path::Path::new(&Path),
 	);
 

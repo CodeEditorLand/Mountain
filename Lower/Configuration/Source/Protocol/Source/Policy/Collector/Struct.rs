@@ -1,6 +1,6 @@
 //! # Protocol::Source::Policy::Collector::Struct: the policy values a walk collects.
 
-use super::super::Struct::Struct;
+use super::super::Struct::Struct as Policy;
 
 /// The policy values a walk collects.
 pub(crate) struct Struct<'a> {
@@ -8,5 +8,5 @@ pub(crate) struct Struct<'a> {
 
 	pub(crate) Owner:String,
 
-	pub(crate) Out:&'a mut Vec<Struct>,
+	pub(crate) Out:&'a mut Vec<Policy>,
 }

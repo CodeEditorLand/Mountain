@@ -17,26 +17,26 @@ use super::WriteFileImpl;
 ///
 /// Returns `Err` when path security rejects `path`, the file already exists,
 /// or IO fails.
-pub(in crate::Environment::Workspace::FileSystemProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
 ) -> Result<(), Error_Common::Enum> {
 	let Text = path.to_string_lossy();
 
-	if let Some(Scheme) = super::Registry::SchemeOf(&Text) {
+	if let Some(Scheme) = super::super::Registry::SchemeOf(&Text) {
 		let Registration =
-			super::Registry::Lookup(&Scheme).ok_or_else(|| {
+			super::super::Registry::Lookup(&Scheme).ok_or_else(|| {
 				Error_Common::Enum::InvalidArgument {
 					ArgumentName:"Path".to_string(),
 
-					Reason:super::Registry::UnsupportedSchemeMessage(&Scheme),
+					Reason:super::super::Registry::UnsupportedSchemeMessage(&Scheme),
 				}
 			})?;
 
-		return super::Bridge::WriteFile::Fn(
+		return super::super::Bridge::WriteFile::Fn(
 			&Registration,
-			super::Registry::Components(&Text),
+			super::super::Registry::Components(&Text),
 			Vec::new(),
 			serde_json::json!({ "create": true, "overwrite": false }),
 		)

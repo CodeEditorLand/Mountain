@@ -10,8 +10,8 @@ use super::Registration::Struct as Registration;
 use super::super::State::Registry::Const as Registry;
 /// Registry state keyed in both directions so unregister-by-handle works.
 #[derive(Default)]
-pub(in crate::Environment::Workspace::FileSystemProvider::Registry) struct Struct {
-	pub(in crate::Environment::Workspace::FileSystemProvider::Registry) ByScheme:HashMap<String, Registration>,
+pub(crate) struct Struct {
+	pub(crate) ByScheme:HashMap<String, Registration>,
 
-	pub(in crate::Environment::Workspace::FileSystemProvider::Registry) ByHandle:HashMap<u64, String>,
+	pub(crate) ByHandle:HashMap<u64, String>,
 }

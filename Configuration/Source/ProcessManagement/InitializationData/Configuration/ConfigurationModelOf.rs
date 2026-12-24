@@ -24,7 +24,7 @@ use serde_json::{Value, json};
 /// becomes `editor: { fontSize }`), `keys` lists the flattened dotted leaf
 /// paths, and `[<language>]` blocks also produce an `overrides` entry with
 /// `identifiers`, `keys` and `contents`.
-pub(in super::super) fn Fn(Raw:&Value) -> Value {
+pub(crate) fn Fn(Raw:&Value) -> Value {
 	let mut Contents = serde_json::Map::new();
 
 	let mut Keys:Vec<String> = Vec::new();

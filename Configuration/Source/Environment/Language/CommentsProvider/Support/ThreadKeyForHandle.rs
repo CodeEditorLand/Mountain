@@ -12,7 +12,7 @@ use crate::{
 };
 
 /// Finds the registry key of the thread identified by `ThreadHandle`.
-pub(super) fn Fn(State:&ServiceState, ThreadHandle:u32) -> Option<String> {
+pub(crate) fn Fn(State:&ServiceState, ThreadHandle:u32) -> Option<String> {
 	let Handle = ThreadHandle.to_string();
 
 	for Key in State.CommentThreads.Keys() {

@@ -11,10 +11,10 @@ use crate::dev_log;
 use super::Phase::Enum as Phase;
 /// One item/session entry.
 #[derive(Clone, Debug)]
-pub(in crate::Environment::Language::LanguageFeatureProvider::Lifecycle) struct Struct {
+pub(crate) struct Struct {
 	/// Current phase.
-	pub(in crate::Environment::Language::LanguageFeatureProvider::Lifecycle) Phase:Phase,
+	pub(crate) Phase:Phase,
 
 	/// Number of items recorded for the session.
-	pub(in crate::Environment::Language::LanguageFeatureProvider::Lifecycle) ItemCount:u32,
+	pub(crate) ItemCount:u32,
 }

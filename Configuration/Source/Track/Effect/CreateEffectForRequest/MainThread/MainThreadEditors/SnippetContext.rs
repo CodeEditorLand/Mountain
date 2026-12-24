@@ -31,19 +31,25 @@ pub(crate) struct Struct {
 }
 
 /// Constructor from an editor URI.
+#[path = "SnippetContext/FromURI.rs"]
 pub mod FromURI;
 
 /// Path portion of the URI.
+#[path = "SnippetContext/Path.rs"]
 pub mod Path;
 
 /// Last path segment.
+#[path = "SnippetContext/FileName.rs"]
 pub mod FileName;
 
 /// File name without its final extension.
+#[path = "SnippetContext/FileBaseName.rs"]
 pub mod FileBaseName;
 
 /// Directory portion of the path.
+#[path = "SnippetContext/Directory.rs"]
 pub mod Directory;
 
 /// Last segment of the directory path.
+#[path = "SnippetContext/WorkspaceName.rs"]
 pub mod WorkspaceName;

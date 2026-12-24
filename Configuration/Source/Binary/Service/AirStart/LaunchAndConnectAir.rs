@@ -4,7 +4,7 @@
 //!
 //! - `Fn(ApplicationHandle, Environment) -> Result<(), String>`: resolves the Air binary,
 //!   spawns it detached, drains its output, reaps the child and connects via
-//!   Vine as ir-main.
+//!   Vine as air-main.
 //!
 //! ## Limits
 //!
@@ -19,7 +19,7 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 /// Resolves the Air binary, spawns it detached, drains its output, reaps the
 /// child and connects via Vine as `air-main`.
 #[cfg(feature = "AirIntegration")]
-async fn LaunchAndConnectAir(
+pub(super) async fn Fn(
 	ApplicationHandle:AppHandle,
 
 	_Environment:Arc<MountainEnvironment>,
@@ -211,4 +211,3 @@ async fn LaunchAndConnectAir(
 
 	Ok(())
 }
-

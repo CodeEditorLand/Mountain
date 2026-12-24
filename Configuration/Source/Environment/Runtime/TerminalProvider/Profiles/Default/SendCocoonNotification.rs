@@ -34,9 +34,8 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 /// Sends one reverse notification to Cocoon through the IPC provider.
-pub(in crate::Environment::Runtime::TerminalProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Provider:&Arc<dyn IPC::Provider::Trait>,
 
 	Method:&str,

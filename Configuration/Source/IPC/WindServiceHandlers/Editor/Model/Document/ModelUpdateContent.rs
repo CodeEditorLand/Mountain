@@ -29,11 +29,15 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "ModelUpdateContent/ContentReplacedEventData.rs"]
 pub mod ContentReplacedEventData;
 
+#[path = "ModelUpdateContent/ContentDeltaEventData.rs"]
 pub mod ContentDeltaEventData;
 
+#[path = "ModelUpdateContent/Fn.rs"]
 pub mod Fn;
 
 #[cfg(test)]
+#[path = "ModelUpdateContent/Test.rs"]
 mod Test;

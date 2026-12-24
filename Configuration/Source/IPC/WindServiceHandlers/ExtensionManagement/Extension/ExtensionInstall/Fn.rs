@@ -40,7 +40,7 @@ pub async fn Fn(
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Options =
-		crate::ExtensionManagement::Gallery::Query_Options::From_Args(&Args);
+		crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::From_Args(&Args);
 
 	let ExpectedChecksum = Expected_Checksum(&Args);
 
@@ -110,7 +110,7 @@ pub async fn Fn(
 			);
 
 			let URI =
-				crate::ExtensionManagement::Gallery::Download_With_Options(
+				crate::ExtensionManagement::Gallery::Api::Download::Download_With_Options::Fn(
 					&Identifier,
 					&Version,
 					&TargetPlatform,
@@ -135,13 +135,13 @@ pub async fn Fn(
 	};
 
 	if let Some(Expected) = &ExpectedChecksum {
-		VSIXInstaller::Verify_SHA256(&VSIXPath, Expected).map_err(|Error| {
+		VSIXInstaller::Verify::Verify_SHA256::Fn(&VSIXPath, Expected).map_err(|Error| {
 			format!("extensions:install checksum verification failed: {Error}")
 		})?;
 	}
 
 	if Requests_Signature_Verification(&Args) {
-		VSIXInstaller::Verify_Signature(&VSIXPath).map_err(|Error| {
+		VSIXInstaller::Verify::Verify_Signature::Fn(&VSIXPath).map_err(|Error| {
 			format!(
 				"extensions:install signature verification refused: {Error}"
 			)
@@ -151,7 +151,7 @@ pub async fn Fn(
 	let InstallRoot = UserExtensionDirectory();
 
 	let Joined = M!(tokio::task::spawn_blocking(move || {
-		VSIXInstaller::InstallVSIX_WithPlatform(
+		VSIXInstaller::Install::InstallVSIX_WithPlatform::Fn(
 			&VSIXPath,
 
 			&InstallRoot,
@@ -166,7 +166,7 @@ pub async fn Fn(
 
 	// Overlay persisted metadata (pinned, preRelease, scopes, ...) so the
 	// returned envelope agrees with the next `extensions:getInstalled` read.
-	crate::ExtensionManagement::Enablement::Metadata::Apply(
+	crate::ExtensionManagement::Enablement::Metadata::Overlay::Apply::Fn(
 		&mut Outcome.Description,
 	);
 
@@ -231,7 +231,7 @@ pub async fn Fn(
 				let Previous_Path_For_Blocking = Previous_Path.clone();
 
 				let _ = tokio::task::spawn_blocking(move || {
-					VSIXInstaller::UninstallExtension(
+					VSIXInstaller::Install::UninstallExtension::Fn(
 						&Previous_Path_For_Blocking,
 					)
 				})
@@ -275,7 +275,7 @@ pub async fn Fn(
 		"sky://extensions/installed",
 		json!({
 			"identifier": Outcome.Identifier,
-			"location": crate::VSCode::base::common::uri::URI::file::URL(
+			"location": crate::VSCode::base::common::uri::URI::file::URL::Fn(
 				&Outcome.InstalledAt,
 			),
 			"version": Outcome.Version,
@@ -323,7 +323,7 @@ pub async fn Fn(
 		.unwrap_or_else(|| "undefined".to_string());
 
 	let IsPreReleaseVersion = Description.PreRelease
-		|| crate::ExtensionManagement::Gallery::Is_PreRelease(
+		|| crate::ExtensionManagement::Gallery::Platform::Version::Is_PreRelease::Fn(
 			&Description.Version,
 		);
 

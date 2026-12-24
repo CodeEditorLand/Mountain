@@ -9,4 +9,4 @@ use parking_lot::Mutex;
 use crate::dev_log;
 
 /// Serde default for `BreakpointEntry::enabled`.
-pub(super) fn Fn() -> bool { true }
+pub(crate) fn Fn() -> bool { true }

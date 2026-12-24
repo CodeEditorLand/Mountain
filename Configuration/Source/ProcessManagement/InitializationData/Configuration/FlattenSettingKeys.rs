@@ -12,7 +12,7 @@
 use serde_json::Value;
 
 /// Flattens one setting entry into dotted leaf keys, appending to `Out`.
-pub(in super::super) fn Fn(Prefix:&str, Entry:&Value, Out:&mut Vec<String>) {
+pub(crate) fn Fn(Prefix:&str, Entry:&Value, Out:&mut Vec<String>) {
 	match Entry.as_object() {
 		Some(Object) if !Object.is_empty() => {
 			for (Key, Child) in Object {

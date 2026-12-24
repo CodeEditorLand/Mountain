@@ -11,8 +11,11 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Textfile/TextfileRead.rs"]
 pub mod TextfileRead;
 
+#[path = "Textfile/TextfileSave.rs"]
 pub mod TextfileSave;
 
+#[path = "Textfile/TextfileWrite.rs"]
 pub mod TextfileWrite;

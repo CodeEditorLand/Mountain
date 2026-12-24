@@ -18,7 +18,7 @@ use std::sync::Arc;
 
 use tauri::Manager;
 
-use crate::RunTime::ApplicationRunTime::Struct;
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
 
 /// Reports search-service readiness from the runtime state and open workspace
 /// folders.

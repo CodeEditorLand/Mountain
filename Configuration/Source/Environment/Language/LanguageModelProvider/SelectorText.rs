@@ -18,6 +18,6 @@ use crate::{
 };
 
 /// Extracts a vendor/id/family selector value.
-pub(super) fn Fn(Selector:&Value, Key:&str) -> String {
+pub(crate) fn Fn(Selector:&Value, Key:&str) -> String {
 	Selector.get(Key).and_then(Value::as_str).unwrap_or("").to_string()
 }

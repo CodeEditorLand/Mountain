@@ -1556,7 +1556,7 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Singular `extension:*` compatibility aliases (the handler
@@ -1579,7 +1579,7 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Grove service registry commands (Spine JSON): registerService,
@@ -1962,7 +1962,7 @@ pub async fn Fn(
 			command if command.starts_with("download:") => {
 				Download::route::Fn(&command, Arguments)
 					.await
-					.unwrap_or_else(|| Discard::Unhandled(&command))
+					.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Terminal commands - routed through TerminalRouter
@@ -1981,7 +1981,7 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Output channel commands - routed through OutputRouter
@@ -1994,7 +1994,7 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Text model + textFile commands - routed through ModelRouter
@@ -2017,7 +2017,7 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Storage commands (additional)
@@ -2105,7 +2105,7 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Extension host commands - routed through ExtensionHostRouter
@@ -2126,7 +2126,7 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Themes commands - routed through ThemesRouter
@@ -2141,7 +2141,7 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Search commands. Stock VS Code `SearchService` channel
@@ -2156,7 +2156,7 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// `workspace:find` (Wind swallow rule) and `workspace:findFiles`
@@ -2297,14 +2297,14 @@ pub async fn Fn(
 			command if command.starts_with("keybinding:") => {
 				KeybindingRoute(RunTime.clone(), &command, Arguments)
 					.await
-					.unwrap_or_else(|| Discard::Unhandled(&command))
+					.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Label commands - routed through LabelRouter
 			command if command.starts_with("label:") => {
 				Label::route(RunTime.clone(), &command, Arguments)
 					.await
-					.unwrap_or_else(|| Discard::Unhandled(&command))
+					.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Navigation history commands - routed through HistoryRouter
@@ -2317,7 +2317,7 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Notification commands - routed through NotificationRouter
@@ -2330,12 +2330,12 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Lifecycle commands - routed through LifecycleRouter
 			command if command.starts_with("lifecycle:") => {
-				Lifecycle::Router::route::Fn(
+				Lifecycle::Router::route(
 					RunTime.clone(),
 
 					ApplicationHandle.clone(),
@@ -2345,12 +2345,12 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Git commands - routed through GitRouter
 			command if command.starts_with("git:") => {
-				Git::Router::route::Fn(
+				Git::Router::route(
 					ApplicationHandle.clone(),
 
 					RunTime.clone(),
@@ -2360,12 +2360,12 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// NativeHost commands - routed through NativeHostRouter
 			command if command.starts_with("nativeHost:") => {
-				NativeHost::Router::route::Fn(
+				NativeHost::Router::route(
 					ApplicationHandle.clone(),
 
 					RunTime.clone(),
@@ -2375,7 +2375,7 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// `nativeDialog:*` - the standalone dialog atoms (the same
@@ -2420,9 +2420,9 @@ pub async fn Fn(
 			// Extension lock commands - one exclusive lock per extension id
 			// across every window (`IExtensionLockService`).
 			command if command.starts_with("extensionLock:") => {
-				ExtensionLock::Router::route::Fn(&command, Arguments)
+				ExtensionLock::Router::route(&command, Arguments)
 					.await
-					.unwrap_or_else(|| Discard::Unhandled(&command))
+					.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Managed settings channels - the desktop workbench reads the
@@ -2435,9 +2435,9 @@ pub async fn Fn(
 
 					|| command.starts_with("managedSettings:") =>
 			{
-				ManagedSettings::Router::route::Fn(&command, Arguments)
+				ManagedSettings::Router::route(&command, Arguments)
 					.await
-					.unwrap_or_else(|| Discard::Unhandled(&command))
+					.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// Configuration commands - routed through ConfigurationRouter
@@ -2458,7 +2458,7 @@ pub async fn Fn(
 					Arguments,
 				)
 				.await
-				.unwrap_or_else(|| Discard::Unhandled(&command))
+				.unwrap_or_else(|| Discard::Unhandled::Fn(&command))
 			},
 
 			// IPC status commands

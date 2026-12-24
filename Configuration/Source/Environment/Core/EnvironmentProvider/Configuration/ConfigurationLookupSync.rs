@@ -6,7 +6,8 @@ use std::{
 	sync::OnceLock,
 };
 use Common::{
-	Environment::Values::DTO::{LogLevel, UiKind},
+	Environment::Values::DTO::LogLevel::Enum as LogLevel,
+	Environment::Values::DTO::UiKind::Enum as UiKind,
 	Error::Common as Error_Common,
 };
 use async_trait::async_trait;
@@ -21,7 +22,7 @@ use super::LookupDottedValue;
 /// workspace + single-folder settings + memory). Multi-root workspaceFolder
 /// layers are not applied because this projection cannot await folder reads;
 /// used only by the synchronous telemetry-level helpers.
-pub(in super::super) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	Key:&str,

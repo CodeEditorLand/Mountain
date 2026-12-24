@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Content-script event evaluated when a hidden panel is paused.
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn() -> &'static str {
+pub(crate) fn Fn() -> &'static str {
 	"window.__LAND_WEBVIEW_PAUSED__ = true; window.dispatchEvent(new \
 	 CustomEvent('land:webview-pause')); true"
 }

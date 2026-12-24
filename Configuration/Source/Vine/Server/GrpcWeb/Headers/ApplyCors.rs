@@ -17,7 +17,7 @@ use http::{
 
 /// Add CORS headers for one response. `Origin` is echoed when present; a
 /// missing origin gets `*`.
-pub(super) fn Fn(Headers:&mut HeaderMap, Origin:Option<&HeaderValue>) {
+pub(crate) fn Fn(Headers:&mut HeaderMap, Origin:Option<&HeaderValue>) {
 	Headers.insert(
 		header::ACCESS_CONTROL_ALLOW_ORIGIN,
 		Origin.cloned().unwrap_or_else(|| HeaderValue::from_static("*")),

@@ -18,10 +18,13 @@
 //! own.
 
 /// URI scheme reader.
+#[path = "OpenUri/OpenUriScheme.rs"]
 pub mod OpenUriScheme;
 
 /// URI-shaped value renderer.
+#[path = "OpenUri/OpenUriText.rs"]
 pub mod OpenUriText;
 
 /// External scheme predicate.
+#[path = "OpenUri/IsExternalOpenScheme.rs"]
 pub mod IsExternalOpenScheme;

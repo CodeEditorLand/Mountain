@@ -10,17 +10,17 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::Value;
 use tauri::{Emitter, Manager};
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
+use crate::Environment::MountainEnvironment::MountainEnvironment;
 use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewProviderRegistration::Struct as WebviewProviderRegistration;
 /// Webview message handler context; unused here (`Messaging.rs` declares its
 /// own).
-pub(in crate::Environment::Interface::WebviewProvider) struct Struct {
+pub(crate) struct Struct {
 	/// Webview window handle.
-	pub(in crate::Environment::Interface::WebviewProvider) Handle:String,
+	pub(crate) Handle:String,
 
 	/// Sidecar that owns the extension host.
-	pub(in crate::Environment::Interface::WebviewProvider) SideCarIdentifier:Option<String>,
+	pub(crate) SideCarIdentifier:Option<String>,
 
 	/// Pending response senders keyed by message identifier.
-	pub(in crate::Environment::Interface::WebviewProvider) PendingResponses:HashMap<String, tokio::sync::oneshot::Sender<Value>>,
+	pub(crate) PendingResponses:HashMap<String, tokio::sync::oneshot::Sender<Value>>,
 }

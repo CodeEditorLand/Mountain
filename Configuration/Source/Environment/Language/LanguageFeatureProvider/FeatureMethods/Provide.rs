@@ -10,12 +10,16 @@
 //!
 //! - Nothing at this level: category router; the children own each operation.
 
+#[path = "Provide/Code.rs"]
 pub mod Code;
 
+#[path = "Provide/Completion.rs"]
 pub mod Completion;
 
+#[path = "Provide/Document.rs"]
 pub mod Document;
 
+#[path = "Provide/Navigation.rs"]
 pub mod Navigation;
 
 pub use Code::*;

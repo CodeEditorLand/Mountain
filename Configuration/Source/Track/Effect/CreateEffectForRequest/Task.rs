@@ -105,22 +105,29 @@
 //! own.
 
 /// Task method predicate.
+#[path = "Task/Matches.rs"]
 pub mod Matches;
 
 /// Task effect constructor.
+#[path = "Task/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Native IPC task command router.
+#[path = "Task/RouteCommand.rs"]
 pub mod RouteCommand;
 
 /// Task wire and handle helpers.
+#[path = "Task/Commands.rs"]
 pub mod Commands;
 
 /// Task definition parsing helpers.
+#[path = "Task/Definition.rs"]
 pub mod Definition;
 
 /// Task registry and signature helpers.
+#[path = "Task/Registry.rs"]
 pub mod Registry;
 
 /// Task execution lifecycle helpers.
+#[path = "Task/Execution.rs"]
 pub mod Execution;

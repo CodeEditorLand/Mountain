@@ -30,10 +30,10 @@ use super::TextMatch::Struct as TextMatch;
 /// All matches for one file, keyed by its `file://` URI.
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
-pub(in crate::Environment::Workspace::SearchProvider) struct Struct {
+pub(crate) struct Struct {
 	/// URI of the matched file.
-	pub(in crate::Environment::Workspace::SearchProvider) resource:String,
+	pub(crate) resource:String,
 
 	/// Matches found in the file.
-	pub(in crate::Environment::Workspace::SearchProvider) matches:Vec<TextMatch>,
+	pub(crate) matches:Vec<TextMatch>,
 }

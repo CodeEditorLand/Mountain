@@ -27,7 +27,7 @@ use bbtree::BBTreeMap;
 use Common::SourceControlManagement::DTO::Group;
 use Common::SourceControlManagement::DTO::Provider;
 use Common::SourceControlManagement::DTO::Resource;
-use Common::StatusBar::DTO::Struct;
+use Common::StatusBar::DTO::Struct as StatusBarDTO;
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO;
 use crate::dev_log;
 
@@ -38,7 +38,7 @@ pub struct Struct {
 	pub ActiveCustomDocuments:Arc<BBTreeMap<String, CustomDocumentStateDTO>>,
 
 	/// Active status bar items organized by ID.
-	pub ActiveStatusBarItems:Arc<BBTreeMap<String, Struct>>,
+	pub ActiveStatusBarItems:Arc<BBTreeMap<String, StatusBarDTO>>,
 
 	/// SCM providers organized by handle (handles are `u32`; the map key is
 	/// `u64` because a thread-shared `BBTreeMap` needs a key with an inline

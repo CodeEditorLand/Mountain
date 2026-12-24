@@ -13,7 +13,7 @@ use crate::dev_log;
 /// Tauri's `listen` returns an unlisten closure; for simplicity we rely
 /// on the webview window being destroyed (which drops all its listeners)
 /// rather than storing the handle. Future work: store in a global map.
-pub(in crate::Environment::Interface::WebviewProvider) async fn Fn(
+pub(crate) async fn Fn(
 	_env:&MountainEnvironment,
 
 	handle:&str,

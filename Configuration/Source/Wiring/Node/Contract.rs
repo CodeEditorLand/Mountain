@@ -1,6 +1,6 @@
 //! # LibraryMountain::Wiring::Node::Contract: generated surface contract node
 
-use Compositional::Graph::Node;
+use Compositional::Graph::Vocabulary::Node::Enum as Node;
 
 /// The generated surface contract node.
 pub fn Fn() -> Node {

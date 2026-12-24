@@ -14,10 +14,13 @@
 //! own.
 
 /// Command-not-found error classifier.
+#[path = "Invocation/IsCommandNotFound.rs"]
 pub mod IsCommandNotFound;
 
 /// Command invocation parser.
+#[path = "Invocation/CommandInvocationOf.rs"]
 pub mod CommandInvocationOf;
 
 /// Command executor with Cocoon fallback.
+#[path = "Invocation/ExecuteCommandOrForward.rs"]
 pub mod ExecuteCommandOrForward;

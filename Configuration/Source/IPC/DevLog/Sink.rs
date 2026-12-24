@@ -1,4 +1,5 @@
 #[cfg(any(feature = "DevLog", feature = "Telemetry"))]
+#[path = "Sink/InitEager.rs"]
 pub mod InitEager;
 
 #[cfg(feature = "DevLog")]

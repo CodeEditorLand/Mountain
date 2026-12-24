@@ -24,3 +24,7 @@
 pub mod Path;
 
 pub mod Wire;
+
+pub use Path::*;
+
+pub use Wire::*;

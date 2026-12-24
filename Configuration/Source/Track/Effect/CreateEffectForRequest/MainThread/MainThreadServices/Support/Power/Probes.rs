@@ -19,13 +19,17 @@
 //! own.
 
 /// OS idle seconds probe.
+#[path = "Probes/SystemIdleSeconds.rs"]
 pub mod SystemIdleSeconds;
 
 /// Battery-power probe.
+#[path = "Probes/IsOnBatteryPower.rs"]
 pub mod IsOnBatteryPower;
 
 /// Thermal-state probe.
+#[path = "Probes/CurrentThermalState.rs"]
 pub mod CurrentThermalState;
 
 /// Screen-lock probe.
+#[path = "Probes/IsScreenLocked.rs"]
 pub mod IsScreenLocked;

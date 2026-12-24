@@ -10,7 +10,7 @@ use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::C
 use super::NowMillis;
 
 /// Inserts a chat context-provider record keyed by its ext-host handle.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	State:&ChatState,
 
 	ProviderID:String,

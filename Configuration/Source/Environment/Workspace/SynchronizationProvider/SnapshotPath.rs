@@ -12,7 +12,7 @@ use super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 
 /// The sync directory and the one snapshot file inside it.
-pub(super) fn Fn() -> PathBuf {
+pub(crate) fn Fn() -> PathBuf {
 	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn()
 		.join("sync")
 		.join("userdata.json")

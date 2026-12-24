@@ -25,7 +25,7 @@ use crate::{
 	dev_log,
 };
 
-use crate::IPC::AdvancedFeatures::Features::SessionIdleTimeoutSeconds::Const as SessionIdleTimeoutSeconds;
+use crate::IPC::AdvancedFeatures::Features::SessionIdleTimeoutSeconds;
 
 
 /// Prunes sessions idle for `SessionIdleTimeoutSeconds` or more, then emits
@@ -41,7 +41,7 @@ use crate::IPC::AdvancedFeatures::Features::SessionIdleTimeoutSeconds::Const as 
 /// deadlock against this function.
 ///
 /// Returns the number of sessions still active, or the `Emit` error.
-pub(in crate::IPC::AdvancedFeatures::Features) fn Fn<F>(
+pub(in crate::IPC::AdvancedFeatures::Model::Features) fn Fn<F>(
 	Sessions:&BBTreeMap<String, CollaborationSession>,
 
 	CurrentTime:u64,

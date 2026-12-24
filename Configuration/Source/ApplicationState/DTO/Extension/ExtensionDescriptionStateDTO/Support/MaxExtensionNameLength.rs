@@ -5,4 +5,4 @@ use serde::Serialize;
 use serde_json::Value;
 
 /// Maximum length for extension name
-pub(in super::super) const Const:usize = 128;
+pub(crate) const Const:usize = 128;

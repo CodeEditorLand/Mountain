@@ -16,7 +16,7 @@
 use serde_json::{Value, json};
 
 /// Builds the vanilla `IConfigurationInitData` payload from raw settings maps.
-pub(in super::super) fn Fn(
+pub(crate) fn Fn(
 	Merged:&Value,
 
 	User:&Value,

@@ -19,7 +19,7 @@ pub const MAPPED_COUNT: usize = 1;
 pub mod ApplicationState {
     pub mod DTO {
         pub mod WindowStateDTO {
-            pub type WindowStateDTO = Common::Window::DTO::WindowStateSnapshot;
+            pub type WindowStateDTO = Common::Window::DTO::State::WindowStateSnapshot::Struct;
         }
     }
 }

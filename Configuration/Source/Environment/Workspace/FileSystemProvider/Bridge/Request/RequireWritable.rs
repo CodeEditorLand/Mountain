@@ -6,7 +6,7 @@ use Common::FileSystem::DTO::{Stat, Type};
 use super::super::super::Registry::{self, Registration};
 
 /// Refuses a mutating call against a read-only provider.
-pub(super) fn Fn(Registration:&Registration) -> Result<(), String> {
+pub(crate) fn Fn(Registration:&Registration) -> Result<(), String> {
 	match Registration.ReadOnly {
 		true => {
 			let Base = format!(

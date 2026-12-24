@@ -45,6 +45,7 @@ use crate::{
 	dev_log,
 };
 
+#[path = "StartSyncTask/SyncOnce.rs"]
 pub mod SyncOnce;
 
 

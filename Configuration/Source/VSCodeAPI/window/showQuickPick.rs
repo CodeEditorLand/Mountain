@@ -25,6 +25,9 @@
 #[cfg(feature = "Water_Generated")]
 pub struct Struct;
 
+#[path = "showQuickPick/Contract.rs"]
 pub mod Contract;
+#[path = "showQuickPick/Effect.rs"]
 pub mod Effect;
+#[path = "showQuickPick/ImplSurface.rs"]
 pub mod ImplSurface;

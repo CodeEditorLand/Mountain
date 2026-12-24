@@ -12,7 +12,7 @@ use super::LookupDotted;
 /// When `overrides.OverrideIdentifier` is set, language-scoped values
 /// from `[<language>]` blocks in settings.json take precedence over base
 /// values. Missing keys yield `Value::Null` and log a warning.
-pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	section:Option<String>,
@@ -29,7 +29,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 
 	// Shared read helper: base cache + workspaceFolder layer for this
 	// resource + the in-memory `Memory` layer (which wins over disk scopes).
-	let effective_root = super::Loading::EffectiveConfigurationForRead(
+	let effective_root = super::super::Loading::EffectiveConfigurationForRead(
 		Environment,
 		overrides.Resource.as_ref(),
 	)
@@ -54,7 +54,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 	// `[typescript]`, `[typescript][javascript]`, etc. as top-level keys.
 	let configuration_value = match overrides.OverrideIdentifier {
 		Some(ref lang_id) => {
-			let language_layer = super::Loading::LanguageLayerFor(
+			let language_layer = super::super::Loading::LanguageLayerFor(
 				&effective_root,
 				lang_id.as_str(),
 			);
@@ -66,7 +66,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 					let mut merged = base_value;
 
 					if let Some(base_map) = merged.as_object_mut() {
-						super::Loading::MergeSettingsTrees(
+						super::super::Loading::MergeSettingsTrees(
 							base_map,
 							&language_layer,
 						);
@@ -82,7 +82,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 						Some(lang_value) => {
 							let mut merged = base_value;
 
-							super::Loading::MergeValues(
+							super::super::Loading::MergeValues(
 								&mut merged,
 								lang_value.clone(),
 							);

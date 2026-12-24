@@ -15,7 +15,7 @@ use super::SetWebviewOptionsInner;
 
 /// Configuration operations implementation for MountainEnvironment. Emits the
 /// `webview.setOptions` OTLP span.
-pub(in crate::Environment::Interface::WebviewProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	handle:String,

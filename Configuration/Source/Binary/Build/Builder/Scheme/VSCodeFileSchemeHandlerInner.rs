@@ -36,30 +36,39 @@ use super::super::State::Response::BuildErrorResponse;
 use crate::dev_log;
 
 /// Single-pass normalization of the post-authority resource path.
+#[path = "VSCodeFileSchemeHandlerInner/NormalizePath.rs"]
 pub mod NormalizePath;
 
 /// POSIX absolute-path roots.
+#[path = "VSCodeFileSchemeHandlerInner/PosixAbsoluteRoots.rs"]
 pub mod PosixAbsoluteRoots;
 
 /// Filesystem-absolute path predicate.
+#[path = "VSCodeFileSchemeHandlerInner/IsAbsoluteOSPath.rs"]
 pub mod IsAbsoluteOSPath;
 
 /// Restore the leading separator for a POSIX absolute path.
+#[path = "VSCodeFileSchemeHandlerInner/AbsoluteOSPath.rs"]
 pub mod AbsoluteOSPath;
 
 /// Live-dev-session predicate.
+#[path = "VSCodeFileSchemeHandlerInner/Dev_Active.rs"]
 pub mod Dev_Active;
 
 /// Cache-Control policy for a resolved path.
+#[path = "VSCodeFileSchemeHandlerInner/CacheControlFor.rs"]
 pub mod CacheControlFor;
 
 /// Conditional `If-None-Match` predicate.
+#[path = "VSCodeFileSchemeHandlerInner/IfNoneMatchSatisfied.rs"]
 pub mod IfNoneMatchSatisfied;
 
 /// `304 Not Modified` response builder.
+#[path = "VSCodeFileSchemeHandlerInner/BuildNotModified.rs"]
 pub mod BuildNotModified;
 
 /// Weak ETag for embedded asset bytes.
+#[path = "VSCodeFileSchemeHandlerInner/EmbeddedETag.rs"]
 pub mod EmbeddedETag;
 
 /// Resolves a `vscode-file://` request to an asset response.

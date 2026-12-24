@@ -34,7 +34,6 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 /// Returns the stable phase key for one terminal provider callback family.
 pub(crate) fn Fn(Kind:&str, ProviderID:&str) -> String {
 	if ProviderID.is_empty() {

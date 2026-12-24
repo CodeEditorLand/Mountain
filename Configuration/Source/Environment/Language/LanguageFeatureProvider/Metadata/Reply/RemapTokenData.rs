@@ -12,7 +12,7 @@ use super::super::NumberOf;
 
 /// Re-encodes a flat semantic-token `data` array from the provider legend into
 /// the extended target legend.
-pub(super) fn Fn(Data:&[Value], Legend:&Value, Target:&Value) -> Vec<Value> {
+pub(crate) fn Fn(Data:&[Value], Legend:&Value, Target:&Value) -> Vec<Value> {
 	let ProviderTypes = LegendStrings::Fn(Legend, "tokenTypes");
 
 	let ProviderModifiers = LegendStrings::Fn(Legend, "tokenModifiers");

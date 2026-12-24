@@ -16,4 +16,4 @@ use bbtree::BBTreeMap;
 use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;
 
 /// The shared `ActiveTreeViews` map.
-pub(super) type Type = Arc<BBTreeMap<String, TreeViewStateDTO>>;
+pub(crate) type Type = Arc<BBTreeMap<String, TreeViewStateDTO>>;

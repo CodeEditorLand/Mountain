@@ -2,12 +2,13 @@
 //!
 
 use std::time::Instant;
+use std::sync::Mutex;
 
 use serde_json::Value;
 
 use super::{
 	CacheTTL::Const as CacheTTL,
-	ComputeOSStatistics::Fn::Fn as ComputeOSStatistics,
+	ComputeOSStatistics::Fn as ComputeOSStatistics,
 	OSStatisticsCache::Const as OSStatisticsCache,
 };
 

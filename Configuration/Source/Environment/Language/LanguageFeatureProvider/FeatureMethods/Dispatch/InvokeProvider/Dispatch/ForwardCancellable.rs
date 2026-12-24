@@ -16,7 +16,6 @@ use crate::{
 };
 
 use super::super::State::ForwardTimeoutMilliseconds::Const as ForwardTimeoutMilliseconds;
-use super::Fn::Fn as Fn;
 use super::super::State::CancelOnDrop::Struct as CancelOnDrop;
 /// Sends `Method` to `SideCarIdentifier` on a detached task wired to a
 /// cancel-on-drop guard; dropping the returned future delivers

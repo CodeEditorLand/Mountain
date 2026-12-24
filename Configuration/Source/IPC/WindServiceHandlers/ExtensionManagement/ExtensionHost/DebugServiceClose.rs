@@ -41,6 +41,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "DebugServiceClose/Contract.rs"]
 pub mod Contract;
 
+#[path = "DebugServiceClose/Dispatch.rs"]
 pub mod Dispatch;

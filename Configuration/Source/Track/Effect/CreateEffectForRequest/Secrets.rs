@@ -42,10 +42,13 @@
 //! own.
 
 /// Secret method predicate.
+#[path = "Secrets/Matches.rs"]
 pub mod Matches;
 
 /// Secret effect constructor.
+#[path = "Secrets/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Secret parameter helpers.
+#[path = "Secrets/Parameters.rs"]
 pub mod Parameters;

@@ -22,10 +22,9 @@ use crate::{
 	dev_log,
 };
 
-use super::super::Load::Fn::Fn as Fn;
 /// Parses a serialized resource override (URI payload DTO, `{ external }`,
 /// `{ value }` or a URI string) into a URL.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(Resource:Option<&Value>) -> Option<url::Url> {
+pub(crate) fn Fn(Resource:Option<&Value>) -> Option<url::Url> {
 	match Resource? {
 		Value::String(Text) => url::Url::parse(Text).ok(),
 

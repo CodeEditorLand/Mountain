@@ -1,6 +1,6 @@
 //! # LibraryMountain::Wiring::Node::Gap_Table: generated gap table node
 
-use Compositional::Graph::Node;
+use Compositional::Graph::Vocabulary::Node::Enum as Node;
 
 /// The generated gap table node.
 pub fn Fn() -> Node {

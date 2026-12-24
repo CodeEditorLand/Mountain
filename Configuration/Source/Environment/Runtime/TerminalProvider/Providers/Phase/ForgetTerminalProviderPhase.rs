@@ -34,7 +34,6 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::TerminalProviderPhaseMap::Fn as TerminalProviderPhaseMap;
 /// Drops a provider's phase entry when the registration is removed.
 pub(crate) fn Fn(Key:&str) {

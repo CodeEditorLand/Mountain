@@ -17,4 +17,4 @@ use Vine::Client;
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 /// Monotonic tie-breaking sequence for priority waiters.
-pub(in crate::Environment::Transport::IPCProvider) static Const:AtomicU64 = AtomicU64::new(1);
+pub(crate) static Const:AtomicU64 = AtomicU64::new(1);

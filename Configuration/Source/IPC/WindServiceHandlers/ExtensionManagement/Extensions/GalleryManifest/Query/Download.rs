@@ -20,9 +20,9 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	let TargetPlatform = super::super::Parse::Target_Platform_From_Args::Fn(Arguments);
 
-	let Options = Gallery::Query_Options::From_Args(Arguments);
+	let Options = Gallery::Options::Query_Options::Struct::From_Args(Arguments);
 
-	Gallery::Download_With_Options(
+	Gallery::Api::Download::Download_With_Options::Fn(
 		&Identifier,
 		&Version,
 		&TargetPlatform,

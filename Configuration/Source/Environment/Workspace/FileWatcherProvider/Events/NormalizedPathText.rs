@@ -22,7 +22,7 @@ use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 /// Normalizes a path for textual base-root comparison (separators, Windows
 /// extended-length prefixes and UNC spelling).
-pub(in crate::Environment::Workspace::FileWatcherProvider) fn Fn(Path:&std::path::Path) -> String {
+pub(crate) fn Fn(Path:&std::path::Path) -> String {
 	let mut Text = Path.to_string_lossy().replace('\\', "/");
 
 	// Windows extended-length prefixes (`\\?\C:\...` / `\\?\UNC\...`) are

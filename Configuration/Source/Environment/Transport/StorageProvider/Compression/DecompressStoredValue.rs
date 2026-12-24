@@ -34,7 +34,7 @@ use super::super::Constants::Envelope::CompressionVersion::Const as CompressionV
 /// Opens a gzip compression envelope. Returns `Some` for a value that is not
 /// a compression envelope, and `None` when the envelope is unreadable or
 /// written by a newer version.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Stored:&Value) -> Option<Value> {
+pub(crate) fn Fn(Stored:&Value) -> Option<Value> {
 	let Encoded = match Stored.get(CompressedEnvelopeField) {
 		Some(Value::String(Encoded)) => Encoded,
 

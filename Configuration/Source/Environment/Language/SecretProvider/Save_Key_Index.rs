@@ -13,7 +13,7 @@ use crate::dev_log;
 use super::Keys_Path;
 
 /// Writes the persisted key index atomically, best-effort.
-pub(super) fn Fn(Entries:&serde_json::Map<String, Value>) {
+pub(crate) fn Fn(Entries:&serde_json::Map<String, Value>) {
 	let Target = Keys_Path::Fn();
 
 	if let Some(Parent) = Target.parent() {

@@ -16,7 +16,7 @@
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileOpenFd::Query::GetFdTable::Fn,
+	IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileOpenFd::Query::GetFdTable::Fn as GetFdTable,
 	dev_log,
 };
 

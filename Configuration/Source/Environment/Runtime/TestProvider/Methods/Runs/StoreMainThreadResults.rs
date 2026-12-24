@@ -20,7 +20,7 @@ impl MountainEnvironment {
 /// Merges parsed provider results into the shared MainThread testing run so
 	/// the stored results and the run status reflect error envelopes as well as
 	/// the ext-host's streamed `applyTestRunUpdates` records.
-	pub(in crate::Environment::Runtime::TestProvider) fn StoreMainThreadResults(
+	pub(crate) fn StoreMainThreadResults(
 		&self,
 
 		RunIdentifier:&str,

@@ -14,7 +14,7 @@ use tauri::{Emitter, Manager};
 use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 /// Maps the extHost `TestResultState` numbers to camel-case names.
-pub(in crate::Environment::Runtime::TestProvider) fn Fn(State:u64) -> &'static str {
+pub(crate) fn Fn(State:u64) -> &'static str {
 	match State {
 		1 => "queued",
 

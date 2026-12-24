@@ -16,7 +16,9 @@
 //! own.
 
 /// Per-instance quick-open state.
+#[path = "QuickOpen/QuickOpenInstances.rs"]
 pub mod QuickOpenInstances;
 
 /// Quick-pick selection index matcher.
+#[path = "QuickOpen/QuickPickIndex.rs"]
 pub mod QuickPickIndex;

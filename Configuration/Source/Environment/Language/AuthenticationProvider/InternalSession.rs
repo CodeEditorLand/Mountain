@@ -14,17 +14,17 @@ use crate::{
 
 /// Builds the fake internal-provider session (`fake-session` /
 /// `fake-access-token`, account id = provider id, default account label).
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	ProviderID:&str,
 
 	Scopes:&[String],
-) -> Authentication::DTO::AuthenticationSession {
-	Authentication::DTO::AuthenticationSession {
+) -> Authentication::DTO::Session::AuthenticationSession::Struct {
+	Authentication::DTO::Session::AuthenticationSession::Struct {
 		ID:"fake-session".to_string(),
 
 		AccessToken:"fake-access-token".to_string(),
 
-		Account:Authentication::DTO::AuthenticationAccount {
+		Account:Authentication::DTO::Account::AuthenticationAccount::Struct {
 			ID:ProviderID.to_string(),
 
 			Label:"Language Models".to_string(),

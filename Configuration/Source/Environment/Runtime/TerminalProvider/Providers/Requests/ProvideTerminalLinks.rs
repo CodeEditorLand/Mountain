@@ -34,7 +34,6 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::super::Output::Fn::Fn as Fn;
 use super::super::super::Phase::TerminalProviderPhaseKey::Fn as TerminalProviderPhaseKey;
 use super::super::super::Phase::MarkTerminalProviderPhase::Fn as MarkTerminalProviderPhase;
 use super::super::Providers::HasTerminalLinkProvider::Fn as HasTerminalLinkProvider;

@@ -23,7 +23,7 @@ use crate::{
 ///
 /// Returns `Err` when the URI is unknown, is not a file path, or the write
 /// fails.
-pub(in crate::Environment::Workspace::DocumentProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:Url,

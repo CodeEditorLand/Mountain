@@ -7,4 +7,4 @@ use url::Url;
 use Common::Utility::URLSerializationHelper;
 
 /// Maximum length for SideCarIdentifier string
-pub(super) const Const:usize = 128;
+pub(crate) const Const:usize = 128;

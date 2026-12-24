@@ -13,7 +13,9 @@
 //! own.
 
 /// Raw terminal id parser.
+#[path = "TerminalID/TerminalIDOf.rs"]
 pub mod TerminalIDOf;
 
 /// Terminal id payload reader.
+#[path = "TerminalID/TerminalIDParamOf.rs"]
 pub mod TerminalIDParamOf;

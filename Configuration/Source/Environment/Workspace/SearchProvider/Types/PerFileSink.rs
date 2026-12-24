@@ -30,34 +30,34 @@ use super::TextMatch::Struct as TextMatch;
 use super::SearchResults::Struct as SearchResults;
 /// Per-file `Sink` that accumulates matches in `own` and merges them into the
 /// shared results once in `finish`.
-pub(in crate::Environment::Workspace::SearchProvider) struct Struct {
+pub(crate) struct Struct {
 	/// Path of the file being searched.
-	pub(in crate::Environment::Workspace::SearchProvider) path:PathBuf,
+	pub(crate) path:PathBuf,
 
 	/// Shared results all per-file sinks merge into.
-	pub(in crate::Environment::Workspace::SearchProvider) results:Arc<Mutex<SearchResults>>,
+	pub(crate) results:Arc<Mutex<SearchResults>>,
 
 	/// Cloned per-thread so the sink can re-run the matcher against the
 	/// raw line bytes to recover column ranges. `SinkMatch::bytes()`
 	/// gives us the matched line but not where in the line the matcher
 	/// hit; calling `Matcher::find_at(...)` ourselves is the documented
 	/// pattern for recovering that information.
-	pub(in crate::Environment::Workspace::SearchProvider) matcher:RegexMatcher,
+	pub(crate) matcher:RegexMatcher,
 
 	/// Lines seen before the next match, capped at `before_cap`.
-	pub(in crate::Environment::Workspace::SearchProvider) before:Vec<String>,
+	pub(crate) before:Vec<String>,
 
 	/// How many leading context lines one match may carry.
-	pub(in crate::Environment::Workspace::SearchProvider) before_cap:usize,
+	pub(crate) before_cap:usize,
 
 	/// How many trailing context lines one match may carry.
-	pub(in crate::Environment::Workspace::SearchProvider) after_cap:usize,
+	pub(crate) after_cap:usize,
 
 	/// How many trailing context lines still belong to the last match.
-	pub(in crate::Environment::Workspace::SearchProvider) after_remaining:usize,
+	pub(crate) after_remaining:usize,
 
 	/// Matches accumulated for this file only. Merged into the shared
 	/// results once in `finish`, so a search does not lock the results
 	/// mutex and linearly scan them per match.
-	pub(in crate::Environment::Workspace::SearchProvider) own:Vec<TextMatch>,
+	pub(crate) own:Vec<TextMatch>,
 }

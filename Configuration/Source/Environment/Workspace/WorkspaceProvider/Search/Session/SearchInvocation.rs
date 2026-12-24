@@ -14,7 +14,6 @@ use std::{
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
-	DTO::Struct,
 	Error::Common as Error_Common,
 	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
 	Storage::Provider::Trait as _,
@@ -39,13 +38,13 @@ use crate::{
 /// One in-flight non-file search-provider invocation whose streamed batches
 /// are collected from Mountain's `handleFileMatch`/`handleTextMatch` relay
 /// effects.
-pub(in crate::Environment::Workspace::WorkspaceProvider) struct Struct {
+pub(crate) struct Struct {
 	/// Provider handle the extension host registered for the scheme.
-	pub(in crate::Environment::Workspace::WorkspaceProvider) Handle:u64,
+	pub(crate) Handle:u64,
 
 	/// Raw batches delivered by `$handleFileMatch` or `$handleTextMatch`.
-	pub(in crate::Environment::Workspace::WorkspaceProvider) Batches:Vec<Value>,
+	pub(crate) Batches:Vec<Value>,
 
 	/// Instant the most recent batch was recorded (for the settle grace).
-	pub(in crate::Environment::Workspace::WorkspaceProvider) LastBatchAt:Instant,
+	pub(crate) LastBatchAt:Instant,
 }

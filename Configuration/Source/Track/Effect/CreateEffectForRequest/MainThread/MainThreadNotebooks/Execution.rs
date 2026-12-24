@@ -18,7 +18,9 @@
 //! own.
 
 /// Execution update extractor.
+#[path = "Execution/UpdatesOf.rs"]
 pub mod UpdatesOf;
 
 /// Execution output projector.
+#[path = "Execution/ProjectExecution.rs"]
 pub mod ProjectExecution;

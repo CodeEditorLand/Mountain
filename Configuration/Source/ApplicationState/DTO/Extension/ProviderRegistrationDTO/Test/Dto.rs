@@ -7,7 +7,7 @@ use serde_json::Value;
 use serde_json::json;
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
 
-pub(super) fn Fn(Selector:serde_json::Value) -> ProviderRegistrationDTO {
+pub(crate) fn Fn(Selector:serde_json::Value) -> ProviderRegistrationDTO {
 	ProviderRegistrationDTO::New(
 		1,
 		ProviderType::Enum::Hover,

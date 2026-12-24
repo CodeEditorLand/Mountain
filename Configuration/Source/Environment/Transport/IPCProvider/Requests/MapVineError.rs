@@ -17,6 +17,6 @@ use Vine::Client;
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 /// Maps a Vine error into the shared IPC error shape.
-pub(in crate::Environment::Transport::IPCProvider) fn Fn(Error:impl std::fmt::Display) -> Error_Common::Enum {
+pub(crate) fn Fn(Error:impl std::fmt::Display) -> Error_Common::Enum {
 	Error_Common::Enum::IPCError { Description:Error.to_string() }
 }

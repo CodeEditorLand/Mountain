@@ -10,4 +10,4 @@
 //! - Milliseconds.
 
 /// Maximum delay in milliseconds between gRPC handshake retry attempts.
-pub(in super::super::super) const Const:u64 = 2_000;
+pub(crate) const Const:u64 = 2_000;

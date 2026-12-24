@@ -59,12 +59,16 @@ use crate::{
 
 
 
+#[path = "Features/Lifecycle.rs"]
 pub mod Lifecycle;
 
+#[path = "Features/Cache.rs"]
 pub mod Cache;
 
+#[path = "Features/Sessions.rs"]
 pub mod Sessions;
 
+#[path = "Features/Metrics.rs"]
 pub mod Metrics;
 
 
@@ -85,8 +89,11 @@ pub struct Struct {
 	pub(in crate::IPC::AdvancedFeatures) message_cache:Arc<Mutex<MessageCache>>,
 }
 
+#[path = "Features/SessionIdleTimeoutSeconds.rs"]
 pub mod SessionIdleTimeoutSeconds;
 
+#[path = "Features/PublishActiveSessions.rs"]
 pub mod PublishActiveSessions;
 
+#[path = "Features/Test.rs"]
 pub mod Test;

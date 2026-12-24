@@ -578,7 +578,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		let QuickDiffProvider = QuickDiff::QuickDiffProvider {
+		let QuickDiffProvider = QuickDiff::QuickDiffProvider::Struct {
 			Handle:ProviderHandle,
 
 			Label:None,
@@ -604,7 +604,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	/// Returns every registered quick-diff provider ordered by handle.
 	async fn GetQuickDiffProviders(
 		&self,
-	) -> Result<Vec<QuickDiff::QuickDiffProvider>, Error_Common::Enum> {
+	) -> Result<Vec<QuickDiff::QuickDiffProvider::Struct>, Error_Common::Enum> {
 		let Entries = self
 			.ApplicationState
 			.Feature
@@ -617,7 +617,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 		for Entry in Entries {
 			Providers.push(serde_json::from_value::<
-				QuickDiff::QuickDiffProvider,
+				QuickDiff::QuickDiffProvider::Struct,
 			>(Entry)?);
 		}
 

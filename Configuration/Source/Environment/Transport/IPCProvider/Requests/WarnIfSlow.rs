@@ -17,7 +17,7 @@ use Vine::Client;
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 /// Logs a slow-request warning when `ElapsedMilliseconds` is at least 250.
-pub(in crate::Environment::Transport::IPCProvider) fn Fn(SideCarIdentifier:&str, Method:&str, ElapsedMilliseconds:u64) {
+pub(crate) fn Fn(SideCarIdentifier:&str, Method:&str, ElapsedMilliseconds:u64) {
 	if ElapsedMilliseconds >= 250 {
 		dev_log!(
 			"ipc",

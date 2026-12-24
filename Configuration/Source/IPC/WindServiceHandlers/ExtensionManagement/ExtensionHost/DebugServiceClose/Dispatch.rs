@@ -11,4 +11,5 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Dispatch/Fn.rs"]
 pub mod Fn;

@@ -47,7 +47,7 @@ use super::super::State::FindFilesCache::Fn as FindFilesCache;
 /// capacity drops half the remaining entries in scan order; this avoids
 /// tracking access order per entry while keeping memory bounded under
 /// sustained workbench traffic.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Key:FindFilesCacheKey, Result:Vec<Url>) {
+pub(crate) fn Fn(Key:FindFilesCacheKey, Result:Vec<Url>) {
 	let Ok(mut Cache) = FindFilesCache().lock() else {
 		return;
 	};

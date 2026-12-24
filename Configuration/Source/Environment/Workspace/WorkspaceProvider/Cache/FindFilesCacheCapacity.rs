@@ -37,4 +37,4 @@ use crate::{
 	dev_log,
 };
 /// Maximum number of cached find-files results before eviction.
-pub(in crate::Environment::Workspace::WorkspaceProvider) const Const:usize = 128;
+pub(crate) const Const:usize = 128;

@@ -12,7 +12,7 @@ use crate::IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats;
 /// `Emit` is the sink, `(event, payload) -> accepted`; `Fn` passes the Tauri
 /// handle's `emit` behind the environment gate, the tests pass a listener that
 /// re-enters the state.
-pub(in crate::IPC::WindAdvancedSync::Operations::StartPerformanceMonitoring) fn Fn<F>(Stats:&Arc<Mutex<PerformanceStats>>, Emit:F)
+pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartPerformanceMonitoring) fn Fn<F>(Stats:&Arc<Mutex<PerformanceStats>>, Emit:F)
 where
 	F: Fn(&str, Value) -> bool, {
 	let Payload:Option<Value> = {

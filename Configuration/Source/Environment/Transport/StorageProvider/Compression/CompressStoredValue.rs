@@ -36,7 +36,7 @@ use super::super::Constants::Envelope::ExpiryEnvelopeField::Const as ExpiryEnvel
 /// Compresses `Stored` into a gzip envelope when its encoded JSON is at least
 /// `CompressionThresholdBytes` and gzip shrinks it. Values already wrapped in
 /// a compression or expiry envelope are returned unchanged.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Stored:&Value) -> Value {
+pub(crate) fn Fn(Stored:&Value) -> Value {
 	if Stored.get(CompressedEnvelopeField).is_some()
 		|| Stored.get(ExpiryEnvelopeField).is_some()
 	{

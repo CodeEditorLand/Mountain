@@ -29,7 +29,7 @@ use tauri::{AppHandle, Manager, State, Wry, command};
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::Struct,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
 

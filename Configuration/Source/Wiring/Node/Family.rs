@@ -1,6 +1,6 @@
 //! # LibraryMountain::Wiring::Node::Family: RPC family resolver node
 
-use Compositional::Graph::Node;
+use Compositional::Graph::Vocabulary::Node::Enum as Node;
 
 /// The RPC family resolver node.
 pub fn Fn() -> Node {

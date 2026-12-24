@@ -31,6 +31,6 @@ use crate::dev_log;
 use super::super::StorageWriteDebouncer::Struct as StorageWriteDebouncer;
 use super::GlobalDebouncer::Const as GlobalDebouncer;
 /// Returns the initialised global-scope debouncer.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn() -> Arc<StorageWriteDebouncer> {
+pub(crate) fn Fn() -> Arc<StorageWriteDebouncer> {
 	GlobalDebouncer.get_or_init(StorageWriteDebouncer::new).clone()
 }

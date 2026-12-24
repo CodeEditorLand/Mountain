@@ -30,14 +30,19 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "FeatureMethods/Dispatch.rs"]
 pub mod Dispatch;
 
+#[path = "FeatureMethods/Prepare.rs"]
 pub mod Prepare;
 
+#[path = "FeatureMethods/Provide.rs"]
 pub mod Provide;
 
+#[path = "FeatureMethods/NextRequestIdentifier.rs"]
 pub mod NextRequestIdentifier;
 
+#[path = "FeatureMethods/RequestIdentifierCounter.rs"]
 pub mod RequestIdentifierCounter;
 
 pub use Dispatch::*;

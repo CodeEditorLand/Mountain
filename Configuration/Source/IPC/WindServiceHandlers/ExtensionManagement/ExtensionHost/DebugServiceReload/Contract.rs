@@ -11,8 +11,11 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Contract/ReattachBudgetMilliseconds.rs"]
 pub mod ReattachBudgetMilliseconds;
 
+#[path = "Contract/RecoveryBudgetMilliseconds.rs"]
 pub mod RecoveryBudgetMilliseconds;
 
+#[path = "Contract/ReattachPollMilliseconds.rs"]
 pub mod ReattachPollMilliseconds;

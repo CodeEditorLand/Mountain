@@ -22,9 +22,8 @@ use crate::{
 	dev_log,
 };
 
-use super::super::Load::Fn::Fn as Fn;
 /// Returns `<folder>/.vscode/settings.json` for a local folder URI.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(
+pub(crate) fn Fn(
 	Folder:&WorkSpaceFolderStateDTO,
 ) -> Option<PathBuf> {
 	Folder

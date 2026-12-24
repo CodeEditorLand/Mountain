@@ -19,7 +19,7 @@ use crate::dev_log;
 /// data publishes the Tauri window label (`main`). Releasing the actual label,
 /// `main` and `1` covers both shapes and is a cheap no-op for identifiers the
 /// lock table never saw.
-fn ReleaseExtensionLocks(Window:&tauri::WebviewWindow<tauri::Wry>) {
+pub(super) fn Fn(Window:&tauri::WebviewWindow<tauri::Wry>) {
 	let Label = Window.label().to_string();
 
 	let mut Released:Vec<String> = Vec::new();
@@ -42,4 +42,3 @@ fn ReleaseExtensionLocks(Window:&tauri::WebviewWindow<tauri::Wry>) {
 		Label
 	);
 }
-

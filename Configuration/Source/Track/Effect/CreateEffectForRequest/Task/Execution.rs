@@ -27,22 +27,29 @@
 //! own.
 
 /// Task fetch flow.
+#[path = "Execution/FetchTasks.rs"]
 pub mod FetchTasks;
 
 /// Task execution flow.
+#[path = "Execution/ExecuteTask.rs"]
 pub mod ExecuteTask;
 
 /// Task termination flow.
+#[path = "Execution/TerminateTask.rs"]
 pub mod TerminateTask;
 
 /// Local task process spawner.
+#[path = "Execution/SpawnLocalTask.rs"]
 pub mod SpawnLocalTask;
 
 /// Local process killer.
+#[path = "Execution/KillProcess.rs"]
 pub mod KillProcess;
 
 /// Live spawned-task map storage.
+#[path = "Execution/RunningTasks.rs"]
 pub mod RunningTasks;
 
 /// Live spawned-task map accessor.
+#[path = "Execution/RunningTaskMap.rs"]
 pub mod RunningTaskMap;

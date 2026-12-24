@@ -21,7 +21,7 @@ use crate::{
 	dev_log,
 };
 /// Normalizes custom-editor init data to the vanilla panel shape.
-pub(in crate::Environment::Workspace::CustomEditorProvider) fn Fn(Value:Value) -> Value {
+pub(crate) fn Fn(Value:Value) -> Value {
 	let Raw = if Value.is_object() { Value } else { json!({}) };
 
 	let mut Object = Raw.as_object().cloned().unwrap_or_default();

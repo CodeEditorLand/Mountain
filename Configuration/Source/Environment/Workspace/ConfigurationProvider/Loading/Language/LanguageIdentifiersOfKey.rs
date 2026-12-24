@@ -22,11 +22,10 @@ use crate::{
 	dev_log,
 };
 
-use super::super::Load::Fn::Fn as Fn;
 /// Returns the language identifiers named by a `[<a>][<b>]` override block
 /// key, in written order. `[rust]` yields `["rust"]`; `[a][b]` yields
 /// `["a", "b"]`; empty identifiers are skipped.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(Key:&str) -> Vec<&str> {
+pub(crate) fn Fn(Key:&str) -> Vec<&str> {
 	let mut Identifiers = Vec::new();
 
 	let mut Rest = Key;

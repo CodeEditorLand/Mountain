@@ -13,4 +13,4 @@ use crate::dev_log;
 
 /// Maximum size of a serialised sync envelope written by `PushUserData`.
 /// Larger payloads are refused rather than written to disk unbounded.
-pub(super) const Const:usize = 16 * 1024 * 1024;
+pub(crate) const Const:usize = 16 * 1024 * 1024;

@@ -14,12 +14,12 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 /// Rebuilds an input-box session DTO from its stored snapshot.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	SessionID:u32,
 
 	Stored:&Value,
-) -> Window::DTO::InputBoxSession {
-	Window::DTO::InputBoxSession {
+) -> Window::DTO::Session::InputBoxSession::Struct {
+	Window::DTO::Session::InputBoxSession::Struct {
 		ID:Stored.get("id").and_then(Value::as_u64).unwrap_or(SessionID as u64)
 			as u32,
 

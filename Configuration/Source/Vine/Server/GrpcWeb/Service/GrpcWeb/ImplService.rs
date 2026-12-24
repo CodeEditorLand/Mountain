@@ -40,15 +40,17 @@ use super::super::super::Headers::{
 	InitialStatus,
 };
 
-impl<S, B> Service<Request<B>> for Struct<S>
+impl<S, B, ResBody> Service<Request<B>> for Struct<S>
 where
-	S: Service<Request<B>, Response = Response<TonicBody>, Error = Infallible>
+	S: Service<Request<B>, Response = Response<ResBody>, Error = Infallible>
 		+ Clone
 		+ Send
 		+ 'static,
 	S::Future: Send + 'static,
 	B: HttpBody<Data = Bytes> + Send + 'static,
 	B::Error: Into<Box<dyn std::error::Error + Send + Sync>> + Send + 'static,
+	ResBody: HttpBody<Data = Bytes> + Send + 'static,
+	ResBody::Error: Into<Box<dyn std::error::Error + Send + Sync>> + Send + 'static,
 {
 	type Response = Response<TonicBody>;
 
@@ -137,7 +139,8 @@ where
 
 				ApplyCors::Fn(&mut Parts.headers, Origin.as_ref());
 
-				let Wrapped = GrpcWebBody::Struct::New(Body, Initial);
+				let Wrapped =
+					GrpcWebBody::Struct::New(TonicBody::new(Body), Initial);
 
 				return Ok(Response::from_parts(
 					Parts,
@@ -147,15 +150,20 @@ where
 
 			let Inner_Response = Inner.call(Request).await?;
 
+			let (mut Parts, Body) = Inner_Response.into_parts();
+
 			if Origin.is_some() {
-				let (mut Parts, Body) = Inner_Response.into_parts();
-
 				ApplyCors::Fn(&mut Parts.headers, Origin.as_ref());
-
-				return Ok(Response::from_parts(Parts, Body));
 			}
 
-			Ok(Inner_Response)
+			Ok(Response::from_parts(Parts, TonicBody::new(Body)))
 		})
 	}
+}
+
+impl<S> tonic::server::NamedService for Struct<S>
+where
+	S: tonic::server::NamedService,
+{
+	const NAME: &'static str = S::NAME;
 }

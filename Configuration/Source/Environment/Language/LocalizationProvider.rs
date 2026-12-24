@@ -57,6 +57,7 @@ use url::Url;
 
 use super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
+use self::LocaleLabel::Fn as LocaleLabel;
 
 
 
@@ -189,7 +190,7 @@ impl Localization::Trait for MountainEnvironment {
 	/// Returns the selectable locales known to the host.
 	async fn GetLocales(
 		&self,
-	) -> Result<Vec<Localization::DTO::Locale>, Error_Common::Enum> {
+	) -> Result<Vec<Localization::DTO::Locale::Struct>, Error_Common::Enum> {
 		let Active =
 			self.GetLanguage().await.unwrap_or_else(|_| "en".to_string());
 
@@ -209,7 +210,7 @@ impl Localization::Trait for MountainEnvironment {
 
 		Ok(Ids
 			.into_iter()
-			.map(|ID| Localization::DTO::Locale { Label:LocaleLabel(&ID), ID })
+			.map(|ID| Localization::DTO::Locale::Struct { Label:LocaleLabel(&ID), ID })
 			.collect())
 	}
 
@@ -217,7 +218,7 @@ impl Localization::Trait for MountainEnvironment {
 	async fn RegisterLocalizationBundle(
 		&self,
 
-		Bundle:Localization::DTO::Bundle,
+		Bundle:Localization::DTO::Bundle::Struct,
 	) -> Result<(), Error_Common::Enum> {
 		let Key = Bundle
 			.URI

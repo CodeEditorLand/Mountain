@@ -19,5 +19,5 @@ use crate::dev_log;
 
 use super::super::Types::PriorityState::Struct as PriorityState;
 /// Process-wide per-sidecar priority state.
-pub(in crate::Environment::Transport::IPCProvider) static Const:OnceLock<Mutex<HashMap<String, PriorityState>>> =
+pub(crate) static Const:OnceLock<Mutex<HashMap<String, PriorityState>>> =
 	OnceLock::new();

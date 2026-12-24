@@ -27,4 +27,4 @@ use crate::{
 
 
 /// Idle age, in seconds, after which a collaboration session is pruned.
-pub(in crate::IPC::AdvancedFeatures::Features) const Const:u64 = 300;
+pub(in crate::IPC::AdvancedFeatures::Model::Features) const Const:u64 = 300;

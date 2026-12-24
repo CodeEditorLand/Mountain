@@ -67,14 +67,18 @@
 //! own.
 
 /// Chat family method predicate.
+#[path = "MainThreadChat/Matches.rs"]
 pub mod Matches;
 
 /// Chat family effect constructor.
+#[path = "MainThreadChat/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Chat resource registry helpers (key reader, `provide*` payload merge).
+#[path = "MainThreadChat/Resources.rs"]
 pub mod Resources;
 
 /// Prompt-file provider helpers (normalize, registry lookup, pull, sweep,
 /// change notification).
+#[path = "MainThreadChat/PromptFiles.rs"]
 pub mod PromptFiles;

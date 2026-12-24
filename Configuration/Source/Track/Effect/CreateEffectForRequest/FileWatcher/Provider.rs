@@ -19,16 +19,21 @@
 //! own.
 
 /// One provider-scheme watch entry.
+#[path = "Provider/ProviderWatch.rs"]
 pub mod ProviderWatch;
 
 /// Process-wide session-keyed provider watch table.
+#[path = "Provider/ProviderWatches.rs"]
 pub mod ProviderWatches;
 
 /// Accessor for the provider watch table.
+#[path = "Provider/ProviderWatchMap.rs"]
 pub mod ProviderWatchMap;
 
 /// Monotonic numeric provider-watch session counter.
+#[path = "Provider/NextProviderWatchSession.rs"]
 pub mod NextProviderWatchSession;
 
 /// Canonical ext-host session map key.
+#[path = "Provider/SessionKey.rs"]
 pub mod SessionKey;

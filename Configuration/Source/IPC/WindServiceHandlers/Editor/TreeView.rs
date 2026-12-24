@@ -51,8 +51,11 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "TreeView/Query.rs"]
 pub mod Query;
 
+#[path = "TreeView/Change.rs"]
 pub mod Change;
 
+#[path = "TreeView/Resolve.rs"]
 pub mod Resolve;

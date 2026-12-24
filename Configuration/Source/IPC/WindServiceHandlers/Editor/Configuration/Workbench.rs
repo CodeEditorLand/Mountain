@@ -39,7 +39,7 @@ pub async fn Fn(
 	};
 
 	let Instruction = crate::Tile::Layer::Dispatch::Fn(
-		crate::VSCodeAPI::workspace::getConfiguration::SURFACE,
+		crate::VSCodeAPI::workspace::getConfiguration::Contract::SURFACE::Const,
 		"[]",
 	)
 	.unwrap_or_else(|_| "{}".to_string());

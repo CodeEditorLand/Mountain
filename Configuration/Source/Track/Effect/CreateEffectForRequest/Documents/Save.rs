@@ -14,4 +14,5 @@
 //! own.
 
 /// Document provider save helper.
+#[path = "Save/SaveDocumentAt.rs"]
 pub mod SaveDocumentAt;

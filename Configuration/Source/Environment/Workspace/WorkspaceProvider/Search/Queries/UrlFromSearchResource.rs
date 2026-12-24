@@ -38,7 +38,7 @@ use crate::{
 };
 /// Parses one URI-shaped search resource (bare string or `UriComponents`
 /// object) into a `Url`.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Resource:&Value) -> Option<Url> {
+pub(crate) fn Fn(Resource:&Value) -> Option<Url> {
 	match Resource {
 		Value::String(Text) => Url::parse(Text).ok(),
 

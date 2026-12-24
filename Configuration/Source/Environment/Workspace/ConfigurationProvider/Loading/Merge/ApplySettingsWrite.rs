@@ -24,12 +24,11 @@ use crate::{
 
 use super::SetDottedValue::Fn as SetDottedValue;
 use super::RemoveDottedValue::Fn as RemoveDottedValue;
-use super::super::Load::Fn::Fn as Fn;
 /// Applies one dot-path write to a normalized settings map. `Value_` being
 /// `Null` removes the key and prunes empty intermediate objects. With
 /// `Language` set, the write targets the `[<language>]` block instead of the
 /// base key.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(
+pub(crate) fn Fn(
 	Root:&mut Map<String, Value>,
 
 	Key:&str,

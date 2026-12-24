@@ -14,7 +14,7 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 
 /// Reads the command id from a string or `{ id }` command value.
-pub(super) fn Fn(Command:&Option<Value>) -> Option<String> {
+pub(crate) fn Fn(Command:&Option<Value>) -> Option<String> {
 	match Command {
 		Some(Value::String(Text)) => Some(Text.clone()),
 

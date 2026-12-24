@@ -40,7 +40,7 @@ use crate::{
 use super::WorkspaceTrustStoragePrefix::Const as WorkspaceTrustStoragePrefix;
 /// Returns the global-memento key that persists the current workspace's
 /// explicit trust decision, or `None` when no workspace is open.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 ) -> Option<String> {
 	match Environment.ApplicationState.GetWorkSpaceIdentifier() {

@@ -22,10 +22,9 @@ use crate::{
 	dev_log,
 };
 
-use super::super::Load::Fn::Fn as Fn;
 /// Writes `Value_` at the dotted path `Key` in the nested `Tree`, creating
 /// intermediate objects as needed.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(
+pub(crate) fn Fn(
 	Tree:&mut Map<String, Value>,
 
 	Key:&str,

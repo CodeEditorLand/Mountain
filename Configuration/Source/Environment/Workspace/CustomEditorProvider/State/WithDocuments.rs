@@ -24,7 +24,7 @@ use crate::{
 use super::super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
 use super::super::Registry::DocumentRegistry::Fn as DocumentRegistry;
 /// Runs `F` with the document registry locked.
-pub(in crate::Environment::Workspace::CustomEditorProvider) fn Fn<R>(
+pub(crate) fn Fn<R>(
 	F:impl FnOnce(&mut BBTreeMap<String, CustomEditorDocumentState>) -> R,
 ) -> R {
 	let mut Guard = DocumentRegistry()

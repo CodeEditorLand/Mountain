@@ -37,4 +37,4 @@ use crate::{
 	dev_log,
 };
 /// Default timeout sent to `$onWillCreateEditSessionIdentity` participants.
-pub(in crate::Environment::Workspace::WorkspaceProvider) const Const:u64 = 10_000;
+pub(crate) const Const:u64 = 10_000;

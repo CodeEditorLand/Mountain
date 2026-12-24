@@ -15,7 +15,7 @@ use crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::NotifyCocoo
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled::Generation::BumpScanGeneration::Fn as BumpScanGeneration;
 use crate::RunTime::ApplicationRunTime::Struct;
 use crate::dev_log;
-use crate::ApplicationState::Internal::ExtensionScanner::ScanAndPopulateExtensions::Fn;
+use crate::ApplicationState::Internal::ExtensionScanner::ScanAndPopulateExtensions::Fn as ScanAndPopulateExtensions;
 
 /// Retries `Fn` once on failure.
 ///
@@ -33,7 +33,7 @@ pub(crate) async fn Fn(
 		"[ExtensionScanner] Starting robust extension scan..."
 	);
 
-	match Fn(ApplicationHandle.clone(), State).await {
+	match ScanAndPopulateExtensions(ApplicationHandle.clone(), State).await {
 		Ok(()) => {
 			dev_log!(
 				"extensions",
@@ -50,7 +50,7 @@ pub(crate) async fn Fn(
 				Error
 			);
 
-			Fn(ApplicationHandle, State).await
+			ScanAndPopulateExtensions(ApplicationHandle, State).await
 		},
 	}
 }

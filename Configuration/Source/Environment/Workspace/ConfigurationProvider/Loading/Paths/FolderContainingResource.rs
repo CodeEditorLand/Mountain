@@ -23,11 +23,10 @@ use crate::{
 };
 
 use super::ResourceURLOf::Fn as ResourceURLOf;
-use super::super::Load::Fn::Fn as Fn;
 /// Returns the open folder that contains `Resource` (scheme, authority and
 /// path-boundary match), preferring the most specific (longest) folder path.
 /// `None` when the resource is absent, unparseable or outside every folder.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(
+pub(crate) fn Fn(
 	Folders:&[WorkSpaceFolderStateDTO],
 
 	Resource:Option<&Value>,

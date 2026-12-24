@@ -127,7 +127,7 @@ pub async fn Fn(
 		}
 	}
 
-	let Persisted = crate::ExtensionManagement::Enablement::Metadata::All();
+	let Persisted = crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn();
 
 	let Wrapped:Vec<Value> = Extensions
 		.into_iter()
@@ -270,7 +270,7 @@ pub async fn Fn(
 				|| Manifest
 					.get("version")
 					.and_then(Value::as_str)
-					.map(crate::ExtensionManagement::Gallery::Is_PreRelease)
+					.map(crate::ExtensionManagement::Gallery::Platform::Version::Is_PreRelease::Fn)
 					.unwrap_or(false);
 
 			let TargetPlatform = Manifest

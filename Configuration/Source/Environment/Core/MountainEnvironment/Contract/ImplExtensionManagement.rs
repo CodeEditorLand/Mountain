@@ -369,10 +369,10 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			.range_cloned::<String, _>(..)
 			.collect();
 
-		let Disabled = crate::ExtensionManagement::Enablement::Disabled(self);
+		let Disabled = crate::ExtensionManagement::Enablement::Query::Disabled::Fn(self);
 
 		let PersistedMetadata =
-			crate::ExtensionManagement::Enablement::Metadata::All();
+			crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn();
 
 		let mut Result = Vec::new();
 
@@ -489,7 +489,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		}
 
 		if let Some(Metadata) =
-			crate::ExtensionManagement::Enablement::Metadata::Get(&ExtensionID)
+			crate::ExtensionManagement::Enablement::Metadata::Record::Get::Fn(&ExtensionID)
 		{
 			if let (Some(Target), Some(Source)) =
 				(Manifest.as_object_mut(), Metadata.as_object())
@@ -941,7 +941,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 				crate::Constants::DisabledExtensionsStoragePath,
 			) {
 				Some(Stored) => {
-					crate::ExtensionManagement::Enablement::Parse(&Stored)
+					crate::ExtensionManagement::Enablement::Query::Parse::Fn(&Stored)
 				},
 
 				None => Vec::new(),
@@ -953,12 +953,12 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			Disabled.push(Lower);
 		}
 
-		crate::ExtensionManagement::Enablement::SetDisabledScoped(
+		crate::ExtensionManagement::Enablement::Persist::SetDisabledScoped::Fn(
 			self, &Disabled, false,
 		)
 		.await;
 
-		crate::ExtensionManagement::Enablement::Sync(self);
+		crate::ExtensionManagement::Enablement::Delta::Sync::Fn(self);
 
 		let mut Metadata = serde_json::Map::new();
 

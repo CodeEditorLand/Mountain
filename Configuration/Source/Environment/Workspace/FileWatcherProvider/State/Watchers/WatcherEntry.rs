@@ -25,12 +25,12 @@ use crate::dev_log;
 /// the OS resources.
 pub struct Struct {
 	/// Live notify watcher; dropping it releases OS resources.
-	pub(in crate::Environment::Workspace::FileWatcherProvider) Watcher:RecommendedWatcher,
+	pub(crate) Watcher:RecommendedWatcher,
 
 	/// Last event time per `(path, kind)` for debouncing.
-	pub(in crate::Environment::Workspace::FileWatcherProvider) LastSeen:HashMap<(PathBuf, &'static str), Instant>,
+	pub(crate) LastSeen:HashMap<(PathBuf, &'static str), Instant>,
 
 	/// Base root this watcher was registered for. Events outside this root are
 	/// rejected by the forwarder as a defense-in-depth base-URI check.
-	pub(in crate::Environment::Workspace::FileWatcherProvider) Root:PathBuf,
+	pub(crate) Root:PathBuf,
 }

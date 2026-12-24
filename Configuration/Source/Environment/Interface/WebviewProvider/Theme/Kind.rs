@@ -7,7 +7,7 @@ use crate::dev_log;
 use super::Classify;
 
 /// Returns the theme kind for a newly created webview panel.
-pub(in crate::Environment::Interface::WebviewProvider) async fn Fn(env:&MountainEnvironment) -> String {
+pub(crate) async fn Fn(env:&MountainEnvironment) -> String {
 	match env
 		.GetConfigurationValue(
 			Some("workbench.colorTheme".to_string()),

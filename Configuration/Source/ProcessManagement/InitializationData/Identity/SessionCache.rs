@@ -19,4 +19,4 @@ use std::sync::OnceLock;
 /// first access and reused by every call to `ConstructSandboxConfiguration`
 /// and `ConstructExtensionHostInitializationData` so extensions comparing
 /// `telemetryInfo.sessionID` across calls see the same value.
-pub(in super::super) static Const:OnceLock<String> = OnceLock::new();
+pub(crate) static Const:OnceLock<String> = OnceLock::new();

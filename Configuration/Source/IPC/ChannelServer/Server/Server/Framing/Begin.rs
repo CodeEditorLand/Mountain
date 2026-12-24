@@ -1,5 +1,7 @@
 use super::*;
 
+use crate::IPC::ChannelServer::Server::Begin::Enum as BeginAction;
+
 impl Struct {
 
 	/// Consumes one raw frame and returns the next action.
@@ -8,7 +10,7 @@ impl Struct {
 	///
 	/// Returns a protocol error for a malformed frame, an unknown frame type or
 	/// an unexpected context frame.
-	pub fn Begin(&mut self, Frame:&[u8]) -> Result<Begin, String> {
+	pub fn Begin(&mut self, Frame:&[u8]) -> Result<BeginAction, String> {
 		let Decoded = Protocol::Codec::Decode::Fn(Frame, self.Context.is_none())?;
 
 		match Decoded {
@@ -17,7 +19,7 @@ impl Struct {
 
 				self.Initialized = true;
 
-				Ok(Begin::Reply(Protocol::Encode::EncodeInitialize::Fn()))
+				Ok(BeginAction::Reply(Protocol::Encode::EncodeInitialize::Fn()))
 			},
 
 			Frame::Request { Type, ID, Channel, Name, Arg } => {
@@ -31,7 +33,7 @@ impl Struct {
 					_ => CallKind::EventListen,
 				};
 
-				Ok(Begin::Call {
+				Ok(BeginAction::Call {
 					ID,
 
 					Kind,
@@ -51,7 +53,7 @@ impl Struct {
 					self.Listeners.remove(&ID);
 				}
 
-				Ok(Begin::None)
+				Ok(BeginAction::None)
 			},
 
 			Frame::Response { Type, ID, Data } => {
@@ -90,7 +92,7 @@ impl Struct {
 					_ => {},
 				}
 
-				Ok(Begin::None)
+				Ok(BeginAction::None)
 			},
 		}
 	}

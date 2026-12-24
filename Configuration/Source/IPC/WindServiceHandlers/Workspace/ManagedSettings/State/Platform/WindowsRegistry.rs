@@ -9,4 +9,4 @@
 //! - Private to `State`.
 
 /// Windows registry root for GitHub Copilot policies.
-pub(super) const Const:&str = "HKLM\\SOFTWARE\\Policies\\GitHubCopilot";
+pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::State) const Const:&str = "HKLM\\SOFTWARE\\Policies\\GitHubCopilot";

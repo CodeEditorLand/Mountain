@@ -4,17 +4,22 @@
 pub const Const:&[(&str, &str)] = &[
 	(
 		"NativeIPC",
-		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/\
-		 FileStatNative.rs",
+		"Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/\
+		 File/FileStatNative.rs",
 	),
 	(
 		"ManagedIPC",
-		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/\
-		 FileStat.rs",
+		"Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Managed/\
+		 Read/FileStat.rs",
 	),
-	("CocoonRPC", "Configuration/Source/RPC/CocoonService/FileSystem/Stat.rs"),
+	(
+		"CocoonRPC",
+		"Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/\
+		 FileSystem/Stat.rs",
+	),
 	(
 		"CommonReader",
-		"Configuration/Source/Environment/FileSystemProvider/ReadOperations.rs",
+		"Configuration/Source/Environment/Workspace/FileSystemProvider/\
+		 ReadOperations/StatFileImpl.rs",
 	),
 ];

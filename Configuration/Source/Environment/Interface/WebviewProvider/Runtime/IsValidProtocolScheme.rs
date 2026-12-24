@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Returns whether `Scheme` is a valid, non-reserved custom protocol scheme.
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn(Scheme:&str) -> bool {
+pub(crate) fn Fn(Scheme:&str) -> bool {
 	if Scheme.is_empty() || Scheme.len() > 32 {
 		return false;
 	}

@@ -28,4 +28,4 @@ use tokio::fs;
 use crate::Environment::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 /// Field name of the compression-envelope version.
-pub(in crate::Environment::Transport::StorageProvider) const Const:&str = "$land.compressionVersion";
+pub(crate) const Const:&str = "$land.compressionVersion";

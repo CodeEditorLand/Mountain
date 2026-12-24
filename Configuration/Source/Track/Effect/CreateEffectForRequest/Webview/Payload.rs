@@ -20,10 +20,13 @@
 //! own.
 
 /// Panel option-group flattening.
+#[path = "Payload/PanelOptionsOf.rs"]
 pub mod PanelOptionsOf;
 
 /// Panel create payload builder.
+#[path = "Payload/PanelCreatePayload.rs"]
 pub mod PanelCreatePayload;
 
 /// Reveal payload builder.
+#[path = "Payload/RevealPayload.rs"]
 pub mod RevealPayload;

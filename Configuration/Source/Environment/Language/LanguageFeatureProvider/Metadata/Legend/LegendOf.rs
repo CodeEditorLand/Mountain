@@ -10,7 +10,7 @@ use crate::{
 use super::super::ArgumentAt;
 
 /// Reads the semantic-token legend from registration options.
-pub(super) fn Fn(Options:&Value) -> Option<Value> {
+pub(crate) fn Fn(Options:&Value) -> Option<Value> {
 	let Candidate = ArgumentAt::Fn(Options, 2)
 		.filter(|Value| {
 			Value.get("tokenTypes").is_some()

@@ -35,8 +35,7 @@ impl CocoonService for Struct {
 			dyn tonic::codegen::tokio_stream::Stream<
 					Item = Result<Vine::Generated::Envelope, tonic::Status>,
 				> + Send
-				+ 'static
-				>,
+				+ 'static,
 		>,
 	>;
 

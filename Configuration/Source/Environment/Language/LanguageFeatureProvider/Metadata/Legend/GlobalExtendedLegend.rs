@@ -10,12 +10,13 @@ use crate::{
 use super::super::CanonicalLegend;
 use super::super::LegendStrings;
 use super::super::OptionsOf;
+use super::LegendOf::Fn as LegendOf;
 
 /// Builds the process-wide extended legend: canonical names first, then every
 /// custom semantic-token type/modifier contributed by any registered provider
 /// (providers ordered by handle). Using one global legend keeps every reply's
 /// `_legend` and the aggregate `RegistrationMetadata.legend` index-compatible.
-pub(super) fn Fn(Environment:&MountainEnvironment) -> Value {
+pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 	let Canonical = CanonicalLegend::Fn();
 
 	let mut Types = LegendStrings::Fn(&Canonical, "tokenTypes");

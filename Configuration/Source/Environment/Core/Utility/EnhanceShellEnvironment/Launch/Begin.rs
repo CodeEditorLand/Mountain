@@ -3,7 +3,6 @@
 use std::time::Duration;
 
 use super::super::State::Probe::Struct as Probe;
-use super::Fn::Fn as Fn;
 use super::super::Environment::IsTty::Fn as IsTty;
 /// Spawn the interactive-shell probe without waiting on it. Returns
 /// `None` when the probe is unnecessary (TTY launch) or the spawn

@@ -35,7 +35,10 @@
 #[cfg(feature = "Water_Generated")]
 pub struct Struct;
 
+#[path = "showWarningMessage/Contract.rs"]
 pub mod Contract;
+#[path = "showWarningMessage/Effect.rs"]
 pub mod Effect;
+#[path = "showWarningMessage/ImplSurface.rs"]
 pub mod ImplSurface;
 

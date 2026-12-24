@@ -34,7 +34,9 @@ use crate::{
 };
 
 /// RegisterProvider.
+#[path = "Registration/RegisterProvider.rs"]
 pub mod RegisterProvider;
 
 /// UnregisterProvider.
+#[path = "Registration/UnregisterProvider.rs"]
 pub mod UnregisterProvider;

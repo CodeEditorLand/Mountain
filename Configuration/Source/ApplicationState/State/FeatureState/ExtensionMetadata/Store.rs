@@ -9,6 +9,6 @@ use serde_json::json;
 use crate::ApplicationState::State::FeatureState::ExtensionMetadata::ExtensionMetadataStore::Const as ExtensionMetadataStore;
 
 /// The process-local extension metadata store.
-pub(super) fn Fn() -> &'static Mutex<BBTreeMap<String, Value>> {
+pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Value>> {
 	ExtensionMetadataStore.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }

@@ -19,5 +19,5 @@ use crate::dev_log;
 
 use super::super::Types::DedupEntry::Struct as DedupEntry;
 /// Process-wide in-flight deduplication table.
-pub(in crate::Environment::Transport::IPCProvider) static Const:OnceLock<Mutex<HashMap<String, DedupEntry>>> =
+pub(crate) static Const:OnceLock<Mutex<HashMap<String, DedupEntry>>> =
 	OnceLock::new();

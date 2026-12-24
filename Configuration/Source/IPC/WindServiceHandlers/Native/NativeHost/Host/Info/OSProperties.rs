@@ -26,8 +26,11 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "OSProperties/OSPropertiesCache.rs"]
 pub mod OSPropertiesCache;
 
+#[path = "OSProperties/ComputeOSProperties.rs"]
 pub mod ComputeOSProperties;
 
+#[path = "OSProperties/Fn.rs"]
 pub mod Fn;

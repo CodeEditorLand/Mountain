@@ -17,8 +17,8 @@
 use std::sync::Arc;
 
 use crate::{
-	IPC::WindAdvancedSync::InitializeWindAdvancedSync,
-	RunTime::ApplicationRunTime::Struct,
+	IPC::WindAdvancedSync::Commands::InitializeWindAdvancedSync::Fn as InitializeWindAdvancedSync,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
 

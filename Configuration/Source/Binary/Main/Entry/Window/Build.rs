@@ -7,7 +7,7 @@
 //!   the shared state, installs the setup hook (`Setup::Fn`), registers the
 //!   `fcd` / `vscode-*` URI scheme protocols, adds the dialog and fs plugins,
 //!   registers the invoke handler and builds the application.
-//! - `MountainChannelFrame`: Tauri command delegating to
+//! - `MountainChannelFrame::MountainChannelFrameCommand`: Tauri command delegating to
 //!   `IPC::ChannelServer::Dispatch::Command::MountainChannelFrame` when `RouteIPC` is compiled, or
 //!   returning an explicit error when it is off.
 //! - Refuses a Tauri build failure by logging and returning `None` (mechanism:
@@ -269,11 +269,11 @@ pub fn Fn(Prepared:super::super::State::Prepared::Struct) -> Option<tauri::App> 
 
 			crate::Command::Keybinding::CheckKeybindingConflicts::CheckKeybindingConflicts,
 
-			crate::Track::FrontendCommand::DispatchFrontendCommand,
+			crate::Track::FrontendCommand::DispatchFrontendCommand::DispatchFrontendCommand,
 
-			crate::Track::UIRequest::ResolveUIRequest,
+			crate::Track::UIRequest::ResolveUIRequest::ResolveUIRequest,
 
-			crate::Track::Webview::MountainWebviewPostMessageFromGuest,
+			crate::Track::Webview::MountainWebviewPostMessageFromGuest::MountainWebviewPostMessageFromGuest,
 
 			crate::Binary::IPC::Message::MessageReceiveCommand::MountainIPCReceiveMessage,
 
@@ -423,7 +423,7 @@ pub fn Fn(Prepared:super::super::State::Prepared::Struct) -> Option<tauri::App> 
 
 			crate::IPC::TauriIPCServer::Server::MountainIpcReceiveMessage::mountain_ipc_receive_message,
 
-			super::MountainChannelFrame::MountainChannelFrame,
+			super::MountainChannelFrame::MountainChannelFrameCommand,
 
 			// Status-reporter commands.
 			crate::IPC::StatusReporter::Command::AttemptRecovery::mountain_attempt_recovery,

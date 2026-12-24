@@ -48,7 +48,7 @@ use crate::{Environment::Utility, dev_log};
 /// # Errors
 ///
 /// Returns `Err` when a configuration layer fails to load.
-pub(super) async fn InspectConfigurationValue(
+pub(crate) async fn InspectConfigurationValue(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	key:String,

@@ -15,7 +15,7 @@ use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Regis
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::SweepExpired;
 
 /// `grove:getAllServices`: every stored registration.
-pub(super) fn Fn() -> Result<Value, String> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn() -> Result<Value, String> {
 	let Ok(mut Services) = Registry::Fn().lock() else {
 		return Err("grove registry lock poisoned".to_string());
 	};

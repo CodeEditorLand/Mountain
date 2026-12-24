@@ -28,4 +28,4 @@ use tokio::fs;
 use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 /// Values whose encoded JSON is at least this size are compressed on write.
-pub(in crate::Environment::Transport::StorageProvider) const Const:usize = 4 * 1024;
+pub(crate) const Const:usize = 4 * 1024;

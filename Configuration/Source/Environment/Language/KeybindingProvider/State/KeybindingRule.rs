@@ -23,23 +23,23 @@ use crate::{
 /// One keybinding rule as stored in the resolved map.
 #[derive(serde::Deserialize, serde::Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
-pub(in crate::Environment::Language::KeybindingProvider) struct Struct {
+pub(crate) struct Struct {
 	/// Key combination string from the contribution or registration.
-	pub(in crate::Environment::Language::KeybindingProvider) key:String,
+	pub(crate) key:String,
 
 	/// Command identifier to invoke; a leading `-` marks an unbind rule.
-	pub(in crate::Environment::Language::KeybindingProvider) command:String,
+	pub(crate) command:String,
 
 	/// Optional `when` clause kept as source text.
 	#[serde(default, skip_serializing_if = "Option::is_none")]
-	pub(in crate::Environment::Language::KeybindingProvider) when:Option<String>,
+	pub(crate) when:Option<String>,
 
 	/// Optional arguments passed to the command.
 	#[serde(default, skip_serializing_if = "Option::is_none")]
-	pub(in crate::Environment::Language::KeybindingProvider) args:Option<Value>,
+	pub(crate) args:Option<Value>,
 
 	/// Provenance tag added during resolution; absent in the raw
 	/// contribution JSON, so deserialization defaults it.
 	#[serde(default, skip_serializing_if = "Option::is_none")]
-	pub(in crate::Environment::Language::KeybindingProvider) source:Option<String>,
+	pub(crate) source:Option<String>,
 }

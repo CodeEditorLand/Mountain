@@ -13,8 +13,8 @@ use crate::{
 };
 
 /// Reports whether `Session` grants every requested scope.
-pub(super) fn Fn(
-	Session:&Authentication::DTO::AuthenticationSession,
+pub(crate) fn Fn(
+	Session:&Authentication::DTO::Session::AuthenticationSession::Struct,
 
 	Requested:&[String],
 ) -> bool {

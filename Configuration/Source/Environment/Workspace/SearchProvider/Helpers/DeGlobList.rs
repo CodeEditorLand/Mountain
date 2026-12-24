@@ -35,7 +35,7 @@ use crate::dev_log;
 ///
 /// Returns a deserialisation error when the value is present but is neither
 /// a string nor an array.
-pub(in crate::Environment::Workspace::SearchProvider) fn Fn<'de, D>(Deserializer:D) -> Result<Option<Vec<String>>, D::Error>
+pub(crate) fn Fn<'de, D>(Deserializer:D) -> Result<Option<Vec<String>>, D::Error>
 where
 	D: serde::Deserializer<'de>, {
 	use serde::de::Error as _;

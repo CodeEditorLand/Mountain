@@ -19,16 +19,21 @@
 //! own.
 
 /// The global service registry cell.
+#[path = "Registry/Registry.rs"]
 pub mod Registry;
 
 /// Initialize the global service registry.
+#[path = "Registry/InitServiceRegistry.rs"]
 pub mod InitServiceRegistry;
 
 /// Clone the global service registry.
+#[path = "Registry/GetServiceRegistry.rs"]
 pub mod GetServiceRegistry;
 
 /// Register a local service domain.
+#[path = "Registry/RegisterLandService.rs"]
 pub mod RegisterLandService;
 
 /// Look up a registered service port.
+#[path = "Registry/GetLandPort.rs"]
 pub mod GetLandPort;

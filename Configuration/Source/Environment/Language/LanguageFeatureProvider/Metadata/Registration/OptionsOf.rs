@@ -9,6 +9,6 @@ use crate::{
 };
 
 /// Returns the provider's `Options` object.
-pub(in super::super) fn Fn(Dto:&ProviderRegistrationDTO) -> Option<&Value> {
+pub(crate) fn Fn(Dto:&ProviderRegistrationDTO) -> Option<&Value> {
 	Dto.Options.as_ref()
 }

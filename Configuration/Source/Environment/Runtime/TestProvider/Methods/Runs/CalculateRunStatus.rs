@@ -20,7 +20,7 @@ impl MountainEnvironment {
 	///
 	/// Empty results are `Passed`; any `Errored` result wins over `Failed`;
 	/// an unknown run id returns `Errored`.
-	pub(in crate::Environment::Runtime::TestProvider) async fn CalculateRunStatus(
+	pub(crate) async fn CalculateRunStatus(
 		&self,
 
 		RunIdentifier:&str,

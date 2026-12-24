@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 /// component list (case-sensitive) suppresses the event. Tuned
 /// against the segments most likely to host high-frequency build
 /// churn without containing user-edited source.
-pub(super) const Const:&[&str] = &[
+pub(crate) const Const:&[&str] = &[
 	// Rust (Land's crates set `target-dir = "Target"`, so both
 	// casings host cargo churn; the matcher is case-sensitive)
 	"target",

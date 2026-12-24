@@ -22,10 +22,10 @@ use crate::{
 	dev_log,
 };
 /// One cached parse and the instant it was stored.
-pub(in crate::Environment::Workspace::ConfigurationProvider::Loading) struct Struct {
+pub(crate) struct Struct {
 	/// When `Parsed` was read.
-	pub(in crate::Environment::Workspace::ConfigurationProvider::Loading) StoredAt:Instant,
+	pub(crate) StoredAt:Instant,
 
 	/// Parsed JSON content of the settings file.
-	pub(in crate::Environment::Workspace::ConfigurationProvider::Loading) Parsed:Value,
+	pub(crate) Parsed:Value,
 }

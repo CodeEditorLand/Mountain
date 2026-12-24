@@ -23,19 +23,25 @@
 //! own.
 
 /// Environment hydration entry point.
+#[path = "Document/HydrateNotebookFromEnvironment.rs"]
 pub mod HydrateNotebookFromEnvironment;
 
 /// Notebook save effect.
+#[path = "Document/SaveNotebook.rs"]
 pub mod SaveNotebook;
 
 /// Notebook hydrator.
+#[path = "Document/HydrateNotebook.rs"]
 pub mod HydrateNotebook;
 
 /// File notebook reader.
+#[path = "Document/ReadNotebookBytes.rs"]
 pub mod ReadNotebookBytes;
 
 /// Cell status-bar pull.
+#[path = "Document/ProvideCellStatusBar.rs"]
 pub mod ProvideCellStatusBar;
 
 /// Notebook model add-data builder.
+#[path = "Document/NotebookModelAddData.rs"]
 pub mod NotebookModelAddData;

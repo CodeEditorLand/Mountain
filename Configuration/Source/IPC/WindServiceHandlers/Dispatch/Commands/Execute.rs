@@ -52,7 +52,7 @@ pub async fn Fn(
 			{
 				let Eliminated:Value = serde_json::from_str(
 					&crate::Tile::Layer::Dispatch::Fn(
-						crate::VSCodeAPI::commands::executeCommand::SURFACE,
+						crate::VSCodeAPI::commands::executeCommand::Contract::SURFACE::Const,
 						&serde_json::to_string(&Arguments)
 							.unwrap_or_else(|_| "[]".to_string()),
 					)

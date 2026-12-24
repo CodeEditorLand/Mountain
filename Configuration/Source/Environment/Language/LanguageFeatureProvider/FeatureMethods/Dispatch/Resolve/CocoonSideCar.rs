@@ -9,4 +9,4 @@ use url::Url;
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
 
 /// The Cocoon sidecar that owns the extension host.
-pub(in super::super) const Const:&str = "cocoon-main";
+pub(crate) const Const:&str = "cocoon-main";

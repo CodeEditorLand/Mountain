@@ -22,19 +22,19 @@ pub(crate) fn Fn(Value:&Predicate) -> Token {
 		},
 
 		Predicate::All(Each) => {
-			let Each = Each.iter().map(Form);
+			let Each = Each.iter().map(Fn);
 
 			quote! { #Path::All(vec![#(#Each),*]) }
 		},
 
 		Predicate::Any(Each) => {
-			let Each = Each.iter().map(Form);
+			let Each = Each.iter().map(Fn);
 
 			quote! { #Path::Any(vec![#(#Each),*]) }
 		},
 
 		Predicate::Not(One) => {
-			let One = Form(One);
+			let One = Fn(One);
 
 			quote! { #Path::Not(Box::new(#One)) }
 		},

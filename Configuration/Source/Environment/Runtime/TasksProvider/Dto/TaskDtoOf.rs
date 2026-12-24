@@ -4,12 +4,10 @@ use std::sync::Arc;
 use Common::{
 	Error::Common as Error_Common,
 	Tasks,
-	Tasks::DTO::{
-		Task as TaskDTO,
-		TaskExecution,
-		TaskPresentationOptions,
-		TaskScope,
-	},
+	Tasks::DTO::Execution::Task::Struct as TaskDTO,
+	Tasks::DTO::Execution::TaskExecution::Struct as TaskExecution,
+	Tasks::DTO::Option::TaskPresentationOptions::Struct as TaskPresentationOptions,
+	Tasks::DTO::Option::TaskScope::Enum as TaskScope,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -21,7 +19,7 @@ use crate::{
 	dev_log,
 };
 /// Builds the Common task DTO from a stored task definition/state entry.
-pub(in crate::Environment::Runtime::TasksProvider) fn Fn(
+pub(crate) fn Fn(
 	TaskValue:&Value,
 
 	FallbackName:&str,

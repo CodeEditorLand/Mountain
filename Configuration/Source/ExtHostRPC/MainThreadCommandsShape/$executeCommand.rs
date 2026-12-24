@@ -8,7 +8,7 @@
 //!   symbol, line).
 //! - `Resolve::Fn(Args) -> Result<String, String>` (under `Water_Generated`):
 //!   validates `Args` as JSON and delegates to
-//!   `RPC::Family::Resolve("MainThreadCommandsShape", "$executeCommand")`,
+//!   `RPC::Family::Resolve::Fn("MainThreadCommandsShape", "$executeCommand")`,
 //!   which classifies the surface through `RPC::Dispatch::Resolve_Method` and
 //!   renders the outcome as JSON (`surface` is the method surface,
 //!   `handlerSurface` the shape handler surface, plus
@@ -33,8 +33,11 @@
 #[cfg(feature = "Water_Generated")]
 pub struct Struct;
 
+#[path = "$executeCommand/Contract.rs"]
 pub mod Contract;
 
+#[path = "$executeCommand/ImplSurface.rs"]
 pub mod ImplSurface;
 
+#[path = "$executeCommand/Resolve.rs"]
 pub mod Resolve;

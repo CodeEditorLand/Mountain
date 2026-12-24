@@ -14,6 +14,6 @@ use super::Get::Fn as Get;
 use super::Put::Fn as Put;
 use super::Clear::Fn as Clear;
 /// Builds the cache key for one `(extension, view type)` pair.
-pub(in crate::Environment::Interface::WebviewProvider::Support::Cache) fn Fn(ExtensionIdentifier:&str, ViewType:&str) -> String {
+pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str) -> String {
 	format!("{}\u{1f}{}", ExtensionIdentifier, ViewType)
 }

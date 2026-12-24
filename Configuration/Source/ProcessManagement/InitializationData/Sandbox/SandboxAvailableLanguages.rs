@@ -16,7 +16,7 @@ use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState
 
 /// Builds the `nls.availableLanguages` label map: English plus the resolved
 /// language when it is not English.
-pub(in super::super) fn Fn(State:&ApplicationState) -> Value {
+pub(crate) fn Fn(State:&ApplicationState) -> Value {
 	let Language = super::SandboxLanguage::Fn(State);
 
 	let mut Languages = serde_json::Map::new();

@@ -22,13 +22,17 @@
 //! own.
 
 /// Provider id reader.
+#[path = "Parameters/ProviderIDOf.rs"]
 pub mod ProviderIDOf;
 
 /// Requested scopes reader.
+#[path = "Parameters/ScopesOf.rs"]
 pub mod ScopesOf;
 
 /// Session options reader.
+#[path = "Parameters/SessionOptionsOf.rs"]
 pub mod SessionOptionsOf;
 
 /// Dynamic-provider argument reader.
+#[path = "Parameters/DynamicProviderArgs.rs"]
 pub mod DynamicProviderArgs;

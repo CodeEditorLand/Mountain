@@ -11,8 +11,8 @@ use crate::ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedK
 
 /// Cached resolved rule list paired with the stamp it was built from.
 #[derive(Clone)]
-pub(super) struct Struct {
-	Stamp:ResolvedKeybindingStamp,
+pub(crate) struct Struct {
+	pub(crate) Stamp:ResolvedKeybindingStamp,
 
-	Rules:serde_json::Value,
+	pub(crate) Rules:serde_json::Value,
 }

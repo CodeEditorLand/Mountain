@@ -43,7 +43,7 @@ use super::LineRange::Fn as LineRange;
 /// The common prefix and suffix are trimmed first, then an LCS walk emits
 /// contiguous changed blocks. Very large remainders fall back to one coarse
 /// block and report `MayBeIncomplete`.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(
+pub(crate) fn Fn(
 	Original:&[String],
 
 	Modified:&[String],

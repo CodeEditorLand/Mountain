@@ -23,7 +23,7 @@ use crate::{
 ///
 /// Returns `Err` when the dialog or path conversion fails, the original
 /// document is unknown, or the write fails.
-pub(in crate::Environment::Workspace::DocumentProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	original_uri:Url,

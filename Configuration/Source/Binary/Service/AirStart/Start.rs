@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<ApplicationHandle>, <Environment>) -> Result<(), String>`: resolves the Air
-//!   binary, spawns it detached and connects via Vine as ir-main.
+//!   binary, spawns it detached and connects via Vine as air-main.
 //! - MUST return Ok(()) on every failure path.
 //!
 //! ## Limits

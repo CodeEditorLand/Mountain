@@ -8,6 +8,6 @@ impl Struct {
 
 		updates:Vec<RealTimeUpdate>,
 	) -> Result<(), String> {
-		BroadcastUpdates::Fn(self, updates).await
+		crate::IPC::WindAdvancedSync::Operations::BroadcastUpdates::Fn(self, updates).await
 	}
 }

@@ -15,7 +15,7 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 /// Resolves the extension-host `appLanguage` through
 /// `Environment::Values::Trait::GetLanguage` so Cocoon and the workbench see
 /// the same normalized language.
-pub(in super::super) async fn Fn(Environment:&MountainEnvironment) -> String {
+pub(crate) async fn Fn(Environment:&MountainEnvironment) -> String {
 	<MountainEnvironment as Common::Environment::Values::Trait>::GetLanguage(
 		Environment,
 	)

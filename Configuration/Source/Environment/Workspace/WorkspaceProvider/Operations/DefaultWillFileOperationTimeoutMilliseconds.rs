@@ -38,4 +38,4 @@ use crate::{
 };
 /// Default participant timeout when `files.participants.timeout` is unset or
 /// not a positive number (matches the VS Code default).
-pub(in crate::Environment::Workspace::WorkspaceProvider) const Const:u64 = 5_000;
+pub(crate) const Const:u64 = 5_000;

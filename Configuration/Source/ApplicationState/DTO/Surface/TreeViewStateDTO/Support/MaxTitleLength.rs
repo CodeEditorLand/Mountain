@@ -6,4 +6,4 @@ use Common::TreeView;
 use Common::TreeView::Provider::Trait as _;
 
 /// Maximum title length
-pub(in super::super) const Const:usize = 256;
+pub(crate) const Const:usize = 256;

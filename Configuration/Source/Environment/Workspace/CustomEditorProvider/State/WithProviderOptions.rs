@@ -23,7 +23,7 @@ use crate::{
 
 use super::ProviderOptionsRegistry::Fn as ProviderOptionsRegistry;
 /// Runs `F` with the provider-options registry locked.
-pub(in crate::Environment::Workspace::CustomEditorProvider) fn Fn<R>(
+pub(crate) fn Fn<R>(
 	F:impl FnOnce(&mut BBTreeMap<String, Value>) -> R,
 ) -> R {
 	let mut Guard = ProviderOptionsRegistry()

@@ -28,7 +28,7 @@ use tokio::fs;
 use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 /// Current wall-clock time in unix milliseconds, saturating at 0.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn() -> u64 {
+pub(crate) fn Fn() -> u64 {
 	SystemTime::now()
 		.duration_since(UNIX_EPOCH)
 		.map(|Duration| Duration.as_millis() as u64)

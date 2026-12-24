@@ -23,7 +23,7 @@ use crate::{
 
 use super::super::super::Registry::IsCustomEditorProviderRegistered::Fn as IsCustomEditorProviderRegistered;
 /// Validates the common custom-editor reverse-call arguments.
-pub(in crate::Environment::Workspace::CustomEditorProvider) fn Fn(
+pub(crate) fn Fn(
 	ViewType:&str,
 
 	ResourceURI:&Url,

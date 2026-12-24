@@ -12,13 +12,13 @@ use crate::ApplicationState::Internal::ExtensionScanner::LoadFromCache::CachedEn
 
 /// Top-level cache blob.
 #[derive(Debug, Deserialize)]
-pub(super) struct Struct {
+pub(crate) struct Struct {
 	/// Cache format version; only `1` is accepted.
-	version:u32,
+	pub(crate) version:u32,
 
 	/// Number of entries recorded when the cache was written.
-	count:u32,
+	pub(crate) count:u32,
 
 	/// Cached extension entries.
-	extensions:Vec<CachedEntry>,
+	pub(crate) extensions:Vec<CachedEntry>,
 }

@@ -21,7 +21,7 @@ use super::SendRequestRaw::Fn as SendRequestRaw;
 use super::AcquirePrioritySlot::Fn as AcquirePrioritySlot;
 /// Acquires a priority slot, runs the request and releases the slot on every
 /// exit path.
-pub(in crate::Environment::Transport::IPCProvider) async fn Fn(
+pub(crate) async fn Fn(
 	SideCarIdentifier:&str,
 
 	Method:String,

@@ -21,13 +21,17 @@
 //! own.
 
 /// One document-diff change.
+#[path = "DocumentDiff/DocumentDiffChange.rs"]
 pub mod DocumentDiffChange;
 
 /// Bounded line LCS matcher.
+#[path = "DocumentDiff/DocumentDiffLcs.rs"]
 pub mod DocumentDiffLcs;
 
 /// Hunk changes from line pairs.
+#[path = "DocumentDiff/DocumentDiffChanges.rs"]
 pub mod DocumentDiffChanges;
 
 /// Coarse prefix/suffix diff.
+#[path = "DocumentDiff/DocumentDiffCoarse.rs"]
 pub mod DocumentDiffCoarse;

@@ -16,7 +16,7 @@ use crate::ApplicationState::DTO::Document::DocumentStateDTO::Support::CharColum
 /// Converts line/column position to byte offset in text.
 /// VSCode LSP uses 0-based line numbers and 0-based column numbers.
 /// This function matches that convention.
-pub(in super::super) fn Fn(
+pub(crate) fn Fn(
 	Text:&str,
 
 	EOL:&str,

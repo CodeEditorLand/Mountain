@@ -12,7 +12,7 @@ use super::Range;
 
 /// Reads a flat one-based range value as `(startLine, startColumn, endLine,
 /// endColumn)`.
-pub(in super::super) fn Fn(Value:&Value) -> Option<(u32, u32, u32, u32)> {
+pub(crate) fn Fn(Value:&Value) -> Option<(u32, u32, u32, u32)> {
 	let Normalized = Range::Fn(Value);
 
 	let Object = Normalized.as_object()?;

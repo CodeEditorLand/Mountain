@@ -5,7 +5,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Manager};
 use crate::dev_log;
 /// Returns the resource-dir path for a named integration script.
-pub(in crate::Environment::Runtime::Terminal) fn Fn(AppHandle:&AppHandle, Name:&str) -> Option<PathBuf> {
+pub(crate) fn Fn(AppHandle:&AppHandle, Name:&str) -> Option<PathBuf> {
 	let Base = AppHandle.path().resource_dir().ok()?;
 
 	let Candidate = Base.join("scripts/shell-integration").join(Name);

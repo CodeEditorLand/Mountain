@@ -25,7 +25,7 @@ use crate::dev_log;
 /// small subset of the glob grammar is supported (`**`, `*`, `?`, `[...]`,
 /// `{...,...}` alternation) - exactly what TypeScript-language-features and
 /// the other ship-time extensions rely on.
-pub(in crate::Environment::Workspace::FileWatcherProvider) fn Fn(Pattern:&str) -> Option<regex::Regex> {
+pub(crate) fn Fn(Pattern:&str) -> Option<regex::Regex> {
 	let mut Regex = Hosted::Text::Builder::Struct::New();
 
 	// Case-insensitive on macOS + Windows where the OS is typically

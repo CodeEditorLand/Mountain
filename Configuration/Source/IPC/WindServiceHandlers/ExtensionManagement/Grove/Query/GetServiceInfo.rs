@@ -18,7 +18,7 @@ use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::ServiceI
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::SweepExpired;
 
 /// `grove:getServiceInfo`: stored registration or the Grove placeholder.
-pub(super) fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	let Some(Payload) = Payload::Fn(Arguments) else {
 		return Err("missing getServiceInfo payload".to_string());
 	};

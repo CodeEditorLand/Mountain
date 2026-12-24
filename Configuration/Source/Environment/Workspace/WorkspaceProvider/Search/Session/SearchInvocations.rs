@@ -40,7 +40,7 @@ use crate::{
 use super::SearchInvocation::Struct as SearchInvocation;
 /// Returns the process-wide table of active search invocations keyed by the
 /// numeric session identifier passed to the ext host's `$provide*` method.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn() -> &'static Mutex<HashMap<String, SearchInvocation>> {
+pub(crate) fn Fn() -> &'static Mutex<HashMap<String, SearchInvocation>> {
 	static Invocations:OnceLock<Mutex<HashMap<String, SearchInvocation>>> =
 		OnceLock::new();
 

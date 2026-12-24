@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Aborts the visibility monitor task for `Handle`, if one is running.
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn(env:&MountainEnvironment, Handle:&str) {
+pub(crate) fn Fn(env:&MountainEnvironment, Handle:&str) {
 	if let Some(Runtime) =
 		env.ApplicationState.Feature.Webviews.GetRuntime(Handle)
 	{

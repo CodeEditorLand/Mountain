@@ -30,8 +30,10 @@
 //! Schema index: this file declares its categories and holds no definition of
 //! its own.
 
+#[path = "Navigation/Definitions.rs"]
 pub mod Definitions;
 
+#[path = "Navigation/Rename.rs"]
 pub mod Rename;
 
 pub use Definitions::*;

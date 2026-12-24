@@ -28,6 +28,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "ClipboardWriteImage/Bytes_From_Args.rs"]
 pub mod Bytes_From_Args;
 
+#[path = "ClipboardWriteImage/Fn.rs"]
 pub mod Fn;

@@ -14,7 +14,7 @@ use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 /// Normalises a list of opaque item values to identifier strings.
-pub(super) fn Fn(Value_:Option<&Value>) -> Vec<String> {
+pub(crate) fn Fn(Value_:Option<&Value>) -> Vec<String> {
 	let mut Out = Vec::new();
 
 	if let Some(Value::Array(Items)) = Value_ {

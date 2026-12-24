@@ -11,7 +11,7 @@ use super::NormalizeResourceUri;
 
 /// Parses every value of `Registry` into `T`, reporting the first malformed
 /// record with the registry name and key.
-pub(super) fn Fn<T:DeserializeOwned>(
+pub(crate) fn Fn<T:DeserializeOwned>(
 	Registry:&Registry,
 
 	Name:&str,

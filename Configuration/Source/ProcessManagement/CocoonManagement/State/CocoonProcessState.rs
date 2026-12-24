@@ -50,4 +50,5 @@ pub(crate) struct Struct {
 	pub(crate) RestartInProgress:bool,
 }
 
+#[path = "CocoonProcessState/ImplDefault.rs"]
 pub mod ImplDefault;

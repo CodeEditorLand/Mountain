@@ -25,7 +25,7 @@ use super::super::Operations::CloseChannel_With::Fn as CloseChannel_With;
 /// in state with its buffered lines so a later `reveal` can re-open
 /// it without losing content. To remove the channel entirely, use
 /// `DisposeChannel` instead.
-pub(in crate::Environment::Interface::OutputProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,

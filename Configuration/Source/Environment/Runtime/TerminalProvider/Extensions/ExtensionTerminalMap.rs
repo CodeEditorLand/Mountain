@@ -34,10 +34,9 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::ExtensionTerminal::Struct as ExtensionTerminal;
 use super::ExtensionTerminals::Const as ExtensionTerminals;
 /// Returns the extension-pseudoterminal registry.
-pub(in crate::Environment::Runtime::TerminalProvider) fn Fn() -> &'static BBTreeMap<u64, ExtensionTerminal> {
+pub(crate) fn Fn() -> &'static BBTreeMap<u64, ExtensionTerminal> {
 	ExtensionTerminals.get_or_init(BBTreeMap::new)
 }

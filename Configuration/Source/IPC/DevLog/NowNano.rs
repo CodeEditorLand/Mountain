@@ -12,4 +12,4 @@
 //!   `Console::Telemetry::Timestamp`; this wrapper adds no guarantees.
 
 /// Current wall-clock nanoseconds from the shared telemetry timestamp.
-pub fn Fn() -> u64 { Console::Telemetry::Timestamp() }
+pub fn Fn() -> u64 { Console::Telemetry::Emit::Timestamp::Fn() }

@@ -23,7 +23,7 @@ use super::SaveDocument;
 ///
 /// Always returns `Ok`; per-document failures are logged and appear as
 /// `false`.
-pub(in crate::Environment::Workspace::DocumentProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	include_untitled:bool,

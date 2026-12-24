@@ -13,4 +13,4 @@ use tokio::sync::mpsc as TokioMPSC;
 use tokio::task::JoinHandle;
 
 /// Maximum number of shell arguments
-pub(in super::super) const Const:usize = 100;
+pub(crate) const Const:usize = 100;

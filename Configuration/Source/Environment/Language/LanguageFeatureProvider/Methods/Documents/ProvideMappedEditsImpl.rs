@@ -32,7 +32,7 @@ impl MountainEnvironment {
 	/// `ExtHostCodeMapper.$mapCode` protocol, which has a different request
 	/// shape and provider-handle registry, so this provider-kind path cannot
 	/// forward.
-	pub(in crate::Environment::Language::LanguageFeatureProvider) async fn ProvideMappedEditsImpl(
+	pub(crate) async fn ProvideMappedEditsImpl(
 		&self,
 
 		DocumentURI:Url,

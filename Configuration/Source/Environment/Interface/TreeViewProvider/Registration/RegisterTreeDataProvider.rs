@@ -37,7 +37,7 @@ use crate::{
 ///
 /// Returns `Error_Common::Enum::InvalidArgument` for unparseable options and
 /// `Error_Common::Enum::UserInterfaceInteraction` when the emit fails.
-pub(in crate::Environment::Interface::TreeViewProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,

@@ -616,7 +616,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 	async fn RegisterToolDefinition(
 		&self,
 
-		Definition:DTO::LanguageModelToolDefinition,
+		Definition:DTO::Tool::LanguageModelToolDefinition::Struct,
 
 		ProviderHandle:u32,
 
@@ -656,7 +656,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 	/// Returns every registered tool's information.
 	async fn GetTools(
 		&self,
-	) -> Result<Vec<DTO::LanguageModelToolInformation>, Error_Common::Enum>
+	) -> Result<Vec<DTO::Tool::LanguageModelToolInformation::Struct>, Error_Common::Enum>
 	{
 		let State = &self.ApplicationState.Feature.MainThread.LanguageModels;
 
@@ -695,7 +695,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 				.and_then(Value::as_str)
 				.map(str::to_string);
 
-			Tools.push(DTO::LanguageModelToolInformation {
+			Tools.push(DTO::Tool::LanguageModelToolInformation::Struct {
 				Description,
 
 				FullReferenceName,

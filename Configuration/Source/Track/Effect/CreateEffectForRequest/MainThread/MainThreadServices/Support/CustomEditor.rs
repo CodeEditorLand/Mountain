@@ -18,10 +18,13 @@
 //! own.
 
 /// Relay argument reader.
+#[path = "CustomEditor/CustomEditorParameterAt.rs"]
 pub mod CustomEditorParameterAt;
 
 /// Relay integer reader.
+#[path = "CustomEditor/CustomEditorIntAt.rs"]
 pub mod CustomEditorIntAt;
 
 /// Relay resource reader.
+#[path = "CustomEditor/CustomEditorResourceParameterAt.rs"]
 pub mod CustomEditorResourceParameterAt;

@@ -11,4 +11,4 @@
 
 /// Initial delay in milliseconds for the Mountain -> Cocoon gRPC handshake
 /// retry loop.
-pub(in super::super::super) const Const:u64 = 200;
+pub(crate) const Const:u64 = 200;

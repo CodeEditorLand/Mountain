@@ -28,8 +28,11 @@
 //!   `configuration:get` value and returns `Null` when that lookup fails.
 //! - Does not verify the shape of the arguments before delegating.
 
+#[path = "Router/NullScope.rs"]
 pub mod NullScope;
 
+#[path = "Router/ScopeObject.rs"]
 pub mod ScopeObject;
 
+#[path = "Router/route.rs"]
 pub mod route;

@@ -4,6 +4,6 @@ impl Struct {
 
 	/// Start performance monitoring
 	pub(in crate::IPC::WindAdvancedSync) async fn StartPerformanceMonitoring(&self) {
-		StartPerformanceMonitoring::Fn(self).await
+		crate::IPC::WindAdvancedSync::Operations::StartPerformanceMonitoring::Fn(self).await
 	}
 }

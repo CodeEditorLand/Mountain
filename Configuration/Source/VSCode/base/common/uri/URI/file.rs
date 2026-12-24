@@ -5,7 +5,7 @@
 //!
 //! - `Fn(Path:S) -> Value` (where `S: AsRef<str>`): builds the URI payload
 //!   object `{scheme: "file", authority, path, query: "", fragment: ""}` and
-//!   stamps `$mid: 1` through `toJSON::Fn::Fn`.
+//!   stamps `$mid: 1` through `toJSON::Fn`.
 //! - `MUST` put `path` in URI form without percent-encoding: a Windows drive
 //!   path becomes `/C:/...` with forward slashes, and a UNC path carries its
 //!   host in `authority` (VS Code's URI `path` is decoded; its `uriToFsPath`
@@ -44,7 +44,7 @@ pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
 
 	let (Authority, UriPath) = Components::Fn(Text);
 
-	toJSON::Fn::Fn(json!({
+	toJSON::Fn(json!({
 		"authority": Authority,
 		"fragment": "",
 		"path": UriPath,
@@ -54,19 +54,25 @@ pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
 }
 
 /// Path splitter for the `file` URI builder.
+#[path = "file/Components.rs"]
 pub mod Components;
 
 /// Windows URI drive-form conversion.
+#[path = "file/DriveForm.rs"]
 pub mod DriveForm;
 
 /// Request parameter reader.
+#[path = "file/FromRequest.rs"]
 pub mod FromRequest;
 
 /// Surface id constant.
+#[path = "file/Surface.rs"]
 pub mod Surface;
 
 /// URI-to-native-path conversion.
+#[path = "file/ToPath.rs"]
 pub mod ToPath;
 
 /// Native-path-to-URL rendering.
+#[path = "file/URL.rs"]
 pub mod URL;

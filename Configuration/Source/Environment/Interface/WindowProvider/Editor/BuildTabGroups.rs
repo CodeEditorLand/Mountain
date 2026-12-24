@@ -18,7 +18,7 @@ use super::super::TabFromStored;
 
 /// Builds the complete tab/group state from the editor registry, deriving tabs
 /// from the tracked editors when the tab registry is empty.
-pub(super) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::TabGroups {
+pub(crate) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::Tab::TabGroups::Struct {
 	let Editors = &Environment.ApplicationState.Feature.MainThread.Editors;
 
 	let ActiveURI =
@@ -26,7 +26,7 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::TabGroups {
 
 	let EditorList = StoredEditors::Fn(Environment, ActiveURI.as_deref());
 
-	let mut TabsById:BTreeMap<String, Window::DTO::Tab> = BTreeMap::new();
+	let mut TabsById:BTreeMap<String, Window::DTO::Tab::Tab::Struct> = BTreeMap::new();
 
 	for Key in Editors.Tabs.Keys() {
 		if let Some(Stored) = Editors.Tabs.Get(&Key) {
@@ -41,7 +41,7 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::TabGroups {
 		}
 	}
 
-	let mut Groups:Vec<Window::DTO::TabGroup> = Vec::new();
+	let mut Groups:Vec<Window::DTO::Tab::TabGroup::Struct> = Vec::new();
 
 	let mut AnyGroupActive = false;
 
@@ -87,7 +87,7 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::TabGroups {
 			}
 		}
 
-		Groups.push(Window::DTO::TabGroup {
+		Groups.push(Window::DTO::Tab::TabGroup::Struct {
 			IsActive,
 			ViewColumn,
 			Tabs:GroupTabs,
@@ -95,9 +95,9 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::TabGroups {
 	}
 
 	if Groups.is_empty() {
-		let Tabs:Vec<Window::DTO::Tab> = TabsById.values().cloned().collect();
+		let Tabs:Vec<Window::DTO::Tab::Tab::Struct> = TabsById.values().cloned().collect();
 
-		Groups.push(Window::DTO::TabGroup {
+		Groups.push(Window::DTO::Tab::TabGroup::Struct {
 			IsActive:true,
 
 			ViewColumn:1,
@@ -114,7 +114,7 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::TabGroups {
 
 	if Groups.iter().all(|Group| Group.Tabs.is_empty()) && !TabsById.is_empty()
 	{
-		let AllTabs:Vec<Window::DTO::Tab> =
+		let AllTabs:Vec<Window::DTO::Tab::Tab::Struct> =
 			TabsById.values().cloned().collect();
 
 		let TargetIndex =
@@ -126,7 +126,7 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::TabGroups {
 	let ActiveTabGroup =
 		Groups.iter().find(|Group| Group.IsActive).cloned().unwrap_or_else(
 			|| {
-				Window::DTO::TabGroup {
+				Window::DTO::Tab::TabGroup::Struct {
 					IsActive:true,
 
 					ViewColumn:1,
@@ -136,5 +136,5 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::TabGroups {
 			},
 		);
 
-	Window::DTO::TabGroups { All:Groups, ActiveTabGroup }
+	Window::DTO::Tab::TabGroups::Struct { All:Groups, ActiveTabGroup }
 }

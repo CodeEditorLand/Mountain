@@ -31,7 +31,7 @@ use crate::dev_log;
 /// (`{ label, description, detail, picked, ... }`) while its fallback path
 /// resolves plain label strings. Both shapes normalize to the label string
 /// this provider's `ShowQuickPick` contract returns.
-pub(in crate::Environment::Interface::UserInterfaceProvider) fn Fn(Item:&Value) -> Option<String> {
+pub(crate) fn Fn(Item:&Value) -> Option<String> {
 	match Item {
 		Value::String(Label) => Some(Label.clone()),
 

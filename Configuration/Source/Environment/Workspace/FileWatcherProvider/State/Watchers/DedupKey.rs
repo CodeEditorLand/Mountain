@@ -27,4 +27,4 @@ use crate::dev_log;
 /// the worst offenders. Without dedup, each registration spawns its own
 /// notify::Watcher with its own kqueue/inotify subscription tree, doubling
 /// (or worse) FS-event traffic and burning kernel handles.
-pub(in crate::Environment::Workspace::FileWatcherProvider) type Type = (PathBuf, bool, Option<String>);
+pub(crate) type Type = (PathBuf, bool, Option<String>);

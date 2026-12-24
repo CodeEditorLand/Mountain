@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use url::Url;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 /// Refuses a cross-scheme rename/copy with the two schemes named.
-pub(in crate::Environment::Workspace::FileSystemProvider) fn Fn(
+pub(crate) fn Fn(
 	Operation:&str,
 
 	SourceScheme:&str,

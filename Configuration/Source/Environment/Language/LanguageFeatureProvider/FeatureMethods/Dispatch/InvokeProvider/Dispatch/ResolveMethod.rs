@@ -16,7 +16,6 @@ use crate::{
 };
 
 use super::FallbackMethod::Fn as FallbackMethod;
-use super::Fn::Fn as Fn;
 /// Resolves the single vanilla provider method for a registration kind.
 ///
 /// # Errors
@@ -24,7 +23,7 @@ use super::Fn::Fn as Fn;
 /// Returns `IPCError` for a hierarchy provider kind that has no single
 /// vanilla method; callers must use `Forward::Request_Method` with the exact
 /// direction-specific method instead.
-pub(in crate::Environment::Language::LanguageFeatureProvider::Support::FeatureMethods::Dispatch::InvokeProvider) fn Fn(
+pub(crate) fn Fn(
 	ProviderKind:ProviderType::Enum,
 ) -> Result<String, Error_Common::Enum> {
 	#[cfg(feature = "Water_Generated")]

@@ -29,7 +29,7 @@ impl MountainEnvironment {
 	/// `DocumentURI`, emits `sky://languages/setDocumentLanguage`, notifies
 	/// Cocoon via `$acceptModelLanguageChanged` and returns the updated
 	/// document DTO.
-	pub(in crate::Environment::Language::LanguageFeatureProvider) async fn SetTextDocumentLanguageImpl(
+	pub(crate) async fn SetTextDocumentLanguageImpl(
 		&self,
 
 		DocumentURI:Url,

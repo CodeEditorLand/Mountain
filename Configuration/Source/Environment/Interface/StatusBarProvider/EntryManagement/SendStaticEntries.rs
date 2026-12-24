@@ -14,7 +14,7 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 
 /// Sends one `$acceptStaticEntries` batch to Cocoon; best-effort.
-pub(super) async fn Fn(env:&MountainEnvironment, Items:Vec<Value>) {
+pub(crate) async fn Fn(env:&MountainEnvironment, Items:Vec<Value>) {
 	if Items.is_empty() {
 		return;
 	}

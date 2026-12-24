@@ -13,6 +13,7 @@ use tauri::Emitter;
 use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 use super::SendStaticEntries;
+use super::StaticEntryDTOOf::Fn as StaticEntryDTOOf;
 
 /// Replays every active status bar entry to the extension host.
 pub(crate) async fn Fn(env:&MountainEnvironment) {

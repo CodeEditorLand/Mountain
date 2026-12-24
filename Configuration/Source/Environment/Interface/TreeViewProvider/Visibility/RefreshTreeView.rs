@@ -23,7 +23,7 @@ use crate::dev_log;
 /// # Errors
 ///
 /// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails.
-pub(in crate::Environment::Interface::TreeViewProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,

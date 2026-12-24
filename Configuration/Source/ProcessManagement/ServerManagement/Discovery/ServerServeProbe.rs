@@ -19,4 +19,4 @@
 /// (`Build::Host::Server_Entry`). The resource root is `Server/`, not `Rest/`,
 /// because `tauri_build` copies resources under `Target/<profile>/` where
 /// `Rest` is the executable file.
-pub(super) const Const:&str = env!("LAND_SERVER_ENTRY");
+pub(crate) const Const:&str = env!("LAND_SERVER_ENTRY");

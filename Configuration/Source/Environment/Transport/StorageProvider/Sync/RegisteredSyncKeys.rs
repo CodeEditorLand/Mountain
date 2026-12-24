@@ -30,7 +30,7 @@ use crate::dev_log;
 
 use super::SyncKeys::Fn as SyncKeys;
 /// Returns the deduplicated registered sync keys for one scope.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(IsGlobalScope:bool) -> Vec<String> {
+pub(crate) fn Fn(IsGlobalScope:bool) -> Vec<String> {
 	let Prefix =
 		format!("{}\u{1f}", if IsGlobalScope { "global" } else { "workspace" });
 

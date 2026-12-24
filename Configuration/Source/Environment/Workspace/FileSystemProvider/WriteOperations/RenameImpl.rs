@@ -17,7 +17,7 @@ use crate::dev_log;
 ///
 /// Returns `Err` when path security rejects either path, the target exists
 /// without `overwrite`, or the rename fails.
-pub(in crate::Environment::Workspace::FileSystemProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	source:&PathBuf,

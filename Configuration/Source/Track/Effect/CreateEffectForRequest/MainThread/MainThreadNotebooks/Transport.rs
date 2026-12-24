@@ -16,10 +16,13 @@
 //! own.
 
 /// Ext-host notebook notification sender.
+#[path = "Transport/NotifyExtHost.rs"]
 pub mod NotifyExtHost;
 
 /// Notebook editor properties emit.
+#[path = "Transport/EmitNotebookEditorProperties.rs"]
 pub mod EmitNotebookEditorProperties;
 
 /// Notebook document change emit.
+#[path = "Transport/EmitNotebookDocumentChanged.rs"]
 pub mod EmitNotebookDocumentChanged;

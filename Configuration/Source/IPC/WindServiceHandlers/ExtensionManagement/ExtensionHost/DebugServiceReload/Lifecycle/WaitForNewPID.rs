@@ -9,7 +9,7 @@ use crate::ProcessManagement::CocoonManagement::{
 };
 
 /// Waits for `GetCocoonPID` to report a PID different from `OldPID`.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugServiceReload) async fn Fn(OldPID:u32, BudgetMilliseconds:u64) -> Option<u32> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugService::DebugServiceReload) async fn Fn(OldPID:u32, BudgetMilliseconds:u64) -> Option<u32> {
 	let Deadline =
 		tokio::time::Instant::now() + Duration::from_millis(BudgetMilliseconds);
 

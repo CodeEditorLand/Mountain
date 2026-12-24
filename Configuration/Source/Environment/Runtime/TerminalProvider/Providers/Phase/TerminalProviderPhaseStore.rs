@@ -42,5 +42,5 @@ use crate::{
 /// `Activated` for the callbacks that have a follow-up activation step
 /// (`$activateLink` and `$createContributedProfileTerminal`). Completion and
 /// quick-fix callbacks have no activation callback, so they end at `Reply`.
-pub(in crate::Environment::Runtime::TerminalProvider) static Const:OnceLock<BBTreeMap<String, String>> =
+pub(crate) static Const:OnceLock<BBTreeMap<String, String>> =
 	OnceLock::new();

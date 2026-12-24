@@ -1,11 +1,11 @@
 //! # LibraryMountain::Environment::Workspace: workspace provider group
 //!
-## Contract
+//! ## Contract
 //!
 //! - Declares the `{cat}` provider modules: `CommandProvider`, `ConfigurationProvider`, `CustomEditorProvider`, `DocumentProvider`, `FileSystemProvider`, `FileWatcherProvider`, `FileWatcherIgnore`, `WorkspaceProvider`, `SearchProvider`, `SynchronizationProvider`.
 //! - `MUST` keep each provider at its declared module path; the module tree is the provider registry.
 //!
-## Limits
+//! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its provider.
 //!

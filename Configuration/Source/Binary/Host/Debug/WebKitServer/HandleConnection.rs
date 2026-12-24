@@ -155,7 +155,7 @@ pub(super) fn Fn(
 		("GET", "/console") => {
 			match EvalJS::Fn(
 				window_opt,
-				Script!("Binary/Debug/WebKitServer/Console"),
+				Script!("Binary/Host/Debug/WebKitServer/Console"),
 			) {
 				Ok(value) => (200, json!({"logs": value})),
 
@@ -196,7 +196,7 @@ pub(super) fn Fn(
 
 				"iframe" => {
 					let wrapped =
-						Script!("Binary/Debug/WebKitServer/IFrameExecute")
+						Script!("Binary/Host/Debug/WebKitServer/IFrameExecute")
 							.replace(
 								"__LAND_IFRAME_SELECTOR__",
 								&json!(format!(
@@ -236,7 +236,7 @@ pub(super) fn Fn(
 		("GET", "/iframes") => {
 			match EvalJS::Fn(
 				window_opt,
-				Script!("Binary/Debug/WebKitServer/IFrames"),
+				Script!("Binary/Host/Debug/WebKitServer/IFrames"),
 			) {
 				Ok(value) => (200, json!({"iframes": value})),
 
@@ -248,7 +248,7 @@ pub(super) fn Fn(
 		("GET", "/commands") => {
 			match EvalJS::Fn(
 				window_opt,
-				Script!("Binary/Debug/WebKitServer/Commands"),
+				Script!("Binary/Host/Debug/WebKitServer/Commands"),
 			) {
 				Ok(v) => (200, json!({"commands": v})),
 
@@ -264,7 +264,7 @@ pub(super) fn Fn(
 				io::Error::new(io::ErrorKind::InvalidInput, "missing id")
 			})?;
 
-			let js = Script!("Binary/Debug/WebKitServer/Command")
+			let js = Script!("Binary/Host/Debug/WebKitServer/Command")
 				.replace(
 					"__LAND_COMMAND_ARGS__",
 					&M!(parsed_body |> Key("args") |> Clone |> Or(json!([])))
@@ -290,7 +290,7 @@ pub(super) fn Fn(
 			if left.is_empty() || right.is_empty() {
 				(400, json!({"error":"left and right required"}))
 			} else {
-				let js = Script!("Binary/Debug/WebKitServer/VSCodeDiff")
+				let js = Script!("Binary/Host/Debug/WebKitServer/VSCodeDiff")
 					.replace("__LAND_LEFT__", &json!(left).to_string())
 					.replace("__LAND_RIGHT__", &json!(right).to_string())
 					.replace(

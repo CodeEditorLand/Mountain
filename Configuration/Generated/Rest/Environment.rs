@@ -104,7 +104,7 @@ fn Resolve_Depth(Key: &str, Depth: u8) -> Option<String> {
     Some(Expand(&Value, Depth))
 }
 fn Expand(Value: &str, Depth: u8) -> String {
-    let mut Out = Hosted::Text::Builder::New();
+    let mut Out = Hosted::Text::Builder::Struct::New();
     let mut Rest = Value;
     while let Some(At) = Rest.find('$') {
         Out.Text(&Rest[..At]);

@@ -25,7 +25,9 @@
 //! own.
 
 /// Resolves the dev Sky target directory.
+#[path = "Dirs/DevSkyTargetDir.rs"]
 pub mod DevSkyTargetDir;
 
 /// Resolves userdata paths and spawns the blocking directory/trust setup task.
+#[path = "Dirs/Resolve.rs"]
 pub mod Resolve;

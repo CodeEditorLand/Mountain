@@ -43,7 +43,7 @@ pub async fn Fn(
 		Arguments.get(0).ok_or("Missing directory path")?,
 	)?;
 
-	let FileURI = crate::VSCode::base::common::uri::URI::file::URL(
+	let FileURI = crate::VSCode::base::common::uri::URI::file::URL::Fn(
 		std::path::Path::new(&Path),
 	);
 

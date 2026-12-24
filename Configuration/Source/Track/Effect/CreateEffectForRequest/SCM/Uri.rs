@@ -11,4 +11,5 @@
 //! - Falls back to `file:///` for an empty or unrecognized value.
 
 /// SCM root URI string builder.
+#[path = "Uri/RootURIString.rs"]
 pub mod RootURIString;

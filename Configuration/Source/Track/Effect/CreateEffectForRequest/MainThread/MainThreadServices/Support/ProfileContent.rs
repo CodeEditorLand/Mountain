@@ -17,7 +17,9 @@
 //! own.
 
 /// Profile read request.
+#[path = "ProfileContent/SendReadProfile.rs"]
 pub mod SendReadProfile;
 
 /// Profile save request.
+#[path = "ProfileContent/SendSaveProfile.rs"]
 pub mod SendSaveProfile;

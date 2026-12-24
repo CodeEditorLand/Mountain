@@ -38,7 +38,7 @@ use crate::{
 };
 /// Looks up a canonical-URI or edit-session-identity provider registration for
 /// `Scheme`, returning the provider handle and owning sidecar.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(
+pub(crate) fn Fn(
 	Registry:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct,
 
 	Scheme:&str,

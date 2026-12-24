@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Reads a string array into a JSON array.
-pub(in super::super) fn Fn(Value:Option<&Value>) -> Vec<Value> {
+pub(crate) fn Fn(Value:Option<&Value>) -> Vec<Value> {
 	match Value {
 		Some(Value::Array(Items)) => {
 			Items

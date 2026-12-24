@@ -23,10 +23,13 @@
 //!   two.
 
 /// Line-start offset computation.
+#[path = "getOffset/ComputeLineOffsets.rs"]
 pub mod ComputeLineOffsets;
 
 /// Position-to-offset resolution.
+#[path = "getOffset/LinePosToOffset.rs"]
 pub mod LinePosToOffset;
 
 /// Surface id constant.
+#[path = "getOffset/Surface.rs"]
 pub mod Surface;

@@ -10,5 +10,5 @@
 //! - Private to `State`.
 
 /// macOS managed-preferences file path, read when the user domain has no key.
-pub(super) const Const:&str =
+pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::State) const Const:&str =
 	"/Library/Managed Preferences/com.github.copilot.plist";

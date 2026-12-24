@@ -26,7 +26,7 @@ use url::Url;
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 impl MountainEnvironment {
 /// Creates a language status item and returns its handle.
-	pub(in crate::Environment::Language::LanguageFeatureProvider) async fn CreateLanguageStatusItemImpl(
+	pub(crate) async fn CreateLanguageStatusItemImpl(
 		&self,
 
 		ID:String,
@@ -52,7 +52,7 @@ impl MountainEnvironment {
 
 			Selector:SelectorDTO,
 
-			Severity:LanguageStatusItem::LanguageStatusSeverity::Information,
+			Severity:LanguageStatusItem::LanguageStatusSeverity::Enum::Information,
 
 			Text:String::new(),
 		};

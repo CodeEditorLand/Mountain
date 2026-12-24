@@ -10,7 +10,7 @@ use serde_json::{Map, Value, json};
 use url::Url;
 
 /// Reads one endpoint object as one-based `(line, column)` wire values.
-pub(in super::super) fn Fn(Value:&Value) -> Option<(u64, u64)> {
+pub(crate) fn Fn(Value:&Value) -> Option<(u64, u64)> {
 	let Object = Value.as_object()?;
 
 	if let (Some(Line), Some(Column)) = (

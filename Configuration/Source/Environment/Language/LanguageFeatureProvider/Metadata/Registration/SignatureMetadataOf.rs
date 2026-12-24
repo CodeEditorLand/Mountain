@@ -11,7 +11,7 @@ use super::super::Parsing::ArgumentAt;
 use super::super::Parsing::StringsOf;
 
 /// Reads signature-help trigger and retrigger characters.
-pub(in super::super) fn Fn(Options:&Value) -> (Vec<Value>, Vec<Value>) {
+pub(crate) fn Fn(Options:&Value) -> (Vec<Value>, Vec<Value>) {
 	let Candidate = ArgumentAt::Fn(Options, 2)
 		.or_else(|| Options.get("metadata"))
 		.or_else(|| {

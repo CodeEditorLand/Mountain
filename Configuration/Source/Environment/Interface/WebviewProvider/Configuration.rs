@@ -51,16 +51,21 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 
 /// SetWebviewOptionsImpl.
+#[path = "Configuration/SetWebviewOptionsImpl.rs"]
 pub mod SetWebviewOptionsImpl;
 
 /// SetWebviewOptionsInner.
+#[path = "Configuration/SetWebviewOptionsInner.rs"]
 pub mod SetWebviewOptionsInner;
 
 /// SetWebviewHTMLImpl.
+#[path = "Configuration/SetWebviewHTMLImpl.rs"]
 pub mod SetWebviewHTMLImpl;
 
 /// SetWebviewHTMLInner.
+#[path = "Configuration/SetWebviewHTMLInner.rs"]
 pub mod SetWebviewHTMLInner;
 
 /// HasContentSecurityPolicy.
+#[path = "Configuration/HasContentSecurityPolicy.rs"]
 pub mod HasContentSecurityPolicy;

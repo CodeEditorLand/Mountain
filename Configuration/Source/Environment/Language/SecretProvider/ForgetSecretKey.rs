@@ -13,7 +13,7 @@ use crate::dev_log;
 use super::Persist_Key;
 
 /// Removes `Key` from the session key registry for `ExtensionIdentifier`.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	ExtensionIdentifier:&str,

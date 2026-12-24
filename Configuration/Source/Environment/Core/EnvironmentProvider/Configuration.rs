@@ -27,8 +27,10 @@
 //! Schema index: this file declares its categories and holds no definition of
 //! its own.
 
+#[path = "Configuration/Lookup.rs"]
 pub mod Lookup;
 
+#[path = "Configuration/Telemetry.rs"]
 pub mod Telemetry;
 
 pub use Lookup::*;

@@ -19,13 +19,17 @@
 //! own.
 
 /// JSON error response with CORS headers.
+#[path = "Response/BuildErrorResponse.rs"]
 pub mod BuildErrorResponse;
 
 /// CORS preflight response.
+#[path = "Response/BuildCORSPreflightResponse.rs"]
 pub mod BuildCORSPreflightResponse;
 
 /// Response built from a cached static-asset entry.
+#[path = "Response/BuildCachedResponse.rs"]
 pub mod BuildCachedResponse;
 
 /// Combined custom-scheme origin list.
+#[path = "Response/GetCORSOrigins.rs"]
 pub mod GetCORSOrigins;

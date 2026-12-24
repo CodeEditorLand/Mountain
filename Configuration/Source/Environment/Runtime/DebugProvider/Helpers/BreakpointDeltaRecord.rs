@@ -25,7 +25,7 @@ use crate::{
 /// raw payload: normalizes `id`, `type`/`kind`, `uri`, 0-based `line`/
 /// `character` and 1-based `lineNumber`/`column` for source breakpoints and
 /// preserves any extra fields (function name, data id, condition, ...).
-pub(in crate::Environment::Runtime::DebugProvider) fn Fn(Entry:&BreakpointEntry, Raw:&Value) -> Value {
+pub(crate) fn Fn(Entry:&BreakpointEntry, Raw:&Value) -> Value {
 	let mut Record = match Raw {
 		Value::Object(Object) => Value::Object(Object.clone()),
 

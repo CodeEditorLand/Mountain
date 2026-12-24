@@ -38,4 +38,4 @@ use crate::{
 };
 /// Prefix of the global-memento key that stores an explicit trust decision for
 /// one workspace; the workspace identifier is appended.
-pub(in crate::Environment::Workspace::WorkspaceProvider) const Const:&str = "workspace.trust.";
+pub(crate) const Const:&str = "workspace.trust.";

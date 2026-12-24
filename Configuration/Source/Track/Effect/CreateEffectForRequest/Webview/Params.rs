@@ -31,25 +31,33 @@
 //! own.
 
 /// Named-or-positional field reader.
+#[path = "Params/Field.rs"]
 pub mod Field;
 
 /// Positional value reader.
+#[path = "Params/At.rs"]
 pub mod At;
 
 /// Named-or-positional text reader.
+#[path = "Params/TextAt.rs"]
 pub mod TextAt;
 
 /// Provider handle reader.
+#[path = "Params/ProviderHandleOf.rs"]
 pub mod ProviderHandleOf;
 
 /// Registration options reader.
+#[path = "Params/OptionsOf.rs"]
 pub mod OptionsOf;
 
 /// Sidecar name reader.
+#[path = "Params/SidecarOf.rs"]
 pub mod SidecarOf;
 
 /// Transfer-buffer reader.
+#[path = "Params/WebviewBuffersOf.rs"]
 pub mod WebviewBuffersOf;
 
 /// Webview view id reader.
+#[path = "Params/WebviewViewIDOf.rs"]
 pub mod WebviewViewIDOf;

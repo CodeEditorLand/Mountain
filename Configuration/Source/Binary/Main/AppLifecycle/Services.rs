@@ -31,7 +31,7 @@ use crate::{
 		WindSyncRegister::WindSyncRegister,
 	},
 	Environment::MountainEnvironment::MountainEnvironment,
-	RunTime::ApplicationRunTime::Struct,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
 

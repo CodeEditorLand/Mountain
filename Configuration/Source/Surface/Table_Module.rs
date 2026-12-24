@@ -7,7 +7,7 @@ macro_rules! Table_Module {
 		pub mod $Name {
 			#![allow(non_upper_case_globals)]
 
-			include!(concat!("../../Generated/Rest/", stringify!($Name), ".rs"));
+			include!(concat!("../Generated/Rest/", stringify!($Name), ".rs"));
 		}
 	};
 }

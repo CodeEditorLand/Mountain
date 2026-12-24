@@ -84,16 +84,21 @@
 //! own.
 
 /// Webview method predicate (`Matches::Fn`).
+#[path = "Webview/Matches.rs"]
 pub mod Matches;
 
 /// Webview effect constructor (`CreateEffect::Fn`).
+#[path = "Webview/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Webview parameter readers.
+#[path = "Webview/Params.rs"]
 pub mod Params;
 
 /// Webview payload builders.
+#[path = "Webview/Payload.rs"]
 pub mod Payload;
 
 /// Webview Sky event emitter.
+#[path = "Webview/Event.rs"]
 pub mod Event;

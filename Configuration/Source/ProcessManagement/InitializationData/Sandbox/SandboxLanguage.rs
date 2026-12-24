@@ -19,7 +19,7 @@ use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState
 /// memory layer included; multi-root workspaceFolder layers are not applied
 /// because this builder has no async environment), then the host environment,
 /// defaulting to `en`.
-pub(in super::super) fn Fn(State:&ApplicationState) -> String {
+pub(crate) fn Fn(State:&ApplicationState) -> String {
 	let Configured = State
 		.Configuration
 		.with_memory(|Memory| {

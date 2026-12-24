@@ -23,4 +23,5 @@ pub fn Fn() -> bool {
 	*Const::Static.get_or_init(|| IsEnabled::EnabledTags::Fn().iter().any(|T| T == "short"))
 }
 
+#[path = "IsShort/Const.rs"]
 pub mod Const;

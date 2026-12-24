@@ -23,6 +23,6 @@ use crate::{
 
 use super::super::Registry::CustomEditorProviderOptions::Const as CustomEditorProviderOptions;
 /// Returns the provider-options registry, initializing it on first use.
-pub(in crate::Environment::Workspace::CustomEditorProvider) fn Fn() -> &'static Mutex<BBTreeMap<String, Value>> {
+pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Value>> {
 	CustomEditorProviderOptions.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }

@@ -13,7 +13,7 @@ use crate::dev_log;
 use super::super::Types::WebviewMessage::Struct as WebviewMessage;
 use super::SplitWebviewMessage::Fn as SplitWebviewMessage;
 /// Emits the message on the window, or reports `false` when absent.
-pub(in crate::Environment::Interface::WebviewProvider::Support::Messaging) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	handle:String,

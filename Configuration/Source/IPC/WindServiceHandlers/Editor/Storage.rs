@@ -23,8 +23,13 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Storage/RequestScope.rs"]
 pub mod RequestScope;
 
+#[path = "Storage/Router.rs"]
 pub mod Router;
 
+#[path = "Storage/Operations.rs"]
 pub mod Operations;
+
+pub use Operations::*;

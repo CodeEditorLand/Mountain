@@ -26,11 +26,10 @@ use super::super::State::SettingsFileCacheTTLMilliseconds::Const as SettingsFile
 use super::super::State::CachedSettingsValue::Struct as CachedSettingsValue;
 use super::super::State::SettingsFileCache::Fn as SettingsFileCache;
 use super::super::Merge::NormalizeSettingsTree::Fn as NormalizeSettingsTree;
-use super::super::Load::Fn::Fn as Fn;
 /// Reads and parses a single JSON configuration file, returning an empty
 /// object when the path is absent, unreadable or malformed; successful parses
 /// are cached for 250 ms.
-pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	path:&Option<PathBuf>,

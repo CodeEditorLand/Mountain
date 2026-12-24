@@ -10,7 +10,7 @@ use crate::{
 /// True when every element of `segments` appears in order as consecutive
 /// path components of `path`. Used to match Sky / Dependency extension
 /// roots regardless of which relative-path prefix the scanner used.
-pub(super) fn Fn(path:&Path, segments:&[&str]) -> bool {
+pub(crate) fn Fn(path:&Path, segments:&[&str]) -> bool {
 	let Names:Vec<&str> =
 		path.components().filter_map(|C| C.as_os_str().to_str()).collect();
 

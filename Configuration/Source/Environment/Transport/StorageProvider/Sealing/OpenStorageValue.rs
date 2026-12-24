@@ -34,7 +34,7 @@ use super::super::Validation::IsSensitiveKey::Fn as IsSensitiveKey;
 /// value. A non-sensitive key or a value that is not an envelope is returned
 /// unchanged; an envelope that cannot be opened returns `None` so ciphertext
 /// is never handed to a caller.
-pub(in crate::Environment::Transport::StorageProvider) async fn Fn(Key:&str, Stored:&Value) -> Option<Value> {
+pub(crate) async fn Fn(Key:&str, Stored:&Value) -> Option<Value> {
 	if !IsSensitiveKey(Key) {
 		return Some(Stored.clone());
 	}

@@ -4,4 +4,4 @@ use serde::Deserialize;
 use serde::Serialize;
 
 /// Minimum allowed zoom level
-pub(in super::super) const Const:f64 = -20.0;
+pub(crate) const Const:f64 = -20.0;

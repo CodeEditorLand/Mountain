@@ -22,9 +22,8 @@ use crate::{
 	dev_log,
 };
 
-use super::super::Load::Fn::Fn as Fn;
 /// Looks `Path` up as a dot-separated path starting at the map `Node`.
-pub(in crate::Environment::Workspace::ConfigurationProvider::Loading) fn Fn<'a>(
+pub(crate) fn Fn<'a>(
 	Node:&'a Map<String, Value>,
 
 	Path:&str,

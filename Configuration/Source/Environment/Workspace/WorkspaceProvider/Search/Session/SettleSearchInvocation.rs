@@ -47,7 +47,7 @@ use super::CloseSearchInvocation::Fn as CloseSearchInvocation;
 /// batch can arrive after the `$provide*` reverse request resolves; this
 /// settles once no batch has arrived for a short quiet period (bounded by a
 /// hard maximum wait).
-pub(in crate::Environment::Workspace::WorkspaceProvider) async fn Fn(Session:u64) -> Vec<Value> {
+pub(crate) async fn Fn(Session:u64) -> Vec<Value> {
 	const QuietPeriod:Duration = Duration::from_millis(25);
 
 	const MaximumWait:Duration = Duration::from_millis(500);

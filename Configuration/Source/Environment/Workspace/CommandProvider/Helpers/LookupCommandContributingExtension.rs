@@ -20,7 +20,7 @@ use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
 /// check we'd fire an `$activateByEvent("onCommand:X")` for every
 /// unknown command, which would cause Cocoon to log "no extension
 /// matching event" for every typo. Scans the cached registry; no IPC.
-pub(in crate::Environment::Workspace::CommandProvider) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	CommandIdentifier:&str,

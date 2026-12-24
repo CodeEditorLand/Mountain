@@ -9,4 +9,4 @@
 //! - Seconds; converted to a `Duration` by `Fn`.
 
 /// Timeout for the server health check in seconds.
-pub(in super::super) const Const:u64 = 60;
+pub(crate) const Const:u64 = 60;

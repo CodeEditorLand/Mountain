@@ -14,10 +14,14 @@
 //!
 //! - This router holds no logic; each child leaf owns one reader.
 
+#[path = "Params/ArgOf.rs"]
 pub mod ArgOf;
 
+#[path = "Params/ResourceOf.rs"]
 pub mod ResourceOf;
 
+#[path = "Params/PreviousResultIdOf.rs"]
 pub mod PreviousResultIdOf;
 
+#[path = "Params/CancellationTokenOf.rs"]
 pub mod CancellationTokenOf;

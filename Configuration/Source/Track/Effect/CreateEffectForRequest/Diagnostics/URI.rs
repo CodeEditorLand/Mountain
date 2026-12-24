@@ -21,7 +21,9 @@
 //! own.
 
 /// Changed URI key reader.
+#[path = "URI/ChangedURIKeysOf.rs"]
 pub mod ChangedURIKeysOf;
 
 /// Tagged URI components builder.
+#[path = "URI/UriComponentsOf.rs"]
 pub mod UriComponentsOf;

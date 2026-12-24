@@ -52,10 +52,13 @@
 //! Schema index: this file declares its categories and holds no definition of
 //! its own.
 
+#[path = "Webview/Flags.rs"]
 pub mod Flags;
 
+#[path = "Webview/Events.rs"]
 pub mod Events;
 
+#[path = "Webview/Routing.rs"]
 pub mod Routing;
 
 pub use Flags::*;

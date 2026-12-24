@@ -2,4 +2,4 @@
 //!
 
 /// Poll interval for exit observation.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugServiceClose) const Const:u64 = 100;
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugService::DebugServiceClose) const Const:u64 = 100;

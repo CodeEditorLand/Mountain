@@ -37,10 +37,10 @@ use crate::dev_log;
 /// for columns; the SkyBridge consumer adds the +1 line offset there.
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
-pub(in crate::Environment::Workspace::SearchProvider) struct Struct {
+pub(crate) struct Struct {
 	/// 0-based UTF-8 character offset where the match starts.
-	pub(in crate::Environment::Workspace::SearchProvider) start:u64,
+	pub(crate) start:u64,
 
 	/// 0-based UTF-8 character offset where the match ends.
-	pub(in crate::Environment::Workspace::SearchProvider) end:u64,
+	pub(crate) end:u64,
 }

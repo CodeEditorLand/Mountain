@@ -29,7 +29,7 @@ impl MountainEnvironment {
 	///
 	/// Refuses with `NotImplemented`: the compiled extension host exposes no
 	/// `$provideInlineEdits` protocol method, so there is no backend to call.
-	pub(in crate::Environment::Language::LanguageFeatureProvider) async fn ProvideInlineEditsImpl(
+	pub(crate) async fn ProvideInlineEditsImpl(
 		&self,
 
 		DocumentURI:Url,

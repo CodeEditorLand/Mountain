@@ -33,7 +33,7 @@ use super::super::Validation::IsReservedKey::Fn as IsReservedKey;
 use super::super::Validation::OwnerOfKey::Fn as OwnerOfKey;
 /// Returns the encoded size of one owner's entries in `Map`, excluding
 /// reserved metadata.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Map:&BBTreeMap<String, Value>, Owner:&str) -> usize {
+pub(crate) fn Fn(Map:&BBTreeMap<String, Value>, Owner:&str) -> usize {
 	let mut Total = 0usize;
 
 	let _ = Map.scan::<String, ()>(.., |Key, Value| {

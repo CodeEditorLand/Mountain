@@ -20,7 +20,7 @@ use crate::{IPC::WindAdvancedSync::{
 ///
 /// Returns the number of modified documents when `Emit` accepts the event,
 /// otherwise 0; a poisoned lock or an empty modified set also returns 0.
-pub(in crate::IPC::WindAdvancedSync::Operations::StartSyncTask) fn Fn<F>(
+pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartSyncTask) fn Fn<F>(
 	DocumentSync:&Arc<Mutex<DocumentSynchronization>>,
 
 	Emit:F,

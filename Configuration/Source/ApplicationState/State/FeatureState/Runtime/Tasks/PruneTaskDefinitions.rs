@@ -12,7 +12,7 @@ use crate::ApplicationState::State::FeatureState::Runtime::Tasks::MaxRetainedDef
 impl Struct {
 	/// Evicts the oldest non-active task definitions beyond
 	/// `MaxRetainedDefinitions`.
-	pub(super) fn PruneTaskDefinitions(&self) {
+	pub(crate) fn PruneTaskDefinitions(&self) {
 		let Ids:Vec<u64> = self
 			.TaskDefinitions
 			.range_cloned::<u64, _>(..)

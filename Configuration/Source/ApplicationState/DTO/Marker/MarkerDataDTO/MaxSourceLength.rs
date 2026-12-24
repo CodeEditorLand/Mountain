@@ -6,4 +6,4 @@ use serde_json::Value;
 use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;
 
 /// Maximum source string length
-pub(super) const Const:usize = 256;
+pub(crate) const Const:usize = 256;

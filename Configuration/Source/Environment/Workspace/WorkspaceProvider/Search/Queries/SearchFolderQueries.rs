@@ -41,7 +41,7 @@ use super::SearchFolderComponents::Fn as SearchFolderComponents;
 use super::SearchGlobMap::Fn as SearchGlobMap;
 /// Builds the `folderQueries` array the ext host's file/text search managers
 /// expect from the shared `SearchOptions` and optional per-folder encoding.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	Options:&Common::Workspace::DTO::Search::SearchOptions::Struct,

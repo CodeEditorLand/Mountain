@@ -13,7 +13,7 @@
 
 /// Returns the language identifiers of a `[<lang>]` override key when the key
 /// matches vanilla `OVERRIDE_PROPERTY_REGEX`; otherwise `None`.
-pub(in super::super) fn Fn(Key:&str) -> Option<Vec<String>> {
+pub(crate) fn Fn(Key:&str) -> Option<Vec<String>> {
 	let mut Rest = Key;
 
 	let mut Identifiers:Vec<String> = Vec::new();

@@ -14,7 +14,9 @@
 //! own.
 
 /// Options payload reader.
+#[path = "Params/OptionsParamOf.rs"]
 pub mod OptionsParamOf;
 
 /// Quick-fix match result reader.
+#[path = "Params/MatchResultParamOf.rs"]
 pub mod MatchResultParamOf;

@@ -47,7 +47,7 @@ use super::FindFilesCacheKey::Struct as FindFilesCacheKey;
 /// extension boot with a ~67% cache hit rate; the misses fired before the
 /// first walker for a given key populated the cache, so each re-walked the
 /// same tree. The leader walks once, followers await and read the cache.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn()
+pub(crate) fn Fn()
 -> &'static Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>> {
 	static InFlight:OnceLock<Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>>> =
 		OnceLock::new();

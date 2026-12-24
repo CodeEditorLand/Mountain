@@ -22,7 +22,6 @@ use crate::{
 	dev_log,
 };
 
-use super::Fn::Fn as Fn;
 use super::InsertDottedDefault::Fn as InsertDottedDefault;
 /// Collects default configurations from all installed extensions.
 ///
@@ -49,7 +48,7 @@ use super::InsertDottedDefault::Fn as InsertDottedDefault;
 /// `properties` is read from each block. Dotted keys (`git.enabled`) are split
 /// into a nested map shape so callers using `InspectConfigurationValue`'s
 /// `path.split('.').try_fold(...)` land on the right node.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(
+pub(crate) fn Fn(
 	application_state:&crate::ApplicationState::State::ApplicationState::Struct,
 ) -> Result<Value, Error_Common::Enum> {
 	let mut default_config = Map::new();

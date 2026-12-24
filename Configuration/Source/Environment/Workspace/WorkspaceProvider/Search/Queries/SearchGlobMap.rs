@@ -38,7 +38,7 @@ use crate::{
 };
 /// Builds VS Code's glob-map expression (`{ "<glob>": true }`) from a pattern
 /// list.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Patterns:&[String]) -> Value {
+pub(crate) fn Fn(Patterns:&[String]) -> Value {
 	let mut Map = serde_json::Map::new();
 
 	for Pattern in Patterns {

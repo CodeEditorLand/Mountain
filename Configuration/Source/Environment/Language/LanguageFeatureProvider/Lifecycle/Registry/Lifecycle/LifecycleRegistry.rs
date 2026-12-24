@@ -10,5 +10,5 @@ use crate::dev_log;
 
 use super::super::super::Types::Registry::Struct as Registry;
 /// The single process-local lifecycle registry.
-pub(in crate::Environment::Language::LanguageFeatureProvider::Lifecycle) static Const:LazyLock<Mutex<Registry>> =
+pub(crate) static Const:LazyLock<Mutex<Registry>> =
 	LazyLock::new(|| Mutex::new(Registry::default()));

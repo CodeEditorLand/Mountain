@@ -14,5 +14,5 @@ use super::Port;
 
 /// The Mountain gRPC port; `NetworkMountainPort` overrides the 50051 default
 /// at compile time.
-pub(in super::super::super) const Const:u16 =
+pub(crate) const Const:u16 =
 	Port::Fn(option_env!("NetworkMountainPort"), Vine::Policy::Endpoint::MountainPort::Const);

@@ -24,19 +24,25 @@
 //! own.
 
 /// IPC task command predicate.
+#[path = "Commands/HandlesCommand.rs"]
 pub mod HandlesCommand;
 
 /// Stable task lifecycle event id.
+#[path = "Commands/TaskEventID.rs"]
 pub mod TaskEventID;
 
 /// Task id parser.
+#[path = "Commands/ParseTaskID.rs"]
 pub mod ParseTaskID;
 
 /// Task run id reader.
+#[path = "Commands/ExecutionID.rs"]
 pub mod ExecutionID;
 
 /// Task provider handle reader.
+#[path = "Commands/ProviderHandleOf.rs"]
 pub mod ProviderHandleOf;
 
 /// Task execution resolver.
+#[path = "Commands/GetTaskExecution.rs"]
 pub mod GetTaskExecution;

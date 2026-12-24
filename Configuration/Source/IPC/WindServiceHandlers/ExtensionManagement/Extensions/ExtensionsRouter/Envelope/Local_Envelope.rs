@@ -41,7 +41,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 	mut Manifest:Value,
 ) -> Value {
 	let Location = crate::VSCode::base::common::uri::URI::revive::Fn(Some(
-		&Value::String(crate::VSCode::base::common::uri::URI::file::URL(
+		&Value::String(crate::VSCode::base::common::uri::URI::file::URL::Fn(
 			Directory,
 		)),
 	));

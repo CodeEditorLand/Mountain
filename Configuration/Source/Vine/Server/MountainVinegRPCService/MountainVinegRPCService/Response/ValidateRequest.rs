@@ -10,6 +10,7 @@
 //! - Method-name limit comes from `ServiceConfig::MaxMethodNameLength::Const`.
 
 use tonic::Status;
+use Vine::Generated::GenericRequest;
 
 use super::super::Struct;
 

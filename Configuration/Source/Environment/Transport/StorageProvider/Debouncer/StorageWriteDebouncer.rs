@@ -31,12 +31,12 @@ use crate::dev_log;
 /// Accumulates the latest map handle and path and schedules a single
 /// disk write 100 ms after the first queued mutation in a burst. The
 /// snapshot is taken when the timer fires, not on every key update.
-pub(in crate::Environment::Transport::StorageProvider) struct Struct {
+pub(crate) struct Struct {
 	/// Latest map handle and path queued for the next flush.
-	pub(in crate::Environment::Transport::StorageProvider) Pending:Mutex<Option<(PathBuf, Arc<BBTreeMap<String, Value>>)>>,
+	pub(crate) Pending:Mutex<Option<(PathBuf, Arc<BBTreeMap<String, Value>>)>>,
 
 	/// Whether a flush task is already scheduled.
-	pub(in crate::Environment::Transport::StorageProvider) FlushScheduled:AtomicBool,
+	pub(crate) FlushScheduled:AtomicBool,
 }
 
 pub mod new;

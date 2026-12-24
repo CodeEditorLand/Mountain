@@ -38,7 +38,7 @@ use crate::{
 };
 /// Builds the vanilla `UriComponents` record for `URI` (no leading `?`/`#` on
 /// query/fragment), which `URI.revive` accepts on the ext-host side.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(URI:&Url) -> Value {
+pub(crate) fn Fn(URI:&Url) -> Value {
 	let RawAuthority = URI.authority();
 
 	let Authority = match RawAuthority.rsplit_once('@') {

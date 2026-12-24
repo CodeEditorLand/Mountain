@@ -26,7 +26,7 @@ use url::Url;
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 impl MountainEnvironment {
 /// Subscribes to syntax-highlighting changes.
-	pub(in crate::Environment::Language::LanguageFeatureProvider) async fn OnDidChangeSyntaxHighlightingImpl(
+	pub(crate) async fn OnDidChangeSyntaxHighlightingImpl(
 		&self,
 
 		ListenerHandle:u32,

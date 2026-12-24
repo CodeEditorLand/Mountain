@@ -53,7 +53,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		.unwrap_or_else(|| {
 			format!(
 				"{}/{{publisher}}/{{name}}/{{version}}/file/{{path}}",
-				Common::Probe::Gallery::Service::Const
+				Common::Probe::Gallery::Service
 			)
 		});
 

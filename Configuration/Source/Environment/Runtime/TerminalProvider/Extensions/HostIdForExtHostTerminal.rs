@@ -34,10 +34,9 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::ExtHostTerminalOwnerMap::Fn as ExtHostTerminalOwnerMap;
 /// Returns the host terminal id already owned by `ExtHostTerminalId`.
-pub(in crate::Environment::Runtime::TerminalProvider) fn Fn(ExtHostTerminalId:&str) -> Option<u64> {
+pub(crate) fn Fn(ExtHostTerminalId:&str) -> Option<u64> {
 	if ExtHostTerminalId.is_empty() {
 		return None;
 	}

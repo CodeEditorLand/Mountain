@@ -43,7 +43,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 					.map(|mut Entry| {
 						if let Some(ID) = super::super::Identity::Id_From_Value::Fn(&Entry) {
 							if let Some(Value::Object(Stored)) =
-								ExtensionMetadata::Get(&ID.to_lowercase())
+								ExtensionMetadata::Get::Fn(&ID.to_lowercase())
 							{
 								if let Value::Object(ref mut Fields) = Entry {
 									for (Key, Override) in Stored {

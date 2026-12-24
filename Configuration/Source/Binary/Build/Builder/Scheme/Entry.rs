@@ -24,19 +24,25 @@
 //! own.
 
 /// Parse a `land://` URI into domain and path.
+#[path = "Entry/ParseLandURI.rs"]
 pub mod ParseLandURI;
 
 /// Synchronous `land://` entry point.
+#[path = "Entry/LandSchemeHandler.rs"]
 pub mod LandSchemeHandler;
 
 /// Asynchronous `land://` entry point.
+#[path = "Entry/LandSchemeHandlerAsync.rs"]
 pub mod LandSchemeHandlerAsync;
 
 /// `vscode-file://` entry point with panic capture.
+#[path = "Entry/VSCodeFileSchemeHandler.rs"]
 pub mod VSCodeFileSchemeHandler;
 
 /// `vscode-webview://` entry point with panic capture.
+#[path = "Entry/VSCodeWebviewSchemeHandler.rs"]
 pub mod VSCodeWebviewSchemeHandler;
 
 /// No-op scheme initialization placeholder.
+#[path = "Entry/Scheme.rs"]
 pub mod Scheme;

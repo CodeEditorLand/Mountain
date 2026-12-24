@@ -42,7 +42,7 @@ use crate::{
 /// `file:///work/app`; requiring a `/` boundary (or an exact match) fixes
 /// that. Windows file URIs are compared case-insensitively because drive
 /// letters and path casing vary between producers.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Candidate:&Url, Folder:&Url) -> bool {
+pub(crate) fn Fn(Candidate:&Url, Folder:&Url) -> bool {
 	if Candidate == Folder {
 		return true;
 	}

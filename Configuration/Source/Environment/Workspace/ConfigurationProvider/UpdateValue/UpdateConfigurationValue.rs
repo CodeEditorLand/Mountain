@@ -32,7 +32,7 @@ use super::UpdateMemoryConfiguration;
 ///
 /// Returns `Err` for read-only targets, missing config paths, JSON
 /// serialization failures or file write failures.
-pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	key:String,
@@ -117,7 +117,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 						// Single-folder workspace: `.vscode/settings.json` is
 						// the workspace settings file.
 						[Single] => {
-							super::Loading::FolderSettingsPath(Single)
+							super::super::Loading::FolderSettingsPath(Single)
 								.ok_or_else(|| {
 									Error_Common::Enum::ConfigurationLoad {
 										Description:format!(
@@ -152,7 +152,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 			let Folders =
 				Environment.ApplicationState.Workspace.GetWorkSpaceFolders();
 
-			let Selected = super::Loading::FolderContainingResource(
+			let Selected = super::super::Loading::FolderContainingResource(
 				&Folders,
 				overrides.Resource.as_ref(),
 			)
@@ -165,7 +165,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 				}
 			})?;
 
-			super::Loading::FolderSettingsPath(&Selected).ok_or_else(|| {
+			super::super::Loading::FolderSettingsPath(&Selected).ok_or_else(|| {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Workspace folder URI is not a local path: {}",
@@ -191,7 +191,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 			// Rebuild the merged tree from the disk layers plus the memory
 			// layer so the override is visible immediately and survives later
 			// re-merges.
-			super::Loading::Fn(Environment).await?;
+			super::super::Loading::Fn(Environment).await?;
 
 			dev_log!(
 				"config",
@@ -263,7 +263,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 
 	let mut current_config:Value = match Parsed.as_object() {
 		Some(Object) => {
-			Value::Object(super::Loading::NormalizeSettingsTree(Object))
+			Value::Object(super::super::Loading::NormalizeSettingsTree(Object))
 		},
 
 		None => Parsed,
@@ -274,7 +274,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 	if scope_to_language.is_none() {
 		if let Some(LangID) = LanguageOverride.as_deref() {
 			let HasOverride = current_config.as_object().is_some_and(|Root| {
-				super::Loading::HasLanguageOverride(Root, LangID, &key)
+				super::super::Loading::HasLanguageOverride(Root, LangID, &key)
 			});
 
 			if !HasOverride {
@@ -301,7 +301,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 					{
 						Value::Object(LangMap) => {
 							if value.is_null() {
-								let _ = super::Loading::RemoveDottedValue(
+								let _ = super::super::Loading::RemoveDottedValue(
 									LangMap, &key,
 								);
 
@@ -317,7 +317,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 									key
 								);
 							} else {
-								super::Loading::SetDottedValue(
+								super::super::Loading::SetDottedValue(
 									LangMap,
 									&key,
 									value.clone(),
@@ -342,7 +342,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 					// settings files normalize to the same nested tree.
 					if value.is_null() {
 						let _ =
-							super::Loading::RemoveDottedValue(RootMap, &key);
+							super::super::Loading::RemoveDottedValue(RootMap, &key);
 
 						dev_log!(
 							"config",
@@ -351,7 +351,7 @@ pub(in crate::Environment::Workspace::ConfigurationProvider) async fn Fn(
 							key
 						);
 					} else {
-						super::Loading::SetDottedValue(
+						super::super::Loading::SetDottedValue(
 							RootMap,
 							&key,
 							value.clone(),

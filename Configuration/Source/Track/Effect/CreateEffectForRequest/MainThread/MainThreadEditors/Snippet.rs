@@ -33,19 +33,25 @@
 //! own.
 
 /// Snippet text reader.
+#[path = "Snippet/ReadSnippetUntil.rs"]
 pub mod ReadSnippetUntil;
 
 /// Snippet variable expansion.
+#[path = "Snippet/ExpandSnippetVariable.rs"]
 pub mod ExpandSnippetVariable;
 
 /// Braced snippet placeholder expansion.
+#[path = "Snippet/ExpandSnippetBraced.rs"]
 pub mod ExpandSnippetBraced;
 
 /// Snippet text expansion.
+#[path = "Snippet/ExpandSnippet.rs"]
 pub mod ExpandSnippet;
 
 /// Snippet position reader.
+#[path = "Snippet/SnippetPositionOf.rs"]
 pub mod SnippetPositionOf;
 
 /// Snippet range reader.
+#[path = "Snippet/SnippetRangeOf.rs"]
 pub mod SnippetRangeOf;

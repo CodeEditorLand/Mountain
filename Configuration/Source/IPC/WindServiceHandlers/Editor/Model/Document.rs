@@ -11,18 +11,26 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Document/ModelClose.rs"]
 pub mod ModelClose;
 
+#[path = "Document/ModelGet.rs"]
 pub mod ModelGet;
 
+#[path = "Document/ModelGetAll.rs"]
 pub mod ModelGetAll;
 
+#[path = "Document/ModelOpen.rs"]
 pub mod ModelOpen;
 
+#[path = "Document/ModelRevert.rs"]
 pub mod ModelRevert;
 
+#[path = "Document/ModelSetEncoding.rs"]
 pub mod ModelSetEncoding;
 
+#[path = "Document/ModelSetReadonly.rs"]
 pub mod ModelSetReadonly;
 
+#[path = "Document/ModelUpdateContent.rs"]
 pub mod ModelUpdateContent;

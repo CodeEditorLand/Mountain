@@ -14,7 +14,7 @@ use tauri::{Emitter, Manager};
 use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 /// Resolves the ext-host profile id for a provider-initiated run.
-pub(in crate::Environment::Runtime::TestProvider) fn Fn(
+pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 
 	ControllerIdentifier:&str,

@@ -37,4 +37,4 @@ use crate::{
 	dev_log,
 };
 /// Per-invocation timeout for one reverse-bridged search provider request.
-pub(in crate::Environment::Workspace::WorkspaceProvider) const Const:u64 = 30_000;
+pub(crate) const Const:u64 = 30_000;

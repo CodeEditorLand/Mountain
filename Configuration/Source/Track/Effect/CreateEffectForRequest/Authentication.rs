@@ -107,16 +107,21 @@
 //! own.
 
 /// Authentication method predicate.
+#[path = "Authentication/Matches.rs"]
 pub mod Matches;
 
 /// Authentication effect constructor.
+#[path = "Authentication/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Session DTO validator.
+#[path = "Authentication/IsSessionDto.rs"]
 pub mod IsSessionDto;
 
 /// Authentication parameter readers.
+#[path = "Authentication/Parameters.rs"]
 pub mod Parameters;
 
 /// Authentication secret helpers.
+#[path = "Authentication/Secrets.rs"]
 pub mod Secrets;

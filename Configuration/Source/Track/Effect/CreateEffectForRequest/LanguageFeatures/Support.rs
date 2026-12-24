@@ -16,10 +16,14 @@
 //!
 //! - This router holds no logic; each child leaf owns one helper.
 
+#[path = "Support/Params.rs"]
 pub mod Params;
 
+#[path = "Support/Shapes.rs"]
 pub mod Shapes;
 
+#[path = "Support/ProviderOf.rs"]
 pub mod ProviderOf;
 
+#[path = "Support/CreateProviderEffect.rs"]
 pub mod CreateProviderEffect;

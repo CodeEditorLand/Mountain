@@ -1,7 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileOpenFd::Query::GetFdTable: process-global descriptor table
 //!
 
-use super::super::Contract::FdTable;
+use super::super::Contract::FdTable::Struct as FdTable;
 
 /// Returns the process-global descriptor table, initialising it on first use.
 pub(crate) fn Fn() -> &'static FdTable {

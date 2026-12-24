@@ -21,10 +21,13 @@
 //! own.
 
 /// Watch options parser.
+#[path = "Watch/WatchOptions.rs"]
 pub mod WatchOptions;
 
 /// Watch ignore-flag reader.
+#[path = "Watch/WatchFilterOf.rs"]
 pub mod WatchFilterOf;
 
 /// Watcher registry snapshot reader.
+#[path = "Watch/WatchRegistrySnapshot.rs"]
 pub mod WatchRegistrySnapshot;

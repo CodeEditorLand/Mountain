@@ -14,7 +14,7 @@ use super::Get::Fn as Get;
 use self::Fn as Put;
 use super::Clear::Fn as Clear;
 /// Stores `HTML` for the pair, evicting the oldest entry at capacity.
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
+pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
 	let Ok(mut Guard) = Cache().lock() else {
 		return;
 	};

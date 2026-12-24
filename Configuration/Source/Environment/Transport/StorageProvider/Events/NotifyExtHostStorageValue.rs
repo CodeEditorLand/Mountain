@@ -31,7 +31,7 @@ use crate::dev_log;
 /// so the extension host's memento mirror fires `onDidChangeStorage` for the
 /// extension id stored under `Key`. The raw `value` is the JSON text of the
 /// changed memento map. Send failures are logged and never fail the write.
-pub(in crate::Environment::Transport::StorageProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	Key:&str,

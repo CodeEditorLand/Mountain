@@ -18,7 +18,7 @@ use crate::{
 
 use super::super::Types::ChannelsState::Type as ChannelsState;
 /// Marks the named channel visible, then emits `OutputReveal`.
-pub(in crate::Environment::Interface::OutputProvider::ChannelVisibility) fn Fn<F>(
+pub(crate) fn Fn<F>(
 	Channels:&ChannelsState,
 
 	ChannelIdentifier:&str,

@@ -38,7 +38,7 @@ pub(in crate::IPC::ChannelServer::VQL) fn Fn(Out:&mut Vec<u8>, Value:&Value) {
 			Write_Varint(Out, Items.len() as u32);
 
 			for Item in Items {
-				Serialize_Into(Out, Item);
+				Fn(Out, Item);
 			}
 		},
 

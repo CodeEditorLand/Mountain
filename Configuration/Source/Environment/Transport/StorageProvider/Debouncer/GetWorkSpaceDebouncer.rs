@@ -31,6 +31,6 @@ use crate::dev_log;
 use super::super::StorageWriteDebouncer::Struct as StorageWriteDebouncer;
 use super::WorkspaceDebouncer::Const as WorkspaceDebouncer;
 /// Returns the initialised workspace-scope debouncer.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn() -> Arc<StorageWriteDebouncer> {
+pub(crate) fn Fn() -> Arc<StorageWriteDebouncer> {
 	WorkspaceDebouncer.get_or_init(StorageWriteDebouncer::new).clone()
 }

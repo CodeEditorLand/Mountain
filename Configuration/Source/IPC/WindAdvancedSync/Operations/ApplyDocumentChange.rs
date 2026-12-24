@@ -56,6 +56,7 @@ use crate::{
 	dev_log,
 };
 
+#[path = "ApplyDocumentChange/ContentHash.rs"]
 pub mod ContentHash;
 
 

@@ -101,7 +101,7 @@ pub async fn Fn(
 			let DirectoryForBlocking = Directory.clone();
 
 			tokio::task::spawn_blocking(move || {
-				VSIXInstaller::UninstallExtension(&DirectoryForBlocking)
+				VSIXInstaller::Install::UninstallExtension::Fn(&DirectoryForBlocking)
 			})
 			.await
 			.map_err(|Error| {
@@ -126,7 +126,7 @@ pub async fn Fn(
 
 	// Drop persisted metadata so a later install of the same identifier does
 	// not inherit stale pinned/preRelease/targetPlatform state.
-	crate::ExtensionManagement::Enablement::Metadata::Remove(&Identifier);
+	crate::ExtensionManagement::Enablement::Metadata::Record::Remove::Fn(&Identifier);
 
 	// Drop the process-local metadata overlay too; otherwise the next
 	// `extensions:getInstalled` keeps overlaying the uninstalled extension's
@@ -137,7 +137,7 @@ pub async fn Fn(
 		);
 
 	if Registry_Key != Identifier {
-		crate::ExtensionManagement::Enablement::Metadata::Remove(&Registry_Key);
+		crate::ExtensionManagement::Enablement::Metadata::Record::Remove::Fn(&Registry_Key);
 
 		let _ = crate::ApplicationState::State::FeatureState::ExtensionMetadata::Remove::Fn(
 			&Registry_Key,
@@ -161,7 +161,7 @@ pub async fn Fn(
 		json!({
 			"identifier": Identifier,
 			"location": InstallDirectory.as_ref().map(|Directory| {
-				crate::VSCode::base::common::uri::URI::file::URL(Directory)
+				crate::VSCode::base::common::uri::URI::file::URL::Fn(Directory)
 			}),
 		}),
 	) {

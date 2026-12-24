@@ -23,7 +23,6 @@ use crate::{
 };
 
 use super::SettingsFileCache::Fn as SettingsFileCache;
-use super::super::Load::Fn::Fn as Fn;
 /// Drops every cached `settings.json` parse. Caller: `UpdateValue` after
 /// writing settings.
 pub(crate) fn Fn() {

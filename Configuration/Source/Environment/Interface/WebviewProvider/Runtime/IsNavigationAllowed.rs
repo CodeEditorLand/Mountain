@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Returns whether `Url` may navigate the panel `Handle`.
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn(
+pub(crate) fn Fn(
 	Webviews:&WebviewState,
 
 	Handle:&str,

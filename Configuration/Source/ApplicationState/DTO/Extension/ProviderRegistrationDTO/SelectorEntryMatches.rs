@@ -7,7 +7,7 @@ use serde_json::Value;
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::SelectorValueMatches::Fn as SelectorValueMatches;
 
 /// Returns true when one `DocumentFilter`-shaped entry accepts the document.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Entry:&Value,
 
 	DocumentURI:&str,

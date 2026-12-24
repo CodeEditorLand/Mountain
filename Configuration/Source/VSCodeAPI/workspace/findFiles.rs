@@ -24,6 +24,9 @@
 #[cfg(feature = "Water_Generated")]
 pub struct Struct;
 
+#[path = "findFiles/Contract.rs"]
 pub mod Contract;
+#[path = "findFiles/Effect.rs"]
 pub mod Effect;
+#[path = "findFiles/ImplSurface.rs"]
 pub mod ImplSurface;

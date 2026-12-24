@@ -21,7 +21,7 @@ use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
 /// to its element so single-argument native handlers keep the scalar shape
 /// they already accept (e.g. `vscode.open(uri)` and
 /// `workbench.action.files.save(uri)`).
-pub(in crate::Environment::Workspace::CommandProvider) fn Fn(Argument:Value) -> Value {
+pub(crate) fn Fn(Argument:Value) -> Value {
 	match Argument {
 		Value::Array(mut Items) if Items.len() == 1 => Items.remove(0),
 

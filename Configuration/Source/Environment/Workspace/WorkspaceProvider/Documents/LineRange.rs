@@ -37,7 +37,7 @@ use crate::{
 	dev_log,
 };
 /// Builds a zero-based line range DTO (`[Start, End)` lines).
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Start:usize, End:usize) -> Value {
+pub(crate) fn Fn(Start:usize, End:usize) -> Value {
 	json!({
 		"end": { "character": 0, "line": End },
 		"start": { "character": 0, "line": Start },

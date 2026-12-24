@@ -34,4 +34,4 @@ use crate::{
 	dev_log,
 };
 /// Shell path last accepted by Cocoon through `$acceptDefaultProfile`.
-pub(in crate::Environment::Runtime::TerminalProvider) static Const:OnceLock<Mutex<Option<String>>> = OnceLock::new();
+pub(crate) static Const:OnceLock<Mutex<Option<String>>> = OnceLock::new();

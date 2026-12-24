@@ -21,10 +21,13 @@
 //! own.
 
 /// Testing family method predicate.
+#[path = "MainThreadTesting/Matches.rs"]
 pub mod Matches;
 
 /// Testing family effect constructor.
+#[path = "MainThreadTesting/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Test result state name mapping.
+#[path = "MainThreadTesting/StateName.rs"]
 mod StateName;

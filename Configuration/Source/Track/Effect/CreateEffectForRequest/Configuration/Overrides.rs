@@ -16,7 +16,9 @@
 //! own.
 
 /// Serialized overrides parser.
+#[path = "Overrides/OverridesOf.rs"]
 pub mod OverridesOf;
 
 /// `scopeToLanguage` flag reader.
+#[path = "Overrides/ScopeToLanguageOf.rs"]
 pub mod ScopeToLanguageOf;

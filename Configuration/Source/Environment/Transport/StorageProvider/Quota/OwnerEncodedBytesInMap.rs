@@ -33,7 +33,7 @@ use super::super::Validation::IsReservedKey::Fn as IsReservedKey;
 use super::super::Validation::OwnerOfKey::Fn as OwnerOfKey;
 /// Returns the encoded size of one owner's entries in a plain map, excluding
 /// reserved metadata.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Map:&HashMap<String, Value>, Owner:&str) -> usize {
+pub(crate) fn Fn(Map:&HashMap<String, Value>, Owner:&str) -> usize {
 	Map.iter()
 		.filter(|(Key, _)| {
 			!IsReservedKey(Key.as_str()) && OwnerOfKey(Key.as_str()) == Owner

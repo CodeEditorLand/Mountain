@@ -53,9 +53,9 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	let TargetPlatform = super::super::Parse::Target_Platform_From_Args::Fn(Arguments);
 
-	let Options = Gallery::Query_Options::From_Args(Arguments);
+	let Options = Gallery::Options::Query_Options::Struct::From_Args(Arguments);
 
-	let URI = Gallery::Download_With_Options(
+	let URI = Gallery::Api::Download::Download_With_Options::Fn(
 		&Identifier,
 		&Version,
 		&TargetPlatform,
@@ -69,7 +69,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 				format!("extensionGallery:getManifest: VSIX path: {Error}")
 			})?;
 
-	crate::ExtensionManagement::VSIXInstaller::ReadFullManifest(
+	crate::ExtensionManagement::VSIXInstaller::Archive::Read::ReadFullManifest::Fn(
 		std::path::Path::new(&Path),
 	)
 	.map_err(|Error| format!("extensionGallery:getManifest: {Error}"))

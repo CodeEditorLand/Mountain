@@ -8,7 +8,7 @@ use crate::dev_log;
 
 use crate::Environment::Workspace::FileSystemProvider::Registry::State::Registry::Const as Registry;
 /// Returns whether `Scheme` has valid URI-scheme syntax.
-pub(in crate::Environment::Workspace::FileSystemProvider::Registry) fn Fn(Scheme:&str) -> bool {
+pub(crate) fn Fn(Scheme:&str) -> bool {
 	let mut Characters = Scheme.chars();
 
 	let Some(First) = Characters.next() else {

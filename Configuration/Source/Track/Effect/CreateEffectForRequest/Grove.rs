@@ -25,6 +25,8 @@
 //! - Does not validate the registration here; `Grove::Contract::Route::Fn` owns
 //!   validation.
 
+#[path = "Grove/Matches.rs"]
 pub mod Matches;
 
+#[path = "Grove/CreateEffect.rs"]
 pub mod CreateEffect;

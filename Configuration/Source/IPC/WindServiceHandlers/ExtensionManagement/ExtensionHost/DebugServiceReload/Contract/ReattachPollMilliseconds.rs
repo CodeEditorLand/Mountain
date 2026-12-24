@@ -2,4 +2,4 @@
 //!
 
 /// Poll interval for the new Cocoon PID.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugServiceReload) const Const:u64 = 100;
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugService::DebugServiceReload) const Const:u64 = 100;

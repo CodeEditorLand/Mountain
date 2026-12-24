@@ -13,11 +13,11 @@ use crate::{
 };
 
 /// Reads every stored session of `ProviderID` from `State`.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	State:&ServiceState,
 
 	ProviderID:&str,
-) -> Result<Vec<Authentication::DTO::AuthenticationSession>, Error_Common::Enum>
+) -> Result<Vec<Authentication::DTO::Session::AuthenticationSession::Struct>, Error_Common::Enum>
 {
 	let Prefix = format!("{}/", ProviderID);
 
@@ -33,7 +33,7 @@ pub(super) fn Fn(
 		};
 
 		let Parsed = serde_json::from_value::<
-			Authentication::DTO::AuthenticationSession,
+			Authentication::DTO::Session::AuthenticationSession::Struct,
 		>(Stored)
 		.map_err(|Error| {
 			Error_Common::Enum::SerializationError {

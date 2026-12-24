@@ -13,11 +13,11 @@ use crate::ApplicationState::State::FeatureState::Editor::Keybindings::Keybindin
 /// One lock's worth of keybinding state: the entry list and the resolved
 /// cache share the same mutex so a cache write cannot interleave with an
 /// entry mutation.
-pub(super) struct Struct {
+pub(crate) struct Struct {
 	/// Registered keybinding entries in insertion order.
-	Entries:Vec<KeybindingEntry>,
+	pub(crate) Entries:Vec<KeybindingEntry>,
 
 	/// Most recent resolved keybinding list, reused while the revision and
 	/// user file stamp still match.
-	ResolvedCache:Option<ResolvedKeybindingCache>,
+	pub(crate) ResolvedCache:Option<ResolvedKeybindingCache>,
 }

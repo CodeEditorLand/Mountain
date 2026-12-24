@@ -35,7 +35,7 @@ use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
 
 use crate::{
-	RPC::CocoonService::GenericRequest::WindowDialogs::ShowMessage::{
+	RPC::Cocoon::CocoonService::Protocol::GenericRequest::WindowDialogs::Dialog::ShowMessage::{
 		ActionHandle,
 		ActionTitles,
 	},
@@ -185,7 +185,7 @@ pub fn Fn<R:Runtime>(
 					super::Parameters::MessageCommandsOf::Fn(&Parameters);
 
 				if !Commands.is_empty() {
-					let Actions = ActionTitles(&Commands);
+					let Actions = ActionTitles::Fn(&Commands);
 
 					if Options.is_null() {
 						Options = json!({});
@@ -213,7 +213,7 @@ pub fn Fn<R:Runtime>(
 
 				match Selected {
 					Some(Selected) => {
-						let Handle = ActionHandle(&Commands, &Selected);
+						let Handle = ActionHandle::Fn(&Commands, &Selected);
 
 						Ok(Handle.map_or(Value::Null, |Handle| json!(Handle)))
 					},
@@ -244,7 +244,7 @@ pub fn Fn<R:Runtime>(
 
 				let Items:Vec<Value> = Parameters
 					.as_array()
-					.map(|Array| ActionTitles(&Array[1..]))
+					.map(|Array| ActionTitles::Fn(&Array[1..]))
 					.unwrap_or_default();
 
 				let Options = if Items.is_empty() {

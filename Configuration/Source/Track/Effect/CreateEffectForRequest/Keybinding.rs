@@ -17,7 +17,9 @@
 //! own.
 
 /// Keybinding method predicate.
+#[path = "Keybinding/Matches.rs"]
 pub mod Matches;
 
 /// Keybinding effect constructor.
+#[path = "Keybinding/CreateEffect.rs"]
 pub mod CreateEffect;

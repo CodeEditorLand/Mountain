@@ -17,10 +17,17 @@
 //! - Nothing at this level: declaration file; the children own each table and
 //!   wrapper.
 
+#[path = "Tables/AgentDirectories.rs"]
 pub mod AgentDirectories;
+#[path = "Tables/Constants.rs"]
 pub mod Constants;
+#[path = "Tables/EffectClaims.rs"]
 pub mod EffectClaims;
+#[path = "Tables/Find.rs"]
 pub mod Find;
+#[path = "Tables/Lifecycle.rs"]
 pub mod Lifecycle;
+#[path = "Tables/TauriConfig.rs"]
 pub mod TauriConfig;
+#[path = "Tables/Walk.rs"]
 pub mod Walk;

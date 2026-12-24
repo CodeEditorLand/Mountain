@@ -8,4 +8,4 @@ use serde_json::Value;
 use crate::dev_log;
 
 /// Maximum number of fetched/resolved task definitions retained.
-pub(super) const Const:usize = 256;
+pub(crate) const Const:usize = 256;

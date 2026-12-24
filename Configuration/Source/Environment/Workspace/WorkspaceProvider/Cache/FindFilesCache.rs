@@ -45,7 +45,7 @@ use super::FindFilesCacheEntry::Struct as FindFilesCacheEntry;
 /// keys (`FindFilesCacheKey` holds `Vec<PathBuf>`/`String`), so the map lives
 /// behind a `std::sync::Mutex` (the same class fixed in Grove/Cache/Air). The
 /// lock is never held across an `.await`.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn()
+pub(crate) fn Fn()
 -> &'static Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>> {
 	static Cache:OnceLock<
 		Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>>,

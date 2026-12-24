@@ -22,7 +22,7 @@ use crate::{
 };
 impl MountainEnvironment {
 /// Returns the current runtime handle for proxy calls.
-	pub(in crate::Environment::Workspace::CustomEditorProvider) fn CustomEditorRunTime(&self) -> Arc<ApplicationRunTime> {
+	pub(crate) fn CustomEditorRunTime(&self) -> Arc<ApplicationRunTime> {
 		self.ApplicationHandle
 			.state::<Arc<ApplicationRunTime>>()
 			.inner()

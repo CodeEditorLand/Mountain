@@ -18,10 +18,13 @@
 //! own.
 
 /// Embedding model identifier collection.
+#[path = "Embeddings/CollectEmbeddingModelIds.rs"]
 pub mod CollectEmbeddingModelIds;
 
 /// Embedding model-set notification.
+#[path = "Embeddings/NotifyEmbeddingModelsChanged.rs"]
 pub mod NotifyEmbeddingModelsChanged;
 
 /// Embedding model-set refresh.
+#[path = "Embeddings/RefreshEmbeddingModelSet.rs"]
 pub mod RefreshEmbeddingModelSet;

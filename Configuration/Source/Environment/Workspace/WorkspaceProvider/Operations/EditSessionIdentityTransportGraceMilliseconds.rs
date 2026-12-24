@@ -37,4 +37,4 @@ use crate::{
 	dev_log,
 };
 /// Extra transport budget on top of the identity-creation participant timeout.
-pub(in crate::Environment::Workspace::WorkspaceProvider) const Const:u64 = 5_000;
+pub(crate) const Const:u64 = 5_000;

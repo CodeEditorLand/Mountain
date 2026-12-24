@@ -22,7 +22,7 @@ use std::{future::Future, pin::Pin, sync::Arc};
 use serde_json::{Value, json};
 use tauri::{AppHandle, WebviewWindow, Wry};
 
-use crate::{RunTime::ApplicationRunTime::Struct, dev_log};
+use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 
 /// A native command for saving the current document.
 ///

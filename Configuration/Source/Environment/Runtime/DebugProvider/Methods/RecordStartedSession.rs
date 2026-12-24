@@ -26,7 +26,7 @@ use super::super::Helpers::NowMillis::Fn as NowMillis;
 impl MountainEnvironment {
 /// Records the session metadata in MainThread state and focuses the new
 	/// session.
-	pub(in crate::Environment::Runtime::DebugProvider) fn RecordStartedSession(
+	pub(crate) fn RecordStartedSession(
 		&self,
 
 		SessionID:&str,

@@ -14,7 +14,7 @@ use self::Fn as Get;
 use super::Put::Fn as Put;
 use super::Clear::Fn as Clear;
 /// Returns the cached HTML for the pair, if any.
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn(ExtensionIdentifier:&str, ViewType:&str) -> Option<String> {
+pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str) -> Option<String> {
 	Cache()
 		.lock()
 		.ok()?

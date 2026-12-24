@@ -6,4 +6,4 @@ use Common::TreeView;
 use Common::TreeView::Provider::Trait as _;
 
 /// Maximum badge length (serialized JSON)
-pub(in super::super) const Const:usize = 2048;
+pub(crate) const Const:usize = 2048;

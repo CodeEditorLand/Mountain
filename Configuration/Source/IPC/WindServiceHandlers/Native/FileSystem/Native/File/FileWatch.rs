@@ -31,6 +31,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "FileWatch/WatchHandleSequence.rs"]
 pub mod WatchHandleSequence;
 
+#[path = "FileWatch/Fn.rs"]
 pub mod Fn;

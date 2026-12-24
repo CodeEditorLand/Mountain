@@ -13,7 +13,7 @@ use crate::dev_log;
 use super::Keys_Path;
 
 /// Reads the persisted key index; a missing or malformed file is empty.
-pub(super) fn Fn() -> serde_json::Map<String, Value> {
+pub(crate) fn Fn() -> serde_json::Map<String, Value> {
 	match std::fs::read_to_string(Keys_Path::Fn()) {
 		Ok(Text) => {
 			match serde_json::from_str::<Value>(&Text) {

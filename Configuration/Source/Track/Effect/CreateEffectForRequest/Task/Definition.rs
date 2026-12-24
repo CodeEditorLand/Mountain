@@ -24,25 +24,33 @@
 //! own.
 
 /// Flattened local-process task definition.
+#[path = "Definition/TaskSpec.rs"]
 pub mod TaskSpec;
 
 /// String or `{ value }` reader.
+#[path = "Definition/StringValue.rs"]
 pub mod StringValue;
 
 /// String array reader.
+#[path = "Definition/StringList.rs"]
 pub mod StringList;
 
 /// Source label reader.
+#[path = "Definition/SourceLabel.rs"]
 pub mod SourceLabel;
 
 /// Spawnable task parser.
+#[path = "Definition/ParseTask.rs"]
 pub mod ParseTask;
 
 /// Shell argument quoter.
+#[path = "Definition/QuoteArg.rs"]
 pub mod QuoteArg;
 
 /// Shell command line builder.
+#[path = "Definition/ShellLine.rs"]
 pub mod ShellLine;
 
 /// Task type reader.
+#[path = "Definition/TaskTypeName.rs"]
 pub mod TaskTypeName;

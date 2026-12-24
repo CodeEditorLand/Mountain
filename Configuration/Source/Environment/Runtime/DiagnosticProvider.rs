@@ -60,7 +60,7 @@ use std::collections::{HashMap, HashSet};
 
 use Common::{
 	Diagnostic,
-	Diagnostic::{DTO::DiagnosticCollection, Manager::Trait as _},
+	Diagnostic::{DTO::DiagnosticCollection::Struct as DiagnosticCollection, Manager::Trait as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 };

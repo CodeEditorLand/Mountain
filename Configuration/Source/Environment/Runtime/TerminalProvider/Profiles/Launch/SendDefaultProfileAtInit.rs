@@ -34,7 +34,6 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::AnnounceDefaultProfile::Fn as AnnounceDefaultProfile;
 /// Announces the resolved default and automation profiles at Cocoon init.
 ///

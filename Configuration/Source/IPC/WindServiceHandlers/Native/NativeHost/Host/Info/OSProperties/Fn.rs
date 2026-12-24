@@ -4,7 +4,7 @@
 use serde_json::Value;
 
 use super::{
-	ComputeOSProperties::Fn::Fn as ComputeOSProperties,
+	ComputeOSProperties::Fn as ComputeOSProperties,
 	OSPropertiesCache::Const as OSPropertiesCache,
 };
 

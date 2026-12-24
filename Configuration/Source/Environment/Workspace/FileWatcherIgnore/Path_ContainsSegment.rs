@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 /// Slashes are platform-agnostic - matches both `/` and `\`. A
 /// needle that itself contains a slash (`".git/objects"`) is
 /// matched as a literal substring with leading-slash gating.
-pub(super) fn Fn(Path:&str, Needle:&str) -> bool {
+pub(crate) fn Fn(Path:&str, Needle:&str) -> bool {
 	if Needle.contains('/') || Needle.contains('\\') {
 		// Composite needle - look for it as a substring with at
 		// least one path-separator immediately before it (or at

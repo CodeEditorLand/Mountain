@@ -17,7 +17,7 @@ use crate::ApplicationState::DTO::Document::DocumentStateDTO::Support::CharColum
 ///
 /// Changes are grouped per line and applied in reverse column order so an
 /// earlier edit on the same line does not shift the columns of a later one.
-pub(in super::super) fn Fn(
+pub(crate) fn Fn(
 	Lines:&[String],
 
 	RPCChange:&[RPCModelContentChangeDTO],

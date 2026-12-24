@@ -25,22 +25,29 @@
 //! own.
 
 /// Cancellation state struct.
+#[path = "Cancellation/SettingsSearchState.rs"]
 pub mod SettingsSearchState;
 
 /// Process-wide cancellation state lock.
+#[path = "Cancellation/CancelledSettingsSearches.rs"]
 pub mod CancelledSettingsSearches;
 
 /// Cancellation state accessor.
+#[path = "Cancellation/SettingsSearchStates.rs"]
 pub mod SettingsSearchStates;
 
 /// Cancellation marker and wake.
+#[path = "Cancellation/CancelSettingsSearch.rs"]
 pub mod CancelSettingsSearch;
 
 /// Cancellation predicate.
+#[path = "Cancellation/IsSettingsSearchCancelled.rs"]
 pub mod IsSettingsSearchCancelled;
 
 /// Cancellation watch receiver.
+#[path = "Cancellation/SettingsSearchSignal.rs"]
 pub mod SettingsSearchSignal;
 
 /// Cancellation marker cleanup.
+#[path = "Cancellation/ForgetSettingsSearchCancellation.rs"]
 pub mod ForgetSettingsSearchCancellation;

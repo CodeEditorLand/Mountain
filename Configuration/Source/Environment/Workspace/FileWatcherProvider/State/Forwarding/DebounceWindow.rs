@@ -22,4 +22,4 @@ use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 /// Interval below which a second (path, kind) event for the same handle is
 /// ignored. Tuned for FSEvents coalescing.
-pub(in crate::Environment::Workspace::FileWatcherProvider) const Const:Duration = Duration::from_millis(100);
+pub(crate) const Const:Duration = Duration::from_millis(100);

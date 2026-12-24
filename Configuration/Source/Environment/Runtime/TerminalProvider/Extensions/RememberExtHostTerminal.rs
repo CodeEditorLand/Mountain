@@ -34,10 +34,9 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::ExtHostTerminalOwnerMap::Fn as ExtHostTerminalOwnerMap;
 /// Records the ext-host-id -> host-id ownership mapping.
-pub(in crate::Environment::Runtime::TerminalProvider) fn Fn(ExtHostTerminalId:&str, TerminalID:u64) {
+pub(crate) fn Fn(ExtHostTerminalId:&str, TerminalID:u64) {
 	if !ExtHostTerminalId.is_empty() {
 		let _ = ExtHostTerminalOwnerMap()
 			.insert(ExtHostTerminalId.to_string(), TerminalID);

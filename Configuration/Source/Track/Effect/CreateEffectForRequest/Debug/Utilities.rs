@@ -21,13 +21,17 @@
 //! own.
 
 /// URI-shaped value reader.
+#[path = "Utilities/URIText.rs"]
 pub mod URIText;
 
 /// Handle-ish value reader.
+#[path = "Utilities/KeyText.rs"]
 pub mod KeyText;
 
 /// Inline-adapter handle resolver.
+#[path = "Utilities/AdapterSessionID.rs"]
 pub mod AdapterSessionID;
 
 /// Wall-clock milliseconds.
+#[path = "Utilities/NowMillis.rs"]
 pub mod NowMillis;

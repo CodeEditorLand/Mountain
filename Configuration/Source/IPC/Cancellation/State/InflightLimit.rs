@@ -19,4 +19,4 @@
 /// and return) cannot grow the table without bound. On overflow the table is
 /// cleared with a warning - in-flight requests lose their cancel binding but
 /// the IPC server keeps serving.
-pub(super) const Const:usize = 4096;
+pub(in crate::IPC::Cancellation) const Const:usize = 4096;

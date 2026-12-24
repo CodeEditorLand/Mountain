@@ -14,7 +14,7 @@ use super::Load_Key_Index;
 use super::Save_Key_Index;
 
 /// Records or forgets one key name in the persisted key index.
-pub(super) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
+pub(crate) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
 	let mut Entries = Load_Key_Index::Fn();
 
 	let Entry = Entries

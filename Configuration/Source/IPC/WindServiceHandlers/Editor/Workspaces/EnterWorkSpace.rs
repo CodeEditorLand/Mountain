@@ -95,7 +95,7 @@ pub async fn Fn(
 			let FilePathBuf:std::path::PathBuf = if FilePath
 				.starts_with("file://")
 			{
-				crate::VSCode::base::common::uri::URI::file::ToPath(&FilePath)
+				crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&FilePath)
 			} else {
 				#[cfg(windows)]
 				{

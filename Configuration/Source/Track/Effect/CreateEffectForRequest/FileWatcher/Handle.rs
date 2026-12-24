@@ -15,7 +15,9 @@
 //! own.
 
 /// Monotonic watch handle counter.
+#[path = "Handle/NextWatchHandle.rs"]
 pub mod NextWatchHandle;
 
 /// Handle-shaped value reader.
+#[path = "Handle/HandleOf.rs"]
 pub mod HandleOf;

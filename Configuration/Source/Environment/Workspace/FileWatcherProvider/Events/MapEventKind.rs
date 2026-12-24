@@ -21,7 +21,7 @@ use tokio::sync::mpsc as TokioMPSC;
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 /// Maps a `notify` event kind to the exposed watcher event kind.
-pub(in crate::Environment::Workspace::FileWatcherProvider) fn Fn(
+pub(crate) fn Fn(
 	raw:&EventKind,
 ) -> Option<Common::FileSystem::Watcher::EventKind::Enum> {
 	match raw {

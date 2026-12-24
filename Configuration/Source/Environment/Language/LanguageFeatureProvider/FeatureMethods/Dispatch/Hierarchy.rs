@@ -38,10 +38,13 @@ use url::Url;
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
 
 /// TextOf.
+#[path = "Hierarchy/TextOf.rs"]
 pub mod TextOf;
 
 /// UrlOf.
+#[path = "Hierarchy/UrlOf.rs"]
 pub mod UrlOf;
 
 /// Request.
+#[path = "Hierarchy/Request.rs"]
 pub mod Request;

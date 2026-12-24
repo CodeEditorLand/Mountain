@@ -19,6 +19,12 @@ pub mod Id_Of;
 
 pub mod Name_Of;
 
+pub use Text::Fn as Text;
+
+pub use Id_Of::Fn as Id_Of;
+
+pub use Name_Of::Fn as Name_Of;
+
 #[cfg(test)]
 mod Test {
 	use serde_json::json;

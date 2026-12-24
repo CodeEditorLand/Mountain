@@ -20,13 +20,13 @@ use crate::dev_log;
 use super::PriorityWaiter::Struct as PriorityWaiter;
 use super::super::Queue;
 /// Per-sidecar priority queue and its concurrency permits.
-pub(in crate::Environment::Transport::IPCProvider) struct Struct {
+pub(crate) struct Struct {
 	/// Waiting callers.
-	pub(in crate::Environment::Transport::IPCProvider) Queue:Vec<PriorityWaiter>,
+	pub(crate) Queue:Vec<PriorityWaiter>,
 
 	/// Whether a dispatcher task is already draining `Queue`.
-	pub(in crate::Environment::Transport::IPCProvider) Dispatcher:bool,
+	pub(crate) Dispatcher:bool,
 
 	/// Concurrency permits shared by the dispatcher and the callers.
-	pub(in crate::Environment::Transport::IPCProvider) Permits:Arc<Semaphore>,
+	pub(crate) Permits:Arc<Semaphore>,
 }

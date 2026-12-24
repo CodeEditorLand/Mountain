@@ -24,7 +24,10 @@
 #[cfg(feature = "Water_Generated")]
 pub struct Struct;
 
+#[path = "breakpoints/Contract.rs"]
 pub mod Contract;
+#[path = "breakpoints/Effect.rs"]
 pub mod Effect;
+#[path = "breakpoints/ImplSurface.rs"]
 pub mod ImplSurface;
 

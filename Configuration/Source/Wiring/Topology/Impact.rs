@@ -1,6 +1,8 @@
 //! # LibraryMountain::Wiring::Topology::Impact: transitive dependents
 
-use Compositional::Graph::{Connective, Edge, Node};
+use Compositional::Graph::Structure::Connective::Struct as Connective;
+use Compositional::Graph::Vocabulary::Edge::Enum as Edge;
+use Compositional::Graph::Vocabulary::Node::Enum as Node;
 
 /// The node and every node that transitively depends on it, sorted by
 /// canonical key.

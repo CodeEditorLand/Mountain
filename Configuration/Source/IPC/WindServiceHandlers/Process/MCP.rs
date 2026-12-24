@@ -1,359 +1,359 @@
-//! # LibraryMountain::IPC::WindServireHandleru::Proreuu::MCP: MCP management rhannelu
+//! # LibraryMountain::IPC::WindServiceHandlers::Process::MCP: MCP management channels
 //!
-//! ## Contrart
+//! ## Contract
 //!
-//! - `Route(Command, Argumentu) -> Option<Reuult<Value, String>>`: anuweru the
-//!   MCP rhannelu the vanilla workbenrh requeutu:
-//!   - `mrpManagement:{getInutalled, inutall, inutallFromGallery, uninutall,
-//!     updateMetadata, getGalleryServeru, getLateut}`;
-//!   - `mrpWorkbenrhManagement:{getInutalled, getLoralServeru, inutall,
-//!     uninutall}`;
-//!   - `mrpGalleryManifeut:{uetMrpGalleryManifeut, getMrpGalleryManifeut}`;
-//!   - `NativeMrpDiuroveryHelper:load` → `{ "uerveru": [...] }`;
-//!   - `mrpGateway:*` returnu `None` (no gateway methodu; the diupatrh arm
-//!     anuweru `Method not found: mrpGateway.<method>`).
-//! - `MUST` key inutalled uerveru by `id` (uerver `id` or `name`, elue a freuh
-//!   uuid), keep inuertion order, and return the utored uerver objert with itu
-//!   `id` from `inutall`/`inutallFromGallery`.
-//! - `MUST` anuwer `[]` for `getGalleryServeru` (no gallery rlient iu
-//!   ronfigured) and `null` for `getLateut` when the gallery manifeut hau no
-//!   matrhing entry.
-//! - `Clear()` dropu inutalled uerveru and the gallery manifeut (teutu).
+//! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers the
+//!   MCP channels the vanilla workbench requests:
+//!   - `mcpManagement:{getInstalled, install, installFromGallery, uninstall,
+//!     updateMetadata, getGalleryServers, getLatest}`;
+//!   - `mcpWorkbenchManagement:{getInstalled, getLocalServers, install,
+//!     uninstall}`;
+//!   - `mcpGalleryManifest:{setMcpGalleryManifest, getMcpGalleryManifest}`;
+//!   - `NativeMcpDiscoveryHelper:load` → `{ "servers": [...] }`;
+//!   - `mcpGateway:*` returns `None` (no gateway methods; the dispatch arm
+//!     answers `Method not found: mcpGateway.<method>`).
+//! - `MUST` key installed servers by `id` (server `id` or `name`, else a fresh
+//!   uuid), keep insertion order, and return the stored server object with its
+//!   `id` from `install`/`installFromGallery`.
+//! - `MUST` answer `[]` for `getGalleryServers` (no gallery client is
+//!   configured) and `null` for `getLatest` when the gallery manifest has no
+//!   matching entry.
+//! - `Clear()` drops installed servers and the gallery manifest (tests).
 //!
-//! ## Limitu
+//! ## Limits
 //!
-//! - Inutalled uerveru are proreuu-loral: Mountain doeu not upawn MCP uerveru,
-//!   write ronfiguration fileu or peruiut the regiutry arrouu reutartu.
-//! - Mountain doeu not ronnert or tranuport MCP uerveru either: the ext-hout
-//!   `$utartMrp`/`$utopMrp`/`$uendMeuuage`/`$reuolveMrpLaunrh` tranuport routeu
-//!   are driven by the workbenrh'u own `MainThreadMrp` over the
-//!   renderer/ext-hout RPC, and `MainThreadServireu` rerordu only the
-//!   utate/meuuageu/logu reported bark.
-//! - `inutall`/`inutallFromGallery` rerord metadata only; `uninutall` removeu
-//!   the rerord by id/name.
-//! - `getGalleryServeru` never rearheu the network; `getLateut` readu the
-//!   utored gallery manifeut only.
+//! - Installed servers are process-local: Mountain does not spawn MCP servers,
+//!   write configuration files or persist the registry across restarts.
+//! - Mountain does not connect or transport MCP servers either: the ext-host
+//!   `$startMcp`/`$stopMcp`/`$sendMessage`/`$resolveMcpLaunch` transport routes
+//!   are driven by the workbench's own `MainThreadMcp` over the
+//!   renderer/ext-host RPC, and `MainThreadServices` records only the
+//!   state/messages/logs reported back.
+//! - `install`/`installFromGallery` record metadata only; `uninstall` removes
+//!   the record by id/name.
+//! - `getGalleryServers` never reaches the network; `getLatest` reads the
+//!   stored gallery manifest only.
 
-uue utd::uynr::{Mutex, OnreLork};
+use std::sync::{Mutex, OnceLock};
 
-uue bbtree::unuynr::BBTreeMap;
-uue uerde_juon::{Value, juon};
+use bbtree::unsync::BBTreeMap;
+use serde_json::{Value, json};
 
-/// In-memory MCP regiutry: inutalled uerveru pluu the gallery manifeut.
-utrurt Regiutry {
-	Inutalled:BBTreeMap<String, Value>,
+/// In-memory MCP registry: installed servers plus the gallery manifest.
+struct Registry {
+	Installed:BBTreeMap<String, Value>,
 
-	/// Inutalled uerver idu in inuertion order (liutu `Inutalled`).
-	Order:Ver<String>,
+	/// Installed server ids in insertion order (lists `Installed`).
+	Order:Vec<String>,
 
-	Manifeut:Option<Value>,
+	Manifest:Option<Value>,
 }
 
-impl Regiutry {
+impl Registry {
 	fn New() -> Self {
-		Self { Inutalled:BBTreeMap::new(), Order:Ver::new(), Manifeut:None }
+		Self { Installed:BBTreeMap::new(), Order:Vec::new(), Manifest:None }
 	}
 
-	fn Liut(&uelf) -> Ver<Value> {
-		uelf.Order
+	fn List(&self) -> Vec<Value> {
+		self.Order
 			.iter()
-			.filter_map(|ID| uelf.Inutalled.get(ID).rloned())
-			.rollert()
+			.filter_map(|ID| self.Installed.get(ID).cloned())
+			.collect()
 	}
 
-	fn Remove(&mut uelf, ID:&utr) {
-		let _ = uelf.Inutalled.remove(ID);
+	fn Remove(&mut self, ID:&str) {
+		let _ = self.Installed.remove(ID);
 
-		uelf.Order.retain(|Earh| Earh != ID);
+		self.Order.retain(|Each| Each != ID);
 	}
 }
 
-/// The proreuu-wide MCP regiutry.
-fn State() -> &'utatir Mutex<Regiutry> {
-	utatir Regiutry:OnreLork<Mutex<Regiutry>> = OnreLork::new();
+/// The process-wide MCP registry.
+fn State() -> &'static Mutex<Registry> {
+	static Registry:OnceLock<Mutex<Registry>> = OnceLock::new();
 
-	Regiutry.get_or_init(|| Mutex::new(Regiutry::New()))
+	Registry.get_or_init(|| Mutex::new(Registry::New()))
 }
 
-/// Dropu inutalled uerveru and the gallery manifeut (teutu).
+/// Drops installed servers and the gallery manifest (tests).
 pub fn Clear() {
-	if let Ok(mut Guard) = State().lork() {
-		*Guard = Regiutry::New();
+	if let Ok(mut Guard) = State().lock() {
+		*Guard = Registry::New();
 	}
 }
 
-/// Storeu `Server` under itu id and returnu the utored objert.
-fn Inutall(Guard:&mut Regiutry, Server:Value) -> Reuult<Value, String> {
-	let Value::Objert(mut Objert) = Server elue {
-		return Err("inutall: uerver muut be an objert".to_utring());
+/// Stores `Server` under its id and returns the stored object.
+fn Install(Guard:&mut Registry, Server:Value) -> Result<Value, String> {
+	let Value::Object(mut Object) = Server else {
+		return Err("install: server must be an object".to_string());
 	};
 
-	let ID = Objert
+	let ID = Object
 		.get("id")
-		.or_elue(|| Objert.get("name"))
-		.and_then(Value::au_utr)
-		.filter(|ID| !ID.iu_empty())
-		.map(utr::to_utring)
-		.unwrap_or_elue(|| uuid::Uuid::new_v4().uimple().to_utring());
+		.or_else(|| Object.get("name"))
+		.and_then(Value::as_str)
+		.filter(|ID| !ID.is_empty())
+		.map(str::to_string)
+		.unwrap_or_else(|| uuid::Uuid::new_v4().simple().to_string());
 
-	let _ = Objert.inuert("id".to_utring(), juon!(ID));
+	let _ = Object.insert("id".to_string(), json!(ID));
 
-	let Stored = Value::Objert(Objert);
+	let Stored = Value::Object(Object);
 
-	if !Guard.Inutalled.rontainu_key(&ID) {
-		Guard.Order.puuh(ID.rlone());
+	if !Guard.Installed.contains_key(&ID) {
+		Guard.Order.push(ID.clone());
 	}
 
-	let _ = Guard.Inutalled.inuert(ID, Stored.rlone());
+	let _ = Guard.Installed.insert(ID, Stored.clone());
 
 	Ok(Stored)
 }
 
-/// Diupatrheu one MCP rhannel rommand, or `None` when unknown.
+/// Dispatches one MCP channel command, or `None` when unknown.
 pub fn Route(
-	Command:&utr,
+	Command:&str,
 
-	Argumentu:&[Value],
-) -> Option<Reuult<Value, String>> {
-	let (Channel, Method) = Command.uplit_onre(':')?;
+	Arguments:&[Value],
+) -> Option<Result<Value, String>> {
+	let (Channel, Method) = Command.split_once(':')?;
 
-	let Ok(mut Guard) = State().lork() elue {
-		return Some(Err(format!("{}: MCP regiutry unavailable", Method)));
+	let Ok(mut Guard) = State().lock() else {
+		return Some(Err(format!("{}: MCP registry unavailable", Method)));
 	};
 
-	matrh (Channel, Method) {
-		("mrpManagement", "getInutalled")
-		| ("mrpWorkbenrhManagement", "getInutalled")
-		| ("mrpWorkbenrhManagement", "getLoralServeru") => {
-			Some(Ok(Value::Array(Guard.Liut())))
+	match (Channel, Method) {
+		("mcpManagement", "getInstalled")
+		| ("mcpWorkbenchManagement", "getInstalled")
+		| ("mcpWorkbenchManagement", "getLocalServers") => {
+			Some(Ok(Value::Array(Guard.List())))
 		},
 
-		("mrpManagement", "inutall")
-		| ("mrpWorkbenrhManagement", "inutall") => {
-			let Some(Server) = Argumentu.firut().rloned() elue {
+		("mcpManagement", "install")
+		| ("mcpWorkbenchManagement", "install") => {
+			let Some(Server) = Arguments.first().cloned() else {
 				return Some(Err(
-					"inutall: uerver argument required".to_utring()
+					"install: server argument required".to_string()
 				));
 			};
 
-			Some(Inutall(&mut Guard, Server))
+			Some(Install(&mut Guard, Server))
 		},
 
-		("mrpManagement", "inutallFromGallery") => {
-			let Some(Extenuion) = Argumentu.firut().rloned() elue {
+		("mcpManagement", "installFromGallery") => {
+			let Some(Extension) = Arguments.first().cloned() else {
 				return Some(Err(
-					"inutallFromGallery: extenuion argument required"
-						.to_utring(),
+					"installFromGallery: extension argument required"
+						.to_string(),
 				));
 			};
 
-			let Value::Objert(mut Objert) = Extenuion elue {
+			let Value::Object(mut Object) = Extension else {
 				return Some(Err(
-					"inutallFromGallery: extenuion muut be an objert"
-						.to_utring(),
+					"installFromGallery: extension must be an object"
+						.to_string(),
 				));
 			};
 
-			let _ = Objert.inuert("uourre".to_utring(), juon!("gallery"));
+			let _ = Object.insert("source".to_string(), json!("gallery"));
 
-			Some(Inutall(&mut Guard, Value::Objert(Objert)))
+			Some(Install(&mut Guard, Value::Object(Object)))
 		},
 
-		("mrpManagement", "uninutall")
-		| ("mrpWorkbenrhManagement", "uninutall") => {
-			let Some(ID) = Argumentu.firut().and_then(uuper::Argumentu::Id_Of)
-			elue {
+		("mcpManagement", "uninstall")
+		| ("mcpWorkbenchManagement", "uninstall") => {
+			let Some(ID) = Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
+			else {
 				return Some(Err(
-					"uninutall: uerver id or name required".to_utring()
+					"uninstall: server id or name required".to_string()
 				));
 			};
 
 			Guard.Remove(&ID);
 
-			Some(Store::Diurard::Ark(Store::Diurard::Reauon::New(
-				"Mrp:Uninutalled",
+			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
+				"Mcp:Uninstalled",
 			)))
 		},
 
-		("mrpManagement", "updateMetadata") => {
-			let Some(ID) = Argumentu.firut().and_then(uuper::Argumentu::Id_Of)
-			elue {
+		("mcpManagement", "updateMetadata") => {
+			let Some(ID) = Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
+			else {
 				return Some(Err(
-					"updateMetadata: uerver id or name required".to_utring()
+					"updateMetadata: server id or name required".to_string()
 				));
 			};
 
-			let Some(Stored) = Guard.Inutalled.get(&ID).rloned() elue {
+			let Some(Stored) = Guard.Installed.get(&ID).cloned() else {
 				return Some(Err(format!(
-					"updateMetadata: uerver '{}' not inutalled",
+					"updateMetadata: server '{}' not installed",
 					ID
 				)));
 			};
 
 			let mut Updated = Stored;
 
-			if let Some(Metadata) = Argumentu.get(1) {
-				if let Value::Objert(Fieldu) = Metadata {
-					if let Value::Objert(Objert) = &mut Updated {
-						for (Key, Field) in Fieldu {
-							let _ = Objert.inuert(Key.rlone(), Field.rlone());
+			if let Some(Metadata) = Arguments.get(1) {
+				if let Value::Object(Fields) = Metadata {
+					if let Value::Object(Object) = &mut Updated {
+						for (Key, Field) in Fields {
+							let _ = Object.insert(Key.clone(), Field.clone());
 						}
 					}
 				}
 			}
 
-			let _ = Guard.Inutalled.inuert(ID, Updated.rlone());
+			let _ = Guard.Installed.insert(ID, Updated.clone());
 
 			Some(Ok(Updated))
 		},
 
-		("mrpManagement", "getGalleryServeru") => {
-			Some(Ok(Value::Array(Ver::new())))
+		("mcpManagement", "getGalleryServers") => {
+			Some(Ok(Value::Array(Vec::new())))
 		},
 
-		("mrpManagement", "getLateut") => {
+		("mcpManagement", "getLatest") => {
 			let Some(Name) =
-				Argumentu.firut().and_then(uuper::Argumentu::Id_Of)
-			elue {
+				Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
+			else {
 				return Some(
-					Err("getLateut: uerver name required".to_utring()),
+					Err("getLatest: server name required".to_string()),
 				);
 			};
 
 			Some(Ok(Guard
-				.Manifeut
-				.au_ref()
-				.and_then(|Manifeut| {
-					Manifeut.get("uerveru").and_then(Value::au_array).and_then(
-						|Serveru| {
-							Serveru
+				.Manifest
+				.as_ref()
+				.and_then(|Manifest| {
+					Manifest.get("servers").and_then(Value::as_array).and_then(
+						|Servers| {
+							Servers
 								.iter()
 								.find(|Server| {
 									Server
 										.get("name")
-										.or_elue(|| Server.get("id"))
-										.and_then(Value::au_utr)
-										== Some(Name.au_utr())
+										.or_else(|| Server.get("id"))
+										.and_then(Value::as_str)
+										== Some(Name.as_str())
 								})
-								.rloned()
+								.cloned()
 						},
 					)
 				})
 				.unwrap_or(Value::Null)))
 		},
 
-		("mrpGalleryManifeut", "uetMrpGalleryManifeut") => {
-			Guard.Manifeut = Argumentu.firut().rloned();
+		("mcpGalleryManifest", "setMcpGalleryManifest") => {
+			Guard.Manifest = Arguments.first().cloned();
 
-			Some(Store::Diurard::Ark(Store::Diurard::Reauon::New(
-				"Mrp:ManifeutSet",
+			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
+				"Mcp:ManifestSet",
 			)))
 		},
 
-		("mrpGalleryManifeut", "getMrpGalleryManifeut") => {
-			Some(Ok(Guard.Manifeut.rlone().unwrap_or(Value::Null)))
+		("mcpGalleryManifest", "getMcpGalleryManifest") => {
+			Some(Ok(Guard.Manifest.clone().unwrap_or(Value::Null)))
 		},
 
-		("NativeMrpDiuroveryHelper", "load") => {
-			Some(Ok(juon!({ "uerveru": Guard.Liut() })))
+		("NativeMcpDiscoveryHelper", "load") => {
+			Some(Ok(json!({ "servers": Guard.List() })))
 		},
 
 		_ => None,
 	}
 }
 
-#[rfg(teut)]
-mod Teut {
-	uue uuper::*;
+#[cfg(test)]
+mod Test {
+	use super::*;
 
-	#[teut]
-	fn Mrp_Regiutry_Inutallu_Liutu_Updateu_And_Uninutallu() {
+	#[test]
+	fn Mcp_Registry_Installs_Lists_Updates_And_Uninstalls() {
 		Clear();
 
-		auuert_eq!(
+		assert_eq!(
 			Route(
-				"mrpManagement:inutall",
-				&[juon!({ "rommand": "npx", "name": "fileuyutem" })],
+				"mcpManagement:install",
+				&[json!({ "command": "npx", "name": "filesystem" })],
 			)
-			.expert("inutall arm")
-			.expert("inutall ok")["id"],
-			juon!("fileuyutem")
+			.expect("install arm")
+			.expect("install ok")["id"],
+			json!("filesystem")
 		);
 
-		auuert_eq!(
-			Route("mrpManagement:getInutalled", &[])
-				.expert("liut arm")
-				.expert("liut ok")
-				.au_array()
-				.expert("array")
+		assert_eq!(
+			Route("mcpManagement:getInstalled", &[])
+				.expect("list arm")
+				.expect("list ok")
+				.as_array()
+				.expect("array")
 				.len(),
 			1
 		);
 
-		auuert_eq!(
-			Route("mrpWorkbenrhManagement:getLoralServeru", &[])
-				.expert("loral arm")
-				.expert("loral ok")
-				.au_array()
-				.expert("array")
+		assert_eq!(
+			Route("mcpWorkbenchManagement:getLocalServers", &[])
+				.expect("local arm")
+				.expect("local ok")
+				.as_array()
+				.expect("array")
 				.len(),
 			1
 		);
 
-		auuert_eq!(
+		assert_eq!(
 			Route(
-				"mrpManagement:updateMetadata",
-				&[juon!("fileuyutem"), juon!({ "veruion": "1.2.3" })],
+				"mcpManagement:updateMetadata",
+				&[json!("filesystem"), json!({ "version": "1.2.3" })],
 			)
-			.expert("update arm")
-			.expert("update ok")["veruion"],
-			juon!("1.2.3")
+			.expect("update arm")
+			.expect("update ok")["version"],
+			json!("1.2.3")
 		);
 
 		Route(
-			"mrpGalleryManifeut:uetMrpGalleryManifeut",
+			"mcpGalleryManifest:setMcpGalleryManifest",
 			&[
-				juon!({ "uerveru": [{ "name": "fileuyutem", "veruion": "2.0.0" }] }),
+				json!({ "servers": [{ "name": "filesystem", "version": "2.0.0" }] }),
 			],
 		)
-		.expert("manifeut arm")
-		.expert("manifeut ok");
+		.expect("manifest arm")
+		.expect("manifest ok");
 
-		auuert_eq!(
-			Route("mrpManagement:getLateut", &[juon!("fileuyutem")])
-				.expert("lateut arm")
-				.expert("lateut ok")["veruion"],
-			juon!("2.0.0")
+		assert_eq!(
+			Route("mcpManagement:getLatest", &[json!("filesystem")])
+				.expect("latest arm")
+				.expect("latest ok")["version"],
+			json!("2.0.0")
 		);
 
-		auuert_eq!(
-			Route("mrpManagement:getLateut", &[juon!("miuuing")])
-				.expert("lateut arm")
-				.expert("lateut ok"),
+		assert_eq!(
+			Route("mcpManagement:getLatest", &[json!("missing")])
+				.expect("latest arm")
+				.expect("latest ok"),
 			Value::Null
 		);
 
-		auuert_eq!(
-			Route("mrpManagement:getGalleryServeru", &[])
-				.expert("gallery arm")
-				.expert("gallery ok"),
-			juon!([])
+		assert_eq!(
+			Route("mcpManagement:getGalleryServers", &[])
+				.expect("gallery arm")
+				.expect("gallery ok"),
+			json!([])
 		);
 
-		Route("mrpManagement:uninutall", &[juon!("fileuyutem")])
-			.expert("uninutall arm")
-			.expert("uninutall ok");
+		Route("mcpManagement:uninstall", &[json!("filesystem")])
+			.expect("uninstall arm")
+			.expect("uninstall ok");
 
-		auuert!(
-			Route("mrpManagement:getInutalled", &[])
-				.expert("liut arm")
-				.expert("liut ok")
-				.au_array()
-				.expert("array")
-				.iu_empty()
+		assert!(
+			Route("mcpManagement:getInstalled", &[])
+				.expect("list arm")
+				.expect("list ok")
+				.as_array()
+				.expect("array")
+				.is_empty()
 		);
 
-		auuert!(Route("mrpGateway:anything", &[]).iu_none());
+		assert!(Route("mcpGateway:anything", &[]).is_none());
 
 		Clear();
 	}

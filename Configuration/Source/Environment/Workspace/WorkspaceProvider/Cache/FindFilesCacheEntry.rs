@@ -14,7 +14,6 @@ use std::{
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
-	DTO::Struct,
 	Error::Common as Error_Common,
 	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
 	Storage::Provider::Trait as _,
@@ -37,10 +36,10 @@ use crate::{
 	dev_log,
 };
 /// Cached find-files result with its store time.
-pub(in crate::Environment::Workspace::WorkspaceProvider) struct Struct {
+pub(crate) struct Struct {
 	/// Returned file URIs.
-	pub(in crate::Environment::Workspace::WorkspaceProvider) Result:Vec<Url>,
+	pub(crate) Result:Vec<Url>,
 
 	/// Instant the entry was inserted.
-	pub(in crate::Environment::Workspace::WorkspaceProvider) StoredAt:Instant,
+	pub(crate) StoredAt:Instant,
 }

@@ -10,7 +10,7 @@ use super::super::State::Registry::Const as Registry;
 use super::ComponentsFromObject::Fn as ComponentsFromObject;
 use self::Fn as FindUriObject;
 /// Recursively finds the first URI-component object in `Raw`.
-pub(in crate::Environment::Workspace::FileSystemProvider::Registry) fn Fn(Raw:&Value) -> Option<Value> {
+pub(crate) fn Fn(Raw:&Value) -> Option<Value> {
 	match Raw {
 		Value::Object(Map) => {
 			if Map.get("scheme").and_then(Value::as_str).is_some() {

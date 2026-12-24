@@ -13,7 +13,7 @@
 /// Parses a prewarmed `Network*Port` string into a `u16` at compile time,
 /// falling back to `Default` when absent, empty, non-numeric or above
 /// `u16::MAX`.
-pub(in super::super::super) const fn Fn(Value:Option<&str>, Default:u16) -> u16 {
+pub(crate) const fn Fn(Value:Option<&str>, Default:u16) -> u16 {
 	let Text = M!(Take_Some_Or(Value, Text, return Default));
 
 	let Bytes = Text.as_bytes();

@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Current wall-clock time in unix milliseconds, saturating at 0.
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn() -> u64 {
+pub(crate) fn Fn() -> u64 {
 	std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|Duration| Duration.as_millis() as u64)

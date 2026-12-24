@@ -33,7 +33,7 @@ use super::super::Constants::Envelope::ReservedPrefix::Const as ReservedPrefix;
 use super::IsReservedKey::Fn as IsReservedKey;
 /// Validates a caller-supplied key. Empty, overlong and reserved keys are
 /// refused.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Key:&str) -> Result<(), Error_Common::Enum> {
+pub(crate) fn Fn(Key:&str) -> Result<(), Error_Common::Enum> {
 	if Key.is_empty() {
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Key".into(),

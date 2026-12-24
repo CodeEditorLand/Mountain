@@ -27,7 +27,7 @@ use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utili
 use crate::dev_log;
 #[derive(Serialize, Clone)]
 /// Wire envelope pairing a UI request id with its payload.
-pub(in crate::Environment::Interface::UserInterfaceProvider) struct Struct<TPayload:Serialize + Clone> {
+pub(crate) struct Struct<TPayload:Serialize + Clone> {
 	/// UUID of this request.
 	pub RequestIdentifier:String,
 

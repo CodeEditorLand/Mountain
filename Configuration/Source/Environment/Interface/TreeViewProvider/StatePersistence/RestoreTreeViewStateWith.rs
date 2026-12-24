@@ -31,7 +31,7 @@ use crate::dev_log;
 
 /// Applies the persisted fields to the named view, then emits
 /// `TreeViewRestoreState`.
-pub(super) fn Fn<F>(
+pub(crate) fn Fn<F>(
 	TreeViews:&TreeViewsState,
 
 	ViewIdentifier:&str,

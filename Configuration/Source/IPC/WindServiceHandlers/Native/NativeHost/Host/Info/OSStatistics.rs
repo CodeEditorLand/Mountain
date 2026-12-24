@@ -23,10 +23,14 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "OSStatistics/OSStatisticsCache.rs"]
 pub mod OSStatisticsCache;
 
+#[path = "OSStatistics/CacheTTL.rs"]
 pub mod CacheTTL;
 
+#[path = "OSStatistics/ComputeOSStatistics.rs"]
 pub mod ComputeOSStatistics;
 
+#[path = "OSStatistics/Fn.rs"]
 pub mod Fn;

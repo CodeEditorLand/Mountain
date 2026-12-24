@@ -20,6 +20,6 @@ use crate::dev_log;
 use super::super::Types::PriorityState::Struct as PriorityState;
 use super::PriorityStates::Const as PriorityStates;
 /// Returns the priority-state table, initialising it on first use.
-pub(in crate::Environment::Transport::IPCProvider) fn Fn() -> &'static Mutex<HashMap<String, PriorityState>> {
+pub(crate) fn Fn() -> &'static Mutex<HashMap<String, PriorityState>> {
 	PriorityStates.get_or_init(|| Mutex::new(HashMap::new()))
 }

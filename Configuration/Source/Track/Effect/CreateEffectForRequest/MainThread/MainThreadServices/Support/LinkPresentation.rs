@@ -22,13 +22,17 @@
 //! own.
 
 /// Provider handle lookup.
+#[path = "LinkPresentation/LinkPresentationProviderHandleOf.rs"]
 pub mod LinkPresentationProviderHandleOf;
 
 /// Create-watcher request.
+#[path = "LinkPresentation/SendLinkPresentationCreateWatcher.rs"]
 pub mod SendLinkPresentationCreateWatcher;
 
 /// Accept-presentation notification.
+#[path = "LinkPresentation/SendLinkPresentationAccept.rs"]
 pub mod SendLinkPresentationAccept;
 
 /// Dispose-watcher notification.
+#[path = "LinkPresentation/SendLinkPresentationDispose.rs"]
 pub mod SendLinkPresentationDispose;

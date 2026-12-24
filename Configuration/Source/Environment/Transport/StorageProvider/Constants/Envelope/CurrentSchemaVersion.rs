@@ -29,4 +29,4 @@ use crate::Environment::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 /// Current on-disk schema version. Version 1 was the plain map without a
 /// version marker; version 2 adds the marker and compressed large values.
-pub(in crate::Environment::Transport::StorageProvider) const Const:u64 = 2;
+pub(crate) const Const:u64 = 2;

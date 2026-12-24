@@ -12,5 +12,5 @@
 /// Returns the Cocoon WebSocket shared secret as a lowercase hex string, or
 /// empty before `InitializeWsConfig` runs.
 pub fn Fn() -> String {
-	M!(super::CocoonWSSecretCell::Const.get().cloned() |> Default)
+	M!(super::super::State::CocoonWSSecretCell::Const.get().cloned() |> Default)
 }

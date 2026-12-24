@@ -11,18 +11,18 @@ use crate::dev_log;
 
 /// One entry in the pre-baked cache file.
 #[derive(Debug, Deserialize)]
-pub(super) struct Struct {
+pub(crate) struct Struct {
 	/// Extension identifier used as the map key.
-	id:String,
+	pub(crate) id:String,
 
 	/// Recorded extension path; built-ins are resolved under `ScanPaths`.
-	path:String,
+	pub(crate) path:String,
 
 	/// True when the entry came from the placed built-in tree; its `path` is
 	/// then relative to the extensions root and resolved at load time.
 	#[serde(default)]
-	builtin:bool,
+	pub(crate) builtin:bool,
 
 	/// Raw `package.json` manifest value.
-	manifest:Value,
+	pub(crate) manifest:Value,
 }

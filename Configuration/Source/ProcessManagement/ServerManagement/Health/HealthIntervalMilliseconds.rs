@@ -9,4 +9,4 @@
 //! - Milliseconds.
 
 /// Interval between health polls in milliseconds.
-pub(super) const Const:u64 = 200;
+pub(crate) const Const:u64 = 200;

@@ -35,5 +35,5 @@ use crate::{
 };
 /// Process-wide phase of the default-profile state machine
 /// (`ShellResolved -> ProfileSelected -> ChangedNotified`).
-pub(in crate::Environment::Runtime::TerminalProvider) static Const:OnceLock<BBTreeMap<String, String>> =
+pub(crate) static Const:OnceLock<BBTreeMap<String, String>> =
 	OnceLock::new();

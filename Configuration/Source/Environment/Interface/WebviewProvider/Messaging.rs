@@ -34,6 +34,9 @@
 //!   Sky's main-window listener is the consumer when the handle is the main
 //!   window.
 
+#[path = "Messaging/Listener.rs"]
 pub mod Listener;
+#[path = "Messaging/Post.rs"]
 pub mod Post;
+#[path = "Messaging/Types.rs"]
 pub mod Types;

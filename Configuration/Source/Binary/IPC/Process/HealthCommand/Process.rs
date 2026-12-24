@@ -56,7 +56,7 @@ pub async fn shared_process_service_health(
 		},
 
 		"update" => {
-			let Directory = Shared::Cache_Directory::Fn();
+			let Directory = Shared::Cache::Cache_Directory::Fn();
 
 			Ok(Directory.exists()
 				|| Directory

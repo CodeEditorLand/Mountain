@@ -21,16 +21,21 @@
 //! own.
 
 /// Cell DTO mapper.
+#[path = "Cell/NotebookCellDtoOf.rs"]
 pub mod NotebookCellDtoOf;
 
 /// Cell URI builder.
+#[path = "Cell/CellUriOf.rs"]
 pub mod CellUriOf;
 
 /// Cell source line splitter.
+#[path = "Cell/SourceLinesOf.rs"]
 pub mod SourceLinesOf;
 
 /// URI components parser.
+#[path = "Cell/UriComponentsOfText.rs"]
 pub mod UriComponentsOfText;
 
 /// Cell handle index lookup.
+#[path = "Cell/CellIndexForHandle.rs"]
 pub mod CellIndexForHandle;

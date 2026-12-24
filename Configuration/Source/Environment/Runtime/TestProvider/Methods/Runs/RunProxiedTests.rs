@@ -26,7 +26,7 @@ impl MountainEnvironment {
 	///
 	/// Returns `IPCError` when the Cocoon reverse-RPC fails; result-parse and
 	/// status-update failures are logged and swallowed.
-	pub(in crate::Environment::Runtime::TestProvider) async fn RunProxiedTests(
+	pub(crate) async fn RunProxiedTests(
 		&self,
 
 		SideCarIdentifier:&str,

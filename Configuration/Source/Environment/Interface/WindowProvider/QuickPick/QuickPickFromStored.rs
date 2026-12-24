@@ -12,15 +12,15 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use super::super::IdentifierList;
+use super::super::IdentifierList::Fn as IdentifierList;
 
 /// Rebuilds a quick-pick session DTO from its stored snapshot.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	SessionID:u32,
 
 	Stored:&Value,
-) -> Window::DTO::QuickPickSession {
-	Window::DTO::QuickPickSession {
+) -> Window::DTO::Session::QuickPickSession::Struct {
+	Window::DTO::Session::QuickPickSession::Struct {
 		ID:Stored.get("id").and_then(Value::as_u64).unwrap_or(SessionID as u64)
 			as u32,
 

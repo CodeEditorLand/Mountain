@@ -11,4 +11,4 @@
 use std::sync::atomic::AtomicU64;
 
 /// Monotonic counter behind `NextRequestIdentifier`.
-pub(super) static Const:AtomicU64 = AtomicU64::new(1);
+pub(crate) static Const:AtomicU64 = AtomicU64::new(1);

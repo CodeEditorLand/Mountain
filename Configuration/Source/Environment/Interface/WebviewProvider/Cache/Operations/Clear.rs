@@ -15,7 +15,7 @@ use super::Put::Fn as Put;
 use self::Fn as Clear;
 /// Drops every cached payload.
 #[allow(dead_code)]
-pub(in crate::Environment::Interface::WebviewProvider) fn Fn() {
+pub(crate) fn Fn() {
 	if let Ok(mut Guard) = Cache().lock() {
 		Guard.clear();
 	}

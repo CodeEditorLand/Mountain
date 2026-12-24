@@ -31,7 +31,7 @@ use crate::dev_log;
 use super::super::Constants::Envelope::ExpiryEnvelopeField::Const as ExpiryEnvelopeField;
 use super::super::Constants::Envelope::ExpiryValueField::Const as ExpiryValueField;
 /// Wraps a stored value in an expiry envelope when `ExpiresAt` is present.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(Stored:Value, ExpiresAt:Option<u64>) -> Value {
+pub(crate) fn Fn(Stored:Value, ExpiresAt:Option<u64>) -> Value {
 	match ExpiresAt {
 		Some(ExpiresAt) => {
 			let mut Envelope = serde_json::Map::new();

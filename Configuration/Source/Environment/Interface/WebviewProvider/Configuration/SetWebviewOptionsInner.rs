@@ -13,7 +13,7 @@ use super::super::super::super::super::{MountainEnvironment::MountainEnvironment
 use crate::dev_log;
 
 /// Applies the parsed `title` option and emits `WebviewOptionsChanged`.
-pub(super) async fn Fn(
+pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
 	handle:String,

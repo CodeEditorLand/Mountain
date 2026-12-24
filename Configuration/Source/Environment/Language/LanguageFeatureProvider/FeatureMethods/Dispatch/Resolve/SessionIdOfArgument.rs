@@ -9,7 +9,7 @@ use url::Url;
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
 
 /// Reads the session id from a resolve/release id argument.
-pub(in super::super) fn Fn(Kind:Lifecycle::Kind, Value:&Value) -> Option<u64> {
+pub(crate) fn Fn(Kind:Lifecycle::Kind, Value:&Value) -> Option<u64> {
 	match Kind {
 		Lifecycle::Kind::WorkspaceSymbol | Lifecycle::Kind::CodeLens => {
 			Value

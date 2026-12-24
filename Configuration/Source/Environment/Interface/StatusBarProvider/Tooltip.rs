@@ -37,7 +37,7 @@ use crate::{
 /// # Panics
 ///
 /// Panics if `Arc<ApplicationRunTime>` is not managed in Tauri state.
-pub(super) async fn ProvideTooltipImpl(
+pub(crate) async fn ProvideTooltipImpl(
 	env:&MountainEnvironment,
 
 	entry_identifier:String,

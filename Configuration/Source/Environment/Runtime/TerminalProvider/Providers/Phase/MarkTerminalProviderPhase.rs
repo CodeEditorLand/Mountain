@@ -34,7 +34,6 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::TerminalProviderPhaseMap::Fn as TerminalProviderPhaseMap;
 /// Records one phase transition for a terminal provider callback family.
 pub(crate) fn Fn(Key:&str, Phase:&str) {

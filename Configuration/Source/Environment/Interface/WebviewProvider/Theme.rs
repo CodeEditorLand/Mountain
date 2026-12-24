@@ -51,7 +51,9 @@ mod Test {
 }
 
 /// Classify.
+#[path = "Theme/Classify.rs"]
 pub mod Classify;
 
 /// Kind.
+#[path = "Theme/Kind.rs"]
 pub mod Kind;

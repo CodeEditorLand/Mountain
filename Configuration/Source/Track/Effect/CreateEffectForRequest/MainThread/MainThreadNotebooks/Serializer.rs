@@ -21,22 +21,29 @@
 //! own.
 
 /// Serializer resolver.
+#[path = "Serializer/SerializerFor.rs"]
 pub mod SerializerFor;
 
 /// Serializer cell DTO mapper.
+#[path = "Serializer/SerializerCellOf.rs"]
 pub mod SerializerCellOf;
 
 /// Notebook data normalizer.
+#[path = "Serializer/NormalizeNotebookData.rs"]
 pub mod NormalizeNotebookData;
 
 /// Output item normalizer.
+#[path = "Serializer/NormalizeOutputItem.rs"]
 pub mod NormalizeOutputItem;
 
 /// Filename-pattern matcher.
+#[path = "Serializer/PatternMatches.rs"]
 pub mod PatternMatches;
 
 /// Buffer-shaped value decoder.
+#[path = "Serializer/BytesOf.rs"]
 pub mod BytesOf;
 
 /// Canonical base64 encoder.
+#[path = "Serializer/Base64Of.rs"]
 pub mod Base64Of;

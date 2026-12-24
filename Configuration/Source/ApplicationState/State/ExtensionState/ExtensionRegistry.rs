@@ -28,7 +28,7 @@ use std::sync::atomic::Ordering as AtomicOrdering;
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 use tauri::Wry;
-use crate::Environment::CommandProvider::Types::CommandHandler::Enum;
+use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
 use crate::dev_log;
 
 /// Extension registry containing command registry and provider handle state.

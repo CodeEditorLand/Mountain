@@ -17,7 +17,7 @@ use Vine::Client;
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 /// Emits the request span with the given outcome.
-pub(in crate::Environment::Transport::IPCProvider) fn Fn(
+pub(crate) fn Fn(
 	SideCarIdentifier:&str,
 
 	Method:&str,

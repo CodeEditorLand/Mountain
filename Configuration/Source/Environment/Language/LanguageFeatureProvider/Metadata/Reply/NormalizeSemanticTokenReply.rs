@@ -10,6 +10,7 @@ use crate::{
 use super::super::GlobalExtendedLegend;
 use super::super::OptionsOf;
 use super::super::RemapTokenData;
+use super::super::Legend::LegendOf::Fn as LegendOf;
 
 /// Re-encodes a semantic-token reply to the extended legend and adds
 /// `_legend`.

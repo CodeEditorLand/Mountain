@@ -34,12 +34,11 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 /// Sends the default and automation terminal profiles.
 ///
 /// Returns whether the notification was accepted by Cocoon. The ext host fires
 /// `env.onDidChangeShell` only when the default profile path changed.
-pub(in crate::Environment::Runtime::TerminalProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Provider:&Arc<dyn IPC::Provider::Trait>,
 
 	DefaultProfile:&super::super::super::super::super::Terminal::Types::ResolvedProfile::Struct,

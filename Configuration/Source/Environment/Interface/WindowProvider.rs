@@ -167,7 +167,7 @@ impl Window::Trait for MountainEnvironment {
 	/// editor records.
 	async fn GetActiveTextEditor(
 		&self,
-	) -> Result<Option<Window::DTO::TextEditor>, Error_Common::Enum> {
+	) -> Result<Option<Window::DTO::Editor::TextEditor::Struct>, Error_Common::Enum> {
 		let ActiveURI = self.ApplicationState.Workspace.GetActiveDocumentURI();
 
 		let Editors = StoredEditors::Fn(self, ActiveURI.as_deref());
@@ -181,7 +181,7 @@ impl Window::Trait for MountainEnvironment {
 		if let Some(Active) = ActiveURI {
 			let DocumentURI = ParseURI::Fn(&Active)?;
 
-			return Ok(Some(Window::DTO::TextEditor {
+			return Ok(Some(Window::DTO::Editor::TextEditor::Struct {
 				DocumentURI,
 
 				ViewColumn:1,
@@ -205,10 +205,10 @@ impl Window::Trait for MountainEnvironment {
 	/// record exists for it.
 	async fn GetVisibleTextEditors(
 		&self,
-	) -> Result<Vec<Window::DTO::TextEditor>, Error_Common::Enum> {
+	) -> Result<Vec<Window::DTO::Editor::TextEditor::Struct>, Error_Common::Enum> {
 		let ActiveURI = self.ApplicationState.Workspace.GetActiveDocumentURI();
 
-		let mut Editors:Vec<Window::DTO::TextEditor> =
+		let mut Editors:Vec<Window::DTO::Editor::TextEditor::Struct> =
 			StoredEditors::Fn(self, ActiveURI.as_deref())
 				.into_iter()
 				.filter(|Editor| Editor.IsVisible)
@@ -223,7 +223,7 @@ impl Window::Trait for MountainEnvironment {
 
 			if !Present {
 				if let Ok(DocumentURI) = ParseURI::Fn(&Active) {
-					Editors.push(Window::DTO::TextEditor {
+					Editors.push(Window::DTO::Editor::TextEditor::Struct {
 						DocumentURI,
 
 						ViewColumn:1,
@@ -253,7 +253,7 @@ impl Window::Trait for MountainEnvironment {
 		DocumentURI:Url,
 
 		Options:Value,
-	) -> Result<Window::DTO::TextEditor, Error_Common::Enum> {
+	) -> Result<Window::DTO::Editor::TextEditor::Struct, Error_Common::Enum> {
 		let URI = DocumentURI.to_string();
 
 		let ViewColumn =
@@ -323,7 +323,7 @@ impl Window::Trait for MountainEnvironment {
 			json!({ "uri": URI, "viewColumn": ViewColumn }),
 		);
 
-		Ok(Window::DTO::TextEditor {
+		Ok(Window::DTO::Editor::TextEditor::Struct {
 			DocumentURI,
 
 			ViewColumn,
@@ -344,7 +344,7 @@ impl Window::Trait for MountainEnvironment {
 	/// tab record exists.
 	async fn GetActiveTab(
 		&self,
-	) -> Result<Option<Window::DTO::Tab>, Error_Common::Enum> {
+	) -> Result<Option<Window::DTO::Tab::Tab::Struct>, Error_Common::Enum> {
 		let Editors = &self.ApplicationState.Feature.MainThread.Editors;
 
 		for Key in Editors.Tabs.Keys() {
@@ -361,7 +361,7 @@ impl Window::Trait for MountainEnvironment {
 			self.ApplicationState.Workspace.GetActiveDocumentURI()
 		{
 			if let Ok(DocumentURI) = ParseURI::Fn(&Active) {
-				let Editor = Window::DTO::TextEditor {
+				let Editor = Window::DTO::Editor::TextEditor::Struct {
 					DocumentURI,
 
 					ViewColumn:1,
@@ -387,24 +387,24 @@ impl Window::Trait for MountainEnvironment {
 	/// Returns every tab and tab group.
 	async fn GetTabs(
 		&self,
-	) -> Result<Window::DTO::TabGroups, Error_Common::Enum> {
+	) -> Result<Window::DTO::Tab::TabGroups::Struct, Error_Common::Enum> {
 		Ok(BuildTabGroups::Fn(self))
 	}
 
 	/// Returns every tab group.
 	async fn GetTabGroups(
 		&self,
-	) -> Result<Window::DTO::TabGroups, Error_Common::Enum> {
+	) -> Result<Window::DTO::Tab::TabGroups::Struct, Error_Common::Enum> {
 		Ok(BuildTabGroups::Fn(self))
 	}
 
 	/// Returns the workspace window state.
 	async fn GetWindowState(
 		&self,
-	) -> Result<Window::DTO::WindowState, Error_Common::Enum> {
+	) -> Result<Window::DTO::State::WindowState::Struct, Error_Common::Enum> {
 		let Stored = self.ApplicationState.Workspace.GetWindowState();
 
-		Ok(Window::DTO::WindowState {
+		Ok(Window::DTO::State::WindowState::Struct {
 			Focused:Stored.IsFocused,
 
 			Active:Stored.IsActive,
@@ -415,7 +415,7 @@ impl Window::Trait for MountainEnvironment {
 	/// kind.
 	async fn GetActiveColorTheme(
 		&self,
-	) -> Result<Window::DTO::ColorTheme, Error_Common::Enum> {
+	) -> Result<Window::DTO::State::ColorTheme::Struct, Error_Common::Enum> {
 		let Configured = self
 			.GetConfigurationValue(
 				Some("workbench.colorTheme".to_string()),
@@ -429,16 +429,16 @@ impl Window::Trait for MountainEnvironment {
 		let Lower = ID.to_lowercase();
 
 		let Kind = if Lower.contains("high contrast light") {
-			Window::DTO::ColorThemeKind::HighContrastLight
+			Window::DTO::State::ColorThemeKind::Enum::HighContrastLight
 		} else if Lower.contains("high contrast") {
-			Window::DTO::ColorThemeKind::HighContrast
+			Window::DTO::State::ColorThemeKind::Enum::HighContrast
 		} else if Lower.contains("light") {
-			Window::DTO::ColorThemeKind::Light
+			Window::DTO::State::ColorThemeKind::Enum::Light
 		} else {
-			Window::DTO::ColorThemeKind::Dark
+			Window::DTO::State::ColorThemeKind::Enum::Dark
 		};
 
-		Ok(Window::DTO::ColorTheme { Kind, Label:ID.clone(), ID })
+		Ok(Window::DTO::State::ColorTheme::Struct { Kind, Label:ID.clone(), ID })
 	}
 
 	/// Returns the most recently created live terminal, or `None`.
@@ -472,7 +472,7 @@ impl Window::Trait for MountainEnvironment {
 
 		Ok(Ids
 			.into_iter()
-			.filter_map(|ID| All.get(&ID).map(TerminalToValue))
+			.filter_map(|ID| All.get(&ID).map(TerminalToValue::Fn))
 			.collect())
 	}
 
@@ -945,7 +945,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		SessionID:u32,
-	) -> Result<Option<Window::DTO::QuickPickSession>, Error_Common::Enum> {
+	) -> Result<Option<Window::DTO::Session::QuickPickSession::Struct>, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		Ok(State
@@ -959,7 +959,7 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		SessionID:u32,
-	) -> Result<Option<Window::DTO::InputBoxSession>, Error_Common::Enum> {
+	) -> Result<Option<Window::DTO::Session::InputBoxSession::Struct>, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		Ok(State
@@ -972,10 +972,10 @@ impl Window::Trait for MountainEnvironment {
 	/// marked active.
 	async fn GetActiveBrowserTab(
 		&self,
-	) -> Result<Option<Window::DTO::BrowserTab>, Error_Common::Enum> {
+	) -> Result<Option<Window::DTO::Session::BrowserTab::Struct>, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		let Tabs:Vec<Window::DTO::BrowserTab> = State
+		let Tabs:Vec<Window::DTO::Session::BrowserTab::Struct> = State
 			.BrowserTabs
 			.Keys()
 			.into_iter()
@@ -993,7 +993,7 @@ impl Window::Trait for MountainEnvironment {
 	/// Returns every open browser tab.
 	async fn GetBrowserTabs(
 		&self,
-	) -> Result<Vec<Window::DTO::BrowserTab>, Error_Common::Enum> {
+	) -> Result<Vec<Window::DTO::Session::BrowserTab::Struct>, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		Ok(State
@@ -1014,7 +1014,7 @@ impl Window::Trait for MountainEnvironment {
 		ViewColumn:Option<u32>,
 
 		Options:Option<Value>,
-	) -> Result<Window::DTO::BrowserTab, Error_Common::Enum> {
+	) -> Result<Window::DTO::Session::BrowserTab::Struct, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if URL.is_empty() {
@@ -1093,7 +1093,7 @@ impl Window::Trait for MountainEnvironment {
 			);
 		}
 
-		Ok(Window::DTO::BrowserTab {
+		Ok(Window::DTO::Session::BrowserTab::Struct {
 			ID,
 
 			URL:URL.clone(),
@@ -1383,7 +1383,7 @@ impl Window::Trait for MountainEnvironment {
 				if let Some(Text) = Resource
 					.get("sessionResource")
 					.or_else(|| Resource.get("resource"))
-					.and_then(URIText)
+					.and_then(URIText::Fn)
 				{
 					if let Ok(Parsed) = Url::parse(&Text) {
 						return Ok(Some(Parsed));
@@ -1439,7 +1439,7 @@ impl Window::Trait for MountainEnvironment {
 	/// Returns the link-presentation rules derived from registered providers.
 	async fn GetLinkPresentationRules(
 		&self,
-	) -> Result<Vec<Window::DTO::LinkPresentationRule>, Error_Common::Enum>
+	) -> Result<Vec<Window::DTO::Link::LinkPresentationRule::Struct>, Error_Common::Enum>
 	{
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -1470,7 +1470,7 @@ impl Window::Trait for MountainEnvironment {
 				.unwrap_or("")
 				.to_string();
 
-			Rules.push(Window::DTO::LinkPresentationRule {
+			Rules.push(Window::DTO::Link::LinkPresentationRule::Struct {
 				ID,
 				URIPattern,
 				Kind,
@@ -1709,7 +1709,7 @@ impl Window::Trait for MountainEnvironment {
 	/// Returns every registered share provider.
 	async fn GetShareProviders(
 		&self,
-	) -> Result<Vec<Window::DTO::ShareProvider>, Error_Common::Enum> {
+	) -> Result<Vec<Window::DTO::Share::ShareProvider::Struct>, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let mut Providers = Vec::new();
@@ -1735,7 +1735,7 @@ impl Window::Trait for MountainEnvironment {
 				Stored.get("priority").and_then(Value::as_i64).unwrap_or(0)
 					as i32;
 
-			Providers.push(Window::DTO::ShareProvider { ID, Label, Priority });
+			Providers.push(Window::DTO::Share::ShareProvider::Struct { ID, Label, Priority });
 		}
 
 		Providers.sort_by(|Left, Right| {

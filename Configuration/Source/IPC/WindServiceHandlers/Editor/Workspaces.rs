@@ -21,13 +21,17 @@
 //! defines the workspace lifecycle commands.
 
 /// Creates an empty untitled `.code-workspace` file and returns its identifier.
+#[path = "Workspaces/CreateUntitledWorkSpace.rs"]
 pub mod CreateUntitledWorkSpace;
 
 /// Deletes an untitled `.code-workspace` file inside the app-data directory.
+#[path = "Workspaces/DeleteUntitledWorkSpace.rs"]
 pub mod DeleteUntitledWorkSpace;
 
 /// Reads a `.code-workspace` file and enters that workspace.
+#[path = "Workspaces/EnterWorkSpace.rs"]
 pub mod EnterWorkSpace;
 
 /// Routes `workspaces:*` commands to their handlers.
+#[path = "Workspaces/WorkSpacesRouter.rs"]
 pub mod WorkSpacesRouter;

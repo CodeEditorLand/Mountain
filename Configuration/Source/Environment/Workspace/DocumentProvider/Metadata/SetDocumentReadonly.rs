@@ -11,7 +11,7 @@ use crate::dev_log;
 /// # Errors
 ///
 /// Returns `Common::Enum` when the document is not open.
-pub(in crate::Environment::Workspace::DocumentProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:&Url,

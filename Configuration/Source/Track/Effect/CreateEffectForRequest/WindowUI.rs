@@ -103,19 +103,25 @@
 //! own.
 
 /// Window method predicate.
+#[path = "WindowUI/Matches.rs"]
 pub mod Matches;
 
 /// Window effect constructor.
+#[path = "WindowUI/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Output channel helpers.
+#[path = "WindowUI/Output.rs"]
 pub mod Output;
 
 /// QuickOpen instance helpers.
+#[path = "WindowUI/QuickOpen.rs"]
 pub mod QuickOpen;
 
 /// Open URI helpers.
+#[path = "WindowUI/OpenUri.rs"]
 pub mod OpenUri;
 
 /// Show text document helpers.
+#[path = "WindowUI/ShowTextDocument.rs"]
 pub mod ShowTextDocument;

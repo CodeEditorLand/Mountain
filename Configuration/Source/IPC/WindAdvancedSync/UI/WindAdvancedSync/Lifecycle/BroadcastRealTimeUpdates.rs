@@ -4,6 +4,6 @@ impl Struct {
 
 	/// Broadcast real-time updates
 	pub(in crate::IPC::WindAdvancedSync) async fn BroadcastRealTimeUpdates(&self) {
-		BroadcastRealTimeUpdates::Fn(self).await
+		crate::IPC::WindAdvancedSync::Operations::BroadcastRealTimeUpdates::Fn(self).await
 	}
 }

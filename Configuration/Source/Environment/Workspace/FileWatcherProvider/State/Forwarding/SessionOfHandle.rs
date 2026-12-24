@@ -21,7 +21,7 @@ use tokio::sync::mpsc as TokioMPSC;
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 /// Parses the numeric session from an `fs-event-<session>` handle.
-pub(in crate::Environment::Workspace::FileWatcherProvider) fn Fn(Handle:&str) -> Option<f64> {
+pub(crate) fn Fn(Handle:&str) -> Option<f64> {
 	let Suffix = Handle.strip_prefix("fs-event-")?;
 
 	if Suffix.is_empty() {

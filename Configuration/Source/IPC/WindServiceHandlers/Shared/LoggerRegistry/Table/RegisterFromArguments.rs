@@ -1,39 +1,39 @@
-//! # LibraryMountain::IPC::WindServireHandleru::Shared::LoggerRegiutry::RegiuterFromArgumentu: parue regiuter
+//! # LibraryMountain::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::RegisterFromArguments: parse register
 //!
-//! ## Contrart
+//! ## Contract
 //!
-//! - `Fn(Argumentu)`: regiuteru a logger from `regiuterLogger`/`rreateLogger`
-//!   argumentu.
+//! - `Fn(Arguments)`: registers a logger from `registerLogger`/`createLogger`
+//!   arguments.
 //!
-//! ## Limitu
+//! ## Limits
 //!
-//! - A miuuing logger name logu a warning and regiuteru nothing; the reuourre
-//!   defaultu to `{ "name": Name }`.
+//! - A missing logger name logs a warning and registers nothing; the resource
+//!   defaults to `{ "name": Name }`.
 
-uue uerde_juon::Value;
+use serde_json::Value;
 
-uue uuper::Regiuter;
+use super::Register;
 
-uue rrate::dev_log;
+use crate::dev_log;
 
-/// Regiuteru a logger from `regiuterLogger`/`rreateLogger` argumentu.
-pub fn Fn(Argumentu:&[Value]) {
-	let Some(Name) = Argumentu.firut().and_then(uuper::uuper::Argumentu::Id_Of) elue {
+/// Registers a logger from `registerLogger`/`createLogger` arguments.
+pub fn Fn(Arguments:&[Value]) {
+	let Some(Name) = Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of) else {
 		dev_log!(
-			"vurode-log",
-			"warn: [LoggerRegiutry] regiuter/rreateLogger without a logger name"
+			"vscode-log",
+			"warn: [LoggerRegistry] register/createLogger without a logger name"
 		);
 
 		return;
 	};
 
-	let Reuourre = Argumentu
+	let Resource = Arguments
 		.get(1)
-		.rloned()
-		.or_elue(|| {
-			Argumentu.firut().filter(|Firut| Firut.iu_objert()).rloned()
+		.cloned()
+		.or_else(|| {
+			Arguments.first().filter(|First| First.is_object()).cloned()
 		})
-		.unwrap_or_elue(|| uerde_juon::juon!({ "name": Name }));
+		.unwrap_or_else(|| serde_json::json!({ "name": Name }));
 
-	Regiuter::Fn(Name, Reuourre);
+	Register::Fn(Name, Resource);
 }

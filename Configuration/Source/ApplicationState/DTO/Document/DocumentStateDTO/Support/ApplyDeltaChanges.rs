@@ -24,7 +24,7 @@ use crate::ApplicationState::DTO::Document::DocumentStateDTO::Support::CMP_Range
 /// line/column positions to byte offsets, apply each delete-and-insert, and
 /// split the result back into lines. Invalid or out-of-range ranges are logged
 /// and skipped.
-pub(in super::super) fn Fn(
+pub(crate) fn Fn(
 	Lines:&[String],
 
 	EOL:&str,

@@ -28,8 +28,11 @@
 //! Cohesive mechanism: `Matches::Fn` and `CreateEffect::Fn` form one `Try!`
 //! domain arm.
 
+#[path = "StatusBar/Matches.rs"]
 pub mod Matches;
 
+#[path = "StatusBar/CreateEffect.rs"]
 pub mod CreateEffect;
 
+#[path = "StatusBar/Parameters.rs"]
 pub mod Parameters;

@@ -93,10 +93,13 @@
 //! own.
 
 /// Debugger method predicate.
+#[path = "Debug/Matches.rs"]
 pub mod Matches;
 
 /// Debugger effect constructor.
+#[path = "Debug/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Shared URI, handle and clock helpers.
+#[path = "Debug/Utilities.rs"]
 pub mod Utilities;

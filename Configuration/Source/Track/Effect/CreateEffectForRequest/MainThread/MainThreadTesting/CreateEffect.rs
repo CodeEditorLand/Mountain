@@ -125,7 +125,7 @@ use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
 
 use crate::{
-	Environment::TestProvider::{RunStatusFromResults, TestControllerState},
+	Environment::TestProvider::{Helpers::RunStatusFromResults::Fn as RunStatusFromResults, TestControllerState},
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 		MappedEffectType::MappedEffect::Type as MappedEffect,

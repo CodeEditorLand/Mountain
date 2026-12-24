@@ -113,3 +113,5 @@ pub mod StopDebugging;
 pub mod Contract;
 pub mod Helpers;
 pub mod Methods;
+
+pub use Helpers::*;

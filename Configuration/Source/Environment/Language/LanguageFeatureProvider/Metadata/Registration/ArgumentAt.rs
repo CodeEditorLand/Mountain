@@ -10,6 +10,6 @@ use crate::{
 use super::ArgumentsOf;
 
 /// Reads one positional registration argument.
-pub(in super::super) fn Fn(Options:&Value, Index:usize) -> Option<&Value> {
+pub(crate) fn Fn(Options:&Value, Index:usize) -> Option<&Value> {
 	ArgumentsOf::Fn(Options).and_then(|Arguments| Arguments.get(Index))
 }

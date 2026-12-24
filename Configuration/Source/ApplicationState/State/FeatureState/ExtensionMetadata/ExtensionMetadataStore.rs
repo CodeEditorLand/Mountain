@@ -8,5 +8,5 @@ use serde_json::Value;
 use serde_json::json;
 
 /// Metadata objects keyed by extension id (`publisher.name`).
-pub(super) static Const:OnceLock<Mutex<BBTreeMap<String, Value>>> =
+pub(crate) static Const:OnceLock<Mutex<BBTreeMap<String, Value>>> =
 	OnceLock::new();

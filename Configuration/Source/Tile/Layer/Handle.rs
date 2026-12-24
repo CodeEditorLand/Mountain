@@ -16,7 +16,7 @@ pub fn Fn(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 		},
 
 		Some(crate::TileSet::Layer::Enum::RPC) => {
-			return Some(crate::RPC::Family::Handle(Surface, Args));
+			return Some(crate::RPC::Generated::Family::Handle::Fn(Surface, Args));
 		},
 
 		_ => {},

@@ -20,13 +20,17 @@
 //! own.
 
 /// Output channel backing-file map.
+#[path = "Output/OutputChannelFiles.rs"]
 pub mod OutputChannelFiles;
 
 /// Output channel id reader.
+#[path = "Output/OutputChannelOf.rs"]
 pub mod OutputChannelOf;
 
 /// Named-or-positional string reader.
+#[path = "Output/FieldOrAt.rs"]
 pub mod FieldOrAt;
 
 /// URI-shaped value reader.
+#[path = "Output/FileUriText.rs"]
 pub mod FileUriText;

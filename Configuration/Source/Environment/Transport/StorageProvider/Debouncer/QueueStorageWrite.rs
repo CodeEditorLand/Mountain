@@ -32,7 +32,7 @@ use super::super::Debouncers::GetGlobalDebouncer::Fn as GetGlobalDebouncer;
 use super::super::Debouncers::GetWorkSpaceDebouncer::Fn as GetWorkSpaceDebouncer;
 /// Queues one debounced write for `IsGlobalScope`'s path when the scope has a
 /// path configured.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(
+pub(crate) fn Fn(
 	env:&MountainEnvironment,
 
 	IsGlobalScope:bool,

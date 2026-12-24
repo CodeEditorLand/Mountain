@@ -111,7 +111,7 @@ mod Route;
 
 mod Routes;
 
-use self::Route::Enum as Route;
+use self::Route::Enum;
 
 /// Dispatch one `GenericRequest` by method name to its handler atom.
 pub async fn Fn(
@@ -210,70 +210,70 @@ pub async fn Fn(
 	};
 
 	let Response = Ok(match Route {
-		Route::FsReadFile => FileSystem::ReadFile::Fn(RequestID, Params).await,
+		Enum::FsReadFile => FileSystem::ReadFile::Fn(RequestID, Params).await,
 
-		Route::FsWriteFile => {
+		Enum::FsWriteFile => {
 			FileSystem::WriteFile::Fn(RequestID, Params).await
 		},
 
-		Route::FsStat => FileSystem::Stat::Fn(RequestID, Params).await,
+		Enum::FsStat => FileSystem::Stat::Fn(RequestID, Params).await,
 
-		Route::FsReaddir => FileSystem::Readdir::Fn(RequestID, Params).await,
+		Enum::FsReaddir => FileSystem::Readdir::Fn(RequestID, Params).await,
 
-		Route::FsCreateDir => {
+		Enum::FsCreateDir => {
 			FileSystem::CreateDir::Fn(RequestID, Params).await
 		},
 
-		Route::FsDelete => FileSystem::Delete::Fn(RequestID, Params).await,
+		Enum::FsDelete => FileSystem::Delete::Fn(RequestID, Params).await,
 
-		Route::FsRename => FileSystem::Rename::Fn(RequestID, Params).await,
+		Enum::FsRename => FileSystem::Rename::Fn(RequestID, Params).await,
 
-		Route::CommandsExecute => {
+		Enum::CommandsExecute => {
 			Commands::Execute::Fn(RequestID, Params, Environment).await
 		},
 
-		Route::ExecuteCommand => {
+		Enum::ExecuteCommand => {
 			Commands::ExecuteCommand::Fn(RequestID, Params, Environment).await
 		},
 
-		Route::UnregisterCommand => {
+		Enum::UnregisterCommand => {
 			Commands::UnregisterCommand::Fn(RequestID, Params, Environment)
 				.await
 		},
 
-		Route::RegisterCommand => {
+		Enum::RegisterCommand => {
 			Commands::RegisterCommand::Fn(RequestID, Params, Environment).await
 		},
 
-		Route::GetCommands => {
+		Enum::GetCommands => {
 			Commands::GetCommands::Fn(RequestID, Environment).await
 		},
 
-		Route::ShowOpenDialog => {
+		Enum::ShowOpenDialog => {
 			WindowDialogs::ShowOpenDialog::Fn(RequestID, Params, Environment)
 				.await
 		},
 
-		Route::ShowSaveDialog => {
+		Enum::ShowSaveDialog => {
 			WindowDialogs::ShowSaveDialog::Fn(RequestID, Params, Environment)
 				.await
 		},
 
-		Route::ShowInputBox => {
+		Enum::ShowInputBox => {
 			WindowDialogs::ShowInputBox::Fn(RequestID, Params, Environment)
 				.await
 		},
 
-		Route::OpenExternal => {
+		Enum::OpenExternal => {
 			WindowDialogs::OpenExternal::Fn(RequestID, Params, Environment)
 		},
 
-		Route::ShowTextDocument => {
+		Enum::ShowTextDocument => {
 			WindowDialogs::ShowTextDocument::Fn(RequestID, Params, Environment)
 				.await
 		},
 
-		Route::ShowInformation => {
+		Enum::ShowInformation => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
 				Params,
@@ -283,7 +283,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Route::ShowWarning => {
+		Enum::ShowWarning => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
 				Params,
@@ -293,7 +293,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Route::ShowError => {
+		Enum::ShowError => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
 				Params,
@@ -303,7 +303,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Route::ShowMessage => {
+		Enum::ShowMessage => {
 			WindowDialogs::ShowMessageRequest::Fn(
 				RequestID,
 				Params,
@@ -312,7 +312,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Route::CreateStatusBarItem => {
+		Enum::CreateStatusBarItem => {
 			WindowDialogs::CreateStatusBarItem::Fn(
 				RequestID,
 				Params,
@@ -320,11 +320,11 @@ pub async fn Fn(
 			)
 		},
 
-		Route::SetStatusBarText => {
+		Enum::SetStatusBarText => {
 			WindowDialogs::SetStatusBarText::Fn(RequestID, Params, Environment)
 		},
 
-		Route::CreateWebviewPanel => {
+		Enum::CreateWebviewPanel => {
 			WindowDialogs::CreateWebviewPanel::Fn(
 				RequestID,
 				Params,
@@ -332,61 +332,61 @@ pub async fn Fn(
 			)
 		},
 
-		Route::SetWebviewHTML => {
+		Enum::SetWebviewHTML => {
 			WindowDialogs::SetWebviewHTML::Fn(RequestID, Params, Environment)
 		},
 
-		Route::OpenDocument => {
+		Enum::OpenDocument => {
 			WindowDialogs::OpenDocument::Fn(RequestID, Params, Environment)
 		},
 
-		Route::SaveAll => {
+		Enum::SaveAll => {
 			WindowDialogs::SaveAll::Fn(RequestID, Params, Environment)
 		},
 
-		Route::ApplyEdit => {
+		Enum::ApplyEdit => {
 			WindowDialogs::ApplyEdit::Fn(RequestID, Params, Environment)
 		},
 
-		Route::GetSecret => {
+		Enum::GetSecret => {
 			Secrets::Get::Fn(RequestID, Params, Environment).await
 		},
 
-		Route::StoreSecret => {
+		Enum::StoreSecret => {
 			Secrets::Store::Fn(RequestID, Params, Environment).await
 		},
 
-		Route::DeleteSecret => {
+		Enum::DeleteSecret => {
 			Secrets::Delete::Fn(RequestID, Params, Environment).await
 		},
 
-		Route::GetPassword => {
+		Enum::GetPassword => {
 			Secrets::GetPassword::Fn(RequestID, Params, Environment).await
 		},
 
-		Route::SetPassword => {
+		Enum::SetPassword => {
 			Secrets::SetPassword::Fn(RequestID, Params, Environment).await
 		},
 
-		Route::DeletePassword => {
+		Enum::DeletePassword => {
 			Secrets::DeletePassword::Fn(RequestID, Params, Environment).await
 		},
 
-		Route::ReadFileURI => {
+		Enum::ReadFileURI => {
 			FileSystem::ReadFileURI::Fn(RequestID, Params).await
 		},
 
-		Route::WriteFileURI => {
+		Enum::WriteFileURI => {
 			FileSystem::WriteFileURI::Fn(RequestID, Params).await
 		},
 
-		Route::StatURI => FileSystem::StatURI::Fn(RequestID, Params).await,
+		Enum::StatURI => FileSystem::StatURI::Fn(RequestID, Params).await,
 
-		Route::ReaddirURI => {
+		Enum::ReaddirURI => {
 			FileSystem::ReaddirURI::Fn(RequestID, Params).await
 		},
 
-		Route::Copy => {
+		Enum::Copy => {
 			FileSystem::Copy::Fn(RequestID, Params, Environment).await
 		},
 
@@ -397,7 +397,7 @@ pub async fn Fn(
 		// `SearchProvider::TextSearch`) which use `ignore::WalkBuilder`
 		// + `grep-searcher` - respecting `.gitignore`, doing parallel
 		// walks, and producing properly-constructed `Url` results.
-		Route::FindFiles => {
+		Enum::FindFiles => {
 			use Common::{Workspace, Workspace::Provider::Trait as _};
 
 			match Environment
@@ -437,7 +437,7 @@ pub async fn Fn(
 			}
 		},
 
-		Route::FindTextInFiles => {
+		Enum::FindTextInFiles => {
 			use Common::{Search, Search::Trait as _};
 
 			// VS Code's `workspace.findTextInFiles` takes a
@@ -490,7 +490,7 @@ pub async fn Fn(
 		// the generic JSON request channel instead of typed proto methods
 		// because `PrepareCallHierarchy` was never added to Vine.proto.
 		// Params shape: `{ uri, position: { line, character } }`.
-		Route::CallHierarchy => {
+		Enum::CallHierarchy => {
 			let URI_Raw = M!(Params |> Key("uri") |> Texted |> Or(""));
 
 			let Line = M!(
@@ -543,7 +543,7 @@ pub async fn Fn(
 			}
 		},
 
-		Route::TypeHierarchy => {
+		Enum::TypeHierarchy => {
 			let URI_Raw = M!(Params |> Key("uri") |> Texted |> Or(""));
 
 			let Line = M!(
@@ -596,7 +596,7 @@ pub async fn Fn(
 			}
 		},
 
-		Route::ProviderAcknowledge => {
+		Enum::ProviderAcknowledge => {
 			Providers::Acknowledge::Fn(
 				RequestID,
 				&Request.method,
@@ -605,7 +605,7 @@ pub async fn Fn(
 			)
 		},
 
-		Route::TaskProvider => {
+		Enum::TaskProvider => {
 			Providers::TaskProvider::Fn(
 				RequestID,
 				&Request.method,
@@ -614,7 +614,7 @@ pub async fn Fn(
 			)
 		},
 
-		Route::ProviderBoundary => {
+		Enum::ProviderBoundary => {
 			let Recognised =
 	crate::RPC::CocoonService::Protocol::GenericNotification::LanguageProviders::Dispatch::HandleProviderBoundary::Fn(
 					&Request.method,
@@ -641,11 +641,11 @@ pub async fn Fn(
 			)
 		},
 
-		Route::RegisterFileSystemProvider => {
+		Enum::RegisterFileSystemProvider => {
 			FileSystem::RegisterProvider::Fn(RequestID, Params)
 		},
 
-		Route::UnregisterFileSystemProvider => {
+		Enum::UnregisterFileSystemProvider => {
 			// The bare `unregisterProvider` wire name is shared by several
 			// MainThread shapes. A positional string (or `{ vendor }`) names a
 			// language-model provider vendor rather than a file-system
@@ -708,11 +708,16 @@ pub async fn Fn(
 			}
 		},
 
-		Route::AsExternalUri => {
-			Providers::AsExternalUri::Fn(RequestID, Params, Environment).await
+		Enum::AsExternalUri => {
+			Providers::AsExternalUri::Resolution::Fn::Fn(
+				RequestID,
+				Params,
+				Environment,
+			)
+			.await
 		},
 
-		Route::DecorationsChanged => {
+		Enum::DecorationsChanged => {
 			Providers::DecorationsChanged::Fn(RequestID, Params, Environment)
 		},
 	});

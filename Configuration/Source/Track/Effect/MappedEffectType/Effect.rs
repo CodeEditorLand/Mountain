@@ -26,7 +26,7 @@
 /// ```
 /// After: `effect!(run_time, { ... })`
 #[macro_export]
-macro_rules! effect! {
+macro_rules! effect {
 
 	($run_time:ident, $body:block) => {{
 		let effect = move |$run_time: std::sync::Arc<

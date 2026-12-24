@@ -23,9 +23,8 @@ use crate::{
 };
 
 use super::MergeValues::Fn as MergeValues;
-use super::super::Load::Fn::Fn as Fn;
 /// Merges every top-level entry of `Overlay` into `Base`.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(
+pub(crate) fn Fn(
 	Base:&mut Map<String, Value>,
 
 	Overlay:&Map<String, Value>,

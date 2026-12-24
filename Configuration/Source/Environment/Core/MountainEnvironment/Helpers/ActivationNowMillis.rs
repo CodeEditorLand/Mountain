@@ -80,7 +80,7 @@ use crate::impl_provider;
 
 use super::super::Types::MountainEnvironment::Struct as MountainEnvironment;
 /// Wall-clock milliseconds used by extension activation state transitions.
-pub(in crate::Environment::Core::MountainEnvironment) fn Fn() -> u64 {
+pub(crate) fn Fn() -> u64 {
 	std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|Duration| Duration.as_millis() as u64)

@@ -12,7 +12,7 @@
 /// Resolves the Land repo's `Element/Sky/Target` from the executable ancestry
 /// when `LandDevURL` is set and non-empty. Returns `None` outside dev mode or
 /// when no ancestor holds `Element/Sky/Target`.
-fn DevSkyTargetDir() -> Option<std::path::PathBuf> {
+pub(super) fn Fn() -> Option<std::path::PathBuf> {
 	if crate::Route::Url::Dev_URL::Fn().is_empty() {
 		return None;
 	}
@@ -37,5 +37,4 @@ fn DevSkyTargetDir() -> Option<std::path::PathBuf> {
 
 	None
 }
-
 

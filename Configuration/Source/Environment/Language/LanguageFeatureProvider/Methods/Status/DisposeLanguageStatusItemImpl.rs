@@ -26,7 +26,7 @@ use url::Url;
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 impl MountainEnvironment {
 /// Disposes the language status item identified by `Handle`.
-	pub(in crate::Environment::Language::LanguageFeatureProvider) async fn DisposeLanguageStatusItemImpl(
+	pub(crate) async fn DisposeLanguageStatusItemImpl(
 		&self,
 
 		Handle:u32,

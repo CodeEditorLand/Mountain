@@ -8,4 +8,4 @@ use serde_json::Value;
 use crate::dev_log;
 
 /// Maximum number of remembered task signatures retained.
-pub(super) const Const:usize = 1024;
+pub(crate) const Const:usize = 1024;

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Args) -> Result<String, String>`: validates `Args` as JSON and
-//!   delegates to `RPC::Family::Resolve(SHAPE::Const, METHOD::Const)`.
+//!   delegates to `RPC::Family::Resolve::Fn(SHAPE::Const, METHOD::Const)`.
 //!
 //! ## Limits
 //!
@@ -21,7 +21,7 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	serde_json::from_str::<serde_json::Value>(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
-	Ok(crate::RPC::Family::Resolve(
+	Ok(crate::RPC::Family::Resolve::Fn(
 		super::Contract::SHAPE::Const,
 		super::Contract::METHOD::Const,
 	))

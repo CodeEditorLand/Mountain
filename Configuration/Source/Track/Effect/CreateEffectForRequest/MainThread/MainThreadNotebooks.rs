@@ -218,25 +218,33 @@
 //! own.
 
 /// Notebook method predicate.
+#[path = "MainThreadNotebooks/Matches.rs"]
 pub mod Matches;
 
 /// Notebook effect constructor.
+#[path = "MainThreadNotebooks/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Kernel, renderer-message and close-notebook helpers.
+#[path = "MainThreadNotebooks/Kernel.rs"]
 pub mod Kernel;
 
 /// Document hydration, saving and status-bar helpers.
+#[path = "MainThreadNotebooks/Document.rs"]
 pub mod Document;
 
 /// Serializer selection, normalization and encoding helpers.
+#[path = "MainThreadNotebooks/Serializer.rs"]
 pub mod Serializer;
 
 /// Cell DTO, URI and handle helpers.
+#[path = "MainThreadNotebooks/Cell.rs"]
 pub mod Cell;
 
 /// Execution update extraction and output projection helpers.
+#[path = "MainThreadNotebooks/Execution.rs"]
 pub mod Execution;
 
 /// Ext-host notebook notification and Sky emit helpers.
+#[path = "MainThreadNotebooks/Transport.rs"]
 pub mod Transport;

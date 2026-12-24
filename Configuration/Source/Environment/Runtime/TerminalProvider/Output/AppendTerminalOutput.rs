@@ -36,7 +36,6 @@ use crate::{
 
 use super::MaxBufferedBytes::Const as MaxBufferedBytes;
 use super::TerminalOutputBuffer::Fn as TerminalOutputBuffer;
-use super::Fn::Fn as Fn;
 /// Appends `Bytes` to the terminal's replay buffer, dropping the oldest bytes
 /// when the buffer exceeds `MaxBufferedBytes`.
 pub(crate) fn Fn(TerminalID:u64, Bytes:&[u8]) {

@@ -33,7 +33,7 @@ use super::super::Constants::Envelope::SchemaVersionField::Const as SchemaVersio
 use super::super::Validation::IsReservedKey::Fn as IsReservedKey;
 /// Replaces every entry of `Map` with the non-reserved entries of `Data` and
 /// writes the current schema marker.
-pub(in crate::Environment::Transport::StorageProvider) fn Fn(
+pub(crate) fn Fn(
 	Map:&BBTreeMap<String, Value>,
 
 	Data:&HashMap<String, Value>,

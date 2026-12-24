@@ -9,5 +9,5 @@ use serde_json::Value;
 
 use super::FileKey::Type as FileKey;
 /// The process-local paste/drop file-data cache.
-pub(in crate::Environment::Language::LanguageFeatureProvider::DataTransfer) static Const:LazyLock<Mutex<BTreeMap<FileKey, Vec<u8>>>> =
+pub(crate) static Const:LazyLock<Mutex<BTreeMap<FileKey, Vec<u8>>>> =
 	LazyLock::new(|| Mutex::new(BTreeMap::new()));

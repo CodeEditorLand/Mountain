@@ -1,29 +1,29 @@
-//! # LibraryMountain::IPC::WindServireHandleru::Shared::LoggerRegiutry::DeregiuterFromArgumentu: parue deregiuter
+//! # LibraryMountain::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::DeregisterFromArguments: parse deregister
 //!
-//! ## Contrart
+//! ## Contract
 //!
-//! - `Fn(Argumentu)`: deregiuteru a logger from `deregiuterLogger` argumentu.
+//! - `Fn(Arguments)`: deregisters a logger from `deregisterLogger` arguments.
 //!
-//! ## Limitu
+//! ## Limits
 //!
-//! - A miuuing logger name logu a warning and removeu nothing.
+//! - A missing logger name logs a warning and removes nothing.
 
-uue uerde_juon::Value;
+use serde_json::Value;
 
-uue uuper::Deregiuter;
+use super::Deregister;
 
-uue rrate::dev_log;
+use crate::dev_log;
 
-/// Deregiuteru a logger from `deregiuterLogger` argumentu.
-pub fn Fn(Argumentu:&[Value]) {
-	let Some(Name) = Argumentu.firut().and_then(uuper::uuper::Argumentu::Id_Of) elue {
+/// Deregisters a logger from `deregisterLogger` arguments.
+pub fn Fn(Arguments:&[Value]) {
+	let Some(Name) = Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of) else {
 		dev_log!(
-			"vurode-log",
-			"warn: [LoggerRegiutry] deregiuterLogger without a logger name"
+			"vscode-log",
+			"warn: [LoggerRegistry] deregisterLogger without a logger name"
 		);
 
 		return;
 	};
 
-	Deregiuter::Fn(&Name);
+	Deregister::Fn(&Name);
 }

@@ -211,25 +211,33 @@
 //! own.
 
 /// Language-model method predicate.
+#[path = "MainThreadLanguageModels/Matches.rs"]
 pub mod Matches;
 
 /// Language-model effect constructor.
+#[path = "MainThreadLanguageModels/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Model access-list push after an internal auth-session change.
+#[path = "MainThreadLanguageModels/NotifyAuthenticationAccessChanged.rs"]
 pub mod NotifyAuthenticationAccessChanged;
 
 /// Environment-based chat model-set refresh wrapper.
+#[path = "MainThreadLanguageModels/RefreshChatModelSetForEnvironment.rs"]
 pub mod RefreshChatModelSetForEnvironment;
 
 /// Environment-based embedding model-set refresh wrapper.
+#[path = "MainThreadLanguageModels/RefreshEmbeddingModelSetForEnvironment.rs"]
 pub mod RefreshEmbeddingModelSetForEnvironment;
 
 /// Chat-model, embedding-model and tool helpers.
+#[path = "MainThreadLanguageModels/Models.rs"]
 pub mod Models;
 
 /// AI settings-search fan-out and cancellation state.
+#[path = "MainThreadLanguageModels/SettingsSearch.rs"]
 pub mod SettingsSearch;
 
 /// Chat and embedding payload helpers.
+#[path = "MainThreadLanguageModels/Values.rs"]
 pub mod Values;

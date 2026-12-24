@@ -37,6 +37,8 @@
 //! Cohesive mechanism: `Matches::Fn` and `CreateEffect::Fn` form one `Try!`
 //! domain arm.
 
+#[path = "Storage/Matches.rs"]
 pub mod Matches;
 
+#[path = "Storage/CreateEffect.rs"]
 pub mod CreateEffect;

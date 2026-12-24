@@ -16,7 +16,7 @@ use crate::{
 	dev_log,
 };
 /// Tells the extension host which output channel is visible; best-effort.
-pub(in crate::Environment::Interface::OutputProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:Option<&str>,

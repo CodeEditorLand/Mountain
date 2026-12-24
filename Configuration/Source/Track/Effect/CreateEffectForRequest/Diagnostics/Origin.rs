@@ -16,7 +16,9 @@
 //! own.
 
 /// Ext-host marker origin id.
+#[path = "Origin/ExtHostOrigin.rs"]
 pub mod ExtHostOrigin;
 
 /// Ext-host origin stamper.
+#[path = "Origin/StampExtHostOrigin.rs"]
 pub mod StampExtHostOrigin;

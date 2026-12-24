@@ -1,6 +1,6 @@
 //! # LibraryMountain::Wiring::Node::Dispatcher: RPC method dispatcher node
 
-use Compositional::Graph::Node;
+use Compositional::Graph::Vocabulary::Node::Enum as Node;
 
 /// The RPC method dispatcher node.
 pub fn Fn() -> Node {

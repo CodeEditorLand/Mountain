@@ -13,7 +13,7 @@ use crate::{
 
 use super::super::Operations::ReplaceChannel::Fn as ReplaceChannel;
 /// Replaces the entire content of an output channel.
-pub(in crate::Environment::Interface::OutputProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,

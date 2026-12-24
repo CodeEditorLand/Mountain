@@ -26,7 +26,10 @@
 #[cfg(feature = "Water_Generated")]
 pub struct Struct;
 
+#[path = "uriScheme/Contract.rs"]
 pub mod Contract;
+#[path = "uriScheme/Effect.rs"]
 pub mod Effect;
+#[path = "uriScheme/ImplSurface.rs"]
 pub mod ImplSurface;
 

@@ -7,4 +7,4 @@ use crate::dev_log;
 
 /// Maximum configuration depth to prevent stack overflow from deeply nested
 /// paths
-pub(in super::super) const Const:usize = 50;
+pub(crate) const Const:usize = 50;

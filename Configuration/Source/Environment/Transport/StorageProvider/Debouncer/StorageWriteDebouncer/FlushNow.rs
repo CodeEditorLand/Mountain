@@ -34,7 +34,7 @@ use super::Struct as StorageWriteDebouncer;
 impl StorageWriteDebouncer {
 /// Flushes the currently pending snapshot immediately, if any. The timer
 	/// task, if it is still running, finds an empty slot and writes nothing.
-	pub(in crate::Environment::Transport::StorageProvider) async fn FlushNow(&self) {
+	pub(crate) async fn FlushNow(&self) {
 		let Item = {
 			let mut Guard =
 				self.Pending.lock().unwrap_or_else(|Error| Error.into_inner());

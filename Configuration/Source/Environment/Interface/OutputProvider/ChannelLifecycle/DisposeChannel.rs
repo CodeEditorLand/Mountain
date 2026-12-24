@@ -12,7 +12,7 @@ use super::super::ChannelVisibility::Content::NotifyVisibleChannel::Fn as Notify
 use super::super::ChannelVisibility::Operations::VisibleChannelOf::Fn as VisibleChannelOf;
 
 /// Disposes of an output channel permanently.
-pub(in crate::Environment::Interface::OutputProvider) async fn Fn(
+pub(crate) async fn Fn(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,

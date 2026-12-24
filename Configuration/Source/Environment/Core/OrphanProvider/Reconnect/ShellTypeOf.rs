@@ -17,10 +17,10 @@ use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
 };
 /// Maps a terminal shell label to `TerminalShellType`.
-pub(in crate::Environment::Core::OrphanProvider) fn Fn(
+pub(crate) fn Fn(
 	Name:&str,
-) -> Option<Terminal::ShellIntegration::DTO::TerminalShellType> {
-	use Common::Terminal::ShellIntegration::DTO::TerminalShellType;
+) -> Option<Terminal::ShellIntegration::DTO::TerminalShellType::Enum> {
+	use Common::Terminal::ShellIntegration::DTO::TerminalShellType::Enum as TerminalShellType;
 
 	match Name.trim().to_ascii_lowercase().as_str() {
 		"" => None,

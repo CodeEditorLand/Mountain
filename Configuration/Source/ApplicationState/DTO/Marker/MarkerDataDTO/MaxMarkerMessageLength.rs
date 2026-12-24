@@ -6,4 +6,4 @@ use serde_json::Value;
 use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;
 
 /// Maximum message length for a marker
-pub(super) const Const:usize = 10_000;
+pub(crate) const Const:usize = 10_000;

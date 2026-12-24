@@ -60,8 +60,8 @@ pub struct Struct {
 	/// Cancellation variant. Absent (default `Request`) on the wire for a
 	/// normal request; `Cancel { CorrelationID }` targets an in-flight
 	/// request by its existing correlation id.
-	#[serde(default, skip_serializing_if = "Enum::IsRequest")]
-	pub Kind:Enum,
+	#[serde(default, skip_serializing_if = "Enum::Enum::IsRequest")]
+	pub Kind:Enum::Enum,
 }
 
 pub mod Enum;

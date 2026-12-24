@@ -19,7 +19,7 @@ use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::F
 /// `{10}` when only two args exist) is left verbatim. Replaced argument text is
 /// appended directly and never rescanned, so an argument containing `{1}` does
 /// not get expanded by a later argument.
-pub(super) fn Fn(Template:&str, Args:&[String]) -> String {
+pub(crate) fn Fn(Template:&str, Args:&[String]) -> String {
 	let mut Result = String::with_capacity(Template.len());
 
 	let mut Index = 0;

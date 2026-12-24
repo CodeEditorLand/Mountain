@@ -22,13 +22,12 @@ use crate::{
 	dev_log,
 };
 
-use super::Fn::Fn as Fn;
 use self::Fn as InsertDottedDefault;
 /// Insert a value into `target` at the dotted path `git.enabled`,
 /// creating intermediate object nodes as needed. Mirrors
 /// `InspectConfigurationValue`'s `try_fold` traversal so a lookup
 /// for `git.enabled` finds `target["git"]["enabled"]`.
-pub(in crate::Environment::Workspace::ConfigurationProvider::Loading) fn Fn(
+pub(crate) fn Fn(
 	Target:&mut Map<String, Value>,
 
 	dotted:&str,

@@ -29,6 +29,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "FindInFiles/NormalizeGlobArgument.rs"]
 pub mod NormalizeGlobArgument;
 
+#[path = "FindInFiles/Fn.rs"]
 pub mod Fn;

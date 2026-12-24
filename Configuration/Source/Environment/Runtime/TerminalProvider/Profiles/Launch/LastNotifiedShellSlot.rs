@@ -34,9 +34,8 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::LastNotifiedShell::Const as LastNotifiedShell;
 /// Returns the last-notified-shell slot.
-pub(in crate::Environment::Runtime::TerminalProvider) fn Fn() -> &'static Mutex<Option<String>> {
+pub(crate) fn Fn() -> &'static Mutex<Option<String>> {
 	LastNotifiedShell.get_or_init(|| Mutex::new(None))
 }

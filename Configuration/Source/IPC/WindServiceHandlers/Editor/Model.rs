@@ -18,12 +18,15 @@
 //! own.
 
 #[Rail::when("Capability/DocumentService")]
+#[path = "Model/ModelRouter.rs"]
 pub mod ModelRouter;
 
 #[Rail::unless("Capability/DocumentService")]
 #[path = "Model/ModelRouterOff.rs"]
 pub mod ModelRouter;
 
+#[path = "Model/Textfile.rs"]
 pub mod Textfile;
 
+#[path = "Model/Document.rs"]
 pub mod Document;

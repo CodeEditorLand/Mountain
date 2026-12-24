@@ -45,7 +45,7 @@ use super::WillUriStringOf::Fn as WillUriStringOf;
 /// Only `textEdit` entries are converted; file-operation edits
 /// (`oldResource`/`newResource`) are dropped because the applier accepts text
 /// edits only.
-pub(in crate::Environment::Workspace::WorkspaceProvider) fn Fn(Reply:&Value) -> Option<Struct> {
+pub(crate) fn Fn(Reply:&Value) -> Option<Struct> {
 	let RawEdits = Reply
 		.get("edit")
 		.and_then(|Edit| Edit.get("edits"))

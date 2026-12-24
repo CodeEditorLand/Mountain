@@ -14,7 +14,7 @@ use serde_json::Value;
 
 /// Inserts one settings entry into `Tree`, splitting dotted keys into nested
 /// object nodes (mirrors vanilla `toValuesTree`).
-pub(in super::super) fn Fn(
+pub(crate) fn Fn(
 	Tree:&mut serde_json::Map<String, Value>,
 
 	Key:&str,

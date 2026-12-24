@@ -25,11 +25,10 @@ use crate::{
 use super::IsLanguageOverrideKey::Fn as IsLanguageOverrideKey;
 use super::LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey;
 use super::LookupDottedMap::Fn as LookupDottedMap;
-use super::super::Load::Fn::Fn as Fn;
 /// Returns `true` when the normalized settings map `Root` already has a
 /// language override for `Key` under any `[<a>][<b>]` block naming `LangID`.
 /// Used by the `scopeToLanguage: undefined` fallback.
-pub(in crate::Environment::Workspace::ConfigurationProvider) fn Fn(
+pub(crate) fn Fn(
 	Root:&Map<String, Value>,
 
 	LangID:&str,

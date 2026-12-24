@@ -112,7 +112,7 @@ pub fn Fn(
 
 		if let Some(LifecycleKind) = Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind)
 		{
-			Lifecycle::ProviderRegistered(Handle, LifecycleKind);
+			Lifecycle::Registry::Lifecycle::ProviderRegistered::Fn(Handle, LifecycleKind);
 		}
 
 		dev_log!(

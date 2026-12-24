@@ -8,7 +8,7 @@ use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct
 use crate::dev_log;
 
 /// Replaces every entry in `Map` with the entries of `Storage`.
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	Map:&BBTreeMap<String, serde_json::Value>,
 
 	Storage:HashMap<String, serde_json::Value>,

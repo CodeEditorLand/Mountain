@@ -12,7 +12,7 @@ use super::Fn;
 
 /// Sends one lifecycle notification with a literal extHost method name so the
 /// static reverse audit can map every sender.
-pub(in super::super) async fn Fn(Method:&str, Args:Value) {
+pub(crate) async fn Fn(Method:&str, Args:Value) {
 	let Outcome = match Method {
 		"$releaseCompletionItems" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(

@@ -42,10 +42,13 @@
 //! own.
 
 /// Filesystem method predicate.
+#[path = "FileSystem/Matches.rs"]
 pub mod Matches;
 
 /// Filesystem effect constructors.
+#[path = "FileSystem/CreateEffect.rs"]
 pub mod CreateEffect;
 
 /// Path validation and conversion helpers.
+#[path = "FileSystem/Paths.rs"]
 pub mod Paths;

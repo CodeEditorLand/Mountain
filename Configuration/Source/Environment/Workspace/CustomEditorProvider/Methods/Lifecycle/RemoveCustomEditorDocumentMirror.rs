@@ -24,7 +24,7 @@ use crate::{
 use super::super::super::super::Operations::CustomEditorDocumentKey::Fn as CustomEditorDocumentKey;
 impl MountainEnvironment {
 /// Removes one mirrored document DTO.
-	pub(in crate::Environment::Workspace::CustomEditorProvider) fn RemoveCustomEditorDocumentMirror(&self, ViewType:&str, Resource:&str) {
+	pub(crate) fn RemoveCustomEditorDocumentMirror(&self, ViewType:&str, Resource:&str) {
 		self.ApplicationState
 			.Feature
 			.Markers

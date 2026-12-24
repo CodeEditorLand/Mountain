@@ -34,11 +34,10 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::super::Default::SendCocoonNotification::Fn as SendCocoonNotification;
 /// Seeds the extension host with the registered environment-variable
 /// collections (`$initEnvironmentVariableCollections`) when any exist.
-pub(in crate::Environment::Runtime::TerminalProvider) async fn Fn(
+pub(crate) async fn Fn(
 	Provider:&Arc<dyn IPC::Provider::Trait>,
 ) {
 	let Collections = super::super::super::super::super::TerminalEnvironmentCollection::Apply::Serialize::Fn();

@@ -34,7 +34,6 @@ use crate::{
 	dev_log,
 };
 
-use super::super::super::Output::Fn::Fn as Fn;
 use super::AnnounceDefaultProfile::Fn as AnnounceDefaultProfile;
 /// Re-resolves the default profile after a `terminal.integrated.*`
 /// configuration change and announces it when the shell changed.

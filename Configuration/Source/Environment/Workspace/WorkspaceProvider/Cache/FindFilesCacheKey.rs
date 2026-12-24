@@ -14,7 +14,6 @@ use std::{
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
-	DTO::Struct,
 	Error::Common as Error_Common,
 	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
 	Storage::Provider::Trait as _,
@@ -38,25 +37,25 @@ use crate::{
 };
 /// Cache key for one find-files walk.
 #[derive(Hash, Eq, PartialEq, PartialOrd, Ord, Clone)]
-pub(in crate::Environment::Workspace::WorkspaceProvider) struct Struct {
+pub(crate) struct Struct {
 	/// Resolved walk roots.
-	pub(in crate::Environment::Workspace::WorkspaceProvider) Folders:Vec<PathBuf>,
+	pub(crate) Folders:Vec<PathBuf>,
 
 	/// Include glob source.
-	pub(in crate::Environment::Workspace::WorkspaceProvider) Include:String,
+	pub(crate) Include:String,
 
 	/// Optional exclude glob source.
-	pub(in crate::Environment::Workspace::WorkspaceProvider) Exclude:Option<String>,
+	pub(crate) Exclude:Option<String>,
 
 	/// Result cap.
-	pub(in crate::Environment::Workspace::WorkspaceProvider) Cap:usize,
+	pub(crate) Cap:usize,
 
 	/// Whether ignore files were honoured.
-	pub(in crate::Environment::Workspace::WorkspaceProvider) UseIgnoreFiles:bool,
+	pub(crate) UseIgnoreFiles:bool,
 
 	/// Whether symlinks were followed.
-	pub(in crate::Environment::Workspace::WorkspaceProvider) FollowSymlinks:bool,
+	pub(crate) FollowSymlinks:bool,
 
 	/// Optional `base` restriction from a `RelativePattern`.
-	pub(in crate::Environment::Workspace::WorkspaceProvider) RestrictBase:Option<String>,
+	pub(crate) RestrictBase:Option<String>,
 }
