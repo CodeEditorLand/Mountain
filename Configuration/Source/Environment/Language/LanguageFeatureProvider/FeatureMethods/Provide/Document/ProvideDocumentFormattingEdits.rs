@@ -1,0 +1,70 @@
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Provide::Document::ProvideDocumentFormattingEdits: provides whole-document formatting edits
+//!
+//! ## Contract
+//!
+//! - `Fn(<Environment>, <DocumentURI>, <Options>) ->
+//!   Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum>`: finds the
+//!   matching `DocumentFormatting` provider and invokes `InvokeProvider::Dispatch::Fn::Fn`
+//!   with `[handle, tagged URI, options]`, then maps a non-null extHost
+//!   TextEdit DTO reply (`range` plus `text`/`newText`) into
+//!   `Vec<TextEdit::Struct>` through `Wire::TextEdits`.
+//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
+//!   (mechanism: `match` and `Value::is_null`).
+//! - Refuses a reply that does not deserialise into `Vec<TextEdit::Struct>`
+//!   with `Error_Common::Enum::SerializationError` (mechanism:
+//!   `serde_json::from_value` `Result` mapped with `map_err`).
+//! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
+//!   `?`).
+//!
+//! ## Limits
+//!
+//! - Does not validate options or edits beyond deserialisation into
+//!   `Vec<TextEdit::Struct>`.
+//! - Does not distinguish an absent provider from a `null` reply.
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::{ProviderType, TextEdit},
+};
+use serde_json::{Value, json};
+use url::Url;
+
+/// Provides whole-document formatting edits through the matching
+/// `DocumentFormatting` provider.
+///
+/// # Errors
+///
+/// Returns `Error_Common::Enum::SerializationError` when a non-null reply does
+/// not deserialise into `Vec<TextEdit::Struct>`; propagates provider-lookup and
+/// forward failures as `Error_Common::Enum`.
+pub(crate) async fn Fn(
+	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+
+	document_uri:Url,
+
+	options_dto:Value,
+) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
+	let Some(response) = super::super::super::super::Forward::Request::Fn(
+		Environment,
+		ProviderType::Enum::DocumentFormatting,
+		&document_uri,
+		vec![
+			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+			options_dto,
+		],
+	)
+	.await?
+	else {
+		return Ok(None);
+	};
+
+	super::super::super::super::Wire::TextEdits::Fn(&response)
+		.ok_or_else(|| {
+			Error_Common::Enum::SerializationError {
+				Description:"Failed to map extHost TextEdit DTOs into \
+			 Vec<TextEdit::Struct>"
+					.to_string(),
+			}
+		})
+		.map(Some)
+}
