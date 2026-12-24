@@ -1,0 +1,5 @@
+//! # LibraryMountain::Boundary::Constants::Forbidden_Deps: forbidden dependency names
+
+/// Research/driver crates the product build must never depend on.
+#[cfg(feature = "Water_Generated")]
+pub const Const:[&str; 17] = Common::Boundary::Rule::ForbiddenDeps::Const;
