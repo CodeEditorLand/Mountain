@@ -25,13 +25,16 @@ use Echo::Scheduler::Struct as Scheduler;
 use tauri::{App, Manager};
 
 use crate::{
-	ApplicationState::State::ApplicationState::SharedApplicationState,
+	ApplicationState::State::ApplicationState::SharedApplicationState::Type as SharedApplicationState,
 	Binary::{
-		Build::{
-			Scheme::{DNSPort, InitServiceRegistry, RegisterLandService},
-			ServiceRegistry::ServiceRegistry as ServiceRegistryFn,
+		Build::Builder::{
+			Scheme::{
+				DNSPort,
+				Registry::{InitServiceRegistry, RegisterLandService},
+			},
+			ServiceRegistry::ServiceRegistry::Struct as ServiceRegistryFn,
 		},
-		Main::AppLifecycle::AppLifecycleSetup,
+		Main::AppLifecycle::Setup::Fn as AppLifecycleSetup,
 	},
 	dev_log,
 };
@@ -44,7 +47,7 @@ pub fn Fn(
 
 	ServerPort:u16,
 
-	Route:crate::Route::Struct,
+	Route:crate::Route::Record::Struct,
 
 	scheduler:Arc<Scheduler>,
 
@@ -65,7 +68,7 @@ pub fn Fn(
 
 	let service_registry = ServiceRegistryFn::new();
 
-	InitServiceRegistry(service_registry.clone());
+	InitServiceRegistry::Fn(service_registry.clone());
 
 	// ---------------------------------------------------------
 	// [Service Registry] Register local HTTP services
@@ -77,15 +80,15 @@ pub fn Fn(
 		ServerPort
 	);
 
-	RegisterLandService("code.editor.land", ServerPort);
+	RegisterLandService::Fn("code.editor.land", ServerPort);
 
 	// Register API editor service (same port for now, can be
 	// separate later)
-	RegisterLandService("api.editor.land", ServerPort);
+	RegisterLandService::Fn("api.editor.land", ServerPort);
 
 	// Register assets editor service (same port for now, can be
 	// separate later)
-	RegisterLandService("assets.editor.land", ServerPort);
+	RegisterLandService::Fn("assets.editor.land", ServerPort);
 
 	// Make the registry available as managed state for Tauri
 	// commands
@@ -94,16 +97,16 @@ pub fn Fn(
 	// ---------------------------------------------------------
 	// [IPC] [ChannelServer] R5 vanilla ChannelServer state
 	// ---------------------------------------------------------
-	if crate::Route::Uses_Channel_Server(&Route) {
+	if crate::Route::Branch::Predicate::Uses_Channel_Server::Fn(&Route) {
 		#[cfg(feature = "RouteIPC")]
 		{
-			app.manage(crate::IPC::ChannelServer::New_State());
+			app.manage(crate::IPC::ChannelServer::Contract::NewState::Fn());
 
 			dev_log!(
 				"lifecycle",
 				"[Boot] [R5] ChannelServer active \
 				 (Transport={})",
-				crate::Route::Transport::As_Str(Route.Transport)
+				crate::Route::Dimension::Transport::As_Str::Fn(Route.Transport)
 			);
 		}
 
@@ -114,7 +117,7 @@ pub fn Fn(
 				"error: [Boot] [R5] ChannelServer is not \
 				 compiled (RouteIPC feature off); build \
 				 with RouteIPC for Transport={}",
-				crate::Route::Transport::As_Str(Route.Transport)
+				crate::Route::Dimension::Transport::As_Str::Fn(Route.Transport)
 			);
 		}
 	} else {
@@ -122,8 +125,8 @@ pub fn Fn(
 			"lifecycle",
 			"[Boot] [Route] ChannelServer inactive \
 			 (Transport={}, Workbench={})",
-			crate::Route::Transport::As_Str(Route.Transport),
-			crate::Route::Workbench::As_Str(Route.Workbench)
+			crate::Route::Dimension::Transport::As_Str::Fn(Route.Transport),
+			crate::Route::Dimension::Workbench::As_Str::Fn(Route.Workbench)
 		);
 	}
 
@@ -145,22 +148,22 @@ pub fn Fn(
 		let MistDNSSetting = std::env::var("MistDNS")
 			.unwrap_or_else(|_| env!("MistDNS", "Disabled").to_string());
 
-		if !Mist::Enabled_Value(&MistDNSSetting) {
-			app.manage(DNSPort(0));
+		if !Mist::Function::Enabled_Value::Fn(&MistDNSSetting) {
+	app.manage(DNSPort::Struct(0));
 
 			dev_log!(
 				"lifecycle",
 				"[Lifecycle] [Setup] MistDNS={} - DNS server disabled",
 				MistDNSSetting
 			);
-		} else if !crate::Route::Uses_Shims(&Route) {
-			app.manage(DNSPort(0));
+		} else if !crate::Route::Branch::Predicate::Uses_Shims::Fn(&Route) {
+	app.manage(DNSPort::Struct(0));
 
 			dev_log!(
 				"lifecycle",
 				"[Boot] [Route] DNS/land:// shim SKIPPED for {} (Workbench={})",
 				Route.Route,
-				crate::Route::Workbench::As_Str(Route.Workbench)
+				crate::Route::Dimension::Workbench::As_Str::Fn(Route.Workbench)
 			);
 		} else {
 			// The library checks the runtime environment too; make the baked
@@ -178,7 +181,7 @@ pub fn Fn(
 			// on the blocking pool overlaps the port probe with the
 			// rest of setup instead of serializing it here. The task
 			// installs the `DNSPort` managed state the moment the bind
-			// resolves; `Mist::Port()` exposes the same value
+			// resolves; `Mist::Function::Port::Fn()` exposes the same value
 			// process-wide for anything that races the task.
 			dev_log!(
 				"lifecycle",
@@ -188,7 +191,7 @@ pub fn Fn(
 			let DNSAppHandle = app.handle().clone();
 
 			tauri::async_runtime::spawn_blocking(move || {
-				let BoundPort = Mist::start(5380).unwrap_or_else(|e| {
+				let BoundPort = Mist::Function::Start::Fn(5380).unwrap_or_else(|e| {
 					dev_log!(
 						"lifecycle",
 						"warn: [Lifecycle] [Setup] Failed to start DNS server on port 5380: {}",
@@ -196,7 +199,7 @@ pub fn Fn(
 					);
 
 					// Fallback to random port if preferred port fails
-					Mist::start(0).unwrap_or_else(|e| {
+					Mist::Function::Start::Fn(0).unwrap_or_else(|e| {
 						dev_log!(
 							"lifecycle",
 							"error: [Lifecycle] [Setup] Completely failed to start DNS server: {}",
@@ -221,19 +224,19 @@ pub fn Fn(
 					);
 
 					// Initialize DNS startup time for tracking
-					crate::Binary::Build::DNSCommands::StartupTime::Init::Fn();
+					crate::Binary::Build::Support::DNSCommands::DTO::StartupTime::Init::Fn();
 				}
 
 				// Register DNSPort as managed state for Tauri commands
 				// (0 on failure).
-				DNSAppHandle.manage(DNSPort(BoundPort));
+				DNSAppHandle.manage(DNSPort::Struct(BoundPort));
 			});
 		}
 	}
 
 	#[cfg(not(feature = "MistDNS"))]
 	{
-		app.manage(DNSPort(0));
+	app.manage(DNSPort::Struct(0));
 
 		dev_log!(
 			"lifecycle",
@@ -260,7 +263,7 @@ pub fn Fn(
 		let TierWebSocketSetting = std::env::var("TierWebSocket")
 			.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string());
 
-		if TierWebSocketSetting == "Mist" && crate::Route::Uses_Shims(&Route) {
+		if TierWebSocketSetting == "Mist" && crate::Route::Branch::Predicate::Uses_Shims::Fn(&Route) {
 			dev_log!(
 				"lifecycle",
 				"[Lifecycle] [Setup] TierWebSocket=Mist - starting WebSocket transport on 127.0.0.1:5051"
@@ -293,7 +296,7 @@ pub fn Fn(
 							let HandleForCall = MistAppHandle.clone();
 
 							Box::pin(async move {
-								crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
+								crate::IPC::WindServiceHandlers::Entry::MountainIpcInvoke::Fn(
 								HandleForCall,
 
 								Method,

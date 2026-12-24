@@ -5,9 +5,9 @@
 //! - `Fn(App, Scheduler)`: runs the Tauri event loop, logs lifecycle events in
 //!   debug builds, emits the startup elapsed time once on `RunEvent::Ready`,
 //!   starts the power monitor on `RunEvent::Ready` through
-//!   `MainThreadServices::StartPowerMonitor`, sends
+//!   `MainThreadServices::StartPowerMonitor::Fn`, sends
 //!   `ExtHostPower$onWillShutdown` through
-//!   `MainThreadServices::NotifyWillShutdown` before stopping the runtime, and
+//!   `MainThreadServices::NotifyWillShutdown::Fn` before stopping the runtime, and
 //!   starts graceful shutdown on `RunEvent::ExitRequested`; logs the final exit
 //!   line when the loop returns.
 //! - `MUST` run shutdown at most once (mechanism: `ShuttingDown` `AtomicBool`
@@ -34,7 +34,7 @@ use crate::{
 	},
 	dev_log,
 };
-use super::StartupTimeMilliseconds;
+use super::StartupTime::Const as StartupTimeMilliseconds;
 
 /// Runs the Tauri event loop for the built application.
 pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
@@ -83,9 +83,9 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 				// extension-host power events do not wait for the first
 				// MainThreadServices probe.
 				if let Some(RunTime) = app_handle.try_state::<
-					Arc<crate::RunTime::ApplicationRunTime::ApplicationRunTime>,
+					Arc<crate::RunTime::ApplicationRunTime::Struct>,
 				>() {
-					crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadServices::StartPowerMonitor(
+					crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadServices::StartPowerMonitor::Fn(
 						RunTime.inner().Environment.ApplicationState.clone(),
 					);
 				}
@@ -126,7 +126,7 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 					dev_log!("lifecycle", "[Lifecycle] [Shutdown] Stopping vanilla server...");
 
 					#[cfg(feature = "RouteServer")]
-					crate::ProcessManagement::ServerManagement::Stop();
+					crate::ProcessManagement::ServerManagement::Lifecycle::Stop::Fn();
 
 					#[cfg(not(feature = "RouteServer"))]
 					dev_log!(
@@ -138,7 +138,7 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 
 					dev_log!("lifecycle", "[Lifecycle] [Shutdown] Shutting down ApplicationRunTime...");
 
-					crate::Track::Effect::CreateEffectForRequest::MainThread::MainThreadServices::NotifyWillShutdown(
+					crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadServices::NotifyWillShutdown::Fn(
 					)
 					.await;
 
