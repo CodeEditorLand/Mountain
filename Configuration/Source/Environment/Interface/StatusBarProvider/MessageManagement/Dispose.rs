@@ -1,0 +1,47 @@
+//! # LibraryMountain::Environment::Interface::StatusBarProvider::MessageManagement::Dispose: dispose a temporary status-bar message
+//!
+//! ## Contract
+//!
+//! - `Fn(<Env>, <MessageID>) -> Result<(), Error_Common::Enum>`: logs and emits
+//!   `StatusBarDisposeMessage` with `{ id }`.
+//! - Refuses emit failures with `Error_Common::Enum::UserInterfaceInteraction`
+//!   (mechanism: `Result`).
+//!
+//! ## Limits
+//!
+//! - Does not touch `ApplicationState`; the renderer retires the message.
+//! - Does not report whether a message with that id was shown.
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
+/// Emits `StatusBarDisposeMessage` for `message_identifier`.
+///
+/// # Errors
+///
+/// Returns `UserInterfaceInteraction` when the event cannot be emitted.
+pub(crate) async fn Fn(
+	env:&MountainEnvironment,
+
+	message_identifier:String,
+) -> Result<(), Error_Common::Enum> {
+	dev_log!(
+		"lifecycle",
+		"[StatusBarProvider] Disposing status message '{}'",
+		message_identifier
+	);
+
+	env.ApplicationHandle
+		.emit::<Value>(
+			SkyEvent::Enum::StatusBarDisposeMessage.AsStr(),
+			json!({ "id": message_identifier }),
+		)
+		.map_err(|error| {
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:error.to_string(),
+			}
+		})
+}

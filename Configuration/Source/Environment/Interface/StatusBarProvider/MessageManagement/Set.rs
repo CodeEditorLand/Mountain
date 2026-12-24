@@ -1,0 +1,50 @@
+//! # LibraryMountain::Environment::Interface::StatusBarProvider::MessageManagement::Set: set a temporary status-bar message
+//!
+//! ## Contract
+//!
+//! - `Fn(<Env>, <MessageID>, <Text>) -> Result<(), Error_Common::Enum>`: logs
+//!   and emits `StatusBarSetMessage` with `{ id, text }`.
+//! - Refuses emit failures with `Error_Common::Enum::UserInterfaceInteraction`
+//!   (mechanism: `Result`).
+//!
+//! ## Limits
+//!
+//! - Does not touch `ApplicationState`; the renderer owns the visible message.
+//! - Does not validate `message_identifier` or deduplicate repeated ids.
+
+use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+use serde_json::{Value, json};
+use tauri::Emitter;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
+/// Emits `StatusBarSetMessage` with `message_identifier` and `text`.
+///
+/// # Errors
+///
+/// Returns `UserInterfaceInteraction` when the event cannot be emitted.
+pub(crate) async fn Fn(
+	env:&MountainEnvironment,
+
+	message_identifier:String,
+
+	text:String,
+) -> Result<(), Error_Common::Enum> {
+	dev_log!(
+		"lifecycle",
+		"[StatusBarProvider] Setting status message '{}': {}",
+		message_identifier,
+		text
+	);
+
+	env.ApplicationHandle
+		.emit::<Value>(
+			SkyEvent::Enum::StatusBarSetMessage.AsStr(),
+			json!({ "id": message_identifier, "text": text }),
+		)
+		.map_err(|error| {
+			Error_Common::Enum::UserInterfaceInteraction {
+				Reason:error.to_string(),
+			}
+		})
+}
