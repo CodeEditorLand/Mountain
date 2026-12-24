@@ -1,0 +1,19 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::NowMs: epoch milliseconds
+//!
+//! ## Contract
+//!
+//! - `Fn() -> u64`: epoch milliseconds.
+//!
+//! ## Limits
+//!
+//! - Returns `0` when the system clock is before the epoch.
+
+use std::time::{SystemTime, UNIX_EPOCH};
+
+/// Epoch milliseconds.
+pub(super) fn Fn() -> u64 {
+	SystemTime::now()
+		.duration_since(UNIX_EPOCH)
+		.map(|Delta| Delta.as_millis() as u64)
+		.unwrap_or(0)
+}
