@@ -151,15 +151,27 @@ pub async fn Fn(
 		);
 	}
 
-	match ApplicationHandle.emit(
-		"sky://extensions/uninstalled",
-		json!({
-			"identifier": Identifier,
-			"location": InstallDirectory.as_ref().map(|Directory| {
-				crate::VSCode::base::common::uri::URI::file::URL::Fn(Directory)
-			}),
+	// Echo the `profileLocation` the renderer sent in uninstall options so
+	// `ProfileAwareExtensionManagementChannelClient.filterEvent` accepts the
+	// event for the current profile instead of dropping it.
+	let ProfileLocation = Args
+		.get(1)
+		.and_then(|Options| Options.get("profileLocation"))
+		.filter(|Location| Location.is_object())
+		.cloned();
+
+	let mut EventPayload = json!({
+		"identifier": Identifier,
+		"location": InstallDirectory.as_ref().map(|Directory| {
+			crate::VSCode::base::common::uri::URI::file::URL::Fn(Directory)
 		}),
-	) {
+	});
+
+	if let Some(Location) = ProfileLocation {
+		EventPayload["profileLocation"] = Location;
+	}
+
+	match ApplicationHandle.emit("sky://extensions/uninstalled", EventPayload) {
 		Err(Error) => {
 			dev_log!(
 				"extensions",

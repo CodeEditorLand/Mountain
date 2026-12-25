@@ -5,7 +5,12 @@
 //! - `Fn(<Environment>) -> Result<Value, Error_Common::Enum>`: builds the
 //!   `IExtensionHostInitData` payload for Cocoon (environment URLs, resolved
 //!   `appLanguage`/`appUriScheme`, enabled extensions, workspace folders,
-//!   telemetry ids and version/quality/commit), including `landConfiguration`;
+//!   telemetry ids and version/quality/commit), including `landConfiguration`
+//!   and `loggers` (the empty logger-resource list the vanilla
+//!   `ExtHostLoggerService` maps over at construction; omitting it crashes the
+//!   extension host with "Cannot read properties of undefined (reading
+//!   'map')") and `logLevel` mapped from Rust's `log::LevelFilter` to the
+//!   vanilla `LogLevel` enum (a direct cast would report Debug as Warning);
 //!   resolves language/URI scheme before return.
 //! - The `environment` block seeds `shell` (the `env.shell` terminal-profile
 //!   resolution with `SHELL`/`COMSPEC` fallback), `isNewAppInstall` (through
@@ -361,7 +366,13 @@ pub async fn Fn(
 
 		"landConfiguration": LandConfiguration,
 
-		"logLevel": log::max_level() as i32,
+		"logLevel": ExtHostLogLevel(),
+
+		// Vanilla `ExtHostLoggerService` constructs with
+		// `initData.loggers.map(...)`; an absent field throws before the
+		// extension host registers any actor. Empty = no pre-existing logger
+		// resources; `$createLogger` still reaches Cocoon's logger proxy.
+		"loggers": [],
 
 		"logsLocation": DirectoryURL(&LogsLocation)?,
 
@@ -400,6 +411,27 @@ pub async fn Fn(
 
 		"workspace": WorkSpaceDTO,
 	}))
+}
+
+/// Maps Mountain's `log::LevelFilter` ordering (Off, Error, Warn, Info,
+/// Debug, Trace) to the vanilla ext host `LogLevel` enum (Off=0, Trace=1,
+/// Debug=2, Info=3, Warning=4, Error=5). A direct cast inverts every level
+/// except Off and Info: a debug build's Rust `Debug` (4) would reach the ext
+/// host as `Warning`, suppressing extension Info/Debug/Trace logs.
+fn ExtHostLogLevel() -> i32 {
+	match log::max_level() {
+		log::LevelFilter::Off => 0,
+
+		log::LevelFilter::Error => 5,
+
+		log::LevelFilter::Warn => 4,
+
+		log::LevelFilter::Info => 3,
+
+		log::LevelFilter::Debug => 2,
+
+		log::LevelFilter::Trace => 1,
+	}
 }
 
 use std::{env, sync::Arc};

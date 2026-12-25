@@ -52,11 +52,26 @@
 //!   {"kind":"timeout"}`.
 //! - `ui` runs workbench commands in the live WebView through
 //!   `__CEL_WORKBENCH__.commands.executeCommand` / `__CEL_SERVICES__.Commands.
-//!   executeCommand`; `icons` collects codicon font/DOM/asset facts and
-//!   extension icon paths; `commands` enumerates `getCommands(false)` with a
-//!   registry fallback. Each answers `err {"kind":"unavailable"}` with the
-//!   exact reason when the page exposes no command service / no WebView
-//!   window; see their leaves.
+//!   executeCommand`; a succeeded command with a non-JSON-serialisable result
+//!   is still `ok` (`result:null, serialized:false, note:"non-serializable
+//!   result: ..."`), while a throwing command is `command_error`. `icons`
+//!   collects codicon font/DOM/asset facts and extension icon paths;
+//!   `commands` enumerates `__CEL_SERVICES__.CommandRegistry.getCommands()` /
+//!   `_commands` first (`via:"command-registry"`), then workbench/services
+//!   `getCommands(false)`, with a registry fallback.
+//! - `app`, `workspace` and `dto` prefer live renderer documents
+//!   (`Models.getModels()`, `EditorGroups`, `CodeEditorService` via eval,
+//!   bounded 2000 ms) and fall back to `ApplicationState.Feature.Documents` /
+//!   `Workspace.ActiveDocumentURI` with explicit `*_source` /
+//!   `*_unavailable` markers, because the Rust document state is only fed by
+//!   `model:open` / `sky:editor:*` events the live workbench does not emit for
+//!   ordinary opens. `config` / `workspace` / `dto` report the real workspace
+//!   configuration layer via `Snapshot::Configuration::Resolve`: the
+//!   `GetWorkSpaceConfiguration()` slot when populated, else the workspace
+//!   settings file, else `{}` with an explicit reason.
+//! - Each eval-backed form answers `err {"kind":"unavailable"}` with the exact
+//!   reason when the page exposes no command service / no WebView window; see
+//!   the leaves.
 //!
 //! Because: the WebKit debug server evaluates page JavaScript but cannot
 //! report Mountain's own lifecycle state, dispatch its IPC methods or open a

@@ -7,6 +7,11 @@
 //!   Windows/Linux.
 //! - `MUST` leave the menu to `AppMenu::SetAppMenu::Fn` on macOS so the default
 //!   Edit > Undo/Redo entries do not intercept `Cmd+Z` before Monaco sees it.
+//! - `MUST NOT` install native Print/Reload/Find/View Source menu items:
+//!   Windows/Linux have no Tauri app menubar (the tray menu is only
+//!   Show/Hide/Quit), and the macOS menu is the Edit-only menu from
+//!   `AppMenu::SetAppMenu::Fn`. VS Code's custom menubar owns the workbench
+//!   commands.
 //!
 //! ## Limits
 //!

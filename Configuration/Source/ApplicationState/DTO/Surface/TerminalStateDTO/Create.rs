@@ -72,19 +72,45 @@ impl Struct {
 			_ => Vec::new(),
 		};
 
-		// A more complete implementation would parse the `env` object.
+		// `env` is a `Record<string, string | null>` in VS Code's
+		// `IShellLaunchConfig`: a string sets the variable, `null` removes it
+		// from the inherited environment. Non-string scalars are stringified so
+		// numeric values from contributed profiles still reach the shell.
+		let EnvironmentVariables = match OptionsValue.get("env") {
+			Some(Value::Object(Map)) => {
+				let mut Variables:HashMap<String, Option<String>> =
+					HashMap::new();
+
+				for (Key, Raw) in Map {
+					let Entry = match Raw {
+						Value::String(Text) => Some(Text.to_string()),
+						Value::Null => None,
+						Other => Some(Other.to_string()),
+					};
+
+					Variables.insert(Key.to_string(), Entry);
+				}
+
+				Some(Variables)
+			},
+
+			_ => None,
+		};
+
 		Ok(Self {
 			CurrentWorkingDirectory:M!(OptionsValue
 			|> Key("cwd")
 			|> Texted
 			|> Map(PathBuf::from)),
-			EnvironmentVariables:None,
+			EnvironmentVariables,
 			Identifier,
 			IsPTY:true,
 			Name,
 			OSProcessIdentifier:None,
 			PTYInputTransmitter:None,
 			PTYMaster:None,
+			PTYStarted:false,
+			ProcessKiller:None,
 			ProcessWaitHandle:None,
 			ReaderTaskHandle:None,
 			ShellArguments,

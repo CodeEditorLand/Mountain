@@ -7,6 +7,9 @@
 //!   platforms it is a no-op.
 //! - `MUST NOT` include Undo or Redo in the Edit submenu so Cmd+Z and
 //!   Cmd+Shift+Z reach the WKWebView JS layer where Monaco handles them.
+//! - `MUST NOT` include browser-like items (Print, Reload, Find, View Source,
+//!   Inspect): the native menu only carries clipboard roles, and VS Code's
+//!   custom menubar owns all workbench commands and shortcuts.
 //! - Refuses menu-install failure as fatal: any `Err` is matched, logged and
 //!   the default menu retained (mechanism: `match` over `Result`).
 //!

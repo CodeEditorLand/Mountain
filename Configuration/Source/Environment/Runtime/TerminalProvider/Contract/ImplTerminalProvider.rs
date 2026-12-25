@@ -5,7 +5,9 @@
 // notifications, in-pane search, reconnect for crashed processes, tab +
 // split-view, process tree, font config. Implemented below: PTY spawn with
 // shell integration (OSC 633), env inheritance + collection application,
-// input/output/exit tasks, replay buffer, resize (PtySize) and exit
+// per-terminal launch `env` overrides (set/remove), input/output/exit tasks,
+// replay buffer, output gating until `localPty:start` for `createProcess`
+// terminals, resize (PtySize), explicit child termination on dispose and exit
 // notification.
 #[async_trait]
 impl Terminal::Provider::Trait for MountainEnvironment {
@@ -193,6 +195,17 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			}
 		})?;
 
+		// `localPty:createProcess` marks its options with `waitForStart`:
+		// the workbench only inserts the PTY into `_ptys` after the create RPC
+		// resolves, so output emitted before `localPty:start` would be dropped
+		// by `_ptys.get(id)?.handleData(...)`. Buffer it and replay on start.
+		// Direct `terminal:create` / `localPty:spawn` callers do not send that
+		// marker and keep the historical live-stream behaviour.
+		TerminalState.PTYStarted = !M!(OptionsValue
+			|> Key("waitForStart")
+			|> Flagged
+			|> Or(false));
+
 		let PtySystem = NativePtySystem::default();
 
 		let PtyPair =
@@ -294,6 +307,28 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		MergedEnvironment
 			.insert("VSCODE_NONCE".into(), ShellIntegrationNonce.clone());
 
+		// Apply per-terminal environment overrides from the launch options
+		// (`env` in VS Code's `IShellLaunchConfig`, e.g. task-provided
+		// variables). `Some` sets/overrides; `None` removes the variable from
+		// the inherited environment. Applied after the base environment and
+		// shell integration so launch options win.
+		if let Some(Variables) = &TerminalState.EnvironmentVariables {
+			for (Key, Value) in Variables {
+				match Value {
+					Some(Text) => {
+						MergedEnvironment
+							.insert(Key.to_string(), Text.to_string());
+					},
+
+					None => {
+						MergedEnvironment.remove(Key);
+
+						Command.env_remove(Key.as_str());
+					},
+				}
+			}
+		}
+
 		// Apply the merged env to the child process. `portable-pty`'s
 		// CommandBuilder doesn't have `envs(IntoIterator)`, so iterate.
 		for (Key, Val) in &MergedEnvironment {
@@ -319,6 +354,13 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			})?;
 
 		TerminalState.OSProcessIdentifier = ChildProcess.process_id();
+
+		// Keep a duplicated killer handle in state so `DisposeTerminal` can
+		// terminate the shell while the exit-watcher task still owns (and is
+		// blocked in `wait()` on) the original `Child`.
+		TerminalState.ProcessKiller = Some(Arc::new(Mutex::new(
+			ChildProcess.clone_killer(),
+		)));
 
 		let mut PTYWriter = PtyPair.master.take_writer().map_err(|Error| {
 			Error_Common::Enum::FileSystemIO {
@@ -465,13 +507,25 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 				{
 					{
-						// Buffer the bytes for replay-on-late-listener. The
-						// SkyBridge install completes ~1500 ms after Cocoon
-						// activates, and the shell's first prompt fires
-						// immediately after `spawn_command`. Without a
-						// buffer the prompt is silently lost and the user
-						// sees an empty terminal pane until they type.
-						AppendTerminalOutput(TermIDForOutput, &Chunk);
+						// Buffer the bytes for replay-on-late-listener and, in
+						// the same state lock, read whether the workbench has
+						// announced `localPty:start`. Appending and reading the
+						// flag atomically prevents a chunk from being both
+						// replayed by `Local_PTY_Start` and emitted live.
+						let ShouldEmit = TerminalsForOutput
+							.with_active(|Map| {
+								Map.read(&TermIDForOutput, |_, Entry| {
+									let Guard = Entry.lock();
+
+									AppendTerminalOutput(
+										TermIDForOutput,
+										&Chunk,
+									);
+
+									Guard.PTYStarted
+								})
+							})
+							.unwrap_or(true);
 
 						let DataString =
 							String::from_utf8_lossy(&Chunk).to_string();
@@ -545,25 +599,30 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 							Ok(_) => {},
 						}
 
-						match AppHandleForOutput.emit(
-							SkyEvent::Enum::TerminalData.AsStr(),
-							json!({
-								"data": DataString,
-								"id": TermIDForOutput,
-							}),
-						) {
-							Err(Error) => {
-								dev_log!(
-									"terminal",
-									"warn: [TerminalProvider] \
-									 sky://terminal/data emit failed for ID \
-									 {}: {}",
-									TermIDForOutput,
-									Error
-								);
-							},
+						// Do not emit to Sky until `localPty:start` has replayed
+						// the buffered output: before that the workbench has no
+						// `_ptys` entry and silently drops every chunk.
+						if ShouldEmit {
+							match AppHandleForOutput.emit(
+								SkyEvent::Enum::TerminalData.AsStr(),
+								json!({
+									"data": DataString,
+									"id": TermIDForOutput,
+								}),
+							) {
+								Err(Error) => {
+									dev_log!(
+										"terminal",
+										"warn: [TerminalProvider] \
+										 sky://terminal/data emit failed for ID \
+										 {}: {}",
+										TermIDForOutput,
+										Error
+									);
+								},
 
-							Ok(_) => {},
+								Ok(_) => {},
+							}
 						}
 					}
 				}
@@ -917,8 +976,41 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		match TerminalArc {
 			Some(TerminalArc) => {
-				// Dropping the PTY master's writer and reader handles will
-				// signal the underlying process to terminate.
+				let (ProcessKiller, ProcessID) = {
+					let Guard = TerminalArc.lock();
+
+					(
+						Guard.ProcessKiller.clone(),
+						Guard.OSProcessIdentifier,
+					)
+				};
+
+				// On Windows dropping the ConPTY master does not reliably
+				// terminate the shell process; terminate the process tree
+				// explicitly (no console window), then use portable-pty's
+				// killer handle as the fallback for every platform.
+				#[cfg(target_os = "windows")]
+				if let Some(PID) = ProcessID {
+					use std::os::windows::process::CommandExt;
+
+					use std::process::{Command as ProcessCommand, Stdio};
+
+					let PidText = PID.to_string();
+
+					let _ = ProcessCommand::new("taskkill")
+						.args(["/PID", PidText.as_str(), "/T", "/F"])
+						.stdout(Stdio::null())
+						.stderr(Stdio::null())
+						.creation_flags(0x0800_0000)
+						.status();
+				}
+
+				if let Some(Killer) = ProcessKiller {
+					let _ = Killer.lock().kill();
+				}
+
+				// Dropping the PTY master's writer and reader handles closes
+				// the pty after the shell has been terminated.
 				drop(TerminalArc);
 			},
 
@@ -1250,6 +1342,8 @@ use Common::{
 use async_trait::async_trait;
 use parking_lot::Mutex;
 use portable_pty::{
+	Child,
+	ChildKiller,
 	CommandBuilder,
 	MasterPty,
 	NativePtySystem,

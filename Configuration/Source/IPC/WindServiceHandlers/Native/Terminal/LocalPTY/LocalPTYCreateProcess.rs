@@ -3,7 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: calls
-//!   `TerminalCreate` and returns its `id` as a bare JSON number.
+//!   `TerminalCreate` with `waitForStart: true` injected into the options
+//!   object and returns its `id` as a bare JSON number.
+//! - `MUST` set `waitForStart: true` so the provider buffers PTY output until
+//!   `localPty:start` replays it, after the workbench has registered the PTY.
 //! - Refuses a response without a positive id when `id` is absent or not a
 //!   positive integer (mechanism: `Result` via `Err(format!(...))`).
 //! - Refuses create failures by propagating the `TerminalCreate` error
@@ -23,8 +26,16 @@
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	mut Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+	// The workbench inserts the `LocalPty` into `_ptys` only after this RPC
+	// resolves, so PTY output emitted before `localPty:start` would be dropped
+	// by its `onProcessData` handler (`_ptys.get(id)?.handleData(...)`). Ask
+	// the provider to buffer output until `Local_PTY_Start` replays it.
+	if let Some(Value::Object(Options)) = Arguments.get_mut(0) {
+		Options.insert("waitForStart".to_string(), Value::Bool(true));
+	}
+
 	match TerminalCreate(RunTime, Arguments).await {
 		Ok(Response) => {
 			match M!(Response |> Key("id") |> Numbered) {

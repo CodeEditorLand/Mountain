@@ -4,8 +4,10 @@
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers
 //!   `keyboardLayout:getKeyboardLayoutData` with `{ keyboardLayoutInfo: {
-//!   model, layout, variant, options, rules }, keyboardMapping: {} }` read from
-//!   the platform's current input source;
+//!   model, layout, variant, options, rules }, keyboardMapping }` read from
+//!   the platform's current input source, where `keyboardMapping` is the
+//!   US-layout table in the shape the native keyboard mapper reads for the
+//!   target OS (Windows entries carry `vkey`; macOS/Linux entries do not);
 //!   - `keyboardLayout:setWaylandKeymapDefault` acks
 //!     `KeyboardLayout:SetWaylandKeymapDefault` (yielding `null`; a no-op on
 //!     platforms without a Wayland keymap);
@@ -21,8 +23,11 @@
 //!
 //! ## Limits
 //!
-//! - `keyboardMapping` is empty: Mountain does not translate key codes to
-//!   characters; the renderer's keybinding resolver uses layout ids only.
+//! - `keyboardMapping` is always the US layout: non-US layouts get US labels
+//!   and dispatch, the same fallback VS Code uses when the OS layout cannot
+//!   be read. An empty mapping is NOT safe on Windows: `WindowsKeyboardMapper`
+//!   drops every chord whose key code is absent from the mapping, which
+//!   removes Ctrl+S/Ctrl+P/Ctrl+F/undo/redo from the keybinding resolver.
 //! - Reads the macOS preference through the `defaults` command on each call (no
 //!   caching); a failed or timed-out read falls back to `LANG`.
 
@@ -42,7 +47,13 @@ mod Test {
 
 		assert_eq!(Mac["keyboardLayoutInfo"]["layout"], json!("us"));
 
-		assert_eq!(Mac["keyboardMapping"], json!({}));
+		assert_eq!(Mac["keyboardMapping"]["KeyS"]["value"], json!("s"));
+
+		assert_eq!(Mac["keyboardMapping"]["KeyS"]["withShift"], json!("S"));
+
+		assert!(Mac["keyboardMapping"].as_object().is_some_and(|Map| {
+			Map.len() >= 53 && Map.contains_key("KeyP") && Map.contains_key("Digit1")
+		}));
 
 		assert_eq!(
 			Info_From("", "de_DE.UTF-8")["keyboardLayoutInfo"]["layout"],
@@ -54,6 +65,41 @@ mod Test {
 		assert_eq!(Default["keyboardLayoutInfo"]["layout"], json!("us"));
 
 		assert_eq!(Default["keyboardLayoutInfo"]["variant"], json!(""));
+	}
+
+	#[test]
+	fn Mapping_For_Matches_Target_OS_Shape() {
+		let Windows = Mapping_For("windows");
+
+		assert_eq!(Windows["KeyS"]["value"], json!("s"));
+
+		assert_eq!(Windows["KeyS"]["withShift"], json!("S"));
+
+		assert_eq!(Windows["KeyS"]["vkey"], json!("VK_S"));
+
+		assert_eq!(Windows["Digit1"]["withShift"], json!("!"));
+
+		assert_eq!(Windows["Digit1"]["vkey"], json!("VK_1"));
+
+		assert_eq!(Windows["Backquote"]["value"], json!("`"));
+
+		assert_eq!(Windows["Backquote"]["vkey"], json!("VK_OEM_3"));
+
+		for Target in ["macos", "linux"] {
+			let Mapping = Mapping_For(Target);
+
+			assert_eq!(Mapping["KeyS"]["value"], json!("s"));
+
+			assert_eq!(Mapping["KeyS"]["withShift"], json!("S"));
+
+			assert_eq!(Mapping["KeyP"]["value"], json!("p"));
+
+			assert_eq!(Mapping["KeyF"]["value"], json!("f"));
+
+			assert_eq!(Mapping["KeyZ"]["value"], json!("z"));
+
+			assert!(Mapping["KeyS"].get("vkey").is_none());
+		}
 	}
 
 	#[test]
@@ -69,7 +115,7 @@ mod Test {
 	use serde_json::{Value, json};
 
 	use super::{
-		Info_From::Fn as Info_From,
+		Info_From::{Fn as Info_From, Mapping_For},
 		Read_InputSource::Fn as Read_InputSource,
 		Route::Fn as Route,
 	};

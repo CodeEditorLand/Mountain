@@ -18,6 +18,17 @@
 //! - `Icons` and `Commands` combine the live WebView (`Eval::Run`) with real
 //!   `ApplicationState` data; a piece with no source answers `err {"kind":
 //!   "unavailable"}` or `null`, and no snapshot is ever synthesised.
+//! - `Documents` reads open documents / the active editor from the live
+//!   renderer (`Models`, `EditorGroups`, `CodeEditorService`) because
+//!   `ApplicationState.Feature.Documents` and `Workspace.ActiveDocumentURI`
+//!   are only fed by `model:open` / `sky:editor:*` events the live workbench
+//!   does not emit for ordinary editor opens; `App`, `Workspace` and `Dto`
+//!   prefer renderer data and fall back to Rust state with explicit
+//!   `*_source` / `*_unavailable` markers.
+//! - `Configuration::Resolve` returns the real workspace configuration layer:
+//!   the `ApplicationState` slot when populated, else the workspace settings
+//!   file (the slot is never written today; the loader merges workspace
+//!   settings into `GlobalConfiguration`).
 
 /// `app` overview snapshot.
 #[path = "Snapshot/App.rs"]
@@ -50,6 +61,10 @@ pub mod Configuration;
 /// `commands` workbench enumeration with registry fallback.
 #[path = "Snapshot/Commands.rs"]
 pub mod Commands;
+
+/// Live renderer document facts (open documents + active editor) via eval.
+#[path = "Snapshot/Documents.rs"]
+pub mod Documents;
 
 /// The managed `ApplicationState`, or `not_ready`.
 pub fn StateOf() -> Result<Arc<ApplicationState>, Failure> {

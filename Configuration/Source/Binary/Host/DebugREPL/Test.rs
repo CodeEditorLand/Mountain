@@ -352,7 +352,83 @@ fn Ui_Parses_Plain_And_Json_Requests_And_Builds_The_Command_Script() {
 
 	assert!(Script.contains("unavailable: true"));
 
+	// The command result is serialised separately from the envelope so a
+	// circular/BigInt result becomes serialized:false instead of an eval error.
+	assert!(Script.contains("JSON.stringify(R)"));
+
+	assert!(Script.contains("serialized = false"));
+
+	assert!(Script.contains("non-serializable result: "));
+
+	assert!(Script.contains("serialized: serialized, note: note"));
+
 	assert!(!Script.contains('\n'));
+}
+
+#[test]
+fn Ui_ReplyOf_Reports_Non_Serializable_Results_As_Ok() {
+	let Line = Forms::Ui::ReplyOf(
+		"workbench.action.openSettings",
+		&json!({
+			"ok": true,
+			"via": "workbench",
+			"result": null,
+			"serialized": false,
+			"note": "non-serializable result: TypeError: Converting circular structure to JSON",
+		}),
+	);
+
+	assert!(Line.starts_with("ok "), "unexpected reply: {Line}");
+
+	let Value = Payload(&Line);
+
+	assert_eq!(Value["command"], "workbench.action.openSettings");
+
+	assert_eq!(Value["via"], "workbench");
+
+	assert!(Value["result"].is_null());
+
+	assert_eq!(Value["serialized"], false);
+
+	assert!(Value["note"]
+		.as_str()
+		.unwrap_or("")
+		.contains("non-serializable result"));
+
+	let Good = Payload(&Forms::Ui::ReplyOf(
+		"workbench.action.openSettings",
+		&json!({
+			"ok": true,
+			"via": "services",
+			"result": {"a": 1},
+			"serialized": true,
+			"note": null,
+		}),
+	));
+
+	assert_eq!(Good["result"], json!({"a": 1}));
+
+	assert_eq!(Good["serialized"], true);
+
+	assert!(Good["note"].is_null());
+
+	let Missing = Payload(&Forms::Ui::ReplyOf(
+		"x",
+		&json!({
+			"ok": false,
+			"unavailable": true,
+			"reason": "no workbench command service: ...",
+		}),
+	));
+
+	assert_eq!(Missing["kind"], "unavailable");
+
+	assert_eq!(Missing["command"], "x");
+
+	assert!(Missing["error"]
+		.as_str()
+		.unwrap_or("")
+		.starts_with("unavailable: "));
 }
 
 #[test]
@@ -380,6 +456,15 @@ fn Icons_Script_Collects_Font_Dom_And_Asset_Facts() {
 fn Commands_Script_And_Names_Extraction() {
 	let Script = Forms::Snapshot::Commands::Script();
 
+	// Prefer the real workbench registry, then the other services.
+	assert!(Script.contains("CommandRegistry"));
+
+	assert!(Script.contains("Reg.getCommands()"));
+
+	assert!(Script.contains("_commands"));
+
+	assert!(Script.contains("command-registry"));
+
 	assert!(Script.contains("__CEL_WORKBENCH__"));
 
 	assert!(Script.contains("__CEL_SERVICES__"));
@@ -404,6 +489,23 @@ fn Commands_Script_And_Names_Extraction() {
 		Some(vec!["x".to_string(), "y".to_string()])
 	);
 
+	// `[id, value]` pairs and `{key}` entries are accepted too.
+	assert_eq!(
+		Forms::Snapshot::Commands::NamesOf(&json!({
+			"available": true,
+			"commands": [["b", {}], ["a", {}], "c"],
+		})),
+		Some(vec!["a".to_string(), "b".to_string(), "c".to_string()])
+	);
+
+	assert_eq!(
+		Forms::Snapshot::Commands::NamesOf(&json!({
+			"available": true,
+			"commands": [{"key": "k"}, {"id": "i"}],
+		})),
+		Some(vec!["i".to_string(), "k".to_string()])
+	);
+
 	assert_eq!(
 		Forms::Snapshot::Commands::NamesOf(&json!({"available": false, "reason": "none"})),
 		None
@@ -412,6 +514,112 @@ fn Commands_Script_And_Names_Extraction() {
 	assert_eq!(Forms::Snapshot::Commands::NamesOf(&json!({"available": true})), None);
 
 	assert_eq!(Forms::Snapshot::Commands::NamesOf(&json!(7)), None);
+}
+
+#[test]
+fn Documents_Script_Reads_Models_Editor_Groups_And_Active_Editor() {
+	let Script = Forms::Snapshot::Documents::Script();
+
+	assert!(Script.contains("Models.getModels()"));
+
+	assert!(Script.contains("getLanguageId"));
+
+	assert!(Script.contains("getLineCount"));
+
+	assert!(Script.contains("EditorGroups"));
+
+	assert!(Script.contains("activeGroup"));
+
+	assert!(Script.contains("CodeEditorService"));
+
+	assert!(Script.contains("getActiveCodeEditor"));
+
+	assert!(Script.contains("listCodeEditors"));
+
+	assert!(Script.contains("available: false"));
+}
+
+#[test]
+fn Documents_Live_Uris_Prefer_Models_Then_Editor_Groups() {
+	let FromModels = Forms::Snapshot::Documents::Live {
+		Available: true,
+
+		Via: Some("models".to_string()),
+
+		Models: vec![
+			json!({"uri": "file:///b.ts", "language": "typescript", "line_count": 10, "version": 2}),
+			json!({"uri": "file:///a.ts", "language": "typescript", "line_count": 3, "version": 1}),
+			json!({"uri": "file:///b.ts"}),
+		],
+
+		Editors: vec!["file:///ignored.ts".to_string()],
+
+		Active: Some("file:///a.ts".to_string()),
+
+		Groups: Some(1),
+
+		Reason: None,
+	};
+
+	assert_eq!(
+		FromModels.Uris(),
+		vec!["file:///a.ts".to_string(), "file:///b.ts".to_string()]
+	);
+
+	assert_eq!(
+		FromModels
+			.Model("file:///b.ts")
+			.and_then(|Each| Each.get("line_count"))
+			.and_then(Value::as_u64),
+		Some(10)
+	);
+
+	assert!(FromModels.Model("file:///missing.ts").is_none());
+
+	let FromGroups = Forms::Snapshot::Documents::Live {
+		Available: true,
+
+		Via: Some("editor-groups".to_string()),
+
+		Models: vec![],
+
+		Editors: vec!["file:///x.ts".to_string(), "file:///y.ts".to_string()],
+
+		Active: None,
+
+		Groups: Some(2),
+
+		Reason: None,
+	};
+
+	assert_eq!(
+		FromGroups.Uris(),
+		vec!["file:///x.ts".to_string(), "file:///y.ts".to_string()]
+	);
+}
+
+#[test]
+fn Workspace_Settings_Parse_Is_Plain_Json_Only() {
+	let Parsed = Forms::Snapshot::Configuration::ParseSettings(
+		"{\"editor.fontSize\": 14, \"files.exclude\": {\"**/target\": true}}",
+	)
+	.expect("plain JSON settings parse");
+
+	assert_eq!(Parsed["editor.fontSize"], 14);
+
+	assert_eq!(Parsed["files.exclude"]["**/target"], true);
+
+	let NotObject = Forms::Snapshot::Configuration::ParseSettings("[1, 2]")
+		.expect_err("an array is not a settings object");
+
+	assert!(NotObject.contains("not a JSON object"));
+
+	let Jsonc = Forms::Snapshot::Configuration::ParseSettings(
+		"{\n // comment\n \"editor.tabSize\": 4\n}",
+	)
+	.expect_err("JSONC comments are not plain JSON");
+
+	assert!(Jsonc.contains("not plain JSON"));
 }
 
 #[test]

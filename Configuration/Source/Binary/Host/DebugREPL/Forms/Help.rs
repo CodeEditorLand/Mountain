@@ -86,7 +86,8 @@ pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 			"Run a VS Code workbench command in the live WebView through \
 			 __CEL_WORKBENCH__.commands.executeCommand or \
 			 __CEL_SERVICES__.Commands.executeCommand; `ok \
-			 {\"command\",\"via\",\"result\"}`.",
+			 {\"command\",\"via\",\"result\",\"serialized\",\"note\"}` \
+			 (non-serialisable results are ok with serialized:false).",
 		),
 		(
 			"gates",
@@ -96,7 +97,9 @@ pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 		(
 			"app",
 			"app",
-			"JSON overview: process, readiness, route, lifecycle phase, counts.",
+			"JSON overview: process, readiness, route, lifecycle phase, counts; \
+			 documents/active document from the live renderer with Rust-state \
+			 fallback.",
 		),
 		(
 			"window",
@@ -107,14 +110,16 @@ pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 		(
 			"workspace",
 			"workspace",
-			"Workspace folders, trust, configuration path, active document, \
-			 open documents.",
+			"Workspace folders, trust, real workspace configuration layer \
+			 (ApplicationState slot or workspace settings file), active \
+			 document and open documents (live renderer with state fallback).",
 		),
 		(
 			"dto",
 			"dto",
 			"DTO/model snapshot: window state, workspace folders, open document \
-			 summaries, configuration counts.",
+			 summaries (renderer models or Rust state), configuration key \
+			 counts with workspace provenance.",
 		),
 		(
 			"extensions",
@@ -131,13 +136,17 @@ pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 		(
 			"config",
 			"config | configuration",
-			"Merged global, workspace and memory configuration JSON.",
+			"Merged effective configuration, real workspace layer \
+			 (ApplicationState slot or workspace settings file) and memory \
+			 layer, with workspace source/path/reason.",
 		),
 		(
 			"commands",
 			"commands [auto|workbench|registry]",
-			"Workbench command ids from getCommands(false) via eval, falling \
-			 back to Mountain's ExtensionRegistry command names.",
+			"Workbench command ids from __CEL_SERVICES__.CommandRegistry.\
+			 getCommands() / _commands (then workbench/services getCommands) \
+			 via eval, falling back to Mountain's ExtensionRegistry command \
+			 names.",
 		),
 	]
 }

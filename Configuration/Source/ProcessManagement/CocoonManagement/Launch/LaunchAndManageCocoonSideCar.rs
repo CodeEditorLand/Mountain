@@ -95,7 +95,8 @@ pub(crate) async fn Fn(
 	let ResolvedNodeBinary =
 		NodeResolver::Resolve::ResolveNodeBinary::Fn::Fn(&ApplicationHandle);
 
-	let mut CocoonEnvironment = super::BuildCocoonEnvironment::Fn();
+	let mut CocoonEnvironment =
+		super::BuildCocoonEnvironment::Fn(&ApplicationHandle);
 
 	// Hand the workspace folders, extensions and environment paths Mountain
 	// already knows to Cocoon. Without this the extension host synthesizes an

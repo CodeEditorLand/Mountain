@@ -5,12 +5,13 @@
 //! - `Fn(AppState) -> Result<Vec<PathBuf>, String>`: appends the resolved scan
 //!   paths to `AppState.Extension.Registry.ExtensionScanPaths` and returns a
 //!   snapshot of the resulting list.
-//! - Appends `Ship` (when it exists), executable-relative probes (canonical
-//!   `Static/Application/extensions`, legacy resources, app layout, local
-//!   `extensions`, monorepo Sky Target, VS Code dependency), the user path
-//!   (`Lodge` or the Fiddee root `extensions` plus legacy `~/.land/extensions`
-//!   when it is a directory), platform-separated `Extend` entries and the
-//!   `Probe` development path.
+//! - Appends `Ship` (when it exists), executable-relative probes (bundled
+//!   `Static/extensions` then `Static/Application/extensions`, canonical
+//!   `Resources/Static/Application/extensions`, `Resources/Static/extensions`,
+//!   legacy resources, app layout, local `extensions`, monorepo Sky Target,
+//!   VS Code dependency), the user path (`Lodge` or the Fiddee root
+//!   `extensions` plus legacy `~/.land/extensions` when it is a directory),
+//!   platform-separated `Extend` entries and the `Probe` development path.
 //! - `MUST` read the built-in relative paths, the `extensions`/`.land` path
 //!   segments and the `Skip`/`Ship`/`Lodge`/`Extend`/`Probe` env keys from
 //!   `Common::Probe::ExtensionScan`, never re-type the literals.
@@ -162,6 +163,33 @@ pub fn Fn(
 								);
 
 								ScanPathsGuard.push(RestExtensions);
+							}
+						}
+
+						// Portable package layout: `Mountain.exe` sits in
+						// `app/` beside `Static/extensions` (the Tauri
+						// `bundle.resources` destination for the built-in
+						// tree). The `../Resources/...` probes below only
+						// match the macOS `.app` bundle, so without these
+						// two executable-relative probes a bundled Windows
+						// launch never scanned the shipped extensions.
+						// `Static/extensions` is probed first: it holds the
+						// real tree, while `Static/Application/extensions`
+						// may exist as an empty canonical copy.
+						for (Label, Relative) in BundledStaticRoots() {
+							let BundledPath = Parent.join(Relative);
+
+							if BundledPath.is_dir() {
+								let BundledPath = Normalize(BundledPath);
+
+								dev_log!(
+									"extensions",
+									"[Extensions] [ScanPaths] + {} ({})",
+									BundledPath.display(),
+									Label
+								);
+
+								ScanPathsGuard.push(BundledPath);
 							}
 						}
 
@@ -434,6 +462,25 @@ pub fn Fn(
 
 	Ok(ScanPaths)
 }
+
+/// Executable-relative built-in roots for the portable package layout, in
+/// probe order: the dedicated `Static/extensions` destination first, then the
+/// canonical `Static/Application/extensions` copy.
+fn BundledStaticRoots() -> [(&'static str, &'static str); 2] {
+	[
+		(
+			"Static/extensions (bundled)",
+			ExtensionScan::Path::ExecutableStaticExtensionsPath::Const,
+		),
+		(
+			"Static/Application/extensions (bundled canonical)",
+			ExtensionScan::Path::ExecutableStaticApplicationPath::Const,
+		),
+	]
+}
+
+#[cfg(test)]
+mod Test;
 
 use std::path::PathBuf;
 

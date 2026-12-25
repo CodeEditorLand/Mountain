@@ -364,3 +364,7 @@ path = "Test/FactTable.rs"
 [[test]]
 name = "Wiring"
 path = "Test/Wiring.rs"
+
+[[test]]
+name = "WebviewNative"
+path = "Test/WebviewNative.rs"

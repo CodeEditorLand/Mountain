@@ -2,15 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> HashMap<String, String>`: builds the Cocoon child environment:
-//!   pipe/verbose logging, `VSCODE_PARENT_PID`, `CocoonSessionID`, gRPC ports,
-//!   a deterministic `LAND_EXTHOST_SOCKET` (named pipe on Windows, temp-dir
-//!   socket on Unix) with `LAND_EXTHOST_TRANSPORT=Pipe`, optional
-//!   `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket` is not
-//!   `Disabled`, `PATH`/`HOME`, `Product*`/`Tier*`/`Network*` and allowlisted
-//!   variables (including the locale chain `VSCODE_NLS_CONFIG`/`VSLANG`/
-//!   `LC_ALL`/`LANG` so Cocoon's init-data fallback resolves the same language
-//!   as Mountain), plus `NODE_ENV`/`TAURI_ENV_DEBUG`.
+//! - `Fn(<ApplicationHandle>) -> HashMap<String, String>`: builds the Cocoon
+//!   child environment: pipe/verbose logging, `VSCODE_PARENT_PID`,
+//!   `CocoonSessionID`, gRPC ports, a deterministic `LAND_EXTHOST_SOCKET`
+//!   (named pipe on Windows, temp-dir socket on Unix) with
+//!   `LAND_EXTHOST_TRANSPORT=Pipe`, optional `COCOON_WS_PORT`/`COCOON_WS_SECRET`
+//!   when `TierWebSocket` is not `Disabled`, `PATH`/`HOME`,
+//!   `Product*`/`Tier*`/`Network*` and allowlisted variables (including the
+//!   locale chain `VSCODE_NLS_CONFIG`/`VSLANG`/`LC_ALL`/`LANG` so Cocoon's
+//!   init-data fallback resolves the same language as Mountain), plus
+//!   `NODE_ENV`/`TAURI_ENV_DEBUG`.
+//! - `MUST` set `LAND_VSCODE_OUT` to the first candidate holding
+//!   `vs/workbench/api/node/extensionHostProcess.js`: an explicit
+//!   `LAND_VSCODE_OUT`, the Tauri resource `Static/Application`, the
+//!   executable-relative and cwd-relative packaged/dev layouts. The packaged
+//!   workbench lives at `<app>/Static/Application`, which Cocoon's own
+//!   repository-relative fallbacks do not reach; without the variable the
+//!   sidecar exits with "Rest output not found" before binding its gRPC port.
 //! - `MUST` forward the Windows system variables (`SystemRoot`, `USERPROFILE`,
 //!   `APPDATA`, `LOCALAPPDATA`, `TEMP`/`TMP`, `COMSPEC`, `PATHEXT`, Program
 //!   Files roots) that `env_clear()` removes, and map `USERPROFILE` to `HOME`
@@ -29,7 +37,7 @@
 //!   session key; a deeply nested temp dir can exceed the OS socket-path cap.
 
 /// Builds and returns the environment map passed to the Cocoon child process.
-pub(crate) fn Fn() -> HashMap<String, String> {
+pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> HashMap<String, String> {
 	// Exact-name environment variables forwarded to Cocoon besides prefix
 	// matches.
 	const LandEnvironmentAllowList:&[&str] = &[
@@ -127,6 +135,17 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 	Environment.insert("LAND_EXTHOST_SOCKET".into(), SocketPath);
 
 	Environment.insert("LAND_EXTHOST_TRANSPORT".into(), "Pipe".into());
+
+	// The vanilla extension host is imported from the Rest output tree. The
+	// packaged app keeps it at `<app>/Static/Application`, which Cocoon's
+	// repository-relative fallback candidates do not include, so name the
+	// directory explicitly instead of letting the sidecar die at boot.
+	if let Some(Out) = ResolveRestOut(ApplicationHandle) {
+		Environment.insert(
+			"LAND_VSCODE_OUT".into(),
+			Out.to_string_lossy().into_owned(),
+		);
+	}
 
 	Environment.insert(
 		"MOUNTAIN_GRPC_PORT".into(),
@@ -243,4 +262,61 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 
 use std::collections::HashMap;
 
+/// Returns the first Rest output directory holding the vanilla extension-host
+/// entry: an explicit `LAND_VSCODE_OUT`, the Tauri resource
+/// `Static/Application`, executable-relative and cwd-relative packaged/dev
+/// layouts.
+fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
+	const Entry:&str = "vs/workbench/api/node/extensionHostProcess.js";
+
+	let mut Candidates:Vec<PathBuf> = Vec::new();
+
+	if let Ok(Explicit) = std::env::var("LAND_VSCODE_OUT") {
+		if !Explicit.is_empty() {
+			Candidates.push(PathBuf::from(Explicit));
+		}
+	}
+
+	if let Ok(Resource) = ApplicationHandle
+		.path()
+		.resolve("Static/Application", BaseDirectory::Resource)
+	{
+		Candidates.push(Resource);
+	}
+
+	if let Ok(Exe) = std::env::current_exe() {
+		if let Some(Dir) = Exe.parent() {
+			Candidates.push(Dir.join("Static/Application"));
+
+			Candidates.push(Dir.join("../Static/Application"));
+
+			Candidates.push(Dir.join("Resources/Static/Application"));
+
+			Candidates.push(Dir.join("../Resources/Static/Application"));
+
+			// Dev tree: `Element/Mountain/Target/<profile>/Mountain.exe`.
+			Candidates.push(
+				Dir.join("../../../Rest/Target/Microsoft/VSCode/out"),
+			);
+		}
+	}
+
+	if let Ok(Cwd) = std::env::current_dir() {
+		Candidates.push(Cwd.join("Static/Application"));
+
+		Candidates.push(Cwd.join("../Static/Application"));
+
+		Candidates.push(Cwd.join("Rest/Target/Microsoft/VSCode/out"));
+
+		Candidates.push(Cwd.join("../Rest/Target/Microsoft/VSCode/out"));
+
+		Candidates.push(Cwd.join("Element/Rest/Target/Microsoft/VSCode/out"));
+	}
+
+	Candidates.into_iter().find(|Each| Each.join(Entry).is_file())
+}
+
+use std::path::PathBuf;
+
 use Common::Probe::Diagnostics::Trace::{Variable_Record, Variable_Trace};
+use tauri::{AppHandle, Manager, path::BaseDirectory};

@@ -32,6 +32,17 @@
 //!   permission by default so a local run never blocks on a prompt
 //!   (`LandTrustAllPermissions=0` restores the narrow policy); the narrow
 //!   policy allows local fonts only.
+//! - Makes the webview an application shell rather than a browser: the builder
+//!   runs through `WebviewNative::Configure::Fn` (browser accelerator keys off
+//!   so F5/Ctrl+R/Ctrl+P/Ctrl+Shift+P/F1/Ctrl+F/Ctrl+Shift+F/Ctrl+W reach the
+//!   VS Code workbench, native zoom hotkeys off, DevTools gated by
+//!   `WebviewNative::DevTools_Allowed::Fn`), and after build
+//!   `WebviewNative::Harden::Fn` disables WebView2's default context menus
+//!   (Print/Reload/Save As/Inspect/View Source), status bar and zoom control
+//!   and re-applies the DevTools gate through the live
+//!   `ICoreWebView2Settings`. Debug builds keep DevTools enabled for CDP and
+//!   `Inspect=1`; release builds disable `AreDevToolsEnabled` unless `Inspect`
+//!   is set.
 //! - On `Transport=VineGRPC|VineGRPCWeb` routes, installs an
 //!   `initialization_script` that sets `window.__LAND_GRPC_ENDPOINT__`
 //!   (`http(s)://127.0.0.1:<MountainPort>`, `https` when
@@ -67,8 +78,13 @@
 /// - macOS: overlay title bar with hidden title, decorations enabled, content
 ///   protected around the traffic lights.
 /// - Windows/Linux: `decorations(false)` so the workbench draws its own chrome.
-/// - Debug builds: `Inspect` (non-empty, not `0`) enables `devtools(true)`;
-///   `DebugServer` installs an on-page-load console capture script.
+/// - All platforms: browser accelerator keys and native zoom hotkeys are
+///   disabled through `WebviewNative::Configure::Fn`; DevTools is enabled only
+///   in debug builds or when `Inspect` is truthy.
+/// - Windows: `WebviewNative::Harden::Fn` disables WebView2 default context
+///   menus, status bar and zoom control after build.
+/// - Debug builds: `DebugServer` installs an on-page-load console capture
+///   script.
 ///
 /// # Errors
 ///
@@ -223,7 +239,6 @@ pub fn Fn(
 		"Binary/Build/Builder/WindowBuild/TauriDiag"
 	))
 	.initialization_script(Script!("Binary/Build/Builder/WindowBuild/UndoRedo"))
-	.zoom_hotkeys_enabled(true)
 	.browser_extensions_enabled(false)
 	// Dev path: a non-persistent WKWebsiteDataStore keeps the
 	// WebView HTTP cache and website data out of the process
@@ -249,6 +264,14 @@ pub fn Fn(
 	.shadow(true)
 	.visible(!Dev)
 	.focused(Dev);
+
+	// Native shell policy: VS Code owns every accelerator and context menu.
+	// Wry defaults to WebView2's browser accelerator keys enabled, so
+	// Ctrl+Shift+P / Ctrl+P / F5 / Ctrl+R / F1 / Ctrl+F would otherwise be
+	// consumed by WebView2's native Print/Reload/Find actions before the
+	// workbench sees them. Disable them at creation; the post-build Harden step
+	// covers the settings Tauri's builder does not expose.
+	WindowBuilder = WebviewNative::Configure::Fn(WindowBuilder);
 
 	// WebView2 browser arguments. Wry normally supplies its default
 	// `--disable-features=...` list itself, but calling
@@ -328,20 +351,10 @@ pub fn Fn(
 		WindowBuilder = WindowBuilder.decorations(false);
 	}
 
-	// Enable WKWebView inspection when InDebug mode + Inspect=1.
-	// This sets WKWebView.isInspectable via Wry's devtools flag so that
-	// external inspectors (Safari/Web Inspector) can attach.
-	#[cfg(debug_assertions)]
-	{
-		if std::env::var(
-			Common::Probe::Diagnostics::Disable::Variable_Inspect::Const,
-		)
-		.map(|v| v != "0" && !v.is_empty())
-		.unwrap_or(false)
-		{
-			WindowBuilder = WindowBuilder.devtools(true);
-		}
-	}
+	// DevTools (`AreDevToolsEnabled` / WKWebView.isInspectable) is applied by
+	// `WebviewNative::Configure::Fn`: enabled in debug builds (CDP and the
+	// Inspect=1 auto-open path) and in release builds only when `Inspect` is
+	// truthy.
 
 	#[cfg(debug_assertions)]
 	{
@@ -395,6 +408,12 @@ pub fn Fn(
 
 	let Window = WindowBuilder.build()?;
 
+	// WebView2's default context menus, status bar and zoom control are browser
+	// chrome, not workbench UI. VS Code renders its own DOM context menus and
+	// handles zoom through `window:setZoom`; disable the native surfaces on the
+	// live controller. No-op on non-Windows targets.
+	WebviewNative::Harden::Fn(&Window);
+
 	if Dev {
 		// Automated debug launches (CDP test agents) must not steal focus or
 		// flash on the user's primary monitor. The test launcher places the
@@ -414,3 +433,5 @@ pub fn Fn(
 }
 
 use tauri::{App, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
+
+use crate::Binary::Build::Support::WebviewNative;

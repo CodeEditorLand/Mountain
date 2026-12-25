@@ -256,27 +256,6 @@ pub async fn Fn(
 		Runtime.Environment.KnownLanguageIDs(),
 	);
 
-	match ApplicationHandle.emit(
-		"sky://extensions/installed",
-		json!({
-			"identifier": Outcome.Identifier,
-			"location": crate::VSCode::base::common::uri::URI::file::URL::Fn(
-				&Outcome.InstalledAt,
-			),
-			"version": Outcome.Version,
-		}),
-	) {
-		Err(Error) => {
-			dev_log!(
-				"extensions",
-				"warn: failed to emit sky://extensions/installed: {}",
-				Error
-			);
-		},
-
-		Ok(_) => {},
-	}
-
 	dev_log!(
 		"extensions",
 		"extensions:install succeeded: {} v{} at {}",
@@ -360,6 +339,48 @@ pub async fn Fn(
 		if let Value::Object(ref mut Fields) = Envelope {
 			Fields.insert("installedTimestamp".to_string(), json!(Timestamp));
 		}
+	}
+
+	// Emit the completed install with the full `ILocalExtension` envelope as
+	// `local`, the `profileLocation` the renderer sent in install options, and
+	// `operation: 2` (InstallOperation.Install). VS Code's
+	// `ExtensionsWorkbenchService.onDidInstallExtensions` adds the extension
+	// to its `installed` list only from `event.local`, and
+	// `ProfileAwareExtensionManagementChannelClient.filterEvent` drops events
+	// whose `profileLocation` does not equal the current profile's
+	// `extensionsResource`. An event carrying only `identifier`/`location`/
+	// `version` therefore left the Extensions view empty and
+	// `waitAndGetInstalledExtension` waiting after a successful install.
+	let ProfileLocation = Args
+		.get(1)
+		.and_then(|Options| Options.get("profileLocation"))
+		.filter(|Location| Location.is_object())
+		.cloned();
+
+	let mut EventPayload = json!({
+		"identifier": Outcome.Identifier,
+		"location": crate::VSCode::base::common::uri::URI::file::URL::Fn(
+			&Outcome.InstalledAt,
+		),
+		"version": Outcome.Version,
+		"local": Envelope.clone(),
+		"operation": 2,
+	});
+
+	if let Some(Location) = ProfileLocation {
+		EventPayload["profileLocation"] = Location;
+	}
+
+	match ApplicationHandle.emit("sky://extensions/installed", EventPayload) {
+		Err(Error) => {
+			dev_log!(
+				"extensions",
+				"warn: failed to emit sky://extensions/installed: {}",
+				Error
+			);
+		},
+
+		Ok(_) => {},
 	}
 
 	Ok(Envelope)

@@ -10,6 +10,10 @@ impl Struct {
 		self.ProcessWaitHandle = None;
 
 		self.PTYMaster = None;
+
+		self.ProcessKiller = None;
+
+		self.PTYStarted = false;
 	}
 }
 

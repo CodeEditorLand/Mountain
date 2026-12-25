@@ -12,10 +12,19 @@
 //!   `executeCommand(<command>, ...<args>)`: `globalThis.__CEL_WORKBENCH__.
 //!   commands.executeCommand` first, then `globalThis.__CEL_SERVICES__.
 //!   Commands.executeCommand` (the same hosts Sky's command-catalog smoke
-//!   test resolves). Pure.
+//!   test resolves). The command result is JSON-stringified separately from
+//!   the envelope, so a circular / BigInt / function result never breaks the
+//!   reply: it becomes `result:null, serialized:false, note:"non-serializable
+//!   result: ..."` while the command itself still counts as succeeded. Pure.
+//! - `ReplyOf(<Command>, <Envelope>) -> String`: maps the eval envelope to
+//!   the `ui` wire reply. Pure.
 //! - `Fn(<Request>) -> String`: runs `Script` through `Forms::Eval::Run` with
-//!   a bounded wait (default `DefaultTimeout` = 15000 ms). A command result is
-//!   `ok {"command","via":"workbench"|"services","result":<json>}`.
+//!   a bounded wait (default `DefaultTimeout` = 15000 ms) and answers
+//!   `ok {"command","via":"workbench"|"services","result":<json>,"serialized":
+//!   <bool>,"note":<string|null>}`. `serialized` is `false` with
+//!   `result:null` and a `note` when the command returned `undefined`, a
+//!   function/symbol, or a value that JSON cannot represent (for example a
+//!   workbench service object with circular references).
 //! - Refuses a missing command (`usage`) and invalid args JSON (`parse`)
 //!   before touching any handle.
 //! - When the page exposes no command service it returns an `unavailable`
@@ -23,13 +32,14 @@
 //!   "unavailable","command":"..."}`. A command that throws or rejects maps
 //!   to `err {"kind":"command_error","error":"...","command":"..."}`;
 //!   `not_ready`, `unavailable` (no WebView window), `timeout` and
-//!   `eval_error` (unserialisable result) pass through from `Eval::Run`.
+//!   `eval_error` pass through from `Eval::Run`.
 //!
 //! ## Limits
 //!
 //! - The command runs in the renderer with its normal UI side effects; a
 //!   command that opens a modal picker blocks this client connection until it
-//!   resolves or the timeout fires. The result must be JSON-serialisable.
+//!   resolves or the timeout fires. A non-serialisable result is not
+//!   summarised: `result` is `null` and `note` carries the engine's message.
 //! - A workbench that has not booted yet (no `__CEL_SERVICES__` /
 //!   `__CEL_WORKBENCH__`) answers `unavailable`; retry after the workbench
 //!   is interactive.
@@ -126,9 +136,42 @@ pub fn Script(Command:&str, Args:&[Value]) -> Result<String, Failure> {
 		&CommandLiteral,
 		r#", ..."#,
 		&ArgsLiteral,
-		r#" );return { ok: true, via: via, result: R === undefined ? null : R };})()"#,
+		r#" );var payload = null;var serialized = true;var note = null;try { var s = JSON.stringify(R); if (s === undefined) { serialized = false; note = "result is " + (typeof R) + " (nothing to serialize)"; } else { payload = JSON.parse(s); } } catch (e) { serialized = false; note = "non-serializable result: " + String(e && e.message || e); }return { ok: true, via: via, result: payload, serialized: serialized, note: note };})()"#,
 	]
 	.concat())
+}
+
+/// Maps one eval envelope from `Script` to the `ui` wire reply.
+pub fn ReplyOf(Command:&str, Payload:&Value) -> String {
+	if Payload.get("ok").and_then(Value::as_bool) == Some(true) {
+		Reply::Ok(json!({
+			"command": Command,
+			"via": Payload.get("via").cloned().unwrap_or(Value::Null),
+			"result": Payload.get("result").cloned().unwrap_or(Value::Null),
+			"serialized": Payload.get("serialized").and_then(Value::as_bool).unwrap_or(true),
+			"note": Payload.get("note").cloned().unwrap_or(Value::Null),
+		}))
+	} else if Payload.get("unavailable").and_then(Value::as_bool) == Some(true) {
+		Reply::Err(Failure::With(
+			"unavailable",
+			format!(
+				"unavailable: {}",
+				Payload
+					.get("reason")
+					.and_then(Value::as_str)
+					.unwrap_or("no workbench command service is exposed")
+			),
+			"command",
+			json!(Command),
+		))
+	} else {
+		Reply::Err(Failure::With(
+			"dispatch",
+			format!("unexpected ui bridge result: {Payload}"),
+			"command",
+			json!(Command),
+		))
+	}
 }
 
 /// Runs one workbench command in the live WebView and returns its result.
@@ -146,35 +189,7 @@ pub fn Fn(Request:&Request::Struct) -> String {
 	};
 
 	match super::Eval::Run(&Script, Timeout) {
-		Ok((_, Value, _)) => {
-			if Value.get("ok").and_then(Value::as_bool) == Some(true) {
-				Reply::Ok(json!({
-					"command": Command,
-					"via": Value.get("via").cloned().unwrap_or(Value::Null),
-					"result": Value.get("result").cloned().unwrap_or(Value::Null),
-				}))
-			} else if Value.get("unavailable").and_then(Value::as_bool) == Some(true) {
-				Reply::Err(Failure::With(
-					"unavailable",
-					format!(
-						"unavailable: {}",
-						Value
-							.get("reason")
-							.and_then(Value::as_str)
-							.unwrap_or("no workbench command service is exposed")
-					),
-					"command",
-					json!(Command),
-				))
-			} else {
-				Reply::Err(Failure::With(
-					"dispatch",
-					format!("unexpected ui bridge result: {Value}"),
-					"command",
-					json!(Command),
-				))
-			}
-		},
+		Ok((_, Payload, _)) => ReplyOf(&Command, &Payload),
 
 		Err(Problem) if Problem.kind == "eval_error" =>
 			Reply::Err(Failure::With(

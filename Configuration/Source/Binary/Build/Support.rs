@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `MUST` declare `DNSCommands` (only with the `MistDNS` feature),
-//!   `CertificateManager`, `Telemetry` and `AppMenu`.
+//!   `CertificateManager`, `Telemetry`, `AppMenu` and `WebviewNative`.
 //!
 //! ## Limits
 //!
@@ -23,3 +23,7 @@ pub mod Telemetry;
 
 /// macOS app menu override - removes Undo/Redo so Cmd+Z reaches Monaco.
 pub mod AppMenu;
+
+/// Native WebView shell policy - disables browser accelerators, context menus,
+/// zoom hotkeys and gates DevTools so VS Code owns every shortcut and menu.
+pub mod WebviewNative;

@@ -20,6 +20,11 @@
 //!   rule in `Terminals.AutoReplies`. A `useCustomAnswer: true` rule replaces a
 //!   default rule with the same `match`; a default rule never replaces an
 //!   existing custom rule.
+//! - `localPty:start` marks the terminal started and replays its buffered PTY
+//!   output as `sky://terminal/data` after the re-emitted
+//!   `sky://terminal/create`, so early output (for example PowerShell's
+//!   `ESC[6n` cursor query) is not dropped before the workbench inserts the
+//!   PTY into `_ptys`.
 //! - Refuses unreadable layout storage by logging and returning `null`
 //!   (mechanism: `match`).
 //!
@@ -293,19 +298,38 @@ pub(crate) async fn route(
 				let StartID = ArgU64(&Arguments, 0);
 
 				if StartID > 0 {
-					let (StartName, StartPID) = RunTime
+					// Mark the terminal started and snapshot its buffered output
+					// under the same state lock the reader task uses to append
+					// output and read this flag. That makes the handoff atomic:
+					// every chunk is either in this replay snapshot or emitted
+					// live afterwards, never both and never neither.
+					let (StartName, StartPID, Replay) = RunTime
 						.Environment
 						.ApplicationState
 						.Feature
 						.Terminals
-						.with_active(|Map| {
+						.with_active_mut(|Map| {
 							Map.read(&StartID, |_, State| {
-								let Guard = State.lock();
+								let mut Guard = State.lock();
 
-								(Guard.Name.clone(), Guard.OSProcessIdentifier.unwrap_or(0))
+								let WasStarted = Guard.PTYStarted;
+
+								Guard.PTYStarted = true;
+
+								let Replay = if WasStarted {
+									Vec::new()
+								} else {
+									crate::Environment::Runtime::TerminalProvider::Output::Fn::ForTerminal(StartID)
+								};
+
+								(
+									Guard.Name.clone(),
+									Guard.OSProcessIdentifier.unwrap_or(0),
+									Replay,
+								)
 							})
 						})
-						.unwrap_or_else(|| (String::from("terminal"), 0));
+						.unwrap_or_else(|| (String::from("terminal"), 0, Vec::new()));
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&ApplicationHandle,
@@ -314,6 +338,19 @@ pub(crate) async fn route(
 
 						json!({ "id": StartID, "name": StartName, "pid": StartPID }),
 					);
+
+					if !Replay.is_empty() {
+						let DataString =
+							String::from_utf8_lossy(&Replay).to_string();
+
+						let _ = crate::IPC::SkyEmit::LogSkyEmit(
+							&ApplicationHandle,
+
+							Common::IPC::SkyEvent::Enum::TerminalData.AsStr(),
+
+							json!({ "data": DataString, "id": StartID }),
+						);
+					}
 				}
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))

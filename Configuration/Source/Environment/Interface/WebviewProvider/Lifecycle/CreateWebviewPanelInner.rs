@@ -102,35 +102,38 @@ pub(crate) async fn Fn(
 				"http://localhost:15536/Mountain/WebviewHost".to_string()
 			});
 
-	let WebviewWindow = WebviewWindowBuilder::new(
-		&env.ApplicationHandle,
-		&handle,
-		WebviewHostURL
-			.parse::<url::Url>()
-			.map(tauri::WebviewUrl::External)
-			.unwrap_or_else(|_| {
-				tauri::WebviewUrl::App("WebviewHost.html".into())
-			}),
-	)
-	.title(title)
-	.on_navigation(move |URL| {
-		super::super::Runtime::IsNavigationAllowed::Fn(
-			&WebviewsForNavigation,
-			&HandleForNavigation,
-			URL,
+	let WebviewWindow = WebviewNative::Configure::Fn(
+		WebviewWindowBuilder::new(
+			&env.ApplicationHandle,
+			&handle,
+			WebviewHostURL
+				.parse::<url::Url>()
+				.map(tauri::WebviewUrl::External)
+				.unwrap_or_else(|_| {
+					tauri::WebviewUrl::App("WebviewHost.html".into())
+				}),
 		)
-	})
-	.initialization_script(
-		&Script!("Environment/Interface/WebviewProvider/InitialState").replace(
-			"__LAND_INITIAL_STATE__",
-			&json!({
-				"CachedHTML": CachedHTML.clone().unwrap_or_default(),
-				"Handle": handle,
-				"Theme": ThemeKind,
-				"Title": title_clone,
-				"ViewType": view_type
-			})
-			.to_string(),
+		.title(title)
+		.on_navigation(move |URL| {
+			super::super::Runtime::IsNavigationAllowed::Fn(
+				&WebviewsForNavigation,
+				&HandleForNavigation,
+				URL,
+			)
+		})
+		.initialization_script(
+			&Script!("Environment/Interface/WebviewProvider/InitialState")
+				.replace(
+					"__LAND_INITIAL_STATE__",
+					&json!({
+						"CachedHTML": CachedHTML.clone().unwrap_or_default(),
+						"Handle": handle,
+						"Theme": ThemeKind,
+						"Title": title_clone,
+						"ViewType": view_type
+					})
+					.to_string(),
+				),
 		),
 	)
 	.build()
@@ -145,6 +148,10 @@ pub(crate) async fn Fn(
 			Reason:error.to_string(),
 		}
 	})?;
+
+	// Extension webviews are app surfaces too: WebView2's native browser
+	// shortcuts (Print/Reload/Find) and default context menus stay off.
+	WebviewNative::Harden::Fn(&WebviewWindow);
 
 	// Runtime state and the visibility monitor that pauses the content script
 	// when the panel is hidden.
@@ -194,6 +201,8 @@ use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 use uuid::Uuid;
+
+use crate::Binary::Build::Support::WebviewNative;
 
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Create(<Identifier>, <Name>, <OptionsValue>, <DefaultShellPath>) ->
-//!   Result<TerminalStateDTO, String>`: parses `shellPath`, `shellArgs` and
-//!   `cwd` from the options JSON with validation.
+//!   Result<TerminalStateDTO, String>`: parses `shellPath`, `shellArgs`,
+//!   `cwd` and `env` from the options JSON with validation.
 //! - `IsRunning() -> bool`, `HasInputChannel() -> bool`, `GetWorkingDirectory()
 //!   -> String`, `ClearHandles()`: report and clear runtime state.
 //! - `PTYMasterHandle`: `Arc<Mutex<Box<dyn MasterPty + Send>>>` kept alive for
@@ -17,8 +17,6 @@
 //!
 //! ## Limits
 //!
-//! - `Create` does not parse the `env` object; `EnvironmentVariables` starts as
-//!   `None`.
 //! - `MaxEnvironmentVariables` is declared but not enforced.
 //!
 //! Cohesive mechanism: `PTYMasterHandle` aliases the master handle type stored
@@ -92,9 +90,25 @@ pub struct Struct {
 	/// (dropping the master closes the slave, terminating the shell).
 	#[serde(skip)]
 	pub PTYMaster:Option<PTYMasterHandle::Type>,
+
+	/// Duplicated killer handle for the spawned shell. Kept in state so
+	/// `DisposeTerminal` can terminate the child while the wait task owns the
+	/// original `Child`.
+	#[serde(skip)]
+	pub ProcessKiller:Option<ProcessKillerHandle::Type>,
+
+	/// Whether the workbench has announced `localPty:start` for this terminal.
+	/// While false, PTY output is buffered but not emitted to Sky, because the
+	/// workbench has not yet inserted the `LocalPty` into its `_ptys` map and
+	/// would drop the first chunks (notably PowerShell's `ESC[6n` cursor
+	/// query, without which PSReadLine never draws a prompt).
+	#[serde(skip)]
+	pub PTYStarted:bool,
 }
 
 pub mod PTYMasterHandle;
+
+pub mod ProcessKillerHandle;
 
 mod Support;
 

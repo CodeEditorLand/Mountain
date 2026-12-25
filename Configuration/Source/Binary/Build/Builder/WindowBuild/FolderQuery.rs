@@ -49,7 +49,20 @@ fn Encode(NativePath:&Path) -> String {
 	// paths and breadcrumbs / quick-pick / Problems-panel labels to
 	// render absolute `/Volumes/<vol>/...` paths instead of the
 	// workspace-relative short form. Preserve a filesystem root itself.
-	let NativeText = NativePath.to_string_lossy().into_owned();
+	let RawNative = NativePath.to_string_lossy().into_owned();
+
+	// Windows `canonicalize()` returns an extended-length path
+	// (`\\?\D:\...`). Encoding that verbatim into `?folder=` makes the
+	// workbench URI parser throw `UriError: path cannot begin with two
+	// slashes`, leaving a blank window. Strip the Win32 prefix while
+	// preserving real UNC paths (`\\?\UNC\server\share` -> `\\server\share`).
+	let NativeText = if let Some(Rest) = RawNative.strip_prefix("\\\\?\\UNC\\") {
+		format!("\\\\{Rest}")
+	} else if let Some(Rest) = RawNative.strip_prefix("\\\\?\\") {
+		Rest.to_string()
+	} else {
+		RawNative
+	};
 
 	let Trimmed = NativeText.trim_end_matches(|C:char| C == '/' || C == '\\');
 

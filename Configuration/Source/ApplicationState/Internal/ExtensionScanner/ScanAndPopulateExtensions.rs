@@ -10,6 +10,10 @@
 //!   Error_Common::Enum>`: calls `Fn` and retries once when it returns `Err`.
 //! - `MUST` swap the scanned map in one `SetAll` and notify `ScanReady` waiters
 //!   after the map is installed.
+//! - `MUST` install the scanned map before any `dev_log!` call: the macro
+//!   evaluates its arguments only when the trace tag is enabled (`Trace`
+//!   unset disables every tag), so a state update nested in a log argument
+//!   would be skipped at runtime.
 //! - `MUST` bump the getInstalled cache generation after the background
 //!   supplement or live scan updates the extension map.
 //! - Refuses a cache as truth: a miss or unreadable manifest falls through to
@@ -55,17 +59,22 @@ pub async fn Fn(
 					.await
 					{
 						Ok(Some(CachedMap)) => {
+							// Install the cached map OUTSIDE `dev_log!`: the
+							// macro only evaluates its arguments when the
+							// `extensions` trace tag is enabled (`Trace` unset
+							// disables every tag), so a `SetAll` nested in a
+							// log argument is skipped at runtime and the
+							// extension state stays empty.
+							let (CachedCount, StateCount) =
+								InstallScanned(_State, CachedMap);
+
 							dev_log!(
 								"extensions",
 								"[ExtensionScanner] Cache hit: {} extensions \
 								 loaded in <50ms (live scan skipped). State \
 								 has {} entries.",
-								CachedMap.len(),
-								({
-									_State.ScannedExtensions.SetAll(CachedMap);
-
-									_State.ScannedExtensions.Count()
-								})
+								CachedCount,
+								StateCount
 							);
 
 							// The pre-baked manifest covers every bundled
@@ -466,18 +475,19 @@ pub async fn Fn(
 	// blocked during the N-insert loop (which was previously holding the lock
 	// for 100-500 ms on a cold filesystem with 94+ extensions).
 
+	// Install the scanned map OUTSIDE `dev_log!` for the same reason as the
+	// cache-hit path: log arguments are only evaluated when the tag is
+	// enabled, and extension discovery must not depend on `Trace`.
+	let (ScannedCount, StateCount) = InstallScanned(_State, All);
+
 	dev_log!(
 		"extensions",
 		"[ExtensionScanner] Complete: {} extensions ({} paths ok, {} failed). \
 		 State has {} entries.",
-		All.len(),
+		ScannedCount,
 		SuccessfulScans,
 		FailedScans,
-		({
-			_State.ScannedExtensions.SetAll(All); // move - no clone needed
-
-			_State.ScannedExtensions.Count()
-		})
+		StateCount
 	);
 
 	// Invalidate any getInstalled responses cached against the previous
@@ -490,6 +500,25 @@ pub async fn Fn(
 
 	Ok(())
 }
+
+/// Installs a scanned extension map into the state and returns
+/// `(installed, state_count)`.
+///
+/// Kept as a plain function so the state update can never be swallowed by a
+/// disabled `dev_log!` argument tuple.
+fn InstallScanned(
+	State:&crate::ApplicationState::State::ExtensionState::State::Struct,
+	Extensions:HashMap<String, ExtensionDescriptionStateDTO>,
+) -> (usize, usize) {
+	let Installed = Extensions.len();
+
+	State.ScannedExtensions.SetAll(Extensions);
+
+	(Installed, State.ScannedExtensions.Count())
+}
+
+#[cfg(test)]
+mod Test;
 
 pub(crate) mod ScanExtensionsWithRecovery;
 

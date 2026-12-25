@@ -116,6 +116,10 @@ pub async fn Fn(
 			"name":      Name,
 			"shellArgs": ShellArgs,
 			"shellPath": Executable,
+			// Revived terminals are attached and then `localPty:start`ed by
+			// the workbench after `_ptys.set(newId, pty)`. Gate output until
+			// that start so the shell's early prompt/DSR query is not dropped.
+			"waitForStart": true,
 		});
 
 		let OldID = M!(State |> Key("id") |> Numbered |> Default);

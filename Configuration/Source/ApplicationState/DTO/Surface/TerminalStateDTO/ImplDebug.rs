@@ -30,6 +30,11 @@ impl std::fmt::Debug for Struct {
 				"PTYMaster",
 				&self.PTYMaster.as_ref().map(|_| "<master-pty>"),
 			)
+			.field(
+				"ProcessKiller",
+				&self.ProcessKiller.as_ref().map(|_| "<process-killer>"),
+			)
+			.field("PTYStarted", &self.PTYStarted)
 			.finish()
 	}
 }

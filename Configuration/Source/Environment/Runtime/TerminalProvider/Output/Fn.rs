@@ -7,6 +7,15 @@ pub fn Fn() -> Vec<(u64, Vec<u8>)> {
 	TerminalOutputBuffer().range_cloned::<u64, _>(..).collect()
 }
 
+/// Returns a snapshot of the buffered output for one terminal. Used by
+/// `localPty:start` to replay output that arrived before the workbench
+/// registered the PTY in `_ptys`.
+pub fn ForTerminal(TerminalID:u64) -> Vec<u8> {
+	TerminalOutputBuffer()
+		.read(&TerminalID, |_, Entry| Entry.clone())
+		.unwrap_or_default()
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
