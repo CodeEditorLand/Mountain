@@ -117,11 +117,11 @@ mod Test {
 		assert!(StatFromIStat::Fn(&json!("not an object")).is_err());
 	}
 
-	/// `StatJson` reports directory/file bits and the numeric `type`.
+	/// `StatJSON` reports directory/file bits and the numeric `type`.
 	#[test]
 	fn stat_json_reports_directory_and_file_bits() {
 		assert_eq!(
-			StatJson::Fn(&Stat::Struct {
+			StatJSON::Fn(&Stat::Struct {
 				CreationTime:0,
 				FileType:Type::Bits::Directory,
 				ModificationTime:5,
@@ -137,7 +137,7 @@ mod Test {
 			})
 		);
 
-		let File = StatJson::Fn(&Stat::Struct {
+		let File = StatJSON::Fn(&Stat::Struct {
 			CreationTime:0,
 			FileType:Type::Bits::File,
 			ModificationTime:6,

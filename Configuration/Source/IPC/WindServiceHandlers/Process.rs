@@ -15,7 +15,7 @@
 //! own.
 
 /// MCP management channels (`mcpManagement`, `mcpWorkbenchManagement`,
-/// `mcpGalleryManifest`, `NativeMcpDiscoveryHelper`).
+/// `mcpGalleryManifest`, `NativeMCPDiscoveryHelper`).
 pub mod MCP;
 
 /// Playwright automation channel (`playwright`).

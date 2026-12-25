@@ -16,7 +16,7 @@
 //! - `Surface::Const`:
 //!   `VSCode/workbench/api/common/extHostTypeConverters/GlobPattern/to`
 //!   (upstream counterpart: `vs/workbench/api/common/extHostTypeConverters.ts`
-//!   `GlobPattern.to` and `RelativePattern`; wire shape `IRelativePatternDto`,
+//!   `GlobPattern.to` and `RelativePattern`; wire shape `IRelativePatternDTO`,
 //!   type `IRelativePattern` in `vs/base/common/glob.ts`).
 //!
 //! ## Limits

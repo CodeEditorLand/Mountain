@@ -6,14 +6,14 @@
 #[path = "AnnounceWorkspaceFolderIdentity.rs"]
 pub mod AnnounceWorkspaceFolderIdentity;
 
-#[path = "CanonicalUriForTrust.rs"]
-pub mod CanonicalUriForTrust;
+#[path = "CanonicalURIForTrust.rs"]
+pub mod CanonicalURIForTrust;
 
-#[path = "ProvideCanonicalUri.rs"]
-pub mod ProvideCanonicalUri;
+#[path = "ProvideCanonicalURI.rs"]
+pub mod ProvideCanonicalURI;
 
-#[path = "UnregisterCanonicalUriProvider.rs"]
-pub mod UnregisterCanonicalUriProvider;
+#[path = "UnregisterCanonicalURIProvider.rs"]
+pub mod UnregisterCanonicalURIProvider;
 
 #[path = "RunWillFileOperation.rs"]
 pub mod RunWillFileOperation;

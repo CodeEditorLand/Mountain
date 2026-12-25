@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn() -> Vec<String>`: returns `land` plus the lowercased
-//!   `ProductUrlProtocol` (default `fiddee`) when it is a valid scheme and not
+//!   `ProductURLProtocol` (default `fiddee`) when it is a valid scheme and not
 //!   already present.
 //!
 //! ## Limits

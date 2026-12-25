@@ -8,7 +8,7 @@
 //!   `RemoveExtensionTerminal`.
 //! - `Owners` groups the ext-host terminal owner map and its helpers:
 //!   `ExtHostTerminalOwnerMap`, `ExtHostTerminalOwners`,
-//!   `HostIdForExtHostTerminal` and `RememberExtHostTerminal`.
+//!   `HostIDForExtHostTerminal` and `RememberExtHostTerminal`.
 //!
 //! Both categories are public and re-exported at this root, so every original
 //! path (`Extensions::<Child>`) remains valid.

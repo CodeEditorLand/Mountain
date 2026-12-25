@@ -426,7 +426,7 @@ Every IPC command exposed to the Wind/Sky frontend lives in its own dedicated
 `.rs` file. Each category router at the root of
 `Configuration/Source/IPC/WindServiceHandlers` imports the handler atoms and
 dispatches by command string.
-`Configuration/Source/IPC/WindServiceHandlers/Entry/RegisterWindIpcHandlers.rs`
+`Configuration/Source/IPC/WindServiceHandlers/Entry/RegisterWindIPCHandlers.rs`
 registers the routers, and
 `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch` handles the invoke
 and envelope entry points. Nothing is implemented inline in a router except

@@ -6,9 +6,9 @@
 //!   entry points: `Power` (OS power probes, snapshot, monitor, suspend/resume
 //!   notification and the speed-limit sender), `ProfileContent` (profile
 //!   content handler senders), `LinkPresentation` (provider-handle lookup and
-//!   ext-host watcher sends), `Uri` (URI readers and URI-opener
+//!   ext-host watcher sends), `URI` (URI readers and URI-opener
 //!   normalization/mirroring), `CustomEditor` (relay argument readers),
-//!   `DocumentDiff` (bounded line diff helpers) and `Mcp` (stored MCP
+//!   `DocumentDiff` (bounded line diff helpers) and `MCP` (stored MCP
 //!   definition snapshot).
 //!
 //! ## Limits
@@ -32,8 +32,8 @@ pub mod ProfileContent;
 pub mod LinkPresentation;
 
 /// URI and URI-opener helpers.
-#[path = "Support/Uri.rs"]
-pub mod Uri;
+#[path = "Support/URI.rs"]
+pub mod URI;
 
 /// Custom-editor relay argument readers.
 #[path = "Support/CustomEditor.rs"]
@@ -44,5 +44,5 @@ pub mod CustomEditor;
 pub mod DocumentDiff;
 
 /// Stored MCP definition snapshot.
-#[path = "Support/Mcp.rs"]
-pub mod Mcp;
+#[path = "Support/MCP.rs"]
+pub mod MCP;

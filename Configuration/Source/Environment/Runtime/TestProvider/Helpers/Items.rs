@@ -10,9 +10,9 @@ pub mod TestIDOf;
 #[path = "TestItemOf.rs"]
 pub mod TestItemOf;
 
-/// UriTextOf.
-#[path = "UriTextOf.rs"]
-pub mod UriTextOf;
+/// URITextOf.
+#[path = "URITextOf.rs"]
+pub mod URITextOf;
 
 /// TaskIDOf.
 #[path = "TaskIDOf.rs"]

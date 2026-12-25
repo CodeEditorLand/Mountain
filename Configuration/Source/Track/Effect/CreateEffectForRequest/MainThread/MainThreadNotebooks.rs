@@ -55,7 +55,7 @@
 //!   reverse notifications: `tryCreateNotebook`/`tryOpenNotebook` send
 //!   `ExtHostNotebook$acceptDocumentAndEditorsDelta` with `addedDocuments`
 //!   whose `cells` are the stored document cells mapped to the ext-host
-//!   `NotebookCellDto` shape (handle, cell URI, eol, source lines, language,
+//!   `NotebookCellDTO` shape (handle, cell URI, eol, source lines, language,
 //!   mime, cellKind, outputs, metadata and internalMetadata/executionSummary);
 //!   `tryShowNotebookDocument` sends the delta with `addedEditors`,
 //!   `visibleEditors`, `newActiveEditor` and, when it created the document,
@@ -124,7 +124,7 @@
 //!   (`NotebookEditorPropertiesChanged`/`NotebookDocumentChanged`) and are
 //!   emitted here as literal wire names. Workbench cell edits, moves and
 //!   language/mime/metadata changes are converted to
-//!   `NotebookCellsChangedEventDto` kinds 1/2/5/7/10/12/13 by Sky's
+//!   `NotebookCellsChangedEventDTO` kinds 1/2/5/7/10/12/13 by Sky's
 //!   `InstallNotebooks` workbench-model listeners (kind 11 becomes the
 //!   `newMetadata` argument); those edits do not round-trip through Mountain.
 //! - Refuses an empty kernel/execution handle by dropping the update
@@ -189,7 +189,7 @@
 //!   `InstallNotebooks` directly to Cocoon (`cocoon:notify`), not round-tripped
 //!   through Mountain: workbench `INotebookService` models get an
 //!   `onDidChangeContent` listener that converts raw events to
-//!   `NotebookCellsChangedEventDto` kinds 1/2/5/7/10/12/13 and sends
+//!   `NotebookCellsChangedEventDTO` kinds 1/2/5/7/10/12/13 and sends
 //!   `ExtHostNotebookDocuments$acceptModelChanged` with the workbench
 //!   `versionId` and `NotebookModelResolver.isDirty(uri)`; kind 11 becomes the
 //!   `newMetadata` argument and kinds 8/9 stay on Mountain's

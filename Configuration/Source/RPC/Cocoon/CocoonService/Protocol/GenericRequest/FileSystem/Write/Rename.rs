@@ -17,7 +17,7 @@
 //! ## Limits
 //!
 //! - A missing `from` or `to` defaults to `""` (mechanism:
-//!   `Parameters::Uri_Field::Fn`).
+//!   `Parameters::URI_Field::Fn`).
 //! - Overwrite behaviour follows the platform's `rename`; an existing
 //!   destination is not refused on every platform.
 //! - Does not create missing parent directories.
@@ -40,12 +40,12 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 	let SourceText = {
 		let FromField =
-			super::super::super::Parameters::Uri_Field::Fn(&Params, "from", 0);
+			super::super::super::Parameters::URI_Field::Fn(&Params, "from", 0);
 
 		match FromField.is_empty() {
 			true => {
 				let SourceField =
-					super::super::super::Parameters::Uri_Field::Fn(
+					super::super::super::Parameters::URI_Field::Fn(
 						&Params, "source", 0,
 					);
 
@@ -62,12 +62,12 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 	let TargetText = {
 		let ToField =
-			super::super::super::Parameters::Uri_Field::Fn(&Params, "to", 1);
+			super::super::super::Parameters::URI_Field::Fn(&Params, "to", 1);
 
 		match ToField.is_empty() {
 			true => {
 				let TargetField =
-					super::super::super::Parameters::Uri_Field::Fn(
+					super::super::super::Parameters::URI_Field::Fn(
 						&Params, "target", 1,
 					);
 

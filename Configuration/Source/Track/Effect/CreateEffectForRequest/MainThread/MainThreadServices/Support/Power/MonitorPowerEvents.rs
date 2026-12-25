@@ -35,7 +35,7 @@ pub(crate) async fn Fn(
 
 		LastMono = MonoNow;
 
-		let (OsSuspend, OsResume) = Take();
+		let (OSSuspend, OSResume) = Take();
 
 		// A machine suspend freezes the process, so the monotonic clock barely
 		// advances while the wall clock jumps. A merely slow tick advances both
@@ -43,9 +43,9 @@ pub(crate) async fn Fn(
 		let Inferred = WallGap > std::time::Duration::from_secs(45)
 			&& MonoGap + std::time::Duration::from_secs(10) < WallGap;
 
-		let Suspend = OsSuspend || Inferred;
+		let Suspend = OSSuspend || Inferred;
 
-		let Resume = OsResume || Inferred;
+		let Resume = OSResume || Inferred;
 
 		if Suspend {
 			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(

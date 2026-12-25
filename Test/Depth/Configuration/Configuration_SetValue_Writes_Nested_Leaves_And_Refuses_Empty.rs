@@ -2,26 +2,26 @@
 
 #[test]
 fn Fn() {
-	let mut Dto = MergedConfigurationStateDTO::Create(json!({}));
+	let mut DTO = MergedConfigurationStateDTO::Create(json!({}));
 
-	Dto.SetValue("editor.fontSize", json!(16)).expect("set leaf");
+	DTO.SetValue("editor.fontSize", json!(16)).expect("set leaf");
 
-	assert_eq!(Dto.GetValue(Some("editor.fontSize")), json!(16));
+	assert_eq!(DTO.GetValue(Some("editor.fontSize")), json!(16));
 
 	assert_eq!(
-		Dto.GetValue(Some("editor")),
+		DTO.GetValue(Some("editor")),
 		json!({ "fontSize": 16 }),
 		"a.b must store b under a, never replace a"
 	);
 
-	Dto.SetValue("editor.tabSize", json!(4)).expect("set sibling");
+	DTO.SetValue("editor.tabSize", json!(4)).expect("set sibling");
 
 	assert_eq!(
-		Dto.GetValue(Some("editor")),
+		DTO.GetValue(Some("editor")),
 		json!({ "fontSize": 16, "tabSize": 4 })
 	);
 
-	assert!(Dto.SetValue("", json!(1)).is_err(), "empty path must be refused");
+	assert!(DTO.SetValue("", json!(1)).is_err(), "empty path must be refused");
 
 	let mut Scalar =
 		MergedConfigurationStateDTO::Create(json!({ "editor": "on" }));

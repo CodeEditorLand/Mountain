@@ -3,29 +3,29 @@
 #[test]
 fn SelectorLanguageShapesMatch() {
 	assert!(
-		Dto(json!([{ "language": "typescript" }]))
+		DTO(json!([{ "language": "typescript" }]))
 			.MatchesSelector("file:///a.ts", "typescript")
 	);
 
 	assert!(
-		!Dto(json!([{ "language": "typescript" }]))
+		!DTO(json!([{ "language": "typescript" }]))
 			.MatchesSelector("file:///a.rs", "rust")
 	);
 
 	assert!(
-		Dto(json!([{ "language": ["rust", "go"] }]))
+		DTO(json!([{ "language": ["rust", "go"] }]))
 			.MatchesSelector("file:///a.rs", "rust")
 	);
 
 	assert!(
-		Dto(json!([{ "language": "*" }]))
+		DTO(json!([{ "language": "*" }]))
 			.MatchesSelector("untitled:Untitled-1", "plaintext")
 	);
 
-	assert!(Dto(json!("rust")).MatchesSelector("file:///a.rs", "rust"));
+	assert!(DTO(json!("rust")).MatchesSelector("file:///a.rs", "rust"));
 
 	assert!(
-		Dto(json!({ "language": ["rust"] }))
+		DTO(json!({ "language": ["rust"] }))
 			.MatchesSelector("file:///a.rs", "rust")
 	);
 }
@@ -36,5 +36,5 @@ use serde_json::{Value, json};
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::{
 	Struct as ProviderRegistrationDTO,
-	Test::Dto::Fn as Dto,
+	Test::DTO::Fn as DTO,
 };

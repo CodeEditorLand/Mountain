@@ -76,7 +76,7 @@ impl Synchronization::Trait for MountainEnvironment {
 
 		let Envelope = json!({
 			"data": UserData,
-			"updatedAt": crate::ExtensionManagement::Gallery::Api::Manifest::Now_Seconds::Fn(),
+			"updatedAt": crate::ExtensionManagement::Gallery::API::Manifest::Now_Seconds::Fn(),
 		});
 
 		let Body = serde_json::to_vec_pretty(&Envelope).map_err(|Error| {

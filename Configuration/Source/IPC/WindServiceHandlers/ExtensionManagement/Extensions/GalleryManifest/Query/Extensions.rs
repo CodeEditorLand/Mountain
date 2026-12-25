@@ -17,7 +17,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	(match Identifiers.len() > 1 {
 		true => {
-			Gallery::Api::Query::Query_Latest_Options::Fn(
+			Gallery::API::Query::Query_Latest_Options::Fn(
 				&Identifiers,
 				&TargetPlatform,
 				&Options,
@@ -26,7 +26,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		},
 
 		false => {
-			Gallery::Api::Query::Query_With_Options::Fn(
+			Gallery::API::Query::Query_With_Options::Fn(
 				&Identifiers,
 				"",
 				&TargetPlatform,

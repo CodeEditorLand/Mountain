@@ -1,6 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::URIComponentsOf: leaf
 
-/// Builds the vanilla `UriComponents` record for `URI` (no leading `?`/`#` on
+/// Builds the vanilla `URIComponents` record for `URI` (no leading `?`/`#` on
 /// query/fragment), which `URI.revive` accepts on the ext-host side.
 pub(crate) fn Fn(URI:&Url) -> Value {
 	let RawAuthority = URI.authority();

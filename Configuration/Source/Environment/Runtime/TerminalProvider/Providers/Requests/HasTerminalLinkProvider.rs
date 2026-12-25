@@ -8,7 +8,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> bool {
 		.ProviderRegistration
 		.GetProviders()
 		.values()
-		.any(|Dto| matches!(Dto.ProviderType, ProviderType::Enum::TerminalLink))
+		.any(|DTO| matches!(DTO.ProviderType, ProviderType::Enum::TerminalLink))
 }
 
 use std::{

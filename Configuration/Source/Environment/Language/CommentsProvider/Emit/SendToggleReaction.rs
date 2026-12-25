@@ -12,7 +12,7 @@ pub async fn Fn(
 
 	ThreadHandle:u32,
 
-	Uri:Value,
+	URI:Value,
 
 	Comment:Value,
 
@@ -28,7 +28,7 @@ pub async fn Fn(
 	crate::Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
 		"ExtHostComments$toggleReaction".to_string(),
-		json!([ControllerHandle, ThreadHandle, Uri, Comment, Reaction]),
+		json!([ControllerHandle, ThreadHandle, URI, Comment, Reaction]),
 		5000,
 	)
 	.await

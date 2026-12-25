@@ -1,11 +1,11 @@
 //! # GenericRequest::FileSystem::Provider::ProviderForward::Text: URI/path text reader
 
 /// Reads the URI/path text, preferring the requested extractor.
-pub fn Fn(Params:&Value, PreferUri:bool) -> String {
-	let (Preferred, Fallback) = match PreferUri {
-		true => (Parameters::Uri::Fn(Params), Parameters::Path::Fn(Params)),
+pub fn Fn(Params:&Value, PreferURI:bool) -> String {
+	let (Preferred, Fallback) = match PreferURI {
+		true => (Parameters::URI::Fn(Params), Parameters::Path::Fn(Params)),
 
-		false => (Parameters::Path::Fn(Params), Parameters::Uri::Fn(Params)),
+		false => (Parameters::Path::Fn(Params), Parameters::URI::Fn(Params)),
 	};
 
 	match Preferred.is_empty() {

@@ -12,7 +12,7 @@
 //!   (`de_DE.UTF-8` -> `de`, `zh_CN.UTF-8` -> `zh-cn`), defaulting to `en`.
 //! - `GetAppName`/`GetAppRoot`/`GetAppHost`: package name, Tauri resource
 //!   directory (or the executable directory) and `"desktop"`.
-//! - `GetUriScheme`: resolves `ProductUrlProtocol` (runtime env over the
+//! - `GetURIScheme`: resolves `ProductURLProtocol` (runtime env over the
 //!   generated environment table, default `fiddee`), lowercased and validated
 //!   as an RFC 3986 scheme.
 //! - `NormalizeLanguage(<Raw>) -> String`: normalizes one locale identifier to
@@ -23,8 +23,8 @@
 //!   the configured `locale` (when non-empty), else the environment chain, else
 //!   `en`; shared by `GetLanguage`, the sandbox configuration and the
 //!   `VSCodeAPI/env/language` tile.
-//! - `ResolveUriScheme() -> String`: resolves and validates the product URI
-//!   scheme, shared by `GetUriScheme`, the sandbox/extension-host init data and
+//! - `ResolveURIScheme() -> String`: resolves and validates the product URI
+//!   scheme, shared by `GetURIScheme`, the sandbox/extension-host init data and
 //!   the `VSCodeAPI/env/uriScheme` tile.
 //! - `GetClipboard`: reads text through `arboard`; a clipboard failure is
 //!   `UserInterfaceInteraction`.
@@ -44,11 +44,11 @@
 //!   false, any other level -> true) from the same effective configuration, so
 //!   multi-root workspaceFolder and memory settings apply.
 //! - `GetRemoteName`: `$VSCODE_REMOTE_NAME`; `None` when not remote.
-//! - `GetUiKind`: `Desktop`; `GetLogLevel`: `$RUST_LOG` parsed into the
+//! - `GetUIKind`: `Desktop`; `GetLogLevel`: `$RUST_LOG` parsed into the
 //!   `LogLevel` enum, defaulting to `Info`.
 //! - `OpenExternal`: opens `URI` through the `open` crate and returns `true`.
-//! - `AsExternalUri`: delegates to
-//!   `GenericRequest::Providers::AsExternalUri::ResolveWithTunnel`: a loopback
+//! - `AsExternalURI`: delegates to
+//!   `GenericRequest::Providers::AsExternalURI::ResolveWithTunnel`: a loopback
 //!   URI is rewritten to an existing tunnel entry's local address, a remote
 //!   loopback URI with no matching tunnel opens one on demand through
 //!   `tunnel.forwardPort` when the tunnel provider is active, and a non-remote
@@ -71,7 +71,7 @@
 //!
 //! - Machine and session identifiers are process-local; the machine id is a
 //!   non-cryptographic hash and the session id is not persisted.
-//! - `OpenExternal` waits for the OS opener; `AsExternalUri` only rewrites
+//! - `OpenExternal` waits for the OS opener; `AsExternalURI` only rewrites
 //!   loopback hosts and ports (it does not map a remote authority to a
 //!   different external host) and does not close an on-demand tunnel when the
 //!   URI is no longer used.
@@ -152,8 +152,8 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	}
 
 	/// Returns the application URI scheme.
-	async fn GetUriScheme(&self) -> Result<String, Error_Common::Enum> {
-		Ok(ResolveUriScheme::Fn())
+	async fn GetURIScheme(&self) -> Result<String, Error_Common::Enum> {
+		Ok(ResolveURIScheme::Fn())
 	}
 
 	/// Returns the clipboard's current text.
@@ -205,8 +205,8 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	}
 
 	/// Returns the UI kind (`Desktop`).
-	async fn GetUiKind(&self) -> Result<UiKind, Error_Common::Enum> {
-		Ok(UiKind::Desktop)
+	async fn GetUIKind(&self) -> Result<UIKind, Error_Common::Enum> {
+		Ok(UIKind::Desktop)
 	}
 
 	/// Returns the current log level parsed from `RUST_LOG`.
@@ -251,8 +251,8 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 
 	/// Resolves `URI` through the shared tunnel/remote authority resolver,
 	/// opening a tunnel on demand when a remote loopback URI has none.
-	async fn AsExternalUri(&self, URI:Url) -> Result<Url, Error_Common::Enum> {
-		match crate::RPC::CocoonService::Protocol::GenericRequest::Providers::AsExternalUri::Resolution::ResolveWithTunnel::Fn(
+	async fn AsExternalURI(&self, URI:Url) -> Result<Url, Error_Common::Enum> {
+		match crate::RPC::CocoonService::Protocol::GenericRequest::Providers::AsExternalURI::Resolution::ResolveWithTunnel::Fn(
 			&URI, self,
 		)
 		.await
@@ -339,7 +339,7 @@ use std::{
 use Common::{
 	Environment::Values::DTO::{
 		LogLevel::Enum as LogLevel,
-		UiKind::Enum as UiKind,
+		UIKind::Enum as UIKind,
 	},
 	Error::Common as Error_Common,
 };

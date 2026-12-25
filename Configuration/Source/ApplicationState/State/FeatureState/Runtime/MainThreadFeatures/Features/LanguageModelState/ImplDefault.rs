@@ -13,7 +13,7 @@ impl Default for Struct {
 
 			FileIgnoreProviders:Registry::new(),
 
-			McpServerDefinitionProviders:Registry::new(),
+			MCPServerDefinitionProviders:Registry::new(),
 
 			Providers:Registry::new(),
 

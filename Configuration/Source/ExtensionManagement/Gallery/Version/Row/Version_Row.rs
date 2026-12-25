@@ -30,10 +30,10 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		}));
 	}
 
-	for (Locale, Url) in Translations {
+	for (Locale, URL) in Translations {
 		Files.push(json!({
 			"assetType": format!("Microsoft.VisualStudio.Code.Translation.{Locale}"),
-			"source": Url,
+			"source": URL,
 		}));
 	}
 

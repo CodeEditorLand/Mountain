@@ -46,7 +46,7 @@ fn Fn() {
 
 		assert_eq!(
 			Route::Branch::Predicate::Spawns_Cocoon::Fn(&Preset_Route)
-				|| Route::Branch::Predicate::Uses_Grpc_Renderer::Fn(
+				|| Route::Branch::Predicate::Uses_gRPC_Renderer::Fn(
 					&Preset_Route
 				),
 			Required.contains(&"RouteCocoon"),
@@ -113,7 +113,7 @@ use LibraryMountain::Route::{
 	Dimension::{ExtensionHost, Shell, Transport, Workbench},
 	Lookup::{self, Overlay_Route, Preset, Profile_Route},
 	Resolution::{self, From_Pairs, Validate},
-	Url::{self, Initial_URL, Initial_URL_With_Dev},
+	URL::{self, Initial_URL, Initial_URL_With_Dev},
 };
 
 use crate::Support::Find::Fn as Find;

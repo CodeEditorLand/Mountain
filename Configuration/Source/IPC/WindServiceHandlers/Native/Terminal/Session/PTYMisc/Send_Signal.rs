@@ -7,7 +7,7 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-	let ID = super::Id_From_Args::Fn(Arguments);
+	let ID = super::ID_From_Args::Fn(Arguments);
 
 	let Signal = match Arguments.get(1) {
 		Some(Value::String(Text)) => Text.clone(),

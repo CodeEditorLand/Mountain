@@ -2,11 +2,11 @@
 
 #[test]
 fn Set_Value_Rejects_Empty_Path() {
-	let mut Dto = MergedConfigurationStateDTO::Create(json!({}));
+	let mut DTO = MergedConfigurationStateDTO::Create(json!({}));
 
-	assert!(Dto.SetValue("", json!(1)).is_err());
+	assert!(DTO.SetValue("", json!(1)).is_err());
 
-	assert_eq!(Dto.GetValue(None), json!({}));
+	assert_eq!(DTO.GetValue(None), json!({}));
 }
 
 use serde::{Deserialize, Serialize};

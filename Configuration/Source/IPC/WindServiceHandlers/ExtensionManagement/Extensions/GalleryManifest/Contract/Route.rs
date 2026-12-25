@@ -27,7 +27,7 @@ pub(crate) async fn Fn(
 		},
 
 		"getExtensionsControlManifest" => {
-			Some(Ok(Gallery::Api::Manifest::ControlManifest::Fn()))
+			Some(Ok(Gallery::API::Manifest::ControlManifest::Fn()))
 		},
 
 		"getGalleryManifest" => {
@@ -63,7 +63,7 @@ pub(crate) async fn Fn(
 
 		"getAsset" => Some(super::super::Asset::Asset_Get::Fn(Arguments).await),
 
-		"getAssetUri" => Some(super::super::Asset::Asset_Uri::Fn(Arguments)),
+		"getAssetUri" => Some(super::super::Asset::Asset_URI::Fn(Arguments)),
 
 		"reportStatistic" | "reportStatistics" => Some(Ok(Value::Null)),
 

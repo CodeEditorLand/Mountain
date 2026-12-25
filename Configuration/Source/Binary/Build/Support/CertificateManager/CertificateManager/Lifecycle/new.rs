@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `new(<AppId>) -> Result<Struct>`: creates an empty certificate manager
+//! - `new(<AppID>) -> Result<Struct>`: creates an empty certificate manager
 //!   with no cached CA and an empty server certificate map.
 //!
 //! ## Limits

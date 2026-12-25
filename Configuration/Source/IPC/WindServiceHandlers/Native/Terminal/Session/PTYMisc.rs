@@ -30,7 +30,7 @@
 //! - `Shutdown_All` ignores per-terminal dispose errors.
 //! - Never returns `Err`.
 
-pub mod Id_From_Args;
+pub mod ID_From_Args;
 
 pub mod Cwd_Of;
 

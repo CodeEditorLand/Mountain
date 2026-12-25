@@ -45,7 +45,7 @@ impl Probe {
 				continue;
 			}
 
-			// PATH is special: we only reach this point because IsTty() was
+			// PATH is special: we only reach this point because IsTTY() was
 			// false, meaning the process was launched from Finder/Dock/launchd
 			// with PATH=/usr/bin:/bin:/usr/sbin:/sbin.  That minimal value
 			// is NOT the user's intentional PATH - always let the shell

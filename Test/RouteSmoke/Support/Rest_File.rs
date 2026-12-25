@@ -35,7 +35,7 @@ use LibraryMountain::{
 		Dimension::{ExtensionHost, Shell, Transport, Workbench},
 		Lookup::Preset,
 		Resolution::{self, From_Pairs, Validate},
-		Url::{self, Initial_URL, Initial_URL_With},
+		URL::{self, Initial_URL, Initial_URL_With},
 	},
 };
 

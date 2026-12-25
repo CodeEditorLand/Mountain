@@ -13,7 +13,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 	};
 
 	TabSnapshot {
-		Id:Tab.get("id").and_then(Value::as_str).unwrap_or("").to_string(),
+		ID:Tab.get("id").and_then(Value::as_str).unwrap_or("").to_string(),
 
 		Label:Tab
 			.get("label")
@@ -21,7 +21,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 			.unwrap_or("")
 			.to_string(),
 
-		Uri:Tab.get("uri").and_then(Value::as_str).unwrap_or("").to_string(),
+		URI:Tab.get("uri").and_then(Value::as_str).unwrap_or("").to_string(),
 
 		IsActive:Flag("isActive", "active"),
 

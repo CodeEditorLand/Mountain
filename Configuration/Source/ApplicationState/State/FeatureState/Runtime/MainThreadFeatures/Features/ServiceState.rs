@@ -26,19 +26,19 @@ pub struct Struct {
 	pub CandidatePortSource:Registry,
 
 	/// MCP server id -> server definition.
-	pub McpServers:Registry,
+	pub MCPServers:Registry,
 
 	/// MCP collection id -> `{ id, servers }`.
-	pub McpCollections:Registry,
+	pub MCPCollections:Registry,
 
 	/// MCP server id -> array of received messages.
-	pub McpMessages:Registry,
+	pub MCPMessages:Registry,
 
 	/// MCP server id -> connection state.
-	pub McpState:Registry,
+	pub MCPState:Registry,
 
 	/// MCP server id -> array of published log entries.
-	pub McpLogs:Registry,
+	pub MCPLogs:Registry,
 
 	/// Speech-provider handle -> registration.
 	pub SpeechProviders:Registry,
@@ -119,14 +119,14 @@ pub struct Struct {
 	pub NetworkConnections:Registry,
 
 	/// URI-opener id -> registration.
-	pub UriOpeners:Registry,
+	pub URIOpeners:Registry,
 
 	/// URI string -> last external-open attempt
 	/// (`{ uri, scheme, state, candidates, evaluated, chosen,
 	/// targetUri, error, at }`). State machine:
 	/// `CandidateListed -> CanOpenEvaluated -> Opened` / `OpenFailed`; opener
-	/// entries in `UriOpeners` carry `state: "Registered"`.
-	pub UriOpenAttempts:Registry,
+	/// entries in `URIOpeners` carry `state: "Registered"`.
+	pub URIOpenAttempts:Registry,
 
 	/// Progress handle -> `{ handle, location, options, lastReport }`
 	/// (MainThread UI progress reports owned by `OrphanProvider`).
@@ -193,25 +193,25 @@ pub struct Struct {
 	pub CustomExecutions:Registry,
 
 	/// Monotonic power-blocker id counter.
-	pub NextBlockerID:IdCounter,
+	pub NextBlockerID:IDCounter,
 
 	/// Monotonic tunnel id counter.
-	pub NextTunnelID:IdCounter,
+	pub NextTunnelID:IDCounter,
 
 	/// Monotonic network-connection id counter.
-	pub NextConnectionID:IdCounter,
+	pub NextConnectionID:IDCounter,
 
 	/// Monotonic browser-tab id counter.
-	pub NextBrowserTabID:IdCounter,
+	pub NextBrowserTabID:IDCounter,
 
 	/// Monotonic comment-thread id counter.
-	pub NextThreadID:IdCounter,
+	pub NextThreadID:IDCounter,
 
 	/// Monotonic link-presentation watcher id counter.
-	pub NextWatcherID:IdCounter,
+	pub NextWatcherID:IDCounter,
 
 	/// Monotonic automation run id counter.
-	pub NextAutomationID:IdCounter,
+	pub NextAutomationID:IDCounter,
 
 	/// Authentication provider id -> `{ providerId, label, handle, sidecar,
 	/// options }`.
@@ -266,22 +266,22 @@ pub struct Struct {
 	pub ChatMappedEditsProviders:Registry,
 
 	/// Monotonic diagnostic-collection handle counter.
-	pub NextDiagnosticCollectionID:IdCounter,
+	pub NextDiagnosticCollectionID:IDCounter,
 
 	/// Monotonic progress-report handle counter.
-	pub NextProgressID:IdCounter,
+	pub NextProgressID:IDCounter,
 
 	/// Monotonic quick-pick session id counter.
-	pub NextQuickPickID:IdCounter,
+	pub NextQuickPickID:IDCounter,
 
 	/// Monotonic input-box session id counter.
-	pub NextInputBoxID:IdCounter,
+	pub NextInputBoxID:IDCounter,
 
 	/// Monotonic language status item handle counter.
-	pub NextLanguageStatusID:IdCounter,
+	pub NextLanguageStatusID:IDCounter,
 
 	/// Monotonic chat status item handle counter.
-	pub NextChatStatusID:IdCounter,
+	pub NextChatStatusID:IDCounter,
 
 	/// Extension identifier -> array of secret key names stored in this
 	/// session (the OS keyring exposes no key enumeration API).
@@ -294,7 +294,7 @@ pub struct Struct {
 	pub TextSearchProviders:Registry,
 
 	/// Canonical-URI provider scheme -> `{ scheme, handle, sidecar }`.
-	pub CanonicalUriProviders:Registry,
+	pub CanonicalURIProviders:Registry,
 
 	/// Edit-session identity provider scheme -> `{ scheme, handle, sidecar }`.
 	pub EditSessionIdentityProviders:Registry,
@@ -319,4 +319,4 @@ use serde_json::json;
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IdCounter::Struct as IdCounter;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Struct as IDCounter;

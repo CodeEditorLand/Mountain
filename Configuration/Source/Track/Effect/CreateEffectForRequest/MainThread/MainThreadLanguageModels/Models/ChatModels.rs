@@ -4,7 +4,7 @@
 //!
 //! - `NotifyChatModelsChanged::Fn()`: sends
 //!   `ExtHostChatProvider$onChatModelsChange`.
-//! - `CollectChatModelIds::Fn(&Arc<ApplicationRunTime>) -> Vec<String>`: pulls
+//! - `CollectChatModelIDs::Fn(&Arc<ApplicationRunTime>) -> Vec<String>`: pulls
 //!   every registered vendor's chat model identifiers through
 //!   `ExtHostChatProvider$provideLanguageModelChatInfo`.
 //! - `RefreshChatModelSet::Fn(&Arc<ApplicationRunTime>)`: recomputes the
@@ -29,8 +29,8 @@
 pub mod NotifyChatModelsChanged;
 
 /// Chat model identifier collection.
-#[path = "ChatModels/CollectChatModelIds.rs"]
-pub mod CollectChatModelIds;
+#[path = "ChatModels/CollectChatModelIDs.rs"]
+pub mod CollectChatModelIDs;
 
 /// Chat model-set refresh.
 #[path = "ChatModels/RefreshChatModelSet.rs"]

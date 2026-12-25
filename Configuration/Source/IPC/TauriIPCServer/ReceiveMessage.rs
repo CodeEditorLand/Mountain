@@ -10,7 +10,7 @@
 //!   `IPC::Cancellation::Consume` and emitting a `Cancelled: true` completion;
 //!   every other envelope is permission-checked and dispatched through
 //!   `TauriIPCServer::IncomingMessage`.
-//! - `MUST` reuse the request's own correlation id (`CorrelationId`,
+//! - `MUST` reuse the request's own correlation id (`CorrelationID`,
 //!   `correlationId` or `correlation_id`) instead of minting a parallel one
 //!   (mechanism: `CorrelationIDOf`).
 //! - `MUST NOT` emit a second completion for a duplicate cancel or any

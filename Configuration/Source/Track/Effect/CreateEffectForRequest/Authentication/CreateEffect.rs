@@ -107,7 +107,7 @@ pub fn Fn<R:Runtime>(
 
 					if let Some(Items) = added.as_array() {
 						for Session in Items {
-							if !super::IsSessionDto::Fn(Session) {
+							if !super::IsSessionDTO::Fn(Session) {
 								continue;
 							}
 
@@ -936,7 +936,7 @@ pub fn Fn<R:Runtime>(
 							Event.get(Key).and_then(Value::as_array)
 						{
 							for Session in Items {
-								if !super::IsSessionDto::Fn(Session) {
+								if !super::IsSessionDTO::Fn(Session) {
 									continue;
 								}
 

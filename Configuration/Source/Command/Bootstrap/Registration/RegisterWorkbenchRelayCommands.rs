@@ -45,7 +45,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 		crate::Command::Registry::ID::_workbench_getRecentlyOpened,
 
-		crate::Command::Registry::ID::_workbench_getUntitledDocumentId,
+		crate::Command::Registry::ID::_workbench_getUntitledDocumentID,
 
 		crate::Command::Registry::ID::_workbench_fetchJSON,
 

@@ -33,7 +33,7 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Progress,
 	Terminal,
-	UriHandler,
+	URIHandler,
 };
 
 use crate::{

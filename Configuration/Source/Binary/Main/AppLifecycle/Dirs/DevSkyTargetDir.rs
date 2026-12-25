@@ -13,7 +13,7 @@
 /// when `LandDevURL` is set and non-empty. Returns `None` outside dev mode or
 /// when no ancestor holds `Element/Sky/Target`.
 pub(super) fn Fn() -> Option<std::path::PathBuf> {
-	if crate::Route::Url::Dev_URL::Fn().is_empty() {
+	if crate::Route::URL::Dev_URL::Fn().is_empty() {
 		return None;
 	}
 

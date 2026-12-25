@@ -72,7 +72,7 @@ pub async fn Fn(
 										channel_id:ChannelID,
 										payload:Some(Payload::Response(
 											GenericResponse {
-												error:Some(RPCError {
+												error:Some(RpcError {
 													code:Status.code() as i32,
 													data:Vec::new(),
 													message:Status
@@ -126,7 +126,7 @@ pub async fn Fn(
 use tonic::Request;
 use Vine::Generated::{
 	GenericResponse,
-	RpcError as RPCError,
+	RpcError as RpcError,
 	mountain_service_server::MountainService as _,
 };
 

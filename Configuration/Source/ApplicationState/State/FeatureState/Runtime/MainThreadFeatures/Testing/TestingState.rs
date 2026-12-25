@@ -36,7 +36,7 @@ pub struct Struct {
 	pub DiffSubscribers:Registry,
 
 	/// Monotonic test-run id counter.
-	pub NextRunID:IdCounter,
+	pub NextRunID:IDCounter,
 }
 
 pub mod ImplDefault;
@@ -57,4 +57,4 @@ use serde_json::json;
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IdCounter::Struct as IdCounter;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Struct as IDCounter;

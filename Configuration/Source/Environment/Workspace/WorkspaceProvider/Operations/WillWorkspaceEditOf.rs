@@ -20,7 +20,7 @@ pub(crate) fn Fn(Reply:&Value) -> Option<Struct> {
 			continue;
 		};
 
-		let Some(Uri) = Each.get("resource").and_then(WillUriStringOf) else {
+		let Some(URI) = Each.get("resource").and_then(WillURIStringOf) else {
 			continue;
 		};
 
@@ -33,12 +33,12 @@ pub(crate) fn Fn(Reply:&Value) -> Option<Struct> {
 
 		match Grouped
 			.iter_mut()
-			.find(|(Existing, _)| Existing.as_str() == Some(Uri.as_str()))
+			.find(|(Existing, _)| Existing.as_str() == Some(URI.as_str()))
 		{
 			Some((_, TextEdits)) => TextEdits.push(Converted),
 
 			None => {
-				Grouped.push((Value::String(Uri), vec![Converted]));
+				Grouped.push((Value::String(URI), vec![Converted]));
 			},
 		}
 	}
@@ -93,4 +93,4 @@ use crate::{
 	dev_log,
 };
 
-use super::WillUriStringOf::Fn as WillUriStringOf;
+use super::WillURIStringOf::Fn as WillURIStringOf;

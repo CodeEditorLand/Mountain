@@ -7,7 +7,7 @@
 //!   `Arc<ApplicationRunTime>` from Tauri state, builds
 //!   `MountainVinegRPCService`, `CocoonServiceImpl` and `RendererService`, and
 //!   serves them on `<MountainAddressString>` with HTTP/1.1 accepted and the
-//!   `GrpcWebLayer` CORS/gRPC-Web adapter installed, through
+//!   `gRPCWebLayer` CORS/gRPC-Web adapter installed, through
 //!   `Vine::Server::SpawnBindTask::Fn` (route-aware
 //!   `Route::Guard::Assert_Bind::Fn`, then `ConnectionLimit::Limit::Fn` with
 //!   `Vine::Server::Constants::MaxConnections::Const` and
@@ -18,13 +18,13 @@
 //! - `MUST` keep the session-token interceptor and the 4 MB message-size cap on
 //!   every mounted service.
 //! - `MUST` accept binary gRPC-Web (`ConnectWeb`) on the same authenticated
-//!   router: `Server::accept_http1(true)` plus `GrpcWebLayer` rewrite the
+//!   router: `Server::accept_http1(true)` plus `gRPCWebLayer` rewrite the
 //!   request to gRPC, add CORS/preflight headers and append the gRPC-Web
 //!   trailer frame; `application/grpc-web-text` is refused with 415.
 //! - `RendererService` is mounted on the same authenticated router; it is the
 //!   generic `Vine.RendererService` surface (`Call`/`Notify`/`Cancel`/
 //!   `OpenStream`/`Watch`) that the `VineGRPC`/`VineGRPCWeb` routes call
-//!   through Wind's `GrpcChannelClient`.
+//!   through Wind's `gRPCChannelClient`.
 //! - `MUST NOT` bind `<CocoonAddressString>`: it is validated and logged as the
 //!   remote Cocoon endpoint only.
 //! - Refuses an empty, overlong or unparseable address with `VineError`
@@ -167,7 +167,7 @@ pub fn Fn(
 	};
 
 	// Browser/Tauri `ConnectWeb` uses HTTP/1.1 + gRPC-Web framing. Tonic's
-	// server accepts HTTP/1.1 with this flag; `GrpcWebLayer` rewrites the
+	// server accepts HTTP/1.1 with this flag; `gRPCWebLayer` rewrites the
 	// gRPC-Web request to gRPC, adds CORS headers and emits the gRPC-Web
 	// trailer frame. Native HTTP/2 clients are unchanged.
 	let mut Builder = Builder.accept_http1(true);
@@ -184,7 +184,7 @@ pub fn Fn(
 	// `ConnectionTimeout`) and spawn the serve task.
 	let Router = Builder
 		.add_service(
-			GrpcWebLayer.layer(InterceptedService::new(
+			gRPCWebLayer.layer(InterceptedService::new(
 				MountainServiceServer::new(MountainService)
 					.max_decoding_message_size(
 						Vine::Server::Constants::MaxMessageSize::Const,
@@ -196,7 +196,7 @@ pub fn Fn(
 			)),
 		)
 		.add_service(
-			GrpcWebLayer.layer(InterceptedService::new(
+			gRPCWebLayer.layer(InterceptedService::new(
 				CocoonServiceServer::new(cocoon_service_impl)
 					.max_decoding_message_size(
 						Vine::Server::Constants::MaxMessageSize::Const,
@@ -208,7 +208,7 @@ pub fn Fn(
 			)),
 		)
 		.add_service(
-			GrpcWebLayer.layer(InterceptedService::new(
+			gRPCWebLayer.layer(InterceptedService::new(
 				RendererServiceServer::new(renderer_service_impl)
 					.max_decoding_message_size(
 						Vine::Server::Constants::MaxMessageSize::Const,
@@ -260,7 +260,7 @@ use Vine::{
 };
 
 use super::{
-	GrpcWeb::Service::GrpcWebLayer::Struct as GrpcWebLayer,
+	gRPCWeb::Service::gRPCWebLayer::Struct as gRPCWebLayer,
 	MountainVinegRPCService::MountainVinegRPCService::Struct as MountainVinegRPCService,
 	RendererService::Service::RendererService::Struct as RendererService,
 };

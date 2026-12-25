@@ -10,7 +10,7 @@
 //!   string (mechanism: `Result` via `Require("decorations:get requires
 //!   uri")`).
 //! - Refuses an unparsable URI by returning `null` without querying the
-//!   provider (mechanism: `match` on `Url::parse`).
+//!   provider (mechanism: `match` on `URL::parse`).
 //! - Refuses provider errors by logging a warning and returning `null`
 //!   (mechanism: `match`).
 //!

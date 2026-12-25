@@ -414,11 +414,11 @@ impl Window::Trait for MountainEnvironment {
 	async fn GetTerminals(&self) -> Result<Vec<Value>, Error_Common::Enum> {
 		let All = self.ApplicationState.Feature.Terminals.GetAll();
 
-		let mut Ids:Vec<u64> = All.keys().copied().collect();
+		let mut IDs:Vec<u64> = All.keys().copied().collect();
 
-		Ids.sort_unstable();
+		IDs.sort_unstable();
 
-		Ok(Ids
+		Ok(IDs
 			.into_iter()
 			.filter_map(|ID| All.get(&ID).map(TerminalToValue::Fn))
 			.collect())

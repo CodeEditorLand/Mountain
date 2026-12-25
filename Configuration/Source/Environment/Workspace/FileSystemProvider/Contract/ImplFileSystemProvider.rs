@@ -82,14 +82,14 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		if URI.scheme() == "file" {
 			return ReadOperations::ReadFileImpl::Fn(
 				self,
-				&LocalPathOfUrl(&URI)?,
+				&LocalPathOfURL(&URI)?,
 			)
 			.await;
 		}
 
 		Bridge::ReadFile::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
-			ResourceOfUrl(&URI),
+			ResourceOfURL(&URI),
 		)
 		.await
 		.map_err(BridgeFailure)
@@ -108,7 +108,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		if URI.scheme() == "file" {
 			return WriteOperations::WriteFileImpl::Fn(
 				self,
-				&LocalPathOfUrl(&URI)?,
+				&LocalPathOfURL(&URI)?,
 				Content,
 				true,
 				true,
@@ -124,7 +124,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		Bridge::WriteFile::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
-			ResourceOfUrl(&URI),
+			ResourceOfURL(&URI),
 			Content,
 			json!({ "create": Create, "overwrite": Overwrite }),
 		)
@@ -137,14 +137,14 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		if URI.scheme() == "file" {
 			return ReadOperations::StatFileImpl::Fn(
 				self,
-				&LocalPathOfUrl(&URI)?,
+				&LocalPathOfURL(&URI)?,
 			)
 			.await;
 		}
 
 		let Registration = RequireRegistration(URI.scheme(), "URI")?;
 
-		let Reply = Bridge::Stat::Fn(&Registration, ResourceOfUrl(&URI))
+		let Reply = Bridge::Stat::Fn(&Registration, ResourceOfURL(&URI))
 			.await
 			.map_err(BridgeFailure)?;
 
@@ -160,7 +160,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		if URI.scheme() == "file" {
 			return Ok(ReadOperations::ReadDirectoryImpl::Fn(
 				self,
-				&LocalPathOfUrl(&URI)?,
+				&LocalPathOfURL(&URI)?,
 			)
 			.await?
 			.into_iter()
@@ -170,7 +170,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		Bridge::ReadDirectory::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
-			ResourceOfUrl(&URI),
+			ResourceOfURL(&URI),
 		)
 		.await
 		.map_err(BridgeFailure)
@@ -181,7 +181,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		if URI.scheme() == "file" {
 			return WriteOperations::CreateDirectoryImpl::Fn(
 				self,
-				&LocalPathOfUrl(&URI)?,
+				&LocalPathOfURL(&URI)?,
 				true,
 			)
 			.await;
@@ -189,7 +189,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		Bridge::CreateDirectory::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
-			ResourceOfUrl(&URI),
+			ResourceOfURL(&URI),
 			true,
 		)
 		.await
@@ -213,7 +213,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		if URI.scheme() == "file" {
 			return WriteOperations::DeleteImpl::Fn(
 				self,
-				&LocalPathOfUrl(&URI)?,
+				&LocalPathOfURL(&URI)?,
 				Recursive,
 				UseTrash,
 			)
@@ -222,7 +222,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		Bridge::Delete::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
-			ResourceOfUrl(&URI),
+			ResourceOfURL(&URI),
 			json!({ "recursive": Recursive, "useTrash": UseTrash }),
 		)
 		.await
@@ -244,15 +244,15 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		let Scheme = ResolveSchemePair(
 			"rename",
-			UrlScheme(&Source),
-			UrlScheme(&Target),
+			URLScheme(&Source),
+			URLScheme(&Target),
 		)?;
 
 		match Scheme {
 			None => {
-				let SourcePath = LocalPathOfUrl(&Source)?;
+				let SourcePath = LocalPathOfURL(&Source)?;
 
-				let TargetPath = LocalPathOfUrl(&Target)?;
+				let TargetPath = LocalPathOfURL(&Target)?;
 
 				WriteOperations::RenameImpl::Fn(
 					self,
@@ -266,8 +266,8 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 			Some(Scheme) => {
 				Bridge::Rename::Fn(
 					&RequireRegistration(&Scheme, "Source")?,
-					ResourceOfUrl(&Source),
-					ResourceOfUrl(&Target),
+					ResourceOfURL(&Source),
+					ResourceOfURL(&Target),
 					json!({ "overwrite": Overwrite }),
 				)
 				.await
@@ -290,13 +290,13 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 			Options.get("overwrite").and_then(Value::as_bool).unwrap_or(false);
 
 		let Scheme =
-			ResolveSchemePair("copy", UrlScheme(&Source), UrlScheme(&Target))?;
+			ResolveSchemePair("copy", URLScheme(&Source), URLScheme(&Target))?;
 
 		match Scheme {
 			None => {
-				let SourcePath = LocalPathOfUrl(&Source)?;
+				let SourcePath = LocalPathOfURL(&Source)?;
 
-				let TargetPath = LocalPathOfUrl(&Target)?;
+				let TargetPath = LocalPathOfURL(&Target)?;
 
 				WriteOperations::CopyImpl::Fn(
 					self,
@@ -310,8 +310,8 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 			Some(Scheme) => {
 				Bridge::Copy::Fn(
 					&RequireRegistration(&Scheme, "Source")?,
-					ResourceOfUrl(&Source),
-					ResourceOfUrl(&Target),
+					ResourceOfURL(&Source),
+					ResourceOfURL(&Target),
 					json!({ "overwrite": Overwrite }),
 				)
 				.await
@@ -341,11 +341,11 @@ use super::super::{
 	Bridge,
 	Helpers::{
 		BridgeFailure::Fn as BridgeFailure,
-		LocalPathOfUrl::Fn as LocalPathOfUrl,
+		LocalPathOfURL::Fn as LocalPathOfURL,
 		RequireRegistration::Fn as RequireRegistration,
 		ResolveSchemePair::Fn as ResolveSchemePair,
-		ResourceOfUrl::Fn as ResourceOfUrl,
-		UrlScheme::Fn as UrlScheme,
+		ResourceOfURL::Fn as ResourceOfURL,
+		URLScheme::Fn as URLScheme,
 	},
 	ReadOperations,
 	Registry,

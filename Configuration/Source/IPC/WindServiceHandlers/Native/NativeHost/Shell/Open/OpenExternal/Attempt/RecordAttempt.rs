@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Attempt::RecordAttempt: record open attempt
 
-/// Records the latest open attempt for `URI` in `Services.UriOpenAttempts`.
+/// Records the latest open attempt for `URI` in `Services.URIOpenAttempts`.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
 	RunTime:&Arc<ApplicationRunTime>,
 
@@ -16,7 +16,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 	Chosen:Option<&OpenerEvaluation::Struct>,
 
-	TargetUri:Option<&str>,
+	TargetURI:Option<&str>,
 
 	Error:Option<&str>,
 ) {
@@ -38,13 +38,13 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 				"error": Evaluation.Error.clone(),
 				"id": Evaluation.OpenerID.clone(),
 				"priority": Evaluation.Priority,
-				"targetUri": Evaluation.TargetUri.clone(),
+				"targetUri": Evaluation.TargetURI.clone(),
 			})
 		})
 		.collect();
 
 	let _ = (&RunTime.Environment.ApplicationState.Feature.MainThread.Services)
-		.UriOpenAttempts
+		.URIOpenAttempts
 		.Insert(
 			URI.to_string(),
 			json!({
@@ -55,7 +55,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 				"evaluated": EvaluationRows,
 				"scheme": Scheme,
 				"state": StateName,
-				"targetUri": TargetUri,
+				"targetUri": TargetURI,
 				"uri": URI,
 			}),
 		);
@@ -67,6 +67,6 @@ use serde_json::{Value, json};
 
 use super::super::{
 	Contract::{OpenerCandidate, OpenerEvaluation},
-	Uri::NowMillis,
+	URI::NowMillis,
 };
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

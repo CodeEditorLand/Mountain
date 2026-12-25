@@ -4,12 +4,12 @@
 //!
 //! - `SelectorOf::Fn`: normalises a selector value into the shape
 //!   `ProviderLookup` matches.
-//! - `UrlOf::Fn`: reads a URI-shaped value into a parseable URL.
+//! - `URLOf::Fn`: reads a URI-shaped value into a parseable URL.
 //! - `PositionOf::Fn`: reads a zero-based or one-based position into the
 //!   zero-based DTO position.
 //! - `HierarchyItemOf::Fn`: builds the hierarchy item DTO from either the
 //!   positional or named shape.
-//! - `JsonOf::Fn`: serialises a provider outcome, mapping `Ok(None)` to `null`
+//! - `JSONOf::Fn`: serialises a provider outcome, mapping `Ok(None)` to `null`
 //!   and `Err` to the effect error string.
 //!
 //! ## Limits
@@ -25,8 +25,8 @@ pub mod PositionOf;
 #[path = "Shapes/HierarchyItemOf.rs"]
 pub mod HierarchyItemOf;
 
-#[path = "Shapes/UrlOf.rs"]
-pub mod UrlOf;
+#[path = "Shapes/URLOf.rs"]
+pub mod URLOf;
 
-#[path = "Shapes/JsonOf.rs"]
-pub mod JsonOf;
+#[path = "Shapes/JSONOf.rs"]
+pub mod JSONOf;

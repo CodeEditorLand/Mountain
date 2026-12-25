@@ -1,7 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardPNG::Fn::Fn: PNG encoder
 
 /// Encode `Width x Height` RGBA8 pixels as PNG bytes.
-pub fn Fn(Width:usize, Height:usize, Rgba:&[u8]) -> Vec<u8> {
+pub fn Fn(Width:usize, Height:usize, RGBA:&[u8]) -> Vec<u8> {
 	if Width == 0 || Height == 0 {
 		return Vec::new();
 	}
@@ -17,9 +17,9 @@ pub fn Fn(Width:usize, Height:usize, Rgba:&[u8]) -> Vec<u8> {
 
 		let End = Start.saturating_add(Row);
 
-		match End <= Rgba.len() {
+		match End <= RGBA.len() {
 			true => {
-				Raw.extend_from_slice(&Rgba[Start..End]);
+				Raw.extend_from_slice(&RGBA[Start..End]);
 			},
 
 			false => {

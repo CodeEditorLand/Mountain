@@ -69,7 +69,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	// Notify Cocoon that the model on disk now matches the editor buffer so
 	// `onDidSaveTextDocument` fires for subscribed extensions. Build a file://
 	// URI from `external` (preferred) or the path string. The path fallback
-	// goes through `Url::from_file_path` so a Windows drive path becomes
+	// goes through `URL::from_file_path` so a Windows drive path becomes
 	// `file:///C:/...`; a literal prefix yields `file://C:\...`, which has no
 	// `/` after the authority and parses with an empty path.
 	let FileURI = ExternalURI.unwrap_or_else(|| {

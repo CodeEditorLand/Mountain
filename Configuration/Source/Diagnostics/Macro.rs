@@ -31,10 +31,10 @@
 pub mod DebugLog;
 
 #[macro_use]
-pub mod OtelEvent;
+pub mod OTelEvent;
 
 #[macro_use]
-pub mod OtelSpan;
+pub mod OTelSpan;
 
 #[macro_use]
 pub mod ResearchPreview;

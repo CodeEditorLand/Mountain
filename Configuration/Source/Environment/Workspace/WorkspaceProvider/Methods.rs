@@ -3,8 +3,8 @@
 //! ## Categories
 //!
 //! - `Canonical` groups the canonical-URI, folder-identity and will-file
-//!   methods: `AnnounceWorkspaceFolderIdentity`, `CanonicalUriForTrust`,
-//!   `ProvideCanonicalUri`, `UnregisterCanonicalUriProvider` and
+//!   methods: `AnnounceWorkspaceFolderIdentity`, `CanonicalURIForTrust`,
+//!   `ProvideCanonicalURI`, `UnregisterCanonicalURIProvider` and
 //!   `RunWillFileOperation`.
 //! - `EditSession` groups the edit-session identity methods:
 //!   `GetEditSessionIdentifier`, `MatchEditSessionIdentity`,

@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<RequestID>, <Code>, <Message>) -> Response<GenericResponse>`: builds
 //!   a response with `request_identifier` set to `RequestID`, `error` set to
-//!   `Some(RpcError { code, data: [], message })`, and an empty `result`.
+//!   `Some(RPCError { code, data: [], message })`, and an empty `result`.
 //! - `MUST` populate `error` (mechanism: `Some` constructed unconditionally).
 //!
 //! ## Limits

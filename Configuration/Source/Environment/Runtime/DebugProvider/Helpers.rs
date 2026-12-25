@@ -3,7 +3,7 @@
 //! ## Categories
 //!
 //! - `Messages` groups the DAP message observation leaves: `ObserveDapMessage`,
-//!   `ResolveDapResponse`, `IsStandardDapEvent` and `SessionDtoOf`.
+//!   `ResolveDapResponse`, `IsStandardDapEvent` and `SessionDTOOf`.
 //! - `Session` groups the debug session fan-out and adapter-exit leaves:
 //!   `BreakpointDeltaRecord`, `FanOutActiveDebugSession`,
 //!   `FanOutBreakpointsChanged`, `HandleAdapterExit`, `NowMillis` and

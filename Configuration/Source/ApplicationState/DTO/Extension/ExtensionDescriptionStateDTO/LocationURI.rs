@@ -12,7 +12,7 @@ pub fn Fn(Location:&Value) -> Option<String> {
 			// conversion below.
 			if url::Url::parse(Text)
 				.ok()
-				.and_then(|Url| Url.to_file_path().ok())
+				.and_then(|URL| URL.to_file_path().ok())
 				.is_some()
 			{
 				return Some(Text.clone());
@@ -25,7 +25,7 @@ pub fn Fn(Location:&Value) -> Option<String> {
 				if External.starts_with("file://")
 					&& url::Url::parse(External)
 						.ok()
-						.and_then(|Url| Url.to_file_path().ok())
+						.and_then(|URL| URL.to_file_path().ok())
 						.is_some()
 				{
 					return Some(External.to_string());
@@ -36,7 +36,7 @@ pub fn Fn(Location:&Value) -> Option<String> {
 				if Href.starts_with("file://")
 					&& url::Url::parse(Href)
 						.ok()
-						.and_then(|Url| Url.to_file_path().ok())
+						.and_then(|URL| URL.to_file_path().ok())
 						.is_some()
 				{
 					return Some(Href.to_string());

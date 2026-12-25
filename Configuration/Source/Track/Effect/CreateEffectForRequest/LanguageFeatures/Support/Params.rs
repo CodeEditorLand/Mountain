@@ -5,7 +5,7 @@
 //! - `ArgOf::Fn`: reads one positional argument with a `null` fallback.
 //! - `ResourceOf::Fn`: reads the resource argument from the positional array or
 //!   a named object.
-//! - `PreviousResultIdOf::Fn`: reads an optional semantic-token previous result
+//! - `PreviousResultIDOf::Fn`: reads an optional semantic-token previous result
 //!   id as a string.
 //! - `CancellationTokenOf::Fn`: extracts the cancellation token (renderer
 //!   request id) from a `$provide*`/`$prepare*` wire.
@@ -20,8 +20,8 @@ pub mod ArgOf;
 #[path = "Params/ResourceOf.rs"]
 pub mod ResourceOf;
 
-#[path = "Params/PreviousResultIdOf.rs"]
-pub mod PreviousResultIdOf;
+#[path = "Params/PreviousResultIDOf.rs"]
+pub mod PreviousResultIDOf;
 
 #[path = "Params/CancellationTokenOf.rs"]
 pub mod CancellationTokenOf;

@@ -41,11 +41,11 @@
 //!   match no longer carries duplicate arms for chat, notebook, testing,
 //!   language-model, editor/tab/inset, comment or service methods.
 //! - GitHub integration has no Mountain backend: the fallback returns the typed
-//!   error result every `GitHubResultDto` caller handles.
+//!   error result every `GitHubResultDTO` caller handles.
 //! - Shared handle/argument/clock/reverse-request helpers live in
 //!   `MainThread::Utilities`; the URI reader used by `download` lives in
-//!   `MainThread::UriText` and `MainThread::UriAt` because `download` accepts
-//!   both a bare string and a `UriComponents` object.
+//!   `MainThread::URIText` and `MainThread::URIAt` because `download` accepts
+//!   both a bare string and a `URIComponents` object.
 
 /// Builds the effect for `MethodName`, or returns `None` when the method is
 /// not handled.
@@ -107,7 +107,7 @@ pub fn Fn<R:Runtime>(
 		},
 
 		// ---- GitHub integration: no token/API client in Mountain. Return
-		// the typed error result every GitHubResultDto caller handles. ----
+		// the typed error result every GitHubResultDTO caller handles. ----
 		"createGist"
 		| "createGitHubPullRequest"
 		| "createGitHubRepository"
@@ -286,9 +286,9 @@ pub fn Fn<R:Runtime>(
 		// ---- Download service: fetch through HTTP and write the target. ----
 		"download" => {
 			effect!(_run_time, {
-				let Source = UriAt(&Parameters, 0);
+				let Source = URIAt(&Parameters, 0);
 
-				let Target = UriAt(&Parameters, 1);
+				let Target = URIAt(&Parameters, 1);
 
 				if Source.is_empty() || Target.is_empty() {
 					return Err(
@@ -440,4 +440,4 @@ use crate::{
 	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
 	dev_log,
 };
-use super::{Families, UriAt::Fn as UriAt};
+use super::{Families, URIAt::Fn as URIAt};

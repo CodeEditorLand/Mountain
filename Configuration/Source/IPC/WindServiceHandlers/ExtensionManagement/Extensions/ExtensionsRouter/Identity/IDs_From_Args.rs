@@ -17,7 +17,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 						Value::String(ID) => Out.push(ID.clone()),
 
 						Other => {
-							if let Some(ID) = super::Id_From_Value::Fn(Other) {
+							if let Some(ID) = super::ID_From_Value::Fn(Other) {
 								Out.push(ID);
 							}
 						},
@@ -26,7 +26,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 			},
 
 			Other => {
-				if let Some(ID) = super::Id_From_Value::Fn(Other) {
+				if let Some(ID) = super::ID_From_Value::Fn(Other) {
 					Out.push(ID);
 				}
 			},

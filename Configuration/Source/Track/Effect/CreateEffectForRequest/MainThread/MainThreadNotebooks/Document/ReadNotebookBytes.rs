@@ -38,9 +38,9 @@ pub(in super::super) async fn Fn(
 			&URI_Text,
 		);
 
-	let FsReader:Arc<dyn Reader::Trait> = run_time.Environment.Require();
+	let FSReader:Arc<dyn Reader::Trait> = run_time.Environment.Require();
 
-	FsReader.ReadFile(&Path).await.ok()
+	FSReader.ReadFile(&Path).await.ok()
 }
 
 use std::{path::PathBuf, sync::Arc};

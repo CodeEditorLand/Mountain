@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Url) -> Option<String>`: returns the parent path of a folder URI for
+//! - `Fn(&URL) -> Option<String>`: returns the parent path of a folder URI for
 //!   the quick-pick description, or `None` for a top-level path.
 //!
 //! ## Limits

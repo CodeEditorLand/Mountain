@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `new::Fn(<AppId>) -> Result<Struct>`: creates an empty manager.
+//! - `new::Fn(<AppID>) -> Result<Struct>`: creates an empty manager.
 //! - `InitializeCA::Fn()`: loads the CA certificate and key from the keyring,
 //!   or generates and stores a self-signed CA when absent.
 //! - `GenerateCACert::Fn() -> (cert_pem, key_pem)`: generates a self-signed

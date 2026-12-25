@@ -15,7 +15,7 @@
 /// watchers via `$onFileEvent`.
 ///
 /// `Handle` is the provider handle from `$onFileSystemChange`; `Changes` is the
-/// `IFileChangeDto[]` array (`type`: 0 updated, 1 added, 2 deleted). Each
+/// `IFileChangeDTO[]` array (`type`: 0 updated, 1 added, 2 deleted). Each
 /// correlated watch on the handle receives the original ext-host `session` so
 /// `ExtHostFileSystemEventService` matches it. Uncategorized/unknown change
 /// types are reported as changes.

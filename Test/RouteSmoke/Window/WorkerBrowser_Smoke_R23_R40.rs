@@ -35,7 +35,7 @@ fn Fn() {
 	assert!(!Route::Branch::Predicate::Uses_Channel_Server::Fn(&R23));
 
 	assert_eq!(
-		Route::Url::Initial_URL::Fn(&R23, "http://localhost:4000", "", ""),
+		Route::URL::Initial_URL::Fn(&R23, "http://localhost:4000", "", ""),
 		"http://localhost:4000/index.html"
 	);
 }
@@ -54,7 +54,7 @@ use LibraryMountain::{
 		Dimension::{ExtensionHost, Shell, Transport, Workbench},
 		Lookup::Preset,
 		Resolution::{self, From_Pairs, Validate},
-		Url::{self, Initial_URL, Initial_URL_With},
+		URL::{self, Initial_URL, Initial_URL_With},
 	},
 };
 

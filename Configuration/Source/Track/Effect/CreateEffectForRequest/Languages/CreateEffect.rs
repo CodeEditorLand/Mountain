@@ -55,9 +55,9 @@ pub fn Fn<R:Runtime>(
 				let mut merged:HashMap<String, serde_json::Map<String, Value>> =
 					HashMap::new();
 
-				for Dto in Snapshot.values() {
+				for DTO in Snapshot.values() {
 					let Contributes =
-						M!(Take_Some_Or(Dto.Contributes.as_ref(), c, continue));
+						M!(Take_Some_Or(DTO.Contributes.as_ref(), c, continue));
 
 					let Languages =
 						M!(Contributes |> Key("languages") |> Listed);
@@ -285,7 +285,7 @@ pub fn Fn<R:Runtime>(
 					.unwrap_or("")
 					.to_string();
 
-				let Some(URI) = super::Mapping::UrlOf::Fn(&RawResource) else {
+				let Some(URI) = super::Mapping::URLOf::Fn(&RawResource) else {
 					return Ok(Value::Null);
 				};
 

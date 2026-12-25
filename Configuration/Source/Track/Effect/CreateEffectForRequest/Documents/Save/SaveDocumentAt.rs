@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Arc<ApplicationRunTime>, Url) -> Result<Value, String>`: saves the
+//! - `Fn(&Arc<ApplicationRunTime>, URL) -> Result<Value, String>`: saves the
 //!   document at `URI` through the document provider.
 //!
 //! ## Limits

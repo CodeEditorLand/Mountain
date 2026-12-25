@@ -46,10 +46,10 @@ pub struct Struct {
 	pub RendererMessages:Registry,
 
 	/// Monotonic notebook-editor id counter.
-	pub NextEditorID:IdCounter,
+	pub NextEditorID:IDCounter,
 
 	/// Monotonic untitled-notebook id counter.
-	pub NextDocumentID:IdCounter,
+	pub NextDocumentID:IDCounter,
 
 	/// Controller id -> `{ controllerId, notebookType, label }`.
 	pub Controllers:Registry,
@@ -58,7 +58,7 @@ pub struct Struct {
 	pub Renderers:Registry,
 
 	/// Monotonic renderer-messaging handle counter.
-	pub NextMessagingID:IdCounter,
+	pub NextMessagingID:IDCounter,
 }
 
 pub mod ImplDefault;
@@ -77,4 +77,4 @@ use serde_json::json;
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IdCounter::Struct as IdCounter;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Struct as IDCounter;

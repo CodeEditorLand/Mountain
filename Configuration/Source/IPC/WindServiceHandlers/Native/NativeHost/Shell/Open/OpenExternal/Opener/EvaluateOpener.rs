@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Opener::EvaluateOpener: canOpenUri evaluation
 
-/// Calls `ExtHostUriOpeners$canOpenUri` for one candidate and normalizes the
+/// Calls `ExtHostURIOpeners$canOpenUri` for one candidate and normalizes the
 /// numeric-or-object reply.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) async fn Fn(
 	Candidate:&OpenerCandidate::Struct,
@@ -14,7 +14,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 		Priority:0,
 
-		TargetUri:None,
+		TargetURI:None,
 
 		Error:None,
 	};
@@ -23,7 +23,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		"cocoon-main",
 		"ExtHostUriOpeners$canOpenUri".to_string(),
 		json!({ "id": Candidate.OpenerID.clone(), "uri": URI }),
-		UriOpenerTimeoutMs::Const,
+		URIOpenerTimeoutMs::Const,
 	)
 	.await
 	{
@@ -46,8 +46,8 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 				})
 				.unwrap_or(0);
 
-			Evaluation.TargetUri =
-				Object.get("targetUri").and_then(UriStringOf::Fn);
+			Evaluation.TargetURI =
+				Object.get("targetUri").and_then(URIStringOf::Fn);
 		},
 
 		Ok(Other) => {
@@ -66,6 +66,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 use serde_json::{Value, json};
 
 use super::super::{
-	Contract::{OpenerCandidate, OpenerEvaluation, UriOpenerTimeoutMs},
-	Uri::UriStringOf,
+	Contract::{OpenerCandidate, OpenerEvaluation, URIOpenerTimeoutMs},
+	URI::URIStringOf,
 };

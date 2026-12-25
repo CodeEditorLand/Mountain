@@ -20,7 +20,7 @@ pub async fn Fn(
 			.get(1)
 			.is_some_and(|Each| Each.is_string() || Each.is_number());
 
-	let (SessionId, ResourceArgument, OptionsArgument) = if HasSessionShape {
+	let (SessionID, ResourceArgument, OptionsArgument) = if HasSessionShape {
 		(
 			Arguments.get(0).and_then(Value::as_str).map(str::to_string),
 			Arguments.get(2),
@@ -52,7 +52,7 @@ pub async fn Fn(
 		})
 		|> Default);
 
-	let Handle = match SessionId {
+	let Handle = match SessionID {
 		Some(Session) => {
 			format!(
 				"{}:{}",

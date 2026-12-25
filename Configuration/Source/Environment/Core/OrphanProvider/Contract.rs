@@ -9,5 +9,5 @@ pub mod ImplProgress;
 #[path = "Contract/ImplTerminalShellIntegration.rs"]
 pub mod ImplTerminalShellIntegration;
 
-#[path = "Contract/ImplUriHandler.rs"]
-pub mod ImplUriHandler;
+#[path = "Contract/ImplURIHandler.rs"]
+pub mod ImplURIHandler;

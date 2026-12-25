@@ -62,16 +62,16 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			match serde_json::from_value::<ExtensionDescriptionStateDTO>(
 				Extension.clone(),
 			) {
-				Ok(Dto) => {
+				Ok(DTO) => {
 					// Use identifier.value or fall back to name
-					let Key = M!(Dto.Identifier
+					let Key = M!(DTO.Identifier
 						|> Key("value")
 						|> Texted
-						|> Or(Dto.Name.as_str()))
+						|> Or(DTO.Name.as_str()))
 					.to_string();
 
 					if !Key.is_empty() {
-						let _ = Map.insert(Key, Dto);
+						let _ = Map.insert(Key, DTO);
 					}
 				},
 
@@ -938,7 +938,7 @@ use Common::{
 	Testing,
 	TreeView,
 	TreeView::Provider::Trait as _,
-	UriHandler,
+	URIHandler,
 	UserInterface::{Provider, Provider::Trait as _},
 	Webview,
 	Webview::Provider::Trait as _,

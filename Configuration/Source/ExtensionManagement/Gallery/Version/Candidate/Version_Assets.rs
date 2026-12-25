@@ -9,7 +9,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	let mut Translations:Vec<(String, String)> = Vec::new();
 
-	let Url_Of = |Each:&Value| {
+	let URL_Of = |Each:&Value| {
 		Each.as_str().map(str::to_string).or_else(|| {
 			Each.get("source").and_then(Value::as_str).map(str::to_string)
 		})
@@ -17,30 +17,30 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	if let Some(Files) = Row.get("files").and_then(Value::as_object) {
 		for (Key, Each) in Files {
-			let Some(Url) = Url_Of(Each) else {
+			let Some(URL) = URL_Of(Each) else {
 				continue;
 			};
 
-			if Url.is_empty() {
+			if URL.is_empty() {
 				continue;
 			}
 
 			if Key == "signature"
 				|| Key == "Microsoft.VisualStudio.Services.VsixSignature"
 			{
-				Signature = Url;
+				Signature = URL;
 			} else if let Some(Locale) =
 				Key.strip_prefix("Microsoft.VisualStudio.Code.Translation.")
 			{
-				Translations.push((Locale.to_uppercase(), Url));
+				Translations.push((Locale.to_uppercase(), URL));
 			}
 		}
 
 		if let Some(Value::Object(Map)) = Files.get("translations") {
 			for (Locale, Each) in Map {
-				if let Some(Url) = Url_Of(Each) {
-					if !Url.is_empty() {
-						Translations.push((Locale.to_uppercase(), Url));
+				if let Some(URL) = URL_Of(Each) {
+					if !URL.is_empty() {
+						Translations.push((Locale.to_uppercase(), URL));
 					}
 				}
 			}
@@ -48,9 +48,9 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	}
 
 	if Signature.is_empty() {
-		if let Some(Url) = Row.get("signature").and_then(Value::as_str) {
-			if !Url.is_empty() {
-				Signature = Url.to_string();
+		if let Some(URL) = Row.get("signature").and_then(Value::as_str) {
+			if !URL.is_empty() {
+				Signature = URL.to_string();
 			}
 		}
 	}

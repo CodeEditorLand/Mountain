@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `mountain_create_collaboration_session(<AppHandle>, <SessionId>,
+//! - `mountain_create_collaboration_session(<AppHandle>, <SessionID>,
 //!   <Permissions>) -> Result<(), String>`: creates a fresh
 //!   `CollaborationSession::Struct` with the requested permissions on the
 //!   `Features` aggregator.

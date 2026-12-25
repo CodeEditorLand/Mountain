@@ -271,7 +271,7 @@ pub async fn Fn(
 
 									Vec::new(),
 
-									crate::Environment::LanguageFeatureProvider::State::LanguageIdsOf::Fn(
+									crate::Environment::LanguageFeatureProvider::State::LanguageIDsOf::Fn(
 										&ScannedExtensions,
 									),
 								);

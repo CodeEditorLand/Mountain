@@ -2,7 +2,7 @@
 
 /// Resolves a rename/copy scheme pair: `Ok(None)` for two local (`file`) paths,
 /// `Ok(Some(scheme))` for two matching non-`file` schemes, and the
-/// cross-scheme refusal otherwise. Shared by the path and `Url` rename/copy
+/// cross-scheme refusal otherwise. Shared by the path and `URL` rename/copy
 /// implementations so both enforce the same same-scheme rule.
 pub(crate) fn Fn(
 	Operation:&str,

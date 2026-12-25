@@ -8,7 +8,7 @@
 //!   symbol, line).
 //! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as
 //!   JSON and returns the resolved product URI scheme from
-//!   `EnvironmentProvider::ResolveUriScheme` (`ProductUrlProtocol`, lowercased
+//!   `EnvironmentProvider::ResolveURIScheme` (`ProductURLProtocol`, lowercased
 //!   and validated, default `fiddee`).
 //! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
 //!   under `Water_Generated`: `Handle(Args)` delegates to

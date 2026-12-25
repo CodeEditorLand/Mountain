@@ -19,7 +19,7 @@
 //!     `removeCurrentMachine`/`renameMachine`/`setEnablements` ack
 //!     `UserDataSyncMachines:<Method>`;
 //!   - `IUserDataSyncResourceProviderService` list getters → `[]`,
-//!     `getMachineId` ack `IUserDataSyncResourceProviderService:GetMachineId`;
+//!     `getMachineId` ack `IUserDataSyncResourceProviderService:GetMachineID`;
 //!     `resolveContent` ack
 //!     `IUserDataSyncResourceProviderService:ResolveContent`;
 //!   - unknown commands under these prefixes return `None`.

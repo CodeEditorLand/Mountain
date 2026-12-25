@@ -15,7 +15,7 @@ pub(crate) fn Fn<T:DeserializeOwned>(
 		};
 
 		Out.push(
-			serde_json::from_value::<T>(NormalizeResourceUri::Fn(&Stored))
+			serde_json::from_value::<T>(NormalizeResourceURI::Fn(&Stored))
 				.map_err(|Error| {
 					Error_Common::Enum::SerializationError {
 						Description:format!("{}['{}']: {}", Name, Key, Error),
@@ -41,4 +41,4 @@ use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::F
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
 
-use super::NormalizeResourceUri;
+use super::NormalizeResourceURI;

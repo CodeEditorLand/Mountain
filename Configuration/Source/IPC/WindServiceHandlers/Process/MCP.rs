@@ -9,7 +9,7 @@
 //!   - `mcpWorkbenchManagement:{getInstalled, getLocalServers, install,
 //!     uninstall}`;
 //!   - `mcpGalleryManifest:{setMcpGalleryManifest, getMcpGalleryManifest}`;
-//!   - `NativeMcpDiscoveryHelper:load` → `{ "servers": [...] }`;
+//!   - `NativeMCPDiscoveryHelper:load` → `{ "servers": [...] }`;
 //!   - `mcpGateway:*` returns `None` (no gateway methods; the dispatch arm
 //!     answers `Method not found: mcpGateway.<method>`).
 //! - `MUST` key installed servers by `id` (server `id` or `name`, else a fresh
@@ -26,7 +26,7 @@
 //!   write configuration files or persist the registry across restarts.
 //! - Mountain does not connect or transport MCP servers either: the ext-host
 //!   `$startMcp`/`$stopMcp`/`$sendMessage`/`$resolveMcpLaunch` transport routes
-//!   are driven by the workbench's own `MainThreadMcp` over the
+//!   are driven by the workbench's own `MainThreadMCP` over the
 //!   renderer/ext-host RPC, and `MainThreadServices` records only the
 //!   state/messages/logs reported back.
 //! - `install`/`installFromGallery` record metadata only; `uninstall` removes
@@ -99,7 +99,7 @@ pub fn Route(
 		("mcpManagement", "uninstall")
 		| ("mcpWorkbenchManagement", "uninstall") => {
 			let Some(ID) = Arguments.first().and_then(
-				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::ID_Of,
 			) else {
 				return Some(Err(
 					"uninstall: server id or name required".to_string()
@@ -117,7 +117,7 @@ pub fn Route(
 
 		("mcpManagement", "updateMetadata") => {
 			let Some(ID) = Arguments.first().and_then(
-				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::ID_Of,
 			) else {
 				return Some(Err(
 					"updateMetadata: server id or name required".to_string()
@@ -154,7 +154,7 @@ pub fn Route(
 
 		("mcpManagement", "getLatest") => {
 			let Some(Name) = Arguments.first().and_then(
-				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::ID_Of,
 			) else {
 				return Some(
 					Err("getLatest: server name required".to_string()),

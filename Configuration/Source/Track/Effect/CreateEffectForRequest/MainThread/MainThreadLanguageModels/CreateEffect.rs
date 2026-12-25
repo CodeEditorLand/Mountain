@@ -635,7 +635,7 @@ pub fn Fn<R:Runtime>(
 
 				let URI = KeyAt(&Parameters, 0);
 
-				let UriValue =
+				let URIValue =
 					Parameters.get(0).cloned().unwrap_or(Value::Null);
 
 				State.FileIgnoreProviders.Increment("queries");
@@ -649,11 +649,11 @@ pub fn Fn<R:Runtime>(
 				// provider first (`ExtHostChatProvider.$isFileIgnored`) and
 				// falls back to the local pattern decision. A URI that cannot
 				// be parsed is still offered to the providers verbatim.
-				let Ignored = match super::Values::UrlOfValue::Fn(&UriValue) {
-					Some(Uri) => {
+				let Ignored = match super::Values::URLOfValue::Fn(&URIValue) {
+					Some(URI) => {
 						run_time
 							.Environment
-							.IsFileIgnored(Uri)
+							.IsFileIgnored(URI)
 							.await
 							.unwrap_or(false)
 					},
@@ -675,7 +675,7 @@ pub fn Fn<R:Runtime>(
 							if let Ok(Answer) = ReverseRequest(
 								&run_time,
 								"ExtHostChatProvider$isFileIgnored",
-								json!([HandleValue(&Key), UriValue]),
+								json!([HandleValue(&Key), URIValue]),
 								5000,
 							)
 							.await
@@ -826,7 +826,7 @@ pub fn Fn<R:Runtime>(
 					);
 
 					super::Models::Tools::NotifyToolsChanged::Fn(
-						super::Models::Tools::ToolDtos::Fn(State),
+						super::Models::Tools::ToolDTOs::Fn(State),
 					)
 					.await;
 				}
@@ -875,7 +875,7 @@ pub fn Fn<R:Runtime>(
 					State.Tools.Insert(ID, Entry);
 
 					super::Models::Tools::NotifyToolsChanged::Fn(
-						super::Models::Tools::ToolDtos::Fn(State),
+						super::Models::Tools::ToolDTOs::Fn(State),
 					)
 					.await;
 				}
@@ -896,7 +896,7 @@ pub fn Fn<R:Runtime>(
 				State.Tools.Remove(&KeyAt(&Parameters, 0));
 
 				super::Models::Tools::NotifyToolsChanged::Fn(
-					super::Models::Tools::ToolDtos::Fn(State),
+					super::Models::Tools::ToolDTOs::Fn(State),
 				)
 				.await;
 
@@ -1045,7 +1045,7 @@ pub fn Fn<R:Runtime>(
 					.MainThread
 					.LanguageModels;
 
-				Ok(Value::Array(super::Models::Tools::ToolDtos::Fn(State)))
+				Ok(Value::Array(super::Models::Tools::ToolDTOs::Fn(State)))
 			})
 		},
 

@@ -14,7 +14,7 @@
 //!   `Access-Control-Allow-Methods: GET, POST, OPTIONS, HEAD` and
 //!   `Access-Control-Allow-Headers: Content-Type, Authorization, Origin,
 //!   Accept` to every request.
-//! - Refuses unknown extensions by returning `None` from `MimeFromURL::Fn`, so
+//! - Refuses unknown extensions by returning `None` from `MIMEFromURL::Fn`, so
 //!   the plugin's own MIME fallback applies (mechanism: `match`).
 //!
 //! ## Limits
@@ -30,7 +30,7 @@
 //! own.
 
 /// Resolve the correct `Content-Type` for a request URL by its file extension.
-pub mod MimeFromURL;
+pub mod MIMEFromURL;
 
 /// Creates and configures the localhost plugin.
 pub mod LocalhostPlugin;

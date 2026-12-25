@@ -88,19 +88,19 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// debug-electron-bundled, where assets ship next to Mountain.
 	match AppHandle.asset_resolver().get(ResolvedPath.clone()) {
 		Some(Asset) => {
-			let Mime = MIMEFromExtension::Fn(&ResolvedPath);
+			let MIME = MIMEFromExtension::Fn(&ResolvedPath);
 
 			dev_log!(
 				"scheme-assets",
 				"[LandFix:VSCodeWebview] serve embedded {} ({}, {} bytes)",
 				ResolvedPath,
-				Mime,
+				MIME,
 				Asset.bytes.len()
 			);
 
 			return Builder::new()
 				.status(200)
-				.header("Content-Type", Mime)
+				.header("Content-Type", MIME)
 				.header("Access-Control-Allow-Origin", "*")
 				.header("Cross-Origin-Embedder-Policy", "require-corp")
 				.header("Cross-Origin-Resource-Policy", "cross-origin")
@@ -129,7 +129,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			if FilesystemPath.exists() && FilesystemPath.is_file() {
 				match std::fs::read(&FilesystemPath) {
 					Ok(Bytes) => {
-						let Mime = MIMEFromExtension::Fn(&ResolvedPath);
+						let MIME = MIMEFromExtension::Fn(&ResolvedPath);
 
 						dev_log!(
 							"scheme-assets",
@@ -138,14 +138,14 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 							 {} bytes)",
 							FilesystemPath.display(),
 
-							Mime,
+							MIME,
 
 							Bytes.len()
 						);
 
 						return Builder::new()
 							.status(200)
-							.header("Content-Type", Mime)
+							.header("Content-Type", MIME)
 							.header("Access-Control-Allow-Origin", "*")
 							.header(
 								"Cross-Origin-Embedder-Policy",

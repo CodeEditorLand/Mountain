@@ -156,7 +156,7 @@ pub fn Fn<R:Runtime>(
 
 		"Workspace.IsResourceTrusted" | "isResourceTrusted" => {
 			effect!(run_time, {
-				let Trusted = match super::Uri::UrlFromValue::Fn(
+				let Trusted = match super::URI::URLFromValue::Fn(
 					&URIFromParams(&Parameters),
 				) {
 					Some(URI) => {
@@ -302,9 +302,9 @@ pub fn Fn<R:Runtime>(
 
 				for (Index, (URIStr, Name)) in Additions.iter().enumerate() {
 					match url::Url::parse(URIStr) {
-						Ok(Url) => {
+						Ok(URL) => {
 							let Folder = crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct::New(
-								Url,
+								URL,
 
 								Name.clone(),
 
@@ -312,8 +312,8 @@ pub fn Fn<R:Runtime>(
 							);
 
 							match Folder {
-								Ok(Dto) => {
-									Folders.push(Dto);
+								Ok(DTO) => {
+									Folders.push(DTO);
 								},
 
 								Err(_) => {},
@@ -703,7 +703,7 @@ pub fn Fn<R:Runtime>(
 					"registerCanonicalUriProvider" => {
 						run_time
 							.Environment
-							.RegisterCanonicalUriProvider(
+							.RegisterCanonicalURIProvider(
 								Scheme, Handle, SideCar,
 							)
 							.await
@@ -713,7 +713,7 @@ pub fn Fn<R:Runtime>(
 					"unregisterCanonicalUriProvider" => {
 						let _ = run_time
 							.Environment
-							.UnregisterCanonicalUriProvider(Handle);
+							.UnregisterCanonicalURIProvider(Handle);
 					},
 
 					"registerEditSessionIdentityProvider" => {

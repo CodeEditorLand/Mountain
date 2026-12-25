@@ -267,7 +267,7 @@ pub async fn Fn(
 				})
 				.unwrap_or_else(|| "undefined".to_string());
 
-			let PublisherId = Stored
+			let PublisherID = Stored
 				.as_ref()
 				.and_then(|Fields| Fields.get("publisherId"))
 				.cloned()
@@ -323,7 +323,7 @@ pub async fn Fn(
 				"pinned": Pinned,
 				"preRelease": PreRelease,
 				"private": false,
-				"publisherId": PublisherId,
+				"publisherId": PublisherID,
 				"size": Size,
 				"source": Source,
 				"targetPlatform": TargetPlatform,

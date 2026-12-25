@@ -10,7 +10,7 @@ pub mod ImplProvider_StatusBarProviderTrait;
 
 pub mod ImplProvider_TreeViewProviderTrait;
 
-pub mod ImplProvider_UriHandlerTrait;
+pub mod ImplProvider_URIHandlerTrait;
 
 pub mod ImplProvider_WebviewProviderTrait;
 

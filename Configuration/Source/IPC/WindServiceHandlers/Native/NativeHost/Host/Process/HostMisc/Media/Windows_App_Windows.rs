@@ -109,18 +109,18 @@ ConvertTo-Json -InputObject @($Rows) -Compress -Depth 5"##
 	let mut Windows:Vec<Value> = Vec::new();
 
 	for Row in Rows {
-		let SourceId = Row
+		let SourceID = Row
 			.get("sourceId")
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.to_string();
 
-		if SourceId.is_empty() {
+		if SourceID.is_empty() {
 			continue;
 		}
 
 		let mut Entry = json!({
-			"sourceId": SourceId,
+			"sourceId": SourceID,
 			"title": Row.get("title").and_then(Value::as_str).unwrap_or(""),
 		});
 

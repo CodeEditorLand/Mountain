@@ -19,8 +19,8 @@
 //!   String>>`: builds the effect for a matched method and returns `None`
 //!   otherwise.
 //! - `FolderLocations::SendWorkspaceFolderLocations::Fn` builds the
-//!   `IWorkspaceFolderLocationsDto[]` batch and sends
-//!   `ExtHostWorkspace$acceptWorkspaceFolderLocations`; `Uri::UrlFromValue::Fn`
+//!   `IWorkspaceFolderLocationsDTO[]` batch and sends
+//!   `ExtHostWorkspace$acceptWorkspaceFolderLocations`; `URI::URLFromValue::Fn`
 //!   parses a URI-shaped value into a URL.
 //! - `applyEdit` round-trips through `sky://workspace/applyEdit` and refuses a
 //!   Sky error by returning `Err(String)` (mechanism: `map_err`).
@@ -51,7 +51,7 @@
 //!   Cocoon's `URI.revive` and used for `$acceptModelSaved`.
 //! - `registerCanonicalUriProvider` / `registerEditSessionIdentityProvider`
 //!   store the provider handle, scheme and owning sidecar in
-//!   `MainThread.Services.CanonicalUriProviders` /
+//!   `MainThread.Services.CanonicalURIProviders` /
 //!   `.EditSessionIdentityProviders` through the Workspace provider trait; the
 //!   matching unregister arms remove the entry whose `handle` matches.
 //!   `$updateWorkspaceFolders` also announces each added folder to the
@@ -107,5 +107,5 @@ pub mod CreateEffect;
 pub mod FolderLocations;
 
 /// Workspace URI helpers.
-#[path = "Workspace/Uri.rs"]
-pub mod Uri;
+#[path = "Workspace/URI.rs"]
+pub mod URI;

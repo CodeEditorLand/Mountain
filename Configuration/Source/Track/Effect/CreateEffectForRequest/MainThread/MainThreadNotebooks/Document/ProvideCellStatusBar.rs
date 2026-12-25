@@ -72,16 +72,16 @@ pub(in super::super) async fn Fn(
 				}),
 			);
 
-			if let Some(CacheId) = Answer
+			if let Some(CacheID) = Answer
 				.get("cacheId")
 				.cloned()
-				.filter(|CacheId| !CacheId.is_null())
+				.filter(|CacheID| !CacheID.is_null())
 			{
 				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
 					"ExtHostNotebook$releaseNotebookCellStatusBarItems"
 						.to_string(),
-					json!([CacheId]),
+					json!([CacheID]),
 				)
 				.await;
 			}

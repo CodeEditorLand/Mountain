@@ -12,7 +12,7 @@
 //!   when the cached certificate is within the renewal threshold.
 //! - `CertificateManager::Server::RenewCertificate::Fn(<Hostname>)`: evicts the
 //!   cached certificate and generates a new one.
-//! - `CertificateManager::Server::ShouldRenew::Fn(<CertPem>) -> bool`: reports
+//! - `CertificateManager::Server::ShouldRenew::Fn(<CertPEM>) -> bool`: reports
 //!   whether the certificate expires within `RenewalThresholdDays` or cannot be
 //!   parsed.
 //! - `CertificateManager::Server::GetCACertPEM::Fn() -> Option<Vec<u8>>`:

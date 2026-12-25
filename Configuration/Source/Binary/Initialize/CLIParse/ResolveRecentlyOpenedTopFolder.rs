@@ -50,7 +50,7 @@ pub(super) fn Fn() -> Option<PathBuf> {
 		},
 	)?;
 
-	// A full `file://` URI is decoded through `Url::to_file_path` (percent
+	// A full `file://` URI is decoded through `URL::to_file_path` (percent
 	// escapes and the Windows `/C:/...` drive form); a `folderUri.path` value
 	// is a URI path, which on Windows is `/C:/...` too. A bare path passes
 	// through unchanged.

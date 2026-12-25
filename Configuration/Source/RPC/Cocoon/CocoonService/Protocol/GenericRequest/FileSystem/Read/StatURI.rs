@@ -5,11 +5,11 @@
 //! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: returns
 //!   `{is_directory, is_file, mtime, size, type}` for `uri` (object), a bare
 //!   string, or the first positional URI after decoding a `file://` URI or
-//!   `UriComponents` object to a native path, where `type` is `2` for a
+//!   `URIComponents` object to a native path, where `type` is `2` for a
 //!   directory and `1` otherwise.
 //! - A URI with a non-`file` scheme is forwarded to the extension-host provider
 //!   through `Bridge::Stat::Fn` and mapped with
-//!   `ProviderForward::StatJson::Fn`; an unregistered scheme returns `-32000`
+//!   `ProviderForward::StatJSON::Fn`; an unregistered scheme returns `-32000`
 //!   and `"stat: No file system provider registered for scheme '<scheme>'"`
 //!   (mechanism: `Registry::Lookup::SchemeOf::Fn` + `match`).
 //! - `MUST` decode `file://` before touching the filesystem (mechanism:
@@ -20,7 +20,7 @@
 //!
 //! ## Limits
 //!
-//! - A missing `uri` defaults to `""` (mechanism: `Parameters::Uri::Fn`).
+//! - A missing `uri` defaults to `""` (mechanism: `Parameters::URI::Fn`).
 //! - `mtime` is `0` when the time is unreadable or precedes the epoch.
 //! - Follows symlinks (`metadata`, not `symlink_metadata`).
 
@@ -46,8 +46,8 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		.await
 		{
 			Ok(Reply) => {
-				match super::super::ProviderForward::StatJson::Fn(&Reply) {
-					Ok(Json) => super::super::Ok::Fn(RequestID, &Json),
+				match super::super::ProviderForward::StatJSON::Fn(&Reply) {
+					Ok(JSON) => super::super::Ok::Fn(RequestID, &JSON),
 
 					Err(Message) => {
 						super::super::ProviderForward::ForwardError::Fn(

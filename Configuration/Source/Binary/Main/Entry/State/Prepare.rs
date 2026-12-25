@@ -80,7 +80,7 @@ pub async fn Fn(
 						.unwrap_or_else(|| Path.display().to_string()),
 					Index,
 				) {
-					Ok(Dto) => Folders.push(Dto),
+					Ok(DTO) => Folders.push(DTO),
 
 					Err(Error) => {
 						dev_log!(

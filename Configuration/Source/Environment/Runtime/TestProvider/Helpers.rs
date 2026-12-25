@@ -3,7 +3,7 @@
 //! ## Categories
 //!
 //! - `Items` groups the test item and identifier leaves: `TestIDOf`,
-//!   `TestItemOf`, `UriTextOf`, `TaskIDOf`, `TestRunKey` and
+//!   `TestItemOf`, `URITextOf`, `TaskIDOf`, `TestRunKey` and
 //!   `ResolveProfileIdentifier`.
 //! - `Status` groups the controller, result-state and run-status leaves:
 //!   `ControllerKnown`, `NowMillis`, `ResultStateName`, `RunStatusFromResults`

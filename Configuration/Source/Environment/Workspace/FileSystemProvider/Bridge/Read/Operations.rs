@@ -19,9 +19,9 @@ pub mod Stat;
 #[path = "StatFromIStat.rs"]
 pub mod StatFromIStat;
 
-/// StatJson.
-#[path = "StatJson.rs"]
-pub mod StatJson;
+/// StatJSON.
+#[path = "StatJSON.rs"]
+pub mod StatJSON;
 
 /// ReadTimeoutMilliseconds.
 #[path = "ReadTimeoutMilliseconds.rs"]

@@ -1,26 +1,26 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Write::Rename: fn
 
-/// Renames `OldUri` to `NewUri` with `Options` (`{overwrite}`).
+/// Renames `OldURI` to `NewURI` with `Options` (`{overwrite}`).
 pub async fn Fn(
 	Registration:&Registration,
 
-	OldUri:Value,
+	OldURI:Value,
 
-	NewUri:Value,
+	NewURI:Value,
 
 	Options:Value,
 ) -> Result<(), String> {
 	RequireWritable::Fn(Registration)?;
 
-	EnsureParentDirectory::Fn(Registration, &NewUri).await?;
+	EnsureParentDirectory::Fn(Registration, &NewURI).await?;
 
 	Send::Fn(
 		Registration,
 		"fs.rename",
 		json!({
 			"handle": Registration.Handle,
-			"newUri": NewUri,
-			"oldUri": OldUri,
+			"newUri": NewURI,
+			"oldUri": OldURI,
 			"options": Options,
 		}),
 		WriteTimeoutMilliseconds::Const,

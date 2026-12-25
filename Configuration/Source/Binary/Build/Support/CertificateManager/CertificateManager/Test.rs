@@ -9,6 +9,6 @@
 //!
 //! - Test-only; no production behaviour.
 
-mod PemEncoding;
+mod PEMEncoding;
 
-mod PrivateKeyPemEncoding;
+mod PrivateKeyPEMEncoding;

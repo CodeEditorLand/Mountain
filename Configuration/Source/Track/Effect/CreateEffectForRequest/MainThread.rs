@@ -42,7 +42,7 @@
 //!   `$onDidSuspend` and `$onDidResume` to the extension host.
 //! - Refuses a method outside the claimed set with `None` (mechanism: `match`
 //!   fall-through).
-//! - Declares only its children: `Matches`, `CreateEffect`, `UriText`, `UriAt`,
+//! - Declares only its children: `Matches`, `CreateEffect`, `URIText`, `URIAt`,
 //!   `Utilities` and the `Families` category router; this file holds no
 //!   definition of its own.
 //!
@@ -52,10 +52,10 @@
 //!   match no longer carries duplicate arms for chat, notebook, testing,
 //!   language-model, editor/tab/inset, comment or service methods.
 //! - GitHub integration has no Mountain backend: the fallback returns the typed
-//!   error result every `GitHubResultDto` caller handles.
+//!   error result every `GitHubResultDTO` caller handles.
 //! - Shared handle/argument/clock/reverse-request helpers live in `Utilities`;
-//!   the fallback's URI reader lives in `UriText`/`UriAt` because `download`
-//!   accepts both a bare string and a `UriComponents` object.
+//!   the fallback's URI reader lives in `URIText`/`URIAt` because `download`
+//!   accepts both a bare string and a `URIComponents` object.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
@@ -67,10 +67,10 @@ pub mod Matches;
 pub mod CreateEffect;
 
 /// URI-shaped value reader.
-pub mod UriText;
+pub mod URIText;
 
 /// Positional URI argument reader.
-pub mod UriAt;
+pub mod URIAt;
 
 /// Shared MainThread family helpers (handle keys, argument reads, clock,
 /// reverse requests).

@@ -12,8 +12,8 @@ pub mod Absolutize;
 pub mod AbsolutizeValue;
 
 /// Whether a token carries a valid `scheme://` prefix.
-#[path = "IsUri.rs"]
-pub mod IsUri;
+#[path = "IsURI.rs"]
+pub mod IsURI;
 
 /// Whether a token looks like a filesystem path.
 #[path = "LooksLikePath.rs"]

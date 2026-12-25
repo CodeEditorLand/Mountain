@@ -105,11 +105,11 @@ impl Tasks::Trait for MountainEnvironment {
 				continue;
 			}
 
-			let IdString = format!("task-{}", ID);
+			let IDString = format!("task-{}", ID);
 
 			Executions.push(
-				serde_json::to_value(TaskExecutionDtoOf(
-					&IdString,
+				serde_json::to_value(TaskExecutionDTOOf(
+					&IDString,
 					&Entry,
 					State.GetTask(ID).as_ref(),
 				))
@@ -138,7 +138,7 @@ impl Tasks::Trait for MountainEnvironment {
 
 		let TaskValue = State.GetTask(ID);
 
-		Ok(Some(TaskExecutionDtoOf(
+		Ok(Some(TaskExecutionDTOOf(
 			&TaskExecutionID,
 			&Entry,
 			TaskValue.as_ref(),
@@ -224,7 +224,7 @@ use tauri::Manager;
 
 use super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
-	Dto::TaskExecutionDtoOf::Fn as TaskExecutionDtoOf,
+	DTO::TaskExecutionDTOOf::Fn as TaskExecutionDTOOf,
 };
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

@@ -33,6 +33,6 @@ use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 use super::{
-	BuiltinLanguageIds::Const as BuiltinLanguageIds,
-	LanguageIdsOf::Fn as LanguageIdsOf,
+	BuiltinLanguageIDs::Const as BuiltinLanguageIDs,
+	LanguageIDsOf::Fn as LanguageIDsOf,
 };

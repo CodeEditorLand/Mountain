@@ -1,12 +1,12 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Write::Copy: fn
 
-/// Copies `OldUri` to `NewUri` with `Options` (`{overwrite}`).
+/// Copies `OldURI` to `NewURI` with `Options` (`{overwrite}`).
 pub async fn Fn(
 	Registration:&Registration,
 
-	OldUri:Value,
+	OldURI:Value,
 
-	NewUri:Value,
+	NewURI:Value,
 
 	Options:Value,
 ) -> Result<(), String> {
@@ -19,15 +19,15 @@ pub async fn Fn(
 		));
 	}
 
-	EnsureParentDirectory::Fn(Registration, &NewUri).await?;
+	EnsureParentDirectory::Fn(Registration, &NewURI).await?;
 
 	Send::Fn(
 		Registration,
 		"fs.copy",
 		json!({
 			"handle": Registration.Handle,
-			"newUri": NewUri,
-			"oldUri": OldUri,
+			"newUri": NewURI,
+			"oldUri": OldURI,
 			"options": Options,
 		}),
 		WriteTimeoutMilliseconds::Const,

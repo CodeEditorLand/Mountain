@@ -7,7 +7,7 @@
 //!   targets, queues the targets for readiness-gated delivery, parses the CLI
 //!   verb and resolves the `Route` record.
 //! - `MUST` install the panic hook before building the Tokio runtime.
-//! - `MUST` hand the filtered `CliArgs` (program name included) to clap and
+//! - `MUST` hand the filtered `CLIArgs` (program name included) to clap and
 //!   never the raw argv.
 //! - Refuses a runtime build failure by logging and returning `None`.
 //!

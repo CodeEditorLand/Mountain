@@ -11,7 +11,7 @@ pub(crate) fn Fn(Runtime:&WebviewRuntime) -> Value {
 		"performance": {
 			"createdAtMs": Runtime.Performance.CreatedAtMs,
 			"firstMessageAtMs": Runtime.Performance.FirstMessageAtMs,
-			"htmlBytes": Runtime.Performance.HtmlBytes,
+			"htmlBytes": Runtime.Performance.HTMLBytes,
 			"lastActivityAtMs": Runtime.Performance.LastActivityAtMs,
 			"messagesPosted": Runtime.Performance.MessagesPosted,
 			"messagesReceived": Runtime.Performance.MessagesReceived,

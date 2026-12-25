@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `URIText::Fn(&Value) -> String`: reads a URI-shaped value (bare string or
-//!   `UriComponents` object) into its string form, reassembling component
+//!   `URIComponents` object) into its string form, reassembling component
 //!   objects as `scheme://authority/path?query#fragment`.
 //! - `KeyText::Fn(&Value) -> String`: reads a handle-ish value (string, number
 //!   or object) into its string form.

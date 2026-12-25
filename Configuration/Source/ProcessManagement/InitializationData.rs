@@ -12,7 +12,7 @@
 //!   `ISandboxConfiguration` payload for Sky (host paths, platform/arch
 //!   mapping, versions, machine/session ids, user env, storage paths, profiles,
 //!   product configuration, `appLanguage` from `GetLanguage`/`locale`,
-//!   `appUriScheme` from `ProductUrlProtocol`).
+//!   `appUriScheme` from `ProductURLProtocol`).
 //! - `ExtensionHost::ConstructExtensionHostInitializationData::Fn(<Environment>)
 //!   -> Result<Value, Error_Common::Enum>`: builds the
 //!   `IExtensionHostInitData` payload for Cocoon (environment URLs, resolved

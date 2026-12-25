@@ -9,8 +9,8 @@ pub mod ExtHostTerminalOwnerMap;
 #[path = "ExtHostTerminalOwners.rs"]
 pub mod ExtHostTerminalOwners;
 
-#[path = "HostIdForExtHostTerminal.rs"]
-pub mod HostIdForExtHostTerminal;
+#[path = "HostIDForExtHostTerminal.rs"]
+pub mod HostIDForExtHostTerminal;
 
 #[path = "RememberExtHostTerminal.rs"]
 pub mod RememberExtHostTerminal;

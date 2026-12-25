@@ -1,7 +1,7 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Document::NotebookModelAddData: notebook model add-data builder
 
 /// Builds the vanilla `INotebookModelAddData` for a stored document, mapping
-/// its stored cells into the ext-host `NotebookCellDto` shape.
+/// its stored cells into the ext-host `NotebookCellDTO` shape.
 pub(in super::super) fn Fn(
 	Document:&Value,
 
@@ -17,7 +17,7 @@ pub(in super::super) fn Fn(
 				.iter()
 				.enumerate()
 				.map(|(Index, Cell)| {
-					super::super::Cell::NotebookCellDtoOf::Fn(
+					super::super::Cell::NotebookCellDTOOf::Fn(
 						Cell,
 						Index,
 						URI,

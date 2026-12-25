@@ -7,7 +7,7 @@
 //!   `cwd` from the options JSON with validation.
 //! - `IsRunning() -> bool`, `HasInputChannel() -> bool`, `GetWorkingDirectory()
 //!   -> String`, `ClearHandles()`: report and clear runtime state.
-//! - `PtyMasterHandle`: `Arc<Mutex<Box<dyn MasterPty + Send>>>` kept alive for
+//! - `PTYMasterHandle`: `Arc<Mutex<Box<dyn MasterPty + Send>>>` kept alive for
 //!   resize and drop-to-kill semantics.
 //! - `MUST` skip runtime handles in serde and print them as opaque placeholders
 //!   in the manual `Debug` impl.
@@ -21,7 +21,7 @@
 //!   `None`.
 //! - `MaxEnvironmentVariables` is declared but not enforced.
 //!
-//! Cohesive mechanism: `PtyMasterHandle` aliases the master handle type stored
+//! Cohesive mechanism: `PTYMasterHandle` aliases the master handle type stored
 //! by `Struct`.
 
 /// Holds the complete state and runtime resources for a single pseudo-terminal
@@ -91,10 +91,10 @@ pub struct Struct {
 	/// Master PTY handle kept alive for `Resize` and for ownership semantics
 	/// (dropping the master closes the slave, terminating the shell).
 	#[serde(skip)]
-	pub PTYMaster:Option<PtyMasterHandle::Type>,
+	pub PTYMaster:Option<PTYMasterHandle::Type>,
 }
 
-pub mod PtyMasterHandle;
+pub mod PTYMasterHandle;
 
 mod Support;
 

@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(<Width>, <Height>, <Rgba>) -> Vec<u8>`: encodes RGBA8 pixels as a
+//! - `Fn::Fn(<Width>, <Height>, <RGBA>) -> Vec<u8>`: encodes RGBA8 pixels as a
 //!   PNG byte stream (signature, `IHDR` bit depth 8 / colour type 6, one `IDAT`
 //!   of zlib-compressed unfiltered scanlines, `IEND`); zero width or height
 //!   returns an empty vector.
-//! - `Decode::Fn(<Png>) -> Option<(usize, usize, Vec<u8>)>`: decodes an 8-bit
+//! - `Decode::Fn(<PNG>) -> Option<(usize, usize, Vec<u8>)>`: decodes an 8-bit
 //!   non-interlaced grey, RGB or RGBA PNG into `(width, height, rgba)`.
-//! - `MUST` pad rows missing from a short `Rgba` input with transparent black
+//! - `MUST` pad rows missing from a short `RGBA` input with transparent black
 //!   rather than truncating the PNG.
 //! - Refuses an encoder write/finish failure by returning an empty vector and
 //!   an unsupported or corrupt PNG by returning `None` (mechanism: empty `Vec`

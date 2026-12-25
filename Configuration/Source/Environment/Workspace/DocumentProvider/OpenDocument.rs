@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `OpenDocument(<Environment>, <URIComponentsDTO>, <LanguageIdentifier>, <Content>) -> Result<Url, Error_Common::Enum>`:
+//! - `OpenDocument(<Environment>, <URIComponentsDTO>, <LanguageIdentifier>, <Content>) -> Result<URL, Error_Common::Enum>`:
 //!   focuses an already-open URI via `sky://window/showTextDocument`;
 //!   otherwise resolves content from the caller, from disk for `file://`, or
 //!   from Cocoon `$provideTextDocumentContent(handle, uri)` (10 s) for custom

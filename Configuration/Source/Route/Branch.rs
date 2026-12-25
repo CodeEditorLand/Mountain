@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Predicate`: pure predicates over the resolved route (`Server_Branch`,
-//!   `Embedded_Branch`, `Spawns_Cocoon`, `Uses_Grpc_Renderer`, `Uses_Shims`,
+//!   `Embedded_Branch`, `Spawns_Cocoon`, `Uses_gRPC_Renderer`, `Uses_Shims`,
 //!   `Uses_Localhost`, `Opens_Window`, `Uses_Channel_Server`).
 //! - `Feature::Required_Features::Fn`: Cargo features a build must enable to
 //!   serve the route's branches.

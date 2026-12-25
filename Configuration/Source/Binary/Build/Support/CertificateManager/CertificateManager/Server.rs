@@ -8,7 +8,7 @@
 //! - `GenerateServerCert::Fn(<Hostname>) -> Result<ServerCertData>`: generates
 //!   a self-signed certificate with DNS SANs for the hostname and `localhost`
 //!   plus `127.0.0.1`.
-//! - `ShouldRenew::Fn(<CertPem>) -> bool`: true when the certificate expires
+//! - `ShouldRenew::Fn(<CertPEM>) -> bool`: true when the certificate expires
 //!   within `RenewalThresholdDays` or cannot be parsed.
 //! - `RenewCertificate::Fn(<Hostname>)`: evicts the cached certificate and
 //!   generates a new one.

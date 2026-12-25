@@ -8,7 +8,7 @@ pub(crate) fn Fn(
 
 	Pid:Option<i64>,
 
-	ExtHostTerminalId:Option<&str>,
+	ExtHostTerminalID:Option<&str>,
 
 	OptionsValue:&Value,
 ) -> Value {
@@ -24,11 +24,11 @@ pub(crate) fn Fn(
 		}
 	}
 
-	if let Some(ExtHostTerminalId) = ExtHostTerminalId {
-		if !ExtHostTerminalId.is_empty() {
+	if let Some(ExtHostTerminalID) = ExtHostTerminalID {
+		if !ExtHostTerminalID.is_empty() {
 			Payload.insert(
 				"extHostTerminalId".to_string(),
-				json!(ExtHostTerminalId),
+				json!(ExtHostTerminalID),
 			);
 		}
 	}

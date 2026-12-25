@@ -23,7 +23,7 @@ pub async fn MountainIPCGetStatus(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
 	let Status =
-		crate::IPC::TauriIPCServer::Server::MountainIpcGetStatus::mountain_ipc_get_status(app_handle)
+		crate::IPC::TauriIPCServer::Server::MountainIPCGetStatus::mountain_ipc_get_status(app_handle)
 			.await
 			.map_err(|Error| {
 			dev_log!(

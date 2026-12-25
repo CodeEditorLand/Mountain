@@ -46,7 +46,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 				);
 			}
 
-			json!([UriComponentsOf::Fn(URIKey), Markers])
+			json!([URIComponentsOf::Fn(URIKey), Markers])
 		})
 		.collect()
 }
@@ -56,4 +56,4 @@ use std::collections::HashMap;
 use serde_json::{Value, json};
 
 use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
-use super::super::{Origin::ExtHostOrigin, URI::UriComponentsOf};
+use super::super::{Origin::ExtHostOrigin, URI::URIComponentsOf};

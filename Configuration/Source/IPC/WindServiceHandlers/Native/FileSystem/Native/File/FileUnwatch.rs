@@ -33,17 +33,17 @@ pub async fn Fn(
 	// `[sessionId, requestId]`; `FileWatch` derives the same session-scoped
 	// handle `<sessionId>:<requestId>`. A single argument is already a handle.
 	let Token = match (Arguments.get(0), Arguments.get(1)) {
-		(Some(Session), Some(RequestId))
+		(Some(Session), Some(RequestID))
 			if Session.is_string()
-				&& (RequestId.is_string() || RequestId.is_number()) =>
+				&& (RequestID.is_string() || RequestID.is_number()) =>
 		{
 			format!(
 				"{}:{}",
 				Session.as_str().unwrap_or_default(),
-				RequestId
+				RequestID
 					.as_str()
 					.map(str::to_string)
-					.or_else(|| RequestId.as_u64().map(|N| N.to_string()))
+					.or_else(|| RequestID.as_u64().map(|N| N.to_string()))
 					.unwrap_or_default()
 			)
 		},

@@ -73,7 +73,7 @@ pub(crate) async fn Fn(
 
 	dev_log!("exthost", "[DebugProvider] Resolving debug configuration...");
 
-	let FolderUriValue = FolderURI.as_ref().map(|Url| Url.as_str());
+	let FolderURIValue = FolderURI.as_ref().map(|Url| Url.as_str());
 
 	let mut ResolvedConfig = Configuration.clone();
 
@@ -95,7 +95,7 @@ pub(crate) async fn Fn(
 				),
 				json!([
 					Registration.ProviderHandle,
-					FolderUriValue,
+					FolderURIValue,
 					Configuration.clone(),
 				]),
 				5000,
@@ -159,7 +159,7 @@ pub(crate) async fn Fn(
 				"{}$substituteVariables",
 				Target::Enum::ExtHostDebugService.GetTargetPrefix()
 			),
-			json!([FolderUriValue, ResolvedConfig.clone()]),
+			json!([FolderURIValue, ResolvedConfig.clone()]),
 			15000,
 		)
 		.await
@@ -194,7 +194,7 @@ pub(crate) async fn Fn(
 					),
 					json!([
 						Registration.ProviderHandle,
-						FolderUriValue,
+						FolderURIValue,
 						SubstitutedConfig.clone(),
 					]),
 					5000,
@@ -263,9 +263,9 @@ pub(crate) async fn Fn(
 		|> Or(ResolvedType.as_str())
 		|> Genic);
 
-	let SessionDto = json!({
+	let SessionDTO = json!({
 		"configuration": ResolvedConfig.clone(),
-		"folderUri": FolderUriValue,
+		"folderUri": FolderURIValue,
 		"id": SessionID.clone(),
 		"name": SessionName.clone(),
 		"type": ResolvedType.clone(),
@@ -283,7 +283,7 @@ pub(crate) async fn Fn(
 						"{}$provideDebugAdapter",
 						Target::Enum::ExtHostDebugService.GetTargetPrefix()
 					),
-					json!([Registration.FactoryHandle, SessionDto.clone()]),
+					json!([Registration.FactoryHandle, SessionDTO.clone()]),
 					5000,
 				)
 				.await?
@@ -309,7 +309,7 @@ pub(crate) async fn Fn(
 	);
 
 	// Adapter-descriptor DTO shapes mirror VS Code's
-	// `vs/workbench/api/common/extHostDebugService.ts::convert*ToDto`:
+	// `vs/workbench/api/common/extHostDebugService.ts::convert*ToDTO`:
 	//   executable  → { type: "executable", command, args, options: { env?,
 	// cwd? } }   server      → { type: "server", port, host? }
 	//   pipeServer  → { type: "pipeServer", path }
@@ -400,7 +400,7 @@ pub(crate) async fn Fn(
 						"{}$startDASession",
 						Target::Enum::ExtHostDebugService.GetTargetPrefix()
 					),
-					json!([AdapterHandle, SessionDto.clone()]),
+					json!([AdapterHandle, SessionDTO.clone()]),
 					10000,
 				)
 				.await
@@ -488,7 +488,7 @@ pub(crate) async fn Fn(
 
 	// Record the resolved configuration and session metadata in
 	// ApplicationState so `GetDebugSessions`/`GetActiveDebugSession` and later
-	// `SessionDtoOf` fan-out reflect what the provider actually resolved, not
+	// `SessionDTOOf` fan-out reflect what the provider actually resolved, not
 	// only the raw launch configuration.
 	Environment
 		.ApplicationState
@@ -506,7 +506,7 @@ pub(crate) async fn Fn(
 			SessionID.clone(),
 			json!({
 				"configuration": ResolvedConfig.clone(),
-				"folderUri": FolderUriValue,
+				"folderUri": FolderURIValue,
 				"name": SessionName.clone(),
 				"sessionId": SessionID.clone(),
 				"type": ResolvedType.clone(),
@@ -527,7 +527,7 @@ pub(crate) async fn Fn(
 				"{}$acceptDebugSessionStarted",
 				Target::Enum::ExtHostDebugService.GetTargetPrefix()
 			),
-			json!([SessionDto.clone()]),
+			json!([SessionDTO.clone()]),
 		)
 		.await
 	{

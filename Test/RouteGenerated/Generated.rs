@@ -1,7 +1,7 @@
 //! # LibraryMountain::Test::RouteGenerated::Generated: category router
 
-#[path = "Generated/Generated_Grpc_Combinations_Require_RouteCocoon.rs"]
-pub mod Generated_Grpc_Combinations_Require_RouteCocoon;
+#[path = "Generated/Generated_gRPC_Combinations_Require_RouteCocoon.rs"]
+pub mod Generated_gRPC_Combinations_Require_RouteCocoon;
 
 #[path = "Generated/Generated_Invariants_Name_A_Field.rs"]
 pub mod Generated_Invariants_Name_A_Field;

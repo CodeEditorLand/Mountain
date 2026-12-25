@@ -38,12 +38,12 @@ pub async fn Fn(
 			.Feature
 			.TreeViews
 			.ActiveTreeViews
-			.scan::<String, ()>(.., |ViewID, Dto| {
+			.scan::<String, ()>(.., |ViewID, DTO| {
 				Payloads.push(serde_json::json!({
 					"options": {
-						"canSelectMany": Dto.CanSelectMany,
-						"showCollapseAll": Dto.HasHandleDrag,
-						"title": M!(Dto.Title.clone() |> Default),
+						"canSelectMany": DTO.CanSelectMany,
+						"showCollapseAll": DTO.HasHandleDrag,
+						"title": M!(DTO.Title.clone() |> Default),
 					},
 					"viewId": ViewID,
 				}));
@@ -72,13 +72,13 @@ pub async fn Fn(
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.scan::<u64, ()>(.., |Handle, Dto| {
+			.scan::<u64, ()>(.., |Handle, DTO| {
 				let RootURIStr = M!(
-					Dto.RootURI
+					DTO.RootURI
 						.as_ref()
 						|> Child("external")
 						|> Clone
-						|> Or_Else(|| M!(Dto.RootURI
+						|> Or_Else(|| M!(DTO.RootURI
 							.as_ref()
 							|> Child("path")
 							|> Clone))
@@ -86,16 +86,16 @@ pub async fn Fn(
 						|> Default
 				);
 
-				let SCMID = if Dto.Identifier.is_empty() {
+				let SCMID = if DTO.Identifier.is_empty() {
 					"git".to_string()
 				} else {
-					Dto.Identifier.clone()
+					DTO.Identifier.clone()
 				};
 
 				Payloads.push(serde_json::json!({
 					"extensionId": "",
 					"handle": *Handle,
-					"label": Dto.Label,
+					"label": DTO.Label,
 					"rootUri": RootURIStr,
 					"scmId": SCMID,
 				}));
@@ -114,7 +114,7 @@ pub async fn Fn(
 
 	// ── SCM resource groups ───────────────────────────────────────────────
 	// Cocoon's `createResourceGroup(GroupID, Label)` mints
-	// `GroupHandle = "${ProviderHandle}/${GroupId}"` and fires
+	// `GroupHandle = "${ProviderHandle}/${GroupID}"` and fires
 	// `register_scm_resource_group` to Mountain. Replay must reconstruct the
 	// same handle so InstallSCM's `SCMShimByHandle`/`SCMShimRegistry` lookup
 	// resolves the same shim that the live wire path would. Without this
@@ -133,13 +133,13 @@ pub async fn Fn(
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.scan::<u64, ()>(.., |Handle, Dto| {
+			.scan::<u64, ()>(.., |Handle, DTO| {
 				Map.insert(
 					*Handle,
-					if Dto.Identifier.is_empty() {
+					if DTO.Identifier.is_empty() {
 						"git".to_string()
 					} else {
-						Dto.Identifier.clone()
+						DTO.Identifier.clone()
 					},
 				);
 
@@ -299,11 +299,11 @@ pub async fn Fn(
 	let OutputChannels =
 		RunTime.Environment.ApplicationState.Feature.OutputChannels.GetAll();
 
-	for (ChannelID, Dto) in OutputChannels.iter() {
-		let Name = if Dto.Name.is_empty() {
+	for (ChannelID, DTO) in OutputChannels.iter() {
+		let Name = if DTO.Name.is_empty() {
 			ChannelID.clone()
 		} else {
-			Dto.Name.clone()
+			DTO.Name.clone()
 		};
 
 		if ApplicationHandle
@@ -316,17 +316,17 @@ pub async fn Fn(
 			OutputChannelCount += 1;
 		}
 
-		if Dto.Buffer.is_empty() {
+		if DTO.Buffer.is_empty() {
 			continue;
 		}
 
 		let Tail = {
-			let Lines:Vec<&str> = Dto.Buffer.split_inclusive('\n').collect();
+			let Lines:Vec<&str> = DTO.Buffer.split_inclusive('\n').collect();
 
 			if Lines.len() > OutputReplayMaxLines {
 				Lines[Lines.len() - OutputReplayMaxLines..].concat()
 			} else {
-				Dto.Buffer.clone()
+				DTO.Buffer.clone()
 			}
 		};
 
@@ -337,7 +337,7 @@ pub async fn Fn(
 			serde_json::json!({ "channel": ChannelID, "value": Tail }),
 		);
 
-		if Dto.IsVisible {
+		if DTO.IsVisible {
 			let _ = ApplicationHandle.emit(
 				"sky://output/show",
 				serde_json::json!({ "channel": ChannelID }),

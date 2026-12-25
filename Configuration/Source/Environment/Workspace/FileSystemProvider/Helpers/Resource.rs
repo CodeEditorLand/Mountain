@@ -15,6 +15,6 @@ pub mod RequireRegistration;
 #[path = "ResourceOfPath.rs"]
 pub mod ResourceOfPath;
 
-/// ResourceOfUrl.
-#[path = "ResourceOfUrl.rs"]
-pub mod ResourceOfUrl;
+/// ResourceOfURL.
+#[path = "ResourceOfURL.rs"]
+pub mod ResourceOfURL;

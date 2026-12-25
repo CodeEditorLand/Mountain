@@ -122,7 +122,7 @@ fn tab_snapshot_dto_preserves_input_descriptor() {
 	assert_eq!(Groups[0]["tabs"][0]["input"], Input);
 
 	assert_eq!(
-		TabSnapshotDto(&TabSnapshotOf(&Groups[0]["tabs"][0]))["input"],
+		TabSnapshotDTO(&TabSnapshotOf(&Groups[0]["tabs"][0]))["input"],
 		Input
 	);
 
@@ -132,11 +132,11 @@ fn tab_snapshot_dto_preserves_input_descriptor() {
 		"uri": "file:///tmp/a.ts"
 	}));
 
-	let LegacyDto = TabSnapshotDto(&Legacy);
+	let LegacyDTO = TabSnapshotDTO(&Legacy);
 
-	assert!(LegacyDto.get("input").is_none());
+	assert!(LegacyDTO.get("input").is_none());
 
-	assert_eq!(LegacyDto["uri"], json!("file:///tmp/a.ts"));
+	assert_eq!(LegacyDTO["uri"], json!("file:///tmp/a.ts"));
 }
 
 use url::Url;
@@ -150,7 +150,7 @@ use super::{
 	},
 	Tab::{
 		NormalizeSkyTabGroups::Fn as NormalizeSkyTabGroups,
-		TabSnapshotDto::Fn as TabSnapshotDto,
+		TabSnapshotDTO::Fn as TabSnapshotDTO,
 		TabSnapshotOf::Fn as TabSnapshotOf,
 	},
 };

@@ -56,7 +56,7 @@
 //!   (mechanism: `match`; the dispatcher reports matched-without-handler).
 //! - Refuses an empty resource URI, an invalid URI or an empty webview handle
 //!   in `$resolveCustomEditor` by returning `Err(String)` (mechanism: early
-//!   `return Err` and `Url::parse`).
+//!   `return Err` and `URL::parse`).
 //!
 //! ## Limits
 //!

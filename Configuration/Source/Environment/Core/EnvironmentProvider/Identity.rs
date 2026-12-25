@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the `Identity` leaves: `SessionIdentifier`, `NormalizeLanguage`,
-//!   `ResolveLanguage`, `IsScheme`, `ResolveUriScheme`,
+//!   `ResolveLanguage`, `IsScheme`, `ResolveURIScheme`,
 //!   `ResolveTerminalProfiles`.
 //!
 //! ## Limits
@@ -29,9 +29,9 @@ pub mod ResolveLanguage;
 #[path = "Identity/IsScheme.rs"]
 pub mod IsScheme;
 
-/// ResolveUriScheme.
-#[path = "Identity/ResolveUriScheme.rs"]
-pub mod ResolveUriScheme;
+/// ResolveURIScheme.
+#[path = "Identity/ResolveURIScheme.rs"]
+pub mod ResolveURIScheme;
 
 /// ResolveTerminalProfiles.
 #[path = "Identity/ResolveTerminalProfiles.rs"]

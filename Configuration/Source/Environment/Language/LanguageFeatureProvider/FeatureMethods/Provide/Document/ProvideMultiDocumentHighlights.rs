@@ -20,7 +20,7 @@
 //! - Does not distinguish an absent provider from a `null` reply.
 //! - Passes `OtherDocuments` through unchanged: the Cocoon reverse route
 //!   normalises each entry (string, `{ external }` or URI components) with
-//!   `NormalizeUri`.
+//!   `NormalizeURI`.
 
 /// Provides multi-document highlights for the given position through the
 /// matching `MultiDocumentHighlight` provider.

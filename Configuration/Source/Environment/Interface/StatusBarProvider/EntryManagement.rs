@@ -5,7 +5,7 @@
 //! - `SetStatusBarEntryImpl(<Env>, <Entry>) -> Result<(), Error_Common::Enum>`:
 //!   inserts `Entry` into `ActiveStatusBarItems` keyed by `EntryIdentifier` and
 //!   emits `StatusBarSetEntry` with the wire payload, then sends the entry as a
-//!   `StatusBarItemDto` to Cocoon through
+//!   `StatusBarItemDTO` to Cocoon through
 //!   `ExtHostStatusBar$acceptStaticEntries` so the ext host's static-entry map
 //!   mirrors the workbench entry (matching `mainThreadStatusBar.ts`).
 //! - `ReplayStatusBarEntries(<Env>)`: sends every entry currently in

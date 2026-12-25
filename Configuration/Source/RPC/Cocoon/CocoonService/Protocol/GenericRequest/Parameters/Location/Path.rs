@@ -4,7 +4,7 @@
 /// positional URI).
 pub fn Fn(Params:&Value) -> String {
 	match Params {
-		Value::Array(_) => super::super::Resource::Uri::Fn(Params),
+		Value::Array(_) => super::super::Resource::URI::Fn(Params),
 
 		Value::String(Text) => Text.clone(),
 
@@ -13,7 +13,7 @@ pub fn Fn(Params:&Value) -> String {
 				Some(Value::String(Text)) => Text.clone(),
 
 				Some(Other) => {
-					super::super::Resource::Uri_Value::Fn(Some(Other))
+					super::super::Resource::URI_Value::Fn(Some(Other))
 				},
 
 				None => String::new(),

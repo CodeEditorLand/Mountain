@@ -5,7 +5,7 @@
 //! - `Fn(Transport, Method, Params, CorrelationID) -> Result<Value, String>`:
 //!   the one renderer dispatch path. Array params pass through, other values
 //!   wrap in a one-element array, and the call is executed by
-//!   `DispatchMatch::Invoke::MountainIpcInvoke::Fn` on the transport's handle.
+//!   `DispatchMatch::Invoke::MountainIPCInvoke::Fn` on the transport's handle.
 //!
 //! ## Limits
 //!
@@ -34,7 +34,7 @@ pub async fn Fn(
 		vec![Params]
 	};
 
-	crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIpcInvoke::Fn(
+	crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn(
 		Transport.Application_Handle().ok_or_else(|| {
 		"Renderer transport has no application handle".to_string()
 	})?,

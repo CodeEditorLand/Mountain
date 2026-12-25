@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares the seam contract types: `RendererTransport`, `GrpcEmitter`,
+//! - Declares the seam contract types: `RendererTransport`, `gRPCEmitter`,
 //!   `Port` and `PortSlot`.
 //!
 //! ## Limits
@@ -11,7 +11,7 @@
 //!   process-wide slot.
 
 /// Renderer event sink attached while a renderer stream is open.
-pub mod GrpcEmitter;
+pub mod gRPCEmitter;
 
 /// Process-wide active renderer transport.
 pub mod Port;

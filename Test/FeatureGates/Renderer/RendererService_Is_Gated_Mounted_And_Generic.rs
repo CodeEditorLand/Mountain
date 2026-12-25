@@ -27,14 +27,14 @@ fn Fn() {
 
 	let Block = &Proto[Service_Start..Service_End];
 
-	for Rpc in [
+	for RPC in [
 		"rpc Call(GenericRequest) returns (GenericResponse);",
 		"rpc Notify(GenericNotification) returns (Empty);",
 		"rpc Cancel(CancelOperationRequest) returns (Empty);",
 		"rpc OpenStream(stream Envelope) returns (stream Envelope);",
 		"rpc Watch(GenericNotification) returns (stream Envelope);",
 	] {
-		assert!(Block.contains(Rpc), "RendererService must declare {Rpc}");
+		assert!(Block.contains(RPC), "RendererService must declare {RPC}");
 	}
 
 	assert_eq!(Block.matches("rpc ").count(), 5, "only the five generic RPCs");

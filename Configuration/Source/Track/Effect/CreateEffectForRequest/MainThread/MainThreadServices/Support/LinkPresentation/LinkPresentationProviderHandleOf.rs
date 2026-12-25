@@ -1,18 +1,18 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::LinkPresentation::LinkPresentationProviderHandleOf: provider handle lookup
 
 /// Finds the registered link-presentation provider handle whose provider id
-/// (or registry key) matches `ProviderId`.
+/// (or registry key) matches `ProviderID`.
 pub(crate) fn Fn(
 	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct,
 
-	ProviderId:&str,
+	ProviderID:&str,
 ) -> Option<u32> {
-	if ProviderId.is_empty() {
+	if ProviderID.is_empty() {
 		return None;
 	}
 
-	if let Ok(Handle) = ProviderId.parse::<u32>() {
-		if State.LinkPresentationProviders.Contains(&ProviderId.to_string()) {
+	if let Ok(Handle) = ProviderID.parse::<u32>() {
+		if State.LinkPresentationProviders.Contains(&ProviderID.to_string()) {
 			return Some(Handle);
 		}
 	}
@@ -25,7 +25,7 @@ pub(crate) fn Fn(
 				Provider
 					.get("id")
 					.and_then(Value::as_str)
-					.map(|ID| ID == ProviderId)
+					.map(|ID| ID == ProviderID)
 			})
 			.unwrap_or(false);
 

@@ -21,13 +21,13 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 
 	let mut OnTypeTriggers = BTreeSet::new();
 
-	let mut DropMimeTypes = BTreeSet::new();
+	let mut DropMIMETypes = BTreeSet::new();
 
 	let mut DropKinds = BTreeSet::new();
 
-	let mut PasteMimeTypes = BTreeSet::new();
+	let mut PasteMIMETypes = BTreeSet::new();
 
-	let mut CopyMimeTypes = BTreeSet::new();
+	let mut CopyMIMETypes = BTreeSet::new();
 
 	let mut PasteKinds = BTreeSet::new();
 
@@ -35,15 +35,15 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 
 	let mut Entries = Vec::new();
 
-	for (Handle, Dto) in Ordered {
+	for (Handle, DTO) in Ordered {
 		let mut Entry = json!({
 			"handle": Handle,
-			"providerType": serde_json::to_value(&Dto.ProviderType).unwrap_or(Value::Null),
-			"selector": Dto.Selector.clone(),
+			"providerType": serde_json::to_value(&DTO.ProviderType).unwrap_or(Value::Null),
+			"selector": DTO.Selector.clone(),
 		});
 
-		if let Some(Options) = OptionsOf::Fn(&Dto) {
-			match Dto.ProviderType {
+		if let Some(Options) = OptionsOf::Fn(&DTO) {
+			match DTO.ProviderType {
 				ProviderType::Enum::SemanticTokens
 				| ProviderType::Enum::DocumentRangeSemanticTokens => {
 					if let Some(Legend) = LegendOf::Fn(Options) {
@@ -118,7 +118,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 
 				ProviderType::Enum::DocumentDropEdit => {
 					if let Some(Metadata) = MetadataObjectOf::Fn(Options) {
-						let Mimes =
+						let MIMEs =
 							StringsOf::Fn(Metadata.get("dropMimeTypes"));
 
 						let Kinds = StringsOf::Fn(
@@ -127,9 +127,9 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 							}),
 						);
 
-						for Mime in &Mimes {
-							if let Some(Text) = Mime.as_str() {
-								DropMimeTypes.insert(Text.to_string());
+						for MIME in &MIMEs {
+							if let Some(Text) = MIME.as_str() {
+								DropMIMETypes.insert(Text.to_string());
 							}
 						}
 
@@ -142,7 +142,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 						if let Some(Object) = Entry.as_object_mut() {
 							Object.insert(
 								"dropMimeTypes".to_string(),
-								Value::Array(Mimes),
+								Value::Array(MIMEs),
 							);
 
 							Object.insert(
@@ -155,25 +155,25 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 
 				ProviderType::Enum::DocumentPasteEdit => {
 					if let Some(Metadata) = MetadataObjectOf::Fn(Options) {
-						let PasteMimes =
+						let PasteMIMEs =
 							StringsOf::Fn(Metadata.get("pasteMimeTypes"));
 
-						let CopyMimes =
+						let CopyMIMEs =
 							StringsOf::Fn(Metadata.get("copyMimeTypes"));
 
 						let Kinds = StringsOf::Fn(
 							Metadata.get("providedPasteEditKinds"),
 						);
 
-						for Mime in &PasteMimes {
-							if let Some(Text) = Mime.as_str() {
-								PasteMimeTypes.insert(Text.to_string());
+						for MIME in &PasteMIMEs {
+							if let Some(Text) = MIME.as_str() {
+								PasteMIMETypes.insert(Text.to_string());
 							}
 						}
 
-						for Mime in &CopyMimes {
-							if let Some(Text) = Mime.as_str() {
-								CopyMimeTypes.insert(Text.to_string());
+						for MIME in &CopyMIMEs {
+							if let Some(Text) = MIME.as_str() {
+								CopyMIMETypes.insert(Text.to_string());
 							}
 						}
 
@@ -186,12 +186,12 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 						if let Some(Object) = Entry.as_object_mut() {
 							Object.insert(
 								"pasteMimeTypes".to_string(),
-								Value::Array(PasteMimes),
+								Value::Array(PasteMIMEs),
 							);
 
 							Object.insert(
 								"copyMimeTypes".to_string(),
-								Value::Array(CopyMimes),
+								Value::Array(CopyMIMEs),
 							);
 
 							Object.insert(
@@ -240,12 +240,12 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 			"triggerCharacters": CompletionTriggers.into_iter().collect::<Vec<_>>(),
 		},
 		"documentDropEdit": {
-			"dropMimeTypes": DropMimeTypes.into_iter().collect::<Vec<_>>(),
+			"dropMimeTypes": DropMIMETypes.into_iter().collect::<Vec<_>>(),
 			"providedDropKinds": DropKinds.into_iter().collect::<Vec<_>>(),
 		},
 		"documentPasteEdit": {
-			"copyMimeTypes": CopyMimeTypes.into_iter().collect::<Vec<_>>(),
-			"pasteMimeTypes": PasteMimeTypes.into_iter().collect::<Vec<_>>(),
+			"copyMimeTypes": CopyMIMETypes.into_iter().collect::<Vec<_>>(),
+			"pasteMimeTypes": PasteMIMETypes.into_iter().collect::<Vec<_>>(),
 			"providedPasteEditKinds": PasteKinds.into_iter().collect::<Vec<_>>(),
 		},
 		"legend": GlobalExtendedLegend::Fn(Environment),

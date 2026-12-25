@@ -21,7 +21,7 @@
 //!   "http://127.0.0.1:<CocoonGRPCPort>")`, letting the Vine client own the
 //!   retry/backoff loop until Cocoon binds; a failure is logged as degraded
 //!   via `dev_log`. Once connected, the task pushes the real language registry
-//!   through `LanguageFeatureProvider::NotifyLanguageIds` (`$acceptLanguageIds`)
+//!   through `LanguageFeatureProvider::NotifyLanguageIDs` (`$acceptLanguageIds`)
 //!   so the ext host's `vscode.languages.getLanguages()` is not empty; because
 //!   the gRPC listener accepts before the vanilla ext host handshake installs
 //!   the reverse bridge, the idempotent push is repeated across a short
@@ -340,7 +340,7 @@ pub(crate) async fn Fn(
 				// ext host handshake installs the reverse bridge, so an early
 				// `$acceptLanguageIds` can be dropped. Resend across the
 				// handshake window; accepting the same ids is idempotent.
-				LanguageEnvironment.NotifyLanguageIds().await;
+				LanguageEnvironment.NotifyLanguageIDs().await;
 
 				let RetryEnvironment = Arc::clone(&LanguageEnvironment);
 
@@ -351,7 +351,7 @@ pub(crate) async fn Fn(
 						))
 						.await;
 
-						RetryEnvironment.NotifyLanguageIds().await;
+						RetryEnvironment.NotifyLanguageIDs().await;
 					}
 				});
 

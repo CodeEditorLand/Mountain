@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `ShouldRenew(<CertPem>) -> bool`: true when the certificate expires within
+//! - `ShouldRenew(<CertPEM>) -> bool`: true when the certificate expires within
 //!   `RenewalThresholdDays` or its validity cannot be parsed.
 //!
 //! ## Limits

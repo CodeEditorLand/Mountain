@@ -8,8 +8,8 @@
 //!   or a `{ value: [...] }` envelope.
 //! - `VerifyChatBinaryParts::Fn(&Value, &str) -> Result<(), String>`: verifies
 //!   the base64 binary envelope of chat messages and response parts.
-//! - `UrlOfValue::Fn(&Value) -> Option<Url>`: parses a URI string or component
-//!   record into a `Url`.
+//! - `URLOfValue::Fn(&Value) -> Option<URL>`: parses a URI string or component
+//!   record into a `URL`.
 //!
 //! ## Limits
 //!
@@ -31,5 +31,5 @@ pub mod ArrayOf;
 pub mod VerifyChatBinaryParts;
 
 /// URI parser.
-#[path = "Values/UrlOfValue.rs"]
-pub mod UrlOfValue;
+#[path = "Values/URLOfValue.rs"]
+pub mod URLOfValue;

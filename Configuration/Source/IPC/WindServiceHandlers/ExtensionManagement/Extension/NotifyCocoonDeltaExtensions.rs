@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(ToAdd, ToRemove, LanguageIds)`: spawns a fire-and-forget task that
+//! - `Fn::Fn(ToAdd, ToRemove, LanguageIDs)`: spawns a fire-and-forget task that
 //!   sends `$deltaExtensions` with `{toAdd, toRemove}` and, when that succeeds,
 //!   `$acceptLanguageIds` with the refreshed `{ ids }` registry and
 //!   `$activateByEvent` for `onStartupFinished`, each with a

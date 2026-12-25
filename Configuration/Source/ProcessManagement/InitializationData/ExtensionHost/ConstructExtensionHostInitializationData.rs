@@ -259,7 +259,7 @@ pub async fn Fn(
 
 	let WorkSpaceStorage = AppData.join(Storage::WorkspaceStorageDir::Const);
 
-	// `Url::from_directory_path` fails on relative paths (common in dev
+	// `URL::from_directory_path` fails on relative paths (common in dev
 	// launches); propagate as ConfigurationLoad instead of panicking.
 	let DirectoryURL =
 		|Path:&std::path::Path| -> Result<url::Url, Error_Common::Enum> {
@@ -328,7 +328,7 @@ pub async fn Fn(
 
 			"appRoot": DirectoryURL(&AppRoot)?,
 
-			"appUriScheme": crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveUriScheme::Fn(),
+			"appUriScheme": crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveURIScheme::Fn(),
 
 			"extensionDevelopmentLocationURI": [],
 

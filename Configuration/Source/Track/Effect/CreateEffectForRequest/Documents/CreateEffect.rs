@@ -78,7 +78,7 @@ pub fn Fn<R:Runtime>(
 		// MainThreadDocumentsShape.$trySaveDocument(uri).
 		"trySaveDocument" => {
 			effect!(run_time, {
-				let uri_str = UriString(&ValAt(&Parameters, 0));
+				let uri_str = URIString(&ValAt(&Parameters, 0));
 
 				if uri_str.is_empty() {
 					return Err(
@@ -164,7 +164,7 @@ use url::Url;
 
 use super::{
 	Save::SaveDocumentAt::Fn as SaveDocumentAt,
-	Uri::{ParsedURI::Fn as ParsedURI, UriString::Fn as UriString},
+	URI::{ParsedURI::Fn as ParsedURI, URIString::Fn as URIString},
 };
 use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::{

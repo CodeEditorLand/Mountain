@@ -19,7 +19,7 @@
 //!   isFocused }` (defaults `true`/`true` until
 //!   `Binary/Main/AppLifecycle/Close.rs` seeds and updates them from the live
 //!   window).
-//! - `Window.OpenUri` / `openUri` routes by scheme: external schemes (`http`,
+//! - `Window.OpenURI` / `openUri` routes by scheme: external schemes (`http`,
 //!   `https`, `mailto`, `ftp`, `tel`, `callto`, `ssh`, `slack`, `teams`,
 //!   `zoommtg`, `x-github-client`, `github-windows`, `vsls`, ...) go directly
 //!   to `IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Fn`
@@ -30,11 +30,11 @@
 //!   external route creates no pending UI request, and the editor route's
 //!   pending entry is removed on emit failure, closed response channel, timeout
 //!   or Sky's `ResolveUIRequest`.
-//! - `Window.AsExternalUri` (MainThread `$asExternalUri(uri, options)`; the
+//! - `Window.AsExternalURI` (MainThread `$asExternalUri(uri, options)`; the
 //!   bare `asExternalUri` generic-request spelling is served by
-//!   `Providers::AsExternalUri`): reads the URI from the first positional
+//!   `Providers::AsExternalURI`): reads the URI from the first positional
 //!   argument or the `{uri}` object, parses it and resolves it through
-//!   `Providers::AsExternalUri::ResolveWithTunnel`, returning the shared
+//!   `Providers::AsExternalURI::ResolveWithTunnel`, returning the shared
 //!   `Components` object `{scheme, authority, path, query, fragment, uri}`
 //!   (the resolved `uri` string is included). A non-empty unparseable URI
 //!   falls back to `file:///` like the provider/IPC paths; an absent or empty
@@ -47,7 +47,7 @@
 //!   object `{uri, viewColumn, preserveFocus, selection, pinned, position,
 //!   options}` shapes are normalized; the ext-host 0-based `position` maps to
 //!   the 1-based `viewColumn` (`-2` = `Beside`, active/absent = `null`). State
-//!   machine: `OpenRequested` -> `EditorShown` -> `EditorIdReturned`.
+//!   machine: `OpenRequested` -> `EditorShown` -> `EditorIDReturned`.
 //! - `Window.ShowMessage` with no items emits `sky://notification/show` and
 //!   returns `null`; with items it registers a pending request, emits
 //!   `sky://ui/show-message-request` with the offered actions in order and the
@@ -83,10 +83,10 @@
 //! - `Window.GetInitialState` reads the state recorded by
 //!   `Binary/Main/AppLifecycle/Close.rs`; it does not query the Tauri window
 //!   itself.
-//! - `Window.OpenUri` waits up to 300 s for Sky's `EditorOpenDocument` reply on
+//! - `Window.OpenURI` waits up to 300 s for Sky's `EditorOpenDocument` reply on
 //!   the editor route; external schemes bypass Sky and return the
 //!   `OpenExternal` result directly.
-//! - `Window.AsExternalUri` resolves loopback URIs through the shared
+//! - `Window.AsExternalURI` resolves loopback URIs through the shared
 //!   tunnel/remote state only: it opens a tunnel on demand when the tunnel
 //!   provider is active, otherwise it leaves a loopback URI unchanged (the same
 //!   limit as `ResolveWithTunnel`). The pure `VSCodeAPI/env/asExternalUri` tile
@@ -118,8 +118,8 @@ pub mod Output;
 pub mod QuickOpen;
 
 /// Open URI helpers.
-#[path = "WindowUI/OpenUri.rs"]
-pub mod OpenUri;
+#[path = "WindowUI/OpenURI.rs"]
+pub mod OpenURI;
 
 /// Show text document helpers.
 #[path = "WindowUI/ShowTextDocument.rs"]

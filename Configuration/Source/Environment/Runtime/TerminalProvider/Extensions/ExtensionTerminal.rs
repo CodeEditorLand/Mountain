@@ -4,7 +4,7 @@
 #[derive(Clone)]
 pub(crate) struct Struct {
 	/// The extension host's UUID terminal id, when supplied.
-	pub(crate) ExtHostTerminalId:Option<String>,
+	pub(crate) ExtHostTerminalID:Option<String>,
 }
 
 use std::{

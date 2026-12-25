@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Create(<AppHandle>) -> Self`: builds the service with the unary
-//!   connection registered and a fresh `GrpcRendererTransport::Struct`.
+//!   connection registered and a fresh `gRPCRendererTransport::Struct`.
 //!
 //! ## Limits
 //!
@@ -13,7 +13,7 @@
 impl Struct {
 	/// Builds the service with the unary connection registered.
 	pub fn Create(ApplicationHandle:AppHandle) -> Self {
-		let Transport = Arc::new(GrpcRendererTransport::Struct::New(
+		let Transport = Arc::new(gRPCRendererTransport::Struct::New(
 			ApplicationHandle.clone(),
 		));
 
@@ -60,4 +60,4 @@ use parking_lot::{Mutex, RwLock};
 use tauri::AppHandle;
 
 use super::super::{super::super::Contract::RendererConnection, Struct};
-use crate::Transport::RendererAdapter::Transport::GrpcRendererTransport;
+use crate::Transport::RendererAdapter::Transport::gRPCRendererTransport;

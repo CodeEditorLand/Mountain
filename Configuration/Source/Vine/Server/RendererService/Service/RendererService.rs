@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: generic renderer gRPC service mounted on Mountain's Vine server;
-//!   holds the host handle, shared `GrpcRendererTransport::Struct`, per-channel
+//!   holds the host handle, shared `gRPCRendererTransport::Struct`, per-channel
 //!   connection registry, stream counter and attach/detach lock.
 //!
 //! ## Limits
@@ -26,9 +26,9 @@ pub struct Struct {
 	ApplicationHandle:AppHandle,
 
 	/// Shared gRPC renderer transport: dispatch handle and attachable emitter.
-	Transport:Arc<GrpcRendererTransport::Struct>,
+	Transport:Arc<gRPCRendererTransport::Struct>,
 
-	/// Per-connection state keyed by `ChannelId`; `0` is always the unary
+	/// Per-connection state keyed by `ChannelID`; `0` is always the unary
 	/// connection.
 	Connections:Arc<RwLock<HashMap<u64, Arc<RendererConnection::Struct>>>>,
 
@@ -56,4 +56,4 @@ use parking_lot::{Mutex, RwLock};
 use tauri::AppHandle;
 
 use super::super::Contract::RendererConnection;
-use crate::Transport::RendererAdapter::Transport::GrpcRendererTransport;
+use crate::Transport::RendererAdapter::Transport::gRPCRendererTransport;

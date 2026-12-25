@@ -5,12 +5,12 @@
 //! - `Dispatch::Fn::Fn(RunTime, Arguments) -> Result<Value, String>`: accepts a
 //!   URI string or `{uri|url}` object. For a non-`file` URI with a scheme it
 //!   lists the scheme's external-URI openers from the unified
-//!   `Feature.MainThread.Services.UriOpeners` registry (plus the legacy
+//!   `Feature.MainThread.Services.URIOpeners` registry (plus the legacy
 //!   `Feature.ExternalURIOpeners` row, deduplicated by opener id), calls
-//!   `ExtHostUriOpeners$canOpenUri(id, uri)` for every candidate, and opens
+//!   `ExtHostURIOpeners$canOpenUri(id, uri)` for every candidate, and opens
 //!   through the best valid opener: a `Preferred` (3) or `Default` (2) priority
 //!   wins (`Option` 1 and `None` 0 are never chosen automatically), then
-//!   `ExtHostUriOpeners$openUri(id, { resolvedUri, sourceUri, viewColumn })` is
+//!   `ExtHostURIOpeners$openUri(id, { resolvedUri, sourceUri, viewColumn })` is
 //!   sent as a request or the opener's `targetUri` (http/https/command) is
 //!   handed to the platform opener. With no valid opener it falls back to the
 //!   platform opener (`open` / `cmd /c start` / Linux `xdg-open`, `gnome-open`,
@@ -22,7 +22,7 @@
 //! - Refuses a platform opener failure when `Err` carries the command or stderr
 //!   text, and refuses a failed `$openUri` request with the opener id and
 //!   transport error (mechanism: `Result` and `M?`).
-//! - Records the open attempt in `Feature.MainThread.Services.UriOpenAttempts`
+//! - Records the open attempt in `Feature.MainThread.Services.URIOpenAttempts`
 //!   (`CandidateListed -> CanOpenEvaluated -> Opened` / `OpenFailed`) keyed by
 //!   URI. The full state machine is `Registered` (opener entry written with
 //!   `state: "Registered"`) -> `CandidateListed` -> `CanOpenEvaluated` ->
@@ -42,7 +42,7 @@
 //!   openers: the first candidate in registration order wins (ties broken by
 //!   opener id). A `$canOpenUri` timeout/error is logged and that opener is
 //!   skipped; if no opener remains valid the OS default handles the URI.
-//! - `UriOpenAttempts` keeps only the latest attempt per URI (in-memory).
+//! - `URIOpenAttempts` keeps only the latest attempt per URI (in-memory).
 //! - A `targetUri` returned by `$canOpenUri` is opened directly by the platform
 //!   opener; it is not routed back through other openers.
 //! - The `nativeHost:openExternal` / `url:open` channels carry no
@@ -54,7 +54,7 @@
 
 pub mod Contract;
 
-pub mod Uri;
+pub mod URI;
 
 pub mod Opener;
 

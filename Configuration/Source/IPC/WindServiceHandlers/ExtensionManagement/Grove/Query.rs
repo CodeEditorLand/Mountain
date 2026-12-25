@@ -13,7 +13,7 @@
 
 pub mod GetAllServices;
 
-pub mod ServiceId;
+pub mod ServiceID;
 
 pub mod ResultOf;
 

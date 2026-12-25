@@ -24,13 +24,13 @@ pub struct Struct {
 	pub DiffInformation:Registry,
 
 	/// Monotonic tab id counter.
-	pub NextTabID:IdCounter,
+	pub NextTabID:IDCounter,
 
 	/// Monotonic inset id counter.
-	pub NextInsetID:IdCounter,
+	pub NextInsetID:IDCounter,
 
 	/// Monotonic editor-group id counter.
-	pub NextGroupID:IdCounter,
+	pub NextGroupID:IDCounter,
 }
 
 pub mod ImplDefault;
@@ -49,4 +49,4 @@ use serde_json::json;
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IdCounter::Struct as IdCounter;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Struct as IDCounter;

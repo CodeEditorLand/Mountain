@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `SendWorkspaceFolderLocations::Fn(&MountainEnvironment)`: builds the
-//!   `IWorkspaceFolderLocationsDto[]` payload for every workspace folder and
+//!   `IWorkspaceFolderLocationsDTO[]` payload for every workspace folder and
 //!   sends `ExtHostWorkspace$acceptWorkspaceFolderLocations` to `cocoon-main`;
 //!   best-effort.
 //!

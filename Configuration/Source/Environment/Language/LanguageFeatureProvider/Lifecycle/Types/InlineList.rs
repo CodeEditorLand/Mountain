@@ -4,7 +4,7 @@
 #[derive(Clone, Debug)]
 pub(crate) struct Struct {
 	/// Request id that produced the list, when the caller supplied one.
-	pub(crate) RequestId:Option<String>,
+	pub(crate) RequestID:Option<String>,
 
 	/// Current phase.
 	pub(crate) Phase:Phase,

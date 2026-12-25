@@ -4,36 +4,36 @@
 /// package.json and round-trips when present.
 #[test]
 fn metadata_fields_default_from_minimal_manifest() {
-	let Dto:ExtensionDescriptionStateDTO = serde_json::from_value(json!({
+	let DTO:ExtensionDescriptionStateDTO = serde_json::from_value(json!({
 		"name": "demo",
 		"publisher": "acme",
 		"version": "1.0.0",
 	}))
 	.expect("minimal manifest deserialises");
 
-	assert_eq!(Dto.TargetPlatform, None);
+	assert_eq!(DTO.TargetPlatform, None);
 
-	assert!(!Dto.PreRelease);
+	assert!(!DTO.PreRelease);
 
-	assert!(!Dto.Pinned);
+	assert!(!DTO.Pinned);
 
-	assert!(!Dto.IsApplicationScoped);
+	assert!(!DTO.IsApplicationScoped);
 
-	assert!(!Dto.IsMachineScoped);
+	assert!(!DTO.IsMachineScoped);
 
-	assert!(!Dto.IsWorkspaceScoped);
+	assert!(!DTO.IsWorkspaceScoped);
 
-	assert!(!Dto.HasPreReleaseVersion);
+	assert!(!DTO.HasPreReleaseVersion);
 
-	assert_eq!(Dto.InstalledTimestamp, None);
+	assert_eq!(DTO.InstalledTimestamp, None);
 
-	assert_eq!(Dto.Source, None);
+	assert_eq!(DTO.Source, None);
 
-	assert_eq!(Dto.PublisherId, None);
+	assert_eq!(DTO.PublisherID, None);
 
-	assert_eq!(Dto.UUID, None);
+	assert_eq!(DTO.UUID, None);
 
-	assert_eq!(Dto.Validations, None);
+	assert_eq!(DTO.Validations, None);
 }
 
 use serde::{Deserialize, Serialize};

@@ -27,14 +27,14 @@ pub(crate) fn Fn(
 
 	let LineText = &Source[LineStart..LineEnd.min(Source.len())];
 
-	let mut Utf16Count:usize = 0;
+	let mut UTF16Count:usize = 0;
 
 	for (ByteOffset, Char) in LineText.char_indices() {
-		if Utf16Count >= Character {
+		if UTF16Count >= Character {
 			return LineStart + ByteOffset;
 		}
 
-		Utf16Count += Char.len_utf16();
+		UTF16Count += Char.len_utf16();
 	}
 
 	LineStart + LineText.len()

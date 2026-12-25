@@ -13,7 +13,7 @@
 //!   `GetPerformanceStats`, `GetCacheStats`, `GetCollaborationSessions`: the
 //!   aggregator surface over the cache, sessions and counters.
 //! - Refuses an unknown session id in `AddParticipant` with `Err("Session not
-//!   found: <SessionId>")` (mechanism: `Result` from the map `update`).
+//!   found: <SessionID>")` (mechanism: `Result` from the map `update`).
 //! - Refuses a poisoned cache mutex in `CacheMessage` with `Err("Failed to
 //!   access message cache")` (mechanism: `Result` from `lock`).
 //!

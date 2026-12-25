@@ -6,7 +6,7 @@ pub mod CompileGlobToRegex;
 
 pub mod DeferWatcher;
 
-pub mod FileUriOf;
+pub mod FileURIOf;
 
 pub mod MapEventKind;
 

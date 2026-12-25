@@ -15,7 +15,7 @@
 //! - `Common::FileSystem::Provider::Trait` for `MountainEnvironment`:
 //!   `RegisterFileSystemProvider` stores scheme → handle/capabilities/options
 //!   in `Registry`, `UnregisterFileSystemProvider` removes it, and the resource
-//!   operations forward `Url`-addressed non-`file` resources through `Bridge`
+//!   operations forward `URL`-addressed non-`file` resources through `Bridge`
 //!   (`file:` resources delegate to the local operations).
 //! - `MUST` refuse an unregistered non-`file` scheme with
 //!   `Error_Common::Enum::InvalidArgument` naming the scheme, and a failed

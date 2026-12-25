@@ -10,7 +10,7 @@
 //!   built-in paths under `ScanPaths`.
 //! - `MUST` hydrate installation metadata that the cache blob does not store
 //!   (`TargetPlatform`, `PreRelease`, `Pinned`, the scope flags,
-//!   `HasPreReleaseVersion`, `InstalledTimestamp`, `Source`, `PublisherId`,
+//!   `HasPreReleaseVersion`, `InstalledTimestamp`, `Source`, `PublisherID`,
 //!   `UUID`, `Validations`) with neutral defaults (`None` / `false`).
 //! - Refuses a missing, stale, unreadable, unparseable, wrong-version or empty
 //!   cache as `Ok(None)` so the caller falls back to the live scan (mechanism:
@@ -219,7 +219,7 @@ pub async fn Fn(
 				.map(|N| N == "extensions")
 				.unwrap_or(false);
 
-		let Dto = ExtensionDescriptionStateDTO {
+		let DTO = ExtensionDescriptionStateDTO {
 			ActivationEvents:arr("activationEvents"),
 
 			AiKey:str("aiKey"),
@@ -249,7 +249,7 @@ pub async fn Fn(
 
 			// file:// URI string - revive.rs parses it via parse::Fn into
 			// the {scheme, authority, path, ...} URI payload shape (which
-			// percent-decodes the path). `Url::from_file_path` also strips the
+			// percent-decodes the path). `URL::from_file_path` also strips the
 			// Windows `\\?\` verbatim prefix that `canonicalize()` returns, so
 			// the URL is `file:///C:/...` rather than `file://///?/C:/...`.
 			ExtensionLocation:Value::String(
@@ -296,7 +296,7 @@ pub async fn Fn(
 
 			Publisher,
 
-			PublisherId:None,
+			PublisherID:None,
 
 			Repository:M!(Manifest |> Key("repository") |> Clone),
 
@@ -311,7 +311,7 @@ pub async fn Fn(
 			Version:str_or("version", "0.0.0"),
 		};
 
-		Map.insert(ExtID, Dto);
+		Map.insert(ExtID, DTO);
 	}
 
 	dev_log!(

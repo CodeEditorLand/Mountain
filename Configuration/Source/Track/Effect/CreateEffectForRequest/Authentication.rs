@@ -18,7 +18,7 @@
 //! - The `Matches` and `CreateEffect` leaves live at
 //!   `Authentication/Matches.rs` and `Authentication/CreateEffect.rs`; the
 //!   helpers live under the `Parameters` and `Secrets` child routers and the
-//!   `IsSessionDto` leaf.
+//!   `IsSessionDTO` leaf.
 //! - The MainThread authentication arms are backed by the live
 //!   `Authentication::Trait` implementation on `MountainEnvironment`
 //!   (`Environment::AuthenticationProvider`): `getSession` and `getAccounts`
@@ -99,7 +99,7 @@
 //!
 //! - `Matches`: authentication method predicate.
 //! - `CreateEffect`: authentication effect constructor.
-//! - `IsSessionDto`: session DTO validator.
+//! - `IsSessionDTO`: session DTO validator.
 //! - `Parameters`: provider id, scopes, session options and dynamic-provider
 //!   argument readers.
 //! - `Secrets`: keyring namespace, secret keys and secret read/write helpers.
@@ -116,8 +116,8 @@ pub mod Matches;
 pub mod CreateEffect;
 
 /// Session DTO validator.
-#[path = "Authentication/IsSessionDto.rs"]
-pub mod IsSessionDto;
+#[path = "Authentication/IsSessionDTO.rs"]
+pub mod IsSessionDTO;
 
 /// Authentication parameter readers.
 #[path = "Authentication/Parameters.rs"]

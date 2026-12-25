@@ -345,7 +345,7 @@ mod Test {
 
 	/// Run ids are read from numbers, numeric strings and task objects.
 	#[test]
-	fn ReadsExecutionIds() {
+	fn ReadsExecutionIDs() {
 		assert_eq!(ExecutionID(&json!(42)), Some(42));
 
 		assert_eq!(ExecutionID(&json!("42")), Some(42));
@@ -358,7 +358,7 @@ mod Test {
 	/// IPC task commands are claimed natively; other task wires stay on the
 	/// Cocoon tier.
 	#[test]
-	fn ClaimsIpcTaskCommands() {
+	fn ClaimsIPCTaskCommands() {
 		assert!(HandlesCommand("tasks:executeTask"));
 
 		assert!(HandlesCommand("tasks.executeTask"));

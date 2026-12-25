@@ -11,7 +11,7 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 		.MainThread
 		.LanguageModels;
 
-	let Ids = super::CollectChatModelIds::Fn(run_time).await;
+	let IDs = super::CollectChatModelIDs::Fn(run_time).await;
 
 	let mut Previous:Vec<String> = State
 		.SelectedModels
@@ -26,11 +26,11 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 
 	Previous.dedup();
 
-	if Previous == Ids {
+	if Previous == IDs {
 		return;
 	}
 
-	State.SelectedModels.Insert("chatModelIds".to_string(), json!(Ids));
+	State.SelectedModels.Insert("chatModelIds".to_string(), json!(IDs));
 
 	super::NotifyChatModelsChanged::Fn().await;
 }

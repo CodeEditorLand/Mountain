@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<DeserializerInstance>) -> Result<Url, D::Error>`: deserializes a JSON
+//! - `Fn(<DeserializerInstance>) -> Result<URL, D::Error>`: deserializes a JSON
 //!   string and parses it as a `url::Url`.
 //! - Refuses an unparseable URL string with `serde::de::Error::custom`
 //!   (mechanism: `Result`).

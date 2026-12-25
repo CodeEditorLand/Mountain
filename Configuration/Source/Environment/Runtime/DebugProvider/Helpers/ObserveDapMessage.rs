@@ -115,7 +115,7 @@ pub(crate) async fn Fn(
 		return;
 	}
 
-	let Some(SessionDto) = SessionDtoOf(Environment, SessionID) else {
+	let Some(SessionDTO) = SessionDTOOf(Environment, SessionID) else {
 		return;
 	};
 
@@ -141,7 +141,7 @@ pub(crate) async fn Fn(
 		SideCar,
 		Method,
 		json!([
-			SessionDto,
+			SessionDTO,
 
 			{
 				"body": Message.get("body").cloned().unwrap_or(Value::Null),
@@ -189,5 +189,5 @@ use crate::{
 use super::{
 	IsStandardDapEvent::Fn as IsStandardDapEvent,
 	ResolveDapResponse::Fn as ResolveDapResponse,
-	SessionDtoOf::Fn as SessionDtoOf,
+	SessionDTOOf::Fn as SessionDTOOf,
 };

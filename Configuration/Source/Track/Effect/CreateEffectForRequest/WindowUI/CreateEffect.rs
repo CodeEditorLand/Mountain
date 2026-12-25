@@ -5,8 +5,8 @@
 //! - `Fn<R: Runtime>(&str, Value) -> Option<Result<MappedEffect, String>>`:
 //!   handles `Window.ShowMessage`, `Window.ShowQuickPick`,
 //!   `Window.ShowInputBox`, `Window.ShowOpenDialog`, `Window.ShowSaveDialog`,
-//!   `Window.GetInitialState` / `getInitialState`, `Window.OpenUri` /
-//!   `openUri`, `Window.AsExternalUri`, `Window.RevealRange`,
+//!   `Window.GetInitialState` / `getInitialState`, `Window.OpenURI` /
+//!   `openUri`, `Window.AsExternalURI`, `Window.RevealRange`,
 //!   `Window.ShowTextDocument`, `setStatusBarMessage`, `createStatusBarItem`,
 //!   `createOutputChannel`, the `output.*` service methods and the
 //!   `MainThreadQuickOpenShape` methods; returns `None` otherwise.
@@ -27,10 +27,10 @@
 //! - `Window.GetInitialState` reads the state recorded by
 //!   `Binary/Main/AppLifecycle/Close.rs`; it does not query the Tauri window
 //!   itself.
-//! - `Window.OpenUri` waits up to 300 s for Sky's `EditorOpenDocument` reply on
+//! - `Window.OpenURI` waits up to 300 s for Sky's `EditorOpenDocument` reply on
 //!   the editor route; external schemes bypass Sky and return the
 //!   `OpenExternal` result directly.
-//! - `Window.AsExternalUri` resolves loopback URIs through the shared
+//! - `Window.AsExternalURI` resolves loopback URIs through the shared
 //!   tunnel/remote state only: it opens a tunnel on demand when the tunnel
 //!   provider is active, otherwise it leaves a loopback URI unchanged (the same
 //!   limit as `ResolveWithTunnel`). The pure `VSCodeAPI/env/asExternalUri` tile
@@ -80,12 +80,12 @@ pub fn Fn<R:Runtime>(
 
 				let Text = URIString
 					.clone()
-					.or_else(|| super::OpenUri::OpenUriText::Fn(&URI))
+					.or_else(|| super::OpenURI::OpenURIText::Fn(&URI))
 					.unwrap_or_default();
 
-				let Scheme = super::OpenUri::OpenUriScheme::Fn(&Text);
+				let Scheme = super::OpenURI::OpenURIScheme::Fn(&Text);
 
-				if super::OpenUri::IsExternalOpenScheme::Fn(&Scheme) {
+				if super::OpenURI::IsExternalOpenScheme::Fn(&Scheme) {
 					// Routed(External): no pending UI request, so a missing or
 					// slow Sky bridge cannot hang the extension's promise.
 					match crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Dispatch::Fn::Fn(
@@ -154,7 +154,7 @@ pub fn Fn<R:Runtime>(
 
 		// MainThreadWindowShape.$asExternalUri(uri, options): resolve the URI
 		// through the shared tunnel/remote resolver and return the same
-		// UriComponents shape as the generic-request provider and the
+		// URIComponents shape as the generic-request provider and the
 		// env:asExternalUri IPC handler.
 		"Window.AsExternalUri" => {
 			effect!(run_time, {
@@ -173,7 +173,7 @@ pub fn Fn<R:Runtime>(
 				};
 
 				let Text =
-					super::OpenUri::OpenUriText::Fn(&Raw).unwrap_or_default();
+					super::OpenURI::OpenURIText::Fn(&Raw).unwrap_or_default();
 
 				if Text.is_empty() {
 					return Ok(Raw);
@@ -185,7 +185,7 @@ pub fn Fn<R:Runtime>(
 
 				match Parsed {
 					Ok(URI) => {
-						match crate::RPC::CocoonService::Protocol::GenericRequest::Providers::AsExternalUri::Resolution::ResolveWithTunnel::Fn(
+						match crate::RPC::CocoonService::Protocol::GenericRequest::Providers::AsExternalURI::Resolution::ResolveWithTunnel::Fn(
 							&URI,
 
 							&run_time.Environment,
@@ -193,7 +193,7 @@ pub fn Fn<R:Runtime>(
 						.await
 						{
 							Ok(Resolved) => Ok(
-								crate::RPC::CocoonService::Protocol::GenericRequest::Providers::AsExternalUri::Resolution::Components::Fn(
+								crate::RPC::CocoonService::Protocol::GenericRequest::Providers::AsExternalURI::Resolution::Components::Fn(
 									&Resolved,
 								),
 							),
@@ -639,7 +639,7 @@ pub fn Fn<R:Runtime>(
 					false => Label.clone(),
 				};
 
-				if let Some(FileText) = super::Output::FileUriText::Fn(&File) {
+				if let Some(FileText) = super::Output::FileURIText::Fn(&File) {
 					if let Ok(mut Map) =
 						super::Output::OutputChannelFiles::Static.lock()
 					{
@@ -793,13 +793,13 @@ pub fn Fn<R:Runtime>(
 					_ => Parameters.clone(),
 				};
 
-				if let Some(Id) = Params.get("id").and_then(Value::as_u64) {
+				if let Some(ID) = Params.get("id").and_then(Value::as_u64) {
 					if let (Ok(mut Guard), Some(Source)) = (
 						super::QuickOpen::QuickOpenInstances::Static.lock(),
 						Params.as_object(),
 					) {
 						let Entry =
-							Guard.entry(Id).or_insert_with(|| json!({}));
+							Guard.entry(ID).or_insert_with(|| json!({}));
 
 						if let Some(Target) = Entry.as_object_mut() {
 							for (Key, Value_) in Source {
@@ -823,14 +823,14 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let _ = run_time;
 
-				let Id = Parameters.get(0).and_then(Value::as_u64);
+				let ID = Parameters.get(0).and_then(Value::as_u64);
 
 				let Payload = Parameters.get(1).cloned().unwrap_or(Value::Null);
 
-				if let (Some(Id), Ok(mut Guard)) =
-					(Id, super::QuickOpen::QuickOpenInstances::Static.lock())
+				if let (Some(ID), Ok(mut Guard)) =
+					(ID, super::QuickOpen::QuickOpenInstances::Static.lock())
 				{
-					let Entry = Guard.entry(Id).or_insert_with(|| json!({}));
+					let Entry = Guard.entry(ID).or_insert_with(|| json!({}));
 
 					if let Some(Target) = Entry.as_object_mut() {
 						Target.insert(Field.to_string(), Payload);
@@ -845,11 +845,11 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let _ = run_time;
 
-				if let Some(Id) = Parameters.get(0).and_then(Value::as_u64) {
+				if let Some(ID) = Parameters.get(0).and_then(Value::as_u64) {
 					if let Ok(mut Guard) =
 						super::QuickOpen::QuickOpenInstances::Static.lock()
 					{
-						Guard.remove(&Id);
+						Guard.remove(&ID);
 					}
 				}
 
@@ -859,12 +859,12 @@ pub fn Fn<R:Runtime>(
 
 		"MainThreadQuickOpenShape.show" | "show" => {
 			effect!(run_time, {
-				let Id = Parameters.get(0).and_then(Value::as_u64).unwrap_or(0);
+				let ID = Parameters.get(0).and_then(Value::as_u64).unwrap_or(0);
 
 				let State = super::QuickOpen::QuickOpenInstances::Static
 					.lock()
 					.ok()
-					.and_then(|Guard| Guard.get(&Id).cloned())
+					.and_then(|Guard| Guard.get(&ID).cloned())
 					.unwrap_or(Value::Null);
 
 				let Items =

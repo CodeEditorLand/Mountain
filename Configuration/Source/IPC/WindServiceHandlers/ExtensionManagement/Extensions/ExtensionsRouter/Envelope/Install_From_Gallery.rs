@@ -13,7 +13,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 	dev_log!(
 		"extensions",
 		"extensions:installFromGallery downloading and installing {}",
-		super::super::Identity::Id_From_Value::Fn(Extension).ok_or_else(
+		super::super::Identity::ID_From_Value::Fn(Extension).ok_or_else(
 			|| {
 				String::from(
 					"extensions:installFromGallery requires an extension identifier",

@@ -7,15 +7,15 @@
 //!   `UpdateEntry`, `Merge`, `Append`, `AppendField`, `SetField`, `Increment`,
 //!   `Clear` and `Take` operations; every read clones the stored value so no
 //!   lock is held across an effect `.await`.
-//! - `IdCounter`: relaxed atomic counter with `Next` and `Peek`.
+//! - `IDCounter`: relaxed atomic counter with `Next` and `Peek`.
 //! - `State`: aggregates the MainThread feature registries into six groups -
 //!   `Testing`, `Notebooks`, `Chat`, `LanguageModels`, `Editors` and `Services`
 //!   - so the `MainThread*` effect families keep real state instead of
 //!   returning typed defaults.
-//! - `ServiceState.UriOpeners` is the unified external-URI-opener registry
+//! - `ServiceState.URIOpeners` is the unified external-URI-opener registry
 //!   keyed by opener id (multiple openers per scheme; entries carry `kind:
 //!   "externalUriOpener"`, `schemes`, `extensionId`, `label`, `options`,
-//!   `priority` and `state: "Registered"`). `ServiceState.UriOpenAttempts`
+//!   `priority` and `state: "Registered"`). `ServiceState.URIOpenAttempts`
 //!   holds the latest open attempt per URI (`CandidateListed ->
 //!   CanOpenEvaluated -> Opened` / `OpenFailed`).
 //! - `MUST` start every id counter at 1 in `Default`.

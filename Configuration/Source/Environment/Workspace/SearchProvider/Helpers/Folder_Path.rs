@@ -3,7 +3,7 @@
 /// Resolve one `folders` entry (`file://` URI or absolute path) to a path.
 pub(crate) fn Fn(Text:&str) -> Option<PathBuf> {
 	match url::Url::parse(Text) {
-		Ok(Url) => Url.to_file_path().ok(),
+		Ok(URL) => URL.to_file_path().ok(),
 
 		Err(_) => {
 			let Path = PathBuf::from(Text);

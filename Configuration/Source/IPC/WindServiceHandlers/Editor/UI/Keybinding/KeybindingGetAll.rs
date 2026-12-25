@@ -12,7 +12,7 @@
 //!
 //! - Reads only dynamic entries held in application state; static extension
 //!   contributions and user `keybindings.json` rules are not included.
-//! - Entry order is insertion order; each entry serializes with `CommandId`,
+//! - Entry order is insertion order; each entry serializes with `CommandID`,
 //!   `Keybinding`, `When` and optional `Source`.
 
 /// Returns all dynamic keybinding entries.

@@ -8,7 +8,7 @@
 //!   the named `channelId`/`channel` field or the first positional argument.
 //! - `FieldOrAt::Fn(&Value, &str, usize) -> String`: reads a string field from
 //!   either a named object or the positional index.
-//! - `FileUriText::Fn(&Value) -> Option<String>`: reads a URI-shaped value into
+//! - `FileURIText::Fn(&Value) -> Option<String>`: reads a URI-shaped value into
 //!   its string form.
 //!
 //! ## Limits
@@ -32,5 +32,5 @@ pub mod OutputChannelOf;
 pub mod FieldOrAt;
 
 /// URI-shaped value reader.
-#[path = "Output/FileUriText.rs"]
-pub mod FileUriText;
+#[path = "Output/FileURIText.rs"]
+pub mod FileURIText;

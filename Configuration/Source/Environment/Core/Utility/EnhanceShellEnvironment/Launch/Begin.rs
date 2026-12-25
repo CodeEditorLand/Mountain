@@ -7,7 +7,7 @@
 /// shell's budget instead of extending it.
 pub fn Fn() -> Option<Probe> {
 	// TTY = launched from terminal = already has the user's shell env.
-	if IsTty() {
+	if IsTTY() {
 		return None;
 	}
 
@@ -45,6 +45,6 @@ pub fn Fn() -> Option<Probe> {
 use std::time::Duration;
 
 use super::super::{
-	Environment::IsTty::Fn as IsTty,
+	Environment::IsTTY::Fn as IsTTY,
 	State::Probe::Struct as Probe,
 };

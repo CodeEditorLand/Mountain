@@ -275,7 +275,7 @@ pub fn Fn<R:Runtime>(
 				}
 
 				// `WatchResourceURI` already accepts bare strings and
-				// `UriComponents` objects (including a `file:` scheme); the
+				// `URIComponents` objects (including a `file:` scheme); the
 				// provider-scheme branch above returned before this point, so
 				// `StripFileURI` yields the local root path.
 				let Root = StripFileURI(&WatchResourceURI(&Resource));

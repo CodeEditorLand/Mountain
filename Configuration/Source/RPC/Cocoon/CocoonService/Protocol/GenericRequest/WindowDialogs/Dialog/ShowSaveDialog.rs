@@ -4,10 +4,10 @@
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   builds a `SaveDialog` from the options carried by `Params` and asks
-//!   `Environment.ShowSaveDialog`; returns the chosen path as a `UriComponents`
+//!   `Environment.ShowSaveDialog`; returns the chosen path as a `URIComponents`
 //!   object, or `null` when cancelled (the JSON wire form the ext host maps to
 //!   `undefined` and revives with `URI.revive`, matching
-//!   `MainThreadDiaglogsShape.$showSaveDialog`'s `UriComponents | undefined`
+//!   `MainThreadDiaglogsShape.$showSaveDialog`'s `URIComponents | undefined`
 //!   contract).
 //! - `MUST` forward every ext-host `SaveDialogOptions` field: `title`,
 //!   `defaultUri`/`defaultPath` (to `Base.DefaultPath`), `filters` (map or
@@ -27,7 +27,7 @@
 //!   name defaults to `"Files"`.
 //! - A `defaultUri` with a non-`file` scheme is rendered as `scheme:path`; the
 //!   provider owns any rejection.
-//! - The reply is a `UriComponents` object, not a bare path or a `file://`
+//! - The reply is a `URIComponents` object, not a bare path or a `file://`
 //!   string.
 
 /// Show the save dialog and return the chosen URI.

@@ -13,7 +13,7 @@
 /// Removes `LockPath` only when it still holds `Expected`; a malformed record
 /// is left for `Startup::Claim::Fn`'s retry/removal path so a concurrent
 /// fallback publish is never deleted here.
-pub fn Fn(LockPath:&FsPath, Expected:&Record) {
+pub fn Fn(LockPath:&FSPath, Expected:&Record) {
 	match Read::Fn(LockPath) {
 		Ok(Current)
 			if Current.pid == Expected.pid
@@ -27,6 +27,6 @@ pub fn Fn(LockPath:&FsPath, Expected:&Record) {
 	}
 }
 
-use std::path::Path as FsPath;
+use std::path::Path as FSPath;
 
 use super::{Read, Record::Struct as Record};

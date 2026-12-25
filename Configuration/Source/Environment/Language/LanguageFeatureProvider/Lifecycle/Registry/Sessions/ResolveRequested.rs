@@ -2,7 +2,7 @@
 
 /// Moves a session to `ResolveRequested`; returns `false` only when the
 /// provider handle is not registered or its kind differs.
-pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionId:Option<u64>) -> bool {
+pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionID:Option<u64>) -> bool {
 	let mut Registry = LifecycleRegistry
 		.lock()
 		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
@@ -29,7 +29,7 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionId:Option<u64>) -> bool {
 		return false;
 	}
 
-	let Some(SessionId) = SessionId else {
+	let Some(SessionID) = SessionID else {
 		dev_log!(
 			"language",
 			"warn: [Lifecycle] resolve requested without a session id for provider handle {}",
@@ -41,7 +41,7 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionId:Option<u64>) -> bool {
 
 	let Session = Registry
 		.Sessions
-		.entry((Handle, Kind, SessionId))
+		.entry((Handle, Kind, SessionID))
 		.or_insert(Session { ItemCount:0, Phase:Phase::ResolveRequested });
 
 	if Session.Phase == Phase::ItemProvided || Session.Phase == Phase::Resolved
@@ -53,7 +53,7 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionId:Option<u64>) -> bool {
 			"warn: [Lifecycle] resolve requested from unexpected phase {:?} for handle {} session {}",
 			Session.Phase,
 			Handle,
-			SessionId
+			SessionID
 		);
 
 		Session.Phase = Phase::ResolveRequested;

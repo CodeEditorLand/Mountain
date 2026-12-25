@@ -22,12 +22,12 @@ pub(crate) fn Fn(Parameters:&Value) -> (Option<String>, Value) {
 		let Second = Items.get(1);
 
 		match (Items.first(), Second) {
-			(Some(Value::String(Id)), None) => {
-				return (Some(Id.clone()), json!({}));
+			(Some(Value::String(ID)), None) => {
+				return (Some(ID.clone()), json!({}));
 			},
 
-			(Some(Value::String(Id)), Some(Options)) => {
-				return (Some(Id.clone()), Options.clone());
+			(Some(Value::String(ID)), Some(Options)) => {
+				return (Some(ID.clone()), Options.clone());
 			},
 
 			(Some(Options), _) => {
@@ -55,13 +55,13 @@ pub(crate) fn Fn(Parameters:&Value) -> (Option<String>, Value) {
 		.cloned()
 		.unwrap_or_else(|| Parameters.clone());
 
-	let ExtHostTerminalId = Parameters
+	let ExtHostTerminalID = Parameters
 		.get("extHostTerminalId")
 		.and_then(Value::as_str)
 		.or_else(|| Options.get("extHostTerminalId").and_then(Value::as_str))
 		.map(str::to_string);
 
-	(ExtHostTerminalId, Options)
+	(ExtHostTerminalID, Options)
 }
 
 use serde_json::{Value, json};

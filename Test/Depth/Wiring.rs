@@ -1,7 +1,7 @@
 //! # LibraryMountain::Test::Depth::Wiring: category router
 
-#[path = "Wiring/Canonical_Uri_EditSession_Terminal_Comments_QuickInput_Are_Wired.rs"]
-pub mod Canonical_Uri_EditSession_Terminal_Comments_QuickInput_Are_Wired;
+#[path = "Wiring/Canonical_URI_EditSession_Terminal_Comments_QuickInput_Are_Wired.rs"]
+pub mod Canonical_URI_EditSession_Terminal_Comments_QuickInput_Are_Wired;
 
 #[path = "Wiring/MainThread_Families_Share_Utilities_And_Drop_Dead_Fallback_Arms.rs"]
 pub mod MainThread_Families_Share_Utilities_And_Drop_Dead_Fallback_Arms;

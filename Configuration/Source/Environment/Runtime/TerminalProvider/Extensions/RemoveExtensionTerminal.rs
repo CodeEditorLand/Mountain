@@ -4,7 +4,7 @@
 pub(crate) fn Fn(TerminalID:u64) -> bool {
 	match ExtensionTerminalMap().remove(&TerminalID) {
 		Some(Entry) => {
-			ForgetExtHostTerminal(Entry.ExtHostTerminalId.as_deref());
+			ForgetExtHostTerminal(Entry.ExtHostTerminalID.as_deref());
 
 			true
 		},

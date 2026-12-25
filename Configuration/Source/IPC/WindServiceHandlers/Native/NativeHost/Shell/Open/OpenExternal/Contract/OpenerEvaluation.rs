@@ -13,13 +13,13 @@ struct Struct
 	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) ExtensionID:
 		String,
 
-	/// `ExternalUriOpenerPriority` (`None=0`, `Option=1`, `Default=2`,
+	/// `ExternalURIOpenerPriority` (`None=0`, `Option=1`, `Default=2`,
 	/// `Preferred=3`).
 	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) Priority:
 		i64,
 
 	/// Optional target URI the opener wants opened instead of itself.
-	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) TargetUri:
+	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) TargetURI:
 		Option<String>,
 
 	/// Transport or shape error, when the call failed.

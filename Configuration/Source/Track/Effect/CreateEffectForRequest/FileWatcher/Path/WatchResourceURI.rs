@@ -1,7 +1,7 @@
 //! # CreateEffectForRequest::FileWatcher::Path::WatchResourceURI: watch resource URI reader
 
 /// Extracts a URI string from a watch resource (bare string or
-/// `UriComponents`), reconstructing `scheme://authority/path` when the
+/// `URIComponents`), reconstructing `scheme://authority/path` when the
 /// ext-host object carries no `external` field.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(
 	Resource:&Value,

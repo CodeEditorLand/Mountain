@@ -57,7 +57,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		super::super::Parse::Target_Platform_From_Args::Fn(Arguments);
 
 	crate::ExtensionManagement::VSIXInstaller::Archive::Read::ReadFullManifest::Fn(
-		std::path::Path::new(&crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(&Gallery::Api::Download::Download_With_Options::Fn(
+		std::path::Path::new(&crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(&Gallery::API::Download::Download_With_Options::Fn(
 		&Identifier,
 
 		&Version,

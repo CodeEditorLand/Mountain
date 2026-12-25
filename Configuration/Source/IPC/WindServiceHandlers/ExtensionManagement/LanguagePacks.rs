@@ -9,7 +9,7 @@
 //!   - `languagePacks:getInstalledLanguages()`: `[]` (no language packs are
 //!     installed);
 //!   - `languagePacks:getBuiltInExtensionTranslationsUri(locale, extension)`:
-//!     ack `LanguagePacks:GetBuiltInExtensionTranslationsUri` (null value; no
+//!     ack `LanguagePacks:GetBuiltInExtensionTranslationsURI` (null value; no
 //!     built-in translation bundle ships with the host);
 //!   - unknown `languagePacks:*` commands return `None`.
 //! - `MUST` report empty lists/null acknowledgement rather than inventing

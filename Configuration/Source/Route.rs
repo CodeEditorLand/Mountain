@@ -44,12 +44,12 @@
 //!   is `CocoonNode` or `CocoonInProcess`), `Uses_Shims` (`Workbench` is
 //!   `Static`, `Sky`, `Bundled` or `Embedded`; `Server`/`RemoteWeb`/`None` skip
 //!   the Wind/Sky shims), `Uses_Localhost` (`Workbench` is not `Embedded`),
-//!   `Opens_Window`, `Uses_Channel_Server`, `Uses_Grpc_Renderer` and
+//!   `Opens_Window`, `Uses_Channel_Server`, `Uses_gRPC_Renderer` and
 //!   `Initial_URL(Route, LocalhostURL, ServerURL, Query)`.
-//! - `Url::Dev_URL::Fn() -> String`: reads `LandDevURL` (trimmed, empty when
-//!   unset); `Url::Initial_URL::Fn` returns `<LandDevURL>/` (or
+//! - `URL::Dev_URL::Fn() -> String`: reads `LandDevURL` (trimmed, empty when
+//!   unset); `URL::Initial_URL::Fn` returns `<LandDevURL>/` (or
 //!   `<LandDevURL>/?<Query>` when `Query` is non-empty) before delegating to
-//!   `Url::Initial_URL_With::Fn` whenever `LandDevURL` is set, bypassing the
+//!   `URL::Initial_URL_With::Fn` whenever `LandDevURL` is set, bypassing the
 //!   localhost plugin's embedded asset map. `Initial_URL_With` keeps its
 //!   signature and existing `RemoteWeb`/`Server`/`Embedded`/localhost behaviour
 //!   unchanged.
@@ -87,7 +87,7 @@
 //! - `Lookup`: `Preset`, `Profile_Route`, `Overlay_Route`.
 //! - `Resolution`: `From_Pairs`, `From_Env`, `Validate`, `Resolve`.
 //! - `Branch`: `Predicate`, `Feature`, `Path`.
-//! - `Url`: `Remote_URL`, `Dev_URL`, `Set_Dev_URL`, `Initial_URL*`.
+//! - `URL`: `Remote_URL`, `Dev_URL`, `Set_Dev_URL`, `Initial_URL*`.
 //! - `Describe`: the one-line boot description.
 
 pub mod Branch;
@@ -104,4 +104,4 @@ pub mod Resolution;
 
 pub mod Table;
 
-pub mod Url;
+pub mod URL;

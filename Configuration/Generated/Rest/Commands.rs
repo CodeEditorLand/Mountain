@@ -3,9 +3,9 @@
 //
 // ## Contract
 //
-// - `DIGEST`, `COUNT`, `ALL` as `&[(&str, &str)]`, `Known(<Id>) -> bool` and
-//   the `Id::*` constants are derived from `Store::Command` rows.
-// - `Known` is `true` when any row's first field equals `<Id>`; otherwise
+// - `DIGEST`, `COUNT`, `ALL` as `&[(&str, &str)]`, `Known(<ID>) -> bool` and
+//   the `ID::*` constants are derived from `Store::Command` rows.
+// - `Known` is `true` when any row's first field equals `<ID>`; otherwise
 //   `false`.
 // - Constant names MUST stay unique case-insensitively; a later colliding id
 //   receives a numeric suffix.
@@ -4093,7 +4093,7 @@ pub mod ID {
     pub const _workbench_extensions_action_cleanUpExtensionsFolder: &str = "_workbench.extensions.action.cleanUpExtensionsFolder";
     pub const _workbench_fetchJSON: &str = "_workbench.fetchJSON";
     pub const _workbench_getRecentlyOpened: &str = "_workbench.getRecentlyOpened";
-    pub const _workbench_getUntitledDocumentId: &str = "_workbench.getUntitledDocumentId";
+    pub const _workbench_getUntitledDocumentID: &str = "_workbench.getUntitledDocumentId";
     pub const _workbench_open: &str = "_workbench.open";
     pub const _workbench_openMultiDiffEditor: &str = "_workbench.openMultiDiffEditor";
     pub const _workbench_openScmMultiDiffEditor: &str = "_workbench.openScmMultiDiffEditor";
@@ -4240,10 +4240,10 @@ pub mod ID {
     pub const chat_advanced_debug_disableRepoInfoTelemetry: &str = "chat.advanced.debug.disableRepoInfoTelemetry";
     pub const chat_agentFeedback_editorOverlay: &str = "chat.agentFeedback.editorOverlay";
     pub const chat_agentHost_sessionPills_copyCommitHash: &str = "chat.agentHost.sessionPills.copyCommitHash";
-    pub const chat_agentHost_sessionPills_copyCommitUrl: &str = "chat.agentHost.sessionPills.copyCommitUrl";
+    pub const chat_agentHost_sessionPills_copyCommitURL: &str = "chat.agentHost.sessionPills.copyCommitUrl";
     pub const chat_agentHost_sessionPills_copyFileRelativePath: &str = "chat.agentHost.sessionPills.copyFileRelativePath";
-    pub const chat_agentHost_sessionPills_copyReferenceUrl: &str = "chat.agentHost.sessionPills.copyReferenceUrl";
-    pub const chat_agentHost_sessionPills_copyWebsiteUrl: &str = "chat.agentHost.sessionPills.copyWebsiteUrl";
+    pub const chat_agentHost_sessionPills_copyReferenceURL: &str = "chat.agentHost.sessionPills.copyReferenceUrl";
+    pub const chat_agentHost_sessionPills_copyWebsiteURL: &str = "chat.agentHost.sessionPills.copyWebsiteUrl";
     pub const chat_agentHost_sessionPills_removeArtifact: &str = "chat.agentHost.sessionPills.removeArtifact";
     pub const chat_agentHost_worktreeSendChoice: &str = "chat.agentHost.worktreeSendChoice";
     pub const chat_agentHost_worktreeSendChoice_control: &str = "chat.agentHost.worktreeSendChoice.control";
@@ -4457,7 +4457,7 @@ pub mod ID {
     pub const editor_action_commentLine: &str = "editor.action.commentLine";
     pub const editor_action_copyLinesDownAction: &str = "editor.action.copyLinesDownAction";
     pub const editor_action_copyLinesUpAction: &str = "editor.action.copyLinesUpAction";
-    pub const editor_action_debugEditorGpuRenderer: &str = "editor.action.debugEditorGpuRenderer";
+    pub const editor_action_debugEditorGPURenderer: &str = "editor.action.debugEditorGpuRenderer";
     pub const editor_action_decreaseHoverVerbosityLevel: &str = "editor.action.decreaseHoverVerbosityLevel";
     pub const editor_action_decreaseHoverVerbosityLevelFromAccessibleView: &str = "editor.action.decreaseHoverVerbosityLevelFromAccessibleView";
     pub const editor_action_defineKeybinding: &str = "editor.action.defineKeybinding";
@@ -4612,7 +4612,7 @@ pub mod ID {
     pub const editor_action_unicodeHighlight_disableHighlightingInStrings: &str = "editor.action.unicodeHighlight.disableHighlightingInStrings";
     pub const editor_action_unicodeHighlight_disableHighlightingOfAmbiguousCharacters: &str = "editor.action.unicodeHighlight.disableHighlightingOfAmbiguousCharacters";
     pub const editor_action_unicodeHighlight_disableHighlightingOfInvisibleCharacters: &str = "editor.action.unicodeHighlight.disableHighlightingOfInvisibleCharacters";
-    pub const editor_action_unicodeHighlight_disableHighlightingOfNonBasicAsciiCharacters: &str = "editor.action.unicodeHighlight.disableHighlightingOfNonBasicAsciiCharacters";
+    pub const editor_action_unicodeHighlight_disableHighlightingOfNonBasicASCIICharacters: &str = "editor.action.unicodeHighlight.disableHighlightingOfNonBasicAsciiCharacters";
     pub const editor_action_unicodeHighlight_showExcludeOptions: &str = "editor.action.unicodeHighlight.showExcludeOptions";
     pub const editor_action_webvieweditor_findNext: &str = "editor.action.webvieweditor.findNext";
     pub const editor_action_webvieweditor_findPrevious: &str = "editor.action.webvieweditor.findPrevious";
@@ -4920,9 +4920,9 @@ pub mod ID {
     pub const merge_acceptAllInput1: &str = "merge.acceptAllInput1";
     pub const merge_acceptAllInput2: &str = "merge.acceptAllInput2";
     pub const merge_columnLayout: &str = "merge.columnLayout";
-    pub const merge_dev_copyContentsJson: &str = "merge.dev.copyContentsJson";
+    pub const merge_dev_copyContentsJSON: &str = "merge.dev.copyContentsJson";
     pub const merge_dev_loadContentsFromFolder: &str = "merge.dev.loadContentsFromFolder";
-    pub const merge_dev_openContentsJson: &str = "merge.dev.openContentsJson";
+    pub const merge_dev_openContentsJSON: &str = "merge.dev.openContentsJson";
     pub const merge_dev_openSelectionInTemporaryMergeEditor: &str = "merge.dev.openSelectionInTemporaryMergeEditor";
     pub const merge_dev_saveContentsToFolder: &str = "merge.dev.saveContentsToFolder";
     pub const merge_goToNextUnhandledConflict: &str = "merge.goToNextUnhandledConflict";
@@ -5086,7 +5086,7 @@ pub mod ID {
     pub const notebook_renderAllMarkdownCells: &str = "notebook.renderAllMarkdownCells";
     pub const notebook_revealLastFailedCell: &str = "notebook.revealLastFailedCell";
     pub const notebook_revealRunningCell: &str = "notebook.revealRunningCell";
-    pub const notebook_saveMimeTypeOrder: &str = "notebook.saveMimeTypeOrder";
+    pub const notebook_saveMIMETypeOrder: &str = "notebook.saveMimeTypeOrder";
     pub const notebook_section_expandSection: &str = "notebook.section.expandSection";
     pub const notebook_section_foldSection: &str = "notebook.section.foldSection";
     pub const notebook_section_runCells: &str = "notebook.section.runCells";
@@ -5668,7 +5668,7 @@ pub mod ID {
     pub const settings_complexObject_template: &str = "settings.complexObject.template";
     pub const settings_copySettingAsJSON: &str = "settings.copySettingAsJSON";
     pub const settings_copySettingAsURL: &str = "settings.copySettingAsURL";
-    pub const settings_copySettingId: &str = "settings.copySettingId";
+    pub const settings_copySettingID: &str = "settings.copySettingId";
     pub const settings_enum_template: &str = "settings.enum.template";
     pub const settings_exclude_template: &str = "settings.exclude.template";
     pub const settings_extensionToggle_template: &str = "settings.extensionToggle.template";
@@ -5727,7 +5727,7 @@ pub mod ID {
     pub const terminal_copyCommand: &str = "terminal.copyCommand";
     pub const terminal_copyCommandAndOutput: &str = "terminal.copyCommandAndOutput";
     pub const terminal_copyOutput: &str = "terminal.copyOutput";
-    pub const terminal_copyOutputAsHtml: &str = "terminal.copyOutputAsHtml";
+    pub const terminal_copyOutputAsHTML: &str = "terminal.copyOutputAsHtml";
     pub const terminal_devMode: &str = "terminal.devMode";
     pub const terminal_env: &str = "terminal.env";
     pub const terminal_find: &str = "terminal.find";
@@ -5756,7 +5756,7 @@ pub mod ID {
     pub const terminal_tree: &str = "terminal.tree";
     pub const terminal_typeAhead: &str = "terminal.typeAhead";
     pub const terminal_unattendedRestartParticipant: &str = "terminal.unattendedRestartParticipant";
-    pub const terminalCopilotCli_hintAction: &str = "terminalCopilotCli.hintAction";
+    pub const terminalCopilotCLI_hintAction: &str = "terminalCopilotCli.hintAction";
     pub const testing_callStack_debug: &str = "testing.callStack.debug";
     pub const testing_callStack_run: &str = "testing.callStack.run";
     pub const testing_collapsePeekStack: &str = "testing.collapsePeekStack";
@@ -5912,7 +5912,7 @@ pub mod ID {
     pub const vscode_resolveNotebookContentProviders: &str = "vscode.resolveNotebookContentProviders";
     pub const vscode_revealTest: &str = "vscode.revealTest";
     pub const vscode_revealTestInExplorer: &str = "vscode.revealTestInExplorer";
-    pub const vscode_runTestsById: &str = "vscode.runTestsById";
+    pub const vscode_runTestsByID: &str = "vscode.runTestsById";
     pub const vscode_selection: &str = "vscode.selection";
     pub const vscode_setEditorLayout: &str = "vscode.setEditorLayout";
     pub const vscode_startContinuousTestRun: &str = "vscode.startContinuousTestRun";
@@ -6027,7 +6027,7 @@ pub mod ID {
     pub const workbench_action_chat_acceptTool: &str = "workbench.action.chat.acceptTool";
     pub const workbench_action_chat_addDynamicVariable: &str = "workbench.action.chat.addDynamicVariable";
     pub const workbench_action_chat_addPluginMarketplace: &str = "workbench.action.chat.addPluginMarketplace";
-    pub const workbench_action_chat_agentHost_downloadAgentSdk: &str = "workbench.action.chat.agentHost.downloadAgentSdk";
+    pub const workbench_action_chat_agentHost_downloadAgentSDK: &str = "workbench.action.chat.agentHost.downloadAgentSdk";
     pub const workbench_action_chat_agentHost_openAgentSetupDocs: &str = "workbench.action.chat.agentHost.openAgentSetupDocs";
     pub const workbench_action_chat_agentHost_otel_exportAgentTracesDB: &str = "workbench.action.chat.agentHost.otel.exportAgentTracesDB";
     pub const workbench_action_chat_agentHost_reloadAgentConfiguration: &str = "workbench.action.chat.agentHost.reloadAgentConfiguration";
@@ -6174,7 +6174,7 @@ pub mod ID {
     pub const workbench_action_chat_openAgentSessionSettings: &str = "workbench.action.chat.openAgentSessionSettings";
     pub const workbench_action_chat_openCanvas: &str = "workbench.action.chat.openCanvas";
     pub const workbench_action_chat_openCompareBlockInDiffEditor: &str = "workbench.action.chat.openCompareBlockInDiffEditor";
-    pub const workbench_action_chat_openCopilotCliStateFile: &str = "workbench.action.chat.openCopilotCliStateFile";
+    pub const workbench_action_chat_openCopilotCLIStateFile: &str = "workbench.action.chat.openCopilotCliStateFile";
     pub const workbench_action_chat_openDelegationPicker: &str = "workbench.action.chat.openDelegationPicker";
     pub const workbench_action_chat_openFeatureSettings: &str = "workbench.action.chat.openFeatureSettings";
     pub const workbench_action_chat_openImageInCarousel: &str = "workbench.action.chat.openImageInCarousel";
@@ -6606,11 +6606,11 @@ pub mod ID {
     pub const workbench_action_onboarding_tryFeature: &str = "workbench.action.onboarding.tryFeature";
     pub const workbench_action_openAccessibilitySettings: &str = "workbench.action.openAccessibilitySettings";
     pub const workbench_action_openAgentsWindow: &str = "workbench.action.openAgentsWindow";
-    pub const workbench_action_openApplicationSettingsJson: &str = "workbench.action.openApplicationSettingsJson";
+    pub const workbench_action_openApplicationSettingsJSON: &str = "workbench.action.openApplicationSettingsJson";
     pub const workbench_action_openChat: &str = "workbench.action.openChat";
     pub const workbench_action_openChatToSide: &str = "workbench.action.openChatToSide";
     pub const workbench_action_openDefaultKeybindingsFile: &str = "workbench.action.openDefaultKeybindingsFile";
-    pub const workbench_action_openDocumentationUrl: &str = "workbench.action.openDocumentationUrl";
+    pub const workbench_action_openDocumentationURL: &str = "workbench.action.openDocumentationUrl";
     pub const workbench_action_openEditorAtIndex: &str = "workbench.action.openEditorAtIndex";
     pub const workbench_action_openExtensionLogsFolder: &str = "workbench.action.openExtensionLogsFolder";
     pub const workbench_action_openFolderSettings: &str = "workbench.action.openFolderSettings";
@@ -6620,32 +6620,32 @@ pub mod ID {
     pub const workbench_action_openGlobalSettings: &str = "workbench.action.openGlobalSettings";
     pub const workbench_action_openImagesInCarousel: &str = "workbench.action.openImagesInCarousel";
     pub const workbench_action_openIssueReporter: &str = "workbench.action.openIssueReporter";
-    pub const workbench_action_openLanguageModelsJson: &str = "workbench.action.openLanguageModelsJson";
+    pub const workbench_action_openLanguageModelsJSON: &str = "workbench.action.openLanguageModelsJson";
     pub const workbench_action_openLargeFile: &str = "workbench.action.openLargeFile";
-    pub const workbench_action_openLicenseUrl: &str = "workbench.action.openLicenseUrl";
+    pub const workbench_action_openLicenseURL: &str = "workbench.action.openLicenseUrl";
     pub const workbench_action_openLogFile: &str = "workbench.action.openLogFile";
     pub const workbench_action_openLogsFolder: &str = "workbench.action.openLogsFolder";
-    pub const workbench_action_openNewsletterSignupUrl: &str = "workbench.action.openNewsletterSignupUrl";
+    pub const workbench_action_openNewsletterSignupURL: &str = "workbench.action.openNewsletterSignupUrl";
     pub const workbench_action_openNextRecentlyUsedEditor: &str = "workbench.action.openNextRecentlyUsedEditor";
     pub const workbench_action_openNextRecentlyUsedEditorInGroup: &str = "workbench.action.openNextRecentlyUsedEditorInGroup";
     pub const workbench_action_openPreviousEditorFromHistory: &str = "workbench.action.openPreviousEditorFromHistory";
     pub const workbench_action_openPreviousRecentlyUsedEditor: &str = "workbench.action.openPreviousRecentlyUsedEditor";
     pub const workbench_action_openPreviousRecentlyUsedEditorInGroup: &str = "workbench.action.openPreviousRecentlyUsedEditorInGroup";
-    pub const workbench_action_openPrivacyStatementUrl: &str = "workbench.action.openPrivacyStatementUrl";
+    pub const workbench_action_openPrivacyStatementURL: &str = "workbench.action.openPrivacyStatementUrl";
     pub const workbench_action_openProcessExplorer: &str = "workbench.action.openProcessExplorer";
     pub const workbench_action_openRawDefaultSettings: &str = "workbench.action.openRawDefaultSettings";
     pub const workbench_action_openRecent: &str = "workbench.action.openRecent";
     pub const workbench_action_openRemoteSettings: &str = "workbench.action.openRemoteSettings";
     pub const workbench_action_openRemoteSettingsFile: &str = "workbench.action.openRemoteSettingsFile";
-    pub const workbench_action_openRequestFeatureUrl: &str = "workbench.action.openRequestFeatureUrl";
+    pub const workbench_action_openRequestFeatureURL: &str = "workbench.action.openRequestFeatureUrl";
     pub const workbench_action_openSessionLogFile: &str = "workbench.action.openSessionLogFile";
     pub const workbench_action_openSettings: &str = "workbench.action.openSettings";
     pub const workbench_action_openSettings2: &str = "workbench.action.openSettings2";
-    pub const workbench_action_openSettingsJson: &str = "workbench.action.openSettingsJson";
+    pub const workbench_action_openSettingsJSON: &str = "workbench.action.openSettingsJson";
     pub const workbench_action_openSnippets: &str = "workbench.action.openSnippets";
     pub const workbench_action_openSurvey: &str = "workbench.action.openSurvey";
-    pub const workbench_action_openTipsAndTricksUrl: &str = "workbench.action.openTipsAndTricksUrl";
-    pub const workbench_action_openVideoTutorialsUrl: &str = "workbench.action.openVideoTutorialsUrl";
+    pub const workbench_action_openTipsAndTricksURL: &str = "workbench.action.openTipsAndTricksUrl";
+    pub const workbench_action_openVideoTutorialsURL: &str = "workbench.action.openVideoTutorialsUrl";
     pub const workbench_action_openView: &str = "workbench.action.openView";
     pub const workbench_action_openWalkthrough: &str = "workbench.action.openWalkthrough";
     pub const workbench_action_openWorkspace: &str = "workbench.action.openWorkspace";
@@ -6655,7 +6655,7 @@ pub mod ID {
     pub const workbench_action_openWorkspaceInNewWindow: &str = "workbench.action.openWorkspaceInNewWindow";
     pub const workbench_action_openWorkspaceSettings: &str = "workbench.action.openWorkspaceSettings";
     pub const workbench_action_openWorkspaceSettingsFile: &str = "workbench.action.openWorkspaceSettingsFile";
-    pub const workbench_action_openYouTubeUrl: &str = "workbench.action.openYouTubeUrl";
+    pub const workbench_action_openYouTubeURL: &str = "workbench.action.openYouTubeUrl";
     pub const workbench_action_output_addCompoundLog: &str = "workbench.action.output.addCompoundLog";
     pub const workbench_action_output_remove: &str = "workbench.action.output.remove";
     pub const workbench_action_output_toggleOutput: &str = "workbench.action.output.toggleOutput";
@@ -6807,8 +6807,8 @@ pub mod ID {
     pub const workbench_action_tasks_terminate: &str = "workbench.action.tasks.terminate";
     pub const workbench_action_tasks_test: &str = "workbench.action.tasks.test";
     pub const workbench_action_tasks_toggleProblems: &str = "workbench.action.tasks.toggleProblems";
-    pub const workbench_action_terminal_chat_focusTerminalByExecutionId: &str = "workbench.action.terminal.chat.focusTerminalByExecutionId";
-    pub const workbench_action_terminal_chat_focusTerminalById: &str = "workbench.action.terminal.chat.focusTerminalById";
+    pub const workbench_action_terminal_chat_focusTerminalByExecutionID: &str = "workbench.action.terminal.chat.focusTerminalByExecutionId";
+    pub const workbench_action_terminal_chat_focusTerminalByID: &str = "workbench.action.terminal.chat.focusTerminalById";
     pub const workbench_action_terminal_goToRecentDirectory: &str = "workbench.action.terminal.goToRecentDirectory";
     pub const workbench_action_terminal_openNativeConsole: &str = "workbench.action.terminal.openNativeConsole";
     pub const workbench_action_terminal_runRecentCommand: &str = "workbench.action.terminal.runRecentCommand";
@@ -6856,7 +6856,7 @@ pub mod ID {
     pub const workbench_action_unlockEditorGroup: &str = "workbench.action.unlockEditorGroup";
     pub const workbench_action_unpinActiveEditor: &str = "workbench.action.unpinActiveEditor";
     pub const workbench_action_unpinEditor: &str = "workbench.action.unpinEditor";
-    pub const workbench_action_url_openUrl: &str = "workbench.action.url.openUrl";
+    pub const workbench_action_url_openURL: &str = "workbench.action.url.openUrl";
     pub const workbench_action_webview_openDeveloperTools: &str = "workbench.action.webview.openDeveloperTools";
     pub const workbench_action_webview_reloadWebviewAction: &str = "workbench.action.webview.reloadWebviewAction";
     pub const workbench_action_welcomeOnboarding2026: &str = "workbench.action.welcomeOnboarding2026";
@@ -6878,8 +6878,8 @@ pub mod ID {
     pub const workbench_agentPlugin_input: &str = "workbench.agentPlugin.input";
     pub const workbench_agentPlugins_browse: &str = "workbench.agentPlugins.browse";
     pub const workbench_agentSessionLinkPresentation: &str = "workbench.agentSessionLinkPresentation";
-    pub const workbench_agentSessions_action_copyIssueUrl: &str = "workbench.agentSessions.action.copyIssueUrl";
-    pub const workbench_agentSessions_action_copyPullRequestUrl: &str = "workbench.agentSessions.action.copyPullRequestUrl";
+    pub const workbench_agentSessions_action_copyIssueURL: &str = "workbench.agentSessions.action.copyIssueUrl";
+    pub const workbench_agentSessions_action_copyPullRequestURL: &str = "workbench.agentSessions.action.copyPullRequestUrl";
     pub const workbench_agentSessions_action_openIssue: &str = "workbench.agentSessions.action.openIssue";
     pub const workbench_agentSessions_action_openPullRequest: &str = "workbench.agentSessions.action.openPullRequest";
     pub const workbench_agentSessions_action_openPullRequestChanges: &str = "workbench.agentSessions.action.openPullRequestChanges";
@@ -6924,20 +6924,20 @@ pub mod ID {
     pub const workbench_contrib_agentFeedbackWorkbenchComments: &str = "workbench.contrib.agentFeedbackWorkbenchComments";
     pub const workbench_contrib_agentHostChatDebug: &str = "workbench.contrib.agentHostChatDebug";
     pub const workbench_contrib_agentHostContribution: &str = "workbench.contrib.agentHostContribution";
-    pub const workbench_contrib_agentHostCopilotCliSettings: &str = "workbench.contrib.agentHostCopilotCliSettings";
+    pub const workbench_contrib_agentHostCopilotCLISettings: &str = "workbench.contrib.agentHostCopilotCliSettings";
     pub const workbench_contrib_agentHostExistingSessionHarnessPickerEnablement: &str = "workbench.contrib.agentHostExistingSessionHarnessPickerEnablement";
     pub const workbench_contrib_agentHostInputCompletions: &str = "workbench.contrib.agentHostInputCompletions";
     pub const workbench_contrib_agentHostModeSynchronizer: &str = "workbench.contrib.agentHostModeSynchronizer";
     pub const workbench_contrib_agentHostModelRouterRegistrar: &str = "workbench.contrib.agentHostModelRouterRegistrar";
     pub const workbench_contrib_agentHostModelSourceRegistrar: &str = "workbench.contrib.agentHostModelSourceRegistrar";
     pub const workbench_contrib_agentHostNewWorktreeToggle: &str = "workbench.contrib.agentHostNewWorktreeToggle";
-    pub const workbench_contrib_agentHostPermissionUi: &str = "workbench.contrib.agentHostPermissionUi";
+    pub const workbench_contrib_agentHostPermissionUI: &str = "workbench.contrib.agentHostPermissionUi";
     pub const workbench_contrib_agentHostPrewarm: &str = "workbench.contrib.agentHostPrewarm";
     pub const workbench_contrib_agentHostQuestionAnswerCompletions: &str = "workbench.contrib.agentHostQuestionAnswerCompletions";
     pub const workbench_contrib_agentHostRemoteByokNotification: &str = "workbench.contrib.agentHostRemoteByokNotification";
     pub const workbench_contrib_agentHostSandboxForwarder: &str = "workbench.contrib.agentHostSandboxForwarder";
     pub const workbench_contrib_agentHostSandboxNotifications: &str = "workbench.contrib.agentHostSandboxNotifications";
-    pub const workbench_contrib_agentHostSdkSetupNotification: &str = "workbench.contrib.agentHostSdkSetupNotification";
+    pub const workbench_contrib_agentHostSDKSetupNotification: &str = "workbench.contrib.agentHostSdkSetupNotification";
     pub const workbench_contrib_agentHostSessionListContribution: &str = "workbench.contrib.agentHostSessionListContribution";
     pub const workbench_contrib_agentHostSignedOutCompatibility: &str = "workbench.contrib.agentHostSignedOutCompatibility";
     pub const workbench_contrib_agentHostSignedOutModelsNotification: &str = "workbench.contrib.agentHostSignedOutModelsNotification";
@@ -6965,7 +6965,7 @@ pub mod ID {
     pub const workbench_contrib_agentsWindowExtensionAutoEnablementTelemetry: &str = "workbench.contrib.agentsWindowExtensionAutoEnablementTelemetry";
     pub const workbench_contrib_agentsWindowInvitation: &str = "workbench.contrib.agentsWindowInvitation";
     pub const workbench_contrib_agentsWindowTryouts: &str = "workbench.contrib.agentsWindowTryouts";
-    pub const workbench_contrib_aiChatCustomizationsUrlHandler: &str = "workbench.contrib.aiChatCustomizationsUrlHandler";
+    pub const workbench_contrib_aiChatCustomizationsURLHandler: &str = "workbench.contrib.aiChatCustomizationsUrlHandler";
     pub const workbench_contrib_aiCustomizationManagementActions: &str = "workbench.contrib.aiCustomizationManagementActions";
     pub const workbench_contrib_aiToolUsage: &str = "workbench.contrib.aiToolUsage";
     pub const workbench_contrib_aiToolUsageDesktopCollectors: &str = "workbench.contrib.aiToolUsageDesktopCollectors";
@@ -7121,7 +7121,7 @@ pub mod ID {
     pub const workbench_contrib_exploreAgentDefaultModel: &str = "workbench.contrib.exploreAgentDefaultModel";
     pub const workbench_contrib_explorerViewletViews: &str = "workbench.contrib.explorerViewletViews";
     pub const workbench_contrib_extensionActivationProgress: &str = "workbench.contrib.extensionActivationProgress";
-    pub const workbench_contrib_extensionBisectUi: &str = "workbench.contrib.extensionBisectUi";
+    pub const workbench_contrib_extensionBisectUI: &str = "workbench.contrib.extensionBisectUi";
     pub const workbench_contrib_extensionDependencyChecker: &str = "workbench.contrib.extensionDependencyChecker";
     pub const workbench_contrib_extensionEnablementContextKeys: &str = "workbench.contrib.extensionEnablementContextKeys";
     pub const workbench_contrib_extensionEnablementWorkspaceTrustTransitionParticipant: &str = "workbench.contrib.extensionEnablementWorkspaceTrustTransitionParticipant";
@@ -7129,7 +7129,7 @@ pub mod ID {
     pub const workbench_contrib_extensionMarketplaceStatusUpdater: &str = "workbench.contrib.extensionMarketplaceStatusUpdater";
     pub const workbench_contrib_extensionPoints: &str = "workbench.contrib.extensionPoints";
     pub const workbench_contrib_extensionStorageCleaner: &str = "workbench.contrib.extensionStorageCleaner";
-    pub const workbench_contrib_extensionUrlBootstrapHandler: &str = "workbench.contrib.extensionUrlBootstrapHandler";
+    pub const workbench_contrib_extensionURLBootstrapHandler: &str = "workbench.contrib.extensionUrlBootstrapHandler";
     pub const workbench_contrib_extensions_nativeWorkbench: &str = "workbench.contrib.extensions.nativeWorkbench";
     pub const workbench_contrib_extensions_workbench: &str = "workbench.contrib.extensions.workbench";
     pub const workbench_contrib_extensionsAutoProfiler: &str = "workbench.contrib.extensionsAutoProfiler";
@@ -7138,9 +7138,9 @@ pub mod ID {
     pub const workbench_contrib_extensionsViewletViews: &str = "workbench.contrib.extensionsViewletViews";
     pub const workbench_contrib_externalTerminal_menus: &str = "workbench.contrib.externalTerminal.menus";
     pub const workbench_contrib_externalTerminal_nativeConfiguration: &str = "workbench.contrib.externalTerminal.nativeConfiguration";
-    pub const workbench_contrib_externalUriResolver: &str = "workbench.contrib.externalUriResolver";
+    pub const workbench_contrib_externalURIResolver: &str = "workbench.contrib.externalUriResolver";
     pub const workbench_contrib_fileEditorWorkingCopyEditorHandler: &str = "workbench.contrib.fileEditorWorkingCopyEditorHandler";
-    pub const workbench_contrib_fileUriLabel: &str = "workbench.contrib.fileUriLabel";
+    pub const workbench_contrib_fileURILabel: &str = "workbench.contrib.fileUriLabel";
     pub const workbench_contrib_findFilesIgnoreSettingMigration: &str = "workbench.contrib.findFilesIgnoreSettingMigration";
     pub const workbench_contrib_folderLocationPersistence: &str = "workbench.contrib.folderLocationPersistence";
     pub const workbench_contrib_folderLocationStatusBar: &str = "workbench.contrib.folderLocationStatusBar";
@@ -7162,7 +7162,7 @@ pub mod ID {
     pub const workbench_contrib_interactiveInputContentProvider: &str = "workbench.contrib.interactiveInputContentProvider";
     pub const workbench_contrib_interactiveWindowWorkingCopyEditorHandler: &str = "workbench.contrib.interactiveWindowWorkingCopyEditorHandler";
     pub const workbench_contrib_issueReporterOpenState: &str = "workbench.contrib.issueReporterOpenState";
-    pub const workbench_contrib_issueTroubleshootUi: &str = "workbench.contrib.issueTroubleshootUi";
+    pub const workbench_contrib_issueTroubleshootUI: &str = "workbench.contrib.issueTroubleshootUi";
     pub const workbench_contrib_keybindingsExport: &str = "workbench.contrib.keybindingsExport";
     pub const workbench_contrib_keyboardLayoutPicker: &str = "workbench.contrib.keyboardLayoutPicker";
     pub const workbench_contrib_keymapExtensions: &str = "workbench.contrib.keymapExtensions";
@@ -7233,7 +7233,7 @@ pub mod ID {
     pub const workbench_contrib_notebookVariables: &str = "workbench.contrib.notebookVariables";
     pub const workbench_contrib_npsSurvey: &str = "workbench.contrib.npsSurvey";
     pub const workbench_contrib_onboarding: &str = "workbench.contrib.onboarding";
-    pub const workbench_contrib_onboardingTryoutUrlHandler: &str = "workbench.contrib.onboardingTryoutUrlHandler";
+    pub const workbench_contrib_onboardingTryoutURLHandler: &str = "workbench.contrib.onboardingTryoutUrlHandler";
     pub const workbench_contrib_onboardingTryouts: &str = "workbench.contrib.onboardingTryouts";
     pub const workbench_contrib_openAgentsWindowSystemWideKeybinding: &str = "workbench.contrib.openAgentsWindowSystemWideKeybinding";
     pub const workbench_contrib_openAgentsWindowSystemWideKeybindingTip: &str = "workbench.contrib.openAgentsWindowSystemWideKeybindingTip";
@@ -7248,7 +7248,7 @@ pub mod ID {
     pub const workbench_contrib_perfview: &str = "workbench.contrib.perfview";
     pub const workbench_contrib_planAgentDefaultModel: &str = "workbench.contrib.planAgentDefaultModel";
     pub const workbench_contrib_pluginAutoUpdate: &str = "workbench.contrib.pluginAutoUpdate";
-    pub const workbench_contrib_pluginUrlHandler: &str = "workbench.contrib.pluginUrlHandler";
+    pub const workbench_contrib_pluginURLHandler: &str = "workbench.contrib.pluginUrlHandler";
     pub const workbench_contrib_policyExport: &str = "workbench.contrib.policyExport";
     pub const workbench_contrib_policyTelemetry: &str = "workbench.contrib.policyTelemetry";
     pub const workbench_contrib_portRestore: &str = "workbench.contrib.portRestore";
@@ -7256,7 +7256,7 @@ pub mod ID {
     pub const workbench_contrib_preferences: &str = "workbench.contrib.preferences";
     pub const workbench_contrib_preferencesActions: &str = "workbench.contrib.preferencesActions";
     pub const workbench_contrib_processExplorerEditor: &str = "workbench.contrib.processExplorerEditor";
-    pub const workbench_contrib_promptUrlHandler: &str = "workbench.contrib.promptUrlHandler";
+    pub const workbench_contrib_promptURLHandler: &str = "workbench.contrib.promptUrlHandler";
     pub const workbench_contrib_promptsDebug: &str = "workbench.contrib.promptsDebug";
     pub const workbench_contrib_quickDiffWorkbenchController: &str = "workbench.contrib.quickDiffWorkbenchController";
     pub const workbench_contrib_recentRemoteFolderPruner: &str = "workbench.contrib.recentRemoteFolderPruner";
@@ -7488,7 +7488,7 @@ pub mod ID {
     pub const workbench_editor_appearanceEditor: &str = "workbench.editor.appearanceEditor";
     pub const workbench_editor_chatDebug: &str = "workbench.editor.chatDebug";
     pub const workbench_editor_chatLevelUp: &str = "workbench.editor.chatLevelUp";
-    pub const workbench_editor_chatMcpApp: &str = "workbench.editor.chatMcpApp";
+    pub const workbench_editor_chatMCPApp: &str = "workbench.editor.chatMcpApp";
     pub const workbench_editor_chatPetAchievements: &str = "workbench.editor.chatPetAchievements";
     pub const workbench_editor_extension: &str = "workbench.editor.extension";
     pub const workbench_editor_imageCarousel: &str = "workbench.editor.imageCarousel";
@@ -7555,7 +7555,7 @@ pub mod ID {
     pub const workbench_extensions_action_configureWorkspaceFolderRecommendedExtensions: &str = "workbench.extensions.action.configureWorkspaceFolderRecommendedExtensions";
     pub const workbench_extensions_action_configureWorkspaceRecommendedExtensions: &str = "workbench.extensions.action.configureWorkspaceRecommendedExtensions";
     pub const workbench_extensions_action_copyExtension: &str = "workbench.extensions.action.copyExtension";
-    pub const workbench_extensions_action_copyExtensionId: &str = "workbench.extensions.action.copyExtensionId";
+    pub const workbench_extensions_action_copyExtensionID: &str = "workbench.extensions.action.copyExtensionId";
     pub const workbench_extensions_action_copyLink: &str = "workbench.extensions.action.copyLink";
     pub const workbench_extensions_action_debugExtensionHost: &str = "workbench.extensions.action.debugExtensionHost";
     pub const workbench_extensions_action_devtoolsExtensionHost: &str = "workbench.extensions.action.devtoolsExtensionHost";
@@ -7602,7 +7602,7 @@ pub mod ID {
     pub const workbench_extensions_action_showDisabledExtensions: &str = "workbench.extensions.action.showDisabledExtensions";
     pub const workbench_extensions_action_showEnabledExtensions: &str = "workbench.extensions.action.showEnabledExtensions";
     pub const workbench_extensions_action_showExtensionsForLanguage: &str = "workbench.extensions.action.showExtensionsForLanguage";
-    pub const workbench_extensions_action_showExtensionsWithIds: &str = "workbench.extensions.action.showExtensionsWithIds";
+    pub const workbench_extensions_action_showExtensionsWithIDs: &str = "workbench.extensions.action.showExtensionsWithIds";
     pub const workbench_extensions_action_showLanguageExtensions: &str = "workbench.extensions.action.showLanguageExtensions";
     pub const workbench_extensions_action_showPopularExtensions: &str = "workbench.extensions.action.showPopularExtensions";
     pub const workbench_extensions_action_showPreReleaseVersion: &str = "workbench.extensions.action.showPreReleaseVersion";

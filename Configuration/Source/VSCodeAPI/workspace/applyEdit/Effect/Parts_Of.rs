@@ -7,7 +7,7 @@ pub(super) fn Fn(Args:&Value) -> (String, Value) {
 			match Items.first() {
 				Some(Value::Object(Object)) => {
 					(
-						Uri_Of(Object.get("uri")).unwrap_or_default(),
+						URI_Of(Object.get("uri")).unwrap_or_default(),
 						Object
 							.get("edits")
 							.cloned()
@@ -28,7 +28,7 @@ pub(super) fn Fn(Args:&Value) -> (String, Value) {
 
 		Value::Object(Object) => {
 			(
-				Uri_Of(Object.get("uri")).unwrap_or_default(),
+				URI_Of(Object.get("uri")).unwrap_or_default(),
 				Object.get("edits").cloned().unwrap_or_else(|| json!([])),
 			)
 		},
@@ -39,4 +39,4 @@ pub(super) fn Fn(Args:&Value) -> (String, Value) {
 
 use serde_json::{Value, json};
 
-use super::Uri_Of::Fn as Uri_Of;
+use super::URI_Of::Fn as URI_Of;

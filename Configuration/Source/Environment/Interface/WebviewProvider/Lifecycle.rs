@@ -36,7 +36,7 @@
 //!   page's own listener is ready, so the HTML is also emitted after the
 //!   message listener is installed.
 //! - Falls back to `http://localhost:15536/Mountain/WebviewHost`, then to
-//!   `WebviewUrl::App("WebviewHost.html")` if the URL does not parse.
+//!   `WebviewURL::App("WebviewHost.html")` if the URL does not parse.
 //! - Dispose does not fail when closing the window fails; it only logs.
 //! - The localhost port fallback is hard-coded.
 //! - The navigation policy denies non-loopback `http`/`https` top-level

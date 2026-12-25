@@ -162,7 +162,7 @@ pub fn Fn<R:Runtime>(
 
 				let InputBoxDocumentURI = ValAt(&Parameters, 6);
 
-				let RootURIStr = super::Uri::RootURIString::Fn(&RootURI);
+				let RootURIStr = super::URI::RootURIString::Fn(&RootURI);
 
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();

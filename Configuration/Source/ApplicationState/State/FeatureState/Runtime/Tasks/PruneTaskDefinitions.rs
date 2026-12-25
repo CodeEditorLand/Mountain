@@ -4,19 +4,19 @@ impl Struct {
 	/// Evicts the oldest non-active task definitions beyond
 	/// `MaxRetainedDefinitions`.
 	pub(crate) fn PruneTaskDefinitions(&self) {
-		let Ids:Vec<u64> = self
+		let IDs:Vec<u64> = self
 			.TaskDefinitions
 			.range_cloned::<u64, _>(..)
 			.map(|(ID, _)| ID)
 			.collect();
 
-		if Ids.len() <= MaxRetainedDefinitions {
+		if IDs.len() <= MaxRetainedDefinitions {
 			return;
 		}
 
-		let mut Excess = Ids.len() - MaxRetainedDefinitions;
+		let mut Excess = IDs.len() - MaxRetainedDefinitions;
 
-		for ID in Ids {
+		for ID in IDs {
 			if Excess == 0 {
 				break;
 			}

@@ -46,9 +46,9 @@ impl Struct {
 			match self.server_certs.read(hostname, |_, cert_data| {
 				(cert_data.cert_pem.clone(), cert_data.server_config.clone())
 			}) {
-				Some((CertPem, ServerConfig)) => {
+				Some((CertPEM, ServerConfig)) => {
 					// Check if certificate is still valid
-					if !self.ShouldRenew(&CertPem) {
+					if !self.ShouldRenew(&CertPEM) {
 						dev_log!(
 							"security",
 							"using cached server certificate for {}",

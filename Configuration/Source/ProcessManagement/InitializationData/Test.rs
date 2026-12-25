@@ -24,7 +24,7 @@ mod BuildConfigurationInitDataEmitsVanillaScopesAndFolders;
 mod BuildConfigurationInitDataEmptySettingsYieldEmptyModels;
 
 #[cfg(test)]
-mod NewInstallMarkerJoinsGlobalStorageStorageJson;
+mod NewInstallMarkerJoinsGlobalStorageStorageJSON;
 
 #[cfg(test)]
 mod IsNewAppInstallAtTracksStorageMarker;

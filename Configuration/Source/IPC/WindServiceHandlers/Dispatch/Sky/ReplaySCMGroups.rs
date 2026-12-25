@@ -29,11 +29,11 @@ where
 			.cloned()
 			.unwrap_or_else(|| "git".to_string());
 
-		for (GroupID, GroupDto) in GroupsByID.iter() {
+		for (GroupID, GroupDTO) in GroupsByID.iter() {
 			Payloads.push(serde_json::json!({
 				"groupHandle": format!("{}/{}", ProviderHandle, GroupID),
 				"groupId": GroupID,
-				"label": GroupDto.Label,
+				"label": GroupDTO.Label,
 				"scmHandle": *ProviderHandle,
 				"scmId": SCMID,
 			}));

@@ -5,26 +5,26 @@
 #[derive(Clone, Copy)]
 pub(super) enum Enum {
 	/// Read a file by path (`fs.readFile`, `File_Read`).
-	FsReadFile,
+	FSReadFile,
 
 	/// Write a file by path (`fs.writeFile`, `File_Write`).
-	FsWriteFile,
+	FSWriteFile,
 
 	/// Stat a path (`fs.stat`, `File_Stat`).
-	FsStat,
+	FSStat,
 
 	/// List a directory with types (`fs.listDir`, `fs.readdir`,
 	/// `File_Readdir`).
-	FsReaddir,
+	FSReaddir,
 
 	/// Create a directory tree (`fs.createDir`, `File_Mkdir`).
-	FsCreateDir,
+	FSCreateDir,
 
 	/// Delete a file or directory tree (`fs.delete`, `File_Delete`).
-	FsDelete,
+	FSDelete,
 
 	/// Rename or move a path (`fs.rename`, `File_Move`).
-	FsRename,
+	FSRename,
 
 	/// Execute a registered command via `Commands::Execute`.
 	CommandsExecute,
@@ -150,8 +150,8 @@ pub(super) enum Enum {
 	/// Remove an extension file-system provider registration.
 	UnregisterFileSystemProvider,
 
-	/// Resolve a MainThread external URI to `UriComponents`.
-	AsExternalUri,
+	/// Resolve a MainThread external URI to `URIComponents`.
+	AsExternalURI,
 
 	/// Acknowledge a MainThread decoration change notification.
 	DecorationsChanged,

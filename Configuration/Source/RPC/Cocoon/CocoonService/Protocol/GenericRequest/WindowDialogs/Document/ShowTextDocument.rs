@@ -8,7 +8,7 @@
 //!   Sky's reply (an object carrying the opened `uri`, `viewColumn` and the
 //!   workbench `editorId` when available, or `null` when Sky could not open
 //!   it). State machine: `OpenRequested` (request sent to Sky) -> `EditorShown`
-//!   (Sky replied with the opened document) -> `EditorIdReturned`
+//!   (Sky replied with the opened document) -> `EditorIDReturned`
 //!   (`Protocol/Relay` maps the URI to the ext-host editor id).
 //! - `MUST` accept the MainThread positional shape `[uri, options]` and the
 //!   object shape `{uri, viewColumn, preserveFocus, selection, pinned,

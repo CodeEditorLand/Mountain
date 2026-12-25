@@ -12,16 +12,16 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-pub mod UriOf;
+pub mod URIOf;
 
-pub mod TaggedUri;
+pub mod TaggedURI;
 
 pub mod HandleOf;
 
 pub mod FieldOf;
 
-pub mod JsonOf;
+pub mod JSONOf;
 
-pub mod RequestIdOf;
+pub mod RequestIDOf;
 
-pub mod PreviousResultIdOf;
+pub mod PreviousResultIDOf;

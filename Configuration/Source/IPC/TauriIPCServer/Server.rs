@@ -6,6 +6,6 @@ pub mod ListenerCallback;
 
 pub mod TauriIPCServer;
 
-pub mod MountainIpcReceiveMessage;
+pub mod MountainIPCReceiveMessage;
 
-pub mod MountainIpcGetStatus;
+pub mod MountainIPCGetStatus;

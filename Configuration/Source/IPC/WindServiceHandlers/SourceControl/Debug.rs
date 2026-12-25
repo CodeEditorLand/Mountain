@@ -87,16 +87,16 @@ mod Test {
 
 	/// A DAP source resolves to a file URI or a sourceReference URI.
 	#[test]
-	fn BuildsDebugSourceUris() {
+	fn BuildsDebugSourceURIs() {
 		let Source = json!({ "name": "main.ts", "path": "C:\\work\\main.ts" });
 
-		let FileUri = SourceURI(&Source, "");
+		let FileURI = SourceURI(&Source, "");
 
 		assert!(
-			FileUri.as_str().is_some_and(|Text| {
+			FileURI.as_str().is_some_and(|Text| {
 				Text.starts_with("file://") && Text.contains("main.ts")
 			}),
-			"file source resolves: {FileUri}"
+			"file source resolves: {FileURI}"
 		);
 
 		assert_eq!(

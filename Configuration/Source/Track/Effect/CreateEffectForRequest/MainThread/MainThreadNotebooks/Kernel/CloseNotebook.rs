@@ -28,7 +28,7 @@ pub async fn Fn(
 	if !Key.is_empty() {
 		let RemovedURI = match &URI {
 			Value::String(Text) => {
-				super::super::Cell::UriComponentsOfText::Fn(Text)
+				super::super::Cell::URIComponentsOfText::Fn(Text)
 			},
 
 			_ => URI.clone(),

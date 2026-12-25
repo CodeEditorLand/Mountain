@@ -1,6 +1,6 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Workspace::FolderLocations::SendWorkspaceFolderLocations: workspace folder-location notification
 
-/// Builds the `IWorkspaceFolderLocationsDto[]` payload for every workspace
+/// Builds the `IWorkspaceFolderLocationsDTO[]` payload for every workspace
 /// folder and sends it to the extension host; best-effort.
 pub(in super::super) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,

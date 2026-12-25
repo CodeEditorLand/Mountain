@@ -1140,8 +1140,8 @@ pub mod Invalid;
 /// InsertContextProvider.
 pub mod InsertContextProvider;
 
-/// NormalizeResourceUri.
-pub mod NormalizeResourceUri;
+/// NormalizeResourceURI.
+pub mod NormalizeResourceURI;
 
 /// ParseRegistry.
 pub mod ParseRegistry;

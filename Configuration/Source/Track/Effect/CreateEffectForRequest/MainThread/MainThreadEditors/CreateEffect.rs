@@ -482,8 +482,8 @@ pub fn Fn<R:Runtime>(
 						})
 						.unwrap_or(false);
 
-					let Dto = Tab.as_ref().map(|Tab| {
-						let mut Dto = json!({
+					let DTO = Tab.as_ref().map(|Tab| {
+						let mut DTO = json!({
 							"id": ID,
 							"label": Tab.get("label").and_then(Value::as_str).unwrap_or(""),
 							"uri": Tab.get("uri").and_then(Value::as_str).unwrap_or(""),
@@ -497,10 +497,10 @@ pub fn Fn<R:Runtime>(
 							Tab.get("input").filter(|Input| !Input.is_null())
 
 						{
-							Dto["input"] = Input.clone();
+							DTO["input"] = Input.clone();
 						}
 
-						Dto
+						DTO
 					});
 
 					if State.Tabs.Remove(&ID).is_some() {
@@ -520,7 +520,7 @@ pub fn Fn<R:Runtime>(
 						});
 					}
 
-					if let Some(Dto) = Dto {
+					if let Some(DTO) = DTO {
 						CloseEntries.push(json!({
 							"groupId": GroupID.clone(),
 							"id": ID.clone(),
@@ -596,7 +596,7 @@ pub fn Fn<R:Runtime>(
 								"kind": 1,
 								"groupId": GroupID,
 								"index": Index,
-								"tabDto": Dto,
+								"tabDto": DTO,
 							}));
 						}
 					}
@@ -709,8 +709,8 @@ pub fn Fn<R:Runtime>(
 					for (Index, TabID) in Tabs {
 						let Tab = State.Tabs.Get(&TabID);
 
-						let Dto = Tab.as_ref().map(|Tab| {
-							let mut Dto = json!({
+						let DTO = Tab.as_ref().map(|Tab| {
+							let mut DTO = json!({
 								"id": TabID.clone(),
 								"label": Tab.get("label").and_then(Value::as_str).unwrap_or(""),
 								"uri": Tab.get("uri").and_then(Value::as_str).unwrap_or(""),
@@ -725,22 +725,22 @@ pub fn Fn<R:Runtime>(
 								.filter(|Input| !Input.is_null())
 
 							{
-								Dto["input"] = Input.clone();
+								DTO["input"] = Input.clone();
 							}
 
-							Dto
+							DTO
 						});
 
 						if State.Tabs.Remove(&TabID).is_some() {
 							Handled = true;
 						}
 
-						if let Some(Dto) = Dto {
+						if let Some(DTO) = DTO {
 							Notifications.push(json!({
 								"kind": 1,
 								"groupId": ID.clone(),
 								"index": Index,
-								"tabDto": Dto,
+								"tabDto": DTO,
 							}));
 						}
 					}

@@ -277,7 +277,7 @@ Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/Exte
   `Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs`
 - Handler atoms expose `pub async fn Fn(Arguments)` or a command type and are
   registered through
-  `Configuration/Source/IPC/WindServiceHandlers/Entry/RegisterWindIpcHandlers.rs`
+  `Configuration/Source/IPC/WindServiceHandlers/Entry/RegisterWindIPCHandlers.rs`
 
 ---
 

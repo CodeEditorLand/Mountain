@@ -25,11 +25,11 @@ impl Default for Struct {
 
 			Kernels:Registry::new(),
 
-			NextDocumentID:IdCounter::new(1),
+			NextDocumentID:IDCounter::new(1),
 
-			NextEditorID:IdCounter::new(1),
+			NextEditorID:IDCounter::new(1),
 
-			NextMessagingID:IdCounter::new(1),
+			NextMessagingID:IDCounter::new(1),
 
 			NotebookExecutions:Registry::new(),
 
@@ -60,4 +60,4 @@ use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::F
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IdCounter::Struct as IdCounter;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Struct as IDCounter;

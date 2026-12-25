@@ -28,11 +28,11 @@ pub(crate) async fn route(
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
 	match command {
-		Store::Foundation::Vocabulary::IPC::Label_Get_Uri => {
+		Store::Foundation::Vocabulary::IPC::Label_Get_URI => {
 			dev_log!(
 				"label",
 				"{}",
-				Store::Foundation::Vocabulary::IPC::Label_Get_Uri
+				Store::Foundation::Vocabulary::IPC::Label_Get_URI
 			);
 
 			Some(LabelGetURI(RunTime.clone(), Arguments).await)

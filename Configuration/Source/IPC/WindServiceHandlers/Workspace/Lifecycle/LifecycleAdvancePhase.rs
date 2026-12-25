@@ -47,7 +47,7 @@ pub async fn Fn(
 		.AdvanceAndBroadcast(NewPhase, &ApplicationHandle);
 
 	if NewPhase >= 3
-		|| (!crate::Route::Url::Dev_URL::Fn().is_empty() && NewPhase >= 1)
+		|| (!crate::Route::URL::Dev_URL::Fn().is_empty() && NewPhase >= 1)
 	{
 		match ApplicationHandle.get_webview_window("main") {
 			Some(MainWindow) => {

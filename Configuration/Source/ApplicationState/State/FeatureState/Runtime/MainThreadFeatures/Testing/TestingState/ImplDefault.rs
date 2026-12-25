@@ -15,7 +15,7 @@ impl Default for Struct {
 
 			Messages:Registry::new(),
 
-			NextRunID:IdCounter::new(1),
+			NextRunID:IDCounter::new(1),
 
 			Outputs:Registry::new(),
 
@@ -46,4 +46,4 @@ use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::T
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IdCounter::Struct as IdCounter;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Struct as IDCounter;

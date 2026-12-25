@@ -11,11 +11,11 @@ impl Default for Struct {
 
 			Insets:Registry::new(),
 
-			NextGroupID:IdCounter::new(1),
+			NextGroupID:IDCounter::new(1),
 
-			NextInsetID:IdCounter::new(1),
+			NextInsetID:IDCounter::new(1),
 
-			NextTabID:IdCounter::new(1),
+			NextTabID:IDCounter::new(1),
 
 			Tabs:Registry::new(),
 
@@ -40,4 +40,4 @@ use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::F
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IdCounter::Struct as IdCounter;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Struct as IDCounter;

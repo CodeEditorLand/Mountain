@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares the concrete transports: `GrpcRendererTransport` (route cocoon)
+//! - Declares the concrete transports: `gRPCRendererTransport` (route cocoon)
 //!   and `TauriRendererTransport`.
 //!
 //! ## Limits
@@ -11,7 +11,7 @@
 
 /// gRPC renderer transport for `Vine.RendererService`.
 #[cfg(feature = "RouteCocoon")]
-pub mod GrpcRendererTransport;
+pub mod gRPCRendererTransport;
 
 /// Tauri transport forwarding through an `AppHandle`.
 pub mod TauriRendererTransport;

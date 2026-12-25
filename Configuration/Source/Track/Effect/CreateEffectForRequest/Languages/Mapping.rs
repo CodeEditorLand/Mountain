@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `UrlOf` and `LanguageStatusItemOf`.
+//! - Declares `URLOf` and `LanguageStatusItemOf`.
 //!
 //! ## Limits
 //!
@@ -10,8 +10,8 @@
 //!   item mapping.
 
 /// URI value parser.
-#[path = "Mapping/UrlOf.rs"]
-pub mod UrlOf;
+#[path = "Mapping/URLOf.rs"]
+pub mod URLOf;
 
 /// Language status item mapper.
 #[path = "Mapping/LanguageStatusItemOf.rs"]

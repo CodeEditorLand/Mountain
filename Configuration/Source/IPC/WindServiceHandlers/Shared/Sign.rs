@@ -27,8 +27,8 @@
 //!   random key (signatures do not survive a restart).
 //! - Does not expire messages or track used signatures.
 
-#[path = "Sign/Hmac_Sha256.rs"]
-mod Hmac_Sha256;
+#[path = "Sign/Hmac_SHA256.rs"]
+mod Hmac_SHA256;
 
 #[path = "Sign/Constant_Time_Equal.rs"]
 mod Constant_Time_Equal;

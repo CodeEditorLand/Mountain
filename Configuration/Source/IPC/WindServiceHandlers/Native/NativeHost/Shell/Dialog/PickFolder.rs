@@ -93,7 +93,7 @@ pub async fn Fn(
 										}),
 									0,
 								) {
-									Ok(Dto) => {
+									Ok(DTO) => {
 										dev_log!(
 											"folder",
 											"pre-nav workspace-delta: \
@@ -103,7 +103,7 @@ pub async fn Fn(
 										UpdateWorkSpaceFoldersAndBroadcast(
 											&Handle,
 											&State.Workspace,
-											vec![Dto],
+											vec![DTO],
 										);
 									},
 									Err(Error) => {

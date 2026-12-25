@@ -10,12 +10,12 @@
 //! - Removal errors are ignored; a missing file is left alone.
 
 /// Removes `LockPath` only when it is still malformed.
-pub fn Fn(LockPath:&FsPath) {
+pub fn Fn(LockPath:&FSPath) {
 	if matches!(Read::Fn(LockPath), Err(ReadFailure::Malformed)) {
 		let _ = std::fs::remove_file(LockPath);
 	}
 }
 
-use std::path::Path as FsPath;
+use std::path::Path as FSPath;
 
 use super::{Read, ReadFailure::Enum as ReadFailure};

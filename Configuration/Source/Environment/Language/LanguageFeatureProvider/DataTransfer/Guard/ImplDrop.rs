@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Guard::ImplDrop: leaf
 
 impl Drop for RequestGuard {
-	fn drop(&mut self) { Release(self.RequestId); }
+	fn drop(&mut self) { Release(self.RequestID); }
 }
 
 use std::{

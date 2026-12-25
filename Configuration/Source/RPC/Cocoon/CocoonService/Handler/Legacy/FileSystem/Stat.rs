@@ -46,10 +46,10 @@ pub async fn Fn(
 
 	Request:StatRequest,
 ) -> Result<Response<StatResponse>, Status> {
-	let RawUri =
-		Request.uri.as_ref().map(|Uri| Uri.value.as_str()).unwrap_or("");
+	let RawURI =
+		Request.uri.as_ref().map(|URI| URI.value.as_str()).unwrap_or("");
 
-	if let Some(Scheme) = Registry::Lookup::SchemeOf::Fn(RawUri) {
+	if let Some(Scheme) = Registry::Lookup::SchemeOf::Fn(RawURI) {
 		let Registration =
 			Bridge::RegistrationFor::Fn(&Scheme).map_err(|Message| {
 				Status::invalid_argument(format!("stat: {}", Message))
@@ -57,7 +57,7 @@ pub async fn Fn(
 
 		let Reply = Bridge::Stat::Fn(
 			&Registration,
-			Registry::Components::Components::Fn(RawUri),
+			Registry::Components::Components::Fn(RawURI),
 		)
 		.await
 		.map_err(|Message| Status::internal(format!("stat: {}", Message)))?;

@@ -4,7 +4,7 @@
 //!
 //! - `LinkPresentationProviderHandleOf::Fn(&State, &str) -> Option<u32>`: finds
 //!   the registered provider handle whose provider id (or registry key) matches
-//!   `ProviderId`.
+//!   `ProviderID`.
 //! - `SendLinkPresentationCreateWatcher::Fn(&Environment, u32, u32, Value) ->
 //!   Result<Value, String>`: sends
 //!   `ExtHostDataChannels$createLinkPresentationWatcher` and returns the

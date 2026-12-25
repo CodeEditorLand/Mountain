@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Target::Enum`: either `Path(PathBuf)` (a file, directory or workspace
-//!   file) or `Uri(String)` (any `scheme://...` token, including `file://`).
+//!   file) or `URI(String)` (any `scheme://...` token, including `file://`).
 //! - `Split::Fn(<Argv>) -> Outcome::Struct`: walks the full argv (`Argv[0]` is
 //!   the program name). It keeps the program name, the `Open` verb, every flag
-//!   and the values of `--Folder` / `-F` / `--Workspace` in `CliArgs` for clap,
+//!   and the values of `--Folder` / `-F` / `--Workspace` in `CLIArgs` for clap,
 //!   and extracts positional URI/path-shaped tokens into `Targets`. Tokens that
-//!   are neither flags nor path-shaped stay in `CliArgs` so clap still reports
+//!   are neither flags nor path-shaped stay in `CLIArgs` so clap still reports
 //!   an unknown verb.
 //! - `Forwarded::Fn(<Args>) -> Vec<Target::Enum>`: parses argv forwarded by a
 //!   second instance (`Args` excludes the program name). Flags and `Open` are
@@ -18,7 +18,7 @@
 //! - `Absolutize::Fn(<Args>) -> Vec<String>`: converts relative path arguments
 //!   to absolute paths against the current working directory before forwarding,
 //!   leaving URIs and flags untouched.
-//! - `MUST` treat `file://` tokens as `Uri` (the router decodes them); Windows
+//! - `MUST` treat `file://` tokens as `URI` (the router decodes them); Windows
 //!   drive paths (`C:\...`) are not URIs because the scheme check requires
 //!   `://`.
 //!
@@ -37,7 +37,7 @@
 //! - `Targets` groups target extraction and argv splitting: `Target`,
 //!   `Outcome`, `Split`, `Forwarded` and `Classify`.
 //! - `Paths` groups path predicates and absolutisation: `Absolutize`,
-//!   `AbsolutizeValue`, `IsUri` and `LooksLikePath`.
+//!   `AbsolutizeValue`, `IsURI` and `LooksLikePath`.
 //!
 //! Both categories are public and re-exported at this root, so every original
 //! path (`Parse::<Child>`) remains valid.

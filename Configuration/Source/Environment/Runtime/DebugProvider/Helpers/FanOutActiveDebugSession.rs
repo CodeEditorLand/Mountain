@@ -5,13 +5,13 @@
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
-	SessionDto:Option<Value>,
+	SessionDTO:Option<Value>,
 
 	TargetSideCarHint:Option<String>,
 ) {
-	let TargetSideCar = SessionDto
+	let TargetSideCar = SessionDTO
 		.as_ref()
-		.and_then(|Dto| Dto.get("id").and_then(Value::as_str))
+		.and_then(|DTO| DTO.get("id").and_then(Value::as_str))
 		.and_then(|ID| {
 			Environment.ApplicationState.Feature.Debug.GetDebugSession(ID)
 		})
@@ -29,7 +29,7 @@ pub(crate) async fn Fn(
 
 		Eliminated
 	}
-	.SendNotificationToSideCar(TargetSideCar, Method, json!([SessionDto]))
+	.SendNotificationToSideCar(TargetSideCar, Method, json!([SessionDTO]))
 	.await
 	{
 		dev_log!(

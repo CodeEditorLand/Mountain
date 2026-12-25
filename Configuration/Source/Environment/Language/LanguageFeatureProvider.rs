@@ -20,8 +20,8 @@
 //!   registering the watch sender in `LanguageProviderCancellations`, so
 //!   `language:cancelRequest` can cancel the in-flight sidecar request.
 //! - `GetLanguages` returns a sorted, deduplicated builtin baseline merged with
-//!   every scanned extension's `contributes.languages[].id`. `KnownLanguageIds`
-//!   is the same synchronous registry view and `NotifyLanguageIds` pushes it to
+//!   every scanned extension's `contributes.languages[].id`. `KnownLanguageIDs`
+//!   is the same synchronous registry view and `NotifyLanguageIDs` pushes it to
 //!   `cocoon-main` as `$acceptLanguageIds` (so the ext host's
 //!   `vscode.languages.getLanguages()` reflects the real registry); it is
 //!   called after the extension scan, on install/uninstall and on enablement
@@ -143,7 +143,7 @@
 //!   `SubscriptionProvider` registry, which is bookkeeping only; real event
 //!   delivery is out-of-band through `$acceptSyntaxHighlightingThemeChanged`
 //!   and `$acceptLanguageIds`, not through those listener handles.
-//! - `NotifyLanguageIds` is fire-and-forget: when Cocoon is not connected the
+//! - `NotifyLanguageIDs` is fire-and-forget: when Cocoon is not connected the
 //!   notification is dropped and the next registry change (or reconnect)
 //!   resends the list.
 //!

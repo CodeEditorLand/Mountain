@@ -17,7 +17,7 @@
 //! - `Translate` looks `Key` up in the bundle, substitutes `{0}`, `{1}`, ...
 //!   with `Args` verbatim in one pass (unknown/out-of-range placeholders stay
 //!   verbatim) and falls back to the key itself when the bundle has no entry.
-//! - `GetUri` returns the registered bundle URI, or the extension's
+//! - `GetURI` returns the registered bundle URI, or the extension's
 //!   `l10n/bundle.l10n.json` file URL when present, or `None`.
 //! - `GetLocale` returns the active language identifier from `GetLanguage`
 //!   (`locale` configuration, then
@@ -113,7 +113,7 @@ impl Localization::Trait for MountainEnvironment {
 	}
 
 	/// Returns the bundle URI, or `None` when the bundle has no file.
-	async fn GetUri(
+	async fn GetURI(
 		&self,
 
 		BundleID:String,
@@ -171,21 +171,21 @@ impl Localization::Trait for MountainEnvironment {
 		let Active =
 			self.GetLanguage().await.unwrap_or_else(|_| "en".to_string());
 
-		let mut Ids = vec!["en".to_string()];
+		let mut IDs = vec!["en".to_string()];
 
-		if !Active.is_empty() && !Ids.contains(&Active) {
-			Ids.push(Active);
+		if !Active.is_empty() && !IDs.contains(&Active) {
+			IDs.push(Active);
 		}
 
 		for Locale in RegisteredLocales::Fn(
 			&self.ApplicationState.Feature.MainThread.Services,
 		) {
-			if !Ids.contains(&Locale) {
-				Ids.push(Locale);
+			if !IDs.contains(&Locale) {
+				IDs.push(Locale);
 			}
 		}
 
-		Ok(Ids
+		Ok(IDs
 			.into_iter()
 			.map(|ID| {
 				Localization::DTO::Locale::Struct { Label:LocaleLabel(&ID), ID }

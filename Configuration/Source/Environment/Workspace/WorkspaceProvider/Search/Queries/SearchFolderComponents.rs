@@ -1,6 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::SearchFolderComponents: leaf
 
-/// Serialises one folder URI as VS Code's `UriComponents` with the `$mid: 1`
+/// Serialises one folder URI as VS Code's `URIComponents` with the `$mid: 1`
 /// marker so `ExtHostSearch.reviveQuery` revives it into a real `URI`.
 pub(crate) fn Fn(Folder:&Url) -> Value {
 	json!({

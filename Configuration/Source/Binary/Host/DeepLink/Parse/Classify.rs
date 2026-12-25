@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Token>) -> Option<Target::Enum>`: classifies a token as `Uri` when
-//!   `IsUri` holds, as an absolutised `Path` when `LooksLikePath` holds, or
+//! - `Fn(<Token>) -> Option<Target::Enum>`: classifies a token as `URI` when
+//!   `IsURI` holds, as an absolutised `Path` when `LooksLikePath` holds, or
 //!   `None` otherwise.
 //!
 //! ## Limits
@@ -16,8 +16,8 @@ pub(in super::super) fn Fn(Token:&str) -> Option<Target> {
 		return None;
 	}
 
-	if IsUri::Fn(Token) {
-		return Some(Target::Uri(Token.to_string()));
+	if IsURI::Fn(Token) {
+		return Some(Target::URI(Token.to_string()));
 	}
 
 	if !LooksLikePath::Fn(Token) {
@@ -36,6 +36,6 @@ pub(in super::super) fn Fn(Token:&str) -> Option<Target> {
 use std::path::PathBuf;
 
 use super::{
-	super::Paths::{IsUri, LooksLikePath},
+	super::Paths::{IsURI, LooksLikePath},
 	Target::Enum as Target,
 };

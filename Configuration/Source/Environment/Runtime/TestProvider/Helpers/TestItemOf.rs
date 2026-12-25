@@ -13,7 +13,7 @@ pub(crate) fn Fn(Record:&Value) -> Testing::DTO::Item::TestItem::Struct {
 	let URI = Record
 		.get("uri")
 		.or_else(|| Record.get("resource"))
-		.and_then(UriTextOf);
+		.and_then(URITextOf);
 
 	let Children = Record
 		.get("children")
@@ -73,5 +73,5 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-use super::{TestIDOf::Fn as TestIDOf, UriTextOf::Fn as UriTextOf};
+use super::{TestIDOf::Fn as TestIDOf, URITextOf::Fn as URITextOf};
 use self::Fn as TestItemOf;

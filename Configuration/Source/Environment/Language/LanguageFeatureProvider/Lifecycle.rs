@@ -59,8 +59,8 @@ pub(crate) use Registry::{
 		ProviderRegistered::Fn as ProviderRegistered,
 		ProviderUnregistered::Fn as ProviderUnregistered,
 		Reconcile::Fn as Reconcile,
-		ReplySessionIdOf::Fn as ReplySessionIdOf,
-		SessionIdOf::Fn as SessionIdOf,
+		ReplySessionIDOf::Fn as ReplySessionIDOf,
+		SessionIDOf::Fn as SessionIDOf,
 	},
 	Sessions::{
 		InlineListAlive::Fn as InlineListAlive,

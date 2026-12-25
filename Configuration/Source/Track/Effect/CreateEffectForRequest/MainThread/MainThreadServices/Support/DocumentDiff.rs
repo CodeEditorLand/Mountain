@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `DocumentDiffChange::Fn(&[String], &[String], usize, usize, usize, usize)
-//!   -> Value`: builds one `IDocumentDiffLineChangeDto`-shaped change with
+//!   -> Value`: builds one `IDocumentDiffLineChangeDTO`-shaped change with
 //!   UTF-16 inner changes.
 //! - `DocumentDiffLcs::Fn(&[String], &[String], usize, Option<Instant>) ->
 //!   Option<Vec<(usize, usize)>>`: matches line indices with a bounded LCS

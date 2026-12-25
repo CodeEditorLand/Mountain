@@ -6,7 +6,7 @@
 //!   Error_Common::Enum>`: builds the `ISandboxConfiguration` payload for Sky
 //!   (host paths, platform/arch mapping, versions, machine/session ids, user
 //!   env, storage paths, profiles, product configuration, `appLanguage` from
-//!   `GetLanguage`/`locale`, `appUriScheme` from `ProductUrlProtocol`).
+//!   `GetLanguage`/`locale`, `appUriScheme` from `ProductURLProtocol`).
 //! - Refuses unresolvable host directories, paths or URLs by returning
 //!   `Error_Common::Enum::ConfigurationLoad` (mechanism: `Result` and `?`).
 //! - Refuses a workspace-identifier error from `ApplicationState` by
@@ -268,7 +268,7 @@ pub async fn Fn(
 
 		"appName": ApplicationHandle.package_info().name.clone(),
 
-		"appUriScheme": crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveUriScheme::Fn(),
+		"appUriScheme": crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveURIScheme::Fn(),
 
 		"appLanguage": super::SandboxLanguage::Fn(ApplicationState.as_ref()),
 

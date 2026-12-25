@@ -41,20 +41,20 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let Name = M!(OptionsValue |> Key("name") |> Texted |> Or("terminal") |> Genic);
 
-		let ExtHostTerminalId:Option<String> = M!(OptionsValue
+		let ExtHostTerminalID:Option<String> = M!(OptionsValue
 			|> Key("extHostTerminalId")
 			|> Texted
 			|> Map(|Each| Each.to_string()));
 
-		let IsExtensionCustomPty = M!(OptionsValue |> Key("isExtensionCustomPtyTerminal") |> Flagged |> Or(false));
+		let IsExtensionCustomPTY = M!(OptionsValue |> Key("isExtensionCustomPtyTerminal") |> Flagged |> Or(false));
 
 		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
 
 		// A `localPty:createProcess` follow-up for a terminal the ext host
 		// already created carries the same `extHostTerminalId`; reuse the host
 		// id instead of spawning a second PTY or emitting a second open.
-		if let Some(ExtHostId) = ExtHostTerminalId.as_deref() {
-			if let Some(ExistingID) = HostIdForExtHostTerminal(ExtHostId) {
+		if let Some(ExtHostID) = ExtHostTerminalID.as_deref() {
+			if let Some(ExistingID) = HostIDForExtHostTerminal(ExtHostID) {
 				let ExistingPid = self
 					.ApplicationState
 					.Feature
@@ -70,7 +70,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 					"terminal",
 					"[TerminalProvider] Reusing terminal ID {} for ext host terminal {}",
 					ExistingID,
-					ExtHostId
+					ExtHostID
 				);
 
 				return Ok(json!({
@@ -84,18 +84,18 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// Extension-owned pseudoterminal: no native PTY is spawned. The ext
 		// host owns the process; this provider only forwards input/resize/
 		// shutdown to it and mirrors output through the existing Sky channels.
-		if IsExtensionCustomPty {
+		if IsExtensionCustomPTY {
 			let ExtensionID = self.ApplicationState.GetNextTerminalIdentifier();
 
 			let _ = ExtensionTerminalMap().insert(
 				ExtensionID,
 				ExtensionTerminal {
-					ExtHostTerminalId:ExtHostTerminalId.clone(),
+					ExtHostTerminalID:ExtHostTerminalID.clone(),
 				},
 			);
 
-			if let Some(ExtHostId) = ExtHostTerminalId.as_deref() {
-				RememberExtHostTerminal(ExtHostId, ExtensionID);
+			if let Some(ExtHostID) = ExtHostTerminalID.as_deref() {
+				RememberExtHostTerminal(ExtHostID, ExtensionID);
 			}
 
 			SendEnvironmentVariableCollections(&IPCProvider).await;
@@ -115,7 +115,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 					ExtensionID,
 					&Name,
 					Some(-1),
-					ExtHostTerminalId.as_deref(),
+					ExtHostTerminalID.as_deref(),
 					&OptionsValue,
 				),
 			)
@@ -129,13 +129,13 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			let CreateName = Name.clone();
 
-			let CreateExtHostId = ExtHostTerminalId.clone();
+			let CreateExtHostID = ExtHostTerminalID.clone();
 
 			tokio::spawn(async move {
 				tokio::time::sleep(std::time::Duration::from_millis(20)).await;
 
 				let CreatePayload = json!({
-					"extHostTerminalId": CreateExtHostId,
+					"extHostTerminalId": CreateExtHostID,
 					"id": CreateTermID,
 					"isExtensionTerminal": true,
 					"name": CreateName,
@@ -374,7 +374,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// tears the shell down cleanly.
 
 		TerminalState.PTYMaster = Some({
-			let Eliminated: crate::ApplicationState::DTO::Surface::TerminalStateDTO::PtyMasterHandle::Type = Arc::new(Mutex::new(PtyPair.master));
+			let Eliminated: crate::ApplicationState::DTO::Surface::TerminalStateDTO::PTYMasterHandle::Type = Arc::new(Mutex::new(PtyPair.master));
 
 			Eliminated
 		});
@@ -389,8 +389,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				)
 			});
 
-		if let Some(ExtHostId) = ExtHostTerminalId.as_deref() {
-			RememberExtHostTerminal(ExtHostId, TerminalIdentifier);
+		if let Some(ExtHostID) = ExtHostTerminalID.as_deref() {
+			RememberExtHostTerminal(ExtHostID, TerminalIdentifier);
 		}
 
 		SendEnvironmentVariableCollections(&IPCProvider).await;
@@ -410,7 +410,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				TerminalIdentifier,
 				&Name,
 				TerminalState.OSProcessIdentifier.map(|Pid| i64::from(Pid)),
-				ExtHostTerminalId.as_deref(),
+				ExtHostTerminalID.as_deref(),
 				&OptionsValue,
 			),
 		)
@@ -572,7 +572,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let TermIDForExit = TerminalIdentifier;
 
-		let ExitExtHostId = ExtHostTerminalId.clone();
+		let ExitExtHostID = ExtHostTerminalID.clone();
 
 		// Capture the PID before `ChildProcess` is moved into the
 		// exit-watcher task so the exit log line can correlate with the
@@ -653,7 +653,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 					Map.remove(&TermIDForExit);
 				});
 
-			ForgetExtHostTerminal(ExitExtHostId.as_deref());
+			ForgetExtHostTerminal(ExitExtHostID.as_deref());
 
 			// Drop the recent-output replay buffer; nothing left to replay
 			// after the shell has exited.
@@ -704,19 +704,19 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// synchronously. The workbench's `LocalTerminalBackend.createProcess`
 		// flow is:
 		//   1. await this._proxy.createProcess(...)   // RPC IN-FLIGHT
-		//   2. const pty = new LocalPty(id, ...)        // POST-await
+		//   2. const pty = new LocalPTY(id, ...)        // POST-await
 		//   3. this._ptys.set(id, pty)                // POST-await
 		// The patched `_connectToDirectProxy` listener for
 		// `_localPtyService.onProcessReady` does
 		// `this._ptys.get(e.id)?.handleReady(e.event)`. If we emit
 		// synchronously while CreateTerminal is still inside step (1),
 		// the Tauri event fires before step (3) - `_ptys.get(id)` returns
-		// `undefined`, `handleReady` is skipped, `BasePty._onProcessReady`
+		// `undefined`, `handleReady` is skipped, `BasePTY._onProcessReady`
 		// never fires, `processManager._onProcessReady` never fires,
 		// `ptyProcessReady` never resolves - and every `processManager.
 		// write(data)` call (which `terminalInstance._handleOnData`
 		// `await`s) hangs forever. The user sees the panel render but
-		// every keystroke is silently dropped because `LocalPty.input`
+		// every keystroke is silently dropped because `LocalPTY.input`
 		// is never reached. A 20 ms delay gives the RPC response roundtrip
 		// + `_ptys.set` plenty of headroom on real hardware.
 		// Same race applies to `sky://terminal/data` for the shell's
@@ -731,7 +731,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let CreatePID = TerminalState.OSProcessIdentifier;
 
-		let CreateExtHostId = ExtHostTerminalId.clone();
+		let CreateExtHostID = ExtHostTerminalID.clone();
 
 		let CreateNonce = ShellIntegrationNonce.clone();
 
@@ -750,11 +750,11 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				"pid": CreatePID,
 			});
 
-			if let Some(ExtHostId) = &CreateExtHostId {
+			if let Some(ExtHostID) = &CreateExtHostID {
 				if let Value::Object(Map) = &mut CreatePayload {
 					Map.insert(
 						"extHostTerminalId".to_string(),
-						json!(ExtHostId),
+						json!(ExtHostID),
 					);
 				}
 			}
@@ -1266,7 +1266,7 @@ use super::super::{
 		ExtensionTerminal::Struct as ExtensionTerminal,
 		ExtensionTerminalMap::Fn as ExtensionTerminalMap,
 		ForgetExtHostTerminal::Fn as ForgetExtHostTerminal,
-		HostIdForExtHostTerminal::Fn as HostIdForExtHostTerminal,
+		HostIDForExtHostTerminal::Fn as HostIDForExtHostTerminal,
 		IsExtensionTerminal::Fn as IsExtensionTerminal,
 		RememberExtHostTerminal::Fn as RememberExtHostTerminal,
 		RemoveExtensionTerminal::Fn as RemoveExtensionTerminal,

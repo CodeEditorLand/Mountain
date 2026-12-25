@@ -363,7 +363,7 @@ pub(crate) async fn Fn(
 
 				let Outcome = match IDs.len() > 1 {
 					true => {
-						crate::ExtensionManagement::Gallery::Api::Query::Query_Latest_Options::Fn(
+						crate::ExtensionManagement::Gallery::API::Query::Query_Latest_Options::Fn(
 							&IDs,
 
 							&TargetPlatform,
@@ -374,7 +374,7 @@ pub(crate) async fn Fn(
 					},
 
 					false => {
-						crate::ExtensionManagement::Gallery::Api::Query::Query_With_Options::Fn(
+						crate::ExtensionManagement::Gallery::API::Query::Query_With_Options::Fn(
 							&IDs,
 
 							&RequestedVersion,
@@ -455,7 +455,7 @@ pub(crate) async fn Fn(
 					TargetPlatform
 				);
 
-				match crate::ExtensionManagement::Gallery::Api::Search::Search_With_Options::Fn(
+				match crate::ExtensionManagement::Gallery::API::Search::Search_With_Options::Fn(
 					&Query,
 
 					Offset,
@@ -570,7 +570,7 @@ pub(crate) async fn Fn(
 			Store::Foundation::Vocabulary::IPC::Extensions_Download => {
 				let Identifier = Arguments
 					.first()
-					.and_then(super::super::Identity::Id_From_Value::Fn)
+					.and_then(super::super::Identity::ID_From_Value::Fn)
 					.unwrap_or_default();
 
 				if Identifier.is_empty() {
@@ -622,7 +622,7 @@ pub(crate) async fn Fn(
 					},
 				);
 
-				match crate::ExtensionManagement::Gallery::Api::Download::Download_With_Options::Fn(
+				match crate::ExtensionManagement::Gallery::API::Download::Download_With_Options::Fn(
 					&Identifier,
 
 					&Version,
@@ -643,7 +643,7 @@ pub(crate) async fn Fn(
 				dev_log!("extensions", "{} (control manifest)", command);
 
 				Some(Ok(
-					crate::ExtensionManagement::Gallery::Api::Manifest::ControlManifest::Fn(),
+					crate::ExtensionManagement::Gallery::API::Manifest::ControlManifest::Fn(),
 				))
 			},
 
@@ -755,7 +755,7 @@ pub(crate) async fn Fn(
 					ExtID
 				);
 
-				match crate::ExtensionManagement::Gallery::Api::Download::Download::Fn(&ExtID, "").await {
+				match crate::ExtensionManagement::Gallery::API::Download::Download::Fn(&ExtID, "").await {
 					Ok(URI) => {
 						Some(
 							ExtensionInstall::Fn::Fn(
@@ -783,7 +783,7 @@ pub(crate) async fn Fn(
 			Store::Foundation::Vocabulary::IPC::Extensions_Update_Metadata => {
 				let LocalID = Arguments
 					.first()
-					.and_then(super::super::Identity::Id_From_Value::Fn)
+					.and_then(super::super::Identity::ID_From_Value::Fn)
 					.unwrap_or_default();
 
 				let Metadata = Arguments
@@ -925,7 +925,7 @@ pub(crate) async fn Fn(
 
 					"extensions:installFromGallery {}",
 
-					super::super::Identity::Id_From_Value::Fn(&Extension).unwrap_or_default()
+					super::super::Identity::ID_From_Value::Fn(&Extension).unwrap_or_default()
 				);
 
 				match super::super::Envelope::Install_From_Gallery::Fn(&Extension, &ApplicationHandle, &RunTime).await {
@@ -950,7 +950,7 @@ pub(crate) async fn Fn(
 						.cloned()
 						.unwrap_or_else(|| Item.clone());
 
-					let Identifier = super::super::Identity::Id_From_Value::Fn(&Extension).unwrap_or_default();
+					let Identifier = super::super::Identity::ID_From_Value::Fn(&Extension).unwrap_or_default();
 
 					let Options =
 						Item.get("options").cloned().unwrap_or(Value::Null);
@@ -997,7 +997,7 @@ pub(crate) async fn Fn(
 						.cloned()
 						.unwrap_or_else(|| Item.clone());
 
-					if let Some(Identifier) = super::super::Identity::Id_From_Value::Fn(&Extension) {
+					if let Some(Identifier) = super::super::Identity::ID_From_Value::Fn(&Extension) {
 						if let Err(Why) = ExtensionUninstall::Fn(
 							ApplicationHandle.clone(),
 
@@ -1063,7 +1063,7 @@ pub(crate) async fn Fn(
 
 						let Updated = Value::Object(Fields);
 
-						if let Some(ID) = super::super::Identity::Id_From_Value::Fn(&Updated) {
+						if let Some(ID) = super::super::Identity::ID_From_Value::Fn(&Updated) {
 							let mut Metadata = serde_json::Map::new();
 
 							Metadata.insert(
@@ -1096,7 +1096,7 @@ pub(crate) async fn Fn(
 
 							Toggled,
 
-							super::super::Identity::Id_From_Value::Fn(&Updated).unwrap_or_default()
+							super::super::Identity::ID_From_Value::Fn(&Updated).unwrap_or_default()
 						);
 
 						Some(Ok(Updated))

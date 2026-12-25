@@ -22,7 +22,7 @@ pub mod Route;
 #[cfg(test)]
 mod Test {
 	#[test]
-	fn Checksum_Returns_Sha256_Hex() {
+	fn Checksum_Returns_SHA256_Hex() {
 		assert_eq!(
 			Digest("abc"),
 			"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"

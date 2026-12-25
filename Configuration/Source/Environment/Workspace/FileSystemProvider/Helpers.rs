@@ -3,10 +3,10 @@
 //! ## Categories
 //!
 //! - `Scheme` groups the URI scheme and path leaves: `CrossSchemeRefusal`,
-//!   `ResolveSchemePair`, `LocalPathOfUrl`, `SchemeOfPath` and `UrlScheme`.
+//!   `ResolveSchemePair`, `LocalPathOfURL`, `SchemeOfPath` and `URLScheme`.
 //! - `Resource` groups the registration guard and resource leaves:
 //!   `BridgeFailure`, `RequireRegistration`, `ResourceOfPath` and
-//!   `ResourceOfUrl`.
+//!   `ResourceOfURL`.
 //!
 //! Both categories are public and re-exported at this root, so every original
 //! path (`Helpers::<Child>`) remains valid.

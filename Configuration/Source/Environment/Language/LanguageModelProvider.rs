@@ -25,7 +25,7 @@
 //!   and announces the new embedding-model set through
 //!   `MainThread::Families::MainThreadLanguageModels::RefreshEmbeddingModelSetForEnvironment::Fn`.
 //! - `RegisterLanguageModelProxyProvider`, `RegisterIgnoredFileProvider`,
-//!   `RegisterMcpServerDefinitionProvider` store handle/sidecar registrations;
+//!   `RegisterMCPServerDefinitionProvider` store handle/sidecar registrations;
 //!   `IsFileIgnored` asks each registered ext-host ignored-file provider
 //!   through `ExtHostChatProvider$isFileIgnored(handle, uri, token)` first and
 //!   falls back to matching the URI against the registered ignored-file
@@ -491,7 +491,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 	}
 
 	/// Registers an MCP server-definition provider.
-	async fn RegisterMcpServerDefinitionProvider(
+	async fn RegisterMCPServerDefinitionProvider(
 		&self,
 
 		ProviderID:String,
@@ -510,7 +510,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 		}
 
 		(&self.ApplicationState.Feature.MainThread.LanguageModels)
-			.McpServerDefinitionProviders
+			.MCPServerDefinitionProviders
 			.Insert(
 				ProviderID.clone(),
 				json!({
@@ -679,7 +679,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 	async fn IsFileIgnored(&self, URI:Url) -> Result<bool, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.LanguageModels;
 
-		let UriValue = json!({ "external": URI.as_str() });
+		let URIValue = json!({ "external": URI.as_str() });
 
 		for Key in State.FileIgnoreProviders.Keys() {
 			if !State
@@ -694,7 +694,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 			if let Ok(Answer) = ReverseRequest::Fn(
 				self,
 				"ExtHostChatProvider$isFileIgnored",
-				json!([HandleValue::Fn(&Key), UriValue.clone()]),
+				json!([HandleValue::Fn(&Key), URIValue.clone()]),
 				5000,
 			)
 			.await
@@ -705,7 +705,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 			}
 		}
 
-		Ok(IsUriIgnored::Fn(State, &URI))
+		Ok(IsURIIgnored::Fn(State, &URI))
 	}
 
 	/// Subscribes `ListenerHandle` to chat-model changes.
@@ -766,8 +766,8 @@ pub mod PatternMatches;
 /// StringEntries.
 pub mod StringEntries;
 
-/// IsUriIgnored.
-pub mod IsUriIgnored;
+/// IsURIIgnored.
+pub mod IsURIIgnored;
 
 /// SelectorText.
 pub mod SelectorText;

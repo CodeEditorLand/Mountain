@@ -11,6 +11,6 @@ pub mod ApplyEditsToDisk;
 #[path = "WillWorkspaceEditOf.rs"]
 pub mod WillWorkspaceEditOf;
 
-/// WillUriStringOf.
-#[path = "WillUriStringOf.rs"]
-pub mod WillUriStringOf;
+/// WillURIStringOf.
+#[path = "WillURIStringOf.rs"]
+pub mod WillURIStringOf;

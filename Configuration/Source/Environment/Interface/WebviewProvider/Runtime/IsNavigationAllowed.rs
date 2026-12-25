@@ -1,12 +1,12 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::IsNavigationAllowed: fn
 
-/// Returns whether `Url` may navigate the panel `Handle`.
-pub(crate) fn Fn(Webviews:&WebviewState, Handle:&str, Url:&url::Url) -> bool {
-	match Url.scheme() {
+/// Returns whether `URL` may navigate the panel `Handle`.
+pub(crate) fn Fn(Webviews:&WebviewState, Handle:&str, URL:&url::Url) -> bool {
+	match URL.scheme() {
 		"tauri" | "asset" | "ipc" | "data" | "blob" | "about" => true,
 
 		"http" | "https" => {
-			match Url.host_str() {
+			match URL.host_str() {
 				Some("localhost") | Some("127.0.0.1") | Some("::1") => true,
 
 				_ => false,

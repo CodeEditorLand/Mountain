@@ -1,7 +1,7 @@
 //! # LibraryMountain::Test::Depth::IPC: category router
 
-#[path = "IPC/Debug_And_Task_Ipc_Routes_Delegate_To_Providers.rs"]
-pub mod Debug_And_Task_Ipc_Routes_Delegate_To_Providers;
+#[path = "IPC/Debug_And_Task_IPC_Routes_Delegate_To_Providers.rs"]
+pub mod Debug_And_Task_IPC_Routes_Delegate_To_Providers;
 
 #[path = "IPC/Logger_SetLogLevel_Forwards_To_ExtHost.rs"]
 pub mod Logger_SetLogLevel_Forwards_To_ExtHost;

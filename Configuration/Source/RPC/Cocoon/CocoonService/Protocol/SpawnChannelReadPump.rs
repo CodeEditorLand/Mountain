@@ -6,7 +6,7 @@
 //!   reads `Envelope` frames from `Inbound`; notifications go to
 //!   `GenericNotification::Dispatcher::Fn`, requests go to
 //!   `GenericRequest::Dispatcher::Fn` and their responses are pushed through
-//!   `OutTx`; dispatcher errors become `RpcError` responses.
+//!   `OutTx`; dispatcher errors become `RPCError` responses.
 //! - `MUST` remove the `CHANNEL_REGISTRY` entry when the pump exits (mechanism:
 //!   unconditional `CHANNEL_REGISTRY.remove` after the loop).
 //! - Refuses unexpected `Response` frames by logging and dropping them; treats

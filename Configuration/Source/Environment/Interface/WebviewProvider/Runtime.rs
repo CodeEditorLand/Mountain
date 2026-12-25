@@ -17,7 +17,7 @@
 //!   scheme (`[a-z][a-z0-9+.-]*`, at most 32 bytes) that is not one of the
 //!   reserved transport schemes (`http`, `https`, `tauri`, `asset`, `ipc`,
 //!   `data`, `blob`, `about`, `file`).
-//! - `IsNavigationAllowed(<Webviews>, <Handle>, <Url>) -> bool`: allows
+//! - `IsNavigationAllowed(<Webviews>, <Handle>, <URL>) -> bool`: allows
 //!   `tauri`, `asset`, `ipc`, `data`, `blob` and `about`; allows `http`/`https`
 //!   only for loopback hosts; allows any other scheme registered in the panel's
 //!   `CustomProtocols`; denies everything else.

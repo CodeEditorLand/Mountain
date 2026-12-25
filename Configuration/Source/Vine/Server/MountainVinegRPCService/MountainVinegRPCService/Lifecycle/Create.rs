@@ -48,7 +48,7 @@ impl Struct {
 						Ok(gRPCResponse) => gRPCResponse.into_inner(),
 						Err(Status) => {
 							GenericResponse {
-								error:Some(RPCError {
+								error:Some(RpcError {
 									code:Status.code() as i32,
 									data:Vec::new(),
 									message:Status.message().to_string(),
@@ -74,7 +74,7 @@ use tonic::{Request, Status};
 use Vine::Generated::{
 	GenericRequest,
 	GenericResponse,
-	RpcError as RPCError,
+	RpcError as RpcError,
 	mountain_service_server::MountainService as _,
 };
 

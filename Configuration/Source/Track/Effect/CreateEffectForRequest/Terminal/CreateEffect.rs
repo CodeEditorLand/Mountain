@@ -4,7 +4,7 @@
 //!
 //! - `Fn<R: Runtime>(&str, Value) -> Option<Result<MappedEffect, String>>`:
 //!   handles `$terminal:create`, `$terminal:sendText`, `$terminal:dispose`,
-//!   `Terminal.Resize`/`$terminal:resize`, `Terminal.GetProcessId`,
+//!   `Terminal.Resize`/`$terminal:resize`, `Terminal.GetProcessID`,
 //!   `Terminal.Show`/`$terminal:show`, `Terminal.Hide`/`$terminal:hide` and the
 //!   terminal provider, process-event, profile/link/completion/quick-fix and
 //!   environment-variable-collection arms; returns `None` otherwise.
@@ -32,10 +32,10 @@ pub fn Fn<R:Runtime>(
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let (ExtHostTerminalId, Options) =
+				let (ExtHostTerminalID, Options) =
 					TerminalCreateArgumentsOf(&Parameters);
 
-				let Options = WithExtHostTerminalId(Options, ExtHostTerminalId);
+				let Options = WithExtHostTerminalID(Options, ExtHostTerminalID);
 
 				M!(provider.CreateTerminal(Options).await |> Text)
 			})
@@ -50,10 +50,10 @@ pub fn Fn<R:Runtime>(
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let (ExtHostTerminalId, Options) =
+				let (ExtHostTerminalID, Options) =
 					TerminalCreateArgumentsOf(&Parameters);
 
-				let Options = WithExtHostTerminalId(Options, ExtHostTerminalId);
+				let Options = WithExtHostTerminalID(Options, ExtHostTerminalID);
 
 				M!(provider.CreateTerminal(Options).await |> Text)?;
 
@@ -300,14 +300,14 @@ pub fn Fn<R:Runtime>(
 				let mut Profiles:Vec<Value> = Registration
 					.GetProviders()
 					.values()
-					.filter(|Dto| {
+					.filter(|DTO| {
 						matches!(
-							Dto.ProviderType,
+							DTO.ProviderType,
 							ProviderType::Enum::TerminalProfile
 						)
 					})
-					.filter_map(|Dto| {
-						let ProviderID = Dto
+					.filter_map(|DTO| {
+						let ProviderID = DTO
 							.Options
 							.as_ref()
 							.and_then(|Options| Options.get("providerId"))
@@ -318,8 +318,8 @@ pub fn Fn<R:Runtime>(
 						}
 
 						Some(json!({
-							"extensionId": Dto.ExtensionIdentifier.as_str().unwrap_or(""),
-							"handle": Dto.Handle,
+							"extensionId": DTO.ExtensionIdentifier.as_str().unwrap_or(""),
+							"handle": DTO.Handle,
 							"providerId": ProviderID,
 						}))
 					})
@@ -332,13 +332,13 @@ pub fn Fn<R:Runtime>(
 				let mut Links:Vec<Value> = Registration
 					.GetProviders()
 					.values()
-					.filter(|Dto| {
+					.filter(|DTO| {
 						matches!(
-							Dto.ProviderType,
+							DTO.ProviderType,
 							ProviderType::Enum::TerminalLink
 						)
 					})
-					.map(|Dto| json!({ "handle": Dto.Handle }))
+					.map(|DTO| json!({ "handle": DTO.Handle }))
 					.collect();
 
 				Links.sort_by_key(|Entry| {
@@ -559,13 +559,13 @@ pub fn Fn<R:Runtime>(
 					.Extension
 					.ProviderRegistration;
 
-				if let Some(mut Dto) = Registration.GetProvider(Handle) {
-					Dto.ExtensionIdentifier = json!(ExtensionID);
+				if let Some(mut DTO) = Registration.GetProvider(Handle) {
+					DTO.ExtensionIdentifier = json!(ExtensionID);
 
-					Dto.Options =
+					DTO.Options =
 						Some(json!({ "providerId": ProviderID.clone() }));
 
-					Registration.RegisterProvider(Handle, Dto);
+					Registration.RegisterProvider(Handle, DTO);
 				}
 
 				crate::Environment::TerminalProvider::Providers::Phase::MarkTerminalProviderPhase::Fn(
@@ -859,9 +859,9 @@ pub fn Fn<R:Runtime>(
 				let Handles:Vec<u32> = Registration
 					.LanguageProviders
 					.range_cloned::<u64, _>(..)
-					.filter(|(_, Dto)| {
+					.filter(|(_, DTO)| {
 						matches!(
-							Dto.ProviderType,
+							DTO.ProviderType,
 							ProviderType::Enum::TerminalLink
 						)
 					})
@@ -1085,7 +1085,7 @@ use crate::{
 use super::{
 	Create::{
 		TerminalCreateArgumentsOf::Fn as TerminalCreateArgumentsOf,
-		WithExtHostTerminalId::Fn as WithExtHostTerminalId,
+		WithExtHostTerminalID::Fn as WithExtHostTerminalID,
 	},
 	Params::{
 		MatchResultParamOf::Fn as MatchResultParamOf,

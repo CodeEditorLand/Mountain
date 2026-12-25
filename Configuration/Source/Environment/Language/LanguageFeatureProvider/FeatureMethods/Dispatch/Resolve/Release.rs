@@ -11,7 +11,7 @@ pub(crate) async fn Fn(
 
 	Handle:u32,
 
-	Id:Value,
+	ID:Value,
 ) -> Value {
 	crate::Environment::LanguageFeatureProvider::ProviderLookup::Lookup::ReconcileLifecycle::Fn(Environment);
 
@@ -48,12 +48,12 @@ pub(crate) async fn Fn(
 	{
 		Lifecycle::EnsureProvider(Handle, Kind);
 
-		let SessionId = SessionIdOfArgument::Fn(Kind, &Id);
+		let SessionID = SessionIDOfArgument::Fn(Kind, &ID);
 
-		Lifecycle::Released(Handle, Kind, SessionId);
+		Lifecycle::Released(Handle, Kind, SessionID);
 	}
 
-	SendLifecycleNotification::Fn(Method, json!([json!(Handle), Id])).await;
+	SendLifecycleNotification::Fn(Method, json!([json!(Handle), ID])).await;
 
 	Value::Null
 }
@@ -66,4 +66,4 @@ use serde_json::{Value, json};
 use url::Url;
 
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
-use super::{SendLifecycleNotification, SessionIdOfArgument};
+use super::{SendLifecycleNotification, SessionIDOfArgument};

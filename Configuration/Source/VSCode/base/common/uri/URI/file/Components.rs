@@ -10,21 +10,21 @@
 /// decoded URI form.
 pub(super) fn Fn(Text:&str) -> (String, String) {
 	if Text.starts_with("file://") {
-		if let Ok(Url) = url::Url::parse(Text) {
+		if let Ok(URL) = url::Url::parse(Text) {
 			return (
-				Url.host_str().unwrap_or("").to_string(),
+				URL.host_str().unwrap_or("").to_string(),
 				crate::VSCode::base::common::uri::URI::percentDecode::Fn(
-					Url.path(),
+					URL.path(),
 				),
 			);
 		}
 	}
 
-	if let Ok(Url) = url::Url::from_file_path(std::path::Path::new(Text)) {
+	if let Ok(URL) = url::Url::from_file_path(std::path::Path::new(Text)) {
 		return (
-			Url.host_str().unwrap_or("").to_string(),
+			URL.host_str().unwrap_or("").to_string(),
 			crate::VSCode::base::common::uri::URI::percentDecode::Fn(
-				Url.path(),
+				URL.path(),
 			),
 		);
 	}

@@ -1,8 +1,8 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::OptionsOf: fn
 
 /// Returns the provider's `Options` object.
-pub(crate) fn Fn(Dto:&ProviderRegistrationDTO) -> Option<&Value> {
-	Dto.Options.as_ref()
+pub(crate) fn Fn(DTO:&ProviderRegistrationDTO) -> Option<&Value> {
+	DTO.Options.as_ref()
 }
 
 use std::collections::BTreeSet;

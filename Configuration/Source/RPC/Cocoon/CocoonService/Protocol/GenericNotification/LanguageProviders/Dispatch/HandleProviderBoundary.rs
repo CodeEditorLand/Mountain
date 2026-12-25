@@ -92,7 +92,7 @@ pub fn Fn(
 		false => ProviderType::Enum::TextDocumentContent,
 	};
 
-	let Dto = match IsDecorationRegister {
+	let DTO = match IsDecorationRegister {
 		true => {
 			ProviderRegistrationDTO {
 				ExtensionIdentifier:json!(LabelOf(Params)),
@@ -140,7 +140,7 @@ pub fn Fn(
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
-		.RegisterProvider(Handle, Dto);
+		.RegisterProvider(Handle, DTO);
 
 	dev_log!(
 		"extensions",

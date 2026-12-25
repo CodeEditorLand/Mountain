@@ -1,11 +1,11 @@
 //! # LibraryMountain::Vine::Server::RendererService::Tests: service unit tests
 
-mod ErrorResponsesCarryTheJsonRpcCode;
+mod ErrorResponsesCarryTheJSONRPCCode;
 
 mod MethodValidationRejectsEmptyAndOverlong;
 
 mod ParameterValidationRejectsOverFourMegabytes;
 
-mod ParametersParseEmptyNullObjectAndJson;
+mod ParametersParseEmptyNullObjectAndJSON;
 
 mod WatchFiltersMatchExactWildcardAndPrefix;

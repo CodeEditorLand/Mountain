@@ -19,7 +19,7 @@
 //!   `Ok(())`; `PersistTreeViewState` returns `{"supported": false}`.
 //! - Refuses a handle that is not a valid URI or not a file path with
 //!   `Error_Common::Enum::InvalidArgument` (mechanism: `map_err` on
-//!   `Url::parse`/`to_file_path`); `ReadDirectory` errors propagate.
+//!   `URL::parse`/`to_file_path`); `ReadDirectory` errors propagate.
 //!
 //! ## Limits
 //!

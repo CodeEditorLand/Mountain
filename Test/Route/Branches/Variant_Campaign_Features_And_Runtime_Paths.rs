@@ -205,12 +205,12 @@ fn Fn() {
 		);
 	}
 
-	// Embedded/Minimal window target is WebviewUrl::App (empty Initial_URL).
+	// Embedded/Minimal window target is WebviewURL::App (empty Initial_URL).
 	for Name in ["Embedded", "Minimal"] {
 		let Route = Lookup::Preset::Fn(Name).unwrap();
 
 		assert_eq!(
-			Route::Url::Initial_URL::Fn(
+			Route::URL::Initial_URL::Fn(
 				&Route,
 				"http://localhost:4000",
 				"",
@@ -225,7 +225,7 @@ fn Fn() {
 	let Server = Lookup::Preset::Fn("Server").unwrap();
 
 	assert_eq!(
-		Route::Url::Initial_URL::Fn(
+		Route::URL::Initial_URL::Fn(
 			&Server,
 			"http://localhost:4000",
 			"http://127.0.0.1:9000/",
@@ -235,7 +235,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Route::Url::Initial_URL_With::Fn(
+		Route::URL::Initial_URL_With::Fn(
 			&Lookup::Preset::Fn("Remote").unwrap(),
 			"http://localhost:4000",
 			"",
@@ -251,7 +251,7 @@ use LibraryMountain::Route::{
 	Dimension::{ExtensionHost, Shell, Transport, Workbench},
 	Lookup::{self, Overlay_Route, Preset, Profile_Route},
 	Resolution::{self, From_Pairs, Validate},
-	Url::{self, Initial_URL, Initial_URL_With_Dev},
+	URL::{self, Initial_URL, Initial_URL_With_Dev},
 };
 
 use crate::Support::Find::Fn as Find;

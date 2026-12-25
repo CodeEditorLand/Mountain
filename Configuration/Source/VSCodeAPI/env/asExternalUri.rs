@@ -19,7 +19,7 @@
 //!
 //! - Pure decision only: it does not perform the provider call or emit; the
 //!   caller owns `RunTime.Environment` and performs it.
-//! - Echo-only compatibility path: unlike the live `Window.AsExternalUri`
+//! - Echo-only compatibility path: unlike the live `Window.AsExternalURI`
 //!   (MainThread `$asExternalUri`), the
 //!   `env:asExternalUri`/`env:resolveExternalUri` IPC handler and the
 //!   generic-request `asExternalUri` provider, this tile does not resolve

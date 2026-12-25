@@ -87,7 +87,7 @@ pub async fn Fn(
 			);
 
 			let URI =
-				crate::ExtensionManagement::Gallery::Api::Download::Download_With_Options::Fn(
+				crate::ExtensionManagement::Gallery::API::Download::Download_With_Options::Fn(
 					&Identifier,
 
 					&Version,
@@ -253,7 +253,7 @@ pub async fn Fn(
 	NotifyCocoonDeltaExtensions(
 		vec![Descriptor.clone()],
 		Vec::new(),
-		Runtime.Environment.KnownLanguageIds(),
+		Runtime.Environment.KnownLanguageIDs(),
 	);
 
 	match ApplicationHandle.emit(
@@ -315,8 +315,8 @@ pub async fn Fn(
 	let Source =
 		Description.Source.clone().unwrap_or_else(|| "vsix".to_string());
 
-	let PublisherId = Description
-		.PublisherId
+	let PublisherID = Description
+		.PublisherID
 		.clone()
 		.map(Value::String)
 		.unwrap_or(Value::Null);
@@ -347,7 +347,7 @@ pub async fn Fn(
 		"pinned": Description.Pinned,
 		"preRelease": Description.PreRelease,
 		"private": false,
-		"publisherId": PublisherId,
+		"publisherId": PublisherID,
 		"size": 0,
 		"source": Source,
 		"targetPlatform": TargetPlatform,

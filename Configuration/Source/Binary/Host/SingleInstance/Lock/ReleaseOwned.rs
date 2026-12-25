@@ -10,7 +10,7 @@
 //! - Removal errors are ignored; a malformed record is left alone.
 
 /// Removes the lockfile if it is still the one this process published.
-pub fn Fn(LockPath:&FsPath, Token:&str) {
+pub fn Fn(LockPath:&FSPath, Token:&str) {
 	match Read::Fn(LockPath) {
 		Ok(Current) if Current.token == Token => {
 			let _ = std::fs::remove_file(LockPath);
@@ -20,6 +20,6 @@ pub fn Fn(LockPath:&FsPath, Token:&str) {
 	}
 }
 
-use std::path::Path as FsPath;
+use std::path::Path as FSPath;
 
-use super::super::Io::Read;
+use super::super::IO::Read;

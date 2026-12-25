@@ -24,7 +24,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 	let mut ActiveGroupSeen = false;
 
 	for (GroupIndex, Group) in Groups.iter().enumerate() {
-		let RawID = Group.get("id").map(TabIdText).unwrap_or_default();
+		let RawID = Group.get("id").map(TabIDText).unwrap_or_default();
 
 		let GroupID = match RawID.is_empty() {
 			true => format!("group-{}", GroupIndex),
@@ -60,9 +60,9 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 		let mut Tabs:Vec<Value> = Vec::with_capacity(RawTabs.len());
 
 		for (TabIndex, Tab) in RawTabs.iter().enumerate() {
-			let Explicit = Tab.get("id").map(TabIdText).unwrap_or_default();
+			let Explicit = Tab.get("id").map(TabIDText).unwrap_or_default();
 
-			let Uri = Tab.get("uri").and_then(Value::as_str).unwrap_or("");
+			let URI = Tab.get("uri").and_then(Value::as_str).unwrap_or("");
 
 			let Label = Tab.get("label").and_then(Value::as_str).unwrap_or("");
 
@@ -72,16 +72,16 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 			let TypeID =
 				Tab.get("typeId").and_then(Value::as_str).unwrap_or("");
 
-			let Base = match (EditorID.is_empty(), Uri.is_empty()) {
+			let Base = match (EditorID.is_empty(), URI.is_empty()) {
 				(false, false) => {
-					format!("{}~{}-{}-{}", GroupID, EditorID, TypeID, Uri)
+					format!("{}~{}-{}-{}", GroupID, EditorID, TypeID, URI)
 				},
 
 				(false, true) => {
 					format!("{}~{}-{}-{}", GroupID, EditorID, TypeID, Label)
 				},
 
-				(true, false) => format!("{}~{}", GroupID, Uri),
+				(true, false) => format!("{}~{}", GroupID, URI),
 
 				(true, true) => format!("{}~{}", GroupID, Label),
 			};
@@ -111,7 +111,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 				"isPinned": Snapshot.IsPinned,
 				"isPreview": Snapshot.IsPreview,
 				"label": Snapshot.Label,
-				"uri": Snapshot.Uri,
+				"uri": Snapshot.URI,
 			});
 
 			if let Some(Input) = &Snapshot.Input {
@@ -155,4 +155,4 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 use serde_json::{Value, json};
 
-use super::{TabIdText::Fn as TabIdText, TabSnapshotOf::Fn as TabSnapshotOf};
+use super::{TabIDText::Fn as TabIDText, TabSnapshotOf::Fn as TabSnapshotOf};

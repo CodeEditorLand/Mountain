@@ -68,6 +68,6 @@
 
 pub mod Contract;
 
-pub mod Dto;
+pub mod DTO;
 
 pub mod Methods;

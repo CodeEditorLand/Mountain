@@ -122,9 +122,9 @@ fn Fn() {
 
 	Contains_All(
 		&Read(
-			"../Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabDto.ts",
+			"../Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabDTO.ts",
 		),
-		"EditorFlow NormalizeTabDto.ts",
+		"EditorFlow NormalizeTabDTO.ts",
 		&["RawInput !== undefined", "kind: TabInputKind.Unknown"],
 	);
 

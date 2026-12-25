@@ -25,7 +25,7 @@ pub(crate) fn Fn(
 		.unwrap_or(Session.DebugType.as_str())
 		.to_string();
 
-	let FolderUri = Meta
+	let FolderURI = Meta
 		.as_ref()
 		.and_then(|Entry| Entry.get("folderUri"))
 		.cloned()
@@ -38,14 +38,14 @@ pub(crate) fn Fn(
 		.and_then(|Entry| Entry.get("configuration"))
 		.cloned()
 		.unwrap_or(Value::Null),
-		"folderUri": FolderUri.clone(),
+		"folderUri": FolderURI.clone(),
 		"hasStdin": Session.StdinSender.is_some(),
 		"id": Session.SessionID,
 		"name": Name,
 		"pid": Session.ChildPID,
 		"sidecar": Session.SideCarIdentifier,
 		"type": Session.DebugType,
-		"workspaceFolder": FolderUri.clone(),
+		"workspaceFolder": FolderURI.clone(),
 	})
 }
 

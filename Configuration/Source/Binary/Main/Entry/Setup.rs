@@ -279,7 +279,7 @@ pub fn Fn(
 							let HandleForCall = MistAppHandle.clone();
 
 							Box::pin(async move {
-								crate::IPC::WindServiceHandlers::Entry::MountainIpcInvoke::Fn(
+								crate::IPC::WindServiceHandlers::Entry::MountainIPCInvoke::Fn(
 								HandleForCall,
 
 								Method,

@@ -94,7 +94,7 @@ pub use Lookup::{
 pub(crate) use Components::{
 	Components::Fn as Components,
 	ComponentsFromObject::Fn as ComponentsFromObject,
-	FindUriObject::Fn as FindUriObject,
+	FindURIObject::Fn as FindURIObject,
 	ResourceFrom::Fn as ResourceFrom,
 };
 pub(crate) use Constants::{

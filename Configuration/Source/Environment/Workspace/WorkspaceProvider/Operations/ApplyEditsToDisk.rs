@@ -10,7 +10,7 @@ pub(crate) async fn Fn(
 
 	TextEdits:&[Value],
 ) -> Result<(), Error_Common::Enum> {
-	// A `file://` URI must be decoded through `Url::to_file_path` so percent
+	// A `file://` URI must be decoded through `URL::to_file_path` so percent
 	// escapes and the Windows `/C:/...` drive form become a native path; a
 	// bare absolute path is accepted as-is.
 	let RawPath:PathBuf = if URIString.starts_with("file://") {

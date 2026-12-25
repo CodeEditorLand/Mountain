@@ -13,7 +13,7 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Shared channel-argument helpers (`Text`, `Id_Of`, `Name_Of`).
+/// Shared channel-argument helpers (`Text`, `ID_Of`, `Name_Of`).
 pub mod Arguments;
 
 /// Checksum channel (`checksum:checksum` → SHA-256 hex).

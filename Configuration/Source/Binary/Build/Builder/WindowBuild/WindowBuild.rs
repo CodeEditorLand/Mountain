@@ -4,10 +4,10 @@
 //!
 //! - `Fn(<Application>, <LocalhostURL>, <ServerURL>, <Route>) ->
 //!   Result<WebviewWindow<Wry>, Box<dyn Error>>`: builds the `main` webview
-//!   window at the route's initial target (`WebviewUrl::App` for
+//!   window at the route's initial target (`WebviewURL::App` for
 //!   `Workbench=Embedded`, the vanilla server URL for `Workbench=Server`,
 //!   otherwise the localhost URL - or `LandDevURL` when set, see
-//!   `Route::Url::Initial_URL::Fn`). In debug builds the implicit
+//!   `Route::URL::Initial_URL::Fn`). In debug builds the implicit
 //!   `build.devUrl` fallback is published only when that URL accepts a TCP
 //!   connection, so a static debug build with no dev server loads the embedded
 //!   frontend instead of an unreachable dev URL; an explicit `LandDevURL` still
@@ -38,11 +38,11 @@
 //!   `MOUNTAIN_ENABLE_TLS`), `window.__LAND_GRPC_TOKEN__`
 //!   (`Vine::Security::Token::SessionToken::Fn()`) and
 //!   `window.__LAND_GRPC_SHELL__` before any page script runs, so Sky's
-//!   `LoadGrpcRendererClient` can construct `CreateGrpcChannelClient({
+//!   `LoadgRPCRendererClient` can construct `CreategRPCChannelClient({
 //!   Endpoint, Token, Shell })`.
 //! - `FolderQuery::Fn() -> String`: returns `folder=<encoded>` from
 //!   `RecentlyOpened.json` when the path resolves to a directory, else `""`;
-//!   `Route::Url::Initial_URL::Fn` turns it into the route-specific URL.
+//!   `Route::URL::Initial_URL::Fn` turns it into the route-specific URL.
 //! - Refuses a missing or malformed recent-folder record by falling back to
 //!   plain `index.html` (mechanism: `match`/early return); propagates URL parse
 //!   and window build errors (mechanism: `Result`).
@@ -119,13 +119,13 @@ pub fn Fn(
 		String::new()
 	};
 
-	if crate::Route::Url::Dev_URL::Fn().is_empty()
+	if crate::Route::URL::Dev_URL::Fn().is_empty()
 		&& !ConfiguredDevURL.trim().is_empty()
 	{
-		crate::Route::Url::Set_Dev_URL::Fn(ConfiguredDevURL.trim());
+		crate::Route::URL::Set_Dev_URL::Fn(ConfiguredDevURL.trim());
 	}
 
-	let DevURL = crate::Route::Url::Dev_URL::Fn();
+	let DevURL = crate::Route::URL::Dev_URL::Fn();
 
 	// The live dev server (`LandDevURL`) is already serving the page, so the
 	// hidden-until-ready dance (phase 3 / 3 s safety timer) is skipped: the
@@ -178,7 +178,7 @@ pub fn Fn(
 			);
 			}
 		} else {
-			let InitialURL = crate::Route::Url::Initial_URL::Fn(
+			let InitialURL = crate::Route::URL::Initial_URL::Fn(
 				Route,
 				&LocalhostURL,
 				&ServerURL,
@@ -359,7 +359,7 @@ pub fn Fn(
 	// Renderer gRPC configuration: `ConnectWeb` runs inside this WebView and
 	// cannot read Mountain's process environment. Inject the loopback endpoint,
 	// the per-session auth token and the route shell before any page script
-	// runs; Sky's `LoadGrpcRendererClient` reads these globals.
+	// runs; Sky's `LoadgRPCRendererClient` reads these globals.
 	if matches!(
 		Route.Transport,
 		crate::Route::Dimension::Transport::Enum::Enum::VineGRPC

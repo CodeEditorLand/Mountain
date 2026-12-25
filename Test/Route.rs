@@ -29,7 +29,7 @@
 //! - `Dev_URL_Overrides_The_Localhost_Window`: a non-empty `LandDevURL` wins
 //!   over `LocalhostURL` for the static/sky/bundled window (with or without
 //!   `folder=...`), while Server still loads its server URL and Embedded still
-//!   returns the empty `WebviewUrl::App` target.
+//!   returns the empty `WebviewURL::App` target.
 //! - `Server_Args_And_URL`: the vanilla server flags and URL are exact.
 //!
 //! ## Limits

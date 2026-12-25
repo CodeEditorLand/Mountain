@@ -193,7 +193,7 @@ mod Test {
 		},
 		Platform::{
 			Windows_Toast::Fn as Windows_Toast,
-			Xml_Escape::Fn as Xml_Escape,
+			XML_Escape::Fn as XML_Escape,
 		},
 		Proxy::{
 			Proxy_Entries::Fn as Proxy_Entries,

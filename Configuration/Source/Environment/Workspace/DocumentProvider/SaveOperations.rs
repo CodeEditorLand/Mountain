@@ -7,7 +7,7 @@
 //!   `$acceptDirtyStateChanged(uri, false)` when the document was dirty and
 //!   sends `$acceptModelSaved`.
 //! - `SaveDocumentAs(<Environment>, <OriginalURI>, <NewTargetURI>) ->
-//!   Result<Option<Url>, Error_Common::Enum>`: shows a native save dialog when
+//!   Result<Option<URL>, Error_Common::Enum>`: shows a native save dialog when
 //!   no target is given, writes, re-keys `OpenDocuments` (preserving the
 //!   language, read-only flag and encoding), notifies removed/added and emits
 //!   `sky://documents/renamed`.

@@ -18,7 +18,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 		return Err("missing getServiceInfo payload".to_string());
 	};
 
-	let Some(Service_ID) = ServiceId::Fn(&Payload) else {
+	let Some(Service_ID) = ServiceID::Fn(&Payload) else {
 		return Err("getServiceInfo payload requires serviceId".to_string());
 	};
 
@@ -45,5 +45,5 @@ use serde_json::{Value, json};
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::{
 	Contract::Registry,
 	Lifecycle::SweepExpired,
-	Query::{Payload, ServiceId},
+	Query::{Payload, ServiceID},
 };

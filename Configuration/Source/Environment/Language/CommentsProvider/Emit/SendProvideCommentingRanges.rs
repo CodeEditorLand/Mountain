@@ -11,7 +11,7 @@ pub async fn Fn(
 
 	ControllerHandle:u32,
 
-	Uri:Value,
+	URI:Value,
 ) -> Result<Value, String> {
 	let Some(_RunTime) = RuntimeOf::Fn(Environment) else {
 		return Err(
@@ -23,7 +23,7 @@ pub async fn Fn(
 	crate::Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
 		"ExtHostComments$provideCommentingRanges".to_string(),
-		json!([ControllerHandle, Uri]),
+		json!([ControllerHandle, URI]),
 		5000,
 	)
 	.await

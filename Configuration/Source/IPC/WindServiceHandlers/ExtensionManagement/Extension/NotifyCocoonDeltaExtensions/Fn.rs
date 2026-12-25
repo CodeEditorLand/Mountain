@@ -2,7 +2,7 @@
 
 /// Notifies Cocoon of added/removed extensions, pushes the refreshed language
 /// registry and activates `onStartupFinished` without blocking the caller.
-pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>, LanguageIds:Vec<String>) {
+pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>, LanguageIDs:Vec<String>) {
 	tokio::spawn(async move {
 		match crate::Vine::Client::Dispatch::SendRequest::Fn(
 			&crate::Relay::Target::Const.to_string(),
@@ -40,7 +40,7 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>, LanguageIds:Vec<String>) {
 		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
 			crate::Relay::Target::Const.to_string(),
 			"$acceptLanguageIds".to_string(),
-			json!({ "ids": LanguageIds }),
+			json!({ "ids": LanguageIDs }),
 		)
 		.await
 		{

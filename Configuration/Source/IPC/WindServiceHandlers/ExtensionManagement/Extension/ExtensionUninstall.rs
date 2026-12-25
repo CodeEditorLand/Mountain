@@ -39,7 +39,7 @@ pub async fn Fn(
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Identifier = match Args.first().and_then(|Each| {
-		crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Identity::Id_From_Value::Fn(
+		crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Identity::ID_From_Value::Fn(
 			Each,
 		)
 	}) {
@@ -147,7 +147,7 @@ pub async fn Fn(
 		NotifyCocoonDeltaExtensions(
 			Vec::new(),
 			vec![RemovedDescriptor],
-			Runtime.Environment.KnownLanguageIds(),
+			Runtime.Environment.KnownLanguageIDs(),
 		);
 	}
 

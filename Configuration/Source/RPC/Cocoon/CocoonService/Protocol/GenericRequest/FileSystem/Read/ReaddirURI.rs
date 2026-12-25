@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: lists `uri`
 //!   (object), a bare string, or the first positional URI as bare entry names
-//!   after decoding a `file://` URI or `UriComponents` object to a native
+//!   after decoding a `file://` URI or `URIComponents` object to a native
 //!   path.
 //! - A URI with a non-`file` scheme is forwarded to the extension-host provider
 //!   through `Bridge::ReadDirectory::Fn` and returned as sorted names; an
@@ -23,7 +23,7 @@
 //! - Returns names only, without the type record `Readdir` provides.
 //! - An error after `read_dir` opens ends the listing silently at the last good
 //!   entry (mechanism: `while let Ok(Some(_))`).
-//! - A missing `uri` defaults to `""` (mechanism: `Parameters::Uri::Fn`).
+//! - A missing `uri` defaults to `""` (mechanism: `Parameters::URI::Fn`).
 
 /// List a directory by URI as bare entry names.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {

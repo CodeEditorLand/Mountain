@@ -39,7 +39,7 @@ impl Registry::Trait for MountainEnvironment {
 	/// Returns the known language ids as JSON strings: a builtin baseline plus
 	/// every scanned extension's `contributes.languages[].id`.
 	async fn GetLanguages(&self) -> Result<Vec<Value>, Error_Common::Enum> {
-		Ok(self.KnownLanguageIds().into_iter().map(Value::String).collect())
+		Ok(self.KnownLanguageIDs().into_iter().map(Value::String).collect())
 	}
 
 	/// Computes code actions for a range or selection.

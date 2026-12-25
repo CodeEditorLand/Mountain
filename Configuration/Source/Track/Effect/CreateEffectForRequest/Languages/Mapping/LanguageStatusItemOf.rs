@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(&Value) -> LanguageStatusItem::Struct`: maps the extension host's
-//!   `ILanguageStatusDto` shape onto the common language status item DTO.
+//!   `ILanguageStatusDTO` shape onto the common language status item DTO.
 //!
 //! ## Limits
 //!
 //! - Missing fields fall back to empty/default values; `severity` defaults to
 //!   Information.
 
-/// Maps the extension host's `ILanguageStatusDto` shape onto the common
+/// Maps the extension host's `ILanguageStatusDTO` shape onto the common
 /// language status item DTO.
 ///
 /// The ext host serialises the item text as `label` and sends the VS Code

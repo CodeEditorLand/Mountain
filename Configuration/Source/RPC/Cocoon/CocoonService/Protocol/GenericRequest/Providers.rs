@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Acknowledge`, `AsExternalUri`, `DecorationsChanged` and
+//! - Declares `Acknowledge`, `AsExternalURI`, `DecorationsChanged` and
 //!   `TaskProvider`, one module per provider or MainThread boundary request
 //!   that has no dedicated Mountain provider registry yet.
 //!
@@ -17,8 +17,8 @@
 /// Acknowledges a MainThread provider registration or unregistration.
 pub mod Acknowledge;
 
-/// Resolves an external URI to a `UriComponents`-shaped object.
-pub mod AsExternalUri;
+/// Resolves an external URI to a `URIComponents`-shaped object.
+pub mod AsExternalURI;
 
 /// Forwards a MainThread decoration change notification to Sky and acknowledges
 /// it.

@@ -21,7 +21,7 @@
 //! - Routes MainThread provider-boundary methods (`registerUriHandler`,
 //!   `unregisterUriHandler`) to `Providers::Acknowledge`, which logs and
 //!   replies `{ "success": true }`; `asExternalUri` resolves through
-//!   `Providers::AsExternalUri`; `MainThreadDecorationsShape.onDidChange` and
+//!   `Providers::AsExternalURI`; `MainThreadDecorationsShape.onDidChange` and
 //!   its bare Relay spelling `onDidChange` are forwarded to Sky as
 //!   `sky://decorations/changed` and acknowledged through
 //!   `Providers::DecorationsChanged`.
@@ -188,19 +188,19 @@ pub async fn Fn(
 	};
 
 	let Response = Ok(match Route {
-		Enum::FsReadFile => FileSystem::ReadFile::Fn(RequestID, Params).await,
+		Enum::FSReadFile => FileSystem::ReadFile::Fn(RequestID, Params).await,
 
-		Enum::FsWriteFile => FileSystem::WriteFile::Fn(RequestID, Params).await,
+		Enum::FSWriteFile => FileSystem::WriteFile::Fn(RequestID, Params).await,
 
-		Enum::FsStat => FileSystem::Stat::Fn(RequestID, Params).await,
+		Enum::FSStat => FileSystem::Stat::Fn(RequestID, Params).await,
 
-		Enum::FsReaddir => FileSystem::Readdir::Fn(RequestID, Params).await,
+		Enum::FSReaddir => FileSystem::Readdir::Fn(RequestID, Params).await,
 
-		Enum::FsCreateDir => FileSystem::CreateDir::Fn(RequestID, Params).await,
+		Enum::FSCreateDir => FileSystem::CreateDir::Fn(RequestID, Params).await,
 
-		Enum::FsDelete => FileSystem::Delete::Fn(RequestID, Params).await,
+		Enum::FSDelete => FileSystem::Delete::Fn(RequestID, Params).await,
 
-		Enum::FsRename => FileSystem::Rename::Fn(RequestID, Params).await,
+		Enum::FSRename => FileSystem::Rename::Fn(RequestID, Params).await,
 
 		Enum::CommandsExecute => {
 			Commands::Execute::Fn(RequestID, Params, Environment).await
@@ -368,7 +368,7 @@ pub async fn Fn(
 		// (`WorkspaceProvider::FindFilesInWorkSpace`,
 		// `SearchProvider::TextSearch`) which use `ignore::WalkBuilder`
 		// + `grep-searcher` - respecting `.gitignore`, doing parallel
-		// walks, and producing properly-constructed `Url` results.
+		// walks, and producing properly-constructed `URL` results.
 		Enum::FindFiles => {
 			use Common::{Workspace, Workspace::Provider::Trait as _};
 
@@ -678,8 +678,8 @@ pub async fn Fn(
 			}
 		},
 
-		Enum::AsExternalUri => {
-			Providers::AsExternalUri::Resolution::Fn::Fn(
+		Enum::AsExternalURI => {
+			Providers::AsExternalURI::Resolution::Fn::Fn(
 				RequestID,
 				Params,
 				Environment,

@@ -17,17 +17,17 @@ pub(crate) async fn Fn(
 ) -> Result<Option<Value>, Error_Common::Enum> {
 	super::super::super::super::super::ProviderLookup::Lookup::ReconcileLifecycle::Fn(Environment);
 
-	let SessionId = Item
+	let SessionID = Item
 		.get("_sessionId")
 		.and_then(TextOf)
 		.or_else(|| Item.get("sessionId").and_then(TextOf));
 
-	let ItemId = Item
+	let ItemID = Item
 		.get("_itemId")
 		.and_then(TextOf)
 		.or_else(|| Item.get("itemId").and_then(TextOf));
 
-	let (Some(SessionId), Some(ItemId)) = (SessionId, ItemId) else {
+	let (Some(SessionID), Some(ItemID)) = (SessionID, ItemID) else {
 		return Ok(None);
 	};
 
@@ -58,8 +58,8 @@ pub(crate) async fn Fn(
 		None => {
 			let URI = Item
 				.get("uri")
-				.and_then(UrlOf)
-				.or_else(|| Item.get("resource").and_then(UrlOf));
+				.and_then(URLOf)
+				.or_else(|| Item.get("resource").and_then(URLOf));
 
 			match URI {
 				Some(URI) => {
@@ -90,7 +90,7 @@ pub(crate) async fn Fn(
 		Environment,
 		&Registration,
 		Method,
-		vec![Value::String(SessionId), Value::String(ItemId)],
+		vec![Value::String(SessionID), Value::String(ItemID)],
 	)
 	.await
 }
@@ -103,4 +103,4 @@ use serde_json::Value;
 use url::Url;
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-use super::{TextOf::Fn as TextOf, UrlOf::Fn as UrlOf};
+use super::{TextOf::Fn as TextOf, URLOf::Fn as URLOf};

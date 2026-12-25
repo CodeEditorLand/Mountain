@@ -5,7 +5,7 @@
 //! - `OpenNotebookDocument`: registers (or returns) the notebook document in
 //!   `ApplicationState.Feature.MainThread.Notebooks.Documents`, emits
 //!   `sky://notebook/opened` and `sky://editor/openDocument` and returns the
-//!   canonical `Url`.
+//!   canonical `URL`.
 //! - `SaveNotebookDocument`: serializes the stored document through its
 //!   matching serializer (`MainThreadNotebooks::Document::SaveNotebook::Fn` ->
 //!   `ExtHostNotebook$notebookToData`) and sends the real bytes to Sky's
@@ -147,14 +147,14 @@ impl Notebook::Trait for MountainEnvironment {
 				})
 				.unwrap_or_default();
 
-			let UriValue = json!(Key);
+			let URIValue = json!(Key);
 
 			let _ = crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Document::HydrateNotebookFromEnvironment::Fn(
 				self,
 
 				&Key,
 
-				&UriValue,
+				&URIValue,
 
 				&ViewType,
 			)

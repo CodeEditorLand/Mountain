@@ -14,7 +14,7 @@
 
 /// Publishes `Record` exclusively: `Ok(true)` when this process created the
 /// lockfile, `Ok(false)` when another instance already owns it.
-pub fn Fn(LockPath:&FsPath, Record:&Record) -> Result<bool, String> {
+pub fn Fn(LockPath:&FSPath, Record:&Record) -> Result<bool, String> {
 	let Content =
 		serde_json::to_vec(Record).map_err(|Error| Error.to_string())?;
 
@@ -64,6 +64,6 @@ pub fn Fn(LockPath:&FsPath, Record:&Record) -> Result<bool, String> {
 	Published
 }
 
-use std::{io::Write, path::Path as FsPath};
+use std::{io::Write, path::Path as FSPath};
 
 use super::Record::Struct as Record;

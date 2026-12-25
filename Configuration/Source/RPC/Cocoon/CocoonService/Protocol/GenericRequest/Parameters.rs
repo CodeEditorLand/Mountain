@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares four category routers over the shape adapters: `Field` (`At`,
-//!   `Text`, `Flag`), `Resource` (`Uri`, `Uri_At`, `Uri_Field`), `Location`
+//!   `Text`, `Flag`), `Resource` (`URI`, `URI_At`, `URI_Field`), `Location`
 //!   (`Path`) and `Buffer` (`Bytes`).
 //! - `Field::At::Fn(&Value, &str, usize) -> Option<&Value>`: reads an object
 //!   field or a positional array element.
@@ -12,10 +12,10 @@
 //!   absent.
 //! - `Field::Flag::Fn(&Value, &str, usize) -> bool`: boolean at an object field
 //!   or positional index; `false` when absent.
-//! - `Resource::Uri::Fn(&Value) -> String`, `Resource::Uri_At::Fn(&Value,
-//!   usize) -> String` and `Resource::Uri_Field::Fn(&Value, &str, usize) ->
+//! - `Resource::URI::Fn(&Value) -> String`, `Resource::URI_At::Fn(&Value,
+//!   usize) -> String` and `Resource::URI_Field::Fn(&Value, &str, usize) ->
 //!   String`: URI text from a bare string, `{ "uri": ... }`, a VS Code
-//!   `UriComponents` object (`scheme` + `path`), or a positional value.
+//!   `URIComponents` object (`scheme` + `path`), or a positional value.
 //! - `Location::Path::Fn(&Value) -> String`: filesystem path text from a bare
 //!   string, `{ "path": ... }`, or a positional URI.
 //! - `Buffer::Bytes::Fn(&Value, &str, usize) -> Vec<u8>`: bytes from an object

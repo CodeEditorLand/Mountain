@@ -12,7 +12,7 @@
 //!
 //! - `url` is read from a bare string, a `url` field, or the first positional
 //!   URI; a missing value defaults to `""` (mechanism:
-//!   `Parameters::Uri_Field::Fn`).
+//!   `Parameters::URI_Field::Fn`).
 //! - Delivery only: does not validate the URL scheme or wait for the shell.
 
 /// Emit `sky://native/openExternal` for the requested URL.
@@ -25,7 +25,7 @@ pub fn Fn(
 ) -> Response<GenericResponse> {
 	match Environment
 		.ApplicationHandle
-		.emit("sky://native/openExternal", json!({ "url": super::super::super::Parameters::Uri_Field::Fn(&Params, "url", 0) }))
+		.emit("sky://native/openExternal", json!({ "url": super::super::super::Parameters::URI_Field::Fn(&Params, "url", 0) }))
 
 	{
 		Ok(()) => {

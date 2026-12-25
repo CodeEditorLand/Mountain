@@ -16,7 +16,7 @@
 //!   - Every other `scheme://` URI (`land://`, `fiddee://`, `vscode://`, ...)
 //!     emits `sky://command/execute` for `workbench.action.url.openUrl` with
 //!     `[uri]`; the workbench's URL service dispatches to registered extension
-//!     URI handlers (`ExtHostUrls` / `registerUriHandler`).
+//!     URI handlers (`ExtHostURLs` / `registerUriHandler`).
 //! - `MUST` emit on the `main` webview when it exists, falling back to an
 //!   app-wide emit; the caller (`Deliver`) guarantees the workbench is at
 //!   Restored first.
@@ -42,7 +42,7 @@
 pub mod EmitPath;
 
 /// Emit a URI as an editor open or workbench URL open.
-pub mod EmitUri;
+pub mod EmitURI;
 
 /// Replace the workspace folder set with one directory.
 pub mod EmitDirectory;
@@ -65,7 +65,7 @@ pub fn Fn(
 	match Target {
 		Target::Path(Path) => EmitPath::Fn(AppHandle, AppState, Path),
 
-		Target::Uri(Uri) => EmitUri::Fn(AppHandle, AppState, Uri),
+		Target::URI(URI) => EmitURI::Fn(AppHandle, AppState, URI),
 	}
 }
 

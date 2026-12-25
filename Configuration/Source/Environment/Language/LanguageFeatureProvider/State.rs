@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::State: category router
 
-pub mod BuiltinLanguageIds;
+pub mod BuiltinLanguageIDs;
 
-pub mod LanguageIdsOf;
+pub mod LanguageIDsOf;
 
 pub mod TaskLocal;

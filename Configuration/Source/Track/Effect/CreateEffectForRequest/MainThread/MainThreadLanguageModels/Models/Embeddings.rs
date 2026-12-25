@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `CollectEmbeddingModelIds::Fn(&LanguageModelState) -> Vec<String>`:
+//! - `CollectEmbeddingModelIDs::Fn(&LanguageModelState) -> Vec<String>`:
 //!   collects the registered embedding model identifiers.
 //! - `NotifyEmbeddingModelsChanged::Fn(Vec<String>)`: sends
 //!   `ExtHostEmbeddings$acceptEmbeddingModels(models)`.
@@ -18,8 +18,8 @@
 //! own.
 
 /// Embedding model identifier collection.
-#[path = "Embeddings/CollectEmbeddingModelIds.rs"]
-pub mod CollectEmbeddingModelIds;
+#[path = "Embeddings/CollectEmbeddingModelIDs.rs"]
+pub mod CollectEmbeddingModelIDs;
 
 /// Embedding model-set notification.
 #[path = "Embeddings/NotifyEmbeddingModelsChanged.rs"]

@@ -4,6 +4,6 @@ pub mod Components;
 
 pub mod ComponentsFromObject;
 
-pub mod FindUriObject;
+pub mod FindURIObject;
 
 pub mod ResourceFrom;

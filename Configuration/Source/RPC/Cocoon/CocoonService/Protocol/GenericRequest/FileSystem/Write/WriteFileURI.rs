@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: writes the
 //!   `content` bytes to `uri` (object), a bare string, or the first positional
-//!   URI after decoding a `file://` URI or `UriComponents` object to a native
+//!   URI after decoding a `file://` URI or `URIComponents` object to a native
 //!   path, and replies `null`.
 //! - A URI with a non-`file` scheme is forwarded to the extension-host provider
 //!   through `Bridge::WriteFile::Fn`; an unregistered scheme returns `-32000`
@@ -18,7 +18,7 @@
 //!
 //! ## Limits
 //!
-//! - A missing `uri` defaults to `""` (mechanism: `Parameters::Uri::Fn`).
+//! - A missing `uri` defaults to `""` (mechanism: `Parameters::URI::Fn`).
 //! - `content` may be the object `content` field, the second positional
 //!   argument, a byte array, a VSBuffer wrapper, a numeric-keyed object or a
 //!   base64 string; anything else becomes an empty byte vector.

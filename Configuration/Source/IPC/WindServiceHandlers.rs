@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Entry::MountainIpcInvoke::Fn(ApplicationHandle:tauri::AppHandle,
+//! - `Entry::MountainIPCInvoke::Fn(ApplicationHandle:tauri::AppHandle,
 //!   command:String, Arguments:Vec<serde_json::Value>) ->
 //!   Result<serde_json::Value, String>`: forwards to
 //!   `DispatchMatch::mountain_ipc_invoke` with no correlation id.
-//! - `Entry::MountainIpcInvokeCorrelated::Fn(ApplicationHandle:
+//! - `Entry::MountainIPCInvokeCorrelated::Fn(ApplicationHandle:
 //!   tauri::AppHandle, command:String, Arguments:Vec<serde_json::Value>,
 //!   CorrelationID:Option<String>) -> Result<serde_json::Value, String>`:
 //!   forwards to `DispatchMatch::mountain_ipc_invoke` with `CorrelationID`.
-//! - `Entry::RegisterWindIpcHandlers::Fn(ApplicationHandle:&tauri::AppHandle)
+//! - `Entry::RegisterWindIPCHandlers::Fn(ApplicationHandle:&tauri::AppHandle)
 //!   -> Result<(), String>`: forwards to
 //!   `DispatchMatch::register_wind_ipc_handlers`.
 //! - `MUST NOT` implement dispatch logic here; the entry wrappers make one call

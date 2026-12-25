@@ -8,7 +8,7 @@
 //!   and `1` otherwise.
 //! - A path with a non-`file` URI scheme is forwarded to the extension-host
 //!   provider through `Bridge::Stat::Fn` and mapped with
-//!   `ProviderForward::StatJson::Fn`; an unregistered scheme returns `-32000`
+//!   `ProviderForward::StatJSON::Fn`; an unregistered scheme returns `-32000`
 //!   and `"fs.stat: No file system provider registered for scheme '<scheme>'"`
 //!   (mechanism: `Registry::Lookup::SchemeOf::Fn` + `match`).
 //! - `MUST` report `mtime` in milliseconds since the Unix epoch, or `0` when
@@ -44,8 +44,8 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		.await
 		{
 			Ok(Reply) => {
-				match super::super::ProviderForward::StatJson::Fn(&Reply) {
-					Ok(Json) => super::super::Ok::Fn(RequestID, &Json),
+				match super::super::ProviderForward::StatJSON::Fn(&Reply) {
+					Ok(JSON) => super::super::Ok::Fn(RequestID, &JSON),
 
 					Err(Message) => {
 						super::super::ProviderForward::ForwardError::Fn(

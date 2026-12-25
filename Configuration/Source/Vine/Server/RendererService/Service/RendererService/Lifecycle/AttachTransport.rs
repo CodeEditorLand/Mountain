@@ -23,7 +23,7 @@ impl Struct {
 		let Connections = self.Connections.clone();
 
 		self.Transport.Attach({
-			let Eliminated:GrpcEmitter::Type =
+			let Eliminated:gRPCEmitter::Type =
 				Arc::new(move |Channel:&str, Payload:Value| {
 					BroadcastToStreams::Fn(&Connections, Channel, Payload)
 				});
@@ -51,6 +51,6 @@ use serde_json::Value;
 
 use super::super::{super::BroadcastToStreams, Struct};
 use crate::Transport::RendererAdapter::{
-	Contract::{GrpcEmitter, RendererTransport::Trait as RendererTransport},
+	Contract::{gRPCEmitter, RendererTransport::Trait as RendererTransport},
 	Operations::Install,
 };

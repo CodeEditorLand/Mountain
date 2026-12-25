@@ -47,7 +47,7 @@ pub fn Fn(
 			|| (crate::Route::Dimension::Workbench::As_Str::Fn(
 				Route.Workbench,
 			) == "RemoteWeb"
-				&& crate::Route::Url::Remote_URL::Fn().is_empty());
+				&& crate::Route::URL::Remote_URL::Fn().is_empty());
 
 	let ServerURL = if Needs_Server {
 		#[cfg(feature = "RouteServer")]
@@ -162,7 +162,7 @@ pub fn Fn(
 	// `WindowBuild`; this re-focuses it after 1 s, and reveals a hidden window
 	// after 3 s on every route.
 	if let Some(MainWindow) = MainWindow.as_ref() {
-		let Dev = !crate::Route::Url::Dev_URL::Fn().is_empty();
+		let Dev = !crate::Route::URL::Dev_URL::Fn().is_empty();
 
 		let EmergencyWindow = MainWindow.clone();
 

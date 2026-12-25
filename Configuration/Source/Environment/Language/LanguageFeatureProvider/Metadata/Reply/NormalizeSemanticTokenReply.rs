@@ -17,7 +17,7 @@ pub(crate) fn Fn(
 				.ProviderRegistration
 				.GetProvider(Handle)
 		})
-		.and_then(|Dto| OptionsOf::Fn(&Dto).and_then(LegendOf));
+		.and_then(|DTO| OptionsOf::Fn(&DTO).and_then(LegendOf));
 
 	let Global = GlobalExtendedLegend::Fn(Environment);
 

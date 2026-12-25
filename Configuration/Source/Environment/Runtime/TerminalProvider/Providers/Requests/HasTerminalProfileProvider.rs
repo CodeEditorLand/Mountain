@@ -8,9 +8,9 @@ pub(crate) fn Fn(Environment:&MountainEnvironment, ProviderID:&str) -> bool {
 		.ProviderRegistration
 		.GetProviders()
 		.values()
-		.any(|Dto| {
-			matches!(Dto.ProviderType, ProviderType::Enum::TerminalProfile)
-				&& Dto
+		.any(|DTO| {
+			matches!(DTO.ProviderType, ProviderType::Enum::TerminalProfile)
+				&& DTO
 					.Options
 					.as_ref()
 					.and_then(|Options| Options.get("providerId"))

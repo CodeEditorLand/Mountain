@@ -11,9 +11,9 @@ pub mod Position;
 #[path = "Positions.rs"]
 pub mod Positions;
 
-/// UrlOf.
-#[path = "UrlOf.rs"]
-pub mod UrlOf;
+/// URLOf.
+#[path = "URLOf.rs"]
+pub mod URLOf;
 
 /// Locations.
 #[path = "Locations.rs"]

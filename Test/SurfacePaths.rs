@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `VSCode_Uri_Surfaces_Resolve_To_Their_Source_Files`: for each moved
+//! - `VSCode_URI_Surfaces_Resolve_To_Their_Source_Files`: for each moved
 //!   `SURFACE` (`parse`, `file`, `revive`, `toJSON`, `percentDecode`, `from`
 //!   and `MarshalledID::URI`),
 //!   `Common::Surface::Path::Build::SourceFile::Fn(SURFACE)` equals

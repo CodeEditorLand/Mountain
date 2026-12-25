@@ -2,7 +2,7 @@
 
 /// Records an inline-completion list under `(handle, pid)` with the request id
 /// that produced it.
-pub(crate) fn Fn(Handle:u32, Pid:u64, RequestId:Option<String>) {
+pub(crate) fn Fn(Handle:u32, Pid:u64, RequestID:Option<String>) {
 	let mut Registry = LifecycleRegistry
 		.lock()
 		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
@@ -20,7 +20,7 @@ pub(crate) fn Fn(Handle:u32, Pid:u64, RequestId:Option<String>) {
 
 	Registry.InlineLists.insert(
 		(Handle, Pid),
-		InlineList { Phase:Phase::ItemProvided, RequestId },
+		InlineList { Phase:Phase::ItemProvided, RequestID },
 	);
 }
 

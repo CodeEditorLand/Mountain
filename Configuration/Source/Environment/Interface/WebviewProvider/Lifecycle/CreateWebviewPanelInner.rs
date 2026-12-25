@@ -87,7 +87,7 @@ pub(crate) async fn Fn(
 	// Create a new Tauri window for this webview with security settings.
 	// Use the localhost plugin URL (http://localhost:PORT/Mountain/WebviewHost.html)
 	// so the webview's scripts are served by the same localhost plugin as the
-	// main window. WebviewUrl::App("WebviewHost.html") routes through
+	// main window. WebviewURL::App("WebviewHost.html") routes through
 	// tauri::manager which has no assets when frontendDist is null.
 	let title_clone = title.clone();
 
@@ -113,11 +113,11 @@ pub(crate) async fn Fn(
 			}),
 	)
 	.title(title)
-	.on_navigation(move |Url| {
+	.on_navigation(move |URL| {
 		super::super::Runtime::IsNavigationAllowed::Fn(
 			&WebviewsForNavigation,
 			&HandleForNavigation,
-			Url,
+			URL,
 		)
 	})
 	.initialization_script(

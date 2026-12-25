@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Guard::Hold: leaf
 
-/// Returns a guard that releases `RequestId`'s cached file data on drop.
-pub(crate) fn Fn(RequestId:u64) -> RequestGuard { RequestGuard { RequestId } }
+/// Returns a guard that releases `RequestID`'s cached file data on drop.
+pub(crate) fn Fn(RequestID:u64) -> RequestGuard { RequestGuard { RequestID } }
 
 use std::{
 	collections::BTreeMap,

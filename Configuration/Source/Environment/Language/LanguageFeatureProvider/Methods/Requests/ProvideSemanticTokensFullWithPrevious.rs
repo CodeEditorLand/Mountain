@@ -16,12 +16,12 @@ impl MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PreviousResultId:Option<String>,
+		PreviousResultID:Option<String>,
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideSemanticTokensFull::Fn(
 			self,
 			DocumentURI,
-			PreviousResultId,
+			PreviousResultID,
 		)
 		.await
 	}

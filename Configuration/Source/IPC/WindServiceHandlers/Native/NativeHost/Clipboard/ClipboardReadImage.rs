@@ -10,7 +10,7 @@
 //!   clipboard or encoding failure.
 //! - Refuses an absent image, a clipboard open/read failure, or an empty
 //!   encoder result when ... returns `[]` (mechanism: `match` arms and
-//!   `Png.is_empty()` check).
+//!   `PNG.is_empty()` check).
 //!
 //! ## Limits
 //!
@@ -28,16 +28,16 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		Ok(mut Clipboard) => {
 			match Clipboard.get_image() {
 				Ok(Image) => {
-					let Png = super::ClipboardPNG::Fn::Fn(
+					let PNG = super::ClipboardPNG::Fn::Fn(
 						Image.width,
 						Image.height,
 						&Image.bytes,
 					);
 
-					match Png.is_empty() {
+					match PNG.is_empty() {
 						true => Ok(json!([])),
 
-						false => Ok(json!(Png)),
+						false => Ok(json!(PNG)),
 					}
 				},
 

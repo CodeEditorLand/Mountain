@@ -7,9 +7,9 @@
 #[path = "CocoonSideCar.rs"]
 pub mod CocoonSideCar;
 
-/// SessionIdOfArgument.
-#[path = "SessionIdOfArgument.rs"]
-pub mod SessionIdOfArgument;
+/// SessionIDOfArgument.
+#[path = "SessionIDOfArgument.rs"]
+pub mod SessionIDOfArgument;
 
 /// CompletionItemsRaw.
 #[path = "CompletionItemsRaw.rs"]

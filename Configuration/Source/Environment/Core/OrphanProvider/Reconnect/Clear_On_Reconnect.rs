@@ -7,11 +7,11 @@
 /// its URI handlers, progress reports, shell integrations and file-decoration
 /// providers; any entry still present here belongs to the dead host. The
 /// legacy scheme-keyed `Feature.ExternalURIOpeners` mirror is cleared too so a
-/// stale opener cannot survive a reconnect after `UriOpeners` is emptied.
+/// stale opener cannot survive a reconnect after `URIOpeners` is emptied.
 pub fn Fn(Environment:&MountainEnvironment) {
 	let Services = &Environment.ApplicationState.Feature.MainThread.Services;
 
-	Services.UriOpeners.Clear();
+	Services.URIOpeners.Clear();
 
 	{
 		let LegacyOpeners =
@@ -74,7 +74,7 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Progress,
 	Terminal,
-	UriHandler,
+	URIHandler,
 };
 
 use crate::{

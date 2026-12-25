@@ -1,6 +1,6 @@
 //! # CreateEffectForRequest::Debug::Utilities::URIText: URI-shaped value reader
 
-/// Reads a URI-shaped value (bare string or `UriComponents` object) into its
+/// Reads a URI-shaped value (bare string or `URIComponents` object) into its
 /// string form. Component objects without `external`/`value` are reassembled
 /// as `scheme://authority/path?query#fragment` (mirroring `URI.toString()`,
 /// including the `file://` form when the authority is empty) so Sky can parse

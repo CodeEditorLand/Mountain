@@ -56,7 +56,7 @@
 //!   `fetchBuiltInBundleUri`/`fetchBundleContents` resolve the NLS bundle on
 //!   disk, `openBrowserTab` returns a tab DTO with an id, and
 //!   `computeDocumentDiff` computes a line-level diff from the open documents
-//!   and answers the `IDocumentDiffResultDto` shape (`identical`, `quitEarly`,
+//!   and answers the `IDocumentDiffResultDTO` shape (`identical`, `quitEarly`,
 //!   `changes`, `moves`): one change per hunk between matched lines with
 //!   per-line character inner changes, or a single coarse prefix/suffix change
 //!   with `quitEarly: true` when the bounded LCS table or the
@@ -78,7 +78,7 @@
 //!   one gated OTLP telemetry event (`telemetry:publicLog`) through the
 //!   Mountain diagnostics pipe.
 //! - `upsertMcpCollection` and `deleteMcpCollection` keep the MCP definition
-//!   state in `McpServers`/`McpCollections` and send the stored
+//!   state in `MCPServers`/`MCPCollections` and send the stored
 //!   definition-shaped servers (`launch` present) to Cocoon as
 //!   `$onDidChangeMcpServerDefinitions` (`{ servers }`) so the extension host's
 //!   `lm.mcpServerDefinitions` and its change event reflect the registry.
@@ -141,19 +141,19 @@
 //!   `LanguageFeatures::emitInlineCompletionsChange` and by
 //!   `ConfigurationProvider/UpdateValue` when
 //!   `chat.extensionUnification.enabled` changes.
-//! - URI openers: `registerUriOpener` is the ext-host `MainThreadUriOpeners.
+//! - URI openers: `registerUriOpener` is the ext-host `MainThreadURIOpeners.
 //!   $registerUriOpener(id, schemes, extensionId, label)` arm. It and
 //!   `DispatchMatch`'s `url:registerExternalUriOpener` arm write the unified
-//!   multi-opener registry `Feature.MainThread.Services.UriOpeners` (keyed by
+//!   multi-opener registry `Feature.MainThread.Services.URIOpeners` (keyed by
 //!   opener id, with `kind: "externalUriOpener"`, normalized `schemes`,
 //!   `extensionId`, `label`, `options`, `priority` and `state: "Registered"`)
 //!   and mirror one legacy scheme entry into `Feature.ExternalURIOpeners` for
 //!   older readers. `unregisterUriOpener` removes both the unified entry and
 //!   every legacy mirror row for that id. State machine: `Registered ->
 //!   CandidateListed -> CanOpenEvaluated -> Opened` (the last three are
-//!   recorded by `NativeHost/OpenExternal` in `Services.UriOpenAttempts`).
+//!   recorded by `NativeHost/OpenExternal` in `Services.URIOpenAttempts`).
 //!   Multiple openers per scheme are preserved; priority is evaluated at open
-//!   time from `ExtHostUriOpeners.$canOpenUri` (`None=0`, `Option=1`,
+//!   time from `ExtHostURIOpeners.$canOpenUri` (`None=0`, `Option=1`,
 //!   `Default=2`, `Preferred=3`).
 //! - Refuses missing data by returning a typed default (`null`, `false`, `[]`,
 //!   `0` or `"{}"`) (mechanism: `Option`/`unwrap_or`).
@@ -197,7 +197,7 @@
 //!   `$expandEnvironmentVariables`, `$resolveMcpPolicyVariables`,
 //!   `$waitForInitialCollectionProviders`) live in Cocoon's
 //!   `Protocol/Reverse.ts` (Mountain does not start MCP servers); the
-//!   workbench's own `MainThreadMcp` calls those ext-host callbacks over the
+//!   workbench's own `MainThreadMCP` calls those ext-host callbacks over the
 //!   renderer/ext-host RPC. The comment `sky://comments/threads-changed` mirror
 //!   is a snapshot stream.
 //! - Link presentation has no Sky link-preview UI: Mountain stores watcher
@@ -245,7 +245,7 @@
 //!   claim, so pruning happens in the generic-request handler.
 //! - URI opener registration does not validate scheme support beyond
 //!   lowercasing/deduplicating: the ext host itself only accepts `http` and
-//!   `https` in `ExtHostUriOpeners.registerExternalUriOpener`, and a legacy
+//!   `https` in `ExtHostURIOpeners.registerExternalUriOpener`, and a legacy
 //!   `url:registerExternalUriOpener` caller may still register another scheme;
 //!   `OpenExternal` refuses `file` and empty schemes before consulting openers.
 //!
@@ -269,15 +269,15 @@
 //!   - `Support::LinkPresentation`: `LinkPresentationProviderHandleOf::Fn`,
 //!     `SendLinkPresentationCreateWatcher::Fn`,
 //!     `SendLinkPresentationAccept::Fn`, `SendLinkPresentationDispose::Fn`.
-//!   - `Support::Uri`: `URIText::Fn`, `URIAt::Fn`, `UriOpenerSchemesOf::Fn`,
-//!     `UriOpenerExtensionIDOf::Fn`, `UriOpenerPriorityOf::Fn`,
+//!   - `Support::URI`: `URIText::Fn`, `URIAt::Fn`, `URIOpenerSchemesOf::Fn`,
+//!     `URIOpenerExtensionIDOf::Fn`, `URIOpenerPriorityOf::Fn`,
 //!     `MirrorExternalURIOpener::Fn`.
 //!   - `Support::CustomEditor`: `CustomEditorParameterAt::Fn`,
 //!     `CustomEditorIntAt::Fn`, `CustomEditorResourceParameterAt::Fn`.
 //!   - `Support::DocumentDiff`: `DocumentDiffChange::Fn`,
 //!     `DocumentDiffLcs::Fn`, `DocumentDiffChanges::Fn`,
 //!     `DocumentDiffCoarse::Fn`.
-//!   - `Support::Mcp`: `McpDefinitionSnapshot::Fn`.
+//!   - `Support::MCP`: `MCPDefinitionSnapshot::Fn`.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

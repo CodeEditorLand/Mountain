@@ -95,7 +95,7 @@ pub fn Route(
 
 		"createProfile" => {
 			let Some(ID) = Arguments.first().and_then(
-				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::ID_Of,
 			) else {
 				return Some(Err(
 					"createProfile: id must be a non-empty string".to_string(),
@@ -186,7 +186,7 @@ pub fn Route(
 			};
 
 			let Some(ID) = Arguments.get(1).and_then(
-				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::ID_Of,
 			) else {
 				return Some(Err(
 					"setProfileForWorkspace: profile id required".to_string(),
@@ -204,7 +204,7 @@ pub fn Route(
 
 		"removeProfile" => {
 			let Some(ID) = Arguments.first().and_then(
-				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::ID_Of,
 			) else {
 				return Some(Err(
 					"removeProfile: profile id required".to_string()
@@ -232,7 +232,7 @@ pub fn Route(
 
 		"updateProfile" => {
 			let Some(ID) = Arguments.first().and_then(
-				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::ID_Of,
 			) else {
 				return Some(Err(
 					"updateProfile: profile id required".to_string()

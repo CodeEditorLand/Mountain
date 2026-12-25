@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `TerminalCreateArgumentsOf` and `WithExtHostTerminalId`: extract
+//! - Declares `TerminalCreateArgumentsOf` and `WithExtHostTerminalID`: extract
 //!   `(extHostTerminalId, options)` from a terminal creation payload and inject
 //!   `extHostTerminalId` into the launch-config object passed to the provider.
 //!
@@ -15,5 +15,5 @@
 pub mod TerminalCreateArgumentsOf;
 
 /// Ext host terminal id injector.
-#[path = "Create/WithExtHostTerminalId.rs"]
-pub mod WithExtHostTerminalId;
+#[path = "Create/WithExtHostTerminalID.rs"]
+pub mod WithExtHostTerminalID;

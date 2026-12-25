@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <DocumentURI>, <PreviousResultId: Option<String>>) ->
+//! - `Fn(<Environment>, <DocumentURI>, <PreviousResultID: Option<String>>) ->
 //!   Result<Option<Value>, Error_Common::Enum>`: finds the matching
 //!   `SemanticTokens` provider and invokes `InvokeProvider::Dispatch::Fn::Fn`
 //!   with `[handle, tagged URI, previousResultId]`, where a `Some` string is

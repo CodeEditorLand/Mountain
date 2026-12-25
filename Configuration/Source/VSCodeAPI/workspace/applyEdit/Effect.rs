@@ -1,7 +1,7 @@
 //! # VSCodeAPI::workspace::applyEdit::Effect: tile decision
 
-#[path = "Effect/Uri_Of.rs"]
-mod Uri_Of;
+#[path = "Effect/URI_Of.rs"]
+mod URI_Of;
 
 #[path = "Effect/Parts_Of.rs"]
 mod Parts_Of;

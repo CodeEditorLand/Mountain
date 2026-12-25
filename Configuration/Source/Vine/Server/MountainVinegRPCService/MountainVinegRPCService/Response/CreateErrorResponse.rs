@@ -21,7 +21,7 @@ impl Struct {
 		data:Option<Vec<u8>>,
 	) -> GenericResponse {
 		GenericResponse {
-			error:Some(RPCError { code, data:M!(data |> Default), message }),
+			error:Some(RpcError { code, data:M!(data |> Default), message }),
 
 			request_identifier:RequestIdentifier,
 
@@ -30,6 +30,6 @@ impl Struct {
 	}
 }
 
-use Vine::Generated::{GenericResponse, RpcError as RPCError};
+use Vine::Generated::{GenericResponse, RpcError as RpcError};
 
 use super::super::Struct;

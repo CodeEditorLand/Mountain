@@ -32,7 +32,7 @@ pub(in super::super) fn Fn(Cell:&Value) -> Value {
 		.and_then(Value::as_u64)
 		.unwrap_or(2);
 
-	let Mime = Cell.get("mime").and_then(Value::as_str).map(str::to_string);
+	let MIME = Cell.get("mime").and_then(Value::as_str).map(str::to_string);
 
 	let Outputs:Vec<Value> = Cell
 		.get("outputs")
@@ -45,8 +45,8 @@ pub(in super::super) fn Fn(Cell:&Value) -> Value {
 
 					if let Some(Object) = Out.as_object_mut() {
 						if !Object.contains_key("outputId") {
-							if let Some(Id) = Object.remove("id") {
-								Object.insert("outputId".to_string(), Id);
+							if let Some(ID) = Object.remove("id") {
+								Object.insert("outputId".to_string(), ID);
 							}
 						}
 					}
@@ -66,7 +66,7 @@ pub(in super::super) fn Fn(Cell:&Value) -> Value {
 		.unwrap_or_else(|| json!({})),
 		"language": Language,
 		"metadata": Cell.get("metadata").cloned().unwrap_or_else(|| json!({})),
-		"mime": Mime,
+		"mime": MIME,
 		"outputs": Outputs,
 		"source": Source,
 	})

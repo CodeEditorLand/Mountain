@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `MUST` keep the provider read operations (`ReadFile`, `ReadDirectory`,
-//!   `Stat`, `StatFromIStat`, `StatJson`, `ReadTimeoutMilliseconds`) under the
+//!   `Stat`, `StatFromIStat`, `StatJSON`, `ReadTimeoutMilliseconds`) under the
 //!   `Operations` category and the reply decoding leaves (`DecodeBytes`,
 //!   `DirectoryEntries`, `TypeFromBits`) under the `Values` category.
 //!
@@ -14,7 +14,7 @@
 //! ## Categories
 //!
 //! - `Operations` groups the provider read operations: `ReadFile`,
-//!   `ReadDirectory`, `Stat`, `StatFromIStat`, `StatJson` and
+//!   `ReadDirectory`, `Stat`, `StatFromIStat`, `StatJSON` and
 //!   `ReadTimeoutMilliseconds`.
 //! - `Values` groups the reply decoding leaves: `DecodeBytes`,
 //!   `DirectoryEntries` and `TypeFromBits`.

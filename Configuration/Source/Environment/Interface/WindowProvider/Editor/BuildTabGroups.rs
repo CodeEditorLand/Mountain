@@ -12,18 +12,18 @@ pub(crate) fn Fn(
 
 	let EditorList = StoredEditors::Fn(Environment, ActiveURI.as_deref());
 
-	let mut TabsById:BTreeMap<String, Window::DTO::Tab::Tab::Struct> =
+	let mut TabsByID:BTreeMap<String, Window::DTO::Tab::Tab::Struct> =
 		BTreeMap::new();
 
 	for Key in Editors.Tabs.Keys() {
 		if let Some(Stored) = Editors.Tabs.Get(&Key) {
-			TabsById.insert(Key.clone(), TabFromStored::Fn(&Key, &Stored));
+			TabsByID.insert(Key.clone(), TabFromStored::Fn(&Key, &Stored));
 		}
 	}
 
-	if TabsById.is_empty() {
+	if TabsByID.is_empty() {
 		for Editor in EditorList.iter() {
-			TabsById.insert(
+			TabsByID.insert(
 				Editor.DocumentURI.to_string(),
 				TabFromEditor::Fn(Editor),
 			);
@@ -52,10 +52,10 @@ pub(crate) fn Fn(
 
 		let mut GroupTabs = Vec::new();
 
-		if let Some(Ids) = Stored.get("tabs").and_then(Value::as_array) {
-			for Id in Ids {
-				if let Some(Tab) = TabsById.get(
-					&(match Id {
+		if let Some(IDs) = Stored.get("tabs").and_then(Value::as_array) {
+			for ID in IDs {
+				if let Some(Tab) = TabsByID.get(
+					&(match ID {
 						Value::String(Text) => Text.clone(),
 
 						Value::Number(Number) => Number.to_string(),
@@ -91,7 +91,7 @@ pub(crate) fn Fn(
 
 			Tabs:{
 				let Eliminated:Vec<Window::DTO::Tab::Tab::Struct> =
-					TabsById.values().cloned().collect();
+					TabsByID.values().cloned().collect();
 
 				Eliminated
 			},
@@ -104,10 +104,10 @@ pub(crate) fn Fn(
 		}
 	}
 
-	if Groups.iter().all(|Group| Group.Tabs.is_empty()) && !TabsById.is_empty()
+	if Groups.iter().all(|Group| Group.Tabs.is_empty()) && !TabsByID.is_empty()
 	{
 		let AllTabs:Vec<Window::DTO::Tab::Tab::Struct> =
-			TabsById.values().cloned().collect();
+			TabsByID.values().cloned().collect();
 
 		let TargetIndex =
 			Groups.iter().position(|Group| Group.IsActive).unwrap_or(0);

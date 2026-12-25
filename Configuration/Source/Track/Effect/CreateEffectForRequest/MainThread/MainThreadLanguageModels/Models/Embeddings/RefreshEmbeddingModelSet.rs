@@ -15,7 +15,7 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 		.MainThread
 		.LanguageModels;
 
-	let Ids = super::CollectEmbeddingModelIds::Fn(State);
+	let IDs = super::CollectEmbeddingModelIDs::Fn(State);
 
 	let mut Previous:Vec<String> = State
 		.SelectedModels
@@ -30,15 +30,15 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 
 	Previous.dedup();
 
-	if Previous == Ids {
+	if Previous == IDs {
 		return;
 	}
 
 	State
 		.SelectedModels
-		.Insert("embeddingModelIds".to_string(), json!(Ids.clone()));
+		.Insert("embeddingModelIds".to_string(), json!(IDs.clone()));
 
-	super::NotifyEmbeddingModelsChanged::Fn(Ids).await;
+	super::NotifyEmbeddingModelsChanged::Fn(IDs).await;
 }
 
 use std::sync::Arc;

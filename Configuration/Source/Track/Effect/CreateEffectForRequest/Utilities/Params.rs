@@ -20,7 +20,7 @@
 //! - `Shape::ArrayUnwrap::Fn`, `Shape::URIFromParams::Fn`,
 //!   `Shape::EnsureArray::Fn`: shape adapters for array-or-bare parameters.
 //! - `Shape::StripFileURI::Fn(&str) -> PathBuf`: converts a `file://` URI (or
-//!   bare path) to a native path through `Url::to_file_path`, so percent
+//!   bare path) to a native path through `URL::to_file_path`, so percent
 //!   escapes and the Windows `/C:/...` drive form become a filesystem path.
 //! - Refuses to fail on a missing or mistyped value: every extractor returns
 //!   its documented default (mechanism: `Option`/`Or`).

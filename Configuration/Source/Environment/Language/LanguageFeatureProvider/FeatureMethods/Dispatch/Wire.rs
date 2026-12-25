@@ -32,7 +32,7 @@
 //!   typed DTO with a flat one-based range.
 //! - `Locations(<Value>) -> Option<Vec<Location::Struct>>`: maps an extHost
 //!   location or `LocationLink` DTO array (`uri`/`targetUri` plus
-//!   `range`/`targetRange`) to the typed DTO with a parsed `Url` and flat
+//!   `range`/`targetRange`) to the typed DTO with a parsed `URL` and flat
 //!   one-based range.
 //! - Refuses nothing: every conversion returns a value; an unrecognised shape
 //!   is forwarded unchanged so the caller's failure stays visible.
@@ -51,7 +51,7 @@
 //! - `RangeWire` groups range and endpoint normalisation: `Range`, `Endpoint`,
 //!   `FlatRange`, `ColorInfo`, `Context`, `Ranges` and `TextEdits`.
 //! - `PositionWire` groups position serialisation and DTO mapping: `Position`,
-//!   `Positions`, `UrlOf` and `Locations`.
+//!   `Positions`, `URLOf` and `Locations`.
 //!
 //! Both categories are public and re-exported at this root, so every original
 //! path (`Wire::<Child>`) remains valid.

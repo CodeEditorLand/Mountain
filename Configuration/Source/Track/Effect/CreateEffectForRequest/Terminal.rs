@@ -9,7 +9,7 @@
 //! - `CreateEffect::Fn<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: handles `$terminal:create`, `$terminal:sendText`,
 //!   `$terminal:dispose`, `Terminal.Resize`/`$terminal:resize`,
-//!   `Terminal.GetProcessId`, `$terminal:show`/`Terminal.Show` and
+//!   `Terminal.GetProcessID`, `$terminal:show`/`Terminal.Show` and
 //!   `$terminal:hide`/`Terminal.Hide`; the process-event arms also accept the
 //!   bare Relay spellings (`sendProcessData`, `sendProcessExit`,
 //!   `sendProcessProperty`, `sendProcessReady`).

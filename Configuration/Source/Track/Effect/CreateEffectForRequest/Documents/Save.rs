@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `SaveDocumentAt::Fn(&Arc<ApplicationRunTime>, Url) -> Result<Value,
+//! - `SaveDocumentAt::Fn(&Arc<ApplicationRunTime>, URL) -> Result<Value,
 //!   String>`: saves the document at `URI` through the document provider,
 //!   resolving to the provider's boolean JSON result or its error string.
 //!

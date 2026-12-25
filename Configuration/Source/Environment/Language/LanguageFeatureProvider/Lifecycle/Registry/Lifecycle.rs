@@ -10,6 +10,6 @@ pub mod ProviderUnregistered;
 
 pub mod Reconcile;
 
-pub mod ReplySessionIdOf;
+pub mod ReplySessionIDOf;
 
-pub mod SessionIdOf;
+pub mod SessionIDOf;

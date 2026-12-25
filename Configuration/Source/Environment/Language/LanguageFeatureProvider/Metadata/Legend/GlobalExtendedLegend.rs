@@ -21,16 +21,16 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 
 	Providers.sort_by_key(|(Handle, _)| *Handle);
 
-	for (_, Dto) in Providers {
+	for (_, DTO) in Providers {
 		if !matches!(
-			&Dto.ProviderType,
+			&DTO.ProviderType,
 			ProviderType::Enum::SemanticTokens
 				| ProviderType::Enum::DocumentRangeSemanticTokens
 		) {
 			continue;
 		}
 
-		let Some(Legend) = OptionsOf::Fn(&Dto).and_then(LegendOf) else {
+		let Some(Legend) = OptionsOf::Fn(&DTO).and_then(LegendOf) else {
 			continue;
 		};
 

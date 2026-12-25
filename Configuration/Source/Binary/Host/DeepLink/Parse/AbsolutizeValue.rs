@@ -12,7 +12,7 @@
 
 /// Absolutises one token when it is a relative, path-shaped value.
 pub(in super::super) fn Fn(Token:&str, Cwd:Option<&Path>) -> String {
-	if IsUri::Fn(Token) {
+	if IsURI::Fn(Token) {
 		return Token.to_string();
 	}
 
@@ -31,4 +31,4 @@ pub(in super::super) fn Fn(Token:&str, Cwd:Option<&Path>) -> String {
 
 use std::path::Path;
 
-use super::{IsUri, LooksLikePath};
+use super::{IsURI, LooksLikePath};

@@ -14,7 +14,7 @@
 //!   the renderer reads them unconditionally.
 //! - Discovery and installation metadata (`TargetPlatform`, `PreRelease`,
 //!   `Pinned`, `IsApplicationScoped`, `IsMachineScoped`, `IsWorkspaceScoped`,
-//!   `HasPreReleaseVersion`, `InstalledTimestamp`, `Source`, `PublisherId`,
+//!   `HasPreReleaseVersion`, `InstalledTimestamp`, `Source`, `PublisherID`,
 //!   `UUID`, `Validations`) is carried on the same DTO so the scanner,
 //!   installer and `extensions:getInstalled` envelope share one persisted
 //!   record instead of synthesising defaults. `TargetPlatform` is `None` for a
@@ -251,7 +251,8 @@ pub struct Struct {
 
 	/// Marketplace publisher id when known.
 	#[serde(default, skip_serializing_if = "Option::is_none")]
-	pub PublisherId:Option<String>,
+	#[serde(rename = "publisherId")]
+	pub PublisherID:Option<String>,
 
 	/// Canonical extension UUID when known.
 	#[serde(default, skip_serializing_if = "Option::is_none", rename = "uuid")]

@@ -208,7 +208,7 @@ fn Fn() {
 			"impl Writer::Trait for MountainEnvironment",
 			"impl FileSystem::Provider::Trait for MountainEnvironment",
 			"ResolveSchemePair::Fn",
-			"UrlScheme::Fn",
+			"URLScheme::Fn",
 			"Bridge::ReadFile::Fn",
 			"Bridge::WriteFile::Fn",
 			"Bridge::Rename::Fn",

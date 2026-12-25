@@ -12,4 +12,4 @@ pub mod URIComponentsOf;
 
 pub mod URIStartsWithFolder;
 
-pub mod UrlFromCanonicalValue;
+pub mod URLFromCanonicalValue;

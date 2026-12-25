@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Macro::DebugLog` (`debug_log!`), `Macro::ResearchPreview`
-//!   (`ResearchPreview!`), `Macro::OtelSpan` (`otel_span!`) and
-//!   `Macro::OtelEvent` (`otel_event!`): the instrumentation macros (see
+//!   (`ResearchPreview!`), `Macro::OTelSpan` (`otel_span!`) and
+//!   `Macro::OTelEvent` (`otel_event!`): the instrumentation macros (see
 //!   `Macro` for their full contracts).
 //! - `Gate`: the runtime gates (`DebugEnabled`, `ResearchPreviewEnabled`,
 //!   `TelemetryEnabled`, `EnvTruthy`, `TraceAllows`, `TraceTagEnabled`,

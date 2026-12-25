@@ -16,7 +16,7 @@ impl Struct {
 
 		// A `file://` URI is URI syntax, not a filesystem path: percent
 		// escapes and the Windows `/C:/...` drive form must be decoded with
-		// `Url::to_file_path`. Stripping the literal prefix left
+		// `URL::to_file_path`. Stripping the literal prefix left
 		// `/C:/...`, which no Windows file API accepts.
 		if value.starts_with("file://") {
 			return Some(

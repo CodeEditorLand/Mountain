@@ -116,7 +116,7 @@ pub fn Fn<R:Runtime>(
 
 				match Method.as_str() {
 					"webview.customEditor.create" => {
-						let BackupId = Parameters
+						let BackupID = Parameters
 							.get("backupId")
 							.and_then(Value::as_str)
 							.map(str::to_string);
@@ -129,7 +129,7 @@ pub fn Fn<R:Runtime>(
 							.CreateCustomEditorDocument(
 								ViewType,
 								Resource,
-								BackupId,
+								BackupID,
 								UntitledDocumentData,
 							)
 							.await
@@ -284,8 +284,8 @@ pub fn Fn<R:Runtime>(
 								Items
 									.iter()
 									.filter_map(Value::as_u64)
-									.map(|Id| {
-										Id.min(u64::from(u32::MAX)) as u32
+									.map(|ID| {
+										ID.min(u64::from(u32::MAX)) as u32
 									})
 									.collect::<Vec<u32>>()
 							})

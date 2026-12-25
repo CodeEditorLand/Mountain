@@ -7,8 +7,8 @@
 
 /// Reads a bare string or `{ "uri": ... }` parameter as a native path.
 ///
-/// This is the filesystem-path counterpart of the generated `Uri_Value`
-/// shape: a `file://` URI is decoded through `Url::to_file_path` instead of
+/// This is the filesystem-path counterpart of the generated `URI_Value`
+/// shape: a `file://` URI is decoded through `URL::to_file_path` instead of
 /// having its literal prefix removed, which left `/C:/...` on Windows.
 pub fn Fn(Params:&serde_json::Value) -> std::path::PathBuf {
 	super::ToPath::Fn(

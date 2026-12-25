@@ -3,9 +3,9 @@
 //! ## Categories
 //!
 //! - `Edits` groups the workspace edit leaves: `ApplyEditsToDisk`,
-//!   `WillWorkspaceEditOf` and `WillUriStringOf`.
+//!   `WillWorkspaceEditOf` and `WillURIStringOf`.
 //! - `Timeouts` groups the workspace operation timeout and grace constants:
-//!   `CanonicalUriRequestTimeoutMilliseconds`,
+//!   `CanonicalURIRequestTimeoutMilliseconds`,
 //!   `DefaultEditSessionIdentityTimeoutMilliseconds`,
 //!   `DefaultWillFileOperationTimeoutMilliseconds`,
 //!   `EditSessionIdentityRequestTimeoutMilliseconds`,

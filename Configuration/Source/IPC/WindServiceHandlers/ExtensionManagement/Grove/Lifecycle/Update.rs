@@ -22,7 +22,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 		));
 	};
 
-	let Some(Service_ID) = ServiceId::Fn(&Payload) else {
+	let Some(Service_ID) = ServiceID::Fn(&Payload) else {
 		return Ok(ResultOf::Fn(
 			false,
 			None,
@@ -80,5 +80,5 @@ use serde_json::Value;
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::{
 	Contract::{NormalizeRegistration, Registry},
 	Lifecycle::SweepExpired,
-	Query::{NowMs, Payload, ResultOf, ServiceId},
+	Query::{NowMs, Payload, ResultOf, ServiceID},
 };

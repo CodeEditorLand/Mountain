@@ -1,12 +1,12 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::Resolve: leaf
 
-/// Returns the bytes recorded for `(RequestId, DataId)`.
-pub(crate) fn Fn(RequestId:u64, DataId:&str) -> Option<Vec<u8>> {
+/// Returns the bytes recorded for `(RequestID, DataID)`.
+pub(crate) fn Fn(RequestID:u64, DataID:&str) -> Option<Vec<u8>> {
 	let Registry = FileDataRegistry
 		.lock()
 		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
-	Registry.get(&(RequestId, DataId.to_string())).cloned()
+	Registry.get(&(RequestID, DataID.to_string())).cloned()
 }
 
 use std::{

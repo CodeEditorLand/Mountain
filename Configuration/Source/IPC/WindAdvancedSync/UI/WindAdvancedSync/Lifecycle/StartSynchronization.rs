@@ -10,9 +10,9 @@ impl Struct {
 
 		tokio::spawn(async move { Documents.SynchronizeDocuments().await });
 
-		let Ui = self.clone();
+		let UI = self.clone();
 
-		tokio::spawn(async move { Ui.SynchronizeUIState().await });
+		tokio::spawn(async move { UI.SynchronizeUIState().await });
 
 		let Updates = self.clone();
 

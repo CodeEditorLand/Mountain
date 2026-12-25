@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare `MountainIpcInvoke`, `MountainIpcInvokeCorrelated` and
-//!   `RegisterWindIpcHandlers`, the forwarding entry points that delegate to
+//! - `MUST` declare `MountainIPCInvoke`, `MountainIPCInvokeCorrelated` and
+//!   `RegisterWindIPCHandlers`, the forwarding entry points that delegate to
 //!   `DispatchMatch`.
 //!
 //! ## Limits
@@ -13,8 +13,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-pub mod MountainIpcInvoke;
+pub mod MountainIPCInvoke;
 
-pub mod MountainIpcInvokeCorrelated;
+pub mod MountainIPCInvokeCorrelated;
 
-pub mod RegisterWindIpcHandlers;
+pub mod RegisterWindIPCHandlers;

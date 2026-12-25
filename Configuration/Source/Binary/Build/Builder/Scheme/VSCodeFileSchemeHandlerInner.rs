@@ -259,7 +259,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					"[LandFix:VSCodeFile] os-abs served {} ({}, {} bytes, \
 					 encoding={:?})",
 					AbsolutePath,
-					Entry.Mime,
+					Entry.MIME,
 					Body.len(),
 					Encoding
 				);
@@ -275,7 +275,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				// resource-policy blocks.
 				let mut B = Builder::new()
 					.status(200)
-					.header("Content-Type", Entry.Mime)
+					.header("Content-Type", Entry.MIME)
 					.header("Access-Control-Allow-Origin", "*")
 					.header("Cross-Origin-Resource-Policy", "cross-origin")
 					.header("Cross-Origin-Embedder-Policy", "require-corp")
@@ -322,7 +322,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	match AppHandle.asset_resolver().get(CleanPath.clone()) {
 		Some(Asset) => {
-			let Mime = MIMEFromExtension::Fn(&CleanPath);
+			let MIME = MIMEFromExtension::Fn(&CleanPath);
 
 			let CacheControl = CacheControlFor::Fn(&CleanPath);
 
@@ -342,7 +342,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				"lifecycle",
 				"[LandFix:VSCodeFile] Serving (embedded) {} ({}, {} bytes)",
 				CleanPath,
-				Mime,
+				MIME,
 				Asset.bytes.len()
 			);
 
@@ -350,13 +350,13 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				"scheme-assets",
 				"[SchemeAssets] serve source=embedded path={} mime={} bytes={}",
 				CleanPath,
-				Mime,
+				MIME,
 				Asset.bytes.len()
 			);
 
 			return Builder::new()
 				.status(200)
-				.header("Content-Type", Mime)
+				.header("Content-Type", MIME)
 				.header("Access-Control-Allow-Origin", "*")
 				.header("Cross-Origin-Resource-Policy", "cross-origin")
 				.header("Cross-Origin-Embedder-Policy", "require-corp")
@@ -385,7 +385,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			if Dev_Active::Fn() && CleanPath.starts_with("Static/Application/") {
 				match std::fs::read(&FilesystemPath) {
 					Ok(Body) => {
-						let Mime = MIMEFromExtension::Fn(&CleanPath);
+						let MIME = MIMEFromExtension::Fn(&CleanPath);
 
 						dev_log!(
 							"lifecycle",
@@ -394,14 +394,14 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 							CleanPath,
 
-							Mime,
+							MIME,
 
 							Body.len()
 						);
 
 						return Builder::new()
 							.status(200)
-							.header("Content-Type", Mime)
+							.header("Content-Type", MIME)
 							.header("Access-Control-Allow-Origin", "*")
 							.header(
 								"Cross-Origin-Resource-Policy",
@@ -488,7 +488,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 						 bytes, encoding={:?})",
 						CleanPath,
 
-						Entry.Mime,
+						Entry.MIME,
 
 						Body.len(),
 
@@ -506,7 +506,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					// resource-policy blocks.
 					let mut B = Builder::new()
 						.status(200)
-						.header("Content-Type", Entry.Mime)
+						.header("Content-Type", Entry.MIME)
 						.header("Access-Control-Allow-Origin", "*")
 						.header("Cross-Origin-Resource-Policy", "cross-origin")
 						.header("Cross-Origin-Embedder-Policy", "require-corp")

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `CliArgs` kept for clap (program name included) and `Targets`
+//! - `Struct`: `CLIArgs` kept for clap (program name included) and `Targets`
 //!   extracted from positional arguments.
 //!
 //! ## Limits
@@ -12,7 +12,7 @@
 /// The argv split consumed by `Entry::Parse::Run::Fn`.
 pub struct Struct {
 	/// Arguments kept for the clap parser (program name included).
-	pub CliArgs:Vec<OsString>,
+	pub CLIArgs:Vec<OsString>,
 
 	/// File and URI targets extracted from positional arguments.
 	pub Targets:Vec<Target>,

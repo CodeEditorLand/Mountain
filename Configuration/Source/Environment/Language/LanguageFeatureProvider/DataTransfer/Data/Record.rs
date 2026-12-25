@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::Record: leaf
 
-/// Records every file-data item carried by `DataTransfer` under `RequestId`.
-pub(crate) fn Fn(RequestId:u64, DataTransfer:&Value) {
+/// Records every file-data item carried by `DataTransfer` under `RequestID`.
+pub(crate) fn Fn(RequestID:u64, DataTransfer:&Value) {
 	let Some(Items) = DataTransfer.get("items").and_then(Value::as_array)
 	else {
 		return;
@@ -28,8 +28,8 @@ pub(crate) fn Fn(RequestId:u64, DataTransfer:&Value) {
 			_ => continue,
 		};
 
-		if let Some((DataId, Bytes)) = FileDataOf(Item) {
-			Registry.insert((RequestId, DataId), Bytes);
+		if let Some((DataID, Bytes)) = FileDataOf(Item) {
+			Registry.insert((RequestID, DataID), Bytes);
 		}
 	}
 }

@@ -61,8 +61,8 @@ impl Debug::Trait for MountainEnvironment {
 			&Configuration,
 		);
 
-		if let Some(SessionDto) = SessionDtoOf(self, &SessionID) {
-			FanOutActiveDebugSession(self, Some(SessionDto), None).await;
+		if let Some(SessionDTO) = SessionDTOOf(self, &SessionID) {
+			FanOutActiveDebugSession(self, Some(SessionDTO), None).await;
 		}
 
 		Ok(SessionID)
@@ -137,11 +137,11 @@ impl Debug::Trait for MountainEnvironment {
 		let ActiveAfter = State.GetActiveDebugSessionID();
 
 		if ActiveBefore != ActiveAfter {
-			let ActiveDto = ActiveAfter
+			let ActiveDTO = ActiveAfter
 				.as_deref()
-				.and_then(|ActiveID| SessionDtoOf(self, ActiveID));
+				.and_then(|ActiveID| SessionDTOOf(self, ActiveID));
 
-			FanOutActiveDebugSession(self, ActiveDto, StoppedSidecar).await;
+			FanOutActiveDebugSession(self, ActiveDTO, StoppedSidecar).await;
 		}
 
 		Result
@@ -510,7 +510,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
 
-		let FolderUriValue = FolderURI.as_ref().map(|Url| Url.as_str());
+		let FolderURIValue = FolderURI.as_ref().map(|Url| Url.as_str());
 
 		let mut ResolvedValue:Option<Value> = None;
 
@@ -528,7 +528,7 @@ impl Debug::Trait for MountainEnvironment {
 					),
 					json!([
 						Registration.ProviderHandle,
-						FolderUriValue,
+						FolderURIValue,
 						Configuration,
 					]),
 					5000,
@@ -583,7 +583,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
 
-		let FolderUriValue = FolderURI.as_ref().map(|Url| Url.as_str());
+		let FolderURIValue = FolderURI.as_ref().map(|Url| Url.as_str());
 
 		let mut Configurations:Vec<Value> = Vec::new();
 
@@ -603,7 +603,7 @@ impl Debug::Trait for MountainEnvironment {
 						"{}$provideDebugConfigurations",
 						Target::Enum::ExtHostDebugService.GetTargetPrefix()
 					),
-					json!([Registration.ProviderHandle, FolderUriValue]),
+					json!([Registration.ProviderHandle, FolderURIValue]),
 					5000,
 				)
 				.await?
@@ -733,7 +733,7 @@ use super::super::{
 		FanOutActiveDebugSession::Fn as FanOutActiveDebugSession,
 		FanOutBreakpointsChanged::Fn as FanOutBreakpointsChanged,
 		NowMillis::Fn as NowMillis,
-		SessionDtoOf::Fn as SessionDtoOf,
+		SessionDTOOf::Fn as SessionDTOOf,
 		SessionValue::Fn as SessionValue,
 	},
 	RegisterDebugAdapterDescriptorFactory,

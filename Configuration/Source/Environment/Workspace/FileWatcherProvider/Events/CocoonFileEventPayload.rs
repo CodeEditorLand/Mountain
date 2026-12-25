@@ -15,19 +15,19 @@ pub(crate) fn Fn(
 
 	IncludeSession:bool,
 ) -> serde_json::Value {
-	let Uri = FileUriOf(Path);
+	let URI = FileURIOf(Path);
 
 	let (Created, Changed, Deleted) = match Kind {
 		Common::FileSystem::Watcher::EventKind::Enum::Create => {
-			(vec![Uri], Vec::new(), Vec::new())
+			(vec![URI], Vec::new(), Vec::new())
 		},
 
 		Common::FileSystem::Watcher::EventKind::Enum::Change => {
-			(Vec::new(), vec![Uri], Vec::new())
+			(Vec::new(), vec![URI], Vec::new())
 		},
 
 		Common::FileSystem::Watcher::EventKind::Enum::Delete => {
-			(Vec::new(), Vec::new(), vec![Uri])
+			(Vec::new(), Vec::new(), vec![URI])
 		},
 	};
 
@@ -74,6 +74,6 @@ use super::{
 		super::super::MountainEnvironment::MountainEnvironment,
 		State::Forwarding::SessionOfHandle::Fn as SessionOfHandle,
 	},
-	FileUriOf::Fn as FileUriOf,
+	FileURIOf::Fn as FileURIOf,
 };
 use crate::dev_log;

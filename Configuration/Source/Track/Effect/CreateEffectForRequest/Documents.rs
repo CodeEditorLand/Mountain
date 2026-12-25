@@ -18,7 +18,7 @@
 //!
 //! - Does not resolve or create target documents; the provider owns saving.
 //!
-//! Implementation detail: `Uri::UriString::Fn`, `Uri::ParsedURI::Fn` and
+//! Implementation detail: `URI::URIString::Fn`, `URI::ParsedURI::Fn` and
 //! `Save::SaveDocumentAt::Fn` are private helpers used only by
 //! `CreateEffect::Fn`.
 //!
@@ -34,8 +34,8 @@ pub mod Matches;
 pub mod CreateEffect;
 
 /// Document URI helpers.
-#[path = "Documents/Uri.rs"]
-pub mod Uri;
+#[path = "Documents/URI.rs"]
+pub mod URI;
 
 /// Document save helper.
 #[path = "Documents/Save.rs"]

@@ -8,12 +8,12 @@ pub(super) fn Fn(Tab:&TabSnapshot, GroupID:&str, Index:usize) -> Value {
 		"active": Tab.IsActive,
 		"dirty": Tab.IsDirty,
 		"groupId": GroupID,
-		"id": Tab.Id,
+		"id": Tab.ID,
 		"index": Index,
 		"label": Tab.Label,
 		"pinned": Tab.IsPinned,
 		"preview": Tab.IsPreview,
-		"uri": Tab.Uri,
+		"uri": Tab.URI,
 	});
 
 	if let Some(Input) = &Tab.Input {

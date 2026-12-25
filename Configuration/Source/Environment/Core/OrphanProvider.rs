@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Implements the four Common contracts that previously had zero host
-//!   implementers: `Decoration::Trait`, `UriHandler::Trait`, `Progress::Trait`
+//!   implementers: `Decoration::Trait`, `URIHandler::Trait`, `Progress::Trait`
 //!   and `Terminal::ShellIntegration::Trait`.
 //! - `Decoration::Trait`: registration and unregistration store the ext-host
 //!   provider handle in `Extension.ProviderRegistration.LanguageProviders` as a
@@ -11,13 +11,13 @@
 //!   `registerDecorationProvider` boundary uses), and `ProvideFileDecoration`
 //!   delegates to `LanguageFeature::Registry::Trait::ProvideFileDecoration` so
 //!   the `$provideFileDecoration` reverse call reaches the matching provider.
-//! - `UriHandler::Trait`: URI handlers and external URI openers are stored in
-//!   `Feature.MainThread.Services.UriOpeners` (`uriHandler:<handle>` and the
+//! - `URIHandler::Trait`: URI handlers and external URI openers are stored in
+//!   `Feature.MainThread.Services.URIOpeners` (`uriHandler:<handle>` and the
 //!   opener id; openers are the unified multi-opener registry consulted by
-//!   `NativeHost/OpenExternal`, which evaluates `ExtHostUriOpeners.$canOpenUri`
-//!   before opening); `RegisterUriHandler` mints a host handle with
+//!   `NativeHost/OpenExternal`, which evaluates `ExtHostURIOpeners.$canOpenUri`
+//!   before opening); `RegisterURIHandler` mints a host handle with
 //!   `ApplicationState::GetNextProviderHandle` and stores the caller's provider
-//!   handle beside it. `OpenExternal` and `AsExternalUri` delegate to
+//!   handle beside it. `OpenExternal` and `AsExternalURI` delegate to
 //!   `Environment::Values::Trait`.
 //! - `Progress::Trait`: progress reports live in
 //!   `ApplicationState.Feature.MainThread.Services.ProgressReports` keyed by a

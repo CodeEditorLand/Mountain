@@ -5,15 +5,15 @@
 
 pub mod TabSnapshot;
 
-pub mod TabIdText;
+pub mod TabIDText;
 
 pub mod TabSnapshotOf;
 
-pub mod TabSnapshotDto;
+pub mod TabSnapshotDTO;
 
 pub mod NormalizeSkyTabGroups;
 
-pub mod TabGroupSnapshotDto;
+pub mod TabGroupSnapshotDTO;
 
 pub mod TabStateEntry;
 

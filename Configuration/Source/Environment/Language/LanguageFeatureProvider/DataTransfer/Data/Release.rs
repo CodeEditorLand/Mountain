@@ -1,12 +1,12 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::Release: leaf
 
-/// Removes every entry recorded for `RequestId`.
-pub(crate) fn Fn(RequestId:u64) {
+/// Removes every entry recorded for `RequestID`.
+pub(crate) fn Fn(RequestID:u64) {
 	let mut Registry = FileDataRegistry
 		.lock()
 		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
-	Registry.retain(|(EntryRequestId, _), _| *EntryRequestId != RequestId);
+	Registry.retain(|(EntryRequestID, _), _| *EntryRequestID != RequestID);
 }
 
 use std::{

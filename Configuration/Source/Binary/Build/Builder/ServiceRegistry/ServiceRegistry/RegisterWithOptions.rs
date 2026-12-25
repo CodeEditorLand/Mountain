@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `RegisterWithOptions(<Name>, <Port>, <TlsPort>, <UseTls>,
+//! - `RegisterWithOptions(<Name>, <Port>, <TLSPort>, <UseTLS>,
 //!   <HealthCheckPath>)`: builds a `LocalService::Struct` and stores it under
 //!   `Name`; an existing registration with the same name is overwritten; logs
 //!   when TLS is requested without a certificate manager.

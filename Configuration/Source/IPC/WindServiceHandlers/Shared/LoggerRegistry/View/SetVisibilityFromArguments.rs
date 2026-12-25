@@ -17,7 +17,7 @@ pub fn Fn(Arguments:&[Value]) -> Option<(String, bool)> {
 	let First = Arguments.first()?;
 
 	let Name =
-		crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of(First)
+		crate::IPC::WindServiceHandlers::Dispatch::Arguments::ID_Of(First)
 			.or_else(|| {
 				First
 					.get("path")

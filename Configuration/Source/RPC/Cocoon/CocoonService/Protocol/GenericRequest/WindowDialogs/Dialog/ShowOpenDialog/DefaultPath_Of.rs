@@ -29,9 +29,9 @@ pub(crate) fn Fn(Options:&Value) -> Option<String> {
 
 	let Map = Raw.as_object()?;
 
-	if let Some(FsPath) = Map.get("fsPath").and_then(Value::as_str) {
-		if !FsPath.is_empty() {
-			return Some(FsPath.to_string());
+	if let Some(FSPath) = Map.get("fsPath").and_then(Value::as_str) {
+		if !FSPath.is_empty() {
+			return Some(FSPath.to_string());
 		}
 	}
 
@@ -41,7 +41,7 @@ pub(crate) fn Fn(Options:&Value) -> Option<String> {
 		return None;
 	}
 
-	// VS Code `UriComponents.path` for a Windows drive URI is `/c:/...`;
+	// VS Code `URIComponents.path` for a Windows drive URI is `/c:/...`;
 	// native dialogs expect `c:/...`.
 	let Normalized = match Path.as_bytes() {
 		[b'/', Drive, b':', ..] if Drive.is_ascii_alphabetic() => &Path[1..],

@@ -12,7 +12,7 @@
 pub fn Fn(Arguments:&[Value]) {
 	let Some(Name) = Arguments
 		.first()
-		.and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
+		.and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::ID_Of)
 	else {
 		dev_log!(
 			"vscode-log",

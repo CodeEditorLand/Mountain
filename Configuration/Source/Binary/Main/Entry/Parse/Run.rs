@@ -26,11 +26,11 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	// both set. `TERM=xterm-256color` alone is unreliable (pipelines
 	// set it too). No-op when skip or the shell probe fails/times out.
 	// -------------------------------------------------------------------------
-	let IsTtyLaunch = std::env::var("TERM_PROGRAM").is_ok()
+	let IsTTYLaunch = std::env::var("TERM_PROGRAM").is_ok()
 		|| std::env::var("TERM")
 			.map_or(false, |V| V != "dumb" && V != "unknown");
 
-	let PendingShellEnvironment = if IsTtyLaunch {
+	let PendingShellEnvironment = if IsTTYLaunch {
 		None
 	} else {
 		crate::Environment::Utility::EnhanceShellEnvironment::Launch::Begin::Fn(
@@ -103,7 +103,7 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	// the shell to pre-source the env file. Skip when launched from a TTY
 	// (terminal already has the right env).
 	// -------------------------------------------------------------------------
-	if !IsTtyLaunch {
+	if !IsTTYLaunch {
 		{
 			fn LoadEnvironmentFile(Path:&std::path::Path) -> bool {
 				let Ok(Content) = std::fs::read_to_string(Path) else {
@@ -303,7 +303,7 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 		crate::Binary::Host::SingleInstance::Deliver::Submit::Fn(Split.Targets);
 
 		let Parsed = <crate::CLI::Root::Struct as clap::Parser>::parse_from(
-			Split.CliArgs,
+			Split.CLIArgs,
 		);
 
 		let (_InitialFolders, _WorkSpaceConfigurationPath) =

@@ -6,7 +6,7 @@
 //!   per-owner URI->markers state (`ApplicationState.Feature.Diagnostics`).
 //!   `SetDiagnostics` transitions `OwnerMarkersSet`/`MarkersChanged`: it
 //!   replaces one URI's markers (empty array or `None` clears) and emits
-//!   `sky://diagnostics/changed` with both `Uris` and `changedURIs`; each
+//!   `sky://diagnostics/changed` with both `URIs` and `changedURIs`; each
 //!   changed URI appears once with its post-update full marker DTOs (empty
 //!   markers for a cleared URI), a `truncated` flag and a `truncatedURIs` list
 //!   for `isTruncated` entries. `ClearDiagnostics` transitions
@@ -213,7 +213,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			.collect();
 
 		// Notify the frontend that diagnostics have changed. Both keys are
-		// included for backward compatibility - older listeners read `Uris`
+		// included for backward compatibility - older listeners read `URIs`
 		// (string-array) while the new SkyBridge marker bridge reads
 		// `changedURIs` (per-URI marker payload) to push directly into
 		// the workbench's `IMarkerService`.

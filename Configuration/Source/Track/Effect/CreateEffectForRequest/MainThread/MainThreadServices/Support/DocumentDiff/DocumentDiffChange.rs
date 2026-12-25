@@ -1,6 +1,6 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::DocumentDiff::DocumentDiffChange: one document-diff change
 
-/// Builds one `IDocumentDiffLineChangeDto`-shaped change for the line ranges
+/// Builds one `IDocumentDiffLineChangeDTO`-shaped change for the line ranges
 /// `[OriginalStart, OriginalEnd)` and `[ModifiedStart, ModifiedEnd)`. Inner
 /// changes are character ranges (UTF-16 columns) for the paired lines of the
 /// hunk with their common prefix/suffix removed.

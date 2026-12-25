@@ -36,7 +36,7 @@ fn Fn() {
 	assert!(!Route::Branch::Predicate::Server_Branch::Fn(&Embedded));
 
 	assert_eq!(
-		Route::Url::Initial_URL::Fn(&Embedded, "http://localhost:4000", "", ""),
+		Route::URL::Initial_URL::Fn(&Embedded, "http://localhost:4000", "", ""),
 		"",
 		"R30 uses WebviewUrl::App"
 	);
@@ -72,7 +72,7 @@ fn Fn() {
 	assert!(!Route::Branch::Predicate::Server_Branch::Fn(&Minimal));
 
 	assert_eq!(
-		Route::Url::Initial_URL::Fn(&Minimal, "http://localhost:4000", "", ""),
+		Route::URL::Initial_URL::Fn(&Minimal, "http://localhost:4000", "", ""),
 		""
 	);
 
@@ -130,7 +130,7 @@ use LibraryMountain::{
 		Dimension::{ExtensionHost, Shell, Transport, Workbench},
 		Lookup::Preset,
 		Resolution::{self, From_Pairs, Validate},
-		Url::{self, Initial_URL, Initial_URL_With},
+		URL::{self, Initial_URL, Initial_URL_With},
 	},
 };
 

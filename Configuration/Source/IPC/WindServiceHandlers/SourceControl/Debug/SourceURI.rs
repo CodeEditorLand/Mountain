@@ -31,7 +31,7 @@ pub(super) fn Fn(Source:&Value, SessionID:&str) -> Value {
 	}
 
 	match url::Url::from_file_path(Path) {
-		Ok(Url) => json!(Url.as_str()),
+		Ok(URL) => json!(URL.as_str()),
 
 		Err(_) => json!(format!("file://{}", Path.replace('\\', "/"))),
 	}

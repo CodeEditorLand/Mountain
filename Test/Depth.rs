@@ -28,7 +28,7 @@
 //! - `Debug_Rename_Rejects_Unknown_Session`: `Debug.rs` resolves the live
 //!   session through `GetDebugSession`, returns `Unknown debug session` for a
 //!   missing one, and sends `$acceptDebugSessionNameChanged`.
-//! - `Debug_And_Task_Ipc_Routes_Delegate_To_Providers`: `DispatchMatch.rs`
+//! - `Debug_And_Task_IPC_Routes_Delegate_To_Providers`: `DispatchMatch.rs`
 //!   delegates `debug:*`/`debug.*` to `WindServiceHandlers::Debug::route` and
 //!   `tasks:*`/`tasks.*` to `Track/.../Task::RouteCommand`; the Debug router
 //!   handles the Grove dot registrations, active-session/console/stack and
@@ -86,11 +86,11 @@
 //!   `MainThreadServices.rs`'s `computeDocumentDiff` answers the full `{
 //!   changes, identical, moves, quitEarly }` DTO with inner ranges and the
 //!   LCS/coarse fallback helpers.
-//! - `Canonical_Uri_EditSession_Terminal_Comments_QuickInput_Are_Wired`:
+//! - `Canonical_URI_EditSession_Terminal_Comments_QuickInput_Are_Wired`:
 //!   `WorkspaceProvider.rs` sends `ExtHostWorkspace$provideCanonicalUri` and
 //!   the three edit-session-identity routes with `registered -> requested ->
 //!   replied/matched` provider state; `Track/.../Workspace.rs` stores/removes
-//!   `CanonicalUriProviders`/`EditSessionIdentityProviders`; `WindowProvider`
+//!   `CanonicalURIProviders`/`EditSessionIdentityProviders`; `WindowProvider`
 //!   emits `sky://quickpick/hide`/`sky://input-box/hide`;
 //!   `MainThreadLanguageModels.rs` cancels a settings search by `searchId`;
 //!   `WebviewProvider.rs` stores and emits the forwarded serializer options;

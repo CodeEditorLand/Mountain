@@ -5,7 +5,7 @@
 //! - `ArrayUnwrap::Fn`, `URIFromParams::Fn`, `EnsureArray::Fn`: shape adapters
 //!   for array-or-bare parameters.
 //! - `StripFileURI::Fn(&str) -> PathBuf`: converts a `file://` URI (or bare
-//!   path) to a native path through `Url::to_file_path`, so percent escapes and
+//!   path) to a native path through `URL::to_file_path`, so percent escapes and
 //!   the Windows `/C:/...` drive form become a filesystem path.
 //!
 //! ## Limits

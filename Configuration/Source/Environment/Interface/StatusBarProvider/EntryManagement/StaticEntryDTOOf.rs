@@ -1,6 +1,6 @@
 //! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::StaticEntryDTOOf: fn
 
-/// Builds the `StatusBarItemDto` the ext host's static-entry map stores.
+/// Builds the `StatusBarItemDTO` the ext host's static-entry map stores.
 pub(crate) fn Fn(entry:&Struct) -> Value {
 	let mut StatusBarItem = json!({
 		"accessibilityInformation": entry.AccessibilityInformation.clone(),

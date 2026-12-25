@@ -3,9 +3,9 @@
 //! Router for the workspace operation timeout and grace constants; each child
 //! owns one constant.
 
-/// CanonicalUriRequestTimeoutMilliseconds.
-#[path = "CanonicalUriRequestTimeoutMilliseconds.rs"]
-pub mod CanonicalUriRequestTimeoutMilliseconds;
+/// CanonicalURIRequestTimeoutMilliseconds.
+#[path = "CanonicalURIRequestTimeoutMilliseconds.rs"]
+pub mod CanonicalURIRequestTimeoutMilliseconds;
 
 /// DefaultEditSessionIdentityTimeoutMilliseconds.
 #[path = "DefaultEditSessionIdentityTimeoutMilliseconds.rs"]

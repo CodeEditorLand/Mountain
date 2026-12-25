@@ -14,7 +14,7 @@ pub(crate) async fn Fn(
 
 	Handle:u32,
 
-	IdArgs:Vec<Value>,
+	IDArgs:Vec<Value>,
 ) -> Result<Option<Value>, Error_Common::Enum> {
 	crate::Environment::LanguageFeatureProvider::ProviderLookup::Lookup::ReconcileLifecycle::Fn(Environment);
 
@@ -49,23 +49,23 @@ pub(crate) async fn Fn(
 
 	let Kind = Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind);
 
-	let SessionId = Kind.and_then(|Kind| {
-		IdArgs.first().and_then(|Value_| SessionIdOfArgument::Fn(Kind, Value_))
+	let SessionID = Kind.and_then(|Kind| {
+		IDArgs.first().and_then(|Value_| SessionIDOfArgument::Fn(Kind, Value_))
 	});
 
 	if let Some(Kind) = Kind {
 		Lifecycle::EnsureProvider(Handle, Kind);
 
-		if !Lifecycle::ResolveRequested(Handle, Kind, SessionId) {
+		if !Lifecycle::ResolveRequested(Handle, Kind, SessionID) {
 			return Ok(None);
 		}
 	}
 
-	let mut Args = Vec::with_capacity(1 + IdArgs.len());
+	let mut Args = Vec::with_capacity(1 + IDArgs.len());
 
 	Args.push(json!(Handle));
 
-	Args.extend(IdArgs);
+	Args.extend(IDArgs);
 
 	let Response = super::super::super::InvokeProviderMethod::Fn(
 		Environment,
@@ -76,7 +76,7 @@ pub(crate) async fn Fn(
 	.await?;
 
 	if let Some(Kind) = Kind {
-		Lifecycle::Resolved(Handle, Kind, SessionId);
+		Lifecycle::Resolved(Handle, Kind, SessionID);
 	}
 
 	Ok(match Response.is_null() {
@@ -94,4 +94,4 @@ use serde_json::{Value, json};
 use url::Url;
 
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
-use super::{super::Annotation::Annotate, SessionIdOfArgument};
+use super::{super::Annotation::Annotate, SessionIDOfArgument};

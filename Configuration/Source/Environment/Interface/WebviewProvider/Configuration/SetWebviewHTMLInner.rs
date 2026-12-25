@@ -18,13 +18,13 @@ pub(crate) async fn Fn(
 	// Capture the HTML on the webview state so reveal can re-serve it.
 	env.ApplicationState.Feature.Webviews.SetHTML(&handle, html.clone());
 
-	let HtmlBytes = html.len() as u64;
+	let HTMLBytes = html.len() as u64;
 
 	let Now = super::super::Runtime::NowMilliseconds::Fn();
 
 	let _ =
 		env.ApplicationState.Feature.Webviews.UpdateRuntime(&handle, |State| {
-			State.Performance.HtmlBytes = HtmlBytes;
+			State.Performance.HTMLBytes = HTMLBytes;
 
 			State.Performance.LastActivityAtMs = Now;
 		});

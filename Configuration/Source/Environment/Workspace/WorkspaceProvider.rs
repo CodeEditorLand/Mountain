@@ -61,7 +61,7 @@
 //!   registries; `OpenTunnel` mints a tunnel id from `NextTunnelID` and
 //!   `GetTunnels` returns the stored descriptors.
 //! - Canonical-URI and edit-session-identity providers are real reverse
-//!   callers: `ProvideCanonicalUri(URI, TargetScheme)` sends
+//!   callers: `ProvideCanonicalURI(URI, TargetScheme)` sends
 //!   `ExtHostWorkspace$provideCanonicalUri` for the provider registered under
 //!   the URI scheme and is invoked by `IsResourceTrusted` for non-`file`
 //!   schemes (workspace-trust canonicalization);
@@ -75,7 +75,7 @@
 //!   `update_work_space_folders`). Each provider registry entry carries a
 //!   `state` transition (`registered` -> `requested` -> `replied`/`matched` or
 //!   `failed`) and the last request/reply fields.
-//!   `UnregisterCanonicalUriProvider` and
+//!   `UnregisterCanonicalURIProvider` and
 //!   `UnregisterEditSessionIdentityProvider` remove the entry whose `handle`
 //!   matches the unregistered provider.
 //! - The typed and proposed workspace surface is backed by state:
@@ -92,7 +92,7 @@
 //!   `search.provideFileSearchResults`/`search.provideTextSearchResults`
 //!   reverse routes with `{ handle, session, query }` and collect the streamed
 //!   `$handleFileMatch`/`$handleTextMatch` batches into the returned
-//!   `Vec<Url>`/`Value`; an unregistered scheme returns `FeatureNotAvailable`
+//!   `Vec<URL>`/`Value`; an unregistered scheme returns `FeatureNotAvailable`
 //!   and a transport failure returns `IPCError`; every
 //!   `OnWill*`/`OnDid*`/`OnDidChangeTunnels` subscription records its
 //!   `ListenerHandle` through `SubscriptionProvider`.
@@ -150,7 +150,7 @@
 //! - The will request is not cancellable: it carries no per-request
 //!   cancellation token, fails open at `timeout + 5 s`, and returns an empty
 //!   participant list immediately when `cocoon-main` is not connected.
-//! - `ProvideCanonicalUri` returns `None` when no provider is registered for
+//! - `ProvideCanonicalURI` returns `None` when no provider is registered for
 //!   the URI scheme or the reverse request fails; `IsResourceTrusted` then
 //!   keeps the original URI (trust itself stays workspace-level, so the
 //!   canonical URI does not change the answer). Edit-session identity requests

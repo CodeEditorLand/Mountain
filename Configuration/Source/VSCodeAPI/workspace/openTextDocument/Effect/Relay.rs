@@ -9,7 +9,7 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	let Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
-	match Uri_Of(&Parsed) {
+	match URI_Of(&Parsed) {
 		Some(URI) => {
 			Ok(json!({ "event":EVENT, "payload":{ "uri":URI } }).to_string())
 		},
@@ -20,4 +20,4 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 
 use serde_json::{Value, json};
 
-use super::{super::Contract::EVENT::Const as EVENT, Uri_Of::Fn as Uri_Of};
+use super::{super::Contract::EVENT::Const as EVENT, URI_Of::Fn as URI_Of};

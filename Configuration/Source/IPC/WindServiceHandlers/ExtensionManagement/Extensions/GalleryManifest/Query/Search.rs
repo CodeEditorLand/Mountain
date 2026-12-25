@@ -9,7 +9,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	let Options = Gallery::Options::Query_Options::Struct::From_Args(Arguments);
 
-	Gallery::Api::Search::Search_With_Options::Fn(
+	Gallery::API::Search::Search_With_Options::Fn(
 		&Query,
 		Offset,
 		Size,

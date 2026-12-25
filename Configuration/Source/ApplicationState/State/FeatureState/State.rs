@@ -74,11 +74,11 @@ pub struct Struct {
 
 	/// Legacy external URI opener mirror keyed by URI scheme (one opener per
 	/// scheme; last registration wins). The unified multi-opener registry is
-	/// `Feature.MainThread.Services.UriOpeners` keyed by opener id; both
+	/// `Feature.MainThread.Services.URIOpeners` keyed by opener id; both
 	/// `url:registerExternalUriOpener` and `MainThreadServices`
 	/// `registerUriOpener` keep this mirror in sync, and `OpenExternal`
 	/// consults it as a deduplicated fallback before the OS default. Cleared
-	/// with `UriOpeners` on Cocoon reconnect.
+	/// with `URIOpeners` on Cocoon reconnect.
 	pub ExternalURIOpeners:
 		Arc<BBTreeMap<String, ExternalURIOpenerRegistration::Struct>>,
 

@@ -25,14 +25,14 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
 	match Reply {
 		Value::Array(Items) => {
 			for Item in Items {
-				let Some(SessionId) = Item
+				let Some(SessionID) = Item
 					.get("_cacheId")
-					.and_then(SessionIdOf)
-					.or_else(|| Item.get("cacheId").and_then(SessionIdOf))
+					.and_then(SessionIDOf)
+					.or_else(|| Item.get("cacheId").and_then(SessionIDOf))
 					.or_else(|| {
 						match Kind {
 							Kind::CallHierarchy | Kind::TypeHierarchy => {
-								Item.get("_sessionId").and_then(SessionIdOf)
+								Item.get("_sessionId").and_then(SessionIDOf)
 							},
 
 							_ => None,
@@ -44,7 +44,7 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
 
 				let Session = Registry
 					.Sessions
-					.entry((Handle, Kind, SessionId))
+					.entry((Handle, Kind, SessionID))
 					.or_insert(Session {
 						ItemCount:0,
 						Phase:Phase::ItemProvided,
@@ -59,10 +59,10 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
 		},
 
 		_ => {
-			if let Some(SessionId) = ReplySessionIdOf(Kind, Reply) {
+			if let Some(SessionID) = ReplySessionIDOf(Kind, Reply) {
 				let Session = Registry
 					.Sessions
-					.entry((Handle, Kind, SessionId))
+					.entry((Handle, Kind, SessionID))
 					.or_insert(Session {
 						ItemCount:0,
 						Phase:Phase::ItemProvided,
@@ -107,7 +107,7 @@ use super::super::{
 	Lifecycle::{
 		LifecycleRegistry::Const as LifecycleRegistry,
 		ProviderRegistered::Fn as ProviderRegistered,
-		ReplySessionIdOf::Fn as ReplySessionIdOf,
-		SessionIdOf::Fn as SessionIdOf,
+		ReplySessionIDOf::Fn as ReplySessionIDOf,
+		SessionIDOf::Fn as SessionIDOf,
 	},
 };

@@ -30,7 +30,7 @@
 //!
 //! ## Categories
 //!
-//! - `Io` groups the record, path resolution, read, atomic publish and
+//! - `IO` groups the record, path resolution, read, atomic publish and
 //!   stale/malformed removal: `Record`, `ReadFailure`, `Path`, `Read`,
 //!   `Publish`, `RemoveIfMatches` and `RemoveIfMalformed`.
 //! - `Ownership` groups process ownership, release and guard state:
@@ -42,9 +42,9 @@
 //! Schema index: this file declares its categories and holds no definition of
 //! its own.
 
-pub mod Io;
+pub mod IO;
 
 pub mod Ownership;
 
-pub use Io::*;
+pub use IO::*;
 pub use Ownership::*;

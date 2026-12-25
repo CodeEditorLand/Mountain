@@ -22,7 +22,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	let Options = Gallery::Options::Query_Options::Struct::From_Args(Arguments);
 
-	Gallery::Api::Download::Download_With_Options::Fn(
+	Gallery::API::Download::Download_With_Options::Fn(
 		&Identifier,
 		&Version,
 		&TargetPlatform,

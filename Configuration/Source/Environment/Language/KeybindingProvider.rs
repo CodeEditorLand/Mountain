@@ -7,7 +7,7 @@
 //!   `keybindings.json` into a JSON array of `KeybindingRule`, each tagged with
 //!   `source`, sorted by `(key, command)`.
 //! - `GetAllKeybindings` returns the same resolved array. `AddKeybinding`
-//!   parses `command`/`CommandId`, `key`/`keybinding` and optional `when` from
+//!   parses `command`/`CommandID`, `key`/`keybinding` and optional `when` from
 //!   the rule and replaces the dynamic entry for that command;
 //!   `RemoveKeybinding` drops every dynamic entry for the rule's command; a
 //!   missing command or key is refused with `InvalidArgument`.

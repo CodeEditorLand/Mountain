@@ -145,7 +145,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		_ExtID:&str,
 	) {
-		let Dto = Provider::Struct {
+		let DTO = Provider::Struct {
 			AcceptInputCommand:None,
 
 			CommitTemplate:None,
@@ -170,7 +170,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.insert(u64::from(Handle), Dto);
+			.insert(u64::from(Handle), DTO);
 
 		use Common::SourceControlManagement::DTO::Provider;
 	}
@@ -431,7 +431,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 			},
 		};
 
-		let Dto = ProviderRegistrationDTO {
+		let DTO = ProviderRegistrationDTO {
 			ExtensionIdentifier:M!(Alias_Valued(
 				Payload,
 				"extensionId",
@@ -455,7 +455,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 			.ApplicationState
 			.Extension
 			.ProviderRegistration
-			.RegisterProvider(Handle, Dto);
+			.RegisterProvider(Handle, DTO);
 
 		use Common::LanguageFeature::DTO::ProviderType;
 

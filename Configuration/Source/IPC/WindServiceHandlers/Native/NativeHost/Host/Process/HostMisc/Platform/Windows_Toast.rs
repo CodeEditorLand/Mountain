@@ -8,14 +8,14 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 
 	Body:&str,
 ) -> bool {
-	let Xml = format!(
+	let XML = format!(
 		"<toast><visual><binding template=\"ToastText02\"><text id=\"1\">{}</text><text id=\"2\">{}</text></binding></visual></toast>",
-		super::Xml_Escape::Fn(Title),
-		super::Xml_Escape::Fn(Body)
+		super::XML_Escape::Fn(Title),
+		super::XML_Escape::Fn(Body)
 	);
 
 	let Script = format!(
-		"$ErrorActionPreference='Stop'; [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] > $null; [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType=WindowsRuntime] > $null; $XmlText = @'\n{Xml}\n'@\n$Xml = New-Object Windows.Data.Xml.Dom.XmlDocument; $Xml.LoadXml($XmlText); $Toast = [Windows.UI.Notifications.ToastNotification]::new($Xml); [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('fiddee.editor.binary').Show($Toast)"
+		"$ErrorActionPreference='Stop'; [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] > $null; [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType=WindowsRuntime] > $null; $XmlText = @'\n{XML}\n'@\n$Xml = New-Object Windows.Data.Xml.Dom.XmlDocument; $Xml.LoadXml($XmlText); $Toast = [Windows.UI.Notifications.ToastNotification]::new($Xml); [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('fiddee.editor.binary').Show($Toast)"
 	);
 
 	// `-EncodedCommand` takes UTF-16LE base64, so neither the title nor the

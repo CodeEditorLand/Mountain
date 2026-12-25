@@ -5,7 +5,7 @@
 //! - `Relay_Emits_Show_Text_Document_For_Array_And_Object_Args`: proves the
 //!   tile returns the `sky://window/showTextDocument` instruction for `[uri]`,
 //!   `{"uri": uri}` and `{"0": uri}` arguments.
-//! - `Relay_Acks_Null_For_Empty_Or_Missing_Uri`: proves an empty string, an
+//! - `Relay_Acks_Null_For_Empty_Or_Missing_URI`: proves an empty string, an
 //!   empty array and a non-string first argument return the JSON `null` ack.
 //! - `Relay_Refuses_Invalid_Args`: proves non-JSON arguments return
 //!   `Invalid_Args:`.

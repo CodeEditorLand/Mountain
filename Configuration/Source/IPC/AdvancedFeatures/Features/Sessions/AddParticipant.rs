@@ -4,7 +4,7 @@ impl Struct {
 	///
 	/// # Errors
 	///
-	/// Returns `Err("Session not found: <SessionId>")` when the map has no
+	/// Returns `Err("Session not found: <SessionID>")` when the map has no
 	/// entry for `session_id`.
 	pub async fn AddParticipant(
 		&self,

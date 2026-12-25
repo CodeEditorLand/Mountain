@@ -2,8 +2,8 @@
 
 /// Parses PNG chunks into `(type, data)` views, or `None` when the signature
 /// or a chunk boundary is invalid.
-pub(super) fn Fn(Png:&[u8]) -> Option<Vec<Chunk_View>> {
-	if Png.len() < 8 || &Png[..8] != b"\x89PNG\r\n\x1a\n" {
+pub(super) fn Fn(PNG:&[u8]) -> Option<Vec<Chunk_View>> {
+	if PNG.len() < 8 || &PNG[..8] != b"\x89PNG\r\n\x1a\n" {
 		return None;
 	}
 
@@ -11,25 +11,25 @@ pub(super) fn Fn(Png:&[u8]) -> Option<Vec<Chunk_View>> {
 
 	let mut At = 8usize;
 
-	while At + 12 <= Png.len() {
+	while At + 12 <= PNG.len() {
 		let Length = u32::from_be_bytes([
-			Png[At],
-			Png[At + 1],
-			Png[At + 2],
-			Png[At + 3],
+			PNG[At],
+			PNG[At + 1],
+			PNG[At + 2],
+			PNG[At + 3],
 		]) as usize;
 
-		let Kind = [Png[At + 4], Png[At + 5], Png[At + 6], Png[At + 7]];
+		let Kind = [PNG[At + 4], PNG[At + 5], PNG[At + 6], PNG[At + 7]];
 
 		let Start = At + 8;
 
 		let End = Start.checked_add(Length)?;
 
-		if End + 4 > Png.len() {
+		if End + 4 > PNG.len() {
 			return None;
 		}
 
-		Out.push(Chunk_View { Data:Png[Start..End].to_vec(), Kind });
+		Out.push(Chunk_View { Data:PNG[Start..End].to_vec(), Kind });
 
 		At = End + 4;
 	}

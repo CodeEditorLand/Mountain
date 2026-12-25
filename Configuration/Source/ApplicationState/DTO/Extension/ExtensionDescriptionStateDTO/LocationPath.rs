@@ -16,10 +16,10 @@ pub fn Fn(Location:&Value) -> Option<std::path::PathBuf> {
 				(None, External)
 			} else if let Some(Href) = Map.get("href").and_then(Value::as_str) {
 				(None, Href)
-			} else if let Some(FsPath) =
+			} else if let Some(FSPath) =
 				Map.get("fsPath").and_then(Value::as_str)
 			{
-				(None, FsPath)
+				(None, FSPath)
 			} else {
 				(
 					Map.get("authority")

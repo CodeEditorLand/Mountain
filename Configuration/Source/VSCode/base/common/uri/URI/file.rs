@@ -36,7 +36,7 @@
 
 /// Builds a tagged `file` URI component for `Path` in URI form.
 pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
-	let (Authority, UriPath) = Components::Fn({
+	let (Authority, URIPath) = Components::Fn({
 		let Eliminated:&str = Path.as_ref();
 
 		Eliminated
@@ -45,7 +45,7 @@ pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
 	toJSON::Fn(json!({
 		"authority": Authority,
 		"fragment": "",
-		"path": UriPath,
+		"path": URIPath,
 		"query": "",
 		"scheme": "file",
 	}))

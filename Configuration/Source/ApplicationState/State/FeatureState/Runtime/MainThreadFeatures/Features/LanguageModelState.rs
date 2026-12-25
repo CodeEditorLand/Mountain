@@ -48,7 +48,7 @@ pub struct Struct {
 	pub ProxyProviders:Registry,
 
 	/// MCP server-definition provider id -> `{ providerId, handle, sidecar }`.
-	pub McpServerDefinitionProviders:Registry,
+	pub MCPServerDefinitionProviders:Registry,
 }
 
 pub mod ImplDefault;

@@ -25,4 +25,4 @@ pub mod Asset_Text;
 
 pub mod Asset_Get;
 
-pub mod Asset_Uri;
+pub mod Asset_URI;

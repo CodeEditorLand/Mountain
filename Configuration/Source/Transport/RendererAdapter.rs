@@ -9,16 +9,16 @@
 //! - `Transport::TauriRendererTransport::Struct`: wraps an `AppHandle`; `Emit`
 //!   forwards through `AppHandle::emit` (current behavior) and
 //!   `Application_Handle` returns the wrapped handle.
-//! - `Transport::GrpcRendererTransport::Struct` (`RouteCocoon`): transport for
+//! - `Transport::gRPCRendererTransport::Struct` (`RouteCocoon`): transport for
 //!   `Vine.RendererService`; it carries the host `AppHandle` so dispatch is
-//!   shared, `Attach(Contract::GrpcEmitter::Type)` installs the emitter while a
+//!   shared, `Attach(Contract::gRPCEmitter::Type)` installs the emitter while a
 //!   renderer stream is open, `Detach()` clears it, and `Emit` refuses until a
 //!   stream is attached. The `VineGRPC`/`VineGRPCWeb` routes select the
 //!   renderer gRPC client that opens the stream.
 //! - `Operations::DispatchRendererMethod::Fn(Transport, Method, Params,
 //!   CorrelationID) -> Result<Value, String>`: the one renderer dispatch path.
 //!   Array params pass through, other values wrap in a one-element array, and
-//!   the call is executed by `DispatchMatch::Invoke::MountainIpcInvoke::Fn` on
+//!   the call is executed by `DispatchMatch::Invoke::MountainIPCInvoke::Fn` on
 //!   the transport's handle.
 //! - `Operations::Emit::Fn(Channel, Payload)`: the transport-only emit port; it
 //!   routes through the installed transport and refuses when none is installed.
@@ -41,7 +41,7 @@
 //! - Handlers still resolve the managed runtime through the Tauri `AppHandle`;
 //!   the seam removes the handle from dispatch/channel call signatures, not
 //!   from the handler layer.
-//! - `Transport::GrpcRendererTransport::Struct::Emit` refuses until
+//! - `Transport::gRPCRendererTransport::Struct::Emit` refuses until
 //!   `RendererService` attaches its stream; before that the Tauri emit path is
 //!   unchanged.
 //! - A `Transport::TauriRendererTransport::Struct` installed with

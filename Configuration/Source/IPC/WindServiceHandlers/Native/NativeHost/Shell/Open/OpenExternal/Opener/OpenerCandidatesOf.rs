@@ -1,7 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Opener::OpenerCandidatesOf: opener candidates for a scheme
 
 /// Lists the external-URI-opener candidates for `Scheme` from the unified
-/// `MainThread.Services.UriOpeners` registry, then adds a legacy
+/// `MainThread.Services.URIOpeners` registry, then adds a legacy
 /// `Feature.ExternalURIOpeners` row for the scheme not already listed.
 /// Candidates are ordered by registration time, then opener id.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
@@ -14,12 +14,12 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 	let mut Candidates:Vec<OpenerCandidate::Struct> = Vec::new();
 
-	for Key in Services.UriOpeners.Keys() {
+	for Key in Services.URIOpeners.Keys() {
 		if Key.starts_with("uriHandler:") {
 			continue;
 		}
 
-		let Some(Entry) = Services.UriOpeners.Get(&Key) else {
+		let Some(Entry) = Services.URIOpeners.Get(&Key) else {
 			continue;
 		};
 
@@ -107,6 +107,6 @@ use serde_json::Value;
 
 use super::super::{
 	Contract::OpenerCandidate,
-	Uri::{ExtensionIDOf, SchemesOf},
+	URI::{ExtensionIDOf, SchemesOf},
 };
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

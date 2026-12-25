@@ -56,7 +56,7 @@ pub fn Fn(
 	}
 
 	if let Some(Text) = Fields.get("publisherId").and_then(Value::as_str) {
-		Description.PublisherId = Some(Text.to_string());
+		Description.PublisherID = Some(Text.to_string());
 	}
 
 	if let Some(Text) = Fields.get("uuid").and_then(Value::as_str) {

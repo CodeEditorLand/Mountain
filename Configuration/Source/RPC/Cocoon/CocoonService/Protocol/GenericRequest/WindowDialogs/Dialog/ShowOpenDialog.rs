@@ -4,9 +4,9 @@
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   builds an `OpenDialog` from the options carried by `Params` and asks
-//!   `Environment.ShowOpenDialog`; returns the chosen paths as `UriComponents`
+//!   `Environment.ShowOpenDialog`; returns the chosen paths as `URIComponents`
 //!   objects or `null` when cancelled, matching
-//!   `MainThreadDiaglogsShape.$showOpenDialog`'s `UriComponents[] | undefined`
+//!   `MainThreadDiaglogsShape.$showOpenDialog`'s `URIComponents[] | undefined`
 //!   contract (the ext host maps a falsy reply to `undefined` and revives each
 //!   component with `URI.revive`).
 //! - `MUST` forward every ext-host `OpenDialogOptions` field: `title`,

@@ -117,7 +117,7 @@ pub mod Version;
 pub mod Sort;
 
 /// Search, query, download and control-manifest entry points.
-pub mod Api;
+pub mod API;
 
 #[cfg(test)]
 mod Test;

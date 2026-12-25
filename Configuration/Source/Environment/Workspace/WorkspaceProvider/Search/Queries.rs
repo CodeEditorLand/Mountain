@@ -1,6 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries: category router
 
-pub mod FileSearchUrls;
+pub mod FileSearchURLs;
 
 pub mod SearchCacheKey;
 
@@ -12,4 +12,4 @@ pub mod SearchGlobMap;
 
 pub mod TextSearchMatches;
 
-pub mod UrlFromSearchResource;
+pub mod URLFromSearchResource;

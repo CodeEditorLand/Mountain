@@ -1,8 +1,8 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests: category router
 
-pub mod KnownLanguageIds;
+pub mod KnownLanguageIDs;
 
-pub mod NotifyLanguageIds;
+pub mod NotifyLanguageIDs;
 
 pub mod ProvideDocumentRangeSemanticTokensWithPrevious;
 

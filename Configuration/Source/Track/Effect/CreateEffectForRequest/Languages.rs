@@ -18,7 +18,7 @@
 //!   matching `LanguageFeature::Registry::Trait` method on the run-time
 //!   environment; provider errors propagate as effect error strings.
 //! - `setLanguageConfiguration` also mirrors the configuration's `wordPattern`
-//!   (`{ pattern, flags }` from the ext host `IRegExpDto`) to the ext host
+//!   (`{ pattern, flags }` from the ext host `IRegExpDTO`) to the ext host
 //!   through `MainThread::Families::MainThreadServices::SendSetWordDefinitions::Fn`
 //!   (`ExtHostLanguageFeatures$setWordDefinitions([{ languageId, regexSource,
 //!   regexFlags }])`) so `ExtHostDocuments` uses the real word definition.

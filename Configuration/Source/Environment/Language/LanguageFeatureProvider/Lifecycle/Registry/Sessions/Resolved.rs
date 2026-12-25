@@ -1,16 +1,16 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::Resolved: leaf
 
 /// Marks a session `Resolved`.
-pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionId:Option<u64>) {
+pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionID:Option<u64>) {
 	let mut Registry = LifecycleRegistry
 		.lock()
 		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
-	let Some(SessionId) = SessionId else {
+	let Some(SessionID) = SessionID else {
 		return;
 	};
 
-	if let Some(Session) = Registry.Sessions.get_mut(&(Handle, Kind, SessionId))
+	if let Some(Session) = Registry.Sessions.get_mut(&(Handle, Kind, SessionID))
 	{
 		Session.Phase = Phase::Resolved;
 	}

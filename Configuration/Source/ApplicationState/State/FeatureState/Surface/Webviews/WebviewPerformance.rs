@@ -19,7 +19,7 @@ pub struct Struct {
 	pub MessagesPosted:u64,
 
 	/// Bytes of the last HTML set for the panel.
-	pub HtmlBytes:u64,
+	pub HTMLBytes:u64,
 
 	/// Number of visibility transitions observed.
 	pub VisibilityChanges:u64,

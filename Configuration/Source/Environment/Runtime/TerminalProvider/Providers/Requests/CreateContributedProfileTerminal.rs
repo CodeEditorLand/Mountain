@@ -30,12 +30,12 @@ pub(crate) async fn Fn(
 		// workbench instance for the native terminal (the same path a native
 		// extension terminal takes); the later `localPty:createProcess` for
 		// that id reuses this host terminal instead of spawning a second PTY.
-		let ExtHostTerminalId =
+		let ExtHostTerminalID =
 			format!("land.default.{}", uuid::Uuid::new_v4());
 
 		let Reply = Environment
 			.CreateTerminal(json!({
-				"extHostTerminalId": ExtHostTerminalId,
+				"extHostTerminalId": ExtHostTerminalID,
 				"name": DefaultProfile.Name,
 				"shellArgs": DefaultProfile.Args,
 				"shellPath": DefaultProfile.Path,

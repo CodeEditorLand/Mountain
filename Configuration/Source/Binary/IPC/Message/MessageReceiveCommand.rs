@@ -25,7 +25,7 @@ pub async fn MountainIPCReceiveMessage(
 
 	message:Value,
 ) -> Result<Value, String> {
-	crate::IPC::TauriIPCServer::Server::MountainIpcReceiveMessage::mountain_ipc_receive_message(
+	crate::IPC::TauriIPCServer::Server::MountainIPCReceiveMessage::mountain_ipc_receive_message(
 		app_handle,
 
 		M!(serde_json::from_value(message) |> Text)?,

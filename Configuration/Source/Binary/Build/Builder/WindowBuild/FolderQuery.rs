@@ -15,7 +15,7 @@
 /// directory.
 ///
 /// The returned string is already URL-encoded and safe to feed to
-/// `Route::Url::Initial_URL::Fn`.
+/// `Route::URL::Initial_URL::Fn`.
 pub(super) fn Fn() -> String {
 	let Recent =
 		M!(Take_Ok_Or(ReadRecentlyOpened(), Value, _, return String::new()));
@@ -99,7 +99,7 @@ pub(super) fn Fn() -> String {
 	// path: <param> })` produces a folder URI that matches the
 	// workbench's own `URI.from(<file>)` results - which never carry
 	// a trailing slash on the parent directory. The mismatch caused
-	// `IUriIdentityService.extUri.relativePath` to return absolute
+	// `IURIIdentityService.extUri.relativePath` to return absolute
 	// paths and breadcrumbs / quick-pick / Problems-panel labels to
 	// render absolute `/Volumes/<vol>/...` paths instead of the
 	// workspace-relative short form. Preserve a filesystem root itself.

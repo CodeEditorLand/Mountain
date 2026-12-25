@@ -6,7 +6,7 @@
 //!   `call`, `notify`, `cancel`, `open_stream` and `watch`.
 //! - `call` and every `Request` frame on `open_stream` run through
 //!   `Dispatch_Request`; `notify` runs through `Dispatch_Notification`.
-//! - `open_stream` allocates a fresh `ChannelId` with its own
+//! - `open_stream` allocates a fresh `ChannelID` with its own
 //!   `ActiveOperations` map and outbound sender; `watch` adds a channel filter.
 //! - `MUST` validate each request before dispatch (`ValidateMethod::Fn` /
 //!   `ValidateParameter::Fn`) and keep the 4 MB parameter limit.

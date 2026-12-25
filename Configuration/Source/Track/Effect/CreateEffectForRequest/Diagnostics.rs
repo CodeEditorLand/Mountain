@@ -31,7 +31,7 @@
 //!   `ExtHostDiagnostics.$acceptMarkersChange`.
 //! - Refuses a method outside the list with `Matches::Fn == false` and
 //!   `CreateEffect::Fn == None` (mechanism: `match`).
-//! - `URI::ChangedURIKeysOf::Fn` and `URI::UriComponentsOf::Fn` derive changed
+//! - `URI::ChangedURIKeysOf::Fn` and `URI::URIComponentsOf::Fn` derive changed
 //!   URI keys and tagged URI components; `Origin::ExtHostOrigin::Const` and
 //!   `Origin::StampExtHostOrigin::Fn` own the `extHost0` origin stamp;
 //!   `Mirror::MirrorPairsFor::Fn` and `Mirror::NotifyDiagnosticsChanged::Fn`

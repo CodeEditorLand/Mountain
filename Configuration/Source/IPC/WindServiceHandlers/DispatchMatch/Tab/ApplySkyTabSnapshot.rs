@@ -65,7 +65,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 			State.Groups.Remove(&Key);
 		}
 
-		let mut DtoGroups:Vec<Value> = Vec::with_capacity(Groups.len());
+		let mut DTOGroups:Vec<Value> = Vec::with_capacity(Groups.len());
 
 		for (GroupPos, Group) in Groups.iter().enumerate() {
 			let GroupID = Group
@@ -91,14 +91,14 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 				.map(TabSnapshotOf)
 				.collect();
 
-			DtoGroups.push(TabGroupSnapshotDto(
+			DTOGroups.push(TabGroupSnapshotDTO(
 				&GroupID, IsActive, ViewColumn, &Tabs,
 			));
 
 			let TabRefs:Vec<Value> = Tabs
 				.iter()
 				.map(
-					|Tab| json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri }),
+					|Tab| json!({ "id": Tab.ID, "label": Tab.Label, "uri": Tab.URI }),
 				)
 				.collect();
 
@@ -110,7 +110,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 				.iter()
 				.find(|Tab| Tab.IsActive)
 				.map(
-					|Tab| json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri }),
+					|Tab| json!({ "id": Tab.ID, "label": Tab.Label, "uri": Tab.URI }),
 				)
 				.unwrap_or(Value::Null),
 					"id": GroupID,
@@ -123,7 +123,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 			for (TabIndex, Tab) in Tabs.iter().enumerate() {
 				State.Tabs.Insert(
-					Tab.Id.clone(),
+					Tab.ID.clone(),
 					TabStateEntry(Tab, &GroupID, TabIndex),
 				);
 			}
@@ -131,7 +131,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 		Notifications.push((
 			"$acceptTabsChanged".to_string(),
-			json!({ "groups": DtoGroups }),
+			json!({ "groups": DTOGroups }),
 		));
 
 		return Notifications;
@@ -182,13 +182,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 			.collect();
 
 		let mut Current:Vec<String> =
-			OldTabs.iter().map(|Tab| Tab.Id.clone()).collect();
+			OldTabs.iter().map(|Tab| Tab.ID.clone()).collect();
 
 		// 1. Closes, descending old index so every operation index stays valid.
 		for Index in (0..OldTabs.len()).rev() {
 			let Tab = &OldTabs[Index];
 
-			if NewTabs.iter().any(|NewTab| NewTab.Id == Tab.Id) {
+			if NewTabs.iter().any(|NewTab| NewTab.ID == Tab.ID) {
 				continue;
 			}
 
@@ -198,7 +198,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 					"groupId": GroupID,
 					"index": Index,
 					"kind": 1,
-					"tabDto": TabSnapshotDto(Tab),
+					"tabDto": TabSnapshotDTO(Tab),
 				}),
 			));
 
@@ -209,9 +209,9 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 		let Survivors:Vec<String> = NewTabs
 			.iter()
 			.filter(|NewTab| {
-				OldTabs.iter().any(|OldTab| OldTab.Id == NewTab.Id)
+				OldTabs.iter().any(|OldTab| OldTab.ID == NewTab.ID)
 			})
-			.map(|Tab| Tab.Id.clone())
+			.map(|Tab| Tab.ID.clone())
 			.collect();
 
 		for (TargetIndex, TabID) in Survivors.iter().enumerate() {
@@ -226,8 +226,8 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 			let Tab = NewTabs
 				.iter()
-				.find(|Tab| &Tab.Id == TabID)
-				.or_else(|| OldTabs.iter().find(|Tab| &Tab.Id == TabID));
+				.find(|Tab| &Tab.ID == TabID)
+				.or_else(|| OldTabs.iter().find(|Tab| &Tab.ID == TabID));
 
 			let Some(Tab) = Tab else {
 				continue;
@@ -240,7 +240,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 					"index": TargetIndex,
 					"kind": 3,
 					"oldIndex": CurrentIndex,
-					"tabDto": TabSnapshotDto(Tab),
+					"tabDto": TabSnapshotDTO(Tab),
 				}),
 			));
 
@@ -251,7 +251,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 		// 3. Opens at their final indices.
 		for (TargetIndex, Tab) in NewTabs.iter().enumerate() {
-			if OldTabs.iter().any(|OldTab| OldTab.Id == Tab.Id) {
+			if OldTabs.iter().any(|OldTab| OldTab.ID == Tab.ID) {
 				continue;
 			}
 
@@ -261,14 +261,14 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 					"groupId": GroupID,
 					"index": TargetIndex,
 					"kind": 0,
-					"tabDto": TabSnapshotDto(Tab),
+					"tabDto": TabSnapshotDTO(Tab),
 				}),
 			));
 
 			if TargetIndex <= Current.len() {
-				Current.insert(TargetIndex, Tab.Id.clone());
+				Current.insert(TargetIndex, Tab.ID.clone());
 			} else {
-				Current.push(Tab.Id.clone());
+				Current.push(Tab.ID.clone());
 			}
 		}
 
@@ -276,7 +276,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 		let AnyNewActive = NewTabs.iter().any(|Tab| Tab.IsActive);
 
 		for Tab in NewTabs.iter() {
-			let Some(Old) = OldTabs.iter().find(|OldTab| OldTab.Id == Tab.Id)
+			let Some(Old) = OldTabs.iter().find(|OldTab| OldTab.ID == Tab.ID)
 			else {
 				continue;
 			};
@@ -284,7 +284,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 			if !((Tab.IsActive && !Old.IsActive)
 				|| (Old.IsActive && !Tab.IsActive && !AnyNewActive)
 				|| (Tab.Label != Old.Label
-					|| Tab.Uri != Old.Uri
+					|| Tab.URI != Old.URI
 					|| Tab.Input != Old.Input
 					|| Tab.IsDirty != Old.IsDirty
 					|| Tab.IsPinned != Old.IsPinned
@@ -297,9 +297,9 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 				"$acceptTabOperation".to_string(),
 				json!({
 					"groupId": GroupID,
-					"index": Current.iter().position(|Each| Each == &Tab.Id).unwrap_or(0),
+					"index": Current.iter().position(|Each| Each == &Tab.ID).unwrap_or(0),
 					"kind": 2,
-					"tabDto": TabSnapshotDto(Tab),
+					"tabDto": TabSnapshotDTO(Tab),
 				}),
 			));
 		}
@@ -324,7 +324,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 		if BecameActive || ViewChanged {
 			Notifications.push((
 				"$acceptTabGroupUpdate".to_string(),
-				TabGroupSnapshotDto(
+				TabGroupSnapshotDTO(
 					&GroupID,
 					NewIsActive,
 					NewViewColumn,
@@ -353,13 +353,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 		for (TabIndex, Tab) in NewTabs.iter().enumerate() {
 			State
 				.Tabs
-				.Insert(Tab.Id.clone(), TabStateEntry(Tab, &GroupID, TabIndex));
+				.Insert(Tab.ID.clone(), TabStateEntry(Tab, &GroupID, TabIndex));
 		}
 
 		let TabRefs:Vec<Value> = NewTabs
 			.iter()
 			.map(
-				|Tab| json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri }),
+				|Tab| json!({ "id": Tab.ID, "label": Tab.Label, "uri": Tab.URI }),
 			)
 			.collect();
 
@@ -371,7 +371,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 			.iter()
 			.find(|Tab| Tab.IsActive)
 			.map(
-				|Tab| json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri }),
+				|Tab| json!({ "id": Tab.ID, "label": Tab.Label, "uri": Tab.URI }),
 			)
 			.unwrap_or(Value::Null),
 				"id": GroupID,
@@ -389,9 +389,9 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 use serde_json::{Value, json};
 
 use super::{
-	TabGroupSnapshotDto::Fn as TabGroupSnapshotDto,
+	TabGroupSnapshotDTO::Fn as TabGroupSnapshotDTO,
 	TabSnapshot::Struct as TabSnapshot,
-	TabSnapshotDto::Fn as TabSnapshotDto,
+	TabSnapshotDTO::Fn as TabSnapshotDTO,
 	TabSnapshotOf::Fn as TabSnapshotOf,
 	TabStateEntry::Fn as TabStateEntry,
 };

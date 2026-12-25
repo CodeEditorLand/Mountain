@@ -130,7 +130,7 @@ pub(crate) async fn route(
 				Some(NativeHost::Window::Geometry::IsMaximized::Fn(ApplicationHandle).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_Active_Window_Id => {
+			Store::Foundation::Vocabulary::IPC::Native_Host_Get_Active_Window_ID => {
 				dev_log!("window", "nativeHost:getActiveWindowId");
 
 				Some(Ok(json!(1)))
@@ -501,7 +501,7 @@ pub(crate) async fn route(
 			},
 
 			// ── Process / Network ───────────────────────────────────────────
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_Process_Id => Some(Ok(json!(std::process::id()))),
+			Store::Foundation::Vocabulary::IPC::Native_Host_Get_Process_ID => Some(Ok(json!(std::process::id()))),
 
 			Store::Foundation::Vocabulary::IPC::Native_Host_Kill_Process => {
 				Some(NativeHost::Host::Process::KillProcess::Fn(Arguments).await)

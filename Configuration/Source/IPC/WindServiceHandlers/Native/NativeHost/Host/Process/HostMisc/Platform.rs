@@ -16,6 +16,6 @@ pub mod Windows_Toast;
 
 pub mod Linux_Toast;
 
-pub mod Xml_Escape;
+pub mod XML_Escape;
 
 pub mod AppleScript_Escape;

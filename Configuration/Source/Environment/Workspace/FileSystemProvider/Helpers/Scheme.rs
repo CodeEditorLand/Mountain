@@ -11,14 +11,14 @@ pub mod CrossSchemeRefusal;
 #[path = "ResolveSchemePair.rs"]
 pub mod ResolveSchemePair;
 
-/// LocalPathOfUrl.
-#[path = "LocalPathOfUrl.rs"]
-pub mod LocalPathOfUrl;
+/// LocalPathOfURL.
+#[path = "LocalPathOfURL.rs"]
+pub mod LocalPathOfURL;
 
 /// SchemeOfPath.
 #[path = "SchemeOfPath.rs"]
 pub mod SchemeOfPath;
 
-/// UrlScheme.
-#[path = "UrlScheme.rs"]
-pub mod UrlScheme;
+/// URLScheme.
+#[path = "URLScheme.rs"]
+pub mod URLScheme;

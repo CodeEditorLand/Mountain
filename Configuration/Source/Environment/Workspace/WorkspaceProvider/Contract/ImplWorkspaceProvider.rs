@@ -763,7 +763,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	/// surfaces the file in the editor area.
 	///
 	/// Path resolution: accepts an absolute path (already a `PathBuf`).
-	/// Constructs a `file://` URI via `Url::from_file_path` for
+	/// Constructs a `file://` URI via `URL::from_file_path` for
 	/// proper percent-encoding of unicode / special chars; falls
 	/// back to a manual prefix for relative paths (rare; Mountain
 	/// callers always pass absolute paths via the trait).
@@ -910,7 +910,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		URI:Url,
 	) -> Result<bool, Error_Common::Enum> {
-		let Canonical = self.CanonicalUriForTrust(&URI).await;
+		let Canonical = self.CanonicalURIForTrust(&URI).await;
 
 		if Canonical != URI {
 			dev_log!(
@@ -1344,7 +1344,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	}
 
 	/// Registers a canonical-URI provider for `Scheme`.
-	async fn RegisterCanonicalUriProvider(
+	async fn RegisterCanonicalURIProvider(
 		&self,
 
 		Scheme:String,
@@ -1357,7 +1357,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			.Feature
 			.MainThread
 			.Services
-			.CanonicalUriProviders
+			.CanonicalURIProviders
 			.Insert(
 				Scheme.clone(),
 				json!({
@@ -2016,7 +2016,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		let Batches = SettleSearchInvocation(Session).await;
 
 		match Outcome {
-			Ok(_) => Ok(FileSearchUrls(&Batches)),
+			Ok(_) => Ok(FileSearchURLs(&Batches)),
 
 			Err(Error) => {
 				Err(Error_Common::Enum::IPCError {
@@ -2251,7 +2251,7 @@ use super::super::Search::Queries::SearchFolderQueries::Fn as SearchFolderQuerie
 
 use super::super::Search::Queries::SearchCacheKey::Fn as SearchCacheKey;
 
-use super::super::Search::Queries::FileSearchUrls::Fn as FileSearchUrls;
+use super::super::Search::Queries::FileSearchURLs::Fn as FileSearchURLs;
 
 use super::super::Search::Queries::TextSearchMatches::Fn as TextSearchMatches;
 

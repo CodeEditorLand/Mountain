@@ -10,7 +10,7 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	Ok(json!(
-		crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveUriScheme::Fn()
+		crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveURIScheme::Fn()
 	)
 	.to_string())
 }

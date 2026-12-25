@@ -2,7 +2,7 @@
 
 #[test]
 fn SelectorSchemeAndPatternFilter() {
-	let Registration = Dto(json!([{
+	let Registration = DTO(json!([{
 		"language": "typescript",
 		"pattern": "**/*.ts",
 		"scheme": "file"
@@ -29,5 +29,5 @@ use serde_json::{Value, json};
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::{
 	Struct as ProviderRegistrationDTO,
-	Test::Dto::Fn as Dto,
+	Test::DTO::Fn as DTO,
 };

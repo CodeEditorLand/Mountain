@@ -12,7 +12,7 @@
 //!
 //! - `index` is the array enumeration position, not the stored `Folder.Index`.
 //! - `name` is the stored folder name; the URI is stringified with
-//!   `Url::to_string`.
+//!   `URL::to_string`.
 
 /// Returns every workspace folder as `{ index, name, uri }`.
 ///

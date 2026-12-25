@@ -79,7 +79,7 @@ impl Struct {
 
 			PreRelease:false,
 
-			PublisherId:None,
+			PublisherID:None,
 
 			Publisher:Publisher.clone(),
 

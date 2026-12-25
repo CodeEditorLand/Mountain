@@ -33,9 +33,9 @@
 #[path = "Hierarchy/TextOf.rs"]
 pub mod TextOf;
 
-/// UrlOf.
-#[path = "Hierarchy/UrlOf.rs"]
-pub mod UrlOf;
+/// URLOf.
+#[path = "Hierarchy/URLOf.rs"]
+pub mod URLOf;
 
 /// Request.
 #[path = "Hierarchy/Request.rs"]

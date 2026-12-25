@@ -13,7 +13,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 					.into_iter()
 					.map(|mut Entry| {
 						if let Some(ID) =
-							super::super::Identity::Id_From_Value::Fn(&Entry)
+							super::super::Identity::ID_From_Value::Fn(&Entry)
 						{
 							if let Some(Value::Object(Stored)) =
 								ExtensionMetadata::Get::Fn(&ID.to_lowercase())

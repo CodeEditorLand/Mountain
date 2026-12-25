@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `WatchResourceURI::Fn(&Value) -> String`: extracts a URI string from a
-//!   watch resource (bare string or `UriComponents`), reconstructing
+//!   watch resource (bare string or `URIComponents`), reconstructing
 //!   `scheme://authority/path` when the ext-host object carries no `external`
 //!   field.
 //! - `PathOfURI::Fn(&str) -> String`: extracts the path component of a URI

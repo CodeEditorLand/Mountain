@@ -76,7 +76,7 @@
 //!   `sky://editor/inset-message`, `sky://editor/inset-set-html` and
 //!   `sky://editor/inset-set-options`; a `postMessage` for an unknown handle is
 //!   not emitted and returns `false`. State machine: `Created ->
-//!   Html/OptionsUpdated -> MessagePosted -> Disposed`.
+//!   HTML/OptionsUpdated -> MessagePosted -> Disposed`.
 //!
 //! ## Limits
 //!

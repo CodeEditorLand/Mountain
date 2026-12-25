@@ -1,11 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Proxy_Entries::Fn: Proxy_Entries
 
-/// The Chromium-style proxy list for `Url` from parsed `scutil --proxy`
+/// The Chromium-style proxy list for `URL` from parsed `scutil --proxy`
 /// fields: `[{ kind: "PROXY", host: "host:port" }]` or `[{ kind: "DIRECT" }]`.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	Fields:&std::collections::BTreeMap<String, String>,
 
-	Url:&str,
+	URL:&str,
 ) -> Vec<Value> {
 	let Flag = |Key:&str| Fields.get(Key).is_some_and(|Each| Each == "1");
 
@@ -33,7 +33,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 	let Socks =
 		Flag("SOCKSEnable").then(|| Entry("SOCKSProxy", "SOCKSPort")).flatten();
 
-	match match Url.starts_with("https://") {
+	match match URL.starts_with("https://") {
 		true => HTTPS.or(HTTP).or(Socks),
 
 		false => HTTP.or(Socks).or(HTTPS),

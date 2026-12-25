@@ -409,9 +409,9 @@ pub fn Fn(
 			crate::IPC::WindAdvancedSync::Commands::MountainSubscribeToUpdates::mountain_subscribe_to_updates,
 
 			// Tauri IPC server status commands.
-			crate::IPC::TauriIPCServer::Server::MountainIpcGetStatus::mountain_ipc_get_status,
+			crate::IPC::TauriIPCServer::Server::MountainIPCGetStatus::mountain_ipc_get_status,
 
-			crate::IPC::TauriIPCServer::Server::MountainIpcReceiveMessage::mountain_ipc_receive_message,
+			crate::IPC::TauriIPCServer::Server::MountainIPCReceiveMessage::mountain_ipc_receive_message,
 
 			super::MountainChannelFrame::MountainChannelFrameCommand,
 

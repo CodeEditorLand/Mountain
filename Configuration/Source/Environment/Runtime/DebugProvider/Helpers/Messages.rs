@@ -14,6 +14,6 @@ pub mod ResolveDapResponse;
 #[path = "IsStandardDapEvent.rs"]
 pub mod IsStandardDapEvent;
 
-/// SessionDtoOf.
-#[path = "SessionDtoOf.rs"]
-pub mod SessionDtoOf;
+/// SessionDTOOf.
+#[path = "SessionDTOOf.rs"]
+pub mod SessionDTOOf;

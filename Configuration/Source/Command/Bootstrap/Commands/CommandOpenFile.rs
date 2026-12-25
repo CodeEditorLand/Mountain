@@ -7,7 +7,7 @@
 //!   through `ShowOpenDialog::Fn(None)` and opens the first selected path
 //!   through `Document::Open::Fn`.
 //! - Refuses an invalid file path with `"Invalid file path"` (mechanism:
-//!   `Url::from_file_path` mapped to `Err`).
+//!   `URL::from_file_path` mapped to `Err`).
 //!
 //! ## Limits
 //!

@@ -23,7 +23,7 @@
 //! - `Params::{HandleParamOf, StringParamOf, OptionalHandleParamOf,
 //!   BoolParamOf}::Fn` read named or positional parameters;
 //!   `Transport::{SkyRequest, Command}::Fn` send the SCM UI requests and
-//!   `Uri::RootURIString::Fn` rebuilds a root URI string.
+//!   `URI::RootURIString::Fn` rebuilds a root URI string.
 //! - The main-thread methods round-trip through `sky://scm/register`,
 //!   `sky://scm/unregister` or `sky://scm/command` via
 //!   `SendUserInterfaceRequest`; the diff aliases MUST forward the parameters
@@ -89,5 +89,5 @@ pub mod Params;
 pub mod Transport;
 
 /// SCM URI helpers.
-#[path = "SCM/Uri.rs"]
-pub mod Uri;
+#[path = "SCM/URI.rs"]
+pub mod URI;

@@ -12,7 +12,7 @@ pub(crate) fn Fn(Batches:Vec<Value>) -> Value {
 					if let Some(Object) = Item.as_object_mut() {
 						if let Some(Resource) = Object.get("resource").cloned()
 						{
-							if let Some(URL) = UrlFromSearchResource(&Resource)
+							if let Some(URL) = URLFromSearchResource(&Resource)
 							{
 								Object.insert(
 									"resource".to_string(),
@@ -82,4 +82,4 @@ use crate::{
 	dev_log,
 };
 
-use super::UrlFromSearchResource::Fn as UrlFromSearchResource;
+use super::URLFromSearchResource::Fn as URLFromSearchResource;

@@ -5,7 +5,7 @@ fn Fn() {
 	let Static = Lookup::Preset::Fn("Static").unwrap();
 
 	assert_eq!(
-		Url::Initial_URL_With_Dev::Fn(
+		URL::Initial_URL_With_Dev::Fn(
 			&Static,
 			"http://localhost:4000",
 			"",
@@ -17,7 +17,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Url::Initial_URL_With_Dev::Fn(
+		URL::Initial_URL_With_Dev::Fn(
 			&Static,
 			"http://localhost:4000",
 			"",
@@ -29,7 +29,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Url::Initial_URL_With_Dev::Fn(
+		URL::Initial_URL_With_Dev::Fn(
 			&Static,
 			"http://localhost:4000",
 			"",
@@ -41,7 +41,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Url::Initial_URL_With_Dev::Fn(
+		URL::Initial_URL_With_Dev::Fn(
 			&Lookup::Preset::Fn("Server").unwrap(),
 			"http://localhost:4000",
 			"http://127.0.0.1:8129/",
@@ -53,7 +53,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Url::Initial_URL_With_Dev::Fn(
+		URL::Initial_URL_With_Dev::Fn(
 			&Lookup::Preset::Fn("Embedded").unwrap(),
 			"http://localhost:4000",
 			"",
@@ -70,7 +70,7 @@ use LibraryMountain::Route::{
 	Dimension::{ExtensionHost, Shell, Transport, Workbench},
 	Lookup::{self, Overlay_Route, Preset, Profile_Route},
 	Resolution::{self, From_Pairs, Validate},
-	Url::{self, Initial_URL, Initial_URL_With_Dev},
+	URL::{self, Initial_URL, Initial_URL_With_Dev},
 };
 
 use crate::Support::Find::Fn as Find;

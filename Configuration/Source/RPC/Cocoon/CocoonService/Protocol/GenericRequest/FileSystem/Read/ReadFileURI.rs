@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: reads `uri`
 //!   (object), a bare string, or the first positional URI after decoding a
-//!   `file://` URI or `UriComponents` object to a native path and returns its
+//!   `file://` URI or `URIComponents` object to a native path and returns its
 //!   bytes as a JSON number array.
 //! - A URI with a non-`file` scheme is forwarded to the extension-host provider
 //!   through `Bridge::ReadFile::Fn`; an unregistered scheme returns `-32000`
@@ -18,7 +18,7 @@
 //!
 //! ## Limits
 //!
-//! - A missing `uri` defaults to `""` (mechanism: `Parameters::Uri::Fn`).
+//! - A missing `uri` defaults to `""` (mechanism: `Parameters::URI::Fn`).
 //! - Applies no encoding; bytes go through `Ok::Fn` as serialised numbers.
 
 /// Read a file by URI and return its bytes.

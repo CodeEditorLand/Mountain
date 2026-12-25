@@ -2,4 +2,4 @@
 
 pub mod IsPortableEnvironmentName;
 
-pub mod IsTty;
+pub mod IsTTY;

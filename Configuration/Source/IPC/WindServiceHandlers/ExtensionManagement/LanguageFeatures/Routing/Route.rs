@@ -15,7 +15,7 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
-	let RequestId = super::super::Payload::RequestIdOf::Fn(&Payload);
+	let RequestID = super::super::Payload::RequestIDOf::Fn(&Payload);
 
 	crate::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::ReconcileLifecycle::Fn(
 		&RunTime.Environment,
@@ -23,10 +23,10 @@ pub async fn Fn(
 
 	RunTime
 		.Environment
-		.WithRequestIdentifier(RequestId, async {
+		.WithRequestIdentifier(RequestID, async {
 			let Outcome = match Command {
 				"language:provideHover" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -43,7 +43,7 @@ pub async fn Fn(
 						_ => json!({}),
 					};
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						ProvideRawValue(
 							&RunTime.Environment,
 
@@ -52,7 +52,7 @@ pub async fn Fn(
 							&URI,
 
 							vec![
-								super::super::Payload::TaggedUri::Fn(&URI),
+								super::super::Payload::TaggedURI::Fn(&URI),
 
 								super::super::Position::WirePosition::Fn(&Position_),
 
@@ -64,7 +64,7 @@ pub async fn Fn(
 				},
 
 				"language:provideCompletions" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -80,7 +80,7 @@ pub async fn Fn(
 
 					let Token = Payload.get("token").cloned().unwrap_or(Value::Null);
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						Resolve::CompletionItemsRaw::Fn(
 							&RunTime.Environment,
 
@@ -100,7 +100,7 @@ pub async fn Fn(
 				| "language:provideTypeDefinition"
 				| "language:provideDeclaration"
 				| "language:provideImplementation" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -122,7 +122,7 @@ pub async fn Fn(
 						_ => ProviderType::Enum::Definition,
 					};
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						ProvideRawValue(
 							&RunTime.Environment,
 
@@ -130,14 +130,14 @@ pub async fn Fn(
 
 							&URI,
 
-							vec![super::super::Payload::TaggedUri::Fn(&URI), super::super::Position::WirePosition::Fn(&Position_)],
+							vec![super::super::Payload::TaggedURI::Fn(&URI), super::super::Position::WirePosition::Fn(&Position_)],
 						)
 						.await,
 					)
 				},
 
 				"language:provideReferences" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -148,7 +148,7 @@ pub async fn Fn(
 						.cloned()
 						.unwrap_or_else(|| json!({ "includeDeclaration": true }));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						ProvideRawValue(
 							&RunTime.Environment,
 
@@ -157,7 +157,7 @@ pub async fn Fn(
 							&URI,
 
 							vec![
-								super::super::Payload::TaggedUri::Fn(&URI),
+								super::super::Payload::TaggedURI::Fn(&URI),
 
 								super::super::Position::WirePosition::Fn(&Position_),
 
@@ -169,15 +169,15 @@ pub async fn Fn(
 				},
 
 				"language:provideDocumentSymbols" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
-					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideDocumentSymbols(URI).await)
+					super::super::Payload::JSONOf::Fn(RunTime.Environment.ProvideDocumentSymbols(URI).await)
 				},
 
 				"language:provideCodeActions" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -186,7 +186,7 @@ pub async fn Fn(
 
 					let Context = Payload.get("context").cloned().unwrap_or(json!({}));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideCodeActions(URI, Range, Context)
@@ -195,22 +195,22 @@ pub async fn Fn(
 				},
 
 				"language:provideCodeLenses" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
-					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideCodeLenses(URI).await)
+					super::super::Payload::JSONOf::Fn(RunTime.Environment.ProvideCodeLenses(URI).await)
 				},
 
 				"language:provideDocumentFormattingEdits" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
 					let Options =
 						Payload.get("options").cloned().unwrap_or(json!({}));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						ProvideRawValue(
 							&RunTime.Environment,
 
@@ -218,14 +218,14 @@ pub async fn Fn(
 
 							&URI,
 
-							vec![super::super::Payload::TaggedUri::Fn(&URI), Options],
+							vec![super::super::Payload::TaggedURI::Fn(&URI), Options],
 						)
 						.await,
 					)
 				},
 
 				"language:provideDocumentRangeFormattingEdits" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -235,7 +235,7 @@ pub async fn Fn(
 					let Options =
 						Payload.get("options").cloned().unwrap_or(json!({}));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						ProvideRawValue(
 							&RunTime.Environment,
 
@@ -243,14 +243,14 @@ pub async fn Fn(
 
 							&URI,
 
-							vec![super::super::Payload::TaggedUri::Fn(&URI), Range, Options],
+							vec![super::super::Payload::TaggedURI::Fn(&URI), Range, Options],
 						)
 						.await,
 					)
 				},
 
 				"language:provideOnTypeFormattingEdits" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -265,7 +265,7 @@ pub async fn Fn(
 					let Options =
 						Payload.get("options").cloned().unwrap_or(json!({}));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						ProvideRawValue(
 							&RunTime.Environment,
 
@@ -274,7 +274,7 @@ pub async fn Fn(
 							&URI,
 
 							vec![
-								super::super::Payload::TaggedUri::Fn(&URI),
+								super::super::Payload::TaggedURI::Fn(&URI),
 
 								super::super::Position::WirePosition::Fn(&Position_),
 
@@ -288,7 +288,7 @@ pub async fn Fn(
 				},
 
 				"language:provideRenameEdits" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -299,7 +299,7 @@ pub async fn Fn(
 						.unwrap_or("")
 						.to_string();
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideRenameEdits(URI, super::super::Position::PositionOf::Fn(&Payload), NewName)
@@ -308,53 +308,53 @@ pub async fn Fn(
 				},
 
 				"language:prepareRename" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
 
-					super::super::Payload::JsonOf::Fn(RunTime.Environment.PrepareRename(URI, super::super::Position::PositionOf::Fn(&Payload)).await)
+					super::super::Payload::JSONOf::Fn(RunTime.Environment.PrepareRename(URI, super::super::Position::PositionOf::Fn(&Payload)).await)
 				},
 
 				"language:provideInlayHints" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
 					let Range =
 						Payload.get("range").cloned().unwrap_or(Value::Null);
 
-					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideInlayHints(URI, Range).await)
+					super::super::Payload::JSONOf::Fn(RunTime.Environment.ProvideInlayHints(URI, Range).await)
 				},
 
 				"language:provideFoldingRanges" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
-					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideFoldingRanges(URI).await)
+					super::super::Payload::JSONOf::Fn(RunTime.Environment.ProvideFoldingRanges(URI).await)
 				},
 
 				"language:provideSemanticTokens" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideSemanticTokensFullWithPrevious(
 								URI,
 
-								super::super::Payload::PreviousResultIdOf::Fn(&Payload),
+								super::super::Payload::PreviousResultIDOf::Fn(&Payload),
 							)
 							.await,
 					)
 				},
 
 				"language:provideDocumentRangeSemanticTokens" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -362,7 +362,7 @@ pub async fn Fn(
 						Payload.get("range").cloned().unwrap_or(Value::Null);
 
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideDocumentRangeSemanticTokensWithPrevious(
@@ -370,21 +370,21 @@ pub async fn Fn(
 
 								Range,
 
-								super::super::Payload::PreviousResultIdOf::Fn(&Payload),
+								super::super::Payload::PreviousResultIDOf::Fn(&Payload),
 							)
 							.await,
 					)
 				},
 
 				"language:provideSignatureHelp" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
 
 					let Context = Payload.get("context").cloned().unwrap_or(json!({}));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideSignatureHelp(URI, super::super::Position::PositionOf::Fn(&Payload), Context)
@@ -393,12 +393,12 @@ pub async fn Fn(
 				},
 
 				"language:provideSelectionRanges" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideSelectionRanges(URI, super::super::Position::PositionsOf::Fn(&Payload))
@@ -407,12 +407,12 @@ pub async fn Fn(
 				},
 
 				"language:provideLinkedEditingRanges" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideLinkedEditingRanges(URI, super::super::Position::PositionOf::Fn(&Payload))
@@ -421,12 +421,12 @@ pub async fn Fn(
 				},
 
 				"language:provideDocumentHighlights" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideDocumentHighlights(URI, super::super::Position::PositionOf::Fn(&Payload))
@@ -435,23 +435,23 @@ pub async fn Fn(
 				},
 
 				"language:provideDocumentLinks" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
-					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideDocumentLinks(URI).await)
+					super::super::Payload::JSONOf::Fn(RunTime.Environment.ProvideDocumentLinks(URI).await)
 				},
 
 				"language:provideDocumentColors" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
-					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideDocumentColors(URI).await)
+					super::super::Payload::JSONOf::Fn(RunTime.Environment.ProvideDocumentColors(URI).await)
 				},
 
 				"language:provideInlineValues" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -460,7 +460,7 @@ pub async fn Fn(
 
 					let Context = Payload.get("context").cloned().unwrap_or(json!({}));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideInlineValues(URI, Range, Context)
@@ -469,12 +469,12 @@ pub async fn Fn(
 				},
 
 				"language:provideEvaluatableExpression" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideEvaluatableExpression(URI, super::super::Position::PositionOf::Fn(&Payload))
@@ -483,7 +483,7 @@ pub async fn Fn(
 				},
 
 				"language:provideNewSymbolNames" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -493,7 +493,7 @@ pub async fn Fn(
 					let TriggerKind =
 						Payload.get("triggerKind").cloned().unwrap_or(json!(0));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideNewSymbolNames(URI, Range, TriggerKind)
@@ -532,7 +532,7 @@ pub async fn Fn(
 
 					let Context = Payload.get("context").cloned().unwrap_or(json!({}));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideStructuralDiff(
@@ -557,11 +557,11 @@ pub async fn Fn(
 						.unwrap_or("")
 						.to_string();
 
-					super::super::Payload::JsonOf::Fn(RunTime.Environment.ProvideWorkSpaceSymbols(Query).await)
+					super::super::Payload::JSONOf::Fn(RunTime.Environment.ProvideWorkSpaceSymbols(Query).await)
 				},
 
 				"language:provideDocumentRangesFormattingEdits" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -571,7 +571,7 @@ pub async fn Fn(
 					let Options =
 						Payload.get("options").cloned().unwrap_or(json!({}));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						Forward::Request_Method::Fn(
 							&RunTime.Environment,
 
@@ -582,7 +582,7 @@ pub async fn Fn(
 							"$provideDocumentRangesFormattingEdits",
 
 							vec![
-								super::super::Payload::TaggedUri::Fn(&URI),
+								super::super::Payload::TaggedURI::Fn(&URI),
 
 								Wire::Ranges::Fn(&Ranges),
 
@@ -594,7 +594,7 @@ pub async fn Fn(
 				},
 
 				"language:provideColorPresentations" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -612,7 +612,7 @@ pub async fn Fn(
 						},
 					};
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideColorPresentations(URI, ColorInfo)
@@ -621,7 +621,7 @@ pub async fn Fn(
 				},
 
 				"language:provideMultiDocumentHighlights" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -632,7 +632,7 @@ pub async fn Fn(
 						.cloned()
 						.unwrap_or(json!([]));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideMultiDocumentHighlights(
@@ -647,7 +647,7 @@ pub async fn Fn(
 				},
 
 				"language:provideDocumentOnDropEdits" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -658,7 +658,7 @@ pub async fn Fn(
 						.cloned()
 						.unwrap_or(json!({ "items": [] }));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideDocumentOnDropEdits(
@@ -673,7 +673,7 @@ pub async fn Fn(
 				},
 
 				"language:prepareDocumentPaste" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -686,7 +686,7 @@ pub async fn Fn(
 						.cloned()
 						.unwrap_or(json!({ "items": [] }));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.PrepareDocumentPaste(URI, Ranges, DataTransfer)
@@ -695,7 +695,7 @@ pub async fn Fn(
 				},
 
 				"language:providePasteEdits" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
@@ -711,7 +711,7 @@ pub async fn Fn(
 					let Context =
 						Payload.get("context").cloned().unwrap_or(json!({}));
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvidePasteEdits(
@@ -729,12 +729,12 @@ pub async fn Fn(
 
 				// ---- call/type hierarchy ----
 				"language:prepareCallHierarchy" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.PrepareCallHierarchy(URI, super::super::Position::PositionOf::Fn(&Payload))
@@ -743,7 +743,7 @@ pub async fn Fn(
 				},
 
 				"language:provideCallHierarchyIncomingCalls" => {
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideCallHierarchyIncomingCalls(Payload.clone())
@@ -752,7 +752,7 @@ pub async fn Fn(
 				},
 
 				"language:provideCallHierarchyOutgoingCalls" => {
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideCallHierarchyOutgoingCalls(Payload.clone())
@@ -761,12 +761,12 @@ pub async fn Fn(
 				},
 
 				"language:prepareTypeHierarchy" => {
-					let Some(URI) = super::super::Payload::UriOf::Fn(&Payload) else {
+					let Some(URI) = super::super::Payload::URIOf::Fn(&Payload) else {
 						return Ok(Value::Null);
 					};
 
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.PrepareTypeHierarchy(URI, super::super::Position::PositionOf::Fn(&Payload))
@@ -775,7 +775,7 @@ pub async fn Fn(
 				},
 
 				"language:provideTypeHierarchySupertypes" => {
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideTypeHierarchySupertypes(Payload.clone())
@@ -784,7 +784,7 @@ pub async fn Fn(
 				},
 
 				"language:provideTypeHierarchySubtypes" => {
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						RunTime
 							.Environment
 							.ProvideTypeHierarchySubtypes(Payload.clone())
@@ -798,7 +798,7 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
@@ -819,7 +819,7 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
@@ -840,7 +840,7 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
@@ -861,7 +861,7 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
@@ -882,7 +882,7 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
@@ -903,7 +903,7 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
@@ -924,7 +924,7 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 
@@ -945,7 +945,7 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					super::super::Payload::JsonOf::Fn(
+					super::super::Payload::JSONOf::Fn(
 						Resolve::Fn::Fn(
 							&RunTime.Environment,
 

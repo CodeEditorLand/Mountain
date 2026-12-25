@@ -503,7 +503,7 @@ pub fn Fn<R:Runtime>(
 					.to_string();
 
 				if !CollectionID.is_empty() {
-					let Previous = State.McpCollections.Get(&CollectionID);
+					let Previous = State.MCPCollections.Get(&CollectionID);
 
 					let mut NewServerIDs:Vec<String> = Vec::new();
 
@@ -519,7 +519,7 @@ pub fn Fn<R:Runtime>(
 								NewServerIDs.push(ServerID.clone());
 
 								State
-									.McpServers
+									.MCPServers
 									.Insert(ServerID, Server.clone());
 							}
 						}
@@ -543,19 +543,19 @@ pub fn Fn<R:Runtime>(
 									.iter()
 									.any(|ID| ID.as_str() == OldID)
 								{
-									State.McpServers.Remove(OldID);
+									State.MCPServers.Remove(OldID);
 
-									State.McpState.Remove(OldID);
+									State.MCPState.Remove(OldID);
 
-									State.McpMessages.Remove(OldID);
+									State.MCPMessages.Remove(OldID);
 
-									State.McpLogs.Remove(OldID);
+									State.MCPLogs.Remove(OldID);
 								}
 							}
 						}
 					}
 
-					State.McpCollections.Insert(
+					State.MCPCollections.Insert(
 						CollectionID.clone(),
 						json!({
 							"collection": Collection,
@@ -568,7 +568,7 @@ pub fn Fn<R:Runtime>(
 					// Sync the changed definition set to the extension host so
 					// `vscode.lm.mcpServerDefinitions` / its change event stay
 					// accurate.
-					let Definitions = McpDefinitionSnapshot(State);
+					let Definitions = MCPDefinitionSnapshot(State);
 
 					let _ =
 						crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -595,7 +595,7 @@ pub fn Fn<R:Runtime>(
 				let CollectionID = KeyAt(&Parameters, 0);
 
 				if let Some(Collection) =
-					State.McpCollections.Remove(&CollectionID)
+					State.MCPCollections.Remove(&CollectionID)
 				{
 					if let Some(Array) =
 						Collection.get("servers").and_then(Value::as_array)
@@ -607,19 +607,19 @@ pub fn Fn<R:Runtime>(
 								.unwrap_or("");
 
 							if !ServerID.is_empty() {
-								State.McpServers.Remove(ServerID);
+								State.MCPServers.Remove(ServerID);
 
-								State.McpState.Remove(ServerID);
+								State.MCPState.Remove(ServerID);
 
-								State.McpMessages.Remove(ServerID);
+								State.MCPMessages.Remove(ServerID);
 
-								State.McpLogs.Remove(ServerID);
+								State.MCPLogs.Remove(ServerID);
 							}
 						}
 					}
 				}
 
-				let Definitions = McpDefinitionSnapshot(State);
+				let Definitions = MCPDefinitionSnapshot(State);
 
 				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
@@ -641,7 +641,7 @@ pub fn Fn<R:Runtime>(
 					.MainThread
 					.Services;
 
-				State.McpLogs.Append(
+				State.MCPLogs.Append(
 					"auth".to_string(),
 					json!({
 						"at": NowMillis(),
@@ -666,7 +666,7 @@ pub fn Fn<R:Runtime>(
 
 				let URL = KeyAt(&Parameters, 1);
 
-				State.McpLogs.Append(
+				State.MCPLogs.Append(
 					"checks".to_string(),
 					json!({
 						"allowed": true,
@@ -692,7 +692,7 @@ pub fn Fn<R:Runtime>(
 				let ServerID = KeyAt(&Parameters, 0);
 
 				let Token = State
-					.McpServers
+					.MCPServers
 					.Get(&ServerID)
 					.and_then(|Server| {
 						Server
@@ -718,7 +718,7 @@ pub fn Fn<R:Runtime>(
 				let ServerID = KeyAt(&Parameters, 0);
 
 				if !ServerID.is_empty() {
-					State.McpState.Insert(
+					State.MCPState.Insert(
 						ServerID.clone(),
 						json!({
 							"at": NowMillis(),
@@ -744,7 +744,7 @@ pub fn Fn<R:Runtime>(
 				let ServerID = KeyAt(&Parameters, 0);
 
 				if !ServerID.is_empty() {
-					State.McpLogs.Append(
+					State.MCPLogs.Append(
 						ServerID,
 						json!({
 							"at": NowMillis(),
@@ -770,7 +770,7 @@ pub fn Fn<R:Runtime>(
 				let ServerID = KeyAt(&Parameters, 0);
 
 				if !ServerID.is_empty() {
-					State.McpMessages.Append(ServerID, ValueAt(&Parameters, 1));
+					State.MCPMessages.Append(ServerID, ValueAt(&Parameters, 1));
 				}
 
 				Ok(json!(null))
@@ -2116,10 +2116,10 @@ pub fn Fn<R:Runtime>(
 
 				let Handle = KeyAt(&Parameters, 0);
 
-				let ProviderId = KeyAt(&Parameters, 1);
+				let ProviderID = KeyAt(&Parameters, 1);
 
 				let ProviderHandle =
-					LinkPresentationProviderHandleOf(State, &ProviderId);
+					LinkPresentationProviderHandleOf(State, &ProviderID);
 
 				if !Handle.is_empty() {
 					State.LinkPresentationWatchers.Insert(
@@ -2130,7 +2130,7 @@ pub fn Fn<R:Runtime>(
 							"kind": ValueAt(&Parameters, 2),
 							"presentation": Value::Null,
 							"providerHandle": ProviderHandle.map(|Value_| Value_.to_string()),
-							"providerId": ProviderId.clone(),
+							"providerId": ProviderID.clone(),
 							"resource": ValueAt(&Parameters, 3),
 						}),
 					);
@@ -2450,19 +2450,19 @@ pub fn Fn<R:Runtime>(
 
 				let ID = KeyAt(&Parameters, 0);
 
-				let Schemes = UriOpenerSchemesOf(&ValueAt(&Parameters, 1));
+				let Schemes = URIOpenerSchemesOf(&ValueAt(&Parameters, 1));
 
 				let ExtensionID =
-					UriOpenerExtensionIDOf(&ValueAt(&Parameters, 2));
+					URIOpenerExtensionIDOf(&ValueAt(&Parameters, 2));
 
 				let Label = KeyAt(&Parameters, 3);
 
 				let Options = ValueAt(&Parameters, 4);
 
-				let Priority = UriOpenerPriorityOf(&Options);
+				let Priority = URIOpenerPriorityOf(&Options);
 
 				if !ID.is_empty() {
-					State.UriOpeners.Insert(
+					State.URIOpeners.Insert(
 						ID.clone(),
 						json!({
 							"extensionId": ExtensionID.clone(),
@@ -2500,7 +2500,7 @@ pub fn Fn<R:Runtime>(
 
 				let ID = KeyAt(&Parameters, 0);
 
-				State.UriOpeners.Remove(&ID);
+				State.URIOpeners.Remove(&ID);
 
 				{
 					use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
@@ -3406,7 +3406,7 @@ pub fn Fn<R:Runtime>(
 					}),
 				);
 
-				let (UriValue, ContentValue) = match &Parameters {
+				let (URIValue, ContentValue) = match &Parameters {
 					Value::Array(_) => {
 						(ValueAt(&Parameters, 0), ValueAt(&Parameters, 1))
 					},
@@ -3443,10 +3443,10 @@ pub fn Fn<R:Runtime>(
 					},
 				};
 
-				let Uri = match crate::VSCode::base::common::uri::URI::from::Fn(
-					&UriValue,
+				let URI = match crate::VSCode::base::common::uri::URI::from::Fn(
+					&URIValue,
 				) {
-					Ok(Uri) => Uri,
+					Ok(URI) => URI,
 
 					Err(Error) => {
 						dev_log!(
@@ -3472,7 +3472,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.Documents
 					.OpenDocuments
-					.update(Uri.as_str(), |_, Document| {
+					.update(URI.as_str(), |_, Document| {
 						let LastLine =
 							Document.Lines.last().cloned().unwrap_or_default();
 
@@ -3510,7 +3510,7 @@ pub fn Fn<R:Runtime>(
 							"model",
 							"warn: [MainThreadServices] Ignoring stale virtual \
 							 document change for {}",
-							Uri
+							URI
 						);
 
 						return Ok(json!(null));
@@ -3521,7 +3521,7 @@ pub fn Fn<R:Runtime>(
 							"model",
 							"warn: [MainThreadServices] Failed to apply virtual \
 							 document change for {}: {}",
-							Uri,
+							URI,
 							Error
 						);
 
@@ -3533,14 +3533,14 @@ pub fn Fn<R:Runtime>(
 							"model",
 							"warn: [MainThreadServices] Received virtual document \
 							 change for unknown document: {}",
-							Uri
+							URI
 						);
 
 						return Ok(json!(null));
 					},
 				}
 
-				let URIString = Uri.to_string();
+				let URIString = URI.to_string();
 
 				if let Some(Range) = FullRange {
 					match crate::IPC::SkyEmit::LogSkyEmit(
@@ -3571,7 +3571,7 @@ pub fn Fn<R:Runtime>(
 				let SideCar = match crate::Environment::LanguageFeatureProvider::ProviderLookup::Lookup::GetMatchingProvider::Fn(
 					run_time.Environment.as_ref(),
 
-					&Uri,
+					&URI,
 
 					ProviderType::Enum::TextDocumentContent,
 				)
@@ -3616,7 +3616,7 @@ pub fn Fn<R:Runtime>(
 							"model",
 							"warn: [MainThreadServices] Failed to send \
 							 $acceptModelChanged for virtual document {}: {}",
-							Uri,
+							URI,
 							Error
 						);
 					},
@@ -4148,7 +4148,7 @@ use super::{
 			SendLinkPresentationCreateWatcher::Fn as SendLinkPresentationCreateWatcher,
 			SendLinkPresentationDispose::Fn as SendLinkPresentationDispose,
 		},
-		Mcp::McpDefinitionSnapshot::Fn as McpDefinitionSnapshot,
+		MCP::MCPDefinitionSnapshot::Fn as MCPDefinitionSnapshot,
 		Power::{
 			EnsurePowerMonitor::Fn as EnsurePowerMonitor,
 			Probes::{
@@ -4158,13 +4158,13 @@ use super::{
 			},
 			PublishPowerSnapshot::Fn as PublishPowerSnapshot,
 		},
-		Uri::{
+		URI::{
 			MirrorExternalURIOpener::Fn as MirrorExternalURIOpener,
 			URIAt::Fn as URIAt,
 			URIText::Fn as URIText,
-			UriOpenerExtensionIDOf::Fn as UriOpenerExtensionIDOf,
-			UriOpenerPriorityOf::Fn as UriOpenerPriorityOf,
-			UriOpenerSchemesOf::Fn as UriOpenerSchemesOf,
+			URIOpenerExtensionIDOf::Fn as URIOpenerExtensionIDOf,
+			URIOpenerPriorityOf::Fn as URIOpenerPriorityOf,
+			URIOpenerSchemesOf::Fn as URIOpenerSchemesOf,
 		},
 	},
 };

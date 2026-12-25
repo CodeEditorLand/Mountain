@@ -104,8 +104,8 @@ pub async fn Fn(
 				Chosen.Priority
 			);
 
-			if let Some(TargetUri) = Chosen.TargetUri.as_deref() {
-				let TargetScheme = SchemeOf::Fn(TargetUri);
+			if let Some(TargetURI) = Chosen.TargetURI.as_deref() {
+				let TargetScheme = SchemeOf::Fn(TargetURI);
 
 				if !matches!(
 					TargetScheme.as_str(),
@@ -124,7 +124,7 @@ pub async fn Fn(
 						&Candidates,
 						&Evaluations,
 						Some(&Chosen),
-						Some(TargetUri),
+						Some(TargetURI),
 						Some(&Error),
 					);
 
@@ -133,7 +133,7 @@ pub async fn Fn(
 
 				if let Err(Error) =
 					crate::IPC::WindServiceHandlers::Shared::PlatformOpener::Open_And_Wait::Fn(
-						TargetUri,
+						TargetURI,
 					)
 
 				{
@@ -152,7 +152,7 @@ pub async fn Fn(
 
 						Some(&Chosen),
 
-						Some(TargetUri),
+						Some(TargetURI),
 
 						Some(&Error),
 					);
@@ -168,7 +168,7 @@ pub async fn Fn(
 					&Candidates,
 					&Evaluations,
 					Some(&Chosen),
-					Some(TargetUri),
+					Some(TargetURI),
 					None,
 				);
 
@@ -186,7 +186,7 @@ pub async fn Fn(
 					},
 					"id": Chosen.OpenerID.clone(),
 				}),
-				UriOpenerTimeoutMs::Const,
+				URIOpenerTimeoutMs::Const,
 			)
 			.await;
 
@@ -264,7 +264,7 @@ pub async fn Fn(
 
 	{
 
-		let _ = (&RunTime.Environment.ApplicationState.Feature.MainThread.Services).UriOpenAttempts.UpdateEntry(url_str, |Object| {
+		let _ = (&RunTime.Environment.ApplicationState.Feature.MainThread.Services).URIOpenAttempts.UpdateEntry(url_str, |Object| {
 			Object.insert("at".to_string(), json!(NowMillis::Fn()));
 
 			Object.insert("error".to_string(), json!(Error.clone()));
@@ -278,7 +278,7 @@ pub async fn Fn(
 	{
 		let _ =
 			(&RunTime.Environment.ApplicationState.Feature.MainThread.Services)
-				.UriOpenAttempts
+				.URIOpenAttempts
 				.UpdateEntry(url_str, |Object| {
 					Object.insert("at".to_string(), json!(NowMillis::Fn()));
 
@@ -299,9 +299,9 @@ use serde_json::{Value, json};
 
 use super::super::{
 	Attempt::RecordAttempt,
-	Contract::{OpenerEvaluation, UriOpenerTimeoutMs},
+	Contract::{OpenerEvaluation, URIOpenerTimeoutMs},
 	Opener::{ChooseOpener, EvaluateOpener, OpenerCandidatesOf},
-	Uri::{NowMillis, SchemeOf},
+	URI::{NowMillis, SchemeOf},
 };
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Enum`: `Path(PathBuf)` for a file, directory or workspace file, or
-//!   `Uri(String)` for any `scheme://...` token.
+//!   `URI(String)` for any `scheme://...` token.
 //!
 //! ## Limits
 //!
@@ -16,7 +16,7 @@ pub enum Enum {
 	Path(PathBuf),
 
 	/// A URI with a `scheme://` prefix.
-	Uri(String),
+	URI(String),
 }
 
 use std::path::PathBuf;

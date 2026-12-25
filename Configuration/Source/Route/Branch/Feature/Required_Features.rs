@@ -6,7 +6,7 @@
 /// build-matrix profile can pass exactly the features its route executes:
 /// `Server_Branch` → `RouteServer`, `Opens_Window` → `RouteWindow`,
 /// `Embedded_Branch` → `RouteEmbedded`, `Uses_Channel_Server` → `RouteIPC`,
-/// `Spawns_Cocoon` or `Uses_Grpc_Renderer` → `RouteCocoon`.
+/// `Spawns_Cocoon` or `Uses_gRPC_Renderer` → `RouteCocoon`.
 pub fn Fn(Route:&Struct) -> Vec<&'static str> {
 	let mut Features:Vec<&'static str> = Vec::new();
 
@@ -26,7 +26,7 @@ pub fn Fn(Route:&Struct) -> Vec<&'static str> {
 		Features.push("RouteIPC");
 	}
 
-	if Spawns_Cocoon::Fn(Route) || Uses_Grpc_Renderer::Fn(Route) {
+	if Spawns_Cocoon::Fn(Route) || Uses_gRPC_Renderer::Fn(Route) {
 		Features.push("RouteCocoon");
 	}
 
@@ -36,7 +36,7 @@ pub fn Fn(Route:&Struct) -> Vec<&'static str> {
 		Server_Branch,
 		Spawns_Cocoon,
 		Uses_Channel_Server,
-		Uses_Grpc_Renderer,
+		Uses_gRPC_Renderer,
 	};
 
 	Features

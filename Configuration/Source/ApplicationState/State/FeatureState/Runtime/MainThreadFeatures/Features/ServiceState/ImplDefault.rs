@@ -59,43 +59,43 @@ impl Default for Struct {
 
 			ManagedSocketFactories:Registry::new(),
 
-			McpCollections:Registry::new(),
+			MCPCollections:Registry::new(),
 
-			McpLogs:Registry::new(),
+			MCPLogs:Registry::new(),
 
-			McpMessages:Registry::new(),
+			MCPMessages:Registry::new(),
 
-			McpServers:Registry::new(),
+			MCPServers:Registry::new(),
 
-			McpState:Registry::new(),
+			MCPState:Registry::new(),
 
 			NetworkConnections:Registry::new(),
 
-			NextAutomationID:IdCounter::new(1),
+			NextAutomationID:IDCounter::new(1),
 
-			NextBlockerID:IdCounter::new(1),
+			NextBlockerID:IDCounter::new(1),
 
-			NextBrowserTabID:IdCounter::new(1),
+			NextBrowserTabID:IDCounter::new(1),
 
-			NextChatStatusID:IdCounter::new(1),
+			NextChatStatusID:IDCounter::new(1),
 
-			NextConnectionID:IdCounter::new(1),
+			NextConnectionID:IDCounter::new(1),
 
-			NextDiagnosticCollectionID:IdCounter::new(1),
+			NextDiagnosticCollectionID:IDCounter::new(1),
 
-			NextProgressID:IdCounter::new(1),
+			NextProgressID:IDCounter::new(1),
 
-			NextInputBoxID:IdCounter::new(1),
+			NextInputBoxID:IDCounter::new(1),
 
-			NextLanguageStatusID:IdCounter::new(1),
+			NextLanguageStatusID:IDCounter::new(1),
 
-			NextQuickPickID:IdCounter::new(1),
+			NextQuickPickID:IDCounter::new(1),
 
-			NextThreadID:IdCounter::new(1),
+			NextThreadID:IDCounter::new(1),
 
-			NextTunnelID:IdCounter::new(1),
+			NextTunnelID:IDCounter::new(1),
 
-			NextWatcherID:IdCounter::new(1),
+			NextWatcherID:IDCounter::new(1),
 
 			PerformanceMarks:Registry::new(),
 
@@ -137,9 +137,9 @@ impl Default for Struct {
 
 			TunnelProvider:Registry::new(),
 
-			UriOpeners:Registry::new(),
+			URIOpeners:Registry::new(),
 
-			UriOpenAttempts:Registry::new(),
+			URIOpenAttempts:Registry::new(),
 
 			ProgressReports:Registry::new(),
 
@@ -189,7 +189,7 @@ impl Default for Struct {
 
 			TextSearchProviders:Registry::new(),
 
-			CanonicalUriProviders:Registry::new(),
+			CanonicalURIProviders:Registry::new(),
 
 			EditSessionIdentityProviders:Registry::new(),
 
@@ -214,4 +214,4 @@ use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::F
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IdCounter::Struct as IdCounter;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Struct as IDCounter;

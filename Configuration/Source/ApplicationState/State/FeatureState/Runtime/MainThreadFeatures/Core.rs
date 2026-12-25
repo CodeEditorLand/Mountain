@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares IdCounter, Registry, State.
+//! - Declares IDCounter, Registry, State.
 //!
 //! ## Limits
 //!
@@ -11,7 +11,7 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-pub mod IdCounter;
+pub mod IDCounter;
 
 pub mod Registry;
 

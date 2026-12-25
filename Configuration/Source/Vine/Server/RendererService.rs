@@ -9,18 +9,18 @@
 //!   `CancelOperationRequest` / `Envelope` messages.
 //! - `Service::RendererService::Struct::Create(<AppHandle>) -> Self` builds the
 //!   service around one
-//!   `Transport::RendererAdapter::Transport::GrpcRendererTransport::Struct`
+//!   `Transport::RendererAdapter::Transport::gRPCRendererTransport::Struct`
 //!   (dispatch handle plus emitter) and one per-connection registry keyed by
-//!   `ChannelId`: connection `0` is the unary connection used by `call` /
+//!   `ChannelID`: connection `0` is the unary connection used by `call` /
 //!   `notify` / `cancel`; `open_stream` and `watch` each allocate a fresh
-//!   `ChannelId` with its own `ActiveOperations` map, outbound `Envelope`
+//!   `ChannelID` with its own `ActiveOperations` map, outbound `Envelope`
 //!   sender and (for `watch`) channel filter. There is no second
 //!   active-operation map and no second channel registry.
 //! - `call` and every `Request` frame on `open_stream` run through the single
 //!   `Transport::RendererAdapter::Operations::DispatchRendererMethod::Fn` seam;
 //!   `notify` and `Notification` frames run through the same seam as
 //!   fire-and-forget requests. `open_stream` answers with `Envelope` `Response`
-//!   frames carrying the request id and the connection `ChannelId`.
+//!   frames carrying the request id and the connection `ChannelID`.
 //! - `watch` opens a server-streaming event subscription: the notification
 //!   `Method` is the channel filter (empty or `*` matches every channel,
 //!   `prefix*` is a prefix match, anything else is an exact match) and matching
@@ -28,10 +28,10 @@
 //! - Mountain emits reach attached streams through
 //!   `Transport::RendererAdapter::Operations::Emit::Fn`: the first attached
 //!   stream attaches the service's emitter to the shared
-//!   `Transport::GrpcRendererTransport::Struct` and installs it in the renderer
+//!   `Transport::gRPCRendererTransport::Struct` and installs it in the renderer
 //!   port; the last detached stream detaches it and restores
 //!   `Transport::TauriRendererTransport::Struct`. While no stream is attached
-//!   `Transport::GrpcRendererTransport::Struct::Emit` refuses, so the Tauri
+//!   `Transport::gRPCRendererTransport::Struct::Emit` refuses, so the Tauri
 //!   emit path is unchanged.
 //! - `MUST` validate each request before dispatch: non-empty method name of at
 //!   most 128 bytes and a parameter payload of at most 4 MB.

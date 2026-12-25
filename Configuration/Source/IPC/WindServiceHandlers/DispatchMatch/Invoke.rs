@@ -6,8 +6,8 @@
 #[macro_use]
 pub mod ForwardToCocoon;
 
-pub mod MountainIpcInvoke;
+pub mod MountainIPCInvoke;
 
 pub mod LoggerMessage;
 
-pub mod RegisterWindIpcHandlers;
+pub mod RegisterWindIPCHandlers;

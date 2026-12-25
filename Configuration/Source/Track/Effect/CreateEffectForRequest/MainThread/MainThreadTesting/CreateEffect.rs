@@ -1669,9 +1669,9 @@ pub fn Fn<R:Runtime>(
 
 				let TaskArg = ValueAt(&Parameters, 1);
 
-				let UriArg = ValueAt(&Parameters, 2);
+				let URIArg = ValueAt(&Parameters, 2);
 
-				let URI = KeyText(&UriArg);
+				let URI = KeyText(&URIArg);
 
 				let Some(Coverage) = State.Coverage.Get(&RunID) else {
 					return Ok(json!([]));
@@ -1713,7 +1713,7 @@ pub fn Fn<R:Runtime>(
 						let Matches = if URI.is_empty() {
 							true
 						} else {
-							let StoredUri = Coverage
+							let StoredURI = Coverage
 								.get("uri")
 								.cloned()
 								.unwrap_or(Value::Null);
@@ -1721,13 +1721,13 @@ pub fn Fn<R:Runtime>(
 							// Compare the external form, or the path/authority
 							// components when the two sides cached different
 							// URI spellings.
-							KeyText(&StoredUri) == URI
-								|| (StoredUri.get("path").is_some()
-									&& StoredUri.get("path")
-										== UriArg.get("path"))
-								|| (StoredUri.get("external").is_some()
-									&& StoredUri.get("external")
-										== UriArg.get("external"))
+							KeyText(&StoredURI) == URI
+								|| (StoredURI.get("path").is_some()
+									&& StoredURI.get("path")
+										== URIArg.get("path"))
+								|| (StoredURI.get("external").is_some()
+									&& StoredURI.get("external")
+										== URIArg.get("external"))
 						};
 
 						if Matches {

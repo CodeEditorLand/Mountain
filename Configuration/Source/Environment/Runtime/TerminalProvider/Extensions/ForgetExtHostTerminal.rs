@@ -1,11 +1,11 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ForgetExtHostTerminal: leaf
 
 /// Drops the ext-host-id ownership mapping for one terminal.
-pub(crate) fn Fn(ExtHostTerminalId:Option<&str>) {
-	if let Some(ExtHostTerminalId) = ExtHostTerminalId {
-		if !ExtHostTerminalId.is_empty() {
+pub(crate) fn Fn(ExtHostTerminalID:Option<&str>) {
+	if let Some(ExtHostTerminalID) = ExtHostTerminalID {
+		if !ExtHostTerminalID.is_empty() {
 			let _ = ExtHostTerminalOwnerMap()
-				.remove(&ExtHostTerminalId.to_string());
+				.remove(&ExtHostTerminalID.to_string());
 		}
 	}
 }

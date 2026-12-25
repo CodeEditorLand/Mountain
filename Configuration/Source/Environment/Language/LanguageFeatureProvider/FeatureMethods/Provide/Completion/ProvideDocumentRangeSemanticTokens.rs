@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <DocumentURI>, <Range>, <PreviousResultId:
+//! - `Fn(<Environment>, <DocumentURI>, <Range>, <PreviousResultID:
 //!   Option<String>>) -> Result<Option<Value>, Error_Common::Enum>`: finds the
 //!   matching `DocumentRangeSemanticTokens` provider and invokes
 //!   `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged URI, range]`,
@@ -10,7 +10,7 @@
 //!   into the canonical legend with `_legend` added
 //!   (`Metadata::NormalizeSemanticTokenReply`). The extHost range adapter
 //!   always encodes result id `0` and exposes no release callback, so no
-//!   lifecycle session is recorded for range tokens. `PreviousResultId` is
+//!   lifecycle session is recorded for range tokens. `PreviousResultID` is
 //!   accepted for the renderer's per-document-range cache invariant but is not
 //!   forwarded: the compiled extHost
 //!   `$provideDocumentRangeSemanticTokens(handle, resource, range, token)`

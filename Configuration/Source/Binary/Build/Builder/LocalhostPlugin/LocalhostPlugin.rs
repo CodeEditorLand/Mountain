@@ -9,7 +9,7 @@
 //!   `Access-Control-Allow-Methods: GET, POST, OPTIONS, HEAD` and
 //!   `Access-Control-Allow-Headers: Content-Type, Authorization, Origin,
 //!   Accept` to every request.
-//! - Refuses unknown extensions by returning `None` from `MimeFromURL::Fn`, so
+//! - Refuses unknown extensions by returning `None` from `MIMEFromURL::Fn`, so
 //!   the plugin's own MIME fallback applies (mechanism: `match`).
 //!
 //! ## Limits
@@ -60,9 +60,9 @@ pub fn Fn<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 			// The upstream plugin sets `Content-Type` from `asset.mime_type`
 			// before invoking the on_request callback, but the user-set
 			// value via `add_header` overrides it (HashMap insert).
-			match MimeFromURL::Fn(Request.url()) {
-				Some(Mime) => {
-					Response.add_header("Content-Type", Mime);
+			match MIMEFromURL::Fn(Request.url()) {
+				Some(MIME) => {
+					Response.add_header("Content-Type", MIME);
 				},
 
 				None => {},
@@ -73,4 +73,4 @@ pub fn Fn<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 
 use tauri::plugin::TauriPlugin;
 
-use super::MimeFromURL;
+use super::MIMEFromURL;

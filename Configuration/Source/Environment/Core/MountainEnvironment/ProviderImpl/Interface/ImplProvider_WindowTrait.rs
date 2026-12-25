@@ -56,7 +56,7 @@ use Common::{
 	Testing,
 	TreeView,
 	TreeView::Provider::Trait as _,
-	UriHandler,
+	URIHandler,
 	UserInterface::{Provider, Provider::Trait as _},
 	Webview,
 	Webview::Provider::Trait as _,

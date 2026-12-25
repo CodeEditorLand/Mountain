@@ -35,7 +35,7 @@ fn Fn() {
 	// Remote workbench URL wiring: LandRemoteURL wins, then the server URL,
 	// then the localhost fallback.
 	assert_eq!(
-		Url::Initial_URL_With::Fn(
+		URL::Initial_URL_With::Fn(
 			&Remote,
 			"http://localhost:4000",
 			"",
@@ -46,7 +46,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Url::Initial_URL_With::Fn(
+		URL::Initial_URL_With::Fn(
 			&Remote,
 			"http://localhost:4000",
 			"",
@@ -57,7 +57,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Url::Initial_URL_With::Fn(
+		URL::Initial_URL_With::Fn(
 			&Remote,
 			"http://localhost:4000",
 			"http://127.0.0.1:9000/",
@@ -68,7 +68,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Url::Initial_URL_With::Fn(&Remote, "http://localhost:4000", "", "", ""),
+		URL::Initial_URL_With::Fn(&Remote, "http://localhost:4000", "", "", ""),
 		"http://localhost:4000/index.html"
 	);
 
@@ -93,7 +93,7 @@ use LibraryMountain::{
 		Dimension::{ExtensionHost, Shell, Transport, Workbench},
 		Lookup::Preset,
 		Resolution::{self, From_Pairs, Validate},
-		Url::{self, Initial_URL, Initial_URL_With},
+		URL::{self, Initial_URL, Initial_URL_With},
 	},
 };
 

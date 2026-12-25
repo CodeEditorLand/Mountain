@@ -13,7 +13,7 @@
 /// - `remote-window` (R12): `Workbench=RemoteWeb` - the window loads
 ///   `LandRemoteURL` (then server URL, then localhost fallback).
 /// - `embedded-window` (R30/R31): `Workbench=Embedded` - the window loads
-///   `WebviewUrl::App("index.html")` from the bundled assets.
+///   `WebviewURL::App("index.html")` from the bundled assets.
 /// - `worker-window` (R10): `ExtensionHost=WebWorker` - window + localhost
 ///   shims + channel server, no Cocoon sidecar.
 /// - `static-window` (R4): `Workbench=Static`, `ExtensionHost=None` - window +

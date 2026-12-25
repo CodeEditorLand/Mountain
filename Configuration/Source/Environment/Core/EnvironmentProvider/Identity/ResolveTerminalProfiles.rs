@@ -118,7 +118,7 @@ use std::{
 use Common::{
 	Environment::Values::DTO::{
 		LogLevel::Enum as LogLevel,
-		UiKind::Enum as UiKind,
+		UIKind::Enum as UIKind,
 	},
 	Error::Common as Error_Common,
 };

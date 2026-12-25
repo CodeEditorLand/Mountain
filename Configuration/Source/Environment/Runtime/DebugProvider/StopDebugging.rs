@@ -144,7 +144,7 @@ pub(crate) async fn Fn(
 		.map(|Entry| Entry.SideCarIdentifier.clone())
 		.unwrap_or_else(|| "cocoon-main".to_string());
 
-	let TerminationDto = match SessionEntry.as_ref() {
+	let TerminationDTO = match SessionEntry.as_ref() {
 		Some(Entry) => {
 			json!({
 				"id": SessionID.clone(),
@@ -166,7 +166,7 @@ pub(crate) async fn Fn(
 			"{}$acceptDebugSessionTerminated",
 			Target::Enum::ExtHostDebugService.GetTargetPrefix()
 		),
-		json!([TerminationDto]),
+		json!([TerminationDTO]),
 	)
 	.await
 	{

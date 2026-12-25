@@ -9,7 +9,7 @@
 //!   `versionId`, `changes`, `isDirty`, `isUndoing` and `isRedoing`.
 //! - `NotifyModelSaved(<Environment>, <URI>)`: sends `$acceptModelSaved`.
 //! - `NotifyModelRemoved(<Environment>, <URI>)`: sends `$acceptModelRemoved`.
-//! - `NotifyModelLanguageChanged(<Environment>, <URI>, <LanguageId>)`: sends
+//! - `NotifyModelLanguageChanged(<Environment>, <URI>, <LanguageID>)`: sends
 //!   `$acceptModelLanguageChanged` with `[uriComponents, languageId]`.
 //! - `NotifyDirtyStateChanged(<Environment>, <URI>, <IsDirty>)`: sends
 //!   `$acceptDirtyStateChanged` with `[uriComponents, isDirty]`.

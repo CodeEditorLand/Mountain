@@ -208,7 +208,7 @@ mod Test {
 		},
 		Identity::{
 			IDs_From_Args::Fn as IDs_From_Args,
-			Id_From_Value::Fn as Id_From_Value,
+			ID_From_Value::Fn as ID_From_Value,
 			Scope_Is_Workspace::Fn as Scope_Is_Workspace,
 			Version_From_Args::Fn as Version_From_Args,
 		},

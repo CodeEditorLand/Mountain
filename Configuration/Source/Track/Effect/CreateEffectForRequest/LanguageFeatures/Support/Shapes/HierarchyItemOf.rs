@@ -59,16 +59,16 @@ pub fn Fn(Parameters:&Value) -> Value {
 				}
 			},
 
-			Some(SessionId) => {
-				Item.insert("sessionId".to_string(), SessionId.clone());
+			Some(SessionID) => {
+				Item.insert("sessionId".to_string(), SessionID.clone());
 			},
 
 			None => {},
 		}
 
 		if !matches!(Array.get(1), Some(Value::Object(_))) {
-			if let Some(ItemId) = Array.get(2) {
-				Item.insert("itemId".to_string(), ItemId.clone());
+			if let Some(ItemID) = Array.get(2) {
+				Item.insert("itemId".to_string(), ItemID.clone());
 			}
 		}
 	}

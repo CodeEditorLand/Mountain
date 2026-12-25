@@ -198,7 +198,7 @@ pub fn Fn<R:Runtime>(
 		// ---- $provide* / $prepare* provider invocations ----
 		"provideHover" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -232,13 +232,13 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideCompletionItems" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -264,7 +264,7 @@ pub fn Fn<R:Runtime>(
 					.or_else(|| Parameters.get("token").cloned())
 					.unwrap_or(Value::Null);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					Resolve::CompletionItemsRaw::Fn(
 						&run_time.Environment,
 						URI,
@@ -279,7 +279,7 @@ pub fn Fn<R:Runtime>(
 
 		"provideDefinition" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -300,13 +300,13 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideReferences" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -337,19 +337,19 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideDocumentSymbols" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
 				};
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time.Environment.ProvideDocumentSymbols(URI).await,
 				)
 			})
@@ -374,7 +374,7 @@ pub fn Fn<R:Runtime>(
 					},
 				};
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time.Environment.ProvideWorkSpaceSymbols(Query).await,
 				)
 			})
@@ -382,7 +382,7 @@ pub fn Fn<R:Runtime>(
 
 		"provideCodeActions" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -392,7 +392,7 @@ pub fn Fn<R:Runtime>(
 
 				let Context = super::Support::Params::ArgOf::Fn(&Parameters, 3);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideCodeActions(URI, Range, Context)
@@ -403,13 +403,13 @@ pub fn Fn<R:Runtime>(
 
 		"provideCodeLenses" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
 				};
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time.Environment.ProvideCodeLenses(URI).await,
 				)
 			})
@@ -417,7 +417,7 @@ pub fn Fn<R:Runtime>(
 
 		"provideDocumentFormattingEdits" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -436,13 +436,13 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideDocumentRangeFormattingEdits" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -464,13 +464,13 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideDocumentRangesFormattingEdits" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -494,13 +494,13 @@ pub fn Fn<R:Runtime>(
 					)
 					.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideOnTypeFormattingEdits" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -531,7 +531,7 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
@@ -547,7 +547,7 @@ pub fn Fn<R:Runtime>(
 					false => 1usize,
 				};
 
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ArgOf::Fn(
 						&Parameters,
 						ResourceIndex,
@@ -571,7 +571,7 @@ pub fn Fn<R:Runtime>(
 					ResourceIndex + 3,
 				);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvidePasteEdits(URI, Ranges, DataTransfer, Context)
@@ -582,7 +582,7 @@ pub fn Fn<R:Runtime>(
 
 		"provideSignatureHelp" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -594,7 +594,7 @@ pub fn Fn<R:Runtime>(
 
 				let Context = super::Support::Params::ArgOf::Fn(&Parameters, 3);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideSignatureHelp(URI, Position_, Context)
@@ -605,7 +605,7 @@ pub fn Fn<R:Runtime>(
 
 		"provideDocumentHighlights" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -615,7 +615,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ArgOf::Fn(&Parameters, 2),
 				);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideDocumentHighlights(URI, Position_)
@@ -626,7 +626,7 @@ pub fn Fn<R:Runtime>(
 
 		"provideMultiDocumentHighlights" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -639,7 +639,7 @@ pub fn Fn<R:Runtime>(
 				let OtherDocuments =
 					super::Support::Params::ArgOf::Fn(&Parameters, 3);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideMultiDocumentHighlights(
@@ -654,13 +654,13 @@ pub fn Fn<R:Runtime>(
 
 		"provideDocumentLinks" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
 				};
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time.Environment.ProvideDocumentLinks(URI).await,
 				)
 			})
@@ -678,7 +678,7 @@ pub fn Fn<R:Runtime>(
 					false => 1usize,
 				};
 
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ArgOf::Fn(
 						&Parameters,
 						ResourceIndex,
@@ -699,7 +699,7 @@ pub fn Fn<R:Runtime>(
 					ResourceIndex + 2,
 				);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideDocumentOnDropEdits(
@@ -714,7 +714,7 @@ pub fn Fn<R:Runtime>(
 
 		"prepareDocumentPaste" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -725,7 +725,7 @@ pub fn Fn<R:Runtime>(
 				let DataTransfer =
 					super::Support::Params::ArgOf::Fn(&Parameters, 3);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.PrepareDocumentPaste(URI, Ranges, DataTransfer)
@@ -736,7 +736,7 @@ pub fn Fn<R:Runtime>(
 
 		"provideRenameEdits" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -751,7 +751,7 @@ pub fn Fn<R:Runtime>(
 					.unwrap_or("")
 					.to_string();
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideRenameEdits(URI, Position_, NewName)
@@ -762,7 +762,7 @@ pub fn Fn<R:Runtime>(
 
 		"prepareRename" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -772,7 +772,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ArgOf::Fn(&Parameters, 2),
 				);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time.Environment.PrepareRename(URI, Position_).await,
 				)
 			})
@@ -780,7 +780,7 @@ pub fn Fn<R:Runtime>(
 
 		"prepareCallHierarchy" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -790,7 +790,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ArgOf::Fn(&Parameters, 2),
 				);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.PrepareCallHierarchy(URI, Position_)
@@ -801,7 +801,7 @@ pub fn Fn<R:Runtime>(
 
 		"prepareTypeHierarchy" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -811,7 +811,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ArgOf::Fn(&Parameters, 2),
 				);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.PrepareTypeHierarchy(URI, Position_)
@@ -825,7 +825,7 @@ pub fn Fn<R:Runtime>(
 				let Item =
 					super::Support::Shapes::HierarchyItemOf::Fn(&Parameters);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideCallHierarchyIncomingCalls(Item)
@@ -839,7 +839,7 @@ pub fn Fn<R:Runtime>(
 				let Item =
 					super::Support::Shapes::HierarchyItemOf::Fn(&Parameters);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideCallHierarchyOutgoingCalls(Item)
@@ -853,7 +853,7 @@ pub fn Fn<R:Runtime>(
 				let Item =
 					super::Support::Shapes::HierarchyItemOf::Fn(&Parameters);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideTypeHierarchySubtypes(Item)
@@ -867,7 +867,7 @@ pub fn Fn<R:Runtime>(
 				let Item =
 					super::Support::Shapes::HierarchyItemOf::Fn(&Parameters);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideTypeHierarchySupertypes(Item)
@@ -878,13 +878,13 @@ pub fn Fn<R:Runtime>(
 
 		"provideFoldingRanges" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
 				};
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time.Environment.ProvideFoldingRanges(URI).await,
 				)
 			})
@@ -892,7 +892,7 @@ pub fn Fn<R:Runtime>(
 
 		"provideSelectionRanges" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -909,7 +909,7 @@ pub fn Fn<R:Runtime>(
 					})
 					.unwrap_or_default();
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideSelectionRanges(URI, Positions)
@@ -920,24 +920,24 @@ pub fn Fn<R:Runtime>(
 
 		"provideSemanticTokensFull" | "provideDocumentSemanticTokens" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
 				};
 
-				let PreviousResultId =
-					super::Support::Params::PreviousResultIdOf::Fn(
+				let PreviousResultID =
+					super::Support::Params::PreviousResultIDOf::Fn(
 						&Parameters,
 						2,
 					);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideSemanticTokensFullWithPrevious(
 							URI,
-							PreviousResultId,
+							PreviousResultID,
 						)
 						.await,
 				)
@@ -946,7 +946,7 @@ pub fn Fn<R:Runtime>(
 
 		"provideInlayHints" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -954,7 +954,7 @@ pub fn Fn<R:Runtime>(
 
 				let Range = super::Support::Params::ArgOf::Fn(&Parameters, 2);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time.Environment.ProvideInlayHints(URI, Range).await,
 				)
 			})
@@ -962,7 +962,7 @@ pub fn Fn<R:Runtime>(
 
 		"provideInlineCompletionItems" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -974,7 +974,7 @@ pub fn Fn<R:Runtime>(
 
 				let Context = super::Support::Params::ArgOf::Fn(&Parameters, 3);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideInlineCompletionItems(URI, Position_, Context)
@@ -985,7 +985,7 @@ pub fn Fn<R:Runtime>(
 
 		"provideLinkedEditingRanges" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -995,7 +995,7 @@ pub fn Fn<R:Runtime>(
 					&super::Support::Params::ArgOf::Fn(&Parameters, 2),
 				);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideLinkedEditingRanges(URI, Position_)
@@ -1006,7 +1006,7 @@ pub fn Fn<R:Runtime>(
 
 		"provideDocumentColors" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -1015,13 +1015,13 @@ pub fn Fn<R:Runtime>(
 				let Outcome:Result<Option<Value>, _> =
 					run_time.Environment.ProvideDocumentColors(URI).await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideColorPresentations" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -1030,7 +1030,7 @@ pub fn Fn<R:Runtime>(
 				let ColorInfo =
 					super::Support::Params::ArgOf::Fn(&Parameters, 2);
 
-				super::Support::Shapes::JsonOf::Fn(
+				super::Support::Shapes::JSONOf::Fn(
 					run_time
 						.Environment
 						.ProvideColorPresentations(URI, ColorInfo)
@@ -1041,7 +1041,7 @@ pub fn Fn<R:Runtime>(
 
 		"provideTypeDefinition" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -1062,13 +1062,13 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideImplementation" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -1089,13 +1089,13 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideDeclaration" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -1116,13 +1116,13 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideDocumentRangeSemanticTokens" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -1134,9 +1134,9 @@ pub fn Fn<R:Runtime>(
 				// and the compiled extHost range method takes no
 				// previousResultId; only a named payload can carry the cached
 				// renderer id here.
-				let PreviousResultId = match &Parameters {
+				let PreviousResultID = match &Parameters {
 					Value::Object(_) => {
-						super::Support::Params::PreviousResultIdOf::Fn(
+						super::Support::Params::PreviousResultIDOf::Fn(
 							&Parameters,
 							2,
 						)
@@ -1150,17 +1150,17 @@ pub fn Fn<R:Runtime>(
 					.ProvideDocumentRangeSemanticTokensWithPrevious(
 						URI,
 						Range,
-						PreviousResultId,
+						PreviousResultID,
 					)
 					.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideEvaluatableExpression" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -1175,13 +1175,13 @@ pub fn Fn<R:Runtime>(
 					.ProvideEvaluatableExpression(URI, Position_)
 					.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideInlineValues" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -1196,13 +1196,13 @@ pub fn Fn<R:Runtime>(
 					.ProvideInlineValues(URI, Range, Context)
 					.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideNewSymbolNames" => {
 			effect!(run_time, {
-				let Some(URI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -1254,13 +1254,13 @@ pub fn Fn<R:Runtime>(
 					.ProvideNewSymbolNames(URI, Range, TriggerKind)
 					.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 
 		"provideStructuralDiff" => {
 			effect!(run_time, {
-				let Some(OriginalURI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(OriginalURI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ResourceOf::Fn(&Parameters),
 				) else {
 					return Ok(Value::Null);
@@ -1269,7 +1269,7 @@ pub fn Fn<R:Runtime>(
 				let OriginalVersion =
 					super::Support::Params::ArgOf::Fn(&Parameters, 2);
 
-				let Some(ModifiedURI) = super::Support::Shapes::UrlOf::Fn(
+				let Some(ModifiedURI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ArgOf::Fn(&Parameters, 3),
 				) else {
 					return Ok(Value::Null);
@@ -1291,7 +1291,7 @@ pub fn Fn<R:Runtime>(
 					)
 					.await;
 
-				super::Support::Shapes::JsonOf::Fn(Outcome)
+				super::Support::Shapes::JSONOf::Fn(Outcome)
 			})
 		},
 

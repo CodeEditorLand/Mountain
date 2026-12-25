@@ -18,14 +18,14 @@
 //!   position, context, token]` arguments as
 //!   `ProviderLookup::Lookup::ProvideRawValue::Fn` and returns the reply
 //!   recorded/annotated as above.
-//! - `Fn(<Environment>, <ProviderKind>, <Method>, <Handle>, <IdArgs>) ->
+//! - `Fn(<Environment>, <ProviderKind>, <Method>, <Handle>, <IDArgs>) ->
 //!   Result<Option<Value>, Error_Common::Enum>`: validates that `<Handle>` is a
 //!   registered provider of `<ProviderKind>`, moves the session `ItemProvided
-//!   -> ResolveRequested`, forwards `[handle, IdArgs...]` to the exact extHost
+//!   -> ResolveRequested`, forwards `[handle, IDArgs...]` to the exact extHost
 //!   resolve method through `InvokeProviderMethod::Fn`, marks the session
 //!   `Resolved` and returns the reply (`None` for `null`). An unknown handle or
 //!   kind mismatch logs a warning and returns `Ok(None)`.
-//! - `Release(<Environment>, <ProviderKind>, <Method>, <Handle>, <Id>) ->
+//! - `Release(<Environment>, <ProviderKind>, <Method>, <Handle>, <ID>) ->
 //!   Value`: validates the registration, moves the session to `Released`, and
 //!   sends `[handle, id]` to `$release*` on the `cocoon-main` sidecar as a
 //!   notification. It always answers `Value::Null`; delivery errors are logged.
@@ -58,7 +58,7 @@
 //! ## Categories
 //!
 //! - `Callbacks` groups the resolve/release and inline-completion callbacks:
-//!   `CocoonSideCar`, `SessionIdOfArgument`, `CompletionItemsRaw`, `Fn`,
+//!   `CocoonSideCar`, `SessionIDOfArgument`, `CompletionItemsRaw`, `Fn`,
 //!   `Release`, `SendLifecycleNotification` and `InlineLifecycle`.
 //! - `Annotation` groups the reply annotation helpers: `AnnotateElement`,
 //!   `Annotate` and `RecordAndAnnotate`.

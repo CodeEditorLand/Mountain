@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<URIDTO>) -> Result<Url, Error_Common::Enum>`: parses a URI from a
+//! - `Fn(<URIDTO>) -> Result<URL, Error_Common::Enum>`: parses a URI from a
 //!   plain string, an object with `external`, or an object with `scheme` +
 //!   `path` (plus optional `authority`, `query`, `fragment`), in that order.
 //! - Refuses an unparseable URI or unrecognised shape with
@@ -19,7 +19,7 @@
 //!   which can misparse schemes without an authority.
 //! - The first matching wire shape wins.
 
-/// Parses a `serde_json::Value` into a `Url`, accepting three wire formats:
+/// Parses a `serde_json::Value` into a `URL`, accepting three wire formats:
 /// - A plain URI string (e.g., `"file:///path/to/file"`)
 /// - A VS Code `URIComponents` object with an `"external"` convenience field
 /// - A legacy `{ scheme, authority, path, query, fragment }` object without the

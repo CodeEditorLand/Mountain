@@ -80,22 +80,22 @@ pub(crate) async fn route(
 			},
 
 			// Local PTY (terminal) commands
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Get_Profiles => {
-				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_Pty_Get_Profiles);
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Profiles => {
+				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Profiles);
 
 				Some(LocalPTYGetProfiles().await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Get_Default_System_Shell => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Default_System_Shell => {
 				dev_log!("terminal", "localPty:getDefaultSystemShell");
 
 				Some(LocalPTYGetDefaultShell().await)
 			},
 
-			// `ILocalPtyService.getTerminalLayoutInfo` - return the persisted
+			// `ILocalPTYService.getTerminalLayoutInfo` - return the persisted
 			// layout snapshot so the workbench restores the terminal panel
 			// (active tab, split dimensions) across window reloads.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Get_Terminal_Layout_Info => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Terminal_Layout_Info => {
 				dev_log!("terminal", "localPty:getTerminalLayoutInfo");
 
 				let Store:Arc<dyn Storage::Provider::Trait> =
@@ -125,9 +125,9 @@ pub(crate) async fn route(
 				Some(result)
 			},
 
-			// `ILocalPtyService.setTerminalLayoutInfo` - persist the layout
+			// `ILocalPTYService.setTerminalLayoutInfo` - persist the layout
 			// snapshot so `getTerminalLayoutInfo` can replay it on next boot.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Set_Terminal_Layout_Info => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Terminal_Layout_Info => {
 				dev_log!("terminal", "localPty:setTerminalLayoutInfo");
 
 				let Store:Arc<dyn Storage::Provider::Trait> =
@@ -148,22 +148,22 @@ pub(crate) async fn route(
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Get_Performance_Marks => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Performance_Marks => {
 				dev_log!("terminal", "localPty:getPerformanceMarks");
 
 				Some(Ok(json!([])))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Reduce_Connection_Grace_Time => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Reduce_Connection_Grace_Time => {
 				dev_log!("terminal", "localPty:reduceConnectionGraceTime");
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Pty_List_Processes => {
-				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_Pty_List_Processes);
+			Store::Foundation::Vocabulary::IPC::Local_PTY_List_Processes => {
+				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_PTY_List_Processes);
 
-				// `IPtyService.listProcesses` returns `IProcessDetails[]`
+				// `IPTYService.listProcesses` returns `IProcessDetails[]`
 				// (`vs/platform/terminal/common/terminal.ts`). The
 				// workbench uses it for terminal-tab tooltips and the
 				// reconnect-on-reload flow. Build entries from the live
@@ -208,15 +208,15 @@ pub(crate) async fn route(
 				Some(Ok(json!(Processes)))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Get_Environment => {
-				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_Pty_Get_Environment);
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Environment => {
+				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Environment);
 
 				Some(LocalPTYGetEnvironment().await)
 			},
 
-			// `IPtyService.getLatency` (per
+			// `IPTYService.getLatency` (per
 			// `vs/platform/terminal/common/terminal.ts:341`) returns
-			// `IPtyHostLatencyMeasurement[]`. The workbench polls this
+			// `IPTYHostLatencyMeasurement[]`. The workbench polls this
 			// to drive its "renderer-pty host" health UI. We have
 			// no separate pty host (Mountain spawns PTYs in-process),
 			// so latency is effectively zero - return an empty array
@@ -225,21 +225,21 @@ pub(crate) async fn route(
 			// surfaced as `Unknown IPC command: localPty:getLatency`
 			// every poll cycle, and the renderer logged a
 			// `TauriInvoke ok=false` line per attempt.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Get_Latency => {
-				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_Pty_Get_Latency);
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Latency => {
+				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Latency);
 
 				Some(Ok(json!([])))
 			},
 
-			// VS Code's `LocalPtyService` talks to Mountain via the
+			// VS Code's `LocalPTYService` talks to Mountain via the
 			// `localPty:*` channel. The internal implementations reuse the
 			// Tauri-side `terminal:*` handlers so PTY lifecycle stays identical
 			// regardless of whether the request came from Sky (Wind) or from an
 			// extension (Cocoon -> Wind channel bridge).
 			//
-			// CONTRACT NOTE: `IPtyService.createProcess` is typed
+			// CONTRACT NOTE: `IPTYService.createProcess` is typed
 			// `Promise<number>` (see `vs/platform/terminal/common/terminal.ts:
-			// 316`). The workbench then does `new LocalPty(id, ...)` and
+			// 316`). The workbench then does `new LocalPTY(id, ...)` and
 			// `this._ptys.set(id, pty)`. If we return the full
 			// `{id,name,pid}` object the renderer keys `_ptys` by that
 			// object, every `_ptys.get(<integer>)` lookup from
@@ -250,24 +250,24 @@ pub(crate) async fn route(
 			// `localPty:spawn` is Cocoon's Sky bridge path; preserve
 			// the full `{id, name, pid}` shape. New `localPty:createProcess`
 			// follows VS Code's typed contract.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Spawn => {
-				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_Pty_Spawn);
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Spawn => {
+				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_PTY_Spawn);
 
 				Some(TerminalCreate(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Create_Process => {
-				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_Pty_Create_Process);
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Create_Process => {
+				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_PTY_Create_Process);
 
 				Some(LocalPTYCreateProcess(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Start => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Start => {
 				// Eager-spawn pattern: `TerminalProvider::CreateTerminal`
 				// already started the shell and reader task during
 				// `localPty:createProcess`. `start` is a no-op that just
 				// completes the workbench's launch promise. Returning
-				// `Value::Null` matches `IPtyService.start`'s
+				// `Value::Null` matches `IPTYService.start`'s
 				// `Promise<ITerminalLaunchError | ITerminalLaunchResult |
 				// undefined>` (`undefined` branch). Routing this back
 				// through `TerminalCreate` would spawn a SECOND
@@ -278,7 +278,7 @@ pub(crate) async fn route(
 				dev_log!("terminal", "{} no-op (eager-spawn)", command);
 
 				// Re-emit `sky://terminal/create` here: the workbench calls
-				// `start` only after the LocalPty is in `_ptys` and the
+				// `start` only after the LocalPTY is in `_ptys` and the
 				// process-ready listener is attached (TerminalProcessManager
 				// registers `onProcessReady` before `await newProcess.start()`).
 				// The 20 ms deferred create emit in `CreateTerminal` can fire
@@ -319,34 +319,34 @@ pub(crate) async fn route(
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Input | Store::Foundation::Vocabulary::IPC::Local_Pty_Write => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Input | Store::Foundation::Vocabulary::IPC::Local_PTY_Write => {
 				dev_log!("terminal", "{}", command);
 
 				Some(TerminalSendText(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Shutdown | Store::Foundation::Vocabulary::IPC::Local_Pty_Dispose => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Shutdown | Store::Foundation::Vocabulary::IPC::Local_PTY_Dispose => {
 				dev_log!("terminal", "{}", command);
 
 				Some(TerminalDispose(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Resize => {
-				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_Pty_Resize);
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Resize => {
+				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_PTY_Resize);
 
 				Some(LocalPTYResize(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Acknowledge_Data_Event => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Acknowledge_Data_Event => {
 				// xterm flow-control heartbeat; no-op on Mountain side.
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))
 			},
 
-			// `ILocalPtyService.getBackendOS` - VS Code uses this to decide
+			// `ILocalPTYService.getBackendOS` - VS Code uses this to decide
 			// which profile list to show (Windows/Linux/macOS). Returns the
 			// `OperatingSystem` enum value from
 			// `vs/base/common/platform.ts`: 1 = Macintosh, 2 = Linux, 3 = Windows.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Get_Backend_OS => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Backend_OS => {
 				#[cfg(target_os = "macos")]
 				{
 					Some(Ok(json!(1)))
@@ -372,12 +372,12 @@ pub(crate) async fn route(
 				}
 			},
 
-			// `ILocalPtyService.refreshProperty` - returns the current value
+			// `ILocalPTYService.refreshProperty` - returns the current value
 			// of a PTY property. VS Code calls this for `ProcessID` (to show
 			// PID in the terminal tab tooltip) and `Cwd` (for smart basename).
 			// Property enum: 0=Cwd, 1=ProcessID, 2=Title, 3=OverrideName,
 			// 4=ResolvedShellLaunchConfig, 5=ShellType
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Refresh_Property => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Refresh_Property => {
 				use Common::{
 					Environment::Requires::Trait as _,
 					Terminal,
@@ -426,7 +426,7 @@ pub(crate) async fn route(
 				}
 			},
 
-			// `ILocalPtyService.updateProperty` - workbench notifies Mountain
+			// `ILocalPTYService.updateProperty` - workbench notifies Mountain
 			// of a property change on a running PTY. Property enum:
 			//   2 = Title (dynamic title from shell escape)
 			//   3 = OverrideName (user-renamed tab)
@@ -434,7 +434,7 @@ pub(crate) async fn route(
 			// Title / OverrideName are stored on the active terminal entry and
 			// emitted to Sky so the xterm tab label updates live.
 			// ShellType is stored on the active terminal entry.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Update_Property => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Property => {
 				use Common::IPC::SkyEvent;
 
 				let TermID = ArgU64(&Arguments, 0);
@@ -531,28 +531,28 @@ pub(crate) async fn route(
 				}
 			},
 
-			// `ILocalPtyService.freePortKillProcess` - kill whatever process
+			// `ILocalPTYService.freePortKillProcess` - kill whatever process
 			// is listening on a port so a new terminal can bind it.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Free_Port_Kill_Process => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Free_Port_Kill_Process => {
 				dev_log!("terminal", "localPty:freePortKillProcess");
 
 				Some(LocalPTYFreePortKillProcess(Arguments).await)
 			},
 
-			// `ILocalPtyService.serializeTerminalProcesses` - snapshot all
+			// `ILocalPTYService.serializeTerminalProcesses` - snapshot all
 			// active terminals so the workbench can persist them to storage
 			// and restore them across a window reload. Returns
 			// `ISerializedTerminalState[]`.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Serialize_Terminal_State => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Serialize_Terminal_State => {
 				dev_log!("terminal", "localPty:serializeTerminalState");
 
 				Some(SerializeTerminalState(RunTime.clone()).await)
 			},
 
-			// `ILocalPtyService.reviveTerminalProcesses` - respawn shells from
+			// `ILocalPTYService.reviveTerminalProcesses` - respawn shells from
 			// a snapshot produced by `serializeTerminalState`. Accepts
 			// `(ISerializedTerminalState[], dateTimeFormatLocale)`.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Revive_Terminal_Processes => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Revive_Terminal_Processes => {
 				dev_log!(
 					"terminal",
 					"localPty:reviveTerminalProcesses count={}",
@@ -562,13 +562,13 @@ pub(crate) async fn route(
 				Some(ReviveTerminalProcesses(RunTime.clone(), Arguments).await)
 			},
 
-			// `ILocalPtyService.getRevivedPtyNewID` - return the new terminal
+			// `ILocalPTYService.getRevivedPtyNewID` - return the new terminal
 			// ID assigned to an old (pre-reload) ID during
 			// `reviveTerminalProcesses`. Arguments: `[workspaceID, oldID]`.
 			// The mapping is populated by `ReviveTerminalProcesses` and
 			// consumed here on first lookup. Falls back to a fresh ID so a
 			// missing entry never hangs the workbench.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Get_Revived_Pty_New_Id => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Revived_PTY_New_ID => {
 				let OldID = ArgU64(&Arguments, 1);
 
 				let MaybeNewID = if OldID != 0 {
@@ -601,14 +601,14 @@ pub(crate) async fn route(
 			// by id and returns its PID. DetachFromProcess is the inverse -
 			// Mountain keeps the PTY running; output buffer accumulates for
 			// the next attach or sky:replay-events drain.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Attach_To_Process => {
-				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_Pty_Attach_To_Process);
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Attach_To_Process => {
+				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_PTY_Attach_To_Process);
 
 				Some(AttachToProcess(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Detach_From_Process => {
-				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_Pty_Detach_From_Process);
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Detach_From_Process => {
+				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_PTY_Detach_From_Process);
 
 				Some(DetachFromProcess(RunTime.clone(), Arguments).await)
 			},
@@ -616,7 +616,7 @@ pub(crate) async fn route(
 			// `localPty:setActive` - fired by Sky Bridge when the user
 			// switches terminal tabs. Notifies Cocoon so that
 			// `vscode.window.activeTerminal` reflects the focused terminal.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Set_Active => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Active => {
 				let TermID = M!(Arguments |> First |> Signed);
 
 				let Payload = match TermID {
@@ -639,7 +639,7 @@ pub(crate) async fn route(
 			// terminal when OSC 633 ; A (prompt start) is first detected.
 			// Notifies Cocoon so `terminal.shellIntegration !== undefined`
 			// and `onDidChangeTerminalShellIntegration` fires.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Set_Shell_Integration_Active => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Shell_Integration_Active => {
 				let TermID = M!(Arguments |> First |> Signed |> Default) as u64;
 
 				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -658,7 +658,7 @@ pub(crate) async fn route(
 			// `vscode.window.onDidChangeTerminalState` see
 			// `state.isInteractedWith` flip true. Payload from Sky:
 			// `[{ id, interactedWith }]`.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Set_Interacted => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Interacted => {
 				let Payload = ArgVal(&Arguments, 0);
 
 				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -675,7 +675,7 @@ pub(crate) async fn route(
 			// OSC 633 P;cwd=<path> sequence from terminal output. Mountain
 			// forwards to Cocoon so `vscode.window.activeTerminal.
 			// shellIntegration.cwd` reflects the shell's current directory.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Set_Cwd => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Cwd => {
 				let TermID = M!(Arguments |> First |> Signed |> Default) as u64;
 
 				let Cwd = M!(Arguments |> Key(1) |> Texted |> Default).to_string();
@@ -712,23 +712,23 @@ pub(crate) async fn route(
 			// instead of through `input`. Route through the same
 			// TerminalSendText path the input channel uses so the bytes reach
 			// the PTY.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Process_Binary => {
-				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_Pty_Process_Binary);
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Process_Binary => {
+				dev_log!("terminal", "{}", Store::Foundation::Vocabulary::IPC::Local_PTY_Process_Binary);
 
 				Some(TerminalSendText(RunTime.clone(), Arguments).await)
 			},
 
 			// Remaining `localPty:*` - no Mountain-side state needed.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Orphan_Question_Reply
-			| Store::Foundation::Vocabulary::IPC::Local_Pty_Update_Title
-			| Store::Foundation::Vocabulary::IPC::Local_Pty_Update_Icon => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter"))),
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Orphan_Question_Reply
+			| Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Title
+			| Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Icon => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter"))),
 
-			// `ILocalPtyService.installAutoReply` - store an auto-reply rule
+			// `ILocalPTYService.installAutoReply` - store an auto-reply rule
 			// so the PTY reader can respond automatically to matching output
 			// (e.g. password prompts, Y/N confirmations).
 			// Payload: `{ answer, match, useCustomAnswer }` or the upstream
 			// positional `[match, reply, useCustomAnswer?]`.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Install_Auto_Reply => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Install_Auto_Reply => {
 	use crate::ApplicationState::State::FeatureState::Surface::Terminals::AutoReplyRule::Struct as AutoReplyRule;
 
 				let First = ArgVal(&Arguments, 0);
@@ -822,9 +822,9 @@ pub(crate) async fn route(
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))
 			},
 
-			// `ILocalPtyService.uninstallAllAutoReplies` - clear every
+			// `ILocalPTYService.uninstallAllAutoReplies` - clear every
 			// installed auto-reply rule for the current session.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Uninstall_All_Auto_Replies => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Uninstall_All_Auto_Replies => {
 				RunTime
 					.Environment
 					.ApplicationState
@@ -844,7 +844,7 @@ pub(crate) async fn route(
 			// subscribers see the execution event. The subscriber lives
 			// at `Window/Namespace.ts` on the
 			// `window.didStartTerminalShellExecution` Emitter channel.
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Shell_Execution_Start => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Shell_Execution_Start => {
 				let Payload = ArgVal(&Arguments, 0);
 
 				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -867,7 +867,7 @@ pub(crate) async fn route(
 			// see the executed command without a separate Sky-side
 			// detection pass (the shape is a subset of the end
 			// event - same data, different consumer audience).
-			Store::Foundation::Vocabulary::IPC::Local_Pty_Shell_Execution_End => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Shell_Execution_End => {
 				let Payload = ArgVal(&Arguments, 0);
 
 				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Test: unit tests
 
 #[cfg(test)]
-mod Dto;
+mod DTO;
 
 #[cfg(test)]
 mod SelectorLanguageShapesMatch;

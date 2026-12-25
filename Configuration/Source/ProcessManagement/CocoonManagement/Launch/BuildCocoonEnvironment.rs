@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn() -> HashMap<String, String>`: builds the Cocoon child environment:
-//!   pipe/verbose logging, `VSCODE_PARENT_PID`, `CocoonSessionId`, gRPC ports,
+//!   pipe/verbose logging, `VSCODE_PARENT_PID`, `CocoonSessionID`, gRPC ports,
 //!   a deterministic `LAND_EXTHOST_SOCKET` (named pipe on Windows, temp-dir
 //!   socket on Unix) with `LAND_EXTHOST_TRANSPORT=Pipe`, optional
 //!   `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket` is not

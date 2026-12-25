@@ -87,7 +87,7 @@ pub fn Fn(
 	};
 
 	effect!(run_time, {
-		let Dto = ProviderRegistrationDTO {
+		let DTO = ProviderRegistrationDTO {
 			ExtensionIdentifier:ExtensionID,
 			Handle,
 			Options,
@@ -101,7 +101,7 @@ pub fn Fn(
 			.ApplicationState
 			.Extension
 			.ProviderRegistration
-			.RegisterProvider(Handle, Dto);
+			.RegisterProvider(Handle, DTO);
 
 		if let Some(LifecycleKind) =
 			Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind)

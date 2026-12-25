@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Invoke::MountainIpcInvoke::Fn(ApplicationHandle, command, Arguments,
+//! - `Invoke::MountainIPCInvoke::Fn(ApplicationHandle, command, Arguments,
 //!   CorrelationID) -> Result<Value, String>`: routes a Wind IPC `method`
 //!   string to its subsystem handler, with tier gates forwarding families to
 //!   Cocoon and fast paths for high-frequency event acks.
-//! - `Invoke::RegisterWindIpcHandlers::Fn(ApplicationHandle) -> Result<(),
+//! - `Invoke::RegisterWindIPCHandlers::Fn(ApplicationHandle) -> Result<(),
 //!   String>`: logs registration and returns `Ok(())`; Tauri registers the
 //!   command through `invoke_handler!`.
 //! - `MUST` admit cancellable requests through `IPC::Cancellation` and submit
@@ -39,12 +39,12 @@
 //! - `url:registerExternalUriOpener` accepts positional `[opener_id, schemes,
 //!   extension_id, options?, label?]` or an object `{ id, schemes, extensionId,
 //!   options?, label? }` and writes the unified multi-opener registry
-//!   `Feature.MainThread.Services.UriOpeners` (keyed by opener id, `kind:
+//!   `Feature.MainThread.Services.URIOpeners` (keyed by opener id, `kind:
 //!   "externalUriOpener"`, normalized `schemes`, `options`, `priority`, `state:
 //!   "Registered"`) while mirroring one legacy scheme row into
 //!   `Feature.ExternalURIOpeners`. The ext-host RPC arm
 //!   `MainThreadServices::registerUriOpener` writes the same unified entry;
-//!   `NativeHost/OpenExternal` evaluates `ExtHostUriOpeners$canOpenUri` over
+//!   `NativeHost/OpenExternal` evaluates `ExtHostURIOpeners$canOpenUri` over
 //!   those candidates before opening.
 //! - `sky:editor:tabsChanged` normalizes Sky's tab snapshot and diffs it
 //!   against `Feature.MainThread.Editors`: tab changes emit
@@ -54,7 +54,7 @@
 //!   group-set or order change (or the first snapshot) emits the full
 //!   `$acceptTabsChanged` resync. Stable Sky tab ids are kept in the mirror and
 //!   reused by `closeTab`/`moveTab`. Every tab carries Sky's `input` descriptor
-//!   (`AnyInputDto`: text, text diff, text merge, notebook, notebook diff,
+//!   (`AnyInputDTO`: text, text diff, text merge, notebook, notebook diff,
 //!   custom editor, webview, terminal, interactive, chat or multi-diff, and
 //!   `kind: 0` only when the workbench input type is unknown);
 //!   `Tab::TabSnapshot` preserves it in the mirror and every `tabDto` (full
@@ -75,15 +75,15 @@
 //! - Cocoon failures during deferred forwarding answer `null` rather than an
 //!   error.
 //!
-//! Cohesive mechanism: `Invoke::MountainIpcInvoke::Fn` is one dispatch
+//! Cohesive mechanism: `Invoke::MountainIPCInvoke::Fn` is one dispatch
 //! mechanism sharing the routing table and scheduler with
 //! `Invoke::ForwardToCocoon`'s `forward_to_cocoon!` macro (imported with
 //! `#[macro_use]`), the tier consts, `Tier::Routing::RouteTier::Enum`,
 //! `Tier::Routing::RouteTiers::Const`, `Tier::Routing::ResolveRouteTier::Fn`,
 //! `Tier::Routing::TierRoutesToNode::Fn`, the Sky model-change parsers, the Sky
 //! tab mirror helpers, `Invoke::LoggerMessage::Fn` and
-//! `Invoke::RegisterWindIpcHandlers::Fn`. The `call!` macro is defined inside
-//! `Invoke::MountainIpcInvoke::Fn` and expands against the function's local
+//! `Invoke::RegisterWindIPCHandlers::Fn`. The `call!` macro is defined inside
+//! `Invoke::MountainIPCInvoke::Fn` and expands against the function's local
 //! imports.
 //! Test harness: `Test` proves `Model::ContentChangedIsDirty::Fn` reports
 //! stored dirty state and delta parsing converts 1-based ranges to 0-based;

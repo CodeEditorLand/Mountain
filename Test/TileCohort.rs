@@ -5,7 +5,7 @@
 //! - `GetConfiguration_Resolves_Key_Or_Refuses`: proves `getConfiguration`
 //!   returns the read instruction for `[key]`, `{"key": key}` and `{"0": key}`
 //!   and refuses a missing key and a non-string key with the Mountain errors.
-//! - `ExecuteCommand_Resolves_Id_Args_And_Fallback`: proves `executeCommand`
+//! - `ExecuteCommand_Resolves_ID_Args_And_Fallback`: proves `executeCommand`
 //!   parses `{"command","args"}`, `{"commandId","arguments"}` and `[id, args]`
 //!   and emits the Cocoon fallback
 //!   (`ExtHostCommands.ExecuteContributedCommand`, 30 s).

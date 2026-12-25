@@ -41,7 +41,7 @@
 //!   `Dispose`, `InitializeDefaults`, `ProcessMessageQueue`, `SendMessage`,
 //!   `StartHealthMonitoring` and `ValidatePermission`.
 //! - `Server` groups `TauriIPCMessage`, `ConnectionStatus`, `ListenerCallback`,
-//!   `TauriIPCServer`, `MountainIpcReceiveMessage` and `MountainIpcGetStatus`.
+//!   `TauriIPCServer`, `MountainIPCReceiveMessage` and `MountainIPCGetStatus`.
 //! - `Compression` groups `MessageCompressor`, `CompressionRatio`,
 //!   `CompressedBytes` and `UncompressedBytes`.
 //! - `Connection` groups `ConnectionPool`, `ConnectionHandle`,
