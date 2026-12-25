@@ -43,10 +43,20 @@
 //! - `source` only echoes the selected source name; it does not inspect
 //!   source files.
 //! - `eval` relies on Tauri's fire-and-forget `WebviewWindow::eval` plus a
-//!   localhost HTTP callback on the REPL port; a page CSP that blocks
-//!   `http://127.0.0.1:*` in `connect-src` yields `err {"kind":"timeout"}`.
-//! - `ui` (workbench commands) and `icons` (icon registry) answer
-//!   `err {"kind":"unavailable"}` with the exact reason; see their leaves.
+//!   result transport: the CSP-safe `DebugREPLResult` Tauri relay command
+//!   (`ResultCommand`, registered in `Entry/Window/Build.rs` only under
+//!   `#[cfg(feature = "DebugREPL")]`) called through
+//!   `window.__TAURI_INTERNALS__.invoke` / `__LAND_HOST__.Invoke`, then the
+//!   localhost HTTP callback on the REPL port. A page that exposes neither
+//!   (stock VS Code workbench CSP and no relay registration) yields `err
+//!   {"kind":"timeout"}`.
+//! - `ui` runs workbench commands in the live WebView through
+//!   `__CEL_WORKBENCH__.commands.executeCommand` / `__CEL_SERVICES__.Commands.
+//!   executeCommand`; `icons` collects codicon font/DOM/asset facts and
+//!   extension icon paths; `commands` enumerates `getCommands(false)` with a
+//!   registry fallback. Each answers `err {"kind":"unavailable"}` with the
+//!   exact reason when the page exposes no command service / no WebView
+//!   window; see their leaves.
 //!
 //! Because: the WebKit debug server evaluates page JavaScript but cannot
 //! report Mountain's own lifecycle state, dispatch its IPC methods or open a
@@ -58,8 +68,8 @@
 //!   `Booted`, `BoundPort`, `Enabled` and `Port`.
 //! - `Runtime` groups the watcher ring, protocol, handles, ledger, callbacks
 //!   and REPL server: `Watch`, `Buffer`, `Capacity`, `Reply`, `Request`,
-//!   `Handles`, `Alerts`, `Callbacks`, `Http`, `Forms`, `Answer`, `Serve` and
-//!   `Install`.
+//!   `Handles`, `Alerts`, `Callbacks`, `Outcome`, `ResultCommand`, `Http`,
+//!   `Forms`, `Answer`, `Serve` and `Install`.
 //!
 //! Both categories are public and re-exported at this root, so every original
 //! path (`DebugREPL::<Child>`) remains valid.

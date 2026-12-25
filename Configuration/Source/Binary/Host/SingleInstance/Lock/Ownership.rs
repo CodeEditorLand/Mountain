@@ -1,7 +1,7 @@
 //! # LibraryMountain::Binary::Host::SingleInstance::Lock::Ownership: process ownership and release
 //!
-//! Router for token-checked release, process-owned state and the RAII guard;
-//! each child owns one leaf.
+//! Router for token-checked release, process-owned state, recorded-PID
+//! liveness and the RAII guard; each child owns one leaf.
 
 /// Remove the lockfile when its token matches.
 #[path = "ReleaseOwned.rs"]
@@ -22,3 +22,7 @@ pub mod Guard;
 /// Process-local owned-lockfile state.
 #[path = "State.rs"]
 pub mod State;
+
+/// Whether a recorded primary PID is still running.
+#[path = "ProcessAlive.rs"]
+pub mod ProcessAlive;

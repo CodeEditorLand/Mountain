@@ -3,28 +3,47 @@
 //! ## Contract
 //!
 //! - `Script(<Id>, <Port>, <Js>) -> Result<String, Failure>`: builds the
-//!   script injected into the WebView: it direct-evals `<Js>` inside an async
-//!   function (so top-level `await` works and the awaited value is taken),
-//!   then POSTs `{ok, value, undefined}` or `{ok:false, error}` back to
-//!   `http://127.0.0.1:<Port>/__repl__/result/<Id>`. Pure: no handle, no I/O.
+//!   script injected into the WebView. It compiles `<Js>` with the async
+//!   function constructor (`(async function(){}).constructor`): the
+//!   expression form `return (<Js>\n);` is tried first, so expressions
+//!   (including top-level `await`) yield their awaited value; if that does
+//!   not parse, `<Js>` runs as an async function body (statements, `await`
+//!   allowed, an explicit `return` produces the value). The awaited result is
+//!   shipped as `{ok, value, undefined}` or `{ok:false, error}` back to Rust.
+//!   Transport order: (1) the CSP-safe Tauri relay command `DebugREPLResult`
+//!   through `globalThis.__TAURI_INTERNALS__.invoke("DebugREPLResult", {id,
+//!   payload})`, or `globalThis.__LAND_HOST__.Invoke` when the Tauri internal
+//!   is absent; (2) on absence or rejection of the relay, the localhost HTTP
+//!   callback `POST http://127.0.0.1:<Port>/__repl__/result/<Id>`. Pure: no
+//!   handle, no I/O.
+//! - `Run(<Js>, <Millis>) -> Result<(u64, Value, bool), Failure>`: registers
+//!   a callback slot, injects the script into the `main` window (or the first
+//!   WebView window) and waits for the page's result; returns
+//!   `(id, value, undefined)`. Internal callers (`ui`, `icons`, `commands`)
+//!   use this.
 //! - `Fn(<Request>) -> String`: accepts `eval <js> [--timeout <ms>]` or
-//!   `{"form":"eval","js":"...","timeout_ms":N,"wait":true}`. Registers a
-//!   pending callback slot, calls `WebviewWindow::eval` on the `main` window
-//!   (or the first WebView window), and waits up to `timeout_ms` (default
-//!   5000) for the page's callback: `ok {"id","value","undefined"}`,
-//!   `err {"kind":"eval_error","id"}` for a JS throw, `err
-//!   {"kind":"timeout","id"}` when no callback arrives.
-//! - `wait:false` returns `ok {"id","dispatched":true}` without waiting.
-//! - Refuses empty JS (`usage`), a missing handle (`not_ready`) and a route
-//!   with no WebView window (`unavailable`) before injecting anything.
+//!   `{"form":"eval","js":"...","timeout_ms":N,"wait":true}`; success is
+//!   `ok {"id","value","undefined"}`, `wait:false` is `ok {"id",
+//!   "dispatched":true}`. Failures: `err {"kind":"eval_error","id"}` for a
+//!   JS throw or unserialisable result, `err {"kind":"timeout","id"}` when
+//!   no callback arrives, `err {"kind":"not_ready"|"unavailable"|"dispatch"}`.
+//! - Refuses empty JS with `usage` before touching any handle (mechanism:
+//!   the parse arm returns a `Failure`).
 //!
 //! ## Limits
 //!
-//! - Tauri's `eval` is fire-and-forget; the result only comes back through the
-//!   localhost callback handled by `Http` on the REPL listener. A page whose
-//!   CSP forbids `http://127.0.0.1:*` in `connect-src` (the stock VS Code
-//!   workbench HTML does; Land's bundled `index.html` allows it) can run the
-//!   JS but cannot post the result, which surfaces as a timeout.
+//! - Tauri's `eval` is fire-and-forget; the result only returns through the
+//!   relay command (needs the `DebugREPLResult` registration in
+//!   `Entry/Window/Build.rs`, feature-gated `DebugREPL`) or the localhost
+//!   fetch (needs `http://127.0.0.1:*` in the page's `connect-src`). A page
+//!   that exposes neither (stock VS Code workbench CSP with the relay not
+//!   registered) runs the JS but surfaces `err {"kind":"timeout"}`.
+//! - V8 rejects `await` inside direct `eval` even when the eval sits in an
+//!   async function, so `<Js>` is compiled with the async function
+//!   constructor instead; that requires `script-src 'unsafe-eval'` (present
+//!   in both the bundled Land workbench CSP and the stock VS Code workbench
+//!   CSP). An expression yields its awaited value; a statement body yields
+//!   its `return` value or `undefined`.
 //! - The value must be JSON-serialisable; circular structures, BigInt and
 //!   similar come back as `err {"kind":"eval_error"}` with a serialisation
 //!   message. `undefined`/functions/symbols come back as `value: null` with
@@ -53,22 +72,96 @@ pub fn Script(Id:u64, Port:u16, Js:&str) -> Result<String, Failure> {
 		"var url=\"http://127.0.0.1:",
 		&Port,
 		"/__repl__/result/\"+id;",
-		"function send(b){try{fetch(url,{method:\"POST\",mode:\"cors\",\
-		 headers:{\"Content-Type\":\"text/plain;charset=UTF-8\"},\
-		 body:b}).catch(function(e){});}catch(e){}}",
-		"function done(v){var u=(v===undefined)||(typeof v===\"function\")||\
-		 (typeof v===\"symbol\");var b;try{b=JSON.stringify({ok:true,\
-		 value:u?null:v,undefined:u});}catch(e){b=JSON.stringify({ok:false,\
-		 error:\"result is not JSON-serializable: \"+e});}if(b===undefined)\
-		 {b=JSON.stringify({ok:true,value:null,undefined:true});}send(b);}",
-		"(async function(){try{var v=await eval(",
+		r#"function fetchSend(b){try{fetch(url,{method:"POST",mode:"cors",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:b}).catch(function(e){});}catch(e){}}"#,
+		r#"function relay(){try{var T=globalThis.__TAURI_INTERNALS__;if(T&&typeof T.invoke==="function"){return function(c,a){return T.invoke(c,a);};}var H=globalThis.__LAND_HOST__;if(H&&typeof H.Invoke==="function"){return function(c,a){return H.Invoke(c,a);};}}catch(e){}return null;}"#,
+		r#"function send(o){var b;try{b=JSON.stringify(o);}catch(e){b=JSON.stringify({ok:false,error:"result is not JSON-serializable: "+e});}if(b===undefined){b=JSON.stringify({ok:true,value:null,undefined:true});}var p;try{p=JSON.parse(b);}catch(e){p={ok:false,error:"result is not JSON-serializable"};b=JSON.stringify(p);}var inv=relay();if(inv){try{Promise.resolve(inv("DebugREPLResult",{id:id,payload:p})).then(function(){},function(){fetchSend(b);});return;}catch(e){}}fetchSend(b);}"#,
+		r#"function done(v){var u=(v===undefined)||(typeof v==="function")||(typeof v==="symbol");send({ok:true,value:u?null:v,undefined:u});}"#,
+		r#"function compile(src){var AF=(async function(){}).constructor;try{return new AF("return ("+src+"\n);");}catch(e1){try{return new AF(src);}catch(e2){throw e2;}}}"#,
+		r#"(async function(){try{var v=await compile("#,
 		&Literal,
-		");done(v);}catch(e){var m;try{m=String(e&&e.stack||e);}catch(_)\
-		 {m=\"unprintable exception\";}send(JSON.stringify({ok:false,\
-		 error:m}));}})();",
+		r#")();done(v);}catch(e){var m;try{m=String(e&&e.stack||e);}catch(_){m="unprintable exception";}send({ok:false,error:m});}})();"#,
 		"})();",
 	]
 	.concat())
+}
+
+/// Registers a callback slot, injects the relay script into the live WebView
+/// and returns the slot id; cancels the slot on any failure.
+fn Prepare(Js:&str) -> Result<u64, Failure> {
+	let Handle = super::super::Handles::Get::Fn().ok_or_else(|| {
+		Failure::New(
+			"not_ready",
+			"not ready: AppHandle has not been attached yet (the REPL starts \
+			 in the setup preamble; retry once the main window is built)",
+		)
+	})?;
+
+	let Window = {
+		use tauri::Manager;
+
+		Handle
+			.get_webview_window("main")
+			.or_else(|| Handle.webview_windows().into_values().next())
+	};
+
+	let Window = Window.ok_or_else(|| {
+		Failure::New(
+			"unavailable",
+			"unavailable: this route has no WebView window to evaluate JS in \
+			 (headless/service route, or the window is not built yet)",
+		)
+	})?;
+
+	let Port = super::super::super::Config::BoundPort::Get()
+		.unwrap_or_else(super::super::super::Config::Port::Fn);
+
+	let Id = super::super::Callbacks::Register();
+
+	let Script = match Script(Id, Port, Js) {
+		Ok(Each) => Each,
+
+		Err(Problem) => {
+			super::super::Callbacks::Cancel(Id);
+
+			return Err(Problem);
+		},
+	};
+
+	if let Err(Error) = Window.eval(&Script) {
+		super::super::Callbacks::Cancel(Id);
+
+		return Err(Failure::With(
+			"dispatch",
+			format!("could not dispatch eval to the WebView: {Error}"),
+			"id",
+			json!(Id),
+		));
+	}
+
+	Ok(Id)
+}
+
+/// Evaluates JS in the live WebView and waits for the page's result.
+pub fn Run(Js:&str, Timeout:u64) -> Result<(u64, Value, bool), Failure> {
+	let Id = Prepare(Js)?;
+
+	match super::super::Callbacks::Wait(Id, Timeout) {
+		Some(Ok((Value, Undefined))) => Ok((Id, Value, Undefined)),
+
+		Some(Err(Error)) => Err(Failure::With("eval_error", Error, "id", json!(Id))),
+
+		None => Err(Failure::With(
+			"timeout",
+			format!(
+				"timeout after {Timeout}ms waiting for the WebView eval result \
+				 (page blocked, script did not run, or neither the \
+				 DebugREPLResult Tauri relay nor the http://127.0.0.1 fetch \
+				 callback reached the REPL)"
+			),
+			"id",
+			json!(Id),
+		)),
+	}
 }
 
 /// Evaluates JS in the live WebView and returns its JSON value.
@@ -119,80 +212,19 @@ pub fn Fn(Request:&Request::Struct) -> String {
 		},
 	};
 
-	let Handle = match super::super::Handles::Get::Fn() {
-		Some(Each) => Each,
-
-		None => return Reply::Err(Failure::New(
-			"not_ready",
-			"not ready: AppHandle has not been attached yet (the REPL starts \
-			 in the setup preamble; retry once the main window is built)",
-		)),
-	};
-
-	let Window = {
-		use tauri::Manager;
-
-		Handle
-			.get_webview_window("main")
-			.or_else(|| Handle.webview_windows().into_values().next())
-	};
-
-	let Window = match Window {
-		Some(Each) => Each,
-
-		None => return Reply::Err(Failure::New(
-			"unavailable",
-			"unavailable: this route has no WebView window to evaluate JS in \
-			 (headless/service route, or the window is not built yet)",
-		)),
-	};
-
-	let Port = super::super::super::Config::BoundPort::Get()
-		.unwrap_or_else(super::super::super::Config::Port::Fn);
-
-	let Id = super::super::Callbacks::Register();
-
-	let Script = match Script(Id, Port, &Js) {
-		Ok(Each) => Each,
-
-		Err(Failure) => {
-			super::super::Callbacks::Cancel(Id);
-
-			return Reply::Err(Failure);
-		},
-	};
-
-	if let Err(Error) = Window.eval(&Script) {
-		super::super::Callbacks::Cancel(Id);
-
-		return Reply::Err(Failure::With(
-			"dispatch",
-			format!("could not dispatch eval to the WebView: {Error}"),
-			"id",
-			json!(Id),
-		));
-	}
-
 	if !Wait {
-		return Reply::Ok(json!({ "id": Id, "dispatched": true }));
+		return match Prepare(&Js) {
+			Ok(Id) => Reply::Ok(json!({ "id": Id, "dispatched": true })),
+
+			Err(Problem) => Reply::Err(Problem),
+		};
 	}
 
-	match super::super::Callbacks::Wait(Id, Timeout) {
-		Some(Ok((Value, Undefined))) =>
+	match Run(&Js, Timeout) {
+		Ok((Id, Value, Undefined)) =>
 			Reply::Ok(json!({ "id": Id, "value": Value, "undefined": Undefined })),
 
-		Some(Err(Error)) => Reply::Err(Failure::With("eval_error", Error, "id", json!(Id))),
-
-		None => Reply::Err(Failure::With(
-			"timeout",
-			format!(
-				"timeout after {Timeout}ms waiting for the WebView eval result \
-				 (page blocked, script did not run, or the page CSP blocked \
-				 http://127.0.0.1:{Port} in connect-src)"
-			),
-			"id",
-			json!(Id),
-		)),
+		Err(Problem) => Reply::Err(Problem),
 	}
 }
 

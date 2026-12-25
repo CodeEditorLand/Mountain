@@ -10,6 +10,10 @@
 //! ## Limits
 //!
 //! - Does not create the directory or check that the file exists.
+//! - Keyed only by the Tauri `Identifier` (`fiddee.editor.binary`), so every
+//!   Land Mountain package variant shares this lockfile; a stale lock from one
+//!   package can interfere with another. Use `MountainSingleInstance=Off` in
+//!   the process environment for isolated concurrent launches.
 
 /// Returns the per-user lockfile path, or `None` when no home directory is
 /// known.

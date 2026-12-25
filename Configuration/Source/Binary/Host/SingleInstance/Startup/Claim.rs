@@ -4,16 +4,22 @@
 //!
 //! - `Fn() -> ClaimOutcome::Enum`: returns `Bypass` when disabled or given a
 //!   query flag; resolves the lockfile path; binds a loopback listener; then up
-//!   to six attempts: forwards argv to a live primary (`Secondary`, or
-//!   `Secondary` on `Busy`), removes a stale lockfile on `Stale`, or publishes
-//!   a new record and starts the accept loop (`Primary(Guard::Struct)`);
-//!   removes a malformed lockfile after three attempts; returns `Bypass` when
-//!   binding, publishing, accept-thread startup or retries fail.
+//!   to six attempts: when a lockfile exists, removes it as stale (only if the
+//!   record still matches) when the recorded PID is dead, or forwards argv to
+//!   the recorded primary when that PID is alive (`Secondary` on `Ok`, or on
+//!   `Busy` while the PID is still alive after re-probing; a `Busy` handshake
+//!   whose PID has since died is recovered as stale), removes a stale lockfile
+//!   on `Stale`, or publishes a new record and starts the accept loop
+//!   (`Primary(Guard::Struct)`); removes a malformed lockfile after three
+//!   attempts; returns `Bypass` when binding, publishing, accept-thread startup
+//!   or retries fail.
 //!
 //! ## Limits
 //!
 //! - Never blocks startup on the guard; 40 ms between retries; loopback TCP
-//!   only.
+//!   only. PID liveness comes from `Lock::ProcessAlive::Fn`; an unknown probe
+//!   result is treated as alive, preserving the historical `Busy` -> exit
+//!   behavior rather than risking a duplicate primary.
 
 /// Claims the single-instance lock or forwards argv to the running primary.
 pub fn Fn() -> ClaimOutcome {
@@ -63,46 +69,90 @@ pub fn Fn() -> ClaimOutcome {
 	for Attempt in 0..6 {
 		match Lock::Read::Fn(&LockPath) {
 			Ok(Existing) => {
-				match Forward::Send::Fn(
-					Existing.port,
-					&Existing.token,
-					&ForwardArgs,
-				) {
-					Ok(()) => {
-						dev_log!(
-							"lifecycle",
-							"[SingleInstance] Forwarded argv to primary \
-							 pid={} port={}",
-							Existing.pid,
-							Existing.port
-						);
+				// A dead recorded PID proves the lockfile is stale even when
+				// its old loopback port now accepts connections from an
+				// unrelated process (which would otherwise surface as `Busy`
+				// and make this launch exit as a phantom Secondary). Recover
+				// before probing so we never connect to a recycled port.
+				if !Lock::ProcessAlive::Fn(Existing.pid) {
+					dev_log!(
+						"lifecycle",
+						"warn: [SingleInstance] Recorded primary pid={} is not \
+						 running; removing stale lockfile {}",
+						Existing.pid,
+						LockPath.display()
+					);
 
-						return ClaimOutcome::Secondary;
-					},
+					Lock::RemoveIfMatches::Fn(&LockPath, &Existing);
+				} else {
+					match Forward::Send::Fn(
+						Existing.port,
+						&Existing.token,
+						&ForwardArgs,
+					) {
+						Ok(()) => {
+							dev_log!(
+								"lifecycle",
+								"[SingleInstance] Forwarded argv to primary \
+								 pid={} port={}",
+								Existing.pid,
+								Existing.port
+							);
 
-					Err(SendFailure::Busy) => {
-						dev_log!(
-							"lifecycle",
-							"warn: [SingleInstance] Primary pid={} did not \
-							 acknowledge; exiting to avoid a duplicate \
-							 instance",
-							Existing.pid
-						);
+							return ClaimOutcome::Secondary;
+						},
 
-						return ClaimOutcome::Secondary;
-					},
+						Err(SendFailure::Busy) => {
+							// Re-probe after the wait: the primary may have
+							// exited while this process awaited its
+							// acknowledgement. `Busy` is only authoritative
+							// while the recorded PID is still alive; otherwise
+							// the port belongs to an unrelated process and the
+							// lockfile is stale.
+							match BusyRecovery(Lock::ProcessAlive::Fn(
+								Existing.pid,
+							)) {
+								Recovery::Secondary => {
+									dev_log!(
+										"lifecycle",
+										"warn: [SingleInstance] Primary pid={} \
+										 did not acknowledge; exiting to avoid \
+										 a duplicate instance",
+										Existing.pid
+									);
 
-					Err(SendFailure::Stale) => {
-						dev_log!(
-							"lifecycle",
-							"warn: [SingleInstance] Removing stale lockfile \
-							 for pid={} port={}",
-							Existing.pid,
-							Existing.port
-						);
+									return ClaimOutcome::Secondary;
+								},
 
-						Lock::RemoveIfMatches::Fn(&LockPath, &Existing);
-					},
+								Recovery::RecoverStale => {
+									dev_log!(
+										"lifecycle",
+										"warn: [SingleInstance] Busy handshake \
+										 but recorded primary pid={} is gone; \
+										 removing stale lockfile {}",
+										Existing.pid,
+										LockPath.display()
+									);
+
+									Lock::RemoveIfMatches::Fn(
+										&LockPath, &Existing,
+									);
+								},
+							}
+						},
+
+						Err(SendFailure::Stale) => {
+							dev_log!(
+								"lifecycle",
+								"warn: [SingleInstance] Removing stale lockfile \
+								 for pid={} port={}",
+								Existing.pid,
+								Existing.port
+							);
+
+							Lock::RemoveIfMatches::Fn(&LockPath, &Existing);
+						},
+					}
 				}
 			},
 
@@ -180,6 +230,41 @@ pub fn Fn() -> ClaimOutcome {
 	);
 
 	ClaimOutcome::Bypass
+}
+
+/// What to do after a `Busy` loopback handshake.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Recovery {
+	/// Recorded primary is still alive: exit cleanly as a secondary.
+	Secondary,
+
+	/// Recorded primary is gone: remove the matching lockfile and retry.
+	RecoverStale,
+}
+
+/// Maps a `Busy` handshake to a recovery action using PID liveness.
+///
+/// A live recorded PID preserves the historical `Secondary` exit (the primary
+/// is simply slow to acknowledge). A dead PID means the recorded port is now
+/// owned by an unrelated process, so the lockfile is stale and must be
+/// recovered instead of exiting during boot.
+fn BusyRecovery(PidAlive:bool) -> Recovery {
+	if PidAlive { Recovery::Secondary } else { Recovery::RecoverStale }
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::{BusyRecovery, Recovery};
+
+	#[test]
+	fn Busy_With_Live_Pid_Stays_Secondary() {
+		assert_eq!(BusyRecovery(true), Recovery::Secondary);
+	}
+
+	#[test]
+	fn Busy_With_Dead_Pid_Recovers_Stale_Lock() {
+		assert_eq!(BusyRecovery(false), Recovery::RecoverStale);
+	}
 }
 
 use std::{ffi::OsString, net::TcpListener, time::Duration};

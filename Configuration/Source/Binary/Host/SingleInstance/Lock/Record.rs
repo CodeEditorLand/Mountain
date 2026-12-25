@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Struct`: JSON record `{ pid, port, token }` published by the primary
-//!   instance; `pid` is diagnostic only, `port` is the loopback TCP port and
-//!   `token` is the handshake secret.
+//!   instance; `pid` is the recorded primary PID used for liveness gating
+//!   (`Lock::ProcessAlive::Fn`), `port` is the loopback TCP port and `token` is
+//!   the handshake secret that still proves ownership.
 //!
 //! ## Limits
 //!
@@ -13,7 +14,7 @@
 /// The lockfile record published by the primary instance.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	/// Process id of the primary (diagnostic only).
+	/// Process id of the primary; a dead PID marks the lockfile stale.
 	pub pid:u32,
 
 	/// Loopback TCP port the primary accepts forwarded argv on.

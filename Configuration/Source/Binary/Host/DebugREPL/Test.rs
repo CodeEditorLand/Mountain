@@ -19,7 +19,10 @@
 
 use serde_json::{Value, json};
 
-use super::{Alerts, Answer, Callbacks, Config, Forms, Http, Reply, Request};
+use super::{
+	Alerts, Answer, Callbacks, Config, Forms, Http, Outcome, Reply, Request,
+	ResultCommand,
+};
 
 /// Parses the compact JSON payload of an `ok ` or `err ` reply.
 fn Payload(Line:&str) -> Value {
@@ -271,18 +274,199 @@ fn Call_And_Eval_Refuse_Missing_Arguments_Before_Touching_Handles() {
 }
 
 #[test]
-fn Ui_And_Icons_Are_Explicit_Unavailable_Errors() {
+fn Ui_Usage_And_Handle_Readiness_Are_Reported_Without_A_Handle() {
+	let NoCommand = Answer::Fn("ui");
+
+	assert_eq!(Payload(&NoCommand)["kind"], "usage");
+
+	let JsonMissing = Answer::Fn("{\"form\":\"ui\",\"args\":[]}");
+
+	assert_eq!(Payload(&JsonMissing)["kind"], "usage");
+
+	let BadArgs = Answer::Fn("ui workbench.action.showCommands {not-json");
+
+	assert_eq!(Payload(&BadArgs)["kind"], "parse");
+
+	// Valid usage with no attached AppHandle: both forms report not_ready
+	// before any script is injected.
 	let Ui = Answer::Fn("ui workbench.action.showCommands");
 
-	assert_eq!(Payload(&Ui)["kind"], "unavailable");
-
-	assert!(Payload(&Ui)["error"].as_str().unwrap_or("").starts_with("unavailable: "));
+	assert_eq!(Payload(&Ui)["kind"], "not_ready");
 
 	let Icons = Answer::Fn("icons");
 
-	assert_eq!(Payload(&Icons)["kind"], "unavailable");
+	assert_eq!(Payload(&Icons)["kind"], "not_ready");
 
-	assert!(Payload(&Icons)["error"].as_str().unwrap_or("").starts_with("unavailable: "));
+	let Commands = Answer::Fn("commands workbench");
+
+	assert_eq!(Payload(&Commands)["kind"], "not_ready");
+
+	let Registry = Answer::Fn("commands registry");
+
+	assert_eq!(Payload(&Registry)["kind"], "not_ready");
+}
+
+#[test]
+fn Ui_Parses_Plain_And_Json_Requests_And_Builds_The_Command_Script() {
+	let Plain = Request::Parse(
+		"ui workbench.action.openSettings [\"@id:editor.fontSize\"] --timeout 2500",
+	)
+	.expect("request parses");
+
+	let (Command, Args, Timeout) = Forms::Ui::Parse(&Plain).expect("ui parses");
+
+	assert_eq!(Command, "workbench.action.openSettings");
+
+	assert_eq!(Args, vec![json!("@id:editor.fontSize")]);
+
+	assert_eq!(Timeout, 2500);
+
+	let Json = Request::Parse(
+		"{\"form\":\"ui\",\"command\":\"workbench.action.foo\",\"args\":{\"a\":1},\"timeout_ms\":99}",
+	)
+	.expect("request parses");
+
+	let (Command, Args, Timeout) = Forms::Ui::Parse(&Json).expect("ui parses");
+
+	assert_eq!(Command, "workbench.action.foo");
+
+	// A non-array args value is one positional argument.
+	assert_eq!(Args, vec![json!({"a": 1})]);
+
+	assert_eq!(Timeout, 99);
+
+	let Script = Forms::Ui::Script("workbench.action.openSettings", &[json!("@id:editor.fontSize")])
+		.expect("script builds");
+
+	assert!(Script.contains("__CEL_WORKBENCH__"));
+
+	assert!(Script.contains("__CEL_SERVICES__"));
+
+	assert!(Script.contains("executeCommand("));
+
+	assert!(Script.contains("workbench.action.openSettings"));
+
+	assert!(Script.contains("\"@id:editor.fontSize\""));
+
+	assert!(Script.contains("await H.executeCommand("));
+
+	assert!(Script.contains("unavailable: true"));
+
+	assert!(!Script.contains('\n'));
+}
+
+#[test]
+fn Icons_Script_Collects_Font_Dom_And_Asset_Facts() {
+	let Script = Forms::Snapshot::Icons::Script();
+
+	assert!(Script.contains("document.fonts"));
+
+	assert!(Script.contains("document.fonts.check(\"16px codicon\")"));
+
+	assert!(Script.contains(".codicon"));
+
+	assert!(Script.contains("getComputedStyle"));
+
+	assert!(Script.contains("codicon.css"));
+
+	assert!(Script.contains("codicon-modifiers.css"));
+
+	assert!(Script.contains("getEntriesByType(\"resource\")"));
+
+	assert!(Script.contains("try {"));
+}
+
+#[test]
+fn Commands_Script_And_Names_Extraction() {
+	let Script = Forms::Snapshot::Commands::Script();
+
+	assert!(Script.contains("__CEL_WORKBENCH__"));
+
+	assert!(Script.contains("__CEL_SERVICES__"));
+
+	assert!(Script.contains("getCommands(false)"));
+
+	assert!(Script.contains("available: false"));
+
+	assert_eq!(
+		Forms::Snapshot::Commands::NamesOf(&json!({
+			"available": true,
+			"commands": ["b", "a", "b"],
+		})),
+		Some(vec!["a".to_string(), "b".to_string()])
+	);
+
+	assert_eq!(
+		Forms::Snapshot::Commands::NamesOf(&json!({
+			"available": true,
+			"commands": [{"id": "x"}, "y"],
+		})),
+		Some(vec!["x".to_string(), "y".to_string()])
+	);
+
+	assert_eq!(
+		Forms::Snapshot::Commands::NamesOf(&json!({"available": false, "reason": "none"})),
+		None
+	);
+
+	assert_eq!(Forms::Snapshot::Commands::NamesOf(&json!({"available": true})), None);
+
+	assert_eq!(Forms::Snapshot::Commands::NamesOf(&json!(7)), None);
+}
+
+#[test]
+fn Outcome_Decodes_Success_And_Error_Envelopes_From_Both_Transports() {
+	assert_eq!(
+		Outcome::Decode(&json!({"ok": true, "value": 5, "undefined": false})),
+		Ok((json!(5), false))
+	);
+
+	assert_eq!(
+		Outcome::Decode(&json!({"ok": true, "undefined": true})),
+		Ok((Value::Null, true))
+	);
+
+	assert_eq!(
+		Outcome::Decode(&json!({"ok": false, "error": "Error: boom"})),
+		Err("Error: boom".to_string())
+	);
+
+	assert!(Outcome::Decode(&json!({"ok": false})).is_err());
+
+	assert!(Outcome::Decode(&json!(7)).is_err());
+}
+
+#[test]
+fn Result_Command_Completes_A_Pending_Callback_Slot() {
+	let Id = Callbacks::Register();
+
+	let Reply = ResultCommand::DebugREPLResult(
+		Id,
+		json!({"ok": true, "value": "relayed", "undefined": false}),
+	);
+
+	assert_eq!(Reply, Ok(json!({"accepted": true})));
+
+	assert_eq!(
+		Callbacks::Wait(Id, 100),
+		Some(Ok((json!("relayed"), false)))
+	);
+
+	let Failed = Callbacks::Register();
+
+	ResultCommand::DebugREPLResult(Failed, json!({"ok": false, "error": "js failed"}))
+		.expect("command accepts the error envelope");
+
+	assert_eq!(
+		Callbacks::Wait(Failed, 100),
+		Some(Err("js failed".to_string()))
+	);
+
+	// An unknown id is accepted and ignored: no panic, no slot created.
+	assert_eq!(
+		ResultCommand::DebugREPLResult(u64::MAX - 7, json!({"ok": true, "value": 1})),
+		Ok(json!({"accepted": true}))
+	);
 }
 
 #[test]
@@ -360,13 +544,22 @@ fn Eval_Script_Embeds_The_Js_Literal_And_Callback_Url() {
 
 	assert!(Script.contains("http://127.0.0.1:5051/__repl__/result/"));
 
-	assert!(Script.contains("await eval("));
+	assert!(Script.contains("await compile("));
+
+	assert!(Script.contains("(async function(){}).constructor"));
 
 	assert!(Script.contains("await Promise.resolve(\\\"hi\\\\n\\\"); 1 + 1"));
 
-	assert!(Script.contains("JSON.stringify({ok:true,"));
+	// CSP-safe relay first, localhost fetch fallback second.
+	assert!(Script.contains("__TAURI_INTERNALS__"));
 
-	assert!(Script.contains("JSON.stringify({ok:false,"));
+	assert!(Script.contains("__LAND_HOST__"));
+
+	assert!(Script.contains("\"DebugREPLResult\""));
+
+	assert!(Script.contains("fetchSend"));
+
+	assert!(Script.contains("result is not JSON-serializable"));
 
 	assert!(!Script.contains('\n'));
 }

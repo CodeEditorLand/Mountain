@@ -100,20 +100,7 @@ pub fn Handle(
 	Reader.read_exact(&mut Body)?;
 
 	let Outcome = match serde_json::from_slice::<Value>(&Body) {
-		Ok(Parsed) => {
-			match Parsed.get("ok").and_then(Value::as_bool) {
-				Some(true) => Ok((
-					Parsed.get("value").cloned().unwrap_or(Value::Null),
-					Parsed.get("undefined").and_then(Value::as_bool).unwrap_or(false),
-				)),
-
-				_ => Err(Parsed
-					.get("error")
-					.and_then(Value::as_str)
-					.unwrap_or("eval failed (the page posted no error text)")
-					.to_string()),
-			}
-		},
+		Ok(Parsed) => super::Outcome::Decode(&Parsed),
 
 		Err(Error) => Err(format!("callback body is not JSON: {Error}")),
 	};

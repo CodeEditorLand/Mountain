@@ -36,6 +36,14 @@ pub mod Alerts;
 #[path = "Callbacks.rs"]
 pub mod Callbacks;
 
+/// Decode an eval result envelope shared by both result transports.
+#[path = "Outcome.rs"]
+pub mod Outcome;
+
+/// CSP-safe eval result relay Tauri command (`DebugREPLResult`).
+#[path = "ResultCommand.rs"]
+pub mod ResultCommand;
+
 /// Localhost HTTP callback endpoint for `eval` results.
 #[path = "Http.rs"]
 pub mod Http;

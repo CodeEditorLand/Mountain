@@ -15,8 +15,9 @@
 //! ## Limits
 //!
 //! - Snapshots are point-in-time clones; nothing is persisted or mutated.
-//! - A piece with no Rust-side source answers `err {"kind":"unavailable"}`;
-//!   no snapshot is ever synthesised.
+//! - `Icons` and `Commands` combine the live WebView (`Eval::Run`) with real
+//!   `ApplicationState` data; a piece with no source answers `err {"kind":
+//!   "unavailable"}` or `null`, and no snapshot is ever synthesised.
 
 /// `app` overview snapshot.
 #[path = "Snapshot/App.rs"]
@@ -38,7 +39,7 @@ pub mod Dto;
 #[path = "Snapshot/Extensions.rs"]
 pub mod Extensions;
 
-/// `icons` explicit-unavailable leaf.
+/// `icons` live codicon/extension icon snapshot.
 #[path = "Snapshot/Icons.rs"]
 pub mod Icons;
 
@@ -46,7 +47,7 @@ pub mod Icons;
 #[path = "Snapshot/Configuration.rs"]
 pub mod Configuration;
 
-/// `commands` snapshot.
+/// `commands` workbench enumeration with registry fallback.
 #[path = "Snapshot/Commands.rs"]
 pub mod Commands;
 

@@ -20,11 +20,22 @@
 //! - `Remember::Fn` / `Release::Fn` / `Guard::Struct`: `Guard::ImplDrop::Fn`
 //!   and the shutdown exit funnel call `Release::Fn`, so a graceful exit leaves
 //!   no stale lockfile.
+//! - `ProcessAlive::Fn(<pid>) -> bool`: reports whether the recorded PID is
+//!   running (current process and unknown-snapshot cases return `true`);
+//!   `Startup::Claim::Fn` uses it to recover stale locks before probing the
+//!   recorded port and after a `Busy` handshake.
 //!
 //! ## Limits
 //!
-//! - A lockfile left behind by a crash is detected by the failed loopback
-//!   handshake in `Startup::Claim::Fn`, not by PID liveness probing.
+//! - A lockfile left behind by a crash is recovered by `Startup::Claim::Fn`
+//!   when the recorded PID is no longer alive (`ProcessAlive::Fn`) or the
+//!   loopback handshake reports `Stale`; a `Busy` handshake is only treated as
+//!   a live primary while the recorded PID remains alive.
+//! - The lockfile path is keyed by the Tauri `Identifier` only, so every
+//!   package sharing that identifier (all Land Mountain variants) contends for
+//!   the same file; a stale lock from one package can otherwise forward or exit
+//!   a launch of another. Set `MountainSingleInstance=Off` in the process
+//!   environment for isolated concurrent test/CI launches.
 //! - A malformed lockfile is retried before removal so a concurrent atomic
 //!   publish is never mistaken for garbage.
 //!
@@ -33,8 +44,9 @@
 //! - `IO` groups the record, path resolution, read, atomic publish and
 //!   stale/malformed removal: `Record`, `ReadFailure`, `Path`, `Read`,
 //!   `Publish`, `RemoveIfMatches` and `RemoveIfMalformed`.
-//! - `Ownership` groups process ownership, release and guard state:
-//!   `ReleaseOwned`, `Remember`, `Release`, `Guard` and `State`.
+//! - `Ownership` groups process ownership, liveness, release and guard state:
+//!   `ReleaseOwned`, `Remember`, `Release`, `Guard`, `State` and
+//!   `ProcessAlive`.
 //!
 //! Both categories are public and re-exported at this root, so every original
 //! path (`Lock::<Child>`) remains valid.

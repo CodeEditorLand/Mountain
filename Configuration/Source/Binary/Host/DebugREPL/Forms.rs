@@ -14,7 +14,9 @@
 //!
 //! - Legacy plain forms (`ping`, `state`, `where`, `log`, `watch`, `source`,
 //!   `live`) are answered by `Answer` before this router runs.
-//! - `ui` and `icons` are explicit `unavailable` errors; see their leaves.
+//! - `ui`, `icons` and `commands` reach the live workbench through the `Eval`
+//!   relay and answer `err {"kind":"unavailable"}` only when the page exposes
+//!   no command service / no WebView window; see their leaves.
 
 /// `help [form]` form catalog.
 #[path = "Forms/Help.rs"]
@@ -40,7 +42,7 @@ pub mod LastAlert;
 #[path = "Forms/Eval.rs"]
 pub mod Eval;
 
-/// `ui <command>` workbench command bridge (explicitly unavailable).
+/// `ui <command>` workbench command bridge via the live command service.
 #[path = "Forms/Ui.rs"]
 pub mod Ui;
 
@@ -86,7 +88,7 @@ pub fn Fn(Request:&Request::Struct) -> String {
 
 		"config" | "configuration" => Snapshot::Configuration::Fn(),
 
-		"commands" => Snapshot::Commands::Fn(),
+		"commands" => Snapshot::Commands::Fn(Request),
 
 		Other => Reply::Refused(format!("unknown form `{Other}`")),
 	}

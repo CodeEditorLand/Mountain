@@ -75,14 +75,18 @@ pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 		(
 			"eval",
 			"eval <js> [--timeout <ms>]",
-			"Evaluate JS in the live WebView (await-aware) and return its JSON \
-			 value: `ok {\"id\",\"value\",\"undefined\"}`.",
+			"Evaluate JS in the live WebView (expressions, top-level await and \
+			 statement bodies with `return`) and return its JSON value via the \
+			 DebugREPLResult relay or the localhost callback: `ok \
+			 {\"id\",\"value\",\"undefined\"}`.",
 		),
 		(
 			"ui",
-			"ui <command> [args-json]",
-			"Workbench command bridge; unavailable in this build (see `help \
-			 ui`).",
+			"ui <command> [args-json] [--timeout <ms>]",
+			"Run a VS Code workbench command in the live WebView through \
+			 __CEL_WORKBENCH__.commands.executeCommand or \
+			 __CEL_SERVICES__.Commands.executeCommand; `ok \
+			 {\"command\",\"via\",\"result\"}`.",
 		),
 		(
 			"gates",
@@ -121,7 +125,8 @@ pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 		(
 			"icons",
 			"icons",
-			"Icon registry; unavailable in this build (see `help icons`).",
+			"Live icon snapshot: codicon font state, `.codicon` DOM counts, \
+			 codicon stylesheet/asset info and scanned extension icon paths.",
 		),
 		(
 			"config",
@@ -130,8 +135,9 @@ pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 		),
 		(
 			"commands",
-			"commands",
-			"Command names registered in Mountain's ExtensionRegistry.",
+			"commands [auto|workbench|registry]",
+			"Workbench command ids from getCommands(false) via eval, falling \
+			 back to Mountain's ExtensionRegistry command names.",
 		),
 	]
 }

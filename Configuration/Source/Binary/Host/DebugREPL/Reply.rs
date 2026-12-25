@@ -18,7 +18,8 @@
 //! - Never panics: a value that cannot be serialised degrades to a constant
 //!   `err` line with `kind` `serialize`.
 //! - `kind` is a stable machine tag (`parse`, `usage`, `unavailable`,
-//!   `not_ready`, `timeout`, `dispatch`, `eval_error`, `limit`, `serialize`).
+//!   `not_ready`, `timeout`, `dispatch`, `eval_error`, `command_error`,
+//!   `limit`, `serialize`).
 
 /// A structured error reply: `kind` is a stable machine tag, `message` is
 /// human-readable, `fields` carries optional extras such as `id` or `method`.

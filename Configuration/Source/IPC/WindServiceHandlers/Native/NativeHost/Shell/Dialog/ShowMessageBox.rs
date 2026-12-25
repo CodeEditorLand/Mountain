@@ -17,17 +17,28 @@
 //!   `&` markers stripped); a single button uses `OkCustom`, two use
 //!   `OkCancelCustom`, three use `YesNoCancelCustom`. The returned `response`
 //!   is the zero-based button index, or `cancelId` when the dialog is
-//!   dismissed, matching Electron's `showMessageBox` contract.
+//!   dismissed, matching Electron's `showMessageBox` contract. Non-string
+//!   entries in `buttons` keep their position and receive the default label
+//!   for that slot instead of shifting later indices.
 //! - Refuses a worker join failure when `Err` carries `"showMessageBox join
 //!   error: ..."` (mechanism: `Result` and `match`).
 //!
 //! ## Limits
 //!
-//! - Always answers `Ok` for a user dismissal; only a thread join failure is an
-//!   `Err`.
+//! - A user dismissal answers `cancelId` when supplied, otherwise the last
+//!   button index (or `1` for the no-buttons historical shape); only a thread
+//!   join failure is an `Err`.
 //! - `tauri_plugin_dialog` renders at most three buttons; extra Electron
 //!   buttons are ignored.
 //! - Checkbox options are not rendered; `checkboxChecked` is not returned.
+//! - Electron's `defaultId`, `noLink` and `normalizeAccessKeys` are not
+//!   forwarded; the platform default button is used.
+//! - With custom button labels the plugin reports a window-close dismissal as
+//!   the cancel/last button's label (desktop `rfd` behaviour), so a `cancelId`
+//!   that is not the last button cannot be distinguished from clicking that
+//!   last button on two/three-button dialogs.
+//! - Duplicate button labels cannot be told apart; the first matching index is
+//!   returned for a custom label.
 
 /// The product title used when a caller sends no title.
 const FALLBACK_TITLE:&str = "FIDDEE";
@@ -55,23 +66,9 @@ pub async fn Fn(
 
 	let RawDetail = M!(Options |> Key("detail") |> Texted |> Map(str::to_string));
 
-	let Detail = RawDetail.filter(|Each| !Each.trim().is_empty());
+	let (Message, Detail) = ResolveBody(&RawMessage, RawDetail.as_deref());
 
-	let (Message, Detail) = match RawMessage.trim().is_empty() {
-		true => match Detail {
-			Some(DetailText) => (DetailText, None),
-
-			None => (FALLBACK_MESSAGE.to_string(), None),
-		},
-
-		false => (RawMessage, Detail),
-	};
-
-	let Body = match Detail.as_deref() {
-		Some(DetailText) => format!("{}\n\n{}", Message, DetailText),
-
-		None => Message,
-	};
+	let Body = ComposeBody(&Message, Detail.as_deref());
 
 	let DialogType = M!(
 		Options
@@ -83,11 +80,7 @@ pub async fn Fn(
 
 	let RawTitle = M!(Options |> Key("title") |> Texted |> Or("") |> Genic);
 
-	let Title = match RawTitle.trim().is_empty() {
-		true => FALLBACK_TITLE.to_string(),
-
-		false => RawTitle,
-	};
+	let Title = ResolveTitle(&RawTitle);
 
 	let Kind = match DialogType.as_str() {
 		"warning" | "warn" => MessageDialogKind::Warning,
@@ -155,6 +148,46 @@ fn OptionsOf(Arguments:&[Value]) -> Value {
 		.unwrap_or(Value::Null)
 }
 
+/// Resolve the dialog body and optional secondary detail. A blank message
+/// promotes a non-blank detail to the body (shown once); when both are blank
+/// the fallback sentence is used, so the dialog body is never empty.
+fn ResolveBody(RawMessage:&str, RawDetail:Option<&str>) -> (String, Option<String>) {
+	let Detail = RawDetail
+		.map(str::trim)
+		.filter(|Each| !Each.is_empty())
+		.map(str::to_string);
+
+	match RawMessage.trim().is_empty() {
+		true => match Detail {
+			Some(DetailText) => (DetailText, None),
+
+			None => (FALLBACK_MESSAGE.to_string(), None),
+		},
+
+		false => (RawMessage.to_string(), Detail),
+	}
+}
+
+/// Join the resolved message and optional secondary detail with a blank line.
+fn ComposeBody(Message:&str, Detail:Option<&str>) -> String {
+	match Detail {
+		Some(DetailText) if !DetailText.is_empty() => {
+			format!("{}\n\n{}", Message, DetailText)
+		},
+
+		_ => Message.to_string(),
+	}
+}
+
+/// Resolve the dialog title, falling back to the product name.
+fn ResolveTitle(RawTitle:&str) -> String {
+	match RawTitle.trim().is_empty() {
+		true => FALLBACK_TITLE.to_string(),
+
+		false => RawTitle.to_string(),
+	}
+}
+
 /// Extract, normalize and default the Electron button labels.
 fn ParseLabels(Options:&Value) -> Vec<String> {
 	let Raw:Vec<String> = Options
@@ -163,8 +196,12 @@ fn ParseLabels(Options:&Value) -> Vec<String> {
 		.map(|Items| {
 			Items
 				.iter()
-				.filter_map(|Each| Each.as_str())
-				.map(NormalizeLabel)
+				// Keep one label slot per Electron button so a non-string
+				// entry receives that slot's default instead of shifting the
+				// response indices of later buttons.
+				.map(|Each| {
+					Each.as_str().map(NormalizeLabel).unwrap_or_default()
+				})
 				.collect()
 		})
 		.unwrap_or_default();
@@ -254,7 +291,10 @@ use tauri_plugin_dialog::{
 
 #[cfg(test)]
 mod Tests {
-	use super::{NormalizeLabel, OptionsOf, ParseLabels, ResponseFor};
+	use super::{
+		ComposeBody, FALLBACK_MESSAGE, FALLBACK_TITLE, NormalizeLabel, OptionsOf,
+		ParseLabels, ResolveBody, ResolveTitle, ResponseFor,
+	};
 	use serde_json::json;
 	use tauri_plugin_dialog::MessageDialogResult;
 
@@ -301,7 +341,77 @@ mod Tests {
 			vec!["Yes", "No", "Cancel"]
 		);
 
+		// Non-string entries keep their slot (and later indices) instead of
+		// being dropped from the label vector.
+		assert_eq!(
+			ParseLabels(&json!({ "buttons": ["Save", null, "Cancel"] })),
+			vec!["Save", "No", "Cancel"]
+		);
+
+		assert_eq!(
+			ParseLabels(&json!({ "buttons": [7, "Keep", "Cancel"] })),
+			vec!["Yes", "Keep", "Cancel"]
+		);
+
 		assert!(ParseLabels(&json!({})).is_empty());
+	}
+
+	#[test]
+	fn Body_Is_Never_Empty_And_Detail_Is_Used_Once() {
+		// Neither message nor detail: fallback sentence.
+		assert_eq!(
+			ResolveBody("", None),
+			(FALLBACK_MESSAGE.to_string(), None)
+		);
+
+		assert_eq!(
+			ResolveBody("   ", Some("   ")),
+			(FALLBACK_MESSAGE.to_string(), None)
+		);
+
+		// Empty message + detail: the detail is promoted to the body exactly
+		// once and is not also returned as the secondary detail.
+		let (Message, Detail) = ResolveBody("", Some("  Disk is full  "));
+
+		assert_eq!(Message, "Disk is full");
+
+		assert_eq!(Detail, None);
+
+		let Body = ComposeBody(&Message, Detail.as_deref());
+
+		assert_eq!(Body, "Disk is full");
+
+		assert_eq!(Body.matches("Disk is full").count(), 1);
+
+		// Non-empty message + detail: both are kept and joined once.
+		let (Message, Detail) = ResolveBody("Save failed", Some("Disk is full"));
+
+		assert_eq!(Message, "Save failed");
+
+		assert_eq!(Detail.as_deref(), Some("Disk is full"));
+
+		assert_eq!(
+			ComposeBody(&Message, Detail.as_deref()),
+			"Save failed\n\nDisk is full"
+		);
+
+		// Non-empty message + blank detail: no trailing separator.
+		let (Message, Detail) = ResolveBody("Save failed", Some("  "));
+
+		assert_eq!(Message, "Save failed");
+
+		assert_eq!(Detail, None);
+
+		assert_eq!(ComposeBody(&Message, Detail.as_deref()), "Save failed");
+	}
+
+	#[test]
+	fn Title_Falls_Back_To_The_Product_Name() {
+		assert_eq!(ResolveTitle(""), FALLBACK_TITLE);
+
+		assert_eq!(ResolveTitle("   "), FALLBACK_TITLE);
+
+		assert_eq!(ResolveTitle("Save changes?"), "Save changes?");
 	}
 
 	#[test]

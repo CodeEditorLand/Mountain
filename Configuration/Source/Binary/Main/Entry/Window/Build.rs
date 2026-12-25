@@ -271,6 +271,9 @@ pub fn Fn(
 
 			crate::Binary::IPC::Message::InvokeCommand::MountainIPCInvoke,
 
+			#[cfg(feature = "DebugREPL")]
+			crate::Binary::Host::DebugREPL::ResultCommand::DebugREPLResult,
+
 			crate::Binary::IPC::Configuration::WindConfigurationCommand::MountainGetWindDesktopConfiguration,
 
 			crate::Binary::IPC::Configuration::ConfigurationUpdateCommand::MountainUpdateConfigurationFromWind,

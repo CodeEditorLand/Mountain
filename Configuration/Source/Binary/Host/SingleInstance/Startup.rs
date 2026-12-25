@@ -17,17 +17,29 @@
 //! - `MUST` forward raw argv (with relative path arguments absolutised against
 //!   the second instance's working directory) so file paths, `land://`,
 //!   `fiddee://` and `vscode://`-style URIs reach the primary's parser.
-//! - `MUST` remove a stale lockfile only when the loopback handshake proves the
-//!   recorded primary is gone (`SendFailure::Enum::Stale`) and the record is
-//!   still the one that was read.
-//! - Refuses a duplicate launch when the primary is alive but slow to
-//!   acknowledge (`SendFailure::Enum::Busy`): exits as `Secondary` without
-//!   replacing the lockfile.
+//! - `MUST` remove a stale lockfile only when the recorded PID is not alive
+//!   (`Lock::ProcessAlive::Fn`) or the loopback handshake proves the recorded
+//!   primary is gone (`SendFailure::Enum::Stale`), and only if the record is
+//!   still the one that was read (`Lock::RemoveIfMatches::Fn`).
+//! - `MUST` preserve genuine secondary forwarding: when the recorded PID is
+//!   alive and the handshake succeeds, exit as `Secondary`.
+//! - Refuses a duplicate launch when the recorded PID is alive but slow to
+//!   acknowledge (`SendFailure::Enum::Busy`): re-probe PID liveness and exit as
+//!   `Secondary` without replacing the lockfile only while it is still alive.
+//!   If the PID died while waiting, recover the stale lockfile (remove/retry/
+//!   claim primary) instead of exiting during boot.
 //!
 //! ## Limits
 //!
 //! - Reads `MountainSingleInstance` from the process environment only; a value
-//!   set in `.env.Land` is loaded later and does not affect the claim.
+//!   set in `.env.Land` is loaded later and does not affect the claim. Use
+//!   `MountainSingleInstance=Off` (also `0`/`false`/`disabled`/`no`) as the
+//!   safe launch env for isolated concurrent test/CI runs.
+//! - The lockfile is keyed only by the Tauri identifier
+//!   (`fiddee.editor.binary`), shared by every Land Mountain package variant. A
+//!   lock left by one package can make another package's launch forward argv to
+//!   it or exit as a phantom secondary; `MountainSingleInstance=Off` bypasses
+//!   the claim entirely for isolated launches.
 //! - A lockfile that stays unreadable after three retries is removed as
 //!   garbage; a concurrent fallback publish is retried before that.
 //! - On exhausted retries the process continues as primary without a guard
