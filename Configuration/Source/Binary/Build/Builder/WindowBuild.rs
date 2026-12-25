@@ -20,3 +20,6 @@ pub mod Dev_URL_Reachable;
 
 /// Resolves the WebView2 CDP port for the main window.
 pub mod CdpPort;
+
+/// Whether the main window trusts every WebView2 permission request.
+pub mod Trust_All_Permissions;

@@ -28,6 +28,10 @@
 //!   mounted (the dev server may still have been starting when the webview
 //!   navigated); otherwise it is hidden-until-ready and `AppLifecycle` reveals
 //!   it on phase 3 / the 3 s safety timer.
+//! - Installs the WebView2 permission policy: debug builds allow every
+//!   permission by default so a local run never blocks on a prompt
+//!   (`LandTrustAllPermissions=0` restores the narrow policy); the narrow
+//!   policy allows local fonts only.
 //! - On `Transport=VineGRPC|VineGRPCWeb` routes, installs an
 //!   `initialization_script` that sets `window.__LAND_GRPC_ENDPOINT__`
 //!   (`http(s)://127.0.0.1:<MountainPort>`, `https` when
@@ -185,6 +189,19 @@ pub fn Fn(
 		},
 	)
 	.use_https_scheme(false)
+	.on_permission_request(|_, Kind| {
+		if super::Trust_All_Permissions::Fn() {
+			tauri::webview::PermissionResponse::Allow
+		} else {
+			match Kind {
+				tauri::webview::PermissionKind::LocalFonts => {
+					tauri::webview::PermissionResponse::Allow
+				},
+
+				_ => tauri::webview::PermissionResponse::Default,
+			}
+		}
+	})
 	.initialization_script(Script!(
 		"Binary/Build/Builder/WindowBuild/TauriDiag"
 	))

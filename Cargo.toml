@@ -81,10 +81,9 @@ default = [
 	# Tier flags and subsystem features are emitted by Build.rs from the
 	# resolved `.env.Land*` values; keeping them out of `default` makes the
 	# build script the single authority for what compiles in.
-	# Route-branch gates are emitted by Build.rs from the resolved preset
-	# (`Route::Preset_Row` -> `Emit_Route_Features`), so the build script is
-	# the single authority for which branch compiles in; a plain `cargo
-	# build/test` with no `LandPreset` gets all five.
+	# Route-branch gates are real Cargo features selected by the generated
+	# profile aliases and Maintain Build; Build.rs emits a fallback subset only
+	# for an unconfigured direct `cargo build/test` with no route features.
 ]
 AirIntegration = ["dep:Air"]
 Debug = []
@@ -106,7 +105,8 @@ MistDNS = ["Mist/DNS"]
 # `TierWebSocket=Mist` in the runtime environment.
 MistWebSocket = ["Mist/WebSocket"]
 
-# Route-branch compilation gates (see `default`):
+# Route-branch compilation gates (see `default`), selected by generated profile
+# aliases and Maintain Build as real Cargo features:
 # - `RouteServer`: `Workbench=Server` sidecar host (`ProcessManagement::ServerManagement`).
 # - `RouteWindow`: Tauri window builder (`Binary::Build::WindowBuild`); headless builds omit it.
 # - `RouteEmbedded`: Tauri asset-protocol workbench branch (R30/R31).
@@ -121,9 +121,10 @@ RouteWindow = []
 # Feature flags for conditional compilation
 terminals = []
 
-# Dev logging (`dev_log!`, `[DEV:*]` stderr + session file sink). Emitted by the
-# build script only for the Cargo `debug` profile; a product/release build has
-# no dev logging compiled in at all.
+# Dev logging (`dev_log!`, `[DEV:*]` stderr + session file sink). Selected by
+# generated debug-profile aliases and Maintain Build; the build script keeps a
+# fallback for an unconfigured debug build. A product/release build has no dev
+# logging compiled in at all.
 DevLog = []
 
 # Diagnostic measurement. Off by default: the `sky-emit` byte count costs a
