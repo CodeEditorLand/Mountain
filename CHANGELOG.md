@@ -1,7 +1,7 @@
-# Changelog - Mountain
+# Changelog - [Mountain][Mountain] ⛰️
 
-Mountain is the native Rust backend that hosts our Tauri app, the gRPC server we
-expose to Cocoon, and the runtime that owns every workbench service routed
+[Mountain][Mountain] ⛰️ is the native Rust backend that hosts our Tauri app, the gRPC server we
+expose to [Cocoon][Cocoon] 🦋, and the runtime that owns every workbench service routed
 through Rust. This file records what we built in our voice, version by version.
 Format adapted from [Keep a Changelog](https://keepachangelog.com/).
 
@@ -14,7 +14,7 @@ rejections per workspace session** to **zero**.
 
 ### Added
 
-- **JSON-RPC code `-32004`** for benign 404s. Mountain's `LooksLike404`
+- **JSON-RPC code `-32004`** for benign 404s. [Mountain][Mountain] ⛰️'s `LooksLike404`
   predicate in `Vine/Server/MountainVinegRPCService.rs` now matches
   `no such file or directory`, `entity not found`, `os error 2`,
   `path is outside of the registered workspace`,
@@ -31,7 +31,7 @@ rejections per workspace session** to **zero**.
   (`~/.roo/skills-*`, `.vscode/settings.json` in fresh workspaces) stop counting
   against the breaker.
 - **`FileWatcher.Register` handle accepts `Value::Number`** in
-  `Track/Effect/CreateEffectForRequest/FileWatcher/CreateEffect.rs`. Cocoon's
+  `Track/Effect/CreateEffectForRequest/FileWatcher/CreateEffect.rs`. [Cocoon][Cocoon] 🦋's
   numeric `NextProviderHandle()` no longer collapses 136 watcher handles to a
   single empty-string entry.
 - **Canonical-path comparison** in
@@ -40,14 +40,14 @@ rejections per workspace session** to **zero**.
   `/Volumes/...` on macOS stop rejecting their own descendants. Reject details
   now log under the `vfs` tag.
 - **`Identifier:String` field** on `SourceControlManagementProviderDTO` in
-  Common, threaded through `Environment/SourceControlManagementProvider.rs` so
+  [Common][Common] 🧑🏻‍🏭, threaded through `Environment/SourceControlManagementProvider.rs` so
   SCM replay re-emits with the original provider id (`git`, `github`, `hg`, ...)
   instead of a hardcoded fallback.
 - **`sky:replay-events` IPC handler** in `IPC/WindServiceHandlers/mod.rs`. On
   renderer-bridge install we drain tree-view registrations, SCM providers,
   extension-registered commands, active terminals + their per-PTY ring buffer,
   and re-emit each on its canonical channel. Closes the boot-window event-race
-  that silently dropped startup events between Mountain emit and renderer
+  that silently dropped startup events between [Mountain][Mountain] ⛰️ emit and renderer
   listen.
 - **64 KB per-terminal ring buffer** in `Environment/TerminalProvider.rs`. PTY
   reader appends every chunk to the buffer before emitting; replay drains it on
@@ -67,7 +67,7 @@ rejections per workspace session** to **zero**.
 ## [v2.1] - Full Workbench Lift, Search End-to-End, SCM/Debug/Custom-Editor
 
 We brought the bundled VS Code workbench up in our Tauri webview end-to-end.
-Mountain compiles clean, Cocoon attaches over gRPC, all 113 of our test
+[Mountain][Mountain] ⛰️ compiles clean, [Cocoon][Cocoon] 🦋 attaches over gRPC, all 113 of our test
 extensions scan, the workbench renders, and we kept chasing gaps until search,
 SCM, debug, and custom editors all worked.
 
@@ -114,7 +114,7 @@ SCM, debug, and custom editors all worked.
   marker. Exposes `FromFilePath`, `FromUrl`, `StampMidUri`, `Normalize`.
 - **Local VSIX installer** (`Environment/VsixInstaller.rs`). Two-pass extraction
   reads the manifest before writing, includes zip-slip protection, unpacks into
-  `~/.land/extensions`, then notifies Cocoon via `$deltaExtensions` for hot
+  `~/.land/extensions`, then notifies [Cocoon][Cocoon] 🦋 via `$deltaExtensions` for hot
   activation without a workbench reload.
 - **`extensions:getManifest` IPC handler**. Reads `extension/package.json`
   straight from a `.vsix` archive without disk extraction so the
@@ -125,7 +125,7 @@ SCM, debug, and custom editors all worked.
 - **`extensions:resetPinnedStateForAllUserExtensions`**.
 - **Native file watcher** (`Environment/FileWatcherProvider.rs`). Backed by the
   `notify` crate. Includes debouncing, glob-to-regex pattern filtering, and IPC
-  forwarding to Cocoon as `$fileWatcher:event`.
+  forwarding to [Cocoon][Cocoon] 🦋 as `$fileWatcher:event`.
 - **`BuildInitialUrl`** reads `~/.land/workspaces/RecentlyOpened.json` and
   passes `?folder=<path>` to the initial webview URL, skipping the destructive
   reload-on-Welcome.
@@ -139,9 +139,9 @@ SCM, debug, and custom editors all worked.
 - **Atomic shutdown guard** in `Binary/Main/Entry.rs`. Tauri re-delivers
   `ExitRequested { code: Some(0) }` after `app_handle.exit(0)`
     - without the guard the shutdown task ran twice, tried to SIGKILL an
-      already-dead Cocoon, and logged spurious tcp-connect errors.
+      already-dead [Cocoon][Cocoon] 🦋, and logged spurious tcp-connect errors.
 - **Pre-boot zombie sweep** (`SweepStaleCocoon`). TCP-probes port 50052 and
-  SIGTERMs/SIGKILLs a stale Cocoon process so successive boots don't fail with
+  SIGTERMs/SIGKILLs a stale [Cocoon][Cocoon] 🦋 process so successive boots don't fail with
   `EADDRINUSE`. Paired with post-shutdown `HardKillCocoon`.
 - **Tier-gating system** (`Cargo.toml` feature flags + `build.rs`): compile-time
   tier selection with a runtime banner so we know which layer is active per
@@ -155,7 +155,7 @@ SCM, debug, and custom editors all worked.
 - **Text model registry IPC handlers** (`open`, `close`, `get`, `getAll`,
   `updateContent`).
 - **DualTrack env knobs** (`LAND_DEFER_RUST*`): per-method, per-domain, or
-  global Rust deference for A/B testing Mountain vs Cocoon paths.
+  global Rust deference for A/B testing [Mountain][Mountain] ⛰️ vs [Cocoon][Cocoon] 🦋 paths.
 - **macOS window dragging via overlay title-bar**: `TitleBarStyle::Overlay` +
   `hidden_title(true)`. Removed the `maximized(true)` that blocked drag.
 
@@ -163,10 +163,10 @@ SCM, debug, and custom editors all worked.
 
 - **`SkyEvent` typed constants** replace hardcoded `"sky://output/*"` string
   literals. Source of truth in `CommonLibrary::IPC::SkyEvent`.
-- **Vine protocol PascalCase** end-to-end. All RPC methods renamed from
+- **[Vine][Vine] 🌿 protocol PascalCase** end-to-end. All RPC methods renamed from
   `snake_case` to `PascalCase` (e.g. `initial_handshake` → `InitialHandshake`);
   `vine.rs` regenerated.
-- **Vine gRPC binding** moved from IPv6 `[::1]` to IPv4 `127.0.0.1` for
+- **[Vine][Vine] 🌿 gRPC binding** moved from IPv6 `[::1]` to IPv4 `127.0.0.1` for
   cross-platform reach.
 - **PascalCase rename across entire RPC subsystem**: every snake_case `.rs` file
   renamed; deprecated service modules removed; module-level re-exports cleaned
@@ -182,12 +182,12 @@ SCM, debug, and custom editors all worked.
   benign-ENOENT ignore list expanded for `chatLanguageModels.json`, window log
   files, `.copilot/agents`, `.vscode/tasks.json`, `/User/mcp.json`,
   `vscode-chat-images`, `/output_<TIMESTAMP>`.
-- **Cocoon health monitor** stops flooding logs after a crash; AppLifecycle
+- **[Cocoon][Cocoon] 🦋 health monitor** stops flooding logs after a crash; AppLifecycle
   fallback timers extended (2 s → 8 s, 5 s → 15 s).
 - **Workspace folder API** sync → async. `GetFolders().await` replaced with
   `GetWorkspaceFolders()`; add/remove use direct manipulation via
   `GetWorkspaceFolders` / `SetWorkspaceFolders`.
-- **Vine protobuf field names** aligned: `RegisterTreeViewProviderRequest`
+- **[Vine][Vine] 🌿 protobuf field names** aligned: `RegisterTreeViewProviderRequest`
   `display_name` → `extension_id`; `GitExecRequest` `repository`/`cwd` →
   `repository_path`/`args`.
 
@@ -197,7 +197,7 @@ SCM, debug, and custom editors all worked.
   `getInstalled(type?)` now respects the optional filter (0 = System, 1 = User)
   so VSIX-installed extensions appear under Installed.
 - **Post-install activation burst**: after `$deltaExtensions` adds an extension
-  to Cocoon's registry we fire `onStartupFinished`. Without this, extensions
+  to [Cocoon][Cocoon] 🦋's registry we fire `onStartupFinished`. Without this, extensions
   with that activation event registered but never activated until the next
   workbench reload.
 - **Extension manifest passthrough**: 14 fields added to
@@ -233,7 +233,7 @@ SCM, debug, and custom editors all worked.
 
 ## [v2.0] - Editor Launch
 
-We took Mountain from "compiles" to "boots and renders" and put every core
+We took [Mountain][Mountain] ⛰️ from "compiles" to "boots and renders" and put every core
 service in place to back the workbench.
 
 ### Added
@@ -260,7 +260,7 @@ service in place to back the workbench.
 - **Debug state** (`ApplicationState/State/FeatureState/Debug/ DebugState.rs`,
   ~155 lines) with `DebugConfigurationProviderRegistration` and
   `DebugAdapterDescriptorFactoryRegistration`.
-- **Vine gRPC protocol expansion**: full coverage for language features, window
+- **[Vine][Vine] 🌿 gRPC protocol expansion**: full coverage for language features, window
   operations (quick-pick, input-box, progress, webview messaging, external URI),
   file system, output channels, tasks, authentication, extensions, terminal
   resize, configuration.
@@ -397,3 +397,27 @@ ICNS, ICO, Windows tiles), `capabilities/` ACL manifest, and
 - **Network**: `tokio-tungstenite`, `http`, `url`.
 - **Terminal**: `portable-pty`.
 - **Process**: `sysinfo`, `hostname`.
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

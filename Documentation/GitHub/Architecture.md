@@ -1,17 +1,17 @@
-# Mountain: Native Backend Application
+# [Mountain][Mountain] ⛰️: Native Backend Application
 
-`Mountain` is the primary `Tauri` application and native `Rust` backend for the
-`Land` code editor. `Mountain`:
+[`Mountain`][Mountain] ⛰️ is the primary `Tauri` application and native `Rust` backend for the
+[`Land`][Land] 🏞️ code editor. [`Mountain`][Mountain] ⛰️:
 
-- Implements every abstract trait from `Common`
-- Hosts the `Vine` gRPC server
+- Implements every abstract trait from [`Common`][Common] 🧑🏻‍🏭
+- Hosts the [`Vine`][Vine] 🌿 gRPC server
 - Manages application state
 - Dispatches `Tauri` commands
-- Orchestrates the `Cocoon` and `Air` sidecars
+- Orchestrates the [`Cocoon`][Cocoon] 🦋 and [`Air`][Air] 🪁 sidecars
 
 The crate root lives at `Configuration/Source/Library.rs` and the binary target
 at `Configuration/Source/Main.rs`. Build-derived tables live under
-`Configuration/Generated/`, the `Water` tile tree under
+`Configuration/Generated/`, the [`Water`][Water] 💧 tile tree under
 `Configuration/Generated/Water/`, and the authored overlay under
 `Configuration/Override/Water/`.
 
@@ -67,13 +67,13 @@ sequenceDiagram
 
 ## Overview 📋
 
-`Mountain` is a `Rust` binary built with `Tauri` v2 and `tonic` `gRPC`:
+[`Mountain`][Mountain] ⛰️ is a `Rust` binary built with `Tauri` v2 and `tonic` `gRPC`:
 
 - It is the single native process that owns OS-level capabilities (file system,
   terminal PTY, clipboard, dialogs)
-- It coordinates the `Cocoon` extension host and the optional `Air` background
+- It coordinates the [`Cocoon`][Cocoon] 🦋 extension host and the optional [`Air`][Air] 🪁 background
   daemon
-- It serves the renderer through `Tauri` IPC and the authenticated `Vine` gRPC
+- It serves the renderer through `Tauri` IPC and the authenticated [`Vine`][Vine] 🌿 gRPC
   router
 
 | Attribute    | Value                                                                                                                                              |
@@ -81,8 +81,8 @@ sequenceDiagram
 | Language     | `Rust` (edition 2024)                                                                                                                              |
 | Framework    | `Tauri` v2                                                                                                                                         |
 | gRPC         | `tonic` + `prost`                                                                                                                                  |
-| Dependencies | `Common`, `Echo`, `Mist`, `Vine`, `Cache`, `tauri`, `tauri-plugin-dialog`, `tauri-plugin-fs`, `tonic`, `prost`, `keyring`, `portable-pty`, `tokio` |
-| Sidecars     | `Cocoon` (`Node.js`), `Air` (`Rust` daemon, optional behind `AirIntegration`)                                                                      |
+| Dependencies | [`Common`][Common] 🧑🏻‍🏭, [`Echo`][Echo] 📣, [`Mist`][Mist] 🌫️, [`Vine`][Vine] 🌿, [`Cache`][Cache] 📦, `tauri`, `tauri-plugin-dialog`, `tauri-plugin-fs`, `tonic`, `prost`, `keyring`, `portable-pty`, `tokio` |
+| Sidecars     | [`Cocoon`][Cocoon] 🦋 (`Node.js`), [`Air`][Air] 🪁 (`Rust` daemon, optional behind `AirIntegration`)                                                                      |
 | Crate root   | `Configuration/Source/Library.rs`                                                                                                                  |
 | Binary root  | `Configuration/Source/Main.rs`                                                                                                                     |
 
@@ -268,10 +268,10 @@ pub struct Struct {
 ## Environment and Providers 🧩
 
 `Configuration/Source/Environment/Core/MountainEnvironment` implements every
-provider trait from `Common`. Each capability has a dedicated provider under one
+provider trait from [`Common`][Common] 🧑🏻‍🏭. Each capability has a dedicated provider under one
 of the six `Environment` groups:
 
-| Provider                     | Common Trait          | Implementation                    |
+| Provider                     | [Common][Common] 🧑🏻‍🏭 Trait          | Implementation                    |
 | ---------------------------- | --------------------- | --------------------------------- |
 | `FileSystemProvider`         | `FileSystem`          | tokio native file operations      |
 | `ConfigurationProvider`      | `Configuration`       | JSON read/write with merge        |
@@ -284,7 +284,7 @@ of the six `Environment` groups:
 | `SecretProvider`             | `Secret`              | OS keyring (`keyring` crate)      |
 | `StorageProvider`            | `Storage`             | JSON key-value with quotas        |
 | `WorkspaceProvider`          | `Workspace`           | Folder, trust and edit management |
-| `IPCProvider`                | `IPC::Provider`       | gRPC proxy to Cocoon              |
+| `IPCProvider`                | `IPC::Provider`       | gRPC proxy to [Cocoon][Cocoon] 🦋              |
 
 Provider groups:
 
@@ -300,7 +300,7 @@ Provider groups:
 ### Provider Registration 📝
 
 `MountainEnvironment` holds the Tauri application handle, the shared
-`ApplicationState` and the optional Air client. Provider trait implementations
+`ApplicationState` and the optional [Air][Air] 🪁 client. Provider trait implementations
 are generated by `impl_provider!` from
 `Configuration/Source/Environment/Core/ProviderTraitImplMacro.rs` so
 `Common::Environment::Requires<T>` lookups resolve to the matching provider.
@@ -309,7 +309,7 @@ are generated by `impl_provider!` from
 
 ## Tauri Command System ⌨️
 
-`Mountain` registers `Tauri` commands in
+[`Mountain`][Mountain] ⛰️ registers `Tauri` commands in
 `Configuration/Source/Binary/Main/Entry/Window/Build.rs` through
 `tauri::generate_handler!`. Commands are grouped by domain. Request-oriented
 commands delegate to the same `Track` dispatcher and `ApplicationRunTime` used
@@ -338,7 +338,7 @@ channel protocol when `RouteIPC` is compiled in.
 
 ---
 
-## gRPC Service (Vine) 🌐
+## gRPC Service ([Vine][Vine] 🌿) 🌐
 
 ```mermaid
 graph LR
@@ -349,7 +349,7 @@ graph LR
     HANDLERS --> PROC["ProcessManagement<br/>Cocoon and Air"]
 ```
 
-`Mountain` hosts the `Vine` gRPC server for `Cocoon`, `Air` and renderer
+[`Mountain`][Mountain] ⛰️ hosts the [`Vine`][Vine] 🌿 gRPC server for [`Cocoon`][Cocoon] 🦋, [`Air`][Air] 🪁 and renderer
 communication.
 
 ### Server Configuration ⚙️
@@ -385,9 +385,9 @@ let Router = Builder
 Vine::Server::SpawnBindTask::Fn("MountainService".to_string(), MountainAddress, Router)?;
 ```
 
-- Both the Mountain address and the Cocoon address are validated as loopback
-  socket addresses; the Cocoon address is logged only and never bound by
-  Mountain
+- Both the [Mountain][Mountain] ⛰️ address and the [Cocoon][Cocoon] 🦋 address are validated as loopback
+  socket addresses; the [Cocoon][Cocoon] 🦋 address is logged only and never bound by
+  [Mountain][Mountain] ⛰️
 - The per-session shared secret is read from `VINE_AUTH_TOKEN` when set and
   generated otherwise; clients send it in the `x-vine-auth-token` metadata key
 - Optional TLS is enabled with `MOUNTAIN_ENABLE_TLS` and certificate paths from
@@ -414,7 +414,7 @@ Vine::Server::SpawnBindTask::Fn("MountainService".to_string(), MountainAddress, 
 
 All three services are mounted on the same authenticated `tonic` router
 (`Configuration/Source/Vine/Server/Initialize.rs`). `RendererService` is
-selected by the `VineGRPC`/`VineGRPCWeb` routes through Wind's
+selected by the `VineGRPC`/`VineGRPCWeb` routes through [Wind][Wind] 🍃's
 `GrpcChannelClient`, while the Tauri invoke transport stays the default. The
 router accepts HTTP/1.1 and installs `GrpcWebLayer` so the renderer's
 `ConnectWeb` transport can reach the same loopback port; the Tauri window
@@ -425,20 +425,20 @@ injects the endpoint, session token and shell into `window.__LAND_GRPC_*`.
 | Endpoint        | Default address   | Owner                                            |
 | --------------- | ----------------- | ------------------------------------------------ |
 | MountainService | `127.0.0.1:50051` | `Configuration/Source/Vine/Server/Initialize.rs` |
-| Cocoon gRPC     | `127.0.0.1:50052` | Cocoon process, connected by Mountain            |
-| Air gRPC        | `[::1]:50053`     | Air process, connected by Mountain               |
+| [Cocoon][Cocoon] 🦋 gRPC     | `127.0.0.1:50052` | [Cocoon][Cocoon] process, connected by [Mountain][Mountain] ⛰️            |
+| [Air][Air] 🪁 gRPC        | `[::1]:50053`     | [Air][Air] process, connected by [Mountain][Mountain] ⛰️               |
 
 ---
 
 ## Process Management ⚙️
 
-### Cocoon Management 🔄
+### [Cocoon][Cocoon] 🦋 Management 🔄
 
-The `CocoonManagement` module handles the `Cocoon` sidecar lifecycle:
+The `CocoonManagement` module handles the [`Cocoon`][Cocoon] 🦋 sidecar lifecycle:
 
 1. **Entry resolution**:
    `Configuration/Source/ProcessManagement/CocoonManagement/Launch/ResolveBootstrapScript.rs`
-   finds Cocoon's `Target/Bootstrap/Implementation/Cocoon/Main.js` in the Tauri
+   finds [Cocoon][Cocoon] 🦋's `Target/Bootstrap/Implementation/Cocoon/Main.js` in the Tauri
    resource directory, executable-relative dev paths or cwd-relative paths
 2. **Init data**:
    `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost`
@@ -453,14 +453,14 @@ The `CocoonManagement` module handles the `Cocoon` sidecar lifecycle:
    `COCOON_WS_PORT`/`COCOON_WS_SECRET`, `PATH`, `HOME`, `Product*`/`Tier*`/
    `Network*` variables and the diagnostics allowlist
 4. **Process spawn**: `tokio::process::Command` spawns the resolved Node binary
-   with the Cocoon entry script, a cleared environment, the built environment
+   with the [Cocoon][Cocoon] 🦋 entry script, a cleared environment, the built environment
    map and piped stdin/stdout/stderr; `SpawnCocoonIOForwarders` forwards output
    to the dev log
 5. **Handshake**: the sidecar hosts the vanilla VS Code extension host and
    self-handshakes over `RPCProtocol` (`Ready` -> `IExtensionHostInitData` ->
-   `Initialized`); Mountain's Vine client connects as `cocoon-main` to
+   `Initialized`); [Mountain][Mountain] ⛰️'s [Vine][Vine] 🌿 client connects as `cocoon-main` to
    `http://127.0.0.1:50052` with a 30-second connect budget
-6. **Post-connect pushes**: once connected, Mountain sends the telemetry level,
+6. **Post-connect pushes**: once connected, [Mountain][Mountain] ⛰️ sends the telemetry level,
    language ids, default terminal profile and status-bar entries across the
    handshake window
 7. **Health monitoring**: `Health::MonitorCocoonHealthTask` watches the child;
@@ -470,23 +470,23 @@ The `CocoonManagement` module handles the `Cocoon` sidecar lifecycle:
 8. **Shutdown**: deliberate shutdown suppresses restart, `HardKillCocoon` force
    terminates the stored child and clears the extension provider and
    subscription registries, and `SweepStaleCocoon` removes a stale listener on
-   the Cocoon port before launch
+   the [Cocoon][Cocoon] 🦋 port before launch
 
-### Air Management 🔄
+### [Air][Air] 🪁 Management 🔄
 
-The `AirStart` module handles the `Air` sidecar lifecycle:
+The `AirStart` module handles the [`Air`][Air] 🪁 sidecar lifecycle:
 
 1. **Gating**: spawn is gated on the `AirIntegration` Cargo feature and the
    `Spawn` environment variable; `Spawn=0` or `Spawn=false` skips it
 2. **Process spawn**:
    `Configuration/Source/Binary/Service/AirStart/LaunchAndConnectAir.rs`
-   resolves the Air binary and spawns it detached with `VINE_AUTH_TOKEN`,
+   resolves the [Air][Air] 🪁 binary and spawns it detached with `VINE_AUTH_TOKEN`,
    `AIR_GRPC_ADDRESS`, `AIR_GRPC_BIND_ADDRESS` and `AIR_LOG_DIR`
-3. **gRPC connection**: connects via Vine as `air-main` to `http://[::1]:50053`
-4. **Log drain and reaping**: Air stdout/stderr are forwarded to Mountain's dev
+3. **gRPC connection**: connects via [Vine][Vine] 🌿 as `air-main` to `http://[::1]:50053`
+4. **Log drain and reaping**: [Air][Air] 🪁 stdout/stderr are forwarded to [Mountain][Mountain] ⛰️'s dev
    log and the child is reaped in a detached task
 5. **Degradation**: `AirStart` returns `Ok(())` on every failure path; the
-   workbench runs without Air and its background capabilities
+   workbench runs without [Air][Air] 🪁 and its background capabilities
 
 `Configuration/Source/ProcessManagement/ServerManagement` owns the vanilla Node
 server lifecycle for the `Workbench=Server` route when `RouteServer` is compiled
@@ -496,7 +496,7 @@ in.
 
 ## IPC and Event System 📡
 
-`Mountain` pushes state to `Wind`/`Sky` through
+[`Mountain`][Mountain] ⛰️ pushes state to [`Wind`][Wind] 🍃/[`Sky`][Sky] 🌌 through
 `Configuration/Source/IPC/SkyEmit`, which emits `sky://` channels over `Tauri`'s
 event system:
 
@@ -641,21 +641,21 @@ decides whether an IPC method is swallowed, passed through or redirected.
 
 ## Related Documentation 📚
 
-- [README](README.md) - Mountain documentation index and source map
+- [README](README.md) - [Mountain][Mountain] ⛰️ documentation index and source map
 - [Deep Dive](DeepDive.md) - Module-level implementation details
 - [Naming Conventions](NamingConventions.md) - PascalCase, provider and DTO
   rules
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
   Abstract trait definitions
-- [Echo](https://github.com/CodeEditorLand/Echo/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Echo](https://github.com/CodeEditorLand/Echo/tree/Current/Documentation/GitHub/Architecture.md) 📣 -
   Task scheduler integration
-- [Mist](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Mist](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md) 🌫️ -
   DNS isolation
-- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) 🪁 -
   Background daemon
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿 -
   `gRPC` protocol definitions
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) 🦋 -
   Node.js extension host
 - [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
   Build pipeline
@@ -668,3 +668,27 @@ decides whether an IPC method is swallowed, passed through or redirected.
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Mountain) |
 [Report an Issue](https://github.com/CodeEditorLand/Mountain/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

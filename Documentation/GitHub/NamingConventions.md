@@ -1,7 +1,7 @@
 # Naming Conventions 📝
 
-This document defines the naming conventions used throughout the `Mountain`
-codebase and the broader `Land` ecosystem. The conventions keep the `Rust`
+This document defines the naming conventions used throughout the [`Mountain`][Mountain] ⛰️
+codebase and the broader [`Land`][Land] 🏞️ ecosystem. The conventions keep the `Rust`
 backend consistent with its `TypeScript`, `Node.js` and `Protocol Buffer`
 counterparts and make cross-language boundaries predictable.
 
@@ -23,7 +23,7 @@ counterparts and make cross-language boundaries predictable.
 
 ## Overview 📋
 
-`Mountain` uses **PascalCase** as the primary naming convention for `Rust`
+[`Mountain`][Mountain] ⛰️ uses **PascalCase** as the primary naming convention for `Rust`
 identifiers and files. The crate-wide allow list at the top of
 `Configuration/Source/Library.rs` permits this style:
 
@@ -47,13 +47,13 @@ The convention covers:
   and `Protocol Buffer` messages
 - **gRPC and Protocol Buffer compatibility**: service and message names use
   PascalCase and this project's `.proto` fields also use PascalCase
-- **Ecosystem consistency**: `Common`, `Cocoon`, `Wind`, `Vine` and `Mountain`
+- **Ecosystem consistency**: [`Common`][Common] 🧑🏻‍🏭, [`Cocoon`][Cocoon] 🦋, [`Wind`][Wind] 🍃, [`Vine`][Vine] 🌿 and [`Mountain`][Mountain] ⛰️
   share the same type names
 - **TypeScript interoperability**: generated and hand-written interfaces use the
   same identifiers on both sides of the wire
 
 Wire JSON fields are the one deliberate exception: DTO structs use
-`#[serde(rename_all = "camelCase")]` so the JSON consumed by `Cocoon` and the
+`#[serde(rename_all = "camelCase")]` so the JSON consumed by [`Cocoon`][Cocoon] 🦋 and the
 workbench uses camelCase field names while the `Rust` fields remain PascalCase.
 
 ---
@@ -67,11 +67,11 @@ interoperate:
 
 | Component     | Language           | Naming Convention                  |
 | ------------- | ------------------ | ---------------------------------- |
-| **Mountain**  | Rust               | **PascalCase** (this convention)   |
-| **Cocoon**    | Node.js/TypeScript | **PascalCase**                     |
-| **Wind**      | TypeScript/React   | **PascalCase**                     |
-| **Common**    | Rust (shared)      | **PascalCase**                     |
-| **Vine gRPC** | Protocol Buffers   | **PascalCase** services and fields |
+| [**Mountain**][Mountain] ⛰️  | Rust               | **PascalCase** (this convention)   |
+| [**Cocoon**][Cocoon] 🦋    | Node.js/TypeScript | **PascalCase**                     |
+| [**Wind**][Wind] 🍃      | TypeScript/React   | **PascalCase**                     |
+| [**Common**][Common] 🧑🏻‍🏭    | Rust (shared)      | **PascalCase**                     |
+| **[Vine][Vine] 🌿 gRPC** | Protocol Buffers   | **PascalCase** services and fields |
 
 Using PascalCase across the components eliminates cognitive overhead during
 cross-language development and keeps gRPC contracts type-safe.
@@ -81,7 +81,7 @@ cross-language development and keeps gRPC contracts type-safe.
 Data Transfer Objects in `Rust` map directly to:
 
 - **Protocol Buffer Messages** (gRPC service contracts)
-- **TypeScript Interfaces** (Wind UI and workbench payloads)
+- **TypeScript Interfaces** ([Wind][Wind] 🍃 UI and workbench payloads)
 - **JSON** (serialization and deserialization with camelCase wire fields)
 
 Example of DTO alignment:
@@ -140,7 +140,7 @@ contracts use `GenericRequest`, `GenericResponse`, `GenericNotification` and
 | ----------------------- | --------------------------- | ------------------------------ | ----------------------------------------- |
 | **Structs**             | PascalCase                  | `WorkSpaceFolderStateDTO`      | Leaf modules often name the type `Struct` |
 | **Enums**               | PascalCase                  | `CommandHandler`               | Enum variants use PascalCase              |
-| **Traits**              | PascalCase                  | `ConfigurationProvider`        | Trait names match their `Common` contract |
+| **Traits**              | PascalCase                  | `ConfigurationProvider`        | Trait names match their [`Common`][Common] 🧑🏻‍🏭 contract |
 | **Functions**           | PascalCase                  | `GetConfigurationValue`        | Leaf modules expose `Fn`                  |
 | **Methods**             | PascalCase                  | `CreateWorkSpace`              | Instance and associated methods           |
 | **Modules**             | PascalCase                  | `ApplicationState`             | File and module names use PascalCase      |
@@ -334,12 +334,12 @@ Configuration/Source/
 - Secondary items live as nameless leaves under the same-named directory as the
   primary item
 - Generated trees follow their own owners: `Configuration/Generated/Water/` is
-  emitted by `Water`, `Configuration/Override/Water/` is authored by Mountain
+  emitted by [`Water`][Water] 💧, `Configuration/Override/Water/` is authored by [Mountain][Mountain] ⛰️
   and wins over the generated tree, and `Configuration/Generated/Rest/` holds
   build-derived tables walked by `Configuration/Source/Surface.rs`
 - `Configuration/Source/VSCode/`, `Configuration/Source/VSCodeAPI/` and
   `Configuration/Source/ExtHostRPC/` are derived at compile time by
-  `Grammar::ModuleTree!` from their files and the Water surface tables
+  `Grammar::ModuleTree!` from their files and the [Water][Water] 💧 surface tables
 
 ---
 
@@ -426,7 +426,7 @@ std::env::var("PATH")?;
 
 ### 6. Wire Field Names 📡
 
-DTOs that cross the `Cocoon` or workbench boundary use camelCase JSON field
+DTOs that cross the [`Cocoon`][Cocoon] 🦋 or workbench boundary use camelCase JSON field
 names through `#[serde(rename_all = "camelCase")]`; the `Rust` field identifiers
 stay PascalCase. Protocol Buffer fields keep PascalCase to match the `Rust` and
 `TypeScript` names.
@@ -443,7 +443,7 @@ stay PascalCase. Protocol Buffer fields keep PascalCase to match the `Rust` and
   exception, as `Configuration/Source/Binary/Shutdown/Exit.rs` does for its
   generated terminal table
 - **Module tree checks**: `Grammar::ModuleTree!` derives the `VSCodeAPI`,
-  `ExtHostRPC` and `VSCode` module trees from their files and the Water surface
+  `ExtHostRPC` and `VSCode` module trees from their files and the [Water][Water] 💧 surface
   table, so a file that does not follow the layout is rejected at compile time
 - **Path checks**: `Configuration/Source/Tile.rs` validates that every manual
   tile's source file exists and that the surface id round-trips through the path
@@ -485,7 +485,7 @@ Rust in Mountain/Cocoon/Wind
 
 ## Further Reading 📚
 
-- [README](README.md) - Mountain documentation index and source map
+- [README](README.md) - [Mountain][Mountain] ⛰️ documentation index and source map
 - [Architecture](Architecture.md) - System architecture and lifecycle
 - [Deep Dive](DeepDive.md) - Module-level implementation details
 - [Common Crate Documentation](https://github.com/CodeEditorLand/Common)
@@ -498,3 +498,27 @@ Rust in Mountain/Cocoon/Wind
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Mountain) |
 [Report an Issue](https://github.com/CodeEditorLand/Mountain/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

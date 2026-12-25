@@ -1,9 +1,9 @@
-# Mountain ⛰️ Deep Dive and Architecture
+# [Mountain][Mountain] ⛰️ Deep Dive and Architecture
 
-`Mountain` provides the native foundation for the Land services: it implements
-the abstract service traits from `Common`, hosts the `Vine` gRPC server, manages
-application state, dispatches `Tauri` commands and orchestrates the `Cocoon` and
-`Air` sidecars. This document details the concrete modules behind the
+[`Mountain`][Mountain] ⛰️ provides the native foundation for the Land services: it implements
+the abstract service traits from [`Common`][Common] 🧑🏻‍🏭, hosts the [`Vine`][Vine] 🌿 gRPC server, manages
+application state, dispatches `Tauri` commands and orchestrates the [`Cocoon`][Cocoon] 🦋 and
+[`Air`][Air] 🪁 sidecars. This document details the concrete modules behind the
 [Architecture](Architecture.md) overview.
 
 ---
@@ -30,12 +30,12 @@ application state, dispatches `Tauri` commands and orchestrates the `Cocoon` and
 
 | Principle                         | Description                                                                                                                                            | Key Components Involved                                                                                                            |
 | :-------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
-| **Native Service Implementation** | Provide concrete implementations of the abstract service `trait`s defined in the `Common` crate.                                                       | `Environment/*` providers                                                                                                          |
-| **Effect System Execution**       | Execute declarative `ActionEffect`s through `ApplicationRunTime`, which bridges effect descriptions with native capabilities and the `Echo` scheduler. | `RunTime/*`, `Track/*`, `Common`                                                                                                   |
+| **Native Service Implementation** | Provide concrete implementations of the abstract service `trait`s defined in the [`Common`][Common] 🧑🏻‍🏭 crate.                                                       | `Environment/*` providers                                                                                                          |
+| **Effect System Execution**       | Execute declarative `ActionEffect`s through `ApplicationRunTime`, which bridges effect descriptions with native capabilities and the [`Echo`][Echo] 📣 scheduler. | `RunTime/*`, `Track/*`, [`Common`][Common] 🧑🏻‍🏭                                                                                                   |
 | **Centralized State Management**  | Maintain a single, thread-safe `ApplicationState` struct managed by `Tauri` for consistency across the application lifecycle.                          | `ApplicationState/*`                                                                                                               |
-| **gRPC-Powered IPC**              | Use `tonic`-based gRPC for communication with the `Cocoon` sidecar and the renderer, with a shared loopback, token-authenticated router.               | `Vine/*`, `RPC/*`, `Transport/*`                                                                                                   |
+| **gRPC-Powered IPC**              | Use `tonic`-based gRPC for communication with the [`Cocoon`][Cocoon] 🦋 sidecar and the renderer, with a shared loopback, token-authenticated router.               | `Vine/*`, `RPC/*`, `Transport/*`                                                                                                   |
 | **Tauri Integration**             | Use `Tauri` for windowing, system integration, menus, tray, deep links and secure renderer communication.                                              | `Binary/*`, Tauri plugins                                                                                                          |
-| **Sidecar Orchestration**         | Launch, manage, monitor and connect the `Cocoon` Node.js extension host and the optional `Air` daemon.                                                 | `ProcessManagement/*`, `Binary/Service/*`                                                                                          |
+| **Sidecar Orchestration**         | Launch, manage, monitor and connect the [`Cocoon`][Cocoon] 🦋 Node.js extension host and the optional [`Air`][Air] 🪁 daemon.                                                 | `ProcessManagement/*`, `Binary/Service/*`                                                                                          |
 | **Derived Surface Layering**      | Resolve surfaces through manual tiles, the RPC family, the authored override tree and the Water-generated tree, with a Passthrough relay fallback.     | `Configuration/Source/Path.rs`, `Configuration/Source/Tile.rs`, `Configuration/Source/TileSet.rs`, `Configuration/Source/Relay.rs` |
 | **Product-Plane Boundary**        | Keep research keys, driver crates and local classification ledgers out of the product build; scan generated row counts and silent nulls.               | `Boundary/*`                                                                                                                       |
 
@@ -44,7 +44,7 @@ application state, dispatches `Tauri` commands and orchestrates the `Cocoon` and
 ## ApplicationRunTime and Dispatch ⚙️
 
 `Configuration/Source/RunTime/ApplicationRunTime` is the bridge between
-declarative effects defined in `Common` and the concrete providers in
+declarative effects defined in [`Common`][Common] 🧑🏻‍🏭 and the concrete providers in
 `MountainEnvironment`:
 
 ```rust
@@ -56,7 +56,7 @@ pub struct Struct {
 ```
 
 `Configuration/Source/RunTime/ApplicationRunTime/Create.rs` constructs the
-runtime from the shared `Echo` scheduler and environment.
+runtime from the shared [`Echo`][Echo] 📣 scheduler and environment.
 `ApplicationRunTime::Create` is called from
 `Configuration/Source/Binary/Main/AppLifecycle/Services.rs`, which manages the
 runtime in `Tauri` state so both `Tauri` commands and the gRPC services can
@@ -88,12 +88,12 @@ sequenceDiagram
 
 | Module                                                   | Behaviour                                                                                                            |
 | :------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
-| `Configuration/Source/RunTime/Execute/Run.rs`            | Applies the effect inline on an `Echo` worker, otherwise submits it at `Priority::Normal` and awaits a oneshot reply |
+| `Configuration/Source/RunTime/Execute/Run.rs`            | Applies the effect inline on an [`Echo`][Echo] 📣 worker, otherwise submits it at `Priority::Normal` and awaits a oneshot reply |
 | `Configuration/Source/RunTime/Execute/RunWithRetry.rs`   | Retries a failing effect up to a maximum count, doubling the initial delay after each failure                        |
 | `Configuration/Source/RunTime/Execute/RunWithTimeout.rs` | Bounds effect execution with a timeout                                                                               |
 
 `Configuration/Source/RunTime/Shutdown` owns graceful shutdown.
-`ShutdownWithRecovery` runs Cocoon shutdown, terminal disposal, state save and
+`ShutdownWithRecovery` runs [Cocoon][Cocoon] 🦋 shutdown, terminal disposal, state save and
 pending-operation flush in order and collects sub-step failures into one
 summary; `Shutdown::Shutdown` emits `sky://lifecycle/willShutdown` before
 calling it.
@@ -170,9 +170,9 @@ digest uses `DefaultHasher`, so it is an identifier, not a cryptographic value.
 
 ---
 
-## Vine gRPC Communication 🌿
+## [Vine][Vine] 🌿 gRPC Communication
 
-`Vine` is the gRPC layer. `Configuration/Source/Vine/Server` implements the
+[`Vine`][Vine] 🌿 is the gRPC layer. `Configuration/Source/Vine/Server` implements the
 server and `Configuration/Source/Vine/Client` implements sidecar connections and
 dispatch.
 
@@ -201,8 +201,8 @@ graph LR
 
 ### Server 📡
 
-`Configuration/Source/Vine/Server/Initialize.rs` validates the Mountain and
-Cocoon socket addresses, retrieves `Arc<ApplicationRunTime>` from `Tauri` state,
+`Configuration/Source/Vine/Server/Initialize.rs` validates the [Mountain][Mountain] ⛰️ and
+[Cocoon][Cocoon] 🦋 socket addresses, retrieves `Arc<ApplicationRunTime>` from `Tauri` state,
 creates the three service implementations and mounts them on one authenticated
 router:
 
@@ -217,7 +217,7 @@ The router:
 - validates both addresses as non-empty, at most 256 characters, parseable and
   loopback; port `0` is accepted as ephemeral and a port below 1024 logs a
   warning
-- never binds the Cocoon address; that address is validated and logged only
+- never binds the [Cocoon][Cocoon] 🦋 address; that address is validated and logged only
 - keeps the session-token interceptor and the 4 MB message-size cap on every
   service
 - accepts HTTP/1.1 with `Server::accept_http1(true)` and installs `GrpcWebLayer`
@@ -241,12 +241,12 @@ The router:
 | Endpoint        | Default           | Source                                                                                |
 | :-------------- | :---------------- | :------------------------------------------------------------------------------------ |
 | MountainService | `127.0.0.1:50051` | `Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs` passes `127.0.0.1:50051` |
-| Cocoon gRPC     | `127.0.0.1:50052` | `Configuration/Source/ProcessManagement/CocoonManagement/Contract/CocoonGRPCPort.rs`  |
-| Air gRPC        | `[::1]:50053`     | `Vine::Policy::Endpoint::AirAddress`                                                  |
+| [Cocoon][Cocoon] 🦋 gRPC     | `127.0.0.1:50052` | `Configuration/Source/ProcessManagement/CocoonManagement/Contract/CocoonGRPCPort.rs`  |
+| [Air][Air] 🪁 gRPC        | `[::1]:50053`     | `Vine::Policy::Endpoint::AirAddress`                                                  |
 
-`NetworkMountainPort` and `NetworkCocoonPort` override the Mountain and Cocoon
+`NetworkMountainPort` and `NetworkCocoonPort` override the [Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋
 ports at compile time. `CocoonGRPCPort` and `MountainGRPCPort` use those
-overrides when present and fall back to the `Vine` endpoint defaults.
+overrides when present and fall back to the [`Vine`][Vine] 🌿 endpoint defaults.
 
 ### Client 🔗
 
@@ -260,16 +260,16 @@ subscribes to notifications.
 
 ---
 
-## Process Management and Cocoon 🦋
+## Process Management and [Cocoon][Cocoon] 🦋
 
-`Configuration/Source/ProcessManagement/CocoonManagement` owns the Cocoon
+`Configuration/Source/ProcessManagement/CocoonManagement` owns the [Cocoon][Cocoon] 🦋
 sidecar lifecycle.
 
 ### Launch Sequence 🚀
 
 | Step              | Module                                                                                                                | Notes                                                                                                                      |
 | :---------------- | :-------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
-| Resolve entry     | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/ResolveBootstrapScript.rs`                            | Probes resources, executable-relative and cwd-relative paths for Cocoon's `Target/Bootstrap/Implementation/Cocoon/Main.js` |
+| Resolve entry     | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/ResolveBootstrapScript.rs`                            | Probes resources, executable-relative and cwd-relative paths for [Cocoon][Cocoon] 🦋's `Target/Bootstrap/Implementation/Cocoon/Main.js` |
 | Build init data   | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | Writes `CocoonInitData.json` under the application data directory                                                          |
 | Build environment | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs`                            | Builds the child environment map                                                                                           |
 | Spawn Node        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs`                      | `tokio::process::Command` with the resolved Node binary and piped IO                                                       |
@@ -279,14 +279,14 @@ sidecar lifecycle.
 | Restart           | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/SpawnRestartHandler.rs`                               | Sleeps the backoff delay then respawns                                                                                     |
 | Shutdown          | `Configuration/Source/ProcessManagement/CocoonManagement/Lifecycle`                                                   | Suppresses restart, hard-kills the child and clears extension registries                                                   |
 
-### Cocoon Runtime Model 🧵
+### [Cocoon][Cocoon] 🦋 Runtime Model 🧵
 
-Cocoon's default hosting path is a single-process Node.js host of the vanilla VS
-Code extension host compiled by `Rest`; the Child, Worker and Stdio hosting
+[Cocoon][Cocoon] 🦋's default hosting path is a single-process Node.js host of the vanilla VS
+Code extension host compiled by [`Rest`][Rest] ⛱️; the Child, Worker and Stdio hosting
 variants remain available for opt-in configurations. On the default path, the
 sidecar imports `extensionHostProcess.js`, drives the `RPCProtocol` handshake
 (`Ready` -> `IExtensionHostInitData` -> `Initialized`) and serves its own gRPC
-server on the Cocoon port. `Mountain` launches the Node sidecar, writes the init
+server on the [Cocoon][Cocoon] 🦋 port. [`Mountain`][Mountain] ⛰️ launches the Node sidecar, writes the init
 payload to `CocoonInitData.json` and passes its path in `LAND_INIT_DATA_FILE`.
 The child environment map includes:
 
@@ -295,12 +295,12 @@ The child environment map includes:
 | `VSCODE_PIPE_LOGGING`           | Enables pipe logging for the extension host                         |
 | `VSCODE_VERBOSE_LOGGING`        | Enables verbose extension-host logging                              |
 | `VSCODE_PARENT_PID`             | Parent process id for extension-host shutdown semantics             |
-| `CocoonSessionId`               | Shares Mountain's session identity with the extension host          |
+| `CocoonSessionId`               | Shares [Mountain][Mountain] ⛰️'s session identity with the extension host          |
 | `LAND_EXTHOST_SOCKET`           | Deterministic named pipe or Unix socket path for extension-host IPC |
 | `LAND_EXTHOST_TRANSPORT`        | Pinned to `Pipe`                                                    |
-| `MOUNTAIN_GRPC_PORT`            | Mountain's Vine port                                                |
-| `COCOON_GRPC_PORT`              | Cocoon's own gRPC port                                              |
-| `VINE_AUTH_TOKEN`               | Per-session shared secret for Vine authentication                   |
+| `MOUNTAIN_GRPC_PORT`            | [Mountain][Mountain] ⛰️'s [Vine][Vine] 🌿 port                                                |
+| `COCOON_GRPC_PORT`              | [Cocoon][Cocoon] 🦋's own gRPC port                                              |
+| `VINE_AUTH_TOKEN`               | Per-session shared secret for [Vine][Vine] 🌿 authentication                   |
 | `COCOON_WS_PORT`                | Optional WebSocket port when `TierWebSocket` is not `Disabled`      |
 | `COCOON_WS_SECRET`              | Optional WebSocket shared secret                                    |
 | `PATH`, `HOME`                  | Host paths forwarded to the child                                   |
@@ -311,7 +311,7 @@ The child environment map includes:
 
 | Constant                          | Value    | Meaning                                            |
 | :-------------------------------- | :------- | :------------------------------------------------- |
-| `HealthCheckIntervalSeconds`      | `5`      | Interval between Cocoon health polls               |
+| `HealthCheckIntervalSeconds`      | `5`      | Interval between [Cocoon][Cocoon] 🦋 health polls               |
 | `GRPCConnectBudgetMilliseconds`   | `30_000` | Total Mountain-to-Cocoon gRPC connect budget       |
 | `GRPCConnectInitialMilliseconds`  | `200`    | Initial connect retry delay                        |
 | `GRPCConnectMaxDelayMilliseconds` | `2_000`  | Maximum connect retry delay                        |
@@ -322,12 +322,12 @@ The child environment map includes:
 The health monitor records crash exits, applies backoff and asks the restart
 handler to respawn the sidecar. Deliberate shutdown and close suppress restart;
 a reload request clears the suppression and requests one budget-bypassing
-restart. `SweepStaleCocoon` probes the Cocoon port and terminates a stale
+restart. `SweepStaleCocoon` probes the [Cocoon][Cocoon] 🦋 port and terminates a stale
 listener before a fresh launch.
 
 ### Post-Connect Pushes 📤
 
-After the `cocoon-main` connection is established, Mountain sends:
+After the `cocoon-main` connection is established, [Mountain][Mountain] ⛰️ sends:
 
 - `ExtHostTelemetry$initializeTelemetryLevel` with the configured telemetry
   level
@@ -341,15 +341,15 @@ Each push is repeated across a short handshake window (500 ms, 1.5 s, 3 s and 6
 s) so an early notification dropped before the reverse bridge is installed does
 not leave the extension host without state.
 
-### Air Sidecar 🪁
+### [Air][Air] 🪁 Sidecar
 
-`Configuration/Source/Binary/Service/AirStart` spawns `Air` only when the
+`Configuration/Source/Binary/Service/AirStart` spawns [`Air`][Air] 🪁 only when the
 `AirIntegration` feature is compiled in and `Spawn` is not `0` or `false`.
 `Configuration/Source/Binary/Service/AirStart/LaunchAndConnectAir.rs` resolves
-the Air binary, spawns it detached with `VINE_AUTH_TOKEN`, `AIR_GRPC_ADDRESS`,
+the [Air][Air] 🪁 binary, spawns it detached with `VINE_AUTH_TOKEN`, `AIR_GRPC_ADDRESS`,
 `AIR_GRPC_BIND_ADDRESS` and `AIR_LOG_DIR`, drains stdout and stderr, reaps the
 child and connects as `air-main` to `http://[::1]:50053`. Failure is non-fatal:
-the workbench continues without Air.
+the workbench continues without [Air][Air] 🪁.
 
 ---
 
@@ -360,9 +360,9 @@ payloads:
 
 | Builder                               | Module                                                                                                                | Consumer                     |
 | :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------- | :--------------------------- |
-| `ISandboxConfiguration`               | `Configuration/Source/ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs`                  | Sky workbench frontend       |
-| `IExtensionHostInitData`              | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | Cocoon extension host        |
-| `IConfigurationInitData`              | `Configuration/Source/ProcessManagement/InitializationData/Configuration/ConstructConfigurationInitializationData.rs` | Cocoon configuration service |
+| `ISandboxConfiguration`               | `Configuration/Source/ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs`                  | [Sky][Sky] 🌌 workbench frontend       |
+| `IExtensionHostInitData`              | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | [Cocoon][Cocoon] 🦋 extension host        |
+| `IConfigurationInitData`              | `Configuration/Source/ProcessManagement/InitializationData/Configuration/ConstructConfigurationInitializationData.rs` | [Cocoon][Cocoon] 🦋 configuration service |
 | Session, machine and install identity | `Configuration/Source/ProcessManagement/InitializationData/Identity`                                                  | Both payloads                |
 
 `ConstructSandboxConfiguration` builds the `ISandboxConfiguration` payload from
@@ -410,7 +410,7 @@ To avoid hitting `json!` macro recursion limits, the sub-objects
 `ConstructConfigurationInitializationData` builds the vanilla
 `IConfigurationInitData` shape (`defaults`, `policy`, `application`,
 `userLocal`, `userRemote`, `workspace`, `folders`, `configurationScopes`) from
-Mountain's merged configuration plus the user, workspace and per-folder
+[Mountain][Mountain] ⛰️'s merged configuration plus the user, workspace and per-folder
 `settings.json` files, normalizing dotted keys into the nested tree
 `ConfigurationModel` expects. `SendCocoonConfigurationChanged` sends the full
 configuration plus the vanilla `IConfigurationChange` to `cocoon-main` as
@@ -444,11 +444,11 @@ Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key/Dispatch/Fn.r
 
 | Directory                                                           | Responsibility                                                                                                                                                                                                            |
 | :------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Configuration/Source/IPC/WindServiceHandlers/Dispatch/`            | Shared argument, checksum, command and Sky dispatch helpers                                                                                                                                                               |
+| `Configuration/Source/IPC/WindServiceHandlers/Dispatch/`            | Shared argument, checksum, command and [Sky][Sky] 🌌 dispatch helpers                                                                                                                                                               |
 | `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/`       | Invoke, model, tab, test and tier dispatch matching                                                                                                                                                                       |
 | `Configuration/Source/IPC/WindServiceHandlers/Editor/`              | Configuration, model, output, search, storage, tree view, UI, webview, workbench and workspace handlers                                                                                                                   |
 | `Configuration/Source/IPC/WindServiceHandlers/Entry/`               | `MountainIpcInvoke`, `MountainIpcInvokeCorrelated` and `RegisterWindIpcHandlers`                                                                                                                                          |
-| `Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/` | `Cocoon`, `Extension`, `ExtensionGalleryManifest`, `ExtensionHost`, `ExtensionLock`, `Extensions`, `ExtensionTipsService`, `Grove`, `LanguageDetection`, `LanguageFeatures`, `LanguagePacks`, `SharedWebContentExtractor` |
+| `Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/` | [`Cocoon`][Cocoon] 🦋, `Extension`, `ExtensionGalleryManifest`, `ExtensionHost`, `ExtensionLock`, `Extensions`, `ExtensionTipsService`, [`Grove`][Grove] 🌳, `LanguageDetection`, `LanguageFeatures`, `LanguagePacks`, `SharedWebContentExtractor` |
 | `Configuration/Source/IPC/WindServiceHandlers/Native/`              | External terminal, file system, keyboard layout, native dialog, native host, terminal and watcher handlers                                                                                                                |
 | `Configuration/Source/IPC/WindServiceHandlers/Process/`             | `MCP`, `Playwright`, `ProcessTunnel`, `RemoteTunnel`, `UtilityProcessWorker`                                                                                                                                              |
 | `Configuration/Source/IPC/WindServiceHandlers/Shared/`              | Channels, encryption, logger registry, platform opener, policy, signing, URL handler, URL service and utilities                                                                                                           |
@@ -468,7 +468,7 @@ Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key/Dispatch/Fn.r
 - `Configuration/Source/IPC/Cancellation` provides correlation-id cooperative
   cancellation shared by the invoke and envelope paths
 - `Configuration/Source/IPC/WindServiceAdapters` and
-  `Configuration/Source/IPC/WindAdvancedSync` bridge Wind sync and advanced
+  `Configuration/Source/IPC/WindAdvancedSync` bridge [Wind][Wind] 🍃 sync and advanced
   feature commands
 - `Configuration/Source/IPC/StatusReporter` records IPC status history and
   health snapshots
@@ -478,7 +478,7 @@ Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key/Dispatch/Fn.r
 ## Encryption Provider 🔐
 
 Three files in `Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/`
-back the `encryption:encrypt` and `encryption:decrypt` IPC commands that Cocoon
+back the `encryption:encrypt` and `encryption:decrypt` IPC commands that [Cocoon][Cocoon] 🦋
 uses for `context.secrets`.
 
 ### Key Derivation 🗝️
@@ -512,7 +512,7 @@ AES-256-GCM symmetric encryption:
   answers `""`
 - `encryption:decrypt` accepts the base64 blob and returns the plaintext
 - Additional authenticated data is empty and ciphertext is not deterministic
-- Cocoon's `context.secrets` calls route through Mountain storage backed by
+- [Cocoon][Cocoon] 🦋's `context.secrets` calls route through [Mountain][Mountain] ⛰️ storage backed by
   these handlers
 
 ---
@@ -568,7 +568,7 @@ The build reads the Land root `.env.Land.Telemetry` keys `Pipe`, `Emit`,
 and `Record=0`. Code fallback defaults are `Emit=true`, `Capture=true` and
 `Trace=all`; the overlay overrides them to the off state.
 
-`Record` gates Mountain's session dev-log file sink
+`Record` gates [Mountain][Mountain] ⛰️'s session dev-log file sink
 (`Configuration/Source/IPC/DevLog/Sink/WriteToFile`), not an OTLP payload
 mirror. The sink is enabled when `Record` is `1`, `true`, `yes` or `on`, or when
 `Record` is unset and both debug assertions and a `Trace` selection hold.
@@ -619,9 +619,9 @@ carries only start and end nanoseconds.
 
 ## Security and Boundaries 🛡️
 
-### Vine Security 🌿
+### [Vine][Vine] 🌿 Security
 
-The Vine gRPC contract is loopback-only, token-authenticated and optionally
+The [Vine][Vine] 🌿 gRPC contract is loopback-only, token-authenticated and optionally
 TLS-wrapped. Address validation rejects non-loopback or unparseable addresses
 before binding. The session token is generated once per session or read from
 `VINE_AUTH_TOKEN`, is never logged and is attached by the interceptor in the
@@ -638,7 +638,7 @@ binds on loopback-only routes.
 - forbidden research artifacts (`Keys.json`, `Keys.rs`, `Research`,
   `Policy.json`, `Schema.json`, `Dictionary.json`, `Protocol.json`,
   `Shortcuts.json`)
-- forbidden research and driver dependencies (`Water`, `Schema`, `Policy`,
+- forbidden research and driver dependencies ([`Water`][Water] 💧, `Schema`, `Policy`,
   `Extension`, `Harness`, `Oracle`, `Shock`, `Coverage`, `Parity`, `Reverse`,
   `Flow`, `Addon`, `Script`, `Compile`, `Keys`, `Research`, `Driver`)
 - local classification ledgers and cross-plane `pub use` facades
@@ -671,7 +671,7 @@ Rust handlers for redirected methods.
 
 ### Adding a Provider 🧩
 
-1. Define or extend the trait in `Common`
+1. Define or extend the trait in [`Common`][Common] 🧑🏻‍🏭
 2. Add the provider under `Environment/<Group>/<Domain>Provider`
 3. Implement the trait in
    `Configuration/Source/Environment/Core/MountainEnvironment/ProviderImpl` and
@@ -700,7 +700,7 @@ Rust handlers for redirected methods.
    `Configuration/Source/<Surface>/...` for a manual tile
 2. Or add the authored override under
    `Configuration/Override/Water/<Surface>.rs`
-3. Let `Water` emit the generated row under `Configuration/Generated/Water/`;
+3. Let [`Water`][Water] 💧 emit the generated row under `Configuration/Generated/Water/`;
    never edit generated files by hand
 4. Register the surface in the manual tile registry when it is a manual tile
 5. Verify the lookup order: manual -> `RPC::Family` -> override -> generated ->
@@ -708,11 +708,11 @@ Rust handlers for redirected methods.
 
 ### Build and Check 🏗️
 
-`Maintain` owns the build, update and format CLI. `Maintain Build` accepts
-`--Profile <name>` and `--Variant <name>`, and its Mountain transaction runs the
+[`Maintain`][Maintain] 💪🏻 owns the build, update and format CLI. `Maintain Build` accepts
+`--Profile <name>` and `--Variant <name>`, and its [Mountain][Mountain] ⛰️ transaction runs the
 ordered pipeline that emits the derived tables and hands the configuration to
 `tauri_build::build()`. `Configuration/Build.rs` is the thin Tauri hook.
-`Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh` is Mountain's shell
+`Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh` is [Mountain][Mountain] ⛰️'s shell
 helper and stays in the source tree.
 
 ### Naming and Layout 📝
@@ -728,18 +728,18 @@ there.
 
 ## Related Documentation 📚
 
-- [README](README.md) - Mountain documentation index and source map
+- [README](README.md) - [Mountain][Mountain] ⛰️ documentation index and source map
 - [Architecture](Architecture.md) - System architecture and lifecycle
 - [Naming Conventions](NamingConventions.md) - Naming rules and source layout
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
   Abstract trait definitions
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿 -
   `gRPC` protocol definitions
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) 🦋 -
   Node.js extension host
-- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) 🪁 -
   Background daemon
-- [Echo](https://github.com/CodeEditorLand/Echo/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Echo](https://github.com/CodeEditorLand/Echo/tree/Current/Documentation/GitHub/Architecture.md) 📣 -
   Work-stealing scheduler
 
 ---
@@ -748,3 +748,27 @@ there.
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Mountain) |
 [Report an Issue](https://github.com/CodeEditorLand/Mountain/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

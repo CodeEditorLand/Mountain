@@ -19,7 +19,7 @@
 
 ---
 
-# **Mountain Binaries**&#x2001;📦&#x2001;Staged Executables for Bundling
+# **[Mountain][Mountain] ⛰️ Binaries**&#x2001;📦&#x2001;Staged Executables for Bundling
 
 This directory, `Binary/`, is a temporary staging area for executables that
 `Maintain Build` selects and prepares. It supports application "flavours" that
@@ -61,6 +61,30 @@ files are ignored by Git.
 ---
 
 **Parent Project**:
-[`Mountain`](https://github.com/CodeEditorLand/Mountain/tree/Current/README.md)
+[`Mountain`](https://github.com/CodeEditorLand/Mountain/tree/Current/README.md) ⛰️
 | **Related Directory**:
-[`SideCar`](https://github.com/CodeEditorLand/SideCar/tree/Current/README.md)
+[`SideCar`](https://github.com/CodeEditorLand/SideCar/tree/Current/README.md) 🚃
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker
