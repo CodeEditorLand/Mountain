@@ -5,49 +5,74 @@
 //! - `Path` delegates to `PathExtraction::Fn::Fn` so plain strings, `fsPath`,
 //!   `path` and `file://` `external` decode exactly as the existing handlers
 //!   do.
+//! - `Content` delegates to `BufferBytes::Fn` so strings, byte arrays and `{
+//!   buffer }` objects decode exactly as `FileWriteNative` does.
 //! - `String`, `Json`, `Bool` and `Number` validate the JSON shape and return
 //!   the scalar's string form; a mismatch names the argument.
 //!
 //! ## Limits
 //!
-//! - Only `Path` values feed this slice's `Command` variants; other kinds are
-//!   validated for descriptors that may be added later.
+//! - Only `Path` and `Content` values feed this slice's `Command` variants;
+//!   other kinds are validated for descriptors that may be added later.
 
 /// Validates one raw argument against its declared kind and returns its
-/// decoded string form.
+/// decoded typed value.
 ///
 /// # Errors
 ///
 /// Returns the path-extraction error for an invalid `Path`, or a named
-/// shape error for any other mismatched kind.
-pub fn Fn(Spec:&ArgSpec::Struct, Value:&Value) -> Result<String, String> {
+/// shape error for any other mismatched kind, or the content-decoder error for
+/// an invalid `Content`.
+pub fn Fn(
+	Spec:&ArgSpec::Struct,
+
+	Value:&Value,
+) -> Result<DecodedValue::Enum, String> {
 	match Spec.kind {
-		ArgKind::Enum::Path => ExtractPath(Value),
+		ArgKind::Enum::Path => ExtractPath(Value).map(DecodedValue::Enum::Text),
 
 		ArgKind::Enum::String => {
-			Value.as_str().map(str::to_owned).ok_or_else(|| {
-				format!("Argument {} must be a string", Spec.name)
-			})
+			Value
+				.as_str()
+				.map(|Text| DecodedValue::Enum::Text(Text.to_owned()))
+				.ok_or_else(|| {
+					format!("Argument {} must be a string", Spec.name)
+				})
 		},
 
-		ArgKind::Enum::Json => Ok(Value.to_string()),
+		ArgKind::Enum::Json => Ok(DecodedValue::Enum::Text(Value.to_string())),
 
 		ArgKind::Enum::Bool => {
-			Value.as_bool().map(|Flag| Flag.to_string()).ok_or_else(|| {
-				format!("Argument {} must be a boolean", Spec.name)
-			})
+			Value
+				.as_bool()
+				.map(|Flag| DecodedValue::Enum::Text(Flag.to_string()))
+				.ok_or_else(|| {
+					format!("Argument {} must be a boolean", Spec.name)
+				})
 		},
 
 		ArgKind::Enum::Number => {
-			Value.as_number().map(|Number| Number.to_string()).ok_or_else(
-				|| format!("Argument {} must be a number", Spec.name),
-			)
+			Value
+				.as_number()
+				.map(|Number| DecodedValue::Enum::Text(Number.to_string()))
+				.ok_or_else(|| {
+					format!("Argument {} must be a number", Spec.name)
+				})
+		},
+
+		ArgKind::Enum::Content => {
+			DecodeContent(Value).map(DecodedValue::Enum::Bytes)
 		},
 	}
 }
 
 use serde_json::Value;
 
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as ExtractPath;
-
-use super::super::Descriptor::{ArgKind, ArgSpec};
+use crate::IPC::WindServiceHandlers::Shared::Utilities::{
+	Path::PathExtraction::Fn::Fn as ExtractPath,
+	Wire::BufferBytes::Fn as DecodeContent,
+};
+use super::{
+	super::Descriptor::{ArgKind, ArgSpec},
+	DecodedValue,
+};

@@ -46,20 +46,46 @@ pub(crate) async fn ApplyDocumentChanges(
 
 	// A stale change carries no new content: sending it would overwrite the
 	// extension host's newer model with an older version.
+	let Outcome = {
+		#[cfg(not(feature = "ReactorDocuments"))]
+		{
+			let mut Outcome = None;
+
+			Environment
+				.ApplicationState
+				.Feature
+				.Documents
+				.OpenDocuments
+				.update(uri.as_str(), |_, document| {
+					Outcome = Some(document.ApplyChanges(
+						new_version_identifier,
+						&changes_dto_collection,
+						is_dirty_after_change,
+					));
+				});
+
+			Outcome
+		}
+
+		#[cfg(feature = "ReactorDocuments")]
+		{
+			Environment
+				.ApplicationState
+				.Feature
+				.Documents
+				.OpenDocuments
+				.update(uri.as_str(), |_, document| {
+					document.ApplyChanges(
+						new_version_identifier,
+						&changes_dto_collection,
+						is_dirty_after_change,
+					)
+				})
+				.await
+		}
+	};
+
 	if !({
-		let mut Outcome = None;
-
-		Environment.ApplicationState.Feature.Documents.OpenDocuments.update(
-			uri.as_str(),
-			|_, document| {
-				Outcome = Some(document.ApplyChanges(
-					new_version_identifier,
-					&changes_dto_collection,
-					is_dirty_after_change,
-				));
-			},
-		);
-
 		match Outcome {
 			Some(Ok(Outcome)) => Outcome,
 

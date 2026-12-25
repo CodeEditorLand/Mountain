@@ -4,8 +4,9 @@
 //!
 //! - Declares the generic protocol children: `GenericNotification` (generic
 //!   notification dispatcher from Mountain to Cocoon), `GenericRequest`
-//!   (generic request dispatcher from Cocoon to Mountain) and
-//!   `SpawnChannelReadPump` (detached inbound channel read pump).
+//!   (generic request dispatcher from Cocoon to Mountain),
+//!   `SpawnChannelReadPump` (detached inbound channel read pump) and, under
+//!   `ReactorSessions`, `ChannelSession` (bounded concurrent read pump).
 //!
 //! ## Limits
 //!
@@ -17,6 +18,10 @@ pub mod GenericNotification;
 
 /// Generic request dispatcher from Cocoon to Mountain.
 pub mod GenericRequest;
+
+/// Bounded concurrent inbound channel session (`ReactorSessions`).
+#[cfg(feature = "ReactorSessions")]
+pub mod ChannelSession;
 
 /// Detached inbound channel read pump.
 pub mod SpawnChannelReadPump;

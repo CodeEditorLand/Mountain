@@ -24,39 +24,39 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 	let mut Serialized:Vec<Value> = Vec::new();
 
-	let _ = RunTime.Environment.ApplicationState.Feature.Terminals.with_active(
-		|Map| {
-			Map.scan::<u64, ()>(.., |TerminalID, ArcState| {
-				let State = ArcState.lock();
+	let All = RunTime.Environment.ApplicationState.Feature.Terminals.GetAll();
 
-				let Cwd = State.GetWorkingDirectory();
+	let mut Entries:Vec<(u64, _)> = All.into_iter().collect();
 
-				Serialized.push(json!({
-					"id": TerminalID,
-					// False means the orphan-question dialog was NOT shown;
-					// revived terminals start fresh without a stale prompt.
-					"orphanQuestionReply": false,
-					"processDetails": {
-						"cwd":   Cwd,
-						"pid":   (State.OSProcessIdentifier.unwrap_or(0) as u64),
-						"title": State.Name,
-					},
-					// Empty replay - the xterm buffer will be restored from the
-					// output replay buffer separately via `sky:replay-events`.
-					"replayEvent": { "events": [] },
-					"shellLaunchConfig": {
-						"args":       State.ShellArguments,
-						"cwd":        Cwd,
-						"executable": State.ShellPath,
-						"name":       State.Name,
-					},
-					"timestamp": NowMs,
-				}));
+	// `GetAll` collects into a `HashMap`; sort by id to keep the default
+	// `BBTreeMap` ascending scan order in the serialized array.
+	Entries.sort_by_key(|(TerminalID, _)| *TerminalID);
 
-				std::ops::ControlFlow::Continue(())
-			})
-		},
-	);
+	for (TerminalID, State) in Entries {
+		let Cwd = State.GetWorkingDirectory();
+
+		Serialized.push(json!({
+			"id": TerminalID,
+			// False means the orphan-question dialog was NOT shown;
+			// revived terminals start fresh without a stale prompt.
+			"orphanQuestionReply": false,
+			"processDetails": {
+				"cwd":   Cwd,
+				"pid":   (State.OSProcessIdentifier.unwrap_or(0) as u64),
+				"title": State.Name,
+			},
+			// Empty replay - the xterm buffer will be restored from the
+			// output replay buffer separately via `sky:replay-events`.
+			"replayEvent": { "events": [] },
+			"shellLaunchConfig": {
+				"args":       State.ShellArguments,
+				"cwd":        Cwd,
+				"executable": State.ShellPath,
+				"name":       State.Name,
+			},
+			"timestamp": NowMs,
+		}));
+	}
 
 	Ok(Value::Array(Serialized))
 }

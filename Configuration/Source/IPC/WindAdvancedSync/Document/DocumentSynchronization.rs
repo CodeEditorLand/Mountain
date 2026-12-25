@@ -1,4 +1,5 @@
 /// Document synchronization state
+#[derive(Clone)]
 pub struct Struct {
 	/// Tracked documents keyed by document id.
 	pub synchronized_documents:HashMap<String, SynchronizedDocument>,

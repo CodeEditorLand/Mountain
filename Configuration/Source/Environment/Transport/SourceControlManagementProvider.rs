@@ -145,19 +145,33 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			),
 		};
 
-		let _ = self
-			.ApplicationState
-			.Feature
-			.Markers
-			.SourceControlManagementProviders
-			.insert(u64::from(Handle), ProviderState.clone());
+		#[cfg(not(feature = "ReactorDiagnostics"))]
+		{
+			let _ = self
+				.ApplicationState
+				.Feature
+				.Markers
+				.SourceControlManagementProviders
+				.insert(u64::from(Handle), ProviderState.clone());
 
-		let _ = self
-			.ApplicationState
-			.Feature
-			.Markers
-			.SourceControlManagementGroups
-			.insert(u64::from(Handle), Default::default());
+			let _ = self
+				.ApplicationState
+				.Feature
+				.Markers
+				.SourceControlManagementGroups
+				.insert(u64::from(Handle), Default::default());
+		}
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		{
+			let Markers = &self.ApplicationState.Feature.Markers.Handle;
+
+			Markers
+				.InsertProvider(u64::from(Handle), ProviderState.clone())
+				.await;
+
+			Markers.InsertGroups(u64::from(Handle), Default::default()).await;
+		}
 
 		self.ApplicationHandle
 			.emit(SkyEvent::Enum::SCMProviderAdded.AsStr(), ProviderState)
@@ -188,17 +202,29 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			ProviderHandle
 		);
 
-		self.ApplicationState
-			.Feature
-			.Markers
-			.SourceControlManagementProviders
-			.remove(&u64::from(ProviderHandle));
+		#[cfg(not(feature = "ReactorDiagnostics"))]
+		{
+			self.ApplicationState
+				.Feature
+				.Markers
+				.SourceControlManagementProviders
+				.remove(&u64::from(ProviderHandle));
 
-		self.ApplicationState
-			.Feature
-			.Markers
-			.SourceControlManagementGroups
-			.remove(&u64::from(ProviderHandle));
+			self.ApplicationState
+				.Feature
+				.Markers
+				.SourceControlManagementGroups
+				.remove(&u64::from(ProviderHandle));
+		}
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		{
+			let Markers = &self.ApplicationState.Feature.Markers.Handle;
+
+			Markers.RemoveProvider(u64::from(ProviderHandle)).await;
+
+			Markers.RemoveGroups(u64::from(ProviderHandle)).await;
+		}
 
 		self.ApplicationHandle
 			.emit(SkyEvent::Enum::SCMProviderRemoved.AsStr(), ProviderHandle)
@@ -235,74 +261,88 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			ProviderHandle
 		);
 
+		let ApplyUpdate = |Provider:&mut Provider::Struct| {
+			match UpdateData.Count {
+				Some(count) => {
+					Provider.Count = Some(count);
+				},
+
+				None => {},
+			}
+
+			match UpdateData.InputBoxValue {
+				Some(value) => {
+					Provider
+						.InputBox
+						.get_or_insert_with(|| {
+							InputBox::Struct {
+								Enabled:true,
+								Placeholder:None,
+								Value:String::new(),
+								Visible:true,
+							}
+						})
+						.Value = value;
+				},
+
+				None => {},
+			}
+
+			match UpdateData.InputBoxPlaceholder {
+				Some(placeholder) => {
+					Provider
+						.InputBox
+						.get_or_insert_with(|| {
+							InputBox::Struct {
+								Enabled:true,
+								Placeholder:None,
+								Value:String::new(),
+								Visible:true,
+							}
+						})
+						.Placeholder = Some(placeholder);
+				},
+
+				None => {},
+			}
+
+			match UpdateData.CommitTemplate {
+				Some(template) => {
+					Provider.CommitTemplate = Some(template);
+				},
+
+				None => {},
+			}
+
+			match UpdateData.AcceptInputCommand {
+				Some(cmd) => {
+					Provider.AcceptInputCommand = Some(cmd);
+				},
+
+				None => {},
+			}
+		};
+
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		let ProviderClone = self
 			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
 			.update(&u64::from(ProviderHandle), |_, Provider| {
-				match UpdateData.Count {
-					Some(count) => {
-						Provider.Count = Some(count);
-					},
-
-					None => {},
-				}
-
-				match UpdateData.InputBoxValue {
-					Some(value) => {
-						Provider
-							.InputBox
-							.get_or_insert_with(|| {
-								InputBox::Struct {
-									Enabled:true,
-									Placeholder:None,
-									Value:String::new(),
-									Visible:true,
-								}
-							})
-							.Value = value;
-					},
-
-					None => {},
-				}
-
-				match UpdateData.InputBoxPlaceholder {
-					Some(placeholder) => {
-						Provider
-							.InputBox
-							.get_or_insert_with(|| {
-								InputBox::Struct {
-									Enabled:true,
-									Placeholder:None,
-									Value:String::new(),
-									Visible:true,
-								}
-							})
-							.Placeholder = Some(placeholder);
-					},
-
-					None => {},
-				}
-
-				match UpdateData.CommitTemplate {
-					Some(template) => {
-						Provider.CommitTemplate = Some(template);
-					},
-
-					None => {},
-				}
-
-				match UpdateData.AcceptInputCommand {
-					Some(cmd) => {
-						Provider.AcceptInputCommand = Some(cmd);
-					},
-
-					None => {},
-				}
+				ApplyUpdate(Provider);
 
 				Provider.clone()
 			});
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		let ProviderClone = self
+			.ApplicationState
+			.Feature
+			.Markers
+			.Handle
+			.UpdateProvider(u64::from(ProviderHandle), ApplyUpdate)
+			.await;
 
 		match ProviderClone {
 			Some(ProviderClone) => {
@@ -361,6 +401,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			ProviderHandle
 		);
 
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		let GroupClone = self
 			.ApplicationState
 			.Feature
@@ -381,6 +422,19 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 				Group.clone()
 			});
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		let GroupClone = self
+			.ApplicationState
+			.Feature
+			.Markers
+			.Handle
+			.UpsertGroup(
+				u64::from(ProviderHandle),
+				GroupData.GroupID.clone(),
+				GroupData.Label.clone(),
+			)
+			.await;
 
 		match GroupClone {
 			Some(GroupClone) => {
@@ -433,6 +487,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			ProviderHandle
 		);
 
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		let ProviderClone = self
 			.ApplicationState
 			.Feature
@@ -443,6 +498,17 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 				Provider.clone()
 			});
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		let ProviderClone = self
+			.ApplicationState
+			.Feature
+			.Markers
+			.Handle
+			.UpdateProvider(u64::from(ProviderHandle), |Provider| {
+				Provider.InputBox = Some(InputBoxData);
+			})
+			.await;
 
 		match ProviderClone {
 			Some(ProviderClone) => {
@@ -481,6 +547,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		&self,
 	) -> Result<Vec<Value>, Error_Common::Enum> {
 		{
+			#[cfg(not(feature = "ReactorDiagnostics"))]
 			let Eliminated:Vec<Provider::Struct> = self
 				.ApplicationState
 				.Feature
@@ -489,6 +556,17 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 				.range_cloned::<u64, _>(..)
 				.map(|(_, Provider)| Provider)
 				.collect();
+
+			#[cfg(feature = "ReactorDiagnostics")]
+			let Eliminated:Vec<Provider::Struct> =
+				self.ApplicationState.Feature.Markers.Handle.Providers(
+					|Providers| {
+						Providers
+							.values()
+							.map(|Provider| (**Provider).clone())
+							.collect()
+					},
+				);
 
 			Eliminated
 		}
@@ -504,28 +582,49 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 		ProviderHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
-		let Provider = self
+		#[cfg(not(feature = "ReactorDiagnostics"))]
+		let ProviderOption = self
 			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.read(&u64::from(ProviderHandle), |_, Provider| Provider.clone())
-			.ok_or_else(|| {
-				Error_Common::Enum::InvalidArgument {
-					ArgumentName:"ProviderHandle".into(),
+			.read(&u64::from(ProviderHandle), |_, Provider| Provider.clone());
 
-					Reason:format!(
-						"Unknown source control provider handle: {}",
-						ProviderHandle
-					),
-				}
-			})?;
+		#[cfg(feature = "ReactorDiagnostics")]
+		let ProviderOption = self
+			.ApplicationState
+			.Feature
+			.Markers
+			.Handle
+			.ReadProvider(u64::from(ProviderHandle), |Provider| {
+				Provider.clone()
+			});
 
+		let Provider = ProviderOption.ok_or_else(|| {
+			Error_Common::Enum::InvalidArgument {
+				ArgumentName:"ProviderHandle".into(),
+
+				Reason:format!(
+					"Unknown source control provider handle: {}",
+					ProviderHandle
+				),
+			}
+		})?;
+
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		self.ApplicationState
 			.Feature
 			.Markers
 			.ActiveSourceControlManagementProvider
 			.store(ProviderHandle, AtomicOrdering::Relaxed);
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		self.ApplicationState
+			.Feature
+			.Markers
+			.Handle
+			.SetActiveProvider(ProviderHandle)
+			.await;
 
 		self.ApplicationHandle
 			.emit(
@@ -624,12 +723,24 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 		ProviderHandle:u32,
 	) -> Result<Vec<Group::Struct>, Error_Common::Enum> {
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		let Groups = self
 			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementGroups
 			.read(&u64::from(ProviderHandle), |_, Groups| {
+				Groups.values().cloned().collect::<Vec<Group::Struct>>()
+			})
+			.unwrap_or_default();
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		let Groups = self
+			.ApplicationState
+			.Feature
+			.Markers
+			.Handle
+			.ReadGroupMap(u64::from(ProviderHandle), |Groups| {
 				Groups.values().cloned().collect::<Vec<Group::Struct>>()
 			})
 			.unwrap_or_default();
@@ -645,12 +756,24 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 		GroupIdentifier:String,
 	) -> Result<Vec<Resource::Struct>, Error_Common::Enum> {
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		let Resources = self
 			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementResources
 			.read(&u64::from(ProviderHandle), |_, Resources| {
+				Resources.get(&GroupIdentifier).cloned().unwrap_or_default()
+			})
+			.unwrap_or_default();
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		let Resources = self
+			.ApplicationState
+			.Feature
+			.Markers
+			.Handle
+			.ReadResourceMap(u64::from(ProviderHandle), |Resources| {
 				Resources.get(&GroupIdentifier).cloned().unwrap_or_default()
 			})
 			.unwrap_or_default();

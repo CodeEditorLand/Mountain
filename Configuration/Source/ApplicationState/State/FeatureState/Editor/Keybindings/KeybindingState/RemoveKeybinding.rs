@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::RemoveKeybinding: RemoveKeybinding
 
+#[cfg(not(feature = "ReactorKeybindings"))]
 impl Struct {
 	/// Remove all dynamic keybindings for a command.
 	pub fn RemoveKeybinding(&self, CommandID:&str) {
@@ -21,12 +22,37 @@ impl Struct {
 	}
 }
 
+#[cfg(feature = "ReactorKeybindings")]
+impl Struct {
+	/// Remove all dynamic keybindings for a command.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorKeybindings` this is an `async fn`: it sends a typed
+	/// `RemoveKeybinding` command to the owning keybinding reactor and awaits
+	/// the reply sent after the new immutable snapshot is published. The
+	/// default-mode signature is the synchronous locked mutation.
+	pub async fn RemoveKeybinding(&self, CommandID:&str) {
+		self.Handle.RemoveKeybinding(CommandID).await;
+
+		dev_log!(
+			"keybinding",
+			"[KeybindingState] Keybinding removed for: {}",
+			CommandID
+		);
+	}
+}
+
+#[cfg(not(feature = "ReactorKeybindings"))]
 use std::sync::Arc;
 
+#[cfg(not(feature = "ReactorKeybindings"))]
 use std::sync::atomic::AtomicU64;
 
+#[cfg(not(feature = "ReactorKeybindings"))]
 use std::sync::atomic::Ordering;
 
+#[cfg(not(feature = "ReactorKeybindings"))]
 use parking_lot::Mutex;
 
 use serde::Deserialize;

@@ -2,6 +2,7 @@
 
 impl Struct {
 	/// Clears all output channels.
+	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn Clear(&self) {
 		let mut IDs = Vec::new();
 
@@ -14,6 +15,20 @@ impl Struct {
 		for ID in IDs {
 			self.OutputChannels.remove(&ID);
 		}
+
+		dev_log!("output", "[OutputChannelState] All output channels cleared");
+	}
+
+	/// Clears all output channels through the owning reactor.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorOutput` this is an `async fn` that awaits the typed
+	/// `Clear` command's reply after the empty snapshot is published. The
+	/// default mode signature is the synchronous map clear.
+	#[cfg(feature = "ReactorOutput")]
+	pub async fn Clear(&self) {
+		self.OutputChannels.Clear().await;
 
 		dev_log!("output", "[OutputChannelState] All output channels cleared");
 	}

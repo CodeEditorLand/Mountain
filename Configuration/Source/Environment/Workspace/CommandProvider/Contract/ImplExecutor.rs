@@ -512,14 +512,38 @@ impl Executor::Trait for MountainEnvironment {
 			SideCarIdentifier
 		);
 
-		let _ =
-			self.ApplicationState.Extension.Registry.CommandRegistry.insert(
-				CommandIdentifier.clone(),
-				CommandHandler::Proxied {
-					CommandIdentifier,
-					SideCarIdentifier,
-				},
-			);
+		#[cfg(feature = "ReactorRegistry")]
+		{
+			let CommandName = CommandIdentifier.clone();
+
+			self.ApplicationState
+				.Extension
+				.Registry
+				.RegisterCommand(
+					CommandName,
+					CommandHandler::Proxied {
+						CommandIdentifier,
+						SideCarIdentifier,
+					},
+				)
+				.await;
+		}
+
+		#[cfg(not(feature = "ReactorRegistry"))]
+		{
+			let _ = self
+				.ApplicationState
+				.Extension
+				.Registry
+				.CommandRegistry
+				.insert(
+					CommandIdentifier.clone(),
+					CommandHandler::Proxied {
+						CommandIdentifier,
+						SideCarIdentifier,
+					},
+				);
+		}
 
 		Ok(())
 	}
@@ -538,11 +562,23 @@ impl Executor::Trait for MountainEnvironment {
 			CommandIdentifier
 		);
 
-		self.ApplicationState
-			.Extension
-			.Registry
-			.CommandRegistry
-			.remove(&CommandIdentifier);
+		#[cfg(feature = "ReactorRegistry")]
+		{
+			self.ApplicationState
+				.Extension
+				.Registry
+				.UnregisterCommand(&CommandIdentifier)
+				.await;
+		}
+
+		#[cfg(not(feature = "ReactorRegistry"))]
+		{
+			self.ApplicationState
+				.Extension
+				.Registry
+				.CommandRegistry
+				.remove(&CommandIdentifier);
+		}
 
 		Ok(())
 	}

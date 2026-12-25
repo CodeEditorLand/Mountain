@@ -745,12 +745,22 @@ impl MountainService for Struct {
 							.unwrap_or(0) as u32;
 
 						if Handle != 0 {
+							#[cfg(not(feature = "ReactorTasks"))]
 							self.RunTime
 								.Environment
 								.ApplicationState
 								.Feature
 								.Tasks
 								.UnregisterProvider(Handle);
+
+							#[cfg(feature = "ReactorTasks")]
+							self.RunTime
+								.Environment
+								.ApplicationState
+								.Feature
+								.Tasks
+								.UnregisterProvider(Handle)
+								.await;
 						}
 					},
 
@@ -1096,11 +1106,20 @@ impl MountainService for Struct {
 					},
 
 					"outputChannel.hide" => {
+						#[cfg(not(feature = "ReactorOutput"))]
 						crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputHide::Fn(
 							Parameter.clone(),
 
 							self.RunTime.Environment.as_ref(),
 						);
+
+						#[cfg(feature = "ReactorOutput")]
+						crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputHide::Fn(
+							Parameter.clone(),
+
+							self.RunTime.Environment.as_ref(),
+						)
+						.await;
 					},
 
 					"outputChannel.dispose" => {
@@ -1359,12 +1378,22 @@ impl MountainService for Struct {
 						let TaskID = M!(Parameter |> Key("id") |> Numbered |> Or(0));
 
 						// Remove from active executions; the run is finished.
+						#[cfg(not(feature = "ReactorTasks"))]
 						self.RunTime
 							.Environment
 							.ApplicationState
 							.Feature
 							.Tasks
 							.Remove(TaskID);
+
+						#[cfg(feature = "ReactorTasks")]
+						self.RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Tasks
+							.Remove(TaskID)
+							.await;
 
 						let _ = crate::Transport::RendererAdapter::Operations::EmitOn::Fn(
 							&self.ApplicationHandle,
@@ -1379,12 +1408,22 @@ impl MountainService for Struct {
 						let SessionID = M!(Parameter |> Key("sessionId") |> Texted |> Or("") |> Genic);
 
 						if !SessionID.is_empty() {
+							#[cfg(not(feature = "ReactorDebug"))]
 							self.RunTime
 								.Environment
 								.ApplicationState
 								.Feature
 								.Debug
 								.UnregisterDebugSession(&SessionID);
+
+							#[cfg(feature = "ReactorDebug")]
+							self.RunTime
+								.Environment
+								.ApplicationState
+								.Feature
+								.Debug
+								.UnregisterDebugSession(&SessionID)
+								.await;
 						}
 
 						let _ = crate::Transport::RendererAdapter::Operations::EmitOn::Fn(

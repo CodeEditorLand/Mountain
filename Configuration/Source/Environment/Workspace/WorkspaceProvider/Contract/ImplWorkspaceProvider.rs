@@ -88,7 +88,14 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		match LoadPersistedWorkspaceTrust(self).await {
 			Some(Persisted) => {
 				if Persisted != Current {
+					#[cfg(not(feature = "ReactorWorkspaceState"))]
 					self.ApplicationState.Workspace.SetTrustStatus(Persisted);
+
+					#[cfg(feature = "ReactorWorkspaceState")]
+					self.ApplicationState
+						.Workspace
+						.SetTrustStatus(Persisted)
+						.await;
 
 					if Persisted {
 						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -143,7 +150,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		if let Some(Persisted) = LoadPersistedWorkspaceTrust(self).await {
 			if Persisted != BeforeHydration {
+				#[cfg(not(feature = "ReactorWorkspaceState"))]
 				self.ApplicationState.Workspace.SetTrustStatus(Persisted);
+
+				#[cfg(feature = "ReactorWorkspaceState")]
+				self.ApplicationState.Workspace.SetTrustStatus(Persisted).await;
 
 				if Persisted {
 					let _ =
@@ -264,7 +275,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			None => false,
 		};
 
+		#[cfg(not(feature = "ReactorWorkspaceState"))]
 		self.ApplicationState.Workspace.SetTrustStatus(Trusted);
+
+		#[cfg(feature = "ReactorWorkspaceState")]
+		self.ApplicationState.Workspace.SetTrustStatus(Trusted).await;
 
 		PersistWorkspaceTrust(self, Trusted).await;
 
@@ -974,7 +989,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			},
 		};
 
+		#[cfg(not(feature = "ReactorRegistry"))]
 		let ID = self.ApplicationState.GetNextProviderHandle();
+
+		#[cfg(feature = "ReactorRegistry")]
+		let ID = self.ApplicationState.GetNextProviderHandle().await;
 
 		self.RegisterFilteredWatcher(
 			format!("workspace-watcher:{}", ID),
@@ -1103,9 +1122,16 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		}
 
 		if Changed {
+			#[cfg(not(feature = "ReactorWorkspaceState"))]
 			crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn(
 				Workspace, Folders,
 			);
+
+			#[cfg(feature = "ReactorWorkspaceState")]
+			crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn(
+				Workspace, Folders,
+			)
+			.await;
 		}
 
 		for FolderURI in &AddedURIs {
@@ -1183,10 +1209,18 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		let _ = SideCarIdentifier;
 
+		#[cfg(not(feature = "ReactorTasks"))]
 		self.ApplicationState
 			.Feature
 			.Tasks
 			.RegisterProvider(ProviderHandle, &TaskType);
+
+		#[cfg(feature = "ReactorTasks")]
+		self.ApplicationState
+			.Feature
+			.Tasks
+			.RegisterProvider(ProviderHandle, &TaskType)
+			.await;
 
 		Ok(())
 	}

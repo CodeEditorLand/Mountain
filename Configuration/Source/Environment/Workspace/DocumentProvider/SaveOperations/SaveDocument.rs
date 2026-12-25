@@ -18,37 +18,53 @@ pub(crate) async fn Fn(
 
 	let mut WasDirty = false;
 
-	Environment.ApplicationState.Feature.Documents.OpenDocuments.update(
-		uri.as_str(),
-		|_, document| {
-			// Non-file URIs are logged; `to_file_path` below rejects them.
-			if uri.scheme() != "file" {
-				dev_log!(
-					"model",
-					"[DocumentProvider] Saving non-file URI '{}' to temporary \
+	let mut UpdateDocument = |_:&str, document:&mut DocumentStateDTO| {
+		// Non-file URIs are logged; `to_file_path` below rejects them.
+		if uri.scheme() != "file" {
+			dev_log!(
+				"model",
+				"[DocumentProvider] Saving non-file URI '{}' to temporary \
 					 location",
-					uri
-				);
-			}
-
-			WasDirty = document.IsDirty;
-
-			document.IsDirty = false;
-
-			let Content = document.GetText().into_bytes();
-
-			SaveOutcome = Some(
-				uri.to_file_path()
-					.map_err(|_| {
-						Error_Common::Enum::InvalidArgument {
-							ArgumentName:"URI".into(),
-							Reason:"Cannot convert file URI to path".into(),
-						}
-					})
-					.map(|Path| (Content, Path)),
+				uri
 			);
-		},
-	);
+		}
+
+		WasDirty = document.IsDirty;
+
+		document.IsDirty = false;
+
+		let Content = document.GetText().into_bytes();
+
+		SaveOutcome = Some(
+			uri.to_file_path()
+				.map_err(|_| {
+					Error_Common::Enum::InvalidArgument {
+						ArgumentName:"URI".into(),
+						Reason:"Cannot convert file URI to path".into(),
+					}
+				})
+				.map(|Path| (Content, Path)),
+		);
+	};
+
+	#[cfg(not(feature = "ReactorDocuments"))]
+	Environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.OpenDocuments
+		.update(uri.as_str(), |Key:&String, Document| {
+			UpdateDocument(Key.as_str(), Document)
+		});
+
+	#[cfg(feature = "ReactorDocuments")]
+	Environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.OpenDocuments
+		.update(uri.as_str(), UpdateDocument)
+		.await;
 
 	let (content_bytes, file_path) = match SaveOutcome {
 		Some(Ok(Value)) => Value,

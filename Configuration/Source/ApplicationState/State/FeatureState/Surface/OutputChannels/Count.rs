@@ -2,6 +2,7 @@
 
 impl Struct {
 	/// Gets the count of output channels.
+	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn Count(&self) -> usize {
 		let mut Count = 0usize;
 
@@ -12,6 +13,12 @@ impl Struct {
 		});
 
 		Count
+	}
+
+	/// Gets the count of output channels in the latest immutable snapshot.
+	#[cfg(feature = "ReactorOutput")]
+	pub fn Count(&self) -> usize {
+		self.OutputChannels.Read(|Channels| Channels.len())
 	}
 }
 

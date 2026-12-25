@@ -4,6 +4,13 @@
 /// so Wind/Sky can update their own caches (recent-folders list, sidebar
 /// breadcrumb) without polling `workspaces:getFolders`. Preferred call site
 /// whenever the caller already has an `AppHandle` in scope.
+///
+/// # Reactor mode
+///
+/// Under `ReactorWorkspaceState` this is an `async fn`: it awaits the folder
+/// replacement through the workspace reactor (which returns the delta) before
+/// broadcasting. The default mode signature is synchronous.
+#[cfg(not(feature = "ReactorWorkspaceState"))]
 pub fn Fn<R:tauri::Runtime>(
 	ApplicationHandle:&tauri::AppHandle<R>,
 
@@ -11,12 +18,41 @@ pub fn Fn<R:tauri::Runtime>(
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
+	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders);
+
+	BroadcastAndNotify(ApplicationHandle, State, Added, Removed);
+}
+
+/// `ReactorWorkspaceState` mode: awaits the folder replacement through the
+/// workspace reactor, then broadcasts the returned delta.
+#[cfg(feature = "ReactorWorkspaceState")]
+pub async fn Fn<R:tauri::Runtime>(
+	ApplicationHandle:&tauri::AppHandle<R>,
+
+	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
+
+	Folders:Vec<WorkSpaceFolderStateDTO>,
+) {
+	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders).await;
+
+	BroadcastAndNotify(ApplicationHandle, State, Added, Removed);
+}
+
+/// Emits the broadcast, persists the additions and spawns the delta dispatch
+/// for a non-empty delta. An empty delta returns immediately.
+fn BroadcastAndNotify<R:tauri::Runtime>(
+	ApplicationHandle:&tauri::AppHandle<R>,
+
+	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
+
+	Added:Vec<WorkSpaceFolderStateDTO>,
+
+	Removed:Vec<WorkSpaceFolderStateDTO>,
+) {
 	// `tauri::Emitter` was previously imported here because the body
 	// called `.emit(...)` directly. Now routed through `LogSkyEmit`
 	// (which imports `Emitter` itself), so the local import would be
 	// dead code - removed to keep the file warning-clean.
-	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders);
-
 	match Added.is_empty() && Removed.is_empty() {
 		true => return,
 

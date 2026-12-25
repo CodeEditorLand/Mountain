@@ -16,6 +16,7 @@
 //! - Ignores the result of `emit_to`.
 
 /// Mark an output channel visible and ask the renderer to show it.
+#[cfg(not(feature = "ReactorOutput"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
@@ -41,6 +42,43 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			Entry.SetVisibility(true);
 		},
 	);
+
+	let _ = Environment.ApplicationHandle.emit_to(
+		"main",
+		"sky://output/show",
+		json!({ "channel": Channel }),
+	);
+}
+
+/// `ReactorOutput` mode: awaits the typed `SetVisibility { visible: true }`
+/// command before emitting `sky://output/show`.
+#[cfg(feature = "ReactorOutput")]
+pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
+
+	let Channel = match Channel.is_empty() {
+		true => {
+			let Named = M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
+
+			match Named.is_empty() {
+				true => {
+					M!(Params |> Key("handle") |> Texted |> Or("") |> Genic)
+				},
+
+				false => Named,
+			}
+		},
+
+		false => Channel,
+	};
+
+	let _ = Environment
+		.ApplicationState
+		.Feature
+		.OutputChannels
+		.OutputChannels
+		.SetVisibility(&Channel, true)
+		.await;
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",

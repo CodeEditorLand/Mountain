@@ -254,6 +254,7 @@ impl Sink for PerFileSink {
 
 		let Own = std::mem::take(&mut self.own);
 
+		#[cfg(not(feature = "ReactorSearch"))]
 		match ResultsGuard.Index.get(&FileURI).copied() {
 			Some(Index) => {
 				ResultsGuard.Files[Index].matches.extend(Own);
@@ -269,6 +270,9 @@ impl Sink for PerFileSink {
 					.push(FileMatch { matches:Own, resource:FileURI });
 			},
 		}
+
+		#[cfg(feature = "ReactorSearch")]
+		ResultsGuard.Merge(FileURI, Own);
 
 		Ok(())
 	}

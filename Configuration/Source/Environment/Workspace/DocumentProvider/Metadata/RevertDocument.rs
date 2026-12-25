@@ -46,26 +46,42 @@ pub(crate) async fn Fn(
 
 	let mut Replaced:Option<(i64, String)> = None;
 
-	if Environment
+	let mut UpdateDocument = |_:&str, Document:&mut DocumentStateDTO| {
+		Document.Lines = Lines.clone();
+
+		Document.EOL = EOL.clone();
+
+		Document.IsDirty = false;
+
+		Document.Version += 1;
+
+		Document.VersionIdentifier += 1;
+
+		Replaced = Some((Document.Version, Content.clone()));
+	};
+
+	#[cfg(not(feature = "ReactorDocuments"))]
+	let Missing = Environment
 		.ApplicationState
 		.Feature
 		.Documents
 		.OpenDocuments
-		.update(uri.as_str(), |_, Document| {
-			Document.Lines = Lines.clone();
-
-			Document.EOL = EOL.clone();
-
-			Document.IsDirty = false;
-
-			Document.Version += 1;
-
-			Document.VersionIdentifier += 1;
-
-			Replaced = Some((Document.Version, Content.clone()));
+		.update(uri.as_str(), |Key:&String, Document| {
+			UpdateDocument(Key.as_str(), Document)
 		})
-		.is_none()
-	{
+		.is_none();
+
+	#[cfg(feature = "ReactorDocuments")]
+	let Missing = Environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.OpenDocuments
+		.update(uri.as_str(), UpdateDocument)
+		.await
+		.is_none();
+
+	if Missing {
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"URI".into(),
 			Reason:format!("Document is not open: {}", uri),
@@ -95,6 +111,9 @@ use Common::Error::Common as Error_Common;
 use url::Url;
 
 use crate::{
-	ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
+	ApplicationState::{
+		DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+		Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
+	},
 	dev_log,
 };

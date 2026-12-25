@@ -15,12 +15,20 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		// Get the extension scan paths from ApplicationState
 		let ScanPaths:Vec<std::path::PathBuf> = {
-			self.ApplicationState
-				.Extension
-				.Registry
-				.ExtensionScanPaths
-				.lock()
-				.clone()
+			#[cfg(feature = "ReactorRegistry")]
+			{
+				self.ApplicationState.Extension.Registry.GetExtensionScanPaths()
+			}
+
+			#[cfg(not(feature = "ReactorRegistry"))]
+			{
+				self.ApplicationState
+					.Extension
+					.Registry
+					.ExtensionScanPaths
+					.lock()
+					.clone()
+			}
 		};
 
 		let mut extensions = Vec::new();

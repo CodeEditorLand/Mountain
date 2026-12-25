@@ -1,5 +1,6 @@
 //! # LibraryMountain::Environment::Transport::SourceControlManagementProvider::StoreInputBoxValue: fn
 
+#[cfg(not(feature = "ReactorDiagnostics"))]
 /// Stores an extension-written input-box value on the provider without
 /// emitting `SCMProviderChanged` (the input-box widget is updated by Sky's
 /// `sky://scm/command` `setInputBoxValue` instead).
@@ -11,6 +12,20 @@ pub(crate) fn Fn(
 	Value:String,
 ) -> bool {
 	UpdateInputBoxValue::Fn(Environment, ProviderHandle, Value).is_some()
+}
+
+/// Stores an extension-written input-box value on the provider without
+/// emitting `SCMProviderChanged` (the input-box widget is updated by Sky's
+/// `sky://scm/command` `setInputBoxValue` instead).
+#[cfg(feature = "ReactorDiagnostics")]
+pub(crate) async fn Fn(
+	Environment:&MountainEnvironment,
+
+	ProviderHandle:u32,
+
+	Value:String,
+) -> bool {
+	UpdateInputBoxValue::Fn(Environment, ProviderHandle, Value).await.is_some()
 }
 
 use std::sync::{Arc, atomic::Ordering as AtomicOrdering};

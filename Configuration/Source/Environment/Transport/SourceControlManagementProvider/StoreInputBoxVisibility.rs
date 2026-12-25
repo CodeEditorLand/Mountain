@@ -1,5 +1,6 @@
 //! # LibraryMountain::Environment::Transport::SourceControlManagementProvider::StoreInputBoxVisibility: fn
 
+#[cfg(not(feature = "ReactorDiagnostics"))]
 /// Stores an extension-written input-box visibility flag on the provider
 /// without emitting `SCMProviderChanged` (the workbench widget is updated by
 /// Sky's `sky://scm/command` `setInputBoxVisibility` instead).
@@ -30,6 +31,49 @@ pub(crate) fn Fn(
 
 			Provider.clone()
 		});
+
+	if Updated.is_none() {
+		dev_log!(
+			"extensions",
+			"warn: [SourceControlManagementProvider] Input box visibility \
+			 update for unknown provider handle: {}",
+			ProviderHandle
+		);
+	}
+
+	Updated.is_some()
+}
+
+/// Stores an extension-written input-box visibility flag on the provider
+/// without emitting `SCMProviderChanged` (the workbench widget is updated by
+/// Sky's `sky://scm/command` `setInputBoxVisibility` instead).
+#[cfg(feature = "ReactorDiagnostics")]
+pub(crate) async fn Fn(
+	Environment:&MountainEnvironment,
+
+	ProviderHandle:u32,
+
+	Visible:bool,
+) -> bool {
+	let Updated = Environment
+		.ApplicationState
+		.Feature
+		.Markers
+		.Handle
+		.UpdateProvider(u64::from(ProviderHandle), |Provider| {
+			Provider
+				.InputBox
+				.get_or_insert_with(|| {
+					InputBox::Struct {
+						Enabled:true,
+						Placeholder:None,
+						Value:String::new(),
+						Visible:true,
+					}
+				})
+				.Visible = Visible;
+		})
+		.await;
 
 	if Updated.is_none() {
 		dev_log!(

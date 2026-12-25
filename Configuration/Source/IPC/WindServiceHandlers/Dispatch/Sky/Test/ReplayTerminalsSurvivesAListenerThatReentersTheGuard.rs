@@ -6,16 +6,19 @@
 async fn Fn() {
 	let Terminals = TerminalState::default();
 
-	Terminals.AddOrUpdate(
+	let DTO = TerminalStateDTO::Create(
 		1,
-		TerminalStateDTO::Create(
-			1,
-			"zsh".to_string(),
-			&json!({}),
-			"/bin/zsh".to_string(),
-		)
-		.expect("terminal DTO"),
-	);
+		"zsh".to_string(),
+		&json!({}),
+		"/bin/zsh".to_string(),
+	)
+	.expect("terminal DTO");
+
+	#[cfg(not(feature = "ReactorTerminalState"))]
+	Terminals.AddOrUpdate(1, DTO);
+
+	#[cfg(feature = "ReactorTerminalState")]
+	Terminals.AddOrUpdate(1, DTO).await;
 
 	let (Sender, Receiver) = tokio::sync::oneshot::channel();
 

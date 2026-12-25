@@ -37,12 +37,18 @@ impl MountainEnvironment {
 		.await
 		.map_err(|Error| Error_Common::Enum::IPCError { Description:Error })?;
 
-		self.MirrorCustomEditorDocument(&NoteCustomEditorDocumentOpened(
+		let State = NoteCustomEditorDocumentOpened(
 			&ViewType,
 			&Resource,
 			&Sidecar,
 			Result.get("editable").and_then(Value::as_bool).unwrap_or(false),
-		));
+		);
+
+		#[cfg(not(feature = "ReactorDiagnostics"))]
+		self.MirrorCustomEditorDocument(&State);
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		self.MirrorCustomEditorDocument(&State).await;
 
 		Ok(Result)
 	}

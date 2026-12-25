@@ -6,7 +6,10 @@ impl super::Enum {
 		match self {
 			Self::ReadFile { path }
 			| Self::Stat { path }
-			| Self::ReadDir { path } => path,
+			| Self::ReadDir { path }
+			| Self::Exists { path }
+			| Self::Realpath { path }
+			| Self::WriteFile { path, .. } => path,
 		}
 	}
 }

@@ -1,6 +1,18 @@
 /// Callback invoked with a message payload for one channel.
+///
+/// Without `ReactorTauriFanout` the callback owns its `serde_json::Value`
+/// payload and is stored as a boxed closure. Under `ReactorTauriFanout` the
+/// payload is shared across listeners as `Arc<serde_json::Value>` and the
+/// callback is stored as an `Arc`, so a dispatch can copy the callback handles
+/// under the listener read latch and invoke them after releasing it.
+#[cfg(not(feature = "ReactorTauriFanout"))]
 pub(in crate::IPC::TauriIPCServer) type Type =
 	Box<dyn Fn(serde_json::Value) -> Result<(), String> + Send + Sync>;
+
+/// Callback invoked with a shared message payload for one channel.
+#[cfg(feature = "ReactorTauriFanout")]
+pub(in crate::IPC::TauriIPCServer) type Type =
+	Arc<dyn Fn(Arc<serde_json::Value>) -> Result<(), String> + Send + Sync>;
 
 use std::{
 	collections::HashSet,

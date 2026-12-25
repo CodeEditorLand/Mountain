@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::SetResolvedConfiguration: SetResolvedConfiguration
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Caches the last resolved configuration for `DebugType`.
 	pub fn SetResolvedConfiguration(
@@ -12,6 +13,20 @@ impl Struct {
 		let _ = self
 			.ResolvedConfigurations
 			.insert(DebugType.to_string(), Configuration);
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Caches the last resolved configuration for `DebugType`.
+	pub async fn SetResolvedConfiguration(
+		&self,
+
+		DebugType:&str,
+
+		Configuration:serde_json::Value,
+	) {
+		self.Registry.SetResolvedConfiguration(DebugType, Configuration).await;
 	}
 }
 

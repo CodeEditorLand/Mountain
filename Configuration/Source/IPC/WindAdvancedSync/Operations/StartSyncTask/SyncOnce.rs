@@ -8,6 +8,7 @@
 ///
 /// Returns the number of modified documents when `Emit` accepts the event,
 /// otherwise 0; a poisoned lock or an empty modified set also returns 0.
+#[cfg(not(feature = "ReactorWindSync"))]
 pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartSyncTask) fn Fn<
 	F,
 >(
@@ -64,6 +65,30 @@ where
 		None => 0,
 	}
 }
+
+/// Reactor mode: awaits the typed `SyncTick` reply from the document-sync
+/// reactor (which already published the new snapshot), then calls `Emit`
+/// outside the actor. Returns the modified count when `Emit` accepts the
+/// event, otherwise 0; an empty modified set also returns 0.
+#[cfg(feature = "ReactorWindSync")]
+pub(in crate::IPC::WindAdvancedSync) async fn Fn<F>(
+	DocumentSync:&DocumentSyncHandle,
+
+	Emit:F,
+) -> usize
+where
+	F: Fn(&str, Value) -> bool, {
+	match DocumentSync.SyncTick().await {
+		Some((Payload, Count)) => {
+			if Emit("mountain_sync_status_update", Payload) { Count } else { 0 }
+		},
+
+		None => 0,
+	}
+}
+
+#[cfg(feature = "ReactorWindSync")]
+use crate::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::DocumentSync::Handle::Handle as DocumentSyncHandle;
 
 use std::{
 	sync::{Arc, Mutex},

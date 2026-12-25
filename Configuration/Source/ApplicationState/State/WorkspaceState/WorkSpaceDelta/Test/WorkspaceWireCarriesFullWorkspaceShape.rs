@@ -6,14 +6,29 @@
 fn WorkspaceWireCarriesFullWorkspaceShape() {
 	let State = crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct::default();
 
-	State.SetWorkSpaceFolders(vec![
+	let Folders = vec![
 		WorkSpaceFolderStateDTO::New(
 			url::Url::parse("file:///work/a").unwrap(),
 			"a".to_string(),
 			0,
 		)
 		.unwrap(),
-	]);
+	];
+
+	#[cfg(not(feature = "ReactorWorkspaceState"))]
+	State.SetWorkSpaceFolders(Folders);
+
+	#[cfg(feature = "ReactorWorkspaceState")]
+	{
+		let Runtime = tokio::runtime::Builder::new_current_thread()
+			.enable_all()
+			.build()
+			.expect("tokio runtime");
+
+		Runtime.block_on(async {
+			State.SetWorkSpaceFolders(Folders).await;
+		});
+	}
 
 	let Wire = WorkspaceWire(&State);
 

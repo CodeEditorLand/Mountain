@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::ImplDefault: ImplDefault
 
+#[cfg(not(feature = "ReactorTasks"))]
 impl Default for Struct {
 	fn default() -> Self {
 		dev_log!(
@@ -18,6 +19,21 @@ impl Default for Struct {
 
 			TaskSignatures:Arc::new(BBTreeMap::new()),
 		}
+	}
+}
+
+/// `ReactorTasks` mode: the handle starts with an empty snapshot. No task is
+/// spawned here, so `default()` stays valid outside a Tokio runtime; the
+/// actor starts lazily on the first async write through the handle.
+#[cfg(feature = "ReactorTasks")]
+impl Default for Struct {
+	fn default() -> Self {
+		dev_log!(
+			"task",
+			"[TaskExecutionState] Initializing default task execution state..."
+		);
+
+		Self { Reactor:super::Reactor::TasksHandle::TasksHandle::new() }
 	}
 }
 

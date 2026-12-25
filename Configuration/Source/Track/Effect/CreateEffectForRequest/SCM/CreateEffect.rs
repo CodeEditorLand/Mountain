@@ -314,6 +314,7 @@ pub fn Fn<R:Runtime>(
 				// This writes state only: emitting `SCMProviderChanged` here
 				// would make Sky's provider-changed handler reset the SCM input
 				// model (clearing undo history) before the command below runs.
+				#[cfg(not(feature = "ReactorDiagnostics"))]
 				let _ =
 					crate::Environment::SourceControlManagementProvider::StoreInputBoxValue::Fn(
 						&run_time.Environment,
@@ -322,6 +323,17 @@ pub fn Fn<R:Runtime>(
 
 						Value_.clone(),
 					);
+
+				#[cfg(feature = "ReactorDiagnostics")]
+				let _ =
+					crate::Environment::SourceControlManagementProvider::StoreInputBoxValue::Fn(
+						&run_time.Environment,
+
+						Handle,
+
+						Value_.clone(),
+					)
+					.await;
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
@@ -340,6 +352,7 @@ pub fn Fn<R:Runtime>(
 
 				let Placeholder = StringAt(&Parameters, 1);
 
+				#[cfg(not(feature = "ReactorDiagnostics"))]
 				let _ =
 					crate::Environment::SourceControlManagementProvider::StoreInputBoxPlaceholder::Fn(
 						&run_time.Environment,
@@ -348,6 +361,17 @@ pub fn Fn<R:Runtime>(
 
 						Placeholder.clone(),
 					);
+
+				#[cfg(feature = "ReactorDiagnostics")]
+				let _ =
+					crate::Environment::SourceControlManagementProvider::StoreInputBoxPlaceholder::Fn(
+						&run_time.Environment,
+
+						Handle,
+
+						Placeholder.clone(),
+					)
+					.await;
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
@@ -366,6 +390,7 @@ pub fn Fn<R:Runtime>(
 
 				let Enabled = BoolAt(&Parameters, 1);
 
+				#[cfg(not(feature = "ReactorDiagnostics"))]
 				let _ =
 					crate::Environment::SourceControlManagementProvider::StoreInputBoxEnablement::Fn(
 						&run_time.Environment,
@@ -374,6 +399,17 @@ pub fn Fn<R:Runtime>(
 
 						Enabled,
 					);
+
+				#[cfg(feature = "ReactorDiagnostics")]
+				let _ =
+					crate::Environment::SourceControlManagementProvider::StoreInputBoxEnablement::Fn(
+						&run_time.Environment,
+
+						Handle,
+
+						Enabled,
+					)
+					.await;
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
@@ -392,6 +428,7 @@ pub fn Fn<R:Runtime>(
 
 				let Visible = BoolAt(&Parameters, 1);
 
+				#[cfg(not(feature = "ReactorDiagnostics"))]
 				let _ =
 					crate::Environment::SourceControlManagementProvider::StoreInputBoxVisibility::Fn(
 						&run_time.Environment,
@@ -400,6 +437,17 @@ pub fn Fn<R:Runtime>(
 
 						Visible,
 					);
+
+				#[cfg(feature = "ReactorDiagnostics")]
+				let _ =
+					crate::Environment::SourceControlManagementProvider::StoreInputBoxVisibility::Fn(
+						&run_time.Environment,
+
+						Handle,
+
+						Visible,
+					)
+					.await;
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,

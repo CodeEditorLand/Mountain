@@ -30,6 +30,7 @@
 pub mod RefreshPerformance;
 
 /// Spawns the 10 s performance-monitor task for `Sync`.
+#[cfg(not(feature = "ReactorWindSync"))]
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let performance_stats = Sync.performance_stats.clone();
 
@@ -59,9 +60,43 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	});
 }
 
+/// Reactor mode: spawns the same 10 s timer task, but each tick sends the typed
+/// `Tick` command to the performance-stats reactor instead of locking shared
+/// state. The `LAND_PERF_EMIT` gate is read once per task, before the loop,
+/// and the Tauri emit runs after the actor reply.
+#[cfg(feature = "ReactorWindSync")]
+pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
+	let performance_stats = Sync.performance_stats.clone();
+
+	let runtime = Sync.runtime.clone();
+
+	let EmitEnabled = std::env::var("LAND_PERF_EMIT").is_ok();
+
+	tokio::spawn(async move {
+		let mut interval = interval(Duration::from_secs(10));
+
+		loop {
+			interval.tick().await;
+
+			RefreshPerformance::Fn(&performance_stats, |Event, Payload| {
+				if EmitEnabled {
+					runtime
+						.Environment
+						.ApplicationHandle
+						.emit(Event, Payload)
+						.is_ok()
+				} else {
+					false
+				}
+			})
+			.await;
+		}
+	});
+}
+
 /// Proves a performance tick completes while its `Emit` listener re-locks the
 /// stats mutex; it refuses a tick that holds the guard across `Emit`.
-#[cfg(test)]
+#[cfg(all(test, not(feature = "ReactorWindSync")))]
 mod Test {
 	/// A tick that holds the guard across `emit` blocks forever, so the bound
 	/// is what turns the hang into a failure instead of a stuck suite.

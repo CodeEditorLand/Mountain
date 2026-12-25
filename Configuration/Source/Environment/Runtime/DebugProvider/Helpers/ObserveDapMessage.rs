@@ -16,7 +16,11 @@ pub(crate) async fn Fn(
 
 	// Wake any awaited DAP request (Evaluate/customDebugAdapterRequest) before
 	// recording stack/console side effects.
+	#[cfg(not(feature = "ReactorDebug"))]
 	ResolveDapResponse(&Environment.ApplicationState, Message);
+
+	#[cfg(feature = "ReactorDebug")]
+	ResolveDapResponse(&Environment.ApplicationState, Message).await;
 
 	let EventName = Message.get("event").and_then(Value::as_str);
 
@@ -30,7 +34,7 @@ pub(crate) async fn Fn(
 					.cloned()
 					.unwrap_or(Value::Null);
 
-				Debug.SetActiveStackItem(Some(json!({
+				let StackItem = Some(json!({
 					"id": ThreadID.clone(),
 					"kind": "thread",
 					"reason": Body
@@ -40,7 +44,13 @@ pub(crate) async fn Fn(
 					.to_string(),
 					"sessionId": SessionID,
 					"threadId": ThreadID,
-				})));
+				}));
+
+				#[cfg(not(feature = "ReactorDebug"))]
+				Debug.SetActiveStackItem(StackItem);
+
+				#[cfg(feature = "ReactorDebug")]
+				Debug.SetActiveStackItem(StackItem).await;
 			},
 
 			Some("continued") | Some("terminated") | Some("exited") => {
@@ -52,7 +62,11 @@ pub(crate) async fn Fn(
 					});
 
 				if FocusedSession.as_deref() == Some(SessionID) {
+					#[cfg(not(feature = "ReactorDebug"))]
 					Debug.SetActiveStackItem(None);
+
+					#[cfg(feature = "ReactorDebug")]
+					Debug.SetActiveStackItem(None).await;
 				}
 			},
 
@@ -63,13 +77,16 @@ pub(crate) async fn Fn(
 						.and_then(Value::as_str)
 						.unwrap_or("");
 
-					Debug.AppendDebugConsole(
-						SessionID,
-						Body.get("category")
-							.and_then(Value::as_str)
-							.unwrap_or("console"),
-						Output,
-					);
+					let Category = Body
+						.get("category")
+						.and_then(Value::as_str)
+						.unwrap_or("console");
+
+					#[cfg(not(feature = "ReactorDebug"))]
+					Debug.AppendDebugConsole(SessionID, Category, Output);
+
+					#[cfg(feature = "ReactorDebug")]
+					Debug.AppendDebugConsole(SessionID, Category, Output).await;
 				}
 			},
 
@@ -83,7 +100,7 @@ pub(crate) async fn Fn(
 			.and_then(Value::as_array)
 			.and_then(|Frames| Frames.first())
 		{
-			Debug.SetActiveStackItem(Some(json!({
+			let StackItem = Some(json!({
 				"column": Frame
 					.get("column")
 					.cloned()
@@ -103,7 +120,13 @@ pub(crate) async fn Fn(
 					.get("threadId")
 					.cloned()
 					.unwrap_or(Value::Null),
-			})));
+			}));
+
+			#[cfg(not(feature = "ReactorDebug"))]
+			Debug.SetActiveStackItem(StackItem);
+
+			#[cfg(feature = "ReactorDebug")]
+			Debug.SetActiveStackItem(StackItem).await;
 		}
 	}
 

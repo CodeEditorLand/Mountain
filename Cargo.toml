@@ -139,11 +139,61 @@ ReactorIPC = ["dep:Reactor"]
 ReactorTerminal = ["dep:Reactor"]
 ReactorConfiguration = ["dep:Reactor"]
 ReactorCommands = ["dep:Reactor"]
+ReactorRegistry = ["dep:Reactor"]
+ReactorWorkspaceState = ["dep:Reactor"]
+ReactorOutput = ["dep:Reactor"]
+ReactorExtensionLock = ["dep:Reactor"]
+ReactorDocuments = ["dep:Reactor"]
+ReactorUIState = ["dep:Reactor"]
+ReactorDiagnostics = ["dep:Reactor"]
+ReactorKeybindings = ["dep:Reactor"]
+ReactorDecorations = ["dep:Reactor"]
+ReactorRuntime = []
+ReactorSessions = ["dep:Reactor"]
+ReactorLanes = ["dep:Reactor"]
+ReactorSearch = ["dep:Reactor"]
+ReactorTerminalFanout = ["dep:Reactor"]
+ReactorTauriFanout = ["dep:Reactor"]
+ReactorTasks = ["dep:Reactor"]
+ReactorNavigation = ["dep:Reactor"]
+ReactorDebug = ["dep:Reactor"]
+ReactorTerminalState = ["dep:Reactor"]
+ReactorWindSync = ["dep:Reactor"]
+ReactorCapabilities = ["dep:Reactor"]
+ReactorCoverage = ["dep:Reactor"]
+ReactorBestEffort = ["dep:Reactor"]
+# Build-script migration gate: no runtime dependency; the build script checks
+# CARGO_FEATURE_REACTOR_BUILD for its typed incremental execution lane.
+ReactorBuild = []
 ReactorBackend = [
 	"ReactorIPC",
 	"ReactorTerminal",
 	"ReactorConfiguration",
 	"ReactorCommands",
+	"ReactorRegistry",
+	"ReactorWorkspaceState",
+	"ReactorOutput",
+	"ReactorExtensionLock",
+	"ReactorDocuments",
+	"ReactorUIState",
+	"ReactorDiagnostics",
+	"ReactorKeybindings",
+	"ReactorDecorations",
+	"ReactorRuntime",
+	"ReactorSessions",
+	"ReactorLanes",
+	"ReactorSearch",
+	"ReactorTerminalFanout",
+	"ReactorTauriFanout",
+	"ReactorTasks",
+	"ReactorNavigation",
+	"ReactorDebug",
+	"ReactorTerminalState",
+	"ReactorWindSync",
+	"ReactorCapabilities",
+	"ReactorCoverage",
+	"ReactorBestEffort",
+	"ReactorBuild",
 ]
 
 # Water's generated tile tree (`Configuration/Generated/Water/`, written by

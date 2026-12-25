@@ -194,7 +194,8 @@ pub fn Fn<R:Runtime>(
 					.await
 				{
 					Ok(_) => {
-						if let Err(Error) = run_time
+						#[cfg(not(feature = "ReactorDebug"))]
+						let CapabilityResult = run_time
 							.Environment
 							.ApplicationState
 							.Feature
@@ -204,7 +205,23 @@ pub fn Fn<R:Runtime>(
 								has_provide,
 								has_resolve,
 								has_resolve2,
-							) {
+							);
+
+						#[cfg(feature = "ReactorDebug")]
+						let CapabilityResult = run_time
+							.Environment
+							.ApplicationState
+							.Feature
+							.Debug
+							.SetDebugConfigurationProviderCapabilities(
+								&debug_type,
+								has_provide,
+								has_resolve,
+								has_resolve2,
+							)
+							.await;
+
+						if let Err(Error) = CapabilityResult {
 							dev_log!(
 								"debug",
 								"warn: [registerDebugConfigurationProvider] \
@@ -360,6 +377,7 @@ pub fn Fn<R:Runtime>(
 					return Ok(json!(null));
 				}
 
+				#[cfg(not(feature = "ReactorDebug"))]
 				let Stored = run_time
 					.Environment
 					.ApplicationState
@@ -367,6 +385,20 @@ pub fn Fn<R:Runtime>(
 					.Debug
 					.Breakpoints
 					.read(&BreakpointID, |_, Entry| Entry.raw.clone());
+
+				#[cfg(feature = "ReactorDebug")]
+				let Stored = run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.Sessions
+					.Read(|Snapshot| {
+						Snapshot
+							.Breakpoints
+							.get(&BreakpointID)
+							.map(|Entry| Entry.raw.clone())
+					});
 
 				Ok(Stored.unwrap_or(Value::Null))
 			})
@@ -386,12 +418,22 @@ pub fn Fn<R:Runtime>(
 					.GetActiveDebugSessionID()
 					.unwrap_or_default();
 
+				#[cfg(not(feature = "ReactorDebug"))]
 				run_time
 					.Environment
 					.ApplicationState
 					.Feature
 					.Debug
 					.AppendDebugConsole(&SessionID, "console", &value);
+
+				#[cfg(feature = "ReactorDebug")]
+				run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.AppendDebugConsole(&SessionID, "console", &value)
+					.await;
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/consoleAppend",
@@ -627,12 +669,22 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
+				#[cfg(not(feature = "ReactorDebug"))]
 				run_time
 					.Environment
 					.ApplicationState
 					.Feature
 					.Debug
 					.AddBreakpoints(Entries);
+
+				#[cfg(feature = "ReactorDebug")]
+				run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.AddBreakpoints(Entries)
+					.await;
 
 				if !SkyBreakpoints.is_empty() {
 					let _ = run_time.Environment.ApplicationHandle.emit(
@@ -665,19 +717,28 @@ pub fn Fn<R:Runtime>(
 
 				IDs.retain(|ID| !ID.is_empty());
 
-				let Breakpoints = &run_time
-					.Environment
-					.ApplicationState
-					.Feature
-					.Debug
-					.Breakpoints;
-
 				let mut Removed:Vec<Value> = Vec::new();
 
 				for ID in &IDs {
-					if let Some(Entry) =
-						Breakpoints.read(ID, |_, Entry| Entry.clone())
-					{
+					#[cfg(not(feature = "ReactorDebug"))]
+					let Entry = run_time
+						.Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.Breakpoints
+						.read(ID, |_, Entry| Entry.clone());
+
+					#[cfg(feature = "ReactorDebug")]
+					let Entry = run_time
+						.Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.Sessions
+						.Read(|Snapshot| Snapshot.Breakpoints.get(ID).cloned());
+
+					if let Some(Entry) = Entry {
 						let Kind =
 							if Entry.kind.eq_ignore_ascii_case("function") {
 								"function"
@@ -772,12 +833,22 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
+				#[cfg(not(feature = "ReactorDebug"))]
 				run_time
 					.Environment
 					.ApplicationState
 					.Feature
 					.Debug
 					.RemoveBreakpoints(&IDs);
+
+				#[cfg(feature = "ReactorDebug")]
+				run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.RemoveBreakpoints(&IDs)
+					.await;
 
 				if !Removed.is_empty() {
 					let _ = run_time.Environment.ApplicationHandle.emit(
@@ -810,12 +881,22 @@ pub fn Fn<R:Runtime>(
 					format!("{}: {}\n{}", Name, Message, Stack)
 				};
 
+				#[cfg(not(feature = "ReactorDebug"))]
 				run_time
 					.Environment
 					.ApplicationState
 					.Feature
 					.Debug
 					.AppendDebugConsole(&SessionID, "stderr", &Output);
+
+				#[cfg(feature = "ReactorDebug")]
+				run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.AppendDebugConsole(&SessionID, "stderr", &Output)
+					.await;
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/consoleAppend",
@@ -867,7 +948,13 @@ pub fn Fn<R:Runtime>(
 					let Debug =
 						&run_time.Environment.ApplicationState.Feature.Debug;
 
+					#[cfg(not(feature = "ReactorDebug"))]
 					Debug.AppendDebugConsole(&SessionID, "console", &Output);
+
+					#[cfg(feature = "ReactorDebug")]
+					Debug
+						.AppendDebugConsole(&SessionID, "console", &Output)
+						.await;
 
 					let FocusedSession =
 						Debug.GetActiveStackItem().and_then(|Item| {
@@ -877,7 +964,11 @@ pub fn Fn<R:Runtime>(
 						});
 
 					if FocusedSession.as_deref() == Some(SessionID.as_str()) {
+						#[cfg(not(feature = "ReactorDebug"))]
 						Debug.SetActiveStackItem(None);
+
+						#[cfg(feature = "ReactorDebug")]
+						Debug.SetActiveStackItem(None).await;
 					}
 				}
 
@@ -1136,12 +1227,22 @@ pub fn Fn<R:Runtime>(
 				.parse::<u32>()
 				.unwrap_or(0);
 
+				#[cfg(not(feature = "ReactorDebug"))]
 				let _ = run_time
 					.Environment
 					.ApplicationState
 					.Feature
 					.Debug
 					.UnregisterDebugAdapterDescriptorFactoryByHandle(Handle);
+
+				#[cfg(feature = "ReactorDebug")]
+				let _ = run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.UnregisterDebugAdapterDescriptorFactoryByHandle(Handle)
+					.await;
 
 				Ok(json!(null))
 			})
@@ -1155,12 +1256,22 @@ pub fn Fn<R:Runtime>(
 				.parse::<u32>()
 				.unwrap_or(0);
 
+				#[cfg(not(feature = "ReactorDebug"))]
 				let _ = run_time
 					.Environment
 					.ApplicationState
 					.Feature
 					.Debug
 					.UnregisterDebugConfigurationProviderByHandle(Handle);
+
+				#[cfg(feature = "ReactorDebug")]
+				let _ = run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Debug
+					.UnregisterDebugConfigurationProviderByHandle(Handle)
+					.await;
 
 				Ok(json!(null))
 			})

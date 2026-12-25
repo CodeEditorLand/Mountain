@@ -5,6 +5,7 @@
 const Bound:Duration = Duration::from_secs(2);
 
 /// Builds a one-entry channel map whose `"build"` channel holds `Buffer`.
+#[cfg(not(feature = "ReactorOutput"))]
 fn ChannelState(Buffer:&str) -> ChannelsState {
 	let Channels = std::sync::Arc::new(BBTreeMap::new());
 
@@ -23,6 +24,7 @@ fn ChannelState(Buffer:&str) -> ChannelsState {
 /// `OutputChannels` to answer. Tauri delivers the event to listeners on the
 /// emitting thread, so the listener below runs inside `emit`; if the helper
 /// still holds that guard, both wait forever.
+#[cfg(not(feature = "ReactorOutput"))]
 #[tokio::test]
 async fn append_channel_survives_a_listener_that_reenters_the_guard() {
 	let Channels = ChannelState("");
@@ -62,6 +64,7 @@ async fn append_channel_survives_a_listener_that_reenters_the_guard() {
 }
 
 /// The same shape for `OutputReplace`.
+#[cfg(not(feature = "ReactorOutput"))]
 #[tokio::test]
 async fn replace_channel_survives_a_listener_that_reenters_the_guard() {
 	let Channels = ChannelState("old");
@@ -101,6 +104,7 @@ async fn replace_channel_survives_a_listener_that_reenters_the_guard() {
 }
 
 /// The same shape for `OutputClear`.
+#[cfg(not(feature = "ReactorOutput"))]
 #[tokio::test]
 async fn clear_channel_survives_a_listener_that_reenters_the_guard() {
 	let Channels = ChannelState("stale");
@@ -132,6 +136,133 @@ async fn clear_channel_survives_a_listener_that_reenters_the_guard() {
 	assert!(
 		Observer
 			.read("build", |_, State| State.Buffer.is_empty())
+			.unwrap_or(false)
+	);
+}
+
+/// `ReactorOutput` mode: builds a handle holding one `"build"` channel.
+#[cfg(feature = "ReactorOutput")]
+async fn ChannelState(Buffer:&str) -> ChannelsState {
+	let Channels = ChannelsState::new();
+
+	Channels
+		.AddOrUpdate(
+			"build".to_string(),
+			OutputChannelStateDTO {
+				Buffer:Buffer.to_string(),
+				..Default::default()
+			},
+		)
+		.await;
+
+	Channels
+}
+
+/// `ReactorOutput` mode: the listener re-enters the snapshot after the actor's
+/// reply, so no write gate or snapshot borrow is held across `emit`.
+#[cfg(feature = "ReactorOutput")]
+#[tokio::test]
+async fn append_channel_survives_a_listener_that_reenters_the_snapshot() {
+	let Channels = ChannelState("").await;
+
+	let Observer = Channels.clone();
+
+	let Listener = Channels.clone();
+
+	let Task = tokio::spawn(async move {
+		AppendToChannel_With(
+			&Channels,
+			"build",
+			"hello",
+			|_Event, _Payload:Value| {
+				let _ = Listener.Read(|Stored| Stored.contains_key("build"));
+
+				Ok(())
+			},
+		)
+		.await
+	});
+
+	let Result = tokio::time::timeout(Bound, Task)
+		.await
+		.expect("append held OutputChannels across emit")
+		.expect("append task panicked");
+
+	assert!(Result.is_ok());
+
+	assert_eq!(
+		Observer.Read(|Stored| {
+			Stored.get("build").map(|State| State.Buffer.clone())
+		}),
+		Some("hello".to_string())
+	);
+}
+
+/// `ReactorOutput` mode: the same shape for `OutputReplace`.
+#[cfg(feature = "ReactorOutput")]
+#[tokio::test]
+async fn replace_channel_survives_a_listener_that_reenters_the_snapshot() {
+	let Channels = ChannelState("old").await;
+
+	let Observer = Channels.clone();
+
+	let Listener = Channels.clone();
+
+	let Task = tokio::spawn(async move {
+		ReplaceChannel(&Channels, "build", "fresh", |_Event, _Payload:Value| {
+			let _ = Listener.Read(|Stored| Stored.contains_key("build"));
+
+			Ok(())
+		})
+		.await
+	});
+
+	let Result = tokio::time::timeout(Bound, Task)
+		.await
+		.expect("replace held OutputChannels across emit")
+		.expect("replace task panicked");
+
+	assert!(Result.is_ok());
+
+	assert_eq!(
+		Observer.Read(|Stored| {
+			Stored.get("build").map(|State| State.Buffer.clone())
+		}),
+		Some("fresh".to_string())
+	);
+}
+
+/// `ReactorOutput` mode: the same shape for `OutputClear`.
+#[cfg(feature = "ReactorOutput")]
+#[tokio::test]
+async fn clear_channel_survives_a_listener_that_reenters_the_snapshot() {
+	let Channels = ChannelState("stale").await;
+
+	let Observer = Channels.clone();
+
+	let Listener = Channels.clone();
+
+	let Task = tokio::spawn(async move {
+		ClearChannel_With(&Channels, "build", |_Event, _Payload:Value| {
+			let _ = Listener.Read(|Stored| Stored.contains_key("build"));
+
+			Ok(())
+		})
+		.await
+	});
+
+	let Result = tokio::time::timeout(Bound, Task)
+		.await
+		.expect("clear held OutputChannels across emit")
+		.expect("clear task panicked");
+
+	assert!(Result.is_ok());
+
+	assert!(
+		Observer
+			.Read(|Stored| {
+				Stored.get("build").map(|State| State.Buffer.is_empty())
+			})
 			.unwrap_or(false)
 	);
 }

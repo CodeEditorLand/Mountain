@@ -14,7 +14,11 @@ pub(crate) async fn Fn(
 
 	options_dto:Option<Value>,
 ) -> Result<u32, Error_Common::Enum> {
+	#[cfg(not(feature = "ReactorRegistry"))]
 	let handle = Environment.ApplicationState.GetNextProviderHandle();
+
+	#[cfg(feature = "ReactorRegistry")]
+	let handle = Environment.ApplicationState.GetNextProviderHandle().await;
 
 	let new_registration = ProviderRegistrationDTO {
 		ExtensionIdentifier:extension_identifier_dto,

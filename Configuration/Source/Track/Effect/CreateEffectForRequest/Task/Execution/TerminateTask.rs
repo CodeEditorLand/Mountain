@@ -28,12 +28,22 @@ pub async fn Fn(
 		if let Some(PID) = PID {
 			super::KillProcess::Fn(PID).await;
 
+			#[cfg(not(feature = "ReactorTasks"))]
 			RunTime
 				.Environment
 				.ApplicationState
 				.Feature
 				.Tasks
 				.Finish(TaskID, None);
+
+			#[cfg(feature = "ReactorTasks")]
+			RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Tasks
+				.Finish(TaskID, None)
+				.await;
 
 			dev_log!(
 				"task",
@@ -84,12 +94,22 @@ pub async fn Fn(
 	{
 		Ok(Reply) => {
 			if let Some(TaskID) = TaskID {
+				#[cfg(not(feature = "ReactorTasks"))]
 				RunTime
 					.Environment
 					.ApplicationState
 					.Feature
 					.Tasks
 					.Finish(TaskID, None);
+
+				#[cfg(feature = "ReactorTasks")]
+				RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.Tasks
+					.Finish(TaskID, None)
+					.await;
 			}
 
 			Ok(Reply)

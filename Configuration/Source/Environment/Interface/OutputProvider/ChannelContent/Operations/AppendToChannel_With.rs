@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Operations::AppendToChannel_With: leaf
 
 /// Appends `Value` to the named channel, then emits `OutputAppend`.
+#[cfg(not(feature = "ReactorOutput"))]
 pub(crate) fn Fn<F>(
 	Channels:&ChannelsState,
 
@@ -51,6 +52,47 @@ where
 			// Build the payload after the latch is released: copying the
 			// appended text into JSON inside the update closure held the
 			// channel latch for the copy.
+			let Payload =
+				json!({ "channel": ChannelIdentifier, "text": Value });
+
+			return Emit(SkyEvent::Enum::OutputAppend.AsStr(), Payload)
+				.map_err(|Error| {
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:Error,
+					}
+				});
+		},
+
+		None => {},
+	}
+
+	dev_log!(
+		"output",
+		"warn: [OutputProvider] Channel '{}' not found for append.",
+		ChannelIdentifier
+	);
+
+	Ok(())
+}
+
+/// `ReactorOutput` mode: sends a typed `AppendContent` command to the output
+/// channels reactor, then emits `OutputAppend` after the actor replies.
+#[cfg(feature = "ReactorOutput")]
+pub(crate) async fn Fn<F>(
+	Channels:&ChannelsState,
+
+	ChannelIdentifier:&str,
+
+	Value:&str,
+
+	Emit:F,
+) -> Result<(), Error_Common::Enum>
+where
+	F: Fn(&str, Value) -> Result<(), String>, {
+	match Channels.AppendContent(ChannelIdentifier, Value).await {
+		Some(()) => {
+			// Build the payload after the actor's reply: no snapshot guard or
+			// write gate is held across the emit.
 			let Payload =
 				json!({ "channel": ChannelIdentifier, "text": Value });
 

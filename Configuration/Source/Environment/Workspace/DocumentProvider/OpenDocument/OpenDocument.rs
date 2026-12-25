@@ -204,12 +204,22 @@ pub(crate) async fn Fn(
 
 	let dto_for_notification = new_document.ToDTO()?;
 
+	#[cfg(not(feature = "ReactorDocuments"))]
 	let _ = Environment
 		.ApplicationState
 		.Feature
 		.Documents
 		.OpenDocuments
 		.insert(uri.to_string(), new_document);
+
+	#[cfg(feature = "ReactorDocuments")]
+	Environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.OpenDocuments
+		.insert(uri.to_string(), new_document)
+		.await;
 
 	match LogSkyEmit(
 		&Environment.ApplicationHandle,

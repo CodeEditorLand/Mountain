@@ -1,7 +1,13 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Types::ChannelsState: leaf
 
 /// The shared channel map owned by `OutputChannelState`.
+#[cfg(not(feature = "ReactorOutput"))]
 pub(crate) type Type = Arc<BBTreeMap<String, OutputChannelStateDTO>>;
+
+/// `ReactorOutput` mode: handle to the output channels reactor.
+#[cfg(feature = "ReactorOutput")]
+pub(crate) type Type =
+	crate::ApplicationState::State::FeatureState::Surface::OutputChannels::Reactor::Handle::Handle;
 
 use std::sync::Arc;
 

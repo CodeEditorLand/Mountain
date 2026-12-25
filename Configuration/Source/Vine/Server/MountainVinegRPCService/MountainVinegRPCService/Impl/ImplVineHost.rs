@@ -56,32 +56,91 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		SideCarIdentifier:&str,
 	) {
-		self.RunTime
-			.Environment
-			.ApplicationState
-			.Extension
-			.Registry
-			.RegisterCommand(
-				CommandID.to_string(),
-				CommandHandler::<Wry>::Proxied {
-					CommandIdentifier:CommandID.to_string(),
-					SideCarIdentifier:SideCarIdentifier.to_string(),
-				},
-			);
+		#[cfg(feature = "ReactorRegistry")]
+		{
+			// The Vine host trait method is synchronous, while the reactor
+			// `RegisterCommand` writer is async. Register on the application
+			// runtime so the gRPC notification path never blocks a worker on
+			// the actor's reply.
+			let RunTime = self.RunTime.clone();
 
-		use tauri::Wry;
+			let CommandID = CommandID.to_string();
 
-		use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+			let SideCarIdentifier = SideCarIdentifier.to_string();
+
+			tauri::async_runtime::spawn(async move {
+				use tauri::Wry;
+
+				use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+
+				RunTime
+					.Environment
+					.ApplicationState
+					.Extension
+					.Registry
+					.RegisterCommand(
+						CommandID.clone(),
+						CommandHandler::<Wry>::Proxied {
+							CommandIdentifier:CommandID,
+							SideCarIdentifier,
+						},
+					)
+					.await;
+			});
+		}
+
+		#[cfg(not(feature = "ReactorRegistry"))]
+		{
+			self.RunTime
+				.Environment
+				.ApplicationState
+				.Extension
+				.Registry
+				.RegisterCommand(
+					CommandID.to_string(),
+					CommandHandler::<Wry>::Proxied {
+						CommandIdentifier:CommandID.to_string(),
+						SideCarIdentifier:SideCarIdentifier.to_string(),
+					},
+				);
+
+			use tauri::Wry;
+
+			use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
+		}
 	}
 
 	fn UnregisterCommandInRegistry(&self, CommandID:&str) {
-		self.RunTime
-			.Environment
-			.ApplicationState
-			.Extension
-			.Registry
-			.CommandRegistry
-			.remove(CommandID);
+		#[cfg(feature = "ReactorRegistry")]
+		{
+			// See `RegisterCommandInRegistry`: the host trait method is
+			// synchronous, so the async reactor writer runs on the application
+			// runtime.
+			let RunTime = self.RunTime.clone();
+
+			let CommandID = CommandID.to_string();
+
+			tauri::async_runtime::spawn(async move {
+				RunTime
+					.Environment
+					.ApplicationState
+					.Extension
+					.Registry
+					.UnregisterCommand(&CommandID)
+					.await;
+			});
+		}
+
+		#[cfg(not(feature = "ReactorRegistry"))]
+		{
+			self.RunTime
+				.Environment
+				.ApplicationState
+				.Extension
+				.Registry
+				.CommandRegistry
+				.remove(CommandID);
+		}
 	}
 
 	fn SpawnSendTextToTerminal(&self, TerminalID:u64, Text:String) {
@@ -163,6 +222,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 			RootURI:None,
 		};
 
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		let _ = self
 			.RunTime
 			.Environment
@@ -171,6 +231,26 @@ impl Vine::Host::VineHost::Trait for Struct {
 			.Markers
 			.SourceControlManagementProviders
 			.insert(u64::from(Handle), DTO);
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		{
+			// The Vine host trait method is synchronous, while the reactor
+			// `InsertProvider` writer is async. Register on the application
+			// runtime so the gRPC notification path never blocks a worker on
+			// the actor's reply.
+			let RunTime = self.RunTime.clone();
+
+			tauri::async_runtime::spawn(async move {
+				RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.Markers
+					.Handle
+					.InsertProvider(u64::from(Handle), DTO)
+					.await;
+			});
+		}
 
 		use Common::SourceControlManagement::DTO::Provider;
 	}
@@ -473,12 +553,36 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		ResourceStates:&serde_json::Value,
 	) {
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		crate::Vine::Server::VineHostImpl::UpdateSCMGroupMarkers::Fn(
 			&self.RunTime,
 			SCMHandle,
 			GroupID,
 			ResourceStates,
 		);
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		{
+			// The Vine host trait method is synchronous, while the reactor
+			// `SetGroupResources` writer is async. Persist on the application
+			// runtime so the gRPC notification path never blocks a worker on
+			// the actor's reply.
+			let RunTime = self.RunTime.clone();
+
+			let GroupID = GroupID.to_string();
+
+			let ResourceStates = ResourceStates.clone();
+
+			tauri::async_runtime::spawn(async move {
+				crate::Vine::Server::VineHostImpl::UpdateSCMGroupMarkers::Fn(
+					&RunTime,
+					SCMHandle,
+					&GroupID,
+					&ResourceStates,
+				)
+				.await;
+			});
+		}
 	}
 }
 

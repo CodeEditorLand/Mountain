@@ -55,11 +55,20 @@ impl Debug::Trait for MountainEnvironment {
 		)
 		.await?;
 
+		#[cfg(not(feature = "ReactorDebug"))]
 		self.RecordStartedSession(
 			&SessionID,
 			FolderURI.as_ref(),
 			&Configuration,
 		);
+
+		#[cfg(feature = "ReactorDebug")]
+		self.RecordStartedSession(
+			&SessionID,
+			FolderURI.as_ref(),
+			&Configuration,
+		)
+		.await;
 
 		if let Some(SessionDTO) = SessionDTOOf(self, &SessionID) {
 			FanOutActiveDebugSession(self, Some(SessionDTO), None).await;
@@ -101,13 +110,21 @@ impl Debug::Trait for MountainEnvironment {
 
 		let State = &self.ApplicationState.Feature.Debug;
 
+		#[cfg(not(feature = "ReactorDebug"))]
 		State.ClearActiveDebugSession(&SessionID);
+
+		#[cfg(feature = "ReactorDebug")]
+		State.ClearActiveDebugSession(&SessionID).await;
 
 		if let Some(Item) = State.GetActiveStackItem() {
 			if Item.get("sessionId").and_then(Value::as_str)
 				== Some(SessionID.as_str())
 			{
+				#[cfg(not(feature = "ReactorDebug"))]
 				State.SetActiveStackItem(None);
+
+				#[cfg(feature = "ReactorDebug")]
+				State.SetActiveStackItem(None).await;
 			}
 		}
 
@@ -119,7 +136,11 @@ impl Debug::Trait for MountainEnvironment {
 			Remaining.sort();
 
 			if let Some(Next) = Remaining.first() {
+				#[cfg(not(feature = "ReactorDebug"))]
 				State.SetActiveDebugSession(Some(Next.clone()));
+
+				#[cfg(feature = "ReactorDebug")]
+				State.SetActiveDebugSession(Some(Next.clone())).await;
 			}
 		}
 
@@ -197,7 +218,11 @@ impl Debug::Trait for MountainEnvironment {
 			})
 			.collect();
 
+		#[cfg(not(feature = "ReactorDebug"))]
 		self.ApplicationState.Feature.Debug.AddBreakpoints(Entries);
+
+		#[cfg(feature = "ReactorDebug")]
+		self.ApplicationState.Feature.Debug.AddBreakpoints(Entries).await;
 
 		FanOutBreakpointsChanged(self, Added, Vec::new()).await;
 
@@ -242,6 +267,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		let State = &self.ApplicationState.Feature.Debug;
 
+		#[cfg(not(feature = "ReactorDebug"))]
 		let Removed:Vec<Value> = IDs
 			.iter()
 			.map(|ID| {
@@ -254,7 +280,24 @@ impl Debug::Trait for MountainEnvironment {
 			})
 			.collect();
 
+		#[cfg(feature = "ReactorDebug")]
+		let Removed:Vec<Value> = State.Sessions.Read(|Snapshot| {
+			IDs.iter()
+				.map(|ID| {
+					Snapshot
+						.Breakpoints
+						.get(ID)
+						.map(|Entry| BreakpointDeltaRecord(Entry, &Entry.raw))
+						.unwrap_or_else(|| json!({ "id": ID }))
+				})
+				.collect()
+		});
+
+		#[cfg(not(feature = "ReactorDebug"))]
 		State.RemoveBreakpoints(&IDs);
+
+		#[cfg(feature = "ReactorDebug")]
+		State.RemoveBreakpoints(&IDs).await;
 
 		FanOutBreakpointsChanged(self, Vec::new(), Removed).await;
 
@@ -388,14 +431,28 @@ impl Debug::Trait for MountainEnvironment {
 
 	/// Returns the stored task definitions as debug tasks.
 	async fn FetchDebugTasks(&self) -> Result<Vec<Value>, Error_Common::Enum> {
-		Ok(self
-			.ApplicationState
-			.Feature
-			.Tasks
-			.TaskDefinitions
-			.range_cloned::<u64, _>(..)
-			.map(|(_, Task)| Task)
-			.collect())
+		#[cfg(not(feature = "ReactorTasks"))]
+		{
+			Ok(self
+				.ApplicationState
+				.Feature
+				.Tasks
+				.TaskDefinitions
+				.range_cloned::<u64, _>(..)
+				.map(|(_, Task)| Task)
+				.collect())
+		}
+
+		#[cfg(feature = "ReactorTasks")]
+		{
+			Ok(self.ApplicationState.Feature.Tasks.Reactor.Read(|Snapshot| {
+				Snapshot
+					.TaskDefinitions
+					.range_cloned::<u64, _>(..)
+					.map(|(_, Task)| Task)
+					.collect()
+			}))
+		}
 	}
 
 	/// Returns the first tracked debug session as the active session, or
@@ -414,14 +471,22 @@ impl Debug::Trait for MountainEnvironment {
 				)));
 			}
 
+			#[cfg(not(feature = "ReactorDebug"))]
 			State.ClearActiveDebugSession(&ActiveID);
+
+			#[cfg(feature = "ReactorDebug")]
+			State.ClearActiveDebugSession(&ActiveID).await;
 		}
 
 		let Sessions = State.GetAllDebugSessions();
 
 		if Sessions.len() == 1 {
 			if let Some((ID, Session)) = Sessions.iter().next() {
+				#[cfg(not(feature = "ReactorDebug"))]
 				State.SetActiveDebugSession(Some(ID.clone()));
+
+				#[cfg(feature = "ReactorDebug")]
+				State.SetActiveDebugSession(Some(ID.clone())).await;
 
 				return Ok(Some(SessionValue(
 					self,
@@ -447,7 +512,11 @@ impl Debug::Trait for MountainEnvironment {
 
 		if let Some(SessionID) = Item.get("sessionId").and_then(Value::as_str) {
 			if State.GetDebugSession(SessionID).is_none() {
+				#[cfg(not(feature = "ReactorDebug"))]
 				State.SetActiveStackItem(None);
+
+				#[cfg(feature = "ReactorDebug")]
+				State.SetActiveStackItem(None).await;
 
 				return Ok(None);
 			}
@@ -468,7 +537,11 @@ impl Debug::Trait for MountainEnvironment {
 				return Ok(State.GetDebugConsole(&ActiveID));
 			}
 
+			#[cfg(not(feature = "ReactorDebug"))]
 			State.ClearActiveDebugSession(&ActiveID);
+
+			#[cfg(feature = "ReactorDebug")]
+			State.ClearActiveDebugSession(&ActiveID).await;
 		}
 
 		Ok(State.GetDebugConsole(""))
@@ -503,7 +576,13 @@ impl Debug::Trait for MountainEnvironment {
 		let Providers = State.GetDebugConfigurationProviders(&DebugType);
 
 		if Providers.is_empty() {
+			#[cfg(not(feature = "ReactorDebug"))]
 			State.SetResolvedConfiguration(&DebugType, Configuration.clone());
+
+			#[cfg(feature = "ReactorDebug")]
+			State
+				.SetResolvedConfiguration(&DebugType, Configuration.clone())
+				.await;
 
 			return Ok(Some(Configuration));
 		}
@@ -546,16 +625,28 @@ impl Debug::Trait for MountainEnvironment {
 
 		match ResolvedValue {
 			Some(Resolved) => {
+				#[cfg(not(feature = "ReactorDebug"))]
 				State.SetResolvedConfiguration(&DebugType, Resolved.clone());
+
+				#[cfg(feature = "ReactorDebug")]
+				State
+					.SetResolvedConfiguration(&DebugType, Resolved.clone())
+					.await;
 
 				Ok(Some(Resolved))
 			},
 
 			None => {
+				#[cfg(not(feature = "ReactorDebug"))]
 				State.SetResolvedConfiguration(
 					&DebugType,
 					Configuration.clone(),
 				);
+
+				#[cfg(feature = "ReactorDebug")]
+				State
+					.SetResolvedConfiguration(&DebugType, Configuration.clone())
+					.await;
 
 				Ok(Some(Configuration))
 			},
@@ -630,7 +721,13 @@ impl Debug::Trait for MountainEnvironment {
 				.unwrap_or_default());
 		}
 
+		#[cfg(not(feature = "ReactorDebug"))]
 		State.SetProvidedConfigurations(&DebugType, Configurations.clone());
+
+		#[cfg(feature = "ReactorDebug")]
+		State
+			.SetProvidedConfigurations(&DebugType, Configurations.clone())
+			.await;
 
 		Ok(Configurations)
 	}

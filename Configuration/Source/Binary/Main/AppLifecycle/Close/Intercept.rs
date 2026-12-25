@@ -16,6 +16,13 @@
 
 /// Installs the CloseRequested intercept and Destroyed lock cleanup on the
 /// main window when it exists.
+///
+/// # Reactor mode
+///
+/// Under `ReactorWorkspaceState` the workspace focus writes are async while the
+/// setup seed and the Tauri window-event callback are synchronous; both go
+/// through `ApplyWindowFocused`, which runs the write on Tauri's async runtime
+/// and waits for its typed transition so events stay ordered.
 pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 	// -------------------------------------------------------------------------
 	// [UI] [Window] Intercept CloseRequested so Cmd+W (and the macOS app
@@ -47,7 +54,11 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 		if let Some(State) = MainWindow.try_state::<SharedApplicationState>() {
 			let InitialFocused = MainWindow.is_focused().unwrap_or(false);
 
+			#[cfg(not(feature = "ReactorWorkspaceState"))]
 			State.inner().Workspace.SetWindowFocused(InitialFocused);
+
+			#[cfg(feature = "ReactorWorkspaceState")]
+			ApplyWindowFocused(State.inner(), InitialFocused);
 
 			dev_log!(
 				"window",
@@ -105,10 +116,17 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 						match CloseEmitter.try_state::<SharedApplicationState>()
 						{
 							Some(State) => {
+								#[cfg(not(feature = "ReactorWorkspaceState"))]
 								let Transition = State
 									.inner()
 									.Workspace
 									.SetWindowFocused(NowFocused);
+
+								#[cfg(feature = "ReactorWorkspaceState")]
+								let Transition = ApplyWindowFocused(
+									State.inner(),
+									NowFocused,
+								);
 
 								(
 									Transition.State.IsFocused,
@@ -172,3 +190,34 @@ use crate::ApplicationState::State::ApplicationState::SharedApplicationState::Ty
 
 use crate::dev_log;
 use super::super::super::Support::Gate;
+
+/// `ReactorWorkspaceState` mode: runs one focus write on Tauri's async runtime
+/// and waits for the actor's typed transition, preserving event order for the
+/// synchronous setup seed and window-event callback.
+#[cfg(feature = "ReactorWorkspaceState")]
+fn ApplyWindowFocused(
+	State:&crate::ApplicationState::State::ApplicationState::SharedApplicationState::Type,
+
+	Focused:bool,
+) -> crate::ApplicationState::State::WorkspaceState::WorkspaceState::WindowFocusTransition::Struct
+{
+	let (Sender, Receiver) = std::sync::mpsc::channel();
+
+	let Workspace = State.Workspace.clone();
+
+	tauri::async_runtime::spawn(async move {
+		let Transition = Workspace.SetWindowFocused(Focused).await;
+
+		let _ = Sender.send(Transition);
+	});
+
+	Receiver.recv().unwrap_or_else(|_| {
+		crate::ApplicationState::State::WorkspaceState::WorkspaceState::WindowFocusTransition::Struct {
+			State:State.Workspace.GetWindowState(),
+
+			FocusedChanged:false,
+
+			ActiveChanged:false,
+		}
+	})
+}

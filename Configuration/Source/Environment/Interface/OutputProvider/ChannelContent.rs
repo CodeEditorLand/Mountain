@@ -16,6 +16,11 @@
 //! - Refuses an append value over 1 MB with `InvalidArgument` (mechanism:
 //!   `Result`); an unknown channel logs and returns `Ok(())`; emit failures map
 //!   to `UserInterfaceInteraction`.
+//! - Under `ReactorOutput` the content helpers send typed `AppendContent`,
+//!   `ReplaceContent` and `ClearContent` commands to the output channels
+//!   reactor and await its reply before emitting; the payload is built and
+//!   emitted after the await, so no write gate or snapshot borrow is held
+//!   across `emit`. Default-mode helpers stay synchronous and unchanged.
 //!
 //! ## Limits
 //!

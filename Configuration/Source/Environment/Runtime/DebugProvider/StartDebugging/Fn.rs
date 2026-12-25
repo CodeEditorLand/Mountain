@@ -372,18 +372,33 @@ pub(crate) async fn Fn(
 		},
 
 		"implementation" => {
+			#[cfg(not(feature = "ReactorRegistry"))]
 			let AdapterHandle =
 				Environment.ApplicationState.GetNextProviderHandle();
+
+			#[cfg(feature = "ReactorRegistry")]
+			let AdapterHandle =
+				Environment.ApplicationState.GetNextProviderHandle().await;
 
 			// Record the handle before `$startDASession` so DAP messages the
 			// adapter emits while starting already resolve to this session id
 			// through `DebugState.GetDebugSessionIDByAdapterHandle`.
-			if let Err(RegisterError) = Environment
+			#[cfg(not(feature = "ReactorDebug"))]
+			let AdapterRegistration = Environment
+				.ApplicationState
+				.Feature
+				.Debug
+				.RegisterDebugAdapterHandle(&SessionID, AdapterHandle);
+
+			#[cfg(feature = "ReactorDebug")]
+			let AdapterRegistration = Environment
 				.ApplicationState
 				.Feature
 				.Debug
 				.RegisterDebugAdapterHandle(&SessionID, AdapterHandle)
-			{
+				.await;
+
+			if let Err(RegisterError) = AdapterRegistration {
 				dev_log!(
 					"exthost",
 					"warn: [DebugProvider] Failed to record ext-host debug \
@@ -416,11 +431,20 @@ pub(crate) async fn Fn(
 						Error
 					);
 
+					#[cfg(not(feature = "ReactorDebug"))]
 					let _ = Environment
 						.ApplicationState
 						.Feature
 						.Debug
 						.UnregisterDebugAdapterHandle(&SessionID);
+
+					#[cfg(feature = "ReactorDebug")]
+					let _ = Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.UnregisterDebugAdapterHandle(&SessionID)
+						.await;
 				},
 			}
 
@@ -456,7 +480,8 @@ pub(crate) async fn Fn(
 	// workbench would land on the "session not found" path even though
 	// the adapter is alive and listening.
 
-	match Environment
+	#[cfg(not(feature = "ReactorDebug"))]
+	let Registration = Environment
 		.ApplicationState
 		.Feature
 		.Debug
@@ -470,15 +495,33 @@ pub(crate) async fn Fn(
 			SideCarIdentifier:TargetSideCar.clone(),
 
 			StdinSender:AdapterStdinSender,
-		}) {
+		});
+
+	#[cfg(feature = "ReactorDebug")]
+	let Registration = Environment
+		.ApplicationState
+		.Feature
+		.Debug
+		.RegisterDebugSession(crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct {
+			ChildPID:AdapterChildPID,
+
+			DebugType:ResolvedType.clone(),
+
+			SessionID:SessionID.clone(),
+
+			SideCarIdentifier:TargetSideCar.clone(),
+
+			StdinSender:AdapterStdinSender,
+		})
+		.await;
+
+	match Registration {
 		Err(RegError) => {
 			dev_log!(
 				"exthost",
-
 				"warn: [DebugProvider] Failed to register session '{}' in \
 				 DebugState: {}",
 				SessionID,
-
 				RegError
 			);
 		},
@@ -490,11 +533,20 @@ pub(crate) async fn Fn(
 	// ApplicationState so `GetDebugSessions`/`GetActiveDebugSession` and later
 	// `SessionDTOOf` fan-out reflect what the provider actually resolved, not
 	// only the raw launch configuration.
+	#[cfg(not(feature = "ReactorDebug"))]
 	Environment
 		.ApplicationState
 		.Feature
 		.Debug
 		.SetResolvedConfiguration(&ResolvedType, ResolvedConfig.clone());
+
+	#[cfg(feature = "ReactorDebug")]
+	Environment
+		.ApplicationState
+		.Feature
+		.Debug
+		.SetResolvedConfiguration(&ResolvedType, ResolvedConfig.clone())
+		.await;
 
 	let _ = Environment
 		.ApplicationState

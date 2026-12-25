@@ -24,13 +24,29 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	RunTime.Environment.ApplicationState.Feature.Decorations.SetDecoration(
-		Arguments
-			.first()
-			.and_then(|V| V.as_str())
-			.ok_or("decorations:set requires uri".to_string())?,
-		ArgVal(&Arguments, 1),
-	);
+	let URI = Arguments
+		.first()
+		.and_then(|V| V.as_str())
+		.ok_or("decorations:set requires uri".to_string())?;
+
+	let Decoration = ArgVal(&Arguments, 1);
+
+	#[cfg(not(feature = "ReactorDecorations"))]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Decorations
+		.SetDecoration(URI, Decoration);
+
+	#[cfg(feature = "ReactorDecorations")]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Decorations
+		.SetDecoration(URI, Decoration)
+		.await;
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New("UI:DecorationsSet"),

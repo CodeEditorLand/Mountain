@@ -82,7 +82,12 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	}
 
 	if let Some(Handle) = SCMHandle {
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		PersistGroupMarkers(Environment, Handle, &GroupID, &ResourceStates);
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		PersistGroupMarkers(Environment, Handle, &GroupID, &ResourceStates)
+			.await;
 	}
 
 	let _ = Environment.ApplicationHandle.emit(

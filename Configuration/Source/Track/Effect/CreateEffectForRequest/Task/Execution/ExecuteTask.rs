@@ -32,8 +32,13 @@ pub async fn Fn(
 		);
 	};
 
+	#[cfg(not(feature = "ReactorTasks"))]
 	let TaskID =
 		super::super::Registry::EnsureTaskID::Fn(RunTime, &mut TaskValue);
+
+	#[cfg(feature = "ReactorTasks")]
+	let TaskID =
+		super::super::Registry::EnsureTaskID::Fn(RunTime, &mut TaskValue).await;
 
 	let TaskType = super::super::Definition::TaskTypeName::Fn(&TaskValue);
 
@@ -117,12 +122,22 @@ pub async fn Fn(
 				"taskId": super::super::Commands::TaskEventID::Fn(TaskID),
 			});
 
+			#[cfg(not(feature = "ReactorTasks"))]
 			RunTime
 				.Environment
 				.ApplicationState
 				.Feature
 				.Tasks
 				.Insert(TaskID, Entry);
+
+			#[cfg(feature = "ReactorTasks")]
+			RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Tasks
+				.Insert(TaskID, Entry)
+				.await;
 
 			Ok(Reply)
 		},

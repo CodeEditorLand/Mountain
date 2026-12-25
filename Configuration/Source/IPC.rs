@@ -51,3 +51,7 @@ pub mod WindServiceHandlers;
 /// Opt-in typed command descriptors and completion-driven file proactor.
 #[cfg(feature = "ReactorCommands")]
 pub mod ReactorCommands;
+
+/// Opt-in runtime surface coverage proactor and adaptive fallbacks.
+#[cfg(feature = "ReactorCoverage")]
+pub mod ReactorCoverage;

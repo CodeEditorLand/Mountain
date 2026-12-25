@@ -73,10 +73,18 @@ impl CustomEditor::Trait for MountainEnvironment {
 				);
 			}
 
+			#[cfg(not(feature = "ReactorDiagnostics"))]
 			self.RemoveCustomEditorDocumentMirror(
 				&State.ViewType,
 				&State.Resource,
 			);
+
+			#[cfg(feature = "ReactorDiagnostics")]
+			self.RemoveCustomEditorDocumentMirror(
+				&State.ViewType,
+				&State.Resource,
+			)
+			.await;
 		}
 
 		dev_log!(

@@ -4,6 +4,7 @@
 /// `Emit` is the sink, `(event, payload) -> accepted`; `Fn` passes the Tauri
 /// handle's `emit` behind the environment gate, the tests pass a listener that
 /// re-enters the state.
+#[cfg(not(feature = "ReactorWindSync"))]
 pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartPerformanceMonitoring) fn Fn<
 	F,
 >(
@@ -35,6 +36,24 @@ pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartPerformanceMonitori
 		None => {},
 	}
 }
+
+/// Reactor mode: awaits the typed `Tick` reply from the performance-stats
+/// reactor (which already published the new snapshot) and then calls `Emit`
+/// outside the actor with the serialized snapshot.
+#[cfg(feature = "ReactorWindSync")]
+pub(in crate::IPC::WindAdvancedSync) async fn Fn<F>(
+	Stats:&PerformanceStatsHandle,
+
+	Emit:F,
+) where
+	F: Fn(&str, Value) -> bool, {
+	if let Some(Payload) = Stats.Tick().await {
+		let _ = Emit("mountain_performance_update", Payload);
+	}
+}
+
+#[cfg(feature = "ReactorWindSync")]
+use crate::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::PerformanceStats::Handle::Handle as PerformanceStatsHandle;
 
 use std::{
 	sync::{Arc, Mutex},

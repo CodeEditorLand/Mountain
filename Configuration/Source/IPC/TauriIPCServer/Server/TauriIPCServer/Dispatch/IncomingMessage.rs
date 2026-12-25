@@ -2,6 +2,12 @@ impl Struct {
 	/// Invokes every listener registered for the message's channel; listener
 	/// errors and a missing channel are logged.
 	///
+	/// Without `ReactorTauriFanout` each listener receives its own deep clone
+	/// of the payload while the listener read latch is held. Under
+	/// `ReactorTauriFanout` the payload is wrapped in one
+	/// `Arc<serde_json::Value>` shared by every listener, and callbacks run
+	/// after the read latch is released.
+	///
 	/// # Errors
 	/// Never returns `Err`; the `Result` is retained for callers that propagate
 	/// errors.
@@ -16,36 +22,37 @@ impl Struct {
 			Message.channel
 		);
 
-		if self
-			.listeners
-			.read(&Message.channel, |_, channel_listeners| {
-				for callback in channel_listeners {
-					match callback(Message.data.clone()) {
-						Err(e) => {
-							dev_log!(
-								"ipc",
-								"error: [TauriIPCServer] Error in listener \
-								 for channel {}: {}",
-								Message.channel,
-								e
-							);
-						},
-
-						Ok(_) => {},
-					}
-				}
-			})
-			.is_none()
+		#[cfg(feature = "ReactorTauriFanout")]
 		{
-			dev_log!(
-				"ipc",
-				"[TauriIPCServer] No listeners found for channel: {}",
-				Message.channel
+			let Channel = &Message.channel;
+
+			super::Fanout::Fn(
+				&self.listeners,
+				Channel,
+				Message.data,
+				|Error| {
+					dev_log!(
+						"ipc",
+						"error: [TauriIPCServer] Error in listener for \
+						 channel {}: {}",
+						Channel,
+						Error
+					);
+				},
 			);
+		}
+
+		#[cfg(not(feature = "ReactorTauriFanout"))]
+		{
+			super::Fanout::Fn(&self.listeners, &Message.channel, Message.data);
 		}
 
 		Ok(())
 	}
 }
+
+#[cfg(test)]
+#[path = "IncomingMessage/Test.rs"]
+mod Test;
 
 use super::*;

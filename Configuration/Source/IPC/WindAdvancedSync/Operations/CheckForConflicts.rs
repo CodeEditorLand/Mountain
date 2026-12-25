@@ -27,6 +27,7 @@
 /// # Errors
 /// Returns the recent-modification or conflicted-state message naming the
 /// document.
+#[cfg(not(feature = "ReactorWindSync"))]
 pub(crate) async fn Fn(
 	Sync:&WindAdvancedSync,
 
@@ -63,6 +64,17 @@ pub(crate) async fn Fn(
 	}
 
 	Ok(())
+}
+
+/// Reactor mode: reads the latest immutable document-sync snapshot through the
+/// reactor handle; no mutex is taken.
+#[cfg(feature = "ReactorWindSync")]
+pub(crate) async fn Fn(
+	Sync:&WindAdvancedSync,
+
+	change:&DocumentChange,
+) -> Result<(), String> {
+	Sync.document_sync.CheckForConflicts(change)
 }
 
 use std::time::SystemTime;

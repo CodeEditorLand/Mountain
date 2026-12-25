@@ -65,9 +65,18 @@ pub fn Fn(AppHandle:tauri::AppHandle, AppState:Arc<ApplicationState>) {
 			};
 
 			for Target in Batch {
-				match crate::Binary::Host::DeepLink::Route::Fn(
+				#[cfg(not(feature = "ReactorWorkspaceState"))]
+				let Delivered = crate::Binary::Host::DeepLink::Route::Fn(
 					&AppHandle, &AppState, &Target,
-				) {
+				);
+
+				#[cfg(feature = "ReactorWorkspaceState")]
+				let Delivered = crate::Binary::Host::DeepLink::Route::Fn(
+					&AppHandle, &AppState, &Target,
+				)
+				.await;
+
+				match Delivered {
 					Ok(()) => {
 						dev_log!(
 							"lifecycle",

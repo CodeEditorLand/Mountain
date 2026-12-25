@@ -141,12 +141,22 @@ pub async fn Fn(
 				// table. The entry is consumed (popped) on first lookup to
 				// keep the map small across multiple reloads.
 				if OldID != 0 && NewID != 0 {
+					#[cfg(not(feature = "ReactorTerminalState"))]
 					let _ = RunTime
 						.Environment
 						.ApplicationState
 						.Feature
 						.Terminals
 						.with_revived(|Map| Map.insert(OldID, NewID));
+
+					#[cfg(feature = "ReactorTerminalState")]
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.InsertRevivedID(OldID, NewID)
+						.await;
 				}
 			},
 

@@ -49,7 +49,11 @@ pub async fn Fn(
 		F.Index = I;
 	}
 
+	#[cfg(not(feature = "ReactorWorkspaceState"))]
 	UpdateWorkSpaceFoldersAndNotify(Workspace, Folders);
+
+	#[cfg(feature = "ReactorWorkspaceState")]
+	UpdateWorkSpaceFoldersAndNotify(Workspace, Folders).await;
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New(

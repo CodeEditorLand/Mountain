@@ -75,6 +75,10 @@ pub mod BreakpointEntry;
 
 pub mod DebugState;
 
+/// Typed debug reactors (only compiled under `ReactorDebug`).
+#[cfg(feature = "ReactorDebug")]
+pub mod Reactor;
+
 mod DefaultTrue;
 
 #[cfg(test)]

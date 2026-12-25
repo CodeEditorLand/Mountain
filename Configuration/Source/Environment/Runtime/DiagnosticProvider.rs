@@ -164,25 +164,59 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 			match MarkersOption {
 				Some(Markers) if Markers.is_empty() => {
-					let _ = DiagnosticsMap.update(&Owner, |_, OwnerMap| {
-						OwnerMap.remove(&URIKey);
-					});
+					#[cfg(not(feature = "ReactorDiagnostics"))]
+					{
+						let _ = DiagnosticsMap.update(&Owner, |_, OwnerMap| {
+							OwnerMap.remove(&URIKey);
+						});
+					}
+
+					#[cfg(feature = "ReactorDiagnostics")]
+					{
+						let _ = DiagnosticsMap
+							.ClearByOwnerAndResource(&Owner, &URIKey)
+							.await;
+					}
 				},
 
 				Some(Markers) => {
-					let _ = DiagnosticsMap.update_or_insert(
-						Owner.clone(),
-						HashMap::new(),
-						|_, OwnerMap, _| {
-							OwnerMap.insert(URIKey.clone(), Markers);
-						},
-					);
+					#[cfg(not(feature = "ReactorDiagnostics"))]
+					{
+						let _ = DiagnosticsMap.update_or_insert(
+							Owner.clone(),
+							HashMap::new(),
+							|_, OwnerMap, _| {
+								OwnerMap.insert(URIKey.clone(), Markers);
+							},
+						);
+					}
+
+					#[cfg(feature = "ReactorDiagnostics")]
+					{
+						let _ = DiagnosticsMap
+							.SetByOwnerAndResource(
+								Owner.clone(),
+								URIKey.clone(),
+								Markers,
+							)
+							.await;
+					}
 				},
 
 				None => {
-					let _ = DiagnosticsMap.update(&Owner, |_, OwnerMap| {
-						OwnerMap.remove(&URIKey);
-					});
+					#[cfg(not(feature = "ReactorDiagnostics"))]
+					{
+						let _ = DiagnosticsMap.update(&Owner, |_, OwnerMap| {
+							OwnerMap.remove(&URIKey);
+						});
+					}
+
+					#[cfg(feature = "ReactorDiagnostics")]
+					{
+						let _ = DiagnosticsMap
+							.ClearByOwnerAndResource(&Owner, &URIKey)
+							.await;
+					}
 				},
 			}
 
@@ -269,6 +303,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			Owner
 		);
 
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		let (ClearedCount, ChangedURIKeys):(usize, Vec<String>) = self
 			.ApplicationState
 			.Feature
@@ -280,6 +315,17 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 				(keys.len(), keys)
 			})
+			.unwrap_or((0, vec![]));
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		let (ClearedCount, ChangedURIKeys):(usize, Vec<String>) = self
+			.ApplicationState
+			.Feature
+			.Diagnostics
+			.DiagnosticsMap
+			.ClearByOwner(&Owner)
+			.await
+			.map(|Keys| (Keys.len(), Keys))
 			.unwrap_or((0, vec![]));
 
 		if !ChangedURIKeys.is_empty() {
@@ -376,6 +422,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			})
 			.transpose()?;
 
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		let Snapshot:Vec<
 			std::collections::HashMap<String, Vec<MarkerDataDTO>>,
 		> = self
@@ -386,6 +433,25 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			.range_cloned::<String, _>(..)
 			.map(|(_, OwnerMap)| OwnerMap)
 			.collect();
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		let Snapshot:Vec<
+			std::collections::HashMap<String, Vec<MarkerDataDTO>>,
+		> = self.ApplicationState.Feature.Diagnostics.DiagnosticsMap.Read(
+			|Owners| {
+				Owners
+					.iter()
+					.map(|(_, Resources)| {
+						Resources
+							.iter()
+							.map(|(URIKey, Markers)| {
+								(URIKey.clone(), (**Markers).clone())
+							})
+							.collect()
+					})
+					.collect()
+			},
+		);
 
 		let mut ResultMap:std::collections::HashMap<
 			String,
@@ -506,7 +572,15 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		if let Some(Entry) = Removed {
 			if let Some(Name) = Entry.get("name").and_then(Value::as_str) {
+				#[cfg(not(feature = "ReactorDiagnostics"))]
 				self.ApplicationState.Feature.Diagnostics.ClearByOwner(Name);
+
+				#[cfg(feature = "ReactorDiagnostics")]
+				self.ApplicationState
+					.Feature
+					.Diagnostics
+					.ClearByOwner(Name)
+					.await;
 			}
 		} else {
 			dev_log!(

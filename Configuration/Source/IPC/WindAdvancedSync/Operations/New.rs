@@ -15,7 +15,27 @@
 //! - Does not seed subscribers, documents or editor groups.
 
 /// Builds a `WindAdvancedSync` with empty containers and default UI state.
+///
+/// Under `ReactorWindSync` the same initial aggregates are wrapped in the four
+/// per-aggregate reactor handles. `Handle::new` only builds the initial
+/// snapshots and spawns nothing, so this remains safe outside a Tokio runtime.
 pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
+	#[cfg(feature = "ReactorWindSync")]
+	{
+		WindAdvancedSync {
+			document_sync:Reactor::DocumentSync::Handle::Handle::new(),
+
+			performance_stats:Reactor::PerformanceStats::Handle::Handle::new(),
+
+			real_time_updates:Reactor::RealtimeUpdates::Handle::Handle::new(),
+
+			runtime:runtime.clone(),
+
+			ui_state_sync:Reactor::UiState::Handle::Handle::new(),
+		}
+	}
+
+	#[cfg(not(feature = "ReactorWindSync"))]
 	WindAdvancedSync {
 		document_sync:Arc::new(Mutex::new(DocumentSynchronization {
 			last_sync_time:0,
@@ -99,3 +119,5 @@ use crate::{
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 };
+#[cfg(feature = "ReactorWindSync")]
+use crate::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor;

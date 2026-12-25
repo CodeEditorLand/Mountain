@@ -22,54 +22,108 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			},
 		};
 
-	let Receiver = {
-		let mut Table = Map::Fn().lock();
+	#[cfg(not(feature = "ReactorExtensionLock"))]
+	{
+		let Receiver = {
+			let mut Table = Map::Fn().lock();
 
-		let State = Table
-			.entry(ExtensionID.clone())
-			.or_insert_with(ExtensionState::Struct::default);
+			let State = Table
+				.entry(ExtensionID.clone())
+				.or_insert_with(ExtensionState::Struct::default);
 
-		if State.Held.is_none() {
-			State.Held = Some(RequestID.clone());
+			if State.Held.is_none() {
+				State.Held = Some(RequestID.clone());
 
-			State.HeldWindow = WindowID.clone();
+				State.HeldWindow = WindowID.clone();
 
-			return Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"ExtensionLock:Acquire",
-				),
+				return Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"ExtensionLock:Acquire",
+					),
+				);
+			}
+
+			let (Sender, Receiver) = oneshot::channel();
+
+			State.Waiters.push_back(Waiter::Struct {
+				RequestID:RequestID.clone(),
+				WindowID:WindowID.clone(),
+				Sender,
+			});
+
+			Receiver
+		};
+
+		let mut Pending = Guard::Struct { ExtensionID, RequestID, Armed:true };
+
+		match Receiver.await {
+			Ok(()) => {
+				Pending.Armed = false;
+
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"ExtensionLock:Acquire",
+					),
+				)
+			},
+
+			Err(_) => {
+				Pending.Armed = false;
+
+				Err("extension lock request was cancelled".to_string())
+			},
+		}
+	}
+
+	#[cfg(feature = "ReactorExtensionLock")]
+	{
+		use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Reactor::{
+			Command::{Command as LockCommand, Grant},
+			Runtime,
+		};
+
+		let Actor = Runtime::ActorFor(&ExtensionID).await?;
+
+		let (Reply, Response) = oneshot::channel();
+
+		if Actor
+			.send(LockCommand::Acquire {
+				window:WindowID.clone(),
+				request:RequestID.clone(),
+				extension:ExtensionID.clone(),
+				reply:Reply,
+			})
+			.await
+			.is_err()
+		{
+			return Err(
+				"extension lock reactor is not accepting commands".to_string()
 			);
 		}
 
-		let (Sender, Receiver) = oneshot::channel();
+		// Armed before awaiting the grant reply: dropping this future while
+		// queued or after the actor granted (but before it was observed) sends
+		// the synchronous cleanup command to the owning actor.
+		let mut Pending =
+			Guard::Struct { ExtensionID, RequestID, Actor, Armed:true };
 
-		State.Waiters.push_back(Waiter::Struct {
-			RequestID:RequestID.clone(),
-			WindowID:WindowID.clone(),
-			Sender,
-		});
+		match Response.await {
+			Ok(Grant::Granted) => {
+				Pending.Armed = false;
 
-		Receiver
-	};
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"ExtensionLock:Acquire",
+					),
+				)
+			},
 
-	let mut Pending = Guard::Struct { ExtensionID, RequestID, Armed:true };
+			Err(_) => {
+				Pending.Armed = false;
 
-	match Receiver.await {
-		Ok(()) => {
-			Pending.Armed = false;
-
-			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"ExtensionLock:Acquire",
-				),
-			)
-		},
-
-		Err(_) => {
-			Pending.Armed = false;
-
-			Err("extension lock request was cancelled".to_string())
-		},
+				Err("extension lock request was cancelled".to_string())
+			},
+		}
 	}
 }
 

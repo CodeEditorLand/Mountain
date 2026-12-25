@@ -26,12 +26,16 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	RunTime.Environment.ApplicationState.Feature.Documents.Remove(
-		Arguments
-			.first()
-			.and_then(|V| V.as_str())
-			.ok_or("model:close requires uri".to_string())?,
-	);
+	let URI = Arguments
+		.first()
+		.and_then(|V| V.as_str())
+		.ok_or("model:close requires uri".to_string())?;
+
+	#[cfg(not(feature = "ReactorDocuments"))]
+	RunTime.Environment.ApplicationState.Feature.Documents.Remove(URI);
+
+	#[cfg(feature = "ReactorDocuments")]
+	RunTime.Environment.ApplicationState.Feature.Documents.Remove(URI).await;
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New("Model:ModelClose"),

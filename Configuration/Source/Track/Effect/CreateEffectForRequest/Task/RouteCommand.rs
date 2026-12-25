@@ -131,12 +131,22 @@ pub async fn Fn(
 				));
 			};
 
+			#[cfg(not(feature = "ReactorTasks"))]
 			RunTime
 				.Environment
 				.ApplicationState
 				.Feature
 				.Tasks
 				.UnregisterProvider(Handle);
+
+			#[cfg(feature = "ReactorTasks")]
+			RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Tasks
+				.UnregisterProvider(Handle)
+				.await;
 
 			Some(Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(

@@ -342,12 +342,22 @@ pub(crate) async fn Fn(
 				));
 			};
 
+			#[cfg(not(feature = "ReactorDebug"))]
 			let _ = RunTime
 				.Environment
 				.ApplicationState
 				.Feature
 				.Debug
 				.UnregisterDebugConfigurationProviderByHandle(Handle);
+
+			#[cfg(feature = "ReactorDebug")]
+			let _ = RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Debug
+				.UnregisterDebugConfigurationProviderByHandle(Handle)
+				.await;
 
 			Some(Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(
@@ -398,12 +408,22 @@ pub(crate) async fn Fn(
 				));
 			};
 
+			#[cfg(not(feature = "ReactorDebug"))]
 			let _ = RunTime
 				.Environment
 				.ApplicationState
 				.Feature
 				.Debug
 				.UnregisterDebugAdapterDescriptorFactoryByHandle(Handle);
+
+			#[cfg(feature = "ReactorDebug")]
+			let _ = RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Debug
+				.UnregisterDebugAdapterDescriptorFactoryByHandle(Handle)
+				.await;
 
 			Some(Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(

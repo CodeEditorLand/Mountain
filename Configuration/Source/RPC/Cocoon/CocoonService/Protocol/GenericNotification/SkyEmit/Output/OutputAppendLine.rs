@@ -17,6 +17,7 @@
 //!   error is ignored.
 
 /// Append one newline-terminated line to an output channel.
+#[cfg(not(feature = "ReactorOutput"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
@@ -48,6 +49,59 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	);
 
 	super::OutputAppend::RecordAppend::Fn(Environment, &Channel, &Text);
+
+	#[cfg(feature = "RouteCocoon")]
+	{
+		if crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
+			&Environment.ApplicationHandle,
+			Channel.clone(),
+			Text.clone(),
+		) {
+			return;
+		}
+	}
+
+	let _ = Environment.ApplicationHandle.emit_to(
+		"main",
+		"sky://output/append",
+		json!({ "channel": Channel, "text": Text }),
+	);
+}
+
+/// `ReactorOutput` mode: awaits the typed retention command before offering
+/// the line to the coalescer or emitting it.
+#[cfg(feature = "ReactorOutput")]
+pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
+
+	let Channel = match Channel.is_empty() {
+		true => {
+			let Named = M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
+
+			match Named.is_empty() {
+				true => {
+					M!(Params |> Key("handle") |> Texted |> Or("") |> Genic)
+				},
+
+				false => Named,
+			}
+		},
+
+		false => Channel,
+	};
+
+	let Line = M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
+
+	let Text = format!(
+		"{}\n",
+		(match Line.is_empty() {
+			true => M!(Params |> Key("text") |> Texted |> Or("") |> Genic),
+
+			false => Line,
+		})
+	);
+
+	super::OutputAppend::RecordAppend::Fn(Environment, &Channel, &Text).await;
 
 	#[cfg(feature = "RouteCocoon")]
 	{

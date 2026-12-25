@@ -45,14 +45,33 @@ pub async fn Fn(
 				_ => Vec::new(),
 			};
 
-			Ok(RawTasks
-				.iter()
-				.map(|Task| {
-					super::super::Registry::RegisterFetchedTask::Fn(
-						RunTime, Task,
-					)
-				})
-				.collect())
+			#[cfg(not(feature = "ReactorTasks"))]
+			{
+				Ok(RawTasks
+					.iter()
+					.map(|Task| {
+						super::super::Registry::RegisterFetchedTask::Fn(
+							RunTime, Task,
+						)
+					})
+					.collect())
+			}
+
+			#[cfg(feature = "ReactorTasks")]
+			{
+				let mut Stored = Vec::with_capacity(RawTasks.len());
+
+				for Task in &RawTasks {
+					Stored.push(
+						super::super::Registry::RegisterFetchedTask::Fn(
+							RunTime, Task,
+						)
+						.await,
+					);
+				}
+
+				Ok(Stored)
+			}
 		},
 
 		Err(error) => {

@@ -118,7 +118,17 @@ pub(super) async fn Fn(
 		"taskId": super::super::Commands::TaskEventID::Fn(TaskID),
 	});
 
+	#[cfg(not(feature = "ReactorTasks"))]
 	RunTime.Environment.ApplicationState.Feature.Tasks.Insert(TaskID, Entry);
+
+	#[cfg(feature = "ReactorTasks")]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Tasks
+		.Insert(TaskID, Entry)
+		.await;
 
 	if let Ok(mut Map) = super::RunningTaskMap::Fn().lock() {
 		let _ = Map.insert(TaskID, PID);
@@ -297,11 +307,20 @@ pub(super) async fn Fn(
 			let _ = Map.remove(&TaskID);
 		}
 
+		#[cfg(not(feature = "ReactorTasks"))]
 		MonitorEnvironment
 			.ApplicationState
 			.Feature
 			.Tasks
 			.Finish(TaskID, Some(i64::from(ExitCode)));
+
+		#[cfg(feature = "ReactorTasks")]
+		MonitorEnvironment
+			.ApplicationState
+			.Feature
+			.Tasks
+			.Finish(TaskID, Some(i64::from(ExitCode)))
+			.await;
 
 		let _ = MonitorHandle.emit(
 			"sky://task/completed",

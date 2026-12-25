@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::SetByOwner: SetByOwner
 
+#[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
 	/// Sets all diagnostics for a specific owner.
 	pub fn SetByOwner(
@@ -10,6 +11,30 @@ impl Struct {
 		diagnostics:HashMap<String, Vec<MarkerDataDTO>>,
 	) {
 		let _ = self.DiagnosticsMap.insert(owner, diagnostics);
+
+		dev_log!(
+			"extensions",
+			"[DiagnosticsState] Diagnostics updated for owner"
+		);
+	}
+}
+
+#[cfg(feature = "ReactorDiagnostics")]
+impl Struct {
+	/// Sets all diagnostics for a specific owner.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorDiagnostics` this is an `async fn`: it awaits the typed
+	/// `SetByOwner` command's reply after the new snapshot is published.
+	pub async fn SetByOwner(
+		&self,
+
+		owner:String,
+
+		diagnostics:HashMap<String, Vec<MarkerDataDTO>>,
+	) {
+		self.DiagnosticsMap.SetByOwner(owner, diagnostics).await;
 
 		dev_log!(
 			"extensions",

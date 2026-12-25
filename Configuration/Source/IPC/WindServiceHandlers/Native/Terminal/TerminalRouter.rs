@@ -305,7 +305,10 @@ pub(crate) async fn route(
 					// snapshot or emitted live afterwards. `ReactorTerminal`
 					// hands that decision to the replay shard; its branch is
 					// below.
-					#[cfg(not(feature = "ReactorTerminal"))]
+					#[cfg(all(
+						not(feature = "ReactorTerminalState"),
+						not(feature = "ReactorTerminal")
+					))]
 					let (StartName, StartPID, Replay) = RunTime
 						.Environment
 						.ApplicationState
@@ -343,7 +346,10 @@ pub(crate) async fn route(
 					// bytes only if this call performed the transition. Every
 					// concurrent append is either in that replay or was/will be
 					// emitted live by `Append`'s started bit, never both.
-					#[cfg(feature = "ReactorTerminal")]
+					#[cfg(all(
+						not(feature = "ReactorTerminalState"),
+						feature = "ReactorTerminal"
+					))]
 					let (StartName, StartPID, Replay) = {
 						let (StartName, StartPID) = RunTime
 							.Environment
@@ -368,6 +374,40 @@ pub(crate) async fn route(
 							.unwrap_or_else(|| (String::from("terminal"), 0));
 
 						let Replay = crate::Environment::Runtime::TerminalProvider::Output::ReplayRouter::Start(StartID).await;
+
+						(StartName, StartPID, Replay)
+					};
+
+					// `ReactorTerminalState`: the registry actor owns the
+					// started bit, pending buffer and replay handoff. Under
+					// `ReactorTerminal` the replay shard still owns the replay
+					// decision; the registry mirrors the started flag and the
+					// shard's `Start` supplies the bytes.
+					#[cfg(feature = "ReactorTerminalState")]
+					let (StartName, StartPID, Replay) = {
+						let Outcome = RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Terminals
+							.Start(StartID)
+							.await;
+
+						let (StartName, StartPID) = match &Outcome {
+							Some(Started) => {
+								(Started.Name.clone(), Started.Pid)
+							},
+
+							None => (String::from("terminal"), 0),
+						};
+
+						#[cfg(feature = "ReactorTerminal")]
+						let Replay = crate::Environment::Runtime::TerminalProvider::Output::ReplayRouter::Start(StartID).await;
+
+						#[cfg(not(feature = "ReactorTerminal"))]
+						let Replay = Outcome
+							.map(|Started| Started.Replay)
+							.unwrap_or_default();
 
 						(StartName, StartPID, Replay)
 					};
@@ -475,12 +515,8 @@ pub(crate) async fn route(
 						.ApplicationState
 						.Feature
 						.Terminals
-						.with_active(|Map| {
-							Map.read(&TerminalID, |_, S| {
-								let s_guard = S.lock();
-
-								s_guard.CurrentWorkingDirectory.clone()
-							})
+						.ReadTerminal(TerminalID, |Terminal| {
+							Terminal.CurrentWorkingDirectory.clone()
 						})
 						.flatten()
 						.map(|P| P.to_string_lossy().into_owned());
@@ -528,6 +564,7 @@ pub(crate) async fn route(
 					match PropID {
 						// Title (2) or OverrideName (3): persist + emit to Sky.
 						2 | 3 => {
+							#[cfg(not(feature = "ReactorTerminalState"))]
 							let _ = RunTime
 								.Environment
 								.ApplicationState
@@ -538,6 +575,15 @@ pub(crate) async fn route(
 										Entry.lock().Title = PropValue.clone();
 									});
 								});
+
+							#[cfg(feature = "ReactorTerminalState")]
+							let _ = RunTime
+								.Environment
+								.ApplicationState
+								.Feature
+								.Terminals
+								.UpdateTitle(TermID, PropValue.clone())
+								.await;
 
 							dev_log!(
 								"terminal",
@@ -567,6 +613,7 @@ pub(crate) async fn route(
 						// ShellType (5): store and forward to Cocoon so the
 						// ext host terminal state carries the shell type.
 						5 => {
+							#[cfg(not(feature = "ReactorTerminalState"))]
 							let _ = RunTime
 								.Environment
 								.ApplicationState
@@ -578,6 +625,15 @@ pub(crate) async fn route(
 											Some(PropValue.clone());
 									});
 								});
+
+							#[cfg(feature = "ReactorTerminalState")]
+							let _ = RunTime
+								.Environment
+								.ApplicationState
+								.Feature
+								.Terminals
+								.UpdateShellType(TermID, PropValue.clone())
+								.await;
 
 							dev_log!(
 								"terminal",
@@ -649,6 +705,7 @@ pub(crate) async fn route(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Revived_PTY_New_ID => {
 				let OldID = ArgU64(&Arguments, 1);
 
+				#[cfg(not(feature = "ReactorTerminalState"))]
 				let MaybeNewID = if OldID != 0 {
 					RunTime
 						.Environment
@@ -660,9 +717,34 @@ pub(crate) async fn route(
 					None
 				};
 
+				#[cfg(feature = "ReactorTerminalState")]
+				let MaybeNewID = if OldID != 0 {
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.PopRevivedID(OldID)
+						.await
+				} else {
+					None
+				};
+
+				#[cfg(not(feature = "ReactorTerminalState"))]
 				let NewID = MaybeNewID.unwrap_or_else(|| {
 					RunTime.Environment.ApplicationState.GetNextTerminalIdentifier()
 				});
+
+				#[cfg(feature = "ReactorTerminalState")]
+				let NewID = match MaybeNewID {
+					Some(NewID) => NewID,
+
+					None => RunTime
+						.Environment
+						.ApplicationState
+						.GetNextTerminalIdentifier()
+						.await,
+				};
 
 				dev_log!(
 					"terminal",
@@ -761,6 +843,7 @@ pub(crate) async fn route(
 				if !Cwd.is_empty() {
 					// Persist CWD in ApplicationState. Lock, update, drop
 					// immediately.
+					#[cfg(not(feature = "ReactorTerminalState"))]
 					let _CwdPersisted = RunTime
 						.Environment
 						.ApplicationState
@@ -773,6 +856,18 @@ pub(crate) async fn route(
 							})
 						})
 						.is_some();
+
+					#[cfg(feature = "ReactorTerminalState")]
+					let _CwdPersisted = RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.UpdateCwd(
+							TermID,
+							std::path::PathBuf::from(&Cwd),
+						)
+						.await;
 
 					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
@@ -853,6 +948,7 @@ pub(crate) async fn route(
 				};
 
 				if !Answer.is_empty() && !MatchStr.is_empty() {
+					#[cfg(not(feature = "ReactorTerminalState"))]
 					RunTime
 						.Environment
 						.ApplicationState
@@ -887,6 +983,19 @@ pub(crate) async fn route(
 							}
 						});
 
+					#[cfg(feature = "ReactorTerminalState")]
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.InstallAutoReply(AutoReplyRule {
+							Match:MatchStr.clone(),
+							Answer:Answer.clone(),
+							UseCustomAnswer:UseCustom,
+						})
+						.await;
+
 					dev_log!(
 						"terminal",
 						"localPty:installAutoReply match='{}' answer='{}' \
@@ -903,12 +1012,22 @@ pub(crate) async fn route(
 			// `ILocalPTYService.uninstallAllAutoReplies` - clear every
 			// installed auto-reply rule for the current session.
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Uninstall_All_Auto_Replies => {
+				#[cfg(not(feature = "ReactorTerminalState"))]
 				RunTime
 					.Environment
 					.ApplicationState
 					.Feature
 					.Terminals
 					.with_auto_replies(|Rules| Rules.clear());
+
+				#[cfg(feature = "ReactorTerminalState")]
+				RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.Terminals
+					.ClearAutoReplies()
+					.await;
 
 				dev_log!("terminal", "localPty:uninstallAllAutoReplies cleared");
 

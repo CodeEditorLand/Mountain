@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::PruneTaskDefinitions: PruneTaskDefinitions
 
+#[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
 	/// Evicts the oldest non-active task definitions beyond
 	/// `MaxRetainedDefinitions`.
@@ -34,6 +35,21 @@ impl Struct {
 				Excess -= 1;
 			}
 		}
+	}
+}
+
+#[cfg(feature = "ReactorTasks")]
+impl Struct {
+	/// Evicts the oldest non-active task definitions beyond
+	/// `MaxRetainedDefinitions`.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorTasks` this is an `async fn`: it sends a typed
+	/// `PruneTaskDefinitions` command to the task reactor and awaits the reply
+	/// sent after any new snapshot is published.
+	pub(crate) async fn PruneTaskDefinitions(&self) {
+		self.Reactor.PruneTaskDefinitions().await;
 	}
 }
 

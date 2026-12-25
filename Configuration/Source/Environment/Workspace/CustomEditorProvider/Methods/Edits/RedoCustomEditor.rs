@@ -41,7 +41,11 @@ impl MountainEnvironment {
 			EditID,
 			IsDirty,
 		) {
+			#[cfg(not(feature = "ReactorDiagnostics"))]
 			self.MirrorCustomEditorDocument(&State);
+
+			#[cfg(feature = "ReactorDiagnostics")]
+			self.MirrorCustomEditorDocument(&State).await;
 		}
 
 		Ok(())

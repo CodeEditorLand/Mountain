@@ -126,18 +126,36 @@ pub(crate) async fn Fn(
 			},
 		}
 
+		#[cfg(not(feature = "ReactorDebug"))]
 		let _ = Environment
 			.ApplicationState
 			.Feature
 			.Debug
 			.UnregisterDebugAdapterHandle(&SessionID);
+
+		#[cfg(feature = "ReactorDebug")]
+		let _ = Environment
+			.ApplicationState
+			.Feature
+			.Debug
+			.UnregisterDebugAdapterHandle(&SessionID)
+			.await;
 	}
 
+	#[cfg(not(feature = "ReactorDebug"))]
 	let _ = Environment
 		.ApplicationState
 		.Feature
 		.Debug
 		.UnregisterDebugSession(&SessionID);
+
+	#[cfg(feature = "ReactorDebug")]
+	let _ = Environment
+		.ApplicationState
+		.Feature
+		.Debug
+		.UnregisterDebugSession(&SessionID)
+		.await;
 
 	let TerminationSidecar = SessionEntry
 		.as_ref()

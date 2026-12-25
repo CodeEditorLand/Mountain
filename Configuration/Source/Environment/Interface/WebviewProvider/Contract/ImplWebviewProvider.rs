@@ -110,7 +110,11 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		}
 
 		let EffectiveHandle = match ProviderHandle {
+			#[cfg(not(feature = "ReactorRegistry"))]
 			0 => self.ApplicationState.GetNextProviderHandle(),
+
+			#[cfg(feature = "ReactorRegistry")]
+			0 => self.ApplicationState.GetNextProviderHandle().await,
 
 			Handle => Handle,
 		};
@@ -175,7 +179,11 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		}
 
 		let EffectiveHandle = match ProviderHandle {
+			#[cfg(not(feature = "ReactorRegistry"))]
 			0 => self.ApplicationState.GetNextProviderHandle(),
+
+			#[cfg(feature = "ReactorRegistry")]
+			0 => self.ApplicationState.GetNextProviderHandle().await,
 
 			Handle => Handle,
 		};

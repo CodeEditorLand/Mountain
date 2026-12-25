@@ -47,7 +47,11 @@ impl MountainEnvironment {
 			&ViewType,
 			&Resource,
 		) {
+			#[cfg(not(feature = "ReactorDiagnostics"))]
 			self.RemoveCustomEditorDocumentMirror(&ViewType, &Resource);
+
+			#[cfg(feature = "ReactorDiagnostics")]
+			self.RemoveCustomEditorDocumentMirror(&ViewType, &Resource).await;
 
 			let _ = State;
 		}

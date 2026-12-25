@@ -6,7 +6,11 @@
 async fn resolves_pending_dap_requests_by_sequence() {
 	let State = DebugState::default();
 
+	#[cfg(not(feature = "ReactorDebug"))]
 	let Seq = State.NextDapSequence();
+
+	#[cfg(feature = "ReactorDebug")]
+	let Seq = State.NextDapSequence().await;
 
 	assert_eq!(Seq, 1);
 
@@ -15,20 +19,49 @@ async fn resolves_pending_dap_requests_by_sequence() {
 		"type": "response"
 	});
 
-	assert!(State.ResolvePendingDapRequest(Seq, &Message));
+	#[cfg(not(feature = "ReactorDebug"))]
+	let ResolvedFirst = State.ResolvePendingDapRequest(Seq, &Message);
 
-	assert_eq!(
-		State.RegisterPendingDapRequest(Seq).await.expect("resolved"),
-		Message
-	);
+	#[cfg(feature = "ReactorDebug")]
+	let ResolvedFirst = State.ResolvePendingDapRequest(Seq, &Message).await;
 
-	assert!(!State.ResolvePendingDapRequest(Seq, &Message));
+	assert!(ResolvedFirst);
 
-	assert!(!State.ResolvePendingDapRequest(99, &Message));
+	#[cfg(not(feature = "ReactorDebug"))]
+	let Receiver = State.RegisterPendingDapRequest(Seq);
 
+	#[cfg(feature = "ReactorDebug")]
+	let Receiver = State.RegisterPendingDapRequest(Seq).await;
+
+	assert_eq!(Receiver.await.expect("resolved"), Message);
+
+	#[cfg(not(feature = "ReactorDebug"))]
+	let ResolvedAgain = State.ResolvePendingDapRequest(Seq, &Message);
+
+	#[cfg(feature = "ReactorDebug")]
+	let ResolvedAgain = State.ResolvePendingDapRequest(Seq, &Message).await;
+
+	assert!(!ResolvedAgain);
+
+	#[cfg(not(feature = "ReactorDebug"))]
+	let ResolvedUnknown = State.ResolvePendingDapRequest(99, &Message);
+
+	#[cfg(feature = "ReactorDebug")]
+	let ResolvedUnknown = State.ResolvePendingDapRequest(99, &Message).await;
+
+	assert!(!ResolvedUnknown);
+
+	#[cfg(not(feature = "ReactorDebug"))]
 	let Cancelled = State.RegisterPendingDapRequest(5);
 
+	#[cfg(feature = "ReactorDebug")]
+	let Cancelled = State.RegisterPendingDapRequest(5).await;
+
+	#[cfg(not(feature = "ReactorDebug"))]
 	State.CancelPendingDapRequest(5);
+
+	#[cfg(feature = "ReactorDebug")]
+	State.CancelPendingDapRequest(5).await;
 
 	assert!(Cancelled.await.is_err());
 }

@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::GoBack: GoBack
 
+#[cfg(not(feature = "ReactorNavigation"))]
 impl Struct {
 	/// Decrement the history index (go back). Returns the URI now active, or
 	/// `None` if already at the beginning.
@@ -27,14 +28,33 @@ impl Struct {
 	}
 }
 
+#[cfg(feature = "ReactorNavigation")]
+impl Struct {
+	/// Decrement the history index (go back). Returns the URI now active, or
+	/// `None` if already at the beginning.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorNavigation` this is an `async fn`: it sends a typed
+	/// `GoBack` command to the owning navigation-history reactor and awaits the
+	/// reply carrying the URI now active after the new immutable snapshot is
+	/// published. The default-mode signature is the synchronous locked
+	/// mutation.
+	pub async fn GoBack(&self) -> Option<String> { self.Handle.GoBack().await }
+}
+
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct;
+
+#[cfg(not(feature = "ReactorNavigation"))]
 use std::sync::Arc;
 
+#[cfg(not(feature = "ReactorNavigation"))]
 use parking_lot::Mutex;
 
+#[cfg(not(feature = "ReactorNavigation"))]
 use crate::{
 	ApplicationState::State::FeatureState::Editor::NavigationHistory::{
 		History::Struct as History,
-		NavigationHistoryState::Struct,
 	},
 	dev_log,
 };

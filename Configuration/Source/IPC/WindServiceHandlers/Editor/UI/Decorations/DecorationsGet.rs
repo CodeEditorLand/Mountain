@@ -55,12 +55,22 @@ pub async fn Fn(
 		Ok(ParsedURI) => {
 			match RunTime.Environment.ProvideFileDecoration(ParsedURI).await {
 				Ok(Some(Result)) => {
+					#[cfg(not(feature = "ReactorDecorations"))]
 					RunTime
 						.Environment
 						.ApplicationState
 						.Feature
 						.Decorations
 						.SetDecoration(URI, Result.clone());
+
+					#[cfg(feature = "ReactorDecorations")]
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Decorations
+						.SetDecoration(URI, Result.clone())
+						.await;
 
 					return Ok(Result);
 				},

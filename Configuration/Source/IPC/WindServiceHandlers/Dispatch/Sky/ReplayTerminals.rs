@@ -3,7 +3,8 @@
 /// Emit `sky://terminal/create` for every active terminal.
 ///
 /// Same ordering as [`super::ReplaySCMGroups::Fn`]: the map is read under the
-/// guard, the guard is released, and only then is the event emitted.
+/// guard (or the latest immutable snapshot under `ReactorTerminalState`), the
+/// guard is released, and only then is the event emitted.
 pub(super) fn Fn<F>(Terminals:&TerminalState, Emit:F) -> usize
 where
 	F: Fn(&str, Value) -> bool, {
@@ -11,23 +12,13 @@ where
 
 	let mut Payloads:Vec<Value> = Vec::new();
 
-	Terminals.with_active(|Map| {
-		let _ = Map.scan::<u64, ()>(.., |TerminalID, Arc| {
-			let (Name, PID) = {
-				let State = Arc.lock();
-
-				(State.Name.clone(), State.OSProcessIdentifier.unwrap_or(0))
-			};
-
-			Payloads.push(serde_json::json!({
-				"id": *TerminalID,
-				"name": Name,
-				"pid": PID,
-			}));
-
-			std::ops::ControlFlow::Continue(())
-		});
-	});
+	for (TerminalID, Name, PID) in Terminals.ActiveIdentities() {
+		Payloads.push(serde_json::json!({
+			"id": TerminalID,
+			"name": Name,
+			"pid": PID,
+		}));
+	}
 
 	for Payload in Payloads {
 		if Emit("sky://terminal/create", Payload) {

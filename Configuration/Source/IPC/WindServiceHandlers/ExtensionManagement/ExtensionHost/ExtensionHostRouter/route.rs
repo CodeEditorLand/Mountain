@@ -105,12 +105,22 @@ pub(crate) async fn Fn(
 				.await;
 
 				if !SessionID.is_empty() {
+					#[cfg(not(feature = "ReactorDebug"))]
 					RunTime
 						.Environment
 						.ApplicationState
 						.Feature
 						.Debug
 						.UnregisterDebugSession(&SessionID);
+
+					#[cfg(feature = "ReactorDebug")]
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.UnregisterDebugSession(&SessionID)
+						.await;
 				}
 
 				Some(Outcome)
@@ -153,6 +163,7 @@ pub(crate) async fn Fn(
 						Existing.as_ref().and_then(|Each| Each.ChildPID)
 					});
 
+					#[cfg(not(feature = "ReactorDebug"))]
 					let _ = RunTime.Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
 						crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct {
 							SessionID:SessionID.clone(),
@@ -162,6 +173,18 @@ pub(crate) async fn Fn(
 							ChildPID,
 						},
 					);
+
+					#[cfg(feature = "ReactorDebug")]
+					let _ = RunTime.Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
+						crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct {
+							SessionID:SessionID.clone(),
+							DebugType,
+							SideCarIdentifier:SubID,
+							StdinSender,
+							ChildPID,
+						},
+					)
+					.await;
 				}
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("ExtensionHost:ExtensionHostRouter")))
@@ -179,12 +202,22 @@ pub(crate) async fn Fn(
 				);
 
 				if !SessionID.is_empty() {
+					#[cfg(not(feature = "ReactorDebug"))]
 					RunTime
 						.Environment
 						.ApplicationState
 						.Feature
 						.Debug
 						.UnregisterDebugSession(&SessionID);
+
+					#[cfg(feature = "ReactorDebug")]
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.UnregisterDebugSession(&SessionID)
+						.await;
 				}
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("ExtensionHost:ExtensionHostRouter")))

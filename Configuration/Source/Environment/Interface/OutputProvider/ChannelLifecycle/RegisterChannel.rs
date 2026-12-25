@@ -44,11 +44,35 @@ pub(crate) async fn Fn(
 
 	let channel_identifier = name.clone();
 
-	let Channels = &env.ApplicationState.Feature.OutputChannels.OutputChannels;
+	#[cfg(not(feature = "ReactorOutput"))]
+	{
+		let Channels =
+			&env.ApplicationState.Feature.OutputChannels.OutputChannels;
 
-	if !Channels.contains_key(&channel_identifier) {
-		let _ = Channels.insert(
-			channel_identifier.clone(),
+		if !Channels.contains_key(&channel_identifier) {
+			let _ = Channels.insert(
+				channel_identifier.clone(),
+				OutputChannelStateDTO::Create(
+					&name,
+					language_identifier.clone(),
+				)
+				.unwrap_or_else(|e| {
+					dev_log!(
+						"output",
+						"error: [OutputProvider] Failed to create output \
+							 channel: {}",
+						e
+					);
+
+					OutputChannelStateDTO::default()
+				}),
+			);
+		}
+	}
+
+	#[cfg(feature = "ReactorOutput")]
+	{
+		let Created =
 			OutputChannelStateDTO::Create(&name, language_identifier.clone())
 				.unwrap_or_else(|e| {
 					dev_log!(
@@ -59,8 +83,15 @@ pub(crate) async fn Fn(
 					);
 
 					OutputChannelStateDTO::default()
-				}),
-		);
+				});
+
+		let _ = env
+			.ApplicationState
+			.Feature
+			.OutputChannels
+			.OutputChannels
+			.AddIfAbsent(channel_identifier.clone(), Created)
+			.await;
 	}
 
 	let event_payload = json!({ "id": channel_identifier, "languageId": language_identifier, "name": name });

@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::RegisterDebugConfigurationProvider: RegisterDebugConfigurationProvider
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Registers a debug configuration provider.
 	pub fn RegisterDebugConfigurationProvider(
@@ -38,6 +39,30 @@ impl Struct {
 
 		let _ =
 			self.DebugConfigurationProviderLists.insert(debug_type, Providers);
+
+		Ok(())
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Registers a debug configuration provider.
+	pub async fn RegisterDebugConfigurationProvider(
+		&self,
+
+		debug_type:String,
+
+		provider_handle:u32,
+
+		sidecar_identifier:String,
+	) -> Result<(), String> {
+		self.Registry
+			.RegisterConfigurationProvider(
+				debug_type,
+				provider_handle,
+				sidecar_identifier,
+			)
+			.await;
 
 		Ok(())
 	}

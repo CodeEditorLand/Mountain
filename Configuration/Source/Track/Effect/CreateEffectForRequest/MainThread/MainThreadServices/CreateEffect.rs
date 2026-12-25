@@ -3238,32 +3238,6 @@ pub fn Fn<R:Runtime>(
 				// channels.
 				let ApplicationHandle = &run_time.Environment.ApplicationHandle;
 
-				let Markers =
-					&run_time.Environment.ApplicationState.Feature.Markers;
-
-				let Mirror = |Document:Option<
-					crate::Environment::CustomEditorProvider::Types::CustomEditorDocumentState::Struct,
-				>| {
-					if let Some(Document) = Document {
-						if let Some(DTO) =
-							crate::Environment::CustomEditorProvider::Operations::CustomDocumentDTOOf::Fn(
-								&Document,
-							)
-
-						{
-							Markers.AddOrUpdateCustomDocument(
-								crate::Environment::CustomEditorProvider::Operations::CustomEditorDocumentKey::Fn(
-									&Document.ViewType,
-
-									&Document.Resource,
-								),
-
-								DTO,
-							);
-						}
-					}
-				};
-
 				match MethodNameOwned.as_str() {
 					"onDidEdit" => {
 						let Resource = URIText(
@@ -3286,7 +3260,7 @@ pub fn Fn<R:Runtime>(
 						));
 
 						if !Resource.is_empty() && !ViewType.is_empty() {
-							Mirror(crate::Environment::CustomEditorProvider::Documents::NoteCustomEditorEdit::Fn(
+							let Document = crate::Environment::CustomEditorProvider::Documents::NoteCustomEditorEdit::Fn(
 								ApplicationHandle,
 
 								&ViewType,
@@ -3296,7 +3270,20 @@ pub fn Fn<R:Runtime>(
 								EditID,
 
 								&Label,
-							));
+							);
+
+							if let Some(Document) = Document {
+								#[cfg(not(feature = "ReactorDiagnostics"))]
+								run_time
+									.Environment
+									.MirrorCustomEditorDocument(&Document);
+
+								#[cfg(feature = "ReactorDiagnostics")]
+								run_time
+									.Environment
+									.MirrorCustomEditorDocument(&Document)
+									.await;
+							}
 						}
 					},
 
@@ -3312,13 +3299,26 @@ pub fn Fn<R:Runtime>(
 						));
 
 						if !Resource.is_empty() && !ViewType.is_empty() {
-							Mirror(crate::Environment::CustomEditorProvider::Documents::NoteCustomEditorContentChange::Fn(
+							let Document = crate::Environment::CustomEditorProvider::Documents::NoteCustomEditorContentChange::Fn(
 								ApplicationHandle,
 
 								&ViewType,
 
 								&Resource,
-							));
+							);
+
+							if let Some(Document) = Document {
+								#[cfg(not(feature = "ReactorDiagnostics"))]
+								run_time
+									.Environment
+									.MirrorCustomEditorDocument(&Document);
+
+								#[cfg(feature = "ReactorDiagnostics")]
+								run_time
+									.Environment
+									.MirrorCustomEditorDocument(&Document)
+									.await;
+							}
 						}
 					},
 
@@ -3339,7 +3339,7 @@ pub fn Fn<R:Runtime>(
 							CustomEditorIntAt(&Parameters, 3, "active");
 
 						if !Handle.is_empty() {
-							Mirror(crate::Environment::CustomEditorProvider::Documents::NoteCustomEditorOutline::Fn(
+							let Document = crate::Environment::CustomEditorProvider::Documents::NoteCustomEditorOutline::Fn(
 								ApplicationHandle,
 
 								&Handle,
@@ -3349,7 +3349,20 @@ pub fn Fn<R:Runtime>(
 								Symbols,
 
 								Active,
-							));
+							);
+
+							if let Some(Document) = Document {
+								#[cfg(not(feature = "ReactorDiagnostics"))]
+								run_time
+									.Environment
+									.MirrorCustomEditorDocument(&Document);
+
+								#[cfg(feature = "ReactorDiagnostics")]
+								run_time
+									.Environment
+									.MirrorCustomEditorDocument(&Document)
+									.await;
+							}
 						}
 					},
 
@@ -3367,13 +3380,26 @@ pub fn Fn<R:Runtime>(
 						);
 
 						if !Handle.is_empty() {
-							Mirror(crate::Environment::CustomEditorProvider::Documents::NoteCustomEditorSelection::Fn(
+							let Document = crate::Environment::CustomEditorProvider::Documents::NoteCustomEditorSelection::Fn(
 								ApplicationHandle,
 
 								&Handle,
 
 								Selection,
-							));
+							);
+
+							if let Some(Document) = Document {
+								#[cfg(not(feature = "ReactorDiagnostics"))]
+								run_time
+									.Environment
+									.MirrorCustomEditorDocument(&Document);
+
+								#[cfg(feature = "ReactorDiagnostics")]
+								run_time
+									.Environment
+									.MirrorCustomEditorDocument(&Document)
+									.await;
+							}
 						}
 					},
 
@@ -3466,41 +3492,59 @@ pub fn Fn<R:Runtime>(
 
 				let mut FullRange = None;
 
+				let mut UpdateDocument = |_:&str,
+				                          Document:&mut crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct| {
+					let LastLine =
+						Document.Lines.last().cloned().unwrap_or_default();
+
+					let EndLine = Document.Lines.len().max(1);
+
+					let EndColumn = LastLine.encode_utf16().count() + 1;
+
+					let Version = Document.Version + 1;
+
+					let Outcome = Document.ApplyChanges(
+						Version,
+
+						&Value::String(Content.clone()),
+
+						false,
+					);
+
+					if Outcome.is_ok() {
+						NewVersion = Version;
+
+						FullRange = Some(json!({
+							"endColumn": EndColumn,
+							"endLineNumber": EndLine,
+							"startColumn": 1,
+							"startLineNumber": 1,
+						}));
+					}
+
+					UpdateOutcome = Some(Outcome);
+				};
+
+				#[cfg(not(feature = "ReactorDocuments"))]
 				run_time
 					.Environment
 					.ApplicationState
 					.Feature
 					.Documents
 					.OpenDocuments
-					.update(URI.as_str(), |_, Document| {
-						let LastLine =
-							Document.Lines.last().cloned().unwrap_or_default();
-
-						let EndLine = Document.Lines.len().max(1);
-
-						let EndColumn = LastLine.encode_utf16().count() + 1;
-
-						let Version = Document.Version + 1;
-
-						let Outcome = Document.ApplyChanges(
-							Version,
-							&Value::String(Content.clone()),
-							false,
-						);
-
-						if Outcome.is_ok() {
-							NewVersion = Version;
-
-							FullRange = Some(json!({
-								"endColumn": EndColumn,
-								"endLineNumber": EndLine,
-								"startColumn": 1,
-								"startLineNumber": 1,
-							}));
-						}
-
-						UpdateOutcome = Some(Outcome);
+					.update(URI.as_str(), |Key:&String, Document| {
+						UpdateDocument(Key.as_str(), Document)
 					});
+
+				#[cfg(feature = "ReactorDocuments")]
+				run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.Documents
+					.OpenDocuments
+					.update(URI.as_str(), UpdateDocument)
+					.await;
 
 				match UpdateOutcome {
 					Some(Ok(Outcome)) if Outcome.ShouldNotify() => {},

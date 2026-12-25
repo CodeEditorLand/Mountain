@@ -14,6 +14,10 @@
 //! - Refuses an empty or overlong name or an overlong language id with
 //!   `InvalidArgument`; emit failures map to `UserInterfaceInteraction`
 //!   (mechanism: `Result`).
+//! - Under `ReactorOutput` `RegisterChannel` sends a typed `AddIfAbsent`
+//!   command and `DisposeChannel` sends a typed `Remove` command, awaiting the
+//!   actor's reply before emitting or notifying. Default-mode map mutations
+//!   stay synchronous and unchanged.
 //!
 //! ## Limits
 //!

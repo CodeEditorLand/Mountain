@@ -114,10 +114,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 					.ApplicationState
 					.Feature
 					.Terminals
-					.with_active(|Map| {
-						Map.read(&ExistingID, |_, Entry| {
-							Entry.lock().OSProcessIdentifier
-						})
+					.ReadTerminal(ExistingID, |Terminal| {
+						Terminal.OSProcessIdentifier
 					})
 					.flatten();
 
@@ -140,7 +138,12 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// host owns the process; this provider only forwards input/resize/
 		// shutdown to it and mirrors output through the existing Sky channels.
 		if IsExtensionCustomPTY {
+			#[cfg(not(feature = "ReactorTerminalState"))]
 			let ExtensionID = self.ApplicationState.GetNextTerminalIdentifier();
+
+			#[cfg(feature = "ReactorTerminalState")]
+			let ExtensionID =
+				self.ApplicationState.GetNextTerminalIdentifier().await;
 
 			let _ = ExtensionTerminalMap().insert(
 				ExtensionID,
@@ -226,8 +229,13 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			return Ok(json!({ "id": ExtensionID, "name": &Name, "pid": 0 }));
 		}
 
+		#[cfg(not(feature = "ReactorTerminalState"))]
 		let TerminalIdentifier =
 			self.ApplicationState.GetNextTerminalIdentifier();
+
+		#[cfg(feature = "ReactorTerminalState")]
+		let TerminalIdentifier =
+			self.ApplicationState.GetNextTerminalIdentifier().await;
 
 		dev_log!(
 			"terminal",
@@ -490,6 +498,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		// Register the state before announcing the open so an immediate
 		// `$sendText` from the ext host resolves the input channel.
+		#[cfg(not(feature = "ReactorTerminalState"))]
 		let _ =
 			self.ApplicationState.Feature.Terminals.with_active_mut(|Map| {
 				Map.insert(
@@ -497,6 +506,13 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 					Arc::new(Mutex::new(TerminalState.clone())),
 				)
 			});
+
+		#[cfg(feature = "ReactorTerminalState")]
+		self.ApplicationState
+			.Feature
+			.Terminals
+			.AddOrUpdate(TerminalIdentifier, TerminalState.clone())
+			.await;
 
 		// `ReactorTerminal`: seed the replay shard's started flag from the
 		// initial terminal state before the PTY reader task is spawned. The
@@ -589,7 +605,10 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						// workbench has announced `localPty:start` under the
 						// same state lock, so a chunk cannot be both replayed
 						// by `Local_PTY_Start` and emitted live.
-						#[cfg(not(feature = "ReactorTerminal"))]
+						#[cfg(all(
+							not(feature = "ReactorTerminal"),
+							not(feature = "ReactorTerminalState")
+						))]
 						let ShouldEmit = TerminalsForOutput
 							.with_active(|Map| {
 								Map.read(&TermIDForOutput, |_, Entry| {
@@ -606,6 +625,29 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 							})
 							.unwrap_or(true);
 
+						// `ReactorTerminalState` without `ReactorTerminal`: the
+						// registry actor owns the started bit and pending
+						// buffer. `AppendOutput` returns `None` for an absent
+						// terminal (emit live, matching `unwrap_or(true)`),
+						// `Some(false)` when the chunk was buffered, and
+						// `Some(true)` when the terminal was already started.
+						#[cfg(all(
+							not(feature = "ReactorTerminal"),
+							feature = "ReactorTerminalState"
+						))]
+						let ShouldEmit = match TerminalsForOutput
+							.AppendOutput(TermIDForOutput, &Chunk)
+							.await
+						{
+							Some(Started) => {
+								AppendTerminalOutput(TermIDForOutput, &Chunk);
+
+								Started
+							},
+
+							None => true,
+						};
+
 						// `ReactorTerminal`: the replay shard owns the handoff.
 						// `Append` stores the chunk and returns the shard's
 						// started bit in the same command; `true` emits live,
@@ -615,8 +657,16 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						let ShouldEmit =
 							AppendTerminalOutput(TermIDForOutput, &Chunk).await;
 
+						#[cfg(not(feature = "ReactorTerminalFanout"))]
 						let DataString =
 							String::from_utf8_lossy(&Chunk).to_string();
+
+						// `ReactorTerminalFanout`: keep the lossy conversion as
+						// a `Cow` so valid UTF-8 borrows the chunk directly and
+						// invalid UTF-8 keeps the same replacement characters;
+						// only the extension-host payload needs an owned copy.
+						#[cfg(feature = "ReactorTerminalFanout")]
+						let DataString = String::from_utf8_lossy(&Chunk);
 
 						// Auto-reply: scan the output chunk for any registered
 						// match strings and write the answer back
@@ -625,7 +675,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						// scan): auto-reply lists are tiny (<10 entries) and
 						// the hot path is the empty-list case (one
 						// `is_empty()` check, ~10 ns on an M-series core).
-						TerminalsForOutput.with_auto_replies(|Rules| {
+						TerminalsForOutput.ReadAutoReplies(|Rules| {
 							if !Rules.is_empty() {
 								let Matching:Vec<&crate::ApplicationState::State::FeatureState::Surface::Terminals::AutoReplyRule::Struct> = Rules
 									.iter()
@@ -663,54 +713,122 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						// Without the Tauri emit the user sees a terminal
 						// panel open but no shell output because gRPC-only
 						// delivery bypasses the webview entirely.
-						let Payload =
-							json!([TermIDForOutput, DataString.clone()]);
-
-						match IPCProvider
-							.SendNotificationToSideCar(
-								"cocoon-main".into(),
-								"$acceptTerminalProcessData".into(),
-								Payload,
-							)
-							.await
+						//
+						// `ReactorTerminalFanout`: emit to Sky first, with a
+						// borrowed payload, so renderer latency is independent
+						// of extension-host transport and no intermediate
+						// `serde_json::Value` is built for the webview. The
+						// Cocoon notification is still awaited right after the
+						// emit; its `Value` owns the only string copy. The
+						// default (feature-off) branch keeps the original
+						// Cocoon-first order unchanged.
+						#[cfg(feature = "ReactorTerminalFanout")]
 						{
-							Err(Error) => {
-								dev_log!(
-									"terminal",
-									"warn: [TerminalProvider] Failed to send \
-									 process data for ID {}: {}",
-									TermIDForOutput,
-									Error
-								);
-							},
+							// Do not emit to Sky until `localPty:start` has
+							// replayed the buffered output: before that the
+							// workbench has no `_ptys` entry and silently drops
+							// every chunk.
+							if ShouldEmit {
+								match AppHandleForOutput.emit(
+									SkyEvent::Enum::TerminalData.AsStr(),
+									TerminalDataEvent {
+										data:DataString.as_ref(),
+										id:TermIDForOutput,
+									},
+								) {
+									Err(Error) => {
+										dev_log!(
+											"terminal",
+											"warn: [TerminalProvider] \
+											 sky://terminal/data emit failed for ID \
+											 {}: {}",
+											TermIDForOutput,
+											Error
+										);
+									},
 
-							Ok(_) => {},
-						}
+									Ok(_) => {},
+								}
+							}
 
-						// Do not emit to Sky until `localPty:start` has
-						// replayed the buffered output: before that the
-						// workbench has no `_ptys` entry and silently drops
-						// every chunk.
-						if ShouldEmit {
-							match AppHandleForOutput.emit(
-								SkyEvent::Enum::TerminalData.AsStr(),
-								json!({
-									"data": DataString,
-									"id": TermIDForOutput,
-								}),
-							) {
+							let Payload = TerminalProcessDataPayload(
+								TermIDForOutput,
+								DataString,
+							);
+
+							match IPCProvider
+								.SendNotificationToSideCar(
+									"cocoon-main".into(),
+									"$acceptTerminalProcessData".into(),
+									Payload,
+								)
+								.await
+							{
 								Err(Error) => {
 									dev_log!(
 										"terminal",
-										"warn: [TerminalProvider] \
-										 sky://terminal/data emit failed for ID \
-										 {}: {}",
+										"warn: [TerminalProvider] Failed to send \
+										 process data for ID {}: {}",
 										TermIDForOutput,
 										Error
 									);
 								},
 
 								Ok(_) => {},
+							}
+						}
+
+						#[cfg(not(feature = "ReactorTerminalFanout"))]
+						{
+							let Payload =
+								json!([TermIDForOutput, DataString.clone()]);
+
+							match IPCProvider
+								.SendNotificationToSideCar(
+									"cocoon-main".into(),
+									"$acceptTerminalProcessData".into(),
+									Payload,
+								)
+								.await
+							{
+								Err(Error) => {
+									dev_log!(
+										"terminal",
+										"warn: [TerminalProvider] Failed to send \
+										 process data for ID {}: {}",
+										TermIDForOutput,
+										Error
+									);
+								},
+
+								Ok(_) => {},
+							}
+
+							// Do not emit to Sky until `localPty:start` has
+							// replayed the buffered output: before that the
+							// workbench has no `_ptys` entry and silently drops
+							// every chunk.
+							if ShouldEmit {
+								match AppHandleForOutput.emit(
+									SkyEvent::Enum::TerminalData.AsStr(),
+									json!({
+										"data": DataString,
+										"id": TermIDForOutput,
+									}),
+								) {
+									Err(Error) => {
+										dev_log!(
+											"terminal",
+											"warn: [TerminalProvider] \
+											 sky://terminal/data emit failed for ID \
+											 {}: {}",
+											TermIDForOutput,
+											Error
+										);
+									},
+
+									Ok(_) => {},
+								}
 							}
 						}
 					}
@@ -793,6 +911,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			// it is released before the awaits below: a `parking_lot`
 			// guard is not `Send`, and holding one across an await makes
 			// the whole spawned future non-`Send`.
+			#[cfg(not(feature = "ReactorTerminalState"))]
 			EnvironmentClone
 				.ApplicationState
 				.Feature
@@ -800,6 +919,14 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				.with_active_mut(|Map| {
 					Map.remove(&TermIDForExit);
 				});
+
+			#[cfg(feature = "ReactorTerminalState")]
+			let _ = EnvironmentClone
+				.ApplicationState
+				.Feature
+				.Terminals
+				.Remove(TermIDForExit)
+				.await;
 
 			ForgetExtHostTerminal(ExitExtHostID.as_deref());
 
@@ -993,10 +1120,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.ApplicationState
 			.Feature
 			.Terminals
-			.with_active(|Map| {
-				Map.read(&TerminalID, |_, TerminalArc| {
-					TerminalArc.lock().PTYInputTransmitter.clone()
-				})
+			.ReadTerminal(TerminalID, |Terminal| {
+				Terminal.PTYInputTransmitter.clone()
 			})
 			.flatten()
 		{
@@ -1061,19 +1186,31 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			return Ok(());
 		}
 
+		#[cfg(not(feature = "ReactorTerminalState"))]
 		let TerminalArc = self
 			.ApplicationState
 			.Feature
 			.Terminals
 			.with_active_mut(|Map| Map.remove(&TerminalID));
 
+		#[cfg(feature = "ReactorTerminalState")]
+		let TerminalArc =
+			self.ApplicationState.Feature.Terminals.Remove(TerminalID).await;
+
 		match TerminalArc {
 			Some(TerminalArc) => {
+				#[cfg(not(feature = "ReactorTerminalState"))]
 				let (ProcessKiller, ProcessID) = {
 					let Guard = TerminalArc.lock();
 
 					(Guard.ProcessKiller.clone(), Guard.OSProcessIdentifier)
 				};
+
+				#[cfg(feature = "ReactorTerminalState")]
+				let (ProcessKiller, ProcessID) = (
+					TerminalArc.ProcessKiller.clone(),
+					TerminalArc.OSProcessIdentifier,
+				);
 
 				// On Windows dropping the ConPTY master does not reliably
 				// terminate the shell process; terminate the process tree
@@ -1182,13 +1319,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.ApplicationState
 			.Feature
 			.Terminals
-			.with_active(|Map| {
-				Map.read(&TerminalID, |_, t| {
-					let g = t.lock();
-
-					g.OSProcessIdentifier
-				})
-			})
+			.ReadTerminal(TerminalID, |Terminal| Terminal.OSProcessIdentifier)
 			.flatten())
 	}
 
@@ -1245,11 +1376,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.ApplicationState
 			.Feature
 			.Terminals
-			.with_active(|Map| {
-				Map.read(&TerminalID, |_, TerminalArc| {
-					TerminalArc.lock().PTYMaster.clone()
-				})
-			})
+			.ReadTerminal(TerminalID, |Terminal| Terminal.PTYMaster.clone())
 			.flatten();
 
 		let Master = MasterOption.ok_or_else(|| {
@@ -1519,6 +1646,29 @@ fn SplitShellCommandLine(Text:&str) -> Vec<String> {
 	Args
 }
 
+/// Borrowed `sky://terminal/data` payload for the Reactor fan-out path.
+///
+/// Serializes to the exact `{ "data": <string>, "id": <u64> }` object shape
+/// the UI xterm renderer already consumes, without allocating a
+/// `serde_json::Value` or copying the chunk.
+#[cfg(feature = "ReactorTerminalFanout")]
+#[derive(Clone, serde::Serialize)]
+struct TerminalDataEvent<'a> {
+	data:&'a str,
+	id:u64,
+}
+
+/// Builds Cocoon's `$acceptTerminalProcessData` parameters (`[id, data]`).
+///
+/// `IPC::Provider::Trait::SendNotificationToSideCar` requires an owned
+/// `serde_json::Value`, so this is the single owned copy of the chunk: the
+/// `Cow` moves its buffer when it is already owned (lossy UTF-8) and allocates
+/// once when it borrowed the chunk (valid UTF-8).
+#[cfg(feature = "ReactorTerminalFanout")]
+fn TerminalProcessDataPayload(Id:u64, Data:std::borrow::Cow<'_, str>) -> Value {
+	Value::Array(vec![Value::from(Id), Value::String(Data.into_owned())])
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -1586,3 +1736,53 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
+
+#[cfg(all(test, feature = "ReactorTerminalFanout"))]
+mod TerminalFanoutPayloadTests {
+	use serde_json::json;
+
+	use super::{TerminalDataEvent, TerminalProcessDataPayload};
+
+	#[test]
+	fn FanoutPayloadShapesAreUnchanged() {
+		// Invalid UTF-8 goes through the same lossy replacement as before.
+		let Chunk = [b'a', 0xFF, b'b'];
+
+		let DataString = String::from_utf8_lossy(&Chunk);
+
+		assert_eq!(DataString, "a\u{fffd}b");
+
+		let Sky = TerminalDataEvent { data:DataString.as_ref(), id:7 };
+
+		assert_eq!(
+			serde_json::to_value(Sky).unwrap(),
+			json!({ "data": "a\u{fffd}b", "id": 7 })
+		);
+
+		assert_eq!(
+			TerminalProcessDataPayload(7, DataString),
+			json!([7, "a\u{fffd}b"])
+		);
+	}
+
+	#[test]
+	fn ValidUtf8BorrowsTheChunk() {
+		let Chunk = b"hello";
+
+		let DataString = String::from_utf8_lossy(Chunk);
+
+		assert!(matches!(DataString, std::borrow::Cow::Borrowed(_)));
+
+		let Sky = TerminalDataEvent { data:DataString.as_ref(), id:42 };
+
+		assert_eq!(
+			serde_json::to_value(Sky).unwrap(),
+			json!({ "data": "hello", "id": 42 })
+		);
+
+		assert_eq!(
+			TerminalProcessDataPayload(42, DataString),
+			json!([42, "hello"])
+		);
+	}
+}

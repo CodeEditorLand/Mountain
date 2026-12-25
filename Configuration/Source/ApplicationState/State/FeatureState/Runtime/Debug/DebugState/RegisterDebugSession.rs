@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::RegisterDebugSession: RegisterDebugSession
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Records an active debug session. Replaces any prior entry under the
 	/// same `SessionID` (defensive: shouldn't happen since IDs are uuids).
@@ -15,6 +16,21 @@ impl Struct {
 		*self.ActiveDebugSessionID.lock() = Some(SessionID);
 
 		*self.ActiveStackItem.lock() = None;
+
+		Ok(())
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Records an active debug session. Replaces any prior entry under the
+	/// same `SessionID` (defensive: shouldn't happen since IDs are uuids).
+	pub async fn RegisterDebugSession(
+		&self,
+
+		Entry:DebugSessionEntry,
+	) -> Result<(), String> {
+		self.Sessions.RegisterSession(Entry).await;
 
 		Ok(())
 	}

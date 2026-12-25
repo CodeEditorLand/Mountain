@@ -59,7 +59,11 @@ pub async fn Fn(
 		Ok(Folder) => {
 			Folders.push(Folder);
 
+			#[cfg(not(feature = "ReactorWorkspaceState"))]
 			UpdateWorkSpaceFoldersAndNotify(Workspace, Folders);
+
+			#[cfg(feature = "ReactorWorkspaceState")]
+			UpdateWorkSpaceFoldersAndNotify(Workspace, Folders).await;
 		},
 
 		Err(_) => {},

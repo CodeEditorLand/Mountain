@@ -46,7 +46,19 @@ pub(crate) async fn Fn(
 	);
 
 	// Store debug configuration provider registration in ApplicationState
-	Environment
+	#[cfg(not(feature = "ReactorDebug"))]
+	let Registration = Environment
+		.ApplicationState
+		.Feature
+		.Debug
+		.RegisterDebugConfigurationProvider(
+			DebugType,
+			ProviderHandle,
+			SideCarIdentifier,
+		);
+
+	#[cfg(feature = "ReactorDebug")]
+	let Registration = Environment
 		.ApplicationState
 		.Feature
 		.Debug
@@ -55,7 +67,9 @@ pub(crate) async fn Fn(
 			ProviderHandle,
 			SideCarIdentifier,
 		)
-		.map_err(|e| Error_Common::Enum::Unknown { Description:e })?;
+		.await;
+
+	Registration.map_err(|e| Error_Common::Enum::Unknown { Description:e })?;
 
 	Ok(())
 }

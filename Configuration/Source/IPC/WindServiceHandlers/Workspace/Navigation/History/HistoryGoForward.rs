@@ -17,12 +17,25 @@
 ///
 /// Always returns `Ok`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+	// Under `ReactorNavigation` the state mutator is async (it awaits the
+	// navigation-history actor's reply); default mode keeps the original
+	// synchronous call.
+	#[cfg(not(feature = "ReactorNavigation"))]
 	let URI = RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.NavigationHistory
 		.GoForward();
+
+	#[cfg(feature = "ReactorNavigation")]
+	let URI = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.NavigationHistory
+		.GoForward()
+		.await;
 
 	Ok(URI.map(Value::String).unwrap_or(Value::Null))
 }

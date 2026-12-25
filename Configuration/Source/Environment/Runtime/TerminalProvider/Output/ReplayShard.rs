@@ -73,7 +73,9 @@ impl ReplayShard {
 
 	fn terminal_or_insert(
 		&mut self,
+
 		terminal:u64,
+
 		started:bool,
 	) -> &mut TerminalReplay {
 		let capacity = self.capacity;

@@ -13,12 +13,34 @@
 //!   URIs oldest first.
 //! - `MUST` keep `Index` pointing at the active entry, and at 0 when the stack
 //!   is empty.
-//! - `MUST` read and move the stack and its cursor under one lock, so a
-//!   concurrent reader never sees one without the other and there is no
-//!   lock-order rule between the stack and the cursor (mechanism: one
-//!   `Mutex<History>`; the former two-lock `Stack`/`Index` TOCTOU is gone).
 //! - Refuses a step past either end: `GoBack` at `Index == 0` and `GoForward`
 //!   at the last entry return `None` (mechanism: `Option`).
+//! - Two storage modes share the same public surface:
+//!   - Default (`not(feature = "ReactorNavigation")`): `MUST` read and move the
+//!     stack and its cursor under one lock, so a concurrent reader never sees
+//!     one without the other and there is no lock-order rule between the stack
+//!     and the cursor (mechanism: one `Mutex<History>`; the former two-lock
+//!     `Stack`/`Index` TOCTOU is gone). Every reader and writer is synchronous.
+//!   - `ReactorNavigation`: the whole aggregate (stack and cursor) is owned by
+//!     one typed `Reactor::NavigationHistoryReactor::NavigationHistoryReactor`,
+//!     reached through a cheaply cloneable `Reactor::Handle::Handle`. There is
+//!     no `Arc<Mutex<History>>` in this path. Reads stay synchronous and borrow
+//!     the latest immutable `Arc<Reactor::Snapshot::Struct>` published to
+//!     `Reactor::Latest` with no lock; writes are typed commands sent to the
+//!     owning actor, which mutates its owned aggregate, publishes a new
+//!     snapshot and then replies.
+//! - `Default` never spawns a task: the reactor-mode handle starts with an
+//!   empty snapshot and lazily starts its actor on the first async write, so
+//!   `NavigationHistoryState::default()` is valid outside a Tokio runtime.
+//!
+//! ## Reactor-mode signature changes
+//!
+//! - Under `ReactorNavigation` the mutators `Push`, `GoBack`, `GoForward` and
+//!   `Clear` are `async fn`: each awaits its actor reply sent after the new
+//!   snapshot is published. Their default-mode signatures and bodies are
+//!   unchanged. Direct callers in Mountain are adapted with `#[cfg]` branches.
+//! - All getters (`CanGoBack`, `CanGoForward`, `GetStack`) keep their
+//!   synchronous signatures in both modes.
 //!
 //! ## Limits
 //!
@@ -28,11 +50,16 @@
 //! Because: the stack and the cursor are one invariant - a cursor without its
 //! stack names no entry - so they share one lock and no lock order exists.
 
+#[cfg(not(feature = "ReactorNavigation"))]
 mod History;
 
 pub mod NavigationHistoryState;
 
-#[cfg(test)]
+/// Typed navigation-history reactor (only compiled under `ReactorNavigation`).
+#[cfg(feature = "ReactorNavigation")]
+pub mod Reactor;
+
+#[cfg(all(test, not(feature = "ReactorNavigation")))]
 mod Test;
 
 use std::sync::Arc;

@@ -23,6 +23,7 @@ pub async fn GetAllSourceControlManagementState(
 ) -> Result<Value, String> {
 	dev_log!("commands", "getting all SCM state for UI");
 
+	#[cfg(not(feature = "ReactorDiagnostics"))]
 	let Providers = State
 		.Feature
 		.Markers
@@ -30,20 +31,50 @@ pub async fn GetAllSourceControlManagementState(
 		.range_cloned::<u64, _>(..)
 		.collect::<std::collections::HashMap<_, _>>();
 
-	Ok(json!({
-		"groups": State
+	#[cfg(not(feature = "ReactorDiagnostics"))]
+	let Groups = State
 		.Feature
 		.Markers
 		.SourceControlManagementGroups
 		.range_cloned::<u64, _>(..)
-		.collect::<std::collections::HashMap<_, _>>(),
-		"providers": Providers,
-		"resources": State
+		.collect::<std::collections::HashMap<_, _>>();
+
+	#[cfg(not(feature = "ReactorDiagnostics"))]
+	let Resources = State
 		.Feature
 		.Markers
 		.SourceControlManagementResources
 		.range_cloned::<u64, _>(..)
-		.collect::<std::collections::HashMap<_, _>>(),
+		.collect::<std::collections::HashMap<_, _>>();
+
+	#[cfg(feature = "ReactorDiagnostics")]
+	let Providers = State.Feature.Markers.Handle.Providers(|Providers| {
+		Providers
+			.iter()
+			.map(|(Handle, Provider)| (*Handle, (**Provider).clone()))
+			.collect::<std::collections::HashMap<_, _>>()
+	});
+
+	#[cfg(feature = "ReactorDiagnostics")]
+	let Groups = State.Feature.Markers.Handle.Groups(|Groups| {
+		Groups
+			.iter()
+			.map(|(Handle, Groups)| (*Handle, (**Groups).clone()))
+			.collect::<std::collections::HashMap<_, _>>()
+	});
+
+	#[cfg(feature = "ReactorDiagnostics")]
+	let Resources = State.Feature.Markers.Handle.Resources(|Resources| {
+		Resources
+			.iter()
+			.map(|(Handle, Groups)| (*Handle, (**Groups).clone()))
+			.collect::<std::collections::HashMap<_, _>>()
+	});
+
+	Ok(json!({
+		"groups": Groups,
+		"providers": Providers,
+		"resources": Resources,
 	}))
 }
 

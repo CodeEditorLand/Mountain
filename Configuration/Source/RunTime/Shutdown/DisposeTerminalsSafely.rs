@@ -28,18 +28,8 @@ impl ApplicationRunTime {
 		let Capability:Arc<dyn Terminal::Provider::Trait> =
 			self.Environment.Require();
 
-		let mut TerminalIdentifiers:Vec<u64> = Vec::new();
-
-		let _ =
-			self.Environment.ApplicationState.Feature.Terminals.with_active(
-				|Map| {
-					Map.scan::<u64, ()>(.., |Identifier, _| {
-						TerminalIdentifiers.push(*Identifier);
-
-						std::ops::ControlFlow::Continue(())
-					})
-				},
-			);
+		let TerminalIdentifiers:Vec<u64> =
+			self.Environment.ApplicationState.Feature.Terminals.Identifiers();
 
 		let mut DisposalErrors:Vec<String> = Vec::new();
 

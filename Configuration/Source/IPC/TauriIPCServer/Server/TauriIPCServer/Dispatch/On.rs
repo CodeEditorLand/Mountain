@@ -11,11 +11,14 @@ impl Struct {
 
 		callback:ListenerCallback,
 	) -> Result<(), String> {
+		// `update_or_insert` inserts `value` as-is when the channel is vacant
+		// and runs the closure only when it already holds listeners; the
+		// first listener must be part of the inserted value or it is dropped.
 		let _ = self.listeners.update_or_insert(
 			channel.to_string(),
-			Vec::new(),
-			|_, List, _| {
-				List.push(callback);
+			vec![callback],
+			|_, List, New| {
+				List.extend(New);
 			},
 		);
 

@@ -22,12 +22,27 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	RunTime.Environment.ApplicationState.Feature.Decorations.ClearDecoration(
-		Arguments
-			.first()
-			.and_then(|V| V.as_str())
-			.ok_or("decorations:clear requires uri".to_string())?,
-	);
+	let URI = Arguments
+		.first()
+		.and_then(|V| V.as_str())
+		.ok_or("decorations:clear requires uri".to_string())?;
+
+	#[cfg(not(feature = "ReactorDecorations"))]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Decorations
+		.ClearDecoration(URI);
+
+	#[cfg(feature = "ReactorDecorations")]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Decorations
+		.ClearDecoration(URI)
+		.await;
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New("UI:DecorationsClear"),

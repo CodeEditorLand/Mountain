@@ -109,29 +109,43 @@ pub async fn Fn(
 			let Lines:Vec<String> =
 				Content.lines().map(|L| L.to_owned()).collect();
 
-			RunTime.Environment.ApplicationState.Feature.Documents.AddOrUpdate(
-				URI.clone(),
-				DocumentStateDTO {
-					EOL:if Content.contains("\r\n") { "\r\n" } else { "\n" }
-						.to_owned(),
+			let Document = DocumentStateDTO {
+				EOL:if Content.contains("\r\n") { "\r\n" } else { "\n" }
+					.to_owned(),
 
-					Encoding:"utf-8".to_owned(),
+				Encoding:"utf-8".to_owned(),
 
-					IsDirty:false,
+				IsDirty:false,
 
-					IsReadonly,
+				IsReadonly,
 
-					LanguageIdentifier:LanguageID.clone(),
+				LanguageIdentifier:LanguageID.clone(),
 
-					Lines,
+				Lines,
 
-					URI:ParsedURI,
+				URI:ParsedURI,
 
-					Version,
+				Version,
 
-					VersionIdentifier:Version,
-				},
-			);
+				VersionIdentifier:Version,
+			};
+
+			#[cfg(not(feature = "ReactorDocuments"))]
+			RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Documents
+				.AddOrUpdate(URI.clone(), Document);
+
+			#[cfg(feature = "ReactorDocuments")]
+			RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Documents
+				.AddOrUpdate(URI.clone(), Document)
+				.await;
 		},
 
 		Err(_) => {},
@@ -139,11 +153,20 @@ pub async fn Fn(
 
 	// Track the active document so `nativeHost:getWindows` and the Cocoon
 	// `vscode.window.activeTextEditor` shim stay in sync.
+	#[cfg(not(feature = "ReactorWorkspaceState"))]
 	RunTime
 		.Environment
 		.ApplicationState
 		.Workspace
 		.SetActiveDocumentURI(Some(URI.clone()));
+
+	#[cfg(feature = "ReactorWorkspaceState")]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Workspace
+		.SetActiveDocumentURI(Some(URI.clone()))
+		.await;
 
 	// Fire-and-forget: notify Cocoon so its `window.activeTextEditor` shim
 	// updates. The notification is cheap (~gRPC framing + 1 JSON field); if

@@ -67,12 +67,22 @@ pub(crate) async fn Fn(
 		))
 		.await?;
 
+	#[cfg(not(feature = "ReactorDocuments"))]
 	let old_document = Environment
 		.ApplicationState
 		.Feature
 		.Documents
 		.OpenDocuments
 		.remove(original_uri.as_str());
+
+	#[cfg(feature = "ReactorDocuments")]
+	let old_document = Environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.OpenDocuments
+		.remove(original_uri.as_str())
+		.await;
 
 	let mut new_document = DocumentStateDTO::Create(
 		new_uri.clone(),
@@ -90,12 +100,22 @@ pub(crate) async fn Fn(
 
 	let new_document_state = new_document.ToDTO()?;
 
+	#[cfg(not(feature = "ReactorDocuments"))]
 	let _ = Environment
 		.ApplicationState
 		.Feature
 		.Documents
 		.OpenDocuments
 		.insert(new_uri.to_string(), new_document);
+
+	#[cfg(feature = "ReactorDocuments")]
+	Environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.OpenDocuments
+		.insert(new_uri.to_string(), new_document)
+		.await;
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelRemoved::Fn(
 		Environment,

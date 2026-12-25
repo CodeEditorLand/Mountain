@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::ImplDefault: ImplDefault
 
+#[cfg(not(feature = "ReactorTerminalState"))]
 impl Default for Struct {
 	fn default() -> Self {
 		dev_log!(
@@ -21,9 +22,27 @@ impl Default for Struct {
 	}
 }
 
+/// `ReactorTerminalState` mode: the handle starts with an empty registry
+/// snapshot (identifier counter at 1) and spawns nothing, so `default()` stays
+/// valid outside a Tokio runtime; the actor starts lazily on the first async
+/// write.
+#[cfg(feature = "ReactorTerminalState")]
+impl Default for Struct {
+	fn default() -> Self {
+		dev_log!(
+			"terminal",
+			"[TerminalState] Initializing default terminal state..."
+		);
+
+		Self { Reactor:super::Reactor::Handle::Handle::new() }
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 
+#[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
+#[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 
 use crate::{

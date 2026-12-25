@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetBreakpoints: GetBreakpoints
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Returns the raw JSON values for all stored breakpoints, suitable for
 	/// returning directly from `debug:getBreakpoints`.
@@ -13,6 +14,21 @@ impl Struct {
 		});
 
 		Raw
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Returns the raw JSON values for all stored breakpoints, suitable for
+	/// returning directly from `debug:getBreakpoints`.
+	pub fn GetBreakpoints(&self) -> Vec<serde_json::Value> {
+		self.Sessions.Read(|Snapshot| {
+			Snapshot
+				.Breakpoints
+				.values()
+				.map(|Entry| Entry.raw.clone())
+				.collect()
+		})
 	}
 }
 

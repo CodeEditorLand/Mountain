@@ -1,0 +1,17 @@
+//! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::PendingSnapshot: PendingSnapshot
+
+use std::collections::HashSet;
+
+/// Immutable snapshot of the pending DAP request ids and the next sequence.
+///
+/// Published by `PendingReactor` after every applied command. Senders never
+/// leave the actor; the snapshot exposes only ids so readers can inspect the
+/// pending set without touching a waiter.
+#[derive(Clone, Debug)]
+pub struct PendingSnapshot {
+	/// Pending awaited DAP responses keyed by request `seq`.
+	pub PendingDapRequests:HashSet<u64>,
+
+	/// Next DAP request sequence that `NextSequence` will allocate.
+	pub NextDapSeq:u64,
+}

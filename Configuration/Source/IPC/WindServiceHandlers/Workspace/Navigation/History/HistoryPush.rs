@@ -24,13 +24,26 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	RunTime.Environment.ApplicationState.Feature.NavigationHistory.Push(
-		Arguments
-			.first()
-			.and_then(|V| V.as_str())
-			.ok_or("history:push requires uri".to_string())?
-			.to_owned(),
-	);
+	let URI = Arguments
+		.first()
+		.and_then(|V| V.as_str())
+		.ok_or("history:push requires uri".to_string())?
+		.to_owned();
+
+	// Under `ReactorNavigation` the state writer is async (it awaits the
+	// navigation-history actor's reply); default mode keeps the original
+	// synchronous call.
+	#[cfg(not(feature = "ReactorNavigation"))]
+	RunTime.Environment.ApplicationState.Feature.NavigationHistory.Push(URI);
+
+	#[cfg(feature = "ReactorNavigation")]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.NavigationHistory
+		.Push(URI)
+		.await;
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New(

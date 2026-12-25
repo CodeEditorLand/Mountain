@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::RegisterDebugAdapterDescriptorFactory: RegisterDebugAdapterDescriptorFactory
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Registers a debug adapter descriptor factory.
 	pub fn RegisterDebugAdapterDescriptorFactory(
@@ -18,6 +19,30 @@ impl Struct {
 				SideCarIdentifier:sidecar_identifier,
 			},
 		);
+
+		Ok(())
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Registers a debug adapter descriptor factory.
+	pub async fn RegisterDebugAdapterDescriptorFactory(
+		&self,
+
+		debug_type:String,
+
+		factory_handle:u32,
+
+		sidecar_identifier:String,
+	) -> Result<(), String> {
+		self.Registry
+			.RegisterAdapterDescriptorFactory(
+				debug_type,
+				factory_handle,
+				sidecar_identifier,
+			)
+			.await;
 
 		Ok(())
 	}

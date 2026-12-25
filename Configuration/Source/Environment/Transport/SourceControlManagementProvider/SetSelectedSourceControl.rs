@@ -37,12 +37,22 @@ pub(crate) async fn Fn(
 		},
 
 		None => {
+			#[cfg(not(feature = "ReactorDiagnostics"))]
 			Environment
 				.ApplicationState
 				.Feature
 				.Markers
 				.ActiveSourceControlManagementProvider
 				.store(0, AtomicOrdering::Relaxed);
+
+			#[cfg(feature = "ReactorDiagnostics")]
+			Environment
+				.ApplicationState
+				.Feature
+				.Markers
+				.Handle
+				.SetActiveProvider(0)
+				.await;
 		},
 	}
 

@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::SetWorkSpaceFoldersReturnDelta: SetWorkSpaceFoldersReturnDelta
 
+#[cfg(not(feature = "ReactorWorkspaceState"))]
 impl Struct {
 	/// Atomically replace the workspace folders and return the (added, removed)
 	/// delta. `added` contains every folder present in the new list but not the
@@ -42,6 +43,42 @@ impl Struct {
 			"workspaces",
 			"[WorkspaceState] Workspace folders updated ({} folders, +{} -{})",
 			guard.WorkSpaceFolders.len(),
+			Added.len(),
+			Removed.len()
+		);
+
+		(Added, Removed)
+	}
+}
+
+#[cfg(feature = "ReactorWorkspaceState")]
+impl Struct {
+	/// Atomically replace the workspace folders and return the (added, removed)
+	/// delta. `added` contains every folder present in the new list but not the
+	/// old one; `removed` contains every folder present in the old list but not
+	/// the new. Comparison is by URI, so re-indexing does not produce spurious
+	/// add/remove pairs.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorWorkspaceState` this is an `async fn`: it sends a typed
+	/// `ReplaceFolders` command to the workspace-state reactor, which computes
+	/// the URI-based delta against its owned previous list, publishes the new
+	/// immutable snapshot and replies with the delta. The default mode
+	/// signature is the synchronous locked replacement returning the delta.
+	pub async fn SetWorkSpaceFoldersReturnDelta(
+		&self,
+
+		folders:Vec<WorkSpaceFolderStateDTO>,
+	) -> (Vec<WorkSpaceFolderStateDTO>, Vec<WorkSpaceFolderStateDTO>) {
+		let Count = folders.len();
+
+		let (Added, Removed) = self.Handle.ReplaceFolders(folders).await;
+
+		dev_log!(
+			"workspaces",
+			"[WorkspaceState] Workspace folders updated ({} folders, +{} -{})",
+			Count,
 			Added.len(),
 			Removed.len()
 		);

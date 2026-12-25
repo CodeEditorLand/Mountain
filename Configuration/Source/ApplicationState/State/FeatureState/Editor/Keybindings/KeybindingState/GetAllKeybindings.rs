@@ -1,9 +1,21 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::GetAllKeybindings: GetAllKeybindings
 
+#[cfg(not(feature = "ReactorKeybindings"))]
 impl Struct {
 	/// Return all registered dynamic keybinding entries.
 	pub fn GetAllKeybindings(&self) -> Vec<KeybindingEntry> {
 		self.Inner.lock().Entries.clone()
+	}
+}
+
+#[cfg(feature = "ReactorKeybindings")]
+impl Struct {
+	/// Return all registered dynamic keybinding entries.
+	///
+	/// Reactor mode: synchronous clone of the entries from the latest immutable
+	/// snapshot, with no mutex and in insertion order.
+	pub fn GetAllKeybindings(&self) -> Vec<KeybindingEntry> {
+		self.Handle.Read(|Snapshot| Snapshot.Entries.clone())
 	}
 }
 

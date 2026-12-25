@@ -14,25 +14,46 @@ pub(crate) async fn Fn(
 		channel_identifier
 	);
 
+	let Emit = |Event:&str, Payload:Value| -> Result<(), String> {
+		env.ApplicationHandle
+			.emit(Event, Payload)
+			.map_err(|Error| Error.to_string())
+	};
+
+	#[cfg(not(feature = "ReactorOutput"))]
 	let Result = RevealChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
 		&channel_identifier,
 		preserve_focus,
-		|Event, Payload| {
-			env.ApplicationHandle
-				.emit(Event, Payload)
-				.map_err(|Error| Error.to_string())
-		},
+		Emit,
 	);
 
-	if Result.is_ok()
-		&& env
-			.ApplicationState
-			.Feature
-			.OutputChannels
-			.OutputChannels
-			.contains_key(&channel_identifier)
-	{
+	#[cfg(feature = "ReactorOutput")]
+	let Result = RevealChannel_With(
+		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+		&channel_identifier,
+		preserve_focus,
+		Emit,
+	)
+	.await;
+
+	#[cfg(not(feature = "ReactorOutput"))]
+	let StillPresent = env
+		.ApplicationState
+		.Feature
+		.OutputChannels
+		.OutputChannels
+		.contains_key(&channel_identifier);
+
+	#[cfg(feature = "ReactorOutput")]
+	let StillPresent = env
+		.ApplicationState
+		.Feature
+		.OutputChannels
+		.OutputChannels
+		.Read(|Channels| Channels.contains_key(&channel_identifier));
+
+	if Result.is_ok() && StillPresent {
 		NotifyVisibleChannel(env, Some(channel_identifier.as_str())).await;
 	}
 

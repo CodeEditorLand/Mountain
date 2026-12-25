@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetAllDebugAdapterDescriptorFactories: GetAllDebugAdapterDescriptorFactories
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Gets all registered debug adapter descriptor factories.
 	pub fn GetAllDebugAdapterDescriptorFactories(
@@ -8,6 +9,24 @@ impl Struct {
 		self.DebugAdapterDescriptorFactories
 			.range_cloned::<String, _>(..)
 			.collect()
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Gets all registered debug adapter descriptor factories.
+	pub fn GetAllDebugAdapterDescriptorFactories(
+		&self,
+	) -> HashMap<String, DebugAdapterDescriptorFactoryRegistration> {
+		self.Registry.Read(|Snapshot| {
+			Snapshot
+				.DebugAdapterDescriptorFactories
+				.iter()
+				.map(|(DebugType, Factory)| {
+					(DebugType.clone(), Factory.clone())
+				})
+				.collect()
+		})
 	}
 }
 

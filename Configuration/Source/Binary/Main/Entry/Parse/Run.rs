@@ -6,10 +6,18 @@
 //!   builds the Tokio runtime, splits argv into clap arguments and deep-link
 //!   targets, queues targets for readiness-gated delivery, parses the CLI verb
 //!   and resolves the Route record.
+//! - Under `ReactorRuntime`, `MUST` tune the runtime through `RuntimeConfig`
+//!   and register its handle with `tauri::async_runtime::set` immediately after
+//!   the build and before any Tauri builder, plugin or async-runtime use;
+//!   without the feature the stock builder chain is unchanged.
 //!
 //! ## Limits
 //!
 //! - Does not build state, the Tauri app or the event loop.
+
+/// Resolves and applies the tuned Tokio runtime settings for `ReactorRuntime`.
+#[cfg(feature = "ReactorRuntime")]
+mod RuntimeConfig;
 
 /// Runs the pre-runtime prelude, builds the runtime and parses CLI and route.
 pub fn Fn() -> Option<super::Outcome::Struct> {
@@ -270,6 +278,8 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 
 	TraceStep!("[Boot] [Runtime] Tokio runtime built.");
 
+	// Default path: stock Tokio builder, untouched by the consolidation.
+	#[cfg(not(feature = "ReactorRuntime"))]
 	let Runtime = match tokio::runtime::Builder::new_multi_thread()
 		.enable_all()
 		.build()
@@ -286,6 +296,80 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 			return None;
 		},
 	};
+
+	// ReactorRuntime path: explicitly tuned multi-thread runtime.
+	#[cfg(feature = "ReactorRuntime")]
+	let Runtime = {
+		let Config = RuntimeConfig::FromEnv();
+
+		dev_log!(
+			"lifecycle",
+			"[Boot] [Runtime] ReactorRuntime tuning: workers={} \
+			 max_blocking={} thread_name={}",
+			Config.WorkerThreads,
+			Config.MaxBlockingThreads,
+			RuntimeConfig::THREAD_NAME
+		);
+
+		match RuntimeConfig::Apply(
+			tokio::runtime::Builder::new_multi_thread(),
+			Config,
+		)
+		.enable_all()
+		.build()
+		{
+			Ok(Runtime) => Runtime,
+
+			Err(Error) => {
+				dev_log!(
+					"lifecycle",
+					"error: [Boot] [Runtime] Failed to build Tokio runtime: {}",
+					Error
+				);
+
+				return None;
+			},
+		}
+	};
+
+	// -------------------------------------------------------------------------
+	// [Boot] [Runtime] ReactorRuntime: register Mountain's runtime with Tauri
+	//
+	// ORDERING INVARIANT: this block MUST stay after the runtime above is
+	// built and BEFORE the first `tauri::async_runtime::handle` / `spawn` /
+	// `spawn_blocking` / `block_on` call or any `tauri::Builder` / plugin
+	// construction. Tauri keeps its global runtime in a `OnceLock`: the first
+	// async-runtime access lazily builds a second multi-thread Tokio runtime
+	// (`tauri::async_runtime::default_runtime`), while `set` only stores our
+	// handle. `set` panics when the slot is already filled, so an earlier
+	// Tauri runtime user fails loudly at boot instead of silently leaving two
+	// worker pools.
+	//
+	// Verified order on the current boot path:
+	//   Boot::Fn -> SingleInstance::Startup::Claim::Fn (std sockets/threads
+	//   only) -> Parse::Run::Fn prelude (shell env probe, keyring, dev-log
+	//   sink, tier banner, panic hook - none use tauri::async_runtime) ->
+	//   runtime build -> `set` here -> block_on (argv split, deep-link queue,
+	//   clap parse, CLI dispatch, route resolution) -> Boot::Fn block_on
+	//   (State::Prepare) -> Window::Build::Fn (first Tauri builder/plugin).
+	//
+	// `set` only stores a handle clone; it spawns no task and creates no
+	// runtime, so CLI-only exits that never reach Window::Build (`--help`,
+	// `--version`, `help` via clap) pay nothing beyond the runtime they
+	// already built. Mountain's `Runtime` stays owned by `Boot::Fn` for the
+	// whole `block_on` (which runs the Tauri event loop) and is not dropped
+	// while Tauri tasks can still use the handle.
+	// -------------------------------------------------------------------------
+	#[cfg(feature = "ReactorRuntime")]
+	{
+		tauri::async_runtime::set(Runtime.handle().clone());
+
+		dev_log!(
+			"lifecycle",
+			"[Boot] [Runtime] ReactorRuntime: registered Mountain's Tokio \
+			 handle with Tauri"
+		);
+	}
 
 	let (InitialFolders, Route) = Runtime.block_on(async {
 		// ---------------------------------------------------------------------

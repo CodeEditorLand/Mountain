@@ -17,15 +17,26 @@ pub(crate) async fn Fn(
 		channel_identifier
 	);
 
+	let Emit = |Event:&str, Payload:Value| -> Result<(), String> {
+		env.ApplicationHandle
+			.emit(Event, Payload)
+			.map_err(|Error| Error.to_string())
+	};
+
+	#[cfg(not(feature = "ReactorOutput"))]
 	let Result = CloseChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
 		&channel_identifier,
-		|Event, Payload| {
-			env.ApplicationHandle
-				.emit(Event, Payload)
-				.map_err(|Error| Error.to_string())
-		},
+		Emit,
 	);
+
+	#[cfg(feature = "ReactorOutput")]
+	let Result = CloseChannel_With(
+		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+		&channel_identifier,
+		Emit,
+	)
+	.await;
 
 	if Result.is_ok() {
 		let Visible = VisibleChannelOf(

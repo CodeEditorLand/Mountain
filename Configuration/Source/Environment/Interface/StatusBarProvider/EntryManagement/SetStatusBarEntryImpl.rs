@@ -16,12 +16,21 @@ pub(crate) async fn Fn(
 		entry.EntryIdentifier
 	);
 
+	#[cfg(not(feature = "ReactorDiagnostics"))]
 	let _ = env
 		.ApplicationState
 		.Feature
 		.Markers
 		.ActiveStatusBarItems
 		.insert(entry.EntryIdentifier.clone(), entry.clone());
+
+	#[cfg(feature = "ReactorDiagnostics")]
+	env.ApplicationState
+		.Feature
+		.Markers
+		.Handle
+		.AddOrUpdateStatusBarItem(entry.EntryIdentifier.clone(), entry.clone())
+		.await;
 
 	let StatusBarItem = StaticEntryDTOOf::Fn(&entry);
 

@@ -5,11 +5,19 @@ impl Struct {
 
 		update:RealTimeUpdate,
 	) -> Result<(), String> {
-		let mut updates = M!(Locked(self.real_time_updates));
+		#[cfg(not(feature = "ReactorWindSync"))]
+		{
+			let mut updates = M!(Locked(self.real_time_updates));
 
-		updates.UpdateQueue.push(update);
+			updates.UpdateQueue.push(update);
 
-		updates.LastBroadcast = M!(Since(SystemTime::now()));
+			updates.LastBroadcast = M!(Since(SystemTime::now()));
+		}
+
+		#[cfg(feature = "ReactorWindSync")]
+		{
+			self.real_time_updates.QueueUpdate(update).await;
+		}
 
 		dev_log!("ipc", "[WindAdvancedSync] Update queued");
 

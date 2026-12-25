@@ -819,10 +819,18 @@ pub fn Fn<R:Runtime>(
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
+				#[cfg(not(feature = "ReactorRegistry"))]
 				let Handle = run_time
 					.Environment
 					.ApplicationState
 					.GetNextProviderHandle();
+
+				#[cfg(feature = "ReactorRegistry")]
+				let Handle = run_time
+					.Environment
+					.ApplicationState
+					.GetNextProviderHandle()
+					.await;
 
 				M!(provider
 					.RegisterTerminalLinkProvider(

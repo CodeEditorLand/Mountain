@@ -77,11 +77,24 @@ impl Keybinding::Trait for MountainEnvironment {
 							continue;
 						}
 
+						// Under `ReactorKeybindings` the state writer is async
+						// (it awaits the keybinding actor's reply); default
+						// mode keeps the original synchronous call.
+						#[cfg(not(feature = "ReactorKeybindings"))]
 						Keybindings.AddKeybinding(
 							Entry.CommandID,
 							Entry.Keybinding,
 							Entry.When,
 						);
+
+						#[cfg(feature = "ReactorKeybindings")]
+						Keybindings
+							.AddKeybinding(
+								Entry.CommandID,
+								Entry.Keybinding,
+								Entry.When,
+							)
+							.await;
 					}
 
 					if let Ok(mut Set) = HydratedSet.lock() {
@@ -366,7 +379,11 @@ impl Keybinding::Trait for MountainEnvironment {
 		// Only cache when no dynamic entry mutated while we were building;
 		// a stale stamp must not survive a concurrent add/remove.
 		if Keybindings.GetRevision() == Stamp.Revision {
+			#[cfg(not(feature = "ReactorKeybindings"))]
 			Keybindings.SetResolvedCache(Stamp, Resolved.clone());
+
+			#[cfg(feature = "ReactorKeybindings")]
+			Keybindings.SetResolvedCache(Stamp, Resolved.clone()).await;
 		}
 
 		// Mirror user-level entries to the dynamic file. The raw
@@ -439,11 +456,26 @@ impl Keybinding::Trait for MountainEnvironment {
 			});
 		}
 
+		// Under `ReactorKeybindings` the state writer is async (it awaits the
+		// keybinding actor's reply); default mode keeps the original
+		// synchronous call.
+		#[cfg(not(feature = "ReactorKeybindings"))]
 		self.ApplicationState.Feature.Keybindings.AddKeybinding(
 			Command,
 			Key,
 			Rule.get("when").and_then(Value::as_str).map(str::to_string),
 		);
+
+		#[cfg(feature = "ReactorKeybindings")]
+		self.ApplicationState
+			.Feature
+			.Keybindings
+			.AddKeybinding(
+				Command,
+				Key,
+				Rule.get("when").and_then(Value::as_str).map(str::to_string),
+			)
+			.await;
 
 		let DynamicKeybindingsPath = self
 			.ApplicationHandle
@@ -498,7 +530,18 @@ impl Keybinding::Trait for MountainEnvironment {
 			});
 		}
 
+		// Under `ReactorKeybindings` the state writer is async (it awaits the
+		// keybinding actor's reply); default mode keeps the original
+		// synchronous call.
+		#[cfg(not(feature = "ReactorKeybindings"))]
 		self.ApplicationState.Feature.Keybindings.RemoveKeybinding(&Command);
+
+		#[cfg(feature = "ReactorKeybindings")]
+		self.ApplicationState
+			.Feature
+			.Keybindings
+			.RemoveKeybinding(&Command)
+			.await;
 
 		let DynamicKeybindingsPath = self
 			.ApplicationHandle

@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::ImplDefault: ImplDefault
 
+#[cfg(not(feature = "ReactorDecorations"))]
 impl Default for Struct {
 	fn default() -> Self {
 		dev_log!(
@@ -13,6 +14,26 @@ impl Default for Struct {
 			KnownTypeKeys:Arc::new(
 				Mutex::new(std::collections::HashSet::new()),
 			),
+		}
+	}
+}
+
+/// `ReactorDecorations` mode: each aggregate gets its own handle with an
+/// initial empty snapshot. No task is spawned here, so `default()` stays valid
+/// outside a Tokio runtime; each actor starts lazily on that aggregate's first
+/// async write.
+#[cfg(feature = "ReactorDecorations")]
+impl Default for Struct {
+	fn default() -> Self {
+		dev_log!(
+			"decorations",
+			"[DecorationsState] Initializing default decorations state..."
+		);
+
+		Self {
+			Entries:super::Reactor::EntryHandle::Handle::new(),
+
+			KnownTypeKeys:super::Reactor::TypeKeyHandle::Handle::new(),
 		}
 	}
 }

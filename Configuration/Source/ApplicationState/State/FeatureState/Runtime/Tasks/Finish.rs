@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::Finish: Finish
 
+#[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
 	/// Marks an execution as ended while keeping its state readable.
 	pub fn Finish(&self, id:u64, exit_code:Option<i64>) {
@@ -56,6 +57,29 @@ impl Struct {
 		);
 
 		self.PruneEndedExecutions();
+	}
+}
+
+#[cfg(feature = "ReactorTasks")]
+impl Struct {
+	/// Marks an execution as ended while keeping its state readable.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorTasks` this is an `async fn`: it sends a typed `Finish`
+	/// command to the task reactor and awaits the reply sent after the new
+	/// snapshot is published. The actor applies the same update-or-insert
+	/// shape and the same bounded ended-execution pruning as the default
+	/// method, then publishes the execution and definition maps together.
+	pub async fn Finish(&self, id:u64, exit_code:Option<i64>) {
+		self.Reactor.Finish(id, exit_code).await;
+
+		dev_log!(
+			"task",
+			"[TaskExecutionState] Execution finished id={} exitCode={:?}",
+			id,
+			exit_code
+		);
 	}
 }
 

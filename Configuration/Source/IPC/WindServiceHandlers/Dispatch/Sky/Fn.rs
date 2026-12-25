@@ -66,6 +66,7 @@ pub async fn Fn(
 	let SCMProviderPayloads:Vec<Value> = {
 		let mut Payloads:Vec<Value> = Vec::new();
 
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		let _ = RunTime
 			.Environment
 			.ApplicationState
@@ -103,6 +104,40 @@ pub async fn Fn(
 				std::ops::ControlFlow::Continue(())
 			});
 
+		#[cfg(feature = "ReactorDiagnostics")]
+		RunTime.Environment.ApplicationState.Feature.Markers.Handle.Providers(
+			|Providers| {
+				for (Handle, DTO) in Providers.iter() {
+					let RootURIStr = M!(
+						DTO.RootURI
+							.as_ref()
+							|> Child("external")
+							|> Clone
+							|> Or_Else(|| M!(DTO.RootURI
+								.as_ref()
+								|> Child("path")
+								|> Clone))
+							|> Map(|V| V.as_str().unwrap_or("").to_string())
+							|> Default
+					);
+
+					let SCMID = if DTO.Identifier.is_empty() {
+						"git".to_string()
+					} else {
+						DTO.Identifier.clone()
+					};
+
+					Payloads.push(serde_json::json!({
+						"extensionId": "",
+						"handle": *Handle,
+						"label": DTO.Label,
+						"rootUri": RootURIStr,
+						"scmId": SCMID,
+					}));
+				}
+			},
+		);
+
 		Payloads
 	};
 
@@ -127,6 +162,7 @@ pub async fn Fn(
 	let ProviderIdentifierByHandle:std::collections::HashMap<u64, String> = {
 		let mut Map = std::collections::HashMap::new();
 
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		let _ = RunTime
 			.Environment
 			.ApplicationState
@@ -146,22 +182,64 @@ pub async fn Fn(
 				std::ops::ControlFlow::Continue(())
 			});
 
+		#[cfg(feature = "ReactorDiagnostics")]
+		RunTime.Environment.ApplicationState.Feature.Markers.Handle.Providers(
+			|Providers| {
+				for (Handle, DTO) in Providers.iter() {
+					Map.insert(
+						*Handle,
+						if DTO.Identifier.is_empty() {
+							"git".to_string()
+						} else {
+							DTO.Identifier.clone()
+						},
+					);
+				}
+			},
+		);
+
 		Map
 	};
 
 	// The payloads are collected inside `ReplaySCMGroups` while the guard is
 	// held and emitted after it is released, so a listener that re-enters
 	// `SourceControlManagementGroups` cannot meet the replay's own guard.
-	SCMGroupCount = ReplaySCMGroups(
-		&RunTime
-			.Environment
-			.ApplicationState
-			.Feature
-			.Markers
-			.SourceControlManagementGroups,
-		&ProviderIdentifierByHandle,
-		|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
-	);
+	#[cfg(not(feature = "ReactorDiagnostics"))]
+	{
+		SCMGroupCount = ReplaySCMGroups(
+			&RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Markers
+				.SourceControlManagementGroups,
+			&ProviderIdentifierByHandle,
+			|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
+		);
+	}
+
+	#[cfg(feature = "ReactorDiagnostics")]
+	{
+		let GroupsSnapshot =
+			RunTime.Environment.ApplicationState.Feature.Markers.Handle.Groups(
+				|Groups| {
+					let Snapshot = bbtree::BBTreeMap::new();
+
+					for (Handle, ProviderGroups) in Groups.iter() {
+						let _ = Snapshot
+							.insert(*Handle, (**ProviderGroups).clone());
+					}
+
+					Snapshot
+				},
+			);
+
+		SCMGroupCount = ReplaySCMGroups(
+			&GroupsSnapshot,
+			&ProviderIdentifierByHandle,
+			|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
+		);
+	}
 
 	// ── SCM resource updates ──────────────────────────────────────────────
 	// After group registration, replay the most recent resource snapshot for
@@ -172,6 +250,7 @@ pub async fn Fn(
 	let SCMResourcePayloads:Vec<Value> = {
 		let mut Payloads:Vec<Value> = Vec::new();
 
+		#[cfg(not(feature = "ReactorDiagnostics"))]
 		let _ = RunTime
 			.Environment
 			.ApplicationState
@@ -196,6 +275,28 @@ pub async fn Fn(
 
 				std::ops::ControlFlow::Continue(())
 			});
+
+		#[cfg(feature = "ReactorDiagnostics")]
+		RunTime.Environment.ApplicationState.Feature.Markers.Handle.Resources(
+			|Resources| {
+				for (ProviderHandle, GroupsByID) in Resources.iter() {
+					let SCMID = ProviderIdentifierByHandle
+						.get(ProviderHandle)
+						.cloned()
+						.unwrap_or_else(|| "git".to_string());
+
+					for (GroupID, ResourceList) in GroupsByID.iter() {
+						Payloads.push(serde_json::json!({
+							"groupHandle": format!("{}/{}", ProviderHandle, GroupID),
+							"groupId": GroupID,
+							"providerId": SCMID,
+							"resourceStates": ResourceList,
+							"scmHandle": *ProviderHandle,
+						}));
+					}
+				}
+			},
+		);
 
 		Payloads
 	};

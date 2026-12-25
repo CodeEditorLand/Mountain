@@ -74,11 +74,20 @@ pub async fn MountainWorkSpaceOpenFolder(
 		)?);
 	}
 
+	#[cfg(not(feature = "ReactorWorkspaceState"))]
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		&app_handle,
 		&state.Workspace,
 		Folders.clone(),
 	);
+
+	#[cfg(feature = "ReactorWorkspaceState")]
+	UpdateWorkSpaceFoldersAndBroadcast::Fn(
+		&app_handle,
+		&state.Workspace,
+		Folders.clone(),
+	)
+	.await;
 
 	dev_log!(
 		"lifecycle",

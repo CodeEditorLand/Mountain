@@ -1,5 +1,6 @@
 //! # LibraryMountain::Environment::Transport::SourceControlManagementProvider::StoreInputBoxPlaceholder: fn
 
+#[cfg(not(feature = "ReactorDiagnostics"))]
 /// Stores an extension-written input-box placeholder on the provider without
 /// emitting `SCMProviderChanged`.
 pub(crate) fn Fn(
@@ -29,6 +30,48 @@ pub(crate) fn Fn(
 
 			Provider.clone()
 		});
+
+	if Updated.is_none() {
+		dev_log!(
+			"extensions",
+			"warn: [SourceControlManagementProvider] Input box placeholder \
+			 update for unknown provider handle: {}",
+			ProviderHandle
+		);
+	}
+
+	Updated.is_some()
+}
+
+/// Stores an extension-written input-box placeholder on the provider without
+/// emitting `SCMProviderChanged`.
+#[cfg(feature = "ReactorDiagnostics")]
+pub(crate) async fn Fn(
+	Environment:&MountainEnvironment,
+
+	ProviderHandle:u32,
+
+	Placeholder:String,
+) -> bool {
+	let Updated = Environment
+		.ApplicationState
+		.Feature
+		.Markers
+		.Handle
+		.UpdateProvider(u64::from(ProviderHandle), |Provider| {
+			Provider
+				.InputBox
+				.get_or_insert_with(|| {
+					InputBox::Struct {
+						Enabled:true,
+						Placeholder:None,
+						Value:String::new(),
+						Visible:true,
+					}
+				})
+				.Placeholder = Some(Placeholder);
+		})
+		.await;
 
 	if Updated.is_none() {
 		dev_log!(

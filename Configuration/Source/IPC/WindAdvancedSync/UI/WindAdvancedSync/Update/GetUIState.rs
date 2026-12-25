@@ -3,7 +3,15 @@ impl Struct {
 	pub(in crate::IPC::WindAdvancedSync) async fn GetUIState(
 		&self,
 	) -> UIStateSynchronization {
-		M!(Locked(self.ui_state_sync)).clone()
+		#[cfg(not(feature = "ReactorWindSync"))]
+		{
+			M!(Locked(self.ui_state_sync)).clone()
+		}
+
+		#[cfg(feature = "ReactorWindSync")]
+		{
+			self.ui_state_sync.Read(|State| State.clone())
+		}
 	}
 }
 

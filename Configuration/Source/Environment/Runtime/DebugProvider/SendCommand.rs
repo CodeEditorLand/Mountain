@@ -63,7 +63,11 @@ pub(crate) async fn Fn(
 	// from `DebugState` so a response can be correlated by `request_seq`.
 	let Debug = &Environment.ApplicationState.Feature.Debug;
 
+	#[cfg(not(feature = "ReactorDebug"))]
 	let RequestSeq = Debug.NextDapSequence();
+
+	#[cfg(feature = "ReactorDebug")]
+	let RequestSeq = Debug.NextDapSequence().await;
 
 	let DapRequest = json!({
 		"arguments": M!(Arguments |> Key("arguments") |> Clone |> Or(Arguments.clone())),
@@ -97,10 +101,19 @@ pub(crate) async fn Fn(
 
 					Frame.extend_from_slice(&Body);
 
+					#[cfg(not(feature = "ReactorDebug"))]
 					let Receiver = Debug.RegisterPendingDapRequest(RequestSeq);
 
+					#[cfg(feature = "ReactorDebug")]
+					let Receiver =
+						Debug.RegisterPendingDapRequest(RequestSeq).await;
+
 					if let Err(Error) = Sender.send(Frame) {
+						#[cfg(not(feature = "ReactorDebug"))]
 						Debug.CancelPendingDapRequest(RequestSeq);
+
+						#[cfg(feature = "ReactorDebug")]
+						Debug.CancelPendingDapRequest(RequestSeq).await;
 
 						return Err(Error_Common::Enum::IPCError {
 							Description:format!(
@@ -125,7 +138,11 @@ pub(crate) async fn Fn(
 						Ok(Ok(Response)) => return Ok(Response),
 
 						_ => {
+							#[cfg(not(feature = "ReactorDebug"))]
 							Debug.CancelPendingDapRequest(RequestSeq);
+
+							#[cfg(feature = "ReactorDebug")]
+							Debug.CancelPendingDapRequest(RequestSeq).await;
 
 							return Ok(json!({
 								"command": Command,
@@ -166,7 +183,11 @@ pub(crate) async fn Fn(
 			Target::Enum::ExtHostDebugService.GetTargetPrefix()
 		);
 
+		#[cfg(not(feature = "ReactorDebug"))]
 		let Receiver = Debug.RegisterPendingDapRequest(RequestSeq);
+
+		#[cfg(feature = "ReactorDebug")]
+		let Receiver = Debug.RegisterPendingDapRequest(RequestSeq).await;
 
 		match IPCProvider
 			.SendNotificationToSideCar(
@@ -186,7 +207,11 @@ pub(crate) async fn Fn(
 					Ok(Ok(Response)) => return Ok(Response),
 
 					_ => {
+						#[cfg(not(feature = "ReactorDebug"))]
 						Debug.CancelPendingDapRequest(RequestSeq);
+
+						#[cfg(feature = "ReactorDebug")]
+						Debug.CancelPendingDapRequest(RequestSeq).await;
 
 						return Ok(json!({
 							"command": Command,
@@ -199,7 +224,11 @@ pub(crate) async fn Fn(
 			},
 
 			Err(Error) => {
+				#[cfg(not(feature = "ReactorDebug"))]
 				Debug.CancelPendingDapRequest(RequestSeq);
+
+				#[cfg(feature = "ReactorDebug")]
+				Debug.CancelPendingDapRequest(RequestSeq).await;
 
 				dev_log!(
 					"exthost",

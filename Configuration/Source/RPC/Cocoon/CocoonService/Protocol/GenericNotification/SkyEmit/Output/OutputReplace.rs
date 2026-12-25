@@ -17,6 +17,7 @@
 //! - A missing channel defaults to `""` and the events still fire.
 
 /// Replace an output channel's contents with one text block.
+#[cfg(not(feature = "ReactorOutput"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
@@ -52,6 +53,59 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	);
 
 	super::OutputAppend::RecordAppend::Fn(Environment, &Channel, &Text);
+
+	let _ = Environment.ApplicationHandle.emit_to(
+		"main",
+		"sky://output/clear",
+		json!({ "channel": Channel }),
+	);
+
+	let _ = Environment.ApplicationHandle.emit_to(
+		"main",
+		"sky://output/append",
+		json!({ "channel": Channel, "text": Text }),
+	);
+}
+
+/// `ReactorOutput` mode: awaits the typed `ClearContent` and `RecordAppend`
+/// commands before emitting the clear/append pair.
+#[cfg(feature = "ReactorOutput")]
+pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
+
+	let Channel = match Channel.is_empty() {
+		true => {
+			let Named = M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
+
+			match Named.is_empty() {
+				true => {
+					M!(Params |> Key("handle") |> Texted |> Or("") |> Genic)
+				},
+
+				false => Named,
+			}
+		},
+
+		false => Channel,
+	};
+
+	let Text = M!(Params |> Key("text") |> Texted |> Or("") |> Genic);
+
+	let Text = match Text.is_empty() {
+		true => M!(Params |> Key("value") |> Texted |> Or("") |> Genic),
+
+		false => Text,
+	};
+
+	let _ = Environment
+		.ApplicationState
+		.Feature
+		.OutputChannels
+		.OutputChannels
+		.ClearContent(&Channel)
+		.await;
+
+	super::OutputAppend::RecordAppend::Fn(Environment, &Channel, &Text).await;
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",

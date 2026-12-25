@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Operations::ReplaceChannel: leaf
 
 /// Replaces the buffer of the named channel, then emits `OutputReplace`.
+#[cfg(not(feature = "ReactorOutput"))]
 pub(crate) fn Fn<F>(
 	Channels:&ChannelsState,
 
@@ -18,6 +19,47 @@ where
 
 			json!({ "channel": ChannelIdentifier, "content": Value })
 		});
+
+	match Payload {
+		Some(Payload) => {
+			return Emit(SkyEvent::Enum::OutputReplace.AsStr(), Payload)
+				.map_err(|Error| {
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:Error,
+					}
+				});
+		},
+
+		None => {},
+	}
+
+	dev_log!(
+		"output",
+		"warn: [OutputProvider] Channel '{}' not found for replace.",
+		ChannelIdentifier
+	);
+
+	Ok(())
+}
+
+/// `ReactorOutput` mode: sends a typed `ReplaceContent` command to the output
+/// channels reactor, then emits `OutputReplace` after the actor replies.
+#[cfg(feature = "ReactorOutput")]
+pub(crate) async fn Fn<F>(
+	Channels:&ChannelsState,
+
+	ChannelIdentifier:&str,
+
+	Value:&str,
+
+	Emit:F,
+) -> Result<(), Error_Common::Enum>
+where
+	F: Fn(&str, Value) -> Result<(), String>, {
+	let Payload:Option<Value> = Channels
+		.ReplaceContent(ChannelIdentifier, Value)
+		.await
+		.map(|()| json!({ "channel": ChannelIdentifier, "content": Value }));
 
 	match Payload {
 		Some(Payload) => {

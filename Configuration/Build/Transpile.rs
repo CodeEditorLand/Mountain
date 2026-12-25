@@ -1,9 +1,21 @@
 //! # Build::Transpile: compile one TypeScript script to JavaScript
 
 /// Compile one TypeScript script to JavaScript with the OXC pipeline.
+#[cfg_attr(feature = "ReactorBuild", allow(dead_code))]
 pub(super) fn Fn(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
-	let Source = std::fs::read_to_string(File)?;
+	let Text = std::fs::read_to_string(File)?;
 
+	Source(&Text, File)
+}
+
+/// Compile one TypeScript script already read into memory with the OXC
+/// pipeline. `File` supplies the path and extension used by the shared
+/// source-type map and diagnostics.
+pub(super) fn Source(
+	Text:&str,
+
+	File:&Path,
+) -> Result<String, Box<dyn std::error::Error>> {
 	let FilePath = File.display().to_string();
 
 	let Allocator = Allocator::default();
@@ -11,8 +23,7 @@ pub(super) fn Fn(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 	let Kind = Syntactic::TypeScript::SourceType::Fn::Fn(File)
 		.unwrap_or_else(SourceType::unambiguous);
 
-	let Return =
-		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, &Source, Kind);
+	let Return = Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Text, Kind);
 
 	if !Return.diagnostics.is_empty() {
 		let Messages:Vec<String> =

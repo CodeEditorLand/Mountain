@@ -19,8 +19,16 @@
 pub struct Struct {
 	/// Diagnostics map organized by owner and resource URI.
 	/// Structure: owner -> resource URI -> list of markers
+	#[cfg(not(feature = "ReactorDiagnostics"))]
 	pub DiagnosticsMap:
 		Arc<BBTreeMap<String, HashMap<String, Vec<MarkerDataDTO>>>>,
+
+	/// Diagnostics map organized by owner and resource URI.
+	///
+	/// `ReactorDiagnostics` mode: handle to the typed diagnostics reactor,
+	/// which owns the map after start and publishes immutable snapshots.
+	#[cfg(feature = "ReactorDiagnostics")]
+	pub DiagnosticsMap:Reactor::Handle::Handle,
 }
 
 pub mod ImplDefault;
@@ -40,6 +48,10 @@ pub mod ClearByOwner;
 pub mod ClearByOwnerAndResource;
 
 pub mod ClearAll;
+
+/// Typed diagnostics reactor (only compiled under `ReactorDiagnostics`).
+#[cfg(feature = "ReactorDiagnostics")]
+pub mod Reactor;
 
 use std::{collections::HashMap, sync::Arc};
 

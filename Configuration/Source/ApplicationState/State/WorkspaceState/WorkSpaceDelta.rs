@@ -9,11 +9,14 @@
 //!   extension host can call `ExtHostWorkspace.$acceptWorkspaceData`.
 //! - `UpdateWorkSpaceFoldersAndNotify(<State>, <Folders>) -> ()`: replaces the
 //!   folders through `SetWorkSpaceFoldersReturnDelta` and spawns the delta on
-//!   the current tokio runtime.
+//!   the current tokio runtime. Under `ReactorWorkspaceState` it is an `async
+//!   fn` that awaits the reactor write before dispatching; the default mode
+//!   signature is synchronous.
 //! - `UpdateWorkSpaceFoldersAndBroadcast(<ApplicationHandle>, <State>,
 //!   <Folders>) -> ()`: as `...AndNotify`, and also emits
 //!   `sky://workspaces/changed` with `{added, folders, removed}` and prepends
-//!   the added folders to `RecentlyOpened.json`.
+//!   the added folders to `RecentlyOpened.json`. Under `ReactorWorkspaceState`
+//!   it is an `async fn`; the default mode signature is synchronous.
 //! - `MUST` mutate the state before notifying: the delta comes from
 //!   `SetWorkSpaceFoldersReturnDelta`, so a failed notification never rolls the
 //!   mutation back.

@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::ProviderHandleForType: ProviderHandleForType
 
+#[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
 	/// Returns the handle registered for `task_type`, if any.
 	pub fn ProviderHandleForType(&self, task_type:&str) -> Option<u32> {
@@ -17,6 +18,34 @@ impl Struct {
 				}
 			},
 		)
+	}
+}
+
+#[cfg(feature = "ReactorTasks")]
+impl Struct {
+	/// Returns the handle registered for `task_type`, if any.
+	///
+	/// # Reactor mode
+	///
+	/// Borrows the latest immutable snapshot synchronously with no mutex and
+	/// scans providers in ascending handle order.
+	pub fn ProviderHandleForType(&self, task_type:&str) -> Option<u32> {
+		self.Reactor.Read(|Snapshot| {
+			Snapshot.TaskProviders.range_cloned::<u64, _>(..).find_map(
+				|(_, Provider)| {
+					if Provider.get("type").and_then(Value::as_str)
+						== Some(task_type)
+					{
+						Provider
+							.get("handle")
+							.and_then(Value::as_u64)
+							.map(|Handle| Handle as u32)
+					} else {
+						None
+					}
+				},
+			)
+		})
 	}
 }
 

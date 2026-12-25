@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Operations::RevealChannel_With: leaf
 
 /// Marks the named channel visible, then emits `OutputReveal`.
+#[cfg(not(feature = "ReactorOutput"))]
 pub(crate) fn Fn<F>(
 	Channels:&ChannelsState,
 
@@ -31,6 +32,51 @@ where
 		Channels.update(ChannelIdentifier, |_, ChannelState| {
 			ChannelState.IsVisible = true;
 
+			json!({
+				"channel": ChannelIdentifier,
+				"preserveFocus": PreserveFocus,
+			})
+		});
+
+	match Payload {
+		Some(Payload) => {
+			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
+				.map_err(|Error| {
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:Error,
+					}
+				});
+		},
+
+		None => {},
+	}
+
+	dev_log!(
+		"output",
+		"warn: [OutputProvider] Channel '{}' not found for reveal.",
+		ChannelIdentifier
+	);
+
+	Ok(())
+}
+
+/// `ReactorOutput` mode: sends one typed `Reveal` command that hides every
+/// other channel and marks the named one visible, then emits `OutputReveal`
+/// after the actor replies.
+#[cfg(feature = "ReactorOutput")]
+pub(crate) async fn Fn<F>(
+	Channels:&ChannelsState,
+
+	ChannelIdentifier:&str,
+
+	PreserveFocus:bool,
+
+	Emit:F,
+) -> Result<(), Error_Common::Enum>
+where
+	F: Fn(&str, Value) -> Result<(), String>, {
+	let Payload:Option<Value> =
+		Channels.Reveal(ChannelIdentifier).await.map(|()| {
 			json!({
 				"channel": ChannelIdentifier,
 				"preserveFocus": PreserveFocus,

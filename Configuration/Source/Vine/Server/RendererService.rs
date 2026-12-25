@@ -43,15 +43,23 @@
 //!   failures to JSON-RPC error responses (`-32602` invalid params, `-32700`
 //!   parse, `-32800` cancelled, `-32000` server failure, `-32603` result
 //!   serialization failure) on `GenericResponse.error`.
+//! - Under `ReactorSessions` the `open_stream` read pump uses the bounded
+//!   concurrent `Session::Controller`: request and notification tasks run
+//!   independently under a per-connection semaphore and `Cancel` fires the
+//!   matching session token inline. Without the feature the pump stays
+//!   sequential.
 //!
 //! ## Limits
 //!
 //! - Unary `call` / `notify` / `cancel` carry no transport connection identity,
 //!   so they share connection `0`; a `cancel` RPC reaches only connection `0`
 //!   (cancel an `open_stream` request with the stream's `Cancel` frame).
-//! - A request frame on `open_stream` is dispatched sequentially by the read
-//!   pump; concurrent renderer requests use the unary `call` RPC or separate
-//!   streams.
+//! - By default a request frame on `open_stream` is dispatched sequentially by
+//!   the read pump; concurrent renderer requests use the unary `call` RPC or
+//!   separate streams. `ReactorSessions` switches the stream pump to the
+//!   bounded concurrent `Session::Controller` (at most
+//!   `Session::Limits::MaxConcurrent` executing tasks and
+//!   `Session::Limits::MaxAdmitted` admitted requests per stream).
 //! - A slow or full stream drops the frame (`try_send`) instead of applying
 //!   backpressure; the emit returns an error when no stream accepts it.
 //! - The renderer port is process-wide
@@ -79,6 +87,10 @@ pub mod Contract;
 pub mod Protocol;
 
 pub mod Service;
+
+/// Bounded concurrent renderer stream sessions (`ReactorSessions`).
+#[cfg(feature = "ReactorSessions")]
+pub mod Session;
 
 #[cfg(test)]
 mod Tests;

@@ -2,6 +2,7 @@
 
 impl MountainEnvironment {
 	/// Removes one mirrored document DTO.
+	#[cfg(not(feature = "ReactorDiagnostics"))]
 	pub(crate) fn RemoveCustomEditorDocumentMirror(
 		&self,
 
@@ -13,6 +14,27 @@ impl MountainEnvironment {
 			.Feature
 			.Markers
 			.RemoveCustomDocument(&CustomEditorDocumentKey(ViewType, Resource));
+	}
+
+	/// Removes one mirrored document DTO.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorDiagnostics` this is an `async fn`: the custom-document
+	/// removal is a typed command awaited through the markers reactor.
+	#[cfg(feature = "ReactorDiagnostics")]
+	pub(crate) async fn RemoveCustomEditorDocumentMirror(
+		&self,
+
+		ViewType:&str,
+
+		Resource:&str,
+	) {
+		self.ApplicationState
+			.Feature
+			.Markers
+			.RemoveCustomDocument(&CustomEditorDocumentKey(ViewType, Resource))
+			.await;
 	}
 }
 

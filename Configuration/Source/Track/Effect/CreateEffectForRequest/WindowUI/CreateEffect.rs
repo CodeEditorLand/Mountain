@@ -366,11 +366,20 @@ pub fn Fn<R:Runtime>(
 					"output",
 				);
 
+				#[cfg(not(feature = "ReactorOutput"))]
 				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputCreate::Fn(
 					json!({ "id": ID, "name": Name }),
 
 					&run_time.Environment,
 				);
+
+				#[cfg(feature = "ReactorOutput")]
+				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputCreate::Fn(
+					json!({ "id": ID, "name": Name }),
+
+					&run_time.Environment,
+				)
+				.await;
 
 				Ok(json!(ID))
 			})
@@ -435,11 +444,20 @@ pub fn Fn<R:Runtime>(
 
 				let (tx, rx) = tokio::sync::oneshot::channel();
 
+				#[cfg(not(feature = "ReactorUIState"))]
 				run_time
 					.Environment
 					.ApplicationState
 					.UI
 					.AddPendingRequest(Nonce.clone(), tx);
+
+				#[cfg(feature = "ReactorUIState")]
+				run_time
+					.Environment
+					.ApplicationState
+					.UI
+					.AddPendingRequest(Nonce.clone(), tx)
+					.await;
 
 				let Actions:Vec<serde_json::Value> = Items
 					.iter()
@@ -465,11 +483,20 @@ pub fn Fn<R:Runtime>(
 					}),
 				) {
 					Err(Error) => {
+						#[cfg(not(feature = "ReactorUIState"))]
 						run_time
 							.Environment
 							.ApplicationState
 							.UI
 							.RemovePendingRequest(&Nonce);
+
+						#[cfg(feature = "ReactorUIState")]
+						run_time
+							.Environment
+							.ApplicationState
+							.UI
+							.RemovePendingRequest(&Nonce)
+							.await;
 
 						dev_log!(
 							"notification",
@@ -543,11 +570,20 @@ pub fn Fn<R:Runtime>(
 				// frontend can never race-resolve before we are waiting.
 				let (tx, rx) = tokio::sync::oneshot::channel();
 
+				#[cfg(not(feature = "ReactorUIState"))]
 				run_time
 					.Environment
 					.ApplicationState
 					.UI
 					.AddPendingRequest(Nonce.clone(), tx);
+
+				#[cfg(feature = "ReactorUIState")]
+				run_time
+					.Environment
+					.ApplicationState
+					.UI
+					.AddPendingRequest(Nonce.clone(), tx)
+					.await;
 
 				let AppHandle = run_time.Environment.ApplicationHandle.clone();
 
@@ -557,11 +593,20 @@ pub fn Fn<R:Runtime>(
 					Err(Error) => {
 						// Emit failed -- remove the dangling sender so the map
 						// does not grow unboundedly on repeated failures.
+						#[cfg(not(feature = "ReactorUIState"))]
 						run_time
 							.Environment
 							.ApplicationState
 							.UI
 							.RemovePendingRequest(&Nonce.clone());
+
+						#[cfg(feature = "ReactorUIState")]
+						run_time
+							.Environment
+							.ApplicationState
+							.UI
+							.RemovePendingRequest(&Nonce.clone())
+							.await;
 
 						dev_log!(
 							"ipc",
@@ -647,11 +692,20 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
+				#[cfg(not(feature = "ReactorOutput"))]
 				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputCreate::Fn(
 					json!({ "id": ID, "name": Label }),
 
 					&run_time.Environment,
 				);
+
+				#[cfg(feature = "ReactorOutput")]
+				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputCreate::Fn(
+					json!({ "id": ID, "name": Label }),
+
+					&run_time.Environment,
+				)
+				.await;
 
 				Ok(json!(ID))
 			})
@@ -766,11 +820,20 @@ pub fn Fn<R:Runtime>(
 					Map.remove(&Channel);
 				}
 
+				#[cfg(not(feature = "ReactorOutput"))]
 				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputDispose::Fn(
 					json!({ "channel": Channel }),
 
 					&run_time.Environment,
 				);
+
+				#[cfg(feature = "ReactorOutput")]
+				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputDispose::Fn(
+					json!({ "channel": Channel }),
+
+					&run_time.Environment,
+				)
+				.await;
 
 				Ok(json!(null))
 			})

@@ -1,9 +1,26 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Markers::AddOrUpdateStatusBarItem: AddOrUpdateStatusBarItem
 
+#[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
 	/// Adds or updates a status bar item.
 	pub fn AddOrUpdateStatusBarItem(&self, id:String, item:Struct) {
 		let _ = self.ActiveStatusBarItems.insert(id, item);
+
+		dev_log!("extensions", "[MarkerState] Status bar item added/updated");
+	}
+}
+
+#[cfg(feature = "ReactorDiagnostics")]
+impl MarkerState {
+	/// Adds or updates a status bar item.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorDiagnostics` this is an `async fn`: it awaits the typed
+	/// `AddOrUpdateStatusBarItem` command's reply after the new snapshot is
+	/// published.
+	pub async fn AddOrUpdateStatusBarItem(&self, id:String, item:Struct) {
+		self.Handle.AddOrUpdateStatusBarItem(id, item).await;
 
 		dev_log!("extensions", "[MarkerState] Status bar item added/updated");
 	}

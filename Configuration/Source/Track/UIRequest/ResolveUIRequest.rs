@@ -35,11 +35,15 @@ pub async fn ResolveUIRequest(
 ) -> Result<(), String> {
 	dev_log!("ipc", "[Track/UIRequest] Resolving UI request ID: {}", RequestID);
 
+	#[cfg(not(feature = "ReactorUIState"))]
 	let Sender = {
 		let mut PendingRequests = State.UI.PendingUserInterfaceRequest.lock();
 
 		PendingRequests.remove(&RequestID)
 	};
+
+	#[cfg(feature = "ReactorUIState")]
+	let Sender = State.UI.RemovePendingRequest(&RequestID).await;
 
 	match Sender {
 		Some(Sender) => {

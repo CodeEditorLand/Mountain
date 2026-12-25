@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::LookupKeybinding: LookupKeybinding
 
+#[cfg(not(feature = "ReactorKeybindings"))]
 impl Struct {
 	/// Return the resolved keybinding string for a command, or `None`.
 	pub fn LookupKeybinding(&self, CommandID:&str) -> Option<String> {
@@ -9,6 +10,24 @@ impl Struct {
 			.iter()
 			.find(|E| E.CommandID == CommandID)
 			.map(|E| E.Keybinding.clone())
+	}
+}
+
+#[cfg(feature = "ReactorKeybindings")]
+impl Struct {
+	/// Return the resolved keybinding string for a command, or `None`.
+	///
+	/// Reactor mode: synchronous read of the latest immutable snapshot, with no
+	/// mutex. Lookup precedence is unchanged: the first matching entry in
+	/// insertion order wins.
+	pub fn LookupKeybinding(&self, CommandID:&str) -> Option<String> {
+		self.Handle.Read(|Snapshot| {
+			Snapshot
+				.Entries
+				.iter()
+				.find(|Entry| Entry.CommandID == CommandID)
+				.map(|Entry| Entry.Keybinding.clone())
+		})
 	}
 }
 

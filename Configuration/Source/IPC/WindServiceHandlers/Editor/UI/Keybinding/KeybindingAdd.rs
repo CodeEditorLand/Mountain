@@ -31,23 +31,43 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	RunTime.Environment.ApplicationState.Feature.Keybindings.AddKeybinding(
-		M!(
-			Arguments
-				|> First
-				|> Texted
-				|> Require("keybinding:add requires commandId")
-		)?
-		.to_owned(),
-		M!(
-			Arguments
-				|> Key(1)
-				|> Texted
-				|> Require("keybinding:add requires keybinding")
-		)?
-		.to_owned(),
-		M!(Arguments |> Key(2) |> Texted |> Map(str::to_owned)),
-	);
+	let CommandID = M!(
+		Arguments
+			|> First
+			|> Texted
+			|> Require("keybinding:add requires commandId")
+	)?
+	.to_owned();
+
+	let Keybinding = M!(
+		Arguments
+			|> Key(1)
+			|> Texted
+			|> Require("keybinding:add requires keybinding")
+	)?
+	.to_owned();
+
+	let When = M!(Arguments |> Key(2) |> Texted |> Map(str::to_owned));
+
+	// Under `ReactorKeybindings` the state writer is async (it awaits the
+	// keybinding actor's reply); default mode keeps the original synchronous
+	// call.
+	#[cfg(not(feature = "ReactorKeybindings"))]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Keybindings
+		.AddKeybinding(CommandID, Keybinding, When);
+
+	#[cfg(feature = "ReactorKeybindings")]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Keybindings
+		.AddKeybinding(CommandID, Keybinding, When)
+		.await;
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New("UI:KeybindingAdd"),

@@ -26,15 +26,31 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	RunTime.Environment.ApplicationState.Feature.WorkingCopy.SetDirty(
-		M!(
-			Arguments
-				|> First
-				|> Texted
-				|> Require("workingCopy:setDirty requires uri")
-		)?,
-		ArgBoolTrue(&Arguments, 1),
-	);
+	let URI = M!(
+		Arguments
+			|> First
+			|> Texted
+			|> Require("workingCopy:setDirty requires uri")
+	)?;
+
+	let Dirty = ArgBoolTrue(&Arguments, 1);
+
+	#[cfg(not(feature = "ReactorDocuments"))]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.WorkingCopy
+		.SetDirty(URI, Dirty);
+
+	#[cfg(feature = "ReactorDocuments")]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.WorkingCopy
+		.SetDirty(URI, Dirty)
+		.await;
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New(

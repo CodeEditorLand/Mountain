@@ -31,12 +31,22 @@ pub(crate) async fn Fn(
 
 		// Broadcast to all subscribers for this target
 		match {
-			let rt = Sync
-				.real_time_updates
-				.lock()
-				.unwrap_or_else(|e| e.into_inner());
+			#[cfg(not(feature = "ReactorWindSync"))]
+			{
+				let rt = Sync
+					.real_time_updates
+					.lock()
+					.unwrap_or_else(|e| e.into_inner());
 
-			rt.Subscribers.get(&update.Target).cloned()
+				rt.Subscribers.get(&update.Target).cloned()
+			}
+
+			#[cfg(feature = "ReactorWindSync")]
+			{
+				Sync.real_time_updates.Read(|Manager| {
+					Manager.Subscribers.get(&update.Target).cloned()
+				})
+			}
 		} {
 			Some(subscriber_list) => {
 				for subscriber in subscriber_list {

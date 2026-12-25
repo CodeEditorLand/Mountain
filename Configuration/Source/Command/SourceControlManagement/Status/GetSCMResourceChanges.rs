@@ -35,6 +35,7 @@ pub async fn GetSCMResourceChanges(
 
 	let mut ProviderResources = Vec::new();
 
+	#[cfg(not(feature = "ReactorDiagnostics"))]
 	let _ = State
 		.Feature
 		.Markers
@@ -50,6 +51,19 @@ pub async fn GetSCMResourceChanges(
 
 			std::ops::ControlFlow::Continue(())
 		});
+
+	#[cfg(feature = "ReactorDiagnostics")]
+	State.Feature.Markers.Handle.Resources(|Resources| {
+		for group_resources in Resources.values() {
+			for vec_resources in group_resources.values() {
+				for r in vec_resources {
+					if r.ProviderHandle == provider_handle_u32 {
+						ProviderResources.push(r.clone());
+					}
+				}
+			}
+		}
+	});
 
 	Ok(json!({ "resources": ProviderResources }))
 }

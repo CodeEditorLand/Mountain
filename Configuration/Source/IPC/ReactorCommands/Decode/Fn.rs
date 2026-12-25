@@ -19,6 +19,8 @@ pub fn Fn(
 
 	let mut Path:Option<String> = None;
 
+	let mut Content:Option<Vec<u8>> = None;
+
 	for Spec in Descriptor.args {
 		let Raw = Argument::Fn(Spec, Arguments);
 
@@ -30,10 +32,16 @@ pub fn Fn(
 			continue;
 		};
 
-		let Decoded = DecodeArg::Fn(Spec, Raw)?;
+		match DecodeArg::Fn(Spec, Raw)? {
+			DecodedValue::Enum::Text(Decoded) => {
+				if Spec.kind == ArgKind::Enum::Path {
+					Path = Some(Decoded);
+				}
+			},
 
-		if Spec.kind == ArgKind::Enum::Path {
-			Path = Some(Decoded);
+			DecodedValue::Enum::Bytes(Decoded) => {
+				Content = Some(Decoded);
+			},
 		}
 	}
 
@@ -50,6 +58,30 @@ pub fn Fn(
 			Ok(Some(Command::Enum::ReadDir { path:Path }))
 		},
 
+		Channel::Enum::FileExists => {
+			Ok(Some(Command::Enum::Exists { path:Path }))
+		},
+
+		Channel::Enum::FileRealpath => {
+			Ok(Some(Command::Enum::Realpath { path:Path }))
+		},
+
+		Channel::Enum::FileWriteFile => {
+			let External = Arguments
+				.first()
+				.and_then(|Argument| Argument.get("external"))
+				.and_then(Value::as_str)
+				.map(str::to_string);
+
+			Ok(Some(Command::Enum::WriteFile {
+				path:Path,
+
+				content:Content.unwrap_or_default(),
+
+				external:External,
+			}))
+		},
+
 		_ => Ok(None),
 	}
 }
@@ -61,4 +93,5 @@ use super::{
 	super::{Command, Descriptor::ArgKind},
 	Argument,
 	DecodeArg,
+	DecodedValue,
 };

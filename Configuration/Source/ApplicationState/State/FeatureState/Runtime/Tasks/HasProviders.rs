@@ -1,9 +1,24 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::HasProviders: HasProviders
 
+#[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
 	/// Returns whether at least one task provider is registered.
 	pub fn HasProviders(&self) -> bool {
 		self.TaskProviders.range_cloned::<u64, _>(..).next().is_some()
+	}
+}
+
+#[cfg(feature = "ReactorTasks")]
+impl Struct {
+	/// Returns whether at least one task provider is registered.
+	///
+	/// # Reactor mode
+	///
+	/// Borrows the latest immutable snapshot synchronously with no mutex.
+	pub fn HasProviders(&self) -> bool {
+		self.Reactor.Read(|Snapshot| {
+			Snapshot.TaskProviders.range_cloned::<u64, _>(..).next().is_some()
+		})
 	}
 }
 

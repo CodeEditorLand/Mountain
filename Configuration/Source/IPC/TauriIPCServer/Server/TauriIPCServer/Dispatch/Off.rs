@@ -14,7 +14,15 @@ impl Struct {
 	) -> Result<(), String> {
 		let Empty = self.listeners.update(channel, |_, channel_listeners| {
 			channel_listeners.retain(|cb| {
-				!std::ptr::eq(cb as *const _, callback as *const _)
+				#[cfg(feature = "ReactorTauriFanout")]
+				{
+					!Arc::ptr_eq(cb, callback)
+				}
+
+				#[cfg(not(feature = "ReactorTauriFanout"))]
+				{
+					!std::ptr::eq(cb as *const _, callback as *const _)
+				}
 			});
 
 			channel_listeners.is_empty()

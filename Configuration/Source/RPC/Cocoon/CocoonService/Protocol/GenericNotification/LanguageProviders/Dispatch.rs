@@ -184,6 +184,7 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 			return true;
 		},
 
+		#[cfg(not(feature = "ReactorTasks"))]
 		"register_task_provider" => {
 			let TaskType =
 				M!(Params |> Key("type") |> Texted |> Or("") |> Genic);
@@ -366,6 +367,71 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 	);
 
 	true
+}
+
+/// `ReactorTasks` mode: stores the extHost task provider handle asynchronously
+/// before the derived `ProviderRegistration` fallback is recorded.
+#[cfg(feature = "ReactorTasks")]
+pub(crate) async fn RegisterTaskProvider(Params:Value, Service:&Struct) {
+	let TaskType = M!(Params |> Key("type") |> Texted |> Or("") |> Genic);
+
+	let ProvidedHandle = HandleOf::Fn(&Params);
+
+	let ExistingHandle = Service
+		.Environment
+		.ApplicationState
+		.Feature
+		.Tasks
+		.ProviderHandleForType(&TaskType);
+
+	let Handle = ProvidedHandle
+		.or(ExistingHandle)
+		.unwrap_or_else(|| HandleFor::Fn(&TaskType));
+
+	if let Some(RealHandle) = ProvidedHandle {
+		Service
+			.Environment
+			.ApplicationState
+			.Feature
+			.Tasks
+			.RegisterProvider(RealHandle, &TaskType)
+			.await;
+	} else if ExistingHandle.is_none() {
+		dev_log!(
+			"provider-register",
+			"warn: [TaskProvider] '{}' has no extHost handle; using \
+			 derived handle={} for ProviderRegistration only",
+			TaskType,
+			Handle
+		);
+	}
+
+	let DTO = ProviderRegistrationDTO {
+		ExtensionIdentifier:M!(Params
+			|> Key("extensionId")
+			|> Clone
+			|> Or_Else(|| M!(Params
+				|> Key("extension_id")
+				|> Clone))
+			|> Null),
+
+		Handle,
+
+		Options:Some(json!({ "type": TaskType })),
+
+		ProviderType:ProviderType::Enum::Task,
+
+		Selector:json!([{ "language": "*" }]),
+
+		SideCarIdentifier:"cocoon-main".to_string(),
+	};
+
+	Service
+		.Environment
+		.ApplicationState
+		.Extension
+		.ProviderRegistration
+		.RegisterProvider(Handle, DTO);
 }
 
 use Common::LanguageFeature::DTO::ProviderType;

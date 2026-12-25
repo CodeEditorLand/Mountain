@@ -12,6 +12,7 @@
 
 /// Assigns (or reuses) a stable run id and `_id` for a task DTO, storing it in
 /// the task registry.
+#[cfg(not(feature = "ReactorTasks"))]
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(
 	RunTime:&crate::RunTime::ApplicationRunTime::Struct,
 
@@ -39,6 +40,49 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 	}
 
 	State.StoreTask(ID, Task.clone());
+
+	ID
+}
+
+/// Assigns (or reuses) a stable run id and `_id` for a task DTO, storing it in
+/// the task registry.
+///
+/// # Reactor mode
+///
+/// Under `ReactorTasks` this is an `async fn`: the id allocation, signature
+/// memory and definition store await typed task reactor commands.
+#[cfg(feature = "ReactorTasks")]
+pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) async fn Fn(
+	RunTime:&crate::RunTime::ApplicationRunTime::Struct,
+
+	Task:&mut Value,
+) -> u64 {
+	let State = &RunTime.Environment.ApplicationState.Feature.Tasks;
+
+	let Signature = super::TaskSignature::Fn(Task);
+
+	let ID = match super::super::Commands::ExecutionID::Fn(Task)
+		.or_else(|| State.TaskIDForSignature(&Signature))
+	{
+		Some(ID) => ID,
+
+		None => {
+			let ID = State.NextID().await;
+
+			State.RememberTaskSignature(Signature.clone(), ID).await;
+
+			ID
+		},
+	};
+
+	if let Some(Object) = Task.as_object_mut() {
+		Object.insert(
+			"_id".to_string(),
+			json!(super::super::Commands::TaskEventID::Fn(ID)),
+		);
+	}
+
+	State.StoreTask(ID, Task.clone()).await;
 
 	ID
 }

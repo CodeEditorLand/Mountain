@@ -6,6 +6,7 @@ const Bound:Duration = Duration::from_secs(2);
 
 /// Builds a one-entry channel map whose `"build"` channel starts with
 /// `Visible`.
+#[cfg(not(feature = "ReactorOutput"))]
 fn ChannelState(Visible:bool) -> ChannelsState {
 	let Channels = std::sync::Arc::new(BBTreeMap::new());
 
@@ -21,6 +22,7 @@ fn ChannelState(Visible:bool) -> ChannelsState {
 /// `OutputChannels` to answer. Tauri delivers the event to listeners on the
 /// emitting thread, so the listener below runs inside `emit`; if the helper
 /// still holds that guard, both wait forever.
+#[cfg(not(feature = "ReactorOutput"))]
 #[tokio::test]
 async fn reveal_channel_survives_a_listener_that_reenters_the_guard() {
 	let Channels = ChannelState(false);
@@ -59,6 +61,7 @@ async fn reveal_channel_survives_a_listener_that_reenters_the_guard() {
 }
 
 /// The same shape for `OutputReveal` emitted by the close path.
+#[cfg(not(feature = "ReactorOutput"))]
 #[tokio::test]
 async fn close_channel_survives_a_listener_that_reenters_the_guard() {
 	let Channels = ChannelState(true);
@@ -89,6 +92,93 @@ async fn close_channel_survives_a_listener_that_reenters_the_guard() {
 
 	assert!(
 		!Observer.read("build", |_, State| State.IsVisible).unwrap_or(true)
+	);
+}
+
+/// `ReactorOutput` mode: builds a handle holding one `"build"` channel.
+#[cfg(feature = "ReactorOutput")]
+async fn ChannelState(Visible:bool) -> ChannelsState {
+	let Channels = ChannelsState::new();
+
+	Channels
+		.AddOrUpdate(
+			"build".to_string(),
+			OutputChannelStateDTO { IsVisible:Visible, ..Default::default() },
+		)
+		.await;
+
+	Channels
+}
+
+/// `ReactorOutput` mode: the listener re-enters the snapshot after the actor's
+/// reply, so no write gate or snapshot borrow is held across `emit`.
+#[cfg(feature = "ReactorOutput")]
+#[tokio::test]
+async fn reveal_channel_survives_a_listener_that_reenters_the_snapshot() {
+	let Channels = ChannelState(false).await;
+
+	let Observer = Channels.clone();
+
+	let Listener = Channels.clone();
+
+	let Task = tokio::spawn(async move {
+		RevealChannel_With(
+			&Channels,
+			"build",
+			true,
+			|_Event, _Payload:Value| {
+				let _ = Listener.Read(|Stored| Stored.contains_key("build"));
+
+				Ok(())
+			},
+		)
+		.await
+	});
+
+	let Result = tokio::time::timeout(Bound, Task)
+		.await
+		.expect("reveal held OutputChannels across emit")
+		.expect("reveal task panicked");
+
+	assert!(Result.is_ok());
+
+	assert!(
+		Observer
+			.Read(|Stored| Stored.get("build").map(|State| State.IsVisible))
+			.unwrap_or(false)
+	);
+}
+
+/// `ReactorOutput` mode: the same shape for `OutputReveal` emitted by close.
+#[cfg(feature = "ReactorOutput")]
+#[tokio::test]
+async fn close_channel_survives_a_listener_that_reenters_the_snapshot() {
+	let Channels = ChannelState(true).await;
+
+	let Observer = Channels.clone();
+
+	let Listener = Channels.clone();
+
+	let Task = tokio::spawn(async move {
+		CloseChannel_With(&Channels, "build", |_Event, _Payload:Value| {
+			let _ = Listener.Read(|Stored| Stored.contains_key("build"));
+
+			Ok(())
+		})
+		.await
+	});
+
+	let Result = tokio::time::timeout(Bound, Task)
+		.await
+		.expect("close held OutputChannels across emit")
+		.expect("close task panicked");
+
+	assert!(Result.is_ok());
+
+	assert!(
+		!Observer
+			.Read(|Stored| Stored.get("build").map(|State| State.IsVisible))
+			.unwrap_or(true)
 	);
 }
 

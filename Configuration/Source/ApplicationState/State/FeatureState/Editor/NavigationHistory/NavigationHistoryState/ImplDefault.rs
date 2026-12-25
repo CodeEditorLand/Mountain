@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::ImplDefault: ImplDefault
 
+#[cfg(not(feature = "ReactorNavigation"))]
 impl Default for Struct {
 	fn default() -> Self {
 		dev_log!(
@@ -14,14 +15,33 @@ impl Default for Struct {
 	}
 }
 
+/// `ReactorNavigation` mode: the handle starts with an empty aggregate snapshot
+/// (no entries, cursor zero). No task is spawned here, so `default()` stays
+/// valid outside a Tokio runtime; the actor starts lazily on the first async
+/// write.
+#[cfg(feature = "ReactorNavigation")]
+impl Default for Struct {
+	fn default() -> Self {
+		dev_log!(
+			"history",
+			"[NavigationHistoryState] Initializing default navigation history \
+			 state..."
+		);
+
+		Self { Handle:super::super::Reactor::Handle::Handle::new() }
+	}
+}
+
+#[cfg(not(feature = "ReactorNavigation"))]
 use std::sync::Arc;
 
+#[cfg(not(feature = "ReactorNavigation"))]
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::State::FeatureState::Editor::NavigationHistory::{
-		History::Struct as History,
-		NavigationHistoryState::Struct,
-	},
+	ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct,
 	dev_log,
 };
+
+#[cfg(not(feature = "ReactorNavigation"))]
+use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;

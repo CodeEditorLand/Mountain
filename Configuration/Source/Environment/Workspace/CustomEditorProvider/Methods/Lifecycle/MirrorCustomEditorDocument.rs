@@ -2,6 +2,7 @@
 
 impl MountainEnvironment {
 	/// Mirrors one document state into `ApplicationState`.
+	#[cfg(not(feature = "ReactorDiagnostics"))]
 	pub(crate) fn MirrorCustomEditorDocument(
 		&self,
 
@@ -12,6 +13,30 @@ impl MountainEnvironment {
 				CustomEditorDocumentKey(&State.ViewType, &State.Resource),
 				DTO,
 			);
+		}
+	}
+
+	/// Mirrors one document state into `ApplicationState`.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorDiagnostics` this is an `async fn`: the custom-document
+	/// upsert is a typed command awaited through the markers reactor.
+	#[cfg(feature = "ReactorDiagnostics")]
+	pub(crate) async fn MirrorCustomEditorDocument(
+		&self,
+
+		State:&CustomEditorDocumentState,
+	) {
+		if let Some(DTO) = CustomDocumentDTOOf(State) {
+			self.ApplicationState
+				.Feature
+				.Markers
+				.AddOrUpdateCustomDocument(
+					CustomEditorDocumentKey(&State.ViewType, &State.Resource),
+					DTO,
+				)
+				.await;
 		}
 	}
 }

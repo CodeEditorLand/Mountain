@@ -25,12 +25,30 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	RunTime.Environment.ApplicationState.Feature.Keybindings.RemoveKeybinding(
-		Arguments
-			.first()
-			.and_then(|V| V.as_str())
-			.ok_or("keybinding:remove requires commandId".to_string())?,
-	);
+	let CommandID = Arguments
+		.first()
+		.and_then(|V| V.as_str())
+		.ok_or("keybinding:remove requires commandId".to_string())?;
+
+	// Under `ReactorKeybindings` the state writer is async (it awaits the
+	// keybinding actor's reply); default mode keeps the original synchronous
+	// call.
+	#[cfg(not(feature = "ReactorKeybindings"))]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Keybindings
+		.RemoveKeybinding(CommandID);
+
+	#[cfg(feature = "ReactorKeybindings")]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Keybindings
+		.RemoveKeybinding(CommandID)
+		.await;
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New("UI:KeybindingRemove"),

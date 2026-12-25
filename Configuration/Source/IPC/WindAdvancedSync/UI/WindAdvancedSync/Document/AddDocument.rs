@@ -1,3 +1,4 @@
+#[cfg(not(feature = "ReactorWindSync"))]
 impl Struct {
 	/// Add document for synchronization
 	pub async fn AddDocument(
@@ -24,6 +25,28 @@ impl Struct {
 		};
 
 		sync.synchronized_documents.insert(document_id, document);
+
+		dev_log!("lifecycle", "Document added for synchronization");
+
+		Ok(())
+	}
+}
+
+#[cfg(feature = "ReactorWindSync")]
+impl Struct {
+	/// Add document for synchronization.
+	///
+	/// Reactor mode: sends the typed `AddDocument` command to the
+	/// document-sync reactor and awaits the reply sent after the new snapshot
+	/// is published.
+	pub async fn AddDocument(
+		&self,
+
+		document_id:String,
+
+		file_path:String,
+	) -> Result<(), String> {
+		self.document_sync.AddDocument(document_id, file_path).await;
 
 		dev_log!("lifecycle", "Document added for synchronization");
 

@@ -17,6 +17,9 @@
 //!     emits `sky://command/execute` for `workbench.action.url.openUrl` with
 //!     `[uri]`; the workbench's URL service dispatches to registered extension
 //!     URI handlers (`ExtHostURLs` / `registerUriHandler`).
+//! - Under `ReactorWorkspaceState` `Fn` is an `async fn` because a directory
+//!   target awaits the workspace reactor write through `EmitDirectory`; the
+//!   default mode signature is synchronous.
 //! - `MUST` emit on the `main` webview when it exists, falling back to an
 //!   app-wide emit; the caller (`Deliver`) guarantees the workbench is at
 //!   Restored first.
@@ -55,6 +58,7 @@ pub mod EmitEvent;
 
 /// Routes one target to the workbench over existing `sky://` channels and
 /// workspace state.
+#[cfg(not(feature = "ReactorWorkspaceState"))]
 pub fn Fn(
 	AppHandle:&AppHandle,
 
@@ -66,6 +70,26 @@ pub fn Fn(
 		Target::Path(Path) => EmitPath::Fn(AppHandle, AppState, Path),
 
 		Target::URI(URI) => EmitURI::Fn(AppHandle, AppState, URI),
+	}
+}
+
+/// Routes one target to the workbench over existing `sky://` channels and
+/// workspace state.
+///
+/// `ReactorWorkspaceState` mode: awaits the workspace reactor write for a
+/// directory target.
+#[cfg(feature = "ReactorWorkspaceState")]
+pub async fn Fn(
+	AppHandle:&AppHandle,
+
+	AppState:&ApplicationState,
+
+	Target:&Target,
+) -> Result<(), String> {
+	match Target {
+		Target::Path(Path) => EmitPath::Fn(AppHandle, AppState, Path).await,
+
+		Target::URI(URI) => EmitURI::Fn(AppHandle, AppState, URI).await,
 	}
 }
 

@@ -5,6 +5,13 @@
 /// contexts (Tauri command handlers, boot-time seeding) don't have to build an
 /// async scope just to reach Cocoon. If no runtime is available (very early
 /// boot, unit tests), the notification is dropped - the state still mutates.
+///
+/// # Reactor mode
+///
+/// Under `ReactorWorkspaceState` this is an `async fn`: it awaits the folder
+/// replacement through the workspace reactor (which returns the delta) before
+/// dispatching the delta. The default mode signature is synchronous.
+#[cfg(not(feature = "ReactorWorkspaceState"))]
 pub fn Fn(
 	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
 
@@ -12,6 +19,31 @@ pub fn Fn(
 ) {
 	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders);
 
+	Notify(State, Added, Removed);
+}
+
+/// `ReactorWorkspaceState` mode: awaits the folder replacement through the
+/// workspace reactor, then dispatches the returned delta.
+#[cfg(feature = "ReactorWorkspaceState")]
+pub async fn Fn(
+	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
+
+	Folders:Vec<WorkSpaceFolderStateDTO>,
+) {
+	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders).await;
+
+	Notify(State, Added, Removed);
+}
+
+/// Dispatches a non-empty delta on the current tokio runtime. An empty delta
+/// returns immediately.
+fn Notify(
+	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
+
+	Added:Vec<WorkSpaceFolderStateDTO>,
+
+	Removed:Vec<WorkSpaceFolderStateDTO>,
+) {
 	match Added.is_empty() && Removed.is_empty() {
 		true => return,
 

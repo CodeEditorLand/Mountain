@@ -32,14 +32,29 @@ pub async fn UnregisterExtensionKeybindings(
 		ExtensionIdentifier
 	);
 
-	Ok(
-		json!({ "removed": ApplicationHandle.state::<Arc<Runtime>>().inner().clone()
+	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
+
+	// Under `ReactorKeybindings` the state writer is async (it awaits the
+	// keybinding actor's reply); default mode keeps the original synchronous
+	// call.
+	#[cfg(not(feature = "ReactorKeybindings"))]
+	let Removed = RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Keybindings
-		.RemoveKeybindingsBySource(&ExtensionIdentifier), "success": true }),
-	)
+		.RemoveKeybindingsBySource(&ExtensionIdentifier);
+
+	#[cfg(feature = "ReactorKeybindings")]
+	let Removed = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Keybindings
+		.RemoveKeybindingsBySource(&ExtensionIdentifier)
+		.await;
+
+	Ok(json!({ "removed": Removed, "success": true }))
 }
 
 use std::sync::Arc;

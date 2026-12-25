@@ -30,6 +30,7 @@
 pub mod SyncOnce;
 
 /// Spawns the 5 s document-sync tick loop for `Sync`.
+#[cfg(not(feature = "ReactorWindSync"))]
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let document_sync = Sync.document_sync.clone();
 
@@ -61,7 +62,41 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	});
 }
 
-#[cfg(test)]
+/// Reactor mode: spawns the same 5 s timer task, but each tick sends the typed
+/// `SyncTick` command to the document-sync reactor instead of locking shared
+/// state. The `LAND_SYNC_STATUS_EMIT` gate is read once per task, before the
+/// loop, and the Tauri emit runs after the actor reply.
+#[cfg(feature = "ReactorWindSync")]
+pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
+	let document_sync = Sync.document_sync.clone();
+
+	let runtime = Sync.runtime.clone();
+
+	let EmitEnabled = std::env::var("LAND_SYNC_STATUS_EMIT").is_ok();
+
+	tokio::spawn(async move {
+		let mut interval = interval(Duration::from_secs(5));
+
+		loop {
+			interval.tick().await;
+
+			SyncOnce::Fn(&document_sync, |Event, Payload| {
+				if EmitEnabled {
+					runtime
+						.Environment
+						.ApplicationHandle
+						.emit(Event, Payload)
+						.is_ok()
+				} else {
+					false
+				}
+			})
+			.await;
+		}
+	});
+}
+
+#[cfg(all(test, not(feature = "ReactorWindSync")))]
 mod Test {
 	/// A tick that holds the guard across `emit` blocks forever, so the bound
 	/// is what turns the hang into a failure instead of a stuck suite.

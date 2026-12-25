@@ -27,28 +27,45 @@ pub async fn Fn(
 	)?
 	.to_owned();
 
-	let (NewVersion, LanguageID, IsDirty) = match RunTime
+	let mut UpdateDocument = |_:&str, Document:&mut DocumentStateDTO| {
+		Document.Version += 1;
+
+		// Reuse the existing line vector's capacity.
+		Document.Lines.clear();
+
+		Document.Lines.extend(NewContent.lines().map(str::to_owned));
+
+		Document.IsDirty = true;
+
+		(
+			Document.Version,
+			Document.LanguageIdentifier.clone(),
+			Document.IsDirty,
+		)
+	};
+
+	#[cfg(not(feature = "ReactorDocuments"))]
+	let Updated = RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Documents
 		.OpenDocuments
-		.update(URI.as_str(), |_, Document| {
-			Document.Version += 1;
+		.update(URI.as_str(), |Key:&String, Document| {
+			UpdateDocument(Key.as_str(), Document)
+		});
 
-			// Reuse the existing line vector's capacity.
-			Document.Lines.clear();
+	#[cfg(feature = "ReactorDocuments")]
+	let Updated = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.OpenDocuments
+		.update(URI.as_str(), UpdateDocument)
+		.await;
 
-			Document.Lines.extend(NewContent.lines().map(str::to_owned));
-
-			Document.IsDirty = true;
-
-			(
-				Document.Version,
-				Document.LanguageIdentifier.clone(),
-				Document.IsDirty,
-			)
-		}) {
+	let (NewVersion, LanguageID, IsDirty) = match Updated {
 		None => {
 			return Err(format!(
 				"model:updateContent - model not open: {}",
@@ -90,4 +107,7 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use super::ContentReplacedEventData::Fn as ContentReplacedEventData;
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use crate::{
+	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

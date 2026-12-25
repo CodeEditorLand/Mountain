@@ -112,7 +112,11 @@ pub async fn Fn(
 				// workspace makes it to Cocoon via
 				// `InitializeExtensionHost`'s
 				// `workspace` payload during its handshake instead.
+				#[cfg(not(feature = "ReactorWorkspaceState"))]
 				AppState.Workspace.SetWorkSpaceFolders(Folders);
+
+				#[cfg(feature = "ReactorWorkspaceState")]
+				AppState.Workspace.SetWorkSpaceFolders(Folders).await;
 
 				dev_log!(
 					"lifecycle",

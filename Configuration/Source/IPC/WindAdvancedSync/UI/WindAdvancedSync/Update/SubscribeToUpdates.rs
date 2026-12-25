@@ -7,17 +7,27 @@ impl Struct {
 
 		subscriber:String,
 	) -> Result<(), String> {
-		let mut updates = M!(Locked(self.real_time_updates));
+		#[cfg(not(feature = "ReactorWindSync"))]
+		{
+			let mut updates = M!(Locked(self.real_time_updates));
 
-		let TargetClone = Target.clone();
+			let TargetClone = Target.clone();
 
-		updates
-			.Subscribers
-			.entry(TargetClone.clone())
-			.or_insert_with(Vec::new)
-			.push(subscriber);
+			updates
+				.Subscribers
+				.entry(TargetClone.clone())
+				.or_insert_with(Vec::new)
+				.push(subscriber);
+		}
 
-		dev_log!("lifecycle", "Subscriber added for target: {}", TargetClone);
+		#[cfg(feature = "ReactorWindSync")]
+		{
+			self.real_time_updates
+				.SubscribeToUpdates(Target.clone(), subscriber)
+				.await;
+		}
+
+		dev_log!("lifecycle", "Subscriber added for target: {}", Target);
 
 		Ok(())
 	}

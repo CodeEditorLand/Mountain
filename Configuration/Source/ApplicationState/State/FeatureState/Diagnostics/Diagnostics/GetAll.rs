@@ -1,11 +1,37 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::GetAll: GetAll
 
+#[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
 	/// Gets all diagnostics for all owners and resources.
 	pub fn GetAll(
 		&self,
 	) -> HashMap<String, HashMap<String, Vec<MarkerDataDTO>>> {
 		self.DiagnosticsMap.range_cloned::<String, _>(..).collect()
+	}
+}
+
+#[cfg(feature = "ReactorDiagnostics")]
+impl Struct {
+	/// Gets all diagnostics for all owners and resources.
+	pub fn GetAll(
+		&self,
+	) -> HashMap<String, HashMap<String, Vec<MarkerDataDTO>>> {
+		self.DiagnosticsMap.Read(|Owners| {
+			Owners
+				.iter()
+				.map(|(Owner, Resources)| {
+					(
+						Owner.clone(),
+						Resources
+							.iter()
+							.map(|(Resource, Markers)| {
+								(Resource.clone(), (**Markers).clone())
+							})
+							.collect(),
+					)
+				})
+				.collect()
+		})
 	}
 }
 

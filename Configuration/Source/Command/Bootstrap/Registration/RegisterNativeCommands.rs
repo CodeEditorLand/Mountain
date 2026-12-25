@@ -21,6 +21,13 @@
 //!   only when `Relay` is `Some` (mechanism: `match` on `Relay.as_ref()`).
 //! - Always returns `Ok(())`: the body has no `Err` path.
 //!
+//! ## Reactor mode
+//!
+//! Under `ReactorRegistry` the command registry writers are async typed
+//! commands, so `Fn` is an `async fn` and awaits every `RegisterCommand`
+//! reply before counting. Default mode keeps the synchronous signature and
+//! direct inserts.
+//!
 //! ## Limits
 //!
 //! - `ValidateCommandParameters` runs at execution time in
@@ -34,6 +41,7 @@
 ///
 /// Always returns `Ok(())`; unknown capabilities or handlers and `Refused`
 /// routes are skipped.
+#[cfg(not(feature = "ReactorRegistry"))]
 #[Rail::gated]
 pub fn Fn(
 	AppHandle:&AppHandle<Wry>,
@@ -45,31 +53,7 @@ pub fn Fn(
 	// --- Command Registration ---
 	dev_log!("commands", "[Bootstrap] Registering native commands...");
 
-	// Local commands (not VS Code's catalogue): authored here. The one
-	// exception is `_workbench.pickWorkspaceFolder`, a VS Code catalogue id
-	// implemented natively because the picker needs the workspace state and
-	// the quick-pick request/reply channel.
-	//
-	// An extension's own commands are not listed here either - the extension
-	// registers them through Cocoon's `registerCommand` and Mountain serves
-	// them as `Proxied` routes. Pre-registering one would shadow the
-	// extension's registration, so the
-	// `Constructive::Requirement::Requirements_Test::Models::mountain_routes_come_from_store`
-	// test (`#[test] fn Fn()`) refuses it by name.
-	for (Command, Handler) in [
-		(
-			"mountain.helloWorld",
-			CommandHandler::Enum::Native(CommandHelloWorld::Fn),
-		),
-		(
-			"mountain.openFile",
-			CommandHandler::Enum::Native(CommandOpenFile::Fn),
-		),
-		(
-			crate::Command::Registry::ID::_workbench_pickWorkspaceFolder,
-			CommandHandler::Enum::Native(CommandPickWorkspaceFolder::Fn),
-		),
-	] {
+	for (Command, Handler) in LocalHandlers() {
 		let _ = ApplicationState
 			.Extension
 			.Registry
@@ -85,6 +69,154 @@ pub fn Fn(
 	#[Rail::when("Capability/CommandRelay")]
 	let _ =
 		RegisterWorkbenchRelayCommands::Fn(ApplicationState, Relay.as_ref());
+
+	for (Command, Handler) in RouteHandlers(&Relay) {
+		let _ = ApplicationState
+			.Extension
+			.Registry
+			.CommandRegistry
+			.insert(Command, Handler);
+	}
+
+	let mut CommandCount = 0usize;
+
+	let _ = ApplicationState
+		.Extension
+		.Registry
+		.CommandRegistry
+		.scan::<String, ()>(.., |_, _| {
+			CommandCount += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+	dev_log!(
+		"commands",
+		"[Bootstrap] {} native commands registered.",
+		CommandCount
+	);
+
+	// --- Command Validation ---
+	dev_log!(
+		"commands",
+		"[Bootstrap] Command validation runs at execution time \
+		 (ValidateCommandParameters); {} native commands registered.",
+		CommandCount
+	);
+
+	Ok(())
+}
+
+/// Registers the native commands, generated routes and explorer tree-view
+/// provider with the application state.
+///
+/// # Reactor mode
+///
+/// Under `ReactorRegistry` this is an `async fn`: each registration is a typed
+/// `RegisterCommand` command awaited through the command registry reactor, and
+/// the count is read from the latest immutable snapshot via `WithCommands`.
+/// The default mode signature is the synchronous function above.
+///
+/// Always returns `Ok(())`; unknown capabilities or handlers and `Refused`
+/// routes are skipped.
+#[cfg(feature = "ReactorRegistry")]
+#[Rail::gated]
+pub async fn Fn(
+	AppHandle:&AppHandle<Wry>,
+
+	ApplicationState:&Arc<ApplicationState>,
+
+	Relay:crate::Command::Composition::Relay,
+) -> Result<(), Error_Common::Enum> {
+	// --- Command Registration ---
+	dev_log!("commands", "[Bootstrap] Registering native commands...");
+
+	for (Command, Handler) in LocalHandlers() {
+		ApplicationState
+			.Extension
+			.Registry
+			.RegisterCommand(Command.to_string(), Handler)
+			.await;
+	}
+
+	// Workbench-internal commands are owned by Sky's own command service.
+	// Register them as relay routes so extension calls get Sky's result back
+	// instead of a fire-and-forget ack or `CommandNotFound`. The helper is
+	// compiled only where the relay capability exists and does nothing when
+	// the composition supplies no relay.
+	#[Rail::when("Capability/CommandRelay")]
+	let _ =
+		RegisterWorkbenchRelayCommands::Fn(ApplicationState, Relay.as_ref())
+			.await;
+
+	for (Command, Handler) in RouteHandlers(&Relay) {
+		ApplicationState
+			.Extension
+			.Registry
+			.RegisterCommand(Command, Handler)
+			.await;
+	}
+
+	let CommandCount =
+		ApplicationState.Extension.Registry.WithCommands(|Commands| {
+			let mut Count = 0usize;
+
+			let _ = Commands.scan::<String, ()>(.., |_, _| {
+				Count += 1;
+
+				std::ops::ControlFlow::Continue(())
+			});
+
+			Count
+		});
+
+	dev_log!(
+		"commands",
+		"[Bootstrap] {} native commands registered.",
+		CommandCount
+	);
+
+	// --- Command Validation ---
+	dev_log!(
+		"commands",
+		"[Bootstrap] Command validation runs at execution time \
+		 (ValidateCommandParameters); {} native commands registered.",
+		CommandCount
+	);
+
+	Ok(())
+}
+
+/// Local commands (not VS Code's catalogue): authored here. The one exception
+/// is `_workbench.pickWorkspaceFolder`, a VS Code catalogue id implemented
+/// natively because the picker needs the workspace state and the quick-pick
+/// request/reply channel.
+///
+/// An extension's own commands are not listed here either - the extension
+/// registers them through Cocoon's `registerCommand` and Mountain serves them
+/// as `Proxied` routes. Pre-registering one would shadow the extension's
+/// registration, so the
+/// `Constructive::Requirement::Requirements_Test::Models::mountain_routes_come_from_store`
+/// test (`#[test] fn Fn()`) refuses it by name.
+fn LocalHandlers() -> [(&'static str, CommandHandler<Wry>); 3] {
+	[
+		("mountain.helloWorld", CommandHandler::Native(CommandHelloWorld::Fn)),
+		("mountain.openFile", CommandHandler::Native(CommandOpenFile::Fn)),
+		(
+			crate::Command::Registry::ID::_workbench_pickWorkspaceFolder,
+			CommandHandler::Native(CommandPickWorkspaceFolder::Fn),
+		),
+	]
+}
+
+/// Resolves the generated routes from `Command::Registry::Routes()` into
+/// registrable handlers, skipping `Refused` routes, unknown capabilities and
+/// unknown handlers.
+#[Rail::gated]
+fn RouteHandlers(
+	Relay:&crate::Command::Composition::Relay,
+) -> Vec<(String, CommandHandler<Wry>)> {
+	let mut Handlers = Vec::new();
 
 	// VS Code commands come from Store::Route (Knowledge.redb): command ->
 	// handler, owner, required capability. A route whose capability this
@@ -120,35 +252,29 @@ pub fn Fn(
 		}
 
 		let Handler_Enum = match Handler {
-			"OpenFile" => CommandHandler::Enum::Native(CommandOpenFile::Fn),
+			"OpenFile" => CommandHandler::Native(CommandOpenFile::Fn),
 
-			"SaveDocument" => {
-				CommandHandler::Enum::Native(CommandSaveDocument::Fn)
-			},
+			"SaveDocument" => CommandHandler::Native(CommandSaveDocument::Fn),
 
 			"FormatDocument" => {
-				CommandHandler::Enum::Native(CommandFormatDocument::Fn)
+				CommandHandler::Native(CommandFormatDocument::Fn)
 			},
 
-			"ReloadWindow" => {
-				CommandHandler::Enum::Native(CommandReloadWindow::Fn)
-			},
+			"ReloadWindow" => CommandHandler::Native(CommandReloadWindow::Fn),
 
 			#[Rail::when("Capability/CommandRelay")]
 			"CloseDocument" | "OpenWalkthrough" => {
 				match Relay.as_ref() {
-					Some(Relay) => {
-						CommandHandler::Enum::Relay(Arc::clone(Relay))
-					},
+					Some(Relay) => CommandHandler::Relay(Arc::clone(Relay)),
 
 					None => continue,
 				}
 			},
 
-			"SetContext" => CommandHandler::Enum::Native(CommandSetContext::Fn),
+			"SetContext" => CommandHandler::Native(CommandSetContext::Fn),
 
 			"VSCodeOpen" => {
-				CommandHandler::Enum::Native(VSCodeOpen::CommandVSCodeOpen::Fn)
+				CommandHandler::Native(VSCodeOpen::CommandVSCodeOpen::Fn)
 			},
 
 			Other => {
@@ -163,40 +289,10 @@ pub fn Fn(
 			},
 		};
 
-		let _ = ApplicationState
-			.Extension
-			.Registry
-			.CommandRegistry
-			.insert(Command.to_string(), Handler_Enum);
+		Handlers.push((Command.to_string(), Handler_Enum));
 	}
 
-	let mut CommandCount = 0usize;
-
-	let _ = ApplicationState
-		.Extension
-		.Registry
-		.CommandRegistry
-		.scan::<String, ()>(.., |_, _| {
-			CommandCount += 1;
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-	dev_log!(
-		"commands",
-		"[Bootstrap] {} native commands registered.",
-		CommandCount
-	);
-
-	// --- Command Validation ---
-	dev_log!(
-		"commands",
-		"[Bootstrap] Command validation runs at execution time \
-		 (ValidateCommandParameters); {} native commands registered.",
-		CommandCount
-	);
-
-	Ok(())
+	Handlers
 }
 
 use std::sync::Arc;
@@ -219,6 +315,6 @@ use super::{
 };
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Environment::CommandProvider::Types::CommandHandler,
+	Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler,
 	dev_log,
 };

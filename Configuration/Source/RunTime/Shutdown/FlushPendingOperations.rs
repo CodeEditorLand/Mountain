@@ -20,6 +20,7 @@ impl ApplicationRunTime {
 			"[ApplicationRunTime] Flushing pending operations..."
 		);
 
+		#[cfg(not(feature = "ReactorUIState"))]
 		let mut PendingRequestsGuard = self
 			.Environment
 			.ApplicationState
@@ -27,10 +28,28 @@ impl ApplicationRunTime {
 			.PendingUserInterfaceRequest
 			.lock();
 
+		#[cfg(not(feature = "ReactorUIState"))]
 		for (_RequestIdentifier, Sender) in PendingRequestsGuard.drain() {
 			let _ = Sender.send(Err(Error_Common::Enum::Unknown {
 				Description:"Application shutting down".to_string(),
 			}));
+		}
+
+		#[cfg(feature = "ReactorUIState")]
+		for RequestIdentifier in
+			self.Environment.ApplicationState.UI.GetPendingRequests()
+		{
+			if let Some(Sender) = self
+				.Environment
+				.ApplicationState
+				.UI
+				.RemovePendingRequest(&RequestIdentifier)
+				.await
+			{
+				let _ = Sender.send(Err(Error_Common::Enum::Unknown {
+					Description:"Application shutting down".to_string(),
+				}));
+			}
 		}
 
 		dev_log!(

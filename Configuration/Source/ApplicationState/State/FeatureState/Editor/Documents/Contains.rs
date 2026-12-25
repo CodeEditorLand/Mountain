@@ -2,6 +2,13 @@
 
 impl Struct {
 	/// Checks if a document exists.
+	#[cfg(not(feature = "ReactorDocuments"))]
+	pub fn Contains(&self, uri:&str) -> bool {
+		self.OpenDocuments.contains_key(uri)
+	}
+
+	/// Checks if a document exists in the latest immutable snapshot.
+	#[cfg(feature = "ReactorDocuments")]
 	pub fn Contains(&self, uri:&str) -> bool {
 		self.OpenDocuments.contains_key(uri)
 	}

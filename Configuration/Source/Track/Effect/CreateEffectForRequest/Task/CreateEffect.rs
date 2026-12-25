@@ -72,6 +72,7 @@ pub fn Fn<R:Runtime>(
 
 				let Signature = super::Registry::TaskSignature::Fn(&TaskDTO);
 
+				#[cfg(not(feature = "ReactorTasks"))]
 				let ID =
 					State.TaskIDForSignature(&Signature).unwrap_or_else(|| {
 						let ID = State.NextID();
@@ -80,6 +81,21 @@ pub fn Fn<R:Runtime>(
 
 						ID
 					});
+
+				#[cfg(feature = "ReactorTasks")]
+				let ID = match State.TaskIDForSignature(&Signature) {
+					Some(ID) => ID,
+
+					None => {
+						let ID = State.NextID().await;
+
+						State
+							.RememberTaskSignature(Signature.clone(), ID)
+							.await;
+
+						ID
+					},
+				};
 
 				Ok(json!(super::Commands::TaskEventID::Fn(ID)))
 			})
@@ -151,12 +167,22 @@ pub fn Fn<R:Runtime>(
 					);
 
 					if let Some(TaskID) = TaskID {
+						#[cfg(not(feature = "ReactorTasks"))]
 						run_time
 							.Environment
 							.ApplicationState
 							.Feature
 							.Tasks
 							.Finish(TaskID, Some(ExitCode));
+
+						#[cfg(feature = "ReactorTasks")]
+						run_time
+							.Environment
+							.ApplicationState
+							.Feature
+							.Tasks
+							.Finish(TaskID, Some(ExitCode))
+							.await;
 					}
 
 					let EventID = TaskID
@@ -211,11 +237,20 @@ pub fn Fn<R:Runtime>(
 		// shape extHost expects (`{ id, task }`) or null when unknown.
 		"getTaskExecution" => {
 			effect!(run_time, {
-				Ok(super::Commands::GetTaskExecution::Fn(
+				#[cfg(not(feature = "ReactorTasks"))]
+				let Resolved = super::Commands::GetTaskExecution::Fn(
+					&run_time,
+					ValAt(&Parameters, 0),
+				);
+
+				#[cfg(feature = "ReactorTasks")]
+				let Resolved = super::Commands::GetTaskExecution::Fn(
 					&run_time,
 					ValAt(&Parameters, 0),
 				)
-				.unwrap_or(Value::Null))
+				.await;
+
+				Ok(Resolved.unwrap_or(Value::Null))
 			})
 		},
 

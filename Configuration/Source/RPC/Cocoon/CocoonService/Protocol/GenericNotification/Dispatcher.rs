@@ -23,6 +23,10 @@
 //!   through.
 //! - `MUST` parse an empty or invalid JSON `parameter` as `Value::Null`
 //!   (mechanism: `from_slice(...).unwrap_or(Value::Null)`).
+//! - Under `ReactorOutput`, the eight output-channel handlers are `async fn`
+//!   and awaited through `SkyEmitHandlers::DispatchOutputAsync` after the
+//!   synchronous table lookup misses; the default build keeps them in the sync
+//!   table.
 //! - `MUST` return `Ok(Empty)` on every path; unknown methods are logged and
 //!   ignored.
 //!
@@ -116,6 +120,16 @@ pub async fn Fn(
 		return Ok(Response::new(Empty {}));
 	}
 
+	// Under `ReactorTasks`, registering a task provider awaits a typed task
+	// registry command, so it is handled here instead of the sync dispatch.
+	#[cfg(feature = "ReactorTasks")]
+	if Method == "register_task_provider" {
+		LanguageProviders::Dispatch::RegisterTaskProvider(Params, Service)
+			.await;
+
+		return Ok(Response::new(Empty {}));
+	}
+
 	// ---- Language Providers (register_*/unregister_* and boundary aliases)
 	// ----
 	if IsLanguageProviderNotification::Fn(Method) {
@@ -130,6 +144,15 @@ pub async fn Fn(
 		return Ok(Response::new(Empty {}));
 	}
 
+	// Under `ReactorTasks` the task-completion handler is `async fn`, so it is
+	// absent from the sync table above and awaited here instead.
+	#[cfg(feature = "ReactorTasks")]
+	if Method == "task.completed" || Method == "tasks.completed" {
+		SkyEmit::TaskCompleted::Fn(Params, &Service.Environment).await;
+
+		return Ok(Response::new(Empty {}));
+	}
+
 	// ---- Fire-and-forget Sky emits (webview, status bar, output, progress,
 	// openExternal, language configuration) ----
 	match SkyEmitHandlers::Const.get(Method) {
@@ -140,6 +163,19 @@ pub async fn Fn(
 		},
 
 		None => {},
+	}
+
+	// Under `ReactorOutput` the output handlers are `async fn`, so they are
+	// absent from the sync table above and awaited here instead.
+	#[cfg(feature = "ReactorOutput")]
+	if SkyEmitHandlers::DispatchOutputAsync(
+		Method,
+		&Params,
+		&Service.Environment,
+	)
+	.await
+	{
+		return Ok(Response::new(Empty {}));
 	}
 
 	// ---- Family handlers keyed by a dotted prefix ----

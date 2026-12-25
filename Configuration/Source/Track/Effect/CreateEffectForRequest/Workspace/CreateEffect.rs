@@ -324,9 +324,16 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
+				#[cfg(not(feature = "ReactorWorkspaceState"))]
 				crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn(
 					Workspace, Folders,
 				);
+
+				#[cfg(feature = "ReactorWorkspaceState")]
+				crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn(
+					Workspace, Folders,
+				)
+				.await;
 
 				super::FolderLocations::SendWorkspaceFolderLocations::Fn(
 					&run_time.Environment,

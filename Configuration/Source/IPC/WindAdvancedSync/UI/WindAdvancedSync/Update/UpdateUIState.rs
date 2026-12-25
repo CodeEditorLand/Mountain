@@ -5,9 +5,17 @@ impl Struct {
 
 		ui_state:UIStateSynchronization,
 	) -> Result<(), String> {
-		let mut sync = M!(Locked(self.ui_state_sync));
+		#[cfg(not(feature = "ReactorWindSync"))]
+		{
+			let mut sync = M!(Locked(self.ui_state_sync));
 
-		*sync = ui_state;
+			*sync = ui_state;
+		}
+
+		#[cfg(feature = "ReactorWindSync")]
+		{
+			self.ui_state_sync.UpdateUIState(ui_state).await;
+		}
 
 		Ok(())
 	}

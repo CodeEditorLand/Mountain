@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetAllDebugConsoles: GetAllDebugConsoles
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Returns every recorded debug console snapshot.
 	pub fn GetAllDebugConsoles(&self) -> Vec<serde_json::Value> {
@@ -7,6 +8,15 @@ impl Struct {
 			.range_cloned::<String, _>(..)
 			.map(|(_, Entry)| Entry)
 			.collect()
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Returns every recorded debug console snapshot.
+	pub fn GetAllDebugConsoles(&self) -> Vec<serde_json::Value> {
+		self.Sessions
+			.Read(|Snapshot| Snapshot.DebugConsoles.values().cloned().collect())
 	}
 }
 

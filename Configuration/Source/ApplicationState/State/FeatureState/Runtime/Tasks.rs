@@ -8,6 +8,20 @@
 //!   `{ handle, type }`), `TaskSignatures` (canonical task signature -> run-ID,
 //!   used to keep a custom-execution id stable) and the `NextExecutionID`
 //!   counter behind `Arc`.
+//! - Two storage modes share the same public read surface:
+//!   - Default (`not(feature = "ReactorTasks")`): the four maps are shared
+//!     `Arc<BBTreeMap<...>>` cells mutated in place and the counter is an
+//!     `Arc<AtomicU64>`; every writer is synchronous.
+//!   - `ReactorTasks`: one typed `Reactor::TasksReactor::TasksReactor` solely
+//!     owns the four maps and the counter. Every write builds fresh copies of
+//!     only the maps it changes, publishes a new immutable
+//!     `Arc<Reactor::TasksSnapshot::TasksSnapshot>` through `Reactor::Latest`
+//!     and only then replies. Read getters borrow the latest snapshot with no
+//!     mutex; mutators are typed commands sent to the owning actor and awaited
+//!     by the caller.
+//! - `Default` never spawns a task: in reactor mode the handle starts with an
+//!   empty snapshot and lazily starts its actor on the first async write, so
+//!   `Tasks::Struct::default()` is valid outside a Tokio runtime.
 //! - `NextID() -> u64`: returns the current counter value and increments it.
 //! - `Insert(<ID>, <Definition>) -> ()`: stores or replaces the definition for
 //!   `<ID>`.
@@ -39,6 +53,17 @@
 //! - Refuses an unknown `<ID>`: `Get`, `GetTask` and `TaskIDForSignature`
 //!   return `None` (mechanism: `Option`).
 //!
+//! ## Reactor-mode signature changes
+//!
+//! - Under `ReactorTasks` the writers `NextID`, `Insert`, `Remove`, `Finish`,
+//!   `SetState`, `StoreTask`, `RegisterProvider`, `UnregisterProvider`,
+//!   `RememberTaskSignature`, `PruneEndedExecutions` and `PruneTaskDefinitions`
+//!   are `async fn`: each sends a typed command to the owning actor and awaits
+//!   its reply. Their default-mode signatures and bodies are unchanged.
+//! - All read getters (`Get`, `GetTask`, `Providers`, `HasProviders`,
+//!   `ProviderHandleForType`, `TaskIDForSignature`) stay synchronous in both
+//!   modes.
+//!
 //! ## Limits
 //!
 //! - The counter is `Relaxed`: ids are unique but carry no cross-thread
@@ -51,8 +76,14 @@
 //!   map is keyed by signature, not insertion order).
 //! - Provider handles are the numeric handles the extHost sends; the registry
 //!   does not verify that a handle is still alive on the extHost side.
+//! - Reactor mode copies each mutated map before publishing, so write cost
+//!   grows with the number of retained entries (bounded by the retention limits
+//!   for executions, definitions and signatures).
+//! - Reactor mode `NextID` returns `0` only when the actor is no longer
+//!   accepting commands (for example during shutdown); the failure is logged.
 
 /// Registry of in-flight task executions.
+#[cfg(not(feature = "ReactorTasks"))]
 #[derive(Clone)]
 pub struct Struct {
 	/// Executions: run-ID → full execution state JSON.
@@ -73,6 +104,20 @@ pub struct Struct {
 
 	/// Monotonic counter used to stamp each new execution.
 	pub NextExecutionID:Arc<AtomicU64>,
+}
+
+/// Registry of in-flight task executions.
+///
+/// `ReactorTasks` mode: the execution, definition, provider and signature maps
+/// and the run-ID counter are owned by `Reactor::TasksReactor::TasksReactor`
+/// and reached through this handle, whose synchronous getters borrow the
+/// latest immutable snapshot and whose writers are async typed commands.
+#[cfg(feature = "ReactorTasks")]
+#[derive(Clone)]
+pub struct Struct {
+	/// Handle to the task registry reactor; reads borrow the latest immutable
+	/// snapshot and writes are typed commands.
+	pub Reactor:Reactor::TasksHandle::TasksHandle,
 }
 
 mod MaxRetainedExecutions;
@@ -117,12 +162,23 @@ pub mod RememberTaskSignature;
 
 pub mod TaskIDForSignature;
 
+/// Per-aggregate typed task registry reactor (only compiled under
+/// `ReactorTasks`).
+#[cfg(feature = "ReactorTasks")]
+pub mod Reactor;
+
+#[cfg(all(test, not(feature = "ReactorTasks")))]
+mod Test;
+
+#[cfg(not(feature = "ReactorTasks"))]
 use std::sync::{
 	Arc,
 	atomic::{AtomicU64, Ordering as AtomicOrdering},
 };
 
+#[cfg(not(feature = "ReactorTasks"))]
 use bbtree::BBTreeMap;
+#[cfg(not(feature = "ReactorTasks"))]
 use serde_json::Value;
 
 use crate::dev_log;

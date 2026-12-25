@@ -8,6 +8,16 @@
 //!   the event loop.
 //! - MUST install the panic hook before building the Tokio runtime.
 //! - MUST run Host::SingleInstance::Startup::Claim::Fn before Parse::Run::Fn.
+//! - Under `ReactorRuntime`, `Parse::Run::Fn` registers Mountain's Tokio handle
+//!   with `tauri::async_runtime::set` immediately after building the runtime
+//!   and before any Tauri builder, plugin or async-runtime use. The first Tauri
+//!   builder use is `Window::Build::Fn` below, so the Tauri app, its commands
+//!   and its events share that one runtime. Registration only stores a handle:
+//!   it spawns no task and creates no runtime, so CLI query exits that clap
+//!   terminates inside `Parse::Run::Fn` (`--help`, `--version`, `help`), and
+//!   any path that returns before `Window::Build::Fn`, never initialize a
+//!   second runtime. Mountain's `Runtime` stays alive across the `block_on`
+//!   below, which runs the Tauri event loop to completion.
 //!
 //! ## Limits
 //!
@@ -51,6 +61,13 @@ pub fn Fn() {
 		crate::Binary::Host::SingleInstance::Startup::ClaimOutcome::Enum::Bypass => None,
 	};
 
+	// `Parse::Run::Fn` builds the process's only Tokio runtime. Under
+	// `ReactorRuntime` it also registers that runtime's handle with Tauri
+	// before returning, so everything below (`State::Prepare::Fn` and
+	// `Window::Build::Fn`) runs on the same runtime Tauri uses for commands,
+	// events and plugin callbacks. Registration is a handle store only: a CLI
+	// query that exits inside `Parse::Run::Fn` never reaches Tauri and never
+	// spawns its pool.
 	let Some(Boot) = super::Parse::Run::Fn() else {
 		return;
 	};

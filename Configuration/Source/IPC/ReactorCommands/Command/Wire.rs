@@ -13,6 +13,18 @@ impl super::Enum {
 			Self::ReadDir { .. } => {
 				Store::Foundation::Vocabulary::IPC::File_Readdir
 			},
+
+			Self::Exists { .. } => {
+				Store::Foundation::Vocabulary::IPC::File_Exists
+			},
+
+			Self::Realpath { .. } => {
+				Store::Foundation::Vocabulary::IPC::File_Realpath
+			},
+
+			Self::WriteFile { .. } => {
+				Store::Foundation::Vocabulary::IPC::File_Write_File
+			},
 		}
 	}
 }

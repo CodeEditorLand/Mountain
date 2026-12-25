@@ -31,6 +31,7 @@
 mod HandleOf;
 
 /// Stores or removes the extHost task provider handle and acknowledges.
+#[cfg(not(feature = "ReactorTasks"))]
 pub fn Fn(
 	RequestID:u64,
 
@@ -60,6 +61,63 @@ pub fn Fn(
 				.Feature
 				.Tasks
 				.RegisterProvider(Handle, &TaskType);
+		}
+	} else {
+		dev_log!(
+			"cocoon",
+			"warn: [TaskProvider] '{}' carried no readable handle; ignoring",
+			Method
+		);
+	}
+
+	super::super::FileSystem::Ok::Fn(
+		RequestID,
+		&json!({
+			"handle": Handle,
+			"success": true,
+			"type": TaskType,
+		}),
+	)
+}
+
+/// Stores or removes the extHost task provider handle and acknowledges.
+///
+/// # Reactor mode
+///
+/// Under `ReactorTasks` this is an `async fn`: it awaits the typed task
+/// registry command before acknowledging.
+#[cfg(feature = "ReactorTasks")]
+pub async fn Fn(
+	RequestID:u64,
+
+	Method:&str,
+
+	Params:Value,
+
+	Environment:&MountainEnvironment,
+) -> Response<GenericResponse> {
+	let Handle =
+		HandleOf::Fn(super::super::Parameters::At::Fn(&Params, "handle", 0));
+
+	let TaskType = super::super::Parameters::Text::Fn(&Params, "type", 1);
+
+	let IsUnregister = Method.contains("unregister");
+
+	if let Some(Handle) = Handle {
+		if IsUnregister {
+			Environment
+				.ApplicationState
+				.Feature
+				.Tasks
+				.UnregisterProvider(Handle)
+				.await;
+		} else {
+			Environment
+				.ApplicationState
+				.Feature
+				.Tasks
+				.RegisterProvider(Handle, &TaskType)
+				.await;
 		}
 	} else {
 		dev_log!(

@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::RegisterProvider: RegisterProvider
 
+#[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
 	/// Registers an extHost task provider handle and its task type.
 	pub fn RegisterProvider(&self, handle:u32, task_type:&str) {
@@ -10,6 +11,27 @@ impl Struct {
 				"type": task_type,
 			}),
 		);
+
+		dev_log!(
+			"task",
+			"[TaskExecutionState] Task provider registered handle={} type={}",
+			handle,
+			task_type
+		);
+	}
+}
+
+#[cfg(feature = "ReactorTasks")]
+impl Struct {
+	/// Registers an extHost task provider handle and its task type.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorTasks` this is an `async fn`: it sends a typed
+	/// `RegisterProvider` command to the task reactor and awaits the reply
+	/// sent after the new snapshot is published.
+	pub async fn RegisterProvider(&self, handle:u32, task_type:&str) {
+		self.Reactor.RegisterProvider(handle, task_type).await;
 
 		dev_log!(
 			"task",

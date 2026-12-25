@@ -31,6 +31,14 @@
 //!   dependency and legacy `~/.land/extensions` are existence-checked.
 //! - Does not return `Err` in any current path.
 //!
+//! ## Reactor mode
+//!
+//! Under `ReactorRegistry` `Fn` is an `async fn`: it snapshots the existing
+//! paths with `GetExtensionScanPaths`, resolves the new paths into a local
+//! vector (never locking `ExtensionScanPaths`) and publishes the merged list
+//! once through the async `SetExtensionScanPaths` writer. Default mode keeps
+//! the synchronous signature and holds the registry mutex for the append.
+//!
 //! Implementation detail: `ExpandUserPath` is a private helper used only by
 //! `ScanPathConfigure`.
 
@@ -43,6 +51,12 @@ pub mod ExpandUserPath;
 /// # Errors
 ///
 /// Does not currently return `Err`.
+///
+/// Default mode only: holds the shared `ExtensionScanPaths` mutex for the whole
+/// resolution so the append is atomic with respect to concurrent writers. Under
+/// `ReactorRegistry` this is the `async fn` below, which resolves into a local
+/// list and publishes it through the state reactor once.
+#[cfg(not(feature = "ReactorRegistry"))]
 pub fn Fn(
 	AppState:&std::sync::Arc<ApplicationState>,
 ) -> Result<Vec<PathBuf>, String> {
@@ -54,6 +68,50 @@ pub fn Fn(
 	let mut ScanPathsGuard =
 		AppState.Extension.Registry.ExtensionScanPaths.lock();
 
+	let ScanPaths = AppendResolvedPaths(&mut ScanPathsGuard);
+
+	Ok(ScanPaths)
+}
+
+/// Resolves the extension scan paths, appends them to the shared registry and
+/// returns a snapshot of the resulting list.
+///
+/// # Reactor mode
+///
+/// Under `ReactorRegistry` this is an `async fn`: it snapshots the existing
+/// paths with the synchronous `GetExtensionScanPaths` read, appends the newly
+/// resolved paths locally (never locking a registry field), and publishes the
+/// merged list once through the async `SetExtensionScanPaths` writer. The
+/// default mode signature is the synchronous function above.
+///
+/// # Errors
+///
+/// Does not currently return `Err`.
+#[cfg(feature = "ReactorRegistry")]
+pub async fn Fn(
+	AppState:&std::sync::Arc<ApplicationState>,
+) -> Result<Vec<PathBuf>, String> {
+	dev_log!(
+		"extensions",
+		"[Extensions] [ScanPaths] Reading ExtensionScanPaths..."
+	);
+
+	let mut ScanPathsGuard =
+		AppState.Extension.Registry.GetExtensionScanPaths();
+
+	let ScanPaths = AppendResolvedPaths(&mut ScanPathsGuard);
+
+	AppState.Extension.Registry.SetExtensionScanPaths(ScanPaths.clone()).await;
+
+	Ok(ScanPaths)
+}
+
+/// Resolves the configured scan paths and appends them to `ScanPathsGuard`.
+///
+/// Shared by both storage modes: the caller owns how `ScanPathsGuard` is
+/// obtained (a locked registry vector in default mode, a local snapshot under
+/// `ReactorRegistry`). Returns a snapshot of the resulting list.
+fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 	// Skip all built-in extensions when `Skip` is `1` or `true`. User scan
 	// paths still run so VSIX-installed extensions remain visible.
 	let SkipBuiltins = ExtensionScan::Policy::IsEnabled::Fn(
@@ -465,7 +523,7 @@ pub fn Fn(
 		ScanPaths
 	);
 
-	Ok(ScanPaths)
+	ScanPaths
 }
 
 /// Executable-relative built-in roots for the portable package layout, in

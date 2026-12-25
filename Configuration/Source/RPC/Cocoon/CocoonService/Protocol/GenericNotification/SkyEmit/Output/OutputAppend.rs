@@ -18,6 +18,7 @@
 //! - Empty `channel` or text is not recorded; the event is still emitted.
 
 /// Append text to an output channel, coalescing renderer events per channel.
+#[cfg(not(feature = "ReactorOutput"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
@@ -51,6 +52,59 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	// Coalesce per channel: `true` means the Vine-side buffer will flush one
 	// `sky://output/append` carrying `{channel, value}`; `false` emits
 	// `{channel, text}` inline below.
+	#[cfg(feature = "RouteCocoon")]
+	{
+		match crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
+			&Environment.ApplicationHandle,
+			Channel.clone(),
+			Text.clone(),
+		) {
+			true => return,
+
+			false => {},
+		}
+	}
+
+	let _ = Environment.ApplicationHandle.emit_to(
+		"main",
+		"sky://output/append",
+		json!({ "channel": Channel, "text": Text }),
+	);
+}
+
+/// `ReactorOutput` mode: awaits the typed retention command before offering
+/// the text to the coalescer or emitting it.
+#[cfg(feature = "ReactorOutput")]
+pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
+
+	// Cocoon's `outputChannel.append` uses `handle`/`name` and `value`.
+	let Channel = match Channel.is_empty() {
+		true => {
+			let Named = M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
+
+			match Named.is_empty() {
+				true => {
+					M!(Params |> Key("handle") |> Texted |> Or("") |> Genic)
+				},
+
+				false => Named,
+			}
+		},
+
+		false => Channel,
+	};
+
+	let Text = M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
+
+	let Text = match Text.is_empty() {
+		true => M!(Params |> Key("text") |> Texted |> Or("") |> Genic),
+
+		false => Text,
+	};
+
+	RecordAppend::Fn(Environment, &Channel, &Text).await;
+
 	#[cfg(feature = "RouteCocoon")]
 	{
 		match crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(

@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::PruneEndedExecutions: PruneEndedExecutions
 
+#[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
 	/// Evicts the oldest ended executions beyond `MaxRetainedExecutions` and
 	/// drops their stored task definitions. Active entries are never evicted.
@@ -24,6 +25,21 @@ impl Struct {
 
 			self.TaskDefinitions.remove(&ID);
 		}
+	}
+}
+
+#[cfg(feature = "ReactorTasks")]
+impl Struct {
+	/// Evicts the oldest ended executions beyond `MaxRetainedExecutions` and
+	/// drops their stored task definitions. Active entries are never evicted.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorTasks` this is an `async fn`: it sends a typed
+	/// `PruneEndedExecutions` command to the task reactor and awaits the reply
+	/// sent after any new snapshot is published.
+	pub(crate) async fn PruneEndedExecutions(&self) {
+		self.Reactor.PruneEndedExecutions().await;
 	}
 }
 

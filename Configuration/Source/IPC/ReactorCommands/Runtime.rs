@@ -5,7 +5,8 @@
 //! - `Handle::Fn()` lazily spawns one `FileProactor` on the current Tokio
 //!   runtime with a bounded mailbox of `Capacity::Const` (256) and returns the
 //!   process-wide `ProactorHandle`.
-//! - `Execute::Fn(command)` calls the existing native handler for the command.
+//! - `Execute::Fn(command)` calls the existing native handler for the command
+//!   (readFile, stat, readdir, exists, realpath, writeFile).
 //! - `Dispatch::Fn(command)` spawns execution, sends the completion into the
 //!   proactor mailbox and awaits the oneshot reply the proactor fulfils.
 //!

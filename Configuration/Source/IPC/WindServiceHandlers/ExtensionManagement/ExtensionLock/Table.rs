@@ -18,6 +18,8 @@
 //!   this through `Acquire::Lifecycle::Release_Window::Fn`.
 //! - `MUST NOT` grant a waiter whose receiver was dropped (mechanism: `match`
 //!   on `Sender::send`).
+//! - Under `ReactorExtensionLock` the storage and lifecycle helpers below are
+//!   not used: `Reactor` owns per-extension lock state in typed actor tasks.
 //!
 //! ## Limits
 //!
@@ -37,3 +39,8 @@ pub mod State;
 pub mod Query;
 
 pub mod Lifecycle;
+
+/// Opt-in `ReactorExtensionLock`: per-extension typed lock reactors behind a
+/// router actor that solely owns the extension-id to actor-handle map.
+#[cfg(feature = "ReactorExtensionLock")]
+pub mod Reactor;

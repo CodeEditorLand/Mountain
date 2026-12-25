@@ -20,6 +20,7 @@
 //! - Ignores the result of `emit_to`.
 
 /// Register an output channel and tell the renderer it exists.
+#[cfg(not(feature = "ReactorOutput"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 
@@ -80,6 +81,71 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 					}
 				},
 			);
+	}
+
+	let _ = Environment.ApplicationHandle.emit_to(
+		"main",
+		"sky://output/create",
+		json!({ "id": ID, "name": Name }),
+	);
+}
+
+/// `ReactorOutput` mode: awaits the typed `Register` command before emitting
+/// `sky://output/create`.
+#[cfg(feature = "ReactorOutput")]
+pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
+
+	// Cocoon's `outputChannel.create` uses `handle`/`name` instead of `id`.
+	let ID = match ID.is_empty() {
+		true => {
+			let Channel =
+				M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
+
+			match Channel.is_empty() {
+				true => {
+					let Handle = M!(Params
+						|> Key("handle")
+						|> Texted
+						|> Or("")
+						|> Genic);
+
+					match Handle.is_empty() {
+						true => {
+							M!(Params
+								|> Key("name")
+								|> Texted
+								|> Or("")
+								|> Genic)
+						},
+
+						false => Handle,
+					}
+				},
+
+				false => Channel,
+			}
+		},
+
+		false => ID,
+	};
+
+	let Name = M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
+
+	let Name = match Name.is_empty() {
+		true => M!(Params |> Key("label") |> Texted |> Or("") |> Genic),
+
+		false => Name,
+	};
+
+	if !ID.is_empty() {
+		Environment
+			.ApplicationState
+			.Feature
+			.OutputChannels
+			.OutputChannels
+			.Register(ID.clone(), Name.clone())
+			.await;
 	}
 
 	let _ = Environment.ApplicationHandle.emit_to(

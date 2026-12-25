@@ -17,6 +17,7 @@
 //!   stamps 0.
 
 /// Recomputes the aggregate sync counters and stamps `last_sync_time`.
+#[cfg(not(feature = "ReactorWindSync"))]
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let mut sync = M!(Locked(Sync.document_sync));
 
@@ -41,6 +42,14 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		.count() as u32;
 
 	sync.last_sync_time = M!(Since(SystemTime::now()));
+}
+
+/// Reactor mode: sends the typed `UpdateSyncStatus` command to the
+/// document-sync reactor and awaits the reply sent after the new snapshot is
+/// published.
+#[cfg(feature = "ReactorWindSync")]
+pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
+	Sync.document_sync.UpdateSyncStatus().await;
 }
 
 use std::time::SystemTime;

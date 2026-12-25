@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::ImplDefault: ImplDefault
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Default for Struct {
 	fn default() -> Self {
 		dev_log!("exthost", "[DebugState] Initializing default debug state...");
@@ -30,6 +31,24 @@ impl Default for Struct {
 			ProvidedConfigurations:Arc::new(BBTreeMap::new()),
 
 			ResolvedConfigurations:Arc::new(BBTreeMap::new()),
+		}
+	}
+}
+
+/// `ReactorDebug` mode: the state gets three handles with empty snapshots.
+/// No task is spawned here, so `default()` stays valid outside a Tokio
+/// runtime; each actor starts lazily on its first async write.
+#[cfg(feature = "ReactorDebug")]
+impl Default for Struct {
+	fn default() -> Self {
+		dev_log!("exthost", "[DebugState] Initializing default debug state...");
+
+		Self {
+			Sessions:super::super::Reactor::SessionHandle::Handle::new(),
+
+			Registry:super::super::Reactor::RegistryHandle::Handle::new(),
+
+			Pending:super::super::Reactor::PendingHandle::Handle::new(),
 		}
 	}
 }

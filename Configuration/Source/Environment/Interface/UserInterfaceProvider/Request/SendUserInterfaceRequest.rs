@@ -31,12 +31,20 @@ pub(crate) async fn Fn<TPayload:Serialize + Clone>(
 
 	let (Sender, Receiver) = tokio::sync::oneshot::channel();
 
+	#[cfg(not(feature = "ReactorUIState"))]
 	{
 		let mut PendingRequestsGuard =
 			Environment.ApplicationState.UI.PendingUserInterfaceRequest.lock();
 
 		PendingRequestsGuard.insert(RequestIdentifier.clone(), Sender);
 	}
+
+	#[cfg(feature = "ReactorUIState")]
+	Environment
+		.ApplicationState
+		.UI
+		.AddPendingRequest(RequestIdentifier.clone(), Sender)
+		.await;
 
 	if let Err(Error) = Environment.ApplicationHandle.emit(
 		EventName,
@@ -46,12 +54,20 @@ pub(crate) async fn Fn<TPayload:Serialize + Clone>(
 			RequestIdentifier:RequestIdentifier.clone(),
 		},
 	) {
+		#[cfg(not(feature = "ReactorUIState"))]
 		Environment
 			.ApplicationState
 			.UI
 			.PendingUserInterfaceRequest
 			.lock()
 			.remove(&RequestIdentifier);
+
+		#[cfg(feature = "ReactorUIState")]
+		Environment
+			.ApplicationState
+			.UI
+			.RemovePendingRequest(&RequestIdentifier)
+			.await;
 
 		return Err(Error_Common::Enum::UserInterfaceInteraction {
 			Reason:format!(
@@ -68,12 +84,20 @@ pub(crate) async fn Fn<TPayload:Serialize + Clone>(
 		Ok(Ok(Err(Error))) => Err(Error),
 
 		Ok(Err(_)) => {
+			#[cfg(not(feature = "ReactorUIState"))]
 			Environment
 				.ApplicationState
 				.UI
 				.PendingUserInterfaceRequest
 				.lock()
 				.remove(&RequestIdentifier);
+
+			#[cfg(feature = "ReactorUIState")]
+			Environment
+				.ApplicationState
+				.UI
+				.RemovePendingRequest(&RequestIdentifier)
+				.await;
 
 			Err(Error_Common::Enum::UserInterfaceInteraction {
 				Reason:format!(
@@ -92,13 +116,22 @@ pub(crate) async fn Fn<TPayload:Serialize + Clone>(
 				RequestIdentifier
 			);
 
+			#[cfg(not(feature = "ReactorUIState"))]
 			let mut Guard = Environment
 				.ApplicationState
 				.UI
 				.PendingUserInterfaceRequest
 				.lock();
 
+			#[cfg(not(feature = "ReactorUIState"))]
 			Guard.remove(&RequestIdentifier);
+
+			#[cfg(feature = "ReactorUIState")]
+			Environment
+				.ApplicationState
+				.UI
+				.RemovePendingRequest(&RequestIdentifier)
+				.await;
 
 			Err(Error_Common::Enum::UserInterfaceInteraction {
 				Reason:format!(

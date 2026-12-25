@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::UnregisterDebugSession: UnregisterDebugSession
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Removes a session from the registry. Dropping the returned entry's
 	/// `StdinSender` triggers the adapter-spawn drain tasks to wind down
@@ -47,6 +48,21 @@ impl Struct {
 		}
 
 		Removed
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Removes a session from the registry. Dropping the returned entry's
+	/// `StdinSender` triggers the adapter-spawn drain tasks to wind down
+	/// (their `recv()` returns `None`) which closes the adapter stdin and
+	/// the adapter shuts itself down.
+	pub async fn UnregisterDebugSession(
+		&self,
+
+		SessionID:&str,
+	) -> Option<DebugSessionEntry> {
+		self.Sessions.UnregisterSession(SessionID).await
 	}
 }
 

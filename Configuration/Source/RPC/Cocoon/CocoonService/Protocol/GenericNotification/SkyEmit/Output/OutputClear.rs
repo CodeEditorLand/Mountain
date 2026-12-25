@@ -16,6 +16,7 @@
 //! - Ignores the result of `emit_to`.
 
 /// Clear a stored output channel and tell the renderer.
+#[cfg(not(feature = "ReactorOutput"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
@@ -41,6 +42,43 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			Entry.Clear();
 		},
 	);
+
+	let _ = Environment.ApplicationHandle.emit_to(
+		"main",
+		"sky://output/clear",
+		json!({ "channel": Channel }),
+	);
+}
+
+/// `ReactorOutput` mode: awaits the typed `ClearContent` command before
+/// emitting `sky://output/clear`.
+#[cfg(feature = "ReactorOutput")]
+pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
+
+	let Channel = match Channel.is_empty() {
+		true => {
+			let Named = M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
+
+			match Named.is_empty() {
+				true => {
+					M!(Params |> Key("handle") |> Texted |> Or("") |> Genic)
+				},
+
+				false => Named,
+			}
+		},
+
+		false => Channel,
+	};
+
+	let _ = Environment
+		.ApplicationState
+		.Feature
+		.OutputChannels
+		.OutputChannels
+		.ClearContent(&Channel)
+		.await;
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",

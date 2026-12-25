@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::WorkingCopy::ImplDefault: ImplDefault
 
+#[cfg(not(feature = "ReactorDocuments"))]
 impl Default for Struct {
 	fn default() -> Self {
 		dev_log!(
@@ -8,6 +9,21 @@ impl Default for Struct {
 		);
 
 		Self { DirtyURIs:Arc::new(Mutex::new(HashSet::new())) }
+	}
+}
+
+/// `ReactorDocuments` mode: the handle starts with an empty-set snapshot. No
+/// task is spawned here, so `default()` stays valid outside a Tokio runtime;
+/// the actor starts lazily on the first async write.
+#[cfg(feature = "ReactorDocuments")]
+impl Default for Struct {
+	fn default() -> Self {
+		dev_log!(
+			"workingcopy",
+			"[WorkingCopyState] Initializing default working-copy state..."
+		);
+
+		Self { DirtyURIs:super::Reactor::Handle::Handle::new() }
 	}
 }
 

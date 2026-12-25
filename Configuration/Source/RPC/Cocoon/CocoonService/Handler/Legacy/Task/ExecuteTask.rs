@@ -36,7 +36,12 @@ pub async fn Fn(
 	Request:ExecuteTaskRequest,
 ) -> Result<Response<ExecuteTaskResponse>, Status> {
 	// Allocate a stable run-ID from the execution registry.
+	#[cfg(not(feature = "ReactorTasks"))]
 	let TaskID = Service.Environment.ApplicationState.Feature.Tasks.NextID();
+
+	#[cfg(feature = "ReactorTasks")]
+	let TaskID =
+		Service.Environment.ApplicationState.Feature.Tasks.NextID().await;
 
 	dev_log!(
 		"task",
@@ -67,12 +72,22 @@ pub async fn Fn(
 	};
 
 	// Store so `tasks:getTaskExecution` can find it by ID.
+	#[cfg(not(feature = "ReactorTasks"))]
 	Service
 		.Environment
 		.ApplicationState
 		.Feature
 		.Tasks
 		.Insert(TaskID, Definition.clone());
+
+	#[cfg(feature = "ReactorTasks")]
+	Service
+		.Environment
+		.ApplicationState
+		.Feature
+		.Tasks
+		.Insert(TaskID, Definition.clone())
+		.await;
 
 	// Notify Sky to start the task in the workbench.
 	match Service.Environment.ApplicationHandle.emit(

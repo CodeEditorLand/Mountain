@@ -12,9 +12,17 @@ pub(crate) async fn Fn(
 
 	SessionID:&str,
 ) {
+	#[cfg(not(feature = "ReactorDebug"))]
 	let Removed = State.Feature.Debug.UnregisterDebugSession(SessionID);
 
+	#[cfg(feature = "ReactorDebug")]
+	let Removed = State.Feature.Debug.UnregisterDebugSession(SessionID).await;
+
+	#[cfg(not(feature = "ReactorDebug"))]
 	let _ = State.Feature.Debug.UnregisterDebugAdapterHandle(SessionID);
+
+	#[cfg(feature = "ReactorDebug")]
+	let _ = State.Feature.Debug.UnregisterDebugAdapterHandle(SessionID).await;
 
 	let Some(Entry) = Removed else {
 		return;

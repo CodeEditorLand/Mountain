@@ -40,6 +40,10 @@
 //!   invalid params, `-32000` server failure, `-32004` not-found-like
 //!   filesystem failure, `-32800` cancelled and `-32603` result serialization
 //!   failure (mechanism: `match` on validation, parse and dispatch results).
+//! - Under `ReactorSessions` `open_channel_from_cocoon` uses the bounded
+//!   concurrent `CocoonSession::Run`: request and notification tasks run
+//!   independently under a per-stream semaphore and `Cancel` still calls
+//!   `cancel_operation` inline. Without the feature the pump stays sequential.
 //!
 //! ## Limits
 //!
@@ -59,6 +63,10 @@
 pub mod MountainVinegRPCService;
 
 pub mod ServiceConfig;
+
+/// Bounded concurrent Cocoon stream session (`ReactorSessions`).
+#[cfg(feature = "ReactorSessions")]
+pub mod CocoonSession;
 
 pub mod SpawnCocoonChannelReadPump;
 

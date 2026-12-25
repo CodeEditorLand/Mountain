@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::ClearAll: ClearAll
 
+#[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
 	/// Clears all diagnostics.
 	pub fn ClearAll(&self) {
@@ -14,6 +15,21 @@ impl Struct {
 		for Owner in Owners {
 			self.DiagnosticsMap.remove(&Owner);
 		}
+
+		dev_log!("extensions", "[DiagnosticsState] All diagnostics cleared");
+	}
+}
+
+#[cfg(feature = "ReactorDiagnostics")]
+impl Struct {
+	/// Clears all diagnostics.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorDiagnostics` this is an `async fn`: it awaits the typed
+	/// `ClearAll` command's reply after the empty snapshot is published.
+	pub async fn ClearAll(&self) {
+		self.DiagnosticsMap.ClearAll().await;
 
 		dev_log!("extensions", "[DiagnosticsState] All diagnostics cleared");
 	}

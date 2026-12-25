@@ -2,10 +2,22 @@
 
 impl Struct {
 	/// Executes a closure with access to the command registry.
+	///
+	/// Synchronous in both modes. Default mode passes the shared map; reactor
+	/// mode passes the latest immutable map snapshot borrowed from the command
+	/// reactor's handle without taking a mutex.
 	pub fn WithCommands<F, T>(&self, f:F) -> T
 	where
 		F: FnOnce(&BBTreeMap<String, CommandHandler<Wry>>) -> T, {
-		f(&self.CommandRegistry)
+		#[cfg(feature = "ReactorRegistry")]
+		{
+			self.CommandRegistry.With(f)
+		}
+
+		#[cfg(not(feature = "ReactorRegistry"))]
+		{
+			f(&self.CommandRegistry)
+		}
 	}
 }
 

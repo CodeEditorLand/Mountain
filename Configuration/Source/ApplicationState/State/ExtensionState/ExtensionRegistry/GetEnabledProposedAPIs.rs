@@ -2,8 +2,19 @@
 
 impl Struct {
 	/// Gets all enabled proposed APIs.
+	///
+	/// Synchronous in both modes. Default mode reads the shared map; reactor
+	/// mode clones out of the latest immutable registry snapshot.
 	pub fn GetEnabledProposedAPIs(&self) -> HashMap<String, Vec<String>> {
-		self.EnabledProposedAPIs.range_cloned::<String, _>(..).collect()
+		#[cfg(feature = "ReactorRegistry")]
+		{
+			self.State.Read(|Snapshot| Snapshot.EnabledProposedAPIs.clone())
+		}
+
+		#[cfg(not(feature = "ReactorRegistry"))]
+		{
+			self.EnabledProposedAPIs.range_cloned::<String, _>(..).collect()
+		}
 	}
 }
 

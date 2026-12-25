@@ -1,5 +1,12 @@
 //! # LibraryMountain::Environment::Workspace::SearchProvider::Contract::ImplSearch: leaf
 
+// `ReactorSearch`: bounded top-K collection, incremental progress and the
+// bounded admission lane live in `ImplSearch/Reactor.rs`; the default
+// full-collect implementation below stays unchanged when the gate is off.
+#[cfg(feature = "ReactorSearch")]
+mod Reactor;
+
+#[cfg(not(feature = "ReactorSearch"))]
 #[async_trait]
 impl Search::Trait for MountainEnvironment {
 	/// Runs a text search over the open workspace folders and returns the

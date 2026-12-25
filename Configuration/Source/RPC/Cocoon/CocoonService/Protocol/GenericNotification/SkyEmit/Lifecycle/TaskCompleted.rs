@@ -15,12 +15,35 @@
 //! - Ignores the result of `emit_to`; a failed emit is not reported.
 
 /// Remove a finished task execution and tell the renderer.
+#[cfg(not(feature = "ReactorTasks"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	Environment
 		.ApplicationState
 		.Feature
 		.Tasks
 		.Remove(M!(Params |> Key("id") |> Numbered |> Or(0)));
+
+	let _ = Environment.ApplicationHandle.emit_to(
+		"main",
+		"sky://task/completed",
+		&Params,
+	);
+}
+
+/// Remove a finished task execution and tell the renderer.
+///
+/// # Reactor mode
+///
+/// Under `ReactorTasks` this is an `async fn`: it awaits the typed task
+/// registry `Remove` command before emitting `sky://task/completed`.
+#[cfg(feature = "ReactorTasks")]
+pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	Environment
+		.ApplicationState
+		.Feature
+		.Tasks
+		.Remove(M!(Params |> Key("id") |> Numbered |> Or(0)))
+		.await;
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",

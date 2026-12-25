@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::SetDebugConfigurationProviderCapabilities: SetDebugConfigurationProviderCapabilities
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Updates the provider capability flags recorded at registration time.
 	pub fn SetDebugConfigurationProviderCapabilities(
@@ -70,6 +71,31 @@ impl Struct {
 		}
 
 		Ok(())
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Updates the provider capability flags recorded at registration time.
+	pub async fn SetDebugConfigurationProviderCapabilities(
+		&self,
+
+		debug_type:&str,
+
+		has_provide:bool,
+
+		has_resolve:bool,
+
+		has_resolve2:bool,
+	) -> Result<(), String> {
+		self.Registry
+			.SetConfigurationProviderCapabilities(
+				debug_type,
+				has_provide,
+				has_resolve,
+				has_resolve2,
+			)
+			.await
 	}
 }
 

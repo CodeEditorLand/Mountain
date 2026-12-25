@@ -4,13 +4,18 @@
 //!
 //! - `CommandDescriptor::Struct` declares one command's wire string, Common
 //!   channel variant, argument specs, result encoding/layout, scheduling lane,
-//!   cancellation policy, executing handler target and feature gate.
-//! - `All::Fn()` is the static descriptor table; `Find::Fn(wire)` returns the
-//!   descriptor for a wire method string or `None` when unsupported.
+//!   cancellation policy, executing handler target, feature gate, required
+//!   capability id and fallback policy.
+//! - `All::Fn()` is the static descriptor table sorted by wire;
+//!   `Find::Fn(wire)` binary-searches it and returns the descriptor for a wire
+//!   method string or `None` when unsupported.
 //!
 //! ## Limits
 //!
 //! - The table is immutable after first access; descriptors are process-wide.
+//! - Capability ids and fallback policies are metadata only; `Plan::Current`
+//!   resolves them against the available implementation set and
+//!   `Dispatch::TryWithPlan` enforces the chosen route before decoding.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

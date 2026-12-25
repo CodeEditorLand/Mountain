@@ -1,4 +1,5 @@
 /// Real-time updates manager
+#[derive(Clone)]
 pub struct Struct {
 	/// Updates recorded by the manager.
 	pub Updates:Vec<RealTimeUpdate>,

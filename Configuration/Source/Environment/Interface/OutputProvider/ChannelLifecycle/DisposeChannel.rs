@@ -12,11 +12,20 @@ pub(crate) async fn Fn(
 		channel_identifier
 	);
 
+	#[cfg(not(feature = "ReactorOutput"))]
 	env.ApplicationState
 		.Feature
 		.OutputChannels
 		.OutputChannels
 		.remove(&channel_identifier);
+
+	#[cfg(feature = "ReactorOutput")]
+	env.ApplicationState
+		.Feature
+		.OutputChannels
+		.OutputChannels
+		.Remove(&channel_identifier)
+		.await;
 
 	let Visible = VisibleChannelOf(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,

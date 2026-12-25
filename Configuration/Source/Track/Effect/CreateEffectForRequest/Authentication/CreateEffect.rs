@@ -287,10 +287,18 @@ pub fn Fn<R:Runtime>(
 					.unwrap_or(&ProviderID)
 					.to_string();
 
+				#[cfg(not(feature = "ReactorRegistry"))]
 				let Handle = run_time
 					.Environment
 					.ApplicationState
 					.GetNextProviderHandle();
+
+				#[cfg(feature = "ReactorRegistry")]
+				let Handle = run_time
+					.Environment
+					.ApplicationState
+					.GetNextProviderHandle()
+					.await;
 
 				run_time
 					.Environment
@@ -659,10 +667,18 @@ pub fn Fn<R:Runtime>(
 					.filter(|Text| !Text.is_empty())
 					.map(str::to_string);
 
+				#[cfg(not(feature = "ReactorRegistry"))]
 				let Handle = run_time
 					.Environment
 					.ApplicationState
 					.GetNextProviderHandle();
+
+				#[cfg(feature = "ReactorRegistry")]
+				let Handle = run_time
+					.Environment
+					.ApplicationState
+					.GetNextProviderHandle()
+					.await;
 
 				let mut ProviderOptions = Details;
 

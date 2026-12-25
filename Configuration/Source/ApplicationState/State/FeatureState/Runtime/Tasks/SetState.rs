@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::SetState: SetState
 
+#[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
 	/// Updates the `state` field of an existing execution.
 	pub fn SetState(&self, id:u64, state:&str) {
@@ -11,6 +12,21 @@ impl Struct {
 				);
 			}
 		});
+	}
+}
+
+#[cfg(feature = "ReactorTasks")]
+impl Struct {
+	/// Updates the `state` field of an existing execution.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorTasks` this is an `async fn`: it sends a typed `SetState`
+	/// command to the task reactor and awaits the reply sent after the new
+	/// snapshot is published. An absent run-ID or a non-object entry is left
+	/// unchanged.
+	pub async fn SetState(&self, id:u64, state:&str) {
+		self.Reactor.SetState(id, state).await;
 	}
 }
 

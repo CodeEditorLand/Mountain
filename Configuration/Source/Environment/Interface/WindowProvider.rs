@@ -262,7 +262,14 @@ impl Window::Trait for MountainEnvironment {
 			Record.insert("uri".to_string(), json!(URI));
 		});
 
+		#[cfg(not(feature = "ReactorWorkspaceState"))]
 		self.ApplicationState.Workspace.SetActiveDocumentURI(Some(URI.clone()));
+
+		#[cfg(feature = "ReactorWorkspaceState")]
+		self.ApplicationState
+			.Workspace
+			.SetActiveDocumentURI(Some(URI.clone()))
+			.await;
 
 		let _ = self.ApplicationHandle.emit(
 			SkyEvent::Enum::WindowShowTextDocument.AsStr(),

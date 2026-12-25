@@ -39,12 +39,22 @@ pub async fn Fn(
 
 	// A terminated run is no longer active: drop it from the registry so the
 	// execution lookup stops returning its definition.
+	#[cfg(not(feature = "ReactorTasks"))]
 	Service
 		.Environment
 		.ApplicationState
 		.Feature
 		.Tasks
 		.Remove(u64::from(Request.task_id));
+
+	#[cfg(feature = "ReactorTasks")]
+	Service
+		.Environment
+		.ApplicationState
+		.Feature
+		.Tasks
+		.Remove(u64::from(Request.task_id))
+		.await;
 
 	Ok(Response::new(Empty {}))
 }

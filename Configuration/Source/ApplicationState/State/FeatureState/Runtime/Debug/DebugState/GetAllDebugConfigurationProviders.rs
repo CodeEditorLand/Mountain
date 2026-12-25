@@ -1,11 +1,30 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetAllDebugConfigurationProviders: GetAllDebugConfigurationProviders
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Gets all registered debug configuration providers.
 	pub fn GetAllDebugConfigurationProviders(
 		&self,
 	) -> HashMap<String, DebugConfigurationProviderRegistration> {
 		self.DebugConfigurationProviders.range_cloned::<String, _>(..).collect()
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Gets all registered debug configuration providers.
+	pub fn GetAllDebugConfigurationProviders(
+		&self,
+	) -> HashMap<String, DebugConfigurationProviderRegistration> {
+		self.Registry.Read(|Snapshot| {
+			Snapshot
+				.DebugConfigurationProviders
+				.iter()
+				.map(|(DebugType, Provider)| {
+					(DebugType.clone(), Provider.clone())
+				})
+				.collect()
+		})
 	}
 }
 

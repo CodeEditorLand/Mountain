@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::AppendDebugConsole: AppendDebugConsole
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Appends one line to `SessionID`'s debug console buffer and returns the
 	/// updated `{ sessionId, lines }` snapshot.
@@ -38,6 +39,23 @@ impl Struct {
 		let _ = self.DebugConsoles.insert(Key, Snapshot.clone());
 
 		Snapshot
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Appends one line to `SessionID`'s debug console buffer and returns the
+	/// updated `{ sessionId, lines }` snapshot.
+	pub async fn AppendDebugConsole(
+		&self,
+
+		SessionID:&str,
+
+		Category:&str,
+
+		Output:&str,
+	) -> serde_json::Value {
+		self.Sessions.AppendConsole(SessionID, Category, Output).await
 	}
 }
 

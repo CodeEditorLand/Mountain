@@ -2,6 +2,7 @@
 
 impl Struct {
 	/// Mark a decoration type key as registered (lazy-register).
+	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn RegisterTypeKey(&self, Key:&str) -> bool {
 		let mut Guard = self.KnownTypeKeys.lock();
 
@@ -12,6 +13,20 @@ impl Struct {
 
 			true
 		}
+	}
+
+	/// Mark a decoration type key as registered (lazy-register) through the
+	/// owning type-key reactor.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorDecorations` this is an `async fn` that awaits the typed
+	/// `RegisterTypeKey` command's reply after the new snapshot is published.
+	/// The reply is `true` only when the key was not already known, matching
+	/// the default mode.
+	#[cfg(feature = "ReactorDecorations")]
+	pub async fn RegisterTypeKey(&self, Key:&str) -> bool {
+		self.KnownTypeKeys.RegisterTypeKey(Key).await
 	}
 }
 

@@ -1,9 +1,18 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::SetActiveStackItem: SetActiveStackItem
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Records the focused stack item (`stackFrame` or `thread` DTO).
 	pub fn SetActiveStackItem(&self, Item:Option<serde_json::Value>) {
 		*self.ActiveStackItem.lock() = Item;
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Records the focused stack item (`stackFrame` or `thread` DTO).
+	pub async fn SetActiveStackItem(&self, Item:Option<serde_json::Value>) {
+		self.Sessions.SetActiveStackItem(Item).await;
 	}
 }
 

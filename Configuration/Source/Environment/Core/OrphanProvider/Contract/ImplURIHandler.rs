@@ -12,7 +12,11 @@ impl URIHandler::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<u32, Error_Common::Enum> {
+		#[cfg(not(feature = "ReactorRegistry"))]
 		let Handle = self.ApplicationState.GetNextProviderHandle();
+
+		#[cfg(feature = "ReactorRegistry")]
+		let Handle = self.ApplicationState.GetNextProviderHandle().await;
 
 		self.ApplicationState.Feature.MainThread.Services.URIOpeners.Insert(
 			format!("uriHandler:{}", Handle),

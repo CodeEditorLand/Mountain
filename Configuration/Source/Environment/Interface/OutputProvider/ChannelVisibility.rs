@@ -18,6 +18,12 @@
 //!   re-entrancy tests cover both paths).
 //! - Refuses an unknown channel by logging and returning `Ok(())`; emit
 //!   failures map to `UserInterfaceInteraction` (mechanism: `Result`).
+//! - Under `ReactorOutput` reveal sends one typed `Reveal` command that hides
+//!   every other channel and marks the target visible, close sends a typed
+//!   `SetVisibility { visible: false }` command, and both await the actor's
+//!   reply before emitting. `VisibleChannelOf` stays synchronous and reads the
+//!   latest snapshot in ascending id order. Default-mode helpers stay
+//!   synchronous and unchanged.
 //!
 //! ## Limits
 //!

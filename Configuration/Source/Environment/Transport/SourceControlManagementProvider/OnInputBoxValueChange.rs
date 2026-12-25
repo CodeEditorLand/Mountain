@@ -19,8 +19,14 @@ pub(crate) async fn Fn(
 
 	Value:String,
 ) -> Result<Value, Error_Common::Enum> {
+	#[cfg(not(feature = "ReactorDiagnostics"))]
 	let Previous =
 		UpdateInputBoxValue::Fn(Environment, ProviderHandle, Value.clone());
+
+	#[cfg(feature = "ReactorDiagnostics")]
+	let Previous =
+		UpdateInputBoxValue::Fn(Environment, ProviderHandle, Value.clone())
+			.await;
 
 	let Changed = match &Previous {
 		Some(PreviousValue) => PreviousValue.as_deref() != Some(Value.as_str()),

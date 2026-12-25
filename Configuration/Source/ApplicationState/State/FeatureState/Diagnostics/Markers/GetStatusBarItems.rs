@@ -1,9 +1,24 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Markers::GetStatusBarItems: GetStatusBarItems
 
+#[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
 	/// Gets all active status bar items.
 	pub fn GetStatusBarItems(&self) -> HashMap<String, Struct> {
 		self.ActiveStatusBarItems.range_cloned::<String, _>(..).collect()
+	}
+}
+
+#[cfg(feature = "ReactorDiagnostics")]
+impl MarkerState {
+	/// Gets all active status bar items.
+	pub fn GetStatusBarItems(&self) -> HashMap<String, Struct> {
+		self.Handle.Read(|Snapshot| {
+			Snapshot
+				.ActiveStatusBarItems
+				.iter()
+				.map(|(ID, Item)| (ID.clone(), (**Item).clone()))
+				.collect()
+		})
 	}
 }
 

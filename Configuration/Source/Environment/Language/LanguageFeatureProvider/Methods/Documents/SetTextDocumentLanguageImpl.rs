@@ -27,7 +27,11 @@ impl MountainEnvironment {
 
 		Document.LanguageIdentifier = LanguageID.clone();
 
+		#[cfg(not(feature = "ReactorDocuments"))]
 		Documents.AddOrUpdate(Key.clone(), Document);
+
+		#[cfg(feature = "ReactorDocuments")]
+		Documents.AddOrUpdate(Key.clone(), Document).await;
 
 		let _ = self.ApplicationHandle.emit(
 			SkyEvent::Enum::LanguagesSetDocumentLanguage.AsStr(),

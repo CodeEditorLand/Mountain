@@ -3,13 +3,21 @@ impl Struct {
 	pub(in crate::IPC::WindAdvancedSync) async fn GetPendingUpdates(
 		&self,
 	) -> Vec<RealTimeUpdate> {
-		let mut updates = M!(Locked(self.real_time_updates));
+		#[cfg(not(feature = "ReactorWindSync"))]
+		{
+			let mut updates = M!(Locked(self.real_time_updates));
 
-		let pending = updates.UpdateQueue.clone();
+			let pending = updates.UpdateQueue.clone();
 
-		updates.UpdateQueue.clear();
+			updates.UpdateQueue.clear();
 
-		pending
+			pending
+		}
+
+		#[cfg(feature = "ReactorWindSync")]
+		{
+			self.real_time_updates.TakePendingUpdates().await
+		}
 	}
 }
 

@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::UnregisterDebugConfigurationProviderByHandle: UnregisterDebugConfigurationProviderByHandle
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Removes the configuration provider whose handle matches.
 	pub fn UnregisterDebugConfigurationProviderByHandle(
@@ -42,6 +43,18 @@ impl Struct {
 		}
 
 		Removed
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Removes the configuration provider whose handle matches.
+	pub async fn UnregisterDebugConfigurationProviderByHandle(
+		&self,
+
+		handle:u32,
+	) -> Option<DebugConfigurationProviderRegistration> {
+		self.Registry.UnregisterConfigurationProviderByHandle(handle).await
 	}
 }
 

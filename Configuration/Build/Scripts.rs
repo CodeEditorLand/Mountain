@@ -7,18 +7,29 @@
 /// (e.g. `Binary/Build/WindowBuild/TauriDiag.ts` beside `WindowBuild.rs`):
 /// real code, compiled by OXC to the JavaScript the crate includes through
 /// `Script!`. The tree is walked, so adding a script needs no change here.
+///
+/// With the opt-in `ReactorBuild` feature the phase runs through the typed
+/// incremental lane in `Build/Reactor.rs` (per-unit digests, content-addressed
+/// manifest under `OUT_DIR/land-build-reactor`, bounded parallel transpile,
+/// atomic write-if-changed); without it the original `Walk` path is unchanged.
 pub(super) fn Fn() -> Result<(), Box<dyn std::error::Error>> {
 	let Source = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("Configuration")
 		.join("Source");
 
-	Walk::Fn(&Source, &Source, &PathBuf::from(std::env::var("OUT_DIR")?))?;
+	let Target = PathBuf::from(std::env::var("OUT_DIR")?);
 
-	use std::path::PathBuf;
+	#[cfg(feature = "ReactorBuild")]
+	{
+		super::Reactor::Fn(&Source, &Target)?;
+	}
+
+	#[cfg(not(feature = "ReactorBuild"))]
+	{
+		super::Walk::Fn(&Source, &Source, &Target)?;
+	}
 
 	Ok(())
 }
 
-use std::path::Path;
-
-use super::Walk;
+use std::path::{Path, PathBuf};

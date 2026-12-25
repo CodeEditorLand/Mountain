@@ -25,25 +25,47 @@ pub(crate) fn Fn(
 
 	let mut Candidates:Vec<Value> = Vec::new();
 
-	for (_, Cached) in
-		Debug.ProvidedConfigurations.range_cloned::<String, _>(..)
+	#[cfg(not(feature = "ReactorDebug"))]
 	{
-		match Cached {
-			Value::Array(Items) => Candidates.extend(Items),
+		for (_, Cached) in
+			Debug.ProvidedConfigurations.range_cloned::<String, _>(..)
+		{
+			match Cached {
+				Value::Array(Items) => Candidates.extend(Items),
 
-			Value::Object(_) => Candidates.push(Cached),
+				Value::Object(_) => Candidates.push(Cached),
 
-			_ => {},
+				_ => {},
+			}
+		}
+
+		for (_, Cached) in
+			Debug.ResolvedConfigurations.range_cloned::<String, _>(..)
+		{
+			if let Value::Object(_) = Cached {
+				Candidates.push(Cached);
+			}
 		}
 	}
 
-	for (_, Cached) in
-		Debug.ResolvedConfigurations.range_cloned::<String, _>(..)
-	{
-		if let Value::Object(_) = Cached {
-			Candidates.push(Cached);
+	#[cfg(feature = "ReactorDebug")]
+	Debug.Registry.Read(|Snapshot| {
+		for (_, Cached) in &Snapshot.ProvidedConfigurations {
+			match Cached {
+				Value::Array(Items) => Candidates.extend(Items.iter().cloned()),
+
+				Value::Object(_) => Candidates.push(Cached.clone()),
+
+				_ => {},
+			}
 		}
-	}
+
+		for (_, Cached) in &Snapshot.ResolvedConfigurations {
+			if let Value::Object(_) = Cached {
+				Candidates.push(Cached.clone());
+			}
+		}
+	});
 
 	if let Some(Found) = Candidates.into_iter().find(|Candidate| {
 		Candidate.get("name").and_then(Value::as_str) == Some(Name)

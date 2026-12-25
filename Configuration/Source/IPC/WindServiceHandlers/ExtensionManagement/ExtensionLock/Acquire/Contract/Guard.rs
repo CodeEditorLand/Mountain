@@ -15,7 +15,16 @@ struct Struct
 	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire) RequestID:
 		String,
 
+	/// Handle to the owning extension's lock reactor, used for synchronous
+	/// cleanup on drop under `ReactorExtensionLock`.
+	#[cfg(feature = "ReactorExtensionLock")]
+	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire) Actor:
+		::Reactor::Actor::ReactorHandle<LockCommand>,
+
 	/// Whether the guard still owns cleanup; cleared once the wait resolves.
 	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire) Armed:
 		bool,
 }
+
+#[cfg(feature = "ReactorExtensionLock")]
+use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Reactor::Command::Command as LockCommand;

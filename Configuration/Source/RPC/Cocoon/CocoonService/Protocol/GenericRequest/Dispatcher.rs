@@ -577,6 +577,7 @@ pub async fn Fn(
 			)
 		},
 
+		#[cfg(not(feature = "ReactorTasks"))]
 		Enum::TaskProvider => {
 			Providers::TaskProvider::Fn(
 				RequestID,
@@ -584,6 +585,17 @@ pub async fn Fn(
 				Params,
 				Environment,
 			)
+		},
+
+		#[cfg(feature = "ReactorTasks")]
+		Enum::TaskProvider => {
+			Providers::TaskProvider::Fn(
+				RequestID,
+				&Request.method,
+				Params,
+				Environment,
+			)
+			.await
 		},
 
 		Enum::ProviderBoundary => {

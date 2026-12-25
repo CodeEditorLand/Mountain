@@ -2,6 +2,7 @@
 
 impl Struct {
 	/// Gets the count of active terminals.
+	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn Count(&self) -> usize {
 		let mut Count = 0usize;
 
@@ -15,11 +16,19 @@ impl Struct {
 
 		Count
 	}
+
+	/// Gets the count of active terminals in the latest immutable snapshot.
+	#[cfg(feature = "ReactorTerminalState")]
+	pub fn Count(&self) -> usize {
+		self.Reactor.Read(|Snapshot| Snapshot.ActiveTerminals.len())
+	}
 }
 
 use std::{collections::HashMap, sync::Arc};
 
+#[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
+#[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 
 use crate::{

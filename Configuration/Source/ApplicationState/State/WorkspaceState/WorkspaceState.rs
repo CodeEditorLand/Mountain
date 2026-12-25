@@ -25,9 +25,36 @@
 //!   the ext-host notifications when the flags changed.
 //! - `MUST` compare folders by `URI` when computing the delta, so re-indexing
 //!   does not emit spurious add/remove pairs.
-//! - `MUST` keep the folder list, configuration path, window state and active
-//!   document URI behind one mutex (`Inner: Arc<Mutex<Workspace>>`); the trust
-//!   flag is a standalone `AtomicBool` and orders with nothing.
+//! - Two storage modes share the same public read surface:
+//!   - Default (`not(feature = "ReactorWorkspaceState")`): the folder list,
+//!     configuration path, window state and active document URI live behind one
+//!     `Arc<Mutex<Workspace::Struct>>`; the trust flag is a standalone
+//!     `AtomicBool` and orders with nothing. Every reader and writer is
+//!     synchronous.
+//!   - `ReactorWorkspaceState`: the whole workspace aggregate (folders, trust,
+//!     configuration path, active document URI, window state) is owned by one
+//!     typed `Reactor::WorkspaceStateReactor::WorkspaceStateReactor`, reached
+//!     through a cheaply cloneable `Reactor::Handle::Handle`. There is no
+//!     `Arc<Mutex<Workspace>>` in this path. Reads stay synchronous and borrow
+//!     the latest immutable `Arc<Reactor::Snapshot::Struct>` published to
+//!     `Reactor::Latest` with no lock; writes are typed commands sent to the
+//!     owning actor, which replaces its owned aggregate, publishes a new
+//!     snapshot and then replies. `Default` never spawns a task: the actor
+//!     starts lazily on the first async write, so `WorkspaceState::default()`
+//!     is valid outside a Tokio runtime.
+//!
+//! ## Reactor-mode signature changes
+//!
+//! - Under `ReactorWorkspaceState` the writers `SetTrustStatus`,
+//!   `SetConfigurationPath`, `SetActiveDocumentURI`, `SetWorkSpaceFolders`,
+//!   `SetWorkSpaceFoldersReturnDelta`, `SetWindowState` and `SetWindowFocused`
+//!   are `async fn`: each awaits its actor reply, so the write (and the
+//!   returned delta/transition) is complete when the future resolves. Their
+//!   default-mode signatures and bodies are unchanged. Direct callers in
+//!   Mountain are updated with `#[cfg]` branches in both modes.
+//! - All readers (`GetTrustStatus`, `GetConfigurationPath`,
+//!   `GetActiveDocumentURI`, `GetWorkSpaceFolders`, `GetWindowState`) keep
+//!   their synchronous signatures in both modes.
 //!
 //! ## Limits
 //!
@@ -35,17 +62,21 @@
 //!   callers own downstream events such as `$deltaWorkSpaceFolders` and
 //!   `onDidChangeWorkspaceFolders`. Persistence and hydration of the trust
 //!   decision are owned by `Environment::WorkspaceProvider`.
-//! - The trust flag uses `Relaxed` atomic ordering and provides no ordering
-//!   with other memory.
+//! - Default mode: the trust flag uses `Relaxed` atomic ordering and provides
+//!   no ordering with other memory.
 //! - Getters clone the value out of the lock (`GetWorkSpaceFolders`,
-//!   `GetWindowState`, `GetConfigurationPath`, `GetActiveDocumentURI`).
+//!   `GetWindowState`, `GetConfigurationPath`, `GetActiveDocumentURI`); in
+//!   reactor mode they clone out of the latest immutable snapshot instead.
 //! - Only the main window is tracked; Tauri's `Focused` is the only focus
 //!   signal wired here (no separate occlusion/minimize event), so `IsActive`
 //!   mirrors `IsFocused` and auxiliary windows are not tracked.
 //! - `SetWindowFocused` leaves `IsFullScreen` and `ZoomLevel` untouched;
 //!   fullscreen and zoom are not derived from focus events.
+//! - Reactor mode starts at most one Tokio task for the workspace aggregate, on
+//!   the first async write; a state that is only read never starts a task.
 
 /// Workspace state containing all workspace-related fields.
+#[cfg(not(feature = "ReactorWorkspaceState"))]
 #[derive(Clone)]
 pub struct Struct {
 	/// Workspace record behind one mutex.
@@ -55,6 +86,18 @@ pub struct Struct {
 	IsTrusted:Arc<AtomicBool>,
 }
 
+/// Workspace state containing all workspace-related fields.
+///
+/// `ReactorWorkspaceState` mode: one cheaply cloneable handle to the typed
+/// workspace-state reactor that solely owns the aggregate.
+#[cfg(feature = "ReactorWorkspaceState")]
+#[derive(Clone)]
+pub struct Struct {
+	/// Handle to the workspace-state reactor.
+	Handle:Reactor::Handle::Handle,
+}
+
+#[cfg(not(feature = "ReactorWorkspaceState"))]
 mod Workspace;
 
 pub mod WindowFocusTransition;
@@ -85,13 +128,24 @@ pub mod SetWindowState;
 
 pub mod SetWindowFocused;
 
+/// Typed workspace-state reactor (only compiled under
+/// `ReactorWorkspaceState`).
+#[cfg(feature = "ReactorWorkspaceState")]
+pub mod Reactor;
+
+#[cfg(all(test, not(feature = "ReactorWorkspaceState")))]
+mod Test;
+
+#[cfg(not(feature = "ReactorWorkspaceState"))]
 use std::sync::{
 	Arc,
 	atomic::{AtomicBool, Ordering as AtomicOrdering},
 };
 
+#[cfg(not(feature = "ReactorWorkspaceState"))]
 use parking_lot::Mutex;
 
+#[cfg(not(feature = "ReactorWorkspaceState"))]
 use crate::{
 	ApplicationState::DTO::{
 		Surface::WindowStateDTO::Struct as WindowStateDTO,

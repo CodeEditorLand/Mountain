@@ -66,6 +66,10 @@ pub async fn RegisterExtensionKeybindings(
 				let When =
 					M!(Entry |> Key("when") |> Texted |> Map(str::to_owned));
 
+				// Under `ReactorKeybindings` the state writer is async (it
+				// awaits the keybinding actor's reply); default mode keeps
+				// the original synchronous call.
+				#[cfg(not(feature = "ReactorKeybindings"))]
 				(&RunTime.Environment.ApplicationState.Feature.Keybindings)
 					.AddKeybindingFromSource(
 						Command.to_owned(),
@@ -73,6 +77,16 @@ pub async fn RegisterExtensionKeybindings(
 						When,
 						ExtensionIdentifier.clone(),
 					);
+
+				#[cfg(feature = "ReactorKeybindings")]
+				(&RunTime.Environment.ApplicationState.Feature.Keybindings)
+					.AddKeybindingFromSource(
+						Command.to_owned(),
+						Key.to_owned(),
+						When,
+						ExtensionIdentifier.clone(),
+					)
+					.await;
 
 				Registered += 1;
 			},

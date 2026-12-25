@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::GetByOwner: GetByOwner
 
+#[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
 	/// Gets all diagnostics for a specific owner.
 	pub fn GetByOwner(
@@ -11,6 +12,30 @@ impl Struct {
 			.DiagnosticsMap
 			.read(owner, |_, Resources| Resources.clone())
 			|> Default)
+	}
+}
+
+#[cfg(feature = "ReactorDiagnostics")]
+impl Struct {
+	/// Gets all diagnostics for a specific owner.
+	pub fn GetByOwner(
+		&self,
+
+		owner:&str,
+	) -> HashMap<String, Vec<MarkerDataDTO>> {
+		self.DiagnosticsMap.Read(|Owners| {
+			Owners
+				.get(owner)
+				.map(|Resources| {
+					Resources
+						.iter()
+						.map(|(Resource, Markers)| {
+							(Resource.clone(), (**Markers).clone())
+						})
+						.collect()
+				})
+				.unwrap_or_default()
+		})
 	}
 }
 

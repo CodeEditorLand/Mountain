@@ -412,29 +412,42 @@ pub async fn Fn(
 			};
 	}
 
-	// Opt-in `ReactorCommands` fast path. The three hot read-only file
-	// commands decode through typed descriptors and complete through the
-	// bounded file proactor. This intentionally bypasses Echo submission,
+	// Opt-in `ReactorCommands` fast path. Descriptor-backed file commands
+	// (readFile, stat, readdir, exists, realpath and writeFile) decode through
+	// typed descriptors and complete through the bounded file proactor. This
+	// intentionally bypasses Echo submission,
 	// cooperative cancellation registration and the OTel span for these
 	// commands (the high-frequency classification above already skips
 	// tracing). With the feature off this block is absent and the existing
 	// Echo path below is unchanged. Respect the existing `TierFileSystem`
-	// routing gate so a Node-tier file command still reaches Cocoon.
+	// routing gate so a Node-tier file command still reaches Cocoon. The
+	// runtime capability plan is consulted before decoding: only a `Native`
+	// route is intercepted here, while a missing capability whose descriptor
+	// declares `Fallback::Legacy` returns `None` and falls through to the
+	// existing Echo dispatcher below; `Fallback::Unavailable` (and an
+	// unregistered degraded fallback) returns a structured error here.
 	#[cfg(feature = "ReactorCommands")]
 	if !TierRoutesToNode(TierFileSystem, "TierFileSystem") {
-		if let Some(Outcome) = crate::IPC::ReactorCommands::Dispatch::Try::Fn(
-			command.as_str(),
-			&Arguments,
-		)
-		.await
+		let Plan = crate::IPC::ReactorCommands::Plan::Current::Fn();
+
+		if let Some(Outcome) =
+			crate::IPC::ReactorCommands::Dispatch::TryWithPlan::Fn(
+				command.as_str(),
+				&Arguments,
+				Plan,
+			)
+			.await
 		{
 			return Outcome;
 		}
 	}
 
 	// Tag the pending IPC with its priority lane and submit the dispatch
-	// future to Echo. Results flow back through a oneshot channel so the
-	// Tauri caller still awaits a plain `Result<Value, String>`.
+	// future: with `ReactorLanes` it is admitted on the matching bounded lane
+	// and spawned directly on Tokio, without an Echo hop; with the feature off
+	// it goes to Echo at the resolved priority. Results flow back through a
+	// oneshot channel either way so the Tauri caller still awaits a plain
+	// `Result<Value, String>`.
 	// Cancellation admission. `CorrelationID` is the id the sender stamped on
 	// the invoke; the `Cancel` envelope names the same id. The gate refuses a
 	// request the envelope already tombstoned, and registers the rest so the
@@ -473,90 +486,85 @@ pub async fn Fn(
 	// Bound to a name so the cancellation scope can wrap it without
 	// re-indenting the match below.
 
-	RunTime.Scheduler.clone().Submit(
-	crate::IPC::Cancellation::Scoped::Fn(
-			Cancellation.Scope.clone(),
+	let Dispatch = crate::IPC::Cancellation::Scoped::Fn(
+		Cancellation.Scope.clone(),
+		async move {
+			let ApplicationHandle = DispatchAppHandle;
 
-			async move {
-		let ApplicationHandle = DispatchAppHandle;
+			let RunTime = DispatchRuntime;
 
-		let RunTime = DispatchRuntime;
+			let command = DispatchCommand;
 
-		let command = DispatchCommand;
+			let Arguments = Arguments;
 
-		let Arguments = Arguments;
+			// First cancellation boundary: a `Cancel` that arrived while the
+			// task sat in the scheduler queue stops the work before the match
+			// runs. Everything admitted after this point is a genuine
+			// mid-flight cancel, which only a family with its own stop verb
+			// can act on.
+			if crate::IPC::Cancellation::IsCancelled::Fn(&DispatchToken) {
+				dev_log!(
+					"ipc",
+					"invoke: {} cancelled before the handler started (id={:?})",
+					command,
+					DispatchLogCorrelation
+				);
 
-		// First cancellation boundary: a `Cancel` that arrived while the
-		// task sat in the scheduler queue stops the work before the match
-		// runs. Everything admitted after this point is a genuine
-		// mid-flight cancel, which only a family with its own stop verb
-		// can act on.
-	if crate::IPC::Cancellation::IsCancelled::Fn(&DispatchToken) {
-			dev_log!(
-				"ipc",
-
-				"invoke: {} cancelled before the handler started (id={:?})",
-
-				command,
-
-				DispatchLogCorrelation
-			);
-
-			let _ = ResultSender.send(Err("IPC request was cancelled before \
+				let _ =
+					ResultSender.send(Err("IPC request was cancelled before \
 			                               the handler started"
-				.to_string()));
+						.to_string()));
 
-			return;
-		}
+				return;
+			}
 
-		// Defined here (not at module level) so macro hygiene resolves
-		// `RunTime`, `ApplicationHandle`, and `command` from this scope.
-		macro_rules! call {
-			(rt, $tag:literal, $Fn:path, $Arguments:ident) => {{
-				dev_log!($tag, "{}", command);
+			// Defined here (not at module level) so macro hygiene resolves
+			// `RunTime`, `ApplicationHandle`, and `command` from this scope.
+			macro_rules! call {
+				(rt, $tag:literal, $Fn:path, $Arguments:ident) => {{
+					dev_log!($tag, "{}", command);
 
-				$Fn(RunTime.clone(), $Arguments).await
-			}};
+					$Fn(RunTime.clone(), $Arguments).await
+				}};
 
-			(rt, $tag:literal, $Fn:path) => {{
-				dev_log!($tag, "{}", command);
+				(rt, $tag:literal, $Fn:path) => {{
+					dev_log!($tag, "{}", command);
 
-				$Fn(RunTime.clone()).await
-			}};
+					$Fn(RunTime.clone()).await
+				}};
 
-			(rt, $tag:literal, $msg:expr, $Fn:path, $Arguments:ident) => {{
-				dev_log!($tag, "{}", $msg);
+				(rt, $tag:literal, $msg:expr, $Fn:path, $Arguments:ident) => {{
+					dev_log!($tag, "{}", $msg);
 
-				$Fn(RunTime.clone(), $Arguments).await
-			}};
+					$Fn(RunTime.clone(), $Arguments).await
+				}};
 
-			(rt, $tag:literal, $msg:expr, $Fn:path) => {{
-				dev_log!($tag, "{}", $msg);
+				(rt, $tag:literal, $msg:expr, $Fn:path) => {{
+					dev_log!($tag, "{}", $msg);
 
-				$Fn(RunTime.clone()).await
-			}};
+					$Fn(RunTime.clone()).await
+				}};
 
-			(app, $tag:literal, $Fn:path, $Arguments:ident) => {{
-				dev_log!($tag, "{}", command);
+				(app, $tag:literal, $Fn:path, $Arguments:ident) => {{
+					dev_log!($tag, "{}", command);
 
-				$Fn(ApplicationHandle.clone(), $Arguments).await
-			}};
+					$Fn(ApplicationHandle.clone(), $Arguments).await
+				}};
 
-			(app, $tag:literal, $msg:expr, $Fn:path, $Arguments:ident) => {{
-				dev_log!($tag, "{}", $msg);
+				(app, $tag:literal, $msg:expr, $Fn:path, $Arguments:ident) => {{
+					dev_log!($tag, "{}", $msg);
 
-				$Fn(ApplicationHandle.clone(), $Arguments).await
-			}};
+					$Fn(ApplicationHandle.clone(), $Arguments).await
+				}};
 
-			(app, $tag:literal, $msg:expr, $Fn:path) => {{
-				dev_log!($tag, "{}", $msg);
+				(app, $tag:literal, $msg:expr, $Fn:path) => {{
+					dev_log!($tag, "{}", $msg);
 
-				$Fn(ApplicationHandle.clone()).await
-			}};
-		}
+					$Fn(ApplicationHandle.clone()).await
+				}};
+			}
 
-
-		if ResultSender.send(Compositional::Trigger! {
+			if ResultSender.send(Compositional::Trigger! {
 			Match: command.as_str(),
 
 
@@ -2342,6 +2350,8 @@ pub async fn Fn(
 			"window:setZoom" => {
 				dev_log!("window", "window:setZoom");
 
+				#[cfg(not(feature = "ReactorWorkspaceState"))]
+				{
 				NativeHost::Window::Chrome::WindowExtras::Set_Zoom::Fn(
 					&ApplicationHandle,
 
@@ -2349,6 +2359,19 @@ pub async fn Fn(
 
 					&Arguments,
 				)
+				}
+
+				#[cfg(feature = "ReactorWorkspaceState")]
+				{
+					NativeHost::Window::Chrome::WindowExtras::Set_Zoom::Fn(
+						&ApplicationHandle,
+
+						&RunTime,
+
+						&Arguments,
+					)
+					.await
+				}
 			},
 
 			"window:getZoom" => {
@@ -3156,11 +3179,20 @@ pub async fn Fn(
 				// Store on workspace state
 				match URI.is_empty() {
 					false => {
+						#[cfg(not(feature = "ReactorWorkspaceState"))]
+						RunTime
+							.Environment
+							.ApplicationState
+							.Workspace
+							.SetActiveDocumentURI(Some(URI.clone()));
+
+						#[cfg(feature = "ReactorWorkspaceState")]
 						RunTime
 							.Environment
 							.ApplicationState
 							.Workspace
 							.SetActiveDocumentURI(Some(URI.clone()))
+							.await;
 					},
 
 					true => {},
@@ -3218,63 +3250,79 @@ pub async fn Fn(
 							Some(Batches) => {
 								let mut AppliedAny = false;
 
+								let mut UpdateBatches = |_:&str,
+								                         Document:&mut crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct| {
+									for (BatchVersion, Changes) in &Batches {
+										let ZeroBased =
+											ToZeroBasedModelChanges(Changes);
+
+										match Document.ApplyChanges(
+											*BatchVersion,
+											&ZeroBased,
+
+											true,
+										) {
+											Ok(crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::Enum::Applied) => {
+												AppliedAny = true;
+											}
+
+											Ok(crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::Enum::Stale) => {
+												dev_log!(
+													"model",
+
+													"warn: [sky:model:contentChanged] stale batch v{} for {}",
+
+													BatchVersion,
+
+													URI
+												);
+											}
+
+											Err(Error) => {
+												dev_log!(
+													"model",
+
+													"error: [sky:model:contentChanged] delta apply failed for {}: {:?}",
+
+													URI,
+
+													Error
+												);
+											}
+										}
+									}
+
+									if AppliedAny {
+										if Version > Document.Version {
+											Document.Version = Version;
+										}
+
+										Document.IsDirty = true;
+									}
+
+									ContentChangedIsDirty(Some(&*Document))
+								};
+
+								#[cfg(not(feature = "ReactorDocuments"))]
 								let Tracked = RunTime
 									.Environment
 									.ApplicationState
 									.Feature
 									.Documents
 									.OpenDocuments
-									.update(URI.as_str(), |_, Document| {
-										for (BatchVersion, Changes) in &Batches {
-											let ZeroBased =
-												ToZeroBasedModelChanges(Changes);
-
-											match Document.ApplyChanges(
-												*BatchVersion,
-												&ZeroBased,
-
-												true,
-											) {
-												Ok(crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::Enum::Applied) => {
-													AppliedAny = true;
-												}
-
-												Ok(crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::Enum::Stale) => {
-													dev_log!(
-														"model",
-
-														"warn: [sky:model:contentChanged] stale batch v{} for {}",
-
-														BatchVersion,
-
-														URI
-													);
-												}
-
-												Err(Error) => {
-													dev_log!(
-														"model",
-
-														"error: [sky:model:contentChanged] delta apply failed for {}: {:?}",
-
-														URI,
-
-														Error
-													);
-												}
-											}
-										}
-
-										if AppliedAny {
-											if Version > Document.Version {
-												Document.Version = Version;
-											}
-
-											Document.IsDirty = true;
-										}
-
-										ContentChangedIsDirty(Some(&*Document))
+									.update(URI.as_str(), |Key:&String, Document| {
+										UpdateBatches(Key.as_str(), Document)
 									});
+
+								#[cfg(feature = "ReactorDocuments")]
+								let Tracked = RunTime
+									.Environment
+									.ApplicationState
+									.Feature
+									.Documents
+									.OpenDocuments
+									.update(URI.as_str(), UpdateBatches)
+									.await;
 
 								let IsDirty = match Tracked {
 									Some(IsDirty) => IsDirty,
@@ -3347,25 +3395,44 @@ pub async fn Fn(
 								// Update in-memory document state. The dirty flag
 								// Cocoon is told comes from that state, not a
 								// literal.
+								let mut UpdateContent = |_:&str,
+								                         Document:&mut crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct| {
+									Document.Version = Version;
+
+									Document.Lines.clear();
+
+									Document.Lines.extend(
+										Content.lines().map(str::to_owned),
+									);
+
+									Document.IsDirty = true;
+
+									ContentChangedIsDirty(Some(&*Document))
+								};
+
+								#[cfg(not(feature = "ReactorDocuments"))]
 								let IsDirty = RunTime
 									.Environment
 									.ApplicationState
 									.Feature
 									.Documents
 									.OpenDocuments
-									.update(URI.as_str(), |_, Document| {
-										Document.Version = Version;
-
-										Document.Lines.clear();
-
-										Document.Lines.extend(
-											Content.lines().map(str::to_owned),
-										);
-
-										Document.IsDirty = true;
-
-										ContentChangedIsDirty(Some(&*Document))
+									.update(URI.as_str(), |Key:&String, Document| {
+										UpdateContent(Key.as_str(), Document)
 									})
+									.unwrap_or_else(|| {
+										ContentChangedIsDirty(None)
+									});
+
+								#[cfg(feature = "ReactorDocuments")]
+								let IsDirty = RunTime
+									.Environment
+									.ApplicationState
+									.Feature
+									.Documents
+									.OpenDocuments
+									.update(URI.as_str(), UpdateContent)
+									.await
 									.unwrap_or_else(|| {
 										ContentChangedIsDirty(None)
 									});
@@ -3416,11 +3483,20 @@ pub async fn Fn(
 
 				match URI.is_empty() {
 					false => {
+						#[cfg(not(feature = "ReactorWorkspaceState"))]
+						RunTime
+							.Environment
+							.ApplicationState
+							.Workspace
+							.SetActiveDocumentURI(Some(URI.clone()));
+
+						#[cfg(feature = "ReactorWorkspaceState")]
 						RunTime
 							.Environment
 							.ApplicationState
 							.Workspace
 							.SetActiveDocumentURI(Some(URI.clone()))
+							.await;
 					},
 
 					true => {},
@@ -4210,10 +4286,12 @@ pub async fn Fn(
 			// sky:replay-events and future Mountain-native SCM queries can
 			// surface the current focus without a Cocoon round-trip.
 			Store::Foundation::Vocabulary::IPC::Scm_Set_Active_Provider => {
+				#[cfg(not(feature = "ReactorDiagnostics"))]
 				use std::sync::atomic::Ordering as AtomicOrdering;
 
 				let Handle = ArgU64(&Arguments, 0) as u32;
 
+				#[cfg(not(feature = "ReactorDiagnostics"))]
 				RunTime
 					.Environment
 					.ApplicationState
@@ -4221,6 +4299,16 @@ pub async fn Fn(
 					.Markers
 					.ActiveSourceControlManagementProvider
 					.store(Handle, AtomicOrdering::Relaxed);
+
+				#[cfg(feature = "ReactorDiagnostics")]
+				RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.Markers
+					.Handle
+					.SetActiveProvider(Handle)
+					.await;
 
 				dev_log!("scm", "scm:setActiveProvider handle={}", Handle);
 
@@ -4395,11 +4483,26 @@ pub async fn Fn(
 				 before dispatch completed"
 			);
 		}
-	},
-		),
-
-		CommandPriority,
+		},
 	);
+
+	#[cfg(feature = "ReactorLanes")]
+	{
+		// Priority is admission ordering only: the lane bounds how many
+		// awaiting dispatch tasks of this class run at once; Tokio schedules
+		// all continuations. The returned `JoinHandle` is detached because
+		// the oneshot receiver below owns result delivery.
+		let _LaneTask = crate::RunTime::Execute::ReactorLanes::Submit::Fn(
+			crate::RunTime::Execute::ReactorLanes::Lane::Enum::from(
+				CommandPriority,
+			),
+			Dispatch,
+		)
+		.await;
+	}
+
+	#[cfg(not(feature = "ReactorLanes"))]
+	RunTime.Scheduler.clone().Submit(Dispatch, CommandPriority);
 
 	let Result = M!(Take_Ok_Or(ResultReceiver.await, Dispatched, _, {
 		dev_log!(

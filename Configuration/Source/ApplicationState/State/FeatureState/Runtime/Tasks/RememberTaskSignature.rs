@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::RememberTaskSignature: RememberTaskSignature
 
+#[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
 	/// Remembers the id minted for a canonical task signature.
 	pub fn RememberTaskSignature(&self, signature:String, id:u64) {
@@ -18,6 +19,21 @@ impl Struct {
 				self.TaskSignatures.remove(&Signature);
 			}
 		}
+	}
+}
+
+#[cfg(feature = "ReactorTasks")]
+impl Struct {
+	/// Remembers the id minted for a canonical task signature.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorTasks` this is an `async fn`: it sends a typed
+	/// `RememberTaskSignature` command to the task reactor and awaits the
+	/// reply sent after the new snapshot is published. The actor applies the
+	/// same lexicographic eviction beyond `MaxRetainedSignatures`.
+	pub async fn RememberTaskSignature(&self, signature:String, id:u64) {
+		self.Reactor.RememberTaskSignature(signature, id).await;
 	}
 }
 

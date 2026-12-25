@@ -30,7 +30,11 @@ impl MountainEnvironment {
 			&ViewType,
 			&Resource,
 		) {
+			#[cfg(not(feature = "ReactorDiagnostics"))]
 			self.MirrorCustomEditorDocument(&State);
+
+			#[cfg(feature = "ReactorDiagnostics")]
+			self.MirrorCustomEditorDocument(&State).await;
 		}
 
 		Ok(())

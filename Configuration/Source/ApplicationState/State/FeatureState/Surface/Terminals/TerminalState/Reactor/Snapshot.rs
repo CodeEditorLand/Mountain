@@ -1,0 +1,60 @@
+//! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Reactor::Snapshot: immutable terminal registry snapshot
+//!
+//! ## Contract
+//!
+//! - `Struct`: immutable view of the complete terminal registry published by
+//!   `TerminalRegistryReactor` through `Reactor::Latest`.
+//! - `ActiveTerminals`: ordered map from terminal id to an `Arc`-shared
+//!   `TerminalStateDTO`. Keys stay in ascending id order, matching the default
+//!   `BBTreeMap` iteration order.
+//! - `RevivedIDMap`, `AutoReplies` and `NextTerminalIdentifier`: immutable
+//!   copies of the revived-id map, session-wide auto-reply rules and the next
+//!   identifier counter at the time of publication.
+//! - Values are `Arc`-shared so a new snapshot shares every unchanged terminal
+//!   with previous snapshots; a touched terminal's DTO is cloned once per
+//!   publish so readers never observe a partially mutated terminal.
+//!
+//! ## Limits
+//!
+//! - Every write publishes a new snapshot by cloning the maps and rule vector;
+//!   cloning a DTO copies its owned fields (`PendingOutput` included) while its
+//!   runtime handles stay shared through `Arc`.
+
+use std::{collections::BTreeMap, sync::Arc};
+
+use crate::ApplicationState::{
+	DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	State::FeatureState::Surface::Terminals::AutoReplyRule::Struct as AutoReplyRule,
+};
+
+/// Immutable terminal registry snapshot published to readers.
+#[derive(Clone)]
+pub struct Struct {
+	/// Active terminals organized by id.
+	pub ActiveTerminals:BTreeMap<u64, Arc<TerminalStateDTO>>,
+
+	/// Map from old (pre-reload) terminal id to newly assigned id.
+	pub RevivedIDMap:BTreeMap<u64, u64>,
+
+	/// Auto-reply rules installed via `localPty:installAutoReply`.
+	pub AutoReplies:Vec<AutoReplyRule>,
+
+	/// Counter for generating unique terminal identifiers.
+	pub NextTerminalIdentifier:u64,
+}
+
+impl Struct {
+	/// Creates the initial empty registry snapshot with the identifier counter
+	/// starting at 1, matching `TerminalState::default()`.
+	pub fn new() -> Self {
+		Self {
+			ActiveTerminals:BTreeMap::new(),
+
+			RevivedIDMap:BTreeMap::new(),
+
+			AutoReplies:Vec::new(),
+
+			NextTerminalIdentifier:1,
+		}
+	}
+}

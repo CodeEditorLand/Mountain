@@ -47,7 +47,11 @@ pub fn Fn(
 		let _ = DirsReady.await;
 
 		// [Workspace] [Trust] Desktop app - trust local workspace by default
+		#[cfg(not(feature = "ReactorWorkspaceState"))]
 		AppStateForSetup.Workspace.SetTrustStatus(true);
+
+		#[cfg(feature = "ReactorWorkspaceState")]
+		AppStateForSetup.Workspace.SetTrustStatus(true).await;
 
 		// Stage 1: configuration pass 1 ∥ extension scan. Independent -
 		// the merge reads settings.json files while the scan walks
@@ -79,7 +83,11 @@ pub fn Fn(
 				#[cfg(feature = "Telemetry")]
 				let ExtScanStart = crate::IPC::DevLog::NowNano::Fn();
 
+				#[cfg(not(feature = "ReactorRegistry"))]
 				let _ = ScanPathConfigureFn(&AppStateForSetup);
+
+				#[cfg(feature = "ReactorRegistry")]
+				let _ = ScanPathConfigureFn(&AppStateForSetup).await;
 
 				// [Extensions] [Scan]
 				let _ = ExtensionPopulateFn(

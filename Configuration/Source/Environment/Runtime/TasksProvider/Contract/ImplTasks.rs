@@ -11,10 +11,18 @@ impl Tasks::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		#[cfg(not(feature = "ReactorTasks"))]
 		self.ApplicationState
 			.Feature
 			.Tasks
 			.RegisterProvider(ProviderHandle, &TaskType);
+
+		#[cfg(feature = "ReactorTasks")]
+		self.ApplicationState
+			.Feature
+			.Tasks
+			.RegisterProvider(ProviderHandle, &TaskType)
+			.await;
 
 		dev_log!(
 			"task",
@@ -36,7 +44,13 @@ impl Tasks::Trait for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.Tasks;
 
 		match State.ProviderHandleForType(&TaskType) {
-			Some(Handle) => State.UnregisterProvider(Handle),
+			Some(Handle) => {
+				#[cfg(not(feature = "ReactorTasks"))]
+				State.UnregisterProvider(Handle);
+
+				#[cfg(feature = "ReactorTasks")]
+				State.UnregisterProvider(Handle).await;
+			},
 
 			None => {
 				dev_log!(
@@ -100,9 +114,9 @@ impl Tasks::Trait for MountainEnvironment {
 
 		let mut Executions = Vec::new();
 
-		for (ID, Entry) in State.ActiveExecutions.range_cloned::<u64, _>(..) {
+		let mut Collect = |ID:u64, Entry:Value, Task:Option<Value>| {
 			if Entry.get("state").and_then(Value::as_str) == Some("ended") {
-				continue;
+				return;
 			}
 
 			let IDString = format!("task-{}", ID);
@@ -111,11 +125,33 @@ impl Tasks::Trait for MountainEnvironment {
 				serde_json::to_value(TaskExecutionDTOOf(
 					&IDString,
 					&Entry,
-					State.GetTask(ID).as_ref(),
+					Task.as_ref(),
 				))
 				.unwrap_or(Value::Null),
 			);
+		};
+
+		#[cfg(not(feature = "ReactorTasks"))]
+		for (ID, Entry) in State.ActiveExecutions.range_cloned::<u64, _>(..) {
+			let Task = State.GetTask(ID);
+
+			Collect(ID, Entry, Task);
 		}
+
+		#[cfg(feature = "ReactorTasks")]
+		State.Reactor.Read(|Snapshot| {
+			for (ID, Entry) in
+				Snapshot.ActiveExecutions.range_cloned::<u64, _>(..)
+			{
+				let Task = Snapshot
+					.TaskDefinitions
+					.read(&ID, |_, Definition| Definition.clone());
+
+				Collect(ID, Entry, Task);
+			}
+		});
+
+		drop(Collect);
 
 		Ok(Executions)
 	}

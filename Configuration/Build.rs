@@ -16,6 +16,13 @@
 //!   `Configuration/Source` tree and compiles each `.ts`/`.cts` through
 //!   `Build/Transpile.rs` (`Transpile::Fn(<File>)`), writing the JavaScript
 //!   under `OUT_DIR`.
+//! - `ReactorBuild` (opt-in, off by default): `Build/Reactor.rs`
+//!   (`Reactor::Fn(<Source>, <Target>)`) replaces the walk with an incremental
+//!   typed lane: per-unit content digests, a manifest under
+//!   `OUT_DIR/land-build-reactor`, skip-unchanged, bounded parallel transpile,
+//!   atomic write-if-changed, and removal of outputs whose source is gone.
+//!   `LAND_BUILD_TRACE=1` prints one timing line to stderr. The default
+//!   feature-off path is still `Walk::Fn`.
 //! - Watches the Source module-tree directories and Water tables read by
 //!   `Grammar::ModuleTree!` (`Configuration/Source/VSCodeAPI`,
 //!   `Configuration/Source/ExtHostRPC`, `Configuration/Source/VSCode`,
@@ -52,9 +59,14 @@
 #[path = "Build/Scripts.rs"]
 mod Scripts;
 
+#[cfg(feature = "ReactorBuild")]
+#[path = "Build/Reactor.rs"]
+mod Reactor;
+
 #[path = "Build/Transpile.rs"]
 mod Transpile;
 
+#[cfg(not(feature = "ReactorBuild"))]
 #[path = "Build/Walk.rs"]
 mod Walk;
 

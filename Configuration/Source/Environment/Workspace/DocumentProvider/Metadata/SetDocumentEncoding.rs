@@ -29,18 +29,34 @@ pub(crate) async fn Fn(
 
 	let mut Changed = false;
 
-	if Environment
+	let mut UpdateDocument = |_:&str, Document:&mut DocumentStateDTO| {
+		Changed = Document.Encoding != encoding;
+
+		Document.Encoding = encoding.to_string();
+	};
+
+	#[cfg(not(feature = "ReactorDocuments"))]
+	let Missing = Environment
 		.ApplicationState
 		.Feature
 		.Documents
 		.OpenDocuments
-		.update(uri.as_str(), |_, Document| {
-			Changed = Document.Encoding != encoding;
-
-			Document.Encoding = encoding.to_string();
+		.update(uri.as_str(), |Key:&String, Document| {
+			UpdateDocument(Key.as_str(), Document)
 		})
-		.is_none()
-	{
+		.is_none();
+
+	#[cfg(feature = "ReactorDocuments")]
+	let Missing = Environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.OpenDocuments
+		.update(uri.as_str(), UpdateDocument)
+		.await
+		.is_none();
+
+	if Missing {
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"URI".into(),
 			Reason:format!("Document is not open: {}", uri),
@@ -62,4 +78,7 @@ pub(crate) async fn Fn(
 use Common::Error::Common as Error_Common;
 use url::Url;
 
-use crate::dev_log;
+use crate::{
+	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+	dev_log,
+};

@@ -12,12 +12,15 @@
 //! - Refuses unexpected `Response` frames by logging and dropping them; treats
 //!   `Cancel` as a deliberate no-op (mechanism: `match`).
 //! - Ends the pump on a stream error or a closed `OutTx` receiver.
+//! - Under `ReactorSessions` the pump delegates to `ChannelSession::Run`:
+//!   notifications and requests run as independent tasks bounded by a
+//!   per-stream semaphore, while `Cancel` remains a deliberate no-op.
 //!
 //! ## Limits
 //!
 //! - Does not await the spawned task or propagate its errors to the caller.
-//! - Does not support cancellation of an in-flight request (`Cancel` is
-//!   ignored).
+//! - Does not support cancellation of an in-flight request (`Cancel` is ignored
+//!   in both modes).
 //! - Error responses carry the status code and message with empty `data`.
 
 /// Spawns the read pump that dispatches inbound envelopes for one channel.
@@ -30,37 +33,47 @@ pub(crate) fn Fn(
 
 	OutTx:mpsc::Sender<Vine::Generated::Envelope>,
 ) {
-	tauri::async_runtime::spawn(async move {
-		while let Some(FrameResult) = Inbound.next().await {
-			let Frame = M!(Take_Ok(FrameResult, F, Status, {
-				dev_log!(
-					"cocoon",
-					"[CocoonService] channel_id={} inbound error: {}",
-					ChannelID,
-					Status
-				);
+	#[cfg(feature = "ReactorSessions")]
+	{
+		tauri::async_runtime::spawn(super::ChannelSession::Run(
+			Service, ChannelID, Inbound, OutTx,
+		));
 
-				break;
-			}));
+		return;
+	}
 
-			match M!(Take_Some_Or(Frame.payload, P, continue)) {
-				Payload::Notification(N) => {
-					// Reuse the unary notification dispatcher verbatim.
-					let _ = super::GenericNotification::Dispatcher::Fn(
-						&Service,
-						tonic::Request::new(N),
-					)
-					.await;
-				},
-				Payload::Request(R) => {
-					let RequestID = R.request_identifier;
+	#[cfg(not(feature = "ReactorSessions"))]
+	{
+		tauri::async_runtime::spawn(async move {
+			while let Some(FrameResult) = Inbound.next().await {
+				let Frame = M!(Take_Ok(FrameResult, F, Status, {
+					dev_log!(
+						"cocoon",
+						"[CocoonService] channel_id={} inbound error: {}",
+						ChannelID,
+						Status
+					);
 
-					// Reuse the unary request dispatcher; wrap the result
-					// into a Response envelope and push it back.
+					break;
+				}));
 
-					match OutTx
-						.send(
-							match super::GenericRequest::Dispatcher::Fn(
+				match M!(Take_Some_Or(Frame.payload, P, continue)) {
+					Payload::Notification(N) => {
+						// Reuse the unary notification dispatcher verbatim.
+						let _ = super::GenericNotification::Dispatcher::Fn(
+							&Service,
+							tonic::Request::new(N),
+						)
+						.await;
+					},
+					Payload::Request(R) => {
+						let RequestID = R.request_identifier;
+
+						// Reuse the unary request dispatcher; wrap the result
+						// into a Response envelope and push it back.
+
+						match OutTx
+							.send(match super::GenericRequest::Dispatcher::Fn(
 								&Service,
 								tonic::Request::new(R),
 							)
@@ -92,41 +105,43 @@ pub(crate) fn Fn(
 										)),
 									}
 								},
-							},
-						)
-						.await
-					{
-						Ok(()) => {},
-						Err(_) => break, // Receiver closed - peer disconnected.
-					}
-				},
-				Payload::Response(_) => {
-					// Responses on the Mountain-inbound direction are
-					// unexpected; drop silently.
-					dev_log!(
-						"cocoon",
-						"[CocoonService] channel_id={} unexpected Response \
-						 frame; ignored",
-						ChannelID
-					);
-				},
-				Payload::Cancel(_) => {
-					// Best-effort cancel; the unary path has no cancel
-					// support so this is a deliberate no-op.
-				},
+							})
+							.await
+						{
+							Ok(()) => {},
+							Err(_) => break, /* Receiver closed - peer
+							                  * disconnected. */
+						}
+					},
+					Payload::Response(_) => {
+						// Responses on the Mountain-inbound direction are
+						// unexpected; drop silently.
+						dev_log!(
+							"cocoon",
+							"[CocoonService] channel_id={} unexpected Response \
+							 frame; ignored",
+							ChannelID
+						);
+					},
+					Payload::Cancel(_) => {
+						// Best-effort cancel; the unary path has no cancel
+						// support so this is a deliberate no-op.
+					},
+				}
 			}
-		}
 
-		// Pump exited - remove the registry entry so stale senders are
-		// not retained.
-		super::super::CHANNEL_REGISTRY::Const.remove(&ChannelID);
+			// Pump exited - remove the registry entry so stale senders are
+			// not retained.
+			super::super::CHANNEL_REGISTRY::Const.remove(&ChannelID);
 
-		dev_log!(
-			"cocoon",
-			"[CocoonService] open_channel_from_mountain channel_id={} closed",
-			ChannelID
-		);
-	});
+			dev_log!(
+				"cocoon",
+				"[CocoonService] open_channel_from_mountain channel_id={} \
+				 closed",
+				ChannelID
+			);
+		});
+	}
 
 	use Vine::Generated::{
 		Envelope,

@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::GetDebugSessionIDByAdapterHandle: GetDebugSessionIDByAdapterHandle
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Resolves the session id that owns an ext-host debug adapter handle.
 	pub fn GetDebugSessionIDByAdapterHandle(
@@ -21,6 +22,28 @@ impl Struct {
 		);
 
 		Found
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Resolves the session id that owns an ext-host debug adapter handle.
+	pub fn GetDebugSessionIDByAdapterHandle(
+		&self,
+
+		Handle:u32,
+	) -> Option<String> {
+		self.Sessions.Read(|Snapshot| {
+			let mut Found = None;
+
+			for (SessionID, StoredHandle) in &Snapshot.DebugAdapterHandles {
+				if *StoredHandle == Handle {
+					Found = Some(SessionID.clone());
+				}
+			}
+
+			Found
+		})
 	}
 }
 

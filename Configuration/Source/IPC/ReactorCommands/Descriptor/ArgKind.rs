@@ -17,4 +17,9 @@ pub enum Enum {
 
 	/// Number.
 	Number,
+
+	/// File content payload: a UTF-8 string, a byte-number array, `{ buffer:
+	/// [u8...] }` or `{ buffer: "<base64>" }`, decoded through
+	/// `BufferBytes::Fn`.
+	Content,
 }

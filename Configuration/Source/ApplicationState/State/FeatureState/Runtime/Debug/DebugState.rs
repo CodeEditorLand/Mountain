@@ -2,6 +2,7 @@
 
 /// Debug state: provider registrations, sessions, breakpoints, focused
 /// session/stack item, console buffers and configuration caches.
+#[cfg(not(feature = "ReactorDebug"))]
 #[derive(Clone)]
 pub struct Struct {
 	/// Debug configuration providers organized by debug type.
@@ -60,6 +61,31 @@ pub struct Struct {
 
 	/// Last resolved configuration per debug type.
 	pub ResolvedConfigurations:Arc<BBTreeMap<String, serde_json::Value>>,
+}
+
+/// Debug state: handles to the three typed debug reactors.
+///
+/// `ReactorDebug` mode replaces the shared maps/mutexes with:
+/// - `Sessions`: session, adapter-handle, breakpoint, focus and console state
+///   owned by `Reactor::SessionReactor::SessionReactor`;
+/// - `Registry`: provider, adapter-factory and configuration-cache state owned
+///   by `Reactor::RegistryReactor::RegistryReactor`;
+/// - `Pending`: pending DAP request senders and sequence counter owned by
+///   `Reactor::PendingReactor::PendingReactor`.
+///
+/// Getters stay synchronous and borrow the latest immutable snapshot from
+/// `Reactor::Latest`; writers are async typed commands.
+#[cfg(feature = "ReactorDebug")]
+#[derive(Clone)]
+pub struct Struct {
+	/// Handle to the session/breakpoint/console reactor.
+	pub Sessions:super::Reactor::SessionHandle::Handle,
+
+	/// Handle to the provider/configuration registry reactor.
+	pub Registry:super::Reactor::RegistryHandle::Handle,
+
+	/// Handle to the pending DAP request reactor.
+	pub Pending:super::Reactor::PendingHandle::Handle,
 }
 
 pub mod ImplDefault;

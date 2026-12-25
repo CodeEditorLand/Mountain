@@ -1,5 +1,6 @@
 //! # LibraryMountain::Environment::Transport::SourceControlManagementProvider::StoreInputBoxEnablement: fn
 
+#[cfg(not(feature = "ReactorDiagnostics"))]
 /// Stores an extension-written input-box enablement flag on the provider
 /// without emitting `SCMProviderChanged` (the workbench widget is updated by
 /// Sky's `sky://scm/command` `setInputBoxEnablement` instead).
@@ -30,6 +31,49 @@ pub(crate) fn Fn(
 
 			Provider.clone()
 		});
+
+	if Updated.is_none() {
+		dev_log!(
+			"extensions",
+			"warn: [SourceControlManagementProvider] Input box enablement \
+			 update for unknown provider handle: {}",
+			ProviderHandle
+		);
+	}
+
+	Updated.is_some()
+}
+
+/// Stores an extension-written input-box enablement flag on the provider
+/// without emitting `SCMProviderChanged` (the workbench widget is updated by
+/// Sky's `sky://scm/command` `setInputBoxEnablement` instead).
+#[cfg(feature = "ReactorDiagnostics")]
+pub(crate) async fn Fn(
+	Environment:&MountainEnvironment,
+
+	ProviderHandle:u32,
+
+	Enabled:bool,
+) -> bool {
+	let Updated = Environment
+		.ApplicationState
+		.Feature
+		.Markers
+		.Handle
+		.UpdateProvider(u64::from(ProviderHandle), |Provider| {
+			Provider
+				.InputBox
+				.get_or_insert_with(|| {
+					InputBox::Struct {
+						Enabled:true,
+						Placeholder:None,
+						Value:String::new(),
+						Visible:true,
+					}
+				})
+				.Enabled = Enabled;
+		})
+		.await;
 
 	if Updated.is_none() {
 		dev_log!(

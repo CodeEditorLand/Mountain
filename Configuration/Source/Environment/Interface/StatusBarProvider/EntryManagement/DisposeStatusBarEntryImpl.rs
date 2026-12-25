@@ -16,11 +16,20 @@ pub(crate) async fn Fn(
 		entry_identifier
 	);
 
+	#[cfg(not(feature = "ReactorDiagnostics"))]
 	env.ApplicationState
 		.Feature
 		.Markers
 		.ActiveStatusBarItems
 		.remove(&entry_identifier);
+
+	#[cfg(feature = "ReactorDiagnostics")]
+	env.ApplicationState
+		.Feature
+		.Markers
+		.Handle
+		.RemoveStatusBarItem(&entry_identifier)
+		.await;
 
 	env.ApplicationHandle
 		.emit(

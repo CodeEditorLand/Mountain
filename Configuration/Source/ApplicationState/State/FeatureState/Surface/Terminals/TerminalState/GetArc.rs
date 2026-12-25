@@ -1,17 +1,37 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::GetArc: GetArc
+//!
+//! ## Reactor-mode difference
+//!
+//! Default mode returns the shared mutable handle
+//! `Arc<Mutex<TerminalStateDTO>>` stored in the map. Under
+//! `ReactorTerminalState` the stored value is an immutable snapshot
+//! `Arc<TerminalStateDTO>`; `GetArc` returns that shared snapshot value. It
+//! cannot be locked for mutation; writers use the typed update commands on
+//! `TerminalState` (`UpdateTitle`, `UpdateShellType`, `UpdateCwd`, `Start`,
+//! `AppendOutput`).
 
 impl Struct {
 	/// Gets a terminal's Arc<Mutex<>> by its ID for direct manipulation.
+	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn GetArc(&self, id:u64) -> Option<Arc<Mutex<TerminalStateDTO>>> {
 		let Guard = self.Inner.lock();
 
 		Guard.ActiveTerminals.read(&id, |_, Terminal| Terminal.clone())
 	}
+
+	/// Gets a terminal's shared immutable snapshot handle by its ID.
+	#[cfg(feature = "ReactorTerminalState")]
+	pub fn GetArc(&self, id:u64) -> Option<Arc<TerminalStateDTO>> {
+		self.Reactor
+			.Read(|Snapshot| Snapshot.ActiveTerminals.get(&id).map(Arc::clone))
+	}
 }
 
 use std::{collections::HashMap, sync::Arc};
 
+#[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
+#[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 
 use crate::{

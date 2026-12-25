@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::UnregisterDebugAdapterDescriptorFactoryByHandle: UnregisterDebugAdapterDescriptorFactoryByHandle
 
+#[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Removes the adapter descriptor factory whose handle matches.
 	pub fn UnregisterDebugAdapterDescriptorFactoryByHandle(
@@ -27,6 +28,18 @@ impl Struct {
 		}
 
 		Removed
+	}
+}
+
+#[cfg(feature = "ReactorDebug")]
+impl Struct {
+	/// Removes the adapter descriptor factory whose handle matches.
+	pub async fn UnregisterDebugAdapterDescriptorFactoryByHandle(
+		&self,
+
+		handle:u32,
+	) -> Option<DebugAdapterDescriptorFactoryRegistration> {
+		self.Registry.UnregisterAdapterDescriptorFactoryByHandle(handle).await
 	}
 }
 

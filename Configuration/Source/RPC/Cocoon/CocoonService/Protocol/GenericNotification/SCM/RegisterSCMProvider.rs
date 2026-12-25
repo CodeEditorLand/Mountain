@@ -71,12 +71,22 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		RootURI:None,
 	};
 
+	#[cfg(not(feature = "ReactorDiagnostics"))]
 	let _ = Environment
 		.ApplicationState
 		.Feature
 		.Markers
 		.SourceControlManagementProviders
 		.insert(u64::from(Handle), ProviderDTO);
+
+	#[cfg(feature = "ReactorDiagnostics")]
+	Environment
+		.ApplicationState
+		.Feature
+		.Markers
+		.Handle
+		.InsertProvider(u64::from(Handle), ProviderDTO)
+		.await;
 
 	if let Err(Error) = Environment
 		.CreateSourceControl(json!({

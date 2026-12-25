@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::ImplDefault: ImplDefault
 
+#[cfg(not(feature = "ReactorRegistry"))]
 impl Default for Struct {
 	fn default() -> Self {
 		dev_log!(
@@ -19,6 +20,27 @@ impl Default for Struct {
 	}
 }
 
+/// `ReactorRegistry` mode: each reactor area gets its own handle with an
+/// initial empty snapshot. No task is spawned here, so `default()` stays valid
+/// outside a Tokio runtime; each actor starts lazily on the first async write
+/// through its handle.
+#[cfg(feature = "ReactorRegistry")]
+impl Default for Struct {
+	fn default() -> Self {
+		dev_log!(
+			"extensions",
+			"[ExtensionRegistry] Initializing default extension registry..."
+		);
+
+		Self {
+			CommandRegistry:super::Reactor::CommandRegistryHandle::CommandRegistryHandle::new(),
+
+			State:super::Reactor::StateHandle::StateHandle::new(),
+		}
+	}
+}
+
+#[cfg(not(feature = "ReactorRegistry"))]
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -28,12 +50,16 @@ use std::{
 	},
 };
 
+#[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;
+#[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
+#[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
 use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
-	Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler,
 	dev_log,
 };
+#[cfg(not(feature = "ReactorRegistry"))]
+use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;

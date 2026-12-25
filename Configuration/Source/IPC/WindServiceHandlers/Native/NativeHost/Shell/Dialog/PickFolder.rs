@@ -100,11 +100,43 @@ pub async fn Fn(
 											 broadcasting 1 folder to Cocoon"
 										);
 
+										#[cfg(not(
+											feature = "ReactorWorkspaceState"
+										))]
 										UpdateWorkSpaceFoldersAndBroadcast(
 											&Handle,
 											&State.Workspace,
 											vec![DTO],
 										);
+
+										#[cfg(
+											feature = "ReactorWorkspaceState"
+										)]
+										{
+											let (Sender, Receiver) =
+												std::sync::mpsc::channel();
+
+											let BroadcastHandle =
+												Handle.clone();
+
+											let Workspace =
+												State.Workspace.clone();
+
+											tauri::async_runtime::spawn(
+												async move {
+													UpdateWorkSpaceFoldersAndBroadcast(
+														&BroadcastHandle,
+														&Workspace,
+														vec![DTO],
+													)
+													.await;
+
+													let _ = Sender.send(());
+												},
+											);
+
+											let _ = Receiver.recv();
+										}
 									},
 									Err(Error) => {
 										dev_log!(

@@ -1,5 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::Providers: Providers
 
+#[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
 	/// Returns every registered task provider as `{ handle, type }`.
 	pub fn Providers(&self) -> Vec<Value> {
@@ -7,6 +8,25 @@ impl Struct {
 			.range_cloned::<u64, _>(..)
 			.map(|(_, Provider)| Provider)
 			.collect()
+	}
+}
+
+#[cfg(feature = "ReactorTasks")]
+impl Struct {
+	/// Returns every registered task provider as `{ handle, type }`.
+	///
+	/// # Reactor mode
+	///
+	/// Borrows the latest immutable snapshot synchronously with no mutex and
+	/// returns providers in ascending handle order.
+	pub fn Providers(&self) -> Vec<Value> {
+		self.Reactor.Read(|Snapshot| {
+			Snapshot
+				.TaskProviders
+				.range_cloned::<u64, _>(..)
+				.map(|(_, Provider)| Provider)
+				.collect()
+		})
 	}
 }
 

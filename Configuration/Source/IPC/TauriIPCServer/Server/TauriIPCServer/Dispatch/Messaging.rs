@@ -14,6 +14,9 @@ pub mod Off;
 #[path = "IncomingMessage.rs"]
 pub mod IncomingMessage;
 
+#[path = "Fanout.rs"]
+mod Fanout;
+
 #[path = "GetConnectionStats.rs"]
 pub mod GetConnectionStats;
 

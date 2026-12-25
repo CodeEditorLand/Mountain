@@ -24,16 +24,30 @@ pub(crate) async fn Fn(
 		});
 	}
 
-	AppendToChannel_With(
+	let Emit = |Event:&str, Payload:Value| -> Result<(), String> {
+		env.ApplicationHandle
+			.emit(Event, Payload)
+			.map_err(|Error| Error.to_string())
+	};
+
+	#[cfg(not(feature = "ReactorOutput"))]
+	let Result = AppendToChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
 		&channel_identifier,
 		&value,
-		|Event, Payload| {
-			env.ApplicationHandle
-				.emit(Event, Payload)
-				.map_err(|Error| Error.to_string())
-		},
+		Emit,
+	);
+
+	#[cfg(feature = "ReactorOutput")]
+	let Result = AppendToChannel_With(
+		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+		&channel_identifier,
+		&value,
+		Emit,
 	)
+	.await;
+
+	Result
 }
 
 use std::sync::Arc;

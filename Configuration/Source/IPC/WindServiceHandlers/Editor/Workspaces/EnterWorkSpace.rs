@@ -116,14 +116,8 @@ pub async fn Fn(
 						Eliminated
 					} {
 						Ok(Workspace) => {
-							UpdateWorkSpaceFoldersAndBroadcast(
-								&ApplicationHandle,
-								&(&RunTime.Environment.ApplicationState)
-									.Workspace,
-								{
-									let Eliminated:Vec<
-										WorkSpaceFolderStateDTO,
-									> = M!(Workspace
+							let Folders:Vec<WorkSpaceFolderStateDTO> = {
+								let Eliminated:Vec<WorkSpaceFolderStateDTO> = M!(Workspace
 								|> Key("folders")
 
 								|> Listed
@@ -186,9 +180,25 @@ pub async fn Fn(
 
 								|> Default);
 
-									Eliminated
-								},
+								Eliminated
+							};
+
+							#[cfg(not(feature = "ReactorWorkspaceState"))]
+							UpdateWorkSpaceFoldersAndBroadcast(
+								&ApplicationHandle,
+								&(&RunTime.Environment.ApplicationState)
+									.Workspace,
+								Folders,
 							);
+
+							#[cfg(feature = "ReactorWorkspaceState")]
+							UpdateWorkSpaceFoldersAndBroadcast(
+								&ApplicationHandle,
+								&(&RunTime.Environment.ApplicationState)
+									.Workspace,
+								Folders,
+							)
+							.await;
 
 							match ApplicationHandle.emit(
 								"sky://workspace/enter",

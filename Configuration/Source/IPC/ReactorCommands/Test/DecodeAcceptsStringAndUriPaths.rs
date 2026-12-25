@@ -9,15 +9,24 @@ fn Fn() {
 	use super::super::{Command, Decode};
 
 	let Wires = [
+		Store::Foundation::Vocabulary::IPC::File_Exists,
 		Store::Foundation::Vocabulary::IPC::File_Read_File,
-		Store::Foundation::Vocabulary::IPC::File_Stat,
 		Store::Foundation::Vocabulary::IPC::File_Readdir,
+		Store::Foundation::Vocabulary::IPC::File_Realpath,
+		Store::Foundation::Vocabulary::IPC::File_Stat,
+		Store::Foundation::Vocabulary::IPC::File_Write_File,
 	];
 
 	for Wire in Wires {
 		let Plain = "/tmp/land reactor/decode plain.txt";
 
-		let Decoded = Decode::Fn::Fn(Wire, &[json!(Plain)])
+		// The trailing content argument is only read by `file:writeFile`;
+		// the read-only wires ignore extra positional arguments just as their
+		// handlers do.
+		let WithContent =
+			|Resource:serde_json::Value| vec![Resource, json!("body")];
+
+		let Decoded = Decode::Fn::Fn(Wire, &WithContent(json!(Plain)))
 			.unwrap()
 			.expect("supported wire decodes");
 
@@ -35,7 +44,7 @@ fn Fn() {
 
 		let FsArgument = json!({ "fsPath":FsPath, "scheme":"file" });
 
-		let Decoded = Decode::Fn::Fn(Wire, &[FsArgument.clone()])
+		let Decoded = Decode::Fn::Fn(Wire, &WithContent(FsArgument.clone()))
 			.unwrap()
 			.expect("URI fsPath decodes");
 
@@ -51,12 +60,19 @@ fn Fn() {
 
 		let UriArgument = json!({ "path":UriPath, "scheme":"file" });
 
-		let Decoded = Decode::Fn::Fn(Wire, &[UriArgument.clone()])
+		let Decoded = Decode::Fn::Fn(Wire, &WithContent(UriArgument.clone()))
 			.unwrap()
 			.expect("URI path decodes");
 
 		assert_eq!(Decoded.path(), ExtractPath(&UriArgument).unwrap());
 	}
+
+	let Exists = Decode::Fn::Fn(
+		Store::Foundation::Vocabulary::IPC::File_Exists,
+		&[json!("/tmp/a")],
+	)
+	.unwrap()
+	.unwrap();
 
 	let Read = Decode::Fn::Fn(
 		Store::Foundation::Vocabulary::IPC::File_Read_File,
@@ -79,11 +95,33 @@ fn Fn() {
 	.unwrap()
 	.unwrap();
 
+	let Realpath = Decode::Fn::Fn(
+		Store::Foundation::Vocabulary::IPC::File_Realpath,
+		&[json!("/tmp/a")],
+	)
+	.unwrap()
+	.unwrap();
+
+	let WriteFile = Decode::Fn::Fn(
+		Store::Foundation::Vocabulary::IPC::File_Write_File,
+		&[json!("/tmp/a"), json!("body")],
+	)
+	.unwrap()
+	.unwrap();
+
+	assert!(matches!(Exists, Command::Enum::Exists { .. }));
+
 	assert!(matches!(Read, Command::Enum::ReadFile { .. }));
 
 	assert!(matches!(Stat, Command::Enum::Stat { .. }));
 
 	assert!(matches!(ReadDir, Command::Enum::ReadDir { .. }));
+
+	assert!(matches!(Realpath, Command::Enum::Realpath { .. }));
+
+	assert!(matches!(WriteFile, Command::Enum::WriteFile { .. }));
+
+	assert_eq!(Exists.wire(), Store::Foundation::Vocabulary::IPC::File_Exists);
 
 	assert_eq!(Read.wire(), Store::Foundation::Vocabulary::IPC::File_Read_File);
 
@@ -92,5 +130,25 @@ fn Fn() {
 	assert_eq!(
 		ReadDir.descriptor().channel,
 		Common::IPC::Channel::Enum::FileReaddir
+	);
+
+	assert_eq!(
+		Realpath.wire(),
+		Store::Foundation::Vocabulary::IPC::File_Realpath
+	);
+
+	assert_eq!(
+		Realpath.descriptor().channel,
+		Common::IPC::Channel::Enum::FileRealpath
+	);
+
+	assert_eq!(
+		WriteFile.wire(),
+		Store::Foundation::Vocabulary::IPC::File_Write_File
+	);
+
+	assert_eq!(
+		WriteFile.descriptor().channel,
+		Common::IPC::Channel::Enum::FileWriteFile
 	);
 }

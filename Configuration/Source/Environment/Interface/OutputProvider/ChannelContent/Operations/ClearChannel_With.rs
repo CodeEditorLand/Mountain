@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Operations::ClearChannel_With: leaf
 
 /// Clears the buffer of the named channel, then emits `OutputClear`.
+#[cfg(not(feature = "ReactorOutput"))]
 pub(crate) fn Fn<F>(
 	Channels:&ChannelsState,
 
@@ -16,6 +17,46 @@ where
 
 			json!({ "channel": ChannelIdentifier })
 		});
+
+	match Payload {
+		Some(Payload) => {
+			return Emit(SkyEvent::Enum::OutputClear.AsStr(), Payload).map_err(
+				|Error| {
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:Error,
+					}
+				},
+			);
+		},
+
+		None => {},
+	}
+
+	dev_log!(
+		"output",
+		"warn: [OutputProvider] Channel '{}' not found for clear.",
+		ChannelIdentifier
+	);
+
+	Ok(())
+}
+
+/// `ReactorOutput` mode: sends a typed `ClearContent` command to the output
+/// channels reactor, then emits `OutputClear` after the actor replies.
+#[cfg(feature = "ReactorOutput")]
+pub(crate) async fn Fn<F>(
+	Channels:&ChannelsState,
+
+	ChannelIdentifier:&str,
+
+	Emit:F,
+) -> Result<(), Error_Common::Enum>
+where
+	F: Fn(&str, Value) -> Result<(), String>, {
+	let Payload:Option<Value> = Channels
+		.ClearContent(ChannelIdentifier)
+		.await
+		.map(|()| json!({ "channel": ChannelIdentifier }));
 
 	match Payload {
 		Some(Payload) => {

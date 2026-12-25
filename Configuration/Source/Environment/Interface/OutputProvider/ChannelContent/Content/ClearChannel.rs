@@ -12,15 +12,28 @@ pub(crate) async fn Fn(
 		channel_identifier
 	);
 
-	ClearChannel_With(
+	let Emit = |Event:&str, Payload:Value| -> Result<(), String> {
+		env.ApplicationHandle
+			.emit(Event, Payload)
+			.map_err(|Error| Error.to_string())
+	};
+
+	#[cfg(not(feature = "ReactorOutput"))]
+	let Result = ClearChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
 		&channel_identifier,
-		|Event, Payload| {
-			env.ApplicationHandle
-				.emit(Event, Payload)
-				.map_err(|Error| Error.to_string())
-		},
+		Emit,
+	);
+
+	#[cfg(feature = "ReactorOutput")]
+	let Result = ClearChannel_With(
+		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+		&channel_identifier,
+		Emit,
 	)
+	.await;
+
+	Result
 }
 
 use std::sync::Arc;

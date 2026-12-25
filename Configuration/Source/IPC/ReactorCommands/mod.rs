@@ -3,31 +3,60 @@
 //! ## Contract
 //!
 //! - Opt-in slice behind the `ReactorCommands` feature: runtime descriptors for
-//!   `file:readFile`, `file:stat` and `file:readdir`, a typed `Command`,
-//!   descriptor-driven `Decode`, and a completion-driven `FileProactor`.
-//! - `Dispatch::Try::Fn(wire, arguments) -> Option<Result<Value, String>>`: a
-//!   supported wire decodes and dispatches through `Runtime::Dispatch::Fn`; an
-//!   unsupported wire returns `None` so the caller keeps the existing Echo
-//!   dispatcher; a decode/validation error returns `Some(Err(error))` without
-//!   dispatching.
-//! - `MUST` execute the existing `FileReadNative`, `FileStatNative` and
-//!   `FileReaddirNative` handlers so result shapes and error strings stay
+//!   `file:exists`, `file:readFile`, `file:readdir`, `file:realpath`,
+//!   `file:stat` and `file:writeFile`, a typed `Command`, descriptor-driven
+//!   `Decode`, and a completion-driven `FileProactor`.
+//! - Every descriptor row declares the stable capability id its native
+//!   implementation requires and its fallback policy; `Plan::Current::Fn()`
+//!   assembles the process-wide runtime plan from the descriptor rows and the
+//!   set of registered implementations (`Plan::Available::Fn()`).
+//! - `Dispatch::Try::Fn(wire, arguments) -> Option<Result<Value, String>>`
+//!   dispatches under `Plan::Current::Fn()`; `Dispatch::TryWithPlan::Fn(wire,
+//!   arguments, plan)` accepts a caller-assembled plan for tests. A wire whose
+//!   capability resolves to `Route::Native` decodes and dispatches through
+//!   `Runtime::Dispatch::Fn`; a missing capability follows its declared
+//!   fallback: `Fallback::Legacy` returns `None` so the caller keeps the
+//!   existing Echo dispatcher, `Fallback::Unavailable` returns a structured
+//!   `Some(Err(..))` naming the wire and capability, and `Fallback::Degraded`
+//!   is resolved by the plan but has no registered alternate handler in this
+//!   slice (it returns a structured `Some(Err(..))`); an unsupported wire
+//!   returns `None`; a decode/validation error returns `Some(Err(error))`
+//!   without dispatching.
+//! - `MUST` execute the existing `FileExistsNative`, `FileReadNative`,
+//!   `FileReaddirNative`, `FileRealpath`, `FileStatNative` and
+//!   `FileWriteNative` handlers so result shapes and error strings stay
 //!   identical to the default path.
 //! - `MUST` decode positional argument 0 once through `PathExtraction::Fn::Fn`;
-//!   handlers receive a reconstructed one-element `Value::String(path)`
-//!   argument.
+//!   path-only handlers receive a reconstructed one-element
+//!   `Value::String(path)` argument.
+//! - `MUST` decode `file:writeFile` positional argument 1 through
+//!   `BufferBytes::Fn` and capture the optional `external` URI hint from the
+//!   resource argument; `FileWriteNative` receives `[resource, byte-array]` so
+//!   the written bytes, returned metadata and errors match the default path.
 //! - `MUST` initialize the bounded proactor lazily on the current Tokio runtime
 //!   on first dispatch and keep its mailbox bounded
 //!   (`Runtime::Capacity::Const`, 256).
 //!
 //! ## Limits
 //!
-//! - Only the three read-only file commands are covered; every other wire is
-//!   `Ok(None)` from `Decode` and stays on the existing dispatcher.
-//! - `CancelPolicy::None`: these one-shot reads are not registered with
+//! - Only these six file commands are covered: `file:writeFile` is the single
+//!   mutating command, and every other wire is `Ok(None)` from `Decode` and
+//!   stays on the existing dispatcher.
+//! - Overloaded `file:read` / `file:write` (numeric-fd versus whole-file) are
+//!   not intercepted, so the fd path is untouched.
+//! - Commands that need `Arc<ApplicationRunTime>` (`file:delete`,
+//!   `file:rename`, `file:mkdir`, `file:copy`, `file:cloneFile`,
+//!   `file:readBinary`, `file:writeBinary`) are not covered; no execution
+//!   context is threaded through this slice yet.
+//! - `CancelPolicy::None`: none of these commands is registered with
 //!   `IPC::Cancellation` on the opt-in fast path.
 //! - `FileProactor::Event::Enum` has no observers yet; the runner's sink is a
 //!   no-op and completions fulfil their oneshot replies.
+//! - Compile-time Cargo features decide what code is compiled; runtime
+//!   capability plans decide which compiled implementation is used and
+//!   automatically choose the declared fallback when one is absent. They do not
+//!   synthesize arbitrary missing code, and no degraded alternate handler is
+//!   registered for `Fallback::Degraded` in this slice.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
@@ -41,6 +70,8 @@ pub mod Descriptor;
 pub mod Dispatch;
 
 pub mod FileProactor;
+
+pub mod Plan;
 
 pub mod Runtime;
 
