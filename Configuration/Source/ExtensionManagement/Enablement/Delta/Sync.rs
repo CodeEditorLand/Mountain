@@ -77,9 +77,11 @@ use Common::{
 };
 use serde_json::{Value, json};
 
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
-use crate::ExtensionManagement::Enablement::Delta::Applied;
-use crate::ExtensionManagement::Enablement::Delta::Extension_Value;
-use crate::ExtensionManagement::Enablement::Delta::Remember;
-use crate::ExtensionManagement::Enablement::Query::Disabled;
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	ExtensionManagement::Enablement::{
+		Delta::{Applied, Extension_Value, Remember},
+		Query::Disabled,
+	},
+	dev_log,
+};

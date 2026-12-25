@@ -3,5 +3,4 @@
 /// Maximum channel name length
 pub(crate) const Const:usize = 128;
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};

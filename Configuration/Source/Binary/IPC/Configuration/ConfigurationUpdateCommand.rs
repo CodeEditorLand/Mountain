@@ -30,9 +30,11 @@ pub async fn MountainUpdateConfigurationFromWind(
 	)
 	.await?;
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"BinaryIPC:ConfigurationUpdateCommand",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"BinaryIPC:ConfigurationUpdateCommand",
+		),
+	)
 }
 
 use serde_json::Value;

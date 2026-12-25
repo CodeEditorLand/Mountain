@@ -1,6 +1,3 @@
-
-
-
 /// Single synchronized document
 #[derive(Clone, Debug)]
 pub struct Struct {
@@ -29,20 +26,18 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
-
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
-
 use crate::{
-	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+	IPC::{
+		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		WindAdvancedSync::Document::{
+			SyncState::Enum as SyncState,
+			SynchronizedDocument::Struct as SynchronizedDocument,
+		},
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::IPC::WindAdvancedSync::Document::SyncState::Enum as SyncState;
-
-use crate::IPC::WindAdvancedSync::Document::SynchronizedDocument::Struct as SynchronizedDocument;

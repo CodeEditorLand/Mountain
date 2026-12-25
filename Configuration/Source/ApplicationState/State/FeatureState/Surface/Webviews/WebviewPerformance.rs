@@ -31,9 +31,12 @@ pub struct Struct {
 	pub PauseStartedAtMs:u64,
 }
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
 use serde_json::Value;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	dev_log,
+};

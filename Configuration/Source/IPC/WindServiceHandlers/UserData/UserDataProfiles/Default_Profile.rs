@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles::Default_Profile: built-in default profile
-//!
 
 /// The built-in `default` profile.
 pub(super) fn Fn() -> Value {
@@ -15,5 +14,4 @@ pub(super) fn Fn() -> Value {
 
 use serde_json::{Value, json};
 
-use super::Profile_Location;
-use super::Profiles_Root;
+use super::{Profile_Location, Profiles_Root};

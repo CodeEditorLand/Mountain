@@ -44,5 +44,7 @@ pub fn Fn() -> Option<Probe> {
 
 use std::time::Duration;
 
-use super::super::State::Probe::Struct as Probe;
-use super::super::Environment::IsTty::Fn as IsTty;
+use super::super::{
+	Environment::IsTty::Fn as IsTty,
+	State::Probe::Struct as Probe,
+};

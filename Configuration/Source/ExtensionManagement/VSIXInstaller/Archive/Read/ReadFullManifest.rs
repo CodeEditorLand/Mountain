@@ -12,25 +12,25 @@
 ///
 /// # Errors
 ///
-/// Returns `InstallError::Enum::ArchiveRead` when the archive cannot be opened and
-/// `InstallError::Enum::ManifestMissing` when the manifest is absent, unreadable or
-/// not valid JSON.
+/// Returns `InstallError::Enum::ArchiveRead` when the archive cannot be opened
+/// and `InstallError::Enum::ManifestMissing` when the manifest is absent,
+/// unreadable or not valid JSON.
 pub fn Fn(VSIXPath:&Path) -> Result<Value, InstallError::Enum> {
-	let mut Archive = ZipArchive::new(
-		File::open(VSIXPath)
-			.map_err(|Error| InstallError::Enum::ArchiveRead(Error.to_string()))?,
-	)
-	.map_err(|Error| InstallError::Enum::ArchiveRead(Error.to_string()))?;
+	let mut Archive =
+		ZipArchive::new(File::open(VSIXPath).map_err(|Error| {
+			InstallError::Enum::ArchiveRead(Error.to_string())
+		})?)
+		.map_err(|Error| InstallError::Enum::ArchiveRead(Error.to_string()))?;
 
-	let mut Entry = Archive
-		.by_name(ManifestEntry::Const)
-		.map_err(|Error| InstallError::Enum::ManifestMissing(Error.to_string()))?;
+	let mut Entry = Archive.by_name(ManifestEntry::Const).map_err(|Error| {
+		InstallError::Enum::ManifestMissing(Error.to_string())
+	})?;
 
 	let mut Raw = String::new();
 
-	Entry
-		.read_to_string(&mut Raw)
-		.map_err(|Error| InstallError::Enum::ManifestMissing(Error.to_string()))?;
+	Entry.read_to_string(&mut Raw).map_err(|Error| {
+		InstallError::Enum::ManifestMissing(Error.to_string())
+	})?;
 
 	serde_json::from_str(&Raw)
 		.map_err(|Error| InstallError::Enum::ManifestMissing(Error.to_string()))
@@ -51,7 +51,6 @@ use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::VSIXInstaller::Contract::InstallError,
 	dev_log,
 };
-
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;

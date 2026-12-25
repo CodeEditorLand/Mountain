@@ -16,9 +16,7 @@
 /// `_workbench.pickWorkspaceFolder` with `[options]`, and the MainThread
 /// positional shape can wrap that once more, so unwrap arrays until an object
 /// is reached.
-pub(in crate::Command::Bootstrap) fn Fn(
-	Argument:&Value,
-) -> Value {
+pub(in crate::Command::Bootstrap) fn Fn(Argument:&Value) -> Value {
 	let mut Current = Argument;
 
 	for _ in 0..4 {

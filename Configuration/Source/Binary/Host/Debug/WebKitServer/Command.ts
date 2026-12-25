@@ -40,14 +40,14 @@
 		if (!cmdSvc)
 			return JSON.stringify({ error: "command service unavailable" });
 
-		const args = __LAND_COMMAND_ARGS__;
-
-		const result = await cmdSvc.executeCommand(
-			__LAND_COMMAND_ID__,
-			...args,
-		);
-
-		return JSON.stringify({ ok: true, result: result ?? null });
+		return JSON.stringify({
+			ok: true,
+			result:
+				(await cmdSvc.executeCommand(
+					__LAND_COMMAND_ID__,
+					...__LAND_COMMAND_ARGS__,
+				)) ?? null,
+		});
 	} catch (e) {
 		return JSON.stringify({ error: String(e?.stack || e), ok: false });
 	}

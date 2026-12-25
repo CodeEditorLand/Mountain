@@ -3,11 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<Service>, <MethodName>, <Parameter>) -> ()`: strips the
-//!   `terminal.envCollection.` prefix and
-//!   applies `replace`, `append`, `prepend`, `delete`, `clear`, `setPersistent`
-//!   or `setDescription` to the process-global
-//!   `Environment::TerminalEnvironmentCollection` registry that later terminal
-//!   environments read.
+//!   `terminal.envCollection.` prefix and applies `replace`, `append`,
+//!   `prepend`, `delete`, `clear`, `setPersistent` or `setDescription` to the
+//!   process-global `Environment::TerminalEnvironmentCollection` registry that
+//!   later terminal environments read.
 //! - `MUST` drop per-variable operations when `extensionId` is empty and return
 //!   without mutating state.
 //! - `MUST` log and ignore an unknown suffix (mechanism: `match` arm `Other`).
@@ -82,10 +81,15 @@ pub async fn Fn(
 		},
 
 		"delete" => {
-			TerminalEnvironmentCollection::Mutations::Delete::Fn(&ExtensionID, &Variable)
+			TerminalEnvironmentCollection::Mutations::Delete::Fn(
+				&ExtensionID,
+				&Variable,
+			)
 		},
 
-		"clear" => TerminalEnvironmentCollection::Mutations::Clear::Fn(&ExtensionID),
+		"clear" => {
+			TerminalEnvironmentCollection::Mutations::Clear::Fn(&ExtensionID)
+		},
 
 		"setPersistent" => {
 			TerminalEnvironmentCollection::Mutations::SetPersistent::Fn(

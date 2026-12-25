@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Graph_Folds_And_Is_Acyclic`: asserts `Wiring::Topology::Graph::Fn` folds, validates,
-//!   carries a matching digest, declares the 9 expected nodes and 15 expected
-//!   edges, has the `Water_Generated` guard as its only root and the four
-//!   generated tables plus the contract as its leaves.
+//! - `Graph_Folds_And_Is_Acyclic`: asserts `Wiring::Topology::Graph::Fn` folds,
+//!   validates, carries a matching digest, declares the 9 expected nodes and 15
+//!   expected edges, has the `Water_Generated` guard as its only root and the
+//!   four generated tables plus the contract as its leaves.
 //! - `Graph_Declares_Expected_Nodes_And_Edges`: asserts the tile, RPC
 //!   family/dispatch, generated RPC table, generated surface contract and
 //!   `Water_Generated` nodes and the `Uses`/`Requires`/`Binds`/`Guards` edges
@@ -13,9 +13,9 @@
 //! - `Graph_Is_Deterministic`: asserts two folds have the same nodes, edges and
 //!   digest, that folding reversed inputs gives the same digest, and that
 //!   canonical text round-trips through `Connective::Parse`.
-//! - `Impact_Query_Reports_Dependents`: asserts `Wiring::Topology::Impact::Fn` returns the
-//!   node and its transitive dependents, sorted, with the guard impacting every
-//!   node and an absent node impacting nothing.
+//! - `Impact_Query_Reports_Dependents`: asserts `Wiring::Topology::Impact::Fn`
+//!   returns the node and its transitive dependents, sorted, with the guard
+//!   impacting every node and an absent node impacting nothing.
 //! - `Generated_Tables_Ground_The_Declaration`: asserts the generated
 //!   `Generated::RPC` handler, method and dispatch rows for
 //!   `MainThreadCommandsShape/$executeCommand` exist and that the wiring
@@ -45,4 +45,3 @@ pub mod Graph;
 
 #[path = "Wiring/Support.rs"]
 mod Support;
-

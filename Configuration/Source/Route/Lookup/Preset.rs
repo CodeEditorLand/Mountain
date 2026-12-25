@@ -8,5 +8,4 @@ pub fn Fn(Name:&str) -> Option<Struct> {
 		.map(|Row| super::Build::Fn(Row.0, Row.1, Row.2, Row.3, Row.4, Row.5))
 }
 
-use crate::Route::Record::Struct;
-use crate::Route::Table::Presets;
+use crate::Route::{Record::Struct, Table::Presets};

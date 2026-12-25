@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::OSStatistics::ComputeOSStatistics: compute statistics
-//!
 
 /// Computes total/free memory and load averages from `sysinfo`.
 pub(super) fn Fn() -> Value {

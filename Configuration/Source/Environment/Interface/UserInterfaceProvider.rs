@@ -50,7 +50,11 @@
 //!   has already removed the entry.
 
 pub mod Contract;
+
 pub mod Dialogs;
+
 pub mod QuickPick;
+
 pub mod Request;
+
 pub mod Types;

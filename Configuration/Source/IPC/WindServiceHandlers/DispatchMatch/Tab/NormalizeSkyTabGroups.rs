@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::NormalizeSkyTabGroups: normalize Sky tab groups
-//!
 
 /// Normalizes Sky's tab snapshot into vanilla-shaped groups: `{ groupId,
 /// isActive, viewColumn (0-based), index, tabs: [{ id, label, uri, isActive,
@@ -11,7 +10,9 @@
 /// deterministic fallback id is minted for legacy snapshots without one, and
 /// duplicate ids within a group get an index suffix so operations stay
 /// unambiguous.
-pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(Payload:&Value) -> Vec<Value> {
+pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
+	Payload:&Value,
+) -> Vec<Value> {
 	let Groups = Payload
 		.get("groups")
 		.and_then(Value::as_array)
@@ -123,10 +124,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(Payload:&Value) -> 
 		let mut TabActiveSeen = false;
 
 		for Tab in Tabs.iter_mut() {
-			let Active =
-				Tab.get("isActive").and_then(Value::as_bool).unwrap_or(false);
-
-			if !Active {
+			if !Tab.get("isActive").and_then(Value::as_bool).unwrap_or(false) {
 				continue;
 			}
 
@@ -156,4 +154,5 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(Payload:&Value) -> 
 }
 
 use serde_json::{Value, json};
+
 use super::{TabIdText::Fn as TabIdText, TabSnapshotOf::Fn as TabSnapshotOf};

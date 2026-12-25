@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::RouteTier: resolved routing tier
-//!
 /// Resolved routing tier for a subsystem prefix (Routing-Schema.md
 /// "Tier resolution" table).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

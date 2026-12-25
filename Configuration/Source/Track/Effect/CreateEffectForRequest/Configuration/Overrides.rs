@@ -5,8 +5,8 @@
 //! - `OverridesOf::Fn(Option<&Value>) -> Overrides::Struct`: parses a
 //!   serialized `Overrides::Struct` from an optional wire value (object or
 //!   identifier string).
-//! - `ScopeToLanguageOf::Fn(Option<&Value>) -> Option<bool>`: reads an
-//!   optional boolean `scopeToLanguage` flag.
+//! - `ScopeToLanguageOf::Fn(Option<&Value>) -> Option<bool>`: reads an optional
+//!   boolean `scopeToLanguage` flag.
 //!
 //! ## Limits
 //!

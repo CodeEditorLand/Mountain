@@ -11,8 +11,6 @@ fn Fn() {
 	assert_eq!(Relay(r#"{}"#).expect("empty object"), "null");
 }
 
-use crate::Support::Instruction::Fn as Instruction;
-
 use LibraryMountain::{
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::workspace::openTextDocument::{
@@ -26,3 +24,5 @@ use LibraryMountain::{
 		Struct as Tile,
 	},
 };
+
+use crate::Support::Instruction::Fn as Instruction;

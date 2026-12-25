@@ -4,7 +4,8 @@
 //!
 //! - `CacheEntry::Struct`: cached response bytes, content type, cache control,
 //!   optional ETag and Last-Modified, and the store instant.
-//! - `Cache::Static`: process-wide `RwLock<Option<HashMap<String, CacheEntry>>>`.
+//! - `Cache::Static`: process-wide `RwLock<Option<HashMap<String,
+//!   CacheEntry>>>`.
 //! - `MaxCacheEntries::Const` caps the entry count at 256; `CacheTTL::Const`
 //!   expires entries after 300 seconds.
 //! - `InitCache::Fn`, `GetCached::Fn`, `SetCached::Fn` and `ShouldCache::Fn`

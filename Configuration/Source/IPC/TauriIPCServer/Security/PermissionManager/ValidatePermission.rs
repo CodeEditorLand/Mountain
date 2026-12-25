@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate permission for an operation
 	pub async fn ValidatePermission(
 		&self,
@@ -8,7 +7,10 @@ impl Struct {
 
 		context:&SecurityContext,
 	) -> Result<(), String> {
-		crate::IPC::TauriIPCServer::ValidatePermission::Fn(self, operation, context).await
+		crate::IPC::TauriIPCServer::ValidatePermission::Fn(
+			self, operation, context,
+		)
+		.await
 	}
 }
 

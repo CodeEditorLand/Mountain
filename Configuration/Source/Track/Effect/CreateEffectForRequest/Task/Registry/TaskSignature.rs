@@ -11,7 +11,9 @@
 //!   `CanonicalJSON::Fn`.
 
 /// Builds a canonical signature for a task DTO, ignoring its transient ids.
-pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(Task:&Value) -> String {
+pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(
+	Task:&Value,
+) -> String {
 	let mut Copy = Task.clone();
 
 	if let Some(Object) = Copy.as_object_mut() {

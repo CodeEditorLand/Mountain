@@ -67,5 +67,4 @@ use Common::{
 };
 use async_trait::async_trait;
 
-use super::super::GetValue;
-use super::super::UpdateValue;
+use super::super::{GetValue, UpdateValue};

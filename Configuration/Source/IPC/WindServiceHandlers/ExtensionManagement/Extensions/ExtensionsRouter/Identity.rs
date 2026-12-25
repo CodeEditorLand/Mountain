@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - MUST declare the children listed below; each child owns one identity helper.
+//! - MUST declare the children listed below; each child owns one identity
+//!   helper.
 //!
 //! ## Limits
 //!

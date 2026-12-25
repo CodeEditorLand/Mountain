@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the four webview sky-emit handler modules:
-//!   `OnDidReceiveMessage`, `WebviewDispose`, `WebviewLifecycle` and
-//!   `WebviewPostMessage`.
+//! - Declares the four webview sky-emit handler modules: `OnDidReceiveMessage`,
+//!   `WebviewDispose`, `WebviewLifecycle` and `WebviewPostMessage`.
 //!
 //! ## Limits
 //!

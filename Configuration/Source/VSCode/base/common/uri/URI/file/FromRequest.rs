@@ -11,10 +11,10 @@
 /// shape: a `file://` URI is decoded through `Url::to_file_path` instead of
 /// having its literal prefix removed, which left `/C:/...` on Windows.
 pub fn Fn(Params:&serde_json::Value) -> std::path::PathBuf {
-	let Raw = Params
-		.as_str()
-		.or_else(|| Params.get("uri").and_then(serde_json::Value::as_str))
-		.unwrap_or("");
-
-	super::ToPath::Fn(Raw)
+	super::ToPath::Fn(
+		Params
+			.as_str()
+			.or_else(|| Params.get("uri").and_then(serde_json::Value::as_str))
+			.unwrap_or(""),
+	)
 }

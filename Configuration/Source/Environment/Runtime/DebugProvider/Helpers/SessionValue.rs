@@ -25,12 +25,6 @@ pub(crate) fn Fn(
 		.unwrap_or(Session.DebugType.as_str())
 		.to_string();
 
-	let Configuration = Meta
-		.as_ref()
-		.and_then(|Entry| Entry.get("configuration"))
-		.cloned()
-		.unwrap_or(Value::Null);
-
 	let FolderUri = Meta
 		.as_ref()
 		.and_then(|Entry| Entry.get("folderUri"))
@@ -39,7 +33,11 @@ pub(crate) fn Fn(
 
 	json!({
 		"active": Active == Some(Session.SessionID.as_str()),
-		"configuration": Configuration,
+		"configuration": Meta
+		.as_ref()
+		.and_then(|Entry| Entry.get("configuration"))
+		.cloned()
+		.unwrap_or(Value::Null),
 		"folderUri": FolderUri.clone(),
 		"hasStdin": Session.StdinSender.is_some(),
 		"id": Session.SessionID,
@@ -52,6 +50,7 @@ pub(crate) fn Fn(
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Debug,
 	Debug::Trait as _,
@@ -64,11 +63,16 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-use crate::Environment::MountainEnvironment::MountainEnvironment;
+
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct as BreakpointEntry,
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry,
+	ApplicationState::State::{
+		ApplicationState::Struct as ApplicationState,
+		FeatureState::Runtime::Debug::{
+			BreakpointEntry::Struct as BreakpointEntry,
+			DebugSessionEntry::Struct as DebugSessionEntry,
+		},
+	},
+	Environment::MountainEnvironment::MountainEnvironment,
 	IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries,
 	dev_log,
 };

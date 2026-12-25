@@ -7,8 +7,7 @@
 //! - `Fn::Fn(Root) -> Result<Vec<Realization::Struct>, Vec<String>>`: reads
 //!   each file in `Sources::Const`, collects the path segments named in its
 //!   `Subject::Const` function (or the whole file when `Subject::Const` names
-//!   none), and classifies its link policy, authority check and
-//!   representation.
+//!   none), and classifies its link policy, authority check and representation.
 //! - `MUST` classify from observed segment names only; `CheckObserved` states
 //!   that `PathSecurity` appears in the body, not that it dominates every path
 //!   to the metadata call (mechanism: `match` on a `BBTreeSet`).

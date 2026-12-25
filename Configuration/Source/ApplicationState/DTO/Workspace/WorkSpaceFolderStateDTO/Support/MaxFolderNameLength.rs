@@ -3,7 +3,6 @@
 /// Maximum folder name length
 pub(crate) const Const:usize = 256;
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use url::Url;
 use Common::Utility::URLSerializationHelper;

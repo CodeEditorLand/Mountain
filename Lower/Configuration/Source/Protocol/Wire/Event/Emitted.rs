@@ -7,8 +7,9 @@
 /// Returns a message when no emitted event name is found under
 /// `Configuration/Source`.
 pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
-	let Files =
-		crate::Protocol::Source::Feature::Read::Files::Fn(&Root.join("Configuration/Source"));
+	let Files = crate::Protocol::Source::Feature::Read::Files::Fn(
+		&Root.join("Configuration/Source"),
+	);
 
 	let mut Names:BBTreeSet<String> = BBTreeSet::new();
 
@@ -32,5 +33,7 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
+
 use super::Collector::Struct::Struct as Collector;

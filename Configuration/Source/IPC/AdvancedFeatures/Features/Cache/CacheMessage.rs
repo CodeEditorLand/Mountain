@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Insert or replace the cache entry under `message_id`, stamp it with now
 	/// and refresh `cache_size`.
 	///

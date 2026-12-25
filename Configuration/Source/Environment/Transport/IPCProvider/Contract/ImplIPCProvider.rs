@@ -15,7 +15,8 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		let Start = crate::IPC::DevLog::NowNano::Fn();
 
 		let (Outcome, Answer) =
-			match Client::Connection::IsClientConnected::Fn(&SideCarIdentifier) {
+			match Client::Connection::IsClientConnected::Fn(&SideCarIdentifier)
+			{
 				true => {
 					match Client::Dispatch::SendNotification::Fn(
 						SideCarIdentifier.clone(),
@@ -79,48 +80,53 @@ impl IPC::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		let Start = crate::IPC::DevLog::NowNano::Fn();
 
-		let Answer = match Client::Connection::IsClientConnected::Fn(&SideCarIdentifier) {
-			true => {
-				let mut Failure = None;
+		let Answer =
+			match Client::Connection::IsClientConnected::Fn(&SideCarIdentifier)
+			{
+				true => {
+					let mut Failure = None;
 
-				for (Method, Parameters) in Notifications {
-					if let Err(Error) = Client::Dispatch::SendNotification::Fn(
-						SideCarIdentifier.clone(),
-						Method,
-						Parameters,
-					)
-					.await
-					{
-						Failure = Some(Error_Common::Enum::IPCError {
-							Description:Error.to_string(),
-						});
+					for (Method, Parameters) in Notifications {
+						if let Err(Error) =
+							Client::Dispatch::SendNotification::Fn(
+								SideCarIdentifier.clone(),
+								Method,
+								Parameters,
+							)
+							.await
+						{
+							Failure = Some(Error_Common::Enum::IPCError {
+								Description:Error.to_string(),
+							});
 
-						break;
+							break;
+						}
 					}
-				}
 
-				match Failure {
-					Some(Error) => Err(Error),
+					match Failure {
+						Some(Error) => Err(Error),
 
-					None => Ok(()),
-				}
-			},
+						None => Ok(()),
+					}
+				},
 
-			false => {
-				let Depth =
-					Queue::Operations::EnqueueBatch::Fn(&SideCarIdentifier, Notifications);
+				false => {
+					let Depth = Queue::Operations::EnqueueBatch::Fn(
+						&SideCarIdentifier,
+						Notifications,
+					);
 
-				dev_log!(
-					"ipc",
-					"sidecar '{}' not connected; queued notification batch \
+					dev_log!(
+						"ipc",
+						"sidecar '{}' not connected; queued notification batch \
 					 (depth {})",
-					SideCarIdentifier,
-					Depth
-				);
+						SideCarIdentifier,
+						Depth
+					);
 
-				Ok(())
-			},
-		};
+					Ok(())
+				},
+			};
 
 		let Outcome = match &Answer {
 			Ok(_) => "sent",
@@ -162,13 +168,16 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		let ElapsedMilliseconds =
 			crate::IPC::DevLog::NowNano::Fn().saturating_sub(Start) / 1_000_000;
 
-		let Outcome = match &Answer {
-			Ok(_) => "ok",
+		RecordRequestSpan(
+			&SideCarIdentifier,
+			&Method,
+			Start,
+			match &Answer {
+				Ok(_) => "ok",
 
-			Err(_) => "error",
-		};
-
-		RecordRequestSpan(&SideCarIdentifier, &Method, Start, Outcome);
+				Err(_) => "error",
+			},
+		);
 
 		WarnIfSlow(&SideCarIdentifier, &Method, ElapsedMilliseconds);
 
@@ -238,13 +247,16 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		let ElapsedMilliseconds =
 			crate::IPC::DevLog::NowNano::Fn().saturating_sub(Start) / 1_000_000;
 
-		let Outcome = match &Answer {
-			Ok(_) => "ok",
+		RecordRequestSpan(
+			&SideCarIdentifier,
+			&Method,
+			Start,
+			match &Answer {
+				Ok(_) => "ok",
 
-			Err(_) => "error",
-		};
-
-		RecordRequestSpan(&SideCarIdentifier, &Method, Start, Outcome);
+				Err(_) => "error",
+			},
+		);
 
 		WarnIfSlow(&SideCarIdentifier, &Method, ElapsedMilliseconds);
 
@@ -279,13 +291,16 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		let ElapsedMilliseconds =
 			crate::IPC::DevLog::NowNano::Fn().saturating_sub(Start) / 1_000_000;
 
-		let Outcome = match &Answer {
-			Ok(_) => "ok",
+		RecordRequestSpan(
+			&SideCarIdentifier,
+			&Method,
+			Start,
+			match &Answer {
+				Ok(_) => "ok",
 
-			Err(_) => "error",
-		};
-
-		RecordRequestSpan(&SideCarIdentifier, &Method, Start, Outcome);
+				Err(_) => "error",
+			},
+		);
 
 		WarnIfSlow(&SideCarIdentifier, &Method, ElapsedMilliseconds);
 
@@ -302,18 +317,23 @@ use std::{
 		atomic::{AtomicU64, Ordering},
 	},
 };
+
 use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
 use Vine::Client;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
 
-use super::super::Requests::SendRequestRaw::Fn as SendRequestRaw;
-use super::super::Requests::SendRequestCancellableRaw::Fn as SendRequestCancellableRaw;
-use super::super::Requests::RecordRequestSpan::Fn as RecordRequestSpan;
-use super::super::Requests::WarnIfSlow::Fn as WarnIfSlow;
-use super::super::Requests::SendRequestDeduplicated::Fn as SendRequestDeduplicated;
-use super::super::Requests::SendRequestWithPriority::Fn as SendRequestWithPriority;
-use super::super::Queue;
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Queue,
+	Requests::{
+		RecordRequestSpan::Fn as RecordRequestSpan,
+		SendRequestCancellableRaw::Fn as SendRequestCancellableRaw,
+		SendRequestDeduplicated::Fn as SendRequestDeduplicated,
+		SendRequestRaw::Fn as SendRequestRaw,
+		SendRequestWithPriority::Fn as SendRequestWithPriority,
+		WarnIfSlow::Fn as WarnIfSlow,
+	},
+};
+use crate::dev_log;

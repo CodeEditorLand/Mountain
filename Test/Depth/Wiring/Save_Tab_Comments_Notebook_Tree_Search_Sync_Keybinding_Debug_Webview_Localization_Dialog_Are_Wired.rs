@@ -1,14 +1,11 @@
 //! # LibraryMountain::Test::Depth::Wiring::Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_Localization_Dialog_Are_Wired: Save_Tab_Comments_Notebook_Tree_Search_Sync_Keybinding_Debug_Webview_Localization_Dialog_Are_Wired
 
 #[test]
-fn Fn()
- {
-	let Workspace = Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace",
-	);
-
+fn Fn() {
 	Contains_All(
-		&Workspace,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace",
+		),
 		"Track Workspace.rs",
 		&[
 			".get(\"saveAs\")",
@@ -17,12 +14,10 @@ fn Fn()
 		],
 	);
 
-	let ExposeAccessor = Read(
-		"../Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
-	);
-
 	Contains_All(
-		&ExposeAccessor,
+		&Read(
+			"../Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
+		),
 		"CELExposeAccessor.ts",
 		&[
 			"TextFile: Resolve(InstantiationService, ITextFileService)",
@@ -32,11 +27,8 @@ fn Fn()
 		],
 	);
 
-	let EditorAndOutput =
-		Read("../Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts");
-
 	Contains_All(
-		&EditorAndOutput,
+		&Read("../Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts"),
 		"InstallEditorAndOutput.ts",
 		&[
 			"ExtractSaveURIArg",
@@ -47,12 +39,10 @@ fn Fn()
 		],
 	);
 
-	let MainThreadEditors = Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors",
-	);
-
 	Contains_All(
-		&MainThreadEditors,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors",
+		),
 		"MainThreadEditors.rs",
 		&[
 			"\"sky://editor/tab-close\"",
@@ -65,11 +55,8 @@ fn Fn()
 		],
 	);
 
-	let EditorOperations =
-		Read("../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts");
-
 	Contains_All(
-		&EditorOperations,
+		&Read("../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts"),
 		"InstallEditorOperations.ts",
 		&[
 			"await Register(\"sky://editor/tab-close\"",
@@ -87,11 +74,10 @@ fn Fn()
 		],
 	);
 
-	let DispatchMatch =
-		Read_Tree("Configuration/Source/IPC/WindServiceHandlers/DispatchMatch");
-
 	Contains_All(
-		&DispatchMatch,
+		&Read_Tree(
+			"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch",
+		),
 		"DispatchMatch.rs",
 		&[
 			"Input:Option<Value>",
@@ -104,10 +90,10 @@ fn Fn()
 		],
 	);
 
-	let EditorFlowKind = Read("../Cocoon/Source/Protocol/EditorFlow/State/Value/TabInputKind.ts");
-
 	Contains_All(
-		&EditorFlowKind,
+		&Read(
+			"../Cocoon/Source/Protocol/EditorFlow/State/Value/TabInputKind.ts",
+		),
 		"EditorFlow TabInputKind.ts",
 		&[
 			"const TabInputKind = {",
@@ -119,10 +105,10 @@ fn Fn()
 		],
 	);
 
-	let EditorFlowInput = Read("../Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabInput.ts");
-
 	Contains_All(
-		&EditorFlowInput,
+		&Read(
+			"../Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabInput.ts",
+		),
 		"EditorFlow NormalizeTabInput.ts",
 		&[
 			"export default (",
@@ -134,19 +120,16 @@ fn Fn()
 		],
 	);
 
-	let EditorFlowDto = Read("../Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabDto.ts");
-
 	Contains_All(
-		&EditorFlowDto,
+		&Read(
+			"../Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabDto.ts",
+		),
 		"EditorFlow NormalizeTabDto.ts",
 		&["RawInput !== undefined", "kind: TabInputKind.Unknown"],
 	);
 
-	let LanguageFeatures =
-		Read("../Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts");
-
 	Contains_All(
-		&LanguageFeatures,
+		&Read("../Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts"),
 		"InstallLanguageFeatures.ts",
 		&[
 			"const WorkspaceSymbolRegistry =",
@@ -155,21 +138,18 @@ fn Fn()
 		],
 	);
 
-	let Services = Read("../Sky/Source/Function/Sky/Bridge/Services.d.ts");
-
 	Contains_All(
-		&Services,
+		&Read("../Sky/Source/Function/Sky/Bridge/Services.d.ts"),
 		"Services.d.ts",
 		&[
 			"WorkspaceSymbolProviderRegistry?: CelWorkspaceSymbolProviderRegistryLike;",
 		],
 	);
 
-	let CommentsProvider =
-		Read_Tree("Configuration/Source/Environment/Language/CommentsProvider");
-
 	Contains_All(
-		&CommentsProvider,
+		&Read_Tree(
+			"Configuration/Source/Environment/Language/CommentsProvider",
+		),
 		"CommentsProvider.rs",
 		&[
 			"pub fn Fn(",
@@ -180,10 +160,8 @@ fn Fn()
 		],
 	);
 
-	let Comments = Read("../Sky/Source/Function/Sky/Bridge/InstallComments.ts");
-
 	Contains_All(
-		&Comments,
+		&Read("../Sky/Source/Function/Sky/Bridge/InstallComments.ts"),
 		"InstallComments.ts",
 		&[
 			"\"sky:comments:snapshot\"",
@@ -195,12 +173,10 @@ fn Fn()
 		],
 	);
 
-	let MainThreadNotebooks = Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks",
-	);
-
 	Contains_All(
-		&MainThreadNotebooks,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks",
+		),
 		"MainThreadNotebooks.rs",
 		&[
 			"EmitNotebookEditorProperties::Fn",
@@ -212,11 +188,8 @@ fn Fn()
 		],
 	);
 
-	let Notebooks =
-		Read("../Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts");
-
 	Contains_All(
-		&Notebooks,
+		&Read("../Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts"),
 		"InstallNotebooks.ts",
 		&[
 			"\"sky://notebook/editor-properties-changed\"",
@@ -228,10 +201,10 @@ fn Fn()
 		],
 	);
 
-	let ReverseNotebook = Read("../Cocoon/Source/Protocol/Reverse/Notebook/Function/NormalizeNotebookChangeEvents.ts");
-
 	Contains_All(
-		&ReverseNotebook,
+		&Read(
+			"../Cocoon/Source/Protocol/Reverse/Notebook/Function/NormalizeNotebookChangeEvents.ts",
+		),
 		"Reverse NormalizeNotebookChangeEvents.ts",
 		&[
 			"NormalizeNotebookChangeEvents",
@@ -240,26 +213,24 @@ fn Fn()
 		],
 	);
 
-	let ReverseRoute = Read("../Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookDocumentChangeRoute.ts");
-
 	Contains_All(
-		&ReverseRoute,
+		&Read(
+			"../Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookDocumentChangeRoute.ts",
+		),
 		"Reverse NotebookDocumentChangeRoute.ts",
 		&["NotebookDocumentChangeRoute", "WrapSerializable({"],
 	);
 
-	let ReverseModel = Read("../Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookModelChangeRoute.ts");
-
 	Contains_All(
-		&ReverseModel,
+		&Read(
+			"../Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookModelChangeRoute.ts",
+		),
 		"Reverse NotebookModelChangeRoute.ts",
 		&["NotebookModelChangeRoute", "WrapSerializable({"],
 	);
 
-	let ReverseTree = Read("../Cocoon/Source/Protocol/Reverse/Tree/Function/TreeItemOf.ts");
-
 	Contains_All(
-		&ReverseTree,
+		&Read("../Cocoon/Source/Protocol/Reverse/Tree/Function/TreeItemOf.ts"),
 		"Reverse TreeItemOf.ts",
 		&[
 			"const IconPair =",
@@ -268,18 +239,18 @@ fn Fn()
 		],
 	);
 
-	let ReverseTable = Read("../Cocoon/Source/Protocol/Reverse/Route/Value/ReverseNotifications.ts");
-
 	Contains_All(
-		&ReverseTable,
+		&Read(
+			"../Cocoon/Source/Protocol/Reverse/Route/Value/ReverseNotifications.ts",
+		),
 		"Reverse ReverseNotifications.ts",
 		&["ExtHostNotebookDocuments$acceptModelChanged"],
 	);
 
-	let TreeView = Read("../Sky/Source/Function/Sky/Bridge/InstallTreeView/Function/InstallTreeView.ts");
-
 	Contains_All(
-		&TreeView,
+		&Read(
+			"../Sky/Source/Function/Sky/Bridge/InstallTreeView/Function/InstallTreeView.ts",
+		),
 		"InstallTreeView.ts",
 		&[
 			"const IconDarkName =",
@@ -292,10 +263,8 @@ fn Fn()
 		],
 	);
 
-	let Search = Read_Tree("Configuration/Source/Environment/Workspace/SearchProvider");
-
 	Contains_All(
-		&Search,
+		&Read_Tree("Configuration/Source/Environment/Workspace/SearchProvider"),
 		"SearchProvider.rs",
 		&[
 			"Pagination is applied after the deterministic resource sort below.",
@@ -304,11 +273,10 @@ fn Fn()
 		],
 	);
 
-	let Keybinding =
-		Read_Tree("Configuration/Source/Environment/Language/KeybindingProvider");
-
 	Contains_All(
-		&Keybinding,
+		&Read_Tree(
+			"Configuration/Source/Environment/Language/KeybindingProvider",
+		),
 		"KeybindingProvider.rs",
 		&[
 			"serde_json::from_slice::<Vec<Value>>(&Content)",
@@ -320,11 +288,10 @@ fn Fn()
 		],
 	);
 
-	let Synchronization =
-		Read_Tree("Configuration/Source/Environment/Workspace/SynchronizationProvider");
-
 	Contains_All(
-		&Synchronization,
+		&Read_Tree(
+			"Configuration/Source/Environment/Workspace/SynchronizationProvider",
+		),
 		"SynchronizationProvider.rs",
 		&[
 			"PushUserData expects a JSON object payload",
@@ -336,11 +303,8 @@ fn Fn()
 		],
 	);
 
-	let DebugProvider =
-		Read_Tree("Configuration/Source/Environment/Runtime/DebugProvider");
-
 	Contains_All(
-		&DebugProvider,
+		&Read_Tree("Configuration/Source/Environment/Runtime/DebugProvider"),
 		"DebugProvider.rs",
 		&[
 			"pub(crate) async fn Fn(",
@@ -348,26 +312,26 @@ fn Fn()
 		],
 	);
 
-	let SpawnAdapter = Read("Configuration/Source/Environment/Runtime/DebugProvider/SpawnExecutableAdapter.rs");
-
 	Contains_All(
-		&SpawnAdapter,
+		&Read(
+			"Configuration/Source/Environment/Runtime/DebugProvider/SpawnExecutableAdapter.rs",
+		),
 		"SpawnExecutableAdapter.rs",
 		&["ObserveDapMessage(&StdoutEnvironment, &StdoutSessionID, &Parsed)"],
 	);
 
-	let ServerAdapter = Read("Configuration/Source/Environment/Runtime/DebugProvider/ConnectServerAdapter.rs");
-
 	Contains_All(
-		&ServerAdapter,
+		&Read(
+			"Configuration/Source/Environment/Runtime/DebugProvider/ConnectServerAdapter.rs",
+		),
 		"ConnectServerAdapter.rs",
 		&["ObserveDapMessage(&ReaderEnvironment, &ReaderSessionID, &Parsed)"],
 	);
 
-	let PipeAdapter = Read("Configuration/Source/Environment/Runtime/DebugProvider/ConnectPipeServerAdapter.rs");
-
 	Contains_All(
-		&PipeAdapter,
+		&Read(
+			"Configuration/Source/Environment/Runtime/DebugProvider/ConnectPipeServerAdapter.rs",
+		),
 		"ConnectPipeServerAdapter.rs",
 		&[
 			"ObserveDapMessage(",
@@ -376,20 +340,18 @@ fn Fn()
 		],
 	);
 
-	let CommonWebview =
-		Read("../Common/Configuration/Source/Services/Surface/Webview/Provider.rs");
-
 	Contains_All(
-		&CommonWebview,
+		&Read(
+			"../Common/Configuration/Source/Services/Surface/Webview/Provider.rs",
+		),
 		"Common Webview/Provider.rs",
 		&["async fn RegisterWebviewPanelSerializer(", "Options:Option<Value>,"],
 	);
 
-	let WebviewProvider =
-		Read_Tree("Configuration/Source/Environment/Interface/WebviewProvider");
-
 	Contains_All(
-		&WebviewProvider,
+		&Read_Tree(
+			"Configuration/Source/Environment/Interface/WebviewProvider",
+		),
 		"WebviewProvider.rs",
 		&[
 			"async fn RegisterWebviewPanelSerializer(",
@@ -399,11 +361,10 @@ fn Fn()
 		],
 	);
 
-	let Localization =
-		Read_Tree("Configuration/Source/Environment/Language/LocalizationProvider");
-
 	Contains_All(
-		&Localization,
+		&Read_Tree(
+			"Configuration/Source/Environment/Language/LocalizationProvider",
+		),
 		"LocalizationProvider.rs",
 		&[
 			"fn SubstituteArgs(Template:&str, Args:&[String]) -> String {",
@@ -414,11 +375,10 @@ fn Fn()
 		],
 	);
 
-	let UserInterface =
-		Read_Tree("Configuration/Source/Environment/Interface/UserInterfaceProvider");
-
 	Contains_All(
-		&UserInterface,
+		&Read_Tree(
+			"Configuration/Source/Environment/Interface/UserInterfaceProvider",
+		),
 		"UserInterfaceProvider.rs",
 		&[
 			"\"Open dialog returned a non-path result\"",
@@ -427,11 +387,10 @@ fn Fn()
 		],
 	);
 
-	let AirUpdate =
-		Read("../Air/Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs");
-
 	Contains_All(
-		&AirUpdate,
+		&Read(
+			"../Air/Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs",
+		),
 		"Air UpdateManager.rs",
 		&[
 			"async fn VerifySignature(",
@@ -451,7 +410,10 @@ use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,
 };
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Contains_All::Fn as Contains_All;
-use crate::Support::Read::Fn as Read;
-use crate::Support::Root::Fn as Root;
+
+use crate::Support::{
+	Contains_All::Fn as Contains_All,
+	Read::Fn as Read,
+	Read_Tree::Fn as Read_Tree,
+	Root::Fn as Root,
+};

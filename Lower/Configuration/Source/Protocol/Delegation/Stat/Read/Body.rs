@@ -14,5 +14,5 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-use super::Method::Fn as Method;
-use super::Names::Fn as Names;
+
+use super::{Method::Fn as Method, Names::Fn as Names};

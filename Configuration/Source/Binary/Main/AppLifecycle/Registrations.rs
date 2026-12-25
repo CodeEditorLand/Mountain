@@ -101,11 +101,11 @@ use std::sync::Arc;
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	Binary::{
+		Host::Tray::EnableTray::Fn as EnableTrayFn,
 		Register::{
 			CommandRegister::CommandRegister,
 			IPCServerRegister::IPCServerRegister,
 		},
-		Host::Tray::EnableTray::Fn as EnableTrayFn,
 	},
 	dev_log,
 };

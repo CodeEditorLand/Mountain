@@ -1,4 +1,3 @@
-
 /// `ResponseType::PromiseSuccess` frame `[201, ID]` + JSON body.
 pub fn Fn(ID:i64, Data:&serde_json::Value) -> Vec<u8> {
 	VQL::Codec::WriteFrame::Fn(
@@ -10,6 +9,8 @@ pub fn Fn(ID:i64, Data:&serde_json::Value) -> Vec<u8> {
 	)
 }
 
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL;
-use crate::IPC::ChannelServer::Protocol::Shape::ResponseType;
+use crate::IPC::ChannelServer::{
+	Protocol::Shape::ResponseType,
+	VQL,
+	VQL::Model::Value::Enum as Value,
+};

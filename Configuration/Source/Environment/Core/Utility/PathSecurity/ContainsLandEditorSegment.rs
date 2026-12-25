@@ -10,13 +10,19 @@ pub(crate) fn Fn(path:&Path) -> bool {
 		Component
 			.as_os_str()
 			.to_str()
-			.map(|Name| Name.starts_with(Common::Probe::Root::Segment::SegmentPrefix::Const))
+			.map(|Name| {
+				Name.starts_with(
+					Common::Probe::Root::Segment::SegmentPrefix::Const,
+				)
+			})
 			.unwrap_or(false)
 	})
 }
 
 use std::path::{Path, PathBuf};
+
 use Common::Error::Common as Error_Common;
+
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	dev_log,

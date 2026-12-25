@@ -18,7 +18,6 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	}
 }
 
-use serde_json::Value;
-use serde_json::json;
-use super::super::Contract::EVENT::Const as EVENT;
-use super::Uri_Of::Fn as Uri_Of;
+use serde_json::{Value, json};
+
+use super::{super::Contract::EVENT::Const as EVENT, Uri_Of::Fn as Uri_Of};

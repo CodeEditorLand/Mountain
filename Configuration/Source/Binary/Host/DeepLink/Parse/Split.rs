@@ -93,6 +93,4 @@ pub fn Fn(Argv:&[OsString]) -> Outcome {
 
 use std::ffi::OsString;
 
-use super::Classify;
-use super::Outcome::Struct as Outcome;
-use super::Target::Enum as Target;
+use super::{Classify, Outcome::Struct as Outcome, Target::Enum as Target};

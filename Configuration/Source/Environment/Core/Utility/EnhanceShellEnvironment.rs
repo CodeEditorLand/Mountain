@@ -25,5 +25,7 @@
 //! - Only probes `$SHELL`, falling back to `/bin/zsh` when unset.
 
 pub mod Environment;
+
 pub mod Launch;
+
 pub mod State;

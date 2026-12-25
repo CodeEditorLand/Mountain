@@ -12,5 +12,4 @@ pub(crate) fn Fn(Signature:&syn::Signature) -> Option<String> {
 	Deep(Argument(Type)?)
 }
 
-use super::Argument::Fn as Argument;
-use super::Deep::Fn as Deep;
+use super::{Argument::Fn as Argument, Deep::Fn as Deep};

@@ -2,10 +2,11 @@
 
 /// The runtime call boundary used by the IPC/RPC handlers.
 ///
-/// Under `Water_Generated` this is `ProviderLookup::Native::Handle::Fn(Surface, Args)` (the
-/// full registry precedence: manual tile -> `RPC::Family` -> Override ->
-/// Generated `Native` replay -> `Relay` `Passthrough` fallback). Without the
-/// generated tree it falls back to `Handle` (manual tiles) and `Relay::Relay`.
+/// Under `Water_Generated` this is `ProviderLookup::Native::Handle::Fn(Surface,
+/// Args)` (the full registry precedence: manual tile -> `RPC::Family` ->
+/// Override -> Generated `Native` replay -> `Relay` `Passthrough` fallback).
+/// Without the generated tree it falls back to `Handle` (manual tiles) and
+/// `Relay::Relay`.
 pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
 	#[cfg(feature = "Telemetry")]
 	let DispatchStart = crate::Diagnostics::NowNano::Fn();

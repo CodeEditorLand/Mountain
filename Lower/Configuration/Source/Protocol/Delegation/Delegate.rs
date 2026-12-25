@@ -11,8 +11,8 @@
 //!
 //! - Holds only the record type: it does not parse or classify service methods,
 //!   and `Kind` is a plain `String`, so invalid values are not rejected here.
-//! - The closed set of `Kind` values is documented by `Protocol::Delegation::Service`, not
-//!   enforced by the type.
+//! - The closed set of `Kind` values is documented by
+//!   `Protocol::Delegation::Service`, not enforced by the type.
 
 /// One method of the Cocoon service.
 #[derive(Debug, Clone, PartialEq, Eq)]

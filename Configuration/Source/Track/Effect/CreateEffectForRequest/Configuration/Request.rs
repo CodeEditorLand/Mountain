@@ -2,16 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `ConfigurationRequest::Struct`: one normalized configuration
-//!   update/remove request (`Key`, `Value`, `Target`, `Overrides`,
-//!   `ScopeToLanguage`).
+//! - `ConfigurationRequest::Struct`: one normalized configuration update/remove
+//!   request (`Key`, `Value`, `Target`, `Overrides`, `ScopeToLanguage`).
 //! - `LegacyRequestOf::Fn(&Value) -> ConfigurationRequest::Struct`: parses the
 //!   legacy `config.update` / `Configuration.Update` shapes.
 //! - `MainThreadRequestOf::Fn(&Value, bool) -> ConfigurationRequest::Struct`:
 //!   parses the MainThreadConfiguration positional shape.
-//! - `ConfigurationUpdateRequestOf::Fn(&Value) -> ConfigurationRequest::Struct`:
-//!   parses `Configuration.Update` from either the MainThreadConfiguration or
-//!   the legacy wire shape.
+//! - `ConfigurationUpdateRequestOf::Fn(&Value) ->
+//!   ConfigurationRequest::Struct`: parses `Configuration.Update` from either
+//!   the MainThreadConfiguration or the legacy wire shape.
 //! - `InspectRequestOf::Fn(&Value) -> (String, Overrides::Struct)`: parses an
 //!   inspect request (`config.get` / `Configuration.Inspect`) from the object
 //!   `{ key | section, overrides? }` or positional `[key, overrides?]` shape.

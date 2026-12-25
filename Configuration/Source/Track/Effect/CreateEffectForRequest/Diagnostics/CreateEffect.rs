@@ -171,9 +171,14 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{Text::StringAt::Fn as StringAt, Value::ValAt::Fn as ValAt},
+	CreateEffectForRequest::Utilities::Params::{
+		Text::StringAt::Fn as StringAt,
+		Value::ValAt::Fn as ValAt,
+	},
 	MappedEffectType::MappedEffect::Type as MappedEffect,
 };
-use super::Mirror::{MirrorPairsFor, NotifyDiagnosticsChanged};
-use super::Origin::StampExtHostOrigin;
-use super::URI::ChangedURIKeysOf;
+use super::{
+	Mirror::{MirrorPairsFor, NotifyDiagnosticsChanged},
+	Origin::StampExtHostOrigin,
+	URI::ChangedURIKeysOf,
+};

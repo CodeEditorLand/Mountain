@@ -1,7 +1,11 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Platform::Version::Compare_Pre: Compare_Pre
 
 /// Compares the prerelease suffixes of two versions.
-pub(in crate::ExtensionManagement::Gallery) fn Fn(Left:&str, Right:&str) -> Ordering {
+pub(in crate::ExtensionManagement::Gallery) fn Fn(
+	Left:&str,
+
+	Right:&str,
+) -> Ordering {
 	let mut LeftParts = Left.split('.');
 
 	let mut RightParts = Right.split('.');

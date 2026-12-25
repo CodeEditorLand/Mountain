@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path) -> String`: renders a filesystem path as a canonical `file://`
-//!   URL string through `url::Url::from_file_path`, so a Windows drive path
-//!   becomes `file:///C:/...`; a path that cannot be represented as an
-//!   absolute file URL keeps the literal `file://` prefix.
+//! - `Fn(Path) -> String`: renders a filesystem path as a canonical `file://` URL
+//!   string through `url::Url::from_file_path`, so a Windows drive path becomes
+//!   `file:///C:/...`; a path that cannot be represented as an absolute file URL
+//!   keeps the literal `file://` prefix.
 
 /// Builds a canonical `file://` URL string for a filesystem path.
 ///

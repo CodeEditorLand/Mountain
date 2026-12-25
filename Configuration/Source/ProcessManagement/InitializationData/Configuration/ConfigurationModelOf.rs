@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Raw>) -> Value`: builds one vanilla `ConfigurationModel`
-//!   (`{ contents, keys, overrides }`) from a settings map.
+//! - `Fn(<Raw>) -> Value`: builds one vanilla `ConfigurationModel` (`{
+//!   contents, keys, overrides }`) from a settings map.
 //! - The raw map is normalized first (dotted top-level keys and dotted keys
-//!   inside `[<language>]` blocks split into nested objects), so mixed flat
-//!   and nested input yields one `contents` tree (`editor.fontSize` becomes
-//!   `editor: { fontSize }`), `keys` lists the flattened dotted leaf paths,
-//!   and `[<language>]` blocks also produce an `overrides` entry with
+//!   inside `[<language>]` blocks split into nested objects), so mixed flat and
+//!   nested input yields one `contents` tree (`editor.fontSize` becomes
+//!   `editor: { fontSize }`), `keys` lists the flattened dotted leaf paths, and
+//!   `[<language>]` blocks also produce an `overrides` entry with
 //!   `identifiers`, `keys` and `contents`.
 //!
 //! ## Limits

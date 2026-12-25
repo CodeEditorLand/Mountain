@@ -1,8 +1,9 @@
 impl Struct {
-
 	/// Generate a machine ID from the platform serial or UUID, falling back to
 	/// hostname plus millisecond timestamp.
-	pub(in crate::IPC::ConfigurationBridge) async fn GenerateMachineID(&self) -> Result<String, String> {
+	pub(in crate::IPC::ConfigurationBridge) async fn GenerateMachineID(
+		&self,
+	) -> Result<String, String> {
 		// Platform-specific probes, then a hostname/timestamp fallback.
 		#[cfg(target_os = "macos")]
 		{

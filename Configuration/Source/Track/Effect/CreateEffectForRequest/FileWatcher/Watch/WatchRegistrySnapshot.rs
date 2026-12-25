@@ -13,19 +13,21 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher
 		.map(|Guard| Guard.iter().map(|(Handle, _)| Handle.clone()).collect())
 		.unwrap_or_default();
 
-	let Aliases:Vec<(String, String)> = State
-		.HandleToPrimary
-		.lock()
-		.ok()
-		.map(|Guard| {
-			Guard
-				.iter()
-				.map(|(Handle, Primary)| (Handle.clone(), Primary.clone()))
-				.collect()
-		})
-		.unwrap_or_default();
+	(Primaries, {
+		let Eliminated:Vec<(String, String)> = State
+			.HandleToPrimary
+			.lock()
+			.ok()
+			.map(|Guard| {
+				Guard
+					.iter()
+					.map(|(Handle, Primary)| (Handle.clone(), Primary.clone()))
+					.collect()
+			})
+			.unwrap_or_default();
 
-	(Primaries, Aliases)
+		Eliminated
+	})
 }
 
 use crate::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherState::Struct as WatcherState;

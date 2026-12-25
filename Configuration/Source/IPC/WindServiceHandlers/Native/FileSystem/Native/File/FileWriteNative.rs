@@ -73,9 +73,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	// `file:///C:/...`; a literal prefix yields `file://C:\...`, which has no
 	// `/` after the authority and parses with an empty path.
 	let FileURI = ExternalURI.unwrap_or_else(|| {
-		crate::VSCode::base::common::uri::URI::file::URL::Fn(std::path::Path::new(
-			&Path,
-		))
+		crate::VSCode::base::common::uri::URI::file::URL::Fn(
+			std::path::Path::new(&Path),
+		)
 	});
 
 	tokio::spawn(async move {

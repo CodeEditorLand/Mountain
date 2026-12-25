@@ -14,8 +14,7 @@ fn Fn() {
 	let pem = CertificateManager::CertDERToPEM(test_data).unwrap();
 
 	assert!(
-		String::from_utf8_lossy(&pem)
-			.contains("-----BEGIN CERTIFICATE-----")
+		String::from_utf8_lossy(&pem).contains("-----BEGIN CERTIFICATE-----")
 	);
 
 	assert!(

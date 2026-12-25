@@ -1,12 +1,13 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::IsAirAvailableWithoutAir: leaf
 
 impl MountainEnvironment {
-/// Returns `false` unconditionally when Air integration is disabled.
+	/// Returns `false` unconditionally when Air integration is disabled.
 	#[cfg(not(feature = "AirIntegration"))]
 	pub async fn IsAirAvailable(&self) -> bool { false }
 }
 
 use std::sync::Arc;
+
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
 use Air::Vine::Generated::air::{
@@ -70,6 +71,7 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Wry};
+
 use crate::{
 	ApplicationState::{
 		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,

@@ -28,16 +28,26 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
 pub mod GetAll;
+
 pub mod Get;
+
 pub mod AddOrUpdate;
+
 pub mod Remove;
+
 pub mod Clear;
+
 pub mod Count;
+
 pub mod Contains;
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+	dev_log,
+};

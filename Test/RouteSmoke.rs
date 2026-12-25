@@ -4,10 +4,11 @@
 //!
 //! - `Server_Smoke_R1_R2`: R2 (`Server`) and R1 (`ServerBrowser`, `ServerNode`)
 //!   presets validate with `Workbench=Server` / `Compile=Server`; launches the
-//!   vanilla server with `ServerManagement::Endpoint::Args::Fn` (the exact R2 flags), waits
-//!   for health, asserts `GET /` is HTTP 200 and references `workbench.js` and
-//!   `workbench.css`, asserts both assets are HTTP 200, and asserts the server
-//!   log contains `Extension host agent started`; kills the server afterwards.
+//!   vanilla server with `ServerManagement::Endpoint::Args::Fn` (the exact R2
+//!   flags), waits for health, asserts `GET /` is HTTP 200 and references
+//!   `workbench.js` and `workbench.css`, asserts both assets are HTTP 200, and
+//!   asserts the server log contains `Extension host agent started`; kills the
+//!   server afterwards.
 //! - `Static_No_Extension_Host_Smoke_R4`: the `Static` route (and the `Sidecar`
 //!   + `ExtensionHost=None` + `Compile=Static` variant) validates, skips Cocoon
 //!   (`Spawns_Cocoon == false`), uses the localhost plugin and shims, opens a

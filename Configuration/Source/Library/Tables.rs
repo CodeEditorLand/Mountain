@@ -5,8 +5,8 @@
 //! - `AgentDirectories`, `Constants`, `TauriConfig`, `Lifecycle` and
 //!   `EffectClaims`: each one `include!`s its generated table from
 //!   `Configuration/Generated/Rest/`.
-//! - `Walk::Fn::<Table>(Visit)` and `Find::Fn::<Table>(Key, Key_Of)`:
-//!   generic wrappers over `FactTable::Contract`.
+//! - `Walk::Fn::<Table>(Visit)` and `Find::Fn::<Table>(Key, Key_Of)`: generic
+//!   wrappers over `FactTable::Contract`.
 //! - `MUST NOT` edit the included files by hand: `Build.rs` regenerates them
 //!   from `Knowledge.redb`.
 //!
@@ -19,15 +19,21 @@
 
 #[path = "Tables/AgentDirectories.rs"]
 pub mod AgentDirectories;
+
 #[path = "Tables/Constants.rs"]
 pub mod Constants;
+
 #[path = "Tables/EffectClaims.rs"]
 pub mod EffectClaims;
+
 #[path = "Tables/Find.rs"]
 pub mod Find;
+
 #[path = "Tables/Lifecycle.rs"]
 pub mod Lifecycle;
+
 #[path = "Tables/TauriConfig.rs"]
 pub mod TauriConfig;
+
 #[path = "Tables/Walk.rs"]
 pub mod Walk;

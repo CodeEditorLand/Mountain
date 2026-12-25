@@ -27,8 +27,12 @@ impl Struct {
 	}
 }
 
-use serde::Deserialize;
-use serde::Serialize;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Support::MinZoomLevel::Const as MinZoomLevel;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Support::MaxZoomLevel::Const as MaxZoomLevel;
+use serde::{Deserialize, Serialize};
+
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::{
+	Struct,
+	Support::{
+		MaxZoomLevel::Const as MaxZoomLevel,
+		MinZoomLevel::Const as MinZoomLevel,
+	},
+};

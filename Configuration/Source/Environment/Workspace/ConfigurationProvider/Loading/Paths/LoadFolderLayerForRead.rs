@@ -10,10 +10,11 @@ pub(crate) async fn Fn(
 	let mut Layer = Map::new();
 
 	for Path in FolderSettingsPathsForRead(Environment, Resource) {
-		let Config =
-			ReadAndParseConfigurationFile(Environment, &Some(Path)).await?;
-
-		if let Some(Object) = Config.as_object() {
+		if let Some(Object) =
+			ReadAndParseConfigurationFile(Environment, &Some(Path))
+				.await?
+				.as_object()
+		{
 			MergeSettingsTrees(&mut Layer, Object);
 		}
 	}
@@ -27,6 +28,7 @@ use std::{
 	sync::{Arc, Mutex, OnceLock},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Effect::RunTime::Trait as _,
@@ -35,14 +37,18 @@ use Common::{
 };
 use serde_json::{Map, Value};
 use tauri::Manager;
+
 use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::{
+		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	},
 	Environment::Utility,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::Merge::MergeSettingsTrees::Fn as MergeSettingsTrees;
-use super::FolderSettingsPathsForRead::Fn as FolderSettingsPathsForRead;
-use super::ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile;
+use super::{
+	super::Merge::MergeSettingsTrees::Fn as MergeSettingsTrees,
+	FolderSettingsPathsForRead::Fn as FolderSettingsPathsForRead,
+	ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile,
+};

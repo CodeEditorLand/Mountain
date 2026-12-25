@@ -39,5 +39,6 @@ impl<'ast> syn::visit::Visit<'ast> for Located<'_> {
 }
 
 use quote::ToTokens;
+
 use crate::Protocol::Source::Feature::Contract::Struct::Struct;
 use super::Struct::Struct as Located;

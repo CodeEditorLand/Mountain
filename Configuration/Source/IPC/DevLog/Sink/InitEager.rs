@@ -4,8 +4,8 @@
 //!
 //! - `Fn()`: calls `WriteToFile::InitFileSink::Fn()` and discards the result,
 //!   forcing lazy sink creation before the first log line.
-//! - `MUST` be safe to call repeatedly (`WriteToFile::InitFileSink::Fn` is backed
-//!   by `OnceLock`).
+//! - `MUST` be safe to call repeatedly (`WriteToFile::InitFileSink::Fn` is
+//!   backed by `OnceLock`).
 //!
 //! ## Limits
 //!

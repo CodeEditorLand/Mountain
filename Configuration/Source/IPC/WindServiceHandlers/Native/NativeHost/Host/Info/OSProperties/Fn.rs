@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::OSProperties::Fn::Fn: returns host properties
-//!
 
 /// Returns the cached Electron-shaped OS properties, computing them on first
 /// use.

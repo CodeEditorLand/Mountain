@@ -27,15 +27,21 @@
 //!   return an owned value to the caller.
 
 pub mod ResolvedKeybindingStamp;
+
 mod ResolvedKeybindingCache;
+
 pub mod KeybindingEntry;
+
 mod Keybindings;
+
 pub mod KeybindingState;
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
+use std::sync::{
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
+
 use parking_lot::Mutex;
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+
 use crate::dev_log;

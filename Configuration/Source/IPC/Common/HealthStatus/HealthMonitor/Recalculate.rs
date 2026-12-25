@@ -1,7 +1,8 @@
 impl Struct {
-
 	/// Recompute `HealthScore` from the recorded issues and stamp `LastCheck`.
-	pub(in crate::IPC::Common::HealthStatus::HealthMonitor) fn Recalculate(&mut self) {
+	pub(in crate::IPC::Common::HealthStatus::HealthMonitor) fn Recalculate(
+		&mut self,
+	) {
 		let mut Score:i32 = 100;
 
 		for (_, Severity) in &self.Issues {

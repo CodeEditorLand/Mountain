@@ -3,4 +3,5 @@
 //! Deferred registrations for roots that did not exist at watch time.
 
 pub mod DeferredPollInterval;
+
 pub mod DeferredWatcher;

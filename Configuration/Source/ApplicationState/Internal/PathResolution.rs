@@ -25,7 +25,8 @@ pub fn Fn(
 	WorkSpaceIdentifier:&str,
 ) -> std::path::PathBuf {
 	if IsGlobalScope {
-		let path = ApplicationDataDirectory.join(Layout::Storage::GlobalStorageFile::Const);
+		let path = ApplicationDataDirectory
+			.join(Layout::Storage::GlobalStorageFile::Const);
 
 		dev_log!(
 			"storage",

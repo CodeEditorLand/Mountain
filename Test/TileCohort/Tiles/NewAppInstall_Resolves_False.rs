@@ -2,9 +2,15 @@
 
 #[test]
 fn Fn() {
-	assert_eq!(NewInstall_Tile::Effect::Resolve::Fn("[]").expect("empty args"), "false");
+	assert_eq!(
+		NewInstall_Tile::Effect::Resolve::Fn("[]").expect("empty args"),
+		"false"
+	);
 
-	assert_eq!(NewInstall_Tile::Effect::Resolve::Fn("{}").expect("object args"), "false");
+	assert_eq!(
+		NewInstall_Tile::Effect::Resolve::Fn("{}").expect("object args"),
+		"false"
+	);
 
 	assert!(
 		NewInstall_Tile::Effect::Resolve::Fn("not json")
@@ -12,17 +18,27 @@ fn Fn() {
 			.starts_with("Invalid_Args:")
 	);
 
-	assert_eq!(NewInstall_Tile::Contract::TILE::Const, "Mountain/VSCodeAPI/env/isNewAppInstall");
+	assert_eq!(
+		NewInstall_Tile::Contract::TILE::Const,
+		"Mountain/VSCodeAPI/env/isNewAppInstall"
+	);
 
-	assert_eq!(NewInstall_Tile::Contract::SURFACE::Const, "VSCodeAPI/env/isNewAppInstall");
+	assert_eq!(
+		NewInstall_Tile::Contract::SURFACE::Const,
+		"VSCodeAPI/env/isNewAppInstall"
+	);
 
-	assert_eq!(NewInstall_Tile::Struct::SURFACE, "VSCodeAPI/env/isNewAppInstall");
+	assert_eq!(
+		NewInstall_Tile::Struct::SURFACE,
+		"VSCodeAPI/env/isNewAppInstall"
+	);
 
 	// The tile mirrors the extension API value derived from the fixed
 	// `telemetryInfo.firstSessionDate` seed, not the separate dynamic
 	// `environment.isNewAppInstall` init-data field.
 	assert_eq!(
 		LibraryMountain::ProcessManagement::InitializationData::Identity::FirstSessionDate::Const,
+
 		"2024-01-01T00:00:00.000Z"
 	);
 
@@ -37,6 +53,7 @@ fn Fn() {
 		LibraryMountain::ProcessManagement::InitializationData::Identity::IsNewAppInstallAt::Fn(
 			&Root
 		),
+
 		"environment.isNewAppInstall is true for a fresh profile"
 	);
 
@@ -54,6 +71,7 @@ fn Fn() {
 		!LibraryMountain::ProcessManagement::InitializationData::Identity::IsNewAppInstallAt::Fn(
 			&Root
 		),
+
 		"environment.isNewAppInstall turns false once storage.json exists"
 	);
 
@@ -65,7 +83,10 @@ use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::{
-		commands::{executeCommand as Command_Tile, getCommands as GetCommands_Tile},
+		commands::{
+			executeCommand as Command_Tile,
+			getCommands as GetCommands_Tile,
+		},
 		env::isNewAppInstall as NewInstall_Tile,
 		window::{
 			showErrorMessage as Error_Tile,
@@ -79,5 +100,5 @@ use LibraryMountain::{
 		},
 	},
 };
-use crate::OverrideSurfaces;
-use crate::Support::Parsed::Fn as Parsed;
+
+use crate::{OverrideSurfaces, Support::Parsed::Fn as Parsed};

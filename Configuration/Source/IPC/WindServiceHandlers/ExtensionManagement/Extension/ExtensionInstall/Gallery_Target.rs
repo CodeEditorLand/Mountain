@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Gallery_Target: parse a gallery identifier
-//!
 
 /// The gallery identifier, optional version and optional target platform named
 /// by `Args[0]`: a `publisher.name` string or an object with `id` (or
@@ -7,9 +6,7 @@
 /// `targetPlatform`). Returns `None` for a local path, a `file:` URI or a
 /// `.vsix`.
 pub(super) fn Fn(Args:&[Value]) -> Option<(String, String, String)> {
-	let First = Args.first()?;
-
-	let (Identifier, Version, TargetPlatform) = match First {
+	let (Identifier, Version, TargetPlatform) = match Args.first()? {
 		Value::String(Text) => {
 			(Text.trim().to_string(), String::new(), String::new())
 		},
@@ -27,13 +24,6 @@ pub(super) fn Fn(Args:&[Value]) -> Option<(String, String, String)> {
 				.trim()
 				.to_string();
 
-			let Version = Other
-				.get("version")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.trim()
-				.to_string();
-
 			let TargetPlatform = Other
 				.get("properties")
 				.and_then(|Properties| Properties.get("targetPlatform"))
@@ -43,7 +33,16 @@ pub(super) fn Fn(Args:&[Value]) -> Option<(String, String, String)> {
 				.trim()
 				.to_string();
 
-			(Identifier, Version, TargetPlatform)
+			(
+				Identifier,
+				Other
+					.get("version")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.trim()
+					.to_string(),
+				TargetPlatform,
+			)
 		},
 	};
 

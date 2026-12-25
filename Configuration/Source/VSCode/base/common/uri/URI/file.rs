@@ -11,9 +11,9 @@
 //!   host in `authority` (VS Code's URI `path` is decoded; its `uriToFsPath`
 //!   only recognises the `/C:/...` drive form).
 //! - `URL::Fn(Path: &Path) -> String`: renders a filesystem path as a canonical
-//!   `file://` URL string through `url::Url::from_file_path`, so a Windows
-//!   drive path becomes `file:///C:/...` rather than the unparseable
-//!   `file://C:\...` a literal prefix produces.
+//!   `file://` URL string through `url::Url::from_file_path`, so a Windows drive
+//!   path becomes `file:///C:/...` rather than the unparseable `file://C:\...`
+//!   a literal prefix produces.
 //! - `ToPath::Fn(Text: &str) -> PathBuf`: converts a `file://` URI string to a
 //!   native path through `url::Url::to_file_path` (percent escapes and the
 //!   Windows `/C:/...` drive form decoded), and on Windows converts a bare URI
@@ -21,8 +21,8 @@
 //!   through verbatim.
 //! - `FromRequest::Fn(Params: &Value) -> PathBuf`: reads a bare string or a `{
 //!   "uri": ... }` object parameter and converts it with `ToPath::Fn`.
-//! - `Components::Fn(Text) -> (String, String)`: splits a filesystem path (or
-//!   `file://` URL) into `(authority, path)` in decoded URI form.
+//! - `Components::Fn(Text) -> (String, String)`: splits a filesystem path (or `file://`
+//!   URL) into `(authority, path)` in decoded URI form.
 //! - `DriveForm::Fn(Text) -> Option<String>`: on Windows converts a `/C:/...`
 //!   URI drive form to its native spelling.
 //! - `Surface::Const`: `VSCode/base/common/uri/URI/file`.
@@ -36,9 +36,11 @@
 
 /// Builds a tagged `file` URI component for `Path` in URI form.
 pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
-	let Text:&str = Path.as_ref();
+	let (Authority, UriPath) = Components::Fn({
+		let Eliminated:&str = Path.as_ref();
 
-	let (Authority, UriPath) = Components::Fn(Text);
+		Eliminated
+	});
 
 	toJSON::Fn(json!({
 		"authority": Authority,

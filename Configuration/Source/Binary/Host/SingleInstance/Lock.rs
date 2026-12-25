@@ -6,17 +6,17 @@
 //!   `<home>/<ProductDataFolderName>/run/<identifier>.single-instance.json`
 //!   (`ProductDataFolderName` and `identifier` come from the generated
 //!   environment / Tauri config tables; fallback `.fiddee`).
-//! - `Read::Fn(<Path>) -> Result<Record::Struct, ReadFailure::Enum>`: parses the
-//!   JSON record `{ pid, port, token }`, distinguishing `Missing` from
+//! - `Read::Fn(<Path>) -> Result<Record::Struct, ReadFailure::Enum>`: parses
+//!   the JSON record `{ pid, port, token }`, distinguishing `Missing` from
 //!   `Malformed`.
 //! - `Publish::Fn(<Path>, <Record>) -> Result<bool, String>`: publishes the
 //!   record exclusively and atomically (temp file + hard link, with a
 //!   `create_new` fallback). `Ok(true)` means this process created the
 //!   lockfile; `Ok(false)` means another instance already owns it.
 //! - `RemoveIfMatches::Fn` removes a stale lockfile only when its record is
-//!   still the one that failed the handshake; `RemoveIfMalformed::Fn` removes an
-//!   unreadable record. `ReleaseOwned::Fn` removes the lockfile only when its
-//!   token is still this process's token.
+//!   still the one that failed the handshake; `RemoveIfMalformed::Fn` removes
+//!   an unreadable record. `ReleaseOwned::Fn` removes the lockfile only when
+//!   its token is still this process's token.
 //! - `Remember::Fn` / `Release::Fn` / `Guard::Struct`: `Guard::ImplDrop::Fn`
 //!   and the shutdown exit funnel call `Release::Fn`, so a graceful exit leaves
 //!   no stale lockfile.
@@ -47,5 +47,4 @@ pub mod Io;
 pub mod Ownership;
 
 pub use Io::*;
-
 pub use Ownership::*;

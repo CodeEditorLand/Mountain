@@ -6,8 +6,8 @@
 //!   status-bar entry from either the object shape used by `$statusBar:set` or
 //!   the positional MainThreadStatusBarShape.$setEntry arguments.
 //! - `IDOf::Fn(&Value, &[&str]) -> String`: reads an entry or message id from
-//!   the named field aliases on an object, or the first positional string, or
-//!   a bare string; returns `""` when absent.
+//!   the named field aliases on an object, or the first positional string, or a
+//!   bare string; returns `""` when absent.
 //!
 //! ## Limits
 //!

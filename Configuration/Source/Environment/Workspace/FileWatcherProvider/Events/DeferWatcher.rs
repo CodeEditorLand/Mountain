@@ -16,7 +16,7 @@ pub(crate) fn Fn(
 
 	Pattern:Option<String>,
 ) {
-	let NewlyDeferred = match State.Deferred.lock() {
+	if !(match State.Deferred.lock() {
 		Ok(mut Guard) => {
 			Guard
 				.insert(
@@ -31,9 +31,7 @@ pub(crate) fn Fn(
 		},
 
 		Err(_) => false,
-	};
-
-	if !NewlyDeferred {
+	}) {
 		return;
 	}
 
@@ -45,13 +43,12 @@ pub(crate) fn Fn(
 		loop {
 			tokio::time::sleep(DeferredPollInterval).await;
 
-			let StillDeferred = State
+			if !State
 				.Deferred
 				.lock()
 				.map(|Guard| Guard.contains_key(&Handle))
-				.unwrap_or(false);
-
-			if !StillDeferred {
+				.unwrap_or(false)
+			{
 				return;
 			}
 
@@ -73,16 +70,16 @@ pub(crate) fn Fn(
 				Root.display()
 			);
 
-			let ReArmed = Environment
+			if Environment
 				.RegisterWatcher(
 					Handle.clone(),
 					Root.clone(),
 					IsRecursive,
 					Pattern.clone(),
 				)
-				.await;
-
-			if ReArmed.is_err() {
+				.await
+				.is_err()
+			{
 				RemoveFilter(&State, &Handle);
 			}
 
@@ -97,6 +94,7 @@ use std::{
 	sync::{Arc, Mutex},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
@@ -109,10 +107,16 @@ use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 use serde_json::json;
 use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
 
-use super::super::State::Deferred::DeferredPollInterval::Const as DeferredPollInterval;
-use super::super::State::Deferred::DeferredWatcher::Struct as DeferredWatcher;
-use super::super::State::Watchers::WatcherState::Struct as WatcherState;
-use super::super::State::Filters::RemoveFilter::Fn as RemoveFilter;
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	State::{
+		Deferred::{
+			DeferredPollInterval::Const as DeferredPollInterval,
+			DeferredWatcher::Struct as DeferredWatcher,
+		},
+		Filters::RemoveFilter::Fn as RemoveFilter,
+		Watchers::WatcherState::Struct as WatcherState,
+	},
+};
+use crate::dev_log;

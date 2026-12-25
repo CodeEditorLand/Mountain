@@ -113,7 +113,9 @@ use serde_json::{Value, json};
 use super::Shared::{
 	Cache::Download_Asset::Fn as Download_Asset,
 	Contract::Current_Version::Fn as Current_Version,
-	Version::Compare_Version::Fn as Compare_Version,
-	Version::Latest_Release::Fn as Latest_Release,
-	Version::Platform_Asset::Fn as Platform_Asset,
+	Version::{
+		Compare_Version::Fn as Compare_Version,
+		Latest_Release::Fn as Latest_Release,
+		Platform_Asset::Fn as Platform_Asset,
+	},
 };

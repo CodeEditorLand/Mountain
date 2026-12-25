@@ -13,8 +13,8 @@ fn test_creation_success() {
 	assert_eq!(dto.unwrap().Name, "project");
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use url::Url;
 use Common::Utility::URLSerializationHelper;
+
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;

@@ -17,11 +17,11 @@
 //!   domain, and an unknown method with `Err("Unknown method: ...")`
 //!   (mechanism: `match` fallthrough).
 //! - Domain modules are grouped by the `Domains` category routers, which point
-//!   with `#[path]` at each thin router `<Root>/<Name>.rs`; `Lower::Track` reads
-//!   `<Root>/<Name>/Matches.rs` and `<Root>/<Name>/CreateEffect.rs` and requires
-//!   `Matches::Fn` and `CreateEffect::Fn` there, and the dispatcher macros call
-//!   `$Module::Matches::Fn` and `$Module::CreateEffect::Fn::<R>` on the module
-//!   name.
+//!   with `#[path]` at each thin router `<Root>/<Name>.rs`; `Lower::Track`
+//!   reads `<Root>/<Name>/Matches.rs` and `<Root>/<Name>/CreateEffect.rs` and
+//!   requires `Matches::Fn` and `CreateEffect::Fn` there, and the dispatcher
+//!   macros call `$Module::Matches::Fn` and `$Module::CreateEffect::Fn::<R>` on
+//!   the module name.
 //!
 //! ## Limits
 //!
@@ -117,8 +117,10 @@ pub fn Fn<R:Runtime>(
 	macro_rules! TryDeclining {
 		($Module:ident) => {
 			if $Module::Matches::Fn(MethodName) {
-				match $Module::CreateEffect::Fn::<R>(MethodName, Parameters.clone())
-				{
+				match $Module::CreateEffect::Fn::<R>(
+					MethodName,
+					Parameters.clone(),
+				) {
 					Some(Result) => {
 						return Finish::Fn(MethodName, EffectStart, Result);
 					},
@@ -218,18 +220,14 @@ pub fn Fn<R:Runtime>(
 	)
 }
 
-pub use Domains::Files::*;
-
-pub use Domains::Workspace::*;
-
-pub use Domains::Editor::*;
-
-pub use Domains::Interface::*;
-
-pub use Domains::Host::*;
-
-pub use Domains::Runtime::*;
-
+pub use Domains::{
+	Editor::*,
+	Files::*,
+	Host::*,
+	Interface::*,
+	Runtime::*,
+	Workspace::*,
+};
 use serde_json::Value;
 use tauri::{AppHandle, Runtime};
 

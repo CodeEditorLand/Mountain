@@ -17,15 +17,18 @@ pub(in super::super) fn Fn(Value:&Value) -> Option<url::Url> {
 				return url::Url::parse(Inner).ok();
 			}
 
-			let Scheme =
-				Object.get("scheme").and_then(Value::as_str).unwrap_or("file");
-
 			let Authority =
 				Object.get("authority").and_then(Value::as_str).unwrap_or("");
 
 			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
-			url::Url::parse(&format!("{}://{}{}", Scheme, Authority, Path)).ok()
+			url::Url::parse(&format!(
+				"{}://{}{}",
+				Object.get("scheme").and_then(Value::as_str).unwrap_or("file"),
+				Authority,
+				Path
+			))
+			.ok()
 		},
 
 		_ => None,

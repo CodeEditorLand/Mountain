@@ -19,9 +19,9 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use parking_lot::Mutex;
 use Common::Error::Common as Error_Common;
-use crate::dev_log;
-use crate::ApplicationState::State::UIState::Struct;
+
+use crate::{ApplicationState::State::UIState::Struct, dev_log};

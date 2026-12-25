@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Change::CheckboxChanged: tree checkbox mirror
-//!
 
 /// Mirrors workbench checkbox toggles into `ActiveTreeViews` and forwards
 /// `$treeView:checkboxChanged` to Cocoon.
@@ -48,28 +47,25 @@ pub async fn Fn(
 					.and_then(Value::as_str)
 					.unwrap_or("");
 
-				let NewState = Update
-					.get("newState")
-					.and_then(Value::as_bool)
-					.unwrap_or(false);
-
 				if !Handle.is_empty() {
-					let _ = View
-						.CheckboxStates
-						.insert(Handle.to_string(), NewState);
+					let _ = View.CheckboxStates.insert(
+						Handle.to_string(),
+						Update
+							.get("newState")
+							.and_then(Value::as_bool)
+							.unwrap_or(false),
+					);
 				}
 			}
 		});
 
-	let Notification = json!({
-		"checkboxUpdates": Updates,
-		"viewId": ViewID,
-	});
-
 	match crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"$treeView:checkboxChanged".to_string(),
-		Notification,
+		json!({
+			"checkboxUpdates": Updates,
+			"viewId": ViewID,
+		}),
 	)
 	.await
 	{

@@ -13,7 +13,8 @@ fn Fn() {
 	for Row in Route::Table::Presets::Const {
 		let Preset_Route = Lookup::Preset::Fn(Row.0).expect("preset exists");
 
-		let Required = Route::Branch::Feature::Required_Features::Fn(&Preset_Route);
+		let Required =
+			Route::Branch::Feature::Required_Features::Fn(&Preset_Route);
 
 		assert_eq!(
 			Route::Branch::Predicate::Server_Branch::Fn(&Preset_Route),
@@ -45,7 +46,9 @@ fn Fn() {
 
 		assert_eq!(
 			Route::Branch::Predicate::Spawns_Cocoon::Fn(&Preset_Route)
-				|| Route::Branch::Predicate::Uses_Grpc_Renderer::Fn(&Preset_Route),
+				|| Route::Branch::Predicate::Uses_Grpc_Renderer::Fn(
+					&Preset_Route
+				),
 			Required.contains(&"RouteCocoon"),
 			"{}: RouteCocoon gate mismatch",
 			Row.0
@@ -63,32 +66,44 @@ fn Fn() {
 
 	// Lean feature sets per route family (build-matrix profiles pass these).
 	assert_eq!(
-		Route::Branch::Feature::Required_Features::Fn(&Lookup::Preset::Fn("Server").unwrap()),
+		Route::Branch::Feature::Required_Features::Fn(
+			&Lookup::Preset::Fn("Server").unwrap()
+		),
 		vec!["RouteServer", "RouteWindow"]
 	);
 
 	assert_eq!(
-		Route::Branch::Feature::Required_Features::Fn(&Lookup::Preset::Fn("IPC").unwrap()),
+		Route::Branch::Feature::Required_Features::Fn(
+			&Lookup::Preset::Fn("IPC").unwrap()
+		),
 		vec!["RouteWindow", "RouteIPC", "RouteCocoon"]
 	);
 
 	assert_eq!(
-		Route::Branch::Feature::Required_Features::Fn(&Lookup::Preset::Fn("Minimal").unwrap()),
+		Route::Branch::Feature::Required_Features::Fn(
+			&Lookup::Preset::Fn("Minimal").unwrap()
+		),
 		vec!["RouteWindow", "RouteEmbedded", "RouteIPC"]
 	);
 
 	assert_eq!(
-		Route::Branch::Feature::Required_Features::Fn(&Lookup::Preset::Fn("HeadlessWorker").unwrap()),
+		Route::Branch::Feature::Required_Features::Fn(
+			&Lookup::Preset::Fn("HeadlessWorker").unwrap()
+		),
 		Vec::<&str>::new()
 	);
 
 	assert_eq!(
-		Route::Branch::Feature::Required_Features::Fn(&Lookup::Preset::Fn("Headless").unwrap()),
+		Route::Branch::Feature::Required_Features::Fn(
+			&Lookup::Preset::Fn("Headless").unwrap()
+		),
 		vec!["RouteCocoon"]
 	);
 
 	assert_eq!(
-		Route::Branch::Feature::Required_Features::Fn(&Lookup::Preset::Fn("WorkerVineGRPCWeb").unwrap()),
+		Route::Branch::Feature::Required_Features::Fn(
+			&Lookup::Preset::Fn("WorkerVineGRPCWeb").unwrap()
+		),
 		vec!["RouteWindow", "RouteCocoon"]
 	);
 }

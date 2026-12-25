@@ -7,8 +7,9 @@
 //!   `sms`, `ssh`, `slack`, `teams`, `zoommtg`, `x-github-client`,
 //!   `github-windows`, `vsls`).
 //! - `MUST` stay in sync with `IsExternalOpenScheme` in
-//!   `Track/Effect/CreateEffectForRequest/WindowUI/OpenUri/IsExternalOpenScheme.rs` and
-//!   `EditorOpenExternalSchemes` in Sky's `Bridge/InstallEditorAndOutput.ts`.
+//!   `Track/Effect/CreateEffectForRequest/WindowUI/OpenUri/
+//!   IsExternalOpenScheme.rs` and `EditorOpenExternalSchemes` in Sky's
+//!   `Bridge/InstallEditorAndOutput.ts`.
 //!
 //! ## Limits
 //!
@@ -16,8 +17,9 @@
 
 /// External schemes `vscode.open` sends to the OS opener instead of the editor.
 /// Keep in sync with `IsExternalOpenScheme` in
-/// `Track/Effect/CreateEffectForRequest/WindowUI/OpenUri/IsExternalOpenScheme.rs` and
-/// `EditorOpenExternalSchemes` in Sky's `Bridge/InstallEditorAndOutput.ts`.
+/// `Track/Effect/CreateEffectForRequest/WindowUI/OpenUri/IsExternalOpenScheme.
+/// rs` and `EditorOpenExternalSchemes` in Sky's
+/// `Bridge/InstallEditorAndOutput.ts`.
 pub(in crate::Command::Bootstrap::Commands::VSCodeOpen) fn Fn(
 	Scheme:&str,
 ) -> bool {

@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>) -> Result<(), String>`: initialises and merges the
-//!   application configurations via `ConfigurationProvider::Loading::Load::Fn::Fn`.
+//!   application configurations via
+//!   `ConfigurationProvider::Loading::Load::Fn::Fn`.
 //! - Refuses a merge failure: logged and returned as `Err("Failed to initialize
 //!   and merge configurations: <Error>")` (mechanism: `Result`/`match`).
 //!

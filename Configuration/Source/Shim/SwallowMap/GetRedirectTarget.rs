@@ -15,7 +15,10 @@
 pub fn Fn(method:&str) -> RedirectTarget::Enum {
 	let (action, Target) = Decide::Fn(method);
 
-	if matches!(action, SwallowAction::Enum::Swallow | SwallowAction::Enum::Mixed) {
+	if matches!(
+		action,
+		SwallowAction::Enum::Swallow | SwallowAction::Enum::Mixed
+	) {
 		Target
 	} else {
 		RedirectTarget::Enum::None

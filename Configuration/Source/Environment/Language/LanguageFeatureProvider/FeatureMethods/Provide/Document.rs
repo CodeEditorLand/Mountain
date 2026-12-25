@@ -39,5 +39,4 @@ pub mod Syntax;
 pub mod Edits;
 
 pub use Syntax::*;
-
 pub use Edits::*;

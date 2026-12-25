@@ -17,4 +17,5 @@ impl<'ast> syn::visit::Visit<'ast> for Found {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use super::Struct::Struct as Found;

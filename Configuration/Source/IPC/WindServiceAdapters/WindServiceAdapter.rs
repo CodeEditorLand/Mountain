@@ -23,7 +23,6 @@
 //!   `is_custom_zoom_level` to `Some(false)`.
 //! - The `Get*Service` methods never return `Err`.
 
-
 pub mod New;
 
 pub mod ConvertToWindConfiguration;
@@ -36,7 +35,6 @@ pub mod GetStorageService;
 
 pub mod GetConfigurationService;
 
-
 /// Factory for Wind's service interfaces over Mountain's runtime.
 pub struct Struct {
 	/// Runtime whose environment resolves the required providers.
@@ -44,7 +42,6 @@ pub struct Struct {
 }
 
 use std::sync::Arc;
-
 
 use Common::{
 	Configuration,
@@ -55,12 +52,10 @@ use Common::{
 	Storage::Provider::Trait as _,
 };
 
-
 use crate::{
 	IPC::WindServiceAdapters::{
 		MountainSandboxConfiguration::Struct as MountainSandboxConfiguration,
-		Types::OSInfo::Struct as OSInfo,
-		Types::Profiles::Struct as Profiles,
+		Types::{OSInfo::Struct as OSInfo, Profiles::Struct as Profiles},
 		WindConfigurationService::Struct as WindConfigurationService,
 		WindDesktopConfiguration::Struct as WindDesktopConfiguration,
 		WindEnvironmentService::Struct as WindEnvironmentService,

@@ -44,6 +44,7 @@ pub async fn Fn(
 				let Eliminated:Value = serde_json::from_str(
 					&crate::Tile::Layer::Dispatch::Fn(
 						crate::VSCodeAPI::commands::executeCommand::Contract::SURFACE::Const,
+
 						&serde_json::to_string(&Arguments)
 							.unwrap_or_else(|_| "[]".to_string()),
 					)
@@ -113,4 +114,7 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use tauri::Emitter;
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

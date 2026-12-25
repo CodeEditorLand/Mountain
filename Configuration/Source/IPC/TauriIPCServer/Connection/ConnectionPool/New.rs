@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Creates a pool with the given connection cap and acquire timeout.
 	pub fn new(MaxConnections:usize, ConnectionTimeout:Duration) -> Self {
 		Self {

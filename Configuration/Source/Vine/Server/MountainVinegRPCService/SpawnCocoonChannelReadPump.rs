@@ -131,5 +131,4 @@ use Vine::Generated::{
 };
 
 use super::MountainVinegRPCService::Struct as MountainVinegRPCService;
-
 use crate::dev_log;

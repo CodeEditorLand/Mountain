@@ -19,7 +19,6 @@
 //! - Relation modules own every operation; this file only declares them and
 //!   holds the fields.
 
-
 pub mod Alert;
 
 pub mod Attempt;
@@ -43,7 +42,6 @@ pub mod Start;
 pub mod Update;
 
 pub mod Fn;
-
 
 /// Shared `IPC` status aggregator handed to the `mountain_*` status commands.
 pub struct Struct {

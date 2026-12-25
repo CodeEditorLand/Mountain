@@ -33,15 +33,18 @@ pub(crate) async fn Fn(
 	// An unchanged value (for example the echo of an extension-written value
 	// that `$scm:setInputBoxValue` already stored) stays in `InputBoxIdle`.
 	if Changed {
-		let Provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+		{
+			let Eliminated:Arc<dyn IPC::Provider::Trait> =
+				Environment.Require();
 
-		Provider
-			.SendNotificationToSideCar(
-				"cocoon-main".to_string(),
-				"$onInputBoxValueChange".to_string(),
-				json!([ProviderHandle, Value.clone()]),
-			)
-			.await?;
+			Eliminated
+		}
+		.SendNotificationToSideCar(
+			"cocoon-main".to_string(),
+			"$onInputBoxValueChange".to_string(),
+			json!([ProviderHandle, Value.clone()]),
+		)
+		.await?;
 	}
 
 	Ok(json!({
@@ -53,6 +56,7 @@ pub(crate) async fn Fn(
 }
 
 use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -76,6 +80,9 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
-use super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::{
+	super::super::{MountainEnvironment::MountainEnvironment, Utility},
+	UpdateInputBoxValue,
+};
 use crate::dev_log;
-use super::UpdateInputBoxValue;

@@ -79,8 +79,10 @@ use serde_json::Value;
 use tauri::{AppHandle, Wry};
 use url::Url;
 
-use crate::Command::LanguageFeature::Support::{
-	InvokeProvider::InvokeProvider,
-	Validation::ValidateLanguageFeatureRequest,
+use crate::{
+	Command::LanguageFeature::Support::{
+		InvokeProvider::InvokeProvider,
+		Validation::ValidateLanguageFeatureRequest,
+	},
+	dev_log,
 };
-use crate::dev_log;

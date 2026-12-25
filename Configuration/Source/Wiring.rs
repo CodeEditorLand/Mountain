@@ -10,8 +10,9 @@
 //!   (`Binding`), the generated `Generated::Index::Contract::Surface`
 //!   (`Capability`) and the `Water_Generated` feature gate (`Guard`).
 //! - `Topology::Nodes::Fn()` and `Topology::Connections::Fn()` return the
-//!   declared rows; `Topology::Graph::Fn()` folds them through `Connective::Fold`
-//!   (dedup, sorted, acyclic, digest) and validates every endpoint.
+//!   declared rows; `Topology::Graph::Fn()` folds them through
+//!   `Connective::Fold` (dedup, sorted, acyclic, digest) and validates every
+//!   endpoint.
 //! - `Topology::Impact::Fn(Graph, Node)` returns the node and every node that
 //!   transitively depends on it, sorted by canonical key; a `Guards` edge makes
 //!   the guarded node depend on the guard, every other edge makes the source
@@ -37,5 +38,7 @@
 //! - `Topology`: `Nodes`, `Connections`, `Graph`, `Impact`.
 
 pub mod Constants;
+
 pub mod Node;
+
 pub mod Topology;

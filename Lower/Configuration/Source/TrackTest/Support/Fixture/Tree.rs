@@ -14,7 +14,8 @@ pub(crate) fn Fn(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 		&Dispatcher(Step),
 	);
 
-	let (MatchesSource, CreateEffectSource, DecliningSource) = Domain(Declining);
+	let (MatchesSource, CreateEffectSource, DecliningSource) =
+		Domain(Declining);
 
 	Write(&Base.join("Shim").join("Matches.rs"), &MatchesSource);
 
@@ -24,10 +25,7 @@ pub(crate) fn Fn(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 		Write(&Base.join("Shim").join("Declining.rs"), &DecliningSource);
 	}
 
-	Write(
-		&Base.join("LanguageFeatures").join("Matches.rs"),
-		MATCHES_MODULE,
-	);
+	Write(&Base.join("LanguageFeatures").join("Matches.rs"), MATCHES_MODULE);
 
 	Write(
 		&Base.join("LanguageFeatures").join("Registration.rs"),
@@ -43,10 +41,15 @@ pub(crate) fn Fn(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 }
 
 use std::path::PathBuf;
-use super::Scratch::Fn as Scratch;
-use super::Write::Fn as Write;
-use super::Dispatcher::Fn as Dispatcher;
-use super::Domain::Fn as Domain;
-use crate::TrackTest::Support::Contract::RegistrationModule::Const as REGISTRATION_MODULE;
-use crate::TrackTest::Support::Contract::MatchesModule::Const as MATCHES_MODULE;
-use crate::TrackTest::Support::Contract::ClaimsModule::Const as CLAIMS_MODULE;
+
+use super::{
+	Dispatcher::Fn as Dispatcher,
+	Domain::Fn as Domain,
+	Scratch::Fn as Scratch,
+	Write::Fn as Write,
+};
+use crate::TrackTest::Support::Contract::{
+	ClaimsModule::Const as CLAIMS_MODULE,
+	MatchesModule::Const as MATCHES_MODULE,
+	RegistrationModule::Const as REGISTRATION_MODULE,
+};

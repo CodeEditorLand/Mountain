@@ -1,48 +1,48 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Test: tests
 
-	#[test]
-	fn FindFiles_Cache_Accepts_Heap_Keys() {
-		let Key = FindFilesCacheKey {
-			Cap:10,
+#[test]
+fn FindFiles_Cache_Accepts_Heap_Keys() {
+	let Key = FindFilesCacheKey {
+		Cap:10,
 
-			Exclude:None,
+		Exclude:None,
 
-			Folders:vec![PathBuf::from("/tmp/land-find-files-cache-test")],
+		Folders:vec![PathBuf::from("/tmp/land-find-files-cache-test")],
 
-			FollowSymlinks:false,
+		FollowSymlinks:false,
 
-			Include:"**/*.rs".to_string(),
+		Include:"**/*.rs".to_string(),
 
-			RestrictBase:None,
+		RestrictBase:None,
 
-			UseIgnoreFiles:false,
-		};
+		UseIgnoreFiles:false,
+	};
 
-		FindFilesCachePut(
-			Key.clone(),
-			vec![Url::parse("file:///tmp/land-a.rs").expect("url")],
-		);
+	FindFilesCachePut(
+		Key.clone(),
+		vec![Url::parse("file:///tmp/land-a.rs").expect("url")],
+	);
 
-		assert_eq!(
-			FindFilesCacheGet(&Key).map(|Results| Results.len()),
-			Some(1),
-			"heap-keyed find-files cache must store and read"
-		);
+	assert_eq!(
+		FindFilesCacheGet(&Key).map(|Results| Results.len()),
+		Some(1),
+		"heap-keyed find-files cache must store and read"
+	);
 
-		{
-			let mut Guard = FindFilesInFlight().lock().expect("inflight lock");
+	{
+		let mut Guard = FindFilesInFlight().lock().expect("inflight lock");
 
-			let _ = Guard.insert(Key.clone(), Arc::new(Notify::new()));
+		let _ = Guard.insert(Key.clone(), Arc::new(Notify::new()));
 
-			assert!(Guard.contains_key(&Key));
+		assert!(Guard.contains_key(&Key));
 
-			let _ = Guard.remove(&Key);
-		}
-
-		ClearFindFilesCache();
-
-		assert!(FindFilesCacheGet(&Key).is_none());
+		let _ = Guard.remove(&Key);
 	}
+
+	ClearFindFilesCache();
+
+	assert!(FindFilesCacheGet(&Key).is_none());
+}
 
 use std::{
 	collections::{HashMap, HashSet},
@@ -55,7 +55,9 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	DTO::Struct,
@@ -65,13 +67,21 @@ use Common::{
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use globset::GlobBuilder;
+
 use ignore::WalkBuilder;
+
 use serde_json::{Value, json};
+
 use tokio::sync::Notify;
+
 use url::Url;
+
 use super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
@@ -82,9 +92,13 @@ use crate::{
 };
 
 use super::Cache::FindFilesCacheKey::Struct as FindFilesCacheKey;
+
 use super::Cache::FindFilesCachePut::Fn as FindFilesCachePut;
+
 use super::Cache::FindFilesCacheGet::Fn as FindFilesCacheGet;
+
 use super::Cache::ClearFindFilesCache::Fn as ClearFindFilesCache;
+
 use super::Cache::FindFilesInFlight::Fn as FindFilesInFlight;
 
 	use super::*;

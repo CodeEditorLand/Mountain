@@ -1,19 +1,19 @@
 //! # CreateEffectForRequest::Configuration::Request::LegacyRequestOf: legacy request parser
 
 /// Parses the legacy `config.update` / `Configuration.Update` shapes.
-pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) fn Fn(Parameters:&Value) -> ConfigurationRequest {
+pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) fn Fn(
+	Parameters:&Value,
+) -> ConfigurationRequest {
 	match Parameters.as_object() {
 		Some(Object) => {
-			let Key = Object
-				.get("key")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
-
 			let Value_ = Object.get("value").cloned().unwrap_or(Value::Null);
 
 			ConfigurationRequest {
-				Key,
+				Key:Object
+					.get("key")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
 
 				Overrides:OverridesOf(Object.get("overrides")),
 
@@ -46,15 +46,16 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 use serde_json::Value;
 
 use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::{
-	Text::StringAt::Fn as StringAt, Value::ValAt::Fn as ValAt,
+	Text::StringAt::Fn as StringAt,
+	Value::ValAt::Fn as ValAt,
 };
-
-use super::super::{
-	Overrides::{
-		OverridesOf::Fn as OverridesOf,
-		ScopeToLanguageOf::Fn as ScopeToLanguageOf,
+use super::{
+	super::{
+		Overrides::{
+			OverridesOf::Fn as OverridesOf,
+			ScopeToLanguageOf::Fn as ScopeToLanguageOf,
+		},
+		Target::LegacyTargetOf::Fn as LegacyTargetOf,
 	},
-	Target::LegacyTargetOf::Fn as LegacyTargetOf,
+	ConfigurationRequest::Struct as ConfigurationRequest,
 };
-
-use super::ConfigurationRequest::Struct as ConfigurationRequest;

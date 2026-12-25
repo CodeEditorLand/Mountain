@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::Text::ArgStringOr: coercer
-//!
 
 /// Returns the string at `n`, or `default` when missing or not a string.
 pub fn Fn(args:&[Value], n:usize, default:&str) -> String {

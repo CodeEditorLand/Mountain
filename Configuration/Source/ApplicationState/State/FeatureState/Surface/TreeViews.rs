@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds `ActiveTreeViews`, a `BBTreeMap<String,
-//!   TreeViewStateDTO>` keyed by view id behind `Arc`.
+//! - `Struct`: holds `ActiveTreeViews`, a `BBTreeMap<String, TreeViewStateDTO>`
+//!   keyed by view id behind `Arc`.
 //! - `GetAll() -> HashMap<String, TreeViewStateDTO>` and `Get(<ID>) ->
 //!   Option<TreeViewStateDTO>`: clones of the stored views.
 //! - `AddOrUpdate(<ID>, <TreeView>) -> ()`, `Remove(<ID>) -> ()`, `Clear() ->
@@ -31,17 +31,28 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
 pub mod GetAll;
+
 pub mod Get;
+
 pub mod AddOrUpdate;
+
 pub mod Remove;
+
 pub mod Clear;
+
 pub mod Count;
+
 pub mod Contains;
+
 pub mod SetVisible;
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO,
+	dev_log,
+};

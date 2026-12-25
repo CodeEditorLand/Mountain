@@ -11,15 +11,18 @@ pub fn Fn(Tag:&str) -> bool {
 		return false;
 	}
 
-	if super::EnvTruthy::Fn(Common::Probe::Diagnostics::Trace::Variable_DebugLog::Const)
-		|| super::TraceTagEnabled::Fn(Tag)
+	if super::EnvTruthy::Fn(
+		Common::Probe::Diagnostics::Trace::Variable_DebugLog::Const,
+	) || super::TraceTagEnabled::Fn(Tag)
 	{
 		return true;
 	}
 
-	match std::env::var(Common::Probe::Diagnostics::Preview::Variable_RUST_LOG::Const)
-		.ok()
-		.and_then(|Value| Value.parse::<log::LevelFilter>().ok())
+	match std::env::var(
+		Common::Probe::Diagnostics::Preview::Variable_RUST_LOG::Const,
+	)
+	.ok()
+	.and_then(|Value| Value.parse::<log::LevelFilter>().ok())
 	{
 		Some(Level) => {
 			matches!(Level, log::LevelFilter::Trace | log::LevelFilter::Debug)

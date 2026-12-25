@@ -52,7 +52,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Git:HandleCancel"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("Git:HandleCancel"),
+	)
 }
 
 use serde_json::Value;

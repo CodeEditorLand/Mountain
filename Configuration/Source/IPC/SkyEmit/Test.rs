@@ -1,4 +1,3 @@
-
 #[cfg(test)]
 mod Test {
 	//! Tests prove the unselected measurement path never serialises, a compiled
@@ -152,5 +151,7 @@ mod Test {
 
 use serde::Serialize;
 
-use crate::IPC::SkyEmit::EmitMeasured::Fn as EmitMeasured;
-use crate::IPC::SkyEmit::PayloadBytes::Fn as PayloadBytes;
+use crate::IPC::SkyEmit::{
+	EmitMeasured::Fn as EmitMeasured,
+	PayloadBytes::Fn as PayloadBytes,
+};

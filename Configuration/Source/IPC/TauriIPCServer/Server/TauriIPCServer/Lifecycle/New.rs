@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Creates a server with empty registries, queues and default permissions.
 	pub fn new(app_handle:AppHandle) -> Self {
 		dev_log!("ipc", "[TauriIPCServer] Initializing Mountain IPC Server");

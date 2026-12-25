@@ -23,10 +23,11 @@ use serde_json::{Map, Value, json};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::Enablement::Metadata::Store::{
+		Guard,
+		Load,
+		Merge_Fields,
+		Save,
+	},
 	dev_log,
 };
-
-use crate::ExtensionManagement::Enablement::Metadata::Store::Guard;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Load;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Merge_Fields;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Save;

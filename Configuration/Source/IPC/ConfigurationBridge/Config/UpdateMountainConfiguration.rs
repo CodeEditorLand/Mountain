@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Update Mountain's configuration
 	pub(in crate::IPC::ConfigurationBridge) async fn UpdateMountainConfiguration(
 		&self,

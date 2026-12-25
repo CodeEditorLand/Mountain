@@ -12,9 +12,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Struct, DisposeOutputRequest) -> Result<Response<Empty>,
-//!   Status>`: emits `sky://output/dispose` with `{ channel: Request.channel_id
-//!   }` and returns `Empty`.
+//! - `Fn(&Struct, DisposeOutputRequest) -> Result<Response<Empty>, Status>`:
+//!   emits `sky://output/dispose` with `{ channel: Request.channel_id }` and
+//!   returns `Empty`.
 //!
 //! ## Limits
 //!

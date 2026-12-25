@@ -5,8 +5,8 @@
 //! - `Matches::Fn(&str) -> bool`: true only for `Keybinding.GetResolved`.
 //! - `CreateEffect::Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect that reads the resolved keybinding.
-//! - Refuses any other method with `Matches::Fn == false` and
-//!   `CreateEffect::Fn == None` (mechanism: `match`).
+//! - Refuses any other method with `Matches::Fn == false` and `CreateEffect::Fn
+//!   == None` (mechanism: `match`).
 //!
 //! ## Limits
 //!

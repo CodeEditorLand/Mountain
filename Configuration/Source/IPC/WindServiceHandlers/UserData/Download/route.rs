@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Download::route::Fn: route
-//!
 
 /// Handles `download:download`, returning `None` for any other command.
 ///
@@ -112,9 +111,11 @@ pub(crate) async fn Fn(
 
 	match tokio::fs::write(&Target, &Bytes).await {
 		Ok(_) => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"WindServiceHandlers:Download",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"WindServiceHandlers:Download",
+				),
+			))
 		},
 
 		Err(Error) => {

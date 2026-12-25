@@ -72,6 +72,5 @@ impl Struct {
 use anyhow::Result;
 use x509_parser::extensions::ParsedExtension;
 
-use super::super::Struct;
-use super::SanNames;
+use super::{super::Struct, SanNames};
 use crate::Binary::Build::Support::CertificateManager::CertificateInfo::Struct as CertificateInfo;

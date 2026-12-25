@@ -27,19 +27,30 @@ impl Struct {
 			return Err("Section path cannot be empty".to_string());
 		}
 
-		let Keys:Vec<&str> = Section.split('.').collect();
-
 		// Navigate or create nested structure
 
-		Self::SetValueRecursive(&mut self.Data, &Keys, 0, Value);
+		Self::SetValueRecursive(
+			&mut self.Data,
+			&{
+				let Eliminated:Vec<&str> = Section.split('.').collect();
+
+				Eliminated
+			},
+			0,
+			Value,
+		);
 
 		Ok(())
 	}
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use crate::dev_log;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Support::MaxConfigurationDepth::Const as MaxConfigurationDepth;
+
+use crate::{
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::{
+		Struct,
+		Support::MaxConfigurationDepth::Const as MaxConfigurationDepth,
+	},
+	dev_log,
+};

@@ -2,13 +2,7 @@
 
 /// Parks a notification for `SideCarIdentifier` and makes sure a flusher is
 /// waiting for the connection. Returns the queue depth after the push.
-pub fn Fn(
-	SideCarIdentifier:&str,
-
-	Method:String,
-
-	Parameters:Value,
-) -> usize {
+pub fn Fn(SideCarIdentifier:&str, Method:String, Parameters:Value) -> usize {
 	let (Depth, ShouldFlush) = match State().lock() {
 		Ok(mut Guard) => {
 			let Entry = Guard.entry(SideCarIdentifier.to_string()).or_default();
@@ -54,11 +48,16 @@ use std::{
 	collections::{HashMap, VecDeque},
 	sync::{Mutex, OnceLock},
 };
+
 use serde_json::Value;
 use Vine::Client;
-use crate::dev_log;
 
-use super::super::State::Capacity::Const as Capacity;
-use super::super::State::Entry::Struct as Entry;
-use super::super::State::State::Fn as State;
-use super::super::Drain::Flush::Fn as Flush;
+use crate::dev_log;
+use super::super::{
+	Drain::Flush::Fn as Flush,
+	State::{
+		Capacity::Const as Capacity,
+		Entry::Struct as Entry,
+		State::Fn as State,
+	},
+};

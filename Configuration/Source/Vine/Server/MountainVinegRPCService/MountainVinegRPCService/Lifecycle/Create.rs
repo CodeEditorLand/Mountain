@@ -12,7 +12,6 @@
 //!   `process_cocoon_request`; `Status` errors become `GenericResponse` errors.
 
 impl Struct {
-
 	/// Creates a new service and installs its reverse-RPC request handler on
 	/// the Vine multiplexer.
 	pub fn Create(
@@ -35,8 +34,8 @@ impl Struct {
 		// through the same path as the unary `process_cocoon_request`.
 		let HandlerService = Service.clone();
 
-		Vine::Multiplexer::Multiplexer::Struct::InstallRequestHandler(Arc::new(
-			move |RequestData:GenericRequest| {
+		Vine::Multiplexer::Multiplexer::Struct::InstallRequestHandler(
+			Arc::new(move |RequestData:GenericRequest| {
 				let Service = HandlerService.clone();
 
 				Box::pin(async move {
@@ -60,8 +59,8 @@ impl Struct {
 						},
 					}
 				})
-			},
-		));
+			}),
+		);
 
 		Service
 	}
@@ -80,7 +79,6 @@ use Vine::Generated::{
 };
 
 use super::super::Struct;
-
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

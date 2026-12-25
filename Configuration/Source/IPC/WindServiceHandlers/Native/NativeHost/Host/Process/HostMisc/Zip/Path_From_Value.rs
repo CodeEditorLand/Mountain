@@ -1,10 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Zip::Path_From_Value::Fn: Path_From_Value
-//!
 
 /// The filesystem path from a URI argument: a string (parsed as a `file://`
 /// URL when it has that scheme, otherwise taken as a path) or an object with
 /// a string `path`.
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(Value:&Value) -> Option<PathBuf> {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
+	Value:&Value,
+) -> Option<PathBuf> {
 	let Raw = match Value {
 		Value::String(Text) => Text.clone(),
 

@@ -14,8 +14,8 @@
 //!   opening brace.
 //! - `ExpandSnippet::Fn(&str, &SnippetContext::Struct) -> String`: expands a
 //!   snippet string into plain text. Placeholders become their default text,
-//!   choices their first option, known variables their value and unknown
-//!   braced variables empty text. Escaped characters are emitted literally.
+//!   choices their first option, known variables their value and unknown braced
+//!   variables empty text. Escaped characters are emitted literally.
 //! - `SnippetPositionOf::Fn(&Value, &str, &str) -> Option<i64>`: reads one
 //!   line/column field: a 1-based `Name` on the range or a 0-based `Pointer`
 //!   path that is converted to 1-based.

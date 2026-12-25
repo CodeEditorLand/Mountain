@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `LinkPresentationProviderHandleOf::Fn(&State, &str) -> Option<u32>`:
-//!   finds the registered provider handle whose provider id (or registry key)
-//!   matches `ProviderId`.
+//! - `LinkPresentationProviderHandleOf::Fn(&State, &str) -> Option<u32>`: finds
+//!   the registered provider handle whose provider id (or registry key) matches
+//!   `ProviderId`.
 //! - `SendLinkPresentationCreateWatcher::Fn(&Environment, u32, u32, Value) ->
 //!   Result<Value, String>`: sends
 //!   `ExtHostDataChannels$createLinkPresentationWatcher` and returns the
 //!   provider's initial presentation.
-//! - `SendLinkPresentationAccept::Fn(&Environment, u32, Value) ->
-//!   Result<(), String>`: sends `ExtHostDataChannels$acceptLinkPresentation`.
+//! - `SendLinkPresentationAccept::Fn(&Environment, u32, Value) -> Result<(),
+//!   String>`: sends `ExtHostDataChannels$acceptLinkPresentation`.
 //! - `SendLinkPresentationDispose::Fn(&Environment, u32) -> Result<(),
 //!   String>`: sends `ExtHostDataChannels$disposeLinkPresentationWatcher`.
 //!

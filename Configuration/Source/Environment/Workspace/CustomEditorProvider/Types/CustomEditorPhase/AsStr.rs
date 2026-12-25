@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorPhase::AsStr: leaf
 
 impl CustomEditorPhase {
-/// Returns the wire name used in Sky event payloads and state snapshots.
+	/// Returns the wire name used in Sky event payloads and state snapshots.
 	pub fn AsStr(&self) -> &'static str {
 		match self {
 			Self::ResourceOpened => "ResourceOpened",
@@ -24,6 +24,7 @@ impl CustomEditorPhase {
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -37,10 +38,13 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::{
+	super::super::super::super::MountainEnvironment::MountainEnvironment,
+	Enum as CustomEditorPhase,
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-use super::Enum as CustomEditorPhase;

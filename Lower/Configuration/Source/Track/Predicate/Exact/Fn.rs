@@ -12,7 +12,11 @@ pub fn Fn(Form:&Predicate) -> Vec<String> {
 		.collect()
 }
 
-use super::super::Enum::Type as Predicate;
-use super::super::Evaluation::Type as Evaluation;
-use super::super::Evaluate;
-use super::Collect::Fn as Collect;
+use super::{
+	super::{
+		Enum::Type as Predicate,
+		Evaluate,
+		Evaluation::Type as Evaluation,
+	},
+	Collect::Fn as Collect,
+};

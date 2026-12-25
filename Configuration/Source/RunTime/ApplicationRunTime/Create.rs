@@ -27,5 +27,4 @@ use std::sync::Arc;
 use Echo::Scheduler::Struct as Scheduler;
 
 use super::Struct;
-
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

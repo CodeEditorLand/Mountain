@@ -4,6 +4,9 @@
 //! handle liveness and the registration dedup key.
 
 pub mod DedupKey;
+
 pub mod WatcherEntry;
+
 pub mod WatcherHandleKnown;
+
 pub mod WatcherState;

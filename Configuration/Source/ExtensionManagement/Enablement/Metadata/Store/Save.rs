@@ -1,7 +1,9 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Metadata::Store::Save: Save
 
 /// Writes the metadata map through a sibling temporary file.
-pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(Entries:&Map<String, Value>) {
+pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
+	Entries:&Map<String, Value>,
+) {
 	let Target = Path::Fn();
 
 	if let Some(Parent) = Target.parent() {
@@ -46,7 +48,6 @@ use serde_json::{Map, Value, json};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::Enablement::Metadata::Store::Path,
 	dev_log,
 };
-
-use crate::ExtensionManagement::Enablement::Metadata::Store::Path;

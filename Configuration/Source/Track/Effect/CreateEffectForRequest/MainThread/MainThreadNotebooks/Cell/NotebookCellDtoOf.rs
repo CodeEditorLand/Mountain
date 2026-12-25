@@ -12,25 +12,6 @@ pub(in super::super) fn Fn(
 
 	DocumentKey:&str,
 ) -> Value {
-	let Source = Cell
-		.get("source")
-		.or_else(|| Cell.get("value"))
-		.map(super::SourceLinesOf::Fn)
-		.unwrap_or_default();
-
-	let Language = Cell
-		.get("language")
-		.or_else(|| Cell.get("languageId"))
-		.and_then(Value::as_str)
-		.unwrap_or("plaintext")
-		.to_string();
-
-	let CellKind = Cell
-		.get("cellKind")
-		.or_else(|| Cell.get("kind"))
-		.and_then(Value::as_u64)
-		.unwrap_or(2);
-
 	let Handle =
 		Cell.get("handle").and_then(Value::as_u64).unwrap_or(Index as u64);
 
@@ -51,15 +32,28 @@ pub(in super::super) fn Fn(
 		.unwrap_or_else(|| json!({}));
 
 	json!({
-		"cellKind": CellKind,
+		"cellKind": Cell
+		.get("cellKind")
+		.or_else(|| Cell.get("kind"))
+		.and_then(Value::as_u64)
+		.unwrap_or(2),
 		"eol": "\n",
 		"handle": Handle,
 		"internalMetadata": InternalMetadata,
-		"language": Language,
+		"language": Cell
+		.get("language")
+		.or_else(|| Cell.get("languageId"))
+		.and_then(Value::as_str)
+		.unwrap_or("plaintext")
+		.to_string(),
 		"metadata": Metadata,
 		"mime": Mime,
 		"outputs": Outputs,
-		"source": Source,
+		"source": Cell
+		.get("source")
+		.or_else(|| Cell.get("value"))
+		.map(super::SourceLinesOf::Fn)
+		.unwrap_or_default(),
 		"uri": super::CellUriOf::Fn(Cell, NotebookURI, DocumentKey, Index),
 	})
 }

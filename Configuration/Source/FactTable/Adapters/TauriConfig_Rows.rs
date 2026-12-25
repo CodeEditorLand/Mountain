@@ -2,11 +2,7 @@
 
 /// Adapter rows for the const-only `TauriConfig` table.
 pub(in crate::FactTable) const Const:&[Struct] = &[
-	Struct {
-		Name:"Identifier",
-
-		Value:crate::Tables::TauriConfig::Identifier,
-	},
+	Struct { Name:"Identifier", Value:crate::Tables::TauriConfig::Identifier },
 	Struct {
 		Name:"ProductName",
 

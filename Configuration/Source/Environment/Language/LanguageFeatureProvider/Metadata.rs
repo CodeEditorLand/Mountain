@@ -56,14 +56,11 @@ use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;
+pub use Legend::*;
+pub use Registration::*;
+pub use Reply::*;
 
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
-
-pub use Legend::*;
-
-pub use Registration::*;
-
-pub use Reply::*;

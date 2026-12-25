@@ -16,5 +16,7 @@
 //! - Nothing at this level: declaration file; the children own each row table.
 
 pub mod Constant_Rows;
+
 pub mod Lifecycle_Rows;
+
 pub mod TauriConfig_Rows;

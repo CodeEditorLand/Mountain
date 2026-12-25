@@ -1,11 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::InlineLifecycle: fn
 
 /// Sends one inline-completion lifecycle notification to the extension host.
-pub(crate) async fn Fn(
-	Method:&str,
-
-	Arguments:Vec<Value>,
-) -> Value {
+pub(crate) async fn Fn(Method:&str, Arguments:Vec<Value>) -> Value {
 	let Handle =
 		Arguments.first().and_then(Value::as_u64).map(|Value_| Value_ as u32);
 
@@ -49,5 +45,6 @@ use Common::{
 };
 use serde_json::{Value, json};
 use url::Url;
+
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
 use super::SendLifecycleNotification;

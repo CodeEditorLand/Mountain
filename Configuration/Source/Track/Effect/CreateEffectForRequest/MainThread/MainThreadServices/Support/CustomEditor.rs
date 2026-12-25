@@ -4,8 +4,8 @@
 //!
 //! - `CustomEditorParameterAt::Fn(&Value, usize, &str) -> Value`: reads a
 //!   custom-editor relay argument by array position or named key.
-//! - `CustomEditorIntAt::Fn(&Value, usize, &str) -> i64`: reads a
-//!   custom-editor relay argument as an integer.
+//! - `CustomEditorIntAt::Fn(&Value, usize, &str) -> i64`: reads a custom-editor
+//!   relay argument as an integer.
 //! - `CustomEditorResourceParameterAt::Fn(&Value, usize) -> Value`: reads a
 //!   custom-editor resource argument (`resource`, `resourceComponents` or
 //!   `uri`) by array position or named key.

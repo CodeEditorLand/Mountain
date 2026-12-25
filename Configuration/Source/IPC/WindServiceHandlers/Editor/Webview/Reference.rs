@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Webview::Reference::Fn: Reference
-//!
 
 /// Reads the stored reference payload.
 pub fn Fn() -> Option<Value> {
@@ -13,7 +12,6 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;

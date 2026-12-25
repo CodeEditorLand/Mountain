@@ -10,7 +10,8 @@ fn Fn() {
 				|| Row
 					.Surface
 					.starts_with(LibraryMountain::RPC::Family::PREFIX::Const)
-				|| LibraryMountain::Relay::Handle::Fn(Row.Surface, "[]").is_some())
+				|| LibraryMountain::Relay::Handle::Fn(Row.Surface, "[]")
+					.is_some())
 				|| Row.Provider == "Native",
 			"{} ({}) has no tile owner",
 			Row.Surface,
@@ -19,11 +20,14 @@ fn Fn() {
 
 		if let Err(Error) = LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
 			Row.Surface,
+
 			"[]",
 		) {
 			assert!(
 				!Error.starts_with("Passthrough:"),
+
 				"{} still answers Passthrough: {Error}",
+
 				Row.Surface
 			);
 		}
@@ -39,7 +43,10 @@ use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::{
-		commands::{executeCommand as Command_Tile, getCommands as GetCommands_Tile},
+		commands::{
+			executeCommand as Command_Tile,
+			getCommands as GetCommands_Tile,
+		},
 		env::isNewAppInstall as NewInstall_Tile,
 		window::{
 			showErrorMessage as Error_Tile,
@@ -53,5 +60,5 @@ use LibraryMountain::{
 		},
 	},
 };
-use crate::OverrideSurfaces;
-use crate::Support::Parsed::Fn as Parsed;
+
+use crate::{OverrideSurfaces, Support::Parsed::Fn as Parsed};

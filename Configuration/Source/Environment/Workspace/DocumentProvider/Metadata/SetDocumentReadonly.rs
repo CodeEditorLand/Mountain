@@ -22,7 +22,7 @@ pub(crate) async fn Fn(
 
 	let mut Changed = false;
 
-	let Found = Environment
+	if Environment
 		.ApplicationState
 		.Feature
 		.Documents
@@ -31,9 +31,9 @@ pub(crate) async fn Fn(
 			Changed = Document.IsReadonly != is_readonly;
 
 			Document.IsReadonly = is_readonly;
-		});
-
-	if Found.is_none() {
+		})
+		.is_none()
+	{
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"URI".into(),
 			Reason:format!("Document is not open: {}", uri),

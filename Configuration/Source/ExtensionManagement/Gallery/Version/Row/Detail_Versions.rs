@@ -102,12 +102,17 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Candidate_Accepted;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Engine_String;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Primary_Candidate;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Assets;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidates;
-use crate::ExtensionManagement::Gallery::Version::Row::Sort_Versions;
-use crate::ExtensionManagement::Gallery::Version::Row::Version_Row;
+use crate::ExtensionManagement::Gallery::{
+	Options::Query_Options,
+	Platform::Target::Is_Safe_Segment,
+	Version::{
+		Candidate::{
+			Candidate_Accepted,
+			Engine_String,
+			Primary_Candidate,
+			Version_Assets,
+			Version_Candidates,
+		},
+		Row::{Sort_Versions, Version_Row},
+	},
+};

@@ -1,9 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::WithProviderOptions: leaf
 
 /// Runs `F` with the provider-options registry locked.
-pub(crate) fn Fn<R>(
-	F:impl FnOnce(&mut BBTreeMap<String, Value>) -> R,
-) -> R {
+pub(crate) fn Fn<R>(F:impl FnOnce(&mut BBTreeMap<String, Value>) -> R) -> R {
 	let mut Guard = ProviderOptionsRegistry()
 		.lock()
 		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
@@ -12,6 +10,7 @@ pub(crate) fn Fn<R>(
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -25,11 +24,13 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::{
+	super::super::super::super::MountainEnvironment::MountainEnvironment,
+	ProviderOptionsRegistry::Fn as ProviderOptionsRegistry,
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::ProviderOptionsRegistry::Fn as ProviderOptionsRegistry;

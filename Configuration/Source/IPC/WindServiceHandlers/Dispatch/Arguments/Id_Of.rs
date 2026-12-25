@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of::Fn: Id_Of
-//!
 
 /// Extracts an identifier from a string or `{ id | name }` object.
 pub fn Fn(Value:&Value) -> Option<String> {

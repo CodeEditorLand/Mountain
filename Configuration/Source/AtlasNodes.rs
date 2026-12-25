@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `NODES`: `Composite::Structure::Atlas::Node::Struct::Text` lines for the `Mountain.Wiring`
-//!   graph: nine nodes and fifteen edges matching
+//! - `NODES`: `Composite::Structure::Atlas::Node::Struct::Text` lines for the
+//!   `Mountain.Wiring` graph: nine nodes and fifteen edges matching
 //!   `Wiring::Topology::Nodes::Fn()` and `Wiring::Topology::Connections::Fn()`.
 //! - `MUST` stay equal to the wiring graph; the `Wiring` test compares node
 //!   kinds/names and edge count.

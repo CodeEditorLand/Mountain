@@ -29,18 +29,23 @@ pub struct Struct {
 }
 
 pub mod Phase;
+
 pub mod ImplDefault;
+
 pub mod GetPhase;
+
 pub mod SetPhase;
+
 pub mod AdvanceAndBroadcast;
 
 use std::sync::Arc;
+
 use parking_lot::Mutex;
 use tokio::sync::Notify;
 use Common::IPC::SkyEvent;
-use crate::IPC::SkyEmit::LogSkyEmit;
-use crate::Lifecycle::Eventually;
-use crate::Lifecycle::Ready;
-use crate::Lifecycle::Restored;
-use crate::Lifecycle::Starting;
-use crate::dev_log;
+
+use crate::{
+	IPC::SkyEmit::LogSkyEmit,
+	Lifecycle::{Eventually, Ready, Restored, Starting},
+	dev_log,
+};

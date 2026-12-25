@@ -1,7 +1,9 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Platform::Engine::Parse_Range: Parse_Range
 
 /// Parses one `engines.vscode` range; `None` for a malformed range.
-pub(in crate::ExtensionManagement::Gallery) fn Fn(Text:&str) -> Option<Version_Range::Struct> {
+pub(in crate::ExtensionManagement::Gallery) fn Fn(
+	Text:&str,
+) -> Option<Version_Range::Struct> {
 	let Trimmed = Text.trim();
 
 	if Trimmed == "*" {
@@ -28,8 +30,9 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Text:&str) -> Option<Version_R
 
 	let Core = Rest.split(['-', '+']).next().unwrap_or(Rest);
 
-	let NotBefore =
-		Rest.split_once('-').and_then(|(_, Suffix)| Parse_NotBefore::Fn(Suffix));
+	let NotBefore = Rest
+		.split_once('-')
+		.and_then(|(_, Suffix)| Parse_NotBefore::Fn(Suffix));
 
 	let Parts:Vec<&str> = Core.split('.').collect();
 
@@ -74,5 +77,7 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Platform::Engine::Parse_NotBefore;
-use crate::ExtensionManagement::Gallery::Platform::Engine::Version_Range;
+use crate::ExtensionManagement::Gallery::Platform::Engine::{
+	Parse_NotBefore,
+	Version_Range,
+};

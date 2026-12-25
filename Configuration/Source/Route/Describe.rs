@@ -13,5 +13,7 @@ pub fn Fn(Route:&Struct) -> String {
 	)
 }
 
-use crate::Route::Dimension::{ExtensionHost, Shell, Transport, Workbench};
-use crate::Route::Record::Struct;
+use crate::Route::{
+	Dimension::{ExtensionHost, Shell, Transport, Workbench},
+	Record::Struct,
+};

@@ -1,9 +1,9 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Native::Handle: leaf
 
 /// Dispatches a surface through the manual tile registry, the authored
-/// override table (under `Water_Override`, selected by `TileSet::First::Fn`), the
-/// generated registry (`Native` replay), and finally the generic `Relay` tile
-/// for a generated `Passthrough` row.
+/// override table (under `Water_Override`, selected by `TileSet::First::Fn`),
+/// the generated registry (`Native` replay), and finally the generic `Relay`
+/// tile for a generated `Passthrough` row.
 #[cfg(feature = "Water_Generated")]
 pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
 	if let Some(Result) = crate::Tile::Layer::Handle::Fn(Surface, Args) {
@@ -59,17 +59,20 @@ pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
 }
 
 use std::collections::BTreeSet;
+
 use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
 use url::Url;
+
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
-
-use super::super::Resolution::ResolveRow::Fn as ResolveRow;
-use super::Native::Fn as Native;
+use super::{
+	super::Resolution::ResolveRow::Fn as ResolveRow,
+	Native::Fn as Native,
+};
 use self::Fn as Handle;

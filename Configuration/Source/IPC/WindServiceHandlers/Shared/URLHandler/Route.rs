@@ -1,17 +1,14 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::URLHandler::Route::Fn: Route
-//!
 
 /// Dispatches one `urlHandler:*` command, or `None` when unknown.
-pub fn Fn(
-	Command:&str,
-
-	Arguments:&[Value],
-) -> Option<Result<Value, String>> {
+pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
 	match Command {
 		"urlHandler:registerHandler" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UrlHandler:Registered",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UrlHandler:Registered",
+				),
+			))
 		},
 
 		"urlHandler:create" => {
@@ -35,9 +32,11 @@ pub fn Fn(
 		},
 
 		"urlHandler:handleURL" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UrlHandler:Handled",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UrlHandler:Handled",
+				),
+			))
 		},
 
 		_ => None,

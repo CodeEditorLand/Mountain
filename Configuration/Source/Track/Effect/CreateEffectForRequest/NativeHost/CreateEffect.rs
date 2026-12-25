@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect, String>>`:
-//!   builds the effect that opens the URI with the platform handler and
-//!   returns `None` otherwise.
+//!   builds the effect that opens the URI with the platform handler and returns
+//!   `None` otherwise.
 //! - `MUST NOT` open `javascript:`, `data:`, `vbscript:` or `file:` URIs and
 //!   MUST reject an empty URI (mechanism: prefix `match` and early `return
 //!   Err`).

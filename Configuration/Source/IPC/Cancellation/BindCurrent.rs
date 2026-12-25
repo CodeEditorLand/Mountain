@@ -43,7 +43,4 @@ pub fn Fn(Target:Target::Enum) {
 	}
 }
 
-use super::State::{
-	CurrentRequest,
-	Target,
-};
+use super::State::{CurrentRequest, Target};

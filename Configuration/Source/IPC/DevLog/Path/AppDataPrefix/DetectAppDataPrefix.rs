@@ -1,9 +1,10 @@
-
-
 /// Scan the app-data base directory for a `SegmentPrefix*MountainSegment`
 /// entry, preferring one that ends with the binary signature.
-pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn() -> Option<String> {
-	let Home = std::env::var(Common::Probe::ToolInstall::Environment::HomeEnv::Const).ok()?;
+pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn() -> Option<String>
+{
+	let Home =
+		std::env::var(Common::Probe::ToolInstall::Environment::HomeEnv::Const)
+			.ok()?;
 
 	let Base = Common::Probe::Root::Lookup::Resolve::Fn(
 		std::path::Path::new(&Home),
@@ -21,9 +22,11 @@ pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn() -> Option<String
 
 				let Name = Name.to_string_lossy().into_owned();
 
-				if !Name.starts_with(Common::Probe::Root::Segment::SegmentPrefix::Const)
-					|| !Name.contains(Common::Probe::Root::Segment::MountainSegment::Const)
-				{
+				if !Name.starts_with(
+					Common::Probe::Root::Segment::SegmentPrefix::Const,
+				) || !Name.contains(
+					Common::Probe::Root::Segment::MountainSegment::Const,
+				) {
 					continue;
 				}
 

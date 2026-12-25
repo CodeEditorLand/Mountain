@@ -45,12 +45,14 @@ fn Fn() {
 		"VSCodeAPI/window/onDidChangeActiveTextEditor",
 		"VSCodeAPI/workspace/onWillSaveTextDocument",
 	] {
-		let Row = Rows
-			.iter()
-			.find(|Row| Row.Surface == Surface)
-			.unwrap_or_else(|| panic!("missing override row for {Surface}"));
-
-		assert_eq!(Row.Provider, "Discard", "provider for {Surface}");
+		assert_eq!(
+			Rows.iter()
+				.find(|Row| Row.Surface == Surface)
+				.unwrap_or_else(|| panic!("missing override row for {Surface}"))
+				.Provider,
+			"Discard",
+			"provider for {Surface}"
+		);
 	}
 
 	for Surface in [
@@ -61,12 +63,14 @@ fn Fn() {
 		"VSCodeAPI/window/showInformationMessage",
 		"VSCodeAPI/window/showWarningMessage",
 	] {
-		let Row = Rows
-			.iter()
-			.find(|Row| Row.Surface == Surface)
-			.unwrap_or_else(|| panic!("missing override row for {Surface}"));
-
-		assert_eq!(Row.Provider, "Native", "provider for {Surface}");
+		assert_eq!(
+			Rows.iter()
+				.find(|Row| Row.Surface == Surface)
+				.unwrap_or_else(|| panic!("missing override row for {Surface}"))
+				.Provider,
+			"Native",
+			"provider for {Surface}"
+		);
 
 		assert!(
 			LibraryMountain::Tile::Registry::Known::Fn(Surface),
@@ -79,12 +83,14 @@ fn Fn() {
 		"VSCodeAPI/workspace/openTextDocument",
 		"VSCodeAPI/workspace/saveAll",
 	] {
-		let Row = Rows
-			.iter()
-			.find(|Row| Row.Surface == Surface)
-			.unwrap_or_else(|| panic!("missing override row for {Surface}"));
-
-		assert_eq!(Row.Provider, "Relay", "provider for {Surface}");
+		assert_eq!(
+			Rows.iter()
+				.find(|Row| Row.Surface == Surface)
+				.unwrap_or_else(|| panic!("missing override row for {Surface}"))
+				.Provider,
+			"Relay",
+			"provider for {Surface}"
+		);
 
 		assert!(
 			LibraryMountain::Tile::Registry::Known::Fn(Surface),
@@ -139,7 +145,10 @@ use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::{
-		commands::{executeCommand as Command_Tile, getCommands as GetCommands_Tile},
+		commands::{
+			executeCommand as Command_Tile,
+			getCommands as GetCommands_Tile,
+		},
 		env::isNewAppInstall as NewInstall_Tile,
 		window::{
 			showErrorMessage as Error_Tile,
@@ -153,5 +162,5 @@ use LibraryMountain::{
 		},
 	},
 };
-use crate::OverrideSurfaces;
-use crate::Support::Parsed::Fn as Parsed;
+
+use crate::{OverrideSurfaces, Support::Parsed::Fn as Parsed};

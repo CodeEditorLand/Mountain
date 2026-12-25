@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Query::IconOf: tree child lookup helper
-//!
 
 /// Reads a tree item's icon, accepting a string or a `{light, dark}` object.
 pub(super) fn Fn(Item:&Value) -> String {

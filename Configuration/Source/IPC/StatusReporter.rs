@@ -53,5 +53,4 @@ pub mod Report;
 pub mod Health;
 
 pub use Report::*;
-
 pub use Health::*;

@@ -20,9 +20,9 @@ pub(in crate::Command::SourceControlManagement) fn Fn(RawPath:&str) -> &str {
 
 	if Trimmed.starts_with('"') {
 		if let Some(End) = super::ClosingQuote::Fn(Trimmed) {
-			let Rest = Trimmed[End + 1..].trim_start();
-
-			if let Some(After) = Rest.strip_prefix("->") {
+			if let Some(After) =
+				Trimmed[End + 1..].trim_start().strip_prefix("->")
+			{
 				return After.trim();
 			}
 		}

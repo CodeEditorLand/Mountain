@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - This router holds no logic; the leaves own URI parsing and language
-//!   status item mapping.
+//! - This router holds no logic; the leaves own URI parsing and language status
+//!   item mapping.
 
 /// URI value parser.
 #[path = "Mapping/UrlOf.rs"]

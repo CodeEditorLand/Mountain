@@ -1,10 +1,13 @@
 impl Struct {
-
 	/// Validate configuration data
 	///
 	/// Returns `false` unless `config` is a JSON object with non-empty keys and
 	/// values that satisfy the per-key type and range checks.
-	pub(in crate::IPC::ConfigurationBridge) fn ValidateConfiguration(&self, config:&serde_json::Value) -> bool {
+	pub(in crate::IPC::ConfigurationBridge) fn ValidateConfiguration(
+		&self,
+
+		config:&serde_json::Value,
+	) -> bool {
 		// Basic validation: config must be an object
 		if !config.is_object() {
 			return false;

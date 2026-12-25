@@ -24,8 +24,8 @@
 //!
 //! ## Limits
 //!
-//! - Exercises the pure `Grove::Contract::Route::Fn` command surface; the Spine transport
-//!   that delivers `grove:*` frames is Grove's side.
+//! - Exercises the pure `Grove::Contract::Route::Fn` command surface; the Spine
+//!   transport that delivers `grove:*` frames is Grove's side.
 //! - Uses a unique service name per test; the registry is process-wide.
 
 #![allow(

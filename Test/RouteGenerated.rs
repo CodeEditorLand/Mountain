@@ -11,9 +11,9 @@
 //!   and dimensions and validates; every generated profile name exists in
 //!   `Route::Table::Profiles::Const`.
 //! - `Generated_Overlay_Rows_Match_Mountain_OVERLAYS`: every Water-emitted
-//!   `Kind: "Overlay"` row exists in `Route::Table::Overlays::Const`; `Route: "Unchanged"`
-//!   rows imply `None` (tier-only), mapped rows imply the same preset and
-//!   dimensions.
+//!   `Kind: "Overlay"` row exists in `Route::Table::Overlays::Const`; `Route:
+//!   "Unchanged"` rows imply `None` (tier-only), mapped rows imply the same
+//!   preset and dimensions.
 //! - `Derived_Profile_Table_Equals_Generated_Route_Rows`: the profile -> preset
 //!   table derived from the generated `Kind: "Profile"` rows equals
 //!   `Route::Table::Profiles::Const` exactly (39 rows).
@@ -54,9 +54,10 @@
 //! ## Limits
 //!
 //! - The worker host spelling `ExtensionHostWorker` in generated rows maps to
-//!   `ExtensionHost::Enum::Enum::WebWorker` (the matrix lists `ExtensionHostWorker`
-//!   as a Rest compile flavour and `WebWorker` is the Mountain enum name); the
-//!   gate asserts the compile flavour still contains `ExtensionHostWorker`.
+//!   `ExtensionHost::Enum::Enum::WebWorker` (the matrix lists
+//!   `ExtensionHostWorker` as a Rest compile flavour and `WebWorker` is the
+//!   Mountain enum name); the gate asserts the compile flavour still contains
+//!   `ExtensionHostWorker`.
 //! - Requires `Water_Generated` (default features); with
 //!   `--no-default-features` this target compiles to an empty test binary.
 //! - `PRESETS` stays Mountain-authored: the generated table emits named rows
@@ -91,4 +92,3 @@ pub mod Table;
 
 #[path = "RouteGenerated/Support.rs"]
 mod Support;
-

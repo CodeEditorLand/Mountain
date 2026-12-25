@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Counts active and healthy handles and reports the available permits.
 	pub async fn GetStats(&self) -> ConnectionStats {
 		let mut total_connections = 0usize;

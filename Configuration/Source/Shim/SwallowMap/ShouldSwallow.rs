@@ -12,7 +12,10 @@
 pub fn Fn(method:&str) -> bool {
 	let (action, _) = Decide::Fn(method);
 
-	matches!(action, SwallowAction::Enum::Swallow | SwallowAction::Enum::Discard)
+	matches!(
+		action,
+		SwallowAction::Enum::Swallow | SwallowAction::Enum::Discard
+	)
 }
 
 use super::{Decide, SwallowAction};

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled::Generation::BumpScanGeneration: invalidate installed cache
-//!
 
 /// Invalidates every cached `extensions:getInstalled` response by advancing the
 /// scan generation. Called by the extension scanner after it merges new

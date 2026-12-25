@@ -49,7 +49,9 @@ pub async fn Fn(
 		M!(Arguments |> Key(2) |> Texted |> Map(str::to_owned)),
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:KeybindingAdd"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("UI:KeybindingAdd"),
+	)
 }
 
 use std::sync::Arc;

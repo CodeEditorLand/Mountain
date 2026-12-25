@@ -4,13 +4,7 @@
 /// every `[<a>][<b>]` block naming `Identifier` contributes, with matching
 /// blocks merged recursively (multi-identifier blocks first, the single
 /// `[<Identifier>]` block last).
-pub(crate) fn Fn(
-	Layer:&Value,
-
-	Identifier:&str,
-
-	Key:&str,
-) -> Option<Value> {
+pub(crate) fn Fn(Layer:&Value, Identifier:&str, Key:&str) -> Option<Value> {
 	let mut Result:Option<Value> = None;
 
 	for (_, Block) in MatchingLanguageBlocks(Layer, Identifier) {
@@ -38,6 +32,7 @@ use std::{
 	sync::{Arc, Mutex, OnceLock},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Effect::RunTime::Trait as _,
@@ -46,14 +41,18 @@ use Common::{
 };
 use serde_json::{Map, Value};
 use tauri::Manager;
+
 use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::{
+		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	},
 	Environment::Utility,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::LookupDottedMap::Fn as LookupDottedMap;
-use super::MatchingLanguageBlocks::Fn as MatchingLanguageBlocks;
-use super::super::Merge::MergeValues::Fn as MergeValues;
+use super::{
+	super::Merge::MergeValues::Fn as MergeValues,
+	LookupDottedMap::Fn as LookupDottedMap,
+	MatchingLanguageBlocks::Fn as MatchingLanguageBlocks,
+};

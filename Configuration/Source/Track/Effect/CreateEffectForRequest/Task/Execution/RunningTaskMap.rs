@@ -14,5 +14,4 @@ pub(super) fn Fn() -> &'static Mutex<HashMap<u64, u32>> {
 	super::RunningTasks::Static.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-use std::collections::HashMap;
-use std::sync::Mutex;
+use std::{collections::HashMap, sync::Mutex};

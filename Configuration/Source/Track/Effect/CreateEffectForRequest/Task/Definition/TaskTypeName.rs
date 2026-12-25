@@ -9,19 +9,20 @@
 //! - Returns an empty string when no type is present.
 
 /// Reads the task type from a task or handle DTO.
-pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(Task:&Value) -> String {
+pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(
+	Task:&Value,
+) -> String {
 	let Inner =
 		Task.get("task").filter(|Inner| Inner.is_object()).unwrap_or(Task);
 
-	let Type = Inner
+	Inner
 		.get("definition")
 		.filter(|Inner| Inner.is_object())
 		.and_then(|Definition| Definition.get("type"))
 		.or_else(|| Inner.get("type"))
 		.and_then(Value::as_str)
-		.unwrap_or("");
-
-	Type.to_string()
+		.unwrap_or("")
+		.to_string()
 }
 
 use serde_json::Value;

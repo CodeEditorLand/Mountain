@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorDocumentState::ToValue: leaf
 
 impl CustomEditorDocumentState {
-/// Serializes the state for diagnostics and Sky payloads.
+	/// Serializes the state for diagnostics and Sky payloads.
 	pub fn ToValue(&self) -> Value {
 		json!({
 			"backupIdentifier": self.BackupIdentifier,
@@ -29,6 +29,7 @@ impl CustomEditorDocumentState {
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -42,10 +43,13 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::{
+	super::super::super::super::MountainEnvironment::MountainEnvironment,
+	Struct as CustomEditorDocumentState,
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-use super::Struct as CustomEditorDocumentState;

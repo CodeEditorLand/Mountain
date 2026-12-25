@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the workspace helpers:
-//!   `FindMatchingWorkSpaceContainsPatterns`, `FireWorkSpaceContainsEvents`,
-//!   `PatternMatchesAnyEntry`, `RestoreWebviewPanels`, `SeedOpenDocuments`,
-//!   `SegmentMatch` and `SingleSegmentMatch`.
+//! - Declares the workspace helpers: `FindMatchingWorkSpaceContainsPatterns`,
+//!   `FireWorkSpaceContainsEvents`, `PatternMatchesAnyEntry`,
+//!   `RestoreWebviewPanels`, `SeedOpenDocuments`, `SegmentMatch` and
+//!   `SingleSegmentMatch`.
 //! - `MUST` keep each helper at its declared module path.
 //!
 //! ## Limits

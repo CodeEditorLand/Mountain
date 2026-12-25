@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(&Arc<RunTime>, Value) -> Result<Vec<Value>, String>`: sends the stored
-//!   provider list with the filter to `ExtHostTaskService$fetchTasks`
-//!   (5000 ms), gives every returned task a stable `_id` (`task-<run-id>`) and
-//!   stores it in `ApplicationState.Feature.Tasks.TaskDefinitions`.
+//!   provider list with the filter to `ExtHostTaskService$fetchTasks` (5000
+//!   ms), gives every returned task a stable `_id` (`task-<run-id>`) and stores
+//!   it in `ApplicationState.Feature.Tasks.TaskDefinitions`.
 //!
 //! ## Limits
 //!
@@ -47,7 +47,11 @@ pub async fn Fn(
 
 			Ok(RawTasks
 				.iter()
-				.map(|Task| super::super::Registry::RegisterFetchedTask::Fn(RunTime, Task))
+				.map(|Task| {
+					super::super::Registry::RegisterFetchedTask::Fn(
+						RunTime, Task,
+					)
+				})
 				.collect())
 		},
 

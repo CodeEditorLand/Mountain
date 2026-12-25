@@ -4,15 +4,14 @@
 /// ext-host message options.
 ///
 /// Returns `None` when neither actions nor options are present.
-pub(crate) fn Fn(
-	Items:&[Value],
-
-	Source:Option<&Value>,
-) -> Option<Value> {
+pub(crate) fn Fn(Items:&[Value], Source:Option<&Value>) -> Option<Value> {
 	let mut Map = serde_json::Map::new();
 
 	if !Items.is_empty() {
-		Map.insert("actions".to_string(), json!(super::ActionTitles::Fn(Items)));
+		Map.insert(
+			"actions".to_string(),
+			json!(super::ActionTitles::Fn(Items)),
+		);
 	}
 
 	if let Some(Source) = Source.and_then(Value::as_object) {

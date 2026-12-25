@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionGalleryManifest::Manifest::Fn: Manifest
-//!
 
 /// The process-local extension gallery manifest.
 pub(super) fn Fn() -> &'static Mutex<Option<Value>> {

@@ -21,9 +21,14 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::ExtensionState::ProviderRegistration::Struct;
+
+use crate::{
+	ApplicationState::{
+		DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+		State::ExtensionState::ProviderRegistration::Struct,
+	},
+	dev_log,
+};

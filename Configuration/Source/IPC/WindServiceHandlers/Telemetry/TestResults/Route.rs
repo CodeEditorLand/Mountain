@@ -1,12 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::TestResults::Route::Fn: Route
-//!
 
 /// Dispatches one `test:*` command, or `None` when unknown.
-pub fn Fn(
-	Command:&str,
-
-	Arguments:&[Value],
-) -> Option<Result<Value, String>> {
+pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
 	match Command {
 		"test:addResult" => {
 			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
@@ -15,9 +10,11 @@ pub fn Fn(
 				Ok(mut Rows) => {
 					Rows.push(Payload);
 
-					Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-						"Test:ResultAdded",
-					)))
+					Some(Store::Foundation::Discard::Ack::Fn(
+						Store::Foundation::Discard::Reason::Struct::New(
+							"Test:ResultAdded",
+						),
+					))
 				},
 
 				Err(_) => {
@@ -45,9 +42,11 @@ pub fn Fn(
 				Rows.clear();
 			}
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Test:ResultsCleared",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Test:ResultsCleared",
+				),
+			))
 		},
 
 		_ => None,

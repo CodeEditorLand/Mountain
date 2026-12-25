@@ -17,8 +17,10 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 		Channel:&str,
 
 		Payload:serde_json::Value,
-) -> futures::future::BoxFuture<'_, Vine::Error::Result::Type<serde_json::Value>>
-	{
+	) -> futures::future::BoxFuture<
+		'_,
+		Vine::Error::Result::Type<serde_json::Value>,
+	> {
 		let Channel = Channel.to_string();
 
 		Box::pin(async move {
@@ -29,7 +31,9 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 				10_000,
 			)
 			.await
-			.map_err(|E| Vine::Error::VineError::Enum::RPCError(format!("{:?}", E)))
+			.map_err(|E| {
+				Vine::Error::VineError::Enum::RPCError(format!("{:?}", E))
+			})
 		})
 	}
 

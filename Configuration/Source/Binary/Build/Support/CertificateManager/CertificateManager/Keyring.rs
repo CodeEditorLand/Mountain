@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `KeyringService::Const`: keyring service name (`CodeEditorLand-TLS`).
-//! - `KeyringCACertificate::Const`: keyring entry suffix for the CA certificate.
+//! - `KeyringCACertificate::Const`: keyring entry suffix for the CA
+//!   certificate.
 //! - `KeyringCAKey::Const`: keyring entry suffix for the CA private key.
 //!
 //! ## Limits

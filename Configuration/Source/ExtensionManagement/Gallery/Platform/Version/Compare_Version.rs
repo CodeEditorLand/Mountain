@@ -45,5 +45,7 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Platform::Version::Compare_Core;
-use crate::ExtensionManagement::Gallery::Platform::Version::Compare_Pre;
+use crate::ExtensionManagement::Gallery::Platform::Version::{
+	Compare_Core,
+	Compare_Pre,
+};

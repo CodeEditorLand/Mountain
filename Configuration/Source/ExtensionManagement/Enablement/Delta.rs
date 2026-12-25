@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Applied::Const`: the disabled set last given to the extension host.
-//! - `Remember::Fn`: records the current disabled set as the last-applied state.
+//! - `Remember::Fn`: records the current disabled set as the last-applied
+//!   state.
 //! - `Sync::Fn`: diffs the current set against the recorded set and sends
 //!   `$deltaExtensions`.
 //! - `Extension_Value::Fn`: serialised descriptor for one scanned extension.

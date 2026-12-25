@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Webview::State_Route::Fn: State_Route
-//!
 
 /// Handles the `webview` state commands (no `AppHandle` required).
 pub(crate) fn Fn(
@@ -14,9 +13,11 @@ pub(crate) fn Fn(
 				Ordering::Relaxed,
 			);
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Webview:MenuShortcuts",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Webview:MenuShortcuts",
+				),
+			))
 		},
 
 		"webview:setContextMenuVisible" => {
@@ -25,29 +26,39 @@ pub(crate) fn Fn(
 				Ordering::Relaxed,
 			);
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Webview:ContextMenu",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Webview:ContextMenu",
+				),
+			))
 		},
 
 		"webview:showReference" => {
-			if let Ok(mut Guard) = super::super::Flags::Reference_State::Fn().lock() {
+			if let Ok(mut Guard) =
+				super::super::Flags::Reference_State::Fn().lock()
+			{
 				*Guard = Arguments.first().cloned();
 			}
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Webview:ReferenceShown",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Webview:ReferenceShown",
+				),
+			))
 		},
 
 		"webview:hideReference" => {
-			if let Ok(mut Guard) = super::super::Flags::Reference_State::Fn().lock() {
+			if let Ok(mut Guard) =
+				super::super::Flags::Reference_State::Fn().lock()
+			{
 				*Guard = None;
 			}
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Webview:ReferenceHidden",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Webview:ReferenceHidden",
+				),
+			))
 		},
 
 		_ => None,
@@ -61,7 +72,6 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;

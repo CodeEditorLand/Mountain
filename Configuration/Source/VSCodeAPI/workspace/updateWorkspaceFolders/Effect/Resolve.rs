@@ -15,18 +15,16 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 		_ => Parsed.clone(),
 	};
 
-	let Additions = Payload.get("additions").cloned().unwrap_or(Value::Null);
-
 	let Removals = Payload.get("removals").cloned().unwrap_or(Value::Null);
 
 	Ok(json!({
-		"additions":Additions,
+		"additions":Payload.get("additions").cloned().unwrap_or(Value::Null),
 		"provider":PROVIDER,
 		"removals":Removals,
 	})
 	.to_string())
 }
 
-use serde_json::Value;
-use serde_json::json;
+use serde_json::{Value, json};
+
 use super::super::Contract::PROVIDER::Const as PROVIDER;

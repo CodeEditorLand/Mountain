@@ -1,7 +1,7 @@
-
-
 /// Share of the pool's connection slots in use.
-pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(Stats:&ConnectionStats) -> f64 {
+pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
+	Stats:&ConnectionStats,
+) -> f64 {
 	if Stats.total_connections == 0 {
 		return 0.0;
 	}
@@ -10,7 +10,6 @@ pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(Stats:&C
 }
 
 use std::time::SystemTime;
-
 
 use crate::{
 	IPC::{

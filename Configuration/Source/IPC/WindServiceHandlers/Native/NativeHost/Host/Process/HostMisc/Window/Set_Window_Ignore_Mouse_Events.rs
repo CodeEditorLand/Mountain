@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Window::Set_Window_Ignore_Mouse_Events::Fn: Set_Window_Ignore_Mouse_Events
-//!
 
 /// `nativeHost:setWindowIgnoreMouseEvents(ignore)`: forwards to Tauri's
 /// cursor-event toggle on the main window.
@@ -14,7 +13,9 @@ pub fn Fn(
 		let _ = Window.set_ignore_cursor_events(Ignore);
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:HostMisc"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("NativeHost:HostMisc"),
+	)
 }
 
 use std::{

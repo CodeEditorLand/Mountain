@@ -9,8 +9,11 @@ pub fn Fn(Outcome:Outcome, Shape:&str, Method:Option<&str>) {
 				Some(Shape),
 				"handler surface for {Shape}"
 			);
+
 			assert_eq!(Handler.Shape, Shape, "handler shape for {Shape}");
+
 			assert_eq!(Handler.Side, "MainThread", "handler side for {Shape}");
+
 			assert_eq!(Handler.Provider, "Passthrough", "provider for {Shape}");
 
 			if let Some(Method) = Method {
@@ -19,6 +22,7 @@ pub fn Fn(Outcome:Outcome, Shape:&str, Method:Option<&str>) {
 				});
 
 				assert_eq!(Row.Shape, Shape, "dispatch shape for {Shape}");
+
 				assert_eq!(Row.Method, Method, "dispatch method for {Shape}");
 			} else {
 				assert!(Row.is_none(), "unexpected dispatch row for {Shape}");

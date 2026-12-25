@@ -15,10 +15,14 @@ use std::{
 	time::Instant,
 };
 
-use super::CacheCapacity::Const as CacheCapacity;
+use super::{
+	super::Operations::{
+		Clear::Fn as Clear,
+		Get::Fn as Get,
+		KeyOf::Fn as KeyOf,
+		Put::Fn as Put,
+	},
+	Cache::Fn as Cache,
+	CacheCapacity::Const as CacheCapacity,
+};
 use self::Struct as Entry;
-use super::Cache::Fn as Cache;
-use super::super::Operations::KeyOf::Fn as KeyOf;
-use super::super::Operations::Get::Fn as Get;
-use super::super::Operations::Put::Fn as Put;
-use super::super::Operations::Clear::Fn as Clear;

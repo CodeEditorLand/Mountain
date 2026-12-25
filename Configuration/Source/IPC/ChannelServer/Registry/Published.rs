@@ -1,6 +1,3 @@
-
-
-
 /// One server-pushed channel event to publish after the reply.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Struct {
@@ -16,12 +13,13 @@ pub struct Struct {
 
 use serde_json::Value;
 
-
-use crate::Transport::RendererAdapter::{
-	Operations::DispatchRendererMethod,
-	Contract::RendererTransport::Trait as RendererTransport,
+use crate::{
+	IPC::ChannelServer::{
+		Registry::Published::Struct as Published,
+		StorageChannel,
+	},
+	Transport::RendererAdapter::{
+		Contract::RendererTransport::Trait as RendererTransport,
+		Operations::DispatchRendererMethod,
+	},
 };
-
-use crate::IPC::ChannelServer::StorageChannel;
-
-use crate::IPC::ChannelServer::Registry::Published::Struct as Published;

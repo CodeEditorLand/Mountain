@@ -5,8 +5,8 @@ impl Struct {
 	pub fn IsRoot(&self) -> bool { self.Index == 0 }
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use url::Url;
 use Common::Utility::URLSerializationHelper;
+
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct;

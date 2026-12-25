@@ -1,4 +1,3 @@
-
 /// Decodes one raw frame.
 ///
 /// When `Expect_Context` is true the frame is the connection's first message
@@ -11,7 +10,9 @@ pub fn Fn(Bytes:&[u8], Expect_Context:bool) -> Result<Frame, String> {
 	if Expect_Context {
 		let mut Pos = 0usize;
 
-		return Ok(Frame::Context(VQL::Codec::Deserialize::Fn(Bytes, &mut Pos)?));
+		return Ok(Frame::Context(VQL::Codec::Deserialize::Fn(
+			Bytes, &mut Pos,
+		)?));
 	}
 
 	let (Header, Body) = VQL::Codec::ReadFrame::Fn(Bytes)?;
@@ -33,7 +34,8 @@ pub fn Fn(Bytes:&[u8], Expect_Context:bool) -> Result<Frame, String> {
 			})
 		},
 
-		RequestType::PromiseCancel::Const | RequestType::EventDispose::Const => {
+		RequestType::PromiseCancel::Const
+		| RequestType::EventDispose::Const => {
 			Ok(Frame::Cancel { Type, ID:Header_Int(&Header, 1)? })
 		},
 
@@ -52,9 +54,14 @@ pub fn Fn(Bytes:&[u8], Expect_Context:bool) -> Result<Frame, String> {
 	}
 }
 
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL;
-use crate::IPC::ChannelServer::Protocol::Shape::Frame::Enum as Frame;
-use crate::IPC::ChannelServer::Protocol::Shape::{RequestType, ResponseType};
-use crate::IPC::ChannelServer::Protocol::Codec::HeaderInt::Fn as Header_Int;
-use crate::IPC::ChannelServer::Protocol::Codec::HeaderString::Fn as Header_String;
+use crate::IPC::ChannelServer::{
+	Protocol::{
+		Codec::{
+			HeaderInt::Fn as Header_Int,
+			HeaderString::Fn as Header_String,
+		},
+		Shape::{Frame::Enum as Frame, RequestType, ResponseType},
+	},
+	VQL,
+	VQL::Model::Value::Enum as Value,
+};

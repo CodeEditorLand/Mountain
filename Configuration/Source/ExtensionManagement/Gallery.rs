@@ -2,30 +2,31 @@
 //!
 //! ## Contract
 //!
-//! - `Search::Fn(<Query>, <Offset>, <Size>) -> Result<Value, String>`: queries the
-//!   Open VSX search endpoint and returns `{galleryExtensions, total}`. A blank
-//!   query asks the registry for the most-installed extensions
+//! - `Search::Fn(<Query>, <Offset>, <Size>) -> Result<Value, String>`: queries
+//!   the Open VSX search endpoint and returns `{galleryExtensions, total}`. A
+//!   blank query asks the registry for the most-installed extensions
 //!   (`sortBy=downloadCount`, `sortOrder=desc`) so the workbench's default
 //!   Marketplace view has content.
-//! - `Search_With::Fn(<Query>, <Offset>, <Size>, <SortBy>, <SortOrder>, <Category>,
-//!   <TargetPlatform>) -> Result<Value, String>`: the optioned search. `SortBy`
-//!   accepts the workbench's enum spellings (`InstallCount`, `PublishedDate`,
-//!   `AverageRating`, `WeightedRating`, `LastUpdatedDate`) and the registry's
-//!   (`downloadCount`, `timestamp`, `averageRating`); `SortOrder` accepts
-//!   `Ascending`/`Descending` or `asc`/`desc`; `Category` filters server-side;
-//!   `TargetPlatform` orders every extension's `versions` so the host/requested
-//!   platform build comes first (it is not sent as the registry's
-//!   `targetPlatform` filter, which drops universal-only extensions).
-//!   `Title`/`PublisherName` are sorted client-side on the page.
+//! - `Search_With::Fn(<Query>, <Offset>, <Size>, <SortBy>, <SortOrder>,
+//!   <Category>, <TargetPlatform>) -> Result<Value, String>`: the optioned
+//!   search. `SortBy` accepts the workbench's enum spellings (`InstallCount`,
+//!   `PublishedDate`, `AverageRating`, `WeightedRating`, `LastUpdatedDate`) and
+//!   the registry's (`downloadCount`, `timestamp`, `averageRating`);
+//!   `SortOrder` accepts `Ascending`/`Descending` or `asc`/`desc`; `Category`
+//!   filters server-side; `TargetPlatform` orders every extension's `versions`
+//!   so the host/requested platform build comes first (it is not sent as the
+//!   registry's `targetPlatform` filter, which drops universal-only
+//!   extensions). `Title`/`PublisherName` are sorted client-side on the page.
 //! - `Search_With_Options::Fn(..., <Options>)`, `Query_With_Options::Fn(<IDs>,
 //!   <Version>, <TargetPlatform>, <Options>)`, `Query_Latest_Options::Fn` and
-//!   `Download_With_Options::Fn`: the same calls with `Options::Query_Options::Struct`
-//!   (`ProductVersion`, `IncludePreRelease`, `Compatible`). When
-//!   `IncludePreRelease` is false, pre-release rows are dropped before the
-//!   newest version is chosen; when `Compatible` and `ProductVersion` are set,
-//!   `engines.vscode` is evaluated with `Is_Engine_Compatible::Fn` and an
-//!   incompatible primary version falls back to the newest compatible version
-//!   named by `allVersions`. `Options::Query_Options::Struct::From_Args` reads the options from
+//!   `Download_With_Options::Fn`: the same calls with
+//!   `Options::Query_Options::Struct` (`ProductVersion`, `IncludePreRelease`,
+//!   `Compatible`). When `IncludePreRelease` is false, pre-release rows are
+//!   dropped before the newest version is chosen; when `Compatible` and
+//!   `ProductVersion` are set, `engines.vscode` is evaluated with
+//!   `Is_Engine_Compatible::Fn` and an incompatible primary version falls back
+//!   to the newest compatible version named by `allVersions`.
+//!   `Options::Query_Options::Struct::From_Args` reads the options from
 //!   argument objects (`productVersion`, `preRelease`/`includePreRelease`,
 //!   `compatible`, including an extension envelope's `properties`).
 //! - `Is_Engine_Compatible::Fn(<Engines>, <ProductVersion>) -> bool` /
@@ -41,9 +42,9 @@
 //!   <Version>, <TargetPlatform>)`: fetches one registry entry per
 //!   `publisher.name` identifier, skipping unknown or malformed ids. Each row
 //!   lists every version the registry's `allVersions` map names and its primary
-//!   version carries the host/requested platform download. `Query_Latest::Fn(<IDs>,
-//!   <TargetPlatform>)` returns only the primary version per row for multi-id
-//!   lookups that read `versions[0]`.
+//!   version carries the host/requested platform download.
+//!   `Query_Latest::Fn(<IDs>, <TargetPlatform>)` returns only the primary
+//!   version per row for multi-id lookups that read `versions[0]`.
 //! - Every `versions` row carries the row's VSIX package file plus, when the
 //!   registry names them, a `Microsoft.VisualStudio.Services.VsixSignature`
 //!   asset (`files.signature` or `files["Microsoft.VisualStudio.Services.
@@ -63,7 +64,8 @@
 //!   bytes before the cache file is written; a mismatch fails the download.
 //! - `Current_TargetPlatform::Fn() -> String`: the host platform in VS Code's
 //!   `TargetPlatform` spelling (`win32-x64`, `darwin-arm64`, ...).
-//! - `ControlManifest::Fn() -> Value`: returns the empty control-manifest shape.
+//! - `ControlManifest::Fn() -> Value`: returns the empty control-manifest
+//!   shape.
 //! - `Now_Seconds::Fn() -> u64`: seconds since the Unix epoch, `0` on error.
 //! - Refuses an empty id, an unsafe identifier/version/platform segment (`/`,
 //!   `\`, `..`, control or Windows-reserved characters) and registry, parse,
@@ -75,12 +77,12 @@
 //! - `Query::Fn` skips per-id non-success responses or unreadable bodies rather
 //!   than returning an error.
 //! - `Search::Fn` drops entries missing `namespace` or `name`.
-//! - `Download::Fn` verifies a published SHA-256 digest when the metadata carries
-//!   one, but never verifies a VSIX signature (no CMS/PKCS#7 verifier exists in
-//!   this crate's dependencies); the signature asset URL propagated on version
-//!   rows is only the registry's published location. The write is staged
-//!   through a sibling temporary file so a failed fetch, checksum or write
-//!   leaves the previous cache file intact, but a crash between write and
+//! - `Download::Fn` verifies a published SHA-256 digest when the metadata
+//!   carries one, but never verifies a VSIX signature (no CMS/PKCS#7 verifier
+//!   exists in this crate's dependencies); the signature asset URL propagated
+//!   on version rows is only the registry's published location. The write is
+//!   staged through a sibling temporary file so a failed fetch, checksum or
+//!   write leaves the previous cache file intact, but a crash between write and
 //!   rename can leave the temp file and a rename failure after the replace
 //!   fallback can leave no cache file.
 //! - Readme/changelog text is not fetched here: the workbench's substitute
@@ -93,11 +95,11 @@
 //! - `TargetPlatform` defaults to the host platform when omitted, so a
 //!   platform-specific extension gets its matching build without the caller
 //!   naming the platform.
-//! - `Options::Query_Options::Struct` defaults to `IncludePreRelease = true` and `Compatible =
-//!   false` so callers that do not pass options keep the legacy latest-version
-//!   behaviour. Rest's gallery substitute forwards `productVersion`,
-//!   `preRelease`/`includePreRelease`, `compatible` and (single-id) `version`
-//!   for the filters to take effect end to end.
+//! - `Options::Query_Options::Struct` defaults to `IncludePreRelease = true`
+//!   and `Compatible = false` so callers that do not pass options keep the
+//!   legacy latest-version behaviour. Rest's gallery substitute forwards
+//!   `productVersion`, `preRelease`/`includePreRelease`, `compatible` and
+//!   (single-id) `version` for the filters to take effect end to end.
 
 /// Shared HTTP client, version-body fetch and unique temp names.
 pub mod Transport;

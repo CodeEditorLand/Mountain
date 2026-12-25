@@ -2,7 +2,8 @@
 
 #[test]
 fn Fn() {
-	let R6 = Resolution::From_Pairs::Fn(&[("LandRoute", "Grove")]).expect("grove route");
+	let R6 = Resolution::From_Pairs::Fn(&[("LandRoute", "Grove")])
+		.expect("grove route");
 
 	assert_eq!(Resolution::Validate::Fn(&R6), Ok(()));
 
@@ -37,8 +38,8 @@ fn Fn() {
 		"http://localhost:4000/index.html"
 	);
 
-	let R18 =
-		Resolution::From_Pairs::Fn(&[("LandRoute", "GroveWeb")]).expect("grove web route");
+	let R18 = Resolution::From_Pairs::Fn(&[("LandRoute", "GroveWeb")])
+		.expect("grove web route");
 
 	assert_eq!(Resolution::Validate::Fn(&R18), Ok(()));
 
@@ -55,7 +56,10 @@ fn Fn() {
 		vec!["Static".to_string(), "ExtensionHost".to_string()]
 	);
 
-	assert!(!Route::Branch::Predicate::Spawns_Cocoon::Fn(&R18), "R18 has no Node sidecar");
+	assert!(
+		!Route::Branch::Predicate::Spawns_Cocoon::Fn(&R18),
+		"R18 has no Node sidecar"
+	);
 
 	assert!(!Route::Branch::Predicate::Uses_Localhost::Fn(&R18));
 
@@ -73,6 +77,7 @@ use std::{
 	sync::{Arc, Mutex},
 	time::{Duration, Instant},
 };
+
 use LibraryMountain::{
 	ProcessManagement::ServerManagement,
 	Route::{
@@ -83,6 +88,9 @@ use LibraryMountain::{
 		Url::{self, Initial_URL, Initial_URL_With},
 	},
 };
-use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
-use crate::Support::Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths;
-use crate::Support::Rest_File::Fn as Rest_File;
+
+use crate::Support::{
+	ChildGuard::Struct::Struct as Child_Guard,
+	Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths,
+	Rest_File::Fn as Rest_File,
+};

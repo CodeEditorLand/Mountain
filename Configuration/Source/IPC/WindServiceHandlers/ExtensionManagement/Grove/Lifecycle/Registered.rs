@@ -11,12 +11,15 @@
 //! - Plain data guarded by `Registry::Fn`.
 
 /// One registered Grove service.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) struct Struct {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) struct Struct
+{
 	/// Normalised `ServiceRegistration` JSON.
-	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) Registration:Value,
+	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) Registration:
+		Value,
 
 	/// Last heartbeat/update time in epoch milliseconds.
-	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) Last_Seen:u64,
+	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) Last_Seen:
+		u64,
 }
 
 use serde_json::Value;

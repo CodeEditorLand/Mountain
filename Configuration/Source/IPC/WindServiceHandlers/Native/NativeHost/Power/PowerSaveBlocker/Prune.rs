@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::PowerSaveBlocker::Prune::Fn: Prune
-//!
 
 /// Drop children that have already exited.
 pub(super) fn Fn(Guard:&mut Vec<(u64, std::process::Child)>) {

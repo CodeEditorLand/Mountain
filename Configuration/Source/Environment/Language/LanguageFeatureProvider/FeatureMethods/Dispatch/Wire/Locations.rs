@@ -13,12 +13,10 @@ pub(crate) fn Fn(Value:&Value) -> Option<Vec<LocationDTO::Struct>> {
 				.and_then(UrlOf)
 				.or_else(|| Object.get("targetUri").and_then(UrlOf))?;
 
-			let RangeValue = Object
+			let (StartLine, StartColumn, EndLine, EndColumn) = Object
 				.get("range")
 				.and_then(FlatRange)
 				.or_else(|| Object.get("targetRange").and_then(FlatRange))?;
-
-			let (StartLine, StartColumn, EndLine, EndColumn) = RangeValue;
 
 			Some(LocationDTO::Struct {
 				Range:RangeDTO::Struct {
@@ -42,5 +40,5 @@ use Common::LanguageFeature::DTO::{
 };
 use serde_json::{Map, Value, json};
 use url::Url;
-use super::UrlOf::Fn as UrlOf;
-use super::super::RangeWire::FlatRange::Fn as FlatRange;
+
+use super::{super::RangeWire::FlatRange::Fn as FlatRange, UrlOf::Fn as UrlOf};

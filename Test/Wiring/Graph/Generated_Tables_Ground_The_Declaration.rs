@@ -3,18 +3,38 @@
 /// The declaration is grounded in the generated RPC rows and the tile.
 #[test]
 fn Fn() {
-	assert_eq!(Wiring::Constants::Tile::Tile::Const, executeCommand::Contract::TILE::Const, "tile id");
+	assert_eq!(
+		Wiring::Constants::Tile::Tile::Const,
+		executeCommand::Contract::TILE::Const,
+		"tile id"
+	);
 
-	assert_eq!(Wiring::Constants::Tile::Surface::Const, executeCommand::Contract::SURFACE::Const, "surface");
+	assert_eq!(
+		Wiring::Constants::Tile::Surface::Const,
+		executeCommand::Contract::SURFACE::Const,
+		"surface"
+	);
 
-	assert_eq!(Wiring::Constants::Tile::Shape::Const, executeCommand::Contract::SHAPE::Const, "shape");
+	assert_eq!(
+		Wiring::Constants::Tile::Shape::Const,
+		executeCommand::Contract::SHAPE::Const,
+		"shape"
+	);
 
-	assert_eq!(Wiring::Constants::Tile::Method::Const, executeCommand::Contract::METHOD::Const, "method");
+	assert_eq!(
+		Wiring::Constants::Tile::Method::Const,
+		executeCommand::Contract::METHOD::Const,
+		"method"
+	);
 
 	let Handler = Generated::RPC::Find("ExtHostRPC/MainThreadCommandsShape")
 		.expect("generated handler row for MainThreadCommandsShape");
 
-	assert_eq!(Handler.Shape, Wiring::Constants::Tile::Shape::Const, "handler shape");
+	assert_eq!(
+		Handler.Shape,
+		Wiring::Constants::Tile::Shape::Const,
+		"handler shape"
+	);
 
 	assert_eq!(
 		Handler.Surface, "ExtHostRPC/MainThreadCommandsShape",
@@ -27,28 +47,38 @@ fn Fn() {
 	);
 
 	assert!(
-		Generated::RPC::Find_Method(Wiring::Constants::Tile::Surface::Const).is_some(),
+		Generated::RPC::Find_Method(Wiring::Constants::Tile::Surface::Const)
+			.is_some(),
 		"generated method row for the tile surface"
 	);
 
 	assert!(
-		Generated::RPC::Find_Dispatch(Wiring::Constants::Tile::Surface::Const).is_some(),
+		Generated::RPC::Find_Dispatch(Wiring::Constants::Tile::Surface::Const)
+			.is_some(),
 		"generated dispatch row for the tile surface"
 	);
 
-	let Dispatch =
-		Generated::RPC::Dispatch_Method(Wiring::Constants::Tile::Shape::Const, Wiring::Constants::Tile::Method::Const)
-			.expect("generated dispatch row for the shape/method pair");
-
-	assert_eq!(Dispatch.Surface, Wiring::Constants::Tile::Surface::Const, "dispatch surface");
+	assert_eq!(
+		Generated::RPC::Dispatch_Method(
+			Wiring::Constants::Tile::Shape::Const,
+			Wiring::Constants::Tile::Method::Const
+		)
+		.expect("generated dispatch row for the shape/method pair")
+		.Surface,
+		Wiring::Constants::Tile::Surface::Const,
+		"dispatch surface"
+	);
 
 	assert!(
-		Generated::RPC::Find_Gap(Wiring::Constants::Tile::Surface::Const).is_none(),
+		Generated::RPC::Find_Gap(Wiring::Constants::Tile::Surface::Const)
+			.is_none(),
 		"the tile surface is not an explicit gap"
 	);
 
 	assert!(
-		Generated::RPC::HANDLERS.iter().any(|Row| Row.Shape == Wiring::Constants::Tile::Shape::Const),
+		Generated::RPC::HANDLERS
+			.iter()
+			.any(|Row| Row.Shape == Wiring::Constants::Tile::Shape::Const),
 		"handler table carries the shape"
 	);
 
@@ -61,7 +91,10 @@ fn Fn() {
 }
 
 use Compositional::Graph::{
-	Structure::{Connection::Struct as Connection, Connective::Struct as Connective},
+	Structure::{
+		Connection::Struct as Connection,
+		Connective::Struct as Connective,
+	},
 	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
 };
 use Composite::Structure::Atlas::Atlas::Struct as Atlas;
@@ -71,5 +104,8 @@ use LibraryMountain::{
 	Generated,
 	Wiring,
 };
-use crate::Support::Assert_Edge::Fn as Assert_Edge;
-use crate::Support::Attribute::Fn as Attribute;
+
+use crate::Support::{
+	Assert_Edge::Fn as Assert_Edge,
+	Attribute::Fn as Attribute,
+};

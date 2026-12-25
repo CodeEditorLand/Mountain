@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::System::Profile_Renderer::Fn: Profile_Renderer
-//!
 
 /// `nativeHost:profileRenderer(session, duration)`: no V8 CPU-profiling
 /// backend is attached to the webview, so the request is refused explicitly.

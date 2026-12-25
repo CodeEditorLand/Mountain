@@ -58,9 +58,9 @@
 //!   calls are issued by `MainThreadNotebooks`'
 //!   `tryOpenNotebook`/`tryShowNotebookDocument` and `OpenNotebookDocument`
 //!   (`MainThreadNotebooks::Document::HydrateNotebookFromEnvironment::Fn`)
-//!   hydration and status-bar helpers and by
-//!   `SaveNotebookDocument`'s serialization, not by this provider directly;
-//!   `MainThreadNotebooks` also releases each returned `cacheId` through
+//!   hydration and status-bar helpers and by `SaveNotebookDocument`'s
+//!   serialization, not by this provider directly; `MainThreadNotebooks` also
+//!   releases each returned `cacheId` through
 //!   `ExtHostNotebook$releaseNotebookCellStatusBarItems`.
 //! - Hydration is limited to `file:` URIs (see
 //!   `MainThreadNotebooks::Document::ReadNotebookBytes::Fn`): `file://` strings,
@@ -88,8 +88,6 @@
 //!   failed or timed-out reverse request becomes `IPCError`. Sky can still
 //!   invoke the same routes directly through `cocoon:request`.
 
-
-
 #[async_trait]
 impl Notebook::Trait for MountainEnvironment {
 	/// Opens (or returns) the notebook document at `URI`.
@@ -114,23 +112,19 @@ impl Notebook::Trait for MountainEnvironment {
 				.unwrap_or("")
 				.to_string();
 
-			let Cells = Options
-				.pointer("/content/cells")
-				.and_then(Value::as_array)
-				.cloned()
-				.unwrap_or_default();
-
-			let Metadata = Options
-				.pointer("/content/metadata")
-				.cloned()
-				.unwrap_or_else(|| json!({}));
-
 			State.Documents.Insert(
 				Key.clone(),
 				json!({
-					"cells": Cells,
+					"cells": Options
+				.pointer("/content/cells")
+				.and_then(Value::as_array)
+				.cloned()
+				.unwrap_or_default(),
 					"dirty": false,
-					"metadata": Metadata,
+					"metadata": Options
+				.pointer("/content/metadata")
+				.cloned()
+				.unwrap_or_else(|| json!({})),
 					"state": "opened",
 					"uri": Key.clone(),
 					"version": 1,
@@ -228,23 +222,23 @@ impl Notebook::Trait for MountainEnvironment {
 			});
 		}
 
-		let State = &self.ApplicationState.Feature.MainThread.Notebooks;
+		Ok((&self.ApplicationState.Feature.MainThread.Notebooks)
+			.Documents
+			.Update(&Key, |Document| {
+				if let Some(Object) = Document.as_object_mut() {
+					Object.insert("dirty".to_string(), json!(false));
 
-		let Updated = State.Documents.Update(&Key, |Document| {
-			if let Some(Object) = Document.as_object_mut() {
-				Object.insert("dirty".to_string(), json!(false));
+					Object.insert("state".to_string(), json!("saved"));
 
-				Object.insert("state".to_string(), json!("saved"));
-
-				let Version =
-					Object.get("version").and_then(Value::as_i64).unwrap_or(0)
+					let Version = Object
+						.get("version")
+						.and_then(Value::as_i64)
+						.unwrap_or(0)
 						+ 1;
 
-				Object.insert("version".to_string(), json!(Version));
-			}
-		});
-
-		Ok(Updated)
+					Object.insert("version".to_string(), json!(Version));
+				}
+			}))
 	}
 
 	/// Records a batch of notebook document changes.
@@ -490,7 +484,10 @@ impl Notebook::Trait for MountainEnvironment {
 
 		for (DocumentKey, Document) in Documents {
 			if DocumentKey == Path {
-				return Ok(Some(NotebookDocumentOf::Fn(&DocumentKey, &Document)));
+				return Ok(Some(NotebookDocumentOf::Fn(
+					&DocumentKey,
+					&Document,
+				)));
 			}
 
 			if let Some(DocumentURI) = Document.get("uri") {
@@ -689,9 +686,13 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Notebook,
-	Notebook::DTO::Cell::NotebookCell::Struct as NotebookCell,
-	Notebook::DTO::Cell::NotebookCellKind::Enum as NotebookCellKind,
-	Notebook::DTO::Document::NotebookDocument::Struct as NotebookDocument,
+	Notebook::DTO::{
+		Cell::{
+			NotebookCell::Struct as NotebookCell,
+			NotebookCellKind::Enum as NotebookCellKind,
+		},
+		Document::NotebookDocument::Struct as NotebookDocument,
+	},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};

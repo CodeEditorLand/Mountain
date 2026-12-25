@@ -15,5 +15,4 @@ pub(in super::super) fn Fn() -> &'static Instant {
 	Booted.get_or_init(Instant::now)
 }
 
-use std::sync::OnceLock;
-use std::time::Instant;
+use std::{sync::OnceLock, time::Instant};

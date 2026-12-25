@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Declares the sixteen wire-bound SCM commands grouped by category:
-//!   `Status` (`GetAllSourceControlManagementState`, `GetSCMChangedFiles`,
+//! - Declares the sixteen wire-bound SCM commands grouped by category: `Status`
+//!   (`GetAllSourceControlManagementState`, `GetSCMChangedFiles`,
 //!   `GetSCMConflicts`, `GetSCMRepositoryStatus`, `GetSCMResourceChanges`),
 //!   `History` (`GetSCMBlame`, `GetSCMCommitHistory`, `GetSCMStashes`,
 //!   `GetSCMTags`), `Repository` (`DiscoverSCMRepositories`, `GetSCMBranches`,
-//!   `GetSCMLfsFiles`, `GetSCMSubmodules`) and `Actions`
-//!   (`CheckoutSCMBranch`, `ExecuteSCMCommand`, `StageSCMResource`), plus the
-//!   `Support` helpers (`RepositoryCwd`, `Porcelain`).
+//!   `GetSCMLfsFiles`, `GetSCMSubmodules`) and `Actions` (`CheckoutSCMBranch`,
+//!   `ExecuteSCMCommand`, `StageSCMResource`), plus the `Support` helpers
+//!   (`RepositoryCwd`, `Porcelain`).
 //! - `MUST` resolve subprocess working directories through
 //!   `Support::RepositoryCwd::Cwd::Fn` and surface git's stderr verbatim on
 //!   non-zero exit (falling back to an exit-code message when stderr is empty).

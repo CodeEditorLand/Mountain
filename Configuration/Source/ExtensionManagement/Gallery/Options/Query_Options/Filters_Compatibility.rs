@@ -2,10 +2,11 @@
 
 impl Struct {
 	/// Whether `engines.vscode` filtering is active.
-	pub(in crate::ExtensionManagement::Gallery) fn Filters_Compatibility(&self) -> bool {
+	pub(in crate::ExtensionManagement::Gallery) fn Filters_Compatibility(
+		&self,
+	) -> bool {
 		self.Compatible && !self.ProductVersion.trim().is_empty()
 	}
-
 }
 
 use serde_json::{Map, Value};

@@ -4,7 +4,8 @@
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Position>) -> Result<Option<Value>,
 //!   Error_Common::Enum>`: finds the matching `DocumentHighlight` provider and
-//!   invokes `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged URI, position]`.
+//!   invokes `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged URI,
+//!   position]`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:

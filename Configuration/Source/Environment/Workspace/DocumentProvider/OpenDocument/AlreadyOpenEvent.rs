@@ -14,6 +14,7 @@ pub(crate) fn Fn(uri:&Url) -> (&'static str, Value) {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Environment::Requires::Trait as _,
@@ -26,6 +27,7 @@ use Common::{
 use serde_json::{Value, json};
 use tauri::Manager;
 use url::Url;
+
 use crate::{
 	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
 	Environment::LanguageFeatureProvider::ProviderLookup,

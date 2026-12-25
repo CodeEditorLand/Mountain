@@ -10,12 +10,9 @@ pub(crate) fn Fn(Stored:&Value) -> Option<Value> {
 		_ => return Some(Stored.clone()),
 	};
 
-	let Version = Stored
-		.get(CompressionVersionField)
-		.and_then(Value::as_u64)
-		.unwrap_or(0);
-
-	if Version > CompressionVersion {
+	if Stored.get(CompressionVersionField).and_then(Value::as_u64).unwrap_or(0)
+		> CompressionVersion
+	{
 		return None;
 	}
 
@@ -42,6 +39,7 @@ use std::{
 	},
 	time::{SystemTime, UNIX_EPOCH},
 };
+
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use bbtree::BBTreeMap;
 use Common::{
@@ -55,9 +53,13 @@ use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::fs;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
 
-use super::super::Constants::Envelope::CompressedEnvelopeField::Const as CompressedEnvelopeField;
-use super::super::Constants::Envelope::CompressionVersionField::Const as CompressionVersionField;
-use super::super::Constants::Envelope::CompressionVersion::Const as CompressionVersion;
+use super::super::{
+	super::super::{MountainEnvironment::MountainEnvironment, Utility},
+	Constants::Envelope::{
+		CompressedEnvelopeField::Const as CompressedEnvelopeField,
+		CompressionVersion::Const as CompressionVersion,
+		CompressionVersionField::Const as CompressionVersionField,
+	},
+};
+use crate::dev_log;

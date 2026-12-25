@@ -43,12 +43,6 @@ pub fn Fn(
 		);
 	}
 
-	let SideCar = match SideCarIdentifier.trim().is_empty() {
-		true => DefaultSideCarIdentifier.to_string(),
-
-		false => SideCarIdentifier.trim().to_string(),
-	};
-
 	let Entry = Registration {
 		Capabilities,
 
@@ -65,7 +59,11 @@ pub fn Fn(
 
 		Scheme:Normalized.clone(),
 
-		SideCarIdentifier:SideCar,
+		SideCarIdentifier:match SideCarIdentifier.trim().is_empty() {
+			true => DefaultSideCarIdentifier.to_string(),
+
+			false => SideCarIdentifier.trim().to_string(),
+		},
 	};
 
 	{
@@ -106,14 +104,21 @@ pub fn Fn(
 }
 
 use std::collections::HashMap;
+
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;
 use serde_json::{Value, json};
-use crate::dev_log;
 
-use crate::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityPathCaseSensitive::Const as CapabilityPathCaseSensitive;
-use crate::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityReadonly::Const as CapabilityReadonly;
-use crate::Environment::Workspace::FileSystemProvider::Registry::Constants::DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier;
-use crate::Environment::Workspace::FileSystemProvider::Registry::Types::Registration::Struct as Registration;
-use crate::Environment::Workspace::FileSystemProvider::Registry::State::Registry::Const as Registry;
+use crate::{
+	Environment::Workspace::FileSystemProvider::Registry::{
+		Constants::{
+			CapabilityPathCaseSensitive::Const as CapabilityPathCaseSensitive,
+			CapabilityReadonly::Const as CapabilityReadonly,
+			DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier,
+		},
+		State::Registry::Const as Registry,
+		Types::Registration::Struct as Registration,
+	},
+	dev_log,
+};
 use super::ValidScheme::Fn as ValidScheme;

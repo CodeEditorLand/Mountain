@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ExtractSecretKey::Fn(&Value) -> (String, String)`: extracts
-//!   `(Key, ExtensionIdentifier)` from an object (`key`, `extension_id` or
+//! - `ExtractSecretKey::Fn(&Value) -> (String, String)`: extracts `(Key,
+//!   ExtensionIdentifier)` from an object (`key`, `extension_id` or
 //!   `extensionId`) or from positional parameters (index 0 key, index 2
 //!   extension identifier); missing fields fall back to `""` and `"unknown"`.
 //!

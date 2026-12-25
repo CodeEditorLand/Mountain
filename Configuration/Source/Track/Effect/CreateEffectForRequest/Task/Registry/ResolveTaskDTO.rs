@@ -25,14 +25,13 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 		Task = Inner.clone();
 	}
 
-	let HasDefinition =
-		Task.get("definition").filter(|Inner| Inner.is_object()).is_some();
-
 	let HasExecution = Task.get("execution").is_some()
 		|| Task.get("command").is_some()
 		|| Task.get("commandLine").is_some();
 
-	if !HasDefinition && !HasExecution {
+	if !Task.get("definition").filter(|Inner| Inner.is_object()).is_some()
+		&& !HasExecution
+	{
 		let ID = super::super::Commands::ExecutionID::Fn(&Task)?;
 
 		if let Some(Stored) = State.GetTask(ID) {

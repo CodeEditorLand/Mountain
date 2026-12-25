@@ -4,13 +4,15 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/env/asExternalUri`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/env/asExternalUri`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and echoes the
-//!   first URI argument unchanged (JSON null when absent). This is the pure
-//!   manual-tile decision only; it has no `MountainEnvironment`/tunnel state
-//!   and does not rewrite loopback URIs.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and
+//!   echoes the first URI argument unchanged (JSON null when absent). This is
+//!   the pure manual-tile decision only; it has no `MountainEnvironment`/tunnel
+//!   state and does not rewrite loopback URIs.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -27,7 +29,8 @@
 //! - `Handle` and `Struct` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI/CreateEffect.rs:181.
+//! Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI/
+//! CreateEffect.rs:181.
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Water_Generated")]
@@ -35,7 +38,9 @@ pub struct Struct;
 
 #[path = "asExternalUri/Contract.rs"]
 pub mod Contract;
+
 #[path = "asExternalUri/Effect.rs"]
 pub mod Effect;
+
 #[path = "asExternalUri/ImplSurface.rs"]
 pub mod ImplSurface;

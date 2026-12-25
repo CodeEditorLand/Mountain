@@ -7,11 +7,11 @@
 //!   `DocumentSynchronization`), the `UI` category (`RealTimeUpdate`,
 //!   `RealTimeUpdateManager`, `ViewState`, `GridLayout`, `LayoutState`,
 //!   `UIStateSynchronization`, `WindAdvancedSync`), the `Commands` category
-//!   (the three `mountain_*` commands and `InitializeWindAdvancedSync`) and
-//!   the `Operations` category (`ApplyDocumentChange`,
-//!   `BroadcastRealTimeUpdates`, `BroadcastUpdates`, `CalculateSyncStatus`,
-//!   `CheckForConflicts`, `New`, `StartPerformanceMonitoring`,
-//!   `StartSyncTask`, `SynchronizeDocuments`, `UpdateSyncStatus`).
+//!   (the three `mountain_*` commands and `InitializeWindAdvancedSync`) and the
+//!   `Operations` category (`ApplyDocumentChange`, `BroadcastRealTimeUpdates`,
+//!   `BroadcastUpdates`, `CalculateSyncStatus`, `CheckForConflicts`, `New`,
+//!   `StartPerformanceMonitoring`, `StartSyncTask`, `SynchronizeDocuments`,
+//!   `UpdateSyncStatus`).
 //! - `new(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync`: delegates to
 //!   `New::Fn`.
 //! - `initialize(&self) -> Result<(), String>`: starts the sync task and the
@@ -57,9 +57,6 @@
 //! Cohesive mechanism: the state types, `WindAdvancedSync`, the three Tauri
 //! commands and `InitializeWindAdvancedSync` share one document, UI and
 //! update state machine.
-
-
-
 
 pub mod Commands;
 

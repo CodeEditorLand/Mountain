@@ -8,12 +8,15 @@ pub struct Struct {
 }
 
 pub mod New;
+
 pub mod Next;
+
 pub mod Peek;
 
-use std::collections::BTreeMap;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
+use std::{
+	collections::BTreeMap,
+	sync::atomic::{AtomicU64, Ordering as AtomicOrdering},
+};
+
 use parking_lot::Mutex;
-use serde_json::Value;
-use serde_json::json;
+use serde_json::{Value, json};

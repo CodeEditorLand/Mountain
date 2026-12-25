@@ -41,8 +41,12 @@ impl TreeView::Provider::Trait
 
 		options:serde_json::Value,
 	) -> Result<(), Common::Error::Common::Enum> {
-		Registration::RegisterTreeDataProvider::Fn(self, view_identifier, options)
-			.await
+		Registration::RegisterTreeDataProvider::Fn(
+			self,
+			view_identifier,
+			options,
+		)
+		.await
 	}
 
 	/// Removes the tree data provider for a view.
@@ -51,7 +55,8 @@ impl TreeView::Provider::Trait
 
 		view_identifier:String,
 	) -> Result<(), Common::Error::Common::Enum> {
-		Registration::UnregisterTreeDataProvider::Fn(self, view_identifier).await
+		Registration::UnregisterTreeDataProvider::Fn(self, view_identifier)
+			.await
 	}
 
 	/// Returns the child items for a view element.
@@ -139,8 +144,12 @@ impl TreeView::Provider::Trait
 
 		selected_handles:Vec<String>,
 	) -> Result<(), Common::Error::Common::Enum> {
-		Events::OnTreeSelectionChanged::Fn(self, view_identifier, selected_handles)
-			.await
+		Events::OnTreeSelectionChanged::Fn(
+			self,
+			view_identifier,
+			selected_handles,
+		)
+		.await
 	}
 
 	/// Persists and returns the view's current state.
@@ -178,8 +187,13 @@ impl TreeView::Provider::Trait
 
 		options:serde_json::Value,
 	) -> Result<(), Common::Error::Common::Enum> {
-		Visibility::RevealTreeItem::Fn(self, view_identifier, item_handle, options)
-			.await
+		Visibility::RevealTreeItem::Fn(
+			self,
+			view_identifier,
+			item_handle,
+			options,
+		)
+		.await
 	}
 
 	/// Refreshes a view, optionally for specific items.

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Identity::Id_From_Value::Fn: Id_From_Value
-//!
 
 /// The extension identifier one value names: a string, its `id` field, its
 /// `identifier.id` envelope or an `extension` wrapper around any of those.
@@ -28,28 +27,28 @@ pub(crate) fn Fn(Value:&Value) -> Option<String> {
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
-
 use serde_json::{Value, json};
-
 
 use crate::{
 	ApplicationState::State::FeatureState::ExtensionMetadata,
 	IPC::WindServiceHandlers::{
-		ExtensionManagement::Extension::{
-			ExtensionGetManifest,
-			ExtensionInstall,
-			ExtensionUninstall,
-		},
-		ExtensionManagement::Extensions::{
-			ExtensionsGet::Fn as ExtensionsGet,
-			ExtensionsGetAll::Fn as ExtensionsGetAll,
-			ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
-			ExtensionsIsActive::Fn as ExtensionsIsActive,
+		ExtensionManagement::{
+			Extension::{
+				ExtensionGetManifest,
+				ExtensionInstall,
+				ExtensionUninstall,
+			},
+			Extensions::{
+				ExtensionsGet::Fn as ExtensionsGet,
+				ExtensionsGetAll::Fn as ExtensionsGetAll,
+				ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
+				ExtensionsIsActive::Fn as ExtensionsIsActive,
+			},
 		},
 		Shared::Utilities::{
-	Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	Path::PathExtraction,
-},
+			Path::PathExtraction,
+			Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+		},
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

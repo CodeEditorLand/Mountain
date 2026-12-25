@@ -6,5 +6,8 @@ impl Struct {
 }
 
 use serde::Deserialize;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
-use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct;
+
+use crate::ApplicationState::DTO::Document::{
+	RPCModelContentChangeDTO::Struct,
+	RPCRangeDTO::Struct as RPCRangeDTO,
+};

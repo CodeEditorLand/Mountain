@@ -1,8 +1,8 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Encryption::Key::Derive::ReadMachineID: read platform machine id
-//!
 
 /// Reads the platform machine identifier, returning `None` when unavailable.
-pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn() -> Option<String> {
+pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
+-> Option<String> {
 	#[cfg(target_os = "macos")]
 	{
 		match std::process::Command::new("ioreg")

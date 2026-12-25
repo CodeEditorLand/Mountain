@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Process::MCP::Registry: in-memory MCP registry
-//!
 
 #[path = "Registry/New.rs"]
 mod New;

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Proxy_Entries::Fn: Proxy_Entries
-//!
 
 /// The Chromium-style proxy list for `Url` from parsed `scutil --proxy`
 /// fields: `[{ kind: "PROXY", host: "host:port" }]` or `[{ kind: "DIRECT" }]`.

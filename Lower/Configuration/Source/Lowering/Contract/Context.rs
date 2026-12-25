@@ -20,5 +20,5 @@ pub(crate) struct Struct<'a> {
 }
 
 use bbtree::unsync::BBTreeSet;
-use crate::Model::Shape::Field::Struct as Field;
-use crate::Model::Shape::Type::Struct as Type;
+
+use crate::Model::Shape::{Field::Struct as Field, Type::Struct as Type};

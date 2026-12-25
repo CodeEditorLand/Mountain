@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Webview::Context_Menu_Visible::Fn: Context_Menu_Visible
-//!
 
 /// Reads the stored `Context_Menu_Visible` flag.
 pub fn Fn() -> bool {
@@ -13,7 +12,6 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;

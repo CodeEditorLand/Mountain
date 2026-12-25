@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(String) -> Result<(), VineError>`: delegates to
-//!   `Vine::Client::Connection::DisconnectFromSideCar::Fn`, which removes the sidecar from
-//!   the connection pool and metadata tracker and closes its multiplexer.
+//!   `Vine::Client::Connection::DisconnectFromSideCar::Fn`, which removes the
+//!   sidecar from the connection pool and metadata tracker and closes its
+//!   multiplexer.
 //! - Refuses nothing locally: returns the canonical `VineError` (mechanism:
 //!   `Result`).
 //!
@@ -17,7 +18,8 @@
 ///
 /// # Errors
 ///
-/// Returns `VineError` from `Vine::Client::Connection::DisconnectFromSideCar::Fn`.
+/// Returns `VineError` from
+/// `Vine::Client::Connection::DisconnectFromSideCar::Fn`.
 pub fn Fn(SideCarIdentifier:String) -> Result<(), VineError> {
 	Vine::Client::Connection::DisconnectFromSideCar::Fn(SideCarIdentifier)
 }

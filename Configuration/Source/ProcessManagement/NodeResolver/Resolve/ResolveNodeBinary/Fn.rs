@@ -58,7 +58,6 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 use tauri::{AppHandle, Runtime};
 
 use super::Resolved;
-
 use crate::{
 	ProcessManagement::NodeResolver::{
 		Contract::ResolvedNode,

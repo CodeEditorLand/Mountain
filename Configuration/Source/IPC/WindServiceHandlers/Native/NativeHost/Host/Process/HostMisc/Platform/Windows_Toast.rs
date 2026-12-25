@@ -1,10 +1,13 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Platform::Windows_Toast::Fn: Windows_Toast
-//!
 
 /// Shows a Windows toast for `Title`/`Body` through the WinRT notification API
 /// and answers whether the PowerShell script exited successfully.
 #[cfg(windows)]
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(Title:&str, Body:&str) -> bool {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
+	Title:&str,
+
+	Body:&str,
+) -> bool {
 	let Xml = format!(
 		"<toast><visual><binding template=\"ToastText02\"><text id=\"1\">{}</text><text id=\"2\">{}</text></binding></visual></toast>",
 		super::Xml_Escape::Fn(Title),

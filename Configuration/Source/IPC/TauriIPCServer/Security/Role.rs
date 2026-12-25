@@ -1,6 +1,3 @@
-
-
-
 /// Role definition for RBAC
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -22,29 +19,19 @@ use std::{
 	time::Duration,
 };
 
-
 use base64::{Engine, engine::general_purpose};
-
 use bbtree::BBTreeMap;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use ring::{
 	aead::{self, AES_256_GCM, LessSafeKey, UnboundKey},
 	hmac,
 	rand::{SecureRandom, SystemRandom},
 };
-
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Emitter, Manager};
-
 use tokio::{
 	sync::{Mutex as AsyncMutex, RwLock, Semaphore},
 	time::timeout,
 };
 
-
-use crate::dev_log;
-
-use crate::IPC::TauriIPCServer::Security::Role::Struct as Role;
+use crate::{IPC::TauriIPCServer::Security::Role::Struct as Role, dev_log};

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - MUST declare the children listed below; each child owns one numeric coercer.
+//! - MUST declare the children listed below; each child owns one numeric
+//!   coercer.
 //!
 //! ## Limits
 //!

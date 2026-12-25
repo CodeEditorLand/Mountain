@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Debug::route::Fn: route
-//!
 
 /// Routes debug commands, returning `Some(result)` for handled commands and
 /// `None` otherwise.
@@ -19,36 +18,35 @@ pub(crate) async fn Fn(
 		// dot wire is answered natively.
 		Store::Foundation::Vocabulary::IPC::Debug_Start_Debugging
 		| "debug.startDebugging" => {
-			let IsRelay =
-				command == Store::Foundation::Vocabulary::IPC::Debug_Start_Debugging;
+			let IsRelay = command
+				== Store::Foundation::Vocabulary::IPC::Debug_Start_Debugging;
 
 			let (Folder, Config) = if IsRelay {
 				(ArgStringOr(&Arguments, 0, ""), ArgVal(&Arguments, 1))
 			} else {
 				let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
-				let Config = Payload
-					.get("config")
-					.or_else(|| Payload.get("configuration"))
-					.cloned()
-					.or_else(|| Arguments.get(1).cloned())
-					.or_else(|| {
-						let LooksLikeConfig = Payload.get("type").is_some()
-							|| Payload.get("request").is_some()
-							|| Payload.get("name").is_some();
+				(
+					Payload
+						.get("folderUri")
+						.or_else(|| Payload.get("folder"))
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string(),
+					Payload
+						.get("config")
+						.or_else(|| Payload.get("configuration"))
+						.cloned()
+						.or_else(|| Arguments.get(1).cloned())
+						.or_else(|| {
+							let LooksLikeConfig = Payload.get("type").is_some()
+								|| Payload.get("request").is_some()
+								|| Payload.get("name").is_some();
 
-						LooksLikeConfig.then(|| Payload.clone())
-					})
-					.unwrap_or_else(|| json!({ "type": "node" }));
-
-				let Folder = Payload
-					.get("folderUri")
-					.or_else(|| Payload.get("folder"))
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
-
-				(Folder, Config)
+							LooksLikeConfig.then(|| Payload.clone())
+						})
+						.unwrap_or_else(|| json!({ "type": "node" })),
+				)
 			};
 
 			let Outcome = match crate::Track::Effect::CreateEffectForRequest::Debug::CreateEffect::Fn::<tauri::Wry>(
@@ -75,7 +73,10 @@ pub(crate) async fn Fn(
 					);
 				}
 
-				Some(super::ForwardToCocoon::Fn("debug", command, Arguments).await)
+				Some(
+					super::ForwardToCocoon::Fn("debug", command, Arguments)
+						.await,
+				)
 			} else {
 				Some(Outcome.map(|_| json!(true)))
 			}
@@ -86,13 +87,14 @@ pub(crate) async fn Fn(
 		// termination notice). The colon wire still relays to Cocoon.
 		Store::Foundation::Vocabulary::IPC::Debug_Stop_Debugging
 		| "debug.stopDebugging" => {
-			let IsRelay =
-				command == Store::Foundation::Vocabulary::IPC::Debug_Stop_Debugging;
+			let IsRelay = command
+				== Store::Foundation::Vocabulary::IPC::Debug_Stop_Debugging;
 
 			let SessionID = if IsRelay {
 				ArgStringOr(&Arguments, 0, "")
 			} else {
-				let Primary = super::PayloadText::Fn(&Arguments, "sessionId", 0);
+				let Primary =
+					super::PayloadText::Fn(&Arguments, "sessionId", 0);
 
 				if Primary.is_empty() {
 					let Alt = super::PayloadText::Fn(&Arguments, "id", 0);
@@ -137,7 +139,10 @@ pub(crate) async fn Fn(
 					);
 				}
 
-				Some(super::ForwardToCocoon::Fn("debug", command, Arguments).await)
+				Some(
+					super::ForwardToCocoon::Fn("debug", command, Arguments)
+						.await,
+				)
 			} else {
 				Some(Outcome.map(|_| json!(null)))
 			}
@@ -154,9 +159,11 @@ pub(crate) async fn Fn(
 				.unwrap_or_default();
 
 			if Breakpoints.is_empty() {
-				return Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Debug:AddBreakpoints:Empty",
-				)));
+				return Some(Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Debug:AddBreakpoints:Empty",
+					),
+				));
 			}
 
 			Some(
@@ -173,7 +180,8 @@ pub(crate) async fn Fn(
 
 		// `debug:getBreakpoints` / Grove `debug:breakpoints`: served from the
 		// debug provider's local store; no Cocoon round-trip.
-		Store::Foundation::Vocabulary::IPC::Debug_Get_Breakpoints | "debug:breakpoints" => {
+		Store::Foundation::Vocabulary::IPC::Debug_Get_Breakpoints
+		| "debug:breakpoints" => {
 			Some(
 				RunTime
 					.Environment
@@ -194,9 +202,11 @@ pub(crate) async fn Fn(
 				.unwrap_or_default();
 
 			if Breakpoints.is_empty() {
-				return Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Debug:RemoveBreakpoints:Empty",
-				)));
+				return Some(Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Debug:RemoveBreakpoints:Empty",
+					),
+				));
 			}
 
 			Some(
@@ -280,7 +290,12 @@ pub(crate) async fn Fn(
 					Some(Ok(json!(Sessions)))
 				},
 
-				_ => Some(super::ForwardToCocoon::Fn("debug", command, Arguments).await),
+				_ => {
+					Some(
+						super::ForwardToCocoon::Fn("debug", command, Arguments)
+							.await,
+					)
+				},
 			}
 		},
 
@@ -289,7 +304,9 @@ pub(crate) async fn Fn(
 		"debug.registerDebugConfigurationProvider" => {
 			let DebugType = super::PayloadText::Fn(&Arguments, "type", 0);
 
-			let Some(Handle) = super::PayloadHandle::Fn(&Arguments, "handle", 1) else {
+			let Some(Handle) =
+				super::PayloadHandle::Fn(&Arguments, "handle", 1)
+			else {
 				return Some(Err(
 					"debug.registerDebugConfigurationProvider: missing handle"
 						.to_string(),
@@ -315,7 +332,9 @@ pub(crate) async fn Fn(
 		},
 
 		"debug.unregisterDebugConfigurationProvider" => {
-			let Some(Handle) = super::PayloadHandle::Fn(&Arguments, "handle", 0) else {
+			let Some(Handle) =
+				super::PayloadHandle::Fn(&Arguments, "handle", 0)
+			else {
 				return Some(Err(
 					"debug.unregisterDebugConfigurationProvider: missing \
 					 handle"
@@ -330,15 +349,19 @@ pub(crate) async fn Fn(
 				.Debug
 				.UnregisterDebugConfigurationProviderByHandle(Handle);
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Debug:UnregisterConfigurationProvider",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Debug:UnregisterConfigurationProvider",
+				),
+			))
 		},
 
 		"debug.registerDebugAdapterDescriptorFactory" => {
 			let DebugType = super::PayloadText::Fn(&Arguments, "type", 0);
 
-			let Some(Handle) = super::PayloadHandle::Fn(&Arguments, "handle", 1) else {
+			let Some(Handle) =
+				super::PayloadHandle::Fn(&Arguments, "handle", 1)
+			else {
 				return Some(Err(
 					"debug.registerDebugAdapterDescriptorFactory: missing \
 					 handle"
@@ -365,7 +388,9 @@ pub(crate) async fn Fn(
 		},
 
 		"debug.unregisterDebugAdapterDescriptorFactory" => {
-			let Some(Handle) = super::PayloadHandle::Fn(&Arguments, "handle", 0) else {
+			let Some(Handle) =
+				super::PayloadHandle::Fn(&Arguments, "handle", 0)
+			else {
 				return Some(Err(
 					"debug.unregisterDebugAdapterDescriptorFactory: missing \
 					 handle"
@@ -380,15 +405,19 @@ pub(crate) async fn Fn(
 				.Debug
 				.UnregisterDebugAdapterDescriptorFactoryByHandle(Handle);
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Debug:UnregisterDescriptorFactory",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Debug:UnregisterDescriptorFactory",
+				),
+			))
 		},
 
 		"debug.registerDebugAdapterTrackerFactory" => {
 			let DebugType = super::PayloadText::Fn(&Arguments, "type", 0);
 
-			let Some(Handle) = super::PayloadHandle::Fn(&Arguments, "handle", 1) else {
+			let Some(Handle) =
+				super::PayloadHandle::Fn(&Arguments, "handle", 1)
+			else {
 				return Some(Err(
 					"debug.registerDebugAdapterTrackerFactory: missing \
 					 handle"
@@ -415,7 +444,9 @@ pub(crate) async fn Fn(
 		},
 
 		"debug.unregisterDebugAdapterTrackerFactory" => {
-			let Some(Handle) = super::PayloadHandle::Fn(&Arguments, "handle", 0) else {
+			let Some(Handle) =
+				super::PayloadHandle::Fn(&Arguments, "handle", 0)
+			else {
 				return Some(Err(
 					"debug.unregisterDebugAdapterTrackerFactory: missing \
 					 handle"
@@ -431,19 +462,20 @@ pub(crate) async fn Fn(
 				.Services;
 
 			for Key in State.DebugTrackerFactories.Keys() {
-				let Matches = Key
+				if Key
 					.rsplit_once(':')
 					.and_then(|(_, Tail)| Tail.parse::<u32>().ok())
-					== Some(Handle);
-
-				if Matches {
+					== Some(Handle)
+				{
 					let _ = State.DebugTrackerFactories.Remove(&Key);
 				}
 			}
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Debug:UnregisterTrackerFactory",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Debug:UnregisterTrackerFactory",
+				),
+			))
 		},
 
 		// Grove dot event subscriptions: record the listener handle through
@@ -453,7 +485,8 @@ pub(crate) async fn Fn(
 		| "debug.onDidTerminateDebugSession"
 		| "debug.onDidChangeActiveDebugSession"
 		| "debug.onDidReceiveDebugSessionCustomEvent" => {
-			let Handle = super::PayloadHandle::Fn(&Arguments, "handle", 0).unwrap_or(0);
+			let Handle =
+				super::PayloadHandle::Fn(&Arguments, "handle", 0).unwrap_or(0);
 
 			let Outcome = match command {
 				"debug.onDidChangeBreakpoints" => {
@@ -493,9 +526,11 @@ pub(crate) async fn Fn(
 		// Grove's event disposable notification has no separate registry
 		// entry; acknowledge it so the extension host is not refused.
 		"debug.unregisterEvent" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Debug:UnregisterEvent",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Debug:UnregisterEvent",
+				),
+			))
 		},
 
 		_ => None,
@@ -505,14 +540,16 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use Common::Debug::Trait as _;
 
 use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::{
-	Wire::CocoonPayload,
-	Wire::JSONValueHelpers::{ ArgStringOr::Fn as ArgStringOr, ArgVal::Fn as ArgVal },
-},
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::{
+		CocoonPayload,
+		JSONValueHelpers::{
+			ArgStringOr::Fn as ArgStringOr,
+			ArgVal::Fn as ArgVal,
+		},
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };

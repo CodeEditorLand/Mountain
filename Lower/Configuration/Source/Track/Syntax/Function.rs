@@ -1,6 +1,5 @@
 //! # Track::Syntax::Function: one named function in a file
 
-//!
 //! ## Contract
 //!
 //! - `Fn(Source, Name) -> Option<&syn::ItemFn>`: the first top-level `fn` in

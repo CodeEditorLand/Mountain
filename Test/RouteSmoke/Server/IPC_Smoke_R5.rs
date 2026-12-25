@@ -2,7 +2,8 @@
 
 #[test]
 fn Fn() {
-	let Route = Resolution::From_Pairs::Fn(&[("LandRoute", "IPC")]).expect("ipc route");
+	let Route =
+		Resolution::From_Pairs::Fn(&[("LandRoute", "IPC")]).expect("ipc route");
 
 	assert_eq!(Resolution::Validate::Fn(&Route), Ok(()));
 
@@ -42,6 +43,7 @@ use std::{
 	sync::{Arc, Mutex},
 	time::{Duration, Instant},
 };
+
 use LibraryMountain::{
 	ProcessManagement::ServerManagement,
 	Route::{
@@ -52,6 +54,9 @@ use LibraryMountain::{
 		Url::{self, Initial_URL, Initial_URL_With},
 	},
 };
-use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
-use crate::Support::Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths;
-use crate::Support::Rest_File::Fn as Rest_File;
+
+use crate::Support::{
+	ChildGuard::Struct::Struct as Child_Guard,
+	Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths,
+	Rest_File::Fn as Rest_File,
+};

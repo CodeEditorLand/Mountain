@@ -2,14 +2,8 @@
 
 /// The Water combination grid's compile flavours (same rule as
 /// `Water/Policy/Source/RouteRecord.rs` `Compile_For`).
-pub fn Fn(
-	Workbench:&str,
-
-	ExtensionHost:&str,
-
-	Transport:&str,
-) -> Vec<String> {
-	let Text = match Workbench {
+pub fn Fn(Workbench:&str, ExtensionHost:&str, Transport:&str) -> Vec<String> {
+	(match Workbench {
 		"Server" => "Server",
 
 		"Desktop" => "Desktop",
@@ -37,12 +31,11 @@ pub fn Fn(
 		},
 
 		_ => "Static",
-	};
-
-	Text.split(',')
-		.filter(|Item| !Item.is_empty())
-		.map(str::to_string)
-		.collect()
+	})
+	.split(',')
+	.filter(|Item| !Item.is_empty())
+	.map(str::to_string)
+	.collect()
 }
 
 use LibraryMountain::{
@@ -55,7 +48,10 @@ use LibraryMountain::{
 		Resolution::{self, Validate},
 	},
 };
-use crate::Support::Derived_Overlays::Fn as Derived_Overlays;
-use crate::Support::Derived_Profiles::Fn as Derived_Profiles;
-use crate::Support::Same_Dims::Fn as Same_Dims;
-use crate::Support::Struct_Of::Fn as Struct_Of;
+
+use crate::Support::{
+	Derived_Overlays::Fn as Derived_Overlays,
+	Derived_Profiles::Fn as Derived_Profiles,
+	Same_Dims::Fn as Same_Dims,
+	Struct_Of::Fn as Struct_Of,
+};

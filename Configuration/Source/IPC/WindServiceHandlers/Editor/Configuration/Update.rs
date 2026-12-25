@@ -70,11 +70,16 @@ pub async fn Fn(
 		Environment::Requires::Trait as _,
 	};
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Configuration:Update"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("Configuration:Update"),
+	)
 }
 
 use std::sync::Arc;
 
 use serde_json::Value;
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

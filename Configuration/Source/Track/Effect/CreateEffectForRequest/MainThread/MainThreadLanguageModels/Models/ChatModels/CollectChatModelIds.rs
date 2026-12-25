@@ -2,7 +2,9 @@
 
 /// Collects the current ext-host chat model identifiers across every
 /// registered vendor (`ExtHostChatProvider$provideLanguageModelChatInfo`).
-pub(in super::super::super) async fn Fn(run_time:&Arc<ApplicationRunTime>) -> Vec<String> {
+pub(in super::super::super) async fn Fn(
+	run_time:&Arc<ApplicationRunTime>,
+) -> Vec<String> {
 	let State = &run_time
 		.Environment
 		.ApplicationState
@@ -59,4 +61,5 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
 use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::ReverseRequest::Fn as ReverseRequest;

@@ -141,12 +141,20 @@ fn Fn() {
 		Embedded,
 	) in Cases
 	{
-		let Route =
-			Lookup::Preset::Fn(Name).unwrap_or_else(|| panic!("{Name}: preset missing"));
+		let Route = Lookup::Preset::Fn(Name)
+			.unwrap_or_else(|| panic!("{Name}: preset missing"));
 
-		assert_eq!(Resolution::Validate::Fn(&Route), Ok(()), "{Name}: route must validate");
+		assert_eq!(
+			Resolution::Validate::Fn(&Route),
+			Ok(()),
+			"{Name}: route must validate"
+		);
 
-		assert_eq!(Route::Branch::Path::Runtime_Path::Fn(&Route), Path, "{Name}: runtime path");
+		assert_eq!(
+			Route::Branch::Path::Runtime_Path::Fn(&Route),
+			Path,
+			"{Name}: runtime path"
+		);
 
 		assert_eq!(
 			Route::Branch::Feature::Required_Features::Fn(&Route),
@@ -154,7 +162,11 @@ fn Fn() {
 			"{Name}: required features"
 		);
 
-		assert_eq!(Route::Branch::Predicate::Opens_Window::Fn(&Route), Window, "{Name}: opens window");
+		assert_eq!(
+			Route::Branch::Predicate::Opens_Window::Fn(&Route),
+			Window,
+			"{Name}: opens window"
+		);
 
 		assert_eq!(
 			Route::Branch::Predicate::Spawns_Cocoon::Fn(&Route),
@@ -174,7 +186,11 @@ fn Fn() {
 			"{Name}: localhost plugin"
 		);
 
-		assert_eq!(Route::Branch::Predicate::Uses_Shims::Fn(&Route), Shims, "{Name}: shims");
+		assert_eq!(
+			Route::Branch::Predicate::Uses_Shims::Fn(&Route),
+			Shims,
+			"{Name}: shims"
+		);
 
 		assert_eq!(
 			Route::Branch::Predicate::Server_Branch::Fn(&Route),
@@ -194,7 +210,12 @@ fn Fn() {
 		let Route = Lookup::Preset::Fn(Name).unwrap();
 
 		assert_eq!(
-			Route::Url::Initial_URL::Fn(&Route, "http://localhost:4000", "", ""),
+			Route::Url::Initial_URL::Fn(
+				&Route,
+				"http://localhost:4000",
+				"",
+				""
+			),
 			"",
 			"{Name}: embedded target uses WebviewUrl::App"
 		);

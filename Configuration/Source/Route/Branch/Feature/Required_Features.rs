@@ -31,8 +31,12 @@ pub fn Fn(Route:&Struct) -> Vec<&'static str> {
 	}
 
 	use crate::Route::Branch::Predicate::{
-		Embedded_Branch, Opens_Window, Server_Branch, Spawns_Cocoon,
-		Uses_Channel_Server, Uses_Grpc_Renderer,
+		Embedded_Branch,
+		Opens_Window,
+		Server_Branch,
+		Spawns_Cocoon,
+		Uses_Channel_Server,
+		Uses_Grpc_Renderer,
 	};
 
 	Features

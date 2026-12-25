@@ -5,8 +5,8 @@
 //! - `AuthSecretNamespace::Const: &str`: app-level keyring namespace for
 //!   host-owned dynamic-provider secrets.
 //! - `ClientRegistrationKey::Fn(&str) -> String`: secret key holding the
-//!   dynamic provider's `{ authorizationServer, clientId, clientSecret,
-//!   label }` registration.
+//!   dynamic provider's `{ authorizationServer, clientId, clientSecret, label
+//!   }` registration.
 //! - `DynamicSessionsKey::Fn(&str, &str) -> String`: secret key holding the
 //!   dynamic provider's token array for a client id.
 //! - `ReadSecret::Fn(&MountainEnvironment, &str) -> Option<String>` and

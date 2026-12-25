@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Response`: `204` preflight allowing `land://code.editor.land` with
-//!   `GET, POST, PUT, DELETE, PATCH, OPTIONS`, the JSON/auth headers and an
-//!   `86400` max age; falls back to an empty `204` when the response cannot be
-//!   built.
+//! - `Fn() -> Response`: `204` preflight allowing `land://code.editor.land`
+//!   with `GET, POST, PUT, DELETE, PATCH, OPTIONS`, the JSON/auth headers and
+//!   an `86400` max age; falls back to an empty `204` when the response cannot
+//!   be built.
 //!
 //! ## Limits
 //!

@@ -20,13 +20,18 @@ use std::{
 	collections::BTreeMap,
 	sync::{LazyLock, Mutex},
 };
+
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
-use crate::dev_log;
 
-use super::super::super::Types::Phase::Enum as Phase;
-use super::super::super::Types::Kind::Enum as Kind;
-use super::super::super::Types::Provider::Struct as Provider;
-use super::super::super::Types::Registry::Struct as Registry;
-use super::LifecycleRegistry::Const as LifecycleRegistry;
+use crate::dev_log;
+use super::{
+	super::super::Types::{
+		Kind::Enum as Kind,
+		Phase::Enum as Phase,
+		Provider::Struct as Provider,
+		Registry::Struct as Registry,
+	},
+	LifecycleRegistry::Const as LifecycleRegistry,
+};
 use self::Fn as ProviderRegistered;

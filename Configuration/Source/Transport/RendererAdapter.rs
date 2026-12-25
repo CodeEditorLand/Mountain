@@ -15,14 +15,13 @@
 //!   renderer stream is open, `Detach()` clears it, and `Emit` refuses until a
 //!   stream is attached. The `VineGRPC`/`VineGRPCWeb` routes select the
 //!   renderer gRPC client that opens the stream.
-//! - `Operations::DispatchRendererMethod::Fn(Transport, Method, Params, CorrelationID) ->
-//!   Result<Value, String>`: the one renderer dispatch path. Array params pass
-//!   through, other values wrap in a one-element array, and the call is
-//!   executed by `DispatchMatch::Invoke::MountainIpcInvoke::Fn` on the transport's
-//!   handle.
-//! - `Operations::Emit::Fn(Channel, Payload)`: the transport-only emit port;
-//!   it routes through the installed transport and refuses when none is
-//!   installed.
+//! - `Operations::DispatchRendererMethod::Fn(Transport, Method, Params,
+//!   CorrelationID) -> Result<Value, String>`: the one renderer dispatch path.
+//!   Array params pass through, other values wrap in a one-element array, and
+//!   the call is executed by `DispatchMatch::Invoke::MountainIpcInvoke::Fn` on
+//!   the transport's handle.
+//! - `Operations::Emit::Fn(Channel, Payload)`: the transport-only emit port; it
+//!   routes through the installed transport and refuses when none is installed.
 //! - `Operations::EmitOn::Fn(Handle, Channel, Payload)`: the single emit entry
 //!   every Mountain emitter site calls. It routes through the installed
 //!   transport when one is present (gRPC while a renderer stream is attached)
@@ -42,14 +41,15 @@
 //! - Handlers still resolve the managed runtime through the Tauri `AppHandle`;
 //!   the seam removes the handle from dispatch/channel call signatures, not
 //!   from the handler layer.
-//! - `Transport::GrpcRendererTransport::Struct::Emit` refuses until `RendererService`
-//!   attaches its stream; before that the Tauri emit path is unchanged.
-//! - A `Transport::TauriRendererTransport::Struct` installed with `Operations::Bind::Fn` broadcasts
-//!   through that handle's `AppHandle::emit`, which is app-wide, so every
-//!   window still receives the event.
-//! - `Operations::EmitOn::Fn` emits directly through the supplied Tauri handle while no
-//!   transport is installed; that is the pre-seam behavior and keeps the
-//!   generic `AppHandle<R>` call sites (`WorkSpaceDelta`, `LifecyclePhase`)
+//! - `Transport::GrpcRendererTransport::Struct::Emit` refuses until
+//!   `RendererService` attaches its stream; before that the Tauri emit path is
+//!   unchanged.
+//! - A `Transport::TauriRendererTransport::Struct` installed with
+//!   `Operations::Bind::Fn` broadcasts through that handle's `AppHandle::emit`,
+//!   which is app-wide, so every window still receives the event.
+//! - `Operations::EmitOn::Fn` emits directly through the supplied Tauri handle
+//!   while no transport is installed; that is the pre-seam behavior and keeps
+//!   the generic `AppHandle<R>` call sites (`WorkSpaceDelta`, `LifecyclePhase`)
 //!   working unchanged.
 //!
 //! Schema index: this file declares its children and holds no definition of its

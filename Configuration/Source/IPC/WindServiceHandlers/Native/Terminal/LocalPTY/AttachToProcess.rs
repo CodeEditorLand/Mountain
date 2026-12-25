@@ -41,9 +41,11 @@ pub async fn Fn(
 			"warn: [AttachToProcess] called with id=0, ignoring"
 		);
 
-		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-			"Terminal:AttachToProcess",
-		));
+		return Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"Terminal:AttachToProcess",
+			),
+		);
 	}
 
 	let Provider:Arc<dyn Terminal::Provider::Trait> =
@@ -70,9 +72,11 @@ pub async fn Fn(
 				TerminalID
 			);
 
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Terminal:AttachToProcess",
-			))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Terminal:AttachToProcess",
+				),
+			)
 		},
 
 		Err(Error) => {
@@ -83,9 +87,11 @@ pub async fn Fn(
 				Error
 			);
 
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Terminal:AttachToProcess",
-			))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Terminal:AttachToProcess",
+				),
+			)
 		},
 	}
 }
@@ -99,4 +105,7 @@ use Common::{
 };
 use serde_json::{Value, json};
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

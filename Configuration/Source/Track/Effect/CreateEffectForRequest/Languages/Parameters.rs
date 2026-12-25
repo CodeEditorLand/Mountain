@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - This router holds no logic; the leaves own handle and
-//!   source/language-id extraction.
+//! - This router holds no logic; the leaves own handle and source/language-id
+//!   extraction.
 
 /// Language-status handle reader.
 #[path = "Parameters/StatusHandleOf.rs"]

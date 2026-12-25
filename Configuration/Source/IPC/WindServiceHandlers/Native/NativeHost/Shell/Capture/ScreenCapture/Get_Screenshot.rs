@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Capture::ScreenCapture::Get_Screenshot::Fn: Get_Screenshot
-//!
 
 /// Captures the full screen or argument-0 rectangle and returns PNG bytes.
 ///

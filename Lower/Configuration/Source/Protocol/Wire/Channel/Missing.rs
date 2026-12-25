@@ -4,8 +4,8 @@
 ///
 /// # Errors
 ///
-/// Returns the error from `Declared` or `Protocol::Wire::Dispatch::Fn::Fn` when either
-/// source cannot be read or yields no channel names.
+/// Returns the error from `Declared` or `Protocol::Wire::Dispatch::Fn::Fn` when
+/// either source cannot be read or yields no channel names.
 pub fn Fn(
 	Root:&Path,
 ) -> Result<(usize, Vec<String>, Vec<String>), Vec<String>> {
@@ -21,4 +21,5 @@ pub fn Fn(
 }
 
 use std::path::Path;
+
 use super::Declared::Fn as Declared;

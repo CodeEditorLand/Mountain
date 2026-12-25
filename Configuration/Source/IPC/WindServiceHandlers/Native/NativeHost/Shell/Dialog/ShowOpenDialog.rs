@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(ApplicationHandle, Arguments) -> Result<Value, String>`: delegates
-//!   unchanged to `IPC::WindServiceHandlers::Native::NativeDialog::ShowOpenDialog::Fn`
-//!   and returns its result.
+//!   unchanged to
+//!   `IPC::WindServiceHandlers::Native::NativeDialog::ShowOpenDialog::Fn` and
+//!   returns its result.
 //! - `MUST NOT` add local argument handling; `Arguments` are passed through
 //!   untouched (mechanism: direct call).
 //!

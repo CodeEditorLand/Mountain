@@ -67,7 +67,11 @@ pub async fn Fn(
 
 	use url::Url;
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:WorkSpacesAddFolder"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"UI:WorkSpacesAddFolder",
+		),
+	)
 }
 
 use std::sync::Arc;

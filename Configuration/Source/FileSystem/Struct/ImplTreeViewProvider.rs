@@ -264,7 +264,4 @@ use serde_json::{Value, json};
 use tauri::Manager;
 use url::Url;
 
-use crate::{
-	RunTime::ApplicationRunTime::Struct as Runtime,
-	dev_log,
-};
+use crate::{RunTime::ApplicationRunTime::Struct as Runtime, dev_log};

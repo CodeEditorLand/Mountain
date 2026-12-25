@@ -21,7 +21,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn Checksum_Returns_Sha256_Hex() {
 		assert_eq!(
@@ -49,8 +48,5 @@ mod Test {
 
 	use serde_json::json;
 
-	use super::{
-	Digest::Fn as Digest,
-	Route::Fn as Route,
-};
+	use super::{Digest::Fn as Digest, Route::Fn as Route};
 }

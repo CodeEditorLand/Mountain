@@ -28,6 +28,8 @@ pub(crate) fn Fn(path:&str) -> Option<CacheEntry> {
 	entries.get(path).cloned()
 }
 
-use super::Cache::Static as Cache;
-use super::CacheEntry::Struct as CacheEntry;
-use super::CacheTTL::Const as CacheTTL;
+use super::{
+	Cache::Static as Cache,
+	CacheEntry::Struct as CacheEntry,
+	CacheTTL::Const as CacheTTL,
+};

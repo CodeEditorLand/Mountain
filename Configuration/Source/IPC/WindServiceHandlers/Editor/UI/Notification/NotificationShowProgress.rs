@@ -54,7 +54,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 use Common::IPC::SkyEvent;
 
-use crate::IPC::WindServiceHandlers::Shared::Utilities::{
-	Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString },
-	Wire::NewID,
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::{
+	JSONValueHelpers::{ArgBool::Fn as ArgBool, ArgString::Fn as ArgString},
+	NewID,
 };

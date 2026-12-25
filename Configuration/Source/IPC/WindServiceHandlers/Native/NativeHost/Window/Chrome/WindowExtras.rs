@@ -50,8 +50,8 @@
 //! - `Set_Application_Badge` ignores `options` and reads only slot 0.
 //! - `Get_Free_Disk_Space` matches mount points by string prefix, returns `0`
 //!   when none matches, and treats an empty path as matching every disk.
-//! - `Open_Window` creates no window itself; `OpenAuxiliaryWindow::Fn::Fn` owns the
-//!   window and its errors.
+//! - `Open_Window` creates no window itself; `OpenAuxiliaryWindow::Fn::Fn` owns
+//!   the window and its errors.
 //! - The three constant probes query no platform state.
 //!
 //! ## Categories
@@ -77,5 +77,4 @@ pub mod Visibility;
 pub mod State;
 
 pub use Visibility::*;
-
 pub use State::*;

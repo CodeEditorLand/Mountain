@@ -23,22 +23,18 @@ impl Progress::Trait for MountainEnvironment {
 			}),
 		);
 
-		let Title = Options.get("title").and_then(Value::as_str).unwrap_or("");
-
-		let Cancellable = Options
-			.get("cancellable")
-			.and_then(Value::as_bool)
-			.unwrap_or(false);
-
 		let _ = self.ApplicationHandle.emit_to(
 			"main",
 			"sky://progress/start",
 			json!({
-				"cancellable": Cancellable,
+				"cancellable": Options
+			.get("cancellable")
+			.and_then(Value::as_bool)
+			.unwrap_or(false),
 				"handle": Handle,
 				"id": Handle.to_string(),
 				"location": Location,
-				"title": Title,
+				"title": Options.get("title").and_then(Value::as_str).unwrap_or(""),
 			}),
 		);
 
@@ -56,9 +52,6 @@ impl Progress::Trait for MountainEnvironment {
 		let Message =
 			Report.get("message").and_then(Value::as_str).unwrap_or("");
 
-		let Increment =
-			Report.get("increment").and_then(Value::as_f64).unwrap_or(0.0);
-
 		let Known = self
 			.ApplicationState
 			.Feature
@@ -74,10 +67,12 @@ impl Progress::Trait for MountainEnvironment {
 		if Known {
 			let _ = self.ApplicationHandle.emit_to(
 				"main",
+
 				"sky://notification/progress-update",
+
 				json!({
 					"id": Handle.to_string(),
-					"increment": Increment,
+					"increment": Report.get("increment").and_then(Value::as_f64).unwrap_or(0.0),
 					"message": Message,
 				}),
 			);
@@ -121,6 +116,7 @@ use Common::{
 	Terminal,
 	UriHandler,
 };
+
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,

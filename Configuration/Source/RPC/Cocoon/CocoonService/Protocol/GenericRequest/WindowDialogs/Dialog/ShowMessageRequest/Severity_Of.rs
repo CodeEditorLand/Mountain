@@ -2,7 +2,8 @@
 
 /// Decode the severity from an object field or positional index.
 pub(super) fn Fn(Params:&Value) -> Severity::Enum {
-	match super::super::super::super::Parameters::At::Fn(Params, "severity", 0) {
+	match super::super::super::super::Parameters::At::Fn(Params, "severity", 0)
+	{
 		Some(Value::Number(Number)) => {
 			match Number.as_i64() {
 				Some(2) => Severity::Enum::Warning,

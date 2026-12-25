@@ -6,8 +6,8 @@
 //!   `content` bytes to `path` (object), a bare string, or the first positional
 //!   URI, creating or truncating the file, and replies `null`.
 //! - A path with a non-`file` URI scheme is forwarded to the extension-host
-//!   provider through `Bridge::WriteFile::Fn` with `{create, overwrite}` options
-//!   (both default `true`); an unregistered scheme returns `-32000` and
+//!   provider through `Bridge::WriteFile::Fn` with `{create, overwrite}`
+//!   options (both default `true`); an unregistered scheme returns `-32000` and
 //!   `"fs.writeFile: No file system provider registered for scheme '<scheme>'"`
 //!   (mechanism: `Registry::Lookup::SchemeOf::Fn` + `match`).
 //! - Refuses a write failure: returns `FileSystem::Err::Fn` with code `-32000`
@@ -42,16 +42,15 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			},
 		};
 
-		let Create = super::super::ProviderForward::Flag::Fn(&Params, "create", true);
+		let Create =
+			super::super::ProviderForward::Flag::Fn(&Params, "create", true);
 
 		let Overwrite =
 			super::super::ProviderForward::Flag::Fn(&Params, "overwrite", true);
 
-		let Resource = super::super::ProviderForward::Resource::Fn(&Params, &Raw);
-
 		return match Bridge::WriteFile::Fn(
 			&Registration,
-			Resource,
+			super::super::ProviderForward::Resource::Fn(&Params, &Raw),
 			Content,
 			serde_json::json!({ "create": Create, "overwrite": Overwrite }),
 		)

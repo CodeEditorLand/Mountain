@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Send_Signal::Fn: Send_Signal
-//!
 
 /// `localPty:sendSignal(id, signal)`: send `signal` (a name like `SIGINT` or a
 /// number) to the terminal's process.
@@ -21,9 +20,9 @@ pub fn Fn(
 	};
 
 	if ID == 0 || Signal.is_empty() {
-		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-			"Terminal:PTYMisc",
-		));
+		return Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"),
+		);
 	}
 
 	let PID = RunTime
@@ -45,7 +44,9 @@ pub fn Fn(
 		let _ = PID;
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"),
+	)
 }
 
 use std::sync::Arc;

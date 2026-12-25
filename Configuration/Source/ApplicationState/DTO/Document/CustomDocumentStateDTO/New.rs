@@ -49,10 +49,13 @@ impl Struct {
 }
 
 use std::collections::HashMap;
-use serde::Deserialize;
-use serde::Serialize;
+
+use serde::{Deserialize, Serialize};
 use url::Url;
 use Common::Utility::URLSerializationHelper;
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct;
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::MaxViewTypeLength::Const as MaxViewTypeLength;
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength;
+
+use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::{
+	MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength,
+	MaxViewTypeLength::Const as MaxViewTypeLength,
+	Struct,
+};

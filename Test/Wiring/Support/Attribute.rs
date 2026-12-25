@@ -10,7 +10,10 @@ pub fn Fn(Node:&Composite::Structure::Atlas::Node::Struct, Key:&str) -> String {
 }
 
 use Compositional::Graph::{
-	Structure::{Connection::Struct as Connection, Connective::Struct as Connective},
+	Structure::{
+		Connection::Struct as Connection,
+		Connective::Struct as Connective,
+	},
 	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
 };
 use Composite::Structure::Atlas::Atlas::Struct as Atlas;
@@ -20,4 +23,5 @@ use LibraryMountain::{
 	Generated,
 	Wiring,
 };
+
 use crate::Support::Assert_Edge::Fn as Assert_Edge;

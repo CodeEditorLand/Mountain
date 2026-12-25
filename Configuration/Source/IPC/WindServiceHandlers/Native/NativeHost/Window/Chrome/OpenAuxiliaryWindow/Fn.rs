@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::OpenAuxiliaryWindow::Fn::Fn: opens an auxiliary window
-//!
 
 /// Opens an auxiliary window over the main window's URL and returns its label.
 ///

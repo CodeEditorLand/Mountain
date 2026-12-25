@@ -1,13 +1,7 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Platform::Engine::Engine_Range_Allows_At: Engine_Range_Allows_At
 
 /// `Engine_Range_Allows` with a product date for the `notBefore` suffix check.
-pub fn Fn(
-	Range:&str,
-
-	ProductVersion:&str,
-
-	ProductDate:Option<&str>,
-) -> bool {
+pub fn Fn(Range:&str, ProductVersion:&str, ProductDate:Option<&str>) -> bool {
 	let Range = Range.trim();
 
 	if Range == "*" {
@@ -154,6 +148,7 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Platform::Engine::Parse_ProductDate;
-use crate::ExtensionManagement::Gallery::Platform::Engine::Parse_Range;
-use crate::ExtensionManagement::Gallery::Platform::Version::Parse_Version_Core;
+use crate::ExtensionManagement::Gallery::Platform::{
+	Engine::{Parse_ProductDate, Parse_Range},
+	Version::Parse_Version_Core,
+};

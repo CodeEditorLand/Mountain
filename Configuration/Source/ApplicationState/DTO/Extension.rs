@@ -12,4 +12,5 @@
 //! own.
 
 pub mod ExtensionDescriptionStateDTO;
+
 pub mod ProviderRegistrationDTO;

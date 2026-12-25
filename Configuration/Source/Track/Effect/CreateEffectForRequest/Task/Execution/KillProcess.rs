@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(u32)`: kills a Mountain-spawned process by pid, best-effort
-//!   (`taskkill /T /F` on Windows, `kill -TERM` elsewhere).
+//! - `Fn(u32)`: kills a Mountain-spawned process by pid, best-effort (`taskkill
+//!   /T /F` on Windows, `kill -TERM` elsewhere).
 //!
 //! ## Limits
 //!

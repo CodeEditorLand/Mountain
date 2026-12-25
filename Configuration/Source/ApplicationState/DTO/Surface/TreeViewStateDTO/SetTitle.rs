@@ -21,8 +21,11 @@ impl Struct {
 }
 
 use std::sync::Arc;
+
 use bbtree::BBTreeMap;
-use Common::TreeView;
-use Common::TreeView::Provider::Trait as _;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxTitleLength::Const as MaxTitleLength;
+use Common::{TreeView, TreeView::Provider::Trait as _};
+
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::{
+	Struct,
+	Support::MaxTitleLength::Const as MaxTitleLength,
+};

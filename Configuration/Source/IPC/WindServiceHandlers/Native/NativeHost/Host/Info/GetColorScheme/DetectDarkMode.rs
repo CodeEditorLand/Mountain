@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::GetColorScheme::DetectDarkMode: probe the platform dark-mode preference
-//!
 
 /// Detects the platform dark-mode preference; runs once per process.
 pub(super) fn Fn() -> bool {

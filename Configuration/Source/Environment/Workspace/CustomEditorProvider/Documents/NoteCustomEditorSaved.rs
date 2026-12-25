@@ -33,9 +33,10 @@ pub fn Fn(
 				if !Target.is_empty() && Target != State.Resource {
 					State.Resource = Target.to_string();
 
-					let NewKey = CustomEditorDocumentKey(ViewType, Target);
-
-					let _ = Documents.insert(NewKey, State.clone());
+					let _ = Documents.insert(
+						CustomEditorDocumentKey(ViewType, Target),
+						State.clone(),
+					);
 
 					let _ = Documents.remove(&Key);
 
@@ -62,6 +63,7 @@ pub fn Fn(
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -75,17 +77,25 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Operations::{
+		CustomEditorDocumentKey::Fn as CustomEditorDocumentKey,
+		EmitSky::Fn as EmitSky,
+		NewDocumentState::Fn as NewDocumentState,
+	},
+	State::{
+		LookupSidecarForViewType::Fn as LookupSidecarForViewType,
+		WithDocuments::Fn as WithDocuments,
+	},
+	Types::{
+		CustomEditorDocumentState::Struct as CustomEditorDocumentState,
+		CustomEditorPhase::Enum as CustomEditorPhase,
+	},
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::State::LookupSidecarForViewType::Fn as LookupSidecarForViewType;
-use super::super::Types::CustomEditorPhase::Enum as CustomEditorPhase;
-use super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
-use super::super::State::WithDocuments::Fn as WithDocuments;
-use super::super::Operations::CustomEditorDocumentKey::Fn as CustomEditorDocumentKey;
-use super::super::Operations::NewDocumentState::Fn as NewDocumentState;
-use super::super::Operations::EmitSky::Fn as EmitSky;

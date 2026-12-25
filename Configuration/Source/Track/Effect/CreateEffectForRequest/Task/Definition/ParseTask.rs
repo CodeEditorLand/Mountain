@@ -15,7 +15,11 @@
 
 /// Extracts a spawnable task from the `Task.Execute` payload, or `None` when
 /// the task must be delegated to Cocoon.
-pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(Raw:&Value, DefaultID:u64) -> Option<super::TaskSpec::Struct> {
+pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(
+	Raw:&Value,
+
+	DefaultID:u64,
+) -> Option<super::TaskSpec::Struct> {
 	// Accept `{ task: {...} }` and a bare task DTO. A bare DTO may carry both
 	// `definition` and `execution`; keeping `Raw` as the task is what lets the
 	// execution block be read (the previous `definition` fallback dropped it).
@@ -27,8 +31,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 		.get("definition")
 		.filter(|Inner| Inner.is_object())
 		.unwrap_or(Task);
-
-	let Type = Definition.get("type").and_then(Value::as_str).unwrap_or("");
 
 	let CommandLine = super::StringValue::Fn(
 		Execution
@@ -52,15 +54,18 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 	// execution is direct; everything else with a command runs via the shell
 	// unless the task type says `process`.
 	let Shell = CommandLine.is_some()
-		|| (ProcessCommand.is_none() && Type != "process");
+		|| (ProcessCommand.is_none()
+			&& Definition.get("type").and_then(Value::as_str).unwrap_or("")
+				!= "process");
 
 	let Command = ShellCommand
 		.or(ProcessCommand)
 		.or_else(|| super::StringValue::Fn(Definition.get("command")))?;
 
 	let Args = {
-		let ExecutionArgs =
-			super::StringList::Fn(Execution.and_then(|Inner| Inner.get("args")));
+		let ExecutionArgs = super::StringList::Fn(
+			Execution.and_then(|Inner| Inner.get("args")),
+		);
 
 		if ExecutionArgs.is_empty() {
 			super::StringList::Fn(Definition.get("args"))
@@ -78,18 +83,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 		.and_then(Value::as_str)
 		.filter(|Text| !Text.trim().is_empty())
 		.map(str::to_string);
-
-	let Env:Vec<(String, String)> = Options
-		.and_then(|Inner| Inner.get("env"))
-		.and_then(Value::as_object)
-		.map(|Map| {
-			Map.iter()
-				.filter_map(|(Key, Value)| {
-					Value.as_str().map(|Text| (Key.clone(), Text.to_string()))
-				})
-				.collect()
-		})
-		.unwrap_or_default();
 
 	let Name = Raw
 		.get("name")
@@ -119,9 +112,15 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 	let RunID = Raw
 		.get("_id")
 		.and_then(super::super::Commands::ExecutionID::Fn)
-		.or_else(|| Raw.get("id").and_then(super::super::Commands::ExecutionID::Fn))
-		.or_else(|| Task.get("_id").and_then(super::super::Commands::ExecutionID::Fn))
-		.or_else(|| Task.get("id").and_then(super::super::Commands::ExecutionID::Fn))
+		.or_else(|| {
+			Raw.get("id").and_then(super::super::Commands::ExecutionID::Fn)
+		})
+		.or_else(|| {
+			Task.get("_id").and_then(super::super::Commands::ExecutionID::Fn)
+		})
+		.or_else(|| {
+			Task.get("id").and_then(super::super::Commands::ExecutionID::Fn)
+		})
 		.unwrap_or(DefaultID);
 
 	Some(super::TaskSpec::Struct {
@@ -130,7 +129,23 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 		CommandLine,
 		Cwd,
 		Definition:Definition.clone(),
-		Env,
+		Env:{
+			let Eliminated:Vec<(String, String)> = Options
+				.and_then(|Inner| Inner.get("env"))
+				.and_then(Value::as_object)
+				.map(|Map| {
+					Map.iter()
+						.filter_map(|(Key, Value)| {
+							Value
+								.as_str()
+								.map(|Text| (Key.clone(), Text.to_string()))
+						})
+						.collect()
+				})
+				.unwrap_or_default();
+
+			Eliminated
+		},
 		Name,
 		ProblemMatchers:Task
 			.get("problemMatchers")

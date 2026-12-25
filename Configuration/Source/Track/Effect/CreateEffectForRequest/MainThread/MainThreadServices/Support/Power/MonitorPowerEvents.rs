@@ -6,9 +6,7 @@
 /// wall-clock gap larger than 45 s that the monotonic clock did not see (the
 /// host slept between ticks).
 pub(crate) async fn Fn(
-	State:Arc<
-		crate::ApplicationState::State::ApplicationState::Struct,
-	>,
+	State:Arc<crate::ApplicationState::State::ApplicationState::Struct>,
 ) {
 	Register();
 
@@ -75,6 +73,7 @@ use std::sync::Arc;
 
 use serde_json::json;
 
-use super::PowerNotify::Register::Fn as Register;
-use super::PowerNotify::Take::Fn as Take;
-use super::PublishPowerSnapshot::Fn as PublishPowerSnapshot;
+use super::{
+	PowerNotify::{Register::Fn as Register, Take::Fn as Take},
+	PublishPowerSnapshot::Fn as PublishPowerSnapshot,
+};

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Capture::ScreenCapture::Capture::Fn: Capture
-//!
 
 /// Run `screencapture` with `Args` plus a temporary target and read the PNG.
 pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
@@ -27,9 +26,11 @@ pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
 					Err(_) => {
 						let _ = tokio::fs::remove_file(&Target).await;
 
-						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-							"NativeHost:ScreenCapture",
-						))
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"NativeHost:ScreenCapture",
+							),
+						)
 					},
 				}
 			},
@@ -37,9 +38,11 @@ pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
 			_ => {
 				let _ = tokio::fs::remove_file(&Target).await;
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"NativeHost:ScreenCapture",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"NativeHost:ScreenCapture",
+					),
+				)
 			},
 		}
 	}
@@ -48,9 +51,11 @@ pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
 	{
 		let _ = Args;
 
-		Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-			"NativeHost:ScreenCapture",
-		))
+		Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"NativeHost:ScreenCapture",
+			),
+		)
 	}
 }
 

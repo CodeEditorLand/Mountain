@@ -279,6 +279,7 @@ use std::{
 	path::PathBuf,
 	sync::{Arc, Mutex},
 };
+
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
 use async_trait::async_trait;
 use bbtree::unsync::BBTreeMap;
@@ -297,11 +298,15 @@ use ignore::WalkBuilder;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tauri::Emitter;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
 
-use super::super::Types::ColumnRange::Struct as ColumnRange;
-use super::super::Types::CaptureGroup::Struct as CaptureGroup;
-use super::super::Types::TextMatch::Struct as TextMatch;
-use super::super::Types::FileMatch::Struct as FileMatch;
-use super::super::Types::PerFileSink::Struct as PerFileSink;
+use super::super::{
+	super::super::{MountainEnvironment::MountainEnvironment, Utility},
+	Types::{
+		CaptureGroup::Struct as CaptureGroup,
+		ColumnRange::Struct as ColumnRange,
+		FileMatch::Struct as FileMatch,
+		PerFileSink::Struct as PerFileSink,
+		TextMatch::Struct as TextMatch,
+	},
+};
+use crate::dev_log;

@@ -24,13 +24,10 @@ pub(crate) fn Fn(Reply:&Value) -> Option<Struct> {
 			continue;
 		};
 
-		let NewText =
-			TextEdit.get("text").and_then(Value::as_str).unwrap_or("");
-
 		let Range = TextEdit.get("range").cloned().unwrap_or(Value::Null);
 
 		let Converted = json!({
-			"newText": NewText,
+			"newText": TextEdit.get("text").and_then(Value::as_str).unwrap_or(""),
 			"range": Range,
 		});
 
@@ -60,7 +57,9 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	DTO::Struct,
@@ -70,13 +69,21 @@ use Common::{
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use globset::GlobBuilder;
+
 use ignore::WalkBuilder;
+
 use serde_json::{Value, json};
+
 use tokio::sync::Notify;
+
 use url::Url;
+
 use crate::Environment::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,

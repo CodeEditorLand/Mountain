@@ -14,11 +14,13 @@ impl Struct {
 	/// seam as a fire-and-forget request.
 	pub(in super::super::super::super) async fn Dispatch_Notification(
 		&self,
+
 		Notification:GenericNotification,
 	) {
 		let MethodName = Notification.method;
 
-		let ParametersValue = match ParseParameters::Fn(&Notification.parameter) {
+		let ParametersValue = match ParseParameters::Fn(&Notification.parameter)
+		{
 			Ok(Parsed) => Parsed,
 
 			Err(Message) => {
@@ -34,10 +36,12 @@ impl Struct {
 			},
 		};
 
-		let Transport:&dyn RendererTransport = self.Transport.as_ref();
-
 		if let Err(ErrorString) = DispatchRendererMethod::Fn(
-			Transport,
+			{
+				let Eliminated:&dyn RendererTransport = self.Transport.as_ref();
+
+				Eliminated
+			},
 			MethodName.clone(),
 			ParametersValue,
 			None,
@@ -56,10 +60,7 @@ impl Struct {
 
 use Vine::Generated::GenericNotification;
 
-use super::super::Struct;
-
-use super::super::super::super::Protocol::ParseParameters;
-
+use super::super::{super::super::Protocol::ParseParameters, Struct};
 use crate::{
 	Transport::RendererAdapter::{
 		Contract::RendererTransport::Trait as RendererTransport,

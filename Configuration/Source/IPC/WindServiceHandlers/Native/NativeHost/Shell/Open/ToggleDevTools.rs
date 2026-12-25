@@ -39,9 +39,11 @@ pub async fn Fn(
 		None => {},
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"NativeHost:ToggleDevTools",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"NativeHost:ToggleDevTools",
+		),
+	)
 }
 
 use serde_json::Value;

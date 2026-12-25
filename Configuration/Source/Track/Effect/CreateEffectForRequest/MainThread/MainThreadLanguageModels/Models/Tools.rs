@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ToolDtoOf::Fn(&Value) -> Option<Value>`: builds one ext-host
-//!   `$getTools` / `$onDidChangeTools` DTO from a stored tool registration.
-//! - `ToolDtos::Fn(&LanguageModelState) -> Vec<Value>`: builds the sorted
-//!   tool DTO list for the current registry.
+//! - `ToolDtoOf::Fn(&Value) -> Option<Value>`: builds one ext-host `$getTools`
+//!   / `$onDidChangeTools` DTO from a stored tool registration.
+//! - `ToolDtos::Fn(&LanguageModelState) -> Vec<Value>`: builds the sorted tool
+//!   DTO list for the current registry.
 //! - `NotifyToolsChanged::Fn(Vec<Value>)`: sends
 //!   `ExtHostLanguageModelTools$onDidChangeTools`.
 //!

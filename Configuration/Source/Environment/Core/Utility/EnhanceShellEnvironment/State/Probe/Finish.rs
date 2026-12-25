@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::State::Probe::Finish: leaf
 
 impl Probe {
-/// Wait (bounded by the deadline set at [`Begin`]) for the shell to
+	/// Wait (bounded by the deadline set at [`Begin`]) for the shell to
 	/// exit, then merge novel keys into `std::env`. Must run on the
 	/// single-threaded boot path before the Tokio runtime is built -
 	/// `set_var` races `getenv` from any other live thread.
@@ -66,5 +66,7 @@ impl Probe {
 
 use std::time::Duration;
 
-use super::super::super::Environment::IsPortableEnvironmentName::Fn as IsPortableEnvironmentName;
-use super::Struct as Probe;
+use super::{
+	super::super::Environment::IsPortableEnvironmentName::Fn as IsPortableEnvironmentName,
+	Struct as Probe,
+};

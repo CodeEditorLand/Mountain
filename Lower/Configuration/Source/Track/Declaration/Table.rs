@@ -9,19 +9,18 @@
 //!   `CreateProviderEffect`.
 //! - `MUST` read each row structurally from the parsed file, not from text
 //!   (mechanism: `syn` expressions).
-//! - Refuses a missing `Const` const (no `REGISTRATION` table), a value that
-//!   is not an array, a row that is not a two-element tuple, a non-string
-//!   wire, a provider path other than `ProviderType::Enum::<Kind>`, a
-//!   duplicate wire, and an empty table by returning `Err` (mechanism:
-//!   `Result` and `match`).
+//! - Refuses a missing `Const` const (no `REGISTRATION` table), a value that is
+//!   not an array, a row that is not a two-element tuple, a non-string wire, a
+//!   provider path other than `ProviderType::Enum::<Kind>`, a duplicate wire,
+//!   and an empty table by returning `Err` (mechanism: `Result` and `match`).
 //!
 //! ## Limits
 //!
 //! - Does not validate that the provider kind is an existing
 //!   `ProviderType::Enum` variant; it records the final path segment as
 //!   written.
-//! - Does not check the const's type or visibility, and the first `Const`
-//!   const found wins.
+//! - Does not check the const's type or visibility, and the first `Const` const
+//!   found wins.
 //! - Does not verify that the registration predicate accepts each row; `Derive`
 //!   does.
 //!

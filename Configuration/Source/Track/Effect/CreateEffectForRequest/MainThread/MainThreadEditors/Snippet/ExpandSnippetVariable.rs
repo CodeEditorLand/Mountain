@@ -5,7 +5,7 @@
 pub fn Fn(Name:&str, Context:&SnippetContext::Struct) -> Option<String> {
 	let Now = chrono::Local::now();
 
-	let Value = match Name {
+	Some(match Name {
 		"TM_FILENAME" => Context.FileName(),
 
 		"TM_FILENAME_BASE" => Context.FileBaseName(),
@@ -47,9 +47,7 @@ pub fn Fn(Name:&str, Context:&SnippetContext::Struct) -> Option<String> {
 		"UUID" => uuid::Uuid::new_v4().to_string(),
 
 		_ => return None,
-	};
-
-	Some(Value)
+	})
 }
 
 use super::super::SnippetContext;

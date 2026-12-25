@@ -7,10 +7,14 @@ fn Fn() {
 		("Sky", Workbench::Enum::Enum::Sky),
 		("Bundled", Workbench::Enum::Enum::Bundled),
 	] {
-		let Route =
-			Route::Lookup::Preset::Fn(Name).unwrap_or_else(|| panic!("preset {Name}"));
+		let Route = Route::Lookup::Preset::Fn(Name)
+			.unwrap_or_else(|| panic!("preset {Name}"));
 
-		assert_eq!(Resolution::Validate::Fn(&Route), Ok(()), "{Name} must validate");
+		assert_eq!(
+			Resolution::Validate::Fn(&Route),
+			Ok(()),
+			"{Name} must validate"
+		);
 
 		assert_eq!(Route.Shell, Shell::Enum::Enum::Tauri, "{Name}");
 
@@ -30,7 +34,10 @@ fn Fn() {
 			"{Name}"
 		);
 
-		assert!(Route::Branch::Predicate::Spawns_Cocoon::Fn(&Route), "{Name} must spawn Cocoon");
+		assert!(
+			Route::Branch::Predicate::Spawns_Cocoon::Fn(&Route),
+			"{Name} must spawn Cocoon"
+		);
 
 		assert!(Route::Branch::Predicate::Uses_Shims::Fn(&Route), "{Name}");
 
@@ -42,17 +49,31 @@ fn Fn() {
 		// TauriIPC workbench routes (Sidecar/Bundled) use the R5 channel
 		// server.
 		if Workbench_Value == Workbench::Enum::Enum::Sky {
-			assert!(!Route::Branch::Predicate::Uses_Channel_Server::Fn(&Route), "{Name}");
+			assert!(
+				!Route::Branch::Predicate::Uses_Channel_Server::Fn(&Route),
+				"{Name}"
+			);
 		} else {
-			assert!(Route::Branch::Predicate::Uses_Channel_Server::Fn(&Route), "{Name}");
+			assert!(
+				Route::Branch::Predicate::Uses_Channel_Server::Fn(&Route),
+				"{Name}"
+			);
 		}
 
 		assert!(!Route::Branch::Predicate::Server_Branch::Fn(&Route), "{Name}");
 
-		assert!(!Route::Branch::Predicate::Embedded_Branch::Fn(&Route), "{Name}");
+		assert!(
+			!Route::Branch::Predicate::Embedded_Branch::Fn(&Route),
+			"{Name}"
+		);
 
 		assert_eq!(
-			Route::Url::Initial_URL::Fn(&Route, "http://localhost:4000", "", ""),
+			Route::Url::Initial_URL::Fn(
+				&Route,
+				"http://localhost:4000",
+				"",
+				""
+			),
 			"http://localhost:4000/index.html",
 			"{Name}"
 		);
@@ -78,6 +99,7 @@ use std::{
 	sync::{Arc, Mutex},
 	time::{Duration, Instant},
 };
+
 use LibraryMountain::{
 	ProcessManagement::ServerManagement,
 	Route::{
@@ -88,6 +110,9 @@ use LibraryMountain::{
 		Url::{self, Initial_URL, Initial_URL_With},
 	},
 };
-use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
-use crate::Support::Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths;
-use crate::Support::Rest_File::Fn as Rest_File;
+
+use crate::Support::{
+	ChildGuard::Struct::Struct as Child_Guard,
+	Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths,
+	Rest_File::Fn as Rest_File,
+};

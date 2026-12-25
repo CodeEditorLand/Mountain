@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Declares the dispatch helpers: `Forward`, `InvokeProvider`, `InvokeProviderMethod`, `Hierarchy`, `Resolve`, `Wire`.
+//! - Declares the dispatch helpers: `Forward`, `InvokeProvider`,
+//!   `InvokeProviderMethod`, `Hierarchy`, `Resolve`, `Wire`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns one helper.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Forward.
 #[path = "Dispatch/Forward.rs"]

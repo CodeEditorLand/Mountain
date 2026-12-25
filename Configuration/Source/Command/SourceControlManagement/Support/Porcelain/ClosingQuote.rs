@@ -7,11 +7,14 @@
 //!
 //! ## Limits
 //!
-//! - Assumes the input starts with the opening quote; skips the first character.
+//! - Assumes the input starts with the opening quote; skips the first
+//!   character.
 
 /// Index of the closing `"` of a C-style quoted path, honouring backslash
 /// escapes.
-pub(in crate::Command::SourceControlManagement) fn Fn(Quoted:&str) -> Option<usize> {
+pub(in crate::Command::SourceControlManagement) fn Fn(
+	Quoted:&str,
+) -> Option<usize> {
 	let mut Escaped = false;
 
 	for (Index, Char) in Quoted.char_indices().skip(1) {

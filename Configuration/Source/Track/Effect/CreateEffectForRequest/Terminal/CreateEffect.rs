@@ -5,9 +5,9 @@
 //! - `Fn<R: Runtime>(&str, Value) -> Option<Result<MappedEffect, String>>`:
 //!   handles `$terminal:create`, `$terminal:sendText`, `$terminal:dispose`,
 //!   `Terminal.Resize`/`$terminal:resize`, `Terminal.GetProcessId`,
-//!   `Terminal.Show`/`$terminal:show`, `Terminal.Hide`/`$terminal:hide` and
-//!   the terminal provider, process-event, profile/link/completion/quick-fix
-//!   and environment-variable-collection arms; returns `None` otherwise.
+//!   `Terminal.Show`/`$terminal:show`, `Terminal.Hide`/`$terminal:hide` and the
+//!   terminal provider, process-event, profile/link/completion/quick-fix and
+//!   environment-variable-collection arms; returns `None` otherwise.
 //!
 //! ## Limits
 //!
@@ -129,9 +129,11 @@ pub fn Fn<R:Runtime>(
 				match Provider.GetTerminalProcessID(ID).await {
 					Ok(Some(PID)) => Ok(json!(PID)),
 					Ok(None) => {
-						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-							"Effect:Terminal",
-						))
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:Terminal",
+							),
+						)
 					},
 					Err(Error) => Err(Error.to_string()),
 				}
@@ -217,19 +219,21 @@ pub fn Fn<R:Runtime>(
 				);
 
 				if WasExtension {
-					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$acceptTerminalClosed".to_string(),
-						json!({ "id": ID }),
-					)
-					.await;
+					let _ =
+						crate::Vine::Client::Dispatch::SendNotification::Fn(
+							"cocoon-main".to_string(),
+							"$acceptTerminalClosed".to_string(),
+							json!({ "id": ID }),
+						)
+						.await;
 
-					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$closeTerminal".to_string(),
-						json!([ID]),
-					)
-					.await;
+					let _ =
+						crate::Vine::Client::Dispatch::SendNotification::Fn(
+							"cocoon-main".to_string(),
+							"$closeTerminal".to_string(),
+							json!([ID]),
+						)
+						.await;
 				}
 
 				Ok(json!(null))
@@ -946,7 +950,9 @@ pub fn Fn<R:Runtime>(
 					.cloned()
 					.unwrap_or(Value::Null);
 
-				TerminalEnvironmentCollection::Mutations::Clear::Fn(&ExtensionID);
+				TerminalEnvironmentCollection::Mutations::Clear::Fn(
+					&ExtensionID,
+				);
 
 				TerminalEnvironmentCollection::Mutations::SetPersistent::Fn(
 					&ExtensionID,
@@ -987,7 +993,9 @@ pub fn Fn<R:Runtime>(
 							2 => {
 								TerminalEnvironmentCollection::Mutations::Append::Fn(
 									&ExtensionID,
+
 									Variable,
+
 									ValueText,
 								)
 							},
@@ -995,7 +1003,9 @@ pub fn Fn<R:Runtime>(
 							3 => {
 								TerminalEnvironmentCollection::Mutations::Prepend::Fn(
 									&ExtensionID,
+
 									Variable,
+
 									ValueText,
 								)
 							},
@@ -1003,7 +1013,9 @@ pub fn Fn<R:Runtime>(
 							_ => {
 								TerminalEnvironmentCollection::Mutations::Replace::Fn(
 									&ExtensionID,
+
 									Variable,
+
 									ValueText,
 								)
 							},
@@ -1030,6 +1042,7 @@ pub fn Fn<R:Runtime>(
 				if let Some(Description) = Description {
 					TerminalEnvironmentCollection::Mutations::SetDescription::Fn(
 						&ExtensionID,
+
 						Some(Description),
 					);
 				}
@@ -1057,17 +1070,18 @@ use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
 			Flag::BoolAt::Fn as BoolAt,
-			Number::I64At::Fn as I64At,
+			Number::{
+				I64At::Fn as I64At,
+				U64At::Fn as U64At,
+				U64AtOr::Fn as U64AtOr,
+			},
 			Text::StringAt::Fn as StringAt,
-			Number::U64At::Fn as U64At,
-			Number::U64AtOr::Fn as U64AtOr,
 			Value::ValAt::Fn as ValAt,
 		},
 		MappedEffectType::MappedEffect::Type as MappedEffect,
 	},
 	dev_log,
 };
-
 use super::{
 	Create::{
 		TerminalCreateArgumentsOf::Fn as TerminalCreateArgumentsOf,

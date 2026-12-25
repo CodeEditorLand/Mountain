@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::URLHandler::Open_URI::Fn: Open_URI
-//!
 
 /// Opens `URI` with the platform opener; refuses empty and `file://` URIs.
 pub(super) fn Fn(URI:&str) -> Result<bool, String> {

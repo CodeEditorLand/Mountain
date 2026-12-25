@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Value) -> CommandInvocation::Struct`: extracts the command
-//!   invocation from `Parameters` through the shared
-//!   `VSCodeAPI/commands/executeCommand` tile.
+//! - `Fn(&Value) -> CommandInvocation::Struct`: extracts the command invocation
+//!   from `Parameters` through the shared `VSCodeAPI/commands/executeCommand`
+//!   tile.
 //!
 //! ## Limits
 //!
-//! - Falls back to an empty instruction and `null` fields when the tile or
-//!   JSON parse fails.
+//! - Falls back to an empty instruction and `null` fields when the tile or JSON
+//!   parse fails.
 
 /// Extracts the command invocation from `Parameters` through the shared
 /// `VSCodeAPI/commands/executeCommand` tile.
@@ -33,12 +33,6 @@ pub(crate) fn Fn(Parameters:&Value) -> super::super::CommandInvocation::Struct {
 
 	let Fallback = Parsed.get("fallback").cloned().unwrap_or(Value::Null);
 
-	let FallbackMethod = Fallback
-		.get("method")
-		.and_then(Value::as_str)
-		.unwrap_or("ExecuteContributedCommand")
-		.to_string();
-
 	let FallbackParams = Fallback
 		.get("params")
 		.cloned()
@@ -52,7 +46,11 @@ pub(crate) fn Fn(Parameters:&Value) -> super::super::CommandInvocation::Struct {
 
 		CommandID,
 
-		FallbackMethod,
+		FallbackMethod:Fallback
+			.get("method")
+			.and_then(Value::as_str)
+			.unwrap_or("ExecuteContributedCommand")
+			.to_string(),
 
 		FallbackParams,
 

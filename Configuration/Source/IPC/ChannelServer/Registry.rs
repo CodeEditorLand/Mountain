@@ -2,24 +2,28 @@
 //!
 //! ## Contract
 //!
-//! - `Channels::Const`: sorted `(vanilla channel, Mountain IPC prefix)` table. The
-//!   vanilla `localFilesystem` channel maps to Mountain's `file` prefix, the
-//!   `diagnostics` channel to `diagnostic`; every other channel keeps its name.
-//! - `Prefix::Fn(Channel) -> Option<&'static str>`: the Mountain prefix, or `None`
-//!   for an unregistered channel.
+//! - `Channels::Const`: sorted `(vanilla channel, Mountain IPC prefix)` table.
+//!   The vanilla `localFilesystem` channel maps to Mountain's `file` prefix,
+//!   the `diagnostics` channel to `diagnostic`; every other channel keeps its
+//!   name.
+//! - `Prefix::Fn(Channel) -> Option<&'static str>`: the Mountain prefix, or
+//!   `None` for an unregistered channel.
 //! - `Method::Fn(Channel, Command) -> Option<String>`: `"{prefix}:{command}"`.
-//! - `Call::Fn(Transport, Channel, Command, Arg) -> Result<Reply::Struct, String>`:
-//!   - `storage` -> `StorageChannel::Call::Fn` (vanilla command names, two-scope
-//!     provider), returning its `Value` plus the `onDidChangeStorage` change
-//!     list as `Published` events;
-//!   - every mapped channel -> `Operations::DispatchRendererMethod::Fn(Transport,
-//!     "{prefix}:{command}", Arguments, None)` where `Arguments` is `Arg` when
-//!     it is an array, `[]` when `null`/`undefined`, `[Arg]` otherwise;
+//! - `Call::Fn(Transport, Channel, Command, Arg) -> Result<Reply::Struct,
+//!   String>`:
+//!   - `storage` -> `StorageChannel::Call::Fn` (vanilla command names,
+//!     two-scope provider), returning its `Value` plus the `onDidChangeStorage`
+//!     change list as `Published` events;
+//!   - every mapped channel ->
+//!     `Operations::DispatchRendererMethod::Fn(Transport, "{prefix}:{command}",
+//!     Arguments, None)` where `Arguments` is `Arg` when it is an array, `[]`
+//!     when `null`/`undefined`, `[Arg]` otherwise;
 //!   - unmapped channel -> `Err("Unknown channel: <channel>")`.
 //! - `Transport: &dyn RendererTransport`: the channel path carries the
 //!   transport, not a Tauri handle; `Registry` never names `tauri`.
-//! - `Reply::Struct { Value, Events }` / `Published::Struct { Channel, Event, Data }`: the JSON
-//!   reply and the server-pushed channel events to publish after it.
+//! - `Reply::Struct { Value, Events }` / `Published::Struct { Channel, Event,
+//!   Data }`: the JSON reply and the server-pushed channel events to publish
+//!   after it.
 //! - `HasChannel::Fn(Channel) -> bool`.
 //! - `MUST` refuse unknown channels and unmapped methods explicitly - never a
 //!   silent `null` (mechanism: `Result`/`Err`).
@@ -51,5 +55,4 @@ pub mod Mapping;
 pub mod Dispatch;
 
 pub use Mapping::*;
-
 pub use Dispatch::*;

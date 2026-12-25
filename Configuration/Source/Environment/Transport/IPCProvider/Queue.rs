@@ -8,8 +8,8 @@
 //! - `EnqueueBatch(<SideCarIdentifier>, <Notifications>) -> usize`: parks an
 //!   ordered batch under one admission, dropping the oldest entries past 64 per
 //!   sidecar, and starts one flusher task per sidecar.
-//! - `MUST` await `Vine::Client::Connection::WaitForClientConnection` with a 10 s budget
-//!   and then send every queued notification in order via
+//! - `MUST` await `Vine::Client::Connection::WaitForClientConnection` with a 10
+//!   s budget and then send every queued notification in order via
 //!   `Vine::Client::Dispatch::SendNotification`.
 //! - Refuses queues over 64 entries per sidecar (mechanism: `if` + `pop_front`,
 //!   drop logged) and a sidecar that does not connect within 10 s (mechanism:
@@ -27,5 +27,7 @@
 //! process-wide queue map and its single-flusher invariant.
 
 pub mod Drain;
+
 pub mod Operations;
+
 pub mod State;

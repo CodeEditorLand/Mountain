@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Search::FindInFiles::NormalizeGlobArgument: normalize include/exclude globs
-//!
 
 /// Normalizes a positional include/exclude argument that arrives as either a
 /// single glob string or a `string[]` into a JSON array of non-empty glob

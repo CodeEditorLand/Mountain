@@ -13,7 +13,11 @@
 
 /// Builds a successful response; a result that cannot be serialized becomes a
 /// `-32603` error response instead of a panic.
-pub(in super::super) fn Fn(RequestIdentifier:u64, Result:&Value) -> GenericResponse {
+pub(in super::super) fn Fn(
+	RequestIdentifier:u64,
+
+	Result:&Value,
+) -> GenericResponse {
 	match serde_json::to_vec(Result) {
 		Ok(Result_Bytes) => {
 			GenericResponse {
@@ -46,5 +50,4 @@ use serde_json::Value;
 use Vine::Generated::GenericResponse;
 
 use super::ErrorResponse;
-
 use crate::dev_log;

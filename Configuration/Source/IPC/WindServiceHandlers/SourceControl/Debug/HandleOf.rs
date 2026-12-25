@@ -9,7 +9,8 @@
 //!
 //! - Does not parse handles from arrays; callers unwrap the payload first.
 
-/// Reads a numeric handle from a number, numeric string or `{ handle }` wrapper.
+/// Reads a numeric handle from a number, numeric string or `{ handle }`
+/// wrapper.
 pub(super) fn Fn(Value:&Value) -> Option<u32> {
 	match Value {
 		Value::Number(Number) => {
@@ -20,9 +21,7 @@ pub(super) fn Fn(Value:&Value) -> Option<u32> {
 
 		Value::String(Text) => Text.parse::<u32>().ok(),
 
-		Value::Object(Map) => {
-			Map.get("handle").and_then(Fn)
-		},
+		Value::Object(Map) => Map.get("handle").and_then(Fn),
 
 		_ => None,
 	}

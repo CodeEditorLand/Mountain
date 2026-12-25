@@ -5,9 +5,9 @@
 //! - Declares the `Completion` language-feature provider operations under the
 //!   `Completions` and `Tokens` categories: `ProvideCompletions`,
 //!   `ProvideInlineCompletionItems`, `ProvideSignatureHelp`, `ProvideHover`,
-//!   `ProvideEvaluatableExpression`, `ProvideInlineValues`, `ProvideInlayHints`,
-//!   `ProvideSemanticTokensFull`, `ProvideDocumentRangeSemanticTokens`,
-//!   `ProvideSelectionRanges`.
+//!   `ProvideEvaluatableExpression`, `ProvideInlineValues`,
+//!   `ProvideInlayHints`, `ProvideSemanticTokensFull`,
+//!   `ProvideDocumentRangeSemanticTokens`, `ProvideSelectionRanges`.
 //!
 //! ## Limits
 //!
@@ -37,5 +37,4 @@ pub mod Completions;
 pub mod Tokens;
 
 pub use Completions::*;
-
 pub use Tokens::*;

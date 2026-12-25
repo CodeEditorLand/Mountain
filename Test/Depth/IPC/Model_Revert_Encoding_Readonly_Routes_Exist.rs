@@ -2,26 +2,22 @@
 
 #[test]
 fn Fn() {
-	let ModelRouter = Read("Configuration/Source/IPC/WindServiceHandlers/Editor/Model/ModelRouter.rs");
-
 	Contains_All(
-		&ModelRouter,
+		&Read(
+			"Configuration/Source/IPC/WindServiceHandlers/Editor/Model/ModelRouter.rs",
+		),
 		"ModelRouter.rs",
 		&["Model_Revert", "Model_Set_Encoding", "Model_Set_Readonly"],
 	);
 
-	let WindChannel = Read("../Wind/Source/IPC/Channel.ts");
-
 	Contains_All(
-		&WindChannel,
+		&Read("../Wind/Source/IPC/Channel.ts"),
 		"Wind Channel.ts",
 		&["model:revert", "model:setEncoding", "model:setReadonly"],
 	);
 
-	let CommonChannel = Read("../Common/Configuration/Source/Workbench/IPC/Channel.rs");
-
 	Contains_All(
-		&CommonChannel,
+		&Read("../Common/Configuration/Source/Workbench/IPC/Channel.rs"),
 		"Common Channel.rs",
 		&[
 			"ModelRevert",
@@ -33,11 +29,10 @@ fn Fn() {
 		],
 	);
 
-	let DispatchMatch =
-		Read_Tree("Configuration/Source/IPC/WindServiceHandlers/DispatchMatch");
-
 	Contains_All(
-		&DispatchMatch,
+		&Read_Tree(
+			"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch",
+		),
 		"DispatchMatch.rs",
 		&["starts_with(\"model:\")", "Model::ModelRouter::route"],
 	);
@@ -50,7 +45,10 @@ use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,
 };
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Contains_All::Fn as Contains_All;
-use crate::Support::Read::Fn as Read;
-use crate::Support::Root::Fn as Root;
+
+use crate::Support::{
+	Contains_All::Fn as Contains_All,
+	Read::Fn as Read,
+	Read_Tree::Fn as Read_Tree,
+	Root::Fn as Root,
+};

@@ -70,7 +70,10 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgBoolTrue::Fn as ArgBoolTrue },
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{
+		ArgBool::Fn as ArgBool,
+		ArgBoolTrue::Fn as ArgBoolTrue,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Search,
 };

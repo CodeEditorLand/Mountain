@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::System::Tracing::Fn: Tracing
-//!
 
 /// `nativeHost:startTracing(categories, options?)` / `stopTracing`: no
 /// content-tracing backend records a renderer trace, so a start is refused
@@ -16,9 +15,11 @@ pub fn Fn(Command:&str, Arguments:&[Value]) -> Result<Value, String> {
 		},
 
 		"nativeHost:stopTracing" => {
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"NativeHost:HostMisc",
-			))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"NativeHost:HostMisc",
+				),
+			)
 		},
 
 		_ => Err(format!("nativeHost: unknown tracing command '{Command}'")),

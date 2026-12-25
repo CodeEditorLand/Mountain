@@ -47,6 +47,7 @@ pub fn Fn(Graph:&Connective, Target:&Node) -> Vec<Node> {
 	Seen
 }
 
-use Compositional::Graph::Structure::Connective::Struct as Connective;
-use Compositional::Graph::Vocabulary::Edge::Enum as Edge;
-use Compositional::Graph::Vocabulary::Node::Enum as Node;
+use Compositional::Graph::{
+	Structure::Connective::Struct as Connective,
+	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
+};

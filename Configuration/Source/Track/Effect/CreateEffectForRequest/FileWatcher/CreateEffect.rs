@@ -184,8 +184,9 @@ pub fn Fn<R:Runtime>(
 		// MainThreadFileSystemEventServiceShape.$watch(extensionId, session,
 		// resource, opts, correlate): the extension host asks the main thread
 		// to watch a resource on its behalf. A provider scheme goes through
-		// the extension host's own provider watcher (`Bridge::Watch::Watch::Fn`); `file:`
-		// and bare paths stay on the local `FileWatcherProvider`.
+		// the extension host's own provider watcher
+		// (`Bridge::Watch::Watch::Fn`); `file:` and bare paths stay on the
+		// local `FileWatcherProvider`.
 		"watch" => {
 			effect!(run_time, {
 				let SessionText =
@@ -203,11 +204,13 @@ pub fn Fn<R:Runtime>(
 				let URI = WatchResourceURI(&Resource);
 
 				if let Some(Scheme) = Registry::Lookup::SchemeOf::Fn(&URI) {
-					let Registration =
-						Registry::Lookup::Lookup::Fn(&Scheme).ok_or_else(|| {
+					let Registration = Registry::Lookup::Lookup::Fn(&Scheme)
+						.ok_or_else(|| {
 							format!(
 								"watch: {}",
-								Registry::Lookup::UnsupportedSchemeMessage::Fn(&Scheme)
+								Registry::Lookup::UnsupportedSchemeMessage::Fn(
+									&Scheme
+								)
 							)
 						})?;
 
@@ -385,9 +388,11 @@ use crate::{
 		MappedEffectType::MappedEffect::Type as MappedEffect,
 	},
 };
-
 use super::{
-	Handle::{HandleOf::Fn as HandleOf, NextWatchHandle::Static as NextWatchHandle},
+	Handle::{
+		HandleOf::Fn as HandleOf,
+		NextWatchHandle::Static as NextWatchHandle,
+	},
 	Path::WatchResourceURI::Fn as WatchResourceURI,
 	Provider::{
 		NextProviderWatchSession::Static as NextProviderWatchSession,
@@ -396,7 +401,8 @@ use super::{
 		SessionKey::Fn as SessionKey,
 	},
 	Watch::{
-		WatchFilterOf::Fn as WatchFilterOf, WatchOptions::Fn as WatchOptions,
+		WatchFilterOf::Fn as WatchFilterOf,
+		WatchOptions::Fn as WatchOptions,
 		WatchRegistrySnapshot::Fn as WatchRegistrySnapshot,
 	},
 };

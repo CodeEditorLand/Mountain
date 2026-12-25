@@ -21,9 +21,12 @@ pub struct Struct {
 	pub UseCustomAnswer:bool,
 }
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	dev_log,
+};

@@ -21,7 +21,8 @@ fn Fn() {
 	assert_eq!(Resolution::Validate::Fn(&Route), Ok(()));
 
 	let By_Profile =
-		Resolution::From_Pairs::Fn(&[("LandProfile", "debug-server")]).expect("profile");
+		Resolution::From_Pairs::Fn(&[("LandProfile", "debug-server")])
+			.expect("profile");
 
 	assert_eq!(By_Profile.Route, "Server");
 
@@ -29,7 +30,8 @@ fn Fn() {
 
 	assert_eq!(Resolution::Validate::Fn(&By_Profile), Ok(()));
 
-	let By_Preset = Resolution::From_Pairs::Fn(&[("LandRoute", "IPC")]).expect("preset");
+	let By_Preset =
+		Resolution::From_Pairs::Fn(&[("LandRoute", "IPC")]).expect("preset");
 
 	assert_eq!(By_Preset.Route, "IPC");
 

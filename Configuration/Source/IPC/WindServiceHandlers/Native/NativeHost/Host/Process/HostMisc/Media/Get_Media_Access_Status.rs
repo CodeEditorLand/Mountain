@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Media::Get_Media_Access_Status::Fn: Get_Media_Access_Status
-//!
 
 /// `nativeHost:getMediaAccessStatus(mediaType)`: validates the media type and
 /// reports the platform's capture permission status.

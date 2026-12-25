@@ -20,6 +20,7 @@ pub(crate) fn Fn(State:u64) -> &'static str {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -30,5 +31,12 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
-use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+
+use crate::{
+	Environment::MountainEnvironment::{
+		MountainEnvironment,
+		SubscriptionProvider,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

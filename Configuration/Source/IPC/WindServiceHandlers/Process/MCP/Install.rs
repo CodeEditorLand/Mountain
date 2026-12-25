@@ -1,8 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Process::MCP::Install: store an installed server
-//!
 
 /// Stores `Server` under its id and returns the stored object.
-pub(super) fn Fn(Guard:&mut Registry::Struct, Server:Value) -> Result<Value, String> {
+pub(super) fn Fn(
+	Guard:&mut Registry::Struct,
+
+	Server:Value,
+) -> Result<Value, String> {
 	let Value::Object(mut Object) = Server else {
 		return Err("install: server must be an object".to_string());
 	};

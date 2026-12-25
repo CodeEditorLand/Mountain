@@ -1,10 +1,13 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Platform::Linux_Toast::Fn: Linux_Toast
-//!
 
 /// Shows a Linux desktop notification through libnotify's `notify-send` and
 /// answers whether the helper exited successfully.
 #[cfg(target_os = "linux")]
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(Title:&str, Body:&str) -> bool {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
+	Title:&str,
+
+	Body:&str,
+) -> bool {
 	let mut Command = std::process::Command::new("notify-send");
 
 	Command.args(["--app-name", "Land", "--", Title]);

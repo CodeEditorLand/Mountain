@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileOpenFd::Dispatch::Fn: open a file descriptor
-//!
 
 /// Opens a resource and returns its allocated descriptor number.
 ///
@@ -43,7 +42,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			.map_err(|E| format!("file:open '{}': {}", Path, E))?
 	};
 
-	let Fd = super::super::State::NextFD::Static.fetch_add(1, Ordering::Relaxed) as u64;
+	let Fd = super::super::State::NextFD::Static.fetch_add(1, Ordering::Relaxed)
+		as u64;
 
 	let _ = super::super::Query::GetFdTable::Fn().Files.insert(Fd, F);
 

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Builds the Wind file service from the runtime's reader and writer
 	/// providers.
 	///

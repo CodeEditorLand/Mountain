@@ -8,8 +8,8 @@
 //!   and `1` otherwise.
 //! - A path with a non-`file` URI scheme is forwarded to the extension-host
 //!   provider through `Bridge::Stat::Fn` and mapped with
-//!   `ProviderForward::StatJson::Fn`; an unregistered scheme returns `-32000` and
-//!   `"fs.stat: No file system provider registered for scheme '<scheme>'"`
+//!   `ProviderForward::StatJson::Fn`; an unregistered scheme returns `-32000`
+//!   and `"fs.stat: No file system provider registered for scheme '<scheme>'"`
 //!   (mechanism: `Registry::Lookup::SchemeOf::Fn` + `match`).
 //! - `MUST` report `mtime` in milliseconds since the Unix epoch, or `0` when
 //!   the time cannot be read (mechanism: `Default`).
@@ -37,9 +37,12 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			},
 		};
 
-		let Resource = super::super::ProviderForward::Resource::Fn(&Params, &Raw);
-
-		return match Bridge::Stat::Fn(&Registration, Resource).await {
+		return match Bridge::Stat::Fn(
+			&Registration,
+			super::super::ProviderForward::Resource::Fn(&Params, &Raw),
+		)
+		.await
+		{
 			Ok(Reply) => {
 				match super::super::ProviderForward::StatJson::Fn(&Reply) {
 					Ok(Json) => super::super::Ok::Fn(RequestID, &Json),
@@ -82,7 +85,11 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		},
 
 		Err(Error) => {
-			super::super::Err::Fn(RequestID, -32000, format!("fs.stat: {}", Error))
+			super::super::Err::Fn(
+				RequestID,
+				-32000,
+				format!("fs.stat: {}", Error),
+			)
 		},
 	}
 }

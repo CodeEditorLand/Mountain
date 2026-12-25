@@ -28,7 +28,10 @@ pub fn Fn<R:Runtime>(
 						}),
 					);
 
-					super::Models::ChatModels::RefreshChatModelSet::Fn(&run_time).await;
+					super::Models::ChatModels::RefreshChatModelSet::Fn(
+						&run_time,
+					)
+					.await;
 				}
 
 				Ok(json!(null))
@@ -51,7 +54,8 @@ pub fn Fn<R:Runtime>(
 						.insert("changedAt".to_string(), json!(NowMillis()));
 				});
 
-				super::Models::ChatModels::RefreshChatModelSet::Fn(&run_time).await;
+				super::Models::ChatModels::RefreshChatModelSet::Fn(&run_time)
+					.await;
 
 				Ok(json!(null))
 			})
@@ -74,9 +78,11 @@ pub fn Fn<R:Runtime>(
 
 				let MessagesRaw = ValueAt(&Parameters, 3);
 
-				super::Values::VerifyChatBinaryParts::Fn(&MessagesRaw, "messages").map_err(
-					|Error| format!("tryStartChatRequest: {}", Error),
-				)?;
+				super::Values::VerifyChatBinaryParts::Fn(
+					&MessagesRaw,
+					"messages",
+				)
+				.map_err(|Error| format!("tryStartChatRequest: {}", Error))?;
 
 				let Messages = super::Values::ArrayOf::Fn(&MessagesRaw);
 
@@ -157,9 +163,11 @@ pub fn Fn<R:Runtime>(
 
 				let ChunkRaw = ValueAt(&Parameters, 1);
 
-				super::Values::VerifyChatBinaryParts::Fn(&ChunkRaw, "responsePart").map_err(
-					|Error| format!("reportResponsePart: {}", Error),
-				)?;
+				super::Values::VerifyChatBinaryParts::Fn(
+					&ChunkRaw,
+					"responsePart",
+				)
+				.map_err(|Error| format!("reportResponsePart: {}", Error))?;
 
 				let Parts = super::Values::ArrayOf::Fn(&ChunkRaw);
 
@@ -312,8 +320,10 @@ pub fn Fn<R:Runtime>(
 					// `ExtHostChatProvider.$cancelLanguageModelChatRequest`.
 					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						"ExtHostChatProvider$cancelLanguageModelChatRequest"
 							.to_string(),
+
 						json!([HandleValue(&RequestID)]),
 					)
 					.await;
@@ -511,8 +521,10 @@ pub fn Fn<R:Runtime>(
 								&& !ProviderExtension.is_empty()
 								&& ProviderExtension != Requester
 								&& !AccessSeen.contains(&ProviderExtension)
-								&& super::Models::ChatModels::HasAuthSession::Fn(&run_time, &ProviderExtension)
-							{
+								&& super::Models::ChatModels::HasAuthSession::Fn(
+									&run_time,
+									&ProviderExtension,
+								) {
 								AccessSeen.push(ProviderExtension.clone());
 
 								AccessEntries.push(json!({
@@ -527,7 +539,10 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				super::Models::ChatModels::NotifyModelAccessChanged::Fn(AccessEntries).await;
+				super::Models::ChatModels::NotifyModelAccessChanged::Fn(
+					AccessEntries,
+				)
+				.await;
 
 				Ok(Value::Array(Identifiers))
 			})
@@ -810,7 +825,10 @@ pub fn Fn<R:Runtime>(
 						}),
 					);
 
-					super::Models::Tools::NotifyToolsChanged::Fn(super::Models::Tools::ToolDtos::Fn(State)).await;
+					super::Models::Tools::NotifyToolsChanged::Fn(
+						super::Models::Tools::ToolDtos::Fn(State),
+					)
+					.await;
 				}
 
 				Ok(json!(null))
@@ -856,7 +874,10 @@ pub fn Fn<R:Runtime>(
 
 					State.Tools.Insert(ID, Entry);
 
-					super::Models::Tools::NotifyToolsChanged::Fn(super::Models::Tools::ToolDtos::Fn(State)).await;
+					super::Models::Tools::NotifyToolsChanged::Fn(
+						super::Models::Tools::ToolDtos::Fn(State),
+					)
+					.await;
 				}
 
 				Ok(json!(null))
@@ -874,7 +895,10 @@ pub fn Fn<R:Runtime>(
 
 				State.Tools.Remove(&KeyAt(&Parameters, 0));
 
-				super::Models::Tools::NotifyToolsChanged::Fn(super::Models::Tools::ToolDtos::Fn(State)).await;
+				super::Models::Tools::NotifyToolsChanged::Fn(
+					super::Models::Tools::ToolDtos::Fn(State),
+				)
+				.await;
 
 				Ok(json!(null))
 			})
@@ -1048,7 +1072,10 @@ pub fn Fn<R:Runtime>(
 
 					// ProviderRegistered -> ModelsChanged -> Notified:
 					// announce the new embedding-model set to the ext host.
-					super::Models::Embeddings::RefreshEmbeddingModelSet::Fn(&run_time).await;
+					super::Models::Embeddings::RefreshEmbeddingModelSet::Fn(
+						&run_time,
+					)
+					.await;
 				}
 
 				Ok(json!(null))
@@ -1066,7 +1093,10 @@ pub fn Fn<R:Runtime>(
 
 				State.EmbeddingProviders.Remove(&KeyAt(&Parameters, 0));
 
-				super::Models::Embeddings::RefreshEmbeddingModelSet::Fn(&run_time).await;
+				super::Models::Embeddings::RefreshEmbeddingModelSet::Fn(
+					&run_time,
+				)
+				.await;
 
 				Ok(json!(null))
 			})
@@ -1083,7 +1113,8 @@ pub fn Fn<R:Runtime>(
 
 				let Model = KeyAt(&Parameters, 0);
 
-				let Input = super::Values::ArrayOf::Fn(&ValueAt(&Parameters, 1));
+				let Input =
+					super::Values::ArrayOf::Fn(&ValueAt(&Parameters, 1));
 
 				// Resolve the registered embedding provider handle for `Model`.
 				let mut Handle:Option<String> = None;
@@ -1600,12 +1631,14 @@ use Common::LanguageModel::Trait as _;
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
 
-use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::{
-	HandleValue::Fn as HandleValue,
-	KeyAt::Fn as KeyAt,
-	KeyText::Fn as KeyText,
-	NowMillis::Fn as NowMillis,
-	ReverseRequest::Fn as ReverseRequest,
-	ValueAt::Fn as ValueAt,
+use crate::Track::Effect::{
+	CreateEffectForRequest::MainThread::Utilities::{
+		HandleValue::Fn as HandleValue,
+		KeyAt::Fn as KeyAt,
+		KeyText::Fn as KeyText,
+		NowMillis::Fn as NowMillis,
+		ReverseRequest::Fn as ReverseRequest,
+		ValueAt::Fn as ValueAt,
+	},
+	MappedEffectType::MappedEffect::Type as MappedEffect,
 };
-use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;

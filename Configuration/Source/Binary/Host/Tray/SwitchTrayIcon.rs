@@ -5,11 +5,11 @@
 //! - `SwitchTrayIcon(<App>, <IsDarkMode>)`: `#[tauri::command]` that looks up
 //!   the configured tray by id `Tray` (falling back to legacy `tray`) and sets
 //!   its icon from the icon embedded by the effective Tauri config.
-//! - `MUST NOT` panic: a missing tray, icon or failed `set_icon`
-//!   is logged as a warning or error and the command returns (mechanism:
-//!   `match` arms log and fall through).
-//! - `IsDarkMode` is retained for the command signature; the configured icon
-//!   is currently the same for both themes.
+//! - `MUST NOT` panic: a missing tray, icon or failed `set_icon` is logged as a
+//!   warning or error and the command returns (mechanism: `match` arms log and
+//!   fall through).
+//! - `IsDarkMode` is retained for the command signature; the configured icon is
+//!   currently the same for both themes.
 //!
 //! ## Limits
 //!

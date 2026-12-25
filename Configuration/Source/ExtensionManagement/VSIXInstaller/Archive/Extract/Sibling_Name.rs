@@ -2,7 +2,10 @@
 
 /// A unique hidden sibling name under the install root for one staging or
 /// backup directory.
-pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(Base:&str, Kind:&str) -> String {
+pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
+	Base:&str,
+	Kind:&str,
+) -> String {
 	let Stamp = SystemTime::now()
 		.duration_since(UNIX_EPOCH)
 		.map(|Each| Each.as_nanos())
@@ -30,7 +33,6 @@ use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::VSIXInstaller::Archive::Extract::Staging_Counter,
 	dev_log,
 };
-
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Staging_Counter;

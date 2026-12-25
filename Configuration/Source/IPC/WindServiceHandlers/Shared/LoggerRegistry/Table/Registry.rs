@@ -10,7 +10,8 @@
 //! - Initialized once; private to `LoggerRegistry`.
 
 /// Process-wide registered loggers keyed by logger name.
-pub(in crate::IPC::WindServiceHandlers::Shared::LoggerRegistry) fn Fn() -> &'static Mutex<BTreeMap<String, Value>> {
+pub(in crate::IPC::WindServiceHandlers::Shared::LoggerRegistry) fn Fn()
+-> &'static Mutex<BTreeMap<String, Value>> {
 	static Loggers:OnceLock<Mutex<BTreeMap<String, Value>>> = OnceLock::new();
 
 	Loggers.get_or_init(|| Mutex::new(BTreeMap::new()))

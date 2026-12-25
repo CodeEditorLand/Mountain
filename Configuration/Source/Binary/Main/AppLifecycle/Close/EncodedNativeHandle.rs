@@ -2,17 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Window) -> Option<String>`: base64-encoded native window handle bytes for
-//!   Window, when available; None on non-Windows.
+//! - `Fn(Window) -> Option<String>`: base64-encoded native window handle bytes
+//!   for Window, when available; None on non-Windows.
 //!
 //! ## Limits
 //!
 //! - Windows-only; macOS/Linux return None.
 
 /// Base64-encoded native window handle bytes for `Window`, when available.
-pub(super) fn Fn(
-	Window:&tauri::WebviewWindow<tauri::Wry>,
-) -> Option<String> {
+pub(super) fn Fn(Window:&tauri::WebviewWindow<tauri::Wry>) -> Option<String> {
 	#[cfg(target_os = "windows")]
 	{
 		let Handle = Window.hwnd().ok()?;
@@ -31,4 +29,3 @@ pub(super) fn Fn(
 		None
 	}
 }
-

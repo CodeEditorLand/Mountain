@@ -8,8 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - Cache is in memory only; generation failures propagate as
-//!   `anyhow::Error`.
+//! - Cache is in memory only; generation failures propagate as `anyhow::Error`.
 
 impl Struct {
 	/// Get or generate a server certificate for a specific hostname

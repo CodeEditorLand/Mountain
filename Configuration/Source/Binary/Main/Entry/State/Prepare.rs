@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(InitialFolders, Route) -> Option<Prepared::Struct>`: hydrates telemetry env,
-//!   initializes the Mountain telemetry tier, builds ApplicationState::default(),
-//!   seeds workspace folders from the CLI folders, creates the shared state Arc
-//!   and Echo scheduler, selects the localhost port and builds its URL.
+//! - `Fn(InitialFolders, Route) -> Option<Prepared::Struct>`: hydrates
+//!   telemetry env, initializes the Mountain telemetry tier, builds
+//!   ApplicationState::default(), seeds workspace folders from the CLI folders,
+//!   creates the shared state Arc and Echo scheduler, selects the localhost
+//!   port and builds its URL.
 //! - Refuses a missing free port by logging and returning None.
 //!
 //! ## Limits
@@ -52,9 +53,7 @@ pub async fn Fn(
 	// -------------------------------------------------------------------
 	{
 		let InitialFolderPaths =
-			crate::Binary::Initialize::CLIParse::Fn(
-				InitialFolders,
-			);
+			crate::Binary::Initialize::CLIParse::Fn(InitialFolders);
 
 		if InitialFolderPaths.is_empty() {
 			dev_log!(

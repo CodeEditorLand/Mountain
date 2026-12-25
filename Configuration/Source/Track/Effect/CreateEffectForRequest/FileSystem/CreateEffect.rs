@@ -41,7 +41,10 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let path_str = StrObjOrPos(&Parameters, "path", 0);
 
-				super::Paths::RequireNonEmptyPath::Fn("FileSystem.ReadFile", path_str)?;
+				super::Paths::RequireNonEmptyPath::Fn(
+					"FileSystem.ReadFile",
+					path_str,
+				)?;
 
 				// vscode://schemas-associations/ is a synthetic URI emitted by
 				// VS Code's JSON language server to request
@@ -73,7 +76,10 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let path_str = StrAt(&Parameters, 0);
 
-				super::Paths::RequireNonEmptyPath::Fn("FileSystem.WriteFile", path_str)?;
+				super::Paths::RequireNonEmptyPath::Fn(
+					"FileSystem.WriteFile",
+					path_str,
+				)?;
 
 				let path = super::Paths::LocalPathOf::Fn(path_str);
 
@@ -118,7 +124,10 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let path_str = StrAt(&Parameters, 0);
 
-				super::Paths::RequireNonEmptyPath::Fn("FileSystem.ReadDirectory", path_str)?;
+				super::Paths::RequireNonEmptyPath::Fn(
+					"FileSystem.ReadDirectory",
+					path_str,
+				)?;
 
 				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();
@@ -139,7 +148,10 @@ pub fn Fn<R:Runtime>(
 
 				// Validate path before Environment.Require() - consistent with
 				// ReadFile, WriteFile, ReadDirectory ordering.
-				super::Paths::RequireNonEmptyPath::Fn("FileSystem.Stat", path_str)?;
+				super::Paths::RequireNonEmptyPath::Fn(
+					"FileSystem.Stat",
+					path_str,
+				)?;
 
 				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();
@@ -356,8 +368,8 @@ use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
 			Flag::BoolAt::Fn as BoolAt,
-			Text::StrAt::Fn as StrAt,
 			Object::StrObjOrPos::Fn as StrObjOrPos,
+			Text::StrAt::Fn as StrAt,
 		},
 		MappedEffectType::MappedEffect::Type as MappedEffect,
 	},

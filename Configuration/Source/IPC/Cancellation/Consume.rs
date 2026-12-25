@@ -22,13 +22,7 @@
 /// had a cooperative stop), `false` when the cancel arrived for a request that
 /// already settled or never started, when the server is not managed, or when
 /// the channel does not match.
-pub async fn Fn(
-	ApplicationHandle:&AppHandle,
-
-	Channel:&str,
-
-	ID:&str,
-) -> bool {
+pub async fn Fn(ApplicationHandle:&AppHandle, Channel:&str, ID:&str) -> bool {
 	let Server = M!(Let_Some(
 		ApplicationHandle.try_state::<TauriIPCServer>(),
 		Server,
@@ -137,16 +131,12 @@ pub async fn Fn(
 	true
 }
 
-use std::sync::{
-	Arc,
-	atomic::Ordering,
-};
+use std::sync::{Arc, atomic::Ordering};
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use super::State::Target;
-
 use crate::{
 	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

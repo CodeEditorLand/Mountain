@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Contract::ExtensionState: lock state for one extension
-//!
 
 /// Lock state for one extension id.
 #[derive(Default)]

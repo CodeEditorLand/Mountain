@@ -1,6 +1,3 @@
-
-
-
 /// Document change
 #[derive(Clone, Debug)]
 pub struct Struct {
@@ -26,20 +23,18 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
-
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
-
 use crate::{
-	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+	IPC::{
+		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		WindAdvancedSync::Document::{
+			ChangeType::Enum as ChangeType,
+			DocumentChange::Struct as DocumentChange,
+		},
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::IPC::WindAdvancedSync::Document::ChangeType::Enum as ChangeType;
-
-use crate::IPC::WindAdvancedSync::Document::DocumentChange::Struct as DocumentChange;

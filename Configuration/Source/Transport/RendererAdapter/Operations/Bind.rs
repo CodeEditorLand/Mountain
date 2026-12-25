@@ -16,7 +16,8 @@ pub fn Fn(Handle:&AppHandle) {
 	let mut Slot = PortSlot::Fn().write();
 
 	if Slot.is_none() {
-		*Slot = Some(Arc::new(TauriRendererTransport::Struct::New(Handle.clone())));
+		*Slot =
+			Some(Arc::new(TauriRendererTransport::Struct::New(Handle.clone())));
 	}
 }
 
@@ -24,7 +25,4 @@ use std::sync::Arc;
 
 use tauri::AppHandle;
 
-use super::super::{
-	Contract::PortSlot,
-	Transport::TauriRendererTransport,
-};
+use super::super::{Contract::PortSlot, Transport::TauriRendererTransport};

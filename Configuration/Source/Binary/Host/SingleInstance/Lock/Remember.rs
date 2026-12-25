@@ -16,5 +16,4 @@ pub fn Fn(LockPath:PathBuf, Token:String) {
 
 use std::path::PathBuf;
 
-use super::State::Owned::Struct as Owned;
-use super::State::OwnedSlot;
+use super::State::{Owned::Struct as Owned, OwnedSlot};

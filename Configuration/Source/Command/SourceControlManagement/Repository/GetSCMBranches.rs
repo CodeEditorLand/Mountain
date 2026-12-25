@@ -10,9 +10,9 @@
 //! - `MUST` derive `isRemote` from the full refname (`refs/remotes/`), not from
 //!   an `origin/` name heuristic, and skip symbolic refs such as `origin/HEAD`
 //!   whose `%(symref)` field is non-empty.
-//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`, `RunGit` failures,
-//!   and a non-zero git exit with git's stderr (or `git branch exited with code
-//!   <N>` when stderr is empty) (mechanism: `Result`).
+//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`,
+//!   `RunGit` failures, and a non-zero git exit with git's stderr (or `git
+//!   branch exited with code <N>` when stderr is empty) (mechanism: `Result`).
 //!
 //! ## Limits
 //!
@@ -78,10 +78,8 @@ pub async fn GetSCMBranches(
 
 			let Ref = Field.next().unwrap_or("").trim();
 
-			let Symref = Field.next().unwrap_or("").trim();
-
 			// `origin/HEAD` and other symbolic refs are aliases, not branches.
-			if !Symref.is_empty() {
+			if !Field.next().unwrap_or("").trim().is_empty() {
 				return None;
 			}
 

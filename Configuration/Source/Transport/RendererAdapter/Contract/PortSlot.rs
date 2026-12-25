@@ -10,7 +10,8 @@
 //! - Initializes to `None`; no transport until `Install::Fn` or `Bind::Fn`.
 
 /// The process-wide port slot.
-pub(in super::super) fn Fn() -> &'static RwLock<Option<Arc<dyn RendererTransport::Trait>>> {
+pub(in super::super) fn Fn()
+-> &'static RwLock<Option<Arc<dyn RendererTransport::Trait>>> {
 	Port::Const.get_or_init(|| RwLock::new(None))
 }
 

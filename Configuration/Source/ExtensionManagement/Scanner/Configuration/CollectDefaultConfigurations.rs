@@ -7,9 +7,7 @@
 ///
 /// Returns `Error_Common::Enum::Unknown` when a circular configuration
 /// reference is detected.
-pub fn Fn(
-	State:&ApplicationState,
-) -> Result<Value, Error_Common::Enum> {
+pub fn Fn(State:&ApplicationState) -> Result<Value, Error_Common::Enum> {
 	let mut MergedDefaults = Map::new();
 
 	let mut ScanError = None;
@@ -33,8 +31,11 @@ pub fn Fn(
 									// process configuration properties
 									match super::ProcessConfigurationProperties::Fn(
 										&mut MergedDefaults,
+
 										"",
+
 										properties,
+
 										&mut Vec::new(),
 									) {
 										Err(Error) => {
@@ -94,8 +95,7 @@ use crate::{
 		State::ApplicationState::Struct as ApplicationState,
 	},
 	Environment::Utility,
+	ExtensionManagement::Scanner::Configuration::ProcessConfigurationProperties,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::ExtensionManagement::Scanner::Configuration::ProcessConfigurationProperties;

@@ -14,9 +14,7 @@ fn Fn() {
 	assert!(state.GlobalMementoPath.lock().as_os_str().is_empty());
 
 	assert_eq!(
-		state
-			.GetWorkSpaceIdentifier()
-			.expect("workspace identifier resolves"),
+		state.GetWorkSpaceIdentifier().expect("workspace identifier resolves"),
 		"NO_WORKSPACE"
 	);
 }

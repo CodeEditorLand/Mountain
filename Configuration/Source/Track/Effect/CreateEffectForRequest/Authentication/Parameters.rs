@@ -10,9 +10,8 @@
 //! - `SessionOptionsOf::Fn(&Value) -> Option<Value>`: reads the
 //!   `AuthenticationGetSessionOptions` object from positional index `4` or a
 //!   named `options` field.
-//! - `DynamicProviderArgs::Fn(&Value) -> (String, String)`: reads
-//!   `(providerId, clientId)` from named fields or positional indices `0` and
-//!   `1`.
+//! - `DynamicProviderArgs::Fn(&Value) -> (String, String)`: reads `(providerId,
+//!   clientId)` from named fields or positional indices `0` and `1`.
 //!
 //! ## Limits
 //!

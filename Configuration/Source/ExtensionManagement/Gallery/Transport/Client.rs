@@ -1,7 +1,8 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Transport::Client: Client
 
 /// The one HTTP client: one connection pool across gallery calls.
-pub(in crate::ExtensionManagement::Gallery) fn Fn() -> Result<&'static reqwest::Client, String> {
+pub(in crate::ExtensionManagement::Gallery) fn Fn()
+-> Result<&'static reqwest::Client, String> {
 	static Shared:OnceLock<reqwest::Client> = OnceLock::new();
 
 	if let Some(Ready) = Shared.get() {

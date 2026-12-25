@@ -5,9 +5,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the status command modules: `StatusGetCommand`, `IPCStatusCommand`,
-//!   `IPCStatusHistoryCommand`, `IPCStatusReportingStartCommand`,
-//!   `PerformanceStatsCommand` and `CacheStatsCommand`.
+//! - Declares the status command modules: `StatusGetCommand`,
+//!   `IPCStatusCommand`, `IPCStatusHistoryCommand`,
+//!   `IPCStatusReportingStartCommand`, `PerformanceStatsCommand` and
+//!   `CacheStatsCommand`.
 //!
 //! ## Limits
 //!

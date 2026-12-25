@@ -42,8 +42,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Interface::StatusB
 
 		let IsAlignedLeft = ObjBool(Parameters, "alignLeft");
 
-		let Priority = ObjF64(Parameters, "priority");
-
 		let Accessibility = Object.get("accessibilityInformation").cloned();
 
 		return Ok(Struct {
@@ -58,7 +56,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Interface::StatusB
 			Color,
 			BackgroundColor,
 			IsAlignedLeft,
-			Priority,
+			Priority:ObjF64(Parameters, "priority"),
 			AccessibilityInformation:Accessibility,
 		});
 	}
@@ -76,56 +74,51 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Interface::StatusB
 		.unwrap_or(EntryID.as_str())
 		.to_string();
 
-	let ExtensionID =
-		Parameters.get(2).and_then(Value::as_str).unwrap_or("").to_string();
-
 	let Name = Parameters.get(3).and_then(Value::as_str).map(str::to_string);
 
 	let Text =
 		Parameters.get(4).and_then(Value::as_str).unwrap_or("").to_string();
 
-	let Tooltip = Parameters.get(5).cloned().filter(|Value_| !Value_.is_null());
-
 	let HasTooltipProvider =
 		Parameters.get(6).and_then(Value::as_bool).unwrap_or(false);
-
-	let Command = Parameters.get(7).cloned().filter(|Value_| !Value_.is_null());
-
-	let Color = Parameters.get(8).cloned().filter(|Value_| !Value_.is_null());
-
-	let BackgroundColor =
-		Parameters.get(9).cloned().filter(|Value_| !Value_.is_null());
 
 	let IsAlignedLeft =
 		Parameters.get(10).and_then(Value::as_bool).unwrap_or(true);
 
 	let Priority = Parameters.get(11).and_then(Value::as_f64);
 
-	let Accessibility =
-		Parameters.get(12).cloned().filter(|Value_| !Value_.is_null());
-
 	Ok(Struct {
 		EntryIdentifier:EntryID,
 		ItemIdentifier:ItemID,
-		ExtensionIdentifier:ExtensionID,
+		ExtensionIdentifier:Parameters
+			.get(2)
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string(),
 		Name,
 		Text,
-		Tooltip,
+		Tooltip:Parameters.get(5).cloned().filter(|Value_| !Value_.is_null()),
 		HasTooltipProvider,
-		Command,
-		Color,
-		BackgroundColor,
+		Command:Parameters.get(7).cloned().filter(|Value_| !Value_.is_null()),
+		Color:Parameters.get(8).cloned().filter(|Value_| !Value_.is_null()),
+		BackgroundColor:Parameters
+			.get(9)
+			.cloned()
+			.filter(|Value_| !Value_.is_null()),
 		IsAlignedLeft,
 		Priority,
-		AccessibilityInformation:Accessibility,
+		AccessibilityInformation:Parameters
+			.get(12)
+			.cloned()
+			.filter(|Value_| !Value_.is_null()),
 	})
 }
 
 use Common::StatusBar::DTO::Struct;
 use serde_json::Value;
 
-use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::{
-	Object::ObjBool::Fn as ObjBool,
-	Object::ObjF64::Fn as ObjF64,
-	Object::ObjStr::Fn as ObjStr,
+use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::Object::{
+	ObjBool::Fn as ObjBool,
+	ObjF64::Fn as ObjF64,
+	ObjStr::Fn as ObjStr,
 };

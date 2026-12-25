@@ -1,5 +1,3 @@
-
-
 /// Lazily open the session log and return the shared writer slot.
 pub(in crate::IPC::DevLog) fn Fn() -> &'static Mutex<Option<BufWriter<File>>> {
 	LogFile.get_or_init(|| {
@@ -61,15 +59,16 @@ use std::{
 	sync::{Mutex, OnceLock},
 };
 
-
 use Common::Probe::Diagnostics;
 
-
-use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};
-
-use crate::IPC::DevLog::Sink::WriteToFile::LogFile::Static as LogFile;
-
-
-use crate::IPC::DevLog::Sink::WriteToFile::FileSinkEnabled::Fn as FileSinkEnabled;
-
-use crate::IPC::DevLog::Sink::WriteToFile::ResolveLogDirectory::Fn as ResolveLogDirectory;
+use crate::IPC::DevLog::{
+	IsEnabled,
+	IsShort,
+	Path::AppDataPrefix,
+	SessionTimestamp,
+	Sink::WriteToFile::{
+		FileSinkEnabled::Fn as FileSinkEnabled,
+		LogFile::Static as LogFile,
+		ResolveLogDirectory::Fn as ResolveLogDirectory,
+	},
+};

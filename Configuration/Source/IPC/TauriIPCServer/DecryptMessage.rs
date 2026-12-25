@@ -75,9 +75,10 @@ use ring::{
 	hmac,
 };
 
-use super::super::Security::{
-	EncryptedMessage::Struct as EncryptedMessage,
-	SecureMessageChannel::Struct as SecureMessageChannel,
+use super::super::{
+	Security::{
+		EncryptedMessage::Struct as EncryptedMessage,
+		SecureMessageChannel::Struct as SecureMessageChannel,
+	},
+	Server::TauriIPCMessage::Struct as TauriIPCMessage,
 };
-
-use super::super::Server::TauriIPCMessage::Struct as TauriIPCMessage;

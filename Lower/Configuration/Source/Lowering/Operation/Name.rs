@@ -7,7 +7,9 @@
 /// keep the plain spelling every existing caller uses.
 pub(crate) fn Fn(
 	Operation:&Operation,
+
 	Owner:&str,
+
 	Context:&Context<'_>,
 ) -> String {
 	let Name = Snake(&Operation.Name);
@@ -19,7 +21,10 @@ pub(crate) fn Fn(
 	}
 }
 
-use crate::Lowering::Contract::Context::Struct as Context;
-use crate::Lowering::Type::Snake::Fn as Snake;
-use crate::Model::Operation::Kind::Enum as Kind;
-use crate::Model::Operation::Operation::Struct as Operation;
+use crate::{
+	Lowering::{
+		Contract::Context::Struct as Context,
+		Type::Snake::Fn as Snake,
+	},
+	Model::Operation::{Kind::Enum as Kind, Operation::Struct as Operation},
+};

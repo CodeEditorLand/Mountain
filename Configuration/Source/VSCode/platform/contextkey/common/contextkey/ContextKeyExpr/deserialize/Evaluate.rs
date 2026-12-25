@@ -147,5 +147,7 @@ pub mod EvaluateClause;
 
 use serde_json::Value;
 
-use super::Contract::CompareOperator::Enum as CompareOperator;
-use super::Contract::WhenExpression::Enum as WhenExpression;
+use super::Contract::{
+	CompareOperator::Enum as CompareOperator,
+	WhenExpression::Enum as WhenExpression,
+};

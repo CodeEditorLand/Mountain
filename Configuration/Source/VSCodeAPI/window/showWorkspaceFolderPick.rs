@@ -2,13 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/window/showWorkspaceFolderPick`.
+//! - `Contract::TILE::Const`:
+//!   `Mountain/VSCodeAPI/window/showWorkspaceFolderPick`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/window/showWorkspaceFolderPick`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and returns the
-//!   Command:PickWorkspaceFolder instruction with the options argument.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and
+//!   returns the Command:PickWorkspaceFolder instruction with the options
+//!   argument.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -25,8 +29,9 @@ pub struct Struct;
 
 #[path = "showWorkspaceFolderPick/Contract.rs"]
 pub mod Contract;
+
 #[path = "showWorkspaceFolderPick/Effect.rs"]
 pub mod Effect;
+
 #[path = "showWorkspaceFolderPick/ImplSurface.rs"]
 pub mod ImplSurface;
-

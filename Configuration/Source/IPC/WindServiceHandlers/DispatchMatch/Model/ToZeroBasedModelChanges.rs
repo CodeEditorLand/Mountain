@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::ToZeroBasedModelChanges: convert 1-based changes to 0-based
-//!
 
 /// Converts 1-based Monaco changes into the 0-based shape
 /// `DocumentStateDTO::ApplyChanges` expects.
-pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(Changes:&[Value]) -> Value {
+pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
+	Changes:&[Value],
+) -> Value {
 	Value::Array(
 		Changes
 			.iter()

@@ -2,16 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Probes`: OS idle/battery/thermal/lock probes
-//!   (`SystemIdleSeconds::Fn`, `IsOnBatteryPower::Fn`,
-//!   `CurrentThermalState::Fn`, `IsScreenLocked::Fn`).
+//! - `Probes`: OS idle/battery/thermal/lock probes (`SystemIdleSeconds::Fn`,
+//!   `IsOnBatteryPower::Fn`, `CurrentThermalState::Fn`, `IsScreenLocked::Fn`).
 //! - `PowerSnapshot::Struct`: last observed battery/lock/thermal state.
-//! - `PowerNotify`: process-wide suspend/resume notification
-//!   (`Register::Fn`, `Take::Fn`).
+//! - `PowerNotify`: process-wide suspend/resume notification (`Register::Fn`,
+//!   `Take::Fn`).
 //! - `PublishPowerSnapshot::Fn`: emits changed power events to the extension
 //!   host and stores the snapshot in `MainThread.Services.PowerState`.
-//! - `MonitorPowerEvents::Fn`: polls the OS power state every 5 s and
-//!   publishes changes.
+//! - `MonitorPowerEvents::Fn`: polls the OS power state every 5 s and publishes
+//!   changes.
 //! - `EnsurePowerMonitor::Fn`: starts the monitor once for the process.
 //! - `NotifySpeedLimit::Fn`: sends `ExtHostPower$onDidChangeSpeedLimit`.
 //!

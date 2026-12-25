@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingResolve::Fn::Fn: resolve the best keybinding rule
-//!
 
 /// Resolves the highest-ranked keybinding rule for a key expression and
 /// context snapshot, or `null` when none matches.
@@ -27,7 +26,8 @@ pub async fn Fn(
 		|> Filtered(|V| V.is_object())
 		|> Or(EmptyContext));
 
-	let NormalizedInput = deserialize::Key::NormalizeKeyExpression::Fn(KeyExpression);
+	let NormalizedInput =
+		deserialize::Key::NormalizeKeyExpression::Fn(KeyExpression);
 
 	let Provider:Arc<dyn Keybinding::Trait> = RunTime.Environment.Require();
 

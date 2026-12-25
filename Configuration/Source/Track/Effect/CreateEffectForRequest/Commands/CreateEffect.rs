@@ -58,17 +58,18 @@ pub fn Fn<R:Runtime>(
 
 				let BroadcastArgs = Invocation.Args.clone();
 
-				let ExecResult = super::Invocation::ExecuteCommandOrForward::Fn(
-					&run_time,
-					Invocation,
-					"Command.Execute",
-				)
-				.await;
+				let ExecResult =
+					super::Invocation::ExecuteCommandOrForward::Fn(
+						&run_time,
+						Invocation,
+						"Command.Execute",
+					)
+					.await;
 
 				// `vscode.commands.onDidExecuteCommand` symmetry. The
 				// renderer-originated `commands:execute` Tauri-IPC arm
-				// (see WindServiceHandlers/Dispatch/Commands/Execute.rs) already
-				// dual-emits `$acceptCommandExecuted`. This arm is hit
+				// (see WindServiceHandlers/Dispatch/Commands/Execute.rs)
+				// already dual-emits `$acceptCommandExecuted`. This arm is hit
 				// when an extension running in the Node.js host calls
 				// `vscode.commands.executeCommand(...)` and the command
 				// is NOT locally registered in Cocoon - the call goes
@@ -85,15 +86,16 @@ pub fn Fn<R:Runtime>(
 				});
 
 				if BroadcastEnabled == "On" {
-					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$acceptCommandExecuted".to_string(),
-						json!({
-							"command": BroadcastID,
-							"arguments": [BroadcastArgs],
-						}),
-					)
-					.await;
+					let _ =
+						crate::Vine::Client::Dispatch::SendNotification::Fn(
+							"cocoon-main".to_string(),
+							"$acceptCommandExecuted".to_string(),
+							json!({
+								"command": BroadcastID,
+								"arguments": [BroadcastArgs],
+							}),
+						)
+						.await;
 				}
 
 				ExecResult
@@ -121,8 +123,9 @@ pub fn Fn<R:Runtime>(
 				let provider:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
 
-				let Entries =
-					super::Registration::RegisteredCommandIDsOf::Fn(&Parameters);
+				let Entries = super::Registration::RegisteredCommandIDsOf::Fn(
+					&Parameters,
+				);
 
 				for CommandID in Entries {
 					M!(provider
@@ -245,7 +248,6 @@ pub fn Fn<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn RegisteredCommandIDsOf_Reads_Object_List_And_Positional_Strings() {
 		assert_eq!(
@@ -256,16 +258,23 @@ mod Test {
 		);
 
 		assert_eq!(
-			super::super::Registration::RegisteredCommandIDsOf::Fn(&json!([{ "id": "only" }])),
+			super::super::Registration::RegisteredCommandIDsOf::Fn(
+				&json!([{ "id": "only" }])
+			),
 			vec!["only".to_string()]
 		);
 
 		assert_eq!(
-			super::super::Registration::RegisteredCommandIDsOf::Fn(&json!(["x", "y"])),
+			super::super::Registration::RegisteredCommandIDsOf::Fn(&json!([
+				"x", "y"
+			])),
 			vec!["x".to_string(), "y".to_string()]
 		);
 
-		assert!(super::super::Registration::RegisteredCommandIDsOf::Fn(&json!({})).is_empty());
+		assert!(
+			super::super::Registration::RegisteredCommandIDsOf::Fn(&json!({}))
+				.is_empty()
+		);
 	}
 
 	use serde_json::json;

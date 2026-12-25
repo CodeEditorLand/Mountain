@@ -4,14 +4,12 @@
 //!
 //! - `Fn(<RequestID>, <Method>, <Params>, <Environment>) ->
 //!   Response<GenericResponse>`: dispatches a method that is not in the
-//!   explicit `Dispatcher::Routes` table through
-//!   `Track::SideCarRequest::Fn` with sidecar
-//!   `"cocoon-main"`, using the managed `Arc<ApplicationRunTime>` from
-//!   `Environment.ApplicationHandle` state, and returns the effect's JSON
+//!   explicit `Dispatcher::Routes` table through `Track::SideCarRequest::Fn`
+//!   with sidecar `"cocoon-main"`, using the managed `Arc<ApplicationRunTime>`
+//!   from `Environment.ApplicationHandle` state, and returns the effect's JSON
 //!   result through `FileSystem::Ok::Fn`.
 //! - `MUST` normalise the bare MainThread SCM names in `SCM_METHODS::Const` to
-//!   their
-//!   `$scm:<name>` wire spelling before the Track call, because Track's
+//!   their `$scm:<name>` wire spelling before the Track call, because Track's
 //!   `EffectClaims` claims the `$scm:` prefix and not the bare names.
 //! - Refuses an absent managed runtime with `-32000` naming the method.
 //! - Refuses a Track `"Unknown method: ..."` failure with `-32601` and `"Method

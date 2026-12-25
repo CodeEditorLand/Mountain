@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Count one sent or received message and update the running mean
 	/// processing time.
 	pub async fn RecordMessageStatistics(

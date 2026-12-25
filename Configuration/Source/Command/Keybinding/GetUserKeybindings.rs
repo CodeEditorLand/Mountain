@@ -82,7 +82,4 @@ use Common::{
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry, command};
 
-use crate::{
-	RunTime::ApplicationRunTime::Struct as Runtime,
-	dev_log,
-};
+use crate::{RunTime::ApplicationRunTime::Struct as Runtime, dev_log};

@@ -6,8 +6,9 @@
 /// RPC-boundary registrations (gRPC `RegisterProvider`, generic-notification
 /// dispatch and the MainThread registration effects) insert directly into
 /// `LanguageProviders`; their matching unregistrations remove from that map
-/// without calling `Lifecycle::Registry::Lifecycle::ProviderUnregistered::Fn`, so this reconciliation
-/// is the self-heal for the lifecycle provider/session/inline-list entries.
+/// without calling `Lifecycle::Registry::Lifecycle::ProviderUnregistered::Fn`,
+/// so this reconciliation is the self-heal for the lifecycle
+/// provider/session/inline-list entries.
 pub(crate) fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 ) {
@@ -24,19 +25,22 @@ pub(crate) fn Fn(
 			std::ops::ControlFlow::Continue(())
 		});
 
-	Lifecycle::Registry::Lifecycle::Reconcile::Fn(|Handle| Live.contains(&Handle));
+	Lifecycle::Registry::Lifecycle::Reconcile::Fn(|Handle| {
+		Live.contains(&Handle)
+	});
 }
 
 use std::collections::BTreeSet;
+
 use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
 use url::Url;
+
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
-
 use super::super::Native::Handle::Fn as Handle;

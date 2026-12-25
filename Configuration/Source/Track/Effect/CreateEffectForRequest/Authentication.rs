@@ -15,9 +15,10 @@
 //! - `CreateEffect::Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each of those methods and for the
 //!   MainThread dynamic-provider methods.
-//! - The `Matches` and `CreateEffect` leaves live at `Authentication/Matches.rs`
-//!   and `Authentication/CreateEffect.rs`; the helpers live under the
-//!   `Parameters` and `Secrets` child routers and the `IsSessionDto` leaf.
+//! - The `Matches` and `CreateEffect` leaves live at
+//!   `Authentication/Matches.rs` and `Authentication/CreateEffect.rs`; the
+//!   helpers live under the `Parameters` and `Secrets` child routers and the
+//!   `IsSessionDto` leaf.
 //! - The MainThread authentication arms are backed by the live
 //!   `Authentication::Trait` implementation on `MountainEnvironment`
 //!   (`Environment::AuthenticationProvider`): `getSession` and `getAccounts`

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<Outcome::Struct>`: runs the pre-runtime boot prelude, builds
-//!   the Tokio runtime, splits argv into clap arguments and deep-link targets,
-//!   queues targets for readiness-gated delivery, parses the CLI verb and
-//!   resolves the Route record.
+//! - `Fn() -> Option<Outcome::Struct>`: runs the pre-runtime boot prelude,
+//!   builds the Tokio runtime, splits argv into clap arguments and deep-link
+//!   targets, queues targets for readiness-gated delivery, parses the CLI verb
+//!   and resolves the Route record.
 //!
 //! ## Limits
 //!
@@ -33,7 +33,8 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	let PendingShellEnvironment = if IsTtyLaunch {
 		None
 	} else {
-		crate::Environment::Utility::EnhanceShellEnvironment::Launch::Begin::Fn()
+		crate::Environment::Utility::EnhanceShellEnvironment::Launch::Begin::Fn(
+		)
 	};
 
 	// Initialize the native keyring store (Keychain on macOS) before any

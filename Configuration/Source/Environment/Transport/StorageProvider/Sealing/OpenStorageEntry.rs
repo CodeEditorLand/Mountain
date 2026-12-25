@@ -7,14 +7,12 @@ pub(crate) async fn Fn(Key:&str, Stored:&Value, NowMs:u64) -> OpenOutcome {
 	let mut Current = Stored.clone();
 
 	if Current.get(ExpiryEnvelopeField).is_some() {
-		let ExpiresAt =
-			match Current.get(ExpiryEnvelopeField).and_then(Value::as_u64) {
-				Some(ExpiresAt) => ExpiresAt,
+		if (match Current.get(ExpiryEnvelopeField).and_then(Value::as_u64) {
+			Some(ExpiresAt) => ExpiresAt,
 
-				None => return OpenOutcome::Omitted,
-			};
-
-		if ExpiresAt <= NowMs {
+			None => return OpenOutcome::Omitted,
+		}) <= NowMs
+		{
 			return OpenOutcome::Expired;
 		}
 
@@ -54,6 +52,7 @@ use std::{
 	},
 	time::{SystemTime, UNIX_EPOCH},
 };
+
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use bbtree::BBTreeMap;
 use Common::{
@@ -67,11 +66,19 @@ use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::fs;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
 
-use super::super::Constants::Envelope::ExpiryEnvelopeField::Const as ExpiryEnvelopeField;
-use super::super::Constants::Envelope::ExpiryValueField::Const as ExpiryValueField;
-use super::super::Compression::DecompressStoredValue::Fn as DecompressStoredValue;
-use super::super::Compression::OpenOutcome::Enum as OpenOutcome;
-use super::OpenStorageValue::Fn as OpenStorageValue;
+use super::{
+	super::{
+		super::super::{MountainEnvironment::MountainEnvironment, Utility},
+		Compression::{
+			DecompressStoredValue::Fn as DecompressStoredValue,
+			OpenOutcome::Enum as OpenOutcome,
+		},
+		Constants::Envelope::{
+			ExpiryEnvelopeField::Const as ExpiryEnvelopeField,
+			ExpiryValueField::Const as ExpiryValueField,
+		},
+	},
+	OpenStorageValue::Fn as OpenStorageValue,
+};
+use crate::dev_log;

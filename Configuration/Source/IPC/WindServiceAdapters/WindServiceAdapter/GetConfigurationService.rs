@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Builds the Wind configuration service from the runtime's configuration
 	/// provider.
 	///

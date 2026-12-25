@@ -15,16 +15,11 @@ impl Struct {
 			.filter_map(|Key| {
 				let Run = self.Runs.Get(&Key)?;
 
-				let Status =
-					Run.get("status").and_then(Value::as_str).unwrap_or("");
-
-				let Done = Run.get("finishedAt").is_some()
+				if !(Run.get("finishedAt").is_some()
 					|| matches!(
-						Status,
+						Run.get("status").and_then(Value::as_str).unwrap_or(""),
 						"passed" | "failed" | "skipped" | "errored"
-					);
-
-				if !Done {
+					)) {
 					return None;
 				}
 
@@ -58,10 +53,17 @@ impl Struct {
 }
 
 use std::collections::BTreeMap;
+
 use std::sync::atomic::AtomicU64;
+
 use std::sync::atomic::Ordering as AtomicOrdering;
+
 use parking_lot::Mutex;
+
 use serde_json::Value;
+
 use serde_json::json;
+
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::Struct;
+
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::MaxFinishedRuns::Const as MaxFinishedRuns;

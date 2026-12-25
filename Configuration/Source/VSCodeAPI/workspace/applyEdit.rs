@@ -4,14 +4,15 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/workspace/applyEdit`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/workspace/applyEdit`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Relay::Fn(Args) -> Result<String, String>`: parses JSON call arguments
-//!   (`{"uri": uri, "edits": [...]}`, `[{"uri": uri, "edits": [...]}]` or
-//!   `[uri, edits]`) and returns the relay instruction
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Relay::Fn(Args) -> Result<String, String>`: parses JSON call
+//!   arguments (`{"uri": uri, "edits": [...]}`, `[{"uri": uri, "edits":
+//!   [...]}]` or `[uri, edits]`) and returns the relay instruction
 //!   `{"event":"sky://editor/applyEdits","payload":{"edits":edits,"uri":uri}}`;
 //!   a missing URI becomes `""` and a missing edit list becomes `[]`.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Relay::Fn`.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to `Effect::Relay::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -29,8 +30,8 @@
 //! `success: true`), `Configuration/Source/RPC/CocoonService/GenericRequest/
 //! WindowDialogs/ApplyEdit.rs:25` (same emit for the generic `applyEdit`
 //! route) and `Configuration/Source/Track/Effect/CreateEffectForRequest/
-//! Workspace/CreateEffect.rs:85` (`sky://workspace/applyEdit` round-trip for the bare
-//! `applyEdit` method).
+//! Workspace/CreateEffect.rs:85` (`sky://workspace/applyEdit` round-trip for
+//! the bare `applyEdit` method).
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Water_Generated")]
@@ -38,7 +39,9 @@ pub struct Struct;
 
 #[path = "applyEdit/Contract.rs"]
 pub mod Contract;
+
 #[path = "applyEdit/Effect.rs"]
 pub mod Effect;
+
 #[path = "applyEdit/ImplSurface.rs"]
 pub mod ImplSurface;

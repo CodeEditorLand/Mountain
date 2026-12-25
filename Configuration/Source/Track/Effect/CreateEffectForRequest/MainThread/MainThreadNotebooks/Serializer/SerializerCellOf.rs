@@ -57,19 +57,15 @@ pub(in super::super) fn Fn(Cell:&Value) -> Value {
 		})
 		.unwrap_or_default();
 
-	let Metadata = Cell.get("metadata").cloned().unwrap_or_else(|| json!({}));
-
-	let InternalMetadata = Cell
+	json!({
+		"cellKind": CellKind,
+		"internalMetadata": Cell
 		.get("internalMetadata")
 		.or_else(|| Cell.get("executionSummary"))
 		.cloned()
-		.unwrap_or_else(|| json!({}));
-
-	json!({
-		"cellKind": CellKind,
-		"internalMetadata": InternalMetadata,
+		.unwrap_or_else(|| json!({})),
 		"language": Language,
-		"metadata": Metadata,
+		"metadata": Cell.get("metadata").cloned().unwrap_or_else(|| json!({})),
 		"mime": Mime,
 		"outputs": Outputs,
 		"source": Source,

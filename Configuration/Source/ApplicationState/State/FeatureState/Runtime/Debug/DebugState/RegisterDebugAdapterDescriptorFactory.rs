@@ -23,12 +23,21 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
+use std::{
+	collections::HashMap,
+	sync::{
+		Arc,
+		atomic::{AtomicU64, Ordering},
+	},
+};
+
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration;
+
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::Debug::{
+		DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration,
+		DebugState::Struct,
+	},
+	dev_log,
+};

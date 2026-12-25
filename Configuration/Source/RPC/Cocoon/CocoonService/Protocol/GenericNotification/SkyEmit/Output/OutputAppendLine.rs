@@ -38,22 +38,26 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let Line = M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
 
-	let Line = match Line.is_empty() {
-		true => M!(Params |> Key("text") |> Texted |> Or("") |> Genic),
+	let Text = format!(
+		"{}\n",
+		(match Line.is_empty() {
+			true => M!(Params |> Key("text") |> Texted |> Or("") |> Genic),
 
-		false => Line,
-	};
-
-	let Text = format!("{}\n", Line);
+			false => Line,
+		})
+	);
 
 	super::OutputAppend::RecordAppend::Fn(Environment, &Channel, &Text);
 
-	if crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
-		&Environment.ApplicationHandle,
-		Channel.clone(),
-		Text.clone(),
-	) {
-		return;
+	#[cfg(feature = "RouteCocoon")]
+	{
+		if crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
+			&Environment.ApplicationHandle,
+			Channel.clone(),
+			Text.clone(),
+		) {
+			return;
+		}
 	}
 
 	let _ = Environment.ApplicationHandle.emit_to(

@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Source_Has_No_Silent_Null`: walks every `*.rs` under
-//!   `Configuration/Source` and asserts `Store::Foundation::Discard::Scan_Source::Fn` reports
-//!   `Silent == 0` for each file; fails naming the files and counts when any
-//!   raw `Ok(Value::Null)` / `Ok(json!(null))` remains.
+//!   `Configuration/Source` and asserts
+//!   `Store::Foundation::Discard::Scan_Source::Fn` reports `Silent == 0` for
+//!   each file; fails naming the files and counts when any raw
+//!   `Ok(Value::Null)` / `Ok(json!(null))` remains.
 //! - `Typed_Acks_Are_Present`: asserts the tree carries at least one
 //!   `Discard::Ack::Fn` call (`Typed > 0`), so the gate cannot pass by deletion
 //!   alone.
@@ -31,4 +32,3 @@ pub mod Discard;
 
 #[path = "Discard/Support.rs"]
 mod Support;
-

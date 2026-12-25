@@ -10,9 +10,9 @@
 ///   agent plugins, global storage, and any other FIDDEE-owned state that lives
 ///   outside the VS Code-style profile tree. Resolved through the
 ///   `Utilities::FiddeeRoot` atom.
-/// - `$HOME/.land/**` (`Common::Probe::Root::Root::Legacy::Const`) - legacy alias kept for
-///   forward-compat reads of pre-rename install trees so existing user data
-///   stays reachable until the next install migrates it.
+/// - `$HOME/.land/**` (`Common::Probe::Root::Root::Legacy::Const`) - legacy
+///   alias kept for forward-compat reads of pre-rename install trees so
+///   existing user data stays reachable until the next install migrates it.
 /// - The executable-relative bundle roots in `Common::Probe::Bundle::Table`
 ///   (`extensions/`, `../Resources/extensions/`, ...) - built-in extension
 ///   roots that ship inside the `.app` bundle.
@@ -20,10 +20,10 @@
 ///   (`$HOME/Library/Application Support`, `$XDG_CONFIG_HOME` or `~/.config`,
 ///   `$XDG_DATA_HOME` or `~/.local/share`) only when the path contains a
 ///   `Common::Probe::Root::Segment::SegmentPrefix::Const` segment.
-/// - `${TMPDIR}` + `Common::Probe::Scratch::Table::Const` (`/tmp`, `/private/tmp`,
-///   `/var/tmp`) - scratch dirs language servers write their port-handoff /
-///   socket / lock files to. `TMPDIR` on macOS points at `/var/folders/.../T/`
-///   but extensions hardcode `/tmp/<tool>` directly.
+/// - `${TMPDIR}` + `Common::Probe::Scratch::Table::Const` (`/tmp`,
+///   `/private/tmp`, `/var/tmp`) - scratch dirs language servers write their
+///   port-handoff / socket / lock files to. `TMPDIR` on macOS points at
+///   `/var/folders/.../T/` but extensions hardcode `/tmp/<tool>` directly.
 /// - The third-party tool state roots in `Common::Probe::ToolState::Table` -
 ///   probed by GitLens, copilot-chat, etc. Application state, not user content.
 /// - The bundled build-output segment patterns in
@@ -92,7 +92,8 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 			// `land.editor.*` segment are trusted so we never expose every
 			// unrelated file under `$HOME/Library/Application Support`.
 			for Suffix in Common::Probe::Root::Root::Table::Const {
-				let RootPath = Common::Probe::Root::Lookup::Resolve::Fn(&Home, Suffix);
+				let RootPath =
+					Common::Probe::Root::Lookup::Resolve::Fn(&Home, Suffix);
 
 				if (Candidate.starts_with(&RootPath)
 					|| PathToCheck.starts_with(&RootPath))
@@ -229,11 +230,11 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 }
 
 use std::path::{Path, PathBuf};
+
 use Common::Error::Common as Error_Common;
+
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	dev_log,
 };
-use super::ContainsLandEditorSegment;
-use super::ContainsPathSegments;
-use super::Fn;
+use super::{ContainsLandEditorSegment, ContainsPathSegments, Fn};

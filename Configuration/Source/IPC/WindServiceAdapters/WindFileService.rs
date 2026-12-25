@@ -19,7 +19,6 @@
 //! - `WriteFile` does not expose the create and overwrite flags and does not
 //!   guarantee parent directories exist.
 
-
 pub mod New;
 
 pub mod ReadFile;
@@ -27,7 +26,6 @@ pub mod ReadFile;
 pub mod WriteFile;
 
 pub mod StatFile;
-
 
 /// Wind-shaped file service backed by reader and writer providers.
 pub struct Struct {
@@ -40,10 +38,8 @@ pub struct Struct {
 
 use std::{path::PathBuf, sync::Arc};
 
-
 use Common::{
 	Error::Common as Error_Common,
 	FileSystem::{Reader, Writer},
 };
-
 use serde_json::json;

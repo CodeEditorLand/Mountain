@@ -120,6 +120,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// embedded resolver would have served.
 
 	match crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()
+
 	{
 		Some(Root) => {
 			let FilesystemPath =
@@ -132,10 +133,13 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 						dev_log!(
 							"scheme-assets",
+
 							"[LandFix:VSCodeWebview] serve filesystem {} ({}, \
 							 {} bytes)",
 							FilesystemPath.display(),
+
 							Mime,
+
 							Bytes.len()
 						);
 
@@ -145,10 +149,12 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 							.header("Access-Control-Allow-Origin", "*")
 							.header(
 								"Cross-Origin-Embedder-Policy",
+
 								"require-corp",
 							)
 							.header(
 								"Cross-Origin-Resource-Policy",
+
 								"cross-origin",
 							)
 							.header("Cache-Control", "no-cache")
@@ -156,6 +162,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 							.unwrap_or_else(|_| {
 								BuildErrorResponse::Fn(
 									500,
+
 									"Failed to build response",
 								)
 							});
@@ -164,9 +171,11 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [LandFix:VSCodeWebview] Failed to read {}: \
 							 {}",
 							FilesystemPath.display(),
+
 							Error
 						);
 					},
@@ -189,6 +198,5 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 use tauri::http::response::{Builder, Response};
 
-use super::MIMEFromExtension;
-use super::super::State::Response::BuildErrorResponse;
+use super::{super::State::Response::BuildErrorResponse, MIMEFromExtension};
 use crate::dev_log;

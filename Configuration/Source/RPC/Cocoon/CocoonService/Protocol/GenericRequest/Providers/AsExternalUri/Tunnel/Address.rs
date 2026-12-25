@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the three tunnel address children: `AddressOf`,
-//!   `LocalAddressOf` and `WithAuthority`.
+//! - Declares the three tunnel address children: `AddressOf`, `LocalAddressOf`
+//!   and `WithAuthority`.
 //!
 //! ## Limits
 //!

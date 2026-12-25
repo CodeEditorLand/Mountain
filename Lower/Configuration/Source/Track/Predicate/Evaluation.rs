@@ -1,6 +1,5 @@
 //! # Track::Predicate::Evaluation: the three answers a predicate can give
 
-//!
 //! ## Contract
 //!
 //! - `Type`: aliases `Hosted::Predicate::Evaluation::Enum` (`True`, `False`,

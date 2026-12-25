@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Identity::Scope_Is_Workspace::Fn: Scope_Is_Workspace
-//!
 
 /// Whether a scope argument names the workspace scope (`true`, `1` or
 /// `"workspace"`). Every other shape targets the global memento.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(Value:Option<&Value>) -> bool {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(
+	Value:Option<&Value>,
+) -> bool {
 	Value
 		.map(|Each| {
 			match Each {
@@ -22,28 +23,28 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
-
 use serde_json::{Value, json};
-
 
 use crate::{
 	ApplicationState::State::FeatureState::ExtensionMetadata,
 	IPC::WindServiceHandlers::{
-		ExtensionManagement::Extension::{
-			ExtensionGetManifest,
-			ExtensionInstall,
-			ExtensionUninstall,
-		},
-		ExtensionManagement::Extensions::{
-			ExtensionsGet::Fn as ExtensionsGet,
-			ExtensionsGetAll::Fn as ExtensionsGetAll,
-			ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
-			ExtensionsIsActive::Fn as ExtensionsIsActive,
+		ExtensionManagement::{
+			Extension::{
+				ExtensionGetManifest,
+				ExtensionInstall,
+				ExtensionUninstall,
+			},
+			Extensions::{
+				ExtensionsGet::Fn as ExtensionsGet,
+				ExtensionsGetAll::Fn as ExtensionsGetAll,
+				ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
+				ExtensionsIsActive::Fn as ExtensionsIsActive,
+			},
 		},
 		Shared::Utilities::{
-	Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	Path::PathExtraction,
-},
+			Path::PathExtraction,
+			Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+		},
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

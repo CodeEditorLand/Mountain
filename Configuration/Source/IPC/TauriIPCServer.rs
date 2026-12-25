@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - Declares the `Server` category (`TauriIPCMessage`, `ConnectionStatus`,
-//!   `TauriIPCServer`, `ListenerCallback`, the `mountain_ipc_*` commands),
-//!   the `Compression` category (`MessageCompressor`, `CompressionRatio`),
-//!   the `Connection` category (`ConnectionPool`, `ConnectionHandle`,
+//!   `TauriIPCServer`, `ListenerCallback`, the `mountain_ipc_*` commands), the
+//!   `Compression` category (`MessageCompressor`, `CompressionRatio`), the
+//!   `Connection` category (`ConnectionPool`, `ConnectionHandle`,
 //!   `ConnectionStats`, `ConnectionHealthChecker`), the `Security` category
 //!   (`SecureMessageChannel`, `EncryptedMessage`, `SecurityContext`,
 //!   `PermissionManager`, `SecurityEvent`, `SecurityEventType`, `Role`,
@@ -14,9 +14,8 @@
 //!   `StartHealthMonitoring` and `ValidatePermission`) and the direct child
 //!   module `ReceiveMessage`.
 //! - `Compression::CompressionRatio::Fn() -> f64`: uncompressed bytes divided
-//!   by compressed
-//!   bytes over every gzip batch; `1.0` while nothing has been compressed
-//!   (mechanism: `match` on the compressed counter).
+//!   by compressed bytes over every gzip batch; `1.0` while nothing has been
+//!   compressed (mechanism: `match` on the compressed counter).
 //! - `MUST` keep the `mountain_ipc_receive_message` and
 //!   `mountain_ipc_get_status` command names because Sky invokes them by that
 //!   wire name.
@@ -38,8 +37,8 @@
 //!
 //! ## Categories
 //!
-//! - `Message` groups the message-envelope helpers: `DecryptMessage`, `Dispose`,
-//!   `InitializeDefaults`, `ProcessMessageQueue`, `SendMessage`,
+//! - `Message` groups the message-envelope helpers: `DecryptMessage`,
+//!   `Dispose`, `InitializeDefaults`, `ProcessMessageQueue`, `SendMessage`,
 //!   `StartHealthMonitoring` and `ValidatePermission`.
 //! - `Server` groups `TauriIPCMessage`, `ConnectionStatus`, `ListenerCallback`,
 //!   `TauriIPCServer`, `MountainIpcReceiveMessage` and `MountainIpcGetStatus`.

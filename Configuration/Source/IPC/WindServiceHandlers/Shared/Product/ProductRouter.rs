@@ -41,7 +41,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-
 	/// The product configuration carries the frozen identity fields and the
 	/// proposals object; the system version is non-empty and unknown commands
 	/// are refused.

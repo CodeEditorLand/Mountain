@@ -1,10 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Media::Windows_App_Windows::Fn: Windows_App_Windows
-//!
 
 /// Enumerates visible top-level application windows on Windows through
 /// PowerShell; `None` when the script fails.
 #[cfg(windows)]
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn() -> Option<Vec<Value>> {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn()
+-> Option<Vec<Value>> {
 	let OwnPID = std::process::id();
 
 	// The script returns one row per visible titled top-level window in

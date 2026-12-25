@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str, &str) -> Result<(), String>`: returns `Err` with a
-//!   "resource not found" message for an empty path.
+//! - `Fn(&str, &str) -> Result<(), String>`: returns `Err` with a "resource not
+//!   found" message for an empty path.
 //!
 //! ## Limits
 //!

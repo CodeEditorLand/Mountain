@@ -12,6 +12,6 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	Ok(json!({ "event":EVENT, "payload":Parsed }).to_string())
 }
 
-use serde_json::Value;
-use serde_json::json;
+use serde_json::{Value, json};
+
 use super::super::Contract::EVENT::Const as EVENT;

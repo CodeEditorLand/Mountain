@@ -24,13 +24,14 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ExtensionID = super::super::Parameters::Text::Fn(&Params, "extensionId", 0);
-
-	let Key = super::super::Parameters::Text::Fn(&Params, "key", 1);
-
-	let V = super::super::Parameters::Text::Fn(&Params, "value", 2);
-
-	match Environment.StoreSecret(ExtensionID, Key, V).await {
+	match Environment
+		.StoreSecret(
+			super::super::Parameters::Text::Fn(&Params, "extensionId", 0),
+			super::super::Parameters::Text::Fn(&Params, "key", 1),
+			super::super::Parameters::Text::Fn(&Params, "value", 2),
+		)
+		.await
+	{
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,

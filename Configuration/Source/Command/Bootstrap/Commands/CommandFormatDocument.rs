@@ -59,9 +59,11 @@ pub(in crate::Command::Bootstrap) fn Fn(
 						"[Native Command] No formatting changes to apply."
 					);
 
-					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-						"Command:Bootstrap",
-					));
+					return Store::Foundation::Discard::Ack::Fn(
+						Store::Foundation::Discard::Reason::Struct::New(
+							"Command:Bootstrap",
+						),
+					);
 				}
 
 				// 2. Convert the text edits into a WorkspaceEdit.
@@ -97,7 +99,11 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			},
 		}
 
-		Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Command:Bootstrap"))
+		Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"Command:Bootstrap",
+			),
+		)
 	})
 }
 
@@ -114,4 +120,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, WebviewWindow, Wry};
 use url::Url;
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

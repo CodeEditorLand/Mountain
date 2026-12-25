@@ -56,7 +56,11 @@
 //! - `Check`: the hard gate.
 
 pub mod Check;
+
 pub mod Constants;
+
 pub mod Report;
+
 pub mod Scan;
+
 pub mod Summary;

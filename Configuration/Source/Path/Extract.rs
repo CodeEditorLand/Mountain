@@ -19,7 +19,11 @@
 //! - Nothing at this level: declaration file; the children own each extractor.
 
 pub mod FromFile;
+
 pub mod FromGenerated;
+
 pub mod FromOverride;
+
 pub mod FromSource;
+
 pub mod FromTile;

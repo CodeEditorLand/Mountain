@@ -160,10 +160,12 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 }
 
 use std::path::{Path, PathBuf};
+
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
-use crate::dev_log;
 
-use super::super::Types::Injection::Struct as Injection;
-use super::super::Discovery::ScriptPath::Fn as ScriptPath;
-use super::super::Discovery::ShellName::Fn as ShellName;
+use crate::dev_log;
+use super::super::{
+	Discovery::{ScriptPath::Fn as ScriptPath, ShellName::Fn as ShellName},
+	Types::Injection::Struct as Injection,
+};

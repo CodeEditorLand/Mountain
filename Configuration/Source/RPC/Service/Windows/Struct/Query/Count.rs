@@ -3,12 +3,10 @@
 impl Struct {
 	/// Returns the number of registered windows.
 	pub fn Count(&self) -> usize {
-		let Guard = self
-			.Windows
+		self.Windows
 			.lock()
-			.unwrap_or_else(|Poisoned| Poisoned.into_inner());
-
-		Guard.len()
+			.unwrap_or_else(|Poisoned| Poisoned.into_inner())
+			.len()
 	}
 }
 

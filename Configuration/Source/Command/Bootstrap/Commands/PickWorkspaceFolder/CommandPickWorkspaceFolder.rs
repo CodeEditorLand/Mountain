@@ -74,20 +74,23 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 		let RequestOptions = PickWorkspaceFolderOptions::Fn(&Argument);
 
-		let PlaceHolder = RequestOptions
-			.get("placeHolder")
-			.or_else(|| RequestOptions.get("placeholder"))
-			.or_else(|| RequestOptions.get("PlaceHolder"))
-			.and_then(Value::as_str)
-			.unwrap_or("Select workspace folder");
-
 		let mut Options = serde_json::Map::new();
 
 		Options.insert("canPickMany".to_string(), json!(false));
 
 		Options.insert("matchOnDescription".to_string(), json!(true));
 
-		Options.insert("placeHolder".to_string(), json!(PlaceHolder));
+		Options.insert(
+			"placeHolder".to_string(),
+			json!(
+				RequestOptions
+					.get("placeHolder")
+					.or_else(|| RequestOptions.get("placeholder"))
+					.or_else(|| RequestOptions.get("PlaceHolder"))
+					.and_then(Value::as_str)
+					.unwrap_or("Select workspace folder")
+			),
+		);
 
 		if let Some(Title) = RequestOptions
 			.get("title")
@@ -151,7 +154,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			_ => None,
 		};
 
-		let Picked = Folders.iter().find(|Folder| {
+		match Folders.iter().find(|Folder| {
 			if let Some(Detail) = SelectedDetail {
 				if Folder.URI.as_str() == Detail {
 					return true;
@@ -163,9 +166,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 				None => false,
 			}
-		});
-
-		match Picked {
+		}) {
 			Some(Folder) => {
 				Ok(json!({
 					"index": Folder.Index,
@@ -190,4 +191,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, WebviewWindow, Wry};
 
 use super::{PickWorkspaceFolderOptions, WorkspaceFolderParent};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

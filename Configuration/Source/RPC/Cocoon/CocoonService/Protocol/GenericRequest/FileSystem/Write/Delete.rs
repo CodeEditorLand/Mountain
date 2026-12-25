@@ -41,13 +41,12 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		let Recursive =
 			super::super::ProviderForward::Flag::Fn(&Params, "recursive", true);
 
-		let UseTrash = super::super::ProviderForward::Flag::Fn(&Params, "useTrash", false);
-
-		let Resource = super::super::ProviderForward::Resource::Fn(&Params, &Raw);
+		let UseTrash =
+			super::super::ProviderForward::Flag::Fn(&Params, "useTrash", false);
 
 		return match Bridge::Delete::Fn(
 			&Registration,
-			Resource,
+			super::super::ProviderForward::Resource::Fn(&Params, &Raw),
 			serde_json::json!({ "recursive": Recursive, "useTrash": UseTrash }),
 		)
 		.await
@@ -74,7 +73,11 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		Ok(()) => super::super::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
-			super::super::Err::Fn(RequestID, -32000, format!("fs.delete: {}", Error))
+			super::super::Err::Fn(
+				RequestID,
+				-32000,
+				format!("fs.delete: {}", Error),
+			)
 		},
 	}
 }

@@ -1,6 +1,5 @@
 //! # Track::Model::Step: one dispatcher step, as written
 
-//!
 //! ## Contract
 //!
 //! - `Struct`: one dispatcher step - the domain's module `Name` and

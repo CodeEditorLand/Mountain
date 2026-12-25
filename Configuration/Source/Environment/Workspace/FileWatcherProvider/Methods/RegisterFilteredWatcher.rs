@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Methods::RegisterFilteredWatcher: leaf
 
 impl MountainEnvironment {
-/// Registers a watcher and records its per-handle ignore flags before the
+	/// Registers a watcher and records its per-handle ignore flags before the
 	/// first event can be delivered.
 	///
 	/// # Errors
@@ -54,6 +54,7 @@ use std::{
 	sync::{Arc, Mutex},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
@@ -66,10 +67,18 @@ use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 use serde_json::json;
 use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
 
-use super::super::State::Filters::WatchFilter::Struct as WatchFilter;
-use super::super::State::Watchers::WatcherState::Struct as WatcherState;
-use super::super::State::Filters::RemoveFilter::Fn as RemoveFilter;
-use super::super::State::Watchers::WatcherHandleKnown::Fn as WatcherHandleKnown;
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	State::{
+		Filters::{
+			RemoveFilter::Fn as RemoveFilter,
+			WatchFilter::Struct as WatchFilter,
+		},
+		Watchers::{
+			WatcherHandleKnown::Fn as WatcherHandleKnown,
+			WatcherState::Struct as WatcherState,
+		},
+	},
+};
+use crate::dev_log;

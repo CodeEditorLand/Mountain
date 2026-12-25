@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Clear_Buffer::Fn: Clear_Buffer
-//!
 
 /// `localPty:clearBuffer(id)`: drop the recent-output replay buffer for `id`.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
@@ -9,7 +8,9 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 		crate::Environment::Runtime::TerminalProvider::Output::RemoveTerminalOutputBuffer::Fn(ID);
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"),
+	)
 }
 
 use std::sync::Arc;

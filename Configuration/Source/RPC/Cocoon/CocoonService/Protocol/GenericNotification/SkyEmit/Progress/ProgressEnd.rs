@@ -14,17 +14,18 @@
 
 /// Close a progress report through `sky://notification/progress-end`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let ID = M!(Params
-		|> Key("id")
-		|> Texted
-		|> Or_Else(|| M!(Params |> Key("handle") |> Texted))
-		|> Or("")
-		|> Genic);
-
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://notification/progress-end",
-		json!({ "id": ID }),
+		json!({ "id": M!(Params
+		|> Key("id")
+
+		|> Texted
+		|> Or_Else(|| M!(Params |> Key("handle") |> Texted))
+
+		|> Or("")
+
+		|> Genic) }),
 	);
 }
 

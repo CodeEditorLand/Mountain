@@ -5,9 +5,9 @@
 //! - `Registry::Tiles::Const`: every manual tile surface id in sorted order.
 //! - `Registry::Known::Fn(Surface) -> bool`: whether a manual tile serves
 //!   `Surface`.
-//! - `Evidence::Evidence_Of::Fn(Surface) -> &'static [&'static str]`: the tile's
-//!   borrowed `file:line` evidence rows, empty when no manual tile serves
-//!   `Surface`.
+//! - `Evidence::Evidence_Of::Fn(Surface) -> &'static [&'static str]`: the
+//!   tile's borrowed `file:line` evidence rows, empty when no manual tile
+//!   serves `Surface`.
 //! - `Evidence::Family_Evidence::Fn() -> [&'static [&'static str]; 2]`: the
 //!   family tiles' borrowed evidence rows (`RPC::Family`, `Relay`).
 //! - `Evidence::Evidence_Errors::Fn(MountainRoot) -> Vec<String>`: checks every
@@ -20,17 +20,17 @@
 //!   manual tree matches `Configuration/Source/<Surface>.rs`.
 //! - `Layer::Handle::Fn(Surface, Args) -> Option<Result<String, String>>`:
 //!   composes the manual `Tile::Registry::Tiles::Const` layer and the
-//!   `RPC::Family` layer through `TileSet::First`: returns `Some(tile decision)`
-//!   when `Surface` is in the manual layer, `Some(RPC::Family::Handle(Surface,
-//!   Args))` for any `ExtHostRPC/...` surface under `Water_Generated`, and
-//!   `None` otherwise, so dispatch precedence is manual -> RPC family ->
-//!   Override -> Generated -> Relay (Passthrough fallback, applied by
-//!   `ProviderLookup::Native::Handle::Fn`).
-//! - `Layer::Dispatch::Fn(Surface, Args) -> Result<String, String>`: the runtime
-//!   call boundary used by the IPC/RPC handlers. Under `Water_Generated` it is
-//!   `ProviderLookup::Native::Handle::Fn(Surface, Args)` (full registry precedence);
-//!   without the generated tree it falls back to `Layer::Handle::Fn` (manual
-//!   tiles) and `Relay::Relay::Fn`.
+//!   `RPC::Family` layer through `TileSet::First`: returns `Some(tile
+//!   decision)` when `Surface` is in the manual layer,
+//!   `Some(RPC::Family::Handle(Surface, Args))` for any `ExtHostRPC/...`
+//!   surface under `Water_Generated`, and `None` otherwise, so dispatch
+//!   precedence is manual -> RPC family -> Override -> Generated -> Relay
+//!   (Passthrough fallback, applied by `ProviderLookup::Native::Handle::Fn`).
+//! - `Layer::Dispatch::Fn(Surface, Args) -> Result<String, String>`: the
+//!   runtime call boundary used by the IPC/RPC handlers. Under
+//!   `Water_Generated` it is `ProviderLookup::Native::Handle::Fn(Surface,
+//!   Args)` (full registry precedence); without the generated tree it falls
+//!   back to `Layer::Handle::Fn` (manual tiles) and `Relay::Relay::Fn`.
 //! - `MUST` compare against each tile's `SURFACE` const, never a duplicated
 //!   string literal.
 //! - Refuses nothing: `None` means "no manual tile" (mechanism: `Option`).
@@ -59,6 +59,9 @@
 //! - `Layer`: `Handle`, `Manual_Handle`, `Dispatch`.
 
 pub mod Evidence;
+
 pub mod Layer;
+
 pub mod Path_Errors;
+
 pub mod Registry;

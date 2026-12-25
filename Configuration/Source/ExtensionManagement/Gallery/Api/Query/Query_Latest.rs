@@ -11,8 +11,14 @@ pub async fn Fn(
 
 	TargetPlatform:&str,
 ) -> Result<Vec<Value>, String> {
-	Query_Internal::Fn(IDs, "", TargetPlatform, false, &Query_Options::Struct::default())
-		.await
+	Query_Internal::Fn(
+		IDs,
+		"",
+		TargetPlatform,
+		false,
+		&Query_Options::Struct::default(),
+	)
+	.await
 }
 
 use std::{
@@ -27,5 +33,7 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Api::Query::Query_Internal;
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
+use crate::ExtensionManagement::Gallery::{
+	Api::Query::Query_Internal,
+	Options::Query_Options,
+};

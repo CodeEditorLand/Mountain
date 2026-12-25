@@ -44,7 +44,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn UserDataSyncUtil_Returns_Defaults() {
 		assert_eq!(

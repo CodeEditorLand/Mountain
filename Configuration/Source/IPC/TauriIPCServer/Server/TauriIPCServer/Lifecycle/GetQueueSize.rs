@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Returns the number of queued messages.
 	///
 	/// # Errors

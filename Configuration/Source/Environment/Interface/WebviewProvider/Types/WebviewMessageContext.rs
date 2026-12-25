@@ -10,18 +10,25 @@ pub(crate) struct Struct {
 	pub(crate) SideCarIdentifier:Option<String>,
 
 	/// Pending response senders keyed by message identifier.
-	pub(crate) PendingResponses:HashMap<String, tokio::sync::oneshot::Sender<Value>>,
+	pub(crate) PendingResponses:
+		HashMap<String, tokio::sync::oneshot::Sender<Value>>,
 }
 
 use std::collections::HashMap;
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Webview,
 	Webview::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::Value;
+
 use tauri::{Emitter, Manager};
+
 use crate::Environment::MountainEnvironment::MountainEnvironment;
+
 use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewProviderRegistration::Struct as WebviewProviderRegistration;

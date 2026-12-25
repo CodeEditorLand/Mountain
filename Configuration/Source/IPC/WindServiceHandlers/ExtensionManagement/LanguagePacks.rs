@@ -31,9 +31,11 @@ pub fn Route(
 		| "languagePacks:getInstalledLanguages" => Some(Ok(json!([]))),
 
 		"languagePacks:getBuiltInExtensionTranslationsUri" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"LanguagePacks:GetBuiltInExtensionTranslationsUri",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"LanguagePacks:GetBuiltInExtensionTranslationsUri",
+				),
+			))
 		},
 
 		_ => None,
@@ -42,7 +44,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn LanguagePacks_Reports_No_Packs() {
 		assert_eq!(

@@ -12,8 +12,8 @@
 //!
 //! ## Categories
 //!
-//! - `Workbench` groups the workbench editor handlers: `Configuration`, `Model`,
-//!   `Output`, `Storage`, `UI` and `Webview`.
+//! - `Workbench` groups the workbench editor handlers: `Configuration`,
+//!   `Model`, `Output`, `Storage`, `UI` and `Webview`.
 //! - `Workspace` groups the workspace view handlers: `Search`, `TreeView` and
 //!   `Workspaces`.
 //!
@@ -28,5 +28,4 @@ pub mod Workbench;
 pub mod Workspace;
 
 pub use Workbench::*;
-
 pub use Workspace::*;

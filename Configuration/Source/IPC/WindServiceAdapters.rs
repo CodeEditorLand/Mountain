@@ -9,10 +9,10 @@
 //!
 //! - Nothing at this level: declaration file; the children own each adapter.
 //! - `FileToDiff`, `FileToOpenOrCreate`, `FilesToWait`, `Logger`, `OSInfo` and
-//!   `Profiles` live under the `Types` category; `MountainSandboxConfiguration`,
-//!   `WindConfigurationService`, `WindDesktopConfiguration`,
-//!   `WindEnvironmentService`, `WindFileService`, `WindServiceAdapter` and
-//!   `WindStorageService` are the remaining children.
+//!   `Profiles` live under the `Types` category;
+//!   `MountainSandboxConfiguration`, `WindConfigurationService`,
+//!   `WindDesktopConfiguration`, `WindEnvironmentService`, `WindFileService`,
+//!   `WindServiceAdapter` and `WindStorageService` are the remaining children.
 //!
 //! Schema index: this file declares its children and holds no definition of
 //! its own.

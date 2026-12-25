@@ -10,9 +10,9 @@
 //!   inside the subject stay in `message`.
 //! - Returns an empty `commits` list when git reports `does not have any
 //!   commits yet`.
-//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`, `RunGit` failures,
-//!   and other non-zero git exits with git's stderr (or `git log exited with
-//!   code <N>` when stderr is empty) (mechanism: `Result`).
+//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`,
+//!   `RunGit` failures, and other non-zero git exits with git's stderr (or `git
+//!   log exited with code <N>` when stderr is empty) (mechanism: `Result`).
 //!
 //! ## Limits
 //!

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the tile constants: `TILE`, `SURFACE`, `MATCH`, `SHAPE`,
-//!   `METHOD` and `EVIDENCE`.
+//! - Declares the tile constants: `TILE`, `SURFACE`, `MATCH`, `SHAPE`, `METHOD`
+//!   and `EVIDENCE`.
 //!
 //! ## Limits
 //!

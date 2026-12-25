@@ -65,8 +65,6 @@
 // object filter carrying `severity`, or `minSeverity`, keeps markers at or
 // below that level).
 
-
-
 #[async_trait]
 impl Diagnostic::Manager::Trait for MountainEnvironment {
 	/// Sets or updates diagnostics for multiple resources from a specific
@@ -206,11 +204,8 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		let ChangedEntries:Vec<serde_json::Value> = ChangedURIKeys
 			.iter()
 			.map(|URIKey| {
-				let Markers =
-					OwnerMarkers.get(URIKey).cloned().unwrap_or_default();
-
 				json!({
-					"markers": Markers,
+					"markers": OwnerMarkers.get(URIKey).cloned().unwrap_or_default(),
 					"truncated": TruncatedURIKeys.contains(URIKey),
 					"uri": URIKey,
 				})
@@ -614,7 +609,10 @@ use std::collections::{HashMap, HashSet};
 
 use Common::{
 	Diagnostic,
-	Diagnostic::{DTO::DiagnosticCollection::Struct as DiagnosticCollection, Manager::Trait as _},
+	Diagnostic::{
+		DTO::DiagnosticCollection::Struct as DiagnosticCollection,
+		Manager::Trait as _,
+	},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 };

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<SideCarIdentifier>, <BudgetMilliseconds>) -> bool`: delegates to
-//!   `Vine::Client::Connection::WaitForClientConnection::Fn`; returns `true` once the
-//!   sidecar is connected and `false` on shutdown or budget expiry.
+//!   `Vine::Client::Connection::WaitForClientConnection::Fn`; returns `true`
+//!   once the sidecar is connected and `false` on shutdown or budget expiry.
 //! - `MUST` re-check `IsClientConnected` between `notified()` slices so a
 //!   handshake that fired before registration is not missed.
 //! - `MUST NOT` wait past `BudgetMilliseconds` or poll: waits are bounded

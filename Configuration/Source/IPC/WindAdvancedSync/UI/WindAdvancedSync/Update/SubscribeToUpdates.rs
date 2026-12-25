@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Subscribe to real-time updates
 	pub async fn SubscribeToUpdates(
 		&self,

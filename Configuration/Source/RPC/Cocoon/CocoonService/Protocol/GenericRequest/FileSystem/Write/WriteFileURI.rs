@@ -7,12 +7,12 @@
 //!   URI after decoding a `file://` URI or `UriComponents` object to a native
 //!   path, and replies `null`.
 //! - A URI with a non-`file` scheme is forwarded to the extension-host provider
-//!   through `Bridge::WriteFile::Fn`; an unregistered scheme returns `-32000` and
-//!   `"writeFile: No file system provider registered for scheme '<scheme>'"`
-//!   (mechanism: `Registry::Lookup::SchemeOf::Fn` + `match`).
+//!   through `Bridge::WriteFile::Fn`; an unregistered scheme returns `-32000`
+//!   and `"writeFile: No file system provider registered for scheme
+//!   '<scheme>'"` (mechanism: `Registry::Lookup::SchemeOf::Fn` + `match`).
 //! - `MUST` decode `file://` before touching the filesystem (mechanism:
-//!   `file::ToPath::Fn`), so percent escapes and the Windows `/C:/...` drive form
-//!   become a real path.
+//!   `file::ToPath::Fn`), so percent escapes and the Windows `/C:/...` drive
+//!   form become a real path.
 //! - Refuses a write failure: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and `"writeFile: <Error>"` (mechanism: `match`).
 //!
@@ -45,16 +45,15 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			},
 		};
 
-		let Create = super::super::ProviderForward::Flag::Fn(&Params, "create", true);
+		let Create =
+			super::super::ProviderForward::Flag::Fn(&Params, "create", true);
 
 		let Overwrite =
 			super::super::ProviderForward::Flag::Fn(&Params, "overwrite", true);
 
-		let Resource = super::super::ProviderForward::Resource::Fn(&Params, &Raw);
-
 		return match Bridge::WriteFile::Fn(
 			&Registration,
-			Resource,
+			super::super::ProviderForward::Resource::Fn(&Params, &Raw),
 			Content,
 			serde_json::json!({ "create": Create, "overwrite": Overwrite }),
 		)
@@ -78,7 +77,11 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		Ok(()) => super::super::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
-			super::super::Err::Fn(RequestID, -32000, format!("writeFile: {}", Error))
+			super::super::Err::Fn(
+				RequestID,
+				-32000,
+				format!("writeFile: {}", Error),
+			)
 		},
 	}
 }

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Value) -> Value`: reads an options object from the `options` field
-//!   or positional index `1`.
+//! - `Fn(&Value) -> Value`: reads an options object from the `options` field or
+//!   positional index `1`.
 //!
 //! ## Limits
 //!

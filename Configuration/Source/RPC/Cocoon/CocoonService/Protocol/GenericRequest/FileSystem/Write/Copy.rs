@@ -11,7 +11,8 @@
 //!   `"copy: No file system provider registered for scheme '<scheme>'"`, a
 //!   provider without `FileFolderCopy` returns `"copy: File system provider for
 //!   scheme '<scheme>' does not support copy"`, and a cross-scheme copy returns
-//!   `-32000` with a typed refusal (mechanism: `Registry::Lookup::SchemeOf::Fn` + `match`).
+//!   `-32000` with a typed refusal (mechanism: `Registry::Lookup::SchemeOf::Fn`
+//!   + `match`).
 //! - `MUST` decode `file://` URIs and the Windows `/C:/...` drive form before
 //!   touching the filesystem (mechanism: `file::ToPath::Fn`).
 //! - Refuses a copy failure: returns `FileSystem::Err::Fn` with code `-32000`
@@ -31,18 +32,24 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Source_Raw = super::super::super::Parameters::Uri_Field::Fn(&Params, "source", 0);
+	let Source_Raw =
+		super::super::super::Parameters::Uri_Field::Fn(&Params, "source", 0);
 
 	let Source_Raw = match Source_Raw.is_empty() {
-		true => super::super::super::Parameters::Uri_Field::Fn(&Params, "from", 0),
+		true => {
+			super::super::super::Parameters::Uri_Field::Fn(&Params, "from", 0)
+		},
 
 		false => Source_Raw,
 	};
 
-	let Target_Raw = super::super::super::Parameters::Uri_Field::Fn(&Params, "target", 1);
+	let Target_Raw =
+		super::super::super::Parameters::Uri_Field::Fn(&Params, "target", 1);
 
 	let Target_Raw = match Target_Raw.is_empty() {
-		true => super::super::super::Parameters::Uri_Field::Fn(&Params, "to", 1),
+		true => {
+			super::super::super::Parameters::Uri_Field::Fn(&Params, "to", 1)
+		},
 
 		false => Target_Raw,
 	};
@@ -55,7 +62,8 @@ pub async fn Fn(
 		(Some(SourceScheme), Some(TargetScheme))
 			if SourceScheme == TargetScheme =>
 		{
-			let Registration = match Bridge::RegistrationFor::Fn(&SourceScheme) {
+			let Registration = match Bridge::RegistrationFor::Fn(&SourceScheme)
+			{
 				Ok(Registration) => Registration,
 
 				Err(Message) => {
@@ -65,23 +73,32 @@ pub async fn Fn(
 				},
 			};
 
-			let Overwrite =
-				super::super::ProviderForward::Flag::Fn(&Params, "overwrite", true);
+			let Overwrite = super::super::ProviderForward::Flag::Fn(
+				&Params,
+				"overwrite",
+				true,
+			);
 
-			let SourceRaw = super::super::super::Parameters::At::Fn(&Params, "source", 0)
-				.or_else(|| super::super::super::Parameters::At::Fn(&Params, "from", 0));
+			let SourceRaw =
+				super::super::super::Parameters::At::Fn(&Params, "source", 0)
+					.or_else(|| {
+						super::super::super::Parameters::At::Fn(
+							&Params, "from", 0,
+						)
+					});
 
-			let TargetRaw = super::super::super::Parameters::At::Fn(&Params, "target", 1)
-				.or_else(|| super::super::super::Parameters::At::Fn(&Params, "to", 1));
-
-			let Source = Registry::Components::ResourceFrom::Fn(SourceRaw, &Source_Raw);
-
-			let Target = Registry::Components::ResourceFrom::Fn(TargetRaw, &Target_Raw);
+			let TargetRaw =
+				super::super::super::Parameters::At::Fn(&Params, "target", 1)
+					.or_else(|| {
+						super::super::super::Parameters::At::Fn(
+							&Params, "to", 1,
+						)
+					});
 
 			return match Bridge::Copy::Fn(
 				&Registration,
-				Source,
-				Target,
+				Registry::Components::ResourceFrom::Fn(SourceRaw, &Source_Raw),
+				Registry::Components::ResourceFrom::Fn(TargetRaw, &Target_Raw),
 				serde_json::json!({ "overwrite": Overwrite }),
 			)
 			.await

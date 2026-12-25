@@ -9,16 +9,16 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	let Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
-	let IncludeUntitled = Include_Of(&Parsed);
-
 	Ok(json!({
 		"event":EVENT,
-		"payload":{ "includeUntitled":IncludeUntitled },
+		"payload":{ "includeUntitled":Include_Of(&Parsed) },
 	})
 	.to_string())
 }
 
-use serde_json::Value;
-use serde_json::json;
-use super::super::Contract::EVENT::Const as EVENT;
-use super::Include_Of::Fn as Include_Of;
+use serde_json::{Value, json};
+
+use super::{
+	super::Contract::EVENT::Const as EVENT,
+	Include_Of::Fn as Include_Of,
+};

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Insert a new session under `session_id` with empty participants and
 	/// documents, `last_activity` set to now and the given permissions.
 	pub async fn CreateCollaborationSession(

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Version::Latest_Release::Fn: Latest_Release
-//!
 
 /// The newest published release: `{ tag, url, publishedAt, assets }`, where
 /// each asset is `{ name, url, size }`.
@@ -11,7 +10,10 @@
 /// `tag_name`.
 pub async fn Fn() -> Result<Value, String> {
 	let Response = reqwest::Client::builder()
-		.user_agent(format!("Land/{}", super::super::Contract::Current_Version::Fn()))
+		.user_agent(format!(
+			"Land/{}",
+			super::super::Contract::Current_Version::Fn()
+		))
 		.build()
 		.map_err(|Error| format!("update: client build failed: {Error}"))?
 		.get(super::super::Contract::Feed::Const)
@@ -77,5 +79,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

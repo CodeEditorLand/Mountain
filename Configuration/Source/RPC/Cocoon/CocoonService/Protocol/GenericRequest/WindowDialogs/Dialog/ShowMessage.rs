@@ -5,8 +5,8 @@
 //! - `Fn(<RequestID>, <Params>, <Environment>, <Severity>) ->
 //!   Response<GenericResponse>`: delegates `message`/`items` extraction to the
 //!   `VSCodeAPI/window/showInformationMessage` tile
-//!   (`VSCodeAPI::window::showInformationMessage::Effect::Resolve::Fn(&params_json)`),
-//!   forwards the message and optional items plus the ext-host
+//!   (`VSCodeAPI::window::showInformationMessage::Effect::Resolve::Fn(&
+//!   params_json)`), forwards the message and optional items plus the ext-host
 //!   `MainThreadMessageOptions` fields (`detail`, `modal`, `title`, `source`,
 //!   `useCustom`, `notificationId`) to `Environment.ShowMessage` with
 //!   `<Severity>`, and returns the selected action's numeric command handle
@@ -68,6 +68,7 @@ pub async fn Fn(
 
 	let Instruction = crate::Tile::Layer::Dispatch::Fn(
 		crate::VSCodeAPI::window::showInformationMessage::Contract::SURFACE::Const,
+
 		&Params_JSON,
 	)
 	.unwrap_or_else(|_| "{}".to_string());
@@ -83,15 +84,20 @@ pub async fn Fn(
 		.cloned()
 		.filter(|Value| Value.as_array().is_some_and(|Item| !Item.is_empty()));
 
-	let Options = MessageOptions::Fn(
-		Item.as_ref()
-			.and_then(Value::as_array)
-			.map(Vec::as_slice)
-			.unwrap_or(&[]),
-		OptionsSource_Of::Fn(&Params),
-	);
-
-	match Environment.ShowMessage(Severity, Message, Options).await {
+	match Environment
+		.ShowMessage(
+			Severity,
+			Message,
+			MessageOptions::Fn(
+				Item.as_ref()
+					.and_then(Value::as_array)
+					.map(Vec::as_slice)
+					.unwrap_or(&[]),
+				OptionsSource_Of::Fn(&Params),
+			),
+		)
+		.await
+	{
 		Ok(Some(Selected)) => {
 			let Handle = Item
 				.as_ref()
@@ -102,7 +108,9 @@ pub async fn Fn(
 			super::super::super::FileSystem::Ok::Fn(RequestID, &Handle)
 		},
 
-		Ok(None) => super::super::super::FileSystem::Ok::Fn(RequestID, &Value::Null),
+		Ok(None) => {
+			super::super::super::FileSystem::Ok::Fn(RequestID, &Value::Null)
+		},
 
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(

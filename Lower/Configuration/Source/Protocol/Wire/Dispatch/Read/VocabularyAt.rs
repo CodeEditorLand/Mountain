@@ -45,5 +45,4 @@ pub(crate) fn Fn(Path:&Path) -> BTreeMap<String, String> {
 	Map
 }
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::{collections::BTreeMap, path::Path};

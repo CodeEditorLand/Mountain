@@ -146,26 +146,27 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 				// but whose contents the editor never surfaces to the user. See
 				// `FileWatcherIgnore.rs` for the full list and override hook
 				// (`WatchIgnore` env var).
-				let matched_paths:Vec<PathBuf> = event
-					.paths
-					.into_iter()
-					.filter(|path| {
-						// VS Code glob patterns are written with `/`; normalize
-						// Windows `\` separators so the compiled regex matches
-						// on every platform.
-						let PathString =
-							path.to_string_lossy().replace('\\', "/");
+				let matched_paths:Vec<PathBuf> =
+					event
+						.paths
+						.into_iter()
+						.filter(|path| {
+							// VS Code glob patterns are written with `/`;
+							// normalize Windows `\` separators so the compiled
+							// regex matches on every platform.
+							let PathString =
+								path.to_string_lossy().replace('\\', "/");
 
-						if super::super::super::super::FileWatcherIgnore::Fn::Fn(&PathString) {
+							if super::super::super::super::FileWatcherIgnore::Fn::Fn(&PathString) {
 							return false;
 						}
 
-						match &pattern_for_callback {
-							Some(re) => re.is_match(&PathString),
-							None => true,
-						}
-					})
-					.collect();
+							match &pattern_for_callback {
+								Some(re) => re.is_match(&PathString),
+								None => true,
+							}
+						})
+						.collect();
 
 				if matched_paths.is_empty() {
 					return;
@@ -483,6 +484,7 @@ use std::{
 	sync::{Arc, Mutex},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
@@ -495,15 +497,25 @@ use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 use serde_json::json;
 use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
 
-use super::super::State::Forwarding::DebounceWindow::Const as DebounceWindow;
-use super::super::State::Watchers::WatcherEntry::Struct as WatcherEntry;
-use super::super::State::Watchers::DedupKey::Type as DedupKey;
-use super::super::State::Watchers::WatcherState::Struct as WatcherState;
-use super::super::State::Filters::EnsureFilter::Fn as EnsureFilter;
-use super::super::State::Filters::RemoveFilter::Fn as RemoveFilter;
-use super::super::Events::MapEventKind::Fn as MapEventKind;
-use super::super::Events::CompileGlobToRegex::Fn as CompileGlobToRegex;
-use super::super::Events::DeferWatcher::Fn as DeferWatcher;
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Events::{
+		CompileGlobToRegex::Fn as CompileGlobToRegex,
+		DeferWatcher::Fn as DeferWatcher,
+		MapEventKind::Fn as MapEventKind,
+	},
+	State::{
+		Filters::{
+			EnsureFilter::Fn as EnsureFilter,
+			RemoveFilter::Fn as RemoveFilter,
+		},
+		Forwarding::DebounceWindow::Const as DebounceWindow,
+		Watchers::{
+			DedupKey::Type as DedupKey,
+			WatcherEntry::Struct as WatcherEntry,
+			WatcherState::Struct as WatcherState,
+		},
+	},
+};
+use crate::dev_log;

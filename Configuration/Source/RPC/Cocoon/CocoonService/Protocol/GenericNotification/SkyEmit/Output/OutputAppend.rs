@@ -51,14 +51,17 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	// Coalesce per channel: `true` means the Vine-side buffer will flush one
 	// `sky://output/append` carrying `{channel, value}`; `false` emits
 	// `{channel, text}` inline below.
-	match crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
-		&Environment.ApplicationHandle,
-		Channel.clone(),
-		Text.clone(),
-	) {
-		true => return,
+	#[cfg(feature = "RouteCocoon")]
+	{
+		match crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
+			&Environment.ApplicationHandle,
+			Channel.clone(),
+			Text.clone(),
+		) {
+			true => return,
 
-		false => {},
+			false => {},
+		}
 	}
 
 	let _ = Environment.ApplicationHandle.emit_to(

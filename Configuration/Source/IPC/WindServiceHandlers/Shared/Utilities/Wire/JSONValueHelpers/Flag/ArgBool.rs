@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::Flag::ArgBool: coercer
-//!
 
 /// Returns the boolean at `n`, or `false`.
 pub fn Fn(args:&[Value], n:usize) -> bool {

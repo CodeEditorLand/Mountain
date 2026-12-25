@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Resolve::HasResolve: tree resolve probe
-//!
 
 /// Answers whether a tree view's provider implements `resolveTreeItem` by
 /// sending `ExtHostTreeViews$hasResolve` and mirroring the result.
@@ -27,9 +26,11 @@ pub async fn Fn(
 		return Err("tree:hasResolve requires viewId".to_string());
 	}
 
-	let _ =
-		crate::Vine::Client::Connection::WaitForClientConnection::Fn("cocoon-main", 5000)
-			.await;
+	let _ = crate::Vine::Client::Connection::WaitForClientConnection::Fn(
+		"cocoon-main",
+		5000,
+	)
+	.await;
 
 	let Answer = crate::Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",

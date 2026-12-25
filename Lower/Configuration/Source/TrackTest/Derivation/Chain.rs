@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the chain assertions: `KeepsTheDispatchSequence`,
-//!   `MarksTheShimAsTheOnlyDecliningDomain` and `TheDispatchChainShadowsNothing`.
+//!   `MarksTheShimAsTheOnlyDecliningDomain` and
+//!   `TheDispatchChainShadowsNothing`.
 
 pub mod KeepsTheDispatchSequence;
 

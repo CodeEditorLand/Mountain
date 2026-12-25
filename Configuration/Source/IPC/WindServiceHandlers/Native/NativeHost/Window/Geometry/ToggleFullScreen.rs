@@ -30,9 +30,11 @@ pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 		None => {},
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"NativeHost:ToggleFullScreen",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"NativeHost:ToggleFullScreen",
+		),
+	)
 }
 
 use serde_json::Value;

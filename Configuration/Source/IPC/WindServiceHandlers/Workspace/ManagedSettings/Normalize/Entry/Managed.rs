@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize::Entry::Managed: normalize managed settings
-//!
 
 /// Normalize a raw managed-settings object into the canonical dot-key bag.
 pub fn Fn(Raw:&Value) -> Value {
@@ -74,6 +73,8 @@ pub fn Fn(Raw:&Value) -> Value {
 
 use serde_json::{Map, Value, json};
 
-use super::super::Contract::{Structured, WholeBlocks};
-use super::super::Encode::EncodeValue;
-use super::super::Flatten::{Flatten, ReadNested, RemoveNested};
+use super::super::{
+	Contract::{Structured, WholeBlocks},
+	Encode::EncodeValue,
+	Flatten::{Flatten, ReadNested, RemoveNested},
+};

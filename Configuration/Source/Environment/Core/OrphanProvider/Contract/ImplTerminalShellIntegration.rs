@@ -61,15 +61,13 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 			return Ok(None);
 		};
 
-		let Cwd = Terminal
-			.CurrentWorkingDirectory
-			.as_ref()
-			.and_then(|Path| Path.to_str().map(str::to_string));
-
 		let ShellType = Terminal.ShellType.as_deref().and_then(ShellTypeOf);
 
 		Ok(Some(json!({
-			"cwd": Cwd,
+			"cwd": Terminal
+			.CurrentWorkingDirectory
+			.as_ref()
+			.and_then(|Path| Path.to_str().map(str::to_string)),
 			"hasRichCommandDetection": false,
 			"isTrusted": true,
 			"shellType": ShellType,
@@ -166,9 +164,9 @@ use Common::{
 	Terminal,
 	UriHandler,
 };
+
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
-
 use super::super::Reconnect::ShellTypeOf::Fn as ShellTypeOf;

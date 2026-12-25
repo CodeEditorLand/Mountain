@@ -41,7 +41,16 @@ pub(super) fn Fn(Scheme:&str, Exe:&std::path::Path) -> Result<(), String> {
 		"/f",
 	])?;
 
-	RunReg::Fn(&["add", &CommandKey, "/ve", "/t", "REG_SZ", "/d", &Command, "/f"])?;
+	RunReg::Fn(&[
+		"add",
+		&CommandKey,
+		"/ve",
+		"/t",
+		"REG_SZ",
+		"/d",
+		&Command,
+		"/f",
+	])?;
 
 	Ok(())
 }

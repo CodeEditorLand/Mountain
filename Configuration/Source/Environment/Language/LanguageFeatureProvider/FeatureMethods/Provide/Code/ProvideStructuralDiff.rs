@@ -5,9 +5,9 @@
 //! - `Fn(<Environment>, <OriginalURI>, <OriginalVersion>, <ModifiedURI>,
 //!   <ModifiedVersion>, <Context>) -> Result<Option<Value>,
 //!   Error_Common::Enum>`: finds the matching `StructuralDiff` provider for
-//!   `<ModifiedURI>` and invokes `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged
-//!   original URI, original version, tagged modified URI, modified version,
-//!   context]`.
+//!   `<ModifiedURI>` and invokes `InvokeProvider::Dispatch::Fn::Fn` with
+//!   `[handle, tagged original URI, original version, tagged modified URI,
+//!   modified version, context]`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:

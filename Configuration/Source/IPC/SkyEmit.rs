@@ -4,12 +4,12 @@
 //!
 //! - `LogSkyEmit(Handle, Channel, Payload) -> Result<(), String>`: serialises
 //!   `Payload` to JSON, emits it on `Channel` through the renderer transport
-//!   port (`Transport::RendererAdapter::Operations::EmitOn::Fn`) and logs an ok/fail line
-//!   under the `sky-emit` tag.
+//!   port (`Transport::RendererAdapter::Operations::EmitOn::Fn`) and logs an
+//!   ok/fail line under the `sky-emit` tag.
 //! - `MUST` return the transport error text unchanged.
-//! - `PayloadBytes::Fn` measures the serialised size only when the `trace` feature,
-//!   `debug_assertions` and the `sky-emit` tag all hold; otherwise it returns
-//!   `0` without serialising.
+//! - `PayloadBytes::Fn` measures the serialised size only when the `trace`
+//!   feature, `debug_assertions` and the `sky-emit` tag all hold; otherwise it
+//!   returns `0` without serialising.
 //! - `MUST NOT` serialise the payload for measurement when the `sky-emit` tag
 //!   is not selected.
 //!
@@ -38,10 +38,12 @@ pub fn LogSkyEmit<R:tauri::Runtime, P:Serialize + Clone>(
 	Payload:P,
 ) -> Result<(), String> {
 	EmitMeasured::Fn(Channel, Payload, |Channel, Payload| {
-		let Value = serde_json::to_value(&Payload)
-			.map_err(|Error| Error.to_string())?;
-
-		EmitOn::Fn(Handle, Channel, Value)
+		EmitOn::Fn(
+			Handle,
+			Channel,
+			serde_json::to_value(&Payload)
+				.map_err(|Error| Error.to_string())?,
+		)
 	})
 }
 

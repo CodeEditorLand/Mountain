@@ -30,9 +30,6 @@ pub struct Struct {
 	pub Refused:bool,
 }
 
-use std::sync::{
-	Arc,
-	atomic::AtomicBool,
-};
+use std::sync::{Arc, atomic::AtomicBool};
 
 use super::Registry;

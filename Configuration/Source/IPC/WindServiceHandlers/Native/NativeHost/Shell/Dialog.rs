@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare the native dialog handlers: `PickFolder`,
-//!   `ShowMessageBox`, `ShowOpenDialog`, `ShowSaveDialog` and
-//!   `ShowSaveDialogUI`.
+//! - `MUST` declare the native dialog handlers: `PickFolder`, `ShowMessageBox`,
+//!   `ShowOpenDialog`, `ShowSaveDialog` and `ShowSaveDialogUI`.
 //!
 //! ## Limits
 //!

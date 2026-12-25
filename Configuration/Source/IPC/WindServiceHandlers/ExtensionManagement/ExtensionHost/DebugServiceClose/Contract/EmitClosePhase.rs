@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugServiceClose::Contract::EmitClosePhase: emit close lifecycle phase
-//!
 
 /// Emits one `sky://exthost/debug-close` lifecycle phase; emit failures are
 /// logged only.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugService::DebugServiceClose) fn Fn<R:tauri::Runtime>(
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugService::DebugServiceClose) fn Fn<
+	R:tauri::Runtime,
+>(
 	ApplicationHandle:&AppHandle<R>,
 
 	Payload:Value,

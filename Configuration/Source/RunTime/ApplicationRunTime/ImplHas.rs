@@ -24,5 +24,4 @@ use std::sync::Arc;
 use Common::Environment::Has;
 
 use super::Struct;
-
 use crate::Environment::MountainEnvironment::MountainEnvironment;

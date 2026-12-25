@@ -20,9 +20,9 @@
 //!   shutdown and clears the file-system provider registry and the reserved
 //!   subscription registry (the killed extension host owned every entry).
 //! - `State::GetCocoonPID::Fn() -> Option<u32>`,
-//!   `State::Record_Exit::Fn(<Code>, <Signal>)` and
-//!   `State::Last_Exit::Fn() -> Option<(Option<i32>, Option<String>)>`: read
-//!   the mirrored PID and record or read the last child exit.
+//!   `State::Record_Exit::Fn(<Code>, <Signal>)` and `State::Last_Exit::Fn() ->
+//!   Option<(Option<i32>, Option<String>)>`: read the mirrored PID and record
+//!   or read the last child exit.
 //! - `Lifecycle::SuppressRestart::Fn()` marks a deliberate shutdown/close so
 //!   the health monitor records the exit without scheduling a respawn;
 //!   `Lifecycle::PrepareReloadRestart::Fn()` clears that suppression and
@@ -34,9 +34,9 @@
 //!   observation; `Lifecycle::PollCocoonExit::Fn() -> bool` checks the stored
 //!   child once so shutdown/close/reload observe an exit without waiting for
 //!   the monitor tick.
-//! - `WebSocket::WSPort::Fn() -> u16` and
-//!   `WebSocket::WSSecretHex::Fn() -> String`: read the one-time WebSocket
-//!   port and secret, returning `0`/empty before initialization.
+//! - `WebSocket::WSPort::Fn() -> u16` and `WebSocket::WSSecretHex::Fn() ->
+//!   String`: read the one-time WebSocket port and secret, returning `0`/empty
+//!   before initialization.
 //! - Refuses `Spawn=0|false` or feature-gated builds by logging and returning
 //!   `Ok(())` (mechanism: `match`/`cfg`); launch failures propagate as
 //!   `FileSystemNotFound` or `IPCError`.

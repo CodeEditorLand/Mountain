@@ -12,13 +12,10 @@ fn SelectorSchemeAndPatternFilter() {
 		Registration.MatchesSelector("file:///work/src/a.ts", "typescript")
 	);
 
-	assert!(
-		!Registration.MatchesSelector("untitled:Untitled-1", "typescript")
-	);
+	assert!(!Registration.MatchesSelector("untitled:Untitled-1", "typescript"));
 
 	assert!(
-		!Registration
-			.MatchesSelector("file:///work/src/a.tsx", "typescript")
+		!Registration.MatchesSelector("file:///work/src/a.tsx", "typescript")
 	);
 
 	// An empty URI skips URI-based constraints so language-only callers
@@ -27,9 +24,10 @@ fn SelectorSchemeAndPatternFilter() {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use serde_json::json;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Test::Dto::Fn as Dto;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::{
+	Struct as ProviderRegistrationDTO,
+	Test::Dto::Fn as Dto,
+};

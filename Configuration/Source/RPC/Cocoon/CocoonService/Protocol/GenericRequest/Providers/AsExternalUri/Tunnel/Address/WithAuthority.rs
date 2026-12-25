@@ -4,13 +4,15 @@
 pub fn Fn(Parsed:&Url, Host:&str, Port:u16) -> Option<Url> {
 	let mut Resolved = Parsed.clone();
 
-	let Formatted = if Host.contains(':') && !Host.starts_with('[') {
-		format!("[{}]", Host)
-	} else {
-		Host.to_string()
-	};
-
-	Resolved.set_host(Some(&Formatted)).ok()?;
+	Resolved
+		.set_host(Some(
+			&(if Host.contains(':') && !Host.starts_with('[') {
+				format!("[{}]", Host)
+			} else {
+				Host.to_string()
+			}),
+		))
+		.ok()?;
 
 	Resolved.set_port(Some(Port)).ok()?;
 

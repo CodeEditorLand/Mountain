@@ -10,7 +10,8 @@
 //! - Refuses a non-object first argument by returning the current bag unchanged
 //!   (mechanism: `let ... else`).
 //! - Skips a policy definition with no `managedSettings` object and treats an
-//!   unknown setting `type` as `State::Policy::Kind::Enum::String` (mechanism: `match`).
+//!   unknown setting `type` as `State::Policy::Kind::Enum::String` (mechanism:
+//!   `match`).
 //!
 //! ## Limits
 //!
@@ -24,10 +25,11 @@
 /// Never returns `Err`.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Some(Policies) = Arguments.first().and_then(Value::as_object) else {
-			return Ok(State::Policy::Managed::Fn());
+		return Ok(State::Policy::Managed::Fn());
 	};
 
-	let mut Collected:HashMap<String, State::Policy::Kind::Enum> = HashMap::new();
+	let mut Collected:HashMap<String, State::Policy::Kind::Enum> =
+		HashMap::new();
 
 	for Policy in Policies.values() {
 		let Some(ManagedSettings) =
@@ -40,17 +42,17 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			Collected.insert(
 				Key.clone(),
 				match Definition.get("type").and_then(Value::as_str) {
-				Some("boolean") => State::Policy::Kind::Enum::Boolean,
+					Some("boolean") => State::Policy::Kind::Enum::Boolean,
 
-				Some("number") => State::Policy::Kind::Enum::Number,
+					Some("number") => State::Policy::Kind::Enum::Number,
 
-				_ => State::Policy::Kind::Enum::String,
+					_ => State::Policy::Kind::Enum::String,
 				},
 			);
 		}
 	}
 
-		for (Key, Kind) in State::Policy::Controls::Fn() {
+	for (Key, Kind) in State::Policy::Controls::Fn() {
 		Collected.entry((*Key).to_string()).or_insert(*Kind);
 	}
 

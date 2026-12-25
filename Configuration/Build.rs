@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `main()`: run the Maintain-owned Mountain build composition
-//!   (`Maintain::Build::Transaction::Mountain::Fn`) and then `tauri_build::build()` unless
-//!   this is a doc build or a Tauri dev run.
+//!   (`Maintain::Build::Transaction::Mountain::Fn`) and then
+//!   `tauri_build::build()` unless this is a doc build or a Tauri dev run.
 //! - `Build/Scripts.rs` (`Scripts::Fn() -> Result<(), Box<dyn Error>>`):
 //!   compiles every `.ts`/`.cts` under `Configuration/Source` with the OXC
 //!   pipeline into `OUT_DIR/<relative>.js`, watching each source, so the crate
@@ -22,7 +22,8 @@
 //!   `Configuration/Generated/Water/Surfaces.rs`), because a proc macro's
 //!   directory reads are invisible to Cargo.
 //! - `MUST` keep only the Tauri build hook here; generation and Tauri config
-//!   composition live in `Maintain::Build::Transaction::Mountain` (mechanism: one call).
+//!   composition live in `Maintain::Build::Transaction::Mountain` (mechanism:
+//!   one call).
 //! - `MUST` emit `cargo:rerun-if-changed=tauri.conf.json` and a
 //!   `cargo:rustc-env=MOUNTAIN_TAURI_CONFIG_HASH=<hash>` of the rewritten
 //!   config: `Configure_Tauri` rewrites `tauri.conf.json` during this build
@@ -87,8 +88,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	println!("cargo:rerun-if-env-changed=LandPreset");
 
 	// The bundled server entry path the runtime launcher probes comes from
-	// the same host record (`Build::Resolution::Host::Server_Entry`), not a hand-copied
-	// constant in the launcher.
+	// the same host record (`Build::Resolution::Host::Server_Entry`), not a
+	// hand-copied constant in the launcher.
 	let ServerEntry = Maintain::Build::Resolution::Host::Server_Entry::Fn();
 
 	println!("cargo:rustc-env=LAND_SERVER_ENTRY={ServerEntry}");

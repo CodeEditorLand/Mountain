@@ -8,7 +8,8 @@
 //!   `RunWillFileOperation`.
 //! - `EditSession` groups the edit-session identity methods:
 //!   `GetEditSessionIdentifier`, `MatchEditSessionIdentity`,
-//!   `WillCreateEditSessionIdentity` and `UnregisterEditSessionIdentityProvider`.
+//!   `WillCreateEditSessionIdentity` and
+//!   `UnregisterEditSessionIdentityProvider`.
 //!
 //! Both categories are public and re-exported at this root, so every original
 //! path (`Methods::<Child>`) remains valid.
@@ -21,5 +22,4 @@ pub mod Canonical;
 pub mod EditSession;
 
 pub use Canonical::*;
-
 pub use EditSession::*;

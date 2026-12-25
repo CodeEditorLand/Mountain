@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::V8InspectProfiling::Started::Fn: Started
-//!
 
 /// The process-local profiling start instant.
 pub(super) fn Fn() -> &'static Mutex<Option<Instant>> {

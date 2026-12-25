@@ -3,9 +3,7 @@
 impl Struct {
 	/// The last path segment.
 	pub(crate) fn FileName(&self) -> String {
-		let Path = self.Path();
-
-		Path.rsplit('/').next().unwrap_or("").to_string()
+		self.Path().rsplit('/').next().unwrap_or("").to_string()
 	}
 }
 

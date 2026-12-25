@@ -14,8 +14,6 @@ use serde_json::{Map, Value, json};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::Enablement::Metadata::Store::{Guard, Load},
 	dev_log,
 };
-
-use crate::ExtensionManagement::Enablement::Metadata::Store::Guard;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Load;

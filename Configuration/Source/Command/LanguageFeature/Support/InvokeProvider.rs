@@ -39,8 +39,7 @@ where
 	serde_json::to_value(
 		handler({
 			let Eliminated:Arc<dyn Registry::Trait> = application_handle
-				.state::<Arc<crate::RunTime::ApplicationRunTime::Struct>>(
-				)
+				.state::<Arc<crate::RunTime::ApplicationRunTime::Struct>>()
 				.inner()
 				.clone()
 				.Environment

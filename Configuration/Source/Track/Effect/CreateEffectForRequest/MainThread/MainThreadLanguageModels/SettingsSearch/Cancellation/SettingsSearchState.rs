@@ -7,7 +7,8 @@
 pub(in super::super::super) struct Struct {
 	pub(in super::super::super) Cancelled:HashSet<String>,
 
-	pub(in super::super::super) Signals:HashMap<String, Arc<watch::Sender<bool>>>,
+	pub(in super::super::super) Signals:
+		HashMap<String, Arc<watch::Sender<bool>>>,
 }
 
 use std::{

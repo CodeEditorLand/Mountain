@@ -16,9 +16,11 @@
 
 /// Remove a finished task execution and tell the renderer.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let TaskID = M!(Params |> Key("id") |> Numbered |> Or(0));
-
-	Environment.ApplicationState.Feature.Tasks.Remove(TaskID);
+	Environment
+		.ApplicationState
+		.Feature
+		.Tasks
+		.Remove(M!(Params |> Key("id") |> Numbered |> Or(0)));
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",

@@ -1,8 +1,9 @@
 impl Struct {
-
 	/// Every 30 seconds, prune idle sessions through `PublishActiveSessions`
 	/// and log the active count; an emit failure is logged.
-	pub(in crate::IPC::AdvancedFeatures::Model::Features) async fn MonitorCollaborationSessions(&self) {
+	pub(in crate::IPC::AdvancedFeatures::Model::Features) async fn MonitorCollaborationSessions(
+		&self,
+	) {
 		let mut interval = interval(Duration::from_secs(30));
 
 		loop {

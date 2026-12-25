@@ -54,13 +54,15 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 }
 
 use std::collections::BTreeSet;
+
 use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;
+
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
-use super::super::CanonicalLegend;
-use super::super::LegendStrings;
-use super::super::OptionsOf;
-use super::LegendOf::Fn as LegendOf;
+use super::{
+	super::{CanonicalLegend, LegendStrings, OptionsOf},
+	LegendOf::Fn as LegendOf,
+};

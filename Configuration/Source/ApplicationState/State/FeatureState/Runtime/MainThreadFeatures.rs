@@ -33,20 +33,24 @@
 //!   messages are removed with them); callers invoke it after a run reaches a
 //!   terminal status.
 //! - Disposed kernels are removed together with their messages and source
-//!   actions by `MainThreadNotebooks::CreateEffect::Fn`, which also drops cell and
-//!   notebook executions whose `controllerId` matches the removed kernel.
+//!   actions by `MainThreadNotebooks::CreateEffect::Fn`, which also drops cell
+//!   and notebook executions whose `controllerId` matches the removed kernel.
 //! - Closed notebook documents are evicted by
-//!   `MainThreadNotebooks::Kernel::CloseNotebook::Fn` (Sky's `sky:notebook:closed` IPC
-//!   arm), which removes the document, its editors and its executions.
-//!   `NotebookProvider::OnDidCloseNotebookDocument` remains bookkeeping only.
+//!   `MainThreadNotebooks::Kernel::CloseNotebook::Fn` (Sky's
+//!   `sky:notebook:closed` IPC arm), which removes the document, its editors
+//!   and its executions. `NotebookProvider::OnDidCloseNotebookDocument` remains
+//!   bookkeeping only.
 
 pub mod Core;
+
 pub mod Features;
+
 pub mod Testing;
 
-use std::collections::BTreeMap;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
+use std::{
+	collections::BTreeMap,
+	sync::atomic::{AtomicU64, Ordering as AtomicOrdering},
+};
+
 use parking_lot::Mutex;
-use serde_json::Value;
-use serde_json::json;
+use serde_json::{Value, json};

@@ -26,8 +26,9 @@ pub struct Struct {
 }
 
 pub mod New;
+
 pub mod ImplDefault;
 
 use std::collections::HashMap;
-use crate::Environment::TestProvider::TestControllerState;
-use crate::Environment::TestProvider::TestRun;
+
+use crate::Environment::TestProvider::{TestControllerState, TestRun};

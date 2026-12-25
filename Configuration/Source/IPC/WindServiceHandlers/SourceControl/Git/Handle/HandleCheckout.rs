@@ -49,12 +49,17 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		return Err(format!("git checkout failed: {}", Stderr));
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Git:HandleCheckout"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("Git:HandleCheckout"),
+	)
 }
 
 use serde_json::Value;
 
 use crate::IPC::WindServiceHandlers::{
+	Shared::Utilities::Wire::JSONValueHelpers::{
+		ArgBool::Fn as ArgBool,
+		ArgString::Fn as ArgString,
+	},
 	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
-	Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString },
 };

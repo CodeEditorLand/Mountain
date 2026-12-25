@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::HostProbe::Is_Admin::Fn: Is_Admin
-//!
 
 /// `nativeHost:isAdmin`: whether the process runs as root (`id -u` == 0).
 pub fn Fn() -> Result<Value, String> {
@@ -25,5 +24,4 @@ pub fn Fn() -> Result<Value, String> {
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager};

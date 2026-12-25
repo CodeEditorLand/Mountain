@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Arc<ApplicationState>, Option<&Arc<dyn CommandRelay::Trait>>)`: inserts
-//!   every workbench-internal `_workbench.*` command id into the command
-//!   registry as `CommandHandler::Enum::Relay`.
+//! - `Fn(&Arc<ApplicationState>, Option<&Arc<dyn CommandRelay::Trait>>)`:
+//!   inserts every workbench-internal `_workbench.*` command id into the
+//!   command registry as `CommandHandler::Enum::Relay`.
 //! - `MUST` register nothing when `Relay` is `None`: absence stays absence.
 //!
 //! ## Limits

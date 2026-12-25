@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Zip::Create_Zip_File::Fn: Create_Zip_File
-//!
 
 /// `nativeHost:createZipFile(zipPath, files, options?)`: writes each entry
 /// (inline `contents` or a `source` URI) into `zipPath` and answers
@@ -55,7 +54,9 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 			Some(Value::String(Text)) => Text.as_bytes().to_vec(),
 
 			_ => {
-				let Source = match Entry.get("source").and_then(super::Path_From_Value::Fn)
+				let Source = match Entry
+					.get("source")
+					.and_then(super::Path_From_Value::Fn)
 				{
 					Some(Source) => Source,
 

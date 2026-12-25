@@ -73,6 +73,7 @@ use Common::{
 	Terminal,
 	UriHandler,
 };
+
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,

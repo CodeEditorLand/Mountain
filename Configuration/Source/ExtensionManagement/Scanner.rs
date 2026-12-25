@@ -2,18 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Scan::Directory::ScanDirectoryForExtensions::Fn(<ApplicationHandle>, <DirectoryPath>) ->
-//!   Result<Vec<ExtensionDescriptionStateDTO>, Error_Common::Enum>`: scans
-//!   subdirectories for `package.json`, resolves NLS placeholders from
-//!   `package.nls.json` overlaid with `package.nls.<locale>.json` for the
-//!   current display locale(s), stamps `ExtensionLocation` and `Identifier`,
-//!   sets `IsBuiltin = !Scan::Directory::IsUserExtensionScanPath::Fn`, persists `TargetPlatform`
+//! - `Scan::Directory::ScanDirectoryForExtensions::Fn(<ApplicationHandle>,
+//!   <DirectoryPath>) -> Result<Vec<ExtensionDescriptionStateDTO>,
+//!   Error_Common::Enum>`: scans subdirectories for `package.json`, resolves
+//!   NLS placeholders from `package.nls.json` overlaid with
+//!   `package.nls.<locale>.json` for the current display locale(s), stamps
+//!   `ExtensionLocation` and `Identifier`, sets `IsBuiltin =
+//!   !Scan::Directory::IsUserExtensionScanPath::Fn`, persists `TargetPlatform`
 //!   from the manifest's `__metadata.targetPlatform` or the
 //!   `<id>-<version>-<platform>` folder suffix, overlays persisted extension
 //!   metadata (`pinned`, `preRelease`, ...), heals user-path executable bits on
 //!   Unix, and skips denied/test-only directories.
-//! - `Scan::Directory::IsUserExtensionScanPath::Fn(<DirectoryPath>) -> bool`: true only for a
-//!   `Lodge` override, `<FiddeeRoot>/extensions` or legacy
+//! - `Scan::Directory::IsUserExtensionScanPath::Fn(<DirectoryPath>) -> bool`:
+//!   true only for a `Lodge` override, `<FiddeeRoot>/extensions` or legacy
 //!   `~/.land/extensions`.
 //! - `Configuration::CollectDefaultConfigurations::Fn(<State>) -> Result<Value,
 //!   Error_Common::Enum>`: merges every scanned extension's
@@ -37,12 +38,15 @@
 //!   `LC_ALL`, `LC_MESSAGES` and `LANG` (English is the default bundle).
 //! - Later extensions overwrite earlier defaults for the same dotted key.
 //! - Denies the top-level directory names in
-//!   `Common::Probe::ExtensionScan::Deny::DenyList::Const`, hidden dot-directories (staging
-//!   and backup leftovers from an interrupted install), and the test-only
-//!   extensions in `Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const` unless
-//!   the `Test` switch is enabled (`1` or `true`).
+//!   `Common::Probe::ExtensionScan::Deny::DenyList::Const`, hidden
+//!   dot-directories (staging and backup leftovers from an interrupted
+//!   install), and the test-only extensions in
+//!   `Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const` unless the
+//!   `Test` switch is enabled (`1` or `true`).
 //! - Reads the `Test` and `Lodge` environment keys and the `extensions` /
-//!   `.land` path segments from `Common::Probe::ExtensionScan::{Deny,Environment,Path,Policy}`, never re-lists.
+//!   `.land` path segments from
+//!   `Common::Probe::ExtensionScan::{Deny,Environment,Path,Policy}`, never
+//!   re-lists.
 
 /// Directory scanning, classification and platform detection.
 pub mod Scan;

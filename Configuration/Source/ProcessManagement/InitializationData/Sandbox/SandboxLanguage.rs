@@ -21,11 +21,17 @@ pub(crate) fn Fn(State:&ApplicationState) -> String {
 	let Configured = State
 		.Configuration
 		.with_memory(|Memory| {
-			Memory.get("locale").and_then(serde_json::Value::as_str).map(str::to_string)
+			Memory
+				.get("locale")
+				.and_then(serde_json::Value::as_str)
+				.map(str::to_string)
 		})
 		.or_else(|| {
 			State.Configuration.with_global(|Global| {
-				Global.get("locale").and_then(serde_json::Value::as_str).map(str::to_string)
+				Global
+					.get("locale")
+					.and_then(serde_json::Value::as_str)
+					.map(str::to_string)
 			})
 		});
 

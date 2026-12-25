@@ -6,10 +6,10 @@
 //!   Future<Output = Result<Value, String>> + Send>>`: `vscode.open(uri,
 //!   columnOrOptions?, label?)` - the built-in command every extension uses to
 //!   jump to a file or open an external URL.
-//! - `columnOrOptions` may be a VS Code `ViewColumn` number or an options object
-//!   (`{ viewColumn, preserveFocus, preview, selection, position }`). External
-//!   schemes (`http`, `https`, `mailto`, ...) go to `NativeHost::OpenExternal`;
-//!   `file`, `untitled` and other schemes emit
+//! - `columnOrOptions` may be a VS Code `ViewColumn` number or an options
+//!   object (`{ viewColumn, preserveFocus, preview, selection, position }`).
+//!   External schemes (`http`, `https`, `mailto`, ...) go to
+//!   `NativeHost::OpenExternal`; `file`, `untitled` and other schemes emit
 //!   `sky://window/showTextDocument` with the requested view column, focus,
 //!   selection and pin state so Sky opens the editor. State machine:
 //!   `OpenRequested` -> `Routed(External|Editor)` -> `Opened`.
@@ -65,37 +65,34 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			Value::Number(Number) => (Number.as_i64(), false, None, None),
 
 			Value::Object(Object) => {
-				let ViewColumn = Object
-					.get("viewColumn")
-					.and_then(Value::as_i64)
-					.or_else(|| {
-						Object
-							.get("position")
-							.and_then(Value::as_i64)
-							.and_then(VSCodeOpenViewColumnFromPosition::Fn)
-					});
-
 				let PreserveFocus = Object
 					.get("preserveFocus")
 					.and_then(Value::as_bool)
 					.unwrap_or(false);
 
-				let Selection = Object
-					.get("selection")
-					.cloned()
-					.filter(|Each| !Each.is_null());
-
-				let Pinned = Object
-					.get("pinned")
-					.and_then(Value::as_bool)
-					.or_else(|| {
-						Object
-							.get("preview")
-							.and_then(Value::as_bool)
-							.map(|Preview| !Preview)
-					});
-
-				(ViewColumn, PreserveFocus, Selection, Pinned)
+				(
+					Object.get("viewColumn").and_then(Value::as_i64).or_else(
+						|| {
+							Object
+								.get("position")
+								.and_then(Value::as_i64)
+								.and_then(VSCodeOpenViewColumnFromPosition::Fn)
+						},
+					),
+					PreserveFocus,
+					Object
+						.get("selection")
+						.cloned()
+						.filter(|Each| !Each.is_null()),
+					Object.get("pinned").and_then(Value::as_bool).or_else(
+						|| {
+							Object
+								.get("preview")
+								.and_then(Value::as_bool)
+								.map(|Preview| !Preview)
+						},
+					),
+				)
 			},
 
 			_ => (None, false, None, None),
@@ -193,6 +190,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			// openers first, platform opener fallback).
 			match crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Dispatch::Fn::Fn(
 				RunTime.clone(),
+
 				vec![Value::String(URIString)],
 			)
 			.await
@@ -204,7 +202,9 @@ pub(in crate::Command::Bootstrap) fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"commands",
+
 						"warn: [vscode.open] external open failed: {}",
+
 						Error
 					);
 
@@ -255,7 +255,11 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, WebviewWindow, Wry};
 
 use super::{
-	IsExternalVSCodeOpenScheme, VSCodeOpenScheme,
+	IsExternalVSCodeOpenScheme,
+	VSCodeOpenScheme,
 	VSCodeOpenViewColumnFromPosition,
 };
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

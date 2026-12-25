@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str) -> &str`: compresses a Rust module target path to its final
-//!   `::` segment.
+//! - `Fn(&str) -> &str`: compresses a Rust module target path to its final `::`
+//!   segment.
 //!
 //! ## Limits
 //!

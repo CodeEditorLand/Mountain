@@ -1253,15 +1253,18 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
-
-use super::PromptFiles::EnsurePromptFileResources::Fn as EnsurePromptFileResources;
-use super::PromptFiles::NotifyPromptFileChange::Fn as NotifyPromptFileChange;
-use super::PromptFiles::PromptFileRegistry::Fn as PromptFileRegistry;
-use super::PromptFiles::PullPromptFileResources::Fn as PullPromptFileResources;
-use super::Resources::ProvideResources::Fn as ProvideResources;
-use super::super::super::Utilities::{
-	KeyAt::Fn as KeyAt,
-	KeyText::Fn as KeyText,
-	NowMillis::Fn as NowMillis,
-	ValueAt::Fn as ValueAt,
+use super::{
+	super::super::Utilities::{
+		KeyAt::Fn as KeyAt,
+		KeyText::Fn as KeyText,
+		NowMillis::Fn as NowMillis,
+		ValueAt::Fn as ValueAt,
+	},
+	PromptFiles::{
+		EnsurePromptFileResources::Fn as EnsurePromptFileResources,
+		NotifyPromptFileChange::Fn as NotifyPromptFileChange,
+		PromptFileRegistry::Fn as PromptFileRegistry,
+		PullPromptFileResources::Fn as PullPromptFileResources,
+	},
+	Resources::ProvideResources::Fn as ProvideResources,
 };

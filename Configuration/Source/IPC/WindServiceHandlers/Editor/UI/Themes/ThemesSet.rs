@@ -90,7 +90,9 @@ pub async fn Fn(
 	};
 	use tauri::Emitter;
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:ThemesSet"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("UI:ThemesSet"),
+	)
 }
 
 use std::sync::Arc;

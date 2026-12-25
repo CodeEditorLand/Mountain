@@ -2,7 +2,9 @@
 
 /// Returns true when an extension directory name is a test-only extension.
 pub(in crate::ExtensionManagement::Scanner) fn Fn(Name:&str) -> bool {
-	ExtensionScan::Deny::TestOnlyExtensions::Const.iter().any(|TestOnly| *TestOnly == Name)
+	ExtensionScan::Deny::TestOnlyExtensions::Const
+		.iter()
+		.any(|TestOnly| *TestOnly == Name)
 }
 
 use std::{cmp::Ordering, path::PathBuf, sync::Arc};

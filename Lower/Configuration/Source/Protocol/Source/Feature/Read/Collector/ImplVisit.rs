@@ -27,4 +27,5 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 }
 
 use quote::ToTokens;
+
 use super::Struct::Struct as Collector;

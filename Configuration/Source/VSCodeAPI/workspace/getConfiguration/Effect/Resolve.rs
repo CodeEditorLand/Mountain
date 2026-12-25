@@ -30,7 +30,9 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	}
 }
 
-use serde_json::Value;
-use serde_json::json;
-use super::super::Contract::PROVIDER::Const as PROVIDER;
-use super::Key_Of::Fn as Key_Of;
+use serde_json::{Value, json};
+
+use super::{
+	super::Contract::PROVIDER::Const as PROVIDER,
+	Key_Of::Fn as Key_Of,
+};

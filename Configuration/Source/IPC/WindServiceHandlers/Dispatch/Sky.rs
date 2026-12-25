@@ -23,8 +23,8 @@
 //!   channel.
 //!
 //! Implementation detail: `ReplaySCMGroups::Fn`, `ReplayTerminals::Fn` and
-//! `OutputReplayMaxLines::Const` are private to `Fn::Fn`; the helpers emit after
-//! releasing the map guard.
+//! `OutputReplayMaxLines::Const` are private to `Fn::Fn`; the helpers emit
+//! after releasing the map guard.
 //! Test harness: `Test` verifies both helpers do not hold a map guard across
 //! `emit`.
 //!

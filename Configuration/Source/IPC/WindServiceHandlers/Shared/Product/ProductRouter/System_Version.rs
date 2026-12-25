@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Product::ProductRouter::System_Version::Fn: System_Version
-//!
 
 /// The host OS version string, falling back to the OS name.
 pub(super) fn Fn() -> String {

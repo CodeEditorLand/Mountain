@@ -1,11 +1,8 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Request_Screen_Capture_Access::Fn: Request_Screen_Capture_Access
-//!
 
 /// `nativeHost:requestScreenCaptureAccess`: always answers `true` without
 /// issuing a TCC prompt.
-pub fn Fn() -> Result<Value, String> {
-	Ok(json!(true))
-}
+pub fn Fn() -> Result<Value, String> { Ok(json!(true)) }
 
 use std::sync::Arc;
 

@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(&Value) -> Vec<String>`: returns the URI keys changed by an entries
-//!   payload, deduplicated in order; accepts the vanilla
-//!   `[uri, markers, isTruncated]` shape, Mountain's `[uri, markers]` shape and
-//!   `{ uri, markers }` objects; entries whose URI cannot be parsed are
-//!   skipped (the provider skips them too).
+//!   payload, deduplicated in order; accepts the vanilla `[uri, markers,
+//!   isTruncated]` shape, Mountain's `[uri, markers]` shape and `{ uri, markers
+//!   }` objects; entries whose URI cannot be parsed are skipped (the provider
+//!   skips them too).
 //!
 //! ## Limits
 //!

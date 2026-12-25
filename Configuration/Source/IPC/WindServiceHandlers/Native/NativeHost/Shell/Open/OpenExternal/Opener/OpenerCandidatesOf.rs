@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Opener::OpenerCandidatesOf: opener candidates for a scheme
-//!
 
 /// Lists the external-URI-opener candidates for `Scheme` from the unified
 /// `MainThread.Services.UriOpeners` registry, then adds a legacy
@@ -34,13 +33,14 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 			continue;
 		}
 
-		let EntrySchemes = match Entry.get("schemes") {
+		if !(match Entry.get("schemes") {
 			Some(Schemes) => SchemesOf::Fn(Schemes),
 
 			None => continue,
-		};
-
-		if !EntrySchemes.iter().any(|Each| Each == Scheme) {
+		})
+		.iter()
+		.any(|Each| Each == Scheme)
+		{
 			continue;
 		}
 
@@ -55,29 +55,27 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 			continue;
 		}
 
-		let ExtensionID =
-			Entry.get("extensionId").map(ExtensionIDOf::Fn).unwrap_or_default();
-
 		let RegisteredAt =
 			Entry.get("registeredAt").and_then(Value::as_u64).unwrap_or(0);
 
 		Candidates.push(OpenerCandidate::Struct {
 			OpenerID,
 
-			ExtensionID,
+			ExtensionID:Entry
+				.get("extensionId")
+				.map(ExtensionIDOf::Fn)
+				.unwrap_or_default(),
 
 			RegisteredAt,
 		});
 	}
-
-	let SchemeKey = Scheme.to_string();
 
 	if let Some(Registration) = RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.ExternalURIOpeners
-		.read(&SchemeKey, |_, Registration| Registration.clone())
+		.read(&Scheme.to_string(), |_, Registration| Registration.clone())
 	{
 		let AlreadyListed = Candidates
 			.iter()
@@ -103,10 +101,12 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 	Candidates
 }
 
-use super::super::Contract::{OpenerCandidate};
-use super::super::Uri::{ExtensionIDOf, SchemesOf};
 use std::sync::Arc;
 
 use serde_json::Value;
 
+use super::super::{
+	Contract::OpenerCandidate,
+	Uri::{ExtensionIDOf, SchemesOf},
+};
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

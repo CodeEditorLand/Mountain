@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Read_Proxy_Config_With_Package::Fn: Read_Proxy_Config_With_Package
-//!
 
 /// `nativeHost:readProxyConfigWithPackage`: reads the macOS system proxy
 /// configuration through `scutil --proxy` and answers the

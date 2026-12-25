@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::DebugProvider::Methods::RecordStartedSession: leaf
 
 impl MountainEnvironment {
-/// Records the session metadata in MainThread state and focuses the new
+	/// Records the session metadata in MainThread state and focuses the new
 	/// session.
 	pub(crate) fn RecordStartedSession(
 		&self,
@@ -19,16 +19,9 @@ impl MountainEnvironment {
 			.GetDebugSession(SessionID)
 			.map(|Session| Session.DebugType);
 
-		let ConfiguredType =
-			Configuration.get("type").and_then(Value::as_str).unwrap_or("");
-
-		let DebugType = TrackedType.as_deref().unwrap_or(ConfiguredType);
-
-		let ConfiguredName = Configuration
-			.get("name")
-			.and_then(Value::as_str)
-			.unwrap_or(DebugType)
-			.to_string();
+		let DebugType = TrackedType.as_deref().unwrap_or(
+			Configuration.get("type").and_then(Value::as_str).unwrap_or(""),
+		);
 
 		let Existing = self
 			.ApplicationState
@@ -42,27 +35,19 @@ impl MountainEnvironment {
 			Entry.get("name").and_then(Value::as_str).map(str::to_string)
 		});
 
-		let Name = ExistingName.unwrap_or(ConfiguredName);
+		let Name = ExistingName.unwrap_or(
+			Configuration
+				.get("name")
+				.and_then(Value::as_str)
+				.unwrap_or(DebugType)
+				.to_string(),
+		);
 
 		let SessionType = Existing
 			.as_ref()
 			.and_then(|Entry| Entry.get("type").and_then(Value::as_str))
 			.unwrap_or(DebugType)
 			.to_string();
-
-		let ConfigurationValue = Existing
-			.as_ref()
-			.and_then(|Entry| Entry.get("configuration").cloned())
-			.unwrap_or_else(|| Configuration.clone());
-
-		let FolderUriValue = Existing
-			.as_ref()
-			.and_then(|Entry| Entry.get("folderUri").cloned())
-			.unwrap_or_else(|| {
-				FolderURI
-					.map(|Url| Value::String(Url.as_str().to_string()))
-					.unwrap_or(Value::Null)
-			});
 
 		self.ApplicationState
 			.Feature
@@ -72,8 +57,18 @@ impl MountainEnvironment {
 		self.ApplicationState.Feature.MainThread.Services.DebugSessions.Merge(
 			SessionID.to_string(),
 			json!({
-				"configuration": ConfigurationValue,
-				"folderUri": FolderUriValue,
+				"configuration": Existing
+			.as_ref()
+			.and_then(|Entry| Entry.get("configuration").cloned())
+			.unwrap_or_else(|| Configuration.clone()),
+				"folderUri": Existing
+			.as_ref()
+			.and_then(|Entry| Entry.get("folderUri").cloned())
+			.unwrap_or_else(|| {
+				FolderURI
+					.map(|Url| Value::String(Url.as_str().to_string()))
+					.unwrap_or(Value::Null)
+			}),
 				"name": Name,
 				"sessionId": SessionID,
 				"startedAt": NowMillis(),
@@ -84,6 +79,7 @@ impl MountainEnvironment {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Debug,
 	Debug::Trait as _,
@@ -96,13 +92,19 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Helpers::NowMillis::Fn as NowMillis,
+};
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct as BreakpointEntry,
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry,
+	ApplicationState::State::{
+		ApplicationState::Struct as ApplicationState,
+		FeatureState::Runtime::Debug::{
+			BreakpointEntry::Struct as BreakpointEntry,
+			DebugSessionEntry::Struct as DebugSessionEntry,
+		},
+	},
 	IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries,
 	dev_log,
 };
-
-use super::super::Helpers::NowMillis::Fn as NowMillis;

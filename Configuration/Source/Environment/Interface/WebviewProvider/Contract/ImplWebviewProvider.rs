@@ -59,7 +59,8 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		options_value:Value,
 	) -> Result<(), Error_Common::Enum> {
-		Configuration::SetWebviewOptionsImpl::Fn(self, handle, options_value).await
+		Configuration::SetWebviewOptionsImpl::Fn(self, handle, options_value)
+			.await
 	}
 
 	/// Sets the HTML content of a Webview.
@@ -81,7 +82,8 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		message:Value,
 	) -> Result<bool, Error_Common::Enum> {
-		Messaging::Post::PostMessageToWebviewImpl::Fn(self, handle, message).await
+		Messaging::Post::PostMessageToWebviewImpl::Fn(self, handle, message)
+			.await
 	}
 
 	/// Records a webview panel serializer in
@@ -348,20 +350,20 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		if let Some(Window) = self.ApplicationHandle.get_webview_window(&Handle)
 		{
-			let Script = if Paused {
-				Runtime::PauseScript::Fn()
-			} else {
-				Runtime::ResumeScript::Fn()
-			};
-
-			Window.eval(Script).map_err(|Error| {
-				Error_Common::Enum::UserInterfaceInteraction {
-					Reason:format!(
-						"Failed to evaluate pause/resume script: {}",
-						Error
-					),
-				}
-			})?;
+			Window
+				.eval(if Paused {
+					Runtime::PauseScript::Fn()
+				} else {
+					Runtime::ResumeScript::Fn()
+				})
+				.map_err(|Error| {
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:format!(
+							"Failed to evaluate pause/resume script: {}",
+							Error
+						),
+					}
+				})?;
 		}
 
 		Ok(())
@@ -392,14 +394,16 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		if let Some(Window) = self.ApplicationHandle.get_webview_window(&Handle)
 		{
-			Window.eval(Runtime::OfflineScript::Fn(Offline)).map_err(|Error| {
-				Error_Common::Enum::UserInterfaceInteraction {
-					Reason:format!(
-						"Failed to evaluate offline script: {}",
-						Error
-					),
-				}
-			})?;
+			Window.eval(Runtime::OfflineScript::Fn(Offline)).map_err(
+				|Error| {
+					Error_Common::Enum::UserInterfaceInteraction {
+						Reason:format!(
+							"Failed to evaluate offline script: {}",
+							Error
+						),
+					}
+				},
+			)?;
 		}
 
 		Ok(())
@@ -572,19 +576,28 @@ impl Webview::Provider::Trait for MountainEnvironment {
 }
 
 use std::collections::HashMap;
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Webview,
 	Webview::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::Value;
+
 use tauri::{Emitter, Manager};
+
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewProviderRegistration::Struct as WebviewProviderRegistration;
 
 use super::super::Support::Configuration;
+
 use super::super::Support::Lifecycle;
+
 use super::super::Support::Messaging;
+
 use super::super::Support::Runtime;

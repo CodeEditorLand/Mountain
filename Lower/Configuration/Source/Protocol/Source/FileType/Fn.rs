@@ -62,5 +62,5 @@ pub fn Fn(Editor:&Path) -> Result<Vec<Struct>, Vec<String>> {
 }
 
 use std::path::Path;
-use super::Source::Const as SOURCE;
-use super::Struct::Struct;
+
+use super::{Source::Const as SOURCE, Struct::Struct};

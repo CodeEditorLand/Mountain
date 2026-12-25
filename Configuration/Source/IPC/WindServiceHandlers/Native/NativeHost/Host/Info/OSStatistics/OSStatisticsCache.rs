@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::OSStatistics::OSStatisticsCache: cached statistics snapshot
-//!
 
 /// Cached `(computed at, value)` pair guarded by a mutex.
 pub(super) static Const:OnceLock<Mutex<Option<(Instant, Value)>>> =

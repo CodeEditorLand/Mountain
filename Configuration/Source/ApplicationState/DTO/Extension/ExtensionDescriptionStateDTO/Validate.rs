@@ -50,11 +50,15 @@ impl Struct {
 	}
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Support::MaxExtensionNameLength::Const as MaxExtensionNameLength;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Support::MaxVersionLength::Const as MaxVersionLength;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Support::MaxPublisherLength::Const as MaxPublisherLength;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Support::MaxActivationEvents::Const as MaxActivationEvents;
+
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::{
+	Struct,
+	Support::{
+		MaxActivationEvents::Const as MaxActivationEvents,
+		MaxExtensionNameLength::Const as MaxExtensionNameLength,
+		MaxPublisherLength::Const as MaxPublisherLength,
+		MaxVersionLength::Const as MaxVersionLength,
+	},
+};

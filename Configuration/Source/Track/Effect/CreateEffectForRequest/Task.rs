@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Matches::Fn(&str) -> bool`: returns true for `Task.Fetch`, `Task.Execute`,
-//!   `Task.Terminate`, `terminate_task` and the MainThread task methods
-//!   `fetchTasks`, `executeTask`, `terminateTask`, `createTaskId`,
+//! - `Matches::Fn(&str) -> bool`: returns true for `Task.Fetch`,
+//!   `Task.Execute`, `Task.Terminate`, `terminate_task` and the MainThread task
+//!   methods `fetchTasks`, `executeTask`, `terminateTask`, `createTaskId`,
 //!   `customExecutionComplete`, `getTaskExecution`,
 //!   `registerSupportedExecutions` and `registerTaskSystem`.
-//! - `HandlesCommand::Fn(&str) -> bool` and `RouteCommand::Fn(&Arc<RunTime>, &str,
-//!   &[Value]) -> Option<Result<Value, String>>`: route the native IPC task
-//!   commands (`tasks:executeTask`/`tasks.executeTask`,
+//! - `HandlesCommand::Fn(&str) -> bool` and `RouteCommand::Fn(&Arc<RunTime>,
+//!   &str, &[Value]) -> Option<Result<Value, String>>`: route the native IPC
+//!   task commands (`tasks:executeTask`/`tasks.executeTask`,
 //!   `tasks:fetchTasks`/`tasks:getTasks`, `tasks:taskExecutions`,
 //!   `tasks:getTaskExecution` and the Grove
 //!   `tasks.registerTaskProvider`/`tasks.unregisterTaskProvider` notifications)
@@ -63,8 +63,8 @@
 //! - `Task.Terminate`/`terminate_task` MUST kill a locally spawned process by
 //!   pid (and answer `{ id, terminated: true }`) and fall back to the Cocoon
 //!   proxy for every other execution.
-//! - Refuses a method outside that set by returning `None` (mechanism: `EffectClaims` in
-//!   `Matches::Fn` and `match` in `CreateEffect::Fn`).
+//! - Refuses a method outside that set by returning `None` (mechanism:
+//!   `EffectClaims` in `Matches::Fn` and `match` in `CreateEffect::Fn`).
 //! - Refuses an extension-host error by logging a warning and returning the
 //!   explicit `Err` for `Task.Fetch`/`Task.Execute`/`Task.Terminate`; a
 //!   provider exists must never degrade to an empty task list, a silent null or

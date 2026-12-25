@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Sign::Test: signing channel tests
-//!
 
 #[path = "Test/Sign_And_Validate_Use_Hmac_Sha256.rs"]
 mod Sign_And_Validate_Use_Hmac_Sha256;

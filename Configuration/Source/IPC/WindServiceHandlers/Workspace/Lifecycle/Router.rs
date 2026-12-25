@@ -72,12 +72,12 @@ use serde_json::Value;
 
 use crate::{
 	IPC::WindServiceHandlers::{
-		Workspace::Lifecycle::LifecycleAdvancePhase::Fn as LifecycleAdvancePhase,
 		Editor::UI::Lifecycle::{
 			LifecycleGetPhase::Fn as LifecycleGetPhase,
 			LifecycleRequestShutdown::Fn as LifecycleRequestShutdown,
 			LifecycleWhenPhase::Fn as LifecycleWhenPhase,
 		},
+		Workspace::Lifecycle::LifecycleAdvancePhase::Fn as LifecycleAdvancePhase,
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

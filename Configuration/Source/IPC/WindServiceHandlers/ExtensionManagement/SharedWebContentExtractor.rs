@@ -23,9 +23,11 @@ pub fn Route(
 ) -> Option<Result<Value, String>> {
 	match Command {
 		"sharedWebContentExtractor:readImage" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"SharedWebContentExtractor:ReadImage",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"SharedWebContentExtractor:ReadImage",
+				),
+			))
 		},
 
 		_ => None,
@@ -34,7 +36,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn SharedWebContentExtractor_Reports_No_Image() {
 		assert_eq!(

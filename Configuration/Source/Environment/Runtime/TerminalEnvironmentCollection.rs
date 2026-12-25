@@ -32,8 +32,11 @@
 //! - `ApplyToEnvironment` does not clear the registry or the map.
 
 pub mod Apply;
+
 pub mod Mutations;
+
 pub mod State;
+
 pub mod Types;
 
 #[cfg(test)]

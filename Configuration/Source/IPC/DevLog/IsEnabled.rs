@@ -19,9 +19,6 @@
 //!   support.
 //! - An unset or empty `Trace` disables every tag.
 
-
-
-
 /// Whether `Tag` is selected by the cached `Trace` rules.
 pub fn Fn(Tag:&str) -> bool {
 	let Tags = EnabledTags::Fn();
@@ -59,6 +56,5 @@ pub mod ShortModeMutedTags;
 pub mod EnabledTags;
 
 use std::sync::OnceLock;
-
 
 use Common::Probe::Diagnostics;

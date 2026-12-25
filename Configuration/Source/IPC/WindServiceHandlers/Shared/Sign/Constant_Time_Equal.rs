@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Sign::Constant_Time_Equal: constant-time byte comparison
-//!
 
 /// Constant-time byte comparison.
 pub(super) fn Fn(Left:&[u8], Right:&[u8]) -> bool {

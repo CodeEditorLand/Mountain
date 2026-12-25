@@ -61,7 +61,9 @@ pub async fn Fn(
 			super::super::super::FileSystem::Ok::Fn(RequestID, &json!(Text))
 		},
 
-		Ok(None) => super::super::super::FileSystem::Ok::Fn(RequestID, &Value::Null),
+		Ok(None) => {
+			super::super::super::FileSystem::Ok::Fn(RequestID, &Value::Null)
+		},
 
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
@@ -79,6 +81,8 @@ use Common::UserInterface::{DTO::InputBox, Provider, Provider::Trait as _};
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
-use super::ShowOpenDialog::Flag_Of::Fn as Flag_Of;
-use super::ShowOpenDialog::Options_Of::Fn as Options_Of;
-use super::ShowOpenDialog::Text_Of::Fn as Text_Of;
+use super::ShowOpenDialog::{
+	Flag_Of::Fn as Flag_Of,
+	Options_Of::Fn as Options_Of,
+	Text_Of::Fn as Text_Of,
+};

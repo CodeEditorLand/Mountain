@@ -19,7 +19,8 @@ pub(in super::super) struct Struct {
 	/// In-flight requests of this connection, keyed by the wire
 	/// `RequestIdentifier`; cancelled on `Cancel`, stream close and
 	/// `cancel_operation`.
-	pub(in super::super) ActiveOperations:Arc<BBTreeMap<u64, tokio_util::sync::CancellationToken>>,
+	pub(in super::super) ActiveOperations:
+		Arc<BBTreeMap<u64, tokio_util::sync::CancellationToken>>,
 
 	/// Outbound `Envelope` sender for an attached stream (`open_stream` or
 	/// `watch`); `None` for the unary connection.

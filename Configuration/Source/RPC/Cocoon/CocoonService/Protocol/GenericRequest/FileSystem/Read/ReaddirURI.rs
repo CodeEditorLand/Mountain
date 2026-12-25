@@ -11,9 +11,9 @@
 //!   unregistered scheme returns `-32000` and `"readdir: No file system
 //!   provider registered for scheme '<scheme>'"` (mechanism:
 //!   `Registry::Lookup::SchemeOf::Fn` + `match`).
-//! - `MUST` decode `file://` before reading (mechanism: `file::FromRequest::Fn`),
-//!   so percent escapes and the Windows `/C:/...` drive form become a real
-//!   path.
+//! - `MUST` decode `file://` before reading (mechanism:
+//!   `file::FromRequest::Fn`), so percent escapes and the Windows `/C:/...`
+//!   drive form become a real path.
 //! - Refuses a directory that cannot be opened: returns `FileSystem::Err::Fn`
 //!   with code `-32000` and `"readdir: <Error>"` (mechanism: `match`).
 //! - `MUST` skip entries whose name is not valid UTF-8 (mechanism: `match`).
@@ -40,9 +40,12 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			},
 		};
 
-		let Resource = super::super::ProviderForward::Resource::Fn(&Params, &Raw);
-
-		return match Bridge::ReadDirectory::Fn(&Registration, Resource).await {
+		return match Bridge::ReadDirectory::Fn(
+			&Registration,
+			super::super::ProviderForward::Resource::Fn(&Params, &Raw),
+		)
+		.await
+		{
 			Ok(Entries) => {
 				let mut Names:Vec<String> =
 					Entries.into_iter().map(|(Name, _)| Name).collect();
@@ -80,7 +83,11 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		},
 
 		Err(Error) => {
-			super::super::Err::Fn(RequestID, -32000, format!("readdir: {}", Error))
+			super::super::Err::Fn(
+				RequestID,
+				-32000,
+				format!("readdir: {}", Error),
+			)
 		},
 	}
 }

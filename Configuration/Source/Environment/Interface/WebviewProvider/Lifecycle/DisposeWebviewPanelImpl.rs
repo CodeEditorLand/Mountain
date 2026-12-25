@@ -30,6 +30,15 @@ use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 use uuid::Uuid;
-use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::{ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO, dev_log};
-use super::DisposeWebviewPanelInner;
+
+use super::{
+	super::super::super::super::{
+		MountainEnvironment::MountainEnvironment,
+		Utility,
+	},
+	DisposeWebviewPanelInner,
+};
+use crate::{
+	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	dev_log,
+};

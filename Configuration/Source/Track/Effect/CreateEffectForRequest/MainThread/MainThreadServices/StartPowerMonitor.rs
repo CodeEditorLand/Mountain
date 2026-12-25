@@ -2,11 +2,7 @@
 
 /// Startup hook: begins the OS power monitor before the first extension-host
 /// service call. Idempotent.
-pub fn Fn(
-	State:Arc<
-		crate::ApplicationState::State::ApplicationState::Struct,
-	>,
-) {
+pub fn Fn(State:Arc<crate::ApplicationState::State::ApplicationState::Struct>) {
 	EnsurePowerMonitor(State);
 }
 

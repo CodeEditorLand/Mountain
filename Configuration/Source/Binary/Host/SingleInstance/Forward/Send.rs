@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Port>, <Token>, <Args>) -> Result<(), SendFailure::Enum>`: connects
-//!   to `127.0.0.1:<Port>` with a 750 ms timeout, writes one JSON line
-//!   `{ args, token }`, and awaits a `{ "ok": true }` reply; maps failures to
-//!   `Stale` or `Busy` as documented.
+//!   to `127.0.0.1:<Port>` with a 750 ms timeout, writes one JSON line `{ args,
+//!   token }`, and awaits a `{ "ok": true }` reply; maps failures to `Stale` or
+//!   `Busy` as documented.
 //!
 //! ## Limits
 //!
@@ -27,11 +27,11 @@ pub fn Fn(Port:u16, Token:&str, Args:&[String]) -> Result<(), SendFailure> {
 		.set_write_timeout(Some(Duration::from_millis(1_000)))
 		.map_err(|_| SendFailure::Busy)?;
 
-	let Payload = json!({ "args": Args, "token": Token });
-
-	let Line = format!("{}\n", Payload);
-
-	Stream.write_all(Line.as_bytes()).map_err(|_| SendFailure::Stale)?;
+	Stream
+		.write_all(
+			format!("{}\n", json!({ "args": Args, "token": Token })).as_bytes(),
+		)
+		.map_err(|_| SendFailure::Stale)?;
 
 	Stream.flush().map_err(|_| SendFailure::Stale)?;
 

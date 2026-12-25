@@ -1,8 +1,12 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::MirrorCustomEditorDocument: leaf
 
 impl MountainEnvironment {
-/// Mirrors one document state into `ApplicationState`.
-	pub(crate) fn MirrorCustomEditorDocument(&self, State:&CustomEditorDocumentState) {
+	/// Mirrors one document state into `ApplicationState`.
+	pub(crate) fn MirrorCustomEditorDocument(
+		&self,
+
+		State:&CustomEditorDocumentState,
+	) {
 		if let Some(DTO) = CustomDocumentDTOOf(State) {
 			self.ApplicationState.Feature.Markers.AddOrUpdateCustomDocument(
 				CustomEditorDocumentKey(&State.ViewType, &State.Resource),
@@ -13,6 +17,7 @@ impl MountainEnvironment {
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -26,13 +31,17 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Operations::{
+		CustomDocumentDTOOf::Fn as CustomDocumentDTOOf,
+		CustomEditorDocumentKey::Fn as CustomEditorDocumentKey,
+	},
+	Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState,
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
-use super::super::super::super::Operations::CustomEditorDocumentKey::Fn as CustomEditorDocumentKey;
-use super::super::super::super::Operations::CustomDocumentDTOOf::Fn as CustomDocumentDTOOf;

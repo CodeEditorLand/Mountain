@@ -31,7 +31,9 @@ pub async fn Fn(
 		// `file:readdir` is matched before `file:read` because the wire name
 		// `file:read` is a prefix of `file:readdir`; the generic read arm must
 		// not swallow the directory listing.
-		m if m.starts_with(Store::Foundation::Vocabulary::IPC::File_Readdir) => {
+		m if m
+			.starts_with(Store::Foundation::Vocabulary::IPC::File_Readdir) =>
+		{
 			File::Readdir::Fn(args).await
 		},
 
@@ -87,7 +89,9 @@ pub async fn Fn(
 		// ── Telemetry - discard ──
 		m if m.starts_with("telemetry:") => {
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New("Shim:NativeBus"),
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Shim:NativeBus",
+				),
 			)
 		},
 
@@ -104,10 +108,4 @@ pub async fn Fn(
 use serde_json::Value;
 use tauri::AppHandle;
 
-use super::{
-	Dialog,
-	File,
-	Search,
-	StatusBar,
-	Terminal,
-};
+use super::{Dialog, File, Search, StatusBar, Terminal};

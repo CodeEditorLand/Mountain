@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>, <Environment>) -> Result<(), Error_Common::Enum>`:
-//!   skips spawning on `Spawn=0|false` or a gated-off build, otherwise launches
-//!   the sidecar through `Launch::LaunchAndManageCocoonSideCar::Fn`.
+//! - `Fn(<ApplicationHandle>, <Environment>) -> Result<(),
+//!   Error_Common::Enum>`: skips spawning on `Spawn=0|false` or a gated-off
+//!   build, otherwise launches the sidecar through
+//!   `Launch::LaunchAndManageCocoonSideCar::Fn`.
 //!
 //! ## Limits
 //!
@@ -72,7 +73,4 @@ use std::sync::Arc;
 use Common::Error::Common as Error_Common;
 use tauri::AppHandle;
 
-use crate::{
-	Environment::MountainEnvironment::MountainEnvironment,
-	dev_log,
-};
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

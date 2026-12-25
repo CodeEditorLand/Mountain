@@ -6,6 +6,6 @@ impl Struct {
 	pub fn GetZoomPercent(&self) -> f64 { 100.0 + (self.ZoomLevel * 10.0) }
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+
 use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct;

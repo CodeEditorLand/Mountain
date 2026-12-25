@@ -11,8 +11,8 @@
 //! - `MUST` store the spawned PID in `CocoonPID` and clear health issues after
 //!   a successful spawn.
 //! - `MUST` clear the extension file-system provider registry
-//!   (`Environment::FileSystemProvider::Registry::Lookup::Clear::Fn`) and the reserved
-//!   subscription registry
+//!   (`Environment::FileSystemProvider::Registry::Lookup::Clear::Fn`) and the
+//!   reserved subscription registry
 //!   (`Environment::MountainEnvironment::SubscriptionProvider::ClearAll::Fn`)
 //!   before spawning so a restarted or reloaded extension host starts with no
 //!   stale scheme entries or listener handles.
@@ -28,9 +28,10 @@
 //!   handshake window.
 //! - Once connected, the task also announces the resolved default and
 //!   automation terminal profiles through
-//!   `TerminalProvider::Profiles::Launch::SendDefaultProfileAtInit::Fn` (`$acceptDefaultProfile`) and
-//!   repeats the idempotent push across the same handshake window, so the ext
-//!   host starts with the real default shell before the first terminal create.
+//!   `TerminalProvider::Profiles::Launch::SendDefaultProfileAtInit::Fn`
+//!   (`$acceptDefaultProfile`) and repeats the idempotent push across the same
+//!   handshake window, so the ext host starts with the real default shell
+//!   before the first terminal create.
 //! - Refuses a missing bundle with `FileSystemNotFound` and spawn failures with
 //!   `IPCError` naming the resolved Node path and source (mechanism:
 //!   `Result`/`map_err`).
@@ -67,7 +68,8 @@ pub(crate) async fn Fn(
 	// The reserved subscription registry is scoped to one extension host: drop
 	// every listener handle recorded by the previous Cocoon instance. The
 	// registry is bookkeeping only and does not deliver events.
-	crate::Environment::MountainEnvironment::SubscriptionProvider::ClearAll::Fn();
+	crate::Environment::MountainEnvironment::SubscriptionProvider::ClearAll::Fn(
+	);
 
 	dev_log!(
 		"cocoon",
@@ -84,12 +86,14 @@ pub(crate) async fn Fn(
 	// Zombie-Cocoon sweep: a prior Mountain may have exited without killing
 	// its child, leaving the stale node process holding the gRPC port. Probe
 	// the port and terminate any listener before spawning a fresh Cocoon.
-	super::SweepStaleCocoon::Fn::Fn(super::super::Contract::CocoonGRPCPort::Const);
+	super::SweepStaleCocoon::Fn::Fn(
+		super::super::Contract::CocoonGRPCPort::Const,
+	);
 
 	// Resolve the Node binary via NodeResolver (shipped -> version managers
 	// -> homebrew -> PATH). Overridable via `Pick=/absolute/path/to/node`.
 	let ResolvedNodeBinary =
-	NodeResolver::Resolve::ResolveNodeBinary::Fn::Fn(&ApplicationHandle);
+		NodeResolver::Resolve::ResolveNodeBinary::Fn::Fn(&ApplicationHandle);
 
 	let mut CocoonEnvironment = super::BuildCocoonEnvironment::Fn();
 
@@ -248,9 +252,9 @@ pub(crate) async fn Fn(
 
 	// Start background health monitoring
 
-	tokio::spawn(super::super::Health::MonitorCocoonHealthTask::Fn::Fn(Arc::clone(
-		&super::super::State::CocoonState::Const,
-	)));
+	tokio::spawn(super::super::Health::MonitorCocoonHealthTask::Fn::Fn(
+		Arc::clone(&super::super::State::CocoonState::Const),
+	));
 
 	dev_log!(
 		"cocoon",
@@ -263,8 +267,10 @@ pub(crate) async fn Fn(
 	// budget); the detached task keeps the caller and the UI non-blocking.
 	// A failure leaves Cocoon running in degraded mode, the same posture
 	// AirStart takes for Air.
-	let CocoonAddress =
-		format!("http://127.0.0.1:{}", super::super::Contract::CocoonGRPCPort::Const);
+	let CocoonAddress = format!(
+		"http://127.0.0.1:{}",
+		super::super::Contract::CocoonGRPCPort::Const
+	);
 
 	// Capture the configured telemetry level before the spawned connect task:
 	// the ext host's `ExtHostTelemetry` starts at `TelemetryLevel.NONE` and
@@ -291,12 +297,13 @@ pub(crate) async fn Fn(
 					CocoonAddress
 				);
 
-				if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"ExtHostTelemetry$initializeTelemetryLevel".to_string(),
-					TelemetryInit.clone(),
-				)
-				.await
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"ExtHostTelemetry$initializeTelemetryLevel".to_string(),
+						TelemetryInit.clone(),
+					)
+					.await
 				{
 					dev_log!(
 						"cocoon",
@@ -319,8 +326,10 @@ pub(crate) async fn Fn(
 
 						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"ExtHostTelemetry$initializeTelemetryLevel"
 								.to_string(),
+
 							RetryTelemetry.clone(),
 						)
 						.await;

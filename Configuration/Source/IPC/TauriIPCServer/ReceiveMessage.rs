@@ -39,11 +39,6 @@
 //! `IsCancelMessage` and `CorrelationIDOf` are private helpers used only by
 //! `Fn`.
 
-
-
-
-
-
 /// Handles one envelope from Wind: a cancel envelope is answered here, any
 /// other envelope is permission-checked and dispatched.
 ///
@@ -173,7 +168,7 @@ pub(crate) async fn Fn(
 				// cooperative stop is flagged and finishes; the completion
 				// below still settles the caller so it cannot hang.
 
-	match crate::IPC::Cancellation::Consume::Fn(
+				match crate::IPC::Cancellation::Consume::Fn(
 					&app_handle,
 					&Message.channel,
 					&ID,
@@ -367,15 +362,18 @@ pub mod CorrelationIDOf;
 
 use std::collections::HashSet;
 
-
 use tauri::Manager;
 
-
-use crate::IPC::TauriIPCServer::{
-	Security::SecurityEvent::Struct as SecurityEvent,
-	Security::SecurityEventType::Enum as SecurityEventType,
-	Server::TauriIPCMessage::Struct as TauriIPCMessage,
-	Server::TauriIPCServer::Struct as TauriIPCServer,
+use crate::{
+	IPC::TauriIPCServer::{
+		Security::{
+			SecurityEvent::Struct as SecurityEvent,
+			SecurityEventType::Enum as SecurityEventType,
+		},
+		Server::{
+			TauriIPCMessage::Struct as TauriIPCMessage,
+			TauriIPCServer::Struct as TauriIPCServer,
+		},
+	},
+	dev_log,
 };
-
-use crate::dev_log;

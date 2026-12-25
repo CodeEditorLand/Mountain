@@ -51,25 +51,21 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 							continue;
 						}
 
-						let State = M!(Entry |> Key("state") |> Clone |> Null);
-
-						let RequestPayload = serde_json::json!({
-							"handle": uuid::Uuid::new_v4().to_string(),
-							"initData": {
-								"active": false,
-								"panelOptions": {},
-								"state": State,
-								"title": "",
-								"webviewOptions": {},
-							},
-							"position": 0,
-							"viewType": ViewType,
-						});
-
 						match crate::Vine::Client::Dispatch::SendRequest::Fn(
 							SideCarID,
 							"webview.deserialize".to_string(),
-							RequestPayload,
+							serde_json::json!({
+								"handle": uuid::Uuid::new_v4().to_string(),
+								"initData": {
+									"active": false,
+									"panelOptions": {},
+									"state": M!(Entry |> Key("state") |> Clone |> Null),
+									"title": "",
+									"webviewOptions": {},
+								},
+								"position": 0,
+								"viewType": ViewType,
+							}),
 							5_000,
 						)
 						.await

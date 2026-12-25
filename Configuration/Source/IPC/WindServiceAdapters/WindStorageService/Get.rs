@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Reads the value stored at `key` in workspace scope.
 	///
 	/// # Errors

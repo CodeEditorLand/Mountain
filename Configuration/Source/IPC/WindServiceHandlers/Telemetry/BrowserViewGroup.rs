@@ -30,7 +30,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn BrowserViewGroup_Reports_No_Views() {
 		assert_eq!(

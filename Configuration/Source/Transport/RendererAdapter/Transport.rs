@@ -10,6 +10,7 @@
 //! - Nothing at this level: declaration file; each child owns one transport.
 
 /// gRPC renderer transport for `Vine.RendererService`.
+#[cfg(feature = "RouteCocoon")]
 pub mod GrpcRendererTransport;
 
 /// Tauri transport forwarding through an `AppHandle`.

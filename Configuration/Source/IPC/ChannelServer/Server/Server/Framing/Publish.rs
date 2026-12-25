@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Builds one `EventFire` frame per listener subscribed to `Channel.Event`.
 	pub fn Publish(
 		&mut self,

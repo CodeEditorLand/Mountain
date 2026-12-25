@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Path::Fn`: the metadata file path (`<FiddeeRoot>/extensions.metadata.json`).
+//! - `Path::Fn`: the metadata file path
+//!   (`<FiddeeRoot>/extensions.metadata.json`).
 //! - `Lock::Const`, `Guard::Fn`: the in-process metadata file lock.
 //! - `Load::Fn`, `Save::Fn`: read and atomically write the metadata map.
 //! - `Profile_Key::Fn`: profile-scoped entry key.

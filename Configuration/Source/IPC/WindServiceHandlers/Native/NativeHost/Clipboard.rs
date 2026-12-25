@@ -5,8 +5,8 @@
 //! - `MUST` declare the clipboard handlers: `ClipboardHas`, `ClipboardPNG`,
 //!   `ClipboardReadBuffer`, `ClipboardReadFindText`, `ClipboardReadImage`,
 //!   `ClipboardReadText`, `ClipboardText`, `ClipboardTriggerPaste`,
-//!   `ClipboardWriteBuffer`, `ClipboardWriteFindText`, `ClipboardWriteText`
-//!   and `ClipboardWriteImage`.
+//!   `ClipboardWriteBuffer`, `ClipboardWriteFindText`, `ClipboardWriteText` and
+//!   `ClipboardWriteImage`.
 //!
 //! ## Limits
 //!
@@ -35,7 +35,5 @@ pub mod Text;
 pub mod General;
 
 pub use Images::*;
-
 pub use Text::*;
-
 pub use General::*;

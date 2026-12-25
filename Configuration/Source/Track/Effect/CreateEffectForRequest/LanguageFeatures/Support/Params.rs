@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `ArgOf::Fn`: reads one positional argument with a `null` fallback.
-//! - `ResourceOf::Fn`: reads the resource argument from the positional array
-//!   or a named object.
+//! - `ResourceOf::Fn`: reads the resource argument from the positional array or
+//!   a named object.
 //! - `PreviousResultIdOf::Fn`: reads an optional semantic-token previous result
 //!   id as a string.
 //! - `CancellationTokenOf::Fn`: extracts the cancellation token (renderer

@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - Declares the helper modules `DebugOnce`, `EmitOTLPSpan`, `IsBenignEnoent`,
-//!   `IsEnabled`, `IsShort`, `NowNano`, `SessionTimestamp`, the `Path`
-//!   category (`AliasPath`, `AppDataPrefix`), the `Dedup` category
-//!   (`DedupState`, `FlushDedup`), the `Sink` category (`WriteToFile`,
-//!   `InitEager`) and the `MacroEnabled`/`MacroStub` macro modules.
+//!   `IsEnabled`, `IsShort`, `NowNano`, `SessionTimestamp`, the `Path` category
+//!   (`AliasPath`, `AppDataPrefix`), the `Dedup` category (`DedupState`,
+//!   `FlushDedup`), the `Sink` category (`WriteToFile`, `InitEager`) and the
+//!   `MacroEnabled`/`MacroStub` macro modules.
 //! - `dev_log!(Tag, Format, Args...)`: prints `[DEV:<TAG>] <message>` to stderr
 //!   and mirrors it to the session file sink only when the `DevLog` Cargo
 //!   feature is on (the build script emits it for the `debug` profile) and
@@ -21,7 +21,8 @@
 //! ## Categories
 //!
 //! - `Support` groups the tag, timestamp and benign-error helpers: `DebugOnce`,
-//!   `IsBenignEnoent`, `IsEnabled`, `IsShort`, `NowNano` and `SessionTimestamp`.
+//!   `IsBenignEnoent`, `IsEnabled`, `IsShort`, `NowNano` and
+//!   `SessionTimestamp`.
 //! - `Output` groups the path, dedup and sink helpers: `Path`, `Dedup`
 //!   (`any(feature = "DevLog", feature = "Telemetry")`), `EmitOTLPSpan`
 //!   (`any(feature = "DevLog", feature = "Telemetry")`) and `Sink`.
@@ -61,5 +62,4 @@ pub mod MacroEnabled;
 pub mod MacroStub;
 
 pub use Support::*;
-
 pub use Output::*;

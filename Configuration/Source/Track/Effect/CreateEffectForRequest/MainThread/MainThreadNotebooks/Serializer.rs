@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `SerializerFor::Fn(&NotebookState, &str, &str) -> Option<(String, String)>`:
-//!   resolves the registered serializer handle for a view type/URI.
+//! - `SerializerFor::Fn(&NotebookState, &str, &str) -> Option<(String,
+//!   String)>`: resolves the registered serializer handle for a view type/URI.
 //! - `SerializerCellOf::Fn(&Value) -> Value`: maps a stored cell to the
 //!   ext-host `NotebookCellData` DTO shape.
 //! - `NormalizeNotebookData::Fn(&Value) -> Value` and

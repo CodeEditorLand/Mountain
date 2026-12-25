@@ -5,6 +5,6 @@ impl Struct {
 	pub fn Clear(&mut self) { self.Buffer.clear(); }
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+
 use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct;

@@ -1,7 +1,9 @@
 //! # CreateEffectForRequest::FileWatcher::Watch::WatchOptions: watch options parser
 
 /// Parses the options for `FileWatcher.Watch` into `(recursive, pattern)`.
-pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(Parameters:&Value) -> (bool, Option<String>) {
+pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(
+	Parameters:&Value,
+) -> (bool, Option<String>) {
 	match Parameters.get(1) {
 		Some(Value::Bool(Flag)) => (*Flag, None),
 

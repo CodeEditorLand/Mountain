@@ -17,9 +17,9 @@
 //! - Does not reject unknown methods: anything unmatched falls back to
 //!   `Normal`.
 //! - Does not read a configuration table: the mapping is compiled in.
-//! - The file's shape is a read contract: `Lower::Protocol::Source::Priority` parses
-//!   `Fn`'s outer `match Method` arms, so renaming `Fn` or adding a non-path
-//!   arm breaks that reader.
+//! - The file's shape is a read contract: `Lower::Protocol::Source::Priority`
+//!   parses `Fn`'s outer `match Method` arms, so renaming `Fn` or adding a
+//!   non-path arm breaks that reader.
 
 /// Maps a gRPC wire method name to an Echo scheduler priority lane.
 pub fn Fn(Method:&str) -> EchoPriority {

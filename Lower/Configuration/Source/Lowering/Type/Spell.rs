@@ -8,7 +8,9 @@
 /// of happening by accident.
 pub(crate) fn Fn(
 	Type:&str,
+
 	Parameter:&BBTreeSet<String>,
+
 	Context:&Context<'_>,
 ) -> Result<Token, String> {
 	match Parameter.contains(Type) {
@@ -83,5 +85,5 @@ pub(crate) fn Fn(
 use bbtree::unsync::BBTreeSet;
 use proc_macro2::{Ident, Span, TokenStream as Token};
 use quote::quote;
-use super::Named::Fn as Named;
-use super::super::Contract::Context::Struct as Context;
+
+use super::{super::Contract::Context::Struct as Context, Named::Fn as Named};

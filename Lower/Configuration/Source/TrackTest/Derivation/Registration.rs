@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the registration assertions: `StatesTheRegistrationPredicateAsAConjunction`,
+//! - Declares the registration assertions:
+//!   `StatesTheRegistrationPredicateAsAConjunction`,
 //!   `DerivesAllThirtySevenRegistrationsInSourceOrder`,
 //!   `ReadsTheRegistrationTableAsTheDeclaredOperations`,
 //!   `EmitsValidRustWithEveryRegistration`,

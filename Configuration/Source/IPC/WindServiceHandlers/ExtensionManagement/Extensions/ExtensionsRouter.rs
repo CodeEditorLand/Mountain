@@ -138,7 +138,6 @@ pub mod Envelope;
 
 #[cfg(test)]
 mod Test {
-
 	/// A `category:` term moves out of the free-text query.
 	#[test]
 	fn extracts_category_filter_from_search_text() {
@@ -201,19 +200,25 @@ mod Test {
 	use serde_json::json;
 
 	use super::{
-		Envelope::Copy_Directory::Fn as Copy_Directory,
-		Envelope::Local_Envelope::Fn as Local_Envelope,
-		Envelope::Overlay_Metadata::Fn as Overlay_Metadata,
-		Envelope::Install_From_Gallery::Fn as Install_From_Gallery,
-		Identity::IDs_From_Args::Fn as IDs_From_Args,
-		Identity::Id_From_Value::Fn as Id_From_Value,
-		Identity::Version_From_Args::Fn as Version_From_Args,
-		Identity::Scope_Is_Workspace::Fn as Scope_Is_Workspace,
-		Query::Sort_Order_Text::Fn as Sort_Order_Text,
-		Query::Looks_Like_Platform::Fn as Looks_Like_Platform,
-		Query::Extract_Category::Fn as Extract_Category,
-		Query::Search_Arguments::Fn as Search_Arguments,
-		Query::Platform_Target::Fn as Platform_Target,
+		Envelope::{
+			Copy_Directory::Fn as Copy_Directory,
+			Install_From_Gallery::Fn as Install_From_Gallery,
+			Local_Envelope::Fn as Local_Envelope,
+			Overlay_Metadata::Fn as Overlay_Metadata,
+		},
+		Identity::{
+			IDs_From_Args::Fn as IDs_From_Args,
+			Id_From_Value::Fn as Id_From_Value,
+			Scope_Is_Workspace::Fn as Scope_Is_Workspace,
+			Version_From_Args::Fn as Version_From_Args,
+		},
+		Query::{
+			Extract_Category::Fn as Extract_Category,
+			Looks_Like_Platform::Fn as Looks_Like_Platform,
+			Platform_Target::Fn as Platform_Target,
+			Search_Arguments::Fn as Search_Arguments,
+			Sort_Order_Text::Fn as Sort_Order_Text,
+		},
 		Routing::route::Fn as route,
 	};
 }

@@ -11,25 +11,23 @@ pub(crate) async fn Fn(
 
 	AutomationProfile:&super::super::super::super::super::Terminal::Types::ResolvedProfile::Struct,
 ) -> bool {
-	let Payload = json!([
-		{
-			"args": DefaultProfile.Args,
-			"name": DefaultProfile.Name,
-			"path": DefaultProfile.Path
-		},
-
-		{
-			"args": AutomationProfile.Args,
-			"name": AutomationProfile.Name,
-			"path": AutomationProfile.Path
-		}
-	]);
-
 	match Provider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
 			"$acceptDefaultProfile".to_string(),
-			Payload,
+			json!([
+				{
+					"args": DefaultProfile.Args,
+					"name": DefaultProfile.Name,
+					"path": DefaultProfile.Path
+				},
+
+				{
+					"args": AutomationProfile.Args,
+					"name": AutomationProfile.Name,
+					"path": AutomationProfile.Path
+				}
+			]),
 		)
 		.await
 	{
@@ -51,6 +49,7 @@ use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
 };
+
 use bbtree::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
@@ -73,10 +72,16 @@ use portable_pty::{
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::super::super::super::super::{
+	MountainEnvironment::MountainEnvironment,
+	Utility,
+};
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	ApplicationState::DTO::{
+		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+		Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	},
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };

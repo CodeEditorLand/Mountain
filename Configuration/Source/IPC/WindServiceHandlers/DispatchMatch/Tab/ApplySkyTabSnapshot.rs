@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::ApplySkyTabSnapshot: diff and apply Sky tab snapshots
-//!
 
 /// Diffs normalized `Groups` against the mirrored tab state, writes the new
 /// mirror into `State`, and returns the ordered Cocoon notifications.
@@ -41,20 +40,21 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 		})
 		.collect();
 
-	let NewGroupIDs:Vec<String> = Groups
-		.iter()
-		.map(|Group| {
-			Group
-				.get("groupId")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string()
-		})
-		.collect();
+	if OldGroupIDs != {
+		let Eliminated:Vec<String> = Groups
+			.iter()
+			.map(|Group| {
+				Group
+					.get("groupId")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string()
+			})
+			.collect();
 
-	let Structural = OldGroupIDs != NewGroupIDs || OldGroupIDs.is_empty();
-
-	if Structural {
+		Eliminated
+	} || OldGroupIDs.is_empty()
+	{
 		// Group added / removed / reordered (or first sync): vanilla rebuilds
 		// the whole model, so send one `$acceptEditorTabModel` resync.
 		for Key in State.Tabs.Keys() {
@@ -95,14 +95,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 				&GroupID, IsActive, ViewColumn, &Tabs,
 			));
 
-			let ActiveTab = Tabs
-				.iter()
-				.find(|Tab| Tab.IsActive)
-				.map(
-					|Tab| json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri }),
-				)
-				.unwrap_or(Value::Null);
-
 			let TabRefs:Vec<Value> = Tabs
 				.iter()
 				.map(
@@ -114,7 +106,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 				GroupID.clone(),
 				json!({
 					"active": IsActive,
-					"activeTab": ActiveTab,
+					"activeTab": Tabs
+				.iter()
+				.find(|Tab| Tab.IsActive)
+				.map(
+					|Tab| json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri }),
+				)
+				.unwrap_or(Value::Null),
 					"id": GroupID,
 					"index": GroupPos,
 					"isActive": IsActive,
@@ -156,18 +154,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 			.unwrap_or(GroupPos as i64);
 
 		let OldGroup = &OldGroups[GroupPos];
-
-		let OldIsActive = OldGroup
-			.get("isActive")
-			.or_else(|| OldGroup.get("active"))
-			.and_then(Value::as_bool)
-			.unwrap_or(false);
-
-		let OldViewColumn = OldGroup
-			.get("viewColumn")
-			.and_then(Value::as_i64)
-			.map(|Column| Column.saturating_sub(1).max(0))
-			.unwrap_or(GroupPos as i64);
 
 		let mut OldTabValues:Vec<Value> = State
 			.Tabs
@@ -295,29 +281,23 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 				continue;
 			};
 
-			let BecameActive = Tab.IsActive && !Old.IsActive;
-
-			let ClearedActive = Old.IsActive && !Tab.IsActive && !AnyNewActive;
-
-			let FieldsChanged = Tab.Label != Old.Label
-				|| Tab.Uri != Old.Uri
-				|| Tab.Input != Old.Input
-				|| Tab.IsDirty != Old.IsDirty
-				|| Tab.IsPinned != Old.IsPinned
-				|| Tab.IsPreview != Old.IsPreview;
-
-			if !(BecameActive || ClearedActive || FieldsChanged) {
+			if !((Tab.IsActive && !Old.IsActive)
+				|| (Old.IsActive && !Tab.IsActive && !AnyNewActive)
+				|| (Tab.Label != Old.Label
+					|| Tab.Uri != Old.Uri
+					|| Tab.Input != Old.Input
+					|| Tab.IsDirty != Old.IsDirty
+					|| Tab.IsPinned != Old.IsPinned
+					|| Tab.IsPreview != Old.IsPreview))
+			{
 				continue;
 			}
-
-			let FinalIndex =
-				Current.iter().position(|Each| Each == &Tab.Id).unwrap_or(0);
 
 			Notifications.push((
 				"$acceptTabOperation".to_string(),
 				json!({
 					"groupId": GroupID,
-					"index": FinalIndex,
+					"index": Current.iter().position(|Each| Each == &Tab.Id).unwrap_or(0),
 					"kind": 2,
 					"tabDto": TabSnapshotDto(Tab),
 				}),
@@ -327,9 +307,19 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 		// 5. Precise group-level update: only the group whose active flag or
 		// view column changed receives `$acceptTabGroupUpdate`, so ext-host
 		// `onDidChangeTabGroups` reports just that group.
-		let BecameActive = NewIsActive && !OldIsActive;
+		let BecameActive = NewIsActive
+			&& !OldGroup
+				.get("isActive")
+				.or_else(|| OldGroup.get("active"))
+				.and_then(Value::as_bool)
+				.unwrap_or(false);
 
-		let ViewChanged = NewViewColumn != OldViewColumn;
+		let ViewChanged = NewViewColumn
+			!= OldGroup
+				.get("viewColumn")
+				.and_then(Value::as_i64)
+				.map(|Column| Column.saturating_sub(1).max(0))
+				.unwrap_or(GroupPos as i64);
 
 		if BecameActive || ViewChanged {
 			Notifications.push((
@@ -366,14 +356,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 				.Insert(Tab.Id.clone(), TabStateEntry(Tab, &GroupID, TabIndex));
 		}
 
-		let ActiveTab = NewTabs
-			.iter()
-			.find(|Tab| Tab.IsActive)
-			.map(
-				|Tab| json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri }),
-			)
-			.unwrap_or(Value::Null);
-
 		let TabRefs:Vec<Value> = NewTabs
 			.iter()
 			.map(
@@ -385,7 +367,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 			GroupID.clone(),
 			json!({
 				"active": NewIsActive,
-				"activeTab": ActiveTab,
+				"activeTab": NewTabs
+			.iter()
+			.find(|Tab| Tab.IsActive)
+			.map(
+				|Tab| json!({ "id": Tab.Id, "label": Tab.Label, "uri": Tab.Uri }),
+			)
+			.unwrap_or(Value::Null),
 				"id": GroupID,
 				"index": GroupPos,
 				"isActive": NewIsActive,
@@ -399,6 +387,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use super::{
 	TabGroupSnapshotDto::Fn as TabGroupSnapshotDto,
 	TabSnapshot::Struct as TabSnapshot,

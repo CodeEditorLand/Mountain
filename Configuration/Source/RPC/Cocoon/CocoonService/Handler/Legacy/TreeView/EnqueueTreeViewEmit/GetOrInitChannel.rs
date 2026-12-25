@@ -66,5 +66,4 @@ use tokio::sync::mpsc::unbounded_channel;
 use Common::IPC::SkyEvent;
 
 use crate::dev_log;
-
 use super::{Channel, TreeViewChannel};

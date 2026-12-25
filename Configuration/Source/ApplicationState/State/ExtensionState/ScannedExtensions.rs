@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds scanned extension metadata keyed by
-//!   identifier.
+//! - `Struct`: holds scanned extension metadata keyed by identifier.
 //! - `GetAll`/`Get`/`AddOrUpdate`/`Remove`/`Clear`/`Count`/`Contains`: read,
 //!   mutate and query the scanned extension map.
 //! - `SetAll(<extensions>) -> ()`: replaces every entry with `<extensions>`.
@@ -22,17 +21,28 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
 pub mod GetAll;
+
 pub mod Get;
+
 pub mod SetAll;
+
 pub mod AddOrUpdate;
+
 pub mod Remove;
+
 pub mod Clear;
+
 pub mod Count;
+
 pub mod Contains;
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	dev_log,
+};

@@ -72,9 +72,9 @@ use crate::{
 	IPC::{
 		DevLog,
 		WindServiceHandlers::Shared::Utilities::{
-	Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	Wire::MetadataEncoding::Fn as metadata_to_istat,
-},
+			Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+			Wire::MetadataEncoding::Fn as metadata_to_istat,
+		},
 	},
 	dev_log,
 };

@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(OperationID: &str, Args: &[String], Cwd: Option<&str>) -> Result<(i32,
-//!   String, String), String>`: spawns `git` with `<Args>` in `<Cwd>` (or the
-//!   current directory), registers the PID, binds the current cancellation
-//!   target to `State::Target::Enum::Git`, awaits output under the 30 s
-//!   `GitExecTimeout::Const`, clears the PID, and returns `(exit_code, stdout,
-//!   stderr)`; the exit code is `-1` when the child is signalled.
+//! - `Fn::Fn(OperationID: &str, Args: &[String], Cwd: Option<&str>) ->
+//!   Result<(i32, String, String), String>`: spawns `git` with `<Args>` in
+//!   `<Cwd>` (or the current directory), registers the PID, binds the current
+//!   cancellation target to `State::Target::Enum::Git`, awaits output under the
+//!   30 s `GitExecTimeout::Const`, clears the PID, and returns `(exit_code,
+//!   stdout, stderr)`; the exit code is `-1` when the child is signalled.
 //! - `MUST` kill the child on drop and clear its registry entry on completion,
 //!   wait error or timeout.
 //! - Refuses spawn and wait failures as error strings; on timeout takes the PID

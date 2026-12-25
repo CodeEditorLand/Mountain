@@ -7,8 +7,9 @@
 //!   logs and returns when the lock is poisoned.
 //! - `GetServiceRegistry::Fn() -> Option<ServiceRegistry>`: clones the global
 //!   registry, or `None` when unset or the lock is poisoned.
-//! - `RegisterLandService::Fn(<Name>, <Port>)`: registers a `land://` domain with
-//!   a `/health` path; logs and returns when the registry is uninitialised.
+//! - `RegisterLandService::Fn(<Name>, <Port>)`: registers a `land://` domain
+//!   with a `/health` path; logs and returns when the registry is
+//!   uninitialised.
 //! - `GetLandPort::Fn(<Name>) -> Option<u16>`: returns the registered port.
 //!
 //! ## Limits

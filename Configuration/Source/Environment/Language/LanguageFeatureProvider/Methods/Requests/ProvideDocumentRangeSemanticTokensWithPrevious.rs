@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideDocumentRangeSemanticTokensWithPrevious: leaf
 
 impl MountainEnvironment {
-/// Provides range semantic tokens, carrying the renderer's previous result
+	/// Provides range semantic tokens, carrying the renderer's previous result
 	/// id string for the per-document-range cache invariant.
 	///
 	/// The compiled extHost `$provideDocumentRangeSemanticTokens(handle,
@@ -53,6 +53,6 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 use super::super::super::Support::FeatureMethods;

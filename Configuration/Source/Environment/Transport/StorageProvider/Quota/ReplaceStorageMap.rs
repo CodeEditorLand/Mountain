@@ -2,11 +2,7 @@
 
 /// Replaces every entry of `Map` with the non-reserved entries of `Data` and
 /// writes the current schema marker.
-pub(crate) fn Fn(
-	Map:&BBTreeMap<String, Value>,
-
-	Data:&HashMap<String, Value>,
-) {
+pub(crate) fn Fn(Map:&BBTreeMap<String, Value>, Data:&HashMap<String, Value>) {
 	let mut Keys = Vec::new();
 
 	let _ = Map.scan::<String, ()>(.., |Key, _| {
@@ -41,6 +37,7 @@ use std::{
 	},
 	time::{SystemTime, UNIX_EPOCH},
 };
+
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use bbtree::BBTreeMap;
 use Common::{
@@ -54,9 +51,13 @@ use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::fs;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
 
-use super::super::Constants::Envelope::CurrentSchemaVersion::Const as CurrentSchemaVersion;
-use super::super::Constants::Envelope::SchemaVersionField::Const as SchemaVersionField;
-use super::super::Validation::IsReservedKey::Fn as IsReservedKey;
+use super::super::{
+	super::super::{MountainEnvironment::MountainEnvironment, Utility},
+	Constants::Envelope::{
+		CurrentSchemaVersion::Const as CurrentSchemaVersion,
+		SchemaVersionField::Const as SchemaVersionField,
+	},
+	Validation::IsReservedKey::Fn as IsReservedKey,
+};
+use crate::dev_log;

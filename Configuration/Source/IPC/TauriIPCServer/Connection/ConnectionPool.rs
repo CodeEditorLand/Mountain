@@ -1,6 +1,3 @@
-
-
-
 pub mod New;
 
 pub mod GetConnection;
@@ -12,7 +9,6 @@ pub mod GetStats;
 pub mod CleanUpStaleConnections;
 
 pub mod StartHealthMonitoring;
-
 
 /// Connection pool for IPC operations: tracks active handles and samples their
 /// health.
@@ -27,10 +23,12 @@ pub struct Struct {
 	pub(in crate::IPC::TauriIPCServer) Semaphore:Arc<Semaphore>,
 
 	/// Live connection handles keyed by handle id.
-	pub(in crate::IPC::TauriIPCServer) ActiveConnection:Arc<BBTreeMap<String, ConnectionHandle>>,
+	pub(in crate::IPC::TauriIPCServer) ActiveConnection:
+		Arc<BBTreeMap<String, ConnectionHandle>>,
 
 	/// Health checker shared with the monitoring tasks.
-	pub(in crate::IPC::TauriIPCServer) HealthChecker:Arc<AsyncMutex<ConnectionHealthChecker>>,
+	pub(in crate::IPC::TauriIPCServer) HealthChecker:
+		Arc<AsyncMutex<ConnectionHealthChecker>>,
 }
 
 use std::{
@@ -44,35 +42,27 @@ use std::{
 	time::Duration,
 };
 
-
 use base64::{Engine, engine::general_purpose};
-
 use bbtree::BBTreeMap;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use ring::{
 	aead::{self, AES_256_GCM, LessSafeKey, UnboundKey},
 	hmac,
 	rand::{SecureRandom, SystemRandom},
 };
-
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Emitter, Manager};
-
 use tokio::{
 	sync::{Mutex as AsyncMutex, RwLock, Semaphore},
 	time::timeout,
 };
 
-
-use crate::dev_log;
-
-use crate::IPC::TauriIPCServer::Connection::ConnectionHandle::Struct as ConnectionHandle;
-
-use crate::IPC::TauriIPCServer::Connection::ConnectionHealthChecker::Struct as ConnectionHealthChecker;
-
-use crate::IPC::TauriIPCServer::Connection::ConnectionStats::Struct as ConnectionStats;
-
-use crate::IPC::TauriIPCServer::Connection::ConnectionPool::Struct as ConnectionPool;
+use crate::{
+	IPC::TauriIPCServer::Connection::{
+		ConnectionHandle::Struct as ConnectionHandle,
+		ConnectionHealthChecker::Struct as ConnectionHealthChecker,
+		ConnectionPool::Struct as ConnectionPool,
+		ConnectionStats::Struct as ConnectionStats,
+	},
+	dev_log,
+};

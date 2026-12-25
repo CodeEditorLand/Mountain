@@ -36,10 +36,12 @@ pub fn Fn(Root:&Path) -> Result<Vec<Delegate::Struct>, Vec<String>> {
 }
 
 use std::path::Path;
-use super::Source::Const as SOURCE;
-use super::Trait::Const as TRAIT;
-use super::Impl::Fn as Impl;
-use super::Signature::Request::Fn as Request;
-use super::Signature::Response::Fn as Response;
-use super::Body::Shape::Fn as Shape;
+
+use super::{
+	Body::Shape::Fn as Shape,
+	Impl::Fn as Impl,
+	Signature::{Request::Fn as Request, Response::Fn as Response},
+	Source::Const as SOURCE,
+	Trait::Const as TRAIT,
+};
 use crate::Protocol::Delegation::Delegate;

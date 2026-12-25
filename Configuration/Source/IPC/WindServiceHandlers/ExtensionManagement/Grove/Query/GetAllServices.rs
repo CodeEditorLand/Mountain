@@ -10,7 +10,8 @@
 //! - Refuses a poisoned registry lock; ignores any payload.
 
 /// `grove:getAllServices`: every stored registration.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn() -> Result<Value, String> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn()
+-> Result<Value, String> {
 	let Ok(mut Services) = Registry::Fn().lock() else {
 		return Err("grove registry lock poisoned".to_string());
 	};
@@ -25,5 +26,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn() -> R
 
 use serde_json::{Value, json};
 
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Registry;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::SweepExpired;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::{
+	Contract::Registry,
+	Lifecycle::SweepExpired,
+};

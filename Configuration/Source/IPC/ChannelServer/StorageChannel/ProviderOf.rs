@@ -1,5 +1,3 @@
-
-
 /// Resolves the storage provider from the managed runtime.
 pub(in crate::IPC::ChannelServer::StorageChannel) fn Fn(
 	Transport:&dyn RendererTransport,
@@ -23,16 +21,13 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Manager;
-
 
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Transport::RendererAdapter::{
-		Operations::DispatchRendererMethod,
 		Contract::RendererTransport::Trait as RendererTransport,
+		Operations::DispatchRendererMethod,
 	},
 };

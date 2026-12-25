@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Opener::ChooseOpener: best valid opener
-//!
 
 /// Picks the best valid opener: `Preferred` (3) wins, a single (or first)
 /// `Default` (2) wins next; `Option` (1) and `None` (0) never auto-open.
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(Evaluations:&[OpenerEvaluation::Struct]) -> Option<OpenerEvaluation::Struct> {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
+	Evaluations:&[OpenerEvaluation::Struct],
+) -> Option<OpenerEvaluation::Struct> {
 	let mut Valid:Vec<&OpenerEvaluation::Struct> = Evaluations
 		.iter()
 		.filter(|Evaluation| {
@@ -22,4 +23,4 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 	if Best.Priority >= 2 { Some((*Best).clone()) } else { None }
 }
 
-use super::super::Contract::{OpenerEvaluation};
+use super::super::Contract::OpenerEvaluation;

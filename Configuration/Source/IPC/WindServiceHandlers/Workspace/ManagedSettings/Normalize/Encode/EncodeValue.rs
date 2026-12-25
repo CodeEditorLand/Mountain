@@ -1,8 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize::Encode::EncodeValue: encode one structured value
-//!
 
 /// Encode one structured setting value, or `None` when its shape is refused.
-pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn(Value:&Value, Kind:Encode::Enum) -> Option<Value> {
+pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn(
+	Value:&Value,
+
+	Kind:Encode::Enum,
+) -> Option<Value> {
 	match Kind {
 		Encode::Enum::Pass => Some(Value.clone()),
 

@@ -45,9 +45,11 @@ pub fn Fn(
 		}
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"NativeHost:SetRepresentedFilename",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"NativeHost:SetRepresentedFilename",
+		),
+	)
 }
 
 use serde_json::Value;

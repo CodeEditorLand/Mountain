@@ -289,7 +289,8 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			.range_cloned::<String, _>(..)
 			.collect();
 
-		let Disabled = crate::ExtensionManagement::Enablement::Query::Disabled::Fn(self);
+		let Disabled =
+			crate::ExtensionManagement::Enablement::Query::Disabled::Fn(self);
 
 		let PersistedMetadata =
 			crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn();
@@ -325,10 +326,10 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 				.and_then(Value::as_bool)
 				.unwrap_or(true);
 
-			let DisabledByList =
-				Disabled.iter().any(|ID| ID.eq_ignore_ascii_case(&Key));
-
-			if IncludeDisabled || (MetadataEnabled && !DisabledByList) {
+			if IncludeDisabled
+				|| (MetadataEnabled
+					&& !Disabled.iter().any(|ID| ID.eq_ignore_ascii_case(&Key)))
+			{
 				Result.push(ExtensionValue);
 			}
 		}
@@ -385,10 +386,9 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			)
 
 		{
-			let PackagePath = Location.join("package.json");
 
 			if let Ok(Content) =
-				tokio::fs::read_to_string(&PackagePath).await
+				tokio::fs::read_to_string(&Location.join("package.json")).await
 			{
 				if let Ok(Parsed) = serde_json::from_str::<Value>(&Content) {
 					Manifest = Parsed;
@@ -409,8 +409,9 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		}
 
 		if let Some(Metadata) =
-			crate::ExtensionManagement::Enablement::Metadata::Record::Get::Fn(&ExtensionID)
-		{
+			crate::ExtensionManagement::Enablement::Metadata::Record::Get::Fn(
+				&ExtensionID,
+			) {
 			if let (Some(Target), Some(Source)) =
 				(Manifest.as_object_mut(), Metadata.as_object())
 			{
@@ -448,15 +449,14 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		ExtensionID:String,
 	) -> Result<Value, Error_Common::Enum> {
-		let Exists = self
+		if !self
 			.ApplicationState
 			.Extension
 			.ScannedExtensions
 			.ScannedExtensions
 			.read(&ExtensionID, |_, _| true)
-			.unwrap_or(false);
-
-		if !Exists {
+			.unwrap_or(false)
+		{
 			return Err(Error_Common::Enum::FeatureNotAvailable {
 				FeatureName:format!(
 					"ExtensionManagement::ActivateExtension('{}')",
@@ -622,13 +622,11 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 				);
 			});
 
-			let ReasonText =
-				Error.as_str().unwrap_or("activation failed").to_string();
-
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"ExtensionManagement::ActivateExtension('{}'): {}",
-					ExtensionID, ReasonText
+					ExtensionID,
+					Error.as_str().unwrap_or("activation failed").to_string()
 				),
 			});
 		}
@@ -651,15 +649,14 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		ExtensionID:String,
 	) -> Result<(), Error_Common::Enum> {
-		let Exists = self
+		if !self
 			.ApplicationState
 			.Extension
 			.ScannedExtensions
 			.ScannedExtensions
 			.read(&ExtensionID, |_, _| true)
-			.unwrap_or(false);
-
-		if !Exists {
+			.unwrap_or(false)
+		{
 			return Err(Error_Common::Enum::FeatureNotAvailable {
 				FeatureName:format!(
 					"ExtensionManagement::DeactivateExtension('{}')",
@@ -727,8 +724,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		let RunTime = self
 			.ApplicationHandle
-			.state::<Arc<crate::RunTime::ApplicationRunTime::Struct>>(
-			)
+			.state::<Arc<crate::RunTime::ApplicationRunTime::Struct>>()
 			.inner()
 			.clone();
 
@@ -743,10 +739,11 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			None => vec![serde_json::json!(ExtensionID)],
 		};
 
-		let Outcome =
-			crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Fn::Fn(
+		if crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Fn::Fn(
 				self.ApplicationHandle.clone(),
+
 				RunTime,
+
 				Args,
 			)
 			.await
@@ -755,9 +752,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 					ServiceName:"extensions:install".to_string(),
 					Description:Error,
 				}
-			})?;
-
-		if Outcome.is_null() {
+			})?.is_null() {
 			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"ExtensionID".into(),
 				Reason:"extensions:install did not recognise the extension \
@@ -791,15 +786,15 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		let RunTime = self
 			.ApplicationHandle
-			.state::<Arc<crate::RunTime::ApplicationRunTime::Struct>>(
-			)
+			.state::<Arc<crate::RunTime::ApplicationRunTime::Struct>>()
 			.inner()
 			.clone();
 
-		let Outcome =
-			crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionUninstall::Fn(
+		if crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionUninstall::Fn(
 				self.ApplicationHandle.clone(),
+
 				RunTime,
+
 				vec![serde_json::json!(ExtensionID)],
 			)
 			.await
@@ -808,9 +803,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 					ServiceName:"extensions:uninstall".to_string(),
 					Description:Error,
 				}
-			})?;
-
-		if Outcome.is_null() {
+			})?.is_null() {
 			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"ExtensionID".into(),
 				Reason:"extensions:uninstall did not recognise the extension \
@@ -837,15 +830,14 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		Enabled:bool,
 	) -> Result<(), Error_Common::Enum> {
-		let Exists = self
+		if !self
 			.ApplicationState
 			.Extension
 			.ScannedExtensions
 			.ScannedExtensions
 			.read(&ExtensionID, |_, _| true)
-			.unwrap_or(false);
-
-		if !Exists {
+			.unwrap_or(false)
+		{
 			return Err(Error_Common::Enum::FeatureNotAvailable {
 				FeatureName:format!(
 					"ExtensionManagement::SetExtensionEnabled('{}')",
@@ -861,7 +853,9 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 				crate::Constants::DisabledExtensionsStoragePath,
 			) {
 				Some(Stored) => {
-					crate::ExtensionManagement::Enablement::Query::Parse::Fn(&Stored)
+					crate::ExtensionManagement::Enablement::Query::Parse::Fn(
+						&Stored,
+					)
 				},
 
 				None => Vec::new(),
@@ -891,6 +885,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 }
 
 use std::sync::Arc;
+
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
 use Air::Vine::Generated::air::{
@@ -954,6 +949,7 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Wry};
+
 use crate::{
 	ApplicationState::{
 		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
@@ -967,6 +963,7 @@ use crate::{
 // Import the macro for generating trait implementations
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
-
-use super::super::Types::MountainEnvironment::Struct as MountainEnvironment;
-use super::super::Helpers::ActivationNowMillis::Fn as ActivationNowMillis;
+use super::super::{
+	Helpers::ActivationNowMillis::Fn as ActivationNowMillis,
+	Types::MountainEnvironment::Struct as MountainEnvironment,
+};

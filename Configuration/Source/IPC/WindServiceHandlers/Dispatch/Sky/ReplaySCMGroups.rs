@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Sky::ReplaySCMGroups: emit retained SCM resource groups
-//!
 
 /// Emit `sky://scm/registerGroup` for every retained group.
 ///

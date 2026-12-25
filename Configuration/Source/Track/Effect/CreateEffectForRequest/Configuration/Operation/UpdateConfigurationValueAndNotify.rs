@@ -45,5 +45,4 @@ use Common::{
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 use super::super::Request::ConfigurationRequest::Struct as ConfigurationRequest;

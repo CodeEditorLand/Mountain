@@ -5,8 +5,8 @@
 //!
 //! - `Fn(Sync:&WindAdvancedSync)`: spawns a Tokio task that every 10 seconds
 //!   calls `RefreshPerformance` with an emit sink gated by `LAND_PERF_EMIT`.
-//! - `RefreshPerformance::Fn(Stats:&Arc<Mutex<PerformanceStats>>, Emit:F)`: locks
-//!   the stats, stamps `last_update` in milliseconds, adds 10 to
+//! - `RefreshPerformance::Fn(Stats:&Arc<Mutex<PerformanceStats>>, Emit:F)`:
+//!   locks the stats, stamps `last_update` in milliseconds, adds 10 to
 //!   `connection_uptime`, serialises the snapshot and calls `Emit` with
 //!   `"mountain_performance_update"` after the guard is dropped.
 //! - `MUST` release the `performance_stats` guard before calling `Emit`
@@ -26,10 +26,8 @@
 //! Test harness: `Test` proves the tick returns while a listener re-locks
 //! `performance_stats`; test names stay identities.
 
-
 #[path = "StartPerformanceMonitoring/RefreshPerformance.rs"]
 pub mod RefreshPerformance;
-
 
 /// Spawns the 10 s performance-monitor task for `Sync`.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
@@ -61,12 +59,10 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	});
 }
 
-
 /// Proves a performance tick completes while its `Emit` listener re-locks the
 /// stats mutex; it refuses a tick that holds the guard across `Emit`.
 #[cfg(test)]
 mod Test {
-
 	/// A tick that holds the guard across `emit` blocks forever, so the bound
 	/// is what turns the hang into a failure instead of a stuck suite.
 	const Bound:Duration = Duration::from_secs(2);

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds `DirtyURIs`, the set of URIs with unsaved
-//!   changes behind `Arc<Mutex<HashSet<String>>>`.
+//! - `Struct`: holds `DirtyURIs`, the set of URIs with unsaved changes behind
+//!   `Arc<Mutex<HashSet<String>>>`.
 //! - `SetDirty(<URI>, <Dirty>) -> ()`: inserts `<URI>` when `<Dirty>` is
 //!   `true`, removes it otherwise.
 //! - `IsDirty(<URI>) -> bool`, `GetAllDirty() -> Vec<String>` and
@@ -26,12 +26,17 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
 pub mod IsDirty;
+
 pub mod SetDirty;
+
 pub mod GetAllDirty;
+
 pub mod GetDirtyCount;
 
-use std::collections::HashSet;
-use std::sync::Arc;
+use std::{collections::HashSet, sync::Arc};
+
 use parking_lot::Mutex;
+
 use crate::dev_log;

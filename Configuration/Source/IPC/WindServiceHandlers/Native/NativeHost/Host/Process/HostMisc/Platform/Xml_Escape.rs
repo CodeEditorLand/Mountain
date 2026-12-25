@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Platform::Xml_Escape::Fn: Xml_Escape
-//!
 
 /// Escapes text for an XML text node.
 #[cfg(windows)]
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(Text:&str) -> String {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
+	Text:&str,
+) -> String {
 	Text.replace('&', "&amp;")
 		.replace('<', "&lt;")
 		.replace('>', "&gt;")

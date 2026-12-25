@@ -17,14 +17,14 @@
 //!   to `LanguageFeatures::CreateMainThreadRegistration::Fn` and
 //!   `LanguageFeatures::CreateSupportEffect::Fn`.
 //! - MUST consult the stateful family modules before the fallback match, in
-//!   this order: `Families::MainThreadTesting`, `Families::MainThreadNotebooks`,
-//!   `Families::MainThreadChat`, `Families::MainThreadLanguageModels`,
-//!   `Families::MainThreadEditors` and `Families::MainThreadServices`.
-//!   Those modules keep registries in `ApplicationState.Feature.MainThread`
-//!   (testing controllers/items/runs, notebook
-//!   documents/editors/kernels/executions, chat agents/sessions/ context,
-//!   language-model providers/tools/requests, editor tabs/insets/ decorations,
-//!   and power/tunnel/MCP/speech/timeline/localization/logger/
+//!   this order: `Families::MainThreadTesting`,
+//!   `Families::MainThreadNotebooks`, `Families::MainThreadChat`,
+//!   `Families::MainThreadLanguageModels`, `Families::MainThreadEditors` and
+//!   `Families::MainThreadServices`. Those modules keep registries in
+//!   `ApplicationState.Feature.MainThread` (testing controllers/items/runs,
+//!   notebook documents/editors/kernels/executions, chat agents/sessions/
+//!   context, language-model providers/tools/requests, editor tabs/insets/
+//!   decorations, and power/tunnel/MCP/speech/timeline/localization/logger/
 //!   socket/comment/automation providers), fan lifecycle events out to the
 //!   existing `sky://tests/*` channels, and resolve URIs through those
 //!   registries before emitting editor channels. The power family
@@ -63,15 +63,21 @@ pub fn Fn<R:Runtime>(
 	// Stateful families are consulted before the fallback match. Each family
 	// owns a disjoint set of method names, so the first `Matches` hit answers.
 	if Families::MainThreadTesting::Matches::Fn(MethodName) {
-		return Families::MainThreadTesting::CreateEffect::Fn::<R>(MethodName, Parameters);
+		return Families::MainThreadTesting::CreateEffect::Fn::<R>(
+			MethodName, Parameters,
+		);
 	}
 
 	if Families::MainThreadNotebooks::Matches::Fn(MethodName) {
-		return Families::MainThreadNotebooks::CreateEffect::Fn::<R>(MethodName, Parameters);
+		return Families::MainThreadNotebooks::CreateEffect::Fn::<R>(
+			MethodName, Parameters,
+		);
 	}
 
 	if Families::MainThreadChat::Matches::Fn(MethodName) {
-		return Families::MainThreadChat::CreateEffect::Fn::<R>(MethodName, Parameters);
+		return Families::MainThreadChat::CreateEffect::Fn::<R>(
+			MethodName, Parameters,
+		);
 	}
 
 	if Families::MainThreadLanguageModels::Matches::Fn(MethodName) {
@@ -81,11 +87,15 @@ pub fn Fn<R:Runtime>(
 	}
 
 	if Families::MainThreadEditors::Matches::Fn(MethodName) {
-		return Families::MainThreadEditors::CreateEffect::Fn::<R>(MethodName, Parameters);
+		return Families::MainThreadEditors::CreateEffect::Fn::<R>(
+			MethodName, Parameters,
+		);
 	}
 
 	if Families::MainThreadServices::Matches::Fn(MethodName) {
-		return Families::MainThreadServices::CreateEffect::Fn::<R>(MethodName, Parameters);
+		return Families::MainThreadServices::CreateEffect::Fn::<R>(
+			MethodName, Parameters,
+		);
 	}
 
 	match MethodName {
@@ -295,9 +305,10 @@ pub fn Fn<R:Runtime>(
 					format!("download: body read failed: {}", Error)
 				})?;
 
-				let Path = crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
-					&Target,
-				);
+				let Path =
+					crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
+						&Target,
+					);
 
 				if let Some(Parent) = Path.parent() {
 					let _ = tokio::fs::create_dir_all(Parent).await;
@@ -425,7 +436,8 @@ pub fn Fn<R:Runtime>(
 use serde_json::{Value, json};
 use tauri::Runtime;
 
-use crate::{Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect, dev_log};
-
-use super::Families;
-use super::UriAt::Fn as UriAt;
+use crate::{
+	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
+	dev_log,
+};
+use super::{Families, UriAt::Fn as UriAt};

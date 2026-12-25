@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::PublishTestRunResults: leaf
 
 impl MountainEnvironment {
-/// Publishes a terminal run's real result state to the extension host
+	/// Publishes a terminal run's real result state to the extension host
 	/// (`ExtHostTesting.$publishTestResults`) once and moves the run to the
 	/// `ResultsPublished` phase. Returns whether a publish was sent.
 	pub(crate) async fn PublishTestRunResults(&self, RunID:&str) -> bool {
@@ -17,15 +17,11 @@ impl MountainEnvironment {
 			return false;
 		}
 
-		let Status = Run.get("status").and_then(Value::as_str).unwrap_or("");
-
-		let Terminal = Run.get("finishedAt").is_some()
+		if !(Run.get("finishedAt").is_some()
 			|| matches!(
-				Status,
+				Run.get("status").and_then(Value::as_str).unwrap_or(""),
 				"passed" | "failed" | "skipped" | "errored" | "cancelled"
-			);
-
-		if !Terminal {
+			)) {
 			return false;
 		}
 
@@ -51,6 +47,7 @@ impl MountainEnvironment {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -61,7 +58,15 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
-use super::super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 
-use super::super::super::Helpers::NowMillis::Fn as NowMillis;
+use super::super::super::{
+	super::super::MountainEnvironment::{
+		MountainEnvironment,
+		SubscriptionProvider,
+	},
+	Helpers::NowMillis::Fn as NowMillis,
+};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Contract::Waiter: one queued lock request
-//!
 
 /// One queued lock request.
 pub struct Struct {

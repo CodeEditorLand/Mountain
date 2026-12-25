@@ -106,9 +106,11 @@ pub fn Fn<R:Runtime>(
 				let ViewID = StringAt(&Parameters, 0);
 
 				if ViewID.is_empty() {
-					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-						"Effect:TreeView",
-					));
+					return Store::Foundation::Discard::Ack::Fn(
+						Store::Foundation::Discard::Reason::Struct::New(
+							"Effect:TreeView",
+						),
+					);
 				}
 
 				dev_log!("tree-view", "[TreeView] unregister view={}", ViewID);
@@ -187,9 +189,11 @@ pub fn Fn<R:Runtime>(
 					Ok(_) => {},
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:TreeView",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:TreeView",
+					),
+				)
 			})
 		},
 
@@ -373,7 +377,10 @@ use tauri::Runtime;
 
 use crate::{
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{Text::StrAt::Fn as StrAt, Text::StringAt::Fn as StringAt, Value::ValAt::Fn as ValAt},
+		CreateEffectForRequest::Utilities::Params::{
+			Text::{StrAt::Fn as StrAt, StringAt::Fn as StringAt},
+			Value::ValAt::Fn as ValAt,
+		},
 		MappedEffectType::MappedEffect::Type as MappedEffect,
 	},
 	dev_log,

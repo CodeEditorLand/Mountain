@@ -5,6 +5,8 @@ impl Default for Struct {
 }
 
 use std::collections::HashMap;
-use crate::Environment::TestProvider::TestControllerState;
-use crate::Environment::TestProvider::TestRun;
-use crate::ApplicationState::State::TestProviderState::Struct;
+
+use crate::{
+	ApplicationState::State::TestProviderState::Struct,
+	Environment::TestProvider::{TestControllerState, TestRun},
+};

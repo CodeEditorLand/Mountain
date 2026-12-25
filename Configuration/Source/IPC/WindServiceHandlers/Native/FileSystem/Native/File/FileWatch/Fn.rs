@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileWatch::Fn::Fn: registers a filesystem watcher
-//!
 
 /// Registers a filesystem watcher and returns its handle.
 ///
@@ -55,20 +54,22 @@ pub async fn Fn(
 
 	let Handle = match SessionId {
 		Some(Session) => {
-			let RequestId = Arguments
-				.get(1)
-				.and_then(|Each| {
-					Each.as_str()
-						.map(str::to_string)
-						.or_else(|| Each.as_u64().map(|N| N.to_string()))
-				})
-				.unwrap_or_else(|| {
-					WatchHandleSequence
-						.fetch_add(1, Ordering::Relaxed)
-						.to_string()
-				});
-
-			format!("{}:{}", Session, RequestId)
+			format!(
+				"{}:{}",
+				Session,
+				Arguments
+					.get(1)
+					.and_then(|Each| {
+						Each.as_str()
+							.map(str::to_string)
+							.or_else(|| Each.as_u64().map(|N| N.to_string()))
+					})
+					.unwrap_or_else(|| {
+						WatchHandleSequence
+							.fetch_add(1, Ordering::Relaxed)
+							.to_string()
+					})
+			)
 		},
 
 		None => WatchHandleSequence.fetch_add(1, Ordering::Relaxed).to_string(),
@@ -99,10 +100,7 @@ pub async fn Fn(
 
 use std::{
 	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::Ordering,
-	},
+	sync::{Arc, atomic::Ordering},
 };
 
 use Common::FileSystem::{Watcher, Watcher::Trait as _};

@@ -29,15 +29,11 @@ fn Fn() {
 	);
 
 	assert!(
-		TableError(
-			"pub const Const:&[(&str, ProviderType::Enum)] = &[];"
-		)
-		.contains("declares no row")
+		TableError("pub const Const:&[(&str, ProviderType::Enum)] = &[];")
+			.contains("declares no row")
 	);
 
-	assert!(
-		TableError("pub fn Fn() {}").contains("no `REGISTRATION` table")
-	);
+	assert!(TableError("pub fn Fn() {}").contains("no `REGISTRATION` table"));
 }
 
 use crate::TrackTest::Support::Parse::TableError::Fn as TableError;

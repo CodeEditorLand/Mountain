@@ -67,10 +67,16 @@ pub fn Fn(Root:&Path) -> Result<Vec<Realization::Struct>, Vec<String>> {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
-use super::Sources::Const as SOURCES;
-use super::Subject::Const as SUBJECT;
-use super::Read::SubjectLookup::Fn as Subject;
-use super::Read::Body::Fn as Body;
-use super::Read::Everything::Fn as Everything;
+
+use super::{
+	Read::{
+		Body::Fn as Body,
+		Everything::Fn as Everything,
+		SubjectLookup::Fn as Subject,
+	},
+	Sources::Const as SOURCES,
+	Subject::Const as SUBJECT,
+};
 use crate::Protocol::Delegation::Realization;

@@ -2,15 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `New(Inner, Initial) -> Self`: wraps `Inner` with an optional trailers-only
-//!   status and no pending trailer frame.
+//! - `New(Inner, Initial) -> Self`: wraps `Inner` with an optional
+//!   trailers-only status and no pending trailer frame.
 //!
 //! ## Limits
 //!
 //! - Stores the inputs only; no polling happens here.
 
 impl Struct {
-	pub(in super::super) fn New(Inner:TonicBody, Initial:Option<(u16, String)>) -> Self {
+	pub(in super::super) fn New(
+		Inner:TonicBody,
+
+		Initial:Option<(u16, String)>,
+	) -> Self {
 		Self { Done:false, Initial, Inner, Trailer:None }
 	}
 }

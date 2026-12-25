@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugServiceClose::Dispatch::Fn: extensionhostdebugservice close handler
-//!
 
 /// Emits the debug-close event and tells Cocoon to close its extension host.
 ///
@@ -97,7 +96,9 @@ pub async fn Fn(
 	let InitialExit = Last_Exit();
 
 	let Deadline = tokio::time::Instant::now()
-		+ Duration::from_millis(super::super::Contract::ExitBudgetMilliseconds::Const);
+		+ Duration::from_millis(
+			super::super::Contract::ExitBudgetMilliseconds::Const,
+		);
 
 	let mut ExitObserved = false;
 
@@ -145,9 +146,11 @@ pub async fn Fn(
 		}),
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"ExtensionHost:DebugServiceClose",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"ExtensionHost:DebugServiceClose",
+		),
+	)
 }
 
 use std::{sync::Arc, time::Duration};
@@ -163,10 +166,7 @@ use crate::{
 			PollCocoonExit::Fn as PollCocoonExit,
 			SuppressRestart::Fn as SuppressRestart,
 		},
-		State::{
-			GetCocoonPID::Fn as GetCocoonPID,
-			Last_Exit::Fn as Last_Exit,
-		},
+		State::{GetCocoonPID::Fn as GetCocoonPID, Last_Exit::Fn as Last_Exit},
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

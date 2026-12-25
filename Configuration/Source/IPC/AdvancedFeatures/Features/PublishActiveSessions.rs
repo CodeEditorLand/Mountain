@@ -1,5 +1,3 @@
-
-
 /// Prunes sessions idle for `SessionIdleTimeoutSeconds` or more, then emits
 /// `collaboration-sessions-update` with the survivors.
 ///
@@ -25,7 +23,9 @@ where
 	let mut Stale:Vec<String> = Vec::new();
 
 	let _ = Sessions.scan::<String, ()>(.., |Key, Session| {
-		if !(CurrentTime - Session.last_activity < SessionIdleTimeoutSeconds::Const) {
+		if !(CurrentTime - Session.last_activity
+			< SessionIdleTimeoutSeconds::Const)
+		{
 			Stale.push(Key.clone());
 		}
 
@@ -52,24 +52,19 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
-
 use bbtree::BBTreeMap;
-
 use tauri::Emitter;
-
 use tokio::time::interval;
-
 
 use crate::{
 	IPC::AdvancedFeatures::{
 		CachedMessage::Struct as CachedMessage,
 		CollaborationPermissions::Struct as CollaborationPermissions,
 		CollaborationSession::Struct as CollaborationSession,
+		Features::SessionIdleTimeoutSeconds,
 		MessageCache::Struct as MessageCache,
 		PerformanceStats::Struct as PerformanceStats,
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::IPC::AdvancedFeatures::Features::SessionIdleTimeoutSeconds;

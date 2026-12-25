@@ -4,8 +4,7 @@
 //!
 //! - `Debouncers` groups the debouncer values, getters and flushers:
 //!   `GlobalDebouncer`, `WorkspaceDebouncer`, `GetGlobalDebouncer`,
-//!   `GetWorkSpaceDebouncer`, `FlushAllPendingWrites` and
-//!   `FlushPendingWrites`.
+//!   `GetWorkSpaceDebouncer`, `FlushAllPendingWrites` and `FlushPendingWrites`.
 //! - `Writes` groups the write helpers: `CountingWriter`, `ImplWrite` and
 //!   `QueueStorageWrite`.
 //!
@@ -25,5 +24,4 @@ pub mod Debouncers;
 pub mod Writes;
 
 pub use Debouncers::*;
-
 pub use Writes::*;

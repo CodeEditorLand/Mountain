@@ -39,5 +39,7 @@ use std::sync::Arc;
 use bbtree::BBTreeMap;
 
 use super::Struct;
-use crate::Binary::Build::Support::CertificateManager::CertificateManager::Struct as CertificateManager;
-use crate::dev_log;
+use crate::{
+	Binary::Build::Support::CertificateManager::CertificateManager::Struct as CertificateManager,
+	dev_log,
+};

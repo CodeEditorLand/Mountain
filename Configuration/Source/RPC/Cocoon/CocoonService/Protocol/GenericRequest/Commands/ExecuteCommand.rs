@@ -5,9 +5,8 @@
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   delegates `commandId`/`arguments` extraction to the
 //!   `VSCodeAPI/commands/executeCommand` tile
-//!   (`VSCodeAPI::commands::executeCommand::Effect::Resolve::Fn(&params_json)`),
-//!   runs the
-//!   named command, and returns its value.
+//!   (`VSCodeAPI::commands::executeCommand::Effect::Resolve::Fn(&
+//!   params_json)`), runs the named command, and returns its value.
 //! - `MUST` wrap the command's return value as `{ "result": <value> }` for the
 //!   object shape, and return the value unchanged for the MainThread positional
 //!   shape `[id, args, retry]` (mechanism: `match`).

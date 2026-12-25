@@ -96,8 +96,8 @@
 //!   request id and release them when the forward settles, so the
 //!   `resolvePasteFileData`/`resolveDocumentOnDropFileData` effect arms answer
 //!   with the real bytes instead of `null`.
-//! - `ProviderLookup::Lookup::ReconcileLifecycle::Fn` prunes lifecycle entries whose
-//!   provider handle is no longer present in
+//! - `ProviderLookup::Lookup::ReconcileLifecycle::Fn` prunes lifecycle entries
+//!   whose provider handle is no longer present in
 //!   `ApplicationState.Extension.ProviderRegistration.LanguageProviders` and
 //!   `EnsureProvider` self-heals registrations that reached the provider map
 //!   through an RPC boundary (gRPC `RegisterProvider`, generic-notification
@@ -123,14 +123,14 @@
 //! - `ComputeFullSyntaxHighlighting` does not run a TextMate grammar engine:
 //!   the whole source is one default-foreground token.
 //! - Semantic-token re-encoding starts from the canonical legend in
-//!   `Metadata::CanonicalTokenTypes::Const`/`CanonicalTokenModifiers` and appends the
-//!   provider's custom token types/modifiers to the reply's `_legend` (modifier
-//!   bitmasks are 64-bit, so names past bit 63 are dropped). Registration
-//!   metadata is read from `ProviderRegistrationDTO.Options`; the camelCase,
-//!   snake-case and JSON gRPC `RegisterLanguageProvider` registration paths now
-//!   persist the sender's options (the typed gRPC `RegisterProviderRequest`
-//!   proto has no options field), so metadata is only as complete as the
-//!   payload that supplied it.
+//!   `Metadata::CanonicalTokenTypes::Const`/`CanonicalTokenModifiers` and
+//!   appends the provider's custom token types/modifiers to the reply's
+//!   `_legend` (modifier bitmasks are 64-bit, so names past bit 63 are
+//!   dropped). Registration metadata is read from
+//!   `ProviderRegistrationDTO.Options`; the camelCase, snake-case and JSON gRPC
+//!   `RegisterLanguageProvider` registration paths now persist the sender's
+//!   options (the typed gRPC `RegisterProviderRequest` proto has no options
+//!   field), so metadata is only as complete as the payload that supplied it.
 //! - `ProvideInlineEdits`/`ProvideMappedEdits` cannot forward: no vanilla
 //!   `ExtHostLanguageFeatures` method exists for either provider kind in the
 //!   compiled Rest extension host, so Mountain stops sending the non-existent
@@ -166,7 +166,9 @@ pub mod ProviderLookup;
 pub(crate) mod Metadata;
 
 pub mod Contract;
+
 pub mod Methods;
+
 pub mod State;
 
 pub(crate) use Support::FeatureMethods;

@@ -52,5 +52,6 @@ fn Fn() {
 	);
 }
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
 use bbtree::unsync::BBTreeSet;
+
+use crate::TrackTest::Support::Model::Model::Fn as Model;

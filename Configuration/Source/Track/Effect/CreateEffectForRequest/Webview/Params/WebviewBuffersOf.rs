@@ -12,13 +12,11 @@ pub fn Fn(Parameters:&Value) -> Value {
 		return Buffers.clone();
 	}
 
-	let Positional = match Parameters.get("args") {
+	match match Parameters.get("args") {
 		Some(Value::Array(Items)) => Some(Items),
 
 		_ => Parameters.as_array(),
-	};
-
-	match Positional {
+	} {
 		Some(Items) => Value::Array(Items.iter().skip(2).cloned().collect()),
 
 		None => Value::Array(Vec::new()),

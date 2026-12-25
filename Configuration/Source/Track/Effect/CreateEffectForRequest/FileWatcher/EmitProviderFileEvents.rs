@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Handle:u32, Changes:&Value)`: fans one provider change batch
 //!   (`MainThreadFileSystemShape.$onFileSystemChange`) to every correlated
-//!   provider watch on that handle as `$onFileEvent` with the original
-//!   ext-host session.
+//!   provider watch on that handle as `$onFileEvent` with the original ext-host
+//!   session.
 //!
 //! ## Limits
 //!
@@ -105,7 +105,8 @@ use serde_json::{Value, json};
 
 use super::{
 	Path::{
-		ChangeWithinRoot::Fn as ChangeWithinRoot, PathOfURI::Fn as PathOfURI,
+		ChangeWithinRoot::Fn as ChangeWithinRoot,
+		PathOfURI::Fn as PathOfURI,
 		WatchResourceURI::Fn as WatchResourceURI,
 	},
 	Provider::{

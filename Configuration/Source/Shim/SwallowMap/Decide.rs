@@ -21,8 +21,4 @@ pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
 	(SwallowAction::Enum::Passthrough, RedirectTarget::Enum::None)
 }
 
-use super::{
-	RedirectTarget,
-	Rules,
-	SwallowAction,
-};
+use super::{RedirectTarget, Rules, SwallowAction};

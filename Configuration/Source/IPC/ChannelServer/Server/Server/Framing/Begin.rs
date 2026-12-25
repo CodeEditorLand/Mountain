@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Consumes one raw frame and returns the next action.
 	///
 	/// # Errors
@@ -7,7 +6,8 @@ impl Struct {
 	/// Returns a protocol error for a malformed frame, an unknown frame type or
 	/// an unexpected context frame.
 	pub fn Begin(&mut self, Frame:&[u8]) -> Result<BeginAction, String> {
-		let Decoded = Protocol::Codec::Decode::Fn(Frame, self.Context.is_none())?;
+		let Decoded =
+			Protocol::Codec::Decode::Fn(Frame, self.Context.is_none())?;
 
 		match Decoded {
 			Frame::Context(Context) => {
@@ -77,8 +77,10 @@ impl Struct {
 					},
 
 					ResponseType::PromiseErrorObj::Const => {
-						self.Client_Responses
-							.insert(ID, Err(VQL::Convert::ToJSON::Fn(&Data).to_string()));
+						self.Client_Responses.insert(
+							ID,
+							Err(VQL::Convert::ToJSON::Fn(&Data).to_string()),
+						);
 					},
 
 					ResponseType::EventFire::Const => {
@@ -95,5 +97,4 @@ impl Struct {
 }
 
 use super::*;
-
 use crate::IPC::ChannelServer::Server::Begin::Enum as BeginAction;

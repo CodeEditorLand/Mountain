@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::AnnounceWorkspaceFolderIdentity: leaf
 
 impl MountainEnvironment {
-/// Runs the edit-session identity creation path for one added workspace
+	/// Runs the edit-session identity creation path for one added workspace
 	/// folder: `$onWillCreateEditSessionIdentity` participants, then
 	/// `$getEditSessionIdentifier`, then `$provideEditSessionIdentityMatch`
 	/// against every different identity already recorded for another folder of
@@ -96,7 +96,9 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	DTO::Struct,
@@ -106,13 +108,21 @@ use Common::{
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use globset::GlobBuilder;
+
 use ignore::WalkBuilder;
+
 use serde_json::{Value, json};
+
 use tokio::sync::Notify;
+
 use url::Url;
+
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
@@ -123,4 +133,5 @@ use crate::{
 };
 
 use super::super::super::Registration::ProviderRegistration::Fn as ProviderRegistration;
+
 use super::super::super::Operations::DefaultEditSessionIdentityTimeoutMilliseconds::Const as DefaultEditSessionIdentityTimeoutMilliseconds;

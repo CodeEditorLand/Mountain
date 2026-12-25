@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::DisposeLanguageStatusItemImpl: leaf
 
 impl MountainEnvironment {
-/// Disposes the language status item identified by `Handle`.
+	/// Disposes the language status item identified by `Handle`.
 	pub(crate) async fn DisposeLanguageStatusItemImpl(
 		&self,
 
@@ -41,4 +41,5 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
+
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

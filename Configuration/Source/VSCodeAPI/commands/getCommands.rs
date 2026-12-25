@@ -4,12 +4,15 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/commands/getCommands`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/commands/getCommands`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates `Args` as JSON and
-//!   returns the list instruction `{"provider":"Command:GetCommands"}`;
-//!   argument payloads are ignored because `getCommands` takes no parameters.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates `Args` as
+//!   JSON and returns the list instruction
+//!   `{"provider":"Command:GetCommands"}`; argument payloads are ignored
+//!   because `getCommands` takes no parameters.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -19,12 +22,13 @@
 //! - `Handle` and `Struct` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! `Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs:
-//! 120` (`Command.GetAll` returns `provider.GetAllCommands()`),
-//! `Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs:
-//! 126` (`getCommands` returns `provider.GetAllCommands()`) and
-//! `Configuration/Source/RPC/CocoonService/GenericRequest/Commands/
-//! GetCommands.rs:22` (`Fn` calls `Environment.GetAllCommands()`).
+//! `Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/
+//! CreateEffect.rs: 120` (`Command.GetAll` returns
+//! `provider.GetAllCommands()`), `Configuration/Source/Track/Effect/
+//! CreateEffectForRequest/Commands/CreateEffect.rs: 126` (`getCommands` returns
+//! `provider.GetAllCommands()`) and `Configuration/Source/RPC/CocoonService/
+//! GenericRequest/Commands/ GetCommands.rs:22` (`Fn` calls
+//! `Environment.GetAllCommands()`).
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Water_Generated")]
@@ -32,7 +36,9 @@ pub struct Struct;
 
 #[path = "getCommands/Contract.rs"]
 pub mod Contract;
+
 #[path = "getCommands/Effect.rs"]
 pub mod Effect;
+
 #[path = "getCommands/ImplSurface.rs"]
 pub mod ImplSurface;

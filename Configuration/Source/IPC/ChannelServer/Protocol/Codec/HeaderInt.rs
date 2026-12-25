@@ -1,6 +1,9 @@
-
 /// Extracts an int from a header element.
-pub(in crate::IPC::ChannelServer::Protocol) fn Fn(Header:&Value, Index:usize) -> Result<i64, String> {
+pub(in crate::IPC::ChannelServer::Protocol) fn Fn(
+	Header:&Value,
+
+	Index:usize,
+) -> Result<i64, String> {
 	match Header {
 		Value::Array(Items) => {
 			match Items.get(Index) {

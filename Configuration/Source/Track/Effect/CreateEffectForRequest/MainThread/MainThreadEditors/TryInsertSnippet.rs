@@ -115,4 +115,7 @@ pub fn Fn(
 use serde_json::{Value, json};
 use tauri::Emitter;
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

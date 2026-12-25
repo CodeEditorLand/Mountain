@@ -1,9 +1,15 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::TestingSideCarFor: leaf
 
 impl MountainEnvironment {
-/// Resolves the sidecar that owns the controller/run named by a testing
+	/// Resolves the sidecar that owns the controller/run named by a testing
 	/// callback payload, falling back to `cocoon-main`.
-	pub(crate) fn TestingSideCarFor(&self, Method:&str, Parameters:&Value) -> String {
+	pub(crate) fn TestingSideCarFor(
+		&self,
+
+		Method:&str,
+
+		Parameters:&Value,
+	) -> String {
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
 		let ControllerID = match Method {
@@ -39,9 +45,12 @@ impl MountainEnvironment {
 		};
 
 		if let Some(ControllerID) = ControllerID {
-			let StateGuard = self.ApplicationState.TestProviderState.read();
-
-			if let Some(Controller) = StateGuard.Controllers.get(&ControllerID)
+			if let Some(Controller) = self
+				.ApplicationState
+				.TestProviderState
+				.read()
+				.Controllers
+				.get(&ControllerID)
 			{
 				if let Some(SideCar) = Controller.SideCarIdentifier.as_deref() {
 					if !SideCar.is_empty() {
@@ -56,6 +65,7 @@ impl MountainEnvironment {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -66,5 +76,12 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
-use super::super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+
+use super::super::super::super::super::MountainEnvironment::{
+	MountainEnvironment,
+	SubscriptionProvider,
+};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

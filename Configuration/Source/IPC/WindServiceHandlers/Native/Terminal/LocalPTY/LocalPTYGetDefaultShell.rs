@@ -22,15 +22,18 @@
 pub async fn Fn() -> Result<Value, String> {
 	#[cfg(unix)]
 	{
-		Ok(json!(std::env::var(Terminal::Command::ShellVariable::Const).unwrap_or_else(|_| {
-			for Path in Terminal::Unix::UnixFallbackShells::Const {
-				if std::path::Path::new(Path).exists() {
-					return Path.to_string();
-				}
-			}
+		Ok(json!(
+			std::env::var(Terminal::Command::ShellVariable::Const)
+				.unwrap_or_else(|_| {
+					for Path in Terminal::Unix::UnixFallbackShells::Const {
+						if std::path::Path::new(Path).exists() {
+							return Path.to_string();
+						}
+					}
 
-			Terminal::Unix::UnixShellFallback::Const.to_string()
-		})))
+					Terminal::Unix::UnixShellFallback::Const.to_string()
+				})
+		))
 	}
 
 	#[cfg(target_os = "windows")]

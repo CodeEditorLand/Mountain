@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Sky::Fn::Fn: boot-time event replay
-//!
 
 /// Replays retained Mountain state to the renderer and returns per-category
 /// counts as JSON.
@@ -274,7 +273,9 @@ pub async fn Fn(
 		|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
 	);
 
-	for (TerminalID, Bytes) in crate::Environment::Runtime::TerminalProvider::Output::Fn::Fn() {
+	for (TerminalID, Bytes) in
+		crate::Environment::Runtime::TerminalProvider::Output::Fn::Fn()
+	{
 		TerminalDataBytes += Bytes.len();
 
 		let _ = ApplicationHandle.emit(
@@ -474,4 +475,7 @@ use super::{
 	ReplaySCMGroups::Fn as ReplaySCMGroups,
 	ReplayTerminals::Fn as ReplayTerminals,
 };
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

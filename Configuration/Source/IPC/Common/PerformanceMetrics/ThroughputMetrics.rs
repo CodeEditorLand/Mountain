@@ -14,7 +14,6 @@
 //! - `StartTime` is fixed at construction; rates average over the whole
 //!   lifetime, not a sliding window.
 
-
 pub mod New;
 
 pub mod RecordReceived;
@@ -30,7 +29,6 @@ pub mod BytesPerSecondReceived;
 pub mod BytesPerSecondSent;
 
 pub mod ImplDefault;
-
 
 /// Per-direction message and byte counters with a fixed start time.
 #[derive(Debug, Clone)]

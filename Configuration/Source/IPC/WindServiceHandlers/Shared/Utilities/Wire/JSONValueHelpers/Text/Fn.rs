@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::Text::Fn: coercer
-//!
 
 /// Extracts a string from a JSON string or a URI payload object
 /// (`external` or `path`).

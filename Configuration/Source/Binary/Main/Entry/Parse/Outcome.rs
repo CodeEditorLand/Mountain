@@ -19,4 +19,3 @@ pub struct Struct {
 	/// The resolved build-organization route record.
 	pub Route:crate::Route::Record::Struct,
 }
-

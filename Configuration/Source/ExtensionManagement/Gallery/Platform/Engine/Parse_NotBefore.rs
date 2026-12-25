@@ -2,7 +2,9 @@
 
 /// Parses a `-YYYYMMDD[HH[MM]]` engine pre-release suffix into
 /// `(year, month, day, hour, minute)`; `None` for any other suffix.
-pub(in crate::ExtensionManagement::Gallery) fn Fn(Suffix:&str) -> Option<(u16, u8, u8, u8, u8)> {
+pub(in crate::ExtensionManagement::Gallery) fn Fn(
+	Suffix:&str,
+) -> Option<(u16, u8, u8, u8, u8)> {
 	let Digits = Suffix.trim();
 
 	if !Digits.chars().all(|Character| Character.is_ascii_digit()) {
@@ -22,12 +24,16 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Suffix:&str) -> Option<(u16, u
 	let Hour =
 		Digits.get(8..10).and_then(|Text| Text.parse::<u8>().ok()).unwrap_or(0);
 
-	let Minute = Digits
-		.get(10..12)
-		.and_then(|Text| Text.parse::<u8>().ok())
-		.unwrap_or(0);
-
-	Some((Year, Month, Day, Hour, Minute))
+	Some((
+		Year,
+		Month,
+		Day,
+		Hour,
+		Digits
+			.get(10..12)
+			.and_then(|Text| Text.parse::<u8>().ok())
+			.unwrap_or(0),
+	))
 }
 
 use std::{

@@ -16,4 +16,3 @@ pub mod ExtensionTypeSystem;
 pub mod ExtensionTypeUser;
 
 pub mod ScanWaitCapMilliseconds;
-

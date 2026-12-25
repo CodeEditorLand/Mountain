@@ -439,12 +439,11 @@ impl Keybinding::Trait for MountainEnvironment {
 			});
 		}
 
-		let When = Rule.get("when").and_then(Value::as_str).map(str::to_string);
-
-		self.ApplicationState
-			.Feature
-			.Keybindings
-			.AddKeybinding(Command, Key, When);
+		self.ApplicationState.Feature.Keybindings.AddKeybinding(
+			Command,
+			Key,
+			Rule.get("when").and_then(Value::as_str).map(str::to_string),
+		);
 
 		let DynamicKeybindingsPath = self
 			.ApplicationHandle
@@ -460,11 +459,11 @@ impl Keybinding::Trait for MountainEnvironment {
 			})?
 			.join(DynamicKeybindingsFile);
 
-		let Entries =
-			self.ApplicationState.Feature.Keybindings.GetAllKeybindings();
-
-		if let Err(Error) =
-			SaveDynamicKeybindings(&DynamicKeybindingsPath, &Entries).await
+		if let Err(Error) = SaveDynamicKeybindings(
+			&DynamicKeybindingsPath,
+			&self.ApplicationState.Feature.Keybindings.GetAllKeybindings(),
+		)
+		.await
 		{
 			dev_log!(
 				"keybinding",
@@ -515,11 +514,11 @@ impl Keybinding::Trait for MountainEnvironment {
 			})?
 			.join(DynamicKeybindingsFile);
 
-		let Entries =
-			self.ApplicationState.Feature.Keybindings.GetAllKeybindings();
-
-		if let Err(Error) =
-			SaveDynamicKeybindings(&DynamicKeybindingsPath, &Entries).await
+		if let Err(Error) = SaveDynamicKeybindings(
+			&DynamicKeybindingsPath,
+			&self.ApplicationState.Feature.Keybindings.GetAllKeybindings(),
+		)
+		.await
 		{
 			dev_log!(
 				"keybinding",
@@ -545,16 +544,15 @@ impl Keybinding::Trait for MountainEnvironment {
 
 		if let Some(Rules) = Resolved.as_array() {
 			for Rule in Rules {
-				let RuleKey = Rule.get("key").and_then(Value::as_str);
-
-				if RuleKey != Some(Key.as_str()) {
+				if Rule.get("key").and_then(Value::as_str) != Some(Key.as_str())
+				{
 					continue;
 				}
 
 				if let Some(ExpectedWhen) = When.as_deref() {
-					let RuleWhen = Rule.get("when").and_then(Value::as_str);
-
-					if RuleWhen != Some(ExpectedWhen) {
+					if Rule.get("when").and_then(Value::as_str)
+						!= Some(ExpectedWhen)
+					{
 						continue;
 					}
 				}
@@ -597,11 +595,15 @@ impl Keybinding::Trait for MountainEnvironment {
 			"workspaceTrusted": self.ApplicationState.Workspace.GetTrustStatus(),
 		});
 
-		Ok(deserialize::Evaluate::EvaluateClause::Fn(Some(When.as_str()), &Context))
+		Ok(deserialize::Evaluate::EvaluateClause::Fn(
+			Some(When.as_str()),
+			&Context,
+		))
 	}
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
@@ -613,17 +615,25 @@ use async_trait::async_trait;
 use bbtree::unsync::BBTreeMap;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	State::{
+		DynamicKeybindingsFile::Const as DynamicKeybindingsFile,
+		HydratedDynamicFiles::Const as HydratedDynamicFiles,
+		KeybindingRule::Struct as KeybindingRule,
+	},
+	Storage::{
+		LoadDynamicKeybindings::Fn as LoadDynamicKeybindings,
+		SaveDynamicKeybindings::Fn as SaveDynamicKeybindings,
+	},
+};
 use crate::{
-	ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingEntry::Struct as KeybindingEntry,
-	ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+	ApplicationState::State::FeatureState::Editor::Keybindings::{
+		KeybindingEntry::Struct as KeybindingEntry,
+		ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 	dev_log,
 };
-
-use super::super::State::DynamicKeybindingsFile::Const as DynamicKeybindingsFile;
-use super::super::State::HydratedDynamicFiles::Const as HydratedDynamicFiles;
-use super::super::Storage::LoadDynamicKeybindings::Fn as LoadDynamicKeybindings;
-use super::super::Storage::SaveDynamicKeybindings::Fn as SaveDynamicKeybindings;
-use super::super::State::KeybindingRule::Struct as KeybindingRule;

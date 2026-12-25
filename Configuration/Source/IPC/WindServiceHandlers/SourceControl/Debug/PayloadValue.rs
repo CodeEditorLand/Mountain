@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Debug::PayloadValue::Fn: PayloadValue
-//!
 
 /// Reads a named field from the first object payload, falling back to the
 /// positional argument at `Position`.

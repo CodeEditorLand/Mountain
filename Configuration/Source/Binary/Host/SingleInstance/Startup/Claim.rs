@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn() -> ClaimOutcome::Enum`: returns `Bypass` when disabled or given a
-//!   query flag; resolves the lockfile path; binds a loopback listener; then
-//!   up to six attempts: forwards argv to a live primary (`Secondary`, or
+//!   query flag; resolves the lockfile path; binds a loopback listener; then up
+//!   to six attempts: forwards argv to a live primary (`Secondary`, or
 //!   `Secondary` on `Busy`), removes a stale lockfile on `Stale`, or publishes
 //!   a new record and starts the accept loop (`Primary(Guard::Struct)`);
 //!   removes a malformed lockfile after three attempts; returns `Bypass` when
@@ -107,15 +107,16 @@ pub fn Fn() -> ClaimOutcome {
 			},
 
 			Err(ReadFailure::Missing) => {
-				let NewRecord = Record {
-					pid:std::process::id(),
+				match Lock::Publish::Fn(
+					&LockPath,
+					&Record {
+						pid:std::process::id(),
 
-					port:Port,
+						port:Port,
 
-					token:Token.clone(),
-				};
-
-				match Lock::Publish::Fn(&LockPath, &NewRecord) {
+						token:Token.clone(),
+					},
+				) {
 					Ok(true) => {
 						Lock::Remember::Fn(LockPath.clone(), Token.clone());
 
@@ -183,16 +184,20 @@ pub fn Fn() -> ClaimOutcome {
 
 use std::{ffi::OsString, net::TcpListener, time::Duration};
 
-use super::ClaimOutcome::Enum as ClaimOutcome;
-use super::IsDisabled;
-use super::IsQueryFlag;
-use crate::Binary::Host::DeepLink::Parse;
-use crate::Binary::Host::SingleInstance::Forward::SendFailure::Enum as SendFailure;
-use crate::Binary::Host::SingleInstance::{
-	Forward,
-	Listen,
-	Lock,
+use super::{ClaimOutcome::Enum as ClaimOutcome, IsDisabled, IsQueryFlag};
+use crate::{
+	Binary::Host::{
+		DeepLink::Parse,
+		SingleInstance::{
+			Forward,
+			Forward::SendFailure::Enum as SendFailure,
+			Listen,
+			Lock,
+			Lock::{
+				ReadFailure::Enum as ReadFailure,
+				Record::Struct as Record,
+			},
+		},
+	},
+	dev_log,
 };
-use crate::Binary::Host::SingleInstance::Lock::ReadFailure::Enum as ReadFailure;
-use crate::Binary::Host::SingleInstance::Lock::Record::Struct as Record;
-use crate::dev_log;

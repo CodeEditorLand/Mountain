@@ -104,70 +104,29 @@
 //!   through `sky://window/*`/`sky://terminal/*` channels and Cocoon `$accept*`
 //!   notifications.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #[async_trait]
 impl Window::Trait for MountainEnvironment {
 	/// Returns the active text editor from the active document and tracked
 	/// editor records.
 	async fn GetActiveTextEditor(
 		&self,
-	) -> Result<Option<Window::DTO::Editor::TextEditor::Struct>, Error_Common::Enum> {
+	) -> Result<
+		Option<Window::DTO::Editor::TextEditor::Struct>,
+		Error_Common::Enum,
+	> {
 		let ActiveURI = self.ApplicationState.Workspace.GetActiveDocumentURI();
 
-		let Editors = StoredEditors::Fn(self, ActiveURI.as_deref());
-
-		if let Some(Active) =
-			Editors.iter().find(|Editor| Editor.IsActive).cloned()
+		if let Some(Active) = StoredEditors::Fn(self, ActiveURI.as_deref())
+			.iter()
+			.find(|Editor| Editor.IsActive)
+			.cloned()
 		{
 			return Ok(Some(Active));
 		}
 
 		if let Some(Active) = ActiveURI {
-			let DocumentURI = ParseURI::Fn(&Active)?;
-
 			return Ok(Some(Window::DTO::Editor::TextEditor::Struct {
-				DocumentURI,
+				DocumentURI:ParseURI::Fn(&Active)?,
 
 				ViewColumn:1,
 
@@ -190,7 +149,8 @@ impl Window::Trait for MountainEnvironment {
 	/// record exists for it.
 	async fn GetVisibleTextEditors(
 		&self,
-	) -> Result<Vec<Window::DTO::Editor::TextEditor::Struct>, Error_Common::Enum> {
+	) -> Result<Vec<Window::DTO::Editor::TextEditor::Struct>, Error_Common::Enum>
+	{
 		let ActiveURI = self.ApplicationState.Workspace.GetActiveDocumentURI();
 
 		let mut Editors:Vec<Window::DTO::Editor::TextEditor::Struct> =
@@ -238,7 +198,8 @@ impl Window::Trait for MountainEnvironment {
 		DocumentURI:Url,
 
 		Options:Value,
-	) -> Result<Window::DTO::Editor::TextEditor::Struct, Error_Common::Enum> {
+	) -> Result<Window::DTO::Editor::TextEditor::Struct, Error_Common::Enum>
+	{
 		let URI = DocumentURI.to_string();
 
 		let ViewColumn =
@@ -346,23 +307,23 @@ impl Window::Trait for MountainEnvironment {
 			self.ApplicationState.Workspace.GetActiveDocumentURI()
 		{
 			if let Ok(DocumentURI) = ParseURI::Fn(&Active) {
-				let Editor = Window::DTO::Editor::TextEditor::Struct {
-					DocumentURI,
+				return Ok(Some(TabFromEditor::Fn(
+					&Window::DTO::Editor::TextEditor::Struct {
+						DocumentURI,
 
-					ViewColumn:1,
+						ViewColumn:1,
 
-					IsActive:true,
+						IsActive:true,
 
-					IsVisible:true,
+						IsVisible:true,
 
-					Selections:Vec::new(),
+						Selections:Vec::new(),
 
-					Options:json!({}),
+						Options:json!({}),
 
-					VisibleRanges:Vec::new(),
-				};
-
-				return Ok(Some(TabFromEditor::Fn(&Editor)));
+						VisibleRanges:Vec::new(),
+					},
+				)));
 			}
 		}
 
@@ -386,7 +347,8 @@ impl Window::Trait for MountainEnvironment {
 	/// Returns the workspace window state.
 	async fn GetWindowState(
 		&self,
-	) -> Result<Window::DTO::State::WindowState::Struct, Error_Common::Enum> {
+	) -> Result<Window::DTO::State::WindowState::Struct, Error_Common::Enum>
+	{
 		let Stored = self.ApplicationState.Workspace.GetWindowState();
 
 		Ok(Window::DTO::State::WindowState::Struct {
@@ -400,7 +362,8 @@ impl Window::Trait for MountainEnvironment {
 	/// kind.
 	async fn GetActiveColorTheme(
 		&self,
-	) -> Result<Window::DTO::State::ColorTheme::Struct, Error_Common::Enum> {
+	) -> Result<Window::DTO::State::ColorTheme::Struct, Error_Common::Enum>
+	{
 		let Configured = self
 			.GetConfigurationValue(
 				Some("workbench.colorTheme".to_string()),
@@ -413,17 +376,19 @@ impl Window::Trait for MountainEnvironment {
 
 		let Lower = ID.to_lowercase();
 
-		let Kind = if Lower.contains("high contrast light") {
-			Window::DTO::State::ColorThemeKind::Enum::HighContrastLight
-		} else if Lower.contains("high contrast") {
-			Window::DTO::State::ColorThemeKind::Enum::HighContrast
-		} else if Lower.contains("light") {
-			Window::DTO::State::ColorThemeKind::Enum::Light
-		} else {
-			Window::DTO::State::ColorThemeKind::Enum::Dark
-		};
-
-		Ok(Window::DTO::State::ColorTheme::Struct { Kind, Label:ID.clone(), ID })
+		Ok(Window::DTO::State::ColorTheme::Struct {
+			Kind:if Lower.contains("high contrast light") {
+				Window::DTO::State::ColorThemeKind::Enum::HighContrastLight
+			} else if Lower.contains("high contrast") {
+				Window::DTO::State::ColorThemeKind::Enum::HighContrast
+			} else if Lower.contains("light") {
+				Window::DTO::State::ColorThemeKind::Enum::Light
+			} else {
+				Window::DTO::State::ColorThemeKind::Enum::Dark
+			},
+			Label:ID.clone(),
+			ID,
+		})
 	}
 
 	/// Returns the most recently created live terminal, or `None`.
@@ -432,9 +397,7 @@ impl Window::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		let All = self.ApplicationState.Feature.Terminals.GetAll();
 
-		let Latest = All.keys().copied().max();
-
-		match Latest {
+		match All.keys().copied().max() {
 			Some(ID) => {
 				match All.get(&ID) {
 					Some(Terminal) => Ok(Some(TerminalToValue::Fn(Terminal))),
@@ -930,10 +893,11 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		SessionID:u32,
-	) -> Result<Option<Window::DTO::Session::QuickPickSession::Struct>, Error_Common::Enum> {
-		let State = &self.ApplicationState.Feature.MainThread.Services;
-
-		Ok(State
+	) -> Result<
+		Option<Window::DTO::Session::QuickPickSession::Struct>,
+		Error_Common::Enum,
+	> {
+		Ok((&self.ApplicationState.Feature.MainThread.Services)
 			.QuickPickSessions
 			.Get(&SessionID.to_string())
 			.map(|Stored| QuickPickFromStored::Fn(SessionID, &Stored)))
@@ -944,10 +908,11 @@ impl Window::Trait for MountainEnvironment {
 		&self,
 
 		SessionID:u32,
-	) -> Result<Option<Window::DTO::Session::InputBoxSession::Struct>, Error_Common::Enum> {
-		let State = &self.ApplicationState.Feature.MainThread.Services;
-
-		Ok(State
+	) -> Result<
+		Option<Window::DTO::Session::InputBoxSession::Struct>,
+		Error_Common::Enum,
+	> {
+		Ok((&self.ApplicationState.Feature.MainThread.Services)
 			.InputBoxSessions
 			.Get(&SessionID.to_string())
 			.map(|Stored| InputBoxFromStored::Fn(SessionID, &Stored)))
@@ -957,7 +922,10 @@ impl Window::Trait for MountainEnvironment {
 	/// marked active.
 	async fn GetActiveBrowserTab(
 		&self,
-	) -> Result<Option<Window::DTO::Session::BrowserTab::Struct>, Error_Common::Enum> {
+	) -> Result<
+		Option<Window::DTO::Session::BrowserTab::Struct>,
+		Error_Common::Enum,
+	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Tabs:Vec<Window::DTO::Session::BrowserTab::Struct> = State
@@ -978,7 +946,8 @@ impl Window::Trait for MountainEnvironment {
 	/// Returns every open browser tab.
 	async fn GetBrowserTabs(
 		&self,
-	) -> Result<Vec<Window::DTO::Session::BrowserTab::Struct>, Error_Common::Enum> {
+	) -> Result<Vec<Window::DTO::Session::BrowserTab::Struct>, Error_Common::Enum>
+	{
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		Ok(State
@@ -999,7 +968,8 @@ impl Window::Trait for MountainEnvironment {
 		ViewColumn:Option<u32>,
 
 		Options:Option<Value>,
-	) -> Result<Window::DTO::Session::BrowserTab::Struct, Error_Common::Enum> {
+	) -> Result<Window::DTO::Session::BrowserTab::Struct, Error_Common::Enum>
+	{
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if URL.is_empty() {
@@ -1115,12 +1085,14 @@ impl Window::Trait for MountainEnvironment {
 					Tab.insert("active".to_string(), json!(true));
 				});
 
-				if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"ExtHostBrowsers$onDidChangeActiveBrowserTab".to_string(),
-					json!({ "browserId": Next.clone() }),
-				)
-				.await
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"ExtHostBrowsers$onDidChangeActiveBrowserTab"
+							.to_string(),
+						json!({ "browserId": Next.clone() }),
+					)
+					.await
 				{
 					crate::dev_log!(
 						"cocoon",
@@ -1382,24 +1354,23 @@ impl Window::Trait for MountainEnvironment {
 				continue;
 			};
 
-			let IsActive = Session
+			if !Session
 				.get("active")
 				.or_else(|| Session.get("isActive"))
 				.and_then(Value::as_bool)
-				.unwrap_or(false);
-
-			if !IsActive {
+				.unwrap_or(false)
+			{
 				continue;
 			}
 
-			let Resource = Session
-				.get("resource")
-				.or_else(|| Session.get("sessionResource"))
-				.cloned()
-				.and_then(|Value_| URIText::Fn(&Value_))
-				.unwrap_or(Key);
-
-			if let Ok(Parsed) = Url::parse(&Resource) {
+			if let Ok(Parsed) = Url::parse(
+				&Session
+					.get("resource")
+					.or_else(|| Session.get("sessionResource"))
+					.cloned()
+					.and_then(|Value_| URIText::Fn(&Value_))
+					.unwrap_or(Key),
+			) {
 				return Ok(Some(Parsed));
 			}
 		}
@@ -1424,8 +1395,10 @@ impl Window::Trait for MountainEnvironment {
 	/// Returns the link-presentation rules derived from registered providers.
 	async fn GetLinkPresentationRules(
 		&self,
-	) -> Result<Vec<Window::DTO::Link::LinkPresentationRule::Struct>, Error_Common::Enum>
-	{
+	) -> Result<
+		Vec<Window::DTO::Link::LinkPresentationRule::Struct>,
+		Error_Common::Enum,
+	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let mut Rules = Vec::new();
@@ -1435,12 +1408,6 @@ impl Window::Trait for MountainEnvironment {
 			else {
 				continue;
 			};
-
-			let ID = Provider
-				.get("id")
-				.and_then(Value::as_str)
-				.map(str::to_string)
-				.unwrap_or_else(|| Key.clone());
 
 			let URIPattern = Provider
 				.get("uriPattern")
@@ -1456,7 +1423,11 @@ impl Window::Trait for MountainEnvironment {
 				.to_string();
 
 			Rules.push(Window::DTO::Link::LinkPresentationRule::Struct {
-				ID,
+				ID:Provider
+					.get("id")
+					.and_then(Value::as_str)
+					.map(str::to_string)
+					.unwrap_or_else(|| Key.clone()),
 				URIPattern,
 				Kind,
 			});
@@ -1489,15 +1460,13 @@ impl Window::Trait for MountainEnvironment {
 	) -> Result<u32, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		let Known = State.LinkPresentationProviders.Contains(&ProviderID)
+		if !(State.LinkPresentationProviders.Contains(&ProviderID)
 			|| State.LinkPresentationProviders.Values().iter().any(
 				|Provider| {
 					Provider.get("id").and_then(Value::as_str)
 						== Some(ProviderID.as_str())
 				},
-			);
-
-		if !Known {
+			)) {
 			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"ProviderID".to_string(),
 
@@ -1547,24 +1516,24 @@ impl Window::Trait for MountainEnvironment {
 			});
 		}
 
-		let State = &self.ApplicationState.Feature.MainThread.Services;
+		(&self.ApplicationState.Feature.MainThread.Services)
+			.LinkPresentationProviders
+			.Insert(
+				ProviderID.clone(),
+				json!({
+					"handle": ProviderHandle,
 
-		State.LinkPresentationProviders.Insert(
-			ProviderID.clone(),
-			json!({
-				"handle": ProviderHandle,
+					"id": ProviderID,
 
-				"id": ProviderID,
+					"kind": "",
 
-				"kind": "",
+					"registeredAt": NowMillis::Fn(),
 
-				"registeredAt": NowMillis::Fn(),
+					"sidecar": SideCarIdentifier,
 
-				"sidecar": SideCarIdentifier,
-
-				"uriPattern": ".*",
-			}),
-		);
+					"uriPattern": ".*",
+				}),
+			);
 
 		Ok(())
 	}
@@ -1580,9 +1549,9 @@ impl Window::Trait for MountainEnvironment {
 				self.ApplicationHandle.get_webview_window("main")
 			{
 				if let Ok(Handle) = Window_.hwnd() {
-					let Raw = Handle.0 as isize;
-
-					return Ok(Some(Raw.to_ne_bytes().to_vec()));
+					return Ok(Some(
+						(Handle.0 as isize).to_ne_bytes().to_vec(),
+					));
 				}
 			}
 
@@ -1616,24 +1585,24 @@ impl Window::Trait for MountainEnvironment {
 			});
 		}
 
-		let State = &self.ApplicationState.Feature.MainThread.Services;
+		(&self.ApplicationState.Feature.MainThread.Services)
+			.ProfileContentHandlers
+			.Insert(
+				HandlerID.clone(),
+				json!({
+					"description": Value::Null,
 
-		State.ProfileContentHandlers.Insert(
-			HandlerID.clone(),
-			json!({
-				"description": Value::Null,
+					"handle": ProviderHandle,
 
-				"handle": ProviderHandle,
+					"id": HandlerID,
 
-				"id": HandlerID,
+					"name": HandlerID,
 
-				"name": HandlerID,
+					"registeredAt": NowMillis::Fn(),
 
-				"registeredAt": NowMillis::Fn(),
-
-				"sidecar": SideCarIdentifier,
-			}),
-		);
+					"sidecar": SideCarIdentifier,
+				}),
+			);
 
 		Ok(())
 	}
@@ -1648,8 +1617,6 @@ impl Window::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		let State = &self.ApplicationState.Feature.MainThread.Services;
-
 		let ID = SelectorDTO
 			.get("id")
 			.or_else(|| SelectorDTO.get("providerId"))
@@ -1665,12 +1632,9 @@ impl Window::Trait for MountainEnvironment {
 			.map(str::to_string)
 			.unwrap_or_else(|| ID.clone());
 
-		let Priority =
-			SelectorDTO.get("priority").and_then(Value::as_i64).unwrap_or(0)
-				as i32;
-
-		State.ShareProviders.Insert(
+		(&self.ApplicationState.Feature.MainThread.Services).ShareProviders.Insert(
 			ProviderHandle.to_string(),
+
 			json!({
 				"handle": ProviderHandle,
 
@@ -1678,7 +1642,8 @@ impl Window::Trait for MountainEnvironment {
 
 				"label": Label,
 
-				"priority": Priority,
+				"priority": (SelectorDTO.get("priority").and_then(Value::as_i64).unwrap_or(0)
+				as i32),
 
 				"registeredAt": NowMillis::Fn(),
 
@@ -1694,7 +1659,10 @@ impl Window::Trait for MountainEnvironment {
 	/// Returns every registered share provider.
 	async fn GetShareProviders(
 		&self,
-	) -> Result<Vec<Window::DTO::Share::ShareProvider::Struct>, Error_Common::Enum> {
+	) -> Result<
+		Vec<Window::DTO::Share::ShareProvider::Struct>,
+		Error_Common::Enum,
+	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let mut Providers = Vec::new();
@@ -1716,11 +1684,14 @@ impl Window::Trait for MountainEnvironment {
 				.map(str::to_string)
 				.unwrap_or_else(|| ID.clone());
 
-			let Priority =
-				Stored.get("priority").and_then(Value::as_i64).unwrap_or(0)
-					as i32;
-
-			Providers.push(Window::DTO::Share::ShareProvider::Struct { ID, Label, Priority });
+			Providers.push(Window::DTO::Share::ShareProvider::Struct {
+				ID,
+				Label,
+				Priority:Stored
+					.get("priority")
+					.and_then(Value::as_i64)
+					.unwrap_or(0) as i32,
+			});
 		}
 
 		Providers.sort_by(|Left, Right| {
@@ -1751,13 +1722,12 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-
-use super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-
 pub use Session::*;
-
 pub use Editor::*;
-
 pub use QuickPick::*;
-
 pub use Convert::*;
+
+use super::super::MountainEnvironment::{
+	MountainEnvironment,
+	SubscriptionProvider,
+};

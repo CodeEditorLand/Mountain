@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(App, ApplicationState) -> JoinHandle<()>`: resolves the Tauri app-data/home
-//!   dirs and the static application root, publishes the Wind userdata and
-//!   application-root paths, hands the global memento path to Memento, and
-//!   returns the blocking task that creates the userdata directories, writes
-//!   default files and seeds
+//! - `Fn(App, ApplicationState) -> JoinHandle<()>`: resolves the Tauri
+//!   app-data/home dirs and the static application root, publishes the Wind
+//!   userdata and application-root paths, hands the global memento path to
+//!   Memento, and returns the blocking task that creates the userdata
+//!   directories, writes default files and seeds
 //!   `Common::Domain::Profile::Layout::File::TrustSettingKey::Const`.
 //!
 //! ## Limits
@@ -109,8 +109,8 @@ pub fn Fn(
 	);
 
 	// Set GlobalMementoPath now that we know the real Tauri app data dir
-	let GlobalMementoFile =
-		AppDataDir.join(Common::Domain::Profile::Layout::File::GlobalStateFile::Const);
+	let GlobalMementoFile = AppDataDir
+		.join(Common::Domain::Profile::Layout::File::GlobalStateFile::Const);
 
 	super::super::super::Support::Memento::Fn(app_state, &GlobalMementoFile);
 
@@ -119,10 +119,11 @@ pub fn Fn(
 		// The app-data layout is owned by `Common::Profile::Layout`;
 		// route-specific directories are feature-gated so a Server-only
 		// or headless build never creates window/app-shell paths.
-		let mut Dirs:Vec<std::path::PathBuf> = Common::Domain::Profile::Layout::Table::Dirs::Const
-			.iter()
-			.map(|Each| AppDataDir.join(Each))
-			.collect();
+		let mut Dirs:Vec<std::path::PathBuf> =
+			Common::Domain::Profile::Layout::Table::Dirs::Const
+				.iter()
+				.map(|Each| AppDataDir.join(Each))
+				.collect();
 
 		// Log directories - VS Code stats {logsPath}/window1/output_{ts}
 		#[cfg(feature = "RouteWindow")]
@@ -169,7 +170,9 @@ pub fn Fn(
 		}
 
 		// Default empty files VS Code reads on startup
-		for (Path, DefaultContent) in Common::Domain::Profile::Layout::Table::Files::Const {
+		for (Path, DefaultContent) in
+			Common::Domain::Profile::Layout::Table::Files::Const
+		{
 			let FilePath = AppDataDir.join(Path);
 
 			if !FilePath.exists() {
@@ -190,13 +193,15 @@ pub fn Fn(
 		// a personal editor, not a multi-user sandbox. Users can opt
 		// back in by flipping this key in their User/settings.json.
 		{
-			let SettingsPath =
-				AppDataDir.join(Common::Domain::Profile::Layout::File::SettingsFile::Const);
+			let SettingsPath = AppDataDir.join(
+				Common::Domain::Profile::Layout::File::SettingsFile::Const,
+			);
 
 			let Current = std::fs::read_to_string(&SettingsPath)
 				.unwrap_or_else(|_| "{}".to_string());
 
-			let TrustKey = Common::Domain::Profile::Layout::File::TrustSettingKey::Const;
+			let TrustKey =
+				Common::Domain::Profile::Layout::File::TrustSettingKey::Const;
 
 			if !Current.contains(&format!("\"{TrustKey}\"")) {
 				match serde_json::from_str::<serde_json::Value>(&Current) {

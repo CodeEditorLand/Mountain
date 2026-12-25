@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Download::Target_Path::Fn: Target_Path
-//!
 
 /// Returns the destination path from a string, `file:` URI or `{ path }`
 /// object.

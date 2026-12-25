@@ -3,11 +3,7 @@
 /// Removes the value at the dotted path `Key` from the nested `Tree`, pruning
 /// intermediate objects that become empty. Returns `true` when a value was
 /// removed.
-pub(crate) fn Fn(
-	Tree:&mut Map<String, Value>,
-
-	Key:&str,
-) -> bool {
+pub(crate) fn Fn(Tree:&mut Map<String, Value>, Key:&str) -> bool {
 	let Parts:Vec<&str> = Key.split('.').collect();
 
 	RemoveDottedRecursive(Tree, &Parts)
@@ -19,6 +15,7 @@ use std::{
 	sync::{Arc, Mutex, OnceLock},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Effect::RunTime::Trait as _,
@@ -27,12 +24,14 @@ use Common::{
 };
 use serde_json::{Map, Value};
 use tauri::Manager;
+
 use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::{
+		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	},
 	Environment::Utility,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use super::RemoveDottedRecursive::Fn as RemoveDottedRecursive;

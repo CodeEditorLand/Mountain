@@ -9,9 +9,10 @@ fn Set_Value_Rejects_Empty_Path() {
 	assert_eq!(Dto.GetValue(None), json!({}));
 }
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::dev_log;
-use serde_json::json;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+use crate::{
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+	dev_log,
+};

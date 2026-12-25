@@ -8,7 +8,8 @@
 //! - `MUST NOT` drop bytes or corrupt multi-byte UTF-8 sequences.
 //! - Refuses malformed `%XX` sequences by passing them through verbatim
 //!   (mechanism: `match` on the `HexDigit` `Option`).
-//! - `HexDigit::Fn(Byte) -> Option<u8>`: maps one ASCII hex digit to its nibble.
+//! - `HexDigit::Fn(Byte) -> Option<u8>`: maps one ASCII hex digit to its
+//!   nibble.
 //! - `Surface::Const`: `VSCode/base/common/uri/URI/percentDecode` (upstream
 //!   counterpart: `vs/base/common/uri.ts` `percentDecode`, the private helper
 //!   used by `URI.parse`).

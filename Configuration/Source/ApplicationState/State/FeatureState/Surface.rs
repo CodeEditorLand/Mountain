@@ -13,6 +13,9 @@
 //! own.
 
 pub mod OutputChannels;
+
 pub mod Terminals;
+
 pub mod TreeViews;
+
 pub mod Webviews;

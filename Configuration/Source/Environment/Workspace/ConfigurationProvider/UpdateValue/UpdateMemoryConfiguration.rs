@@ -17,7 +17,9 @@ pub(crate) fn Fn(
 		Environment.ApplicationState.Configuration.MemoryConfiguration.lock();
 
 	let mut Root = match &*Guard {
-		Value::Object(Object) => super::super::Loading::NormalizeSettingsTree(Object),
+		Value::Object(Object) => {
+			super::super::Loading::NormalizeSettingsTree(Object)
+		},
 
 		_ => Map::new(),
 	};
@@ -43,6 +45,7 @@ pub(crate) fn Fn(
 }
 
 use std::{path::PathBuf, sync::Arc};
+
 use Common::{
 	Configuration::DTO::{Overrides, Target},
 	Effect::RunTime::Trait as _,
@@ -55,6 +58,7 @@ use Common::{
 };
 use serde_json::{Map, Value, json};
 use tauri::Manager;
+
 use crate::{
 	Environment::Utility,
 	IPC::SkyEmit::LogSkyEmit,

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: reads `RegisterProtocol` through `LandFixTier::Resolve`
-//!   (`1`, `true`, `on`, `enabled`, `yes` enable it; anything else is a no-op).
-//!   When enabled on Windows it writes `HKCU\Software\Classes\<scheme>` and
+//! - `Fn()`: reads `RegisterProtocol` through `LandFixTier::Resolve` (`1`,
+//!   `true`, `on`, `enabled`, `yes` enable it; anything else is a no-op). When
+//!   enabled on Windows it writes `HKCU\Software\Classes\<scheme>` and
 //!   `...\shell\open\command` for `land` and the resolved `ProductUrlProtocol`
 //!   (`fiddee`) through `reg.exe add`, pointing the open command at the current
 //!   executable with `"%1"`.
@@ -45,15 +45,14 @@ pub mod RunReg;
 
 /// Registers the OS URI schemes when `RegisterProtocol` is explicitly enabled.
 pub fn Fn() {
-	let Setting =
-		crate::LandFixTier::Resolve("RegisterProtocol").unwrap_or_default();
-
-	let Enabled = matches!(
-		Setting.trim().to_ascii_lowercase().as_str(),
+	if !matches!(
+		crate::LandFixTier::Resolve("RegisterProtocol")
+			.unwrap_or_default()
+			.trim()
+			.to_ascii_lowercase()
+			.as_str(),
 		"1" | "true" | "on" | "enabled" | "yes"
-	);
-
-	if !Enabled {
+	) {
 		return;
 	}
 

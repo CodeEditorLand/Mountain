@@ -52,9 +52,11 @@ pub fn Fn(
 		None => {},
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"NativeHost:SetDocumentEdited",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"NativeHost:SetDocumentEdited",
+		),
+	)
 }
 
 use serde_json::Value;

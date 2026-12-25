@@ -14,10 +14,10 @@
 //!
 //! ## Categories
 //!
-//! - `Threads` groups the comment-thread senders: `SendProvideCommentingRanges`,
-//!   `SendCreateCommentThreadTemplate`, `SendUpdateCommentThreadTemplate`,
-//!   `SendUpdateCommentThread`, `SendDeleteCommentThread` and
-//!   `SendSetActiveComment`.
+//! - `Threads` groups the comment-thread senders:
+//!   `SendProvideCommentingRanges`, `SendCreateCommentThreadTemplate`,
+//!   `SendUpdateCommentThreadTemplate`, `SendUpdateCommentThread`,
+//!   `SendDeleteCommentThread` and `SendSetActiveComment`.
 //! - `Events` groups the reaction and snapshot events: `SendToggleReaction`,
 //!   `EmitCommentsChanged` and `CommentsSnapshot`.
 //!
@@ -32,5 +32,4 @@ pub mod Threads;
 pub mod Events;
 
 pub use Threads::*;
-
 pub use Events::*;

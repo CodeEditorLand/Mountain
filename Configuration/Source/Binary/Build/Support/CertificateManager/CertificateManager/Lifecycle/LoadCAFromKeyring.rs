@@ -15,7 +15,9 @@ impl Struct {
 	/// Load CA certificate and key from keyring
 	///
 	/// Returns Some((cert_pem, key_pem)) if found, None otherwise.
-	pub(super) fn LoadCAFromKeyring(&self) -> Result<Option<(Vec<u8>, Vec<u8>)>> {
+	pub(super) fn LoadCAFromKeyring(
+		&self,
+	) -> Result<Option<(Vec<u8>, Vec<u8>)>> {
 		let keyring_entry_cert = Entry::new(
 			Self::KeyringService,
 			&format!("{}:{}", self.app_id, Self::KeyringCACertificate),

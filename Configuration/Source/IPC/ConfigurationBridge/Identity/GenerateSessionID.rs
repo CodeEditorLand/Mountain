@@ -1,8 +1,9 @@
 impl Struct {
-
 	/// Generate a session ID from a SHA-256 hash of timestamp, random sample
 	/// and process id, truncated to 16 hex characters.
-	pub(in crate::IPC::ConfigurationBridge) async fn GenerateSessionID(&self) -> Result<String, String> {
+	pub(in crate::IPC::ConfigurationBridge) async fn GenerateSessionID(
+		&self,
+	) -> Result<String, String> {
 		// Hash timestamp, random sample and process id, then keep 16 hex chars.
 		let random_part:u64 = rand::random();
 

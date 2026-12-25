@@ -19,22 +19,18 @@ pub(crate) async fn Fn(
 		return;
 	};
 
-	let RawState = match Value {
-		Value::String(Text) => Text.clone(),
-
-		_ => Value.to_string(),
-	};
-
-	let Payload = json!({
-		"key": Key,
-		"shared": true,
-		"value": RawState,
-	});
-
 	if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"ExtHostStorage$acceptValue".to_string(),
-		Payload,
+		json!({
+			"key": Key,
+			"shared": true,
+			"value": (match Value {
+			Value::String(Text) => Text.clone(),
+
+			_ => Value.to_string(),
+		}),
+		}),
 	)
 	.await
 	{
@@ -58,6 +54,7 @@ use std::{
 	},
 	time::{SystemTime, UNIX_EPOCH},
 };
+
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use bbtree::BBTreeMap;
 use Common::{
@@ -71,5 +68,9 @@ use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::fs;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::super::super::super::{
+	MountainEnvironment::MountainEnvironment,
+	Utility,
+};
 use crate::dev_log;

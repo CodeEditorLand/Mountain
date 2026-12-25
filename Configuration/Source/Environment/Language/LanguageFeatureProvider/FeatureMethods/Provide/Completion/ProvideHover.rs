@@ -4,9 +4,9 @@
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Position>) ->
 //!   Result<Option<HoverResult::Struct>, Error_Common::Enum>`: finds the
-//!   matching `Hover` provider and invokes `InvokeProvider::Dispatch::Fn::Fn` with `[handle,
-//!   tagged URI, position]`, then deserialises a non-null reply into
-//!   `HoverResult::Struct`.
+//!   matching `Hover` provider and invokes `InvokeProvider::Dispatch::Fn::Fn`
+//!   with `[handle, tagged URI, position]`, then deserialises a non-null reply
+//!   into `HoverResult::Struct`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` and `Value::is_null`).
 //! - Refuses a reply that does not deserialise into `HoverResult::Struct` with

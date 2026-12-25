@@ -54,9 +54,11 @@ pub fn Fn(
 		None => {},
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"NativeHost:PositionWindow",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"NativeHost:PositionWindow",
+		),
+	)
 }
 
 use serde_json::Value;

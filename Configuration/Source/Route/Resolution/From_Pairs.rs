@@ -42,8 +42,9 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<Struct, String> {
 					})?
 				},
 
-				None => Preset::Fn(Default_Route::Const)
-					.expect("default preset"),
+				None => {
+					Preset::Fn(Default_Route::Const).expect("default preset")
+				},
 			}
 		},
 	};
@@ -100,7 +101,9 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<Struct, String> {
 	Ok(Route)
 }
 
-use crate::Route::Dimension::{ExtensionHost, Shell, Transport, Workbench};
-use crate::Route::Lookup::{Preset, Profile_Route};
-use crate::Route::Record::Struct;
-use crate::Route::Table::{Default_Route, Presets, Profiles};
+use crate::Route::{
+	Dimension::{ExtensionHost, Shell, Transport, Workbench},
+	Lookup::{Preset, Profile_Route},
+	Record::Struct,
+	Table::{Default_Route, Presets, Profiles},
+};

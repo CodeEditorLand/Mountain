@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::DisposeCustomEditorEdits: leaf
 
 impl MountainEnvironment {
-/// Disposes specific edit ids through `$disposeEdits`.
+	/// Disposes specific edit ids through `$disposeEdits`.
 	pub async fn DisposeCustomEditorEdits(
 		&self,
 
@@ -29,22 +29,20 @@ impl MountainEnvironment {
 
 		let Resource = ResourceURI.to_string();
 
-		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
+		{
+			let Eliminated:Arc<dyn IPC::Provider::Trait> = self.Require();
 
-		IPCProvider
-			.SendNotificationToSideCar(
-				Sidecar,
-				format!(
-					"{}$disposeEdits",
-					Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
-				),
-				json!([
-					json!({ "external": Resource }),
-					ViewType.clone(),
-					EditIDs
-				]),
-			)
-			.await?;
+			Eliminated
+		}
+		.SendNotificationToSideCar(
+			Sidecar,
+			format!(
+				"{}$disposeEdits",
+				Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
+			),
+			json!([json!({ "external": Resource }), ViewType.clone(), EditIDs]),
+		)
+		.await?;
 
 		let Key = CustomEditorDocumentKey(&ViewType, &Resource);
 
@@ -63,6 +61,7 @@ impl MountainEnvironment {
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -76,13 +75,17 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Operations::CustomEditorDocumentKey::Fn as CustomEditorDocumentKey,
+	State::{
+		LookupSidecarForViewType::Fn as LookupSidecarForViewType,
+		WithDocuments::Fn as WithDocuments,
+	},
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::super::super::State::LookupSidecarForViewType::Fn as LookupSidecarForViewType;
-use super::super::super::super::State::WithDocuments::Fn as WithDocuments;
-use super::super::super::super::Operations::CustomEditorDocumentKey::Fn as CustomEditorDocumentKey;

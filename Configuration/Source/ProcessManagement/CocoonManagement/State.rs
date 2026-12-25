@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; each child owns one type, cell
-//!   or accessor.
+//! - Nothing at this level: declaration file; each child owns one type, cell or
+//!   accessor.
 //!
 //! ## Categories
 //!
@@ -32,5 +32,4 @@ pub mod Process;
 pub mod Cells;
 
 pub use Process::*;
-
 pub use Cells::*;

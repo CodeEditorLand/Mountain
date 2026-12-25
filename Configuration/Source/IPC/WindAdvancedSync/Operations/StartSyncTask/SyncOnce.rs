@@ -1,4 +1,3 @@
-
 /// One synchronization tick: count every modified document, stamp
 /// `last_sync_time`, recompute `sync_status`, and emit
 /// `mountain_sync_status_update` after releasing the lock.
@@ -9,7 +8,9 @@
 ///
 /// Returns the number of modified documents when `Emit` accepts the event,
 /// otherwise 0; a poisoned lock or an empty modified set also returns 0.
-pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartSyncTask) fn Fn<F>(
+pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartSyncTask) fn Fn<
+	F,
+>(
 	DocumentSync:&Arc<Mutex<DocumentSynchronization>>,
 
 	Emit:F,
@@ -64,13 +65,20 @@ where
 	}
 }
 
-use std::sync::{Arc, Mutex};
-use std::time::SystemTime;
+use std::{
+	sync::{Arc, Mutex},
+	time::SystemTime,
+};
 
 use serde_json::Value;
 
-use crate::{IPC::WindAdvancedSync::{
-	Document::DocumentSynchronization::Struct as DocumentSynchronization,
-	Document::SyncState::Enum as SyncState,
-	UI::WindAdvancedSync::Struct as WindAdvancedSync,
-}, dev_log};
+use crate::{
+	IPC::WindAdvancedSync::{
+		Document::{
+			DocumentSynchronization::Struct as DocumentSynchronization,
+			SyncState::Enum as SyncState,
+		},
+		UI::WindAdvancedSync::Struct as WindAdvancedSync,
+	},
+	dev_log,
+};

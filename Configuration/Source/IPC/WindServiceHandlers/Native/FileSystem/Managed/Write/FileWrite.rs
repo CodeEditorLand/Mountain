@@ -50,7 +50,9 @@ pub async fn Fn(
 
 	dev_log!("vfs-verbose", "written: {} ({} bytes)", path, content.len());
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("FileSystem:FileWrite"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("FileSystem:FileWrite"),
+	)
 }
 
 use std::{path::PathBuf, sync::Arc};
@@ -62,4 +64,7 @@ use Common::{
 };
 use serde_json::Value;
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

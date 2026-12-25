@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Parse::Target_Platform_From_Args::Fn: Target_Platform_From_Args
-//!
 
 /// The requested target platform from the first envelope/options object that
 /// names one, else a bare third argument.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(Arguments:&[Value]) -> String {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
+	Arguments:&[Value],
+) -> String {
 	for Each in Arguments {
 		if let Some(Text) = Each
 			.get("properties")

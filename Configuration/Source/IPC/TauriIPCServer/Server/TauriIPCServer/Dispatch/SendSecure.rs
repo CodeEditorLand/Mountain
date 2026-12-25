@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Encrypts a message on a fresh `SecureMessageChannel` and sends it on
 	/// `secure_message`.
 	///

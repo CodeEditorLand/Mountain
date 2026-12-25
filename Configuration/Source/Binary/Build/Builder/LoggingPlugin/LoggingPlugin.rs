@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<LogLevel>) -> TauriPlugin<R>`: builds the logging plugin with Stdout,
-//!   `Mountain.log` in the log directory (keep-all rotation, local timezone) and
-//!   Webview targets, base level `LogLevel`.
+//!   `Mountain.log` in the log directory (keep-all rotation, local timezone)
+//!   and Webview targets, base level `LogLevel`.
 //! - `MUST` cap `hyper`, `mio`, `tao`, `tracing`, `tauri::webview` and `wry` at
 //!   `Info`, and `ignore`, `ignore::walk`, `ignore::gitignore`, `globset`,
 //!   `keyring`, `tauri::manager` and `tauri::manager::asset` at `Warn`.

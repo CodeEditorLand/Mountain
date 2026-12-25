@@ -67,9 +67,11 @@ pub async fn Fn(
 		Ok(Some(Path)) => Ok(json!(Path)),
 
 		Ok(None) => {
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"NativeHost:ShowSaveDialogUI",
-			))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"NativeHost:ShowSaveDialogUI",
+				),
+			)
 		},
 
 		Err(Error) => {

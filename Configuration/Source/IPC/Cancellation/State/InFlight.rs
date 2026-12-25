@@ -24,15 +24,11 @@ pub struct Struct {
 	/// no-op.
 	pub Cancelled:Arc<AtomicBool>,
 
-	/// Filled by [`super::BindCurrent::Fn`] once the handler mints its internal
-	/// id.
+	/// Filled by [`super::BindCurrent::Fn`] once the handler mints its
+	/// internal id.
 	pub Bound:Arc<Mutex<Target::Enum>>,
 }
 
-use std::sync::{
-	Arc,
-	Mutex,
-	atomic::AtomicBool,
-};
+use std::sync::{Arc, Mutex, atomic::AtomicBool};
 
 use super::Target;

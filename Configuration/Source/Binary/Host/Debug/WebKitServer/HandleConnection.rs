@@ -6,8 +6,8 @@
 //!   headers and `Content-Length` body; returns `503` when no window is
 //!   installed; dispatches `GET /health`, `/layers`, `/console`, `/eval`,
 //!   `/iframes`, `/commands`, `/extensions` and `POST /execute`, `/command`,
-//!   `/vscode/diff`; unknown routes return `404`; malformed request lines,
-//!   URLs or bodies return `io::Error` or `400` JSON errors.
+//!   `/vscode/diff`; unknown routes return `404`; malformed request lines, URLs
+//!   or bodies return `io::Error` or `400` JSON errors.
 //!
 //! ## Limits
 //!
@@ -305,15 +305,15 @@ pub(super) fn Fn(
 	SendJSON::Fn(stream, status, &response_json)
 }
 
-use std::collections::HashMap;
-use std::io::{self, BufRead, BufReader, Read};
-use std::sync::Arc;
+use std::{
+	collections::HashMap,
+	io::{self, BufRead, BufReader, Read},
+	sync::Arc,
+};
 
 use serde_json::{Value, json};
 use tauri::{WebviewWindow, Wry};
 use url::Url;
 use Common::Probe::DebugServer;
 
-use super::EvalJS;
-use super::ProxyToCocoon;
-use super::SendJSON;
+use super::{EvalJS, ProxyToCocoon, SendJSON};

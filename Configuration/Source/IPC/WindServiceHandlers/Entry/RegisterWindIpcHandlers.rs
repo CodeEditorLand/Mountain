@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(ApplicationHandle:&tauri::AppHandle) -> Result<(), String>`: forwards
-//!   handler registration to `DispatchMatch::Invoke::RegisterWindIpcHandlers::Fn`.
+//!   handler registration to
+//!   `DispatchMatch::Invoke::RegisterWindIpcHandlers::Fn`.
 //! - `MUST NOT` implement registration logic here; the wrapper makes one call
 //!   to `DispatchMatch` (mechanism: body).
 //!

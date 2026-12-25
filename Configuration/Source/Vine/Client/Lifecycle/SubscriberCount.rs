@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> usize`: delegates to `Vine::Client::Lifecycle::SubscriberCount::Fn` and
-//!   returns `NOTIFICATION_BROADCAST.receiver_count()`.
+//! - `Fn() -> usize`: delegates to
+//!   `Vine::Client::Lifecycle::SubscriberCount::Fn` and returns
+//!   `NOTIFICATION_BROADCAST.receiver_count()`.
 //!
 //! ## Limits
 //!

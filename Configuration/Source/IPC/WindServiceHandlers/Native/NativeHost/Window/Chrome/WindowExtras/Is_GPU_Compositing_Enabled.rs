@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Is_GPU_Compositing_Enabled::Fn: Is_GPU_Compositing_Enabled
-//!
 
 /// `nativeHost:isGPUCompositingEnabled`: always answers `true`; no platform
 /// query is made.

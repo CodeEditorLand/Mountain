@@ -63,52 +63,98 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
 pub mod RegisterDebugConfigurationProvider;
+
 pub mod GetDebugConfigurationProvider;
+
 pub mod GetDebugConfigurationProviders;
+
 pub mod SetDebugConfigurationProviderCapabilities;
+
 pub mod UnregisterDebugConfigurationProviderByHandle;
+
 pub mod NextDapSequence;
+
 pub mod RegisterPendingDapRequest;
+
 pub mod ResolvePendingDapRequest;
+
 pub mod CancelPendingDapRequest;
+
 pub mod RegisterDebugAdapterDescriptorFactory;
+
 pub mod GetDebugAdapterDescriptorFactory;
+
 pub mod UnregisterDebugAdapterDescriptorFactoryByHandle;
+
 pub mod GetAllDebugConfigurationProviders;
+
 pub mod GetAllDebugAdapterDescriptorFactories;
+
 pub mod RegisterDebugSession;
+
 pub mod GetDebugSession;
+
 pub mod UnregisterDebugSession;
+
 pub mod RegisterDebugAdapterHandle;
+
 pub mod GetDebugAdapterHandle;
+
 pub mod UnregisterDebugAdapterHandle;
+
 pub mod GetDebugSessionIDByAdapterHandle;
+
 pub mod GetAllDebugSessions;
+
 pub mod AddBreakpoints;
+
 pub mod RemoveBreakpoints;
+
 pub mod GetBreakpoints;
+
 pub mod SetActiveDebugSession;
+
 pub mod GetActiveDebugSessionID;
+
 pub mod ClearActiveDebugSession;
+
 pub mod SetActiveStackItem;
+
 pub mod GetActiveStackItem;
+
 pub mod AppendDebugConsole;
+
 pub mod GetDebugConsole;
+
 pub mod GetAllDebugConsoles;
+
 pub mod SetProvidedConfigurations;
+
 pub mod GetProvidedConfigurations;
+
 pub mod SetResolvedConfiguration;
+
 pub mod GetResolvedConfiguration;
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
+use std::{
+	collections::HashMap,
+	sync::{
+		Arc,
+		atomic::{AtomicU64, Ordering},
+	},
+};
+
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugConfigurationProviderRegistration::Struct as DebugConfigurationProviderRegistration;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct as BreakpointEntry;
+
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::Debug::{
+		BreakpointEntry::Struct as BreakpointEntry,
+		DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration,
+		DebugConfigurationProviderRegistration::Struct as DebugConfigurationProviderRegistration,
+		DebugSessionEntry::Struct as DebugSessionEntry,
+	},
+	dev_log,
+};

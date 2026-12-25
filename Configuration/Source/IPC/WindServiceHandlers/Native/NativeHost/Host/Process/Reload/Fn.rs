@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::Reload::Fn::Fn: snapshots panels and reloads
-//!
 
 /// Snapshots webview panels, then reloads the `main` window.
 ///
@@ -89,7 +88,9 @@ pub async fn Fn(
 		None => {},
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:Reload"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("NativeHost:Reload"),
+	)
 }
 
 use std::{sync::Arc, time::Duration};
@@ -99,4 +100,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use super::PanelStateKey::Const as PanelStateKey;
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

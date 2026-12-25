@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::RunProxiedTests: leaf
 
 impl MountainEnvironment {
-/// Runs a registered test run through the sidecar and stores its results.
+	/// Runs a registered test run through the sidecar and stores its results.
 	///
 	/// # Errors
 	///
@@ -46,18 +46,16 @@ impl MountainEnvironment {
 			.cloned()
 			.unwrap_or_else(|| json!([ControllerIdentifier]));
 
-		let Exclude = TestRunRequest
-			.get("exclude")
-			.or_else(|| TestRunRequest.get("excludeExtIds"))
-			.cloned()
-			.unwrap_or_else(|| json!([]));
-
 		// The vanilla reverse bridge (`RunControllerTestsOf`) reads
 		// `include`/`exclude` from `TestRunRequest`, so normalize the provider
 		// request into that shape while keeping the run id stable.
 		let HostRequest = json!({
 			"controllerId": ControllerIdentifier,
-			"exclude": Exclude,
+			"exclude": TestRunRequest
+			.get("exclude")
+			.or_else(|| TestRunRequest.get("excludeExtIds"))
+			.cloned()
+			.unwrap_or_else(|| json!([])),
 			"include": Include,
 			"profileId": ProfileIdentifier,
 		});
@@ -89,7 +87,7 @@ impl MountainEnvironment {
 		// ext host; give it a short window to land in the shared MainThread
 		// testing run before deriving the final status.
 		for _ in 0..10 {
-			let HasResults = self
+			if self
 				.ApplicationState
 				.Feature
 				.MainThread
@@ -102,9 +100,8 @@ impl MountainEnvironment {
 						.map(|Map| !Map.is_empty())
 						.unwrap_or(false)
 				})
-				.unwrap_or(false);
-
-			if HasResults {
+				.unwrap_or(false)
+			{
 				break;
 			}
 
@@ -201,16 +198,9 @@ impl MountainEnvironment {
 		// registry, which the ext host's `$applyTestRunUpdates` notifications
 		// populated while the run was in flight.
 		let (Controller, Results) = {
-			let State = &self.ApplicationState.Feature.MainThread.Testing;
-
-			let Run = State.Runs.Get(RunIdentifier);
-
-			let Controller = Run
-				.as_ref()
-				.and_then(|Each| Each.get("controllerId"))
-				.and_then(Value::as_str)
-				.unwrap_or(ControllerIdentifier)
-				.to_string();
+			let Run = (&self.ApplicationState.Feature.MainThread.Testing)
+				.Runs
+				.Get(RunIdentifier);
 
 			let Results = Run
 				.as_ref()
@@ -218,7 +208,14 @@ impl MountainEnvironment {
 				.cloned()
 				.unwrap_or_else(|| json!({}));
 
-			(Controller, Results)
+			(
+				Run.as_ref()
+					.and_then(|Each| Each.get("controllerId"))
+					.and_then(Value::as_str)
+					.unwrap_or(ControllerIdentifier)
+					.to_string(),
+				Results,
+			)
 		};
 
 		let StatusName = if Response.is_err() || ParseFailed {
@@ -291,6 +288,7 @@ impl MountainEnvironment {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -301,11 +299,21 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
-use super::super::super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 
-use super::super::super::super::Helpers::RunStatusFromResults::Fn as RunStatusFromResults;
-use super::super::super::super::Helpers::NowMillis::Fn as NowMillis;
-use super::super::super::super::Helpers::TestRunStatusNumber::Fn as TestRunStatusNumber;
-use super::super::super::super::TestResult;
-use super::super::super::super::TestRunStatus;
+use super::super::super::super::{
+	super::super::MountainEnvironment::{
+		MountainEnvironment,
+		SubscriptionProvider,
+	},
+	Helpers::{
+		NowMillis::Fn as NowMillis,
+		RunStatusFromResults::Fn as RunStatusFromResults,
+		TestRunStatusNumber::Fn as TestRunStatusNumber,
+	},
+	TestResult,
+	TestRunStatus,
+};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

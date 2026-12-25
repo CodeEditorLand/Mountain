@@ -12,9 +12,7 @@ pub(in super::super::super) fn Fn(State:&LanguageModelState) -> Vec<Value> {
 	Tools.sort_by(|Left, Right| {
 		let LeftID = Left.get("id").and_then(Value::as_str).unwrap_or("");
 
-		let RightID = Right.get("id").and_then(Value::as_str).unwrap_or("");
-
-		LeftID.cmp(RightID)
+		LeftID.cmp(Right.get("id").and_then(Value::as_str).unwrap_or(""))
 	});
 
 	Tools

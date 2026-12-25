@@ -40,7 +40,9 @@ use serde_json::{Value, json};
 
 use super::Shared::{
 	Contract::Current_Version::Fn as Current_Version,
-	Version::Compare_Version::Fn as Compare_Version,
-	Version::Latest_Release::Fn as Latest_Release,
+	Version::{
+		Compare_Version::Fn as Compare_Version,
+		Latest_Release::Fn as Latest_Release,
+	},
 };
 use crate::dev_log;

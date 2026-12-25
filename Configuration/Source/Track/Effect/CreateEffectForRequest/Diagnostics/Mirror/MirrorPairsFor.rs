@@ -39,7 +39,8 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 					OwnerMarkers
 						.iter()
 						.filter(|Marker| {
-							Marker.Origin.as_deref() != Some(ExtHostOrigin::Const)
+							Marker.Origin.as_deref()
+								!= Some(ExtHostOrigin::Const)
 						})
 						.cloned(),
 				);
@@ -55,5 +56,4 @@ use std::collections::HashMap;
 use serde_json::{Value, json};
 
 use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
-use super::super::Origin::ExtHostOrigin;
-use super::super::URI::UriComponentsOf;
+use super::super::{Origin::ExtHostOrigin, URI::UriComponentsOf};

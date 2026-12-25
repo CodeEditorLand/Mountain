@@ -26,7 +26,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn V8InspectProfiling_Starts_And_Stops() {
 		assert_eq!(
@@ -53,8 +52,5 @@ mod Test {
 
 	use serde_json::json;
 
-	use super::{
-	Started::Fn as Started,
-	Route::Fn as Route,
-};
+	use super::{Route::Fn as Route, Started::Fn as Started};
 }

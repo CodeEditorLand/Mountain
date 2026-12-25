@@ -3,7 +3,9 @@
 /// Lower one type.
 pub(crate) fn Fn(
 	Type:&Type,
+
 	Known:&[Type],
+
 	Collide:&BBTreeSet<String>,
 ) -> Result<Token, String> {
 	let Name = Ident::new(&Type.Name, Span::call_site());
@@ -243,10 +245,16 @@ pub(crate) fn Fn(
 use bbtree::unsync::BBTreeSet;
 use proc_macro2::{Ident, Literal, Span, TokenStream as Token};
 use quote::quote;
-use crate::Model::Operation::Kind::Enum as Kind;
-use crate::Model::Shape::Type::Struct as Type;
-use super::Rust::Fn as Rust;
-use super::Snake::Fn as Snake;
-use super::super::Contract::Context::Struct as Context;
-use super::super::Operation::Delegate::Fn as Delegate_;
-use super::super::Operation::Lower::Fn as Operation_;
+
+use crate::Model::{
+	Operation::Kind::Enum as Kind,
+	Shape::Type::Struct as Type,
+};
+use super::{
+	super::{
+		Contract::Context::Struct as Context,
+		Operation::{Delegate::Fn as Delegate_, Lower::Fn as Operation_},
+	},
+	Rust::Fn as Rust,
+	Snake::Fn as Snake,
+};

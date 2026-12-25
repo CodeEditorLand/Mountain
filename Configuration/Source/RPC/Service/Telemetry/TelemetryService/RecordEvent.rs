@@ -19,5 +19,4 @@ impl Struct {
 use serde_json::Value;
 
 use crate::dev_log;
-
 use super::Struct;

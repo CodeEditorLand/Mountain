@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - The helpers hold no state; providers, tools, models and selections live
-//!   in `ApplicationState.Feature.MainThread.LanguageModels`.
+//! - The helpers hold no state; providers, tools, models and selections live in
+//!   `ApplicationState.Feature.MainThread.LanguageModels`.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Notification::Clear_Toasts::Fn: Clear_Toasts
-//!
 
 /// `nativeHost:clearToasts`: forgets every live toast id.
 pub fn Fn() -> Result<Value, String> {
@@ -11,7 +10,9 @@ pub fn Fn() -> Result<Value, String> {
 
 	Guard.clear();
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:HostMisc"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("NativeHost:HostMisc"),
+	)
 }
 
 use std::{

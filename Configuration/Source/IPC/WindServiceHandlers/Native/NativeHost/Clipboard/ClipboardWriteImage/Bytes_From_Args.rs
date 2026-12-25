@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardWriteImage::Bytes_From_Args: read image bytes from arguments
-//!
 
 /// The byte array in the first argument: a bare array or `{ buffer: array }`.
 pub(super) fn Fn(Arguments:&[Value]) -> Vec<u8> {

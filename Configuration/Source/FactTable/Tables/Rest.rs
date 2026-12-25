@@ -12,7 +12,11 @@
 //! - Nothing at this level: declaration file; the children own each marker.
 
 pub mod AgentDirectories;
+
 pub mod Constants;
+
 pub mod EffectClaims;
+
 pub mod Lifecycle;
+
 pub mod TauriConfig;

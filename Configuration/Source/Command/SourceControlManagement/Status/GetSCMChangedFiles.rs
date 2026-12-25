@@ -103,11 +103,9 @@ use tauri::{State, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::{
-		Support::{
-			Porcelain::{RenameTarget, Unquote},
-			RepositoryCwd::Cwd as RepositoryCwd,
-		},
+	Command::SourceControlManagement::Support::{
+		Porcelain::{RenameTarget, Unquote},
+		RepositoryCwd::Cwd as RepositoryCwd,
 	},
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
 	dev_log,

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::ResolveStaticApplicationPath: remap /Static onto the Sky Target directory
-//!
 
 /// Maps paths starting with `/Static/Application/` (and any other
 /// `/Static/...` asset, e.g. `/Static/node_modules/...` from
@@ -58,5 +57,4 @@ pub(super) fn Fn(Path:&str) -> String {
 }
 
 use crate::dev_log;
-
 use super::super::ApplicationRoot::Get::Fn as get_static_application_root;

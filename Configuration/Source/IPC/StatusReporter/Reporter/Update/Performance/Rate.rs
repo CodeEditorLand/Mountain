@@ -1,8 +1,7 @@
-
-
-
 /// Messages per second across the five newest reports.
-pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(Reporter:&Struct) -> f64 {
+pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
+	Reporter:&Struct,
+) -> f64 {
 	let History =
 		M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
 
@@ -10,8 +9,9 @@ pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(Reporter
 		return 0.0;
 	}
 
-	let Recent:Vec<&crate::IPC::StatusReporter::Report::IPCStatusReport::Struct> =
-		History.iter().rev().take(5).collect();
+	let Recent:Vec<
+		&crate::IPC::StatusReporter::Report::IPCStatusReport::Struct,
+	> = History.iter().rev().take(5).collect();
 
 	let Total:u32 = Recent
 		.iter()
@@ -36,7 +36,6 @@ pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(Reporter
 }
 
 use std::time::SystemTime;
-
 
 use crate::{
 	IPC::{

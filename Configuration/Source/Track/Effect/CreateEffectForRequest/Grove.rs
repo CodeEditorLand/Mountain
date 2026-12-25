@@ -16,7 +16,8 @@
 //!   (`process_cocoon_request` → `Track::SideCarRequest::Fn` →
 //!   `CreateEffectForRequest`), which is how Grove's `ServiceRegister` reaches
 //!   Mountain.
-//! - Refuses a non-`grove:*` method by returning `None` (mechanism: `Matches::Fn`).
+//! - Refuses a non-`grove:*` method by returning `None` (mechanism:
+//!   `Matches::Fn`).
 //!
 //! ## Limits
 //!

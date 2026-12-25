@@ -68,7 +68,9 @@ pub(crate) async fn Fn(
 use std::time::SystemTime;
 
 use crate::IPC::WindAdvancedSync::{
-	Document::DocumentChange::Struct as DocumentChange,
-	Document::SyncState::Enum as SyncState,
+	Document::{
+		DocumentChange::Struct as DocumentChange,
+		SyncState::Enum as SyncState,
+	},
 	UI::WindAdvancedSync::Struct as WindAdvancedSync,
 };

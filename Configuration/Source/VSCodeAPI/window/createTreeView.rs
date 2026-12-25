@@ -4,11 +4,14 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/window/createTreeView`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/window/createTreeView`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and returns the
-//!   sky://tree-view/create event instruction with viewId and options.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and
+//!   returns the sky://tree-view/create event instruction with viewId and
+//!   options.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -27,8 +30,9 @@ pub struct Struct;
 
 #[path = "createTreeView/Contract.rs"]
 pub mod Contract;
+
 #[path = "createTreeView/Effect.rs"]
 pub mod Effect;
+
 #[path = "createTreeView/ImplSurface.rs"]
 pub mod ImplSurface;
-

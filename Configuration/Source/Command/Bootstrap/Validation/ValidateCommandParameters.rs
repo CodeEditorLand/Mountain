@@ -23,11 +23,7 @@
 ///
 /// Returns a message naming the command and the expected argument shape when
 /// the argument does not satisfy the command's contract.
-pub(crate) fn Fn(
-	CommandName:&str,
-
-	Argument:&Value,
-) -> Result<(), String> {
+pub(crate) fn Fn(CommandName:&str, Argument:&Value) -> Result<(), String> {
 	match CommandName {
 		crate::Command::Registry::ID::vscode_open
 		| crate::Command::Registry::ID::vscode_openFolder => {

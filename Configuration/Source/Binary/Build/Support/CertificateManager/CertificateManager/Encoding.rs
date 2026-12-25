@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CertDERToPEM::Fn(<Der>) -> Result<Vec<u8>>`: wraps DER in a
-//!   `CERTIFICATE` PEM block.
+//! - `CertDERToPEM::Fn(<Der>) -> Result<Vec<u8>>`: wraps DER in a `CERTIFICATE`
+//!   PEM block.
 //! - `PrivateKeyDERToPEM::Fn(<Der>) -> Result<Vec<u8>>`: wraps DER in a
 //!   `PRIVATE KEY` PEM block.
 //! - `PEMToDER::Fn(<Pem>, <Label>) -> Result<Vec<u8>>`: parses a PEM block and

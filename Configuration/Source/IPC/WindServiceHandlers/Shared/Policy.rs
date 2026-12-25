@@ -25,9 +25,11 @@ pub fn Route(
 		"policy:serialize" => Some(Ok(json!({}))),
 
 		"policy:registerPolicyChange" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Policy:ChangeRegistered",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Policy:ChangeRegistered",
+				),
+			))
 		},
 
 		_ => None,
@@ -36,7 +38,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn Policy_Serializes_Empty() {
 		assert_eq!(

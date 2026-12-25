@@ -1,17 +1,20 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Envelope::Overlay_Metadata::Fn: Overlay_Metadata
-//!
 
 /// Overlays the stored extension metadata (`pinned`, `preRelease`,
 /// `publisherId`, `uuid`, ...) onto each `ILocalExtension` of a
 /// `getInstalled` response, keyed by the envelope's `identifier.id`.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(Response:Value) -> Value {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(
+	Response:Value,
+) -> Value {
 	match Response {
 		Value::Array(Entries) => {
 			Value::Array(
 				Entries
 					.into_iter()
 					.map(|mut Entry| {
-						if let Some(ID) = super::super::Identity::Id_From_Value::Fn(&Entry) {
+						if let Some(ID) =
+							super::super::Identity::Id_From_Value::Fn(&Entry)
+						{
 							if let Some(Value::Object(Stored)) =
 								ExtensionMetadata::Get::Fn(&ID.to_lowercase())
 							{
@@ -36,28 +39,28 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
-
 use serde_json::{Value, json};
-
 
 use crate::{
 	ApplicationState::State::FeatureState::ExtensionMetadata,
 	IPC::WindServiceHandlers::{
-		ExtensionManagement::Extension::{
-			ExtensionGetManifest,
-			ExtensionInstall,
-			ExtensionUninstall,
-		},
-		ExtensionManagement::Extensions::{
-			ExtensionsGet::Fn as ExtensionsGet,
-			ExtensionsGetAll::Fn as ExtensionsGetAll,
-			ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
-			ExtensionsIsActive::Fn as ExtensionsIsActive,
+		ExtensionManagement::{
+			Extension::{
+				ExtensionGetManifest,
+				ExtensionInstall,
+				ExtensionUninstall,
+			},
+			Extensions::{
+				ExtensionsGet::Fn as ExtensionsGet,
+				ExtensionsGetAll::Fn as ExtensionsGetAll,
+				ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
+				ExtensionsIsActive::Fn as ExtensionsIsActive,
+			},
 		},
 		Shared::Utilities::{
-	Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	Path::PathExtraction,
-},
+			Path::PathExtraction,
+			Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+		},
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

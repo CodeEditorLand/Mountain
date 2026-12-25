@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Attempt::RecordAttempt: record open attempt
-//!
 
 /// Records the latest open attempt for `URI` in `Services.UriOpenAttempts`.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
@@ -21,9 +20,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 	Error:Option<&str>,
 ) {
-	let Services =
-		&RunTime.Environment.ApplicationState.Feature.MainThread.Services;
-
 	let CandidateRows:Vec<Value> = Candidates
 		.iter()
 		.map(|Candidate| {
@@ -47,26 +43,30 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		})
 		.collect();
 
-	let _ = Services.UriOpenAttempts.Insert(
-		URI.to_string(),
-		json!({
-			"at": NowMillis::Fn(),
-			"candidates": CandidateRows,
-			"chosen": Chosen.map(|Evaluation| Evaluation.OpenerID.clone()),
-			"error": Error,
-			"evaluated": EvaluationRows,
-			"scheme": Scheme,
-			"state": StateName,
-			"targetUri": TargetUri,
-			"uri": URI,
-		}),
-	);
+	let _ = (&RunTime.Environment.ApplicationState.Feature.MainThread.Services)
+		.UriOpenAttempts
+		.Insert(
+			URI.to_string(),
+			json!({
+				"at": NowMillis::Fn(),
+				"candidates": CandidateRows,
+				"chosen": Chosen.map(|Evaluation| Evaluation.OpenerID.clone()),
+				"error": Error,
+				"evaluated": EvaluationRows,
+				"scheme": Scheme,
+				"state": StateName,
+				"targetUri": TargetUri,
+				"uri": URI,
+			}),
+		);
 }
 
-use super::super::Contract::{OpenerCandidate, OpenerEvaluation};
-use super::super::Uri::{NowMillis};
 use std::sync::Arc;
 
 use serde_json::{Value, json};
 
+use super::super::{
+	Contract::{OpenerCandidate, OpenerEvaluation},
+	Uri::NowMillis,
+};
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

@@ -57,12 +57,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		return Err(format!("git clone failed: {}", Stderr));
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Git:HandleClone"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("Git:HandleClone"),
+	)
 }
 
 use serde_json::Value;
 
 use crate::IPC::WindServiceHandlers::{
-	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
 	Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+	SourceControl::Git::Shared::RunGit::Fn::Fn as RunGit,
 };

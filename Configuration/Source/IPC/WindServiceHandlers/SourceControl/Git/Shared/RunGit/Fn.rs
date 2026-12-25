@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit::Fn::Fn: run one git subprocess
-//!
 
 /// Runs `git` with `<Args>` in `<Cwd>` and returns `(exit_code, stdout,
 /// stderr)`.
@@ -52,8 +51,10 @@ pub async fn Fn(
 			// pid up in the shared registry and terminates it. One bind here
 			// covers exec / clone / pull / checkout / fetch / revListCount -
 			// every git operation goes through this function.
-	crate::IPC::Cancellation::BindCurrent::Fn(
-		crate::IPC::Cancellation::State::Target::Enum::Git(OperationID.to_string()),
+			crate::IPC::Cancellation::BindCurrent::Fn(
+				crate::IPC::Cancellation::State::Target::Enum::Git(
+					OperationID.to_string(),
+				),
 			);
 		},
 
@@ -120,11 +121,13 @@ pub async fn Fn(
 
 use tokio::process::Command;
 
-use super::GitExecTimeout::Const as GitExecTimeout;
-use super::super::{
-	ClearPID::Fn as ClearPID,
-	RegisterPID::Fn as RegisterPID,
-	ResolveCwd::Fn as ResolveCwd,
-	TakePID::Fn as TakePID,
+use super::{
+	super::{
+		ClearPID::Fn as ClearPID,
+		RegisterPID::Fn as RegisterPID,
+		ResolveCwd::Fn as ResolveCwd,
+		TakePID::Fn as TakePID,
+	},
+	GitExecTimeout::Const as GitExecTimeout,
 };
 use crate::dev_log;

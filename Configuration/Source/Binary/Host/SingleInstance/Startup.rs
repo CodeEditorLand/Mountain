@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Claim::Fn() -> ClaimOutcome::Enum`: runs before CLI parsing and before the
-//!   Tokio runtime exists.
+//! - `Claim::Fn() -> ClaimOutcome::Enum`: runs before CLI parsing and before
+//!   the Tokio runtime exists.
 //!   - `Primary(Guard::Struct)`: bound a loopback listener, published the
 //!     lockfile atomically, started the accept thread (`Listen::Start::Fn`) and
 //!     returned the guard that releases the lockfile on drop.

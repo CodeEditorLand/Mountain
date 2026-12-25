@@ -4,11 +4,14 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/window/showOpenDialog`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/window/showOpenDialog`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and returns the
-//!   UserInterface:ShowOpenDialog instruction with the options argument.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and
+//!   returns the UserInterface:ShowOpenDialog instruction with the options
+//!   argument.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -18,8 +21,8 @@
 //! - `Handle` and `Struct` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! Configuration/Source/Track/Effect/CreateEffectForRequest/UserInterface/CreateEffect.rs:
-//! 112-128.
+//! Configuration/Source/Track/Effect/CreateEffectForRequest/UserInterface/
+//! CreateEffect.rs: 112-128.
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Water_Generated")]
@@ -27,7 +30,9 @@ pub struct Struct;
 
 #[path = "showOpenDialog/Contract.rs"]
 pub mod Contract;
+
 #[path = "showOpenDialog/Effect.rs"]
 pub mod Effect;
+
 #[path = "showOpenDialog/ImplSurface.rs"]
 pub mod ImplSurface;

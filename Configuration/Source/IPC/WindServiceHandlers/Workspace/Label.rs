@@ -29,7 +29,11 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	match command {
 		Store::Foundation::Vocabulary::IPC::Label_Get_Uri => {
-			dev_log!("label", "{}", Store::Foundation::Vocabulary::IPC::Label_Get_Uri);
+			dev_log!(
+				"label",
+				"{}",
+				Store::Foundation::Vocabulary::IPC::Label_Get_Uri
+			);
 
 			Some(LabelGetURI(RunTime.clone(), Arguments).await)
 		},
@@ -45,7 +49,11 @@ pub(crate) async fn route(
 		},
 
 		Store::Foundation::Vocabulary::IPC::Label_Get_Base => {
-			dev_log!("label", "{}", Store::Foundation::Vocabulary::IPC::Label_Get_Base);
+			dev_log!(
+				"label",
+				"{}",
+				Store::Foundation::Vocabulary::IPC::Label_Get_Base
+			);
 
 			Some(LabelGetBase(Arguments).await)
 		},

@@ -45,9 +45,11 @@ pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
 		Err(Error) => {
 			dev_log!(
 				"extensions",
+
 				"warn: [ExtensionGetManifest] extensions:getManifest failed \
 				 for '{}': {}",
 				VSIXPath,
+
 				Error
 			);
 

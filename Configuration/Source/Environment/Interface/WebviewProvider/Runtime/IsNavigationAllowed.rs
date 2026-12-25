@@ -1,13 +1,7 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::IsNavigationAllowed: fn
 
 /// Returns whether `Url` may navigate the panel `Handle`.
-pub(crate) fn Fn(
-	Webviews:&WebviewState,
-
-	Handle:&str,
-
-	Url:&url::Url,
-) -> bool {
+pub(crate) fn Fn(Webviews:&WebviewState, Handle:&str, Url:&url::Url) -> bool {
 	match Url.scheme() {
 		"tauri" | "asset" | "ipc" | "data" | "blob" | "about" => true,
 
@@ -34,9 +28,12 @@ pub(crate) fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
-	ApplicationState::State::FeatureState::Surface::Webviews::WebviewRuntime::Struct as WebviewRuntime,
-	ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Struct as WebviewState,
+	ApplicationState::State::FeatureState::Surface::Webviews::{
+		WebviewRuntime::Struct as WebviewRuntime,
+		WebviewState::Struct as WebviewState,
+	},
 	dev_log,
 };

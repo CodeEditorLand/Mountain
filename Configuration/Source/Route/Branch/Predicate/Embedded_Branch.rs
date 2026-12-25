@@ -6,5 +6,4 @@ pub fn Fn(Route:&Struct) -> bool {
 	Route.Workbench == Workbench::Enum::Enum::Embedded
 }
 
-use crate::Route::Dimension::Workbench;
-use crate::Route::Record::Struct;
+use crate::Route::{Dimension::Workbench, Record::Struct};

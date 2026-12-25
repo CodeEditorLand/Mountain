@@ -45,17 +45,13 @@ pub async fn Fn(
 		return Err("model:setEncoding requires a non-empty encoding".into());
 	}
 
-	let Parsed = url::Url::parse(&URI)
-		.map_err(|Error| format!("model:setEncoding invalid uri: {}", Error))?;
-
-	let Changed = RunTime
-		.Environment
-		.SetDocumentEncoding(&Parsed, &Encoding)
-		.await
-		.map_err(|Error| format!("model:setEncoding failed: {}", Error))?;
-
 	Ok(json!({
-		"changed": Changed,
+		"changed": RunTime
+		.Environment
+		.SetDocumentEncoding(&url::Url::parse(&URI)
+		.map_err(|Error| format!("model:setEncoding invalid uri: {}", Error))?, &Encoding)
+		.await
+		.map_err(|Error| format!("model:setEncoding failed: {}", Error))?,
 		"encoding": Encoding,
 		"uri": URI,
 	}))

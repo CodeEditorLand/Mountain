@@ -19,9 +19,9 @@
 //! - `Location::Path::Fn(&Value) -> String`: filesystem path text from a bare
 //!   string, `{ "path": ... }`, or a positional URI.
 //! - `Buffer::Bytes::Fn(&Value, &str, usize) -> Vec<u8>`: bytes from an object
-//!   field or positional index, accepting a number array, a base64 string, a
-//!   `{ "buffer": ... }` VSBuffer wrapper and a numeric-keyed object produced
-//!   by `JSON.stringify(Uint8Array)`.
+//!   field or positional index, accepting a number array, a base64 string, a `{
+//!   "buffer": ... }` VSBuffer wrapper and a numeric-keyed object produced by
+//!   `JSON.stringify(Uint8Array)`.
 //! - Re-exports each category so `Parameters::<Name>` keeps naming every
 //!   adapter module directly.
 //! - `MUST` accept both the object shape and the positional-array shape; the
@@ -50,9 +50,6 @@ pub mod Location;
 pub mod Buffer;
 
 pub use Field::*;
-
 pub use Resource::*;
-
 pub use Location::*;
-
 pub use Buffer::*;

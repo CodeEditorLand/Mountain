@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares the header children: `ApplyCors`, `InitialStatus` and
-//!   `Sanitize`.
+//! - Declares the header children: `ApplyCors`, `InitialStatus` and `Sanitize`.
 //!
 //! ## Limits
 //!

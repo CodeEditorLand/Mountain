@@ -32,5 +32,4 @@ pub fn Fn() {
 }
 
 use super::SharedState;
-
 use crate::dev_log;

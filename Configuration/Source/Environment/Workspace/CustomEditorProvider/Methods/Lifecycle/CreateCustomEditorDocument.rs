@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::CreateCustomEditorDocument: leaf
 
 impl MountainEnvironment {
-/// Opens a custom document through the vanilla `$createCustomDocument`.
+	/// Opens a custom document through the vanilla `$createCustomDocument`.
 	pub async fn CreateCustomEditorDocument(
 		&self,
 
@@ -37,20 +37,19 @@ impl MountainEnvironment {
 		.await
 		.map_err(|Error| Error_Common::Enum::IPCError { Description:Error })?;
 
-		let Editable =
-			Result.get("editable").and_then(Value::as_bool).unwrap_or(false);
-
-		let State = NoteCustomEditorDocumentOpened(
-			&ViewType, &Resource, &Sidecar, Editable,
-		);
-
-		self.MirrorCustomEditorDocument(&State);
+		self.MirrorCustomEditorDocument(&NoteCustomEditorDocumentOpened(
+			&ViewType,
+			&Resource,
+			&Sidecar,
+			Result.get("editable").and_then(Value::as_bool).unwrap_or(false),
+		));
 
 		Ok(Result)
 	}
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -64,14 +63,18 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Documents::NoteCustomEditorDocumentOpened::Fn as NoteCustomEditorDocumentOpened,
+	Operations::{
+		ProxyCustomEditor::Fn as ProxyCustomEditor,
+		ValidateCustomEditorCall::Fn as ValidateCustomEditorCall,
+	},
+	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::super::super::State::LookupSidecarForViewType::Fn as LookupSidecarForViewType;
-use super::super::super::super::Operations::ProxyCustomEditor::Fn as ProxyCustomEditor;
-use super::super::super::super::Operations::ValidateCustomEditorCall::Fn as ValidateCustomEditorCall;
-use super::super::super::super::Documents::NoteCustomEditorDocumentOpened::Fn as NoteCustomEditorDocumentOpened;

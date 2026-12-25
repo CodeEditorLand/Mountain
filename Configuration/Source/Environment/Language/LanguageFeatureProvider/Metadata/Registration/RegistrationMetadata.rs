@@ -36,12 +36,9 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 	let mut Entries = Vec::new();
 
 	for (Handle, Dto) in Ordered {
-		let ProviderTypeJson =
-			serde_json::to_value(&Dto.ProviderType).unwrap_or(Value::Null);
-
 		let mut Entry = json!({
 			"handle": Handle,
-			"providerType": ProviderTypeJson,
+			"providerType": serde_json::to_value(&Dto.ProviderType).unwrap_or(Value::Null),
 			"selector": Dto.Selector.clone(),
 		});
 
@@ -74,7 +71,8 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 				},
 
 				ProviderType::Enum::SignatureHelp => {
-					let (Triggers, Retriggers) = SignatureMetadataOf::Fn(Options);
+					let (Triggers, Retriggers) =
+						SignatureMetadataOf::Fn(Options);
 
 					for Trigger in &Triggers {
 						if let Some(Text) = Trigger.as_str() {
@@ -120,7 +118,8 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 
 				ProviderType::Enum::DocumentDropEdit => {
 					if let Some(Metadata) = MetadataObjectOf::Fn(Options) {
-						let Mimes = StringsOf::Fn(Metadata.get("dropMimeTypes"));
+						let Mimes =
+							StringsOf::Fn(Metadata.get("dropMimeTypes"));
 
 						let Kinds = StringsOf::Fn(
 							Metadata.get("providedDropKinds").or_else(|| {
@@ -162,8 +161,9 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 						let CopyMimes =
 							StringsOf::Fn(Metadata.get("copyMimeTypes"));
 
-						let Kinds =
-							StringsOf::Fn(Metadata.get("providedPasteEditKinds"));
+						let Kinds = StringsOf::Fn(
+							Metadata.get("providedPasteEditKinds"),
+						);
 
 						for Mime in &PasteMimes {
 							if let Some(Text) = Mime.as_str() {
@@ -261,13 +261,19 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 }
 
 use std::collections::BTreeSet;
+
 use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;
+
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
-use super::super::super::{GlobalExtendedLegend, LegendOf};
-use super::super::Parsing::{MetadataObjectOf, OptionsOf, StringsOf};
-use super::SignatureMetadataOf;
-use super::TriggerCharactersOf;
+use super::{
+	super::{
+		super::{GlobalExtendedLegend, LegendOf},
+		Parsing::{MetadataObjectOf, OptionsOf, StringsOf},
+	},
+	SignatureMetadataOf,
+	TriggerCharactersOf,
+};

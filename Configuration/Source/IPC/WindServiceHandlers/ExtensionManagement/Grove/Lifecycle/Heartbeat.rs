@@ -11,7 +11,9 @@
 //!   result object.
 
 /// `grove:heartbeat`: refreshes a service's last-seen time.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
+	Arguments:&[Value],
+) -> Result<Value, String> {
 	let Some(Payload) = Payload::Fn(Arguments) else {
 		return Ok(ResultOf::Fn(
 			false,
@@ -57,9 +59,8 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Argume
 
 use serde_json::Value;
 
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::NowMs;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::Payload;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Registry;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::ResultOf;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::ServiceId;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::SweepExpired;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::{
+	Contract::Registry,
+	Lifecycle::SweepExpired,
+	Query::{NowMs, Payload, ResultOf, ServiceId},
+};

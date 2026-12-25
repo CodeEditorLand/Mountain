@@ -28,11 +28,11 @@ pub(crate) fn Fn(
 					}
 				}
 			} else {
-				let Entry = Root
+				if let Some(Block) = Root
 					.entry(ScopeKey)
-					.or_insert_with(|| Value::Object(Map::new()));
-
-				if let Some(Block) = Entry.as_object_mut() {
+					.or_insert_with(|| Value::Object(Map::new()))
+					.as_object_mut()
+				{
 					SetDottedValue(Block, Key, Value_);
 				}
 			}
@@ -54,6 +54,7 @@ use std::{
 	sync::{Arc, Mutex, OnceLock},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Effect::RunTime::Trait as _,
@@ -62,13 +63,17 @@ use Common::{
 };
 use serde_json::{Map, Value};
 use tauri::Manager;
+
 use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::{
+		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	},
 	Environment::Utility,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::SetDottedValue::Fn as SetDottedValue;
-use super::RemoveDottedValue::Fn as RemoveDottedValue;
+use super::{
+	RemoveDottedValue::Fn as RemoveDottedValue,
+	SetDottedValue::Fn as SetDottedValue,
+};

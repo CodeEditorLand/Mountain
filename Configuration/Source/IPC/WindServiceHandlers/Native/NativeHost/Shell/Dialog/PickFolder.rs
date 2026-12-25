@@ -206,12 +206,17 @@ pub async fn Fn(
 
 	use tauri_plugin_dialog::DialogExt;
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:PickFolder"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"NativeHost:PickFolder",
+		),
+	)
 }
 
 use std::sync::Arc;
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager};
 
 use crate::{

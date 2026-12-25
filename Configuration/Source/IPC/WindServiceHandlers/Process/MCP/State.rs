@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Process::MCP::State: process-wide MCP registry
-//!
 
 /// The process-wide MCP registry.
 pub(super) fn Fn() -> &'static Mutex<Registry::Struct> {

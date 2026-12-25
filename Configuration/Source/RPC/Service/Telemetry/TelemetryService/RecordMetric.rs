@@ -18,6 +18,4 @@ impl Struct {
 }
 
 use crate::dev_log;
-
-use super::super::ServiceMetrics;
-use super::Struct;
+use super::{super::ServiceMetrics, Struct};

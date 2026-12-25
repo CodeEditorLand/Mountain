@@ -99,9 +99,7 @@ use crate::{
 		State::ApplicationState::Struct as ApplicationState,
 	},
 	Environment::Utility,
+	ExtensionManagement::Scanner::Nls::{Preferred_Locales, Read_NLS_File},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::ExtensionManagement::Scanner::Nls::Preferred_Locales;
-use crate::ExtensionManagement::Scanner::Nls::Read_NLS_File;

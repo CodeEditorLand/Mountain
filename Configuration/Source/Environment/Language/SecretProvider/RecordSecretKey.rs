@@ -20,9 +20,11 @@ pub(crate) fn Fn(
 	}
 
 	let _ = Registry.UpdateEntry(ExtensionIdentifier, |Entry| {
-		let Keys = Entry.entry("keys".to_string()).or_insert_with(|| json!([]));
-
-		if let Some(Array) = Keys.as_array_mut() {
+		if let Some(Array) = Entry
+			.entry("keys".to_string())
+			.or_insert_with(|| json!([]))
+			.as_array_mut()
+		{
 			if !Array.iter().any(|Existing| Existing.as_str() == Some(Key)) {
 				Array.push(json!(Key));
 			}
@@ -40,6 +42,9 @@ use Common::{
 use async_trait::async_trait;
 use keyring_core::{Entry, Error as KeyringError};
 use serde_json::{Value, json};
-use super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Persist_Key,
+};
 use crate::dev_log;
-use super::Persist_Key;

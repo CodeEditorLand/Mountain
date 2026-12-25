@@ -1,13 +1,10 @@
-
-
-
 /// Resident memory of the Mountain process, in megabytes.
-pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn() -> f64 {
+pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn() -> f64
+{
 	crate::Environment::Utility::ProcessMetrics::ResidentMegabytes::Fn()
 }
 
 use std::time::SystemTime;
-
 
 use crate::{
 	IPC::{

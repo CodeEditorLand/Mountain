@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire::Contract::Guard::Drop: release a dropped waiter
-//!
 
 impl Drop for super::Struct {
 	fn drop(&mut self) {

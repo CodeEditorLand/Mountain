@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Capture::ScreenCapture::Capture_App_Window::Fn: Capture_App_Window
-//!
 
 /// Captures the app window named by argument-0 `id` and returns PNG bytes.
 ///
@@ -23,9 +22,11 @@ pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 		},
 
 		None => {
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"NativeHost:ScreenCapture",
-			))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"NativeHost:ScreenCapture",
+				),
+			)
 		},
 	}
 }

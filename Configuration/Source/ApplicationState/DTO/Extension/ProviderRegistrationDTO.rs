@@ -58,16 +58,20 @@ pub struct Struct {
 }
 
 mod MaxSidecarIdentifierLength;
+
 mod SelectorValueMatches;
+
 mod SelectorEntryMatches;
+
 pub mod New;
+
 pub mod UpdateOptions;
+
 pub mod MatchesSelector;
 
 #[cfg(test)]
 mod Test;
 
 use Common::LanguageFeature::DTO::ProviderType;
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;

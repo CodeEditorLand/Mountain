@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(RequestID, Params, Environment) -> Response<GenericResponse>`:
-//!   renders the request URI, parses it (falling back to `file:///`), resolves
-//!   it through `Resolution::ResolveWithTunnel::Fn`, and returns
+//! - `Fn(RequestID, Params, Environment) -> Response<GenericResponse>`: renders
+//!   the request URI, parses it (falling back to `file:///`), resolves it
+//!   through `Resolution::ResolveWithTunnel::Fn`, and returns
 //!   `Resolution::Components::Fn(&Resolved)` or `FileSystem::Err::Fn(-32000,
 //!   "asExternalUri: <reason>")`.
 
@@ -33,7 +33,9 @@ pub async fn Fn(
 	};
 
 	match super::ResolveWithTunnel::Fn(&Parsed, Environment).await {
-		Ok(Resolved) => FileSystem::Ok::Fn(RequestID, &super::Components::Fn(&Resolved)),
+		Ok(Resolved) => {
+			FileSystem::Ok::Fn(RequestID, &super::Components::Fn(&Resolved))
+		},
 
 		Err(Reason) => {
 			FileSystem::Err::Fn(
@@ -50,5 +52,7 @@ use tonic::Response;
 use url::Url;
 use Vine::Generated::GenericResponse;
 
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-use crate::RPC::CocoonService::Protocol::GenericRequest::FileSystem;
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	RPC::CocoonService::Protocol::GenericRequest::FileSystem,
+};

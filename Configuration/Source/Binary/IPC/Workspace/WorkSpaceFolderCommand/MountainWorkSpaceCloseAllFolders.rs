@@ -29,9 +29,11 @@ pub async fn MountainWorkSpaceCloseAllFolders(
 
 	dev_log!("lifecycle", "[WorkSpaceFolderCommand] All folders closed");
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"BinaryIPC:WorkSpaceFolderCommand",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"BinaryIPC:WorkSpaceFolderCommand",
+		),
+	)
 }
 
 use std::sync::Arc;

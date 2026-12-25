@@ -23,5 +23,4 @@ use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 
 use super::Struct;
-
 use crate::Transport::RendererAdapter::Contract::RendererTransport::Trait;

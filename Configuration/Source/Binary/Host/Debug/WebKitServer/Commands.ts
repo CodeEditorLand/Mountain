@@ -20,11 +20,13 @@
 
 (async function () {
 	try {
-		const r = require("vs/platform/commands/common/commands");
-
-		const all = r.CommandsRegistry.getCommands();
-
-		return JSON.stringify(Array.from(all.keys()).slice(0, 5000));
+		return JSON.stringify(
+			Array.from(
+				require("vs/platform/commands/common/commands")
+					.CommandsRegistry.getCommands()
+					.keys(),
+			).slice(0, 5000),
+		);
 	} catch (e) {
 		return JSON.stringify({ error: String(e) });
 	}

@@ -7,8 +7,8 @@
 //! - `ClosingQuote::Fn`: index of the closing `"` of a C-style quoted path,
 //!   honouring backslash escapes.
 //! - `Unquote::Fn`: unquotes one git C-style quoted path, decoding backslash
-//!   escapes and octal byte sequences; an unquoted or malformed path is returned
-//!   unchanged.
+//!   escapes and octal byte sequences; an unquoted or malformed path is
+//!   returned unchanged.
 //!
 //! ## Limits
 //!

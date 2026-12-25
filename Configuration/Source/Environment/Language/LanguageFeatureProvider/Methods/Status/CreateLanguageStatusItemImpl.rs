@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::CreateLanguageStatusItemImpl: leaf
 
 impl MountainEnvironment {
-/// Creates a language status item and returns its handle.
+	/// Creates a language status item and returns its handle.
 	pub(crate) async fn CreateLanguageStatusItemImpl(
 		&self,
 
@@ -13,7 +13,9 @@ impl MountainEnvironment {
 
 		let Handle = State.NextLanguageStatusID.Next() as u32;
 
-		let Item = LanguageStatusItem::Struct {
+		State
+			.LanguageStatusItems
+			.Insert(Handle.to_string(), serde_json::to_value(&LanguageStatusItem::Struct {
 			AccessibilityInformation:None,
 
 			Busy:false,
@@ -31,11 +33,7 @@ impl MountainEnvironment {
 			Severity:LanguageStatusItem::LanguageStatusSeverity::Enum::Information,
 
 			Text:String::new(),
-		};
-
-		State
-			.LanguageStatusItems
-			.Insert(Handle.to_string(), serde_json::to_value(&Item)?);
+		})?);
 
 		Ok(Handle)
 	}
@@ -64,4 +62,5 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
+
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

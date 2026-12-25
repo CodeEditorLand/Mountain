@@ -9,7 +9,9 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	let Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
-	let ProviderID = match &Parsed {
+	Ok(json!({
+		"method":METHOD,
+		"params":[(match &Parsed {
 		Value::Array(Items) => Items.first().cloned().unwrap_or(Value::Null),
 
 		Value::Object(Map) => {
@@ -20,11 +22,7 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 		},
 
 		_ => Value::Null,
-	};
-
-	Ok(json!({
-		"method":METHOD,
-		"params":[ProviderID],
+	})],
 		"provider":PROVIDER,
 		"target":TARGET,
 		"timeoutMs":TIMEOUT_MS,
@@ -33,9 +31,11 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	.to_string())
 }
 
-use serde_json::Value;
-use serde_json::json;
-use super::super::Contract::PROVIDER::Const as PROVIDER;
-use super::super::Contract::TARGET::Const as TARGET;
-use super::super::Contract::METHOD::Const as METHOD;
-use super::super::Contract::TIMEOUT_MS::Const as TIMEOUT_MS;
+use serde_json::{Value, json};
+
+use super::super::Contract::{
+	METHOD::Const as METHOD,
+	PROVIDER::Const as PROVIDER,
+	TARGET::Const as TARGET,
+	TIMEOUT_MS::Const as TIMEOUT_MS,
+};

@@ -57,7 +57,6 @@ pub mod route;
 
 #[cfg(test)]
 mod Test {
-
 	/// Object and positional payloads yield their handles and text fields.
 	#[test]
 	fn ReadsDebugPayloads() {
@@ -100,11 +99,8 @@ mod Test {
 			"file source resolves: {FileUri}"
 		);
 
-		let Reference =
-			SourceURI(&json!({ "sourceReference": 3 }), "session-a");
-
 		assert_eq!(
-			Reference,
+			SourceURI(&json!({ "sourceReference": 3 }), "session-a"),
 			json!("debug:sourceReference?sourceReference=3&session=session-a")
 		);
 

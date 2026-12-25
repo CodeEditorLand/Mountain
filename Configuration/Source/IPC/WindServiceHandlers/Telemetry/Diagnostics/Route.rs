@@ -1,15 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::Diagnostics::Route::Fn: Route
-//!
 
 /// Dispatches one `diagnostics:*` command, or `None` when unknown.
-pub fn Fn(
-	Command:&str,
-
-	_Arguments:&[Value],
-) -> Option<Result<Value, String>> {
+pub fn Fn(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
 	match Command {
 		"diagnostics:getSystemInfo" => {
-			let (Total, Used, Free, _) = super::Memory::Fn().unwrap_or((0, 0, 0, 0));
+			let (Total, Used, Free, _) =
+				super::Memory::Fn().unwrap_or((0, 0, 0, 0));
 
 			Some(Ok(json!({
 				"cpus": sysinfo::System::new().map(|Sys| Sys.cpus().len()).unwrap_or(0),

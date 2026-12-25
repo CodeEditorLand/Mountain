@@ -53,5 +53,7 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
-use crate::ExtensionManagement::Gallery::Platform::Target::Preferred_Platform;
+use crate::ExtensionManagement::Gallery::Platform::Target::{
+	Is_Safe_Segment,
+	Preferred_Platform,
+};

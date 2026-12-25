@@ -35,10 +35,10 @@ pub(super) async fn Fn(
 
 		#[cfg(not(windows))]
 		let mut Command = {
-			let Shell = std::env::var("SHELL")
-				.unwrap_or_else(|_| "/bin/sh".to_string());
-
-			let mut Command = tokio::process::Command::new(Shell);
+			let mut Command = tokio::process::Command::new(
+				std::env::var("SHELL")
+					.unwrap_or_else(|_| "/bin/sh".to_string()),
+			);
 
 			Command.args(["-c", Line.as_str()]);
 
@@ -80,10 +80,11 @@ pub(super) async fn Fn(
 	let OutputManager:Arc<dyn Output::Manager::Trait> =
 		RunTime.Environment.Require();
 
-	let ChannelName = format!("Task - {}", Spec.Name);
-
 	let ChannelID = match OutputManager
-		.RegisterChannel(ChannelName, Some("shell".to_string()))
+		.RegisterChannel(
+			format!("Task - {}", Spec.Name),
+			Some("shell".to_string()),
+		)
 		.await
 	{
 		Ok(ChannelID) => ChannelID,
@@ -183,7 +184,10 @@ pub(super) async fn Fn(
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
 			format!("{}$onWillStartTask", TaskPrefix),
-			json!([super::super::Commands::TaskEventID::Fn(TaskID), super::super::Commands::TaskEventID::Fn(TaskID)]),
+			json!([
+				super::super::Commands::TaskEventID::Fn(TaskID),
+				super::super::Commands::TaskEventID::Fn(TaskID)
+			]),
 		)
 		.await
 	{
@@ -229,7 +233,9 @@ pub(super) async fn Fn(
 	match IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
+
 			format!("{}$onDidStartTaskProcess", TaskPrefix),
+
 			json!([{ "id": super::super::Commands::TaskEventID::Fn(TaskID), "processId": PID }]),
 		)
 		.await
@@ -237,9 +243,11 @@ pub(super) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"task",
+
 				"warn: [Task.Execute] $onDidStartTaskProcess notification \
 				 failed for id={}: {:?}",
 				TaskID,
+
 				Error
 			);
 		},
@@ -357,8 +365,7 @@ pub(super) async fn Fn(
 	}))
 }
 
-use std::process::Stdio;
-use std::sync::Arc;
+use std::{process::Stdio, sync::Arc};
 
 use Common::{
 	Environment::Requires::Trait as _,

@@ -29,15 +29,20 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Url::Initial_URL_With_Dev::Fn(&Static, "http://localhost:4000", "", "", "", ""),
+		Url::Initial_URL_With_Dev::Fn(
+			&Static,
+			"http://localhost:4000",
+			"",
+			"",
+			"",
+			""
+		),
 		"http://localhost:4000/index.html"
 	);
 
-	let Server = Lookup::Preset::Fn("Server").unwrap();
-
 	assert_eq!(
 		Url::Initial_URL_With_Dev::Fn(
-			&Server,
+			&Lookup::Preset::Fn("Server").unwrap(),
 			"http://localhost:4000",
 			"http://127.0.0.1:8129/",
 			"",

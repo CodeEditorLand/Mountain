@@ -34,5 +34,4 @@ pub mod Lookup;
 pub mod Telemetry;
 
 pub use Lookup::*;
-
 pub use Telemetry::*;

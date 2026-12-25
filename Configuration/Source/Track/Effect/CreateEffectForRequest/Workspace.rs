@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Matches::Fn(&str) -> bool`: returns true for `applyEdit`, `showTextDocument`,
-//!   `window.showTextDocument`, `window.revealRange`,
+//! - `Matches::Fn(&str) -> bool`: returns true for `applyEdit`,
+//!   `showTextDocument`, `window.showTextDocument`, `window.revealRange`,
 //!   `$updateWorkspaceFolders`, `updateWorkspaceFolders`,
 //!   `Workspace.UpdateWorkspaceFolders`, `getWorkspaceFolderLocations`,
 //!   `Workspace.GetWorkspaceFolderLocations`, `Workspace.RequestResourceTrust`,

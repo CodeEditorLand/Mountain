@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::SetLanguageConfigurationImpl: leaf
 
 impl MountainEnvironment {
-/// Stores the language configuration for `LanguageID` and emits
+	/// Stores the language configuration for `LanguageID` and emits
 	/// `sky://language/configure`.
 	pub(crate) async fn SetLanguageConfigurationImpl(
 		&self,
@@ -52,4 +52,5 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
+
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::PlatformOpener::Open_And_Wait::Fn: Open_And_Wait
-//!
 
 /// Opens `URI` with the platform opener and checks the exit status.
 pub fn Fn(URI:&str) -> Result<(), String> {

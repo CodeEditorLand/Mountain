@@ -1,4 +1,3 @@
-
 /// Deserializes one VQL value at `*Pos` (equivalent of `deserialize(reader)`).
 ///
 /// # Errors
@@ -87,7 +86,7 @@ pub fn Fn(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 	}
 }
 
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL::Model::DataType;
-use crate::IPC::ChannelServer::VQL::Codec::ReadVarint::Fn as Read_Varint;
-use crate::IPC::ChannelServer::VQL::Codec::Deserialize::Fn as Deserialize;
+use crate::IPC::ChannelServer::VQL::{
+	Codec::{Deserialize::Fn as Deserialize, ReadVarint::Fn as Read_Varint},
+	Model::{DataType, Value::Enum as Value},
+};

@@ -28,5 +28,5 @@ pub(crate) fn Fn(Type:&str, Context:&Context<'_>) -> Result<Token, String> {
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
 use quote::quote;
-use super::Rust::Fn as Rust;
-use super::super::Contract::Context::Struct as Context;
+
+use super::{super::Contract::Context::Struct as Context, Rust::Fn as Rust};

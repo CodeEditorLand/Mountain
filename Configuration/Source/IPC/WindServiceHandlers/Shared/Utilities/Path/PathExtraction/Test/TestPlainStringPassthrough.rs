@@ -3,7 +3,10 @@
 /// A plain string argument is returned unchanged.
 #[test]
 fn Fn() {
-	assert_eq!(ExtractPath(&json!("/tmp/plain.txt")).unwrap(), "/tmp/plain.txt");
+	assert_eq!(
+		ExtractPath(&json!("/tmp/plain.txt")).unwrap(),
+		"/tmp/plain.txt"
+	);
 }
 
 use serde_json::json;

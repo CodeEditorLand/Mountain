@@ -7,14 +7,15 @@
 //!   Result<Value, String>` (request/reply): both hand a command id and JSON
 //!   arguments to whichever surface owns it; implementors own the transport and
 //!   callers own the id.
-//! - `SkyCommandRelay::Struct::New(ApplicationHandle) -> SkyCommandRelay::Struct`:
-//!   builds the relay over the composition's application handle.
+//! - `SkyCommandRelay::Struct::New(ApplicationHandle) ->
+//!   SkyCommandRelay::Struct`: builds the relay over the composition's
+//!   application handle.
 //! - `SkyCommandRelay::Struct` implements `CommandRelay::Trait`: resolves the
-//!   `main` webview window per call and emits `sky://command/execute` with
-//!   `{ args, id }` for `Execute`, or `{ RequestIdentifier, Payload: { args, id
-//!   } }` for `ExecuteAwait` through
-//!   `UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn`, which awaits the
-//!   matching `ResolveUIRequest` reply (300 s timeout).
+//!   `main` webview window per call and emits `sky://command/execute` with `{
+//!   args, id }` for `Execute`, or `{ RequestIdentifier, Payload: { args, id }
+//!   }` for `ExecuteAwait` through
+//!   `UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn`, which
+//!   awaits the matching `ResolveUIRequest` reply (300 s timeout).
 //! - `MUST NOT` report success when no relay is composed: `Bootstrap` omits
 //!   relay-dependent routes when `Relay` is `None`, so absence stays absence.
 //! - Refuses a missing `main` webview and an emit failure (mechanism: `Result`

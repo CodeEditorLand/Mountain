@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the five dialog-domain handler modules: `ShowInputBox`,
-//!   `ShowMessage`, `ShowMessageRequest`, `ShowOpenDialog` and `ShowSaveDialog`.
+//!   `ShowMessage`, `ShowMessageRequest`, `ShowOpenDialog` and
+//!   `ShowSaveDialog`.
 //!
 //! ## Limits
 //!

@@ -1,6 +1,5 @@
 //! # Track::Model::Provider: one language-feature registration
 
-//!
 //! ## Contract
 //!
 //! - `Struct`: one registration mapping - the wire method name, the provider

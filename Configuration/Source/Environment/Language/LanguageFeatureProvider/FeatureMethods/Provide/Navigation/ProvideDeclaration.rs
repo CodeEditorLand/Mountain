@@ -4,10 +4,10 @@
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Position>) ->
 //!   Result<Option<Vec<Location::Struct>>, Error_Common::Enum>`: finds the
-//!   matching `Declaration` provider and invokes `InvokeProvider::Dispatch::Fn::Fn` with
-//!   `[handle, tagged URI, one-based position]`, then maps a non-null extHost
-//!   location or `LocationLink` DTO reply into `Vec<Location::Struct>` through
-//!   `Wire::Locations`.
+//!   matching `Declaration` provider and invokes
+//!   `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged URI, one-based
+//!   position]`, then maps a non-null extHost location or `LocationLink` DTO
+//!   reply into `Vec<Location::Struct>` through `Wire::Locations`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` and `Value::is_null`).
 //! - Refuses a reply that does not deserialise into `Vec<Location::Struct>`

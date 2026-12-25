@@ -14,18 +14,14 @@ fn Fn() {
 		"Library.rs must declare the generated transport manifest module"
 	);
 
-	let Entries = Generated_Transport::Entries();
-
-	let Channels = Generated_Transport::Channels();
-
 	assert_eq!(
-		Entries.len(),
+		Generated_Transport::Entries().len(),
 		Generated_Transport::ENTRY_COUNT,
 		"manifest entries count"
 	);
 
 	assert_eq!(
-		Channels.len(),
+		Generated_Transport::Channels().len(),
 		Generated_Transport::CHANNEL_COUNT,
 		"manifest channels count"
 	);
@@ -42,10 +38,14 @@ use std::{
 	fs,
 	path::{Path, PathBuf},
 };
+
 use LibraryMountain::Generated_Transport;
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Cfg_Features::Fn as Cfg_Features;
-use crate::Support::Features::Fn as Features;
-use crate::Support::ROUTE_FEATURES::Const as ROUTE_FEATURES;
-use crate::Support::Rust_Files::Fn as Rust_Files;
-use crate::Support::UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST;
+
+use crate::Support::{
+	Cfg_Features::Fn as Cfg_Features,
+	Features::Fn as Features,
+	ROUTE_FEATURES::Const as ROUTE_FEATURES,
+	Read_Tree::Fn as Read_Tree,
+	Rust_Files::Fn as Rust_Files,
+	UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST,
+};

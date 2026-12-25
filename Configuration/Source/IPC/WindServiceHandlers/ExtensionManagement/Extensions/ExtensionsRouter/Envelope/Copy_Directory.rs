@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Envelope::Copy_Directory::Fn: Copy_Directory
-//!
 
 /// Recursively copies `From` into `To`, creating `To` when missing.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(
@@ -47,28 +46,28 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
-
 use serde_json::{Value, json};
-
 
 use crate::{
 	ApplicationState::State::FeatureState::ExtensionMetadata,
 	IPC::WindServiceHandlers::{
-		ExtensionManagement::Extension::{
-			ExtensionGetManifest,
-			ExtensionInstall,
-			ExtensionUninstall,
-		},
-		ExtensionManagement::Extensions::{
-			ExtensionsGet::Fn as ExtensionsGet,
-			ExtensionsGetAll::Fn as ExtensionsGetAll,
-			ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
-			ExtensionsIsActive::Fn as ExtensionsIsActive,
+		ExtensionManagement::{
+			Extension::{
+				ExtensionGetManifest,
+				ExtensionInstall,
+				ExtensionUninstall,
+			},
+			Extensions::{
+				ExtensionsGet::Fn as ExtensionsGet,
+				ExtensionsGetAll::Fn as ExtensionsGetAll,
+				ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
+				ExtensionsIsActive::Fn as ExtensionsIsActive,
+			},
 		},
 		Shared::Utilities::{
-	Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	Path::PathExtraction,
-},
+			Path::PathExtraction,
+			Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+		},
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

@@ -2,13 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Identity` leaves: `SessionIdentifier`, `NormalizeLanguage`, `ResolveLanguage`, `IsScheme`, `ResolveUriScheme`, `ResolveTerminalProfiles`.
+//! - Declares the `Identity` leaves: `SessionIdentifier`, `NormalizeLanguage`,
+//!   `ResolveLanguage`, `IsScheme`, `ResolveUriScheme`,
+//!   `ResolveTerminalProfiles`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns one item.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// SessionIdentifier.
 #[path = "Identity/SessionIdentifier.rs"]

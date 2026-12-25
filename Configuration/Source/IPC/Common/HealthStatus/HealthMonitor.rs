@@ -23,7 +23,6 @@
 //!   decay or weighting beyond the fixed per-severity penalty.
 //! - `LastCheck` is skipped by serde.
 
-
 pub mod New;
 
 pub mod AddIssue;
@@ -44,7 +43,6 @@ pub mod IncrementRecoveryAttempts;
 
 pub mod ImplDefault;
 
-
 /// Aggregate health state for one component.
 #[derive(Debug, Clone, Serialize)]
 pub struct Struct {
@@ -64,8 +62,6 @@ pub struct Struct {
 
 use std::time::Instant;
 
-
 use serde::Serialize;
-
 
 use crate::IPC::Common::HealthStatus::{HealthIssue, SeverityLevel};

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Expected_Checksum: read a supplied SHA-256 digest
-//!
 
 /// A SHA-256 digest supplied by the install argument object, when present.
 pub(super) fn Fn(Args:&[Value]) -> Option<String> {

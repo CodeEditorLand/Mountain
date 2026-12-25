@@ -2,8 +2,11 @@
 
 impl Struct {
 	/// Whether pre-release versions are excluded.
-	pub(in crate::ExtensionManagement::Gallery) fn Filters_PreRelease(&self) -> bool { !self.IncludePreRelease }
-
+	pub(in crate::ExtensionManagement::Gallery) fn Filters_PreRelease(
+		&self,
+	) -> bool {
+		!self.IncludePreRelease
+	}
 }
 
 use serde_json::{Map, Value};

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn() -> String`: returns the `Base::Const` value when set; otherwise
-//!   `<Root::Lookup::Resolve::Fn($HOME, Root::Root::MacAppSupport::Const)>/Land`
-//!   on macOS,
+//!   `<Root::Lookup::Resolve::Fn($HOME,
+//!   Root::Root::MacAppSupport::Const)>/Land` on macOS,
 //!   `<Root::Lookup::Resolve::Fn($HOME, Root::Root::XdgData::Const)>/Land` on
 //!   Linux, `<std::env::temp_dir()>/Land` on Windows, and
 //!   `<Scratch::Tmp::Const>/Land` when `HOME` is unset or the target OS has no
@@ -40,8 +40,9 @@ pub fn Fn() -> String {
 
 	#[cfg(any(target_os = "macos", target_os = "linux"))]
 	{
-		match std::env::var(Common::Probe::ToolInstall::Environment::HomeEnv::Const)
-		{
+		match std::env::var(
+			Common::Probe::ToolInstall::Environment::HomeEnv::Const,
+		) {
 			Ok(Home) => {
 				let HomePath = std::path::Path::new(&Home);
 

@@ -15,8 +15,7 @@
 //! - `MUST NOT` allow two concurrent holders for one extension id (mechanism:
 //!   `Table::Held` stores one request id).
 //! - `MUST` remove a dropped waiter and release a lock granted but never
-//!   observed to the next waiter (mechanism: `Contract::Guard::Struct`
-//!   `Drop`).
+//!   observed to the next waiter (mechanism: `Contract::Guard::Struct` `Drop`).
 //! - Refuses a missing or non-string `requestId` or `extensionId` with a
 //!   parameter error (mechanism: `Result` via `ok_or_else`).
 //!

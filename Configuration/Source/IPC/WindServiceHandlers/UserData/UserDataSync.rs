@@ -41,9 +41,11 @@ pub fn Route(
 		"userDataSync:_getInitialData" => Some(Ok(json!([0, [], null]))),
 
 		"userDataSync:resolveContent" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSync:ResolveContent",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSync:ResolveContent",
+				),
+			))
 		},
 
 		"userDataSync:hasPreviouslySynced" | "userDataSync:hasLocalData" => {
@@ -51,107 +53,141 @@ pub fn Route(
 		},
 
 		"userDataSync:accept" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSync:Accept",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSync:Accept",
+				),
+			))
 		},
 
 		"userDataSync:replace" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSync:Replace",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSync:Replace",
+				),
+			))
 		},
 
 		"userDataSync:reset" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSync:Reset",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSync:Reset",
+				),
+			))
 		},
 
 		"userDataSync:stop" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSync:Stop",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSync:Stop",
+				),
+			))
 		},
 
 		"userDataSync:pull" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSync:Pull",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSync:Pull",
+				),
+			))
 		},
 
 		"userDataSync:turnOn" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSync:TurnOn",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSync:TurnOn",
+				),
+			))
 		},
 
 		"userDataSync:turnOff" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSync:TurnOff",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSync:TurnOff",
+				),
+			))
 		},
 
 		"userDataSyncAccount:_getInitialData" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSyncAccount:GetInitialData",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSyncAccount:GetInitialData",
+				),
+			))
 		},
 
 		"userDataSyncAccount:getAccount" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSyncAccount:GetAccount",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSyncAccount:GetAccount",
+				),
+			))
 		},
 
 		"userDataSyncStoreManagement:_getInitialData" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSyncStoreManagement:GetInitialData",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSyncStoreManagement:GetInitialData",
+				),
+			))
 		},
 
 		"userDataAutoSync:triggerSync" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataAutoSync:TriggerSync",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataAutoSync:TriggerSync",
+				),
+			))
 		},
 
 		"userDataAutoSync:turnOn" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataAutoSync:TurnOn",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataAutoSync:TurnOn",
+				),
+			))
 		},
 
 		"userDataAutoSync:turnOff" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataAutoSync:TurnOff",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataAutoSync:TurnOff",
+				),
+			))
 		},
 
 		"userDataSyncMachines:getMachines" => Some(Ok(json!([]))),
 
 		"userDataSyncMachines:addCurrentMachine" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSyncMachines:AddCurrentMachine",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSyncMachines:AddCurrentMachine",
+				),
+			))
 		},
 
 		"userDataSyncMachines:removeCurrentMachine" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSyncMachines:RemoveCurrentMachine",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSyncMachines:RemoveCurrentMachine",
+				),
+			))
 		},
 
 		"userDataSyncMachines:renameMachine" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSyncMachines:RenameMachine",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSyncMachines:RenameMachine",
+				),
+			))
 		},
 
 		"userDataSyncMachines:setEnablements" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataSyncMachines:SetEnablements",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataSyncMachines:SetEnablements",
+				),
+			))
 		},
 
 		"IUserDataSyncResourceProviderService:getRemoteSyncedProfiles"
@@ -164,15 +200,19 @@ pub fn Route(
 		},
 
 		"IUserDataSyncResourceProviderService:getMachineId" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"IUserDataSyncResourceProviderService:GetMachineId",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"IUserDataSyncResourceProviderService:GetMachineId",
+				),
+			))
 		},
 
 		"IUserDataSyncResourceProviderService:resolveContent" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"IUserDataSyncResourceProviderService:ResolveContent",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"IUserDataSyncResourceProviderService:ResolveContent",
+				),
+			))
 		},
 
 		_ => None,
@@ -181,7 +221,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn UserDataSync_Reports_No_Provider() {
 		assert_eq!(

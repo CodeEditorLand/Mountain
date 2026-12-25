@@ -2,7 +2,9 @@
 
 /// The canonical identifier string for one scanned description:
 /// `identifier.value` when present, else `publisher.name`, else `name`.
-pub(in crate::ExtensionManagement::Scanner) fn Fn(Description:&ExtensionDescriptionStateDTO) -> String {
+pub(in crate::ExtensionManagement::Scanner) fn Fn(
+	Description:&ExtensionDescriptionStateDTO,
+) -> String {
 	Description
 		.Identifier
 		.get("value")

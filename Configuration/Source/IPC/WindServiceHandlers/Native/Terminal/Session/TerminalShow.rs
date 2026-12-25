@@ -42,6 +42,9 @@ use Common::{Terminal, Terminal::Provider::Trait as _};
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgU64::Fn as ArgU64 },
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{
+		ArgBool::Fn as ArgBool,
+		ArgU64::Fn as ArgU64,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 };

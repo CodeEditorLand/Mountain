@@ -160,12 +160,19 @@
 //!   incoming edit-session payload exists in Land yet).
 
 pub mod Cache;
+
 pub mod Contract;
+
 pub mod Documents;
+
 pub mod Methods;
+
 pub mod Operations;
+
 pub mod Registration;
+
 pub mod Search;
+
 pub mod Trust;
 
 #[cfg(test)]

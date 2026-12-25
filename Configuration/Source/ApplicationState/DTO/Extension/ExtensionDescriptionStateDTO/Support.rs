@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the private helper modules used by `ExtensionDescriptionStateDTO`:
-//!   `MaxExtensionNameLength`, `MaxVersionLength`, `MaxPublisherLength` and
-//!   `MaxActivationEvents`.
+//! - Declares the private helper modules used by
+//!   `ExtensionDescriptionStateDTO`: `MaxExtensionNameLength`,
+//!   `MaxVersionLength`, `MaxPublisherLength` and `MaxActivationEvents`.
 //!
 //! ## Limits
 //!

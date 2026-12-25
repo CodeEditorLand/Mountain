@@ -39,6 +39,7 @@ pub(crate) async fn Fn(
 }
 
 use std::sync::Arc;
+
 use bbtree::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
@@ -48,12 +49,16 @@ use Common::{
 };
 use serde_json::{Value, json};
 use tauri::Emitter;
+
 use crate::{
 	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
 	Environment::Utility,
 	dev_log,
 };
-
-use super::super::Operations::VisibleChannelOf::Fn as VisibleChannelOf;
-use super::NotifyVisibleChannel::Fn as NotifyVisibleChannel;
-use super::super::Operations::CloseChannel_With::Fn as CloseChannel_With;
+use super::{
+	super::Operations::{
+		CloseChannel_With::Fn as CloseChannel_With,
+		VisibleChannelOf::Fn as VisibleChannelOf,
+	},
+	NotifyVisibleChannel::Fn as NotifyVisibleChannel,
+};

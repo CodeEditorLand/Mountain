@@ -1,6 +1,5 @@
 //! # Track::Declaration::Arms: the operations a handler implements
 
-//!
 //! ## Contract
 //!
 //! - `Fn(Source, Registration) -> Result<Vec<String>, String>`: the operations
@@ -42,10 +41,13 @@ pub fn Fn(
 		}
 	}
 
-	let Function =
-		M!(Take_Some_Or(crate::Track::Syntax::Function::Fn(Source, "Fn"), Each, {
+	let Function = M!(Take_Some_Or(
+		crate::Track::Syntax::Function::Fn(Source, "Fn"),
+		Each,
+		{
 			return Err("no `CreateEffect::Fn` function".to_string());
-		}));
+		}
+	));
 
 	match crate::Track::Syntax::Find::Fn::Fn(&Function.block.stmts) {
 		Some(Value) => {

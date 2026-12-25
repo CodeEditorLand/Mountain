@@ -8,9 +8,9 @@
 //!   items.
 //! - `SaveNotebook::Fn(&Arc<ApplicationRunTime>, &Value) -> Result<bool,
 //!   String>`: serializes the stored document through
-//!   `ExtHostNotebook$notebookToData`, sends the bytes to `sky://workspace/save`,
-//!   marks the document saved and mirrors the dirty/saved transition to the ext
-//!   host only after Sky acknowledges.
+//!   `ExtHostNotebook$notebookToData`, sends the bytes to
+//!   `sky://workspace/save`, marks the document saved and mirrors the
+//!   dirty/saved transition to the ext host only after Sky acknowledges.
 //! - `HydrateNotebook::Fn`, `ReadNotebookBytes::Fn`, `ProvideCellStatusBar::Fn`
 //!   and `NotebookModelAddData::Fn`: internal hydration, file reading,
 //!   status-bar pull and model add-data builders.

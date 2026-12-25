@@ -166,14 +166,7 @@ use std::sync::{
 
 use tauri::{AppHandle, Manager};
 
-use super::State::{
-	Admission,
-	ChannelOf,
-	InFlight,
-	InflightLimit,
-	Target,
-};
-
+use super::State::{Admission, ChannelOf, InFlight, InflightLimit, Target};
 use crate::{
 	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
 	dev_log,

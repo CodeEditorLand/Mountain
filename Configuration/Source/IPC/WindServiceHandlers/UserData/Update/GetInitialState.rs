@@ -54,7 +54,6 @@ pub async fn Fn() -> Result<Value, String> {
 
 #[cfg(test)]
 mod Test {
-
 	/// The version is the first dotted numeric run in the installer name.
 	#[test]
 	fn version_from_name_reads_dotted_number() {
@@ -81,6 +80,8 @@ use serde_json::{Value, json};
 use super::Shared::{
 	Cache::Cached_Installer::Fn as Cached_Installer,
 	Contract::Current_Version::Fn as Current_Version,
-	Version::Compare_Version::Fn as Compare_Version,
-	Version::Version_From_Name::Fn as Version_From_Name,
+	Version::{
+		Compare_Version::Fn as Compare_Version,
+		Version_From_Name::Fn as Version_From_Name,
+	},
 };

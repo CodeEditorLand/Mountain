@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - MUST declare the children listed below; each child owns one payload reader.
+//! - MUST declare the children listed below; each child owns one payload
+//!   reader.
 //!
 //! ## Limits
 //!

@@ -6,8 +6,8 @@
 //!   builds the effect for a matched task method and returns `None` otherwise.
 //! - `MUST` keep the `Task.Fetch`/`Task.Execute`/`Task.Terminate` arms, the
 //!   MainThread task arms (`createTaskId`, `customExecutionComplete`,
-//!   `getTaskExecution`, `registerSupportedExecutions`,
-//!   `registerTaskSystem`) and the inline tests in `Test`.
+//!   `getTaskExecution`, `registerSupportedExecutions`, `registerTaskSystem`)
+//!   and the inline tests in `Test`.
 //!
 //! ## Limits
 //!
@@ -26,15 +26,22 @@ pub fn Fn<R:Runtime>(
 	match MethodName {
 		"Task.Fetch" | "fetchTasks" => {
 			effect!(run_time, {
-				super::Execution::FetchTasks::Fn(&run_time, ValAt(&Parameters, 0))
-					.await
-					.map(|Tasks| json!(Tasks))
+				super::Execution::FetchTasks::Fn(
+					&run_time,
+					ValAt(&Parameters, 0),
+				)
+				.await
+				.map(|Tasks| json!(Tasks))
 			})
 		},
 
 		"Task.Execute" | "executeTask" => {
 			effect!(run_time, {
-				super::Execution::ExecuteTask::Fn(&run_time, ValAt(&Parameters, 0)).await
+				super::Execution::ExecuteTask::Fn(
+					&run_time,
+					ValAt(&Parameters, 0),
+				)
+				.await
 			})
 		},
 
@@ -45,7 +52,11 @@ pub fn Fn<R:Runtime>(
 		// shell task is killed by pid first.
 		"terminate_task" | "Task.Terminate" | "terminateTask" => {
 			effect!(run_time, {
-				super::Execution::TerminateTask::Fn(&run_time, ValAt(&Parameters, 0)).await
+				super::Execution::TerminateTask::Fn(
+					&run_time,
+					ValAt(&Parameters, 0),
+				)
+				.await
 			})
 		},
 
@@ -119,7 +130,9 @@ pub fn Fn<R:Runtime>(
 				let TaskID = super::Commands::ExecutionID::Fn(&RawID);
 
 				let ID = if ID.is_empty() {
-					TaskID.map(super::Commands::TaskEventID::Fn).unwrap_or_default()
+					TaskID
+						.map(super::Commands::TaskEventID::Fn)
+						.unwrap_or_default()
 				} else {
 					ID
 				};
@@ -146,8 +159,9 @@ pub fn Fn<R:Runtime>(
 							.Finish(TaskID, Some(ExitCode));
 					}
 
-					let EventID =
-						TaskID.map(super::Commands::TaskEventID::Fn).unwrap_or_else(|| ID.clone());
+					let EventID = TaskID
+						.map(super::Commands::TaskEventID::Fn)
+						.unwrap_or_else(|| ID.clone());
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://task/completed",
@@ -197,8 +211,11 @@ pub fn Fn<R:Runtime>(
 		// shape extHost expects (`{ id, task }`) or null when unknown.
 		"getTaskExecution" => {
 			effect!(run_time, {
-				Ok(super::Commands::GetTaskExecution::Fn(&run_time, ValAt(&Parameters, 0))
-					.unwrap_or(Value::Null))
+				Ok(super::Commands::GetTaskExecution::Fn(
+					&run_time,
+					ValAt(&Parameters, 0),
+				)
+				.unwrap_or(Value::Null))
 			})
 		},
 
@@ -253,7 +270,6 @@ pub fn Fn<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-
 	/// A shell task with command + args becomes a quoted shell line.
 	#[test]
 	fn ParsesShellTask() {
@@ -308,9 +324,13 @@ mod Test {
 	/// A task with no command (custom execution / provider task) declines.
 	#[test]
 	fn DeclinesProviderTask() {
-		let Raw = json!({ "definition": { "type": "npm" }, "name": "x" });
-
-		assert!(ParseTask(&Raw, 1).is_none());
+		assert!(
+			ParseTask(
+				&json!({ "definition": { "type": "npm" }, "name": "x" }),
+				1
+			)
+			.is_none()
+		);
 	}
 
 	/// Shell arguments with spaces and quotes are wrapped.

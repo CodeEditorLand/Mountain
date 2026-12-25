@@ -18,8 +18,8 @@
 //!   `syncSystemWideKeybindings`, `windowsGetStringRegKey`,
 //!   `setWindowFolderLocation`, `setWindowAssignmentContext`, `startTracing`/
 //!   `stopTracing`, `profileRenderer`) forward the command arguments to
-//!   `NativeHost::Host::Process::HostMisc`, which answers real platform data where available
-//!   and refuses unsupported backends explicitly.
+//!   `NativeHost::Host::Process::HostMisc`, which answers real platform data
+//!   where available and refuses unsupported backends explicitly.
 //! - Refuses an unknown command with `None` (mechanism: `Fallback: None`).
 //!
 //! ## Limits

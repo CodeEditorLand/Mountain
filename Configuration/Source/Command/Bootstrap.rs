@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Registration::RegisterNativeCommands::Fn(<AppHandle>,
-//!   <ApplicationState>, <Relay>) -> Result<(), Error_Common::Enum>`: registers
-//!   the local `mountain.helloWorld`/`mountain.openFile` handlers, the native
+//! - `Registration::RegisterNativeCommands::Fn(<AppHandle>, <ApplicationState>,
+//!   <Relay>) -> Result<(), Error_Common::Enum>`: registers the local
+//!   `mountain.helloWorld`/`mountain.openFile` handlers, the native
 //!   `_workbench.pickWorkspaceFolder` picker, the routes from
 //!   `Registry::Routes()` (`Knowledge.redb`). The former native explorer
 //!   tree-view provider registration (`workbench.view.explorer`) was removed as
@@ -13,8 +13,7 @@
 //! - `MUST` register the workbench-internal `_workbench.*` commands (other than
 //!   the native `_workbench.pickWorkspaceFolder`) as relay routes only where
 //!   `Capability/CommandRelay` is composed and `Relay` is `Some` (mechanism:
-//!   `#[Rail::when]` plus
-//!   `Registration::RegisterWorkbenchRelayCommands::Fn`).
+//!   `#[Rail::when]` plus `Registration::RegisterWorkbenchRelayCommands::Fn`).
 //! - `MUST` skip a route whose capability this composition lacks, whose handler
 //!   is unknown or whose store state is `Refused` (mechanism:
 //!   `match`/`continue`).

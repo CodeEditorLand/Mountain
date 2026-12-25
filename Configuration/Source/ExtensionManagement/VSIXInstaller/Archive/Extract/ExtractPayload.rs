@@ -7,23 +7,25 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 	InstalledAt:&Path,
 ) -> Result<(), InstallError::Enum> {
-	let mut Archive = ZipArchive::new(
-		File::open(VSIXPath)
-			.map_err(|Error| InstallError::Enum::ArchiveRead(Error.to_string()))?,
-	)
-	.map_err(|Error| InstallError::Enum::ArchiveRead(Error.to_string()))?;
+	let mut Archive =
+		ZipArchive::new(File::open(VSIXPath).map_err(|Error| {
+			InstallError::Enum::ArchiveRead(Error.to_string())
+		})?)
+		.map_err(|Error| InstallError::Enum::ArchiveRead(Error.to_string()))?;
 
 	fs::create_dir_all(InstalledAt)
 		.map_err(|Error| InstallError::Enum::FilesystemIO(Error.to_string()))?;
 
 	for Index in 0..Archive.len() {
-		let mut Entry = Archive
-			.by_index(Index)
-			.map_err(|Error| InstallError::Enum::ArchiveRead(Error.to_string()))?;
+		let mut Entry = Archive.by_index(Index).map_err(|Error| {
+			InstallError::Enum::ArchiveRead(Error.to_string())
+		})?;
 
 		let EntryName = Entry
 			.name()
-			.map_err(|Error| InstallError::Enum::ArchiveRead(Error.to_string()))?
+			.map_err(|Error| {
+				InstallError::Enum::ArchiveRead(Error.to_string())
+			})?
 			.to_string();
 
 		// Guard against zip-slip: `enclosed_name` resolves the archive name to
@@ -78,11 +80,13 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 			None => {},
 		}
 
-		let mut Output = File::create(&Target)
-			.map_err(|Error| InstallError::Enum::FilesystemIO(Error.to_string()))?;
+		let mut Output = File::create(&Target).map_err(|Error| {
+			InstallError::Enum::FilesystemIO(Error.to_string())
+		})?;
 
-		io::copy(&mut Entry, &mut Output)
-			.map_err(|Error| InstallError::Enum::FilesystemIO(Error.to_string()))?;
+		io::copy(&mut Entry, &mut Output).map_err(|Error| {
+			InstallError::Enum::FilesystemIO(Error.to_string())
+		})?;
 
 		// Preserve Unix executable bits recorded in the VSIX. Extensions
 		// that ship platform-native binaries (openai.chatgpt's `codex`,
@@ -187,7 +191,6 @@ use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::VSIXInstaller::Contract::InstallError,
 	dev_log,
 };
-
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;

@@ -27,11 +27,18 @@ impl Struct {
 	}
 }
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
+use std::sync::{
+	Arc,
+	atomic::{AtomicU64, Ordering as AtomicOrdering},
+};
+
 use bbtree::BBTreeMap;
 use serde_json::Value;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct;
-use crate::ApplicationState::State::FeatureState::Runtime::Tasks::MaxRetainedExecutions::Const as MaxRetainedExecutions;
+
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::Tasks::{
+		MaxRetainedExecutions::Const as MaxRetainedExecutions,
+		Struct,
+	},
+	dev_log,
+};

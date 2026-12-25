@@ -4,9 +4,9 @@
 //!
 //! - `Fn(<Handle>, <Channel>, <Value>) -> bool`: wraps `<Handle>` in a
 //!   `TauriRendererEmitter` and delegates to
-//!   `Vine::Server::Notification::Output::OutputChannelCoalesce::Fn`; `true` means the
-//!   append was queued for coalesced flushing, `false` means the caller must
-//!   flush inline.
+//!   `Vine::Server::Notification::Output::OutputChannelCoalesce::Fn`; `true`
+//!   means the append was queued for coalesced flushing, `false` means the
+//!   caller must flush inline.
 //!
 //! ## Limits
 //!

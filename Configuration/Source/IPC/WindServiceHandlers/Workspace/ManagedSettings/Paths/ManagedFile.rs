@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::Paths::ManagedFile::Fn: ManagedFile
-//!
 
 /// The platform's well-known managed-settings file path.
 pub fn Fn() -> PathBuf {
@@ -18,7 +17,9 @@ pub fn Fn() -> PathBuf {
 		std::env::var_os("ProgramFiles")
 			.map(PathBuf::from)
 			.unwrap_or_else(|| {
-				PathBuf::from(Common::Probe::Root::Root::WindowsProgramFiles::Const)
+				PathBuf::from(
+					Common::Probe::Root::Root::WindowsProgramFiles::Const,
+				)
 			})
 			.join(crate::Constants::ManagedSettingsWindowsVendor)
 			.join(crate::Constants::ManagedSettingsFileName)

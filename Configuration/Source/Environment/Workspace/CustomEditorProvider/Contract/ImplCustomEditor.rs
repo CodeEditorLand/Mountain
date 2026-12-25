@@ -181,6 +181,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -194,15 +195,21 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Operations::{
+		DisposeCustomEditorDocumentsForViewType::Fn as DisposeCustomEditorDocumentsForViewType,
+		EmitSky::Fn as EmitSky,
+	},
+	Registry::{
+		NoteCustomEditorProviderRegistered::Fn as NoteCustomEditorProviderRegistered,
+		NoteCustomEditorProviderUnregistered::Fn as NoteCustomEditorProviderUnregistered,
+	},
+	State::GetRegistry::Fn as GetRegistry,
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::State::GetRegistry::Fn as GetRegistry;
-use super::super::Operations::EmitSky::Fn as EmitSky;
-use super::super::Registry::NoteCustomEditorProviderRegistered::Fn as NoteCustomEditorProviderRegistered;
-use super::super::Registry::NoteCustomEditorProviderUnregistered::Fn as NoteCustomEditorProviderUnregistered;
-use super::super::Operations::DisposeCustomEditorDocumentsForViewType::Fn as DisposeCustomEditorDocumentsForViewType;

@@ -29,7 +29,11 @@ pub fn Fn(Text:&str) -> BTreeSet<String> {
 }
 
 use std::{collections::BTreeSet, path::Path};
+
 use LibraryMountain::IPC::ChannelServer::Registry;
-use crate::Support::Commands::Fn as Commands;
-use crate::Support::Handler_Sources::Fn as Handler_Sources;
-use crate::Support::Vocabulary::Fn as Vocabulary;
+
+use crate::Support::{
+	Commands::Fn as Commands,
+	Handler_Sources::Fn as Handler_Sources,
+	Vocabulary::Fn as Vocabulary,
+};

@@ -822,10 +822,13 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		);
 
 		if IsExtensionTerminal(TerminalID) {
-			let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
-
 			SendCocoonNotification(
-				&IPCProvider,
+				&{
+					let Eliminated:Arc<dyn IPC::Provider::Trait> =
+						self.Require();
+
+					Eliminated
+				},
 				"$acceptProcessInput",
 				json!([TerminalID, Text]),
 			)
@@ -1233,6 +1236,7 @@ use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
 };
+
 use bbtree::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
@@ -1255,27 +1259,41 @@ use portable_pty::{
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::super::{
+	super::super::{MountainEnvironment::MountainEnvironment, Utility},
+	Extensions::{
+		ExtensionTerminal::Struct as ExtensionTerminal,
+		ExtensionTerminalMap::Fn as ExtensionTerminalMap,
+		ForgetExtHostTerminal::Fn as ForgetExtHostTerminal,
+		HostIdForExtHostTerminal::Fn as HostIdForExtHostTerminal,
+		IsExtensionTerminal::Fn as IsExtensionTerminal,
+		RememberExtHostTerminal::Fn as RememberExtHostTerminal,
+		RemoveExtensionTerminal::Fn as RemoveExtensionTerminal,
+	},
+	Output::{
+		AppendTerminalOutput::Fn as AppendTerminalOutput,
+		Fn::Fn,
+		RemoveTerminalOutputBuffer::Fn as RemoveTerminalOutputBuffer,
+	},
+	Profiles::{
+		Default::{
+			OpenedPayloadOf::Fn as OpenedPayloadOf,
+			SendCocoonNotification::Fn as SendCocoonNotification,
+		},
+		Launch::{
+			AnnounceDefaultProfile::Fn as AnnounceDefaultProfile,
+			RequireProviderHandle::Fn as RequireProviderHandle,
+			SendEnvironmentVariableCollections::Fn as SendEnvironmentVariableCollections,
+			StartExtensionTerminal::Fn as StartExtensionTerminal,
+		},
+	},
+};
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	ApplicationState::DTO::{
+		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+		Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	},
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-
-use super::super::Output::AppendTerminalOutput::Fn as AppendTerminalOutput;
-use super::super::Output::Fn::Fn as Fn;
-use super::super::Output::RemoveTerminalOutputBuffer::Fn as RemoveTerminalOutputBuffer;
-use super::super::Extensions::ExtensionTerminal::Struct as ExtensionTerminal;
-use super::super::Extensions::ExtensionTerminalMap::Fn as ExtensionTerminalMap;
-use super::super::Extensions::IsExtensionTerminal::Fn as IsExtensionTerminal;
-use super::super::Extensions::HostIdForExtHostTerminal::Fn as HostIdForExtHostTerminal;
-use super::super::Extensions::RememberExtHostTerminal::Fn as RememberExtHostTerminal;
-use super::super::Extensions::ForgetExtHostTerminal::Fn as ForgetExtHostTerminal;
-use super::super::Extensions::RemoveExtensionTerminal::Fn as RemoveExtensionTerminal;
-use super::super::Profiles::Default::OpenedPayloadOf::Fn as OpenedPayloadOf;
-use super::super::Profiles::Default::SendCocoonNotification::Fn as SendCocoonNotification;
-use super::super::Profiles::Launch::AnnounceDefaultProfile::Fn as AnnounceDefaultProfile;
-use super::super::Profiles::Launch::SendEnvironmentVariableCollections::Fn as SendEnvironmentVariableCollections;
-use super::super::Profiles::Launch::StartExtensionTerminal::Fn as StartExtensionTerminal;
-use super::super::Profiles::Launch::RequireProviderHandle::Fn as RequireProviderHandle;

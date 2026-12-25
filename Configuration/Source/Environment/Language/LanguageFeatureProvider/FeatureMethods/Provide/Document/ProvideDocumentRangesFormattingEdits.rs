@@ -41,18 +41,19 @@ pub(crate) async fn Fn(
 
 	options_dto:Value,
 ) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
-	let Some(response) = super::super::super::super::Forward::Request_Method::Fn(
-		Environment,
-		ProviderType::Enum::DocumentRangeFormatting,
-		&document_uri,
-		"$provideDocumentRangesFormattingEdits",
-		vec![
-			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-			super::super::super::super::Wire::Ranges::Fn(&ranges_dto),
-			options_dto,
-		],
-	)
-	.await?
+	let Some(response) =
+		super::super::super::super::Forward::Request_Method::Fn(
+			Environment,
+			ProviderType::Enum::DocumentRangeFormatting,
+			&document_uri,
+			"$provideDocumentRangesFormattingEdits",
+			vec![
+				json!({ "external": document_uri.to_string(), "$mid": 1 }),
+				super::super::super::super::Wire::Ranges::Fn(&ranges_dto),
+				options_dto,
+			],
+		)
+		.await?
 	else {
 		return Ok(None);
 	};

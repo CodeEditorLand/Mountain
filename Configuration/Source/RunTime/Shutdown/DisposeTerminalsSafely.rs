@@ -92,4 +92,7 @@ use Common::{
 	Terminal::Provider::Trait as _,
 };
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

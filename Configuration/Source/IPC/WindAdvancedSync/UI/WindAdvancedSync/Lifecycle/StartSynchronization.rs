@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Spawns the document, UI-state and real-time update sync loops.
 	pub async fn StartSynchronization(self: Arc<Self>) -> Result<(), String> {
 		dev_log!(

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - TraceStep!(...): logs a lifecycle checkpoint through dev_log!. 
+//! - TraceStep!(...): logs a lifecycle checkpoint through dev_log!.
 //!
 //! ## Limits
 //!
@@ -16,5 +16,3 @@ macro_rules! TraceStep {
 		dev_log!("lifecycle", $($arg)*);
 	}};
 }
-
-

@@ -22,6 +22,4 @@ impl Struct {
 }
 
 use crate::dev_log;
-
-use super::super::TraceSpan;
-use super::Struct;
+use super::{super::TraceSpan, Struct};

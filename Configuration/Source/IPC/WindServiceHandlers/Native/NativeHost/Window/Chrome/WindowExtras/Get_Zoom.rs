@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Get_Zoom::Fn: Get_Zoom
-//!
 
 /// `window:getZoom()`: returns the VS Code zoom level recorded in the
 /// workspace `WindowStateDTO`.
@@ -8,10 +7,14 @@ pub fn Fn(
 
 	RunTime:&Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
-	let Stored =
-		RunTime.Environment.ApplicationState.Workspace.GetWindowState();
-
-	Ok(json!(Stored.ZoomLevel))
+	Ok(json!(
+		RunTime
+			.Environment
+			.ApplicationState
+			.Workspace
+			.GetWindowState()
+			.ZoomLevel
+	))
 }
 
 use std::sync::Arc;

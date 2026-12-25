@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::TestResults::Results::Fn: Results
-//!
 
 /// The process-local test results list.
 pub(super) fn Fn() -> &'static Mutex<Vec<Value>> {

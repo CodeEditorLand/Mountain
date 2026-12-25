@@ -96,8 +96,12 @@ pub fn Fn(
 	Ok(state)
 }
 
-use super::StateBuildConfig::Struct as StateBuildConfig;
-use super::ValidateCapabilities;
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
+use super::{
+	StateBuildConfig::Struct as StateBuildConfig,
+	ValidateCapabilities,
+};
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	Environment::MountainEnvironment::MountainEnvironment,
+	dev_log,
+};

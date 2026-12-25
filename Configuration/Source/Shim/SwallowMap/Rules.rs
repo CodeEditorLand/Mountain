@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: built-in rule table, checked in order; first match wins. No
-//!   match defaults to `Passthrough → None`.
+//! - `Const`: built-in rule table, checked in order; first match wins. No match
+//!   defaults to `Passthrough → None`.
 //!
 //! ## Limits
 //!

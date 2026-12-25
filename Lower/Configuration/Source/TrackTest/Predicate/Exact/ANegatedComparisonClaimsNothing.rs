@@ -12,7 +12,7 @@ fn Fn() {
 	assert!(Exact::Fn::Fn(&Forms::Fn::Fn(&Expression)).is_empty());
 }
 
-use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
-use crate::Track::Predicate::Enum::Type as Predicate;
-use crate::Track::Predicate::Exact;
-use crate::Track::Predicate::Forms;
+use crate::{
+	Track::Predicate::{Enum::Type as Predicate, Exact, Forms},
+	TrackTest::Support::Parse::Expression::Fn as Expression,
+};

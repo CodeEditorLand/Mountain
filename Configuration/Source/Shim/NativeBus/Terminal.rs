@@ -49,7 +49,9 @@ pub(super) async fn Fn(
 				|> Text)?;
 
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New("Shim:NativeBus"),
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Shim:NativeBus",
+				),
 			)
 		},
 
@@ -100,7 +102,9 @@ pub(super) async fn Fn(
 			}
 
 			Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New("Shim:NativeBus"),
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Shim:NativeBus",
+				),
 			)
 		},
 
@@ -114,4 +118,7 @@ use Common::{Terminal, Terminal::Provider::Trait as _};
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

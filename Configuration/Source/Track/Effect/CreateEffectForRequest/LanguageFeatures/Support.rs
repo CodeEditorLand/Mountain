@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ProviderOf::Fn`: looks up the provider kind for a snake-case
-//!   registration wire in `Registration::Const`.
+//! - `ProviderOf::Fn`: looks up the provider kind for a snake-case registration
+//!   wire in `Registration::Const`.
 //! - `CreateProviderEffect::Fn`: builds the registration effect for a provider
 //!   kind from either the object notification shape or the positional
 //!   MainThread shape.

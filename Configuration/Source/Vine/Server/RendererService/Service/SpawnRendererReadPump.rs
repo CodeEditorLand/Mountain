@@ -52,14 +52,14 @@ pub(in super::super) fn Fn(
 				},
 
 				EnvelopePayload::Request(RequestData) => {
-					let Response_ = Service
-						.Dispatch_Request(&Connection, RequestData)
-						.await;
-
 					let Response_Frame = Envelope {
 						channel_id:ChannelID,
 
-						payload:Some(EnvelopePayload::Response(Response_)),
+						payload:Some(EnvelopePayload::Response(
+							Service
+								.Dispatch_Request(&Connection, RequestData)
+								.await,
+						)),
 					};
 
 					let Some(Outbound) = &Connection.Outbound else {
@@ -120,13 +120,10 @@ pub(in super::super) fn Fn(
 
 use std::sync::Arc;
 
-use Vine::Generated::{
-	Envelope,
-	envelope::Payload as EnvelopePayload,
+use Vine::Generated::{Envelope, envelope::Payload as EnvelopePayload};
+
+use super::{
+	super::Contract::RendererConnection,
+	RendererService::Struct as RendererService,
 };
-
-use super::RendererService::Struct as RendererService;
-
-use super::super::Contract::RendererConnection;
-
 use crate::dev_log;

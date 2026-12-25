@@ -6,8 +6,8 @@
 //!   (Windows `PowerRegisterSuspendResumeNotification`; no-op elsewhere).
 //! - `Take::Fn() -> (bool, bool)`: consumes the pending suspend/resume flags
 //!   (`(false, false)` elsewhere).
-//! - Windows-only children: `PendingSuspend::Static` and `PendingResume::Static`
-//!   atomic flags, `Callback::Fn` system callback and
+//! - Windows-only children: `PendingSuspend::Static` and
+//!   `PendingResume::Static` atomic flags, `Callback::Fn` system callback and
 //!   `SubscribeParameters::Struct` registration payload.
 //!
 //! ## Limits

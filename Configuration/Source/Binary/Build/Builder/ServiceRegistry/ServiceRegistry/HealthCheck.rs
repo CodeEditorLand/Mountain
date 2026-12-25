@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `HealthCheck(<Name>) -> Result<bool, Box<dyn Error + Send + Sync>>`:
-//!   sends a plain HTTP `GET` to `127.0.0.1:<port>` at the service's
+//! - `HealthCheck(<Name>) -> Result<bool, Box<dyn Error + Send + Sync>>`: sends
+//!   a plain HTTP `GET` to `127.0.0.1:<port>` at the service's
 //!   `HealthCheckPath` (default `/health`) and returns `Ok(true)` only when the
 //!   response contains `HTTP/1.1 200` or `HTTP/1.0 200`; an unknown name
 //!   returns `Err`, and connection/write/read failures return `Ok(false)`.
@@ -130,9 +130,10 @@ impl Struct {
 	}
 }
 
-use super::Struct;
-use crate::dev_log;
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	net::TcpStream,
 };
+
+use super::Struct;
+use crate::dev_log;

@@ -4,8 +4,9 @@
 //!
 //! - `Fn::Fn(Arguments: Vec<Value>) -> Result<Value, String>`: extracts PNG
 //!   bytes from argument 0 (a bare `number[]` or an object with a `buffer`
-//!   array), decodes them to RGBA8 with `super::super::ClipboardPNG::Decode::Fn`,
-//!   and sets the clipboard image via `arboard`; returns `null`.
+//!   array), decodes them to RGBA8 with
+//!   `super::super::ClipboardPNG::Decode::Fn`, and sets the clipboard image via
+//!   `arboard`; returns `null`.
 //! - `MUST` leave the clipboard untouched when argument 0 yields no bytes or
 //!   `Decode::Fn` returns `None` (mechanism: early `return Ok(Value::Null)` and
 //!   `if let Some(...)` guard).

@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomTextEditorNavigation: leaf
 
 impl MountainEnvironment {
-/// Resolves a custom text editor's navigation controller through
+	/// Resolves a custom text editor's navigation controller through
 	/// `$resolveCustomTextEditorNavigation`.
 	pub async fn ResolveCustomTextEditorNavigation(
 		&self,
@@ -16,15 +16,16 @@ impl MountainEnvironment {
 
 		let Sidecar = LookupSidecarForViewType(&ViewType);
 
-		let Resource = ResourceURI.to_string();
-
-		let run_time = self.CustomEditorRunTime();
-
 		ProxyCustomEditor(
-			&run_time,
+			&self.CustomEditorRunTime(),
 			&Sidecar,
 			"resolveCustomTextEditorNavigation",
-			json!([Handle, ViewType, json!({ "external": Resource }), 0]),
+			json!([
+				Handle,
+				ViewType,
+				json!({ "external": ResourceURI.to_string() }),
+				0
+			]),
 			30_000,
 		)
 		.await
@@ -33,6 +34,7 @@ impl MountainEnvironment {
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -46,13 +48,17 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Operations::{
+		ProxyCustomEditor::Fn as ProxyCustomEditor,
+		ValidateCustomEditorCall::Fn as ValidateCustomEditorCall,
+	},
+	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::super::super::State::LookupSidecarForViewType::Fn as LookupSidecarForViewType;
-use super::super::super::super::Operations::ProxyCustomEditor::Fn as ProxyCustomEditor;
-use super::super::super::super::Operations::ValidateCustomEditorCall::Fn as ValidateCustomEditorCall;

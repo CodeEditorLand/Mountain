@@ -63,9 +63,9 @@ pub fn Route(
 		"getProfiles" => Some(Ok(Value::Array(Guard.List()))),
 
 		"createNamedProfile" => {
-			let Some(Name) =
-				Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Name_Of)
-			else {
+			let Some(Name) = Arguments.first().and_then(
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Name_Of,
+			) else {
 				return Some(Err(
 					"createNamedProfile: name must be a non-empty string"
 						.to_string(),
@@ -94,8 +94,9 @@ pub fn Route(
 		},
 
 		"createProfile" => {
-			let Some(ID) = Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
-			else {
+			let Some(ID) = Arguments.first().and_then(
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+			) else {
 				return Some(Err(
 					"createProfile: id must be a non-empty string".to_string(),
 				));
@@ -184,8 +185,9 @@ pub fn Route(
 				));
 			};
 
-			let Some(ID) = Arguments.get(1).and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
-			else {
+			let Some(ID) = Arguments.get(1).and_then(
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+			) else {
 				return Some(Err(
 					"setProfileForWorkspace: profile id required".to_string(),
 				));
@@ -193,14 +195,17 @@ pub fn Route(
 
 			let _ = Guard.Workspace_Profiles.insert(Workspace.to_string(), ID);
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataProfiles:WorkspaceProfileSet",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataProfiles:WorkspaceProfileSet",
+				),
+			))
 		},
 
 		"removeProfile" => {
-			let Some(ID) = Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
-			else {
+			let Some(ID) = Arguments.first().and_then(
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+			) else {
 				return Some(Err(
 					"removeProfile: profile id required".to_string()
 				));
@@ -218,14 +223,17 @@ pub fn Route(
 
 			Guard.Transient.retain(|Each| Each != &ID);
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataProfiles:Removed",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataProfiles:Removed",
+				),
+			))
 		},
 
 		"updateProfile" => {
-			let Some(ID) = Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
-			else {
+			let Some(ID) = Arguments.first().and_then(
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+			) else {
 				return Some(Err(
 					"updateProfile: profile id required".to_string()
 				));
@@ -240,9 +248,9 @@ pub fn Route(
 
 			let mut Updated = Stored;
 
-			if let Some(Name) =
-				Arguments.get(1).and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Name_Of)
-			{
+			if let Some(Name) = Arguments.get(1).and_then(
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Name_Of,
+			) {
 				Updated["name"] = json!(Name);
 			}
 
@@ -262,9 +270,11 @@ pub fn Route(
 		"resetWorkspaces" => {
 			Guard.Workspace_Profiles.clear();
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataProfiles:WorkspacesReset",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataProfiles:WorkspacesReset",
+				),
+			))
 		},
 
 		"cleanUp" | "cleanUpTransientProfiles" => {
@@ -278,9 +288,11 @@ pub fn Route(
 
 			Guard.Transient.clear();
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UserDataProfiles:CleanedUp",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UserDataProfiles:CleanedUp",
+				),
+			))
 		},
 
 		_ => None,
@@ -292,5 +304,4 @@ pub fn Route(
 mod Test;
 
 use serde_json::{Value, json};
-
 pub use Clear::Fn as Clear;

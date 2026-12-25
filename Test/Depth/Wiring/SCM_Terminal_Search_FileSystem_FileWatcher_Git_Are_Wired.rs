@@ -2,12 +2,10 @@
 
 #[test]
 fn Fn() {
-	let SCM = Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/SCM",
-	);
-
 	Contains_All(
-		&SCM,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/SCM",
+		),
 		"Track SCM.rs",
 		&[
 			"\"$scm:createSourceControl\"",
@@ -29,10 +27,10 @@ fn Fn() {
 		],
 	);
 
-	let SCMProvider = Read_Tree("Configuration/Source/Environment/Transport/SourceControlManagementProvider");
-
 	Contains_All(
-		&SCMProvider,
+		&Read_Tree(
+			"Configuration/Source/Environment/Transport/SourceControlManagementProvider",
+		),
 		"SourceControlManagementProvider.rs",
 		&[
 			"async fn CreateSourceControl(",
@@ -49,11 +47,10 @@ fn Fn() {
 		],
 	);
 
-	let DispatchMatch =
-		Read_Tree("Configuration/Source/IPC/WindServiceHandlers/DispatchMatch");
-
 	Contains_All(
-		&DispatchMatch,
+		&Read_Tree(
+			"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch",
+		),
 		"DispatchMatch.rs SCM arm",
 		&[
 			"use Common::SourceControlManagement::Provider::Trait as _;",
@@ -92,11 +89,8 @@ fn Fn() {
 		"the duplicate provider-id parser is gone"
 	);
 
-	let TerminalProvider =
-		Read_Tree("Configuration/Source/Environment/Runtime/TerminalProvider");
-
 	Contains_All(
-		&TerminalProvider,
+		&Read_Tree("Configuration/Source/Environment/Runtime/TerminalProvider"),
 		"TerminalProvider.rs",
 		&[
 			"ResolveTerminalProfiles",
@@ -109,10 +103,10 @@ fn Fn() {
 		],
 	);
 
-	let TerminalRouter = Read("Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs");
-
 	Contains_All(
-		&TerminalRouter,
+		&Read(
+			"Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs",
+		),
 		"TerminalRouter.rs",
 		&[
 			"Terminal_Create",
@@ -124,12 +118,10 @@ fn Fn() {
 		],
 	);
 
-	let Search = Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/Search",
-	);
-
 	Contains_All(
-		&Search,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/Search",
+		),
 		"Track Search.rs",
 		&[
 			"\"findFiles\"",
@@ -147,11 +139,8 @@ fn Fn() {
 		],
 	);
 
-	let SearchProvider =
-		Read_Tree("Configuration/Source/Environment/Workspace/SearchProvider");
-
 	Contains_All(
-		&SearchProvider,
+		&Read_Tree("Configuration/Source/Environment/Workspace/SearchProvider"),
 		"SearchProvider.rs",
 		&[
 			"async fn TextSearch(",
@@ -162,10 +151,10 @@ fn Fn() {
 		],
 	);
 
-	let SearchRouter = Read("Configuration/Source/IPC/WindServiceHandlers/Editor/Search/SearchRouter.rs");
-
 	Contains_All(
-		&SearchRouter,
+		&Read(
+			"Configuration/Source/IPC/WindServiceHandlers/Editor/Search/SearchRouter.rs",
+		),
 		"SearchRouter.rs",
 		&[
 			"Search_Find_In_Files",
@@ -175,10 +164,10 @@ fn Fn() {
 		],
 	);
 
-	let Unregister = Read("Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/FileSystem/Provider/UnregisterProvider.rs");
-
 	Contains_All(
-		&Unregister,
+		&Read(
+			"Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/FileSystem/Provider/UnregisterProvider.rs",
+		),
 		"UnregisterProvider.rs",
 		&[
 			"crate::Environment::SearchProvider::Helpers::PruneSearchProviders::Fn(",
@@ -187,12 +176,10 @@ fn Fn() {
 		],
 	);
 
-	let FileSystem = Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/FileSystem",
-	);
-
 	Contains_All(
-		&FileSystem,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/FileSystem",
+		),
 		"Track FileSystem.rs",
 		&[
 			"\"FileSystem.ReadFile\"",
@@ -211,11 +198,10 @@ fn Fn() {
 		],
 	);
 
-	let FileSystemProvider =
-		Read_Tree("Configuration/Source/Environment/Workspace/FileSystemProvider");
-
 	Contains_All(
-		&FileSystemProvider,
+		&Read_Tree(
+			"Configuration/Source/Environment/Workspace/FileSystemProvider",
+		),
 		"FileSystemProvider.rs",
 		&[
 			"impl Reader::Trait for MountainEnvironment",
@@ -230,11 +216,10 @@ fn Fn() {
 		],
 	);
 
-	let Bridge =
-		Read_Tree("Configuration/Source/Environment/Workspace/FileSystemProvider/Bridge");
-
 	Contains_All(
-		&Bridge,
+		&Read_Tree(
+			"Configuration/Source/Environment/Workspace/FileSystemProvider/Bridge",
+		),
 		"Bridge.rs",
 		&[
 			"pub async fn Fn(",
@@ -273,10 +258,10 @@ fn Fn() {
 		"the duplicate resource-string helper is gone"
 	);
 
-	let NativeWatch = Read_Tree("Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileWatch");
-
 	Contains_All(
-		&NativeWatch,
+		&Read_Tree(
+			"Configuration/Source/IPC/WindServiceHandlers/Native/FileSystem/Native/File/FileWatch",
+		),
 		"FileWatch.rs",
 		&[
 			"WatchHandleSequence",
@@ -285,12 +270,10 @@ fn Fn() {
 		],
 	);
 
-	let Git = Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/Git",
-	);
-
 	Contains_All(
-		&Git,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/Git",
+		),
 		"Track Git.rs",
 		&[
 			"\"$gitExec\"",
@@ -309,7 +292,10 @@ use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,
 };
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Contains_All::Fn as Contains_All;
-use crate::Support::Read::Fn as Read;
-use crate::Support::Root::Fn as Root;
+
+use crate::Support::{
+	Contains_All::Fn as Contains_All,
+	Read::Fn as Read,
+	Read_Tree::Fn as Read_Tree,
+	Root::Fn as Root,
+};

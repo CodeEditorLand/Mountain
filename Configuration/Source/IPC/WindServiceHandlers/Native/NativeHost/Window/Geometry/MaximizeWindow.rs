@@ -32,9 +32,11 @@ pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 
 	let _ = ApplicationHandle.emit("sky://window/maximize-changed", true);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"NativeHost:MaximizeWindow",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"NativeHost:MaximizeWindow",
+		),
+	)
 }
 
 use serde_json::Value;

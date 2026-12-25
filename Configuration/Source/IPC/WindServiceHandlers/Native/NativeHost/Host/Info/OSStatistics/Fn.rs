@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::OSStatistics::Fn::Fn: returns memory and load averages
-//!
 
 /// Returns cached OS statistics, recomputing after `CacheTTL` elapses.
 ///
@@ -36,8 +35,7 @@ pub async fn Fn() -> Result<Value, String> {
 	Ok(Result)
 }
 
-use std::time::Instant;
-use std::sync::Mutex;
+use std::{sync::Mutex, time::Instant};
 
 use serde_json::Value;
 

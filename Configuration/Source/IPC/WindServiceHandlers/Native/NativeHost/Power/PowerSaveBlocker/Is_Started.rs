@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::PowerSaveBlocker::Is_Started::Fn: Is_Started
-//!
 
 /// `nativeHost:isPowerSaveBlockerStarted`: whether any blocker child is still
 /// running.

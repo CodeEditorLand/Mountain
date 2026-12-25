@@ -5,6 +5,6 @@ impl Struct {
 	pub fn GetBufferSize(&self) -> usize { self.Buffer.len() }
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+
 use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct;

@@ -35,32 +35,37 @@ pub fn Fn(Params:&Value) -> Result<Registration, String> {
 		.or_else(|| TextField(Params, "sidecarId"))
 		.unwrap_or_else(|| DefaultSideCarIdentifier.to_string());
 
-	let ExtensionIdentifier = Params
-		.get("extensionId")
-		.or_else(|| Params.get("extension_id"))
-		.cloned();
-
 	RegisterWithExtension(
 		&Scheme,
 		Handle,
 		Capabilities,
 		ReadOnlyMessage,
 		&SideCar,
-		ExtensionIdentifier,
+		Params
+			.get("extensionId")
+			.or_else(|| Params.get("extension_id"))
+			.cloned(),
 	)
 }
 
 use std::collections::HashMap;
+
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;
 use serde_json::{Value, json};
-use crate::dev_log;
 
-use super::super::Constants::CapabilityFileReadWrite::Const as CapabilityFileReadWrite;
-use super::super::Constants::CapabilityPathCaseSensitive::Const as CapabilityPathCaseSensitive;
-use super::super::Constants::CapabilityReadonly::Const as CapabilityReadonly;
-use super::super::Constants::DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier;
-use super::super::Types::Registration::Struct as Registration;
-use super::super::Lookup::RegisterWithExtension::Fn as RegisterWithExtension;
-use super::NumberAt::Fn as NumberAt;
-use super::TextField::Fn as TextField;
+use crate::dev_log;
+use super::{
+	super::{
+		Constants::{
+			CapabilityFileReadWrite::Const as CapabilityFileReadWrite,
+			CapabilityPathCaseSensitive::Const as CapabilityPathCaseSensitive,
+			CapabilityReadonly::Const as CapabilityReadonly,
+			DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier,
+		},
+		Lookup::RegisterWithExtension::Fn as RegisterWithExtension,
+		Types::Registration::Struct as Registration,
+	},
+	NumberAt::Fn as NumberAt,
+	TextField::Fn as TextField,
+};

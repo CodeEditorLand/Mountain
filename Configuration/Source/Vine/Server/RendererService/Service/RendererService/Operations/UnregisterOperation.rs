@@ -13,12 +13,11 @@ impl Struct {
 	/// Removes one in-flight operation from `Connection`.
 	pub(in super::super) fn Unregister_Operation(
 		Connection:&RendererConnection::Struct,
+
 		RequestID:u64,
 	) {
 		Connection.ActiveOperations.remove(&RequestID);
 	}
 }
 
-use super::super::Struct;
-
-use super::super::super::super::Contract::RendererConnection;
+use super::super::{super::super::Contract::RendererConnection, Struct};

@@ -12,9 +12,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Struct, ShowOutputRequest) -> Result<Response<Empty>,
-//!   Status>`: emits `sky://output/show` with `{ channel: Request.channel_id }`
-//!   and returns `Empty`.
+//! - `Fn(&Struct, ShowOutputRequest) -> Result<Response<Empty>, Status>`: emits
+//!   `sky://output/show` with `{ channel: Request.channel_id }` and returns
+//!   `Empty`.
 //!
 //! ## Limits
 //!

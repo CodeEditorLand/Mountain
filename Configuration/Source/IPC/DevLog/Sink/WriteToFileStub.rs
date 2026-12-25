@@ -14,7 +14,6 @@
 //!   compilation in this configuration; the real sink is `WriteToFile.rs`
 //!   behind `#[cfg(feature = "DevLog")]`.
 
-
 /// Append `Line` to the session log if the sink is open; no-op without
 /// `DevLog`.
 pub fn Fn(_Line:&str) {}

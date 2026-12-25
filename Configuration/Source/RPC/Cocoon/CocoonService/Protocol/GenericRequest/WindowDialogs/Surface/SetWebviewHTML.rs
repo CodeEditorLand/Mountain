@@ -32,23 +32,24 @@ pub fn Fn(
 	// panels, while older callers send a numeric timestamp. Coercing a string
 	// through `Numbered` would collapse every UUID panel to handle `0` and the
 	// Sky bridge could never find the panel.
-	let Handle = match super::super::super::Parameters::At::Fn(&Params, "handle", 0) {
-		Some(Value::String(Text)) => Value::String(Text.clone()),
+	let Handle =
+		match super::super::super::Parameters::At::Fn(&Params, "handle", 0) {
+			Some(Value::String(Text)) => Value::String(Text.clone()),
 
-		Some(Value::Number(Number)) => Value::Number(Number.clone()),
+			Some(Value::Number(Number)) => Value::Number(Number.clone()),
 
-		_ => Value::Number(0.into()),
-	};
-
-	let HTML = super::super::super::Parameters::Text::Fn(&Params, "html", 1);
+			_ => Value::Number(0.into()),
+		};
 
 	match Environment.ApplicationHandle.emit(
 		"sky://webview/set-html",
-		json!({ "handle": Handle, "html": HTML }),
+
+		json!({ "handle": Handle, "html": super::super::super::Parameters::Text::Fn(&Params, "html", 1) }),
 	) {
 		Ok(()) => {
 			super::super::super::FileSystem::Ok::Fn(
 				RequestID,
+
 				&json!({ "success": true }),
 			)
 		},
@@ -56,7 +57,9 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("webview.setHtml: {}", Error),
 			)
 		},

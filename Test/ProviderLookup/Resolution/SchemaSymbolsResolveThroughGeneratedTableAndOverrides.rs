@@ -226,8 +226,11 @@ fn Fn() {
 			Some(Row.Surface)
 		);
 
-		let Resolution = ProviderLookup::Resolution::ResolveRow::Fn(Row.Surface)
-			.unwrap_or_else(|| panic!("ResolveRow missing {}", Row.Surface));
+		let Resolution =
+			ProviderLookup::Resolution::ResolveRow::Fn(Row.Surface)
+				.unwrap_or_else(|| {
+					panic!("ResolveRow missing {}", Row.Surface)
+				});
 
 		assert_eq!(Resolution.Surface, Row.Surface);
 
@@ -311,8 +314,8 @@ fn Fn() {
 			"generated missing schema surface {Surface}"
 		);
 
-		let Resolution =
-			ProviderLookup::Resolution::ResolveRow::Fn(Surface).unwrap_or_else(|| {
+		let Resolution = ProviderLookup::Resolution::ResolveRow::Fn(Surface)
+			.unwrap_or_else(|| {
 				panic!("ResolveRow missing schema surface {Surface}")
 			});
 
@@ -470,10 +473,11 @@ fn Fn() {
 					Some(Surface)
 				);
 
-				let Resolution = ProviderLookup::Resolution::ResolveFeature::Fn(Variant)
-					.unwrap_or_else(|| {
-						panic!("ResolveFeature missing {Variant:?}")
-					});
+				let Resolution =
+					ProviderLookup::Resolution::ResolveFeature::Fn(Variant)
+						.unwrap_or_else(|| {
+							panic!("ResolveFeature missing {Variant:?}")
+						});
 
 				assert_eq!(Resolution.Surface, Surface);
 
@@ -498,9 +502,15 @@ fn Fn() {
 			None => {
 				UnmappedVariants += 1;
 
-				assert_eq!(ProviderLookup::Resolution::ResolveSurface::Fn(Variant), None);
+				assert_eq!(
+					ProviderLookup::Resolution::ResolveSurface::Fn(Variant),
+					None
+				);
 
-				assert_eq!(ProviderLookup::Resolution::ResolveFeature::Fn(Variant), None);
+				assert_eq!(
+					ProviderLookup::Resolution::ResolveFeature::Fn(Variant),
+					None
+				);
 			},
 		}
 	}
@@ -570,13 +580,18 @@ fn Fn() {
 		);
 
 		if LibraryMountain::Tile::Registry::Known::Fn(Handler.Surface) {
-			let Tile =
-				LibraryMountain::Tile::Layer::Handle::Fn(Handler.Surface, Handler.Args)
-					.expect("manual tile")
-					.expect("tile result");
+			let Tile = LibraryMountain::Tile::Layer::Handle::Fn(
+				Handler.Surface,
+				Handler.Args,
+			)
+			.expect("manual tile")
+			.expect("tile result");
 
 			assert_eq!(
-				ProviderLookup::Native::Handle::Fn(Handler.Surface, Handler.Args),
+				ProviderLookup::Native::Handle::Fn(
+					Handler.Surface,
+					Handler.Args
+				),
 				Ok(Tile),
 				"manual tile owns {}",
 				Handler.Surface
@@ -719,13 +734,14 @@ fn Fn() {
 			Override.Provider
 		);
 
-		let Resolution = ProviderLookup::Resolution::ResolveRow::Fn(Override.Surface)
-			.unwrap_or_else(|| {
-				panic!(
-					"ResolveRow missing override surface {}",
-					Override.Surface
-				)
-			});
+		let Resolution =
+			ProviderLookup::Resolution::ResolveRow::Fn(Override.Surface)
+				.unwrap_or_else(|| {
+					panic!(
+						"ResolveRow missing override surface {}",
+						Override.Surface
+					)
+				});
 
 		assert_eq!(Resolution.Surface, Override.Surface);
 
@@ -772,10 +788,11 @@ fn Fn() {
 
 	#[cfg(feature = "Water_Override")]
 	for Variant in [ProviderType::Enum::Definition, ProviderType::Enum::Hover] {
-		let Resolution = ProviderLookup::Resolution::ResolveFeature::Fn(Variant)
-			.unwrap_or_else(|| {
-				panic!("override ResolveFeature missing {Variant:?}")
-			});
+		let Resolution =
+			ProviderLookup::Resolution::ResolveFeature::Fn(Variant)
+				.unwrap_or_else(|| {
+					panic!("override ResolveFeature missing {Variant:?}")
+				});
 
 		assert_eq!(
 			Resolution.State, "Override",
@@ -788,9 +805,10 @@ fn Fn() {
 		);
 
 		assert_eq!(
-			ProviderLookup::Native::Handle::Fn(Resolution.Surface, "[]").unwrap_or_else(
-				|Error| { panic!("override Handle for {Variant:?}: {Error}") }
-			),
+			ProviderLookup::Native::Handle::Fn(Resolution.Surface, "[]")
+				.unwrap_or_else(|Error| {
+					panic!("override Handle for {Variant:?}: {Error}")
+				}),
 			"",
 			"Discard override Handle for {Variant:?}"
 		);
@@ -815,10 +833,16 @@ use LibraryMountain::{
 	Environment::Language::LanguageFeatureProvider::ProviderLookup,
 	Generated,
 };
-use crate::{OverrideMatrix, OverrideSurfaces};
-use crate::Support::Digest::Fn as Digest;
-use crate::Support::Expected_Provider::Fn as Expected_Provider;
-use crate::Support::JSON::Fn as JSON;
-use crate::Support::MountainConfig::Fn as MountainConfig;
-use crate::Support::ReceiptValue::Fn as ReceiptValue;
-use crate::Support::WaterTarget::Fn as WaterTarget;
+
+use crate::{
+	OverrideMatrix,
+	OverrideSurfaces,
+	Support::{
+		Digest::Fn as Digest,
+		Expected_Provider::Fn as Expected_Provider,
+		JSON::Fn as JSON,
+		MountainConfig::Fn as MountainConfig,
+		ReceiptValue::Fn as ReceiptValue,
+		WaterTarget::Fn as WaterTarget,
+	},
+};

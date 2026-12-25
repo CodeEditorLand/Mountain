@@ -14,5 +14,7 @@ pub fn Fn(Route:&Struct) -> bool {
 		)
 }
 
-use crate::Route::Dimension::{Shell, Workbench};
-use crate::Route::Record::Struct;
+use crate::Route::{
+	Dimension::{Shell, Workbench},
+	Record::Struct,
+};

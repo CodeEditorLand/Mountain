@@ -2,19 +2,18 @@
 
 #[test]
 fn Fn() {
-	let Item = Read("../Common/Configuration/Source/Services/Surface/TreeView/DTO/Item.rs");
-
 	Contains_All(
-		&Item,
+		&Read(
+			"../Common/Configuration/Source/Services/Surface/TreeView/DTO/Item.rs",
+		),
 		"Common TreeView Item.rs",
 		&["pub CheckboxState:Option<Value>"],
 	);
 
-	let ViewState =
-		Read("Configuration/Source/ApplicationState/DTO/Surface/TreeViewStateDTO.rs");
-
 	Contains_All(
-		&ViewState,
+		&Read(
+			"Configuration/Source/ApplicationState/DTO/Surface/TreeViewStateDTO.rs",
+		),
 		"TreeViewStateDTO.rs",
 		&[
 			"pub Title:Option<String>",
@@ -24,10 +23,10 @@ fn Fn() {
 		],
 	);
 
-	let Persistence = Read_Tree("Configuration/Source/Environment/Interface/TreeViewProvider");
-
 	Contains_All(
-		&Persistence,
+		&Read_Tree(
+			"Configuration/Source/Environment/Interface/TreeViewProvider",
+		),
 		"StatePersistence.rs",
 		&[
 			"pub mod PersistTreeViewState",
@@ -44,7 +43,10 @@ use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,
 };
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Contains_All::Fn as Contains_All;
-use crate::Support::Read::Fn as Read;
-use crate::Support::Root::Fn as Root;
+
+use crate::Support::{
+	Contains_All::Fn as Contains_All,
+	Read::Fn as Read,
+	Read_Tree::Fn as Read_Tree,
+	Root::Fn as Root,
+};

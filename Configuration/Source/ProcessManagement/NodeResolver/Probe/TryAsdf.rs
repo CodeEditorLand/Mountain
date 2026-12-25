@@ -19,9 +19,10 @@
 
 /// Returns the asdf Node shim when it exists.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
-	let ShimCandidate =
-		ToolInstall::Query::FirstDir::Fn(ToolInstall::Environment::Asdf::Const)?
-		.join(NodeExecutableName::Fn());
+	let ShimCandidate = ToolInstall::Query::FirstDir::Fn(
+		ToolInstall::Environment::Asdf::Const,
+	)?
+	.join(NodeExecutableName::Fn());
 
 	if ShimCandidate.exists() {
 		return Some(ResolvedNode::Struct {

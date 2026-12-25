@@ -27,7 +27,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn TestResults_Adds_Gets_And_Clears() {
 		assert!(Route("test:clearResults", &[]).expect("clear arm").is_ok());
@@ -72,8 +71,5 @@ mod Test {
 
 	use serde_json::json;
 
-	use super::{
-	Results::Fn as Results,
-	Route::Fn as Route,
-};
+	use super::{Results::Fn as Results, Route::Fn as Route};
 }

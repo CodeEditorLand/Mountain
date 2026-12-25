@@ -22,19 +22,22 @@
 //! - Merging is shallow: a nested object replaces the stored one whole.
 
 mod ExtensionMetadataStore;
+
 mod Store;
+
 pub mod Merge;
+
 pub mod Get;
+
 pub mod Remove;
+
 pub mod Clear;
 
 use std::sync::OnceLock;
+
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
-use serde_json::Map;
-use serde_json::Value;
-use serde_json::json;
-
+use serde_json::{Map, Value, json};
 pub(crate) use Clear::Fn as Clear;
 pub(crate) use Get::Fn as Get;
 pub(crate) use Merge::Fn as Merge;

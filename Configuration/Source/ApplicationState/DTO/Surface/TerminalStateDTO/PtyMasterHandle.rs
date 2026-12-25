@@ -5,14 +5,13 @@
 /// Clone / Serialize; the surrounding struct marks it `#[serde(skip)]`.
 pub type Type = Arc<parking_lot::Mutex<Box<dyn MasterPty + Send>>>;
 
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::sync::Arc;
+use std::{collections::HashMap, path::PathBuf, sync::Arc};
+
 use parking_lot::Mutex;
 use portable_pty::MasterPty;
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tokio::sync::Mutex as TokioMutex;
-use tokio::sync::mpsc as TokioMPSC;
-use tokio::task::JoinHandle;
+use tokio::{
+	sync::{Mutex as TokioMutex, mpsc as TokioMPSC},
+	task::JoinHandle,
+};

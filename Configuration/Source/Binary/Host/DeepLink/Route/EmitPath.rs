@@ -26,16 +26,14 @@ pub(super) fn Fn(
 		return EmitDirectory::Fn(AppHandle, AppState, &Canonical);
 	}
 
-	let FileURL = Url::from_file_path(&Canonical)
-		.or_else(|_| Url::from_file_path(Path))
-		.map_err(|()| {
-			format!("cannot build a file URL for {}", Path.display())
-		})?;
-
 	EmitEvent::Fn(
 		AppHandle,
 		"sky://editor/openDocument",
-		json!({ "uri": FileURL.as_str(), "viewColumn": Value::Null }),
+		json!({ "uri": Url::from_file_path(&Canonical)
+		.or_else(|_| Url::from_file_path(Path))
+		.map_err(|()| {
+			format!("cannot build a file URL for {}", Path.display())
+		})?.as_str(), "viewColumn": Value::Null }),
 	)
 }
 
@@ -45,6 +43,5 @@ use serde_json::{Value, json};
 use tauri::AppHandle;
 use url::Url;
 
-use super::EmitDirectory;
-use super::EmitEvent;
+use super::{EmitDirectory, EmitEvent};
 use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;

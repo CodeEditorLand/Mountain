@@ -7,10 +7,10 @@
 //!   [{ downloaded, oid, path }] }`.
 //! - Returns `{ available: false, files: [] }` when stderr reports a missing
 //!   git-lfs (`is not a git command` or contains `git-lfs`).
-//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`, `RunGit` failures,
-//!   and any other non-zero git exit with git's stderr (or `git lfs ls-files
-//!   exited with code <N>` when stderr is empty) (mechanism: `Result` and
-//!   `match`).
+//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`,
+//!   `RunGit` failures, and any other non-zero git exit with git's stderr (or
+//!   `git lfs ls-files exited with code <N>` when stderr is empty) (mechanism:
+//!   `Result` and `match`).
 //!
 //! ## Limits
 //!

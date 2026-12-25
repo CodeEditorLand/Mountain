@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Hide_Window::Fn: Hide_Window
-//!
 
 /// `nativeHost:hideWindow`: hides the main window and returns `null`; no-op
 /// when no `main` window exists.
@@ -8,7 +7,11 @@ pub fn Fn(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 		let _ = Window.hide();
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:WindowExtras"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"NativeHost:WindowExtras",
+		),
+	)
 }
 
 use std::sync::Arc;

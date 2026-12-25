@@ -25,22 +25,26 @@ pub async fn MountainAddDocumentForSync(
 ) -> Result<Value, String> {
 	crate::IPC::WindAdvancedSync::Commands::MountainAddDocumentForSync::mountain_add_document_for_sync(
 		app_handle,
+
 		document_data["document_id"]
 			.as_str()
 			.ok_or_else(|| {
 				dev_log!(
 					"ipc",
+
 					"error: [IPC] [Sync] Missing document_id in document_data"
 				);
 
 				"Missing document_id"
 			})?
 			.to_string(),
+
 		document_data["file_path"]
 			.as_str()
 			.ok_or_else(|| {
 				dev_log!(
 					"ipc",
+
 					"error: [IPC] [Sync] Missing file_path in document_data"
 				);
 
@@ -52,7 +56,9 @@ pub async fn MountainAddDocumentForSync(
 	.map_err(|Error| {
 		dev_log!(
 			"ipc",
+
 			"error: [IPC] [Sync] Failed to add document for sync: {}",
+
 			Error
 		);
 

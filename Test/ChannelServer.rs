@@ -25,9 +25,9 @@
 //!   unknown channel with `Unknown channel: <name>`.
 //! - `Workbench_Requested_Channels_Are_Registered`: every channel Rest's
 //!   compiled workbench requests via `getChannel("<name>")` is registered in
-//!   `Channels::Const` (Mountain-served), listed in
-//!   `RendererChannels::Const` (renderer-registered) or documented in
-//!   `KnownUnserved::Const` (no undocumented gap).
+//!   `Channels::Const` (Mountain-served), listed in `RendererChannels::Const`
+//!   (renderer-registered) or documented in `KnownUnserved::Const` (no
+//!   undocumented gap).
 //! - `Registry_Call_Is_Transport_Neutral`: `Registry::Call` takes `&dyn
 //!   RendererTransport` and the registry source never names `AppHandle`.
 //! - `Vanilla_IPCClient_Round_Trip`: drives Rest's real `IPCClient`/
@@ -69,4 +69,3 @@ pub mod Server;
 
 #[path = "ChannelServer/Support.rs"]
 mod Support;
-

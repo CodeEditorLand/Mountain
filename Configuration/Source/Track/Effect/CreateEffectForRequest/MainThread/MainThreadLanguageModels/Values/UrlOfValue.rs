@@ -12,15 +12,15 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Url> {
 				}
 			}
 
-			let Scheme =
-				Object.get("scheme").and_then(Value::as_str).unwrap_or("file");
-
 			let Authority =
 				Object.get("authority").and_then(Value::as_str).unwrap_or("");
 
 			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
-			let mut Text = format!("{}://", Scheme);
+			let mut Text = format!(
+				"{}://",
+				Object.get("scheme").and_then(Value::as_str).unwrap_or("file")
+			);
 
 			if !Authority.is_empty() {
 				Text.push_str(Authority);

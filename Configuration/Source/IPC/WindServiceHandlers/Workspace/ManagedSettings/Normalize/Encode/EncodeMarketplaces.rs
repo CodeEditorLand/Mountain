@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize::Encode::EncodeMarketplaces: encode marketplace map
-//!
 
 /// Encode the `{ name: { source, autoUpdate? } }` marketplace map into the
 /// `{ name: source-or-json }` policy dict; malformed entries are dropped.
-pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn(Value:&Value) -> Option<Value> {
+pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn(
+	Value:&Value,
+) -> Option<Value> {
 	let Map = Value.as_object()?;
 
 	let mut Out = Map::new();

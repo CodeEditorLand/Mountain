@@ -18,13 +18,11 @@ pub async fn Fn(
 		EnsureParentDirectory::Fn(Registration, &Resource).await?;
 	}
 
-	let Encoded = STANDARD.encode(&Content);
-
 	Send::Fn(
 		Registration,
 		"fs.writeFile",
 		json!({
-			"content": Encoded,
+			"content": STANDARD.encode(&Content),
 			"handle": Registration.Handle,
 			"options": Options,
 			"resource": Resource,
@@ -38,8 +36,11 @@ pub async fn Fn(
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
 use Common::FileSystem::DTO::{Stat, Type};
-use super::super::super::Registry::{self, Registration};
-use super::super::EnsureParentDirectory;
-use super::super::RequireWritable;
-use super::super::Send;
-use super::super::WriteTimeoutMilliseconds;
+
+use super::super::{
+	super::Registry::{self, Registration},
+	EnsureParentDirectory,
+	RequireWritable,
+	Send,
+	WriteTimeoutMilliseconds,
+};

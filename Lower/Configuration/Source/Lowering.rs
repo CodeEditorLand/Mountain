@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Entry::Plan::Fn(<Text>) -> Result<String, String>`: parses `<Text>` as
-//!   JSON, requires `Schema == Contract::Schema::Const`, and expands it
-//!   through `Entry::Expand::Fn`.
+//!   JSON, requires `Schema == Contract::Schema::Const`, and expands it through
+//!   `Entry::Expand::Fn`.
 //! - `Entry::Expand::Fn(<JSON>) -> Result<String, String>`: lowers the
 //!   projection to tokens, parses them with `syn` and returns formatted Rust
 //!   source.

@@ -49,9 +49,11 @@ pub async fn Fn(
 	{
 		dev_log!("storage", "get: {} (empty-store short-circuit)", key);
 
-		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-			"Storage:StorageGet",
-		));
+		return Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"Storage:StorageGet",
+			),
+		);
 	}
 
 	let provider:Arc<dyn Storage::Provider::Trait> =
@@ -79,4 +81,7 @@ use Common::{
 };
 use serde_json::Value;
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

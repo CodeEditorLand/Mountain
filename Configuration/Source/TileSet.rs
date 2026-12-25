@@ -46,10 +46,17 @@
 //! - `First`: the first-serving-layer lookup.
 
 pub mod First;
+
 pub mod Generated;
+
 pub mod Layer;
+
 pub mod Manual;
+
 pub mod Override;
+
 pub mod Query;
+
 pub mod RPC;
+
 pub mod Trait;

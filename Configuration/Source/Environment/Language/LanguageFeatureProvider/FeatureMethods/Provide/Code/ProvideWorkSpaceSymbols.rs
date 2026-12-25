@@ -57,12 +57,13 @@ pub(crate) async fn Fn(
 
 	match MatchingRegistration {
 		Some(registration) => {
-			let response = super::super::super::InvokeProvider::Dispatch::Fn::Fn(
-				Environment,
-				&registration,
-				vec![json!(registration.Handle), json!(query)],
-			)
-			.await?;
+			let response =
+				super::super::super::InvokeProvider::Dispatch::Fn::Fn(
+					Environment,
+					&registration,
+					vec![json!(registration.Handle), json!(query)],
+				)
+				.await?;
 
 			if response.is_null() {
 				Ok(None)

@@ -26,9 +26,11 @@ pub fn Route(
 ) -> Option<Result<Value, String>> {
 	match Command {
 		"languageDetection:detectLanguage" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"LanguageDetection:DetectLanguage",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"LanguageDetection:DetectLanguage",
+				),
+			))
 		},
 
 		"languageDetection:provideLanguageDetectionHints" => {
@@ -41,7 +43,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn LanguageDetection_Reports_No_Model() {
 		assert_eq!(

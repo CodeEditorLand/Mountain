@@ -17,15 +17,21 @@ use std::{
 	hash::{Hash, Hasher},
 	sync::OnceLock,
 };
+
 use Common::{
-	Environment::Values::DTO::LogLevel::Enum as LogLevel,
-	Environment::Values::DTO::UiKind::Enum as UiKind,
+	Environment::Values::DTO::{
+		LogLevel::Enum as LogLevel,
+		UiKind::Enum as UiKind,
+	},
 	Error::Common as Error_Common,
 };
 use async_trait::async_trait;
 use serde_json::Value;
 use tauri::Manager;
 use url::Url;
-use super::super::super::{MountainEnvironment, SubscriptionProvider};
+
+use super::super::{
+	super::{MountainEnvironment, SubscriptionProvider},
+	IsScheme,
+};
 use crate::Environment::Terminal;
-use super::super::IsScheme;

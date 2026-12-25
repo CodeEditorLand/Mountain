@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::ResolveRouteTier: resolve the routing tier for a subsystem
-//!
 
 /// Process env var wins over the compile-time baked value so a single
 /// shell export (`export TierStorage=Node`) flips routing without a

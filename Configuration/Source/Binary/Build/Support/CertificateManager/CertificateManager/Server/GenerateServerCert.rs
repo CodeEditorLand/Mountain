@@ -20,7 +20,11 @@ impl Struct {
 	/// - Subject Alternative Names: DNS hostname, `localhost`, `127.0.0.1`
 	/// - Valid for 1 year with automatic renewal
 	/// - Server and client authentication EKUs
-	pub(super) fn GenerateServerCert(&self, hostname:&str) -> Result<ServerCertData> {
+	pub(super) fn GenerateServerCert(
+		&self,
+
+		hostname:&str,
+	) -> Result<ServerCertData> {
 		// Build server certificate
 		let mut params = rcgen::CertificateParams::default();
 
@@ -133,8 +137,8 @@ impl Struct {
 		// Calculate certificate info - use cloned DER bytes
 		let info = self.ExtractCertInfo(&cert_der_for_info, hostname, true)?;
 
-		let valid_until =
-			chrono::Utc::now() + chrono::Duration::days(Self::ServerValidityDays);
+		let valid_until = chrono::Utc::now()
+			+ chrono::Duration::days(Self::ServerValidityDays);
 
 		dev_log!(
 			"security",
@@ -160,5 +164,7 @@ use rustls::ServerConfig;
 use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 
 use super::super::Struct;
-use crate::Binary::Build::Support::CertificateManager::ServerCertData::Struct as ServerCertData;
-use crate::dev_log;
+use crate::{
+	Binary::Build::Support::CertificateManager::ServerCertData::Struct as ServerCertData,
+	dev_log,
+};

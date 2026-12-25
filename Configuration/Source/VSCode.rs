@@ -13,9 +13,9 @@
 //! - `base::common::uri::URI::parse::Fn` (surface
 //!   `VSCode/base/common/uri/URI/parse`): parses a URL string into a tagged URI
 //!   payload.
-//! - `base::common::uri::URI::file::{Fn, URL::Fn, ToPath::Fn, FromRequest::Fn}` (surface
-//!   `VSCode/base/common/uri/URI/file`): builds and reads `file://` URI payloads
-//!   and native paths.
+//! - `base::common::uri::URI::file::{Fn, URL::Fn, ToPath::Fn, FromRequest::Fn}`
+//!   (surface `VSCode/base/common/uri/URI/file`): builds and reads `file://`
+//!   URI payloads and native paths.
 //! - `base::common::uri::URI::revive::Fn` (surface
 //!   `VSCode/base/common/uri/URI/revive`): coerces a raw field into a tagged
 //!   URI payload.
@@ -53,8 +53,8 @@
 //!   `vs/workbench/services/languageDetection/browser/languageDetectionWorkerServiceImpl.ts`
 //!   `LanguageDetectionService.getLanguageId`).
 //! - `MUST` derive each leaf's `#[path]` from its Source path so
-//!   `Common::Surface::Path::Build::SourceFile::Fn(SURFACE)` names the same file
-//!   (mechanism: `Grammar::ModuleTree!` + `Test/SurfacePaths.rs`).
+//!   `Common::Surface::Path::Build::SourceFile::Fn(SURFACE)` names the same
+//!   file (mechanism: `Grammar::ModuleTree!` + `Test/SurfacePaths.rs`).
 //!
 //! ## Limits
 //!

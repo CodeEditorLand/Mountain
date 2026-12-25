@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Get Mountain's current configuration
 	pub(in crate::IPC::ConfigurationBridge) async fn GetMountainConfiguration(
 		&self,

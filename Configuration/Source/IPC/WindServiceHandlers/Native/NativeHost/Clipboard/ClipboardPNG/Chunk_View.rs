@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardPNG::Chunk_View: one parsed PNG chunk
-//!
 
 /// One PNG chunk: `(type, data)`.
 pub(super) struct Struct {

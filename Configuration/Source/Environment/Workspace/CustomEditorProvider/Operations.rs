@@ -5,8 +5,7 @@
 //! - `Documents` groups the custom-editor document lookup, key and DTO
 //!   operations: `CustomDocumentDTOOf`, `CustomEditorDocumentKey`,
 //!   `GetCustomEditorDocument`, `GetCustomEditorDocumentByHandle`,
-//!   `GetCustomEditorDocuments` and
-//!   `DisposeCustomEditorDocumentsForViewType`.
+//!   `GetCustomEditorDocuments` and `DisposeCustomEditorDocumentsForViewType`.
 //! - `Calls` groups the state, validation and proxy operations:
 //!   `NewDocumentState`, `NormalizeCustomEditorInitData`, `ProxyCustomEditor`,
 //!   `ValidateCustomEditorCall` and `EmitSky`.
@@ -22,5 +21,4 @@ pub mod Documents;
 pub mod Calls;
 
 pub use Documents::*;
-
 pub use Calls::*;

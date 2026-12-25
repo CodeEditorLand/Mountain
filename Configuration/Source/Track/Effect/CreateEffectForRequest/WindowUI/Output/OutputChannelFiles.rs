@@ -14,9 +14,6 @@
 pub static Static:Lazy<Mutex<HashMap<String, String>>> =
 	Lazy::new(|| Mutex::new(HashMap::new()));
 
-use std::{
-	collections::HashMap,
-	sync::Mutex,
-};
+use std::{collections::HashMap, sync::Mutex};
 
 use once_cell::sync::Lazy;

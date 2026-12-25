@@ -13,9 +13,9 @@
 //!   overwrite}` / `{recursive, useTrash}` / `{overwrite}`) where the ext-host
 //!   proxy expects them (mechanism: `json!` payload builders).
 //! - `Watch` and `Unwatch` forward one provider watch lifecycle to the
-//!   extension host through `Vine::Client::Dispatch::SendRequest::Fn` using the reverse
-//!   route names `fs.watch` (`{handle, session, resource, options}`) and
-//!   `fs.unwatch` (`{handle, session}`), which the extension host maps to
+//!   extension host through `Vine::Client::Dispatch::SendRequest::Fn` using the
+//!   reverse route names `fs.watch` (`{handle, session, resource, options}`)
+//!   and `fs.unwatch` (`{handle, session}`), which the extension host maps to
 //!   `ExtHostFileSystem.$watch` / `$unwatch`.
 //! - `MUST` decode a `fs.readFile` reply from `{ "buffer": "<base64>" }`, `{
 //!   "data": "<base64>" }`, a bare base64 string, a byte array or a
@@ -59,51 +59,8 @@
 //! `workspace.fs` and `FileSystem.*` operations on a non-`file` scheme must
 //! call the ext-host provider proxy instead of touching local disk.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #[cfg(test)]
 mod Test {
-
 	/// `DecodeBytes` accepts base64 strings, byte arrays, `{buffer}`/`{data}`
 	/// wrappers and numeric-keyed byte objects, and refuses other shapes.
 	#[test]
@@ -163,16 +120,14 @@ mod Test {
 	/// `StatJson` reports directory/file bits and the numeric `type`.
 	#[test]
 	fn stat_json_reports_directory_and_file_bits() {
-		let Directory = StatJson::Fn(&Stat::Struct {
-			CreationTime:0,
-			FileType:Type::Bits::Directory,
-			ModificationTime:5,
-			Permissions:None,
-			Size:0,
-		});
-
 		assert_eq!(
-			Directory,
+			StatJson::Fn(&Stat::Struct {
+				CreationTime:0,
+				FileType:Type::Bits::Directory,
+				ModificationTime:5,
+				Permissions:None,
+				Size:0,
+			}),
 			json!({
 				"is_directory": true,
 				"is_file": false,
@@ -207,7 +162,10 @@ mod Test {
 			Type::Enum::SymbolicLink
 		);
 
-		assert_eq!(TypeFromBits::Fn(Type::Bits::Directory), Type::Enum::Directory);
+		assert_eq!(
+			TypeFromBits::Fn(Type::Bits::Directory),
+			Type::Enum::Directory
+		);
 
 		assert_eq!(TypeFromBits::Fn(Type::Bits::File), Type::Enum::File);
 
@@ -284,13 +242,9 @@ pub mod Watch;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
+pub use Request::*;
+pub use Read::*;
+pub use Write::*;
+pub use Watch::*;
 
 use super::Registry::{self, Registration};
-
-pub use Request::*;
-
-pub use Read::*;
-
-pub use Write::*;
-
-pub use Watch::*;

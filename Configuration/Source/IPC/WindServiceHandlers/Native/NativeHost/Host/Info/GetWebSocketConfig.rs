@@ -5,9 +5,8 @@
 //! - `Fn() -> Result<Value, String>`: returns `{ "port", "secret",
 //!   "mountainPort", "mountainSecret" }`; `port` and `secret` come from
 //!   `CocoonManagement::WebSocket::{WSPort::Fn, WSSecretHex::Fn}`,
-//!   `mountainPort` is
-//!   `MountainWebSocketPort` parsed as `u16`, and `mountainSecret` is
-//!   `MountainWebSocketSecret`.
+//!   `mountainPort` is `MountainWebSocketPort` parsed as `u16`, and
+//!   `mountainSecret` is `MountainWebSocketSecret`.
 //! - Refuses a missing or unparseable `MountainWebSocketPort` when ... falls
 //!   back to `0` (mechanism: `parse::<u16>().ok().unwrap_or(0)`).
 //! - Refuses a missing `MountainWebSocketSecret` when ... falls back to `""`
@@ -22,7 +21,8 @@
 /// Returns the Cocoon and Mountain WebSocket port/secret pairs.
 pub async fn Fn() -> Result<Value, String> {
 	use crate::ProcessManagement::CocoonManagement::WebSocket::{
-		WSPort::Fn as WSPort, WSSecretHex::Fn as WSSecretHex,
+		WSPort::Fn as WSPort,
+		WSSecretHex::Fn as WSSecretHex,
 	};
 
 	Ok(json!({

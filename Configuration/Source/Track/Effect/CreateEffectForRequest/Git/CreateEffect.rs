@@ -146,4 +146,7 @@ use std::time::Duration;
 use serde_json::{Value, json};
 use tauri::Runtime;
 
-use crate::{Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect, dev_log};
+use crate::{
+	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
+	dev_log,
+};

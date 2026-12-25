@@ -17,10 +17,7 @@ fn Fn() {
 
 	assert_eq!(Prefix::Fn("storage"), Some("storage"));
 
-	assert_eq!(
-		Prefix::Fn("telemetryAppender"),
-		Some("telemetryAppender")
-	);
+	assert_eq!(Prefix::Fn("telemetryAppender"), Some("telemetryAppender"));
 
 	assert_eq!(Prefix::Fn("userDataSyncUtil"), Some("userDataSyncUtil"));
 
@@ -66,19 +63,26 @@ use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,
 		Encode::{
-			EncodeCancel, EncodeEventFire, EncodeInitialize, EncodePromiseSuccess,
+			EncodeCancel,
+			EncodeEventFire,
+			EncodeInitialize,
+			EncodePromiseSuccess,
 			EncodeRequest,
 		},
-		Shape::{
-			Frame::Enum as Frame,
-			RequestType, ResponseType,
-		},
+		Shape::{Frame::Enum as Frame, RequestType, ResponseType},
 	},
 	Registry::{
-		Channels, HasChannel, KnownUnserved, Method, Prefix, RendererChannels,
+		Channels,
+		HasChannel,
+		KnownUnserved,
+		Method,
+		Prefix,
+		RendererChannels,
 	},
 	Server::{
-		Begin::Enum as Begin, CallKind::Enum as CallKind, Server::Struct as Server,
+		Begin::Enum as Begin,
+		CallKind::Enum as CallKind,
+		Server::Struct as Server,
 	},
 	VQL::{
 		Codec::WriteFrame,
@@ -86,8 +90,11 @@ use LibraryMountain::IPC::ChannelServer::{
 		Model::Value::Enum as Value,
 	},
 };
-use crate::Support::Bytes_Hex::Fn as Bytes_Hex;
-use crate::Support::Collect_Requested_Channels::Fn as Collect_Requested_Channels;
-use crate::Support::Hex_Bytes::Fn as Hex_Bytes;
-use crate::Support::Rest_IPC_Paths::Fn as Rest_IPC_Paths;
-use crate::Support::Rest_Vs_Out::Fn as Rest_Vs_Out;
+
+use crate::Support::{
+	Bytes_Hex::Fn as Bytes_Hex,
+	Collect_Requested_Channels::Fn as Collect_Requested_Channels,
+	Hex_Bytes::Fn as Hex_Bytes,
+	Rest_IPC_Paths::Fn as Rest_IPC_Paths,
+	Rest_Vs_Out::Fn as Rest_Vs_Out,
+};

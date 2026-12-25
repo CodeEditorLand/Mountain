@@ -129,11 +129,11 @@
 //!   resize is not tolerated.
 //! - Auto-reply rules match by substring on each output chunk.
 //! - Native terminals install shell integration through
-//!   `Environment::Terminal::Computation::Compute::Fn` (bash/zsh/fish scripts plus the
-//!   PowerShell script) and pass the generated `VSCODE_NONCE` to the shell; the
-//!   scripts must emit that nonce on OSC 633 env sequences for Sky to mark them
-//!   trusted. Shells other than those six names (e.g. `bash.exe` on Windows)
-//!   still get no injection.
+//!   `Environment::Terminal::Computation::Compute::Fn` (bash/zsh/fish scripts
+//!   plus the PowerShell script) and pass the generated `VSCODE_NONCE` to the
+//!   shell; the scripts must emit that nonce on OSC 633 env sequences for Sky
+//!   to mark them trusted. Shells other than those six names (e.g. `bash.exe`
+//!   on Windows) still get no injection.
 //! - `SendDefaultProfileAtInit`/`SendDefaultProfileChanged` only know about
 //!   changes made through `ConfigurationProvider::UpdateConfigurationValue`; a
 //!   settings file edited externally is picked up on the next terminal create
@@ -152,9 +152,10 @@
 //!   callback phases are process-local and are not persisted; a restart loses
 //!   them until the extension host re-registers.
 //! - Phase entries are cleared by the matching unregister arms and by
-//!   `ClearTerminalProviderPhases`, which `OrphanProvider::Reconnect::Clear_On_Reconnect::Fn`
-//!   calls when a new Cocoon channel opens, so a restart does not leave stale
-//!   rows from the dead extension host.
+//!   `ClearTerminalProviderPhases`, which
+//!   `OrphanProvider::Reconnect::Clear_On_Reconnect::Fn` calls when a new
+//!   Cocoon channel opens, so a restart does not leave stale rows from the dead
+//!   extension host.
 //! - Terminal state and process events are delivered out-of-band
 //!   (`$acceptTerminal*` to Cocoon and `sky://terminal/*` to Sky); the
 //!   `window.onDid*Terminal` subscriptions live in `WindowProvider` and record
@@ -169,9 +170,10 @@
 //!   race; the `$acceptTerminalOpened` notification is sent synchronously
 //!   instead.
 //! - Selection, title, shell-type and cwd-change notifications are emitted by
-//!   `IPC::WindServiceHandlers::Native::Terminal::TerminalRouter` (native terminal
-//!   property updates) and the Sky bridge (`onAnyInstanceSelectionChange`);
-//!   this provider only owns the process input/resize/shutdown path.
+//!   `IPC::WindServiceHandlers::Native::Terminal::TerminalRouter` (native
+//!   terminal property updates) and the Sky bridge
+//!   (`onAnyInstanceSelectionChange`); this provider only owns the process
+//!   input/resize/shutdown path.
 //! - This provider does not send `$acceptProcessAckDataEvent` or
 //!   `$acceptProcessRequestLatency`: the compiled
 //!   `mainThreadTerminalService.js` has no caller for either. The Sky terminal
@@ -179,7 +181,11 @@
 //!   terminals; `$acceptProcessRequestLatency` remains unsent.
 
 pub mod Contract;
+
 pub mod Extensions;
+
 pub mod Output;
+
 pub mod Profiles;
+
 pub mod Providers;

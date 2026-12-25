@@ -4,8 +4,7 @@
 //!
 //! - `Fn(&str, u64, Result<MappedEffect, String>) -> Result<MappedEffect,
 //!   String>`: records the `mountain:track:effect` span for one outcome and
-//!   passes the outcome through; the span compiles out when `Telemetry` is
-//!   off.
+//!   passes the outcome through; the span compiles out when `Telemetry` is off.
 //!
 //! ## Limits
 //!

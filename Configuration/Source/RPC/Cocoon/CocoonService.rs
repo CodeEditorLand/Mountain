@@ -47,8 +47,8 @@
 //!   `Handler::Legacy::Terminal::{AcceptTerminalClosed,AcceptTerminalOpened,
 //!   AcceptTerminalProcessData,AcceptTerminalProcessID}`,
 //!   `Handler::Legacy::TreeView::EnqueueTreeViewEmit`, the
-//!   `Handler::Live::Window` handlers except `ShowInputBox`/`ShowQuickPick`, and
-//!   `Handler::Legacy::Workspace` except `UpdateWorkSpaceFolders`.
+//!   `Handler::Live::Window` handlers except `ShowInputBox`/`ShowQuickPick`,
+//!   and `Handler::Legacy::Workspace` except `UpdateWorkSpaceFolders`.
 //! - The only typed handlers with a live caller are
 //!   `Handler::Live::Initialization::CancelOperation` (the `cancel_operation`
 //!   RPC) and `Handler::Live::Terminal::ResizeTerminal` (called through
@@ -74,7 +74,8 @@
 //! `CocoonService` trait implementation share one operation/channel state and
 //! call each other.
 
-/// Generic protocol modules: request/notification dispatchers and the read pump.
+/// Generic protocol modules: request/notification dispatchers and the read
+/// pump.
 pub mod Protocol;
 
 /// Typed handler families: legacy and live handlers.
@@ -108,9 +109,7 @@ use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 use tokio_util::sync::CancellationToken;
+pub use Protocol::*;
+pub use Handler::*;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
-
-pub use Protocol::*;
-
-pub use Handler::*;

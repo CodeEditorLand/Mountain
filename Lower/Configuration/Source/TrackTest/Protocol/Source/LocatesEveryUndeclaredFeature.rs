@@ -50,6 +50,7 @@ fn Fn() {
 	assert!(Found[0].Line > 0);
 }
 
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-use crate::TrackTest::Support::Fixture::Scratch::Fn as Scratch;
-use crate::TrackTest::Support::Fixture::Write::Fn as Write;
+use crate::TrackTest::Support::{
+	Fixture::{Scratch::Fn as Scratch, Write::Fn as Write},
+	Model::Root::Fn as Root,
+};

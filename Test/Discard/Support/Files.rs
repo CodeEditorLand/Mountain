@@ -20,5 +20,8 @@ pub fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
 use std::path::{Path, PathBuf};
 
 use Store::Foundation::Discard;
-use crate::Support::Scan_Tree::Fn as Scan_Tree;
-use crate::Support::SourceRoot::Fn as SourceRoot;
+
+use crate::Support::{
+	Scan_Tree::Fn as Scan_Tree,
+	SourceRoot::Fn as SourceRoot,
+};

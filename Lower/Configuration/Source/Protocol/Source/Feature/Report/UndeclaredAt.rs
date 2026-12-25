@@ -31,8 +31,10 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
-use super::super::Contract::Source::Const as SOURCE;
-use super::super::Contract::Struct::Struct;
-use super::super::Read::Declared::Fn as Declared;
-use super::super::Read::Located::Struct::Struct as Located;
+
+use super::super::{
+	Contract::{Source::Const as SOURCE, Struct::Struct},
+	Read::{Declared::Fn as Declared, Located::Struct::Struct as Located},
+};

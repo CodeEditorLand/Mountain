@@ -18,9 +18,12 @@ pub enum Enum {
 }
 
 use std::{collections::HashMap, sync::OnceLock};
+
 use bbtree::BBTreeMap;
 use serde_json::{Value, json};
 
-use super::super::Mutations::Replace::Fn as Replace;
-use super::super::Mutations::Append::Fn as Append;
-use super::super::Mutations::Prepend::Fn as Prepend;
+use super::super::Mutations::{
+	Append::Fn as Append,
+	Prepend::Fn as Prepend,
+	Replace::Fn as Replace,
+};

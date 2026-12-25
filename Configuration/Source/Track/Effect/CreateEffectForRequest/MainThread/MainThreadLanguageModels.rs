@@ -76,12 +76,12 @@
 //!   requesting extension whose provider extension has a stored internal
 //!   authentication session (`__<extension-id>/...`) and records the requester
 //!   at `SelectedModels["accessRequesters"]`;
-//!   `NotifyAuthenticationAccessChanged::Fn` (called by the authentication provider
-//!   when a session is stored/removed) re-sends the access list with `enabled:
-//!   true/false` for every recorded requester. Tool registration/unregistration
-//!   sends `ExtHostLanguageModelTools$onDidChangeTools` with the current DTO
-//!   list so `ExtHostLanguageModelTools._allTools` stays current after
-//!   `$getTools`.
+//!   `NotifyAuthenticationAccessChanged::Fn` (called by the authentication
+//!   provider when a session is stored/removed) re-sends the access list with
+//!   `enabled: true/false` for every recorded requester. Tool
+//!   registration/unregistration sends
+//!   `ExtHostLanguageModelTools$onDidChangeTools` with the current DTO list so
+//!   `ExtHostLanguageModelTools._allTools` stays current after `$getTools`.
 //! - `MUST` notify the ext host of embedding-model changes:
 //!   `registerEmbeddingProvider` / `unregisterEmbeddingProvider` (and the
 //!   `LanguageModel::RegisterEmbeddingsProvider` trait path) recompute the
@@ -154,8 +154,8 @@
 //!   notifications and the bare `unregisterProvider` vendor branch owned by
 //!   `GenericRequest::Dispatcher` (which removes the provider then calls
 //!   `RefreshChatModelSetForEnvironment::Fn`); all three paths deduplicate by
-//!   the model-id set. A vendor whose `provideLanguageModelChatInfo` pull fails is
-//!   skipped, so its identifiers drop out of the comparison and the next
+//!   the model-id set. A vendor whose `provideLanguageModelChatInfo` pull fails
+//!   is skipped, so its identifiers drop out of the comparison and the next
 //!   successful pull re-announces the set.
 //! - Chat message and response `data` parts that carry a `VSBuffer` are
 //!   base64-encoded on the Cocoon `Relay` side (`EncodeChatBuffers`), stored
@@ -164,19 +164,17 @@
 //!   routes (`ExtHostChatProvider$startChatRequest`/`$acceptResponsePart`);
 //!   text, thinking, image-url and tool-call parts share the same revival walk.
 //!   Mountain verifies the binary envelope before storing or forwarding:
-//!   `Values::VerifyChatBinaryParts::Fn` requires every
-//!   `{ "buffer": "<base64>" }` value and every string in a `buffers` array to
-//!   decode as standard base64, and
-//!   `tryStartChatRequest`/`reportResponsePart` refuse a malformed envelope
-//!   with the JSON path of the bad buffer. The guard checks the encoding, not
-//!   the decoded payload semantics (mime type or part kind).
+//!   `Values::VerifyChatBinaryParts::Fn` requires every `{ "buffer": "<base64>"
+//!   }` value and every string in a `buffers` array to decode as standard
+//!   base64, and `tryStartChatRequest`/`reportResponsePart` refuse a malformed
+//!   envelope with the JSON path of the bad buffer. The guard checks the
+//!   encoding, not the decoded payload semantics (mime type or part kind).
 //! - `NotifyAuthenticationAccessChanged::Fn` only knows requesters that called
 //!   `selectChatModels`; an extension that never selected models receives no
 //!   push entry.
 //! - `Models::ChatModels::RefreshChatModelSet::Fn` pulls every registered
 //!   vendor's models (`provideLanguageModelChatInfo`) before comparing the
-//!   model-id set, so
-//!   `registerLanguageModelProvider`/`onLMProviderChange`/bare
+//!   model-id set, so `registerLanguageModelProvider`/`onLMProviderChange`/bare
 //!   `unregisterProvider` await those reverse pulls before replying.
 //! - Tools registered through the id-only `$registerTool` carry no definition
 //!   metadata (the DTO uses the id as `displayName` and an empty

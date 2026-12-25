@@ -1,14 +1,12 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles::Test::Profiles_Create_Update_Remove_And_Clean_Up: profile channel test
-//!
 
 #[test]
 fn Profiles_Create_Update_Remove_And_Clean_Up() {
 	Clear();
 
-	let Named =
-		Route("userDataProfiles:createNamedProfile", &[json!("Work")])
-			.expect("named arm")
-			.expect("named ok");
+	let Named = Route("userDataProfiles:createNamedProfile", &[json!("Work")])
+		.expect("named arm")
+		.expect("named ok");
 
 	let ID = Named["id"].as_str().expect("id").to_string();
 

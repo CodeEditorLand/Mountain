@@ -11,9 +11,14 @@ impl Default for Struct {
 	}
 }
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Surface::OutputChannels::Struct;
+
+use crate::{
+	ApplicationState::{
+		DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
+		State::FeatureState::Surface::OutputChannels::Struct,
+	},
+	dev_log,
+};

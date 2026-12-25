@@ -5,9 +5,9 @@
 //! - `Fn(<Environment>, <DocumentURI>, <Range>, <PreviousResultId:
 //!   Option<String>>) -> Result<Option<Value>, Error_Common::Enum>`: finds the
 //!   matching `DocumentRangeSemanticTokens` provider and invokes
-//!   `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged URI, range]`, then annotates
-//!   the reply with `_providerHandle` and re-encodes token data into the
-//!   canonical legend with `_legend` added
+//!   `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged URI, range]`,
+//!   then annotates the reply with `_providerHandle` and re-encodes token data
+//!   into the canonical legend with `_legend` added
 //!   (`Metadata::NormalizeSemanticTokenReply`). The extHost range adapter
 //!   always encodes result id `0` and exposes no release callback, so no
 //!   lifecycle session is recorded for range tokens. `PreviousResultId` is
@@ -47,16 +47,17 @@ pub(crate) async fn Fn(
 	// the renderer's cached id is bookkeeping for Sky's per-range state only.
 	let _ = previous_result_id;
 
-	let (Handle, Response) = super::super::super::super::Forward::Request_With_Handle::Fn(
-		Environment,
-		ProviderType::Enum::DocumentRangeSemanticTokens,
-		&document_uri,
-		vec![
-			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-			super::super::super::super::Wire::Range::Fn(&range_dto),
-		],
-	)
-	.await?;
+	let (Handle, Response) =
+		super::super::super::super::Forward::Request_With_Handle::Fn(
+			Environment,
+			ProviderType::Enum::DocumentRangeSemanticTokens,
+			&document_uri,
+			vec![
+				json!({ "external": document_uri.to_string(), "$mid": 1 }),
+				super::super::super::super::Wire::Range::Fn(&range_dto),
+			],
+		)
+		.await?;
 
 	Ok(Response.map(|Reply| match Handle {
 		Some(Handle) => {

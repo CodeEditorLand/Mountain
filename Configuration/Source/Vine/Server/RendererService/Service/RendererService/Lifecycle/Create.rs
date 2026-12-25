@@ -13,8 +13,9 @@
 impl Struct {
 	/// Builds the service with the unary connection registered.
 	pub fn Create(ApplicationHandle:AppHandle) -> Self {
-		let Transport =
-			Arc::new(GrpcRendererTransport::Struct::New(ApplicationHandle.clone()));
+		let Transport = Arc::new(GrpcRendererTransport::Struct::New(
+			ApplicationHandle.clone(),
+		));
 
 		let Unary = Arc::new(RendererConnection::Struct {
 			ChannelID:0,
@@ -58,8 +59,5 @@ use bbtree::BBTreeMap;
 use parking_lot::{Mutex, RwLock};
 use tauri::AppHandle;
 
-use super::super::Struct;
-
-use super::super::super::super::Contract::RendererConnection;
-
+use super::super::{super::super::Contract::RendererConnection, Struct};
 use crate::Transport::RendererAdapter::Transport::GrpcRendererTransport;

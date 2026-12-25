@@ -40,7 +40,8 @@ impl Document::Provider::Trait
 
 		NewTargetURI:Option<url::Url>,
 	) -> Result<Option<url::Url>, Common::Error::Common::Enum> {
-		SaveOperations::SaveDocumentAs::Fn(self, OriginalURI, NewTargetURI).await
+		SaveOperations::SaveDocumentAs::Fn(self, OriginalURI, NewTargetURI)
+			.await
 	}
 
 	/// Saves every dirty document, optionally including non-file documents.
@@ -159,6 +160,4 @@ impl Document::Provider::Trait
 use Common::{Document, Document::Provider::Trait as _};
 use async_trait::async_trait;
 
-use super::super::OpenDocument;
-use super::super::SaveOperations;
-use super::super::ApplyChanges;
+use super::super::{ApplyChanges, OpenDocument, SaveOperations};

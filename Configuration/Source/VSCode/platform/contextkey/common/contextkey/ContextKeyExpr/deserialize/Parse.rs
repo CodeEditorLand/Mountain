@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Source>) -> Result<Contract::WhenExpression::Enum, String>`: parses a
-//!   when-clause string with the precedence and operators in the parent
-//!   module contract.
+//!   when-clause string with the precedence and operators in the parent module
+//!   contract.
 //! - `Tokenize::Fn(<Source>) -> Result<Vec<Contract::Token::Enum>, String>`:
 //!   tokenizes the clause; regex literals are only valid after `=~`.
 //! - `Parser::Struct`: recursive-descent parser over the token stream; its

@@ -23,11 +23,16 @@ use std::{
 	collections::BTreeMap,
 	sync::{LazyLock, Mutex},
 };
+
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
-use crate::dev_log;
 
-use super::super::Registry::Lifecycle::ProviderRegistered::Fn as ProviderRegistered;
-use super::super::Registry::Sessions::ResolveRequested::Fn as ResolveRequested;
-use super::super::Registry::Sessions::Resolved::Fn as Resolved;
-use super::super::Registry::Sessions::Released::Fn as Released;
+use crate::dev_log;
+use super::super::Registry::{
+	Lifecycle::ProviderRegistered::Fn as ProviderRegistered,
+	Sessions::{
+		Released::Fn as Released,
+		ResolveRequested::Fn as ResolveRequested,
+		Resolved::Fn as Resolved,
+	},
+};

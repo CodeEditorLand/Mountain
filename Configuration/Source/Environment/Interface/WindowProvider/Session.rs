@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Session` leaves: `NowMillis`, `UnknownSession`, `URIText`, `ParseURI`, `TextField`, `IdentifierList`, `MergeSessionOptions`.
+//! - Declares the `Session` leaves: `NowMillis`, `UnknownSession`, `URIText`,
+//!   `ParseURI`, `TextField`, `IdentifierList`, `MergeSessionOptions`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns one item.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// NowMillis.
 pub mod NowMillis;

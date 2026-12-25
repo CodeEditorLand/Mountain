@@ -12,6 +12,9 @@
 //! - Nothing at this level: declaration file; the children own each dimension.
 
 pub mod ExtensionHost;
+
 pub mod Shell;
+
 pub mod Transport;
+
 pub mod Workbench;

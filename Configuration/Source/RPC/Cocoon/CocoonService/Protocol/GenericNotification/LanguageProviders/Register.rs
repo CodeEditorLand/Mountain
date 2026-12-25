@@ -14,17 +14,11 @@
 //!
 //! ## Limits
 //!
-//! - Does not report registration failures:
-//!   `Struct::RegisterProvider` returns `()`.
+//! - Does not report registration failures: `Struct::RegisterProvider` returns
+//!   `()`.
 
 /// Registers a language feature provider with the Cocoon service.
-pub fn Fn(
-	Params:Value,
-
-	Service:&Struct,
-
-	ProvType:ProviderType::Enum,
-) {
+pub fn Fn(Params:Value, Service:&Struct, ProvType:ProviderType::Enum) {
 	let Options = match &Params {
 		Value::Object(Object) => {
 			Object

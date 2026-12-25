@@ -42,5 +42,7 @@ impl Struct {
 }
 
 use super::Struct;
-use crate::Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService;
-use crate::dev_log;
+use crate::{
+	Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService,
+	dev_log,
+};

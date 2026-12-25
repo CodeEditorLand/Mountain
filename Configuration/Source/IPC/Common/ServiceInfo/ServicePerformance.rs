@@ -17,7 +17,6 @@
 //! - `LastUpdated` is skipped by serde and is not serialised.
 //! - The average is a running mean over all requests; there is no time window.
 
-
 pub mod New;
 
 pub mod RecordRequest;
@@ -27,7 +26,6 @@ pub mod RecordError;
 pub mod ErrorRate;
 
 pub mod ImplDefault;
-
 
 /// Request/error counters and running average latency for one service.
 #[derive(Debug, Clone, Serialize)]
@@ -47,6 +45,5 @@ pub struct Struct {
 }
 
 use std::time::Instant;
-
 
 use serde::Serialize;

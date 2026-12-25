@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(ID) -> String`: derives the session a correlation id belongs to: the
-//!   sender mints `wind-<salt>-<n>` and `sky-<salt>-<n>`; the prefix is the only
-//!   channel marker available on the invoke path, which carries no channel of
-//!   its own. An unrecognised id yields `""`, which makes the envelope's
+//!   sender mints `wind-<salt>-<n>` and `sky-<salt>-<n>`; the prefix is the
+//!   only channel marker available on the invoke path, which carries no channel
+//!   of its own. An unrecognised id yields `""`, which makes the envelope's
 //!   channel guard fall back to matching on the id alone.
 //!
 //! ## Limits

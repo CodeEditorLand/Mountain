@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validates permissions for the message's channel, then dispatches it.
 	///
 	/// # Errors

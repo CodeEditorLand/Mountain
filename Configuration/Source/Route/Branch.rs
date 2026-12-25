@@ -8,7 +8,8 @@
 //! - `Feature::Required_Features::Fn`: Cargo features a build must enable to
 //!   serve the route's branches.
 //! - `Path::Runtime_Path::Fn`: the runtime path a build takes for the route.
-//! - `MUST` read the resolved `Route::Record::Struct`; no env or process access.
+//! - `MUST` read the resolved `Route::Record::Struct`; no env or process
+//!   access.
 //!
 //! ## Limits
 //!
@@ -16,5 +17,7 @@
 //!   query.
 
 pub mod Feature;
+
 pub mod Path;
+
 pub mod Predicate;

@@ -4,11 +4,14 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/env/machineId`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/env/machineId`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as JSON and
-//!   returns the Environment:GetValue read instruction for key machineId.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as
+//!   JSON and returns the Environment:GetValue read instruction for key
+//!   machineId.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -26,8 +29,9 @@ pub struct Struct;
 
 #[path = "machineId/Contract.rs"]
 pub mod Contract;
+
 #[path = "machineId/Effect.rs"]
 pub mod Effect;
+
 #[path = "machineId/ImplSurface.rs"]
 pub mod ImplSurface;
-

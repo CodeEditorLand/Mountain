@@ -43,7 +43,6 @@
 //! - Holds no `AppHandle`: callers execute handlers and emit the returned
 //!   frames through `MountainChannelFrame`.
 
-
 pub mod CallKind;
 
 pub mod Begin;

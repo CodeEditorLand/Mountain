@@ -18,15 +18,16 @@
 //! - `handleFileMatch`, `handleTextMatch` and `handleKeywordResult` emit
 //!   `sky://search/progress` with the session batch; `handleFileMatch` and
 //!   `handleTextMatch` also record the batch in the active reverse-bridged
-//!   provider-invocation collector (`WorkspaceProvider::Search::Session::RecordSearchBatch::Fn`)
-//!   before emitting, so `InvokeFileSearchProvider`/`InvokeTextSearchProvider`
-//!   return the streamed results; `handleTelemetry` logs;
+//!   provider-invocation collector
+//!   (`WorkspaceProvider::Search::Session::RecordSearchBatch::Fn`) before
+//!   emitting, so `InvokeFileSearchProvider`/`InvokeTextSearchProvider` return
+//!   the streamed results; `handleTelemetry` logs;
 //!   `registerFileSearchProvider`/`registerTextSearchProvider`/
 //!   `registerAITextSearchProvider` store the handle, scheme and sidecar in the
 //!   `MainThread.Services` search-provider registries through the workspace
 //!   provider instead of only acknowledging.
-//! - Refuses any other method with `Matches::Fn == false` and
-//!   `CreateEffect::Fn == None` (mechanism: `match`).
+//! - Refuses any other method with `Matches::Fn == false` and `CreateEffect::Fn
+//!   == None` (mechanism: `match`).
 //!
 //! ## Limits
 //!

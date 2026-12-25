@@ -15,8 +15,8 @@
 //!   grpc-status-details-bin` and `Vary: Origin`.
 //! - The adapter only rewrites HTTP framing: authentication
 //!   (`SessionInterceptor`), dispatch (`RendererService` /
-//!   `Transport::RendererAdapter::Operations::DispatchRendererMethod::Fn`)
-//!   and message limits stay in the mounted `tonic` services.
+//!   `Transport::RendererAdapter::Operations::DispatchRendererMethod::Fn`) and
+//!   message limits stay in the mounted `tonic` services.
 //! - `MUST` not buffer a streaming response: message frames pass through as
 //!   they arrive and the trailer frame is appended when the inner body ends.
 //!

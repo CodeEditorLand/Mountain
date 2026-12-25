@@ -12,5 +12,4 @@ impl Struct {
 	}
 }
 
-use super::super::super::WindowRecord;
-use super::super::Struct;
+use super::super::{super::WindowRecord, Struct};

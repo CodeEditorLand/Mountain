@@ -17,18 +17,16 @@
 
 /// Advance a progress report through `sky://notification/progress-update`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let ID = M!(Params
-		|> Key("id")
-		|> Texted
-		|> Or_Else(|| M!(Params |> Key("handle") |> Texted))
-		|> Or("")
-		|> Genic);
-
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://notification/progress-update",
 		json!({
-			"id": ID,
+			"id": M!(Params
+		|> Key("id")
+		|> Texted
+		|> Or_Else(|| M!(Params |> Key("handle") |> Texted))
+		|> Or("")
+		|> Genic),
 			"increment": M!(Option_Float(Params, "increment")),
 			"message": M!(Params |> Key("message") |> Texted |> Or("") |> Genic),
 		}),

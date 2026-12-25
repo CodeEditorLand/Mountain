@@ -12,5 +12,4 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	Ok(json!(Value::Null).to_string())
 }
 
-use serde_json::Value;
-use serde_json::json;
+use serde_json::{Value, json};

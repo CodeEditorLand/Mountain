@@ -14,10 +14,10 @@
 //!   `Deliver::Submit::Fn`, which does not need an `AppHandle`. That keeps the
 //!   acknowledgement window independent of startup duration.
 //! - Each connection reads one JSON line `{ token, args }`, verifies the token,
-//!   converts args through `DeepLink::Parse::Forwarded::Fn`, queues the targets,
-//!   requests a show/focus of the primary's `main` window, and replies
-//!   `{ "ok": true }`; an invalid token or malformed line replies
-//!   `{ "ok": false }`.
+//!   converts args through `DeepLink::Parse::Forwarded::Fn`, queues the
+//!   targets, requests a show/focus of the primary's `main` window, and replies
+//!   `{ "ok": true }`; an invalid token or malformed line replies `{ "ok":
+//!   false }`.
 //! - Refuses to block the accept loop forever: read/write timeouts are bounded.
 //!
 //! ## Limits

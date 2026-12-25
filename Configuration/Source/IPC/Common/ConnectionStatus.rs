@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ConnectionState::Enum`: `Connected`, `Connecting`, `Disconnected`, `Failed`,
-//!   `Closing`, `Closed`.
-//! - `Struct`: connection state snapshot with `state`, attempt count,
-//!   uptime, last error and `Instant` timestamps skipped by serde.
+//! - `ConnectionState::Enum`: `Connected`, `Connecting`, `Disconnected`,
+//!   `Failed`, `Closing`, `Closed`.
+//! - `Struct`: connection state snapshot with `state`, attempt count, uptime,
+//!   last error and `Instant` timestamps skipped by serde.
 //! - `UpdateState(&mut Self, ConnectionState, Option<String>)`: on a state
 //!   change, accumulates uptime when leaving `Connected`, stamps the matching
 //!   timestamp, resets `state_since` and stores `last_error`.
@@ -24,7 +24,6 @@
 //! - `connection_attempts` counts transitions into `Connected`, not failed
 //!   attempts.
 
-
 pub mod New;
 
 pub mod UpdateState;
@@ -38,7 +37,6 @@ pub mod CurrentStateDuration;
 pub mod TimeSinceLastConnection;
 
 pub mod ImplDefault;
-
 
 /// Comprehensive connection status tracking
 #[derive(Debug, Clone, Serialize)]
@@ -75,8 +73,6 @@ pub mod ConnectionState;
 
 use std::time::{Duration, Instant};
 
-
 use serde::{Deserialize, Serialize};
-
 
 use crate::IPC::Common::ConnectionStatus::Struct as ConnectionStatus;

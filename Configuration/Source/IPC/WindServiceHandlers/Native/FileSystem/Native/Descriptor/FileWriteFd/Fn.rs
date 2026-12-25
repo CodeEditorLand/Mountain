@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileWriteFd::Fn::Fn: writes a byte range to an open descriptor
-//!
 
 /// Writes a byte slice to an open descriptor at a position.
 ///

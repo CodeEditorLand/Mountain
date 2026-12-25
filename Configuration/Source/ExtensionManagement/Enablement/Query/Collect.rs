@@ -1,7 +1,11 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Query::Collect: collect
 
 /// Read ids from a JSON string, array of `{id}` or array of strings.
-pub(in crate::ExtensionManagement::Enablement) fn Fn(Value:&Value, Out:&mut Vec<String>) {
+pub(in crate::ExtensionManagement::Enablement) fn Fn(
+	Value:&Value,
+
+	Out:&mut Vec<String>,
+) {
 	match Value {
 		Value::String(Text) => {
 			match serde_json::from_str::<Value>(Text) {

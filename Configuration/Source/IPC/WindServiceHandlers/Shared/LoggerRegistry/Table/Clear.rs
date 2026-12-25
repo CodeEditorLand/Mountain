@@ -19,5 +19,7 @@ pub fn Fn() {
 	}
 }
 
-use crate::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::Registry;
-use crate::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::VisibilityMap;
+use crate::IPC::WindServiceHandlers::Shared::LoggerRegistry::Table::{
+	Registry,
+	VisibilityMap,
+};

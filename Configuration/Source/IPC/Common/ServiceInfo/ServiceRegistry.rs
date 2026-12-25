@@ -23,7 +23,6 @@
 //!   map iteration order.
 //! - Unknown names return `None`; there is no error type.
 
-
 pub mod New;
 
 pub mod Register;
@@ -44,7 +43,6 @@ pub mod MarkDiscovery;
 
 pub mod ImplDefault;
 
-
 /// Registered services keyed by name plus the discovery schedule.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -62,6 +60,5 @@ use std::{
 	collections::HashMap,
 	time::{Duration, Instant},
 };
-
 
 use crate::IPC::Common::ServiceInfo::ServiceInfo;

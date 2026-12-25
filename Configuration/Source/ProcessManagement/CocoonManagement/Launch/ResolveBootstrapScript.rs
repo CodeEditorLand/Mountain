@@ -31,7 +31,8 @@ pub(crate) fn Fn(
 	// 1) Tauri bundled resource:
 	//    Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js
 	if let Ok(P) = path_resolver.resolve(
-		super::super::Contract::CocoonBundleProbe::Const.trim_start_matches("../"),
+		super::super::Contract::CocoonBundleProbe::Const
+			.trim_start_matches("../"),
 		BaseDirectory::Resource,
 	) {
 		Candidates.push(P);

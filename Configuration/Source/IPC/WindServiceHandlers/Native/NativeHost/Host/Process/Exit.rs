@@ -37,7 +37,9 @@ pub async fn Fn(
 		Code,
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:Exit"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("NativeHost:Exit"),
+	)
 }
 
 use serde_json::Value;

@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Range>, <TriggerKind>) ->
 //!   Result<Option<Value>, Error_Common::Enum>`: finds the matching
-//!   `NewSymbolNames` provider and invokes `InvokeProvider::Dispatch::Fn::Fn` with `[handle,
-//!   tagged URI, range, triggerKind]`.
+//!   `NewSymbolNames` provider and invokes `InvokeProvider::Dispatch::Fn::Fn`
+//!   with `[handle, tagged URI, range, triggerKind]`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:

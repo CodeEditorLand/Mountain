@@ -11,14 +11,12 @@ pub(crate) fn Fn(Value:&Value) -> Option<Vec<TextEditDTO::Struct>> {
 			let (StartLine, StartColumn, EndLine, EndColumn) =
 				FlatRange::Fn(Object.get("range")?)?;
 
-			let NewText = Object
-				.get("newText")
-				.or_else(|| Object.get("text"))?
-				.as_str()?
-				.to_string();
-
 			Some(TextEditDTO::Struct {
-				NewText,
+				NewText:Object
+					.get("newText")
+					.or_else(|| Object.get("text"))?
+					.as_str()?
+					.to_string(),
 
 				Range:RangeDTO::Struct {
 					EndColumn,
@@ -39,4 +37,5 @@ use Common::LanguageFeature::DTO::{
 };
 use serde_json::{Map, Value, json};
 use url::Url;
+
 use super::FlatRange;

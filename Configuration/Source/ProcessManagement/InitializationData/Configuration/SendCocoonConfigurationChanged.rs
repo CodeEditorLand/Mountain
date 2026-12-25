@@ -21,18 +21,15 @@ pub(crate) async fn Fn(
 
 	Overrides:Value,
 ) {
-	let Configuration =
-		super::ConstructConfigurationInitializationData::Fn(Environment);
-
-	let Payload = json!({
-		"change": { "keys": Keys, "overrides": Overrides },
-		"configuration": Configuration,
-	});
-
 	match crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
+
 		"configuration.changed".to_string(),
-		Payload,
+
+		json!({
+		"change": { "keys": Keys, "overrides": Overrides },
+		"configuration": super::ConstructConfigurationInitializationData::Fn(Environment),
+	}),
 	)
 	.await
 	{
@@ -41,6 +38,7 @@ pub(crate) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"config",
+
 				"warn: [InitializationData] configuration.changed Cocoon \
 				 notify failed: {:?}",
 				Error

@@ -1,29 +1,24 @@
 //! # Providers::AsExternalUri::Tunnel::TunnelForPort: existing tunnel lookup by port
 
 /// Returns the existing tunnel entry whose local or remote port matches.
-pub fn Fn(
-	Environment:&MountainEnvironment,
-
-	Port:u16,
-) -> Option<Value> {
-	let Services = &Environment.ApplicationState.Feature.MainThread.Services;
-
-	for Tunnel in Services.Tunnels.Values() {
+pub fn Fn(Environment:&MountainEnvironment, Port:u16) -> Option<Value> {
+	for Tunnel in (&Environment.ApplicationState.Feature.MainThread.Services)
+		.Tunnels
+		.Values()
+	{
 		let Local = super::LocalAddressOf::Fn(&Tunnel);
 
 		let Remote = Tunnel.get("remoteAddress").and_then(super::AddressOf::Fn);
 
-		let LocalMatches = Local
+		if Local
 			.as_ref()
 			.map(|(_, LocalPort)| *LocalPort == Port)
-			.unwrap_or(false);
-
-		let RemoteMatches = Remote
-			.as_ref()
-			.map(|(_, RemotePort)| *RemotePort == Port)
-			.unwrap_or(false);
-
-		if LocalMatches || RemoteMatches {
+			.unwrap_or(false)
+			|| Remote
+				.as_ref()
+				.map(|(_, RemotePort)| *RemotePort == Port)
+				.unwrap_or(false)
+		{
 			return Some(Tunnel);
 		}
 	}

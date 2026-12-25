@@ -8,23 +8,15 @@ pub(crate) fn Fn(
 ) -> Option<(Value, Option<Vec<MarkerDataDTO>>, bool)> {
 	let (URIValue, MarkersValue, Truncated) = match Entry {
 		Value::Array(Parts) => {
-			let URI = Parts.first()?.clone();
-
 			let Markers = Parts.get(1).cloned().unwrap_or(Value::Null);
 
 			let Truncated =
 				Parts.get(2).and_then(Value::as_bool).unwrap_or(false);
 
-			(URI, Markers, Truncated)
+			(Parts.first()?.clone(), Markers, Truncated)
 		},
 
 		Value::Object(Map) => {
-			let URI = Map
-				.get("uri")
-				.or_else(|| Map.get("resource"))
-				.or_else(|| Map.get("uriComponents"))
-				.cloned()?;
-
 			let Markers = Map
 				.get("markers")
 				.or_else(|| Map.get("diagnostics"))
@@ -37,51 +29,62 @@ pub(crate) fn Fn(
 				.and_then(Value::as_bool)
 				.unwrap_or(false);
 
-			(URI, Markers, Truncated)
+			(
+				Map.get("uri")
+					.or_else(|| Map.get("resource"))
+					.or_else(|| Map.get("uriComponents"))
+					.cloned()?,
+				Markers,
+				Truncated,
+			)
 		},
 
 		_ => return None,
 	};
 
-	let MarkersOption = match MarkersValue {
-		Value::Null => None,
+	Some((
+		URIValue,
+		match MarkersValue {
+			Value::Null => None,
 
-		Value::Array(Items) => {
-			let mut Markers = Vec::with_capacity(Items.len());
+			Value::Array(Items) => {
+				let mut Markers = Vec::with_capacity(Items.len());
 
-			for Item in Items {
-				match serde_json::from_value::<MarkerDataDTO>(Item.clone()) {
-					Ok(Marker) => Markers.push(Marker),
+				for Item in Items {
+					match serde_json::from_value::<MarkerDataDTO>(Item.clone())
+					{
+						Ok(Marker) => Markers.push(Marker),
 
-					Err(Error) => {
-						dev_log!(
-							"extensions",
-							"warn: [DiagnosticProvider] skipping malformed \
+						Err(Error) => {
+							dev_log!(
+								"extensions",
+								"warn: [DiagnosticProvider] skipping malformed \
 							 marker: {}",
-							Error
-						);
-					},
+								Error
+							);
+						},
+					}
 				}
-			}
 
-			Some(Markers)
-		},
+				Some(Markers)
+			},
 
-		_ => {
-			dev_log!(
-				"extensions",
-				"warn: [DiagnosticProvider] skipping diagnostic entry with \
+			_ => {
+				dev_log!(
+					"extensions",
+					"warn: [DiagnosticProvider] skipping diagnostic entry with \
 				 non-array markers"
-			);
+				);
 
-			return None;
+				return None;
+			},
 		},
-	};
-
-	Some((URIValue, MarkersOption, Truncated))
+		Truncated,
+	))
 }
 
 use std::collections::{HashMap, HashSet};
+
 use Common::{
 	Diagnostic,
 	Diagnostic::{DTO::DiagnosticCollection, Manager::Trait as _},
@@ -90,6 +93,7 @@ use Common::{
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
+
 use super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
 	ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO,

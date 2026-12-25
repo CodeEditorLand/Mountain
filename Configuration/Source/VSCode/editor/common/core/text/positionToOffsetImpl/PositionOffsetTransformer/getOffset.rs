@@ -4,10 +4,10 @@
 //!
 //! - `ComputeLineOffsets::Fn(<Source>) -> Vec<usize>`: byte offset of each line
 //!   start; the result always has at least one entry (`[0]`).
-//! - `LinePosToOffset::Fn(<LineOffsets>, <Source>, <Line>, <Character>) -> usize`:
-//!   resolves a zero-based line and UTF-16 `Character` to an absolute byte
-//!   offset; an out-of-range line returns `Source.len()`, and a character past
-//!   the line end returns the line end.
+//! - `LinePosToOffset::Fn(<LineOffsets>, <Source>, <Line>, <Character>) ->
+//!   usize`: resolves a zero-based line and UTF-16 `Character` to an absolute
+//!   byte offset; an out-of-range line returns `Source.len()`, and a character
+//!   past the line end returns the line end.
 //! - `Surface::Const`: `VSCode/editor/common/core/text/positionToOffsetImpl/
 //!   PositionOffsetTransformer/getOffset` (upstream counterpart:
 //!   `vs/editor/common/core/text/positionToOffsetImpl.ts`

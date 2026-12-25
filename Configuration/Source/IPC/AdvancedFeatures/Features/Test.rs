@@ -1,10 +1,7 @@
-
-
 /// Proves `PublishActiveSessions` completes when its emit listener re-enters
 /// the session map; the wait is bounded so a block fails instead of hanging.
 #[cfg(test)]
 mod Test {
-
 	/// Bound on the monitor thread's reply; a listener that blocked the emit
 	/// would hit this instead of hanging the suite.
 	const Bound:Duration = Duration::from_secs(2);
@@ -91,25 +88,19 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
-
 use bbtree::BBTreeMap;
-
 use tauri::Emitter;
-
 use tokio::time::interval;
-
 
 use crate::{
 	IPC::AdvancedFeatures::{
 		CachedMessage::Struct as CachedMessage,
 		CollaborationPermissions::Struct as CollaborationPermissions,
 		CollaborationSession::Struct as CollaborationSession,
+		Features::PublishActiveSessions::Fn as PublishActiveSessions,
 		MessageCache::Struct as MessageCache,
 		PerformanceStats::Struct as PerformanceStats,
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-
-use crate::IPC::AdvancedFeatures::Features::PublishActiveSessions::Fn as PublishActiveSessions;

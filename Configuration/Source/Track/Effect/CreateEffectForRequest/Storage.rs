@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Matches::Fn(&str) -> bool`: returns true for `Storage.Get`, `Storage.Set`,
-//!   `Storage.GetItems` and the MainThread storage methods
+//! - `Matches::Fn(&str) -> bool`: returns true for `Storage.Get`,
+//!   `Storage.Set`, `Storage.GetItems` and the MainThread storage methods
 //!   `initializeExtensionStorage`, `setValue` and
 //!   `registerExtensionStorageKeysToSync`.
 //! - `CreateEffect::Fn<R: Runtime>(&str, Value) -> Option<Result<MappedEffect,

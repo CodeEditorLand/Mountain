@@ -3,9 +3,9 @@
 /// The channel names Mountain's IPC dispatch matches on, read as text.
 ///
 /// This is the candidate set: it sees every quoted `namespace:name` in the
-/// file, including strings that are not dispatch arms. `Protocol::Wire::Dispatch`
-/// reads the arms and is the authority; this remains so the two can be
-/// compared.
+/// file, including strings that are not dispatch arms.
+/// `Protocol::Wire::Dispatch` reads the arms and is the authority; this remains
+/// so the two can be compared.
 ///
 /// # Errors
 ///
@@ -46,5 +46,7 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
+
 use super::Dispatch::Const as DISPATCH;

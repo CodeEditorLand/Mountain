@@ -21,19 +21,6 @@ pub(crate) fn Fn(
 		.DebugSessions
 		.Get(SessionID);
 
-	let Name = Meta
-		.as_ref()
-		.and_then(|Entry| Entry.get("name"))
-		.and_then(Value::as_str)
-		.unwrap_or(Session.DebugType.as_str())
-		.to_string();
-
-	let Configuration = Meta
-		.as_ref()
-		.and_then(|Entry| Entry.get("configuration"))
-		.cloned()
-		.unwrap_or(Value::Null);
-
 	let FolderUri = Meta
 		.as_ref()
 		.and_then(|Entry| Entry.get("folderUri"))
@@ -41,15 +28,25 @@ pub(crate) fn Fn(
 		.unwrap_or(Value::Null);
 
 	Some(json!({
-		"configuration": Configuration,
+		"configuration": Meta
+		.as_ref()
+		.and_then(|Entry| Entry.get("configuration"))
+		.cloned()
+		.unwrap_or(Value::Null),
 		"folderUri": FolderUri,
 		"id": SessionID,
-		"name": Name,
+		"name": Meta
+		.as_ref()
+		.and_then(|Entry| Entry.get("name"))
+		.and_then(Value::as_str)
+		.unwrap_or(Session.DebugType.as_str())
+		.to_string(),
 		"type": Session.DebugType,
 	}))
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Debug,
 	Debug::Trait as _,
@@ -62,11 +59,16 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-use crate::Environment::MountainEnvironment::MountainEnvironment;
+
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct as BreakpointEntry,
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry,
+	ApplicationState::State::{
+		ApplicationState::Struct as ApplicationState,
+		FeatureState::Runtime::Debug::{
+			BreakpointEntry::Struct as BreakpointEntry,
+			DebugSessionEntry::Struct as DebugSessionEntry,
+		},
+	},
+	Environment::MountainEnvironment::MountainEnvironment,
 	IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries,
 	dev_log,
 };

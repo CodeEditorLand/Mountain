@@ -4,15 +4,17 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/commands/executeCommand`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/commands/executeCommand`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses JSON call arguments
-//!   (`{"command": id, "args": args}`, `{"commandId": id, "arguments": args}`
-//!   or `[id, args]`) and returns the execute instruction
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses JSON call
+//!   arguments (`{"command": id, "args": args}`, `{"commandId": id,
+//!   "arguments": args}` or `[id, args]`) and returns the execute instruction
 //!   `{"provider":"Command:ExecuteCommand","command":id,"args":args,"fallback":
 //!   {"target":"ExtHostCommands","method":"ExecuteContributedCommand","params":
 //!   [id,args],"timeoutMs":30000}}`.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -22,9 +24,9 @@
 //! - `Handle` and `Struct` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! `Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs:
-//! 53-119` (`CreateEffect`, `executeCommand` arm: id/args extraction and the
-//! `CommandNotFound` fallback to Cocoon
+//! `Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/
+//! CreateEffect.rs: 53-119` (`CreateEffect`, `executeCommand` arm: id/args
+//! extraction and the `CommandNotFound` fallback to Cocoon
 //! `ExtHostCommands.ExecuteContributedCommand` with a 30 s timeout) and
 //! `Configuration/Source/Command/Relay.rs:53` (`ICommandService.
 //! executeCommand`).
@@ -35,7 +37,9 @@ pub struct Struct;
 
 #[path = "executeCommand/Contract.rs"]
 pub mod Contract;
+
 #[path = "executeCommand/Effect.rs"]
 pub mod Effect;
+
 #[path = "executeCommand/ImplSurface.rs"]
 pub mod ImplSurface;

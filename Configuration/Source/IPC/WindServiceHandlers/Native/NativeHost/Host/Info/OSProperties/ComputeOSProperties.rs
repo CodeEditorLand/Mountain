@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::OSProperties::ComputeOSProperties: compute host properties
-//!
 
 /// Computes the Electron-shaped OS properties from platform commands and
 /// sysinfo.

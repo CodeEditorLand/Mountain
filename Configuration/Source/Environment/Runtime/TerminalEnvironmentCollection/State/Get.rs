@@ -6,8 +6,11 @@ pub(crate) fn Fn() -> &'static BBTreeMap<String, ExtensionCollection> {
 }
 
 use std::{collections::HashMap, sync::OnceLock};
+
 use bbtree::BBTreeMap;
 use serde_json::{Value, json};
 
-use super::super::Types::ExtensionCollection::Struct as ExtensionCollection;
-use super::Registry::Const as Registry;
+use super::{
+	super::Types::ExtensionCollection::Struct as ExtensionCollection,
+	Registry::Const as Registry,
+};

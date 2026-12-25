@@ -129,9 +129,11 @@ pub async fn Fn(
 		},
 
 		None => {
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UI:QuickInputShowQuickPick",
-			))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UI:QuickInputShowQuickPick",
+				),
+			)
 		},
 	}
 }

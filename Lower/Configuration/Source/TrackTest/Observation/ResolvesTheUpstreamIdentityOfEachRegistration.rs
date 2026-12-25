@@ -8,12 +8,15 @@ fn Fn() {
 	// without it cannot answer this question, and says so instead of guessing.
 	let Editor = Root().join("../../../Dependency/Microsoft/Dependency/Editor");
 
-	if !Editor.join(crate::Protocol::Wire::Capability::Surface::Const).exists() {
+	if !Editor.join(crate::Protocol::Wire::Capability::Surface::Const).exists()
+	{
 		return;
 	}
 
-	let Rows = match crate::Protocol::Wire::Capability::Fn::Fn(&Editor, &Model().Provider)
-	{
+	let Rows = match crate::Protocol::Wire::Capability::Fn::Fn(
+		&Editor,
+		&Model().Provider,
+	) {
 		Ok(Each) => Each,
 
 		Err(Each) => {
@@ -53,5 +56,4 @@ fn Fn() {
 	);
 }
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use crate::TrackTest::Support::Model::Root::Fn as Root;
+use crate::TrackTest::Support::Model::{Model::Fn as Model, Root::Fn as Root};

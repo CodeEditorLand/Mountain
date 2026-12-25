@@ -62,7 +62,9 @@ pub async fn Fn(
 			super::super::super::FileSystem::Ok::Fn(RequestID, &URI)
 		},
 
-		Ok(None) => super::super::super::FileSystem::Ok::Fn(RequestID, &Value::Null),
+		Ok(None) => {
+			super::super::super::FileSystem::Ok::Fn(RequestID, &Value::Null)
+		},
 
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
@@ -84,7 +86,9 @@ use Common::UserInterface::{
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
-use super::ShowOpenDialog::DefaultPath_Of::Fn as DefaultPath_Of;
-use super::ShowOpenDialog::Filters_Of::Fn as Filters_Of;
-use super::ShowOpenDialog::Options_Of::Fn as Options_Of;
-use super::ShowOpenDialog::Text_Of::Fn as Text_Of;
+use super::ShowOpenDialog::{
+	DefaultPath_Of::Fn as DefaultPath_Of,
+	Filters_Of::Fn as Filters_Of,
+	Options_Of::Fn as Options_Of,
+	Text_Of::Fn as Text_Of,
+};

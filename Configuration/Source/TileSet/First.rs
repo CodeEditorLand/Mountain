@@ -23,8 +23,7 @@ pub fn Fn(Surface:&str) -> Option<crate::TileSet::Layer::Enum> {
 		return Some(Layer::Generated);
 	}
 
-	use crate::TileSet::Layer::Enum as Layer;
-	use crate::TileSet::Query::Contains;
+	use crate::TileSet::{Layer::Enum as Layer, Query::Contains};
 
 	None
 }

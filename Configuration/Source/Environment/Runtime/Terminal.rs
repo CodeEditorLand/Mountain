@@ -49,21 +49,30 @@
 //!   written and is not checked for existence.
 
 pub mod Computation;
+
 pub mod Discovery;
+
 pub mod Profiles;
+
 pub mod Types;
 
 pub(crate) use Computation::Compute::Fn as Compute;
-pub(crate) use Discovery::FindExecutable::Fn as FindExecutable;
-pub(crate) use Discovery::PlatformKey::Fn as PlatformKey;
-pub(crate) use Discovery::ResolveNamedShell::Fn as ResolveNamedShell;
-pub(crate) use Discovery::ScriptPath::Fn as ScriptPath;
-pub(crate) use Discovery::ShellName::Fn as ShellName;
-pub(crate) use Discovery::WindowsExecutableExtensions::Fn as WindowsExecutableExtensions;
-pub(crate) use Profiles::PlatformDefaultProfile::Fn as PlatformDefaultProfile;
-pub(crate) use Profiles::ProfileEntry::Fn as ProfileEntry;
-pub(crate) use Profiles::ResolveAutomationProfile::Fn as ResolveAutomationProfile;
-pub(crate) use Profiles::ResolveDefaultProfile::Fn as ResolveDefaultProfile;
-pub(crate) use Profiles::StringArrayOf::Fn as StringArrayOf;
-pub(crate) use Types::Injection::Struct as Injection;
-pub(crate) use Types::ResolvedProfile::Struct as ResolvedProfile;
+pub(crate) use Discovery::{
+	FindExecutable::Fn as FindExecutable,
+	PlatformKey::Fn as PlatformKey,
+	ResolveNamedShell::Fn as ResolveNamedShell,
+	ScriptPath::Fn as ScriptPath,
+	ShellName::Fn as ShellName,
+	WindowsExecutableExtensions::Fn as WindowsExecutableExtensions,
+};
+pub(crate) use Profiles::{
+	PlatformDefaultProfile::Fn as PlatformDefaultProfile,
+	ProfileEntry::Fn as ProfileEntry,
+	ResolveAutomationProfile::Fn as ResolveAutomationProfile,
+	ResolveDefaultProfile::Fn as ResolveDefaultProfile,
+	StringArrayOf::Fn as StringArrayOf,
+};
+pub(crate) use Types::{
+	Injection::Struct as Injection,
+	ResolvedProfile::Struct as ResolvedProfile,
+};

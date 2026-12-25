@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::ExtensionHostRouter::Session_Argument::Fn: Session_Argument
-//!
 
 /// The session id of a close/reload/terminate call: `sessionId`/`id` on an
 /// object argument, the first string argument, or the second when a window
@@ -29,17 +28,23 @@ use serde_json::Value;
 
 use crate::{
 	IPC::WindServiceHandlers::{
-		ExtensionManagement::Cocoon::ExtensionHostMessage::Fn as CocoonExtensionHostMessage,
-		ExtensionManagement::ExtensionHost::{
-			DebugServiceClose::Dispatch::Fn::Fn as ExtensionHostDebugClose,
-			DebugServiceReload::Dispatch::Fn::Fn as ExtensionHostDebugReload,
-			StarterCreate::Fn::Fn as ExtensionHostStarterCreate,
-			StarterGetExitInfo::Fn as ExtensionHostStarterGetExitInfo,
-			StarterKill::Fn as ExtensionHostStarterKill,
-			StarterStart::Fn as ExtensionHostStarterStart,
-			StarterWaitForExit::Fn::Fn as ExtensionHostStarterWaitForExit,
+		ExtensionManagement::{
+			Cocoon::ExtensionHostMessage::Fn as CocoonExtensionHostMessage,
+			ExtensionHost::{
+				DebugServiceClose::Dispatch::Fn::Fn as ExtensionHostDebugClose,
+				DebugServiceReload::Dispatch::Fn::Fn as ExtensionHostDebugReload,
+				StarterCreate::Fn::Fn as ExtensionHostStarterCreate,
+				StarterGetExitInfo::Fn as ExtensionHostStarterGetExitInfo,
+				StarterKill::Fn as ExtensionHostStarterKill,
+				StarterStart::Fn as ExtensionHostStarterStart,
+				StarterWaitForExit::Fn::Fn as ExtensionHostStarterWaitForExit,
+			},
 		},
-		Shared::Utilities::Wire::JSONValueHelpers::{ ArgString::Fn as ArgString, ArgStringOr::Fn as ArgStringOr, ArgU64::Fn as ArgU64 },
+		Shared::Utilities::Wire::JSONValueHelpers::{
+			ArgString::Fn as ArgString,
+			ArgStringOr::Fn as ArgStringOr,
+			ArgU64::Fn as ArgU64,
+		},
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

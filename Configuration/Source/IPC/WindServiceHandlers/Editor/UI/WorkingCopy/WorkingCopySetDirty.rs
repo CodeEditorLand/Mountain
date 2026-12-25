@@ -36,7 +36,11 @@ pub async fn Fn(
 		ArgBoolTrue(&Arguments, 1),
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:WorkingCopySetDirty"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"UI:WorkingCopySetDirty",
+		),
+	)
 }
 
 use std::sync::Arc;

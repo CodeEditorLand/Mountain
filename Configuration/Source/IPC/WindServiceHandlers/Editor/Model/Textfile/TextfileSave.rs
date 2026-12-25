@@ -67,9 +67,9 @@ use serde_json::{Value, json};
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::{
-	Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-	Wire::MetadataEncoding::Fn as metadata_to_istat,
-},
+		Path::PathExtraction::Fn::Fn as extract_path_from_arg,
+		Wire::MetadataEncoding::Fn as metadata_to_istat,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };

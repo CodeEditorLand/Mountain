@@ -59,9 +59,11 @@ pub async fn Fn(
 		}
 	});
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"Cocoon:ExtensionHostMessage",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"Cocoon:ExtensionHostMessage",
+		),
+	)
 }
 
 use serde_json::Value;

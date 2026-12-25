@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Position>, <Context>) ->
 //!   Result<Option<Value>, Error_Common::Enum>`: finds the matching
-//!   `SignatureHelp` provider and invokes `InvokeProvider::Dispatch::Fn::Fn` with `[handle,
-//!   tagged URI, position, context]`.
+//!   `SignatureHelp` provider and invokes `InvokeProvider::Dispatch::Fn::Fn`
+//!   with `[handle, tagged URI, position, context]`.
 //! - `MUST` record the reply's `id` in the resolve lifecycle and annotate the
 //!   reply with `_providerHandle` so Sky's signature-help `dispose` can send
 //!   `$releaseSignatureHelp` to the exact provider (mechanism:
@@ -36,17 +36,18 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	let (Handle, Response) = super::super::super::super::Forward::Request_With_Handle::Fn(
-		Environment,
-		ProviderType::Enum::SignatureHelp,
-		&document_uri,
-		vec![
-			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-			super::super::super::super::Wire::Position::Fn(&position_dto),
-			context_dto,
-		],
-	)
-	.await?;
+	let (Handle, Response) =
+		super::super::super::super::Forward::Request_With_Handle::Fn(
+			Environment,
+			ProviderType::Enum::SignatureHelp,
+			&document_uri,
+			vec![
+				json!({ "external": document_uri.to_string(), "$mid": 1 }),
+				super::super::super::super::Wire::Position::Fn(&position_dto),
+				context_dto,
+			],
+		)
+		.await?;
 
 	Ok(Response.map(|Reply| {
 		super::super::super::super::Resolve::RecordAndAnnotate::Fn(

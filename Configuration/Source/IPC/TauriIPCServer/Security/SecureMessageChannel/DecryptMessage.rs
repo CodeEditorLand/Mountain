@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Verifies the HMAC, decrypts the ciphertext and deserialises the message.
 	///
 	/// # Errors

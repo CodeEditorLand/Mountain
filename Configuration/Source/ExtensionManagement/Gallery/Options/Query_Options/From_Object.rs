@@ -83,7 +83,6 @@ impl Struct {
 
 		Out
 	}
-
 }
 
 use serde_json::{Map, Value};

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Asset::Asset_URL::Fn: Asset_URL
-//!
 
 /// The gallery asset URL for one `publisher.name` identifier, version and
 /// asset path. Uses `extensionsGallery.resourceUrlTemplate` when product.json
@@ -24,7 +23,8 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		Value => Value,
 	};
 
-	if !super::Safe_Asset_Segment::Fn(Publisher, false) || !super::Safe_Asset_Segment::Fn(Name, false)
+	if !super::Safe_Asset_Segment::Fn(Publisher, false)
+		|| !super::Safe_Asset_Segment::Fn(Name, false)
 	{
 		return Err(format!(
 			"extensionGallery: unsafe extension identifier `{Identifier}`"

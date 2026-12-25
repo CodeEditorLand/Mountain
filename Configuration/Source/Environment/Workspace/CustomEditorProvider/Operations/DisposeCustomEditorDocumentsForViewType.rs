@@ -1,9 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::DisposeCustomEditorDocumentsForViewType: leaf
 
 /// Removes every document registered for `ViewType` and returns them.
-pub fn Fn(
-	ViewType:&str,
-) -> Vec<CustomEditorDocumentState> {
+pub fn Fn(ViewType:&str) -> Vec<CustomEditorDocumentState> {
 	WithDocuments(|Documents| -> Vec<CustomEditorDocumentState> {
 		let Entries:Vec<(String, CustomEditorDocumentState)> =
 			Documents.range_cloned::<String, _>(..).collect();
@@ -31,6 +29,7 @@ pub fn Fn(
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -44,13 +43,17 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	State::WithDocuments::Fn as WithDocuments,
+	Types::{
+		CustomEditorDocumentState::Struct as CustomEditorDocumentState,
+		CustomEditorPhase::Enum as CustomEditorPhase,
+	},
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::super::Types::CustomEditorPhase::Enum as CustomEditorPhase;
-use super::super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
-use super::super::super::State::WithDocuments::Fn as WithDocuments;

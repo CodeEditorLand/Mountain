@@ -42,5 +42,7 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
-use super::ChannelVisibility::Content::NotifyVisibleChannel::Fn as NotifyVisibleChannel;
-use super::ChannelVisibility::Operations::VisibleChannelOf::Fn as VisibleChannelOf;
+use super::ChannelVisibility::{
+	Content::NotifyVisibleChannel::Fn as NotifyVisibleChannel,
+	Operations::VisibleChannelOf::Fn as VisibleChannelOf,
+};

@@ -33,7 +33,9 @@ pub async fn Fn(
 			.ok_or("model:close requires uri".to_string())?,
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Model:ModelClose"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("Model:ModelClose"),
+	)
 }
 
 use std::sync::Arc;

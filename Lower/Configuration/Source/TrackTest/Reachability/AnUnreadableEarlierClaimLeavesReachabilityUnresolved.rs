@@ -5,8 +5,7 @@
 fn Fn() {
 	let mut First = Fixture("First", 0, false, "shared", "shared");
 
-	First.Predicate =
-		Predicate::Unsupported("Gate::Enabled::Fn()".to_string());
+	First.Predicate = Predicate::Unsupported("Gate::Enabled::Fn()".to_string());
 
 	let Domains = vec![First, Fixture("Second", 1, false, "other", "shared")];
 
@@ -17,5 +16,7 @@ fn Fn() {
 	assert_eq!(Rows[0].State, "Unresolved");
 }
 
-use crate::TrackTest::Support::Fixture::Fixture::Fn as Fixture;
-use crate::Track::Predicate::Enum::Type as Predicate;
+use crate::{
+	Track::Predicate::Enum::Type as Predicate,
+	TrackTest::Support::Fixture::Fixture::Fn as Fixture,
+};

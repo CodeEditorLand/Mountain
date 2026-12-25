@@ -90,6 +90,9 @@ use serde_json::{Value, json};
 use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::NowMillis::Fn as NowMillis;
 
 use super::PowerSnapshot::Struct as PowerSnapshot;
+
 use super::Probes::CurrentThermalState::Fn as CurrentThermalState;
+
 use super::Probes::IsOnBatteryPower::Fn as IsOnBatteryPower;
+
 use super::Probes::IsScreenLocked::Fn as IsScreenLocked;

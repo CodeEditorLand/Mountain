@@ -13,9 +13,12 @@ use std::{
 	collections::BTreeMap,
 	sync::{LazyLock, Mutex},
 };
+
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
-use crate::dev_log;
 
-use super::super::super::Types::Registry::Struct as Registry;
-use super::super::Lifecycle::LifecycleRegistry::Const as LifecycleRegistry;
+use crate::dev_log;
+use super::super::{
+	super::Types::Registry::Struct as Registry,
+	Lifecycle::LifecycleRegistry::Const as LifecycleRegistry,
+};

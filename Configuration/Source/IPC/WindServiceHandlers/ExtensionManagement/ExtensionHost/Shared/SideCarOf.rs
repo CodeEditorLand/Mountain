@@ -1,8 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::Shared::SideCarOf: debug session sidecar lookup
-//!
 
 /// Resolves the sidecar that hosts `SessionID`, falling back to `cocoon-main`.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost) fn Fn(RunTime:&ApplicationRunTime, SessionID:&str) -> String {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost) fn Fn(
+	RunTime:&ApplicationRunTime,
+
+	SessionID:&str,
+) -> String {
 	if SessionID.is_empty() {
 		return DefaultSideCar::Const.to_string();
 	}
@@ -19,5 +22,4 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost) fn F
 }
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 use super::DefaultSideCar;

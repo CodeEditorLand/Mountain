@@ -17,7 +17,12 @@ pub(in super::super) fn Fn(
 				.iter()
 				.enumerate()
 				.map(|(Index, Cell)| {
-					super::super::Cell::NotebookCellDtoOf::Fn(Cell, Index, URI, DocumentKey)
+					super::super::Cell::NotebookCellDtoOf::Fn(
+						Cell,
+						Index,
+						URI,
+						DocumentKey,
+					)
 				})
 				.collect()
 		})

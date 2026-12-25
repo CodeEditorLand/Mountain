@@ -120,8 +120,9 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 
 use serde_json::Value;
 
-use super::Kind;
-use super::super::Platform::{MacOSBundle, MacOSManagedPlist, WindowsRegistry};
-
+use super::{
+	super::Platform::{MacOSBundle, MacOSManagedPlist, WindowsRegistry},
+	Kind,
+};
 #[cfg(target_os = "macos")]
 use super::ParseDefaults;

@@ -1,8 +1,5 @@
-
-
 #[path = "Reply/Plain.rs"]
 pub mod Plain;
-
 
 /// Result of one channel call: the JSON reply plus events to publish.
 #[derive(Clone, Debug, PartialEq)]
@@ -16,14 +13,13 @@ pub struct Struct {
 
 use serde_json::Value;
 
-
-use crate::Transport::RendererAdapter::{
-	Operations::DispatchRendererMethod,
-	Contract::RendererTransport::Trait as RendererTransport,
+use crate::{
+	IPC::ChannelServer::{
+		Registry::{Published::Struct as Published, Reply::Struct as Reply},
+		StorageChannel,
+	},
+	Transport::RendererAdapter::{
+		Contract::RendererTransport::Trait as RendererTransport,
+		Operations::DispatchRendererMethod,
+	},
 };
-
-use crate::IPC::ChannelServer::StorageChannel;
-
-use crate::IPC::ChannelServer::Registry::Published::Struct as Published;
-
-use crate::IPC::ChannelServer::Registry::Reply::Struct as Reply;

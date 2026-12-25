@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::OSProperties::OSPropertiesCache: cached host properties
-//!
 
 /// Cached OS properties for the process lifetime.
 pub(super) static Const:OnceLock<Value> = OnceLock::new();

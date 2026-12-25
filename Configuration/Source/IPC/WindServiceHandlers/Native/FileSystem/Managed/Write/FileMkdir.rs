@@ -49,7 +49,9 @@ pub async fn Fn(
 
 	dev_log!("vfs-verbose", "mkdir: {} (recursive: {})", path, recursive);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("FileSystem:FileMkdir"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("FileSystem:FileMkdir"),
+	)
 }
 
 use std::{path::PathBuf, sync::Arc};
@@ -61,4 +63,7 @@ use Common::{
 };
 use serde_json::Value;
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

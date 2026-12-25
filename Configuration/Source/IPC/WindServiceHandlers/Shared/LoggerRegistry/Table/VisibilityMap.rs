@@ -10,7 +10,8 @@
 //! - Initialized once; private to `LoggerRegistry`.
 
 /// Process-wide logger visibility flags keyed by logger name.
-pub(in crate::IPC::WindServiceHandlers::Shared::LoggerRegistry) fn Fn() -> &'static Mutex<BTreeMap<String, bool>> {
+pub(in crate::IPC::WindServiceHandlers::Shared::LoggerRegistry) fn Fn()
+-> &'static Mutex<BTreeMap<String, bool>> {
 	static Visible:OnceLock<Mutex<BTreeMap<String, bool>>> = OnceLock::new();
 
 	Visible.get_or_init(|| Mutex::new(BTreeMap::new()))

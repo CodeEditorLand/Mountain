@@ -4,13 +4,15 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/env/uriScheme`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/env/uriScheme`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as JSON and
-//!   returns the resolved product URI scheme from
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as
+//!   JSON and returns the resolved product URI scheme from
 //!   `EnvironmentProvider::ResolveUriScheme` (`ProductUrlProtocol`, lowercased
 //!   and validated, default `fiddee`).
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -28,8 +30,9 @@ pub struct Struct;
 
 #[path = "uriScheme/Contract.rs"]
 pub mod Contract;
+
 #[path = "uriScheme/Effect.rs"]
 pub mod Effect;
+
 #[path = "uriScheme/ImplSurface.rs"]
 pub mod ImplSurface;
-

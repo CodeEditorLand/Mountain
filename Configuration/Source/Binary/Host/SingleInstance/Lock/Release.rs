@@ -12,9 +12,7 @@
 /// Releases the recorded lockfile (idempotent). Called by `Guard::drop` and by
 /// the shutdown exit funnel before `std::process::exit`.
 pub fn Fn() {
-	let Taken = OwnedSlot::Fn().lock().take();
-
-	if let Some(Entry) = Taken {
+	if let Some(Entry) = OwnedSlot::Fn().lock().take() {
 		ReleaseOwned::Fn(&Entry.Path, &Entry.Token);
 
 		dev_log!(
@@ -25,6 +23,5 @@ pub fn Fn() {
 	}
 }
 
-use super::ReleaseOwned;
-use super::State::OwnedSlot;
+use super::{ReleaseOwned, State::OwnedSlot};
 use crate::dev_log;

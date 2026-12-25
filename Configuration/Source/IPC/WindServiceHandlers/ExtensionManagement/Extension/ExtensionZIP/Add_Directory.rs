@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionZIP::Add_Directory: recursively add files to a zip
-//!
 
 /// Recursively adds files under `Directory` to the zip, stripping `Prefix`
 /// and prepending `Name_Prefix` to every entry name (empty for a plain zip,

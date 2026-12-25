@@ -208,12 +208,14 @@ pub fn Fn<R:Runtime>(
 					.TunnelProvider
 					.Insert("remote".to_string(), ValueAt(&Parameters, 0));
 
-				if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"ExtHostTunnelService$registerCandidateFinder".to_string(),
-					json!({ "enable": true }),
-				)
-				.await
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"ExtHostTunnelService$registerCandidateFinder"
+							.to_string(),
+						json!({ "enable": true }),
+					)
+					.await
 				{
 					dev_log!(
 						"cocoon",
@@ -272,12 +274,13 @@ pub fn Fn<R:Runtime>(
 
 				State.Tunnels.Insert(Key, Tunnel.clone());
 
-				if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"ExtHostTunnelService$onDidTunnelsChange".to_string(),
-					json!({}),
-				)
-				.await
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"ExtHostTunnelService$onDidTunnelsChange".to_string(),
+						json!({}),
+					)
+					.await
 				{
 					dev_log!(
 						"cocoon",
@@ -319,12 +322,13 @@ pub fn Fn<R:Runtime>(
 					State.Tunnels.Remove(&Text);
 				}
 
-				if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"ExtHostTunnelService$closeTunnel".to_string(),
-					json!({ "remote": Remote, "silent": false }),
-				)
-				.await
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"ExtHostTunnelService$closeTunnel".to_string(),
+						json!({ "remote": Remote, "silent": false }),
+					)
+					.await
 				{
 					dev_log!(
 						"cocoon",
@@ -334,12 +338,13 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"ExtHostTunnelService$onDidTunnelsChange".to_string(),
-					json!({}),
-				)
-				.await
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"ExtHostTunnelService$onDidTunnelsChange".to_string(),
+						json!({}),
+					)
+					.await
 				{
 					dev_log!(
 						"cocoon",
@@ -565,12 +570,13 @@ pub fn Fn<R:Runtime>(
 					// accurate.
 					let Definitions = McpDefinitionSnapshot(State);
 
-					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$onDidChangeMcpServerDefinitions".to_string(),
-						json!({ "servers": Definitions }),
-					)
-					.await;
+					let _ =
+						crate::Vine::Client::Dispatch::SendNotification::Fn(
+							"cocoon-main".to_string(),
+							"$onDidChangeMcpServerDefinitions".to_string(),
+							json!({ "servers": Definitions }),
+						)
+						.await;
 				}
 
 				Ok(json!(null))
@@ -1065,9 +1071,11 @@ pub fn Fn<R:Runtime>(
 					.join(format!("bundle.l10n.{}.json", Language));
 
 				if BundlePath.exists() {
-					Ok(json!(crate::VSCode::base::common::uri::URI::file::URL::Fn(
-						&BundlePath
-					)))
+					Ok(json!(
+						crate::VSCode::base::common::uri::URI::file::URL::Fn(
+							&BundlePath
+						)
+					))
 				} else {
 					Ok(Value::Null)
 				}
@@ -1082,9 +1090,10 @@ pub fn Fn<R:Runtime>(
 					return Ok(json!("{}"));
 				}
 
-				let Path = crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
-					&BundleURI,
-				);
+				let Path =
+					crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
+						&BundleURI,
+					);
 
 				match std::fs::read_to_string(&Path) {
 					Ok(Contents) => Ok(json!(Contents)),
@@ -2494,7 +2503,7 @@ pub fn Fn<R:Runtime>(
 				State.UriOpeners.Remove(&ID);
 
 				{
-	use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
+					use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
 
 					let Openers = &run_time
 						.Environment
@@ -2657,12 +2666,13 @@ pub fn Fn<R:Runtime>(
 
 				State.BrowserTabs.Insert(ID.clone(), Tab.clone());
 
-				if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"ExtHostBrowsers$onDidOpenBrowserTab".to_string(),
-					json!({ "dto": Tab }),
-				)
-				.await
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"ExtHostBrowsers$onDidOpenBrowserTab".to_string(),
+						json!({ "dto": Tab }),
+					)
+					.await
 				{
 					dev_log!(
 						"cocoon",
@@ -2672,12 +2682,14 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"ExtHostBrowsers$onDidChangeActiveBrowserTab".to_string(),
-					json!({ "browserId": ID }),
-				)
-				.await
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"ExtHostBrowsers$onDidChangeActiveBrowserTab"
+							.to_string(),
+						json!({ "browserId": ID }),
+					)
+					.await
 				{
 					dev_log!(
 						"cocoon",
@@ -2704,12 +2716,13 @@ pub fn Fn<R:Runtime>(
 
 				State.BrowserTabs.Remove(&BrowserID);
 
-				if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"ExtHostBrowsers$onDidCloseBrowserTab".to_string(),
-					json!({ "browserId": BrowserID }),
-				)
-				.await
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"ExtHostBrowsers$onDidCloseBrowserTab".to_string(),
+						json!({ "browserId": BrowserID }),
+					)
+					.await
 				{
 					dev_log!(
 						"cocoon",
@@ -2763,12 +2776,13 @@ pub fn Fn<R:Runtime>(
 
 				State.CDPSessions.Remove(&SessionID);
 
-				if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"ExtHostBrowsers$onCDPSessionClosed".to_string(),
-					json!({ "sessionId": SessionID }),
-				)
-				.await
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"ExtHostBrowsers$onCDPSessionClosed".to_string(),
+						json!({ "sessionId": SessionID }),
+					)
+					.await
 				{
 					dev_log!(
 						"cocoon",
@@ -4071,7 +4085,6 @@ pub fn Fn<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-
 	/// Power-save-blocker, tunnel and service methods stay in the MainThread
 	/// service family.
 	#[test]
@@ -4111,31 +4124,47 @@ use crate::{
 	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
 	dev_log,
 };
-use super::super::super::Utilities::{
-	KeyAt::Fn as KeyAt,
-	KeyText::Fn as KeyText,
-	NowMillis::Fn as NowMillis,
-	ValueAt::Fn as ValueAt,
+use super::{
+	super::super::Utilities::{
+		KeyAt::Fn as KeyAt,
+		KeyText::Fn as KeyText,
+		NowMillis::Fn as NowMillis,
+		ValueAt::Fn as ValueAt,
+	},
+	Support::{
+		CustomEditor::{
+			CustomEditorIntAt::Fn as CustomEditorIntAt,
+			CustomEditorParameterAt::Fn as CustomEditorParameterAt,
+			CustomEditorResourceParameterAt::Fn as CustomEditorResourceParameterAt,
+		},
+		DocumentDiff::{
+			DocumentDiffChanges::Fn as DocumentDiffChanges,
+			DocumentDiffCoarse::Fn as DocumentDiffCoarse,
+			DocumentDiffLcs::Fn as DocumentDiffLcs,
+		},
+		LinkPresentation::{
+			LinkPresentationProviderHandleOf::Fn as LinkPresentationProviderHandleOf,
+			SendLinkPresentationAccept::Fn as SendLinkPresentationAccept,
+			SendLinkPresentationCreateWatcher::Fn as SendLinkPresentationCreateWatcher,
+			SendLinkPresentationDispose::Fn as SendLinkPresentationDispose,
+		},
+		Mcp::McpDefinitionSnapshot::Fn as McpDefinitionSnapshot,
+		Power::{
+			EnsurePowerMonitor::Fn as EnsurePowerMonitor,
+			Probes::{
+				CurrentThermalState::Fn as CurrentThermalState,
+				IsOnBatteryPower::Fn as IsOnBatteryPower,
+				SystemIdleSeconds::Fn as SystemIdleSeconds,
+			},
+			PublishPowerSnapshot::Fn as PublishPowerSnapshot,
+		},
+		Uri::{
+			MirrorExternalURIOpener::Fn as MirrorExternalURIOpener,
+			URIAt::Fn as URIAt,
+			URIText::Fn as URIText,
+			UriOpenerExtensionIDOf::Fn as UriOpenerExtensionIDOf,
+			UriOpenerPriorityOf::Fn as UriOpenerPriorityOf,
+			UriOpenerSchemesOf::Fn as UriOpenerSchemesOf,
+		},
+	},
 };
-use super::Support::CustomEditor::CustomEditorIntAt::Fn as CustomEditorIntAt;
-use super::Support::CustomEditor::CustomEditorParameterAt::Fn as CustomEditorParameterAt;
-use super::Support::CustomEditor::CustomEditorResourceParameterAt::Fn as CustomEditorResourceParameterAt;
-use super::Support::DocumentDiff::DocumentDiffChanges::Fn as DocumentDiffChanges;
-use super::Support::DocumentDiff::DocumentDiffCoarse::Fn as DocumentDiffCoarse;
-use super::Support::DocumentDiff::DocumentDiffLcs::Fn as DocumentDiffLcs;
-use super::Support::LinkPresentation::LinkPresentationProviderHandleOf::Fn as LinkPresentationProviderHandleOf;
-use super::Support::LinkPresentation::SendLinkPresentationAccept::Fn as SendLinkPresentationAccept;
-use super::Support::LinkPresentation::SendLinkPresentationCreateWatcher::Fn as SendLinkPresentationCreateWatcher;
-use super::Support::LinkPresentation::SendLinkPresentationDispose::Fn as SendLinkPresentationDispose;
-use super::Support::Mcp::McpDefinitionSnapshot::Fn as McpDefinitionSnapshot;
-use super::Support::Power::EnsurePowerMonitor::Fn as EnsurePowerMonitor;
-use super::Support::Power::Probes::CurrentThermalState::Fn as CurrentThermalState;
-use super::Support::Power::Probes::IsOnBatteryPower::Fn as IsOnBatteryPower;
-use super::Support::Power::Probes::SystemIdleSeconds::Fn as SystemIdleSeconds;
-use super::Support::Power::PublishPowerSnapshot::Fn as PublishPowerSnapshot;
-use super::Support::Uri::MirrorExternalURIOpener::Fn as MirrorExternalURIOpener;
-use super::Support::Uri::URIAt::Fn as URIAt;
-use super::Support::Uri::URIText::Fn as URIText;
-use super::Support::Uri::UriOpenerExtensionIDOf::Fn as UriOpenerExtensionIDOf;
-use super::Support::Uri::UriOpenerPriorityOf::Fn as UriOpenerPriorityOf;
-use super::Support::Uri::UriOpenerSchemesOf::Fn as UriOpenerSchemesOf;

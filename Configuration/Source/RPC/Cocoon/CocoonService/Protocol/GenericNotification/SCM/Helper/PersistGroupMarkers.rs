@@ -26,13 +26,11 @@ pub(in super::super) fn Fn(
 				continue;
 			}
 
-			let Decorations = Raw
-				.get("decorations")
-				.cloned()
-				.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
-
 			DTOList.push(Resource::Struct {
-				Decorations,
+				Decorations:Raw
+					.get("decorations")
+					.cloned()
+					.unwrap_or_else(|| Value::Object(serde_json::Map::new())),
 
 				GroupIdentifier:GroupID.to_string(),
 

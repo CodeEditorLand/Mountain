@@ -37,9 +37,7 @@ pub(super) fn Fn(
 
 		println!("cargo:rerun-if-changed={}", Path.display());
 
-		let Code = Transpile::Fn(&Path)?;
-
-		std::fs::write(&Out, Code)?;
+		std::fs::write(&Out, Transpile::Fn(&Path)?)?;
 	}
 
 	Ok(())

@@ -3,22 +3,22 @@
 //! ## Contract
 //!
 //! - MountainChannelFrame: Tauri command delegating to
-//!   IPC::ChannelServer::Dispatch::Command::MountainChannelFrame when RouteIPC is compiled, or
-//!   returning an explicit error when it is off.
+//!   IPC::ChannelServer::Dispatch::Command::MountainChannelFrame when RouteIPC
+//!   is compiled, or returning an explicit error when it is off.
 //!
 //! ## Limits
 //!
 //! - Wire name stays MountainChannelFrame in every composition.
-//! - The Rust function is named `MountainChannelFrameCommand` and uses
-//!   `rename = "MountainChannelFrame"` so its generated crate-root command
-//!   macros do not collide with
+//! - The Rust function is named `MountainChannelFrameCommand` and uses `rename
+//!   = "MountainChannelFrame"` so its generated crate-root command macros do
+//!   not collide with
 //!   `IPC::ChannelServer::Dispatch::Command::MountainChannelFrame`.
 
 /// Tauri command `MountainChannelFrame` (R5 channel frame invoke).
 ///
-/// Delegates to `IPC::ChannelServer::Dispatch::Command::MountainChannelFrame` when `RouteIPC` is
-/// compiled; the command name stays `MountainChannelFrame` in every
-/// composition so the renderer's invoke target never changes.
+/// Delegates to `IPC::ChannelServer::Dispatch::Command::MountainChannelFrame`
+/// when `RouteIPC` is compiled; the command name stays `MountainChannelFrame`
+/// in every composition so the renderer's invoke target never changes.
 #[cfg(feature = "RouteIPC")]
 #[tauri::command(rename = "MountainChannelFrame")]
 pub(super) async fn MountainChannelFrameCommand(
@@ -26,7 +26,10 @@ pub(super) async fn MountainChannelFrameCommand(
 
 	frame:Vec<u8>,
 ) -> Result<crate::IPC::ChannelServer::Contract::ChannelReply::Struct, String> {
-	crate::IPC::ChannelServer::Dispatch::Command::MountainChannelFrame(App, frame).await
+	crate::IPC::ChannelServer::Dispatch::Command::MountainChannelFrame(
+		App, frame,
+	)
+	.await
 }
 
 /// Tauri command `MountainChannelFrame` when `RouteIPC` is off: explicit error

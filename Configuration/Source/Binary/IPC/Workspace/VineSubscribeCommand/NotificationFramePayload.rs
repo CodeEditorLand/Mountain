@@ -2,15 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: webview-facing subset of `Vine::Client::Contract::NotificationFrame::Struct` with
-//!   camelCase field names per Land's wire convention.
+//! - `Struct`: webview-facing subset of
+//!   `Vine::Client::Contract::NotificationFrame::Struct` with camelCase field
+//!   names per Land's wire convention.
 //!
 //! ## Limits
 //!
 //! - Carries data only; no behaviour.
 
-/// Webview-facing subset of `Vine::Client::Contract::NotificationFrame::Struct` with camelCase
-/// field names per Land's wire convention.
+/// Webview-facing subset of `Vine::Client::Contract::NotificationFrame::Struct`
+/// with camelCase field names per Land's wire convention.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {

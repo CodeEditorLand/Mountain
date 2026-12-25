@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Debug::PayloadText::Fn: PayloadText
-//!
 
 /// Reads a text payload field from either an object payload or a positional
 /// argument.

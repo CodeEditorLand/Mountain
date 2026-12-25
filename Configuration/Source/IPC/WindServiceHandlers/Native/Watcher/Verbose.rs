@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Watcher::Verbose::Fn: Verbose
-//!
 
 /// Reads the verbose watcher logging flag.
 pub fn Fn() -> bool { super::Verbose_Flag::Const.load(Ordering::Relaxed) }

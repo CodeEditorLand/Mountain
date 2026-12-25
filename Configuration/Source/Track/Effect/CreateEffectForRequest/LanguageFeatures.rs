@@ -52,8 +52,9 @@
 //!   `provideImplementation`, `provideDeclaration`, `provideReferences`,
 //!   `provideDocumentFormattingEdits`, `provideDocumentRangeFormattingEdits`,
 //!   `provideDocumentRangesFormattingEdits`, `provideOnTypeFormattingEdits`)
-//!   MUST forward raw sidecar replies through `ProviderLookup::Lookup::ProvideRawValue::Fn`
-//!   (or `Forward::Request_Method::Fn` for `provideDocumentRangesFormattingEdits`,
+//!   MUST forward raw sidecar replies through
+//!   `ProviderLookup::Lookup::ProvideRawValue::Fn` (or
+//!   `Forward::Request_Method::Fn` for `provideDocumentRangesFormattingEdits`,
 //!   whose provider kind maps to the single-range method): the extHost returns
 //!   the compressed suggest DTO, `$mid` URI `LocationLink`/location shapes,
 //!   TextEdit DTOs keyed `text` and verbose-hover fields (not the typed Common

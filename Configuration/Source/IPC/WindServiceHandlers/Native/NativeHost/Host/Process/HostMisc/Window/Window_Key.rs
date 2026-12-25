@@ -1,10 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Window::Window_Key::Fn: Window_Key
-//!
 
 /// The window key of a per-window setter call: `options.targetWindowId` (the
 /// last object argument that carries one), a numeric `Arguments[0]` window id,
 /// or `"main"`.
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(Arguments:&[Value]) -> String {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
+	Arguments:&[Value],
+) -> String {
 	let mut Key:Option<String> = None;
 
 	for Each in Arguments {

@@ -12,7 +12,8 @@ pub(crate) async fn Fn(
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome =
-		RevealWebviewPanelInner::Fn(env, handle.clone(), show_options_value).await;
+		RevealWebviewPanelInner::Fn(env, handle.clone(), show_options_value)
+			.await;
 
 	let Kind = match &Outcome {
 		Ok(_) => "ok",
@@ -33,6 +34,15 @@ use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 use uuid::Uuid;
-use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::{ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO, dev_log};
-use super::RevealWebviewPanelInner;
+
+use super::{
+	super::super::super::super::{
+		MountainEnvironment::MountainEnvironment,
+		Utility,
+	},
+	RevealWebviewPanelInner,
+};
+use crate::{
+	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	dev_log,
+};

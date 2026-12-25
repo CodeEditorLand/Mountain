@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Version::Compare_Version::Fn: Compare_Version
-//!
 
 /// Compares two dotted version strings segment by segment, numerically.
 ///
@@ -52,5 +51,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

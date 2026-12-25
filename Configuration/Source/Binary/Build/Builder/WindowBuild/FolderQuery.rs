@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> String`: returns `folder=<encoded>` from `RecentlyOpened.json` when
-//!   the path resolves to a directory, else `""`.
+//! - `Fn() -> String`: returns `folder=<encoded>` from `RecentlyOpened.json`
+//!   when the path resolves to a directory, else `""`.
 //!
 //! ## Limits
 //!

@@ -98,8 +98,9 @@ pub fn Route(
 
 		("mcpManagement", "uninstall")
 		| ("mcpWorkbenchManagement", "uninstall") => {
-			let Some(ID) = Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
-			else {
+			let Some(ID) = Arguments.first().and_then(
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+			) else {
 				return Some(Err(
 					"uninstall: server id or name required".to_string()
 				));
@@ -107,14 +108,17 @@ pub fn Route(
 
 			Guard.Remove(&ID);
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Mcp:Uninstalled",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Mcp:Uninstalled",
+				),
+			))
 		},
 
 		("mcpManagement", "updateMetadata") => {
-			let Some(ID) = Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
-			else {
+			let Some(ID) = Arguments.first().and_then(
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+			) else {
 				return Some(Err(
 					"updateMetadata: server id or name required".to_string()
 				));
@@ -149,9 +153,9 @@ pub fn Route(
 		},
 
 		("mcpManagement", "getLatest") => {
-			let Some(Name) =
-				Arguments.first().and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of)
-			else {
+			let Some(Name) = Arguments.first().and_then(
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of,
+			) else {
 				return Some(
 					Err("getLatest: server name required".to_string()),
 				);
@@ -182,9 +186,11 @@ pub fn Route(
 		("mcpGalleryManifest", "setMcpGalleryManifest") => {
 			Guard.Manifest = Arguments.first().cloned();
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Mcp:ManifestSet",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Mcp:ManifestSet",
+				),
+			))
 		},
 
 		("mcpGalleryManifest", "getMcpGalleryManifest") => {
@@ -204,5 +210,4 @@ pub fn Route(
 mod Test;
 
 use serde_json::{Value, json};
-
 pub use Clear::Fn as Clear;

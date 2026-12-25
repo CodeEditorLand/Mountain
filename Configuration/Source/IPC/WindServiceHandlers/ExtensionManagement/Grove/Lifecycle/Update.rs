@@ -11,7 +11,9 @@
 //!   service through the result object.
 
 /// `grove:updateService`: replaces an existing service's registration.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
+	Arguments:&[Value],
+) -> Result<Value, String> {
 	let Some(Payload) = Payload::Fn(Arguments) else {
 		return Ok(ResultOf::Fn(
 			false,
@@ -75,10 +77,8 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Argume
 
 use serde_json::Value;
 
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::NormalizeRegistration;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::NowMs;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::Payload;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Registry;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::ResultOf;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::ServiceId;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::SweepExpired;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::{
+	Contract::{NormalizeRegistration, Registry},
+	Lifecycle::SweepExpired,
+	Query::{NowMs, Payload, ResultOf, ServiceId},
+};

@@ -6,5 +6,7 @@ impl crate::Generated::Index::Contract::Surface for super::Struct {
 
 	const SURFACE:&'static str = super::Contract::SURFACE::Const;
 
-	fn Handle(&self, Args:&str) -> Result<String, String> { super::Effect::Relay::Fn(Args) }
+	fn Handle(&self, Args:&str) -> Result<String, String> {
+		super::Effect::Relay::Fn(Args)
+	}
 }

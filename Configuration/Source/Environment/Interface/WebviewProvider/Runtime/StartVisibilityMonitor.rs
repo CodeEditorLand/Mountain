@@ -58,9 +58,11 @@ pub(crate) fn Fn(
 				}
 			});
 
-			let Script = if Paused { PauseScript::Fn() } else { ResumeScript::Fn() };
-
-			if let Err(Error) = Window.eval(Script) {
+			if let Err(Error) = Window.eval(if Paused {
+				PauseScript::Fn()
+			} else {
+				ResumeScript::Fn()
+			}) {
 				dev_log!(
 					"extensions",
 					"warn: [WebviewProvider] pause/resume eval failed for {}: \
@@ -83,13 +85,18 @@ pub(crate) fn Fn(
 }
 
 use serde_json::{Value, json};
-use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::{
+	super::super::super::super::super::MountainEnvironment::MountainEnvironment,
+	EnsureRuntime,
+	NowMilliseconds,
+	PauseScript,
+	ResumeScript,
+};
 use crate::{
-	ApplicationState::State::FeatureState::Surface::Webviews::WebviewRuntime::Struct as WebviewRuntime,
-	ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Struct as WebviewState,
+	ApplicationState::State::FeatureState::Surface::Webviews::{
+		WebviewRuntime::Struct as WebviewRuntime,
+		WebviewState::Struct as WebviewState,
+	},
 	dev_log,
 };
-use super::EnsureRuntime;
-use super::NowMilliseconds;
-use super::PauseScript;
-use super::ResumeScript;

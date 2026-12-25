@@ -19,16 +19,18 @@ pub(crate) async fn Fn(
 		.or(TargetSideCarHint)
 		.unwrap_or_else(|| "cocoon-main".to_string());
 
-	let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
-
 	let Method = format!(
 		"{}$acceptDebugSessionActiveChanged",
 		Target::Enum::ExtHostDebugService.GetTargetPrefix()
 	);
 
-	if let Err(Error) = IPCProvider
-		.SendNotificationToSideCar(TargetSideCar, Method, json!([SessionDto]))
-		.await
+	if let Err(Error) = {
+		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
+		Eliminated
+	}
+	.SendNotificationToSideCar(TargetSideCar, Method, json!([SessionDto]))
+	.await
 	{
 		dev_log!(
 			"debug",
@@ -39,6 +41,7 @@ pub(crate) async fn Fn(
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Debug,
 	Debug::Trait as _,
@@ -51,11 +54,16 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-use crate::Environment::MountainEnvironment::MountainEnvironment;
+
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct as BreakpointEntry,
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry,
+	ApplicationState::State::{
+		ApplicationState::Struct as ApplicationState,
+		FeatureState::Runtime::Debug::{
+			BreakpointEntry::Struct as BreakpointEntry,
+			DebugSessionEntry::Struct as DebugSessionEntry,
+		},
+	},
+	Environment::MountainEnvironment::MountainEnvironment,
 	IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries,
 	dev_log,
 };

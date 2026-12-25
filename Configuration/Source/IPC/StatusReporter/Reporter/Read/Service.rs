@@ -27,6 +27,6 @@ pub(crate) async fn Fn(
 }
 
 use crate::IPC::StatusReporter::{
-	Reporter::Struct,
 	Health::ServiceInfo::Struct as ServiceInfo,
+	Reporter::Struct,
 };

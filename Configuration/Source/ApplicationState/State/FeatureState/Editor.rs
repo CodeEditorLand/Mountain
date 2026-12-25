@@ -14,7 +14,11 @@
 //! own.
 
 pub mod Decorations;
+
 pub mod Documents;
+
 pub mod Keybindings;
+
 pub mod NavigationHistory;
+
 pub mod WorkingCopy;

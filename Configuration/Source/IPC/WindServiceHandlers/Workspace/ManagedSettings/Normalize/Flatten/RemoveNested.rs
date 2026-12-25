@@ -1,8 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize::Flatten::RemoveNested: remove dotted key
-//!
 
 /// Remove a (possibly nested) dot-separated key from an object in place.
-pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn(Object:&mut Value, Dotted:&str) {
+pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn(
+	Object:&mut Value,
+
+	Dotted:&str,
+) {
 	let Some(Dot) = Dotted.find('.') else {
 		if let Some(Map) = Object.as_object_mut() {
 			Map.remove(Dotted);

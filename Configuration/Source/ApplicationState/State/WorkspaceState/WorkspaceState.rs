@@ -14,8 +14,8 @@
 //! - `SetWorkSpaceFoldersReturnDelta(<Folders>) -> (<Added>, <Removed>)`:
 //!   atomically replace the folder list and return the URI-based added and
 //!   removed delta.
-//! - `GetWindowState() -> WindowStateDTO` / `SetWindowState(<Struct>)`: read and
-//!   write the window presentation state.
+//! - `GetWindowState() -> WindowStateDTO` / `SetWindowState(<Struct>)`: read
+//!   and write the window presentation state.
 //! - `SetWindowFocused(<Focused>) -> WindowFocusTransition`: records one Tauri
 //!   `WindowEvent::Focused` for the main window: writes `IsFocused` and derives
 //!   `IsActive` from it, returning the updated `WindowStateDTO` plus whether
@@ -56,25 +56,46 @@ pub struct Struct {
 }
 
 mod Workspace;
+
 pub mod WindowFocusTransition;
+
 pub mod ImplDefault;
+
 pub mod GetTrustStatus;
+
 pub mod SetTrustStatus;
+
 pub mod GetConfigurationPath;
+
 pub mod SetConfigurationPath;
+
 pub mod GetActiveDocumentURI;
+
 pub mod SetActiveDocumentURI;
+
 pub mod GetWorkSpaceFolders;
+
 pub mod SetWorkSpaceFolders;
+
 pub mod SetWorkSpaceFoldersReturnDelta;
+
 pub mod GetWindowState;
+
 pub mod SetWindowState;
+
 pub mod SetWindowFocused;
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering as AtomicOrdering;
+use std::sync::{
+	Arc,
+	atomic::{AtomicBool, Ordering as AtomicOrdering},
+};
+
 use parking_lot::Mutex;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct as WindowStateDTO;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::DTO::{
+		Surface::WindowStateDTO::Struct as WindowStateDTO,
+		Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	},
+	dev_log,
+};

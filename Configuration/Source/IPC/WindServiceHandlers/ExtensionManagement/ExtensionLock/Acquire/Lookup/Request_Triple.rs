@@ -1,10 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire::Lookup::Request_Triple: read request triple
-//!
 
 /// Reads `(windowId, requestId, extensionId)` from either
 /// `[requestId, extensionId]` or the proxy shape
 /// `[windowId, requestId, extensionId]`.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire) fn Fn(Arguments:&[Value]) -> Option<(Option<String>, &str, &str)> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire) fn Fn(
+	Arguments:&[Value],
+) -> Option<(Option<String>, &str, &str)> {
 	let (WindowID, Request_Index, Extension_Index) = match Arguments.first() {
 		// The plain `[requestId, extensionId]` shape. A string first argument
 		// followed by a numeric second argument is not the proxy shape (the
@@ -17,25 +18,27 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acqu
 		},
 
 		Some(First) if Arguments.len() >= 3 => {
-			let WindowID = match First {
-				Value::String(Text) => Some(Text.clone()),
+			(
+				match First {
+					Value::String(Text) => Some(Text.clone()),
 
-				Value::Number(Number) => Some(Number.to_string()),
+					Value::Number(Number) => Some(Number.to_string()),
 
-				_ => None,
-			};
-
-			(WindowID, 1, 2)
+					_ => None,
+				},
+				1,
+				2,
+			)
 		},
 
 		_ => (None, 0, 1),
 	};
 
-	let RequestID = Arguments.get(Request_Index).and_then(Value::as_str)?;
-
-	let ExtensionID = Arguments.get(Extension_Index).and_then(Value::as_str)?;
-
-	Some((WindowID, RequestID, ExtensionID))
+	Some((
+		WindowID,
+		Arguments.get(Request_Index).and_then(Value::as_str)?,
+		Arguments.get(Extension_Index).and_then(Value::as_str)?,
+	))
 }
 
 use serde_json::Value;

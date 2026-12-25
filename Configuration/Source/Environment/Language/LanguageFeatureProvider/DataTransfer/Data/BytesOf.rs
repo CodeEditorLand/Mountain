@@ -9,9 +9,7 @@ pub(crate) fn Fn(Value:&Value) -> Option<Vec<u8>> {
 			let mut Bytes = Vec::with_capacity(Items.len());
 
 			for Item in Items {
-				let Byte = Item.as_u64()?;
-
-				Bytes.push(u8::try_from(Byte).ok()?);
+				Bytes.push(u8::try_from(Item.as_u64()?).ok()?);
 			}
 
 			Some(Bytes)
@@ -33,6 +31,7 @@ use std::{
 	collections::BTreeMap,
 	sync::{LazyLock, Mutex},
 };
+
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::Value;
 

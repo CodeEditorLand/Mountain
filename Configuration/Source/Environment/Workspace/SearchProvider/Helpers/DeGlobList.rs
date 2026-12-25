@@ -10,7 +10,9 @@
 ///
 /// Returns a deserialisation error when the value is present but is neither
 /// a string nor an array.
-pub(crate) fn Fn<'de, D>(Deserializer:D) -> Result<Option<Vec<String>>, D::Error>
+pub(crate) fn Fn<'de, D>(
+	Deserializer:D,
+) -> Result<Option<Vec<String>>, D::Error>
 where
 	D: serde::Deserializer<'de>, {
 	use serde::de::Error as _;
@@ -47,6 +49,7 @@ use std::{
 	path::PathBuf,
 	sync::{Arc, Mutex},
 };
+
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
 use async_trait::async_trait;
 use bbtree::unsync::BBTreeMap;
@@ -65,5 +68,9 @@ use ignore::WalkBuilder;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tauri::Emitter;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::super::super::super::{
+	MountainEnvironment::MountainEnvironment,
+	Utility,
+};
 use crate::dev_log;

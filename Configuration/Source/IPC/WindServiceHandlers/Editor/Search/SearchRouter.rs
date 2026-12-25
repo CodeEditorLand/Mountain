@@ -44,7 +44,11 @@ pub(crate) async fn route(
 		Store::Foundation::Vocabulary::IPC::Search_Find_Files
 		| Store::Foundation::Vocabulary::IPC::Search_File_Search
 		| Store::Foundation::Vocabulary::IPC::Search_Search_File => {
-			dev_log!("search", "{}", Store::Foundation::Vocabulary::IPC::Search_Find_Files);
+			dev_log!(
+				"search",
+				"{}",
+				Store::Foundation::Vocabulary::IPC::Search_Find_Files
+			);
 
 			Some(SearchFindFiles(RunTime.clone(), Arguments).await)
 		},
@@ -102,9 +106,11 @@ pub(crate) async fn route(
 				},
 			}
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Search:SearchRouter",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Search:SearchRouter",
+				),
+			))
 		},
 
 		Store::Foundation::Vocabulary::IPC::Search_Clear_Cache => {
@@ -116,9 +122,11 @@ pub(crate) async fn route(
 				Store::Foundation::Vocabulary::IPC::Search_Clear_Cache
 			);
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Search:CacheCleared",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Search:CacheCleared",
+				),
+			))
 		},
 
 		Store::Foundation::Vocabulary::IPC::Search_On_Did_Change_Result => {
@@ -128,9 +136,11 @@ pub(crate) async fn route(
 				Store::Foundation::Vocabulary::IPC::Search_On_Did_Change_Result
 			);
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Search:EventAck",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Search:EventAck",
+				),
+			))
 		},
 
 		_ => None,

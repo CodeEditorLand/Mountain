@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles::Profiles_Root: profile data directory
-//!
 
 /// Location directory for profile data (informational; not created).
 pub(super) fn Fn() -> std::path::PathBuf {

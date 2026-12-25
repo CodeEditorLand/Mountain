@@ -9,18 +9,19 @@
 //!   the extHost provider handle and task type in `TaskProviders`.
 //! - `UnregisterTaskProvider(TaskType)` removes the handle registered for that
 //!   type; an absent type is logged and acknowledged (idempotent).
-//! - `FetchTasks(TaskType)` calls the shared `Task::Execution::FetchTasks::Fn` flow (Cocoon
-//!   reverse `ExtHostTaskService$fetchTasks` → `ExtHostTask.$provideTasks`),
-//!   assigns stable `task-<id>` ids and stores `TaskDefinitions`.
-//! - `ExecuteTask(Task)` calls the shared `Task::Execution::ExecuteTask::Fn` flow: local
-//!   shell/process spawn when a command exists, otherwise reverse `executeTask`
-//!   with the provider list and run id; records `state: running`.
-//! - `TerminateTask(TaskExecutionID)` calls the shared `Task::Execution::TerminateTask::Fn`
-//!   flow: local pid kill first, otherwise reverse `terminateTask`; marks the
-//!   execution `ended`.
+//! - `FetchTasks(TaskType)` calls the shared `Task::Execution::FetchTasks::Fn`
+//!   flow (Cocoon reverse `ExtHostTaskService$fetchTasks` →
+//!   `ExtHostTask.$provideTasks`), assigns stable `task-<id>` ids and stores
+//!   `TaskDefinitions`.
+//! - `ExecuteTask(Task)` calls the shared `Task::Execution::ExecuteTask::Fn`
+//!   flow: local shell/process spawn when a command exists, otherwise reverse
+//!   `executeTask` with the provider list and run id; records `state: running`.
+//! - `TerminateTask(TaskExecutionID)` calls the shared
+//!   `Task::Execution::TerminateTask::Fn` flow: local pid kill first, otherwise
+//!   reverse `terminateTask`; marks the execution `ended`.
 //! - `GetTaskExecution(TaskExecutionID)` returns the stored execution as a
-//!   `Tasks::DTO::Execution::TaskExecution::Struct` (id, task, pid, exitCode, isCompleted) or
-//!   `Ok(None)` when the id is unknown/malformed.
+//!   `Tasks::DTO::Execution::TaskExecution::Struct` (id, task, pid, exitCode,
+//!   isCompleted) or `Ok(None)` when the id is unknown/malformed.
 //! - `GetTaskExecutions()` returns every non-ended execution as a
 //!   `Tasks::DTO::Execution::TaskExecution::Struct` value.
 //! - `OnDidStartTask`, `OnDidEndTask`, `OnDidStartTaskProcess` and
@@ -43,11 +44,12 @@
 //!   registered for that type; it logs and returns `Ok(())`.
 //! - `SideCarIdentifier` is accepted by `RegisterTaskProvider` but only logged:
 //!   `TaskExecutionState.TaskProviders` stores `{ handle, type }`, and the
-//!   shared Track task flow (`Track/Effect/CreateEffectForRequest/Task/Execution/`)
-//!   addresses `cocoon-main` for `executeTask`/`terminateTask` and the task
-//!   callbacks. Cross-sidecar task routing needs the sidecar stored per
-//!   provider and the shared flow to read it (recorded limit; this provider
-//!   cannot route a task without changing that shared state and flow).
+//!   shared Track task flow
+//!   (`Track/Effect/CreateEffectForRequest/Task/Execution/`) addresses
+//!   `cocoon-main` for `executeTask`/`terminateTask` and the task callbacks.
+//!   Cross-sidecar task routing needs the sidecar stored per provider and the
+//!   shared flow to read it (recorded limit; this provider cannot route a task
+//!   without changing that shared state and flow).
 //! - Sky event emission stays in the shared Track task flow
 //!   (`sky://task/completed` on end); this provider does not emit
 //!   `sky://task/execute` or `sky://task/terminate` requests. Those two dead
@@ -65,5 +67,7 @@
 //!   task flow and generic Cocoon task notifications.
 
 pub mod Contract;
+
 pub mod Dto;
+
 pub mod Methods;

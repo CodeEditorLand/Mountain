@@ -1,8 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Open_Window::Fn: Open_Window
-//!
 
-/// `nativeHost:openWindow`: delegates to `OpenAuxiliaryWindow::Fn::Fn` to open a
-/// new workbench window at the main window's URL.
+/// `nativeHost:openWindow`: delegates to `OpenAuxiliaryWindow::Fn::Fn` to open
+/// a new workbench window at the main window's URL.
 ///
 /// # Errors
 ///

@@ -37,13 +37,15 @@ pub async fn Fn(
 			if Session.is_string()
 				&& (RequestId.is_string() || RequestId.is_number()) =>
 		{
-			let RequestText = RequestId
-				.as_str()
-				.map(str::to_string)
-				.or_else(|| RequestId.as_u64().map(|N| N.to_string()))
-				.unwrap_or_default();
-
-			format!("{}:{}", Session.as_str().unwrap_or_default(), RequestText)
+			format!(
+				"{}:{}",
+				Session.as_str().unwrap_or_default(),
+				RequestId
+					.as_str()
+					.map(str::to_string)
+					.or_else(|| RequestId.as_u64().map(|N| N.to_string()))
+					.unwrap_or_default()
+			)
 		},
 
 		_ => {
@@ -60,9 +62,11 @@ pub async fn Fn(
 	};
 
 	if Token.is_empty() {
-		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-			"FileSystem:FileUnwatch",
-		));
+		return Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"FileSystem:FileUnwatch",
+			),
+		);
 	}
 
 	dev_log!("filewatcher", "file:unwatch handle={}", Token);
@@ -73,7 +77,11 @@ pub async fn Fn(
 		.await
 		.map_err(|E| format!("file:unwatch: {E}"))?;
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("FileSystem:FileUnwatch"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"FileSystem:FileUnwatch",
+		),
+	)
 }
 
 use std::sync::Arc;
@@ -81,4 +89,7 @@ use std::sync::Arc;
 use Common::FileSystem::{Watcher, Watcher::Trait as _};
 use serde_json::Value;
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

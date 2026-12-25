@@ -74,9 +74,7 @@ impl Tasks::Trait for MountainEnvironment {
 
 		Task:Value,
 	) -> Result<Value, Error_Common::Enum> {
-		let RunTime = self.RunTimeOf()?;
-
-		TaskFlow::Execution::ExecuteTask::Fn(&RunTime, Task)
+		TaskFlow::Execution::ExecuteTask::Fn(&self.RunTimeOf()?, Task)
 			.await
 			.map_err(|Description| Error_Common::Enum::IPCError { Description })
 	}
@@ -86,12 +84,13 @@ impl Tasks::Trait for MountainEnvironment {
 
 		TaskExecutionID:String,
 	) -> Result<(), Error_Common::Enum> {
-		let RunTime = self.RunTimeOf()?;
-
-		TaskFlow::Execution::TerminateTask::Fn(&RunTime, json!(TaskExecutionID))
-			.await
-			.map(|_| ())
-			.map_err(|Description| Error_Common::Enum::IPCError { Description })
+		TaskFlow::Execution::TerminateTask::Fn(
+			&self.RunTimeOf()?,
+			json!(TaskExecutionID),
+		)
+		.await
+		.map(|_| ())
+		.map_err(|Description| Error_Common::Enum::IPCError { Description })
 	}
 
 	async fn GetTaskExecutions(
@@ -106,13 +105,16 @@ impl Tasks::Trait for MountainEnvironment {
 				continue;
 			}
 
-			let TaskValue = State.GetTask(ID);
-
 			let IdString = format!("task-{}", ID);
 
-			let DTO = TaskExecutionDtoOf(&IdString, &Entry, TaskValue.as_ref());
-
-			Executions.push(serde_json::to_value(DTO).unwrap_or(Value::Null));
+			Executions.push(
+				serde_json::to_value(TaskExecutionDtoOf(
+					&IdString,
+					&Entry,
+					State.GetTask(ID).as_ref(),
+				))
+				.unwrap_or(Value::Null),
+			);
 		}
 
 		Ok(Executions)
@@ -123,7 +125,8 @@ impl Tasks::Trait for MountainEnvironment {
 
 		TaskExecutionID:String,
 	) -> Result<Option<TaskExecution>, Error_Common::Enum> {
-		let Some(ID) = TaskFlow::Commands::ParseTaskID::Fn(&TaskExecutionID) else {
+		let Some(ID) = TaskFlow::Commands::ParseTaskID::Fn(&TaskExecutionID)
+		else {
 			return Ok(None);
 		};
 
@@ -200,22 +203,31 @@ impl Tasks::Trait for MountainEnvironment {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Error::Common as Error_Common,
 	Tasks,
-	Tasks::DTO::Execution::Task::Struct as TaskDTO,
-	Tasks::DTO::Execution::TaskExecution::Struct as TaskExecution,
-	Tasks::DTO::Option::TaskPresentationOptions::Struct as TaskPresentationOptions,
-	Tasks::DTO::Option::TaskScope::Enum as TaskScope,
+	Tasks::DTO::{
+		Execution::{
+			Task::Struct as TaskDTO,
+			TaskExecution::Struct as TaskExecution,
+		},
+		Option::{
+			TaskPresentationOptions::Struct as TaskPresentationOptions,
+			TaskScope::Enum as TaskScope,
+		},
+	},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Manager;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Dto::TaskExecutionDtoOf::Fn as TaskExecutionDtoOf,
+};
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Task as TaskFlow,
 	dev_log,
 };
-
-use super::super::Dto::TaskExecutionDtoOf::Fn as TaskExecutionDtoOf;

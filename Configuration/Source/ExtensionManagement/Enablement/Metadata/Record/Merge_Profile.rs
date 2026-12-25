@@ -4,7 +4,8 @@
 /// supplied, into the profile-scoped entry for that location as well.
 ///
 /// The base entry remains the scan default; the scoped entry lets
-/// `Overlay::Apply_With_Profile::Fn` return that profile's flags without changing the base.
+/// `Overlay::Apply_With_Profile::Fn` return that profile's flags without
+/// changing the base.
 pub fn Fn(
 	ID:&str,
 
@@ -38,11 +39,12 @@ use serde_json::{Map, Value, json};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::Enablement::Metadata::Store::{
+		Guard,
+		Load,
+		Merge_Fields,
+		Profile_Key,
+		Save,
+	},
 	dev_log,
 };
-
-use crate::ExtensionManagement::Enablement::Metadata::Store::Guard;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Load;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Merge_Fields;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Profile_Key;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Save;

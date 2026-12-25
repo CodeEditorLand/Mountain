@@ -3,6 +3,7 @@
 /// Lower one instruction.
 pub(crate) fn Fn(
 	Instruction:&Instruction,
+
 	Context:&Context<'_>,
 ) -> Result<Token, String> {
 	match Instruction {
@@ -113,9 +114,15 @@ pub(crate) fn Fn(
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
 use quote::quote;
-use crate::Model::Expression::Expression::Enum as Expression;
-use crate::Model::Operation::Instruction::Enum as Instruction;
-use super::super::Contract::Context::Struct as Context;
-use super::super::Type::Named::Fn as Named;
-use super::super::Type::Snake::Fn as Snake;
-use super::Value::Fn as Value_;
+
+use crate::Model::{
+	Expression::Expression::Enum as Expression,
+	Operation::Instruction::Enum as Instruction,
+};
+use super::{
+	super::{
+		Contract::Context::Struct as Context,
+		Type::{Named::Fn as Named, Snake::Fn as Snake},
+	},
+	Value::Fn as Value_,
+};

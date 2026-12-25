@@ -36,9 +36,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	};
 
 	if Bytes.is_empty() {
-		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-			"NativeHost:ClipboardWriteBuffer",
-		));
+		return Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"NativeHost:ClipboardWriteBuffer",
+			),
+		);
 	}
 
 	if let Ok(Text) = String::from_utf8(Bytes) {
@@ -47,9 +49,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		}
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"NativeHost:ClipboardWriteBuffer",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"NativeHost:ClipboardWriteBuffer",
+		),
+	)
 }
 
 use serde_json::Value;

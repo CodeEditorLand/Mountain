@@ -34,27 +34,35 @@ pub fn Route(
 		"remoteTunnel:getMode" => Some(Ok(json!({ "active": false }))),
 
 		"remoteTunnel:stopTunnel" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"RemoteTunnel:Stopped",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"RemoteTunnel:Stopped",
+				),
+			))
 		},
 
 		"remoteTunnel:getTunnelName" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"RemoteTunnel:GetTunnelName",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"RemoteTunnel:GetTunnelName",
+				),
+			))
 		},
 
 		"remoteTunnel:getAccount" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"RemoteTunnel:GetAccount",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"RemoteTunnel:GetAccount",
+				),
+			))
 		},
 
 		"remoteTunnel:getSessionToken" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"RemoteTunnel:GetSessionToken",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"RemoteTunnel:GetSessionToken",
+				),
+			))
 		},
 
 		_ => None,
@@ -63,7 +71,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn RemoteTunnel_Reports_Disconnected() {
 		assert_eq!(

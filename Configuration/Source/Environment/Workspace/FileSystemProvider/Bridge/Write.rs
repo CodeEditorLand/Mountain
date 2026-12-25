@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Write` leaves: `WriteFile`, `CreateDirectory`, `Delete`, `Rename`, `Copy`, `WriteTimeoutMilliseconds`.
+//! - Declares the `Write` leaves: `WriteFile`, `CreateDirectory`, `Delete`,
+//!   `Rename`, `Copy`, `WriteTimeoutMilliseconds`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns one item.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// WriteFile.
 pub mod WriteFile;

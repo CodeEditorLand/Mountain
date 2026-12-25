@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `FileSystem`, `FileWatcher`, `Documents` and `Storage`, each
-//!   read from its thin `<Root>/<Name>.rs` router.
+//! - Declares `FileSystem`, `FileWatcher`, `Documents` and `Storage`, each read
+//!   from its thin `<Root>/<Name>.rs` router.
 //!
 //! ## Limits
 //!

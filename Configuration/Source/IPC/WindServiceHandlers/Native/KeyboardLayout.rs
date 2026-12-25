@@ -34,7 +34,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn Info_From_Maps_Input_Source_And_Lang() {
 		let Mac = Info_From("com.apple.keylayout.US", "en_US.UTF-8");
@@ -67,11 +66,11 @@ mod Test {
 		);
 	}
 
-	use serde_json::{json, Value};
+	use serde_json::{Value, json};
 
 	use super::{
-	Info_From::Fn as Info_From,
-	Read_InputSource::Fn as Read_InputSource,
-	Route::Fn as Route,
-};
+		Info_From::Fn as Info_From,
+		Read_InputSource::Fn as Read_InputSource,
+		Route::Fn as Route,
+	};
 }

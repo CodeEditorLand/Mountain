@@ -52,22 +52,6 @@
 //!   client writing the same keyring entry) is not in the index until this host
 //!   reads or writes it.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #[async_trait]
 impl Secret::Provider::Trait for MountainEnvironment {
 	/// Retrieves a secret from the OS keychain.

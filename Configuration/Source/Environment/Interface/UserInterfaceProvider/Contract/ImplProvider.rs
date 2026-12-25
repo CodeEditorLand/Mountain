@@ -200,14 +200,14 @@ impl Provider::Trait for MountainEnvironment {
 		// (`sky://ui/show-quick-pick-request`) had no Sky listener and
 		// every emit silently disappeared.
 
-		let Response = SendUserInterfaceRequest(
-			self,
-			SkyEvent::Enum::QuickPickShow.AsStr(),
-			Payload,
+		QuickPickSelection(
+			SendUserInterfaceRequest(
+				self,
+				SkyEvent::Enum::QuickPickShow.AsStr(),
+				Payload,
+			)
+			.await?,
 		)
-		.await?;
-
-		QuickPickSelection(Response)
 	}
 
 	/// Shows an input box to solicit a string input from the user.
@@ -248,6 +248,7 @@ impl Provider::Trait for MountainEnvironment {
 }
 
 use std::path::PathBuf;
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
@@ -270,11 +271,17 @@ use tauri::Emitter;
 use tauri_plugin_dialog::{DialogExt, FilePath};
 use tokio::time::{Duration, timeout};
 use uuid::Uuid;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
 
-use super::super::Request::Path_Of_Value::Fn as Path_Of_Value;
-use super::super::Dialogs::ShowOpenDialogNative::Fn as ShowOpenDialogNative;
-use super::super::Dialogs::ShowSaveDialogNative::Fn as ShowSaveDialogNative;
-use super::super::QuickPick::QuickPickSelection::Fn as QuickPickSelection;
-use super::super::Request::SendUserInterfaceRequest::Fn as SendUserInterfaceRequest;
+use super::super::{
+	super::super::{MountainEnvironment::MountainEnvironment, Utility},
+	Dialogs::{
+		ShowOpenDialogNative::Fn as ShowOpenDialogNative,
+		ShowSaveDialogNative::Fn as ShowSaveDialogNative,
+	},
+	QuickPick::QuickPickSelection::Fn as QuickPickSelection,
+	Request::{
+		Path_Of_Value::Fn as Path_Of_Value,
+		SendUserInterfaceRequest::Fn as SendUserInterfaceRequest,
+	},
+};
+use crate::dev_log;

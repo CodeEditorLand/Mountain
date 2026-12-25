@@ -115,14 +115,23 @@
 //!   this provider.
 
 pub mod Compression;
+
 pub mod Constants;
+
 pub mod Contract;
+
 pub mod Debouncer;
+
 pub mod Events;
+
 pub mod Migration;
+
 pub mod Quota;
+
 pub mod Sealing;
+
 pub mod Sync;
+
 pub mod Validation;
 
 #[cfg(test)]

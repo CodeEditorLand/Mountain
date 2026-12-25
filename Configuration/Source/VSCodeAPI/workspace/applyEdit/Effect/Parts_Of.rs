@@ -37,6 +37,6 @@ pub(super) fn Fn(Args:&Value) -> (String, Value) {
 	}
 }
 
-use serde_json::Value;
-use serde_json::json;
+use serde_json::{Value, json};
+
 use super::Uri_Of::Fn as Uri_Of;

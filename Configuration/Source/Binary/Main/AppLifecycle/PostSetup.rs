@@ -159,7 +159,9 @@ pub fn Fn(
 				// workbench loads without an extension host. Useful for
 				// bisecting whether typing-input regressions originate in
 				// Cocoon's gRPC handlers or upstream / Tauri / WKWebView.
-				if !crate::Route::Branch::Predicate::Spawns_Cocoon::Fn(&PostSetupRoute) {
+				if !crate::Route::Branch::Predicate::Spawns_Cocoon::Fn(
+					&PostSetupRoute,
+				) {
 					dev_log!(
 						"cocoon",
 						"[Route] ExtensionHost={}: Cocoon spawn SKIPPED",

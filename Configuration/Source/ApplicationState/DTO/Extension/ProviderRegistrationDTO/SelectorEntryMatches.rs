@@ -28,12 +28,13 @@ pub(crate) fn Fn(
 				let ParsedURI = url::Url::parse(DocumentURI).ok();
 
 				if let Some(Scheme) = Filter.get("scheme") {
-					let DocumentScheme = ParsedURI
-						.as_ref()
-						.map(|URI| URI.scheme())
-						.unwrap_or("");
-
-					if !SelectorValueMatches(Scheme, DocumentScheme) {
+					if !SelectorValueMatches(
+						Scheme,
+						ParsedURI
+							.as_ref()
+							.map(|URI| URI.scheme())
+							.unwrap_or(""),
+					) {
 						return false;
 					}
 				}
@@ -76,7 +77,11 @@ pub(crate) fn Fn(
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde::Deserialize;
+
 use serde::Serialize;
+
 use serde_json::Value;
+
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::SelectorValueMatches::Fn as SelectorValueMatches;

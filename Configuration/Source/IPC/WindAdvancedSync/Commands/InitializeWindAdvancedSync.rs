@@ -1,5 +1,3 @@
-
-
 /// Initialize Wind advanced synchronization
 pub fn Fn(
 	app_handle:&tauri::AppHandle,
@@ -40,18 +38,15 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
-
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
-
 use crate::{
-	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+	IPC::{
+		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::IPC::WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync;

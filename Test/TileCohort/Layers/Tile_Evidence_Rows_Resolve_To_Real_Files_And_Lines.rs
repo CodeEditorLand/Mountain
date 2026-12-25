@@ -6,13 +6,15 @@ fn Fn() {
 
 	for Surface in LibraryMountain::Tile::Registry::Tiles::Const {
 		assert!(
-			!LibraryMountain::Tile::Evidence::Evidence_Of::Fn(Surface).is_empty(),
+			!LibraryMountain::Tile::Evidence::Evidence_Of::Fn(Surface)
+				.is_empty(),
 			"{Surface}"
 		);
 	}
 
 	assert!(
-		LibraryMountain::Tile::Evidence::Evidence_Of::Fn("VSCodeAPI/unknown/x").is_empty()
+		LibraryMountain::Tile::Evidence::Evidence_Of::Fn("VSCodeAPI/unknown/x")
+			.is_empty()
 	);
 
 	let Errors = LibraryMountain::Tile::Evidence::Evidence_Errors::Fn(Root);
@@ -25,7 +27,10 @@ use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::{
-		commands::{executeCommand as Command_Tile, getCommands as GetCommands_Tile},
+		commands::{
+			executeCommand as Command_Tile,
+			getCommands as GetCommands_Tile,
+		},
 		env::isNewAppInstall as NewInstall_Tile,
 		window::{
 			showErrorMessage as Error_Tile,
@@ -39,5 +44,5 @@ use LibraryMountain::{
 		},
 	},
 };
-use crate::OverrideSurfaces;
-use crate::Support::Parsed::Fn as Parsed;
+
+use crate::{OverrideSurfaces, Support::Parsed::Fn as Parsed};

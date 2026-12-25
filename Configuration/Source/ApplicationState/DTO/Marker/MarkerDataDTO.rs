@@ -80,15 +80,22 @@ pub struct Struct {
 }
 
 mod MaxMarkerMessageLength;
+
 mod MaxSourceLength;
+
 pub mod New;
+
 pub mod ValidatePosition;
+
 pub mod SetSource;
+
 pub mod GetSeverity;
+
 pub mod Error;
+
 pub mod Warning;
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
 use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;

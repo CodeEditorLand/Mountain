@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Scutil_Proxy_Fields::Fn: Scutil_Proxy_Fields
-//!
 
 /// Parses `scutil --proxy` output into `Key -> Value` rows
 /// (`HTTPEnable : 1` -> `("HTTPEnable", "1")`).

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugServiceReload::Contract::ReattachBudgetMilliseconds: reattach budget
-//!
 
 /// Budget for the graceful reload + health-monitor respawn to produce a new
 /// Cocoon PID.

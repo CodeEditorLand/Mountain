@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<AppHandle>, <ApplicationState>, <Uri>) -> Result<(), String>`:
-//!   parses the URI; a `file:` URI is routed through `EmitPath` (or
+//! - `Fn(<AppHandle>, <ApplicationState>, <Uri>) -> Result<(), String>`: parses
+//!   the URI; a `file:` URI is routed through `EmitPath` (or
 //!   `sky://editor/openDocument` when no file path can be extracted); every
 //!   other URI emits `workbench.action.url.openUrl` with `[uri]`.
 //!
@@ -41,7 +41,5 @@ use serde_json::{Value, json};
 use tauri::AppHandle;
 use url::Url;
 
-use super::EmitCommand;
-use super::EmitEvent;
-use super::EmitPath;
+use super::{EmitCommand, EmitEvent, EmitPath};
 use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;

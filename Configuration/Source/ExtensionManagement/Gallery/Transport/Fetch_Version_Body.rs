@@ -21,12 +21,14 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	let mut Response = Client.get(&Generic).send().await.ok()?;
 
 	if !Response.status().is_success() && Preferred != "universal" {
-		let PlatformURL = format!(
-			"{}/{Publisher}/{Name}/{Preferred}/{Version}",
-			Common::Probe::Gallery::Service
-		);
-
-		if let Ok(Retry) = Client.get(&PlatformURL).send().await {
+		if let Ok(Retry) = Client
+			.get(&format!(
+				"{}/{Publisher}/{Name}/{Preferred}/{Version}",
+				Common::Probe::Gallery::Service
+			))
+			.send()
+			.await
+		{
 			if Retry.status().is_success() {
 				Response = Retry;
 			}

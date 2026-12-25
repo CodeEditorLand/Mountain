@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugServiceReload::Lifecycle::EmitReloadPhase: emit reload lifecycle phase
-//!
 
 /// Emits one `sky://exthost/debug-reload` lifecycle phase; emit failures are
 /// logged only.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugService::DebugServiceReload) fn Fn<R:tauri::Runtime>(
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugService::DebugServiceReload) fn Fn<
+	R:tauri::Runtime,
+>(
 	ApplicationHandle:&AppHandle<R>,
 
 	Payload:Value,

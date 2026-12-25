@@ -54,7 +54,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				Ok(_) => {},
 			}
 
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Cocoon:Notify"))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Cocoon:Notify",
+				),
+			)
 		},
 	}
 }

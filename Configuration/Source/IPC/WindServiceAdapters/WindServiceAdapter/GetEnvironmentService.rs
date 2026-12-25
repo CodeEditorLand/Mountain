@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Builds the Wind environment service.
 	///
 	/// Returns `Ok` unconditionally.

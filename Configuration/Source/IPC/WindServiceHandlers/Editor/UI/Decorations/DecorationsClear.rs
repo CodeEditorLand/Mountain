@@ -29,7 +29,9 @@ pub async fn Fn(
 			.ok_or("decorations:clear requires uri".to_string())?,
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:DecorationsClear"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("UI:DecorationsClear"),
+	)
 }
 
 use std::sync::Arc;

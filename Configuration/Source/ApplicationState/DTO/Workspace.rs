@@ -12,4 +12,5 @@
 //! own.
 
 pub mod MergedConfigurationStateDTO;
+
 pub mod WorkSpaceFolderStateDTO;

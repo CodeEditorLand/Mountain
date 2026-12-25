@@ -36,10 +36,7 @@ pub(super) fn Fn(Value:&Value) -> String {
 		},
 
 		Value::Array(Items) => {
-			format!(
-				"[{}]",
-				Items.iter().map(Fn).collect::<Vec<_>>().join(",")
-			)
+			format!("[{}]", Items.iter().map(Fn).collect::<Vec<_>>().join(","))
 		},
 
 		_ => serde_json::to_string(Value).unwrap_or_default(),

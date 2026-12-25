@@ -16,7 +16,11 @@
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	RunTime.Environment.ApplicationState.Feature.NavigationHistory.Clear();
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Navigation:HistoryClear"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"Navigation:HistoryClear",
+		),
+	)
 }
 
 use std::sync::Arc;

@@ -41,15 +41,6 @@ pub fn Fn(
 			| "MainThreadDecorationsShape.unregisterDecorationProvider"
 	);
 
-	let IsTextRegister = matches!(
-		Method,
-		"registerTextContentProvider"
-			| "registerTextDocumentContentProvider"
-			| "register_text_document_content_provider"
-			| "register_text_content_provider"
-			| "MainThreadDocumentContentProvidersShape.registerTextContentProvider"
-	);
-
 	let IsTextUnregister = matches!(
 		Method,
 		"unregisterTextContentProvider"
@@ -61,7 +52,14 @@ pub fn Fn(
 
 	if !(IsDecorationRegister
 		|| IsDecorationUnregister
-		|| IsTextRegister
+		|| matches!(
+			Method,
+			"registerTextContentProvider"
+				| "registerTextDocumentContentProvider"
+				| "register_text_document_content_provider"
+				| "register_text_content_provider"
+				| "MainThreadDocumentContentProvidersShape.registerTextContentProvider"
+		)
 		|| IsTextUnregister)
 	{
 		return false;
@@ -162,8 +160,9 @@ use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
 	dev_log,
 };
-
-use super::HandleOf::Fn as HandleOf;
-use super::LabelOf::Fn as LabelOf;
-use super::SchemeOf::Fn as SchemeOf;
-use super::ExtensionOf::Fn as ExtensionOf;
+use super::{
+	ExtensionOf::Fn as ExtensionOf,
+	HandleOf::Fn as HandleOf,
+	LabelOf::Fn as LabelOf,
+	SchemeOf::Fn as SchemeOf,
+};

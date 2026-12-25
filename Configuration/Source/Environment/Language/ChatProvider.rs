@@ -74,16 +74,6 @@
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
 //!   nothing; the MainThread chat handler owns the live ext-host path.
 
-
-
-
-
-
-
-
-
-
-
 #[async_trait]
 impl Chat::Trait for MountainEnvironment {
 	/// Registers a chat participant keyed by `ParticipantID`.
@@ -105,9 +95,10 @@ impl Chat::Trait for MountainEnvironment {
 			));
 		}
 
-		let State = &self.ApplicationState.Feature.MainThread.Chat;
-
-		let ExtensionID = Options
+		(&self.ApplicationState.Feature.MainThread.Chat).Agents.Insert(
+			ParticipantID.clone(),
+			json!({
+				"extensionId": Options
 			.as_ref()
 			.and_then(|Options| {
 				Options
@@ -115,20 +106,13 @@ impl Chat::Trait for MountainEnvironment {
 					.or_else(|| Options.get("extension"))
 					.and_then(Value::as_str)
 			})
-			.map(str::to_string);
-
-		let Metadata = Options.unwrap_or(Value::Null);
-
-		State.Agents.Insert(
-			ParticipantID.clone(),
-			json!({
-				"extensionId": ExtensionID,
+			.map(str::to_string),
 
 				"handle": ProviderHandle,
 
 				"id": ParticipantID,
 
-				"metadata": Metadata,
+				"metadata": Options.unwrap_or(Value::Null),
 
 				"registeredAt": NowMillis::Fn(),
 
@@ -283,10 +267,8 @@ impl Chat::Trait for MountainEnvironment {
 
 		ProviderHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
-		let State = &self.ApplicationState.Feature.MainThread.Chat;
-
 		InsertContextProvider::Fn(
-			State,
+			&self.ApplicationState.Feature.MainThread.Chat,
 			ProviderID,
 			ProviderHandle,
 			"cocoon-main".to_string(),
@@ -591,10 +573,8 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		let State = &self.ApplicationState.Feature.MainThread.Chat;
-
 		InsertContextProvider::Fn(
-			State,
+			&self.ApplicationState.Feature.MainThread.Chat,
 			ProviderID,
 			ProviderHandle,
 			SideCarIdentifier,
@@ -615,10 +595,8 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		let State = &self.ApplicationState.Feature.MainThread.Chat;
-
 		InsertContextProvider::Fn(
-			State,
+			&self.ApplicationState.Feature.MainThread.Chat,
 			ProviderID,
 			ProviderHandle,
 			SideCarIdentifier,
@@ -639,10 +617,8 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		let State = &self.ApplicationState.Feature.MainThread.Chat;
-
 		InsertContextProvider::Fn(
-			State,
+			&self.ApplicationState.Feature.MainThread.Chat,
 			ProviderID,
 			ProviderHandle,
 			SideCarIdentifier,
@@ -665,10 +641,8 @@ impl Chat::Trait for MountainEnvironment {
 
 		SelectorDTO:Value,
 	) -> Result<(), Error_Common::Enum> {
-		let State = &self.ApplicationState.Feature.MainThread.Chat;
-
 		InsertContextProvider::Fn(
-			State,
+			&self.ApplicationState.Feature.MainThread.Chat,
 			ProviderID,
 			ProviderHandle,
 			SideCarIdentifier,
@@ -947,7 +921,10 @@ impl Chat::Trait for MountainEnvironment {
 	/// Returns every custom agent stored in `Chat.CustomAgents`.
 	async fn GetCustomAgents(
 		&self,
-	) -> Result<Vec<Chat::DTO::Resource::ChatCustomAgent::Struct>, Error_Common::Enum> {
+	) -> Result<
+		Vec<Chat::DTO::Resource::ChatCustomAgent::Struct>,
+		Error_Common::Enum,
+	> {
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.CustomAgents,
 			"Chat.CustomAgents",
@@ -957,7 +934,10 @@ impl Chat::Trait for MountainEnvironment {
 	/// Returns every instruction resource stored in `Chat.Instructions`.
 	async fn GetInstructions(
 		&self,
-	) -> Result<Vec<Chat::DTO::Resource::ChatInstruction::Struct>, Error_Common::Enum> {
+	) -> Result<
+		Vec<Chat::DTO::Resource::ChatInstruction::Struct>,
+		Error_Common::Enum,
+	> {
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.Instructions,
 			"Chat.Instructions",
@@ -967,7 +947,8 @@ impl Chat::Trait for MountainEnvironment {
 	/// Returns every skill resource stored in `Chat.Skills`.
 	async fn GetSkills(
 		&self,
-	) -> Result<Vec<Chat::DTO::Resource::ChatSkill::Struct>, Error_Common::Enum> {
+	) -> Result<Vec<Chat::DTO::Resource::ChatSkill::Struct>, Error_Common::Enum>
+	{
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.Skills,
 			"Chat.Skills",
@@ -977,7 +958,10 @@ impl Chat::Trait for MountainEnvironment {
 	/// Returns every slash-command resource stored in `Chat.SlashCommands`.
 	async fn GetSlashCommands(
 		&self,
-	) -> Result<Vec<Chat::DTO::Resource::ChatSlashCommand::Struct>, Error_Common::Enum> {
+	) -> Result<
+		Vec<Chat::DTO::Resource::ChatSlashCommand::Struct>,
+		Error_Common::Enum,
+	> {
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.SlashCommands,
 			"Chat.SlashCommands",
@@ -987,7 +971,8 @@ impl Chat::Trait for MountainEnvironment {
 	/// Returns every hook configuration stored in `Chat.Hooks`.
 	async fn GetHooks(
 		&self,
-	) -> Result<Vec<Chat::DTO::Resource::ChatHook::Struct>, Error_Common::Enum> {
+	) -> Result<Vec<Chat::DTO::Resource::ChatHook::Struct>, Error_Common::Enum>
+	{
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.Hooks,
 			"Chat.Hooks",
@@ -997,7 +982,8 @@ impl Chat::Trait for MountainEnvironment {
 	/// Returns every agent plugin stored in `Chat.Plugins`.
 	async fn GetPlugins(
 		&self,
-	) -> Result<Vec<Chat::DTO::Resource::ChatPlugin::Struct>, Error_Common::Enum> {
+	) -> Result<Vec<Chat::DTO::Resource::ChatPlugin::Struct>, Error_Common::Enum>
+	{
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.Plugins,
 			"Chat.Plugins",
@@ -1161,10 +1147,15 @@ pub mod NormalizeResourceUri;
 pub mod ParseRegistry;
 
 use Common::{Chat, Error::Common as Error_Common};
+
 use async_trait::async_trait;
+
 use serde::de::DeserializeOwned;
+
 use serde_json::{Value, json};
 
 use super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
+
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct as Registry;

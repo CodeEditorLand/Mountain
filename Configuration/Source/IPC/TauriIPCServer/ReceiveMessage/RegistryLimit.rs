@@ -1,5 +1,3 @@
-
-
 /// Hard ceiling on the per-server cancel/settle tombstones. The two removal
 /// sites (settle and cancel-consumption) keep the working set small; this cap
 /// guarantees the sets never grow without bound even when ids are never
@@ -9,15 +7,18 @@ pub(in crate::IPC::TauriIPCServer::ReceiveMessage) const Const:usize = 4096;
 
 use std::collections::HashSet;
 
-
 use tauri::Manager;
 
-
-use crate::IPC::TauriIPCServer::{
-	Security::SecurityEvent::Struct as SecurityEvent,
-	Security::SecurityEventType::Enum as SecurityEventType,
-	Server::TauriIPCMessage::Struct as TauriIPCMessage,
-	Server::TauriIPCServer::Struct as TauriIPCServer,
+use crate::{
+	IPC::TauriIPCServer::{
+		Security::{
+			SecurityEvent::Struct as SecurityEvent,
+			SecurityEventType::Enum as SecurityEventType,
+		},
+		Server::{
+			TauriIPCMessage::Struct as TauriIPCMessage,
+			TauriIPCServer::Struct as TauriIPCServer,
+		},
+	},
+	dev_log,
 };
-
-use crate::dev_log;

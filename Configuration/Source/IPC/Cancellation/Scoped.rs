@@ -28,7 +28,4 @@ where
 	}
 }
 
-use super::State::{
-	CurrentRequest,
-	Registry,
-};
+use super::State::{CurrentRequest, Registry};

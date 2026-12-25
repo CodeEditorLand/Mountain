@@ -12,7 +12,8 @@
 //! - Refuses a missing/not-ready extension host with an explicit error
 //!   (`extensionhostdebugservice:reload: extension host not ready: ...`) when
 //!   no Cocoon process exists or the resolved sidecar is not connected
-//!   (mechanism: `GetCocoonPID` / `Vine::Client::Connection::IsClientConnected`).
+//!   (mechanism: `GetCocoonPID` /
+//!   `Vine::Client::Connection::IsClientConnected`).
 //! - Refuses a failed notification with the underlying Vine error; a
 //!   `sky://exthost/debug-reload` event with `phase: "Failed"` is emitted
 //!   before the error is returned.

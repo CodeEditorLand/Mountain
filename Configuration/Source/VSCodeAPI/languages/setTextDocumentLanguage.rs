@@ -2,14 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/languages/setTextDocumentLanguage`.
+//! - `Contract::TILE::Const`:
+//!   `Mountain/VSCodeAPI/languages/setTextDocumentLanguage`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/languages/setTextDocumentLanguage`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and returns the
-//!   sky://languages/setDocumentLanguage event instruction with uri and
-//!   languageId.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and
+//!   returns the sky://languages/setDocumentLanguage event instruction with uri
+//!   and languageId.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -19,8 +22,8 @@
 //! - `Handle` and `Struct` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! Configuration/Source/Track/Effect/CreateEffectForRequest/Languages/CreateEffect.rs:
-//! 274-306.
+//! Configuration/Source/Track/Effect/CreateEffectForRequest/Languages/
+//! CreateEffect.rs: 274-306.
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Water_Generated")]
@@ -28,7 +31,9 @@ pub struct Struct;
 
 #[path = "setTextDocumentLanguage/Contract.rs"]
 pub mod Contract;
+
 #[path = "setTextDocumentLanguage/Effect.rs"]
 pub mod Effect;
+
 #[path = "setTextDocumentLanguage/ImplSurface.rs"]
 pub mod ImplSurface;

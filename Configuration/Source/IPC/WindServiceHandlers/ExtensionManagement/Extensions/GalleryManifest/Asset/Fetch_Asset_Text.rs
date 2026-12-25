@@ -1,8 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Asset::Fetch_Asset_Text::Fn: Fetch_Asset_Text
-//!
 
 /// Fetches one asset URL and returns its body text.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(URL:&str, Method:&str) -> Result<String, String> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(
+	URL:&str,
+
+	Method:&str,
+) -> Result<String, String> {
 	let Client = reqwest::Client::builder()
 		.user_agent(format!("Land/{}", env!("CARGO_PKG_VERSION")))
 		.build()

@@ -2,7 +2,9 @@
 
 /// The signature URL and core-translation `(locale, url)` assets of one raw
 /// registry row's `files` map (or top-level `signature`).
-pub(in crate::ExtensionManagement::Gallery) fn Fn(Row:&Value) -> (String, Vec<(String, String)>) {
+pub(in crate::ExtensionManagement::Gallery) fn Fn(
+	Row:&Value,
+) -> (String, Vec<(String, String)>) {
 	let mut Signature = String::new();
 
 	let mut Translations:Vec<(String, String)> = Vec::new();

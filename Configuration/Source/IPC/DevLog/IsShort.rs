@@ -11,17 +11,16 @@
 //!   later environment changes are ignored.
 //! Implementation detail: `Const` is the cached answer, read by `Fn` alone.
 
-
-
 /// Whether `Trace` includes the `short` mode.
 pub fn Fn() -> bool {
-	*Const::Static.get_or_init(|| IsEnabled::EnabledTags::Fn().iter().any(|T| T == "short"))
+	*Const::Static.get_or_init(|| {
+		IsEnabled::EnabledTags::Fn().iter().any(|T| T == "short")
+	})
 }
 
 #[path = "IsShort/Const.rs"]
 pub mod Const;
 
 use std::sync::OnceLock;
-
 
 use crate::IPC::DevLog::IsEnabled;

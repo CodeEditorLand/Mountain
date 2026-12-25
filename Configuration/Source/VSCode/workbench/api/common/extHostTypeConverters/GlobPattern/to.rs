@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `ExtractGlobPattern::Fn(<Pattern>) -> Option<String>`: returns the glob string
-//!   from a bare string, a `{pattern}` object, a `{value}` object or a
+//! - `ExtractGlobPattern::Fn(<Pattern>) -> Option<String>`: returns the glob
+//!   string from a bare string, a `{pattern}` object, a `{value}` object or a
 //!   `{Pattern}` object, in that order.
 //! - `ExtractRelativeBase::Fn(<Pattern>) -> Option<String>`: returns `base`, or
-//!   `baseUri` (a `file://` URI string decoded to a native path, or its
-//!   `path` converted from URI form / `fsPath` verbatim), for a
+//!   `baseUri` (a `file://` URI string decoded to a native path, or its `path`
+//!   converted from URI form / `fsPath` verbatim), for a
 //!   `RelativePattern`-shaped object.
 //! - Refuses unrecognised shapes with `None` (mechanism: `Option` chain).
 //! - `URIToPath::Fn(<Text>) -> String` and `URIPathToNative::Fn(<Text>) -> String`:

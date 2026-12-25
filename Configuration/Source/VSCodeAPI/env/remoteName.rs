@@ -4,11 +4,13 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/env/remoteName`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/env/remoteName`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as JSON and
-//!   returns JSON null because the environment is not remote.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as
+//!   JSON and returns JSON null because the environment is not remote.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -26,8 +28,9 @@ pub struct Struct;
 
 #[path = "remoteName/Contract.rs"]
 pub mod Contract;
+
 #[path = "remoteName/Effect.rs"]
 pub mod Effect;
+
 #[path = "remoteName/ImplSurface.rs"]
 pub mod ImplSurface;
-

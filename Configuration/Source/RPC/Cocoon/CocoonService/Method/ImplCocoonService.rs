@@ -122,17 +122,16 @@ use async_trait::async_trait;
 use tokio::sync::mpsc;
 use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Request, Response, Status};
-use Vine::Generated::cocoon_service_server::CocoonService;
 use Vine::Generated::{
 	CancelOperationRequest,
 	Empty,
 	GenericNotification as GenericNotificationMsg,
 	GenericRequest as GenericRequestMsg,
 	GenericResponse,
+	cocoon_service_server::CocoonService,
 };
 
 use crate::dev_log;
-
 use super::super::{
 	CHANNEL_REGISTRY,
 	GenericNotification,

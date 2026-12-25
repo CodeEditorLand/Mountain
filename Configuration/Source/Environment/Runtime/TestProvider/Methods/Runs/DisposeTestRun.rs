@@ -1,13 +1,10 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::DisposeTestRun: leaf
 
 impl MountainEnvironment {
-/// Sends `ExtHostTesting.$disposeRun` for a removed run and marks a
+	/// Sends `ExtHostTesting.$disposeRun` for a removed run and marks a
 	/// retained record `RunDisposed`.
 	pub(crate) async fn DisposeTestRun(&self, RunID:&str) {
-		let Sent =
-			self.SendTestingNotification("disposeRun", json!([RunID])).await;
-
-		if !Sent {
+		if !self.SendTestingNotification("disposeRun", json!([RunID])).await {
 			return;
 		}
 
@@ -24,6 +21,7 @@ impl MountainEnvironment {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -34,7 +32,15 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
-use super::super::super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 
-use super::super::super::super::Helpers::NowMillis::Fn as NowMillis;
+use super::super::super::super::{
+	super::super::MountainEnvironment::{
+		MountainEnvironment,
+		SubscriptionProvider,
+	},
+	Helpers::NowMillis::Fn as NowMillis,
+};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

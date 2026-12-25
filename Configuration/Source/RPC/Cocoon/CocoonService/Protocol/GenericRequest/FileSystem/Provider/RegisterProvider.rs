@@ -36,35 +36,52 @@
 pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let Handle = Registry::Parameters::NumberAt::Fn(&Params, "handle", 0);
 
-	let Scheme = super::super::super::Parameters::Text::Fn(&Params, "scheme", 1);
+	let Scheme =
+		super::super::super::Parameters::Text::Fn(&Params, "scheme", 1);
 
-	let Capabilities = Registry::Parameters::NumberAt::Fn(&Params, "capabilities", 2)
-		.unwrap_or(Registry::Constants::CapabilityFileReadWrite::Const);
+	let Capabilities =
+		Registry::Parameters::NumberAt::Fn(&Params, "capabilities", 2)
+			.unwrap_or(Registry::Constants::CapabilityFileReadWrite::Const);
 
 	let ReadOnlyMessage =
 		super::super::super::Parameters::At::Fn(&Params, "readOnlyMessage", 3)
 			.or_else(|| {
-				super::super::super::Parameters::At::Fn(&Params, "readonlyMessage", 3)
+				super::super::super::Parameters::At::Fn(
+					&Params,
+					"readonlyMessage",
+					3,
+				)
 			})
 			.cloned();
 
 	let ExtensionIdentifier =
 		super::super::super::Parameters::At::Fn(&Params, "extensionId", 5)
 			.or_else(|| {
-				super::super::super::Parameters::At::Fn(&Params, "extension_id", 5)
+				super::super::super::Parameters::At::Fn(
+					&Params,
+					"extension_id",
+					5,
+				)
 			})
 			.cloned();
 
 	let SideCar = {
-		let Primary = super::super::super::Parameters::Text::Fn(&Params, "sidecar", 4);
+		let Primary =
+			super::super::super::Parameters::Text::Fn(&Params, "sidecar", 4);
 
 		match Primary.is_empty() {
 			true => {
-				let Alternative =
-					super::super::super::Parameters::Text::Fn(&Params, "sidecarId", 4);
+				let Alternative = super::super::super::Parameters::Text::Fn(
+					&Params,
+					"sidecarId",
+					4,
+				);
 
 				match Alternative.is_empty() {
-					true => Registry::Constants::DefaultSideCarIdentifier::Const.to_string(),
+					true => {
+						Registry::Constants::DefaultSideCarIdentifier::Const
+							.to_string()
+					},
 
 					false => Alternative,
 				}

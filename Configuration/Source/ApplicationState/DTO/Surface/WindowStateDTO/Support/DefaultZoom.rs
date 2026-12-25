@@ -3,5 +3,4 @@
 /// Default zoom level
 pub(crate) const Const:f64 = 0.0;
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};

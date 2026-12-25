@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Cache::Download_Asset::Fn: Download_Asset
-//!
 
 /// Fetch `URL` into the cache directory under `Name`, returning the file path.
 ///
@@ -26,7 +25,10 @@ pub async fn Fn(Name:&str, URL:&str) -> Result<PathBuf, String> {
 	let Target = Directory.join(&SafeName);
 
 	let Response = reqwest::Client::builder()
-		.user_agent(format!("Land/{}", super::super::Contract::Current_Version::Fn()))
+		.user_agent(format!(
+			"Land/{}",
+			super::super::Contract::Current_Version::Fn()
+		))
 		.build()
 		.map_err(|Error| format!("update: client build failed: {Error}"))?
 		.get(URL)
@@ -41,12 +43,14 @@ pub async fn Fn(Name:&str, URL:&str) -> Result<PathBuf, String> {
 		));
 	}
 
-	let Body = Response
-		.bytes()
-		.await
-		.map_err(|Error| format!("update: asset body unreadable: {Error}"))?;
-
-	tokio::fs::write(&Target, &Body).await.map_err(|Error| {
+	tokio::fs::write(
+		&Target,
+		&Response.bytes().await.map_err(|Error| {
+			format!("update: asset body unreadable: {Error}")
+		})?,
+	)
+	.await
+	.map_err(|Error| {
 		format!("update: writing {} failed: {Error}", Target.display())
 	})?;
 
@@ -59,5 +63,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

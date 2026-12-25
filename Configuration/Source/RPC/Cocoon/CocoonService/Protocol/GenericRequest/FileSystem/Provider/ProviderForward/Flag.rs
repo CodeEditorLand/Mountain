@@ -4,13 +4,13 @@
 pub fn Fn(Params:&Value, Key:&str, Default:bool) -> bool {
 	let Direct = Params.get(Key).and_then(Value::as_bool);
 
-	let Nested = Params
-		.get("options")
-		.or_else(|| Params.get("opts"))
-		.and_then(|Options| Options.get(Key))
-		.and_then(Value::as_bool);
-
-	Direct.or(Nested).unwrap_or(Default)
+	Direct
+		.or(Params
+			.get("options")
+			.or_else(|| Params.get("opts"))
+			.and_then(|Options| Options.get(Key))
+			.and_then(Value::as_bool))
+		.unwrap_or(Default)
 }
 
 use serde_json::Value;

@@ -15,8 +15,8 @@
 //! - `Fn(Service, Request) -> Result<Response<ShowMessageResponse>, Status>`:
 //!   delegates `message`/`items` extraction to the
 //!   `VSCodeAPI/window/showInformationMessage` tile
-//!   (`VSCodeAPI::window::showInformationMessage::Effect::Resolve::Fn(&params_json)`),
-//!   forwards the message and optional items to
+//!   (`VSCodeAPI::window::showInformationMessage::Effect::Resolve::Fn(&
+//!   params_json)`), forwards the message and optional items to
 //!   `Service.Environment.ShowMessage` with `Severity::Enum::Info` and returns
 //!   `success: true`.
 //! - `MUST NOT` fail on a provider error: the `ShowMessage` result is discarded
@@ -55,6 +55,7 @@ pub async fn Fn(
 
 	let Instruction = crate::Tile::Layer::Dispatch::Fn(
 		crate::VSCodeAPI::window::showInformationMessage::Contract::SURFACE::Const,
+
 		&Params_JSON,
 	)
 	.unwrap_or_else(|_| "{}".to_string());

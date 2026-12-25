@@ -7,7 +7,9 @@
 /// default set has no representable call, and this lowering refuses it.
 pub(crate) fn Fn(
 	Operation:&Operation,
+
 	Name:&Ident,
+
 	Context:&Context<'_>,
 ) -> Result<Token, String> {
 	match (
@@ -74,9 +76,13 @@ pub(crate) fn Fn(
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
 use quote::quote;
-use crate::Model::Operation::Kind::Enum as Kind;
-use crate::Model::Operation::Operation::Struct as Operation;
-use super::super::Contract::Context::Struct as Context;
-use super::super::Statement::Value::Fn as Value_;
-use super::super::Type::Named::Fn as Named;
-use super::super::Type::Snake::Fn as Snake;
+
+use crate::Model::Operation::{
+	Kind::Enum as Kind,
+	Operation::Struct as Operation,
+};
+use super::super::{
+	Contract::Context::Struct as Context,
+	Statement::Value::Fn as Value_,
+	Type::{Named::Fn as Named, Snake::Fn as Snake},
+};

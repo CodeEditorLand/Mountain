@@ -4,11 +4,14 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/window/showQuickPick`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/window/showQuickPick`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and returns the
-//!   UserInterface:ShowQuickPick instruction with items and options.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and
+//!   returns the UserInterface:ShowQuickPick instruction with items and
+//!   options.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -18,8 +21,8 @@
 //! - `Handle` and `Struct` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! Configuration/Source/Track/Effect/CreateEffectForRequest/UserInterface/CreateEffect.rs:
-//! 58-93.
+//! Configuration/Source/Track/Effect/CreateEffectForRequest/UserInterface/
+//! CreateEffect.rs: 58-93.
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Water_Generated")]
@@ -27,7 +30,9 @@ pub struct Struct;
 
 #[path = "showQuickPick/Contract.rs"]
 pub mod Contract;
+
 #[path = "showQuickPick/Effect.rs"]
 pub mod Effect;
+
 #[path = "showQuickPick/ImplSurface.rs"]
 pub mod ImplSurface;

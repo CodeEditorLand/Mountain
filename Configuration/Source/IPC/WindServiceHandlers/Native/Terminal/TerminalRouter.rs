@@ -930,29 +930,35 @@ use Common::{
 use super::*;
 use crate::{
 	IPC::WindServiceHandlers::{
-		Native::Terminal,
-		Native::Terminal::{
-			LocalPTY::{
-				AttachToProcess::Fn as AttachToProcess,
-				DetachFromProcess::Fn as DetachFromProcess,
-				LocalPTYCreateProcess::Fn as LocalPTYCreateProcess,
-				LocalPTYFreePortKillProcess::Fn as LocalPTYFreePortKillProcess,
-				LocalPTYGetDefaultShell::Fn as LocalPTYGetDefaultShell,
-				LocalPTYGetEnvironment::Fn as LocalPTYGetEnvironment,
-				LocalPTYGetProfiles::Fn as LocalPTYGetProfiles,
-				LocalPTYResize::Fn as LocalPTYResize,
-			},
-			Session::{
-				ReviveTerminalProcesses::Fn as ReviveTerminalProcesses,
-				SerializeTerminalState::Fn as SerializeTerminalState,
-				TerminalCreate::Fn as TerminalCreate,
-				TerminalDispose::Fn as TerminalDispose,
-				TerminalHide::Fn as TerminalHide,
-				TerminalSendText::Fn as TerminalSendText,
-				TerminalShow::Fn as TerminalShow,
+		Native::{
+			Terminal,
+			Terminal::{
+				LocalPTY::{
+					AttachToProcess::Fn as AttachToProcess,
+					DetachFromProcess::Fn as DetachFromProcess,
+					LocalPTYCreateProcess::Fn as LocalPTYCreateProcess,
+					LocalPTYFreePortKillProcess::Fn as LocalPTYFreePortKillProcess,
+					LocalPTYGetDefaultShell::Fn as LocalPTYGetDefaultShell,
+					LocalPTYGetEnvironment::Fn as LocalPTYGetEnvironment,
+					LocalPTYGetProfiles::Fn as LocalPTYGetProfiles,
+					LocalPTYResize::Fn as LocalPTYResize,
+				},
+				Session::{
+					ReviveTerminalProcesses::Fn as ReviveTerminalProcesses,
+					SerializeTerminalState::Fn as SerializeTerminalState,
+					TerminalCreate::Fn as TerminalCreate,
+					TerminalDispose::Fn as TerminalDispose,
+					TerminalHide::Fn as TerminalHide,
+					TerminalSendText::Fn as TerminalSendText,
+					TerminalShow::Fn as TerminalShow,
+				},
 			},
 		},
-		Shared::Utilities::Wire::JSONValueHelpers::{ ArgString::Fn as ArgString, ArgU64::Fn as ArgU64, ArgVal::Fn as ArgVal },
+		Shared::Utilities::Wire::JSONValueHelpers::{
+			ArgString::Fn as ArgString,
+			ArgU64::Fn as ArgU64,
+			ArgVal::Fn as ArgVal,
+		},
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

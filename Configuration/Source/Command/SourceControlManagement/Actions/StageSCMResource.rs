@@ -11,9 +11,10 @@
 //!   it is not a `file://` URI.
 //! - Refuses an empty or whitespace-only `ResourceURI` with `"stage requires a
 //!   resource path"` (mechanism: `if` guard returning `Err`).
-//! - Refuses a missing workspace folder with the `Support::RepositoryCwd::Cwd::Fn` error
-//!   verbatim, and a non-zero git exit with git's trimmed stderr or `git <Args>
-//!   exited with code <ExitCode>` (mechanism: `Result`).
+//! - Refuses a missing workspace folder with the
+//!   `Support::RepositoryCwd::Cwd::Fn` error verbatim, and a non-zero git exit
+//!   with git's trimmed stderr or `git <Args> exited with code <ExitCode>`
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
@@ -29,8 +30,9 @@
 /// # Errors
 ///
 /// Returns `"stage requires a resource path"` for an empty `ResourceURI`, the
-/// `Support::RepositoryCwd::Cwd::Fn` message when no workspace folder resolves, and git's
-/// trimmed stderr (or an exit-code message) when the git call exits non-zero.
+/// `Support::RepositoryCwd::Cwd::Fn` message when no workspace folder resolves,
+/// and git's trimmed stderr (or an exit-code message) when the git call exits
+/// non-zero.
 pub async fn StageSCMResource(
 	State:State<'_, Arc<ApplicationState>>,
 

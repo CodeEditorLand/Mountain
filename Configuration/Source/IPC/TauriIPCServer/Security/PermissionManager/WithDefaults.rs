@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// A manager with the standard permissions and roles already seeded.
 	/// The server keeps one of these for its lifetime instead of building
 	/// and seeding a fresh table on every IPC envelope.

@@ -374,6 +374,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// Fallback: read from filesystem (dev mode where assets aren't embedded)
 
 	match crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()
+
 	{
 		Some(Root) => {
 			let FilesystemPath = std::path::Path::new(&Root).join(&CleanPath);
@@ -388,9 +389,13 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 						dev_log!(
 							"lifecycle",
+
 							"[LandFix:VSCodeFile] Serving (dev-fresh) {} ({}, {} bytes)",
+
 							CleanPath,
+
 							Mime,
+
 							Body.len()
 						);
 
@@ -400,10 +405,12 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 							.header("Access-Control-Allow-Origin", "*")
 							.header(
 								"Cross-Origin-Resource-Policy",
+
 								"cross-origin",
 							)
 							.header(
 								"Cross-Origin-Embedder-Policy",
+
 								"require-corp",
 							)
 							.header("Cache-Control", "no-store")
@@ -411,19 +418,24 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 							.unwrap_or_else(|_| {
 								BuildErrorResponse::Fn(
 									500,
+
 									"Failed to build response",
 								)
 							});
 					},
 
 					Err(Error)
+
 						if Error.kind() == std::io::ErrorKind::NotFound => {},
 
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [LandFix:VSCodeFile] Failed to read {}: {}",
+
 							FilesystemPath.display(),
+
 							Error
 						);
 					},
@@ -443,7 +455,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					if IfNoneMatchSatisfied::Fn(Request, &Entry.ETag) {
 						dev_log!(
 							"scheme-assets",
+
 							"[LandFix:VSCodeFile] fs-mmap 304 {}",
+
 							CleanPath
 						);
 
@@ -456,6 +470,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 						.and_then(|V| V.to_str().ok())
 						.map(|S| S.contains("br"))
 						.unwrap_or(false)
+
 					{
 						match Entry.AsBrotliSlice() {
 							Some(Slice) => (Slice.to_vec(), Some("br")),
@@ -468,11 +483,15 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 					dev_log!(
 						"lifecycle",
+
 						"[LandFix:VSCodeFile] Serving (fs-mmap) {} ({}, {} \
 						 bytes, encoding={:?})",
 						CleanPath,
+
 						Entry.Mime,
+
 						Body.len(),
+
 						Encoding
 					);
 
@@ -513,8 +532,11 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				Err(Error) => {
 					dev_log!(
 						"lifecycle",
+
 						"warn: [LandFix:VSCodeFile] Failed to read {}: {}",
+
 						FilesystemPath.display(),
+
 						Error
 					);
 				},
@@ -536,6 +558,5 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 use tauri::http::response::{Builder, Response};
 
-use super::MIMEFromExtension;
-use super::super::State::Response::BuildErrorResponse;
+use super::{super::State::Response::BuildErrorResponse, MIMEFromExtension};
 use crate::dev_log;

@@ -37,7 +37,8 @@ pub(crate) async fn Fn(
 ) {
 	let (RestartTx, mut RestartRx) = tokio::sync::mpsc::channel::<u64>(1);
 
-	super::super::State::CocoonState::Const.lock().await.RestartTx = Some(RestartTx);
+	super::super::State::CocoonState::Const.lock().await.RestartTx =
+		Some(RestartTx);
 
 	let RestartAppHandle = ApplicationHandle.clone();
 

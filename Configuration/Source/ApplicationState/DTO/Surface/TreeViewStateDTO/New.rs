@@ -61,9 +61,14 @@ impl Struct {
 }
 
 use std::sync::Arc;
+
 use bbtree::BBTreeMap;
-use Common::TreeView;
-use Common::TreeView::Provider::Trait as _;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxViewIdentifierLength::Const as MaxViewIdentifierLength;
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength;
+use Common::{TreeView, TreeView::Provider::Trait as _};
+
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::{
+	Struct,
+	Support::{
+		MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength,
+		MaxViewIdentifierLength::Const as MaxViewIdentifierLength,
+	},
+};

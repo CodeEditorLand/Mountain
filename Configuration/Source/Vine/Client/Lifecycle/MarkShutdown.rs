@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: delegates to `Vine::Client::Lifecycle::MarkShutdown::Fn`, which stores `true`
-//!   in the canonical shutdown flag and, with the `multiplexer` feature, closes
-//!   every multiplexer.
+//! - `Fn()`: delegates to `Vine::Client::Lifecycle::MarkShutdown::Fn`, which
+//!   stores `true` in the canonical shutdown flag and, with the `multiplexer`
+//!   feature, closes every multiplexer.
 //! - `MUST NOT` report success for a later notification or request: the
 //!   canonical client reads the flag first and returns an error.
 //!

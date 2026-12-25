@@ -21,11 +21,11 @@
 //!   `language:provideDocumentRangeFormattingEdits`,
 //!   `language:provideDocumentRangesFormattingEdits` and
 //!   `language:provideOnTypeFormattingEdits` through
-//!   `ProviderLookup::Lookup::ProvideRawValue::Fn` because their extension-host replies
-//!   carry `$mid` URI components, the compressed suggest DTO, or the `{ range,
-//!   text }` formatting edit shape, which the typed `Common::LanguageFeature`
-//!   DTOs do not deserialise; hover is raw so the extHost
-//!   `canIncreaseVerbosity`/`canDecreaseVerbosity` fields survive, and
+//!   `ProviderLookup::Lookup::ProvideRawValue::Fn` because their extension-host
+//!   replies carry `$mid` URI components, the compressed suggest DTO, or the `{
+//!   range, text }` formatting edit shape, which the typed
+//!   `Common::LanguageFeature` DTOs do not deserialise; hover is raw so the
+//!   extHost `canIncreaseVerbosity`/`canDecreaseVerbosity` fields survive, and
 //!   `language:provideHover` forwards the payload's `context` object
 //!   (`includeDeclaration`, `verbosity`) as the provider's context argument,
 //!   defaulting to `{}` when absent. Those raw argument vectors carry
@@ -107,8 +107,8 @@
 //!
 //! - Call/type hierarchy channels route here natively; the generic
 //!   `DispatchMatch` hierarchy arms that used to forward them to Cocoon are
-//!   unreachable for these names because `LanguageFeatures::Routing::Matches::Fn` is
-//!   consulted first.
+//!   unreachable for these names because
+//!   `LanguageFeatures::Routing::Matches::Fn` is consulted first.
 //! - Semantic-token data is re-encoded by
 //!   `FeatureMethods::ProvideSemanticTokensFull`/
 //!   `ProvideDocumentRangeSemanticTokens` from the provider legend into the

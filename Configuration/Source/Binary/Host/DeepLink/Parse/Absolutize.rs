@@ -95,7 +95,6 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 	Out
 }
 
-use std::ffi::OsString;
-use std::path::Path;
+use std::{ffi::OsString, path::Path};
 
 use super::AbsolutizeValue;

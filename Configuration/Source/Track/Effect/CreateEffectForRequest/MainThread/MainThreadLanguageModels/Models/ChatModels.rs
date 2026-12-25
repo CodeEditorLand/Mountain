@@ -4,15 +4,15 @@
 //!
 //! - `NotifyChatModelsChanged::Fn()`: sends
 //!   `ExtHostChatProvider$onChatModelsChange`.
-//! - `CollectChatModelIds::Fn(&Arc<ApplicationRunTime>) -> Vec<String>`:
-//!   pulls every registered vendor's chat model identifiers through
+//! - `CollectChatModelIds::Fn(&Arc<ApplicationRunTime>) -> Vec<String>`: pulls
+//!   every registered vendor's chat model identifiers through
 //!   `ExtHostChatProvider$provideLanguageModelChatInfo`.
 //! - `RefreshChatModelSet::Fn(&Arc<ApplicationRunTime>)`: recomputes the
 //!   model-id set and notifies only when it changed.
 //! - `HasAuthSession::Fn(&Arc<ApplicationRunTime>, &str) -> bool`: whether an
 //!   internal authentication session is stored for a provider extension.
-//! - `IdentifierRecord::Fn(&str) -> Value`: serializes one extension
-//!   identifier as `{ value, _lower }`.
+//! - `IdentifierRecord::Fn(&str) -> Value`: serializes one extension identifier
+//!   as `{ value, _lower }`.
 //! - `NotifyModelAccessChanged::Fn(Vec<Value>)`: sends
 //!   `ExtHostChatProvider$updateModelAccesslist`.
 //!

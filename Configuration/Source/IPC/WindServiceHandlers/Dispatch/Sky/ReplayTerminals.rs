@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Sky::ReplayTerminals: emit active terminals
-//!
 
 /// Emit `sky://terminal/create` for every active terminal.
 ///

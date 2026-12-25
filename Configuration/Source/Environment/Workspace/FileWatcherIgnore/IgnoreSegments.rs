@@ -15,11 +15,15 @@ pub(crate) fn Fn() -> &'static Vec<String> {
 					.collect()
 			},
 			Err(_) => {
-				DefaultIgnoreSegments::Const.iter().map(|S| (*S).to_string()).collect()
+				DefaultIgnoreSegments::Const
+					.iter()
+					.map(|S| (*S).to_string())
+					.collect()
 			},
 		}
 	})
 }
 
 use std::sync::OnceLock;
+
 use super::DefaultIgnoreSegments;

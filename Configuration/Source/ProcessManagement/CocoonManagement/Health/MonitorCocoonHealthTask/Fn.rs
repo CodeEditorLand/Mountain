@@ -35,5 +35,4 @@ use crate::ProcessManagement::CocoonManagement::{
 	Contract::HealthCheckIntervalSeconds,
 	State::CocoonProcessState::Struct as CocoonProcessState,
 };
-
 use super::CheckOnce;

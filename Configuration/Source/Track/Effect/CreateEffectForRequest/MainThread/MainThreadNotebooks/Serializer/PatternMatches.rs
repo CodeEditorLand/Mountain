@@ -12,17 +12,14 @@ pub(in super::super) fn Fn(Pattern:&Value, Candidate:&str) -> bool {
 		},
 
 		Value::Object(Object) => {
-			let Include = Object
+			Object
 				.get("include")
 				.map(|Each| Fn(Each, Candidate))
-				.unwrap_or(false);
-
-			let Exclude = Object
-				.get("exclude")
-				.map(|Each| Fn(Each, Candidate))
-				.unwrap_or(false);
-
-			Include && !Exclude
+				.unwrap_or(false)
+				&& !Object
+					.get("exclude")
+					.map(|Each| Fn(Each, Candidate))
+					.unwrap_or(false)
 		},
 
 		_ => false,

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `RegisterWithOptions(<Name>, <Port>, <TlsPort>, <UseTls>, <HealthCheckPath>)`:
-//!   builds a `LocalService::Struct` and stores it under `Name`; an existing
-//!   registration with the same name is overwritten; logs when TLS is requested
-//!   without a certificate manager.
+//! - `RegisterWithOptions(<Name>, <Port>, <TlsPort>, <UseTls>,
+//!   <HealthCheckPath>)`: builds a `LocalService::Struct` and stores it under
+//!   `Name`; an existing registration with the same name is overwritten; logs
+//!   when TLS is requested without a certificate manager.
 //!
 //! ## Limits
 //!
@@ -110,5 +110,7 @@ impl Struct {
 }
 
 use super::Struct;
-use crate::Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService;
-use crate::dev_log;
+use crate::{
+	Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService,
+	dev_log,
+};

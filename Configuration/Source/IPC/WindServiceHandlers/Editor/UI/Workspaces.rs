@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - `MUST` declare the workspace UI handlers: `WorkSpacesAddFolder`,
-//!   `WorkSpacesGetFolders`, `WorkSpacesGetName` and
-//!   `WorkSpacesRemoveFolder`.
+//!   `WorkSpacesGetFolders`, `WorkSpacesGetName` and `WorkSpacesRemoveFolder`.
 //!
 //! ## Limits
 //!

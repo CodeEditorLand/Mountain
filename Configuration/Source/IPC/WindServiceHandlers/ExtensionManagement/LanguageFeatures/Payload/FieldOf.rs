@@ -1,8 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Payload::FieldOf::Fn: FieldOf
-//!
 
 /// Reads one named payload field with a `null` fallback.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Payload:&Value, Name:&str) -> Value {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
+	Payload:&Value,
+
+	Name:&str,
+) -> Value {
 	Payload.get(Name).cloned().unwrap_or(Value::Null)
 }
 
@@ -15,11 +18,8 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

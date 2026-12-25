@@ -16,7 +16,7 @@ pub(crate) async fn Fn(Session:u64) -> Vec<Value> {
 	let Started = Instant::now();
 
 	loop {
-		let Idle = {
+		if ({
 			let Ok(Invocations) = SearchInvocations().lock() else {
 				break;
 			};
@@ -26,9 +26,9 @@ pub(crate) async fn Fn(Session:u64) -> Vec<Value> {
 
 				None => QuietPeriod,
 			}
-		};
-
-		if Idle >= QuietPeriod || Started.elapsed() >= MaximumWait {
+		}) >= QuietPeriod
+			|| Started.elapsed() >= MaximumWait
+		{
 			break;
 		}
 
@@ -49,7 +49,9 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	DTO::Struct,
@@ -59,13 +61,21 @@ use Common::{
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use globset::GlobBuilder;
+
 use ignore::WalkBuilder;
+
 use serde_json::{Value, json};
+
 use tokio::sync::Notify;
+
 use url::Url;
+
 use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
@@ -76,4 +86,5 @@ use crate::{
 };
 
 use super::SearchInvocations::Fn as SearchInvocations;
+
 use super::CloseSearchInvocation::Fn as CloseSearchInvocation;

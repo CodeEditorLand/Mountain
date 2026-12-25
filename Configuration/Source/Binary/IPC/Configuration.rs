@@ -5,10 +5,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the configuration command modules: `WorkbenchConfigurationCommand`,
-//!   `WindConfigurationCommand`, `ConfigurationUpdateCommand`,
-//!   `ConfigurationSyncCommand`, `ConfigurationStatusCommand` and
-//!   `ConfigurationDataCommand`.
+//! - Declares the configuration command modules:
+//!   `WorkbenchConfigurationCommand`, `WindConfigurationCommand`,
+//!   `ConfigurationUpdateCommand`, `ConfigurationSyncCommand`,
+//!   `ConfigurationStatusCommand` and `ConfigurationDataCommand`.
 //!
 //! ## Limits
 //!

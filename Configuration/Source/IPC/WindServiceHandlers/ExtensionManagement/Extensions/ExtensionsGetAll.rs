@@ -57,4 +57,7 @@ use std::sync::Arc;
 use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
 use serde_json::{Value, json};
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

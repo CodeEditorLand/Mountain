@@ -11,5 +11,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
-use super::super::super::Contract::Token::Enum as Token;
+use super::{super::super::Contract::Token::Enum as Token, Struct};

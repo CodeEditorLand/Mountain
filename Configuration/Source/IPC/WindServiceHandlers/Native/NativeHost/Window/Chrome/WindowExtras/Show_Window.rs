@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Show_Window::Fn: Show_Window
-//!
 
 /// `nativeHost:showWindow`: shows and focuses the main window and returns
 /// `null`; no-op when no `main` window exists.
@@ -10,7 +9,11 @@ pub fn Fn(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 		let _ = Window.set_focus();
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:WindowExtras"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"NativeHost:WindowExtras",
+		),
+	)
 }
 
 use std::sync::Arc;

@@ -47,7 +47,6 @@ pub fn Fn(_Line:&str) -> Option<String> { None }
 /// malformed or empty tags.
 #[cfg(all(test, feature = "DevLog"))]
 mod Tests {
-
 	/// Asserts a `[DEV:BOOTSTRAP-STAGE]` prefix yields
 	/// `Some("bootstrap-stage")`.
 	#[test]

@@ -5,9 +5,7 @@
 /// A missing file yields `Some(empty)`; malformed individual entries are
 /// logged and skipped. A file that is not a JSON array is logged and returns
 /// `None` so the caller leaves the file untouched.
-pub(crate) async fn Fn(
-	Path:&std::path::Path,
-) -> Option<Vec<KeybindingEntry>> {
+pub(crate) async fn Fn(Path:&std::path::Path) -> Option<Vec<KeybindingEntry>> {
 	let Content = match tokio::fs::read(Path).await {
 		Ok(Content) => Content,
 
@@ -55,6 +53,7 @@ pub(crate) async fn Fn(
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
@@ -66,10 +65,13 @@ use async_trait::async_trait;
 use bbtree::unsync::BBTreeMap;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
+
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
-	ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingEntry::Struct as KeybindingEntry,
-	ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+	ApplicationState::State::FeatureState::Editor::Keybindings::{
+		KeybindingEntry::Struct as KeybindingEntry,
+		ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 	dev_log,

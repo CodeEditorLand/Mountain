@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Installer::Open_Installer::Fn: Open_Installer
-//!
 
 /// Open the highest-version cached installer after verifying it and checking
 /// that its parsed version is newer than the running build.
@@ -10,12 +9,13 @@
 /// installer is not newer than `Current_Version`, verification fails, or the
 /// platform opener rejects it.
 pub fn Fn() -> Result<PathBuf, String> {
-	let Installer = super::super::Cache::Cached_Installer::Fn().ok_or_else(|| {
-		format!(
-			"update: no downloaded installer in {}",
-			super::super::Cache::Cache_Directory::Fn().display()
-		)
-	})?;
+	let Installer =
+		super::super::Cache::Cached_Installer::Fn().ok_or_else(|| {
+			format!(
+				"update: no downloaded installer in {}",
+				super::super::Cache::Cache_Directory::Fn().display()
+			)
+		})?;
 
 	super::Verify_Installer::Fn(&Installer)?;
 
@@ -25,7 +25,10 @@ pub fn Fn() -> Result<PathBuf, String> {
 		.and_then(super::super::Version::Version_From_Name::Fn)
 	{
 		if !matches!(
-			super::super::Version::Compare_Version::Fn(&Version, &super::super::Contract::Current_Version::Fn()),
+			super::super::Version::Compare_Version::Fn(
+				&Version,
+				&super::super::Contract::Current_Version::Fn()
+			),
 			Ordering::Greater
 		) {
 			return Err(format!(
@@ -50,5 +53,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

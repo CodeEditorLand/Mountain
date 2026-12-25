@@ -40,11 +40,15 @@ pub async fn Fn(
 		}),
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:ProgressReport"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("UI:ProgressReport"),
+	)
 }
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter};
+
 use Common::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgF64::Fn as ArgF64, ArgString::Fn as ArgString };

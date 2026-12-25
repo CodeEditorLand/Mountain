@@ -33,9 +33,11 @@ pub fn Fn<R:Runtime>(
 				>,
 			> {
 				Box::pin(async move {
-					Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-						"Shim:SwallowedMethod",
-					))
+					Store::Foundation::Discard::Ack::Fn(
+						Store::Foundation::Discard::Reason::Struct::New(
+							"Shim:SwallowedMethod",
+						),
+					)
 				})
 			},
 		)))

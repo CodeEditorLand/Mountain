@@ -13,5 +13,6 @@
 /// tick (used by a second launch, even with no arguments).
 pub fn Fn() { FocusPending.store(true, Ordering::SeqCst); }
 
-use super::FocusPending::Static as FocusPending;
 use std::sync::atomic::Ordering;
+
+use super::FocusPending::Static as FocusPending;

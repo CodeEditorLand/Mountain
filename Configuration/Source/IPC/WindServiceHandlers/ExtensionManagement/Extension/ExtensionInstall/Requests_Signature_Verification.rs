@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Requests_Signature_Verification: detect a signature request
-//!
 
 /// Whether the install argument object asks for VSIX signature verification.
 pub(super) fn Fn(Args:&[Value]) -> bool {

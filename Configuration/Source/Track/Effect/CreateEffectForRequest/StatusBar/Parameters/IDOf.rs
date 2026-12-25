@@ -14,6 +14,7 @@
 /// the first positional string, or a bare string. Returns `""` when absent.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Interface::StatusBar) fn Fn(
 	Parameters:&Value,
+
 	Names:&[&str],
 ) -> String {
 	match Parameters {

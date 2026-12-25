@@ -21,14 +21,12 @@ pub fn Fn(Location:&Value) -> Option<std::path::PathBuf> {
 			{
 				(None, FsPath)
 			} else {
-				let Path = Map.get("path").and_then(Value::as_str)?;
-
-				let Authority = Map
-					.get("authority")
-					.and_then(Value::as_str)
-					.filter(|Each| !Each.is_empty());
-
-				(Authority, Path)
+				(
+					Map.get("authority")
+						.and_then(Value::as_str)
+						.filter(|Each| !Each.is_empty()),
+					Map.get("path").and_then(Value::as_str)?,
+				)
 			}
 		},
 
@@ -50,6 +48,5 @@ pub fn Fn(Location:&Value) -> Option<std::path::PathBuf> {
 	Some(crate::VSCode::base::common::uri::URI::file::ToPath::Fn(Text))
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;

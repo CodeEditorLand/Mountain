@@ -4,10 +4,11 @@
 //!
 //! - `Invocations` groups the search invocation values and operations:
 //!   `SearchInvocation`, `SearchInvocations`, `OpenSearchInvocation`,
-//!   `CloseSearchInvocation`, `SettleSearchInvocation`, `RecordSearchBatch`
-//!   and `NextSearchSession`.
+//!   `CloseSearchInvocation`, `SettleSearchInvocation`, `RecordSearchBatch` and
+//!   `NextSearchSession`.
 //! - `Guards` groups the timeout, session guard and drop helpers:
-//!   `SearchInvocationTimeoutMilliseconds`, `SearchSessionGuard` and `ImplDrop`.
+//!   `SearchInvocationTimeoutMilliseconds`, `SearchSessionGuard` and
+//!   `ImplDrop`.
 //!
 //! Both categories are public and re-exported at this root, so every original
 //! path (`Session::<Child>`) remains valid.
@@ -20,5 +21,4 @@ pub mod Invocations;
 pub mod Guards;
 
 pub use Invocations::*;
-
 pub use Guards::*;

@@ -63,7 +63,6 @@ pub mod Routing;
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn Event_Of_Builds_Find_Payloads() {
 		let (Event, Payload) = Event_Of(
@@ -151,22 +150,20 @@ mod Test {
 	use serde_json::json;
 
 	use super::{
-		Ignore_Menu_Shortcuts_Flag::Const as Ignore_Menu_Shortcuts_Flag,
-		Context_Menu_Visible_Flag::Const as Context_Menu_Visible_Flag,
-		Reference_State::Fn as Reference_State,
-		Ignore_Menu_Shortcuts::Fn as Ignore_Menu_Shortcuts,
 		Context_Menu_Visible::Fn as Context_Menu_Visible,
-		Reference::Fn as Reference,
-		FindInFrame_Event::Const as FindInFrame_Event,
-		StopFindInFrame_Event::Const as StopFindInFrame_Event,
+		Context_Menu_Visible_Flag::Const as Context_Menu_Visible_Flag,
 		Event_Of::Fn as Event_Of,
-		State_Route::Fn as State_Route,
+		FindInFrame_Event::Const as FindInFrame_Event,
+		Ignore_Menu_Shortcuts::Fn as Ignore_Menu_Shortcuts,
+		Ignore_Menu_Shortcuts_Flag::Const as Ignore_Menu_Shortcuts_Flag,
+		Reference::Fn as Reference,
+		Reference_State::Fn as Reference_State,
 		Route::Fn as Route,
+		State_Route::Fn as State_Route,
+		StopFindInFrame_Event::Const as StopFindInFrame_Event,
 	};
 }
 
 pub use Flags::*;
-
 pub use Events::*;
-
 pub use Routing::*;

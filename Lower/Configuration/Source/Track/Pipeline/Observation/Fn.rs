@@ -50,8 +50,11 @@ pub fn Fn(
 	let Capability = match Upstream {
 		Some(Editor) => {
 			Some(
-				crate::Protocol::Wire::Capability::Fn::Fn(Editor, &Model.Provider)
-					.map_err(|Each| Each.join("\n"))?,
+				crate::Protocol::Wire::Capability::Fn::Fn(
+					Editor,
+					&Model.Provider,
+				)
+				.map_err(|Each| Each.join("\n"))?,
 			)
 		},
 
@@ -62,8 +65,8 @@ pub fn Fn(
 
 	// The codec is what the handler actually reads, so a binding states both
 	// what it represents and what it accepts.
-	let Codec =
-		crate::Protocol::Wire::Codec::Fn::Fn(Root).map_err(|Each| Each.join("\n"))?;
+	let Codec = crate::Protocol::Wire::Codec::Fn::Fn(Root)
+		.map_err(|Each| Each.join("\n"))?;
 
 	// The handler's own file and digest: a binding that names a symbol without
 	// the revision it was read from cannot be checked after the tree moves.
@@ -254,9 +257,13 @@ pub fn Fn(
 
 	// The caller's declaration is a sibling checkout, so its absence degrades
 	// the export rather than failing it.
-	let Contract = match Root.join(crate::Protocol::Wire::Contract::Source::Const).exists() {
+	let Contract = match Root
+		.join(crate::Protocol::Wire::Contract::Source::Const)
+		.exists()
+	{
 		true => {
-			match crate::Protocol::Wire::Contract::Fn::Fn(Root, &Model.Provider) {
+			match crate::Protocol::Wire::Contract::Fn::Fn(Root, &Model.Provider)
+			{
 				Ok((MountainOnly, CallerOnly)) => {
 					for Each in &MountainOnly {
 						Demand.push(json!({
@@ -319,7 +326,10 @@ pub fn Fn(
 
 	// The channel namespace and the Track namespace are different surfaces; the
 	// report states both, and the intersection, rather than joining them.
-	let Channel = match Root.join(crate::Protocol::Wire::Channel::Source::Const).exists() {
+	let Channel = match Root
+		.join(crate::Protocol::Wire::Channel::Source::Const)
+		.exists()
+	{
 		true => {
 			let Operation:Vec<String> = Model
 				.Domain
@@ -380,19 +390,20 @@ pub fn Fn(
 		Err(_) => json!({ "State": "Unavailable" }),
 	};
 
-	let Feature = match crate::Protocol::Source::Feature::Report::UndeclaredAt::Fn(Root) {
-		Ok(Each) => {
-			json!(
-				Each.iter()
-					.map(
-						|One| json!({ "Line": One.Line, "Name": One.Name, "Source": One.Source })
-					)
-					.collect::<Vec<_>>()
-			)
-		},
+	let Feature =
+		match crate::Protocol::Source::Feature::Report::UndeclaredAt::Fn(Root) {
+			Ok(Each) => {
+				json!(
+					Each.iter()
+						.map(
+							|One| json!({ "Line": One.Line, "Name": One.Name, "Source": One.Source })
+						)
+						.collect::<Vec<_>>()
+				)
+			},
 
-		Err(_) => json!({ "State": "Unavailable" }),
-	};
+			Err(_) => json!({ "State": "Unavailable" }),
+		};
 
 	let Policy = match crate::Protocol::Source::Policy::Fn::Fn(Root) {
 		Ok(Each) => {
@@ -522,7 +533,8 @@ pub fn Fn(
 }
 
 use std::path::Path;
+
 use serde_json::{Value, json};
-use super::Schema::Const as SCHEMA;
-use super::Digest::Fn as Digest;
+
+use super::{Digest::Fn as Digest, Schema::Const as SCHEMA};
 use crate::Track::Model::Record;

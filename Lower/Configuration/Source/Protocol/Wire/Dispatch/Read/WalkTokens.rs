@@ -2,7 +2,11 @@
 
 /// Descend macro token groups: parse a group as match arms and record its
 /// top-level patterns, or recurse into nested groups.
-pub(crate) fn Fn(Tokens:&proc_macro2::TokenStream, Collector:&mut Collector<'_>) {
+pub(crate) fn Fn(
+	Tokens:&proc_macro2::TokenStream,
+
+	Collector:&mut Collector<'_>,
+) {
 	for Tree in Tokens.clone() {
 		let Group = match Tree {
 			proc_macro2::TokenTree::Group(Value) => Value,
@@ -47,5 +51,8 @@ pub(crate) fn Fn(Tokens:&proc_macro2::TokenStream, Collector:&mut Collector<'_>)
 }
 
 use bbtree::unsync::BBTreeSet;
-use super::super::Collector::Struct::Struct as Collector;
-use super::ChannelNames::Fn as ChannelNames;
+
+use super::{
+	super::Collector::Struct::Struct as Collector,
+	ChannelNames::Fn as ChannelNames,
+};

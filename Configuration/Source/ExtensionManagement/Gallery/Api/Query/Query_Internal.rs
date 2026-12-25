@@ -17,7 +17,8 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	let Requested_Version = Version.trim();
 
-	if !Requested_Version.is_empty() && !Is_Safe_Segment::Fn(Requested_Version) {
+	if !Requested_Version.is_empty() && !Is_Safe_Segment::Fn(Requested_Version)
+	{
 		return Err(format!("gallery: invalid version `{Requested_Version}`"));
 	}
 
@@ -80,7 +81,8 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 				},
 			};
 
-			if let Ok(Retry) = Client::Fn()?.get(&PlatformEndpoint).send().await {
+			if let Ok(Retry) = Client::Fn()?.get(&PlatformEndpoint).send().await
+			{
 				if Retry.status().is_success() {
 					Response = Retry;
 				}
@@ -109,7 +111,8 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			None => continue,
 		};
 
-		let (Download, Platform) = match Select_Download::Fn(&Body, &Preferred) {
+		let (Download, Platform) = match Select_Download::Fn(&Body, &Preferred)
+		{
 			Ok(Pair) => Pair,
 
 			Err(_) => {
@@ -144,10 +147,9 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
-use crate::ExtensionManagement::Gallery::Platform::Target::Preferred_Platform;
-use crate::ExtensionManagement::Gallery::Transport::Client;
-use crate::ExtensionManagement::Gallery::Transport::Select_Compatible_Body;
-use crate::ExtensionManagement::Gallery::Version::Shape::Detail_Extension;
-use crate::ExtensionManagement::Gallery::Version::Shape::Select_Download;
+use crate::ExtensionManagement::Gallery::{
+	Options::Query_Options,
+	Platform::Target::{Is_Safe_Segment, Preferred_Platform},
+	Transport::{Client, Select_Compatible_Body},
+	Version::Shape::{Detail_Extension, Select_Download},
+};

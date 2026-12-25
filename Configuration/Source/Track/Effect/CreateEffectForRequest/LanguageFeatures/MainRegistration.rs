@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: the parallel table mapping the camelCase MainThread
-//!   `$register*` wire names to `ProviderType::Enum`; the `MainThread` domain
-//!   claims these wires and delegates here.
+//! - `Const`: the parallel table mapping the camelCase MainThread `$register*`
+//!   wire names to `ProviderType::Enum`; the `MainThread` domain claims these
+//!   wires and delegates here.
 //!
 //! ## Limits
 //!

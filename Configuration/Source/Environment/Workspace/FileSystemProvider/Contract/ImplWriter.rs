@@ -15,10 +15,8 @@ impl Writer::Trait for MountainEnvironment {
 		overwrite:bool,
 	) -> Result<(), Error_Common::Enum> {
 		if let Some(Scheme) = SchemeOfPath(path) {
-			let Registration = RequireRegistration(&Scheme, "Path")?;
-
 			return Bridge::WriteFile::Fn(
-				&Registration,
+				&RequireRegistration(&Scheme, "Path")?,
 				ResourceOfPath(path),
 				content,
 				json!({ "create": create, "overwrite": overwrite }),
@@ -27,8 +25,10 @@ impl Writer::Trait for MountainEnvironment {
 			.map_err(BridgeFailure);
 		}
 
-		WriteOperations::WriteFileImpl::Fn(self, path, content, create, overwrite)
-			.await
+		WriteOperations::WriteFileImpl::Fn(
+			self, path, content, create, overwrite,
+		)
+		.await
 	}
 
 	/// Creates a directory at the given path, optionally creating parent
@@ -41,10 +41,8 @@ impl Writer::Trait for MountainEnvironment {
 		recursive:bool,
 	) -> Result<(), Error_Common::Enum> {
 		if let Some(Scheme) = SchemeOfPath(path) {
-			let Registration = RequireRegistration(&Scheme, "Path")?;
-
 			return Bridge::CreateDirectory::Fn(
-				&Registration,
+				&RequireRegistration(&Scheme, "Path")?,
 				ResourceOfPath(path),
 				recursive,
 			)
@@ -67,10 +65,8 @@ impl Writer::Trait for MountainEnvironment {
 		use_trash:bool,
 	) -> Result<(), Error_Common::Enum> {
 		if let Some(Scheme) = SchemeOfPath(path) {
-			let Registration = RequireRegistration(&Scheme, "Path")?;
-
 			return Bridge::Delete::Fn(
-				&Registration,
+				&RequireRegistration(&Scheme, "Path")?,
 				ResourceOfPath(path),
 				json!({ "recursive": recursive, "useTrash": use_trash }),
 			)
@@ -105,10 +101,8 @@ impl Writer::Trait for MountainEnvironment {
 			},
 
 			Some(Scheme) => {
-				let Registration = RequireRegistration(&Scheme, "Source")?;
-
 				Bridge::Rename::Fn(
-					&Registration,
+					&RequireRegistration(&Scheme, "Source")?,
 					ResourceOfPath(source),
 					ResourceOfPath(Target),
 					json!({ "overwrite": overwrite }),
@@ -138,14 +132,13 @@ impl Writer::Trait for MountainEnvironment {
 
 		match Scheme {
 			None => {
-				WriteOperations::CopyImpl::Fn(self, source, Target, overwrite).await
+				WriteOperations::CopyImpl::Fn(self, source, Target, overwrite)
+					.await
 			},
 
 			Some(Scheme) => {
-				let Registration = RequireRegistration(&Scheme, "Source")?;
-
 				Bridge::Copy::Fn(
-					&Registration,
+					&RequireRegistration(&Scheme, "Source")?,
 					ResourceOfPath(source),
 					ResourceOfPath(Target),
 					json!({ "overwrite": overwrite }),
@@ -169,6 +162,7 @@ impl Writer::Trait for MountainEnvironment {
 }
 
 use std::path::PathBuf;
+
 use Common::{
 	Error::Common as Error_Common,
 	FileSystem::{
@@ -181,12 +175,16 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use url::Url;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
 
-use super::super::Helpers::SchemeOfPath::Fn as SchemeOfPath;
-use super::super::Helpers::RequireRegistration::Fn as RequireRegistration;
-use super::super::Helpers::BridgeFailure::Fn as BridgeFailure;
-use super::super::Helpers::ResourceOfPath::Fn as ResourceOfPath;
-use super::super::Helpers::ResolveSchemePair::Fn as ResolveSchemePair;
-use super::super::WriteOperations;
-use super::super::Bridge;
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Bridge,
+	Helpers::{
+		BridgeFailure::Fn as BridgeFailure,
+		RequireRegistration::Fn as RequireRegistration,
+		ResolveSchemePair::Fn as ResolveSchemePair,
+		ResourceOfPath::Fn as ResourceOfPath,
+		SchemeOfPath::Fn as SchemeOfPath,
+	},
+	WriteOperations,
+};

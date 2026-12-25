@@ -25,7 +25,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn Set_Verbose_Logging_Toggles_Flag() {
 		Route("watcher:setVerboseLogging", &[json!(true)])
@@ -46,8 +45,8 @@ mod Test {
 	use serde_json::json;
 
 	use super::{
-	Verbose_Flag::Const as Verbose_Flag,
-	Verbose::Fn as Verbose,
-	Route::Fn as Route,
-};
+		Route::Fn as Route,
+		Verbose::Fn as Verbose,
+		Verbose_Flag::Const as Verbose_Flag,
+	};
 }

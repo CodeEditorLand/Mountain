@@ -87,8 +87,9 @@ use serde_json::{Map, Value, json};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::Enablement::Metadata::{
+		Overlay::Identifier_String,
+		Store::Profile_Key,
+	},
 	dev_log,
 };
-
-use crate::ExtensionManagement::Enablement::Metadata::Overlay::Identifier_String;
-use crate::ExtensionManagement::Enablement::Metadata::Store::Profile_Key;

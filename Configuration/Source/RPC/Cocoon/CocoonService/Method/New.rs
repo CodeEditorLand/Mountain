@@ -14,5 +14,4 @@ use std::sync::Arc;
 use bbtree::BBTreeMap;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 use super::super::Struct;

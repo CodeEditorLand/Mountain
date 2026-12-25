@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Release::Request_ID: read the request id
-//!
 
 /// Reads `requestId` from either `[requestId]` or `[windowId, requestId]`.
 pub(super) fn Fn(Arguments:&[Value]) -> Option<&str> {

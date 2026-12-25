@@ -21,11 +21,6 @@ pub(in super::super) fn Fn(Raw:&Value) -> String {
 				Object.get("scheme").and_then(Value::as_str).unwrap_or("");
 
 			if !Scheme.is_empty() {
-				let Authority = Object
-					.get("authority")
-					.and_then(Value::as_str)
-					.unwrap_or("");
-
 				let Path =
 					Object.get("path").and_then(Value::as_str).unwrap_or("");
 
@@ -37,7 +32,15 @@ pub(in super::super) fn Fn(Raw:&Value) -> String {
 					.and_then(Value::as_str)
 					.unwrap_or("");
 
-				let mut URL = format!("{}://{}{}", Scheme, Authority, Path);
+				let mut URL = format!(
+					"{}://{}{}",
+					Scheme,
+					Object
+						.get("authority")
+						.and_then(Value::as_str)
+						.unwrap_or(""),
+					Path
+				);
 
 				if !Query.is_empty() {
 					URL.push('?');

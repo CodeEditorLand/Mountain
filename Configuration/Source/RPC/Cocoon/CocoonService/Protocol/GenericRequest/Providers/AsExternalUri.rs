@@ -15,8 +15,8 @@
 //!   `{scheme, authority, path, query, fragment, uri}` where `uri` is the
 //!   resolved URI string; `Resolution::Fn::Fn`, `Window.AsExternalUri`
 //!   (MainThread `$asExternalUri`) and the `env:asExternalUri`/
-//!   `env:resolveExternalUri` IPC handler all return it, so the live paths agree
-//!   on the resolved authority.
+//!   `env:resolveExternalUri` IPC handler all return it, so the live paths
+//!   agree on the resolved authority.
 //! - `Resolution::Resolve::Fn(&Url, &MountainEnvironment) -> Result<Url,
 //!   String>`: the shared resolver used by `Resolution::Fn::Fn` and
 //!   `EnvironmentProvider::AsExternalUri`. It MUST rewrite a loopback URI
@@ -30,14 +30,14 @@
 //!   non-remote loopback URI unchanged.
 //! - `Resolution::ResolveWithTunnel::Fn(&Url, &MountainEnvironment) ->
 //!   Result<Url, String>`: `Resolve` first; when it reports
-//!   `TunnelUnavailable`, the tunnel provider is active and the URI is loopback,
-//!   it opens a tunnel on demand by sending `tunnel.forwardPort`
-//!   (`{ tunnelOptions: { remoteAddress: { host, port }, label },
+//!   `TunnelUnavailable`, the tunnel provider is active and the URI is
+//!   loopback, it opens a tunnel on demand by sending `tunnel.forwardPort` (`{
+//!   tunnelOptions: { remoteAddress: { host, port }, label },
 //!   tunnelCreationOptions: {} }`) to the provider's sidecar (`TunnelProvider`
 //!   `"provider"` entry's `sidecar`, default `cocoon-main`), records the
 //!   returned tunnel descriptor in `Services.Tunnels` and rewrites the URI to
-//!   the tunnel's local address. A provider error string, missing `localAddress`
-//!   or transport failure returns an explicit error.
+//!   the tunnel's local address. A provider error string, missing
+//!   `localAddress` or transport failure returns an explicit error.
 //! - `MUST` fall back to `file:///` when the URI does not parse in
 //!   `Resolution::Fn::Fn`, matching the `env:asExternalUri` IPC handler
 //!   (mechanism: `or_else`).
@@ -72,5 +72,4 @@ pub mod Tunnel;
 pub mod Resolution;
 
 pub use Tunnel::*;
-
 pub use Resolution::*;

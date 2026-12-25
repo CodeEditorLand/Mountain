@@ -28,7 +28,11 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use quote::ToTokens;
-use super::super::Contract::Source::Const as SOURCE;
-use super::Collector::Struct::Struct as Collector;
+
+use super::{
+	super::Contract::Source::Const as SOURCE,
+	Collector::Struct::Struct as Collector,
+};

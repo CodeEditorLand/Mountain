@@ -4,8 +4,8 @@
 //!
 //! - `Fn(_Arguments: Vec<Value>) -> Result<Value, String>`: reads the clipboard
 //!   image (RGBA8) via `arboard`, re-encodes it as PNG with
-//!   `super::ClipboardPNG::Fn::Fn`, and returns the PNG bytes as a JSON array of
-//!   `u8` (Wind deserialises as `new Uint8Array(arr)`).
+//!   `super::ClipboardPNG::Fn::Fn`, and returns the PNG bytes as a JSON array
+//!   of `u8` (Wind deserialises as `new Uint8Array(arr)`).
 //! - `MUST` return a JSON array; `MUST NOT` return an error value for a
 //!   clipboard or encoding failure.
 //! - Refuses an absent image, a clipboard open/read failure, or an empty

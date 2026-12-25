@@ -6,7 +6,8 @@
 fn Fn() {
 	let First = Emit::Fn::Fn(&Root()).expect("the first emission must succeed");
 
-	let Second = Emit::Fn::Fn(&Root()).expect("the second emission must succeed");
+	let Second =
+		Emit::Fn::Fn(&Root()).expect("the second emission must succeed");
 
 	assert_eq!(First.Text, Second.Text);
 
@@ -45,5 +46,7 @@ fn Fn() {
 	}
 }
 
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-use crate::Track::Pipeline::Emit;
+use crate::{
+	Track::Pipeline::Emit,
+	TrackTest::Support::Model::Root::Fn as Root,
+};

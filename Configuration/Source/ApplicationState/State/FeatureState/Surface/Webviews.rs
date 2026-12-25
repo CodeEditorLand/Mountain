@@ -52,13 +52,19 @@
 //!   includes active panels only and does not prune stale runtime entries.
 
 pub mod WebviewProviderRegistration;
+
 pub mod WebviewRuntime;
+
 pub mod WebviewPerformance;
+
 pub mod WebviewState;
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
 use serde_json::Value;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	dev_log,
+};

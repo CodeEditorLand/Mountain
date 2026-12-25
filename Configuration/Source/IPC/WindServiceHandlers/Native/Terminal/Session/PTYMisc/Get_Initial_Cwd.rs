@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_Initial_Cwd::Fn: Get_Initial_Cwd
-//!
 
 /// `localPty:getInitialCwd(id)`: the terminal state's recorded working
 /// directory, which `setCwd` can update.
@@ -18,7 +17,11 @@ pub fn Fn(
 		Some(State) => Ok(json!(State.GetWorkingDirectory())),
 
 		None => {
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Terminal:PTYMisc",
+				),
+			)
 		},
 	}
 }

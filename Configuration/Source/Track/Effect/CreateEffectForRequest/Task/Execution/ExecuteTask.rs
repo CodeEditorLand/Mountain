@@ -22,7 +22,9 @@ pub async fn Fn(
 
 	RawTask:Value,
 ) -> Result<Value, String> {
-	let Some(mut TaskValue) = super::super::Registry::ResolveTaskDTO::Fn(RunTime, &RawTask) else {
+	let Some(mut TaskValue) =
+		super::super::Registry::ResolveTaskDTO::Fn(RunTime, &RawTask)
+	else {
 		return Err(
 			"Task.Execute: task handle could not be resolved to a stored \
 			 definition"
@@ -30,7 +32,8 @@ pub async fn Fn(
 		);
 	};
 
-	let TaskID = super::super::Registry::EnsureTaskID::Fn(RunTime, &mut TaskValue);
+	let TaskID =
+		super::super::Registry::EnsureTaskID::Fn(RunTime, &mut TaskValue);
 
 	let TaskType = super::super::Definition::TaskTypeName::Fn(&TaskValue);
 
@@ -43,7 +46,9 @@ pub async fn Fn(
 			.ProviderHandleForType(&TaskType)
 			.is_some();
 
-	if let Some(Spec) = super::super::Definition::ParseTask::Fn(&TaskValue, TaskID) {
+	if let Some(Spec) =
+		super::super::Definition::ParseTask::Fn(&TaskValue, TaskID)
+	{
 		match super::SpawnLocalTask::Fn(RunTime, Spec).await {
 			Ok(Value) => return Ok(Value),
 
@@ -71,7 +76,8 @@ pub async fn Fn(
 		.unwrap_or("Task")
 		.to_string();
 
-	let TaskSource = super::super::Definition::SourceLabel::Fn(TaskValue.get("source"));
+	let TaskSource =
+		super::super::Definition::SourceLabel::Fn(TaskValue.get("source"));
 
 	let Payload = json!([
 		TaskValue.clone(),

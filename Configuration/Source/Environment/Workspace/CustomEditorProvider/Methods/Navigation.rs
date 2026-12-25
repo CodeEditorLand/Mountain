@@ -4,8 +4,7 @@
 //!
 //! - `ViewState` groups the custom-text-editor view-state and navigation
 //!   methods: `CaptureCustomTextEditorViewState`,
-//!   `ReleaseCustomTextEditorViewState`,
-//!   `RestoreCustomTextEditorViewState`,
+//!   `ReleaseCustomTextEditorViewState`, `RestoreCustomTextEditorViewState`,
 //!   `DisposeCustomTextEditorNavigation` and
 //!   `ResolveCustomTextEditorNavigation`.
 //! - `Diffs` groups the diff, outline and reveal methods:
@@ -24,5 +23,4 @@ pub mod ViewState;
 pub mod Diffs;
 
 pub use ViewState::*;
-
 pub use Diffs::*;

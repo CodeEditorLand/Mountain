@@ -55,7 +55,8 @@ pub async fn Fn(
 
 	let TaskID = super::super::Commands::ExecutionID::Fn(&Execution);
 
-	let TargetValue = match TaskID {
+	let Payload = json!([
+		(match TaskID {
 		Some(ID) => {
 			json!({
 				"id": super::super::Commands::TaskEventID::Fn(ID),
@@ -64,10 +65,7 @@ pub async fn Fn(
 		},
 
 		None => Execution.clone(),
-	};
-
-	let Payload = json!([
-		TargetValue,
+	}),
 
 		{
 			"providers": Providers,

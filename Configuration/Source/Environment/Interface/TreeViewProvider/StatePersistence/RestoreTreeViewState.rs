@@ -47,7 +47,7 @@ pub(crate) async fn Fn(
 	)
 }
 
-use Common::{Error::Common as Error_Common};
+use Common::Error::Common as Error_Common;
 use tauri::Emitter;
 
 use crate::dev_log;

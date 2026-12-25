@@ -1,6 +1,7 @@
-
 /// Computes a stable hex hash for the synchronized content.
-pub(in crate::IPC::WindAdvancedSync::Operations::Document::ApplyDocumentChange) fn Fn(Content:&str) -> String {
+pub(in crate::IPC::WindAdvancedSync::Operations::Document::ApplyDocumentChange) fn Fn(
+	Content:&str,
+) -> String {
 	let mut Hasher = DefaultHasher::new();
 
 	Content.hash(&mut Hasher);
@@ -8,5 +9,7 @@ pub(in crate::IPC::WindAdvancedSync::Operations::Document::ApplyDocumentChange) 
 	format!("{:016x}", Hasher.finish())
 }
 
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{Hash, Hasher};
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+};

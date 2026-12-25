@@ -17,18 +17,19 @@ pub(crate) async fn Fn(
 
 	token_value:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	let (Handle, Response) = super::super::super::Forward::Request_With_Handle::Fn(
-		Environment,
-		ProviderType::Enum::Completion,
-		&document_uri,
-		vec![
-			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-			super::super::super::Wire::Position::Fn(&position_dto),
-			context_dto,
-			token_value,
-		],
-	)
-	.await?;
+	let (Handle, Response) =
+		super::super::super::Forward::Request_With_Handle::Fn(
+			Environment,
+			ProviderType::Enum::Completion,
+			&document_uri,
+			vec![
+				json!({ "external": document_uri.to_string(), "$mid": 1 }),
+				super::super::super::Wire::Position::Fn(&position_dto),
+				context_dto,
+				token_value,
+			],
+		)
+		.await?;
 
 	Ok(Response.map(|Reply| {
 		RecordAndAnnotate::Fn(ProviderType::Enum::Completion, Handle, Reply)
@@ -41,6 +42,6 @@ use Common::{
 };
 use serde_json::{Value, json};
 use url::Url;
+
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
-use super::Fn;
-use super::super::Annotation::RecordAndAnnotate;
+use super::{super::Annotation::RecordAndAnnotate, Fn};

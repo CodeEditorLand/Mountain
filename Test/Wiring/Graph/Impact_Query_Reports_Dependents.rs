@@ -3,17 +3,19 @@
 /// Impact returns the node and its transitive dependents.
 #[test]
 fn Fn() {
-	let Graph = Wiring::Topology::Graph::Fn().expect("the wiring graph folds and validates");
-
-	let Gate_Impact = Wiring::Topology::Impact::Fn(&Graph, &Wiring::Node::Gate::Fn());
+	let Graph = Wiring::Topology::Graph::Fn()
+		.expect("the wiring graph folds and validates");
 
 	assert_eq!(
-		Gate_Impact.len(),
+		Wiring::Topology::Impact::Fn(&Graph, &Wiring::Node::Gate::Fn()).len(),
 		Graph.Nodes.len(),
 		"the guard impacts every node"
 	);
 
-	let Table_Impact = Wiring::Topology::Impact::Fn(&Graph, &Wiring::Node::Dispatch_Table::Fn());
+	let Table_Impact = Wiring::Topology::Impact::Fn(
+		&Graph,
+		&Wiring::Node::Dispatch_Table::Fn(),
+	);
 
 	for Expected in [
 		Wiring::Node::Dispatch_Table::Fn(),
@@ -38,7 +40,8 @@ fn Fn() {
 		"the guard does not depend on the dispatch table"
 	);
 
-	let Tile_Impact = Wiring::Topology::Impact::Fn(&Graph, &Wiring::Node::Tile::Fn());
+	let Tile_Impact =
+		Wiring::Topology::Impact::Fn(&Graph, &Wiring::Node::Tile::Fn());
 
 	assert_eq!(Tile_Impact.len(), 1, "only the tile impacts the tile");
 
@@ -58,16 +61,21 @@ fn Fn() {
 		"impact is sorted by canonical key"
 	);
 
-	let Unknown = Node::Operation("Mountain.RPC.Missing".to_string());
-
 	assert!(
-		Wiring::Topology::Impact::Fn(&Graph, &Unknown).is_empty(),
+		Wiring::Topology::Impact::Fn(
+			&Graph,
+			&Node::Operation("Mountain.RPC.Missing".to_string())
+		)
+		.is_empty(),
 		"an absent node has no impact"
 	);
 }
 
 use Compositional::Graph::{
-	Structure::{Connection::Struct as Connection, Connective::Struct as Connective},
+	Structure::{
+		Connection::Struct as Connection,
+		Connective::Struct as Connective,
+	},
 	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
 };
 use Composite::Structure::Atlas::Atlas::Struct as Atlas;
@@ -77,5 +85,8 @@ use LibraryMountain::{
 	Generated,
 	Wiring,
 };
-use crate::Support::Assert_Edge::Fn as Assert_Edge;
-use crate::Support::Attribute::Fn as Attribute;
+
+use crate::Support::{
+	Assert_Edge::Fn as Assert_Edge,
+	Attribute::Fn as Attribute,
+};

@@ -2,15 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>, <MountainAddressString>,
-//!   <CocoonAddressString>) -> Result<(), VineError>`: validates both socket
-//!   addresses, retrieves `Arc<ApplicationRunTime>` from Tauri state, builds
+//! - `Fn(<ApplicationHandle>, <MountainAddressString>, <CocoonAddressString>)
+//!   -> Result<(), VineError>`: validates both socket addresses, retrieves
+//!   `Arc<ApplicationRunTime>` from Tauri state, builds
 //!   `MountainVinegRPCService`, `CocoonServiceImpl` and `RendererService`, and
 //!   serves them on `<MountainAddressString>` with HTTP/1.1 accepted and the
 //!   `GrpcWebLayer` CORS/gRPC-Web adapter installed, through
 //!   `Vine::Server::SpawnBindTask::Fn` (route-aware
-//!   `Route::Guard::Assert_Bind::Fn`, then
-//!   `ConnectionLimit::Limit::Fn` with
+//!   `Route::Guard::Assert_Bind::Fn`, then `ConnectionLimit::Limit::Fn` with
 //!   `Vine::Server::Constants::MaxConnections::Const` and
 //!   `ConnectionTimeout::Const`) with a 4 MB message limit.
 //! - `MUST` validate both addresses before binding: non-empty, at most 256
@@ -31,8 +30,8 @@
 //! - Refuses an empty, overlong or unparseable address with `VineError`
 //!   (`InvalidMessageFormat` / `AddressParseError`), a route-refused address or
 //!   bind failure with the `SpawnBindTask::Bind::Fn` error, and a missing
-//!   runtime
-//!   with `VineError::InternalLockError` (mechanism: `Result` + `match`).
+//!   runtime with `VineError::InternalLockError` (mechanism: `Result` +
+//!   `match`).
 //!
 //! ## Limits
 //!
@@ -184,36 +183,42 @@ pub fn Fn(
 	// `ConnectionLimit::Limit::Fn` (`Constants::MaxConnections::Const` /
 	// `ConnectionTimeout`) and spawn the serve task.
 	let Router = Builder
-		.add_service(GrpcWebLayer.layer(InterceptedService::new(
-			MountainServiceServer::new(MountainService)
-				.max_decoding_message_size(
-				Vine::Server::Constants::MaxMessageSize::Const,
-				)
-				.max_encoding_message_size(
-				Vine::Server::Constants::MaxMessageSize::Const,
-				),
-			Interceptor.clone(),
-		)))
-		.add_service(GrpcWebLayer.layer(InterceptedService::new(
-			CocoonServiceServer::new(cocoon_service_impl)
-				.max_decoding_message_size(
-				Vine::Server::Constants::MaxMessageSize::Const,
-				)
-				.max_encoding_message_size(
-				Vine::Server::Constants::MaxMessageSize::Const,
-				),
-			Interceptor.clone(),
-		)))
-		.add_service(GrpcWebLayer.layer(InterceptedService::new(
-			RendererServiceServer::new(renderer_service_impl)
-				.max_decoding_message_size(
-				Vine::Server::Constants::MaxMessageSize::Const,
-				)
-				.max_encoding_message_size(
-				Vine::Server::Constants::MaxMessageSize::Const,
-				),
-			Interceptor,
-		)));
+		.add_service(
+			GrpcWebLayer.layer(InterceptedService::new(
+				MountainServiceServer::new(MountainService)
+					.max_decoding_message_size(
+						Vine::Server::Constants::MaxMessageSize::Const,
+					)
+					.max_encoding_message_size(
+						Vine::Server::Constants::MaxMessageSize::Const,
+					),
+				Interceptor.clone(),
+			)),
+		)
+		.add_service(
+			GrpcWebLayer.layer(InterceptedService::new(
+				CocoonServiceServer::new(cocoon_service_impl)
+					.max_decoding_message_size(
+						Vine::Server::Constants::MaxMessageSize::Const,
+					)
+					.max_encoding_message_size(
+						Vine::Server::Constants::MaxMessageSize::Const,
+					),
+				Interceptor.clone(),
+			)),
+		)
+		.add_service(
+			GrpcWebLayer.layer(InterceptedService::new(
+				RendererServiceServer::new(renderer_service_impl)
+					.max_decoding_message_size(
+						Vine::Server::Constants::MaxMessageSize::Const,
+					)
+					.max_encoding_message_size(
+						Vine::Server::Constants::MaxMessageSize::Const,
+					),
+				Interceptor,
+			)),
+		);
 
 	let _ServerHandle = Vine::Server::SpawnBindTask::Fn(
 		"MountainService".to_string(),

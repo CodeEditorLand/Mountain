@@ -27,11 +27,11 @@
 //! - Refuses synchronization when no Tauri IPC server is registered in state
 //!   (mechanism: `Result` error `"IPC Server not found"`).
 //! - Tauri commands under the `Commands` category
-//!   (`MountainGetWindDesktopConfiguration`, `MountainUpdateConfigurationFromWind`,
-//!   `MountainSynchronizeConfiguration`, `MountainGetConfigurationStatus`,
-//!   `GetConfigurationData`, `SaveConfigurationData`) each return
-//!   `Err("ApplicationRunTime not found")` when the runtime is absent
-//!   (mechanism: `match` on `try_state`).
+//!   (`MountainGetWindDesktopConfiguration`,
+//!   `MountainUpdateConfigurationFromWind`, `MountainSynchronizeConfiguration`,
+//!   `MountainGetConfigurationStatus`, `GetConfigurationData`,
+//!   `SaveConfigurationData`) each return `Err("ApplicationRunTime not found")`
+//!   when the runtime is absent (mechanism: `match` on `try_state`).
 //! - `MUST` fall back to `"wind-machine-fallback"` / `"wind-session-fallback"`
 //!   when machine or session ID generation fails.
 //!
@@ -52,7 +52,6 @@
 //! - `Cohesive mechanism:` the bridge methods and the `mountain_*` commands
 //!   share the runtime handle and the Wind/Mountain conversion path.
 
-
 pub mod Config;
 
 pub mod Sync;
@@ -60,7 +59,6 @@ pub mod Sync;
 pub mod Status;
 
 pub mod Identity;
-
 
 /// Configuration bridge that handles Wind's desktop configuration needs
 pub struct Struct {
@@ -74,7 +72,6 @@ pub mod Commands;
 
 use std::sync::Arc;
 
-
 use Common::{
 	Configuration,
 	Configuration::{
@@ -83,22 +80,18 @@ use Common::{
 	},
 	Environment::Requires::Trait as _,
 };
-
 use serde::{Deserialize, Serialize};
-
 use tauri::Manager;
-
 use sha2::Digest;
 
-
 use crate::{
-	IPC::WindServiceAdapters::{
-		WindDesktopConfiguration::Struct as WindDesktopConfiguration,
-		WindServiceAdapter::Struct as WindServiceAdapter,
+	IPC::{
+		ConfigurationBridge::Struct as ConfigurationBridge,
+		WindServiceAdapters::{
+			WindDesktopConfiguration::Struct as WindDesktopConfiguration,
+			WindServiceAdapter::Struct as WindServiceAdapter,
+		},
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-
-use crate::IPC::ConfigurationBridge::Struct as ConfigurationBridge;

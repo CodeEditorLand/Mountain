@@ -37,25 +37,43 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
 pub mod GetNextProviderHandle;
+
 pub mod WithCommands;
+
 pub mod GetCommands;
+
 pub mod RegisterCommand;
+
 pub mod UnregisterCommand;
+
 pub mod GetExtensionScanPaths;
+
 pub mod SetExtensionScanPaths;
+
 pub mod AddExtensionScanPath;
+
 pub mod GetEnabledProposedAPIs;
+
 pub mod SetEnabledProposedAPIs;
+
 pub mod EnableProposedAPI;
 
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU32;
-use std::sync::atomic::Ordering as AtomicOrdering;
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicU32, Ordering as AtomicOrdering},
+	},
+};
+
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 use tauri::Wry;
-use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
-use crate::dev_log;
+
+use crate::{
+	Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler,
+	dev_log,
+};

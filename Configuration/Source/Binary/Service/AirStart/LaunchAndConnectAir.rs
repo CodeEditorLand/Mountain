@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(ApplicationHandle, Environment) -> Result<(), String>`: resolves the Air binary,
-//!   spawns it detached, drains its output, reaps the child and connects via
-//!   Vine as air-main.
+//! - `Fn(ApplicationHandle, Environment) -> Result<(), String>`: resolves the
+//!   Air binary, spawns it detached, drains its output, reaps the child and
+//!   connects via Vine as air-main.
 //!
 //! ## Limits
 //!
@@ -173,7 +173,8 @@ pub(super) async fn Fn(
 	// Connect via Vine. Air's gRPC server takes ~150 ms to become
 	// listenable; ConnectToSideCar handles the retry loop.
 
-	let Address = format!("http://{}", Vine::Policy::Endpoint::AirAddress::Const);
+	let Address =
+		format!("http://{}", Vine::Policy::Endpoint::AirAddress::Const);
 
 	match Vine::Client::Connection::ConnectToSideCar::Fn(
 		"air-main".to_string().clone(),

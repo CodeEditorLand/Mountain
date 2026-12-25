@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `MUST` declare the shared handler utilities (`Utilities`), the logger
-//!   registry (`LoggerRegistry`), the secret encryption handlers (`Encryption`),
-//!   the shared OS URI opener (`PlatformOpener`), the product channel
-//!   (`Product`) and the URL channels (`URLHandler`, `URLService`), and the
-//!   policy and signing channels (`Policy`, `Sign`) under the `Channels`
+//!   registry (`LoggerRegistry`), the secret encryption handlers
+//!   (`Encryption`), the shared OS URI opener (`PlatformOpener`), the product
+//!   channel (`Product`) and the URL channels (`URLHandler`, `URLService`), and
+//!   the policy and signing channels (`Policy`, `Sign`) under the `Channels`
 //!   category.
 //!
 //! ## Limits

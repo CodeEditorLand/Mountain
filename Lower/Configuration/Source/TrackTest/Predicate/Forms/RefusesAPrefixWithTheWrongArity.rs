@@ -9,6 +9,7 @@ fn Fn() {
 	));
 }
 
-use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
-use crate::Track::Predicate::Enum::Type as Predicate;
-use crate::Track::Predicate::Forms;
+use crate::{
+	Track::Predicate::{Enum::Type as Predicate, Forms},
+	TrackTest::Support::Parse::Expression::Fn as Expression,
+};

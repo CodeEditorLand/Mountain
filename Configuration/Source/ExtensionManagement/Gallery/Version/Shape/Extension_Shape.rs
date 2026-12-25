@@ -35,24 +35,23 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		.cloned()
 		.unwrap_or_default();
 
-	let Updated = Timestamp_Ms::Fn(Entry.get("timestamp").unwrap_or(&Value::Null));
+	let Updated =
+		Timestamp_Ms::Fn(Entry.get("timestamp").unwrap_or(&Value::Null));
 
 	let Target = Entry
 		.get("targetPlatform")
 		.and_then(Value::as_str)
 		.unwrap_or("universal");
 
-	let Engine = Entry
-		.get("engines")
-		.and_then(|Engines| Engines.get("vscode"))
-		.and_then(Value::as_str)
-		.unwrap_or("");
-
 	json!({
 		"categories": Categories,
 		"description": Description,
 		"displayName": Display,
-		"engine": Engine,
+		"engine": Entry
+		.get("engines")
+		.and_then(|Engines| Engines.get("vscode"))
+		.and_then(Value::as_str)
+		.unwrap_or(""),
 		"iconUrl": Icon,
 		"identifier": { "id": format!("{Namespace}.{Name}") },
 		"installCount": Entry.get("downloadCount").and_then(Value::as_u64).unwrap_or(0),

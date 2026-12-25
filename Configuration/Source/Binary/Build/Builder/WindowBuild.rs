@@ -14,3 +14,9 @@ pub mod WindowBuild;
 
 /// Builds the recent-folder query for the initial URL.
 pub mod FolderQuery;
+
+/// Checks whether a configured Tauri dev URL is actually accepting connections.
+pub mod Dev_URL_Reachable;
+
+/// Resolves the WebView2 CDP port for the main window.
+pub mod CdpPort;

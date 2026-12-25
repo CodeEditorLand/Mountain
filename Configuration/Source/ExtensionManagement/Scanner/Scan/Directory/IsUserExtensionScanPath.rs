@@ -28,10 +28,9 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 			if !Override.is_empty() {
 				let OverridePath = std::path::PathBuf::from(&Override);
 
-				let OverridePath =
-					OverridePath.canonicalize().unwrap_or(OverridePath);
-
-				if Normalised == OverridePath {
+				if Normalised
+					== OverridePath.canonicalize().unwrap_or(OverridePath)
+				{
 					return true;
 				}
 			}
@@ -52,9 +51,7 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 	let UserRoot = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn()
 		.join(ExtensionScan::Path::ExtensionsDirectoryName::Const);
 
-	let UserRoot = UserRoot.canonicalize().unwrap_or(UserRoot);
-
-	if Normalised == UserRoot {
+	if Normalised == UserRoot.canonicalize().unwrap_or(UserRoot) {
 		return true;
 	}
 
@@ -71,9 +68,7 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 				.join(ExtensionScan::Path::LegacyUserRoot::Const)
 				.join(ExtensionScan::Path::ExtensionsDirectoryName::Const);
 
-			let LegacyRoot = LegacyRoot.canonicalize().unwrap_or(LegacyRoot);
-
-			if Normalised == LegacyRoot {
+			if Normalised == LegacyRoot.canonicalize().unwrap_or(LegacyRoot) {
 				return true;
 			}
 		},

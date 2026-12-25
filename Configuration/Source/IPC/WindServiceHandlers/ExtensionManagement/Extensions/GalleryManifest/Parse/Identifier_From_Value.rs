@@ -1,10 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Parse::Identifier_From_Value::Fn: Identifier_From_Value
-//!
 
 /// The extension identifier one value names: a string, its `id` field, its
 /// `identifier.id` envelope, a `publisher.publisherName` + `name` pair or an
 /// `extension` wrapper around any of those.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(Value:&Value) -> Option<String> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
+	Value:&Value,
+) -> Option<String> {
 	match Value {
 		Value::String(ID) => Some(ID.clone()),
 

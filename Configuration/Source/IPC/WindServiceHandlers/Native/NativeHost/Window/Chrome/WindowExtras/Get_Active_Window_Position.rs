@@ -1,19 +1,18 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Get_Active_Window_Position::Fn: Get_Active_Window_Position
-//!
 
 /// `nativeHost:getActiveWindowPosition`: the main window's outer rectangle
 /// `{ x, y, width, height }`, or `null` when there is no window or the
 /// platform cannot report its position or size.
-pub fn Fn(
-	ApplicationHandle:&AppHandle,
-) -> Result<Value, String> {
+pub fn Fn(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 	let Window = match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => Window,
 
 		None => {
-			return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"NativeHost:WindowExtras",
-			));
+			return Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"NativeHost:WindowExtras",
+				),
+			);
 		},
 	};
 
@@ -21,9 +20,11 @@ pub fn Fn(
 		Ok(Position) => Position,
 
 		Err(_) => {
-			return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"NativeHost:WindowExtras",
-			));
+			return Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"NativeHost:WindowExtras",
+				),
+			);
 		},
 	};
 
@@ -31,9 +32,11 @@ pub fn Fn(
 		Ok(Size) => Size,
 
 		Err(_) => {
-			return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"NativeHost:WindowExtras",
-			));
+			return Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"NativeHost:WindowExtras",
+				),
+			);
 		},
 	};
 

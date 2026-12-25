@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Test: install helper tests
-//!
 
 /// Signature requests are recognised from either flag or a non-empty
 /// signature field.

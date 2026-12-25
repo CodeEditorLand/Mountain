@@ -1,7 +1,9 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Archive::Read::ReadManifestFacts: ReadManifestFacts
 
 /// Reads publisher, name and version from the archive manifest.
-pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(VSIXPath:&Path) -> Result<ManifestFacts::Struct, InstallError::Enum> {
+pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
+	VSIXPath:&Path,
+) -> Result<ManifestFacts::Struct, InstallError::Enum> {
 	let Manifest = ReadFullManifest::Fn(VSIXPath)?;
 
 	let Publisher = ReadStringField::Fn(&Manifest, "publisher")?;
@@ -34,11 +36,12 @@ use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::VSIXInstaller::{
+		Archive::{
+			Extract::Validate_Field,
+			Read::{ReadFullManifest, ReadStringField},
+		},
+		Contract::{InstallError, ManifestFacts},
+	},
 	dev_log,
 };
-
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Validate_Field;
-use crate::ExtensionManagement::VSIXInstaller::Archive::Read::ReadFullManifest;
-use crate::ExtensionManagement::VSIXInstaller::Archive::Read::ReadStringField;
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
-use crate::ExtensionManagement::VSIXInstaller::Contract::ManifestFacts;

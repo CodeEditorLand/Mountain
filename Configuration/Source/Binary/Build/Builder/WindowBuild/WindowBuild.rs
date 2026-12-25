@@ -7,26 +7,35 @@
 //!   window at the route's initial target (`WebviewUrl::App` for
 //!   `Workbench=Embedded`, the vanilla server URL for `Workbench=Server`,
 //!   otherwise the localhost URL - or `LandDevURL` when set, see
-//!   `Route::Url::Initial_URL::Fn`), installs the diagnostic and Cmd+Z/Cmd+Y
+//!   `Route::Url::Initial_URL::Fn`). In debug builds the implicit
+//!   `build.devUrl` fallback is published only when that URL accepts a TCP
+//!   connection, so a static debug build with no dev server loads the embedded
+//!   frontend instead of an unreachable dev URL; an explicit `LandDevURL` still
+//!   wins unconditionally. Installs the diagnostic and Cmd+Z/Cmd+Y
 //!   initialization scripts, applies the macOS overlay titlebar or
 //!   Windows/Linux borderless decoration, and enables devtools hooks when
-//!   `Inspect` (`Common::Probe::Diagnostics::Disable::Variable_Inspect::Const`) or
-//!   `DebugServer` (`Common::Probe::DebugServer::Constants::Variable::Const`) is set in debug
-//!   builds. With `LandDevURL` set (the live dev server path) the window is
-//!   created visible and focused (`visible(!Dev)`, `focused(Dev)`), built
-//!   incognito (`incognito(Dev)` - non-persistent `WKWebsiteDataStore`, no
-//!   WebView HTTP cache across dev launches), shown + focused right after
-//!   build, and the first click or key press reloads the page once if the
-//!   workbench never mounted (the dev server may still have been starting when
-//!   the webview navigated); otherwise it is hidden-until-ready and
-//!   `AppLifecycle` reveals it on phase 3 / the 3 s safety timer.
+//!   `Inspect` (`Common::Probe::Diagnostics::Disable::Variable_Inspect::Const`)
+//!   or `DebugServer`
+//!   (`Common::Probe::DebugServer::Constants::Variable::Const`) is set in debug
+//!   builds. On Windows, WebView2 remote debugging (CDP) is enabled by
+//!   `CdpPort` (`1`/`true` = 9222, a numeric port, `0` disables); debug builds
+//!   default to 9222 and release builds leave it off unless requested. With
+//!   `LandDevURL` set (the live dev server path) the window is created visible
+//!   and focused (`visible(!Dev)`, `focused(Dev)`), built incognito
+//!   (`incognito(Dev)` - non-persistent `WKWebsiteDataStore`, no WebView HTTP
+//!   cache across dev launches), shown + focused right after build, and the
+//!   first click or key press reloads the page once if the workbench never
+//!   mounted (the dev server may still have been starting when the webview
+//!   navigated); otherwise it is hidden-until-ready and `AppLifecycle` reveals
+//!   it on phase 3 / the 3 s safety timer.
 //! - On `Transport=VineGRPC|VineGRPCWeb` routes, installs an
 //!   `initialization_script` that sets `window.__LAND_GRPC_ENDPOINT__`
 //!   (`http(s)://127.0.0.1:<MountainPort>`, `https` when
 //!   `MOUNTAIN_ENABLE_TLS`), `window.__LAND_GRPC_TOKEN__`
-//!   (`Vine::Security::Token::SessionToken::Fn()`) and `window.__LAND_GRPC_SHELL__` before
-//!   any page script runs, so Sky's `LoadGrpcRendererClient` can construct
-//!   `CreateGrpcChannelClient({ Endpoint, Token, Shell })`.
+//!   (`Vine::Security::Token::SessionToken::Fn()`) and
+//!   `window.__LAND_GRPC_SHELL__` before any page script runs, so Sky's
+//!   `LoadGrpcRendererClient` can construct `CreateGrpcChannelClient({
+//!   Endpoint, Token, Shell })`.
 //! - `FolderQuery::Fn() -> String`: returns `folder=<encoded>` from
 //!   `RecentlyOpened.json` when the path resolves to a directory, else `""`;
 //!   `Route::Url::Initial_URL::Fn` turns it into the route-specific URL.
@@ -78,22 +87,36 @@ pub fn Fn(
 	// that destructive round-trip.
 	let Query = super::FolderQuery::Fn();
 
-	// A normal `tauri dev` session sets `build.devUrl`; `LandDevURL` remains
-	// the explicit override. Publish the configured URL so every later dev-path
-	// reader (Dirs, scheme handler, lifecycle) sees the same Rest provider.
+	// A normal `tauri dev` session sets `build.devUrl` and Tauri waits for it
+	// to accept TCP connections before launching the app; `LandDevURL` remains
+	// the explicit override. A static debug build still carries the same config
+	// value, but no dev server is listening, so only publish the implicit
+	// fallback when it is actually reachable. Otherwise the route resolves to
+	// the embedded localhost frontend instead of an ERR_CONNECTION_REFUSED
+	// page.
 	let ConfiguredDevURL = if cfg!(debug_assertions) {
-		Application
-			.config()
-			.build
-			.dev_url
-			.as_ref()
-			.map(|URL| URL.to_string())
-			.unwrap_or_default()
+		match Application.config().build.dev_url.as_ref() {
+			Some(URL) if super::Dev_URL_Reachable::Fn(URL.as_str()) => {
+				URL.to_string()
+			},
+
+			Some(URL) => {
+				log::info!(
+					"[WindowBuild] build.devUrl {} is not accepting connections; using the embedded frontend",
+					URL
+				);
+
+				String::new()
+			},
+
+			None => String::new(),
+		}
 	} else {
 		String::new()
 	};
 
-	if crate::Route::Url::Dev_URL::Fn().is_empty() && !ConfiguredDevURL.trim().is_empty()
+	if crate::Route::Url::Dev_URL::Fn().is_empty()
+		&& !ConfiguredDevURL.trim().is_empty()
 	{
 		crate::Route::Url::Set_Dev_URL::Fn(ConfiguredDevURL.trim());
 	}
@@ -162,7 +185,9 @@ pub fn Fn(
 		},
 	)
 	.use_https_scheme(false)
-	.initialization_script(Script!("Binary/Build/Builder/WindowBuild/TauriDiag"))
+	.initialization_script(Script!(
+		"Binary/Build/Builder/WindowBuild/TauriDiag"
+	))
 	.initialization_script(Script!("Binary/Build/Builder/WindowBuild/UndoRedo"))
 	.zoom_hotkeys_enabled(true)
 	.browser_extensions_enabled(false)
@@ -191,30 +216,56 @@ pub fn Fn(
 	.visible(!Dev)
 	.focused(Dev);
 
-	// The Rest live provider is HTTPS with a loopback self-signed certificate.
-	// Keep Wry's default browser arguments and allow the local certificate in
-	// dev so `pnpm tauri dev` works without a shell-level env override.
+	// WebView2 browser arguments. Wry normally supplies its default
+	// `--disable-features=...` list itself, but calling
+	// `additional_browser_args` replaces that list, so include it explicitly
+	// whenever we need any extra flag.
 	#[cfg(target_os = "windows")]
 	{
+		let mut Args = String::from(
+			"--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection",
+		);
+
+		let mut HasExtra = false;
+
+		// The Rest live provider is HTTPS with a loopback self-signed
+		// certificate. Allow the local certificate in dev so `pnpm tauri dev`
+		// works without a shell-level env override.
 		if Dev && DevURL.trim().to_ascii_lowercase().starts_with("https://") {
-			let mut Args = String::from(
-				"--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
-				 --autoplay-policy=no-user-gesture-required \
-				 --ignore-certificate-errors",
+			Args.push_str(
+				" --autoplay-policy=no-user-gesture-required --ignore-certificate-errors",
 			);
 
-			if let Ok(Extra) =
-				std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS")
-			{
-				let Extra = Extra.trim();
+			HasExtra = true;
+		}
 
-				if !Extra.is_empty() {
-					Args.push(' ');
+		// Static-build CDP: Chromium exposes its DevTools protocol on this
+		// loopback port, letting an external client inspect the real embedded
+		// app without `tauri dev` or the live dev server.
+		if let Some(Port) = super::CdpPort::Fn() {
+			Args.push_str(&format!(
+				" --remote-debugging-port={} --remote-allow-origins=*",
+				Port
+			));
 
-					Args.push_str(Extra);
-				}
+			HasExtra = true;
+		}
+
+		if let Ok(Extra) =
+			std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS")
+		{
+			let Extra = Extra.trim();
+
+			if !Extra.is_empty() {
+				Args.push(' ');
+
+				Args.push_str(Extra);
+
+				HasExtra = true;
 			}
+		}
 
+		if HasExtra {
 			WindowBuilder = WindowBuilder.additional_browser_args(&Args);
 		}
 	}
@@ -248,9 +299,11 @@ pub fn Fn(
 	// external inspectors (Safari/Web Inspector) can attach.
 	#[cfg(debug_assertions)]
 	{
-		if std::env::var(Common::Probe::Diagnostics::Disable::Variable_Inspect::Const)
-			.map(|v| v != "0" && !v.is_empty())
-			.unwrap_or(false)
+		if std::env::var(
+			Common::Probe::Diagnostics::Disable::Variable_Inspect::Const,
+		)
+		.map(|v| v != "0" && !v.is_empty())
+		.unwrap_or(false)
 		{
 			WindowBuilder = WindowBuilder.devtools(true);
 		}
@@ -295,24 +348,15 @@ pub fn Fn(
 		crate::Route::Dimension::Transport::Enum::Enum::VineGRPC
 			| crate::Route::Dimension::Transport::Enum::Enum::VineGRPCWeb
 	) {
-		let Scheme =
-			if Vine::Security::TLS::TLSEnabled::Fn() { "https" } else { "http" };
-
-		let Endpoint =
-			format!("{}://127.0.0.1:{}", Scheme, Vine::Policy::Endpoint::MountainPort::Const);
-
-		let Token = Vine::Security::Token::SessionToken::Fn();
-
-		let Shell = crate::Route::Dimension::Shell::As_Str::Fn(Route.Shell);
-
-		let Grpc_Init = format!(
+		WindowBuilder = WindowBuilder.initialization_script(format!(
 			"window.__LAND_GRPC_ENDPOINT__ = {}; window.__LAND_GRPC_TOKEN__ = {}; window.__LAND_GRPC_SHELL__ = {};",
-			serde_json::to_string(&Endpoint)?,
-			serde_json::to_string(Token)?,
-			serde_json::to_string(Shell)?,
-		);
 
-		WindowBuilder = WindowBuilder.initialization_script(Grpc_Init.as_str());
+			serde_json::to_string(&format!("{}://127.0.0.1:{}", (if Vine::Security::TLS::TLSEnabled::Fn() { "https" } else { "http" }), Vine::Policy::Endpoint::MountainPort::Const))?,
+
+			serde_json::to_string(Vine::Security::Token::SessionToken::Fn())?,
+
+			serde_json::to_string(crate::Route::Dimension::Shell::As_Str::Fn(Route.Shell))?,
+		).as_str());
 	}
 
 	let Window = WindowBuilder.build()?;

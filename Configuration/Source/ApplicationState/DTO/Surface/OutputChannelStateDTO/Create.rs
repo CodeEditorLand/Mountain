@@ -43,8 +43,12 @@ impl Struct {
 	}
 }
 
-use serde::Deserialize;
-use serde::Serialize;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Support::MaxChannelNameLength::Const as MaxChannelNameLength;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Support::MaxLanguageIDLength::Const as MaxLanguageIDLength;
+use serde::{Deserialize, Serialize};
+
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::{
+	Struct,
+	Support::{
+		MaxChannelNameLength::Const as MaxChannelNameLength,
+		MaxLanguageIDLength::Const as MaxLanguageIDLength,
+	},
+};

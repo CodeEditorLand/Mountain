@@ -11,9 +11,7 @@
 //! - Serde encodes the variant names, not the discriminants; no queue or
 //!   scheduler applies the priority here.
 
-
 pub mod ImplDefault;
-
 
 /// Priority carried by an `IPCMessage::Struct` or `IPCCommand::Struct`.
 #[derive(

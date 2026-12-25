@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::ScanExtensionDirectory: leaf
 
 impl MountainEnvironment {
-/// Scans a single directory for installed extensions.
+	/// Scans a single directory for installed extensions.
 	///
 	/// Walks each direct subdirectory looking for `package.json`. Parsed
 	/// packages are enriched with an `extensionLocation` field containing the
@@ -132,6 +132,7 @@ impl MountainEnvironment {
 }
 
 use std::sync::Arc;
+
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
 use Air::Vine::Generated::air::{
@@ -195,6 +196,7 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Wry};
+
 use crate::{
 	ApplicationState::{
 		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
@@ -208,5 +210,4 @@ use crate::{
 // Import the macro for generating trait implementations
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
-
 use super::Struct as MountainEnvironment;

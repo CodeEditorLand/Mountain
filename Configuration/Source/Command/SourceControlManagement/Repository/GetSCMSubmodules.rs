@@ -11,7 +11,8 @@
 //! - `ref` is the parenthesised text of the line, or `null` when the line has
 //!   no `(...)` pair.
 //! - Refuses a missing workspace folder or a non-file folder URI with the
-//!   `Support::RepositoryCwd::Cwd::Fn` error verbatim (mechanism: `?` on `Result`).
+//!   `Support::RepositoryCwd::Cwd::Fn` error verbatim (mechanism: `?` on
+//!   `Result`).
 //! - Refuses a non-zero git exit with git's trimmed stderr, or `git submodule
 //!   status exited with code <ExitCode>` when stderr is empty (mechanism:
 //!   `match` on `ExitCode`).
@@ -30,9 +31,9 @@
 ///
 /// # Errors
 ///
-/// Returns the `Support::RepositoryCwd::Cwd::Fn` message when no workspace folder resolves
-/// to a local path, and git's trimmed stderr (or an exit-code message) when
-/// `git submodule status --recursive` exits non-zero.
+/// Returns the `Support::RepositoryCwd::Cwd::Fn` message when no workspace
+/// folder resolves to a local path, and git's trimmed stderr (or an exit-code
+/// message) when `git submodule status --recursive` exits non-zero.
 pub async fn GetSCMSubmodules(
 	State:State<'_, Arc<ApplicationState>>,
 

@@ -15,9 +15,9 @@
 //! - Logs only; does not validate tier values or fail when a key is missing.
 //! - `Expand` leaves unknown `$Key` and `${Key}` references unexpanded.
 //!
-//! Because: `Binary::Main::Entry::Boot::Fn` calls `LogResolvedTiers` before the Tokio
-//! runtime spawns tasks, and the banner must agree with Cocoon's and Sky's
-//! tier lines.
+//! Because: `Binary::Main::Entry::Boot::Fn` calls `LogResolvedTiers` before the
+//! Tokio runtime spawns tasks, and the banner must agree with Cocoon's and
+//! Sky's tier lines.
 
 include!("../Generated/Rest/Environment.rs");
 
@@ -36,7 +36,6 @@ pub fn LogResolvedTiers() {
 /// leaves unknown references untouched.
 #[cfg(test)]
 mod Test {
-
 	/// `Resolve` for `TierAuth` returns the generated table value.
 	#[test]
 	fn a_tier_key_resolves_from_the_generated_table() {

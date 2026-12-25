@@ -5,9 +5,8 @@
 //!
 //! - `route(command:&str, Arguments:Vec<Value>) -> Option<Result<Value,
 //!   String>>`: dispatches `extensionLock:acquire` to
-//!   `Acquire::Dispatch::Fn::Fn` and
-//!   `extensionLock:release` to `Release::Fn::Fn`, returning `Some` with the
-//!   handler result.
+//!   `Acquire::Dispatch::Fn::Fn` and `extensionLock:release` to
+//!   `Release::Fn::Fn`, returning `Some` with the handler result.
 //! - `MUST` return `None` for every other command (mechanism: `match` with `_
 //!   => None`).
 //!

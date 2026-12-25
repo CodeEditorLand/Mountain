@@ -1,4 +1,3 @@
-
 /// Writes a `(header, body)` frame the way `ChannelClient.send` does.
 pub fn Fn(Header:&Value, Body:&Value) -> Vec<u8> {
 	let mut Out = Vec::new();
@@ -10,5 +9,7 @@ pub fn Fn(Header:&Value, Body:&Value) -> Vec<u8> {
 	Out
 }
 
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL::Codec::SerializeInto::Fn as Serialize_Into;
+use crate::IPC::ChannelServer::VQL::{
+	Codec::SerializeInto::Fn as Serialize_Into,
+	Model::Value::Enum as Value,
+};

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Schema` (the schema constant) and `Context` (the selected
-//!   type's name, fields, known types and static-name collisions).
+//! - Declares `Schema` (the schema constant) and `Context` (the selected type's
+//!   name, fields, known types and static-name collisions).
 
 pub mod Schema;
 

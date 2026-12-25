@@ -28,7 +28,9 @@
 //! - `ReplaceChannelContent` and `ClearChannel` impose no value size cap.
 
 pub mod Content;
+
 pub mod Operations;
+
 pub mod Types;
 
 #[cfg(test)]

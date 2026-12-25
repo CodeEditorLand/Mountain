@@ -16,6 +16,4 @@ impl<S> Layer<S> for Struct {
 
 use tower::Layer;
 
-use super::Struct;
-
-use super::super::GrpcWeb;
+use super::{super::GrpcWeb, Struct};

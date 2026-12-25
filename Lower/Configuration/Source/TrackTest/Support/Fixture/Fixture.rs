@@ -33,5 +33,4 @@ pub(crate) fn Fn(
 	}
 }
 
-use crate::Track::Model::Domain;
-use crate::Track::Predicate::Enum::Type as Predicate;
+use crate::Track::{Model::Domain, Predicate::Enum::Type as Predicate};

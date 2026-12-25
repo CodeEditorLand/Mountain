@@ -48,9 +48,12 @@ impl Debug::Trait for MountainEnvironment {
 
 		Configuration:Value,
 	) -> Result<String, Error_Common::Enum> {
-		let SessionID =
-			StartDebugging::Fn::Fn(self, FolderURI.clone(), Configuration.clone())
-				.await?;
+		let SessionID = StartDebugging::Fn::Fn(
+			self,
+			FolderURI.clone(),
+			Configuration.clone(),
+		)
+		.await?;
 
 		self.RecordStartedSession(
 			&SessionID,
@@ -593,7 +596,7 @@ impl Debug::Trait for MountainEnvironment {
 
 			Called = true;
 
-			let Response = IPCProvider
+			match IPCProvider
 				.SendRequestToSideCar(
 					Registration.SideCarIdentifier.clone(),
 					format!(
@@ -603,9 +606,8 @@ impl Debug::Trait for MountainEnvironment {
 					json!([Registration.ProviderHandle, FolderUriValue]),
 					5000,
 				)
-				.await?;
-
-			match Response {
+				.await?
+			{
 				Value::Null => {},
 
 				Value::Array(Provided) => Configurations.extend(Provided),
@@ -710,6 +712,7 @@ impl Debug::Trait for MountainEnvironment {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Debug,
 	Debug::Trait as _,
@@ -722,23 +725,31 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Helpers::{
+		BreakpointDeltaRecord::Fn as BreakpointDeltaRecord,
+		FanOutActiveDebugSession::Fn as FanOutActiveDebugSession,
+		FanOutBreakpointsChanged::Fn as FanOutBreakpointsChanged,
+		NowMillis::Fn as NowMillis,
+		SessionDtoOf::Fn as SessionDtoOf,
+		SessionValue::Fn as SessionValue,
+	},
+	RegisterDebugAdapterDescriptorFactory,
+	RegisterDebugConfigurationProvider,
+	SendCommand,
+	StartDebugging,
+	StopDebugging,
+};
 use crate::{
-	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct as BreakpointEntry,
-	ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct as DebugSessionEntry,
+	ApplicationState::State::{
+		ApplicationState::Struct as ApplicationState,
+		FeatureState::Runtime::Debug::{
+			BreakpointEntry::Struct as BreakpointEntry,
+			DebugSessionEntry::Struct as DebugSessionEntry,
+		},
+	},
 	IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries,
 	dev_log,
 };
-
-use super::super::Helpers::NowMillis::Fn as NowMillis;
-use super::super::Helpers::SessionValue::Fn as SessionValue;
-use super::super::Helpers::SessionDtoOf::Fn as SessionDtoOf;
-use super::super::Helpers::BreakpointDeltaRecord::Fn as BreakpointDeltaRecord;
-use super::super::Helpers::FanOutBreakpointsChanged::Fn as FanOutBreakpointsChanged;
-use super::super::Helpers::FanOutActiveDebugSession::Fn as FanOutActiveDebugSession;
-use super::super::RegisterDebugAdapterDescriptorFactory;
-use super::super::RegisterDebugConfigurationProvider;
-use super::super::SendCommand;
-use super::super::StartDebugging;
-use super::super::StopDebugging;

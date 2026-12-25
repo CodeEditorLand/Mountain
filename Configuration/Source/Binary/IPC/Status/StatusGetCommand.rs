@@ -28,7 +28,9 @@ pub async fn MountainIPCGetStatus(
 			.map_err(|Error| {
 			dev_log!(
 				"ipc",
+
 				"error: [IPC] [Command] Failed to get IPC status: {}",
+
 				Error
 			);
 

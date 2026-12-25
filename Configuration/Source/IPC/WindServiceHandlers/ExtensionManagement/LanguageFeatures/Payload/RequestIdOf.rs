@@ -1,8 +1,9 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Payload::RequestIdOf::Fn: RequestIdOf
-//!
 
 /// The payload's cancellation request id, when present.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Payload:&Value) -> Option<String> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
+	Payload:&Value,
+) -> Option<String> {
 	Payload
 		.get("requestId")
 		.and_then(Value::as_str)
@@ -19,11 +20,8 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

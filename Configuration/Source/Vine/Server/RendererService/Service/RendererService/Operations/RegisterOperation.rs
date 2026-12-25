@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Register_Operation(Connection, RequestID) -> CancellationToken`: registers
-//!   one in-flight operation on `Connection` and returns its cancellation
-//!   token.
+//! - `Register_Operation(Connection, RequestID) -> CancellationToken`:
+//!   registers one in-flight operation on `Connection` and returns its
+//!   cancellation token.
 //!
 //! ## Limits
 //!
@@ -26,6 +26,4 @@ impl Struct {
 	}
 }
 
-use super::super::Struct;
-
-use super::super::super::super::Contract::RendererConnection;
+use super::super::{super::super::Contract::RendererConnection, Struct};

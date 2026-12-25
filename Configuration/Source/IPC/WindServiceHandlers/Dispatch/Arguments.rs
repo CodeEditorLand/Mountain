@@ -21,7 +21,6 @@ pub mod Name_Of;
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn Text_Id_And_Name_Extract_Arguments() {
 		assert_eq!(Text(&[json!("a")], 0, "m"), Ok("a".to_string()));
@@ -54,15 +53,9 @@ mod Test {
 
 	use serde_json::json;
 
-	use super::{
-	Text::Fn as Text,
-	Id_Of::Fn as Id_Of,
-	Name_Of::Fn as Name_Of,
-};
+	use super::{Id_Of::Fn as Id_Of, Name_Of::Fn as Name_Of, Text::Fn as Text};
 }
 
 pub use Text::Fn as Text;
-
 pub use Id_Of::Fn as Id_Of;
-
 pub use Name_Of::Fn as Name_Of;

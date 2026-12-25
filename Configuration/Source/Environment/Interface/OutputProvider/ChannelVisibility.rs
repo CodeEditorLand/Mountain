@@ -31,7 +31,9 @@
 //!   Dispose sends the remaining visible channel from `ChannelLifecycle`.
 
 pub mod Content;
+
 pub mod Operations;
+
 pub mod Types;
 
 #[cfg(test)]

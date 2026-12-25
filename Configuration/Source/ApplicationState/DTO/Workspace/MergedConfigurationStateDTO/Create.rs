@@ -5,8 +5,10 @@ impl Struct {
 	pub fn Create(Data:Value) -> Self { Self { Data } }
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use crate::dev_log;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct;
+
+use crate::{
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct,
+	dev_log,
+};

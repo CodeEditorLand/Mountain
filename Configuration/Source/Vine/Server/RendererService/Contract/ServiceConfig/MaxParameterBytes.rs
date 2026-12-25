@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: maximum parameter payload size (4 MB), matching `MountainService`.
+//! - `Const`: maximum parameter payload size (4 MB), matching
+//!   `MountainService`.
 //!
 //! ## Limits
 //!

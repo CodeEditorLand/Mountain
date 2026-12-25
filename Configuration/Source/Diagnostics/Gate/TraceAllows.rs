@@ -9,7 +9,9 @@
 	feature = "Telemetry"
 ))]
 pub fn Fn(Tag:&str, DefaultWhenUnset:bool) -> bool {
-	match std::env::var(Common::Probe::Diagnostics::Trace::Variable_Trace::Const) {
+	match std::env::var(
+		Common::Probe::Diagnostics::Trace::Variable_Trace::Const,
+	) {
 		Err(_) => DefaultWhenUnset,
 
 		Ok(Value) => {

@@ -8,8 +8,8 @@
 //!   execution methods, serializer and cell-status-bar provider registrations
 //!   and both notebook `postMessage` shapes). The close-notebook eviction
 //!   effect is the standalone `Kernel::CloseNotebook::Fn(run_time, parameters)`
-//!   function, not a MainThread wire method: Sky's `sky:notebook:closed` IPC arm
-//!   calls it directly.
+//!   function, not a MainThread wire method: Sky's `sky:notebook:closed` IPC
+//!   arm calls it directly.
 //! - `CreateEffect::Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each claimed method, or returns `None`
 //!   when the method is not in the set.
@@ -36,12 +36,11 @@
 //!   (`trySaveNotebook`/`Document::SaveNotebook::Fn` succeeded) and removed by
 //!   `Kernel::CloseNotebook::Fn`. `trySaveNotebook` serializes the stored
 //!   document through the matching serializer
-//!   (`ExtHostNotebook$notebookToData`) and sends the real bytes
-//!   (`{ uri, bytes, versionId, viewType }`) to Sky's `sky://workspace/save`;
-//!   the dirty/version update and the
-//!   `acceptDirtyStateChanged`/`acceptModelSaved` notifications happen only
-//!   after Sky acknowledges the save. A failed or absent serializer falls back
-//!   to the URI-only save request.
+//!   (`ExtHostNotebook$notebookToData`) and sends the real bytes (`{ uri,
+//!   bytes, versionId, viewType }`) to Sky's `sky://workspace/save`; the
+//!   dirty/version update and the `acceptDirtyStateChanged`/`acceptModelSaved`
+//!   notifications happen only after Sky acknowledges the save. A failed or
+//!   absent serializer falls back to the URI-only save request.
 //! - `MUST` pull kernel source actions through
 //!   `ExtHostNotebookKernels$provideKernelSourceActions` when a provider is
 //!   registered or its change event fires (cached in

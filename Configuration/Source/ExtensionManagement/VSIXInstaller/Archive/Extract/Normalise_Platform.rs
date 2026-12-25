@@ -2,7 +2,9 @@
 
 /// Normalises a requested target platform; `universal`, `undefined`, `unknown`
 /// and unsafe values mean a universal install (`None`).
-pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(Raw:&str) -> Option<String> {
+pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
+	Raw:&str,
+) -> Option<String> {
 	let Text = Raw.trim().to_lowercase();
 
 	if Text.is_empty()

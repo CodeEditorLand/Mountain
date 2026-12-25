@@ -58,10 +58,14 @@ pub async fn Fn(
 }
 
 use Common::IPC::SkyEvent;
-use serde_json::Value;
-use serde_json::json;
+use serde_json::{Value, json};
 use Vine::Client;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-use crate::IPC::SkyEmit::LogSkyEmit;
-use crate::dev_log;
-use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::FolderToWire::Fn as FolderToWire;
+
+use crate::{
+	ApplicationState::{
+		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		State::WorkspaceState::WorkSpaceDelta::FolderToWire::Fn as FolderToWire,
+	},
+	IPC::SkyEmit::LogSkyEmit,
+	dev_log,
+};

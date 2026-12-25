@@ -13,4 +13,5 @@ impl Struct {
 }
 
 use serde::Deserialize;
+
 use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct;

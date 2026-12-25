@@ -16,13 +16,13 @@ pub fn Fn(Overlay:&str) -> Option<Struct> {
 		})?;
 
 	#[cfg(not(feature = "Water_Generated"))]
-	let Name =
-		Overlays::Const.iter().find(|Row| Row.0 == Overlay).and_then(|Row| Row.1)?;
+	let Name = Overlays::Const
+		.iter()
+		.find(|Row| Row.0 == Overlay)
+		.and_then(|Row| Row.1)?;
 
 	Preset::Fn(Name)
 }
 
-use crate::Route::Record::Struct;
-use crate::Route::Table::Overlays;
-
+use crate::Route::{Record::Struct, Table::Overlays};
 use super::Preset;

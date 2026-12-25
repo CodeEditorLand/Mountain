@@ -1,8 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Install::InstallShellCommand::Write::Write: write executable wrapper
-//!
 
 /// Write the wrapper as a real executable file.
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Install::InstallShellCommand) fn Fn(Target:&std::path::Path, Text:&str) -> std::io::Result<()> {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Install::InstallShellCommand) fn Fn(
+	Target:&std::path::Path,
+
+	Text:&str,
+) -> std::io::Result<()> {
 	let mut File = std::fs::File::create(Target)?;
 
 	File.write_all(Text.as_bytes())?;

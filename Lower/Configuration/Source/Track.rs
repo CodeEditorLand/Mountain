@@ -9,8 +9,8 @@
 //!   `<Name>/CreateEffect.rs`, and `<Name>/Declining.rs` when it exists.
 //! - `Path::Registration::Const`: the `LanguageFeatures` registration leaf,
 //!   relative to Mountain's root.
-//! - `Path::RegistrationMatches::Const`: the `LanguageFeatures` predicate
-//!   leaf, relative to Mountain's root.
+//! - `Path::RegistrationMatches::Const`: the `LanguageFeatures` predicate leaf,
+//!   relative to Mountain's root.
 //! - `Path::Claims::Const`: the generated effect-claim table, relative to
 //!   Mountain's root; the `Matches` predicates delegate to it, so it is a
 //!   derivation input.

@@ -29,7 +29,7 @@ pub(crate) async fn Fn(
 
 	let mut Changed = false;
 
-	let Found = Environment
+	if Environment
 		.ApplicationState
 		.Feature
 		.Documents
@@ -38,9 +38,9 @@ pub(crate) async fn Fn(
 			Changed = Document.Encoding != encoding;
 
 			Document.Encoding = encoding.to_string();
-		});
-
-	if Found.is_none() {
+		})
+		.is_none()
+	{
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"URI".into(),
 			Reason:format!("Document is not open: {}", uri),
@@ -48,8 +48,12 @@ pub(crate) async fn Fn(
 	}
 
 	if Changed {
-		super::Notifications::NotifyEncodingChanged::Fn(Environment, uri, encoding)
-			.await;
+		super::Notifications::NotifyEncodingChanged::Fn(
+			Environment,
+			uri,
+			encoding,
+		)
+		.await;
 	}
 
 	Ok(Changed)

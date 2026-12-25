@@ -5,5 +5,4 @@ pub fn Fn(Form:&Predicate, Method:&str) -> Evaluation {
 	Hosted::Predicate::Evaluate::Fn(Form, Method)
 }
 
-use super::Enum::Type as Predicate;
-use super::Evaluation::Type as Evaluation;
+use super::{Enum::Type as Predicate, Evaluation::Type as Evaluation};

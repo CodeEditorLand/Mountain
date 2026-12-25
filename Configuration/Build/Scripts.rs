@@ -12,9 +12,7 @@ pub(super) fn Fn() -> Result<(), Box<dyn std::error::Error>> {
 		.join("Configuration")
 		.join("Source");
 
-	let Target = PathBuf::from(std::env::var("OUT_DIR")?);
-
-	Walk::Fn(&Source, &Source, &Target)?;
+	Walk::Fn(&Source, &Source, &PathBuf::from(std::env::var("OUT_DIR")?))?;
 
 	use std::path::PathBuf;
 

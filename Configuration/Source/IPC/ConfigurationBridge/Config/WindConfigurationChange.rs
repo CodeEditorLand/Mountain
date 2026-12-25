@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Handle configuration changes from Wind
 	///
 	/// # Errors

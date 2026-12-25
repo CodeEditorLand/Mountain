@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Configuration::Router::ScopeObject::Fn: ScopeObject
-//!
 
 /// Projects one inspected result into the scope object the workbench reads.
 pub(super) fn Fn(Result:&Configuration::DTO::InspectResult::Struct) -> Value {
@@ -23,7 +22,6 @@ use Common::{
 	},
 	Environment::Requires::Trait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{

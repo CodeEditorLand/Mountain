@@ -40,11 +40,17 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			},
 		};
 
-		let Resource = super::super::ProviderForward::Resource::Fn(&Params, &Raw);
-
-		return match Bridge::ReadDirectory::Fn(&Registration, Resource).await {
+		return match Bridge::ReadDirectory::Fn(
+			&Registration,
+			super::super::ProviderForward::Resource::Fn(&Params, &Raw),
+		)
+		.await
+		{
 			Ok(Entries) => {
-				let Records = super::super::ProviderForward::DirectoryRecords::Fn(Entries);
+				let Records =
+					super::super::ProviderForward::DirectoryRecords::Fn(
+						Entries,
+					);
 
 				super::super::Ok::Fn(RequestID, &Records)
 			},
@@ -101,7 +107,11 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		},
 
 		Err(Error) => {
-			super::super::Err::Fn(RequestID, -32000, format!("fs.listDir: {}", Error))
+			super::super::Err::Fn(
+				RequestID,
+				-32000,
+				format!("fs.listDir: {}", Error),
+			)
 		},
 	}
 }

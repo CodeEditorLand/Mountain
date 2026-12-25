@@ -1,5 +1,3 @@
-
-
 /// Whether the `Record`/`Trace` environment enables the file sink.
 pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> bool {
 	static Enabled:OnceLock<bool> = OnceLock::new();
@@ -9,7 +7,8 @@ pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> bool {
 			Ok(Value) => matches!(Value.as_str(), "1" | "true" | "yes" | "on"),
 			Err(_) => {
 				cfg!(debug_assertions)
-					&& std::env::var(Diagnostics::Trace::Variable_Trace::Const).is_ok()
+					&& std::env::var(Diagnostics::Trace::Variable_Trace::Const)
+						.is_ok()
 			},
 		}
 	})
@@ -22,8 +21,11 @@ use std::{
 	sync::{Mutex, OnceLock},
 };
 
-
 use Common::Probe::Diagnostics;
 
-
-use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};
+use crate::IPC::DevLog::{
+	IsEnabled,
+	IsShort,
+	Path::AppDataPrefix,
+	SessionTimestamp,
+};

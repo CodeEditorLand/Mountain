@@ -5,8 +5,9 @@
 //! - `Route(RunTime, Command, Arguments) -> Option<Result<Value, String>>`:
 //!   - `url:open(resource, options)`: builds the URI from a string or a `{
 //!     scheme, authority, path, query, fragment }` object and opens it via
-//!     `NativeHost::Shell::Open::OpenExternal` (registered extension openers first, then the
-//!     platform opener); an empty or unparseable resource returns `false`;
+//!     `NativeHost::Shell::Open::OpenExternal` (registered extension openers
+//!     first, then the platform opener); an empty or unparseable resource
+//!     returns `false`;
 //!   - `url:create(options)`: returns the URI string from the same builder
 //!     (`Err` when the scheme is missing);
 //!   - `url:registerHandler`: acks `URL:HandlerRegistered` (the handler lives
@@ -31,7 +32,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn Local_Route_Creates_And_Registers() {
 		assert_eq!(
@@ -63,8 +63,5 @@ mod Test {
 
 	use serde_json::json;
 
-	use super::{
-	Local_Route::Fn as Local_Route,
-	Route::Fn as Route,
-};
+	use super::{Local_Route::Fn as Local_Route, Route::Fn as Route};
 }

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static Mutex<Option<Owned::Struct>>`: returns the owned-lockfile
-//!   slot, initializing it on first use.
+//! - `Fn() -> &'static Mutex<Option<Owned::Struct>>`: returns the
+//!   owned-lockfile slot, initializing it on first use.
 //!
 //! ## Limits
 //!
@@ -16,5 +16,4 @@ pub(crate) fn Fn() -> &'static Mutex<Option<Owned>> {
 
 use parking_lot::Mutex;
 
-use super::Owned::Struct as Owned;
-use super::OwnedCell::Static as OwnedCell;
+use super::{Owned::Struct as Owned, OwnedCell::Static as OwnedCell};

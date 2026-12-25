@@ -129,7 +129,7 @@ pub fn Fn(
 			.unwrap_or_else(|_| env!("MistDNS", "Disabled").to_string());
 
 		if !Mist::Function::Enabled_Value::Fn(&MistDNSSetting) {
-	app.manage(DNSPort::Struct(0));
+			app.manage(DNSPort::Struct(0));
 
 			dev_log!(
 				"lifecycle",
@@ -137,7 +137,7 @@ pub fn Fn(
 				MistDNSSetting
 			);
 		} else if !crate::Route::Branch::Predicate::Uses_Shims::Fn(&Route) {
-	app.manage(DNSPort::Struct(0));
+			app.manage(DNSPort::Struct(0));
 
 			dev_log!(
 				"lifecycle",
@@ -171,24 +171,25 @@ pub fn Fn(
 			let DNSAppHandle = app.handle().clone();
 
 			tauri::async_runtime::spawn_blocking(move || {
-				let BoundPort = Mist::Function::Start::Fn(5380).unwrap_or_else(|e| {
-					dev_log!(
-						"lifecycle",
-						"warn: [Lifecycle] [Setup] Failed to start DNS server on port 5380: {}",
-						e
-					);
-
-					// Fallback to random port if preferred port fails
-					Mist::Function::Start::Fn(0).unwrap_or_else(|e| {
+				let BoundPort =
+					Mist::Function::Start::Fn(5380).unwrap_or_else(|e| {
 						dev_log!(
 							"lifecycle",
-							"error: [Lifecycle] [Setup] Completely failed to start DNS server: {}",
+							"warn: [Lifecycle] [Setup] Failed to start DNS server on port 5380: {}",
 							e
 						);
 
-						0 // Return 0 as error indicator
-					})
-				});
+						// Fallback to random port if preferred port fails
+						Mist::Function::Start::Fn(0).unwrap_or_else(|e| {
+							dev_log!(
+								"lifecycle",
+								"error: [Lifecycle] [Setup] Completely failed to start DNS server: {}",
+								e
+							);
+
+							0 // Return 0 as error indicator
+						})
+					});
 
 				if BoundPort == 0 {
 					dev_log!(
@@ -216,7 +217,7 @@ pub fn Fn(
 
 	#[cfg(not(feature = "MistDNS"))]
 	{
-	app.manage(DNSPort::Struct(0));
+		app.manage(DNSPort::Struct(0));
 
 		dev_log!(
 			"lifecycle",
@@ -243,7 +244,9 @@ pub fn Fn(
 		let TierWebSocketSetting = std::env::var("TierWebSocket")
 			.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string());
 
-		if TierWebSocketSetting == "Mist" && crate::Route::Branch::Predicate::Uses_Shims::Fn(&Route) {
+		if TierWebSocketSetting == "Mist"
+			&& crate::Route::Branch::Predicate::Uses_Shims::Fn(&Route)
+		{
 			dev_log!(
 				"lifecycle",
 				"[Lifecycle] [Setup] TierWebSocket=Mist - starting WebSocket transport on 127.0.0.1:5051"

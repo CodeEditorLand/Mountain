@@ -69,6 +69,9 @@ pub(crate) async fn Fn(
 use tauri::Emitter;
 
 use crate::{
-	IPC::WindAdvancedSync::{UI::RealTimeUpdate::Struct as RealTimeUpdate, UI::WindAdvancedSync::Struct as WindAdvancedSync},
+	IPC::WindAdvancedSync::UI::{
+		RealTimeUpdate::Struct as RealTimeUpdate,
+		WindAdvancedSync::Struct as WindAdvancedSync,
+	},
 	dev_log,
 };

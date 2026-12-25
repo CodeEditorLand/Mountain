@@ -41,15 +41,22 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
 pub mod GetPendingRequests;
+
 pub mod AddPendingRequest;
+
 pub mod RemovePendingRequest;
+
 pub mod ClearAll;
+
 pub mod Count;
+
 pub mod Contains;
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use parking_lot::Mutex;
 use Common::Error::Common as Error_Common;
+
 use crate::dev_log;

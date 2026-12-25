@@ -1,6 +1,5 @@
 //! # Track::Syntax::Read: one Rust file, parsed
 
-//!
 //! ## Contract
 //!
 //! - `Fn(Path) -> Result<syn::File, Vec<String>>`: reads `Path` as UTF-8 text

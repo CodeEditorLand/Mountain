@@ -2,13 +2,7 @@
 
 /// Moves a session to `ResolveRequested`; returns `false` only when the
 /// provider handle is not registered or its kind differs.
-pub(crate) fn Fn(
-	Handle:u32,
-
-	Kind:Kind,
-
-	SessionId:Option<u64>,
-) -> bool {
+pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionId:Option<u64>) -> bool {
 	let mut Registry = LifecycleRegistry
 		.lock()
 		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
@@ -72,15 +66,22 @@ use std::{
 	collections::BTreeMap,
 	sync::{LazyLock, Mutex},
 };
+
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
-use crate::dev_log;
 
-use super::super::super::Types::Phase::Enum as Phase;
-use super::super::super::Types::Kind::Enum as Kind;
-use super::super::super::Types::Session::Struct as Session;
-use super::super::super::Types::Provider::Struct as Provider;
-use super::super::super::Types::Registry::Struct as Registry;
-use super::super::Lifecycle::LifecycleRegistry::Const as LifecycleRegistry;
+use crate::dev_log;
+use super::{
+	super::{
+		super::Types::{
+			Kind::Enum as Kind,
+			Phase::Enum as Phase,
+			Provider::Struct as Provider,
+			Registry::Struct as Registry,
+			Session::Struct as Session,
+		},
+		Lifecycle::LifecycleRegistry::Const as LifecycleRegistry,
+	},
+	Resolved::Fn as Resolved,
+};
 use self::Fn as ResolveRequested;
-use super::Resolved::Fn as Resolved;

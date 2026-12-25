@@ -11,7 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not cache; `ResolveNodeBinary::Fn::Fn` owns the process-lifetime cache.
+//! - Does not cache; `ResolveNodeBinary::Fn::Fn` owns the process-lifetime
+//!   cache.
 //! - Does not verify the chosen binary runs; each probe checks only existence.
 
 /// Runs the Node probe ladder and returns the first hit or the PATH fallback.

@@ -31,9 +31,10 @@ fn SelectorLanguageShapesMatch() {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use serde_json::json;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Test::Dto::Fn as Dto;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::{
+	Struct as ProviderRegistrationDTO,
+	Test::Dto::Fn as Dto,
+};

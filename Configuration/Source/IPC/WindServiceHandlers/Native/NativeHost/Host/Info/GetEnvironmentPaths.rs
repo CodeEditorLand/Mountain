@@ -7,8 +7,8 @@
 //!   (`<userDataDir>/logs/<SessionTimestamp>`), `homeDir`, `tmpDir`,
 //!   `builtinExtensionsPath` (first existing non-user extension scan path,
 //!   lossy string) and `devLog` (`Trace` env value, owned by
-//!   `Common::Probe::Diagnostics::Trace::Variable_Trace::Const`, or `null`); creates
-//!   `<logsPath>/window1` before returning.
+//!   `Common::Probe::Diagnostics::Trace::Variable_Trace::Const`, or `null`);
+//!   creates `<logsPath>/window1` before returning.
 //! - `MUST` propagate `app_data_dir` and `home_dir` resolver failures as `Err`
 //!   rather than returning empty paths (mechanism: `Result` via
 //!   `map_err(...)?`).
@@ -35,9 +35,7 @@
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
-	RunTime:std::sync::Arc<
-		crate::RunTime::ApplicationRunTime::Struct,
-	>,
+	RunTime:std::sync::Arc<crate::RunTime::ApplicationRunTime::Struct>,
 ) -> Result<Value, String> {
 	let PathResolver = ApplicationHandle.path();
 

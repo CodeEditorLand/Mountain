@@ -38,18 +38,18 @@ pub(super) async fn Fn(
 				)
 				.await?;
 
-			let Paths = M!(Response
+
+			Ok(Value::Array(M!(Response
 				|> Key("filePaths")
 				|> Listed
 				|> Map(|V| V.clone())
-				|> Default);
-
-			Ok(Value::Array(Paths))
+				|> Default)))
 		},
 
 		"dialog:showSaveDialog" | "showSaveDialog" => {
 			crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Dialog::ShowSaveDialogUI::Fn(
 				app_handle.clone(),
+
 				args.to_vec(),
 			)
 			.await
@@ -58,6 +58,7 @@ pub(super) async fn Fn(
 		"dialog:showMessageBox" | "showMessageBox" => {
 			crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Dialog::ShowMessageBox::Fn(
 				app_handle.clone(),
+
 				args.to_vec(),
 			)
 			.await

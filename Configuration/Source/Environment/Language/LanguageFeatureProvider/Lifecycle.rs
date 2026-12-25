@@ -11,9 +11,9 @@
 //!   and inline-completion list owned by it.
 //! - `Reconcile(<IsRegistered>)` removes every provider, session and
 //!   inline-completion list whose handle is no longer present in the live
-//!   `LanguageProviders` map. `ProviderLookup::Lookup::ReconcileLifecycle::Fn` supplies the
-//!   membership test, and `EnsureProvider` self-heals handles that reached the
-//!   provider map through an RPC boundary (gRPC `RegisterProvider`,
+//!   `LanguageProviders` map. `ProviderLookup::Lookup::ReconcileLifecycle::Fn`
+//!   supplies the membership test, and `EnsureProvider` self-heals handles that
+//!   reached the provider map through an RPC boundary (gRPC `RegisterProvider`,
 //!   generic-notification dispatch, MainThread registration effects) instead of
 //!   `Registration::RegisterProvider`.
 //! - `RecordItem(<handle>, <kind>, <reply>)` extracts the extHost cache id from
@@ -49,21 +49,28 @@
 //!   never releases keeps its entry only while the provider stays registered.
 
 pub mod Registry;
+
 pub mod Types;
 
-pub(crate) use Registry::Lifecycle::EnsureProvider::Fn as EnsureProvider;
-pub(crate) use Registry::Lifecycle::LifecycleRegistry::Const as LifecycleRegistry;
-pub(crate) use Registry::Lifecycle::ProviderRegistered::Fn as ProviderRegistered;
-pub(crate) use Registry::Lifecycle::ProviderUnregistered::Fn as ProviderUnregistered;
-pub(crate) use Registry::Lifecycle::Reconcile::Fn as Reconcile;
-pub(crate) use Registry::Lifecycle::ReplySessionIdOf::Fn as ReplySessionIdOf;
-pub(crate) use Registry::Lifecycle::SessionIdOf::Fn as SessionIdOf;
-pub(crate) use Registry::Sessions::InlineListAlive::Fn as InlineListAlive;
-pub(crate) use Registry::Sessions::InlineRequestOf::Fn as InlineRequestOf;
-pub(crate) use Registry::Sessions::RecordInlineList::Fn as RecordInlineList;
-pub(crate) use Registry::Sessions::RecordItem::Fn as RecordItem;
-pub(crate) use Registry::Sessions::ReleaseInlineList::Fn as ReleaseInlineList;
-pub(crate) use Registry::Sessions::Released::Fn as Released;
-pub(crate) use Registry::Sessions::ResolveRequested::Fn as ResolveRequested;
-pub(crate) use Registry::Sessions::Resolved::Fn as Resolved;
+pub(crate) use Registry::{
+	Lifecycle::{
+		EnsureProvider::Fn as EnsureProvider,
+		LifecycleRegistry::Const as LifecycleRegistry,
+		ProviderRegistered::Fn as ProviderRegistered,
+		ProviderUnregistered::Fn as ProviderUnregistered,
+		Reconcile::Fn as Reconcile,
+		ReplySessionIdOf::Fn as ReplySessionIdOf,
+		SessionIdOf::Fn as SessionIdOf,
+	},
+	Sessions::{
+		InlineListAlive::Fn as InlineListAlive,
+		InlineRequestOf::Fn as InlineRequestOf,
+		RecordInlineList::Fn as RecordInlineList,
+		RecordItem::Fn as RecordItem,
+		ReleaseInlineList::Fn as ReleaseInlineList,
+		Released::Fn as Released,
+		ResolveRequested::Fn as ResolveRequested,
+		Resolved::Fn as Resolved,
+	},
+};
 pub(crate) use Types::Kind::Enum as Kind;

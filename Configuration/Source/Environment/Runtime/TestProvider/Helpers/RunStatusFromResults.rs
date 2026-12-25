@@ -14,9 +14,7 @@ pub fn Fn(Results:&Value) -> &'static str {
 	let mut Skipped = 0usize;
 
 	for Entry in Map.values() {
-		let State = Entry.get("state").and_then(Value::as_u64).unwrap_or(0);
-
-		match State {
+		match Entry.get("state").and_then(Value::as_u64).unwrap_or(0) {
 			4 => Failed = true,
 
 			6 => Errored = true,
@@ -41,6 +39,7 @@ pub fn Fn(Results:&Value) -> &'static str {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -51,5 +50,12 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
-use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+
+use crate::{
+	Environment::MountainEnvironment::{
+		MountainEnvironment,
+		SubscriptionProvider,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

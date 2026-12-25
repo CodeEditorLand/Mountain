@@ -25,14 +25,6 @@
 //! `Memory` and `Processor` are read by `Fn` alone, so they stay here rather
 //! than taking an address of their own.
 
-
-
-
-
-
-
-
-
 /// Recomputes every cached performance metric from the server stats and report
 /// history.
 ///
@@ -114,7 +106,6 @@ pub mod Memory;
 pub mod Processor;
 
 use std::time::SystemTime;
-
 
 use crate::{
 	IPC::{

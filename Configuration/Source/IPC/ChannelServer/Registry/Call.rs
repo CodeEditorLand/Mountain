@@ -1,5 +1,3 @@
-
-
 /// Dispatches one vanilla channel call to Mountain's handlers.
 ///
 /// # Errors
@@ -56,13 +54,11 @@ pub async fn Fn(
 		return Ok(Reply { Value:Outcome.Value, Events });
 	}
 
-	let IPC_Method = Method(Channel, Command)
-		.ok_or_else(|| format!("Unknown channel: {}", Channel))?;
-
 	Ok(Reply::Plain(
-	DispatchRendererMethod::Fn(
+		DispatchRendererMethod::Fn(
 			Transport,
-			IPC_Method,
+			Method(Channel, Command)
+				.ok_or_else(|| format!("Unknown channel: {}", Channel))?,
 			Value::Array(Arguments_Of(Arg)),
 			None,
 		)
@@ -72,20 +68,19 @@ pub async fn Fn(
 
 use serde_json::Value;
 
-
-use crate::Transport::RendererAdapter::{
-	Operations::DispatchRendererMethod,
-	Contract::RendererTransport::Trait as RendererTransport,
+use crate::{
+	IPC::ChannelServer::{
+		Registry::{
+			ArgumentsOf::Fn as Arguments_Of,
+			Call::Fn as Call,
+			Method::Fn as Method,
+			Published::Struct as Published,
+			Reply::Struct as Reply,
+		},
+		StorageChannel,
+	},
+	Transport::RendererAdapter::{
+		Contract::RendererTransport::Trait as RendererTransport,
+		Operations::DispatchRendererMethod,
+	},
 };
-
-use crate::IPC::ChannelServer::StorageChannel;
-
-use crate::IPC::ChannelServer::Registry::Published::Struct as Published;
-
-use crate::IPC::ChannelServer::Registry::Reply::Struct as Reply;
-
-use crate::IPC::ChannelServer::Registry::Method::Fn as Method;
-
-use crate::IPC::ChannelServer::Registry::ArgumentsOf::Fn as Arguments_Of;
-
-use crate::IPC::ChannelServer::Registry::Call::Fn as Call;

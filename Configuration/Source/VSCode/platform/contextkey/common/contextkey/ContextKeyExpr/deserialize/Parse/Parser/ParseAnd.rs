@@ -2,7 +2,9 @@
 
 impl Struct {
 	/// `andExpr := unary ('&&' unary)*`
-	pub(in super::super) fn ParseAnd(&mut self) -> Result<WhenExpression, String> {
+	pub(in super::super) fn ParseAnd(
+		&mut self,
+	) -> Result<WhenExpression, String> {
 		let mut Parts = vec![self.ParseUnary()?];
 
 		while self.Peek() == Some(&Token::AndAnd) {
@@ -19,6 +21,10 @@ impl Struct {
 	}
 }
 
-use super::Struct;
-use super::super::super::Contract::Token::Enum as Token;
-use super::super::super::Contract::WhenExpression::Enum as WhenExpression;
+use super::{
+	super::super::Contract::{
+		Token::Enum as Token,
+		WhenExpression::Enum as WhenExpression,
+	},
+	Struct,
+};

@@ -3,7 +3,9 @@
 /// Returns true when the `Test` environment variable enables test-only
 /// extensions (`1` or `true`).
 pub(in crate::ExtensionManagement::Scanner) fn Fn() -> bool {
-	ExtensionScan::Policy::IsEnabled::Fn(ExtensionScan::Environment::TestEnvKey::Const)
+	ExtensionScan::Policy::IsEnabled::Fn(
+		ExtensionScan::Environment::TestEnvKey::Const,
+	)
 }
 
 use std::{cmp::Ordering, path::PathBuf, sync::Arc};

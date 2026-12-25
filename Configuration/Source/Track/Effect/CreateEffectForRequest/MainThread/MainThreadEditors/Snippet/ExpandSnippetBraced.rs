@@ -25,13 +25,15 @@ pub fn Fn(
 	match Next {
 		'}' => {
 			(
-				super::ExpandSnippetVariable::Fn(&Name, Context).unwrap_or_default(),
+				super::ExpandSnippetVariable::Fn(&Name, Context)
+					.unwrap_or_default(),
 				Index + 1,
 			)
 		},
 
 		':' => {
-			let (Default, End) = super::ReadSnippetUntil::Fn(Chars, Index + 1, '}');
+			let (Default, End) =
+				super::ReadSnippetUntil::Fn(Chars, Index + 1, '}');
 
 			match super::ExpandSnippetVariable::Fn(&Name, Context) {
 				Some(Value) => (Value, End),
@@ -41,7 +43,8 @@ pub fn Fn(
 		},
 
 		'|' => {
-			let (Choices, End) = super::ReadSnippetUntil::Fn(Chars, Index + 1, '|');
+			let (Choices, End) =
+				super::ReadSnippetUntil::Fn(Chars, Index + 1, '|');
 
 			let First = Choices.split(',').next().unwrap_or("").to_string();
 

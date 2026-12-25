@@ -32,7 +32,12 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Url::Initial_URL::Fn(&Static, "http://localhost:4000", "", "folder=%2Ftmp"),
+		Url::Initial_URL::Fn(
+			&Static,
+			"http://localhost:4000",
+			"",
+			"folder=%2Ftmp"
+		),
 		"http://localhost:4000/?folder=%2Ftmp"
 	);
 

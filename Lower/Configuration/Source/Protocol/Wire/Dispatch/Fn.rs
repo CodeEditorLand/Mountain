@@ -28,8 +28,12 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 }
 
 use std::{collections::BTreeMap, path::Path};
+
 use bbtree::unsync::BBTreeSet;
-use super::Source::Const as SOURCE;
-use super::Vocabulary::Const as VOCABULARY;
-use super::Collector::Struct::Struct as Collector;
-use super::Read::VocabularyAt::Fn as VocabularyAt;
+
+use super::{
+	Collector::Struct::Struct as Collector,
+	Read::VocabularyAt::Fn as VocabularyAt,
+	Source::Const as SOURCE,
+	Vocabulary::Const as VOCABULARY,
+};

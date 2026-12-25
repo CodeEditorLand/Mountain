@@ -1,9 +1,12 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Notification::Dispatch_Toast::Fn: Dispatch_Toast
-//!
 
 /// Whether `Title`/`Body` were handed to a native notification mechanism.
 #[cfg(any(target_os = "macos", windows, target_os = "linux"))]
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(Title:&str, Body:&str) -> bool {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
+	Title:&str,
+
+	Body:&str,
+) -> bool {
 	#[cfg(target_os = "macos")]
 	{
 		let Script = match Body.is_empty() {

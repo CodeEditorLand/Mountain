@@ -63,13 +63,13 @@ pub async fn Fn(
 
 	if Folders.len() == 1 {
 		if let Some(Folder) = Folders.first() {
-			let SettingsPath = FolderSettingsPath(Folder);
-
-			let FolderConfig =
-				ReadAndParseConfigurationFile(Environment, &SettingsPath)
-					.await?;
-
-			if let Some(FolderMap) = FolderConfig.as_object() {
+			if let Some(FolderMap) = ReadAndParseConfigurationFile(
+				Environment,
+				&FolderSettingsPath(Folder),
+			)
+			.await?
+			.as_object()
+			{
 				MergeSettingsTrees(&mut merged, FolderMap);
 			}
 		}
@@ -83,9 +83,7 @@ pub async fn Fn(
 		Environment.ApplicationState.Configuration.GetMemoryConfiguration();
 
 	if let Some(MemoryMap) = MemoryConfig.as_object() {
-		let NormalizedMemory = NormalizeSettingsTree(MemoryMap);
-
-		MergeSettingsTrees(&mut merged, &NormalizedMemory);
+		MergeSettingsTrees(&mut merged, &NormalizeSettingsTree(MemoryMap));
 	}
 
 	let configuration_size = merged.len();
@@ -112,6 +110,7 @@ use std::{
 	sync::{Arc, Mutex, OnceLock},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Effect::RunTime::Trait as _,
@@ -120,16 +119,26 @@ use Common::{
 };
 use serde_json::{Map, Value};
 use tauri::Manager;
+
 use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::{
+		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	},
 	Environment::Utility,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::Merge::NormalizeSettingsTree::Fn as NormalizeSettingsTree;
-use super::super::Merge::MergeSettingsTrees::Fn as MergeSettingsTrees;
-use super::super::Paths::FolderSettingsPath::Fn as FolderSettingsPath;
-use super::super::Paths::ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile;
-use super::CollectDefaultConfigurations::Fn as CollectDefaultConfigurations;
+use super::{
+	super::{
+		Merge::{
+			MergeSettingsTrees::Fn as MergeSettingsTrees,
+			NormalizeSettingsTree::Fn as NormalizeSettingsTree,
+		},
+		Paths::{
+			FolderSettingsPath::Fn as FolderSettingsPath,
+			ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile,
+		},
+	},
+	CollectDefaultConfigurations::Fn as CollectDefaultConfigurations,
+};

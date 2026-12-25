@@ -85,28 +85,6 @@
 //!   `$createSession` reverse call forwards the object options and sends `{}`
 //!   when the caller omits them. `CreateSessionFromChallenges` does the same.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #[async_trait]
 impl Authentication::Trait for MountainEnvironment {
 	/// Returns the first stored session matching `Scopes`, or asks the
@@ -136,8 +114,9 @@ impl Authentication::Trait for MountainEnvironment {
 			));
 		}
 
-		if let Some(Session) =
-			Sessions.into_iter().find(|Session| ScopesMatch::Fn(Session, &Scopes))
+		if let Some(Session) = Sessions
+			.into_iter()
+			.find(|Session| ScopesMatch::Fn(Session, &Scopes))
 		{
 			return Ok(Some(SerializeSession::Fn(&Session)?));
 		}
@@ -184,9 +163,10 @@ impl Authentication::Trait for MountainEnvironment {
 		>(Answer.clone())
 		{
 			if let Ok(Serialized) = serde_json::to_value(&Session) {
-				State
-					.AuthenticationSessions
-					.Insert(SessionKey::Fn(&ProviderID, &Session.ID), Serialized);
+				State.AuthenticationSessions.Insert(
+					SessionKey::Fn(&ProviderID, &Session.ID),
+					Serialized,
+				);
 			}
 		}
 
@@ -218,17 +198,18 @@ impl Authentication::Trait for MountainEnvironment {
 
 			for Session in Sessions {
 				if Seen.insert(Session.Account.ID.clone()) {
-					let Serialized = serde_json::to_value(&Session.Account)
-						.map_err(|Error| {
-							Error_Common::Enum::SerializationError {
-								Description:format!(
-									"AuthenticationAccount: {}",
-									Error
-								),
-							}
-						})?;
-
-					Accounts.push(Serialized);
+					Accounts.push(
+						serde_json::to_value(&Session.Account).map_err(
+							|Error| {
+								Error_Common::Enum::SerializationError {
+									Description:format!(
+										"AuthenticationAccount: {}",
+										Error
+									),
+								}
+							},
+						)?,
+					);
 				}
 			}
 
@@ -440,8 +421,12 @@ impl Authentication::Trait for MountainEnvironment {
 			.AuthenticationSessions
 			.Insert(SessionKey::Fn(&ProviderID, &Session.ID), Serialized);
 
-		NotifySessionsChanged::Fn(&ProviderID, vec![Answer.clone()], Vec::new())
-			.await;
+		NotifySessionsChanged::Fn(
+			&ProviderID,
+			vec![Answer.clone()],
+			Vec::new(),
+		)
+		.await;
 
 		crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::NotifyAuthenticationAccessChanged::Fn(
 			self,
@@ -497,7 +482,8 @@ impl Authentication::Trait for MountainEnvironment {
 			.AuthenticationSessions
 			.Remove(&SessionKey::Fn(&ProviderID, &SessionID))
 		{
-			NotifySessionsChanged::Fn(&ProviderID, Vec::new(), vec![Removed]).await;
+			NotifySessionsChanged::Fn(&ProviderID, Vec::new(), vec![Removed])
+				.await;
 		}
 
 		crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::NotifyAuthenticationAccessChanged::Fn(
@@ -518,9 +504,10 @@ impl Authentication::Trait for MountainEnvironment {
 
 		Token:String,
 	) -> Result<Value, Error_Common::Enum> {
-		let State = &self.ApplicationState.Feature.MainThread.Services;
-
-		let Sessions = SessionsFor::Fn(State, &ProviderID)?;
+		let Sessions = SessionsFor::Fn(
+			&self.ApplicationState.Feature.MainThread.Services,
+			&ProviderID,
+		)?;
 
 		for Session in Sessions {
 			if Session.AccessToken == Token {
@@ -552,11 +539,12 @@ impl Authentication::Trait for MountainEnvironment {
 	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		let Stored:Vec<Authentication::DTO::Session::AuthenticationSession::Struct> =
-			SessionsFor::Fn(State, &ProviderID)?
-				.into_iter()
-				.filter(|Session| ScopesMatch::Fn(Session, &Scopes))
-				.collect();
+		let Stored:Vec<
+			Authentication::DTO::Session::AuthenticationSession::Struct,
+		> = SessionsFor::Fn(State, &ProviderID)?
+			.into_iter()
+			.filter(|Session| ScopesMatch::Fn(Session, &Scopes))
+			.collect();
 
 		if !Stored.is_empty()
 			|| IsInternalProvider::Fn(&ProviderID)
@@ -802,8 +790,12 @@ impl Authentication::Trait for MountainEnvironment {
 			.AuthenticationSessions
 			.Insert(SessionKey::Fn(&ProviderID, &Session.ID), Serialized);
 
-		NotifySessionsChanged::Fn(&ProviderID, vec![Answer.clone()], Vec::new())
-			.await;
+		NotifySessionsChanged::Fn(
+			&ProviderID,
+			vec![Answer.clone()],
+			Vec::new(),
+		)
+		.await;
 
 		crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::NotifyAuthenticationAccessChanged::Fn(
 			self,
@@ -1003,11 +995,15 @@ pub mod NotifySessionsChanged;
 use std::sync::Arc;
 
 use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Manager;
 
 use super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

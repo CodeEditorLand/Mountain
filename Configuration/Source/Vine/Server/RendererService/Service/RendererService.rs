@@ -56,5 +56,4 @@ use parking_lot::{Mutex, RwLock};
 use tauri::AppHandle;
 
 use super::super::Contract::RendererConnection;
-
 use crate::Transport::RendererAdapter::Transport::GrpcRendererTransport;

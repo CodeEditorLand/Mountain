@@ -4,8 +4,8 @@
 //!
 //! - `QuickOpenInstances::Static`: keeps per-instance quick-open state keyed by
 //!   the instance id Cocoon allocates.
-//! - `QuickPickIndex::Fn(&[Value], &Value) -> Option<usize>`: finds the index of
-//!   a selected quick-pick item in `Items` by label.
+//! - `QuickPickIndex::Fn(&[Value], &Value) -> Option<usize>`: finds the index
+//!   of a selected quick-pick item in `Items` by label.
 //!
 //! ## Limits
 //!

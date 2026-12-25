@@ -251,17 +251,17 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 				match UpdateData.InputBoxValue {
 					Some(value) => {
-						let input_box =
-							Provider.InputBox.get_or_insert_with(|| {
+						Provider
+							.InputBox
+							.get_or_insert_with(|| {
 								InputBox::Struct {
 									Enabled:true,
 									Placeholder:None,
 									Value:String::new(),
 									Visible:true,
 								}
-							});
-
-						input_box.Value = value;
+							})
+							.Value = value;
 					},
 
 					None => {},
@@ -269,17 +269,17 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 				match UpdateData.InputBoxPlaceholder {
 					Some(placeholder) => {
-						let input_box =
-							Provider.InputBox.get_or_insert_with(|| {
+						Provider
+							.InputBox
+							.get_or_insert_with(|| {
 								InputBox::Struct {
 									Enabled:true,
 									Placeholder:None,
 									Value:String::new(),
 									Visible:true,
 								}
-							});
-
-						input_box.Placeholder = Some(placeholder);
+							})
+							.Placeholder = Some(placeholder);
 					},
 
 					None => {},
@@ -480,20 +480,22 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	async fn GetSourceControls(
 		&self,
 	) -> Result<Vec<Value>, Error_Common::Enum> {
-		let Providers:Vec<Provider::Struct> = self
-			.ApplicationState
-			.Feature
-			.Markers
-			.SourceControlManagementProviders
-			.range_cloned::<u64, _>(..)
-			.map(|(_, Provider)| Provider)
-			.collect();
+		{
+			let Eliminated:Vec<Provider::Struct> = self
+				.ApplicationState
+				.Feature
+				.Markers
+				.SourceControlManagementProviders
+				.range_cloned::<u64, _>(..)
+				.map(|(_, Provider)| Provider)
+				.collect();
 
-		Providers
-			.into_iter()
-			.map(serde_json::to_value)
-			.collect::<Result<Vec<Value>, _>>()
-			.map_err(Error_Common::Enum::from)
+			Eliminated
+		}
+		.into_iter()
+		.map(serde_json::to_value)
+		.collect::<Result<Vec<Value>, _>>()
+		.map_err(Error_Common::Enum::from)
 	}
 
 	/// Marks `ProviderHandle` as the active source-control provider.
@@ -559,15 +561,16 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			SideCarIdentifier,
 		};
 
-		let Entry = serde_json::to_value(&QuickDiffProvider)?;
-
 		let _ = self
 			.ApplicationState
 			.Feature
 			.MainThread
 			.Services
 			.QuickDiffProviders
-			.Insert(ProviderHandle.to_string(), Entry);
+			.Insert(
+				ProviderHandle.to_string(),
+				serde_json::to_value(&QuickDiffProvider)?,
+			);
 
 		Ok(())
 	}
@@ -575,7 +578,8 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	/// Returns every registered quick-diff provider ordered by handle.
 	async fn GetQuickDiffProviders(
 		&self,
-	) -> Result<Vec<QuickDiff::QuickDiffProvider::Struct>, Error_Common::Enum> {
+	) -> Result<Vec<QuickDiff::QuickDiffProvider::Struct>, Error_Common::Enum>
+	{
 		let Entries = self
 			.ApplicationState
 			.Feature

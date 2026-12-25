@@ -15,16 +15,17 @@ pub(crate) fn Fn(
 		.Markers
 		.SourceControlManagementProviders
 		.update(&u64::from(ProviderHandle), |_, Provider| {
-			let input_box = Provider.InputBox.get_or_insert_with(|| {
-				InputBox::Struct {
-					Enabled:true,
-					Placeholder:None,
-					Value:String::new(),
-					Visible:true,
-				}
-			});
-
-			input_box.Placeholder = Some(Placeholder);
+			Provider
+				.InputBox
+				.get_or_insert_with(|| {
+					InputBox::Struct {
+						Enabled:true,
+						Placeholder:None,
+						Value:String::new(),
+						Visible:true,
+					}
+				})
+				.Placeholder = Some(Placeholder);
 
 			Provider.clone()
 		});
@@ -42,6 +43,7 @@ pub(crate) fn Fn(
 }
 
 use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -65,5 +67,6 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
+
 use super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;

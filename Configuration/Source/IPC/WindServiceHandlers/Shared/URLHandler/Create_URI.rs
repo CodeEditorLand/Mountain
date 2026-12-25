@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::URLHandler::Create_URI::Fn: Create_URI
-//!
 
 /// Builds a URI string from a URI string or `{ scheme, authority, path,
 /// query, fragment }` options.

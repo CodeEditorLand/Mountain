@@ -5,6 +5,7 @@ fn Fn() {
 	let Body = Parsed(
 		&LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
 			"Node/fs",
+
 			r#"[{"a":1}]"#,
 		)
 		.expect("relay fallback"),
@@ -23,6 +24,7 @@ fn Fn() {
 	let Applied = Parsed(
 		&LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
 			"VSCodeAPI/workspace/applyEdit",
+
 			r#"[{"uri":"file:///a.ts","edits":[{"newText":"x"}]}]"#,
 		)
 		.expect("manual tile"),
@@ -35,6 +37,7 @@ fn Fn() {
 	let Node = Parsed(
 		&LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
 			"Node/fs",
+
 			"[]",
 		)
 		.expect("relay fallback"),
@@ -45,8 +48,11 @@ fn Fn() {
 	assert_eq!(Node["provider"], json!("Cocoon"));
 
 	assert!(
-		LibraryMountain::Relay::Handle::Fn("VSCodeAPI/debug/addBreakpoints", "[]")
-			.is_none()
+		LibraryMountain::Relay::Handle::Fn(
+			"VSCodeAPI/debug/addBreakpoints",
+			"[]"
+		)
+		.is_none()
 	);
 
 	let Handler = LibraryMountain::Generated::Index::Surfaces::NATIVE
@@ -57,10 +63,13 @@ fn Fn() {
 	assert_eq!(
 		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
 			Handler.Surface,
+
 			Handler.Args,
 		)
 		.expect("native replay"),
+
 		Handler.Result,
+
 		"native replay must keep precedence over Relay"
 	);
 
@@ -75,6 +84,7 @@ fn Fn() {
 	let Unknown =
 		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
 			"VSCodeAPI/unknown/x",
+
 			"[]",
 		)
 		.expect_err("unknown surface must refuse");
@@ -89,7 +99,10 @@ use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::{
-		commands::{executeCommand as Command_Tile, getCommands as GetCommands_Tile},
+		commands::{
+			executeCommand as Command_Tile,
+			getCommands as GetCommands_Tile,
+		},
 		env::isNewAppInstall as NewInstall_Tile,
 		window::{
 			showErrorMessage as Error_Tile,
@@ -103,5 +116,5 @@ use LibraryMountain::{
 		},
 	},
 };
-use crate::OverrideSurfaces;
-use crate::Support::Parsed::Fn as Parsed;
+
+use crate::{OverrideSurfaces, Support::Parsed::Fn as Parsed};

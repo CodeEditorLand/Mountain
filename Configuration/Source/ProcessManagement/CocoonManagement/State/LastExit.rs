@@ -10,5 +10,6 @@
 //!   only.
 
 /// The last observed exit of the Cocoon child: `(code, signal)`.
-pub(crate) static Const:std::sync::Mutex<Option<(Option<i32>, Option<String>)>> =
-	std::sync::Mutex::new(None);
+pub(crate) static Const:std::sync::Mutex<
+	Option<(Option<i32>, Option<String>)>,
+> = std::sync::Mutex::new(None);

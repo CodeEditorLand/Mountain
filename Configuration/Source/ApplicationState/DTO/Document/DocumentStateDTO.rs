@@ -5,8 +5,8 @@
 //! - `Create(<URI>, <LanguageIdentifier>, <Content>) ->
 //!   Result<DocumentStateDTO, Error_Common::Enum>`: splits content into lines,
 //!   detects EOL, and starts at version 1.
-//! - `CreateUnsafe(...) -> Struct`: builds the DTO without validation
-//!   from trusted fields.
+//! - `CreateUnsafe(...) -> Struct`: builds the DTO without validation from
+//!   trusted fields.
 //! - `GetText() -> String`: joins `Lines` with `EOL`.
 //! - `ApplyChanges(<NewVersion>, <ChangesValue>, <IsDirtyAfterChange>) ->
 //!   Result<ApplyOutcome, Error_Common::Enum>`: applies delta changes or a
@@ -75,24 +75,35 @@ pub struct Struct {
 }
 
 pub mod ApplyOutcome;
+
 mod Support;
+
 pub mod Create;
+
 pub mod CreateUnsafe;
+
 pub mod GetText;
+
 pub mod ToDTO;
+
 pub mod ApplyChanges;
 
 #[cfg(test)]
 mod Test;
 
 use bbtree::unsync::BBTreeMap;
-use Common::Error::Common as Error_Common;
-use Common::Utility::URLSerializationHelper;
-use serde::Deserialize;
-use serde::Serialize;
+use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use url::Url;
-use crate::ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL;
-use crate::dev_log;
-use crate::ApplicationState::DTO::Document::RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;
+
+use crate::{
+	ApplicationState::{
+		DTO::Document::{
+			RPCModelContentChangeDTO::Struct as RPCModelContentChangeDTO,
+			RPCRangeDTO::Struct as RPCRangeDTO,
+		},
+		Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
+	},
+	dev_log,
+};

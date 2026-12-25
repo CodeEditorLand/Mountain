@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>) -> Result<(),
-//!   VineError>`: delegates to `Vine::Client::Dispatch::SendNotification::Fn`, which
-//!   sends a notification with no response and no per-call timeout; with the
-//!   `multiplexer` feature and `LAND_VINE_STREAMING=1` it tries the streaming
-//!   multiplexer first and falls back to unary only for a safe delivery error;
-//!   on success it publishes a frame on the Vine broadcast and updates
-//!   connection metadata.
+//!   VineError>`: delegates to `Vine::Client::Dispatch::SendNotification::Fn`,
+//!   which sends a notification with no response and no per-call timeout; with
+//!   the `multiplexer` feature and `LAND_VINE_STREAMING=1` it tries the
+//!   streaming multiplexer first and falls back to unary only for a safe
+//!   delivery error; on success it publishes a frame on the Vine broadcast and
+//!   updates connection metadata.
 //! - `MUST NOT` send while the Vine client is marked shutting down.
 //! - Refuses a shutdown send with `VineError::Delivery(NotSent)`, a method name
 //!   outside 1..=128 bytes with `VineError::RPCError`, an oversized payload
@@ -42,7 +42,7 @@ pub async fn Fn(
 		Method,
 		Parameters,
 	)
-		.await
+	.await
 }
 
 use serde_json::Value;

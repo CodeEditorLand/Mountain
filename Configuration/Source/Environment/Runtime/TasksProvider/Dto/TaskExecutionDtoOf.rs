@@ -39,32 +39,48 @@ pub(crate) fn Fn(
 	let ProcessID =
 		Entry.get("pid").and_then(Value::as_u64).map(|PID| PID as u32);
 
-	let ExitCode =
-		Entry.get("exitCode").and_then(Value::as_i64).map(|Code| Code as i32);
+	TaskExecution {
+		ExitCode:Entry
+			.get("exitCode")
+			.and_then(Value::as_i64)
+			.map(|Code| Code as i32),
 
-	let IsCompleted =
-		Entry.get("state").and_then(Value::as_str) == Some("ended");
+		ID,
 
-	TaskExecution { ExitCode, ID, IsCompleted, ProcessID, Task }
+		IsCompleted:Entry.get("state").and_then(Value::as_str) == Some("ended"),
+
+		ProcessID,
+
+		Task,
+	}
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Error::Common as Error_Common,
 	Tasks,
-	Tasks::DTO::Execution::Task::Struct as TaskDTO,
-	Tasks::DTO::Execution::TaskExecution::Struct as TaskExecution,
-	Tasks::DTO::Option::TaskPresentationOptions::Struct as TaskPresentationOptions,
-	Tasks::DTO::Option::TaskScope::Enum as TaskScope,
+	Tasks::DTO::{
+		Execution::{
+			Task::Struct as TaskDTO,
+			TaskExecution::Struct as TaskExecution,
+		},
+		Option::{
+			TaskPresentationOptions::Struct as TaskPresentationOptions,
+			TaskScope::Enum as TaskScope,
+		},
+	},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Manager;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::{
+	super::super::super::MountainEnvironment::MountainEnvironment,
+	TaskDtoOf::Fn as TaskDtoOf,
+};
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Task as TaskFlow,
 	dev_log,
 };
-
-use super::TaskDtoOf::Fn as TaskDtoOf;

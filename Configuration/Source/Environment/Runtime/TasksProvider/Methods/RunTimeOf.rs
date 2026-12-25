@@ -1,9 +1,11 @@
 //! # LibraryMountain::Environment::Runtime::TasksProvider::Methods::RunTimeOf: leaf
 
 impl MountainEnvironment {
-/// Returns the managed runtime, or an explicit IPC error when Mountain has
+	/// Returns the managed runtime, or an explicit IPC error when Mountain has
 	/// not attached one.
-	pub(crate) fn RunTimeOf(&self) -> Result<Arc<ApplicationRunTime>, Error_Common::Enum> {
+	pub(crate) fn RunTimeOf(
+		&self,
+	) -> Result<Arc<ApplicationRunTime>, Error_Common::Enum> {
 		self.ApplicationHandle
 			.try_state::<Arc<ApplicationRunTime>>()
 			.map(|State| State.inner().clone())
@@ -18,17 +20,25 @@ impl MountainEnvironment {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Error::Common as Error_Common,
 	Tasks,
-	Tasks::DTO::Execution::Task::Struct as TaskDTO,
-	Tasks::DTO::Execution::TaskExecution::Struct as TaskExecution,
-	Tasks::DTO::Option::TaskPresentationOptions::Struct as TaskPresentationOptions,
-	Tasks::DTO::Option::TaskScope::Enum as TaskScope,
+	Tasks::DTO::{
+		Execution::{
+			Task::Struct as TaskDTO,
+			TaskExecution::Struct as TaskExecution,
+		},
+		Option::{
+			TaskPresentationOptions::Struct as TaskPresentationOptions,
+			TaskScope::Enum as TaskScope,
+		},
+	},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Manager;
+
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

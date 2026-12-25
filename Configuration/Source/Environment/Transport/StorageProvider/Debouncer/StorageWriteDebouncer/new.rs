@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::StorageWriteDebouncer::new: leaf
 
 impl StorageWriteDebouncer {
-/// Creates a debouncer with no pending write and no scheduled flush.
+	/// Creates a debouncer with no pending write and no scheduled flush.
 	pub(crate) fn new() -> Arc<Self> {
 		Arc::new(Self {
 			FlushScheduled:AtomicBool::new(false),
@@ -22,6 +22,7 @@ use std::{
 	},
 	time::{SystemTime, UNIX_EPOCH},
 };
+
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use bbtree::BBTreeMap;
 use Common::{
@@ -35,6 +36,12 @@ use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::fs;
-use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::{
+	super::super::super::super::{
+		MountainEnvironment::MountainEnvironment,
+		Utility,
+	},
+	Struct as StorageWriteDebouncer,
+};
 use crate::dev_log;
-use super::Struct as StorageWriteDebouncer;

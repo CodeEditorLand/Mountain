@@ -14,6 +14,7 @@ pub(crate) fn Fn(Command:&Option<Value>) -> Option<String> {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -23,5 +24,9 @@ use Common::{
 };
 use serde_json::{Value, json};
 use tauri::Emitter;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::super::super::super::{
+	MountainEnvironment::MountainEnvironment,
+	Utility,
+};
 use crate::dev_log;

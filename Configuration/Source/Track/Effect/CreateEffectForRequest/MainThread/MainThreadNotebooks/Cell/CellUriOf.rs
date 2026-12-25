@@ -25,11 +25,8 @@ pub(in super::super) fn Fn(
 		}
 	}
 
-	let Path =
-		NotebookURI.get("path").and_then(Value::as_str).unwrap_or(DocumentKey);
-
 	json!({
-		"path": format!("{}/cell-{}", Path, Index),
+		"path": format!("{}/cell-{}", NotebookURI.get("path").and_then(Value::as_str).unwrap_or(DocumentKey), Index),
 		"scheme": "vscode-notebook-cell",
 	})
 }

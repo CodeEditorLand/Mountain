@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Query::ItemsOf: tree child lookup helper
-//!
 
 /// Extracts the tree items from a vanilla tuple reply or a legacy `{items}`
 /// reply.

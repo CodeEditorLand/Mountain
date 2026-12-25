@@ -3,17 +3,19 @@
 //! ## Contract
 //!
 //! - `GetSCMRepositoryStatus(State, ProviderIdentifier) -> Result<Value,
-//!   String>`: resolves the repository via `Support::RepositoryCwd::Cwd::Fn`, reads the current
-//!   branch with `git rev-parse --abbrev-ref HEAD`, and returns `{ ahead,
-//!   behind, branch, changed, detached, remote, repository }`.
+//!   String>`: resolves the repository via `Support::RepositoryCwd::Cwd::Fn`,
+//!   reads the current branch with `git rev-parse --abbrev-ref HEAD`, and
+//!   returns `{ ahead, behind, branch, changed, detached, remote, repository
+//!   }`.
 //! - `MUST` set `detached` when the branch name is `HEAD`.
 //! - Reads ahead/behind with `git rev-list --left-right --count
 //!   @{upstream}...HEAD`, the changed count with `git status --porcelain=v1`,
 //!   and the `origin` URL with `git remote get-url origin`; each probe degrades
 //!   to `0`/`0`/`0`/`null` when it fails.
-//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`, `RunGit` failures,
-//!   and a non-zero `rev-parse` exit with git's stderr (or `git rev-parse
-//!   exited with code <N>` when stderr is empty) (mechanism: `Result`).
+//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`,
+//!   `RunGit` failures, and a non-zero `rev-parse` exit with git's stderr (or
+//!   `git rev-parse exited with code <N>` when stderr is empty) (mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!
@@ -72,25 +74,30 @@ pub async fn GetSCMRepositoryStatus(
 		"@{upstream}...HEAD".into(),
 	];
 
-	let (Behind, Ahead) =
-		match RunGit::Fn::Fn("scm:status:count", &CountArgs, Some(&Cwd)).await {
-			Ok((0, Out, _)) => {
-				let mut Field = Out.split_whitespace();
+	let (Behind, Ahead) = match RunGit::Fn::Fn(
+		"scm:status:count",
+		&CountArgs,
+		Some(&Cwd),
+	)
+	.await
+	{
+		Ok((0, Out, _)) => {
+			let mut Field = Out.split_whitespace();
 
-				(
-					Field
-						.next()
-						.and_then(|Each| Each.parse::<u64>().ok())
-						.unwrap_or(0),
-					Field
-						.next()
-						.and_then(|Each| Each.parse::<u64>().ok())
-						.unwrap_or(0),
-				)
-			},
+			(
+				Field
+					.next()
+					.and_then(|Each| Each.parse::<u64>().ok())
+					.unwrap_or(0),
+				Field
+					.next()
+					.and_then(|Each| Each.parse::<u64>().ok())
+					.unwrap_or(0),
+			)
+		},
 
-			_ => (0, 0),
-		};
+		_ => (0, 0),
+	};
 
 	let StatusArgs:Vec<String> = vec!["status".into(), "--porcelain=v1".into()];
 

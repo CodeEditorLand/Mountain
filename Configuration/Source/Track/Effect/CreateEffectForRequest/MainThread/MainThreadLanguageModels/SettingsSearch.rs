@@ -5,8 +5,8 @@
 //! - `StartAiSettingsSearch::Fn(&Arc<ApplicationRunTime>, String, Value,
 //!   Option<String>) -> Vec<Value>`: fans one search out to every registered
 //!   settings-search provider and returns the started handles.
-//! - `ReverseRequestCancellable::Fn(&Arc<ApplicationRunTime>, &str, Value,
-//!   u64, watch::Receiver<bool>) -> Result<Value, String>`: sends one reverse
+//! - `ReverseRequestCancellable::Fn(&Arc<ApplicationRunTime>, &str, Value, u64,
+//!   watch::Receiver<bool>) -> Result<Value, String>`: sends one reverse
 //!   request that can be aborted by the cancel signal.
 //! - `Cancellation`: process-wide cancellation markers and per-search watch
 //!   signals.

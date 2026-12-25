@@ -17,22 +17,20 @@
 //! - Does not select a target other than user or expose scope overrides.
 //! - Does not cache values or validate keys and values.
 
-
 pub mod New;
 
 pub mod GetValue;
 
 pub mod UpdateValue;
 
-
 /// Wind-shaped configuration service backed by a configuration provider.
 pub struct Struct {
 	/// Configuration provider used for reads and writes.
-	pub(in crate::IPC::WindServiceAdapters) provider:Arc<dyn Configuration::Provider::Trait>,
+	pub(in crate::IPC::WindServiceAdapters) provider:
+		Arc<dyn Configuration::Provider::Trait>,
 }
 
 use std::sync::Arc;
-
 
 use Common::{
 	Configuration,

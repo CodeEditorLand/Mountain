@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::GetColorScheme::DarkModeCache: cached dark-mode answer
-//!
 
 /// Cached dark-mode answer for the process lifetime; initialised on first use.
 ///

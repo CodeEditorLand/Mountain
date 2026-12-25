@@ -22,35 +22,36 @@
 pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 	let Suffix = Method.strip_prefix("webview.").unwrap_or(Method);
 
-	let ChannelSuffix = match Suffix {
-		"setTitle"
-		| "setIconPath"
-		| "setOptions"
-		| "updateView"
-		| "reveal"
-		| "create"
-		| "registerView"
-		| "unregisterView"
-		| "registerCustomEditor"
-		| "unregisterCustomEditor"
-		| "ready" => Suffix,
+	let EventName = format!(
+		"sky://webview/{}",
+		(match Suffix {
+			"setTitle"
+			| "setIconPath"
+			| "setOptions"
+			| "updateView"
+			| "reveal"
+			| "create"
+			| "registerView"
+			| "unregisterView"
+			| "registerCustomEditor"
+			| "unregisterCustomEditor"
+			| "ready" => Suffix,
 
-		"setHtml" => "set-html",
+			"setHtml" => "set-html",
 
-		"show" => "reveal",
+			"show" => "reveal",
 
-		Other => {
-			dev_log!(
-				"grpc",
-				"warn: [SkyEmit::WebviewLifecycle] unknown webview suffix '{}'",
-				Other
-			);
+			Other => {
+				dev_log!(
+					"grpc",
+					"warn: [SkyEmit::WebviewLifecycle] unknown webview suffix '{}'",
+					Other
+				);
 
-			return;
-		},
-	};
-
-	let EventName = format!("sky://webview/{}", ChannelSuffix);
+				return;
+			},
+		})
+	);
 
 	let _ = Environment.ApplicationHandle.emit_to("main", &EventName, &Params);
 }

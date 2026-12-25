@@ -1,6 +1,3 @@
-
-
-
 /// Log directory under the app-data prefix (or temp fallback) and the session
 /// stamp.
 pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> PathBuf {
@@ -21,8 +18,11 @@ use std::{
 	sync::{Mutex, OnceLock},
 };
 
-
 use Common::Probe::Diagnostics;
 
-
-use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};
+use crate::IPC::DevLog::{
+	IsEnabled,
+	IsShort,
+	Path::AppDataPrefix,
+	SessionTimestamp,
+};

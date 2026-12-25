@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Code>, <Signal>)`: records the child's exit so
-//!   `extensionHostStarter:getExitInfo` can report the real code instead of
-//!   the stub shape.
+//!   `extensionHostStarter:getExitInfo` can report the real code instead of the
+//!   stub shape.
 //!
 //! ## Limits
 //!

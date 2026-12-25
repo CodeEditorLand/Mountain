@@ -78,14 +78,15 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		.SourceControlManagementProviders
 		.insert(u64::from(Handle), ProviderDTO);
 
-	let CreateData = json!({
-		"handle": Handle,
-		"id": &SCMID,
-		"label": &Label,
-		"rootUri": &RootURIString,
-	});
-
-	if let Err(Error) = Environment.CreateSourceControl(CreateData).await {
+	if let Err(Error) = Environment
+		.CreateSourceControl(json!({
+			"handle": Handle,
+			"id": &SCMID,
+			"label": &Label,
+			"rootUri": &RootURIString,
+		}))
+		.await
+	{
 		dev_log!(
 			"cocoon",
 			"warn: [CocoonService] register_scm_provider CreateSourceControl \
@@ -119,8 +120,10 @@ use Common::SourceControlManagement::{DTO::Provider, Provider::Trait as _};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
-use super::Helper::HandleFor::Fn as HandleFor;
-use super::Helper::OptionalNumberField::Fn as OptionalNumberField;
-use super::Helper::ResolveRootURI::Fn as ResolveRootURI;
-use super::Helper::TextField::Fn as TextField;
+use super::Helper::{
+	HandleFor::Fn as HandleFor,
+	OptionalNumberField::Fn as OptionalNumberField,
+	ResolveRootURI::Fn as ResolveRootURI,
+	TextField::Fn as TextField,
+};
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

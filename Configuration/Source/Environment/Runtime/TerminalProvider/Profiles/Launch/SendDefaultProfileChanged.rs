@@ -5,9 +5,7 @@
 ///
 /// The ext host's `$acceptDefaultProfile` fires `env.onDidChangeShell` for a
 /// changed default profile path. Returns whether a notification was sent.
-pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
-) -> bool {
+pub(crate) async fn Fn(Environment:&MountainEnvironment) -> bool {
 	let (DefaultProfile, AutomationProfile) =
 		super::super::super::super::super::MountainEnvironment::EnvironmentProvider::Identity::ResolveTerminalProfiles::Fn(
 			Environment,
@@ -27,6 +25,7 @@ use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
 };
+
 use bbtree::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
@@ -49,12 +48,19 @@ use portable_pty::{
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::{
+	super::super::super::super::{
+		MountainEnvironment::MountainEnvironment,
+		Utility,
+	},
+	AnnounceDefaultProfile::Fn as AnnounceDefaultProfile,
+};
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	ApplicationState::DTO::{
+		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+		Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	},
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-
-use super::AnnounceDefaultProfile::Fn as AnnounceDefaultProfile;

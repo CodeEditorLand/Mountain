@@ -66,19 +66,29 @@
 //! - Debug console buffers grow with every recorded line and are not evicted.
 
 pub mod DebugConfigurationProviderRegistration;
+
 pub mod DebugAdapterDescriptorFactoryRegistration;
+
 pub mod DebugSessionEntry;
+
 pub mod BreakpointEntry;
+
 pub mod DebugState;
+
 mod DefaultTrue;
 
 #[cfg(test)]
 mod Test;
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
+use std::{
+	collections::HashMap,
+	sync::{
+		Arc,
+		atomic::{AtomicU64, Ordering},
+	},
+};
+
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
+
 use crate::dev_log;

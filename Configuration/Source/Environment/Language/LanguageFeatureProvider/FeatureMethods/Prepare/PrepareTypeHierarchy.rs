@@ -36,17 +36,18 @@ pub(crate) async fn Fn(
 
 	position_dto:Position::Struct,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	let (Handle, Response) = super::super::Forward::Request_Method_With_Handle::Fn(
-		Environment,
-		ProviderType::Enum::TypeHierarchy,
-		&document_uri,
-		"$prepareTypeHierarchy",
-		vec![
-			json!({ "$mid": 1, "external": document_uri.to_string() }),
-			super::super::Wire::Position::Fn(&position_dto),
-		],
-	)
-	.await?;
+	let (Handle, Response) =
+		super::super::Forward::Request_Method_With_Handle::Fn(
+			Environment,
+			ProviderType::Enum::TypeHierarchy,
+			&document_uri,
+			"$prepareTypeHierarchy",
+			vec![
+				json!({ "$mid": 1, "external": document_uri.to_string() }),
+				super::super::Wire::Position::Fn(&position_dto),
+			],
+		)
+		.await?;
 
 	Ok(Response.map(|Reply| {
 		super::super::Resolve::RecordAndAnnotate::Fn(

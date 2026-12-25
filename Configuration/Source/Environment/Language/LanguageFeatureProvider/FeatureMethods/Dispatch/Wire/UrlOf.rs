@@ -15,11 +15,6 @@ pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 			{
 				Value_.to_string()
 			} else {
-				let Scheme = Object
-					.get("scheme")
-					.and_then(Value::as_str)
-					.unwrap_or("file");
-
 				let Authority = Object
 					.get("authority")
 					.and_then(Value::as_str)
@@ -36,7 +31,15 @@ pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 					.and_then(Value::as_str)
 					.unwrap_or("");
 
-				let mut Text = format!("{}://{}{}", Scheme, Authority, Path);
+				let mut Text = format!(
+					"{}://{}{}",
+					Object
+						.get("scheme")
+						.and_then(Value::as_str)
+						.unwrap_or("file"),
+					Authority,
+					Path
+				);
 
 				if !Query.is_empty() {
 					Text.push('?');

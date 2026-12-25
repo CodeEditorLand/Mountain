@@ -10,8 +10,8 @@
 //!   Err`).
 //! - `MUST` run the open call inside `spawn_blocking` and return `true` on
 //!   success.
-//! - Refuses any other method with `Matches::Fn == false` and
-//!   `CreateEffect::Fn == None` (mechanism: `match`).
+//! - Refuses any other method with `Matches::Fn == false` and `CreateEffect::Fn
+//!   == None` (mechanism: `match`).
 //!
 //! ## Limits
 //!

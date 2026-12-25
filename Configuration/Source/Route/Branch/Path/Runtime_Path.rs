@@ -69,11 +69,15 @@ pub fn Fn(Route:&Struct) -> &'static str {
 	}
 
 	use crate::Route::Branch::Predicate::{
-		Embedded_Branch, Server_Branch, Uses_Channel_Server,
+		Embedded_Branch,
+		Server_Branch,
+		Uses_Channel_Server,
 	};
 
 	"window"
 }
 
-use crate::Route::Dimension::{ExtensionHost, Shell, Transport, Workbench};
-use crate::Route::Record::Struct;
+use crate::Route::{
+	Dimension::{ExtensionHost, Shell, Transport, Workbench},
+	Record::Struct,
+};

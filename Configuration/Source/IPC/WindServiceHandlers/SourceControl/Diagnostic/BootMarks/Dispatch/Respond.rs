@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Diagnostic::BootMarks::Dispatch::Respond: respond with boot marks
-//!
 
 /// Resolves the parked request named by `Arguments[0]` with `Arguments[1]`.
 ///
@@ -9,9 +8,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Some(ID) => ID.to_string(),
 
 		None => {
-			return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Diagnostic:BootMarks",
-			));
+			return Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Diagnostic:BootMarks",
+				),
+			);
 		},
 	};
 
@@ -37,7 +38,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Diagnostic:BootMarks"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("Diagnostic:BootMarks"),
+	)
 }
 
 use serde_json::Value;

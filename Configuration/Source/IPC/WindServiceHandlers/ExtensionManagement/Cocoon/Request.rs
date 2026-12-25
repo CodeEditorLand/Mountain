@@ -38,11 +38,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			// chosen because the bundled-electron boot trace shows
 			// Cocoon's `Successfully connected` lands ~620 log
 			// lines after the workbench's first request.
-			let _ = crate::Vine::Client::Connection::WaitForClientConnection::Fn(
-				"cocoon-main",
-				5000,
-			)
-			.await;
+			let _ =
+				crate::Vine::Client::Connection::WaitForClientConnection::Fn(
+					"cocoon-main",
+					5000,
+				)
+				.await;
 
 			crate::Vine::Client::Dispatch::SendRequest::Fn(
 				"cocoon-main",

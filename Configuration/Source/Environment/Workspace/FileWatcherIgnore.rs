@@ -23,24 +23,17 @@
 //! Cohesive mechanism: DefaultIgnoreSegments, IgnoreSegments, Fn and
 //! Path_ContainsSegment form one ignore matcher.
 
-
-
-
-
-
-
-
-
 /// Proves the default ignore segments match build churn and leave Git
 /// metadata and user sources alone.
 #[cfg(test)]
 mod Test {
-
 	/// `Target` segments are ignored in cargo build paths.
 	#[test]
 	fn TargetSegmentMatchesCargoBuildPath() {
-		assert!(Fn::Fn("/Volumes/CORSAIR/Land/Target/debug/build/foo-abc/\
-		            build_script.rcgu.o"));
+		assert!(Fn::Fn(
+			"/Volumes/CORSAIR/Land/Target/debug/build/foo-abc/\
+		            build_script.rcgu.o"
+		));
 	}
 
 	/// A directory named `target-info` is not an exact segment match for

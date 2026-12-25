@@ -11,8 +11,9 @@ pub fn Fn() -> bool {
 		return false;
 	}
 
-	super::EnvTruthy::Fn(Common::Probe::Diagnostics::Preview::Variable_ResearchPreview::Const)
-		|| super::EnvTruthy::Fn("DebugREPL")
+	super::EnvTruthy::Fn(
+		Common::Probe::Diagnostics::Preview::Variable_ResearchPreview::Const,
+	) || super::EnvTruthy::Fn("DebugREPL")
 		|| super::TraceTagEnabled::Fn("research-preview")
 		|| super::TraceTagEnabled::Fn("research")
 }

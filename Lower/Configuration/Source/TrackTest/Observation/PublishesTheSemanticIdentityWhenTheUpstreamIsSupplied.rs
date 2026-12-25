@@ -6,12 +6,17 @@
 fn Fn() {
 	let Editor = Root().join("../../../Dependency/Microsoft/Dependency/Editor");
 
-	if !Editor.join(crate::Protocol::Wire::Capability::Surface::Const).exists() {
+	if !Editor.join(crate::Protocol::Wire::Capability::Surface::Const).exists()
+	{
 		return;
 	}
 
-	let Text = crate::Track::Pipeline::Observation::Fn::Fn(&Root(), &Model(), Some(&Editor))
-		.expect("the observation must serialise");
+	let Text = crate::Track::Pipeline::Observation::Fn::Fn(
+		&Root(),
+		&Model(),
+		Some(&Editor),
+	)
+	.expect("the observation must serialise");
 
 	let Value:serde_json::Value =
 		serde_json::from_str(&Text).expect("the observation must be JSON");
@@ -61,5 +66,4 @@ fn Fn() {
 	);
 }
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use crate::TrackTest::Support::Model::Root::Fn as Root;
+use crate::TrackTest::Support::Model::{Model::Fn as Model, Root::Fn as Root};

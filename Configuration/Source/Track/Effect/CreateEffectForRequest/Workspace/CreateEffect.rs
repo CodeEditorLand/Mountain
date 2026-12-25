@@ -7,11 +7,11 @@
 //!   otherwise.
 //! - The arms and limits are specified by the parent `Workspace` contract:
 //!   `applyEdit`, `showTextDocument`, `window.showTextDocument`,
-//!   `window.revealRange`, the workspace-trust family, folder-location
-//!   methods, `$updateWorkspaceFolders`, `updateWorkspaceFolders`,
+//!   `window.revealRange`, the workspace-trust family, folder-location methods,
+//!   `$updateWorkspaceFolders`, `updateWorkspaceFolders`,
 //!   `Workspace.UpdateWorkspaceFolders`, `save` / `saveAs` / `saveAll`, the
-//!   MainThread workspace methods and the canonical-URI /
-//!   edit-session-identity provider registrations.
+//!   MainThread workspace methods and the canonical-URI / edit-session-identity
+//!   provider registrations.
 //! - Refuses a method outside the list by returning `None` (mechanism: `match`
 //!   fallthrough).
 //!
@@ -156,8 +156,9 @@ pub fn Fn<R:Runtime>(
 
 		"Workspace.IsResourceTrusted" | "isResourceTrusted" => {
 			effect!(run_time, {
-				let Trusted =
-					match super::Uri::UrlFromValue::Fn(&URIFromParams(&Parameters)) {
+				let Trusted = match super::Uri::UrlFromValue::Fn(
+					&URIFromParams(&Parameters),
+				) {
 					Some(URI) => {
 						run_time
 							.Environment
@@ -341,9 +342,11 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Workspace",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Workspace",
+					),
+				)
 			})
 		},
 
@@ -752,10 +755,12 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
-			Shape::ArrayUnwrap::Fn as ArrayUnwrap,
+			Shape::{
+				ArrayUnwrap::Fn as ArrayUnwrap,
+				StripFileURI::Fn as StripFileURI,
+				URIFromParams::Fn as URIFromParams,
+			},
 			Text::StringAt::Fn as StringAt,
-			Shape::StripFileURI::Fn as StripFileURI,
-			Shape::URIFromParams::Fn as URIFromParams,
 		},
 		MappedEffectType::MappedEffect::Type as MappedEffect,
 	},

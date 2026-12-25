@@ -81,7 +81,9 @@ pub async fn Fn(
 		Err(_) => {},
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:DecorationsGet"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("UI:DecorationsGet"),
+	)
 }
 
 use std::sync::Arc;

@@ -13,25 +13,39 @@ pub struct Struct {
 	pub OpenerID:String,
 }
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicU32;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
+use std::sync::{
+	Arc,
+	atomic::{AtomicU32, AtomicU64, Ordering as AtomicOrdering},
+};
+
 use bbtree::BBTreeMap;
 use tokio::sync::watch;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct as DebugState;
-use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Struct as DecorationsState;
-use crate::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct as DiagnosticsState;
-use crate::ApplicationState::State::FeatureState::Editor::Documents::Struct as DocumentState;
-use crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::Struct as KeybindingState;
-use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Struct as LifecyclePhaseState;
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures;
-use crate::ApplicationState::State::FeatureState::Diagnostics::Markers::Struct as MarkerState;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct as NavigationHistoryState;
-use crate::ApplicationState::State::FeatureState::Surface::OutputChannels::Struct as OutputChannelState;
-use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct as TaskExecutionState;
-use crate::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Struct as TerminalState;
-use crate::ApplicationState::State::FeatureState::Surface::TreeViews::Struct as TreeViewState;
-use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Struct as WebviewState;
-use crate::ApplicationState::State::FeatureState::Editor::WorkingCopy::Struct as WorkingCopyState;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::State::FeatureState::{
+		Diagnostics::{
+			Diagnostics::Struct as DiagnosticsState,
+			Markers::Struct as MarkerState,
+		},
+		Editor::{
+			Decorations::DecorationsState::Struct as DecorationsState,
+			Documents::Struct as DocumentState,
+			Keybindings::KeybindingState::Struct as KeybindingState,
+			NavigationHistory::NavigationHistoryState::Struct as NavigationHistoryState,
+			WorkingCopy::Struct as WorkingCopyState,
+		},
+		Runtime::{
+			Debug::DebugState::Struct as DebugState,
+			LifecyclePhase::Struct as LifecyclePhaseState,
+			MainThreadFeatures,
+			Tasks::Struct as TaskExecutionState,
+		},
+		Surface::{
+			OutputChannels::Struct as OutputChannelState,
+			Terminals::TerminalState::Struct as TerminalState,
+			TreeViews::Struct as TreeViewState,
+			Webviews::WebviewState::Struct as WebviewState,
+		},
+	},
+	dev_log,
+};

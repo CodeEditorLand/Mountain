@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Synchronize UI state
 	pub(in crate::IPC::WindAdvancedSync) async fn SynchronizeUIState(&self) {
 		let mut interval = interval(Duration::from_secs(1));

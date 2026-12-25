@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Get Wind-compatible desktop configuration
 	///
 	/// # Errors

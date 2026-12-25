@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Identity::Version_From_Args::Fn: Version_From_Args
-//!
 
 /// The version one download argument names: a bare string in the second slot
 /// or the `version` field of an extension envelope.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(Arguments:&[Value]) -> String {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(
+	Arguments:&[Value],
+) -> String {
 	match Arguments.get(1) {
 		Some(Value::String(Version)) => Version.clone(),
 
@@ -21,28 +22,28 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
-
 use serde_json::{Value, json};
-
 
 use crate::{
 	ApplicationState::State::FeatureState::ExtensionMetadata,
 	IPC::WindServiceHandlers::{
-		ExtensionManagement::Extension::{
-			ExtensionGetManifest,
-			ExtensionInstall,
-			ExtensionUninstall,
-		},
-		ExtensionManagement::Extensions::{
-			ExtensionsGet::Fn as ExtensionsGet,
-			ExtensionsGetAll::Fn as ExtensionsGetAll,
-			ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
-			ExtensionsIsActive::Fn as ExtensionsIsActive,
+		ExtensionManagement::{
+			Extension::{
+				ExtensionGetManifest,
+				ExtensionInstall,
+				ExtensionUninstall,
+			},
+			Extensions::{
+				ExtensionsGet::Fn as ExtensionsGet,
+				ExtensionsGetAll::Fn as ExtensionsGetAll,
+				ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
+				ExtensionsIsActive::Fn as ExtensionsIsActive,
+			},
 		},
 		Shared::Utilities::{
-	Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	Path::PathExtraction,
-},
+			Path::PathExtraction,
+			Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+		},
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

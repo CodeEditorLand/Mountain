@@ -33,17 +33,13 @@ pub async fn Fn(
 		.ok_or_else(|| "model:revert requires uri".to_string())?
 		.to_owned();
 
-	let Parsed = url::Url::parse(&URI)
-		.map_err(|Error| format!("model:revert invalid uri: {}", Error))?;
-
-	let Reverted = RunTime
-		.Environment
-		.RevertDocument(&Parsed)
-		.await
-		.map_err(|Error| format!("model:revert failed: {}", Error))?;
-
 	Ok(json!({
-		"reverted": Reverted,
+		"reverted": RunTime
+		.Environment
+		.RevertDocument(&url::Url::parse(&URI)
+		.map_err(|Error| format!("model:revert invalid uri: {}", Error))?)
+		.await
+		.map_err(|Error| format!("model:revert failed: {}", Error))?,
 		"uri": URI,
 	}))
 }

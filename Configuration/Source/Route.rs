@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Dimensions (`Dimension`): `Shell` (`Tauri`, `Browser`, `Node`, `Electron`),
-//!   `Workbench` (`Server`, `Static`, `Bundled`, `Sky`, `Embedded`, `RemoteWeb`,
-//!   `Desktop`, `None`), `ExtensionHost` (`ServerNode`, `CocoonNode`,
-//!   `CocoonInProcess`, `GroveWASM`, `WebWorker`, `None`), `Transport`
-//!   (`ServerWS`, `TauriIPC`, `TauriChannel`, `TauriEvents`, `WebSocketDirect`,
-//!   `VineGRPC`, `VineGRPCWeb`, `ElectronIPC`, `None`) and `Compile` (list of
-//!   Rest/Sky flavours).
+//! - Dimensions (`Dimension`): `Shell` (`Tauri`, `Browser`, `Node`,
+//!   `Electron`), `Workbench` (`Server`, `Static`, `Bundled`, `Sky`,
+//!   `Embedded`, `RemoteWeb`, `Desktop`, `None`), `ExtensionHost`
+//!   (`ServerNode`, `CocoonNode`, `CocoonInProcess`, `GroveWASM`, `WebWorker`,
+//!   `None`), `Transport` (`ServerWS`, `TauriIPC`, `TauriChannel`,
+//!   `TauriEvents`, `WebSocketDirect`, `VineGRPC`, `VineGRPCWeb`,
+//!   `ElectronIPC`, `None`) and `Compile` (list of Rest/Sky flavours).
 //! - `Record::Struct` is the resolved route record: `Route` (preset name), the
 //!   four dimensions and `Compile`.
 //! - `Lookup::Preset::Fn(Name) -> Option<Record::Struct>`: the named route
@@ -18,27 +18,27 @@
 //!   existing build profile and `.env.Land.*` overlay is preserved as a mapping
 //!   onto a preset (tier-only overlays return `None` and keep the route
 //!   unchanged); no configuration is discarded.
-//! - Source Of Truth: the profile and overlay lookups derive their rows from the
-//!   Water-generated `Generated::Index::Route::ROUTES` table (`Kind: "Profile"`
-//!   and `Kind: "Overlay"`) when `Water_Generated` is on. The literal
-//!   `Table::Profiles::Const` and `Table::Overlays::Const` tables remain the
-//!   `--no-default-features` fallback and the tuple record Maintain's
-//!   `Build::Route::Tables` parses; `Test/RouteGenerated.rs` pins both against
-//!   the generated rows. `Table::Presets::Const` (23) stays authored: Water
-//!   emits named rows only for `R1`/`R2`/`R3`/`R42` and its Combination grid
-//!   omits `Embedded` and `RemoteWeb`, so the 23 named presets have no
-//!   generated source.
+//! - Source Of Truth: the profile and overlay lookups derive their rows from
+//!   the Water-generated `Generated::Index::Route::ROUTES` table (`Kind:
+//!   "Profile"` and `Kind: "Overlay"`) when `Water_Generated` is on. The
+//!   literal `Table::Profiles::Const` and `Table::Overlays::Const` tables
+//!   remain the `--no-default-features` fallback and the tuple record
+//!   Maintain's `Build::Route::Tables` parses; `Test/RouteGenerated.rs` pins
+//!   both against the generated rows. `Table::Presets::Const` (23) stays
+//!   authored: Water emits named rows only for `R1`/`R2`/`R3`/`R42` and its
+//!   Combination grid omits `Embedded` and `RemoteWeb`, so the 23 named presets
+//!   have no generated source.
 //! - `Resolution::From_Pairs::Fn(Values) -> Result<Record::Struct, String>` /
 //!   `Resolution::From_Env::Fn()`: start from `LandRoute` (preset) or
-//!   `LandProfile` (profile mapping), default `Sidecar`, then apply `LandShell`,
-//!   `LandWorkbench`, `LandExtensionHost`, `LandTransport`, `LandCompile`
-//!   (comma separated) overrides; an unknown value refuses with
+//!   `LandProfile` (profile mapping), default `Sidecar`, then apply
+//!   `LandShell`, `LandWorkbench`, `LandExtensionHost`, `LandTransport`,
+//!   `LandCompile` (comma separated) overrides; an unknown value refuses with
 //!   `Invalid_Route: <Field>=<value>: ...` naming the field.
 //! - `Resolution::Validate::Fn(Route) -> Result<(), String>`: checks the
 //!   Route-Matrix invariants and refuses an invalid combination naming the
 //!   field.
-//! - `Resolution::Resolve::Fn() -> Result<Record::Struct, String>`: `From_Env` +
-//!   `Validate`.
+//! - `Resolution::Resolve::Fn() -> Result<Record::Struct, String>`: `From_Env`
+//!   + `Validate`.
 //! - Branches (`Branch`): `Server_Branch` (`Workbench=Server`),
 //!   `Embedded_Branch` (`Workbench=Embedded`), `Spawns_Cocoon` (`ExtensionHost`
 //!   is `CocoonNode` or `CocoonInProcess`), `Uses_Shims` (`Workbench` is
@@ -73,11 +73,11 @@
 //!   `RemoteWeb` keep `ServerWS`, `Desktop` keeps `ElectronIPC`, `None` keeps
 //!   `WebSocketDirect`/`None`, and Node routes keep `WebSocketDirect`/`None`
 //!   (Browser routes also accept `VineGRPCWeb`).
-//! - `Table::Presets::Const` stays authored: Water's generated table emits named
-//!   route rows only for `R1`/`R2`/`R3`/`R42` and its Combination grid omits
-//!   `Embedded` and `RemoteWeb`, so the 23 named presets have no generated
-//!   source. The literal `Profiles`/`Overlays` tuples also stay for Maintain's
-//!   source parser and `--no-default-features`.
+//! - `Table::Presets::Const` stays authored: Water's generated table emits
+//!   named route rows only for `R1`/`R2`/`R3`/`R42` and its Combination grid
+//!   omits `Embedded` and `RemoteWeb`, so the 23 named presets have no
+//!   generated source. The literal `Profiles`/`Overlays` tuples also stay for
+//!   Maintain's source parser and `--no-default-features`.
 //!
 //! ## Hierarchy
 //!
@@ -91,10 +91,17 @@
 //! - `Describe`: the one-line boot description.
 
 pub mod Branch;
+
 pub mod Describe;
+
 pub mod Dimension;
+
 pub mod Lookup;
+
 pub mod Record;
+
 pub mod Resolution;
+
 pub mod Table;
+
 pub mod Url;

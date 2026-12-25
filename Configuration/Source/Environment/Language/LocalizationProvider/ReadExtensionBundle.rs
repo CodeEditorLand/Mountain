@@ -28,42 +28,41 @@ pub(crate) async fn Fn(
 		crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&Location)
 			.join("l10n");
 
-	let Candidates = [
+	for Path in [
 		Directory.join(format!("bundle.l10n.{}.json", Locale)),
 		Directory.join("bundle.l10n.json"),
-	];
-
-	for Path in Candidates {
+	] {
 		if !Path.is_file() {
 			continue;
 		}
 
-		let Text = match std::fs::read_to_string(&Path) {
-			Ok(Text) => Text,
+		return Ok(Some(
+			serde_json::from_str::<Value>(
+				&(match std::fs::read_to_string(&Path) {
+					Ok(Text) => Text,
 
-			Err(Error) => {
-				crate::dev_log!(
-					"l10n",
-					"warn: [LocalizationProvider] cannot read {}: {}",
-					Path.display(),
-					Error
-				);
+					Err(Error) => {
+						crate::dev_log!(
+							"l10n",
+							"warn: [LocalizationProvider] cannot read {}: {}",
+							Path.display(),
+							Error
+						);
 
-				continue;
-			},
-		};
-
-		let Parsed = serde_json::from_str::<Value>(&Text).map_err(|Error| {
-			Error_Common::Enum::SerializationError {
-				Description:format!(
-					"Localization bundle '{}': {}",
-					Path.display(),
-					Error
-				),
-			}
-		})?;
-
-		return Ok(Some(Parsed));
+						continue;
+					},
+				}),
+			)
+			.map_err(|Error| {
+				Error_Common::Enum::SerializationError {
+					Description:format!(
+						"Localization bundle '{}': {}",
+						Path.display(),
+						Error
+					),
+				}
+			})?,
+		));
 	}
 
 	Ok(None)
@@ -75,9 +74,15 @@ use Common::{
 	ExtensionManagement::Trait as _,
 	Localization,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use url::Url;
+
 use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
+
 use super::ExtensionLocation;

@@ -420,6 +420,7 @@ use std::{
 	path::PathBuf,
 	sync::{Arc, Mutex},
 };
+
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
 use async_trait::async_trait;
 use bbtree::unsync::BBTreeMap;
@@ -438,12 +439,16 @@ use ignore::WalkBuilder;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tauri::Emitter;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
 
-use super::super::Types::TextSearchQuery::Struct as TextSearchQuery;
-use super::super::Types::TextSearchOptions::Struct as TextSearchOptions;
-use super::super::Helpers::Folder_Path::Fn as Folder_Path;
-use super::super::Types::FileMatch::Struct as FileMatch;
-use super::super::Types::SearchResults::Struct as SearchResults;
-use super::super::Types::PerFileSink::Struct as PerFileSink;
+use super::super::{
+	super::super::{MountainEnvironment::MountainEnvironment, Utility},
+	Helpers::Folder_Path::Fn as Folder_Path,
+	Types::{
+		FileMatch::Struct as FileMatch,
+		PerFileSink::Struct as PerFileSink,
+		SearchResults::Struct as SearchResults,
+		TextSearchOptions::Struct as TextSearchOptions,
+		TextSearchQuery::Struct as TextSearchQuery,
+	},
+};
+use crate::dev_log;

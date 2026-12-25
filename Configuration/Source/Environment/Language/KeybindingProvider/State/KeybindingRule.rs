@@ -25,6 +25,7 @@ pub(crate) struct Struct {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
@@ -36,10 +37,13 @@ use async_trait::async_trait;
 use bbtree::unsync::BBTreeMap;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
+
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
-	ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingEntry::Struct as KeybindingEntry,
-	ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+	ApplicationState::State::FeatureState::Editor::Keybindings::{
+		KeybindingEntry::Struct as KeybindingEntry,
+		ResolvedKeybindingStamp::Struct as ResolvedKeybindingStamp,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,
 	dev_log,

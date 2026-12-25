@@ -21,5 +21,4 @@ pub mod Terminals;
 pub mod Owners;
 
 pub use Terminals::*;
-
 pub use Owners::*;

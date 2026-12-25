@@ -10,4 +10,5 @@ pub(crate) struct Struct<'a> {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use crate::Protocol::Source::Feature::Contract::Struct::Struct as Row;

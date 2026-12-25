@@ -13,11 +13,9 @@
 //!
 //! - `new` does not validate `Protocol`; any string is stored.
 
-
 pub mod New;
 
 pub mod NewUnix;
-
 
 /// One network endpoint.
 #[derive(Debug, Clone, Serialize, Deserialize)]

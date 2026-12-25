@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomEditorSideBySideDiff: leaf
 
 impl MountainEnvironment {
-/// Resolves a side-by-side custom-editor diff through
+	/// Resolves a side-by-side custom-editor diff through
 	/// `$resolveCustomEditorSideBySideDiff`.
 	pub async fn ResolveCustomEditorSideBySideDiff(
 		&self,
@@ -22,19 +22,13 @@ impl MountainEnvironment {
 
 		let Sidecar = LookupSidecarForViewType(&ViewType);
 
-		let Original = OriginalResource.to_string();
-
-		let Modified = ModifiedResource.to_string();
-
-		let run_time = self.CustomEditorRunTime();
-
 		ProxyCustomEditor(
-			&run_time,
+			&self.CustomEditorRunTime(),
 			&Sidecar,
 			"resolveCustomEditorSideBySideDiff",
 			json!([
-				json!({ "external": Original }),
-				json!({ "external": Modified }),
+				json!({ "external": OriginalResource.to_string() }),
+				json!({ "external": ModifiedResource.to_string() }),
 				WebviewHandles,
 				ViewType,
 				InitData,
@@ -49,6 +43,7 @@ impl MountainEnvironment {
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -62,13 +57,17 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Operations::{
+		ProxyCustomEditor::Fn as ProxyCustomEditor,
+		ValidateCustomEditorCall::Fn as ValidateCustomEditorCall,
+	},
+	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::super::super::State::LookupSidecarForViewType::Fn as LookupSidecarForViewType;
-use super::super::super::super::Operations::ProxyCustomEditor::Fn as ProxyCustomEditor;
-use super::super::super::super::Operations::ValidateCustomEditorCall::Fn as ValidateCustomEditorCall;

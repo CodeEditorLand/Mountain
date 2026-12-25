@@ -1,12 +1,14 @@
-
-
 /// Scope key for the cancel/settle registry. The message channel is the
 /// per-session discriminator present on every envelope; pairing it with the
 /// caller-supplied correlation id means two sessions that reuse the same id
 /// can no longer see each other's tombstones. A blank channel cannot be
 /// scoped: warn and return `None` so the caller degrades rather than poisoning
 /// a shared entry.
-pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(Channel:&str, ID:&str) -> Option<(String, String)> {
+pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
+	Channel:&str,
+
+	ID:&str,
+) -> Option<(String, String)> {
 	if Channel.trim().is_empty() {
 		dev_log!(
 			"ipc",
@@ -22,15 +24,18 @@ pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(Channel:&str, ID:&str) 
 
 use std::collections::HashSet;
 
-
 use tauri::Manager;
 
-
-use crate::IPC::TauriIPCServer::{
-	Security::SecurityEvent::Struct as SecurityEvent,
-	Security::SecurityEventType::Enum as SecurityEventType,
-	Server::TauriIPCMessage::Struct as TauriIPCMessage,
-	Server::TauriIPCServer::Struct as TauriIPCServer,
+use crate::{
+	IPC::TauriIPCServer::{
+		Security::{
+			SecurityEvent::Struct as SecurityEvent,
+			SecurityEventType::Enum as SecurityEventType,
+		},
+		Server::{
+			TauriIPCMessage::Struct as TauriIPCMessage,
+			TauriIPCServer::Struct as TauriIPCServer,
+		},
+	},
+	dev_log,
 };
-
-use crate::dev_log;

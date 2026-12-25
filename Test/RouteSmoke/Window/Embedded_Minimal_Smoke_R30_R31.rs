@@ -2,8 +2,8 @@
 
 #[test]
 fn Fn() {
-	let Embedded =
-		Resolution::From_Pairs::Fn(&[("LandRoute", "Embedded")]).expect("embedded route");
+	let Embedded = Resolution::From_Pairs::Fn(&[("LandRoute", "Embedded")])
+		.expect("embedded route");
 
 	assert_eq!(Resolution::Validate::Fn(&Embedded), Ok(()));
 
@@ -28,7 +28,10 @@ fn Fn() {
 
 	assert!(Route::Branch::Predicate::Uses_Channel_Server::Fn(&Embedded));
 
-	assert!(!Route::Branch::Predicate::Uses_Localhost::Fn(&Embedded), "R30 loads Tauri assets");
+	assert!(
+		!Route::Branch::Predicate::Uses_Localhost::Fn(&Embedded),
+		"R30 loads Tauri assets"
+	);
 
 	assert!(!Route::Branch::Predicate::Server_Branch::Fn(&Embedded));
 
@@ -38,8 +41,8 @@ fn Fn() {
 		"R30 uses WebviewUrl::App"
 	);
 
-	let Minimal =
-		Resolution::From_Pairs::Fn(&[("LandRoute", "Minimal")]).expect("minimal route");
+	let Minimal = Resolution::From_Pairs::Fn(&[("LandRoute", "Minimal")])
+		.expect("minimal route");
 
 	assert_eq!(Resolution::Validate::Fn(&Minimal), Ok(()));
 
@@ -55,7 +58,10 @@ fn Fn() {
 
 	assert!(Route::Branch::Predicate::Embedded_Branch::Fn(&Minimal));
 
-	assert!(!Route::Branch::Predicate::Spawns_Cocoon::Fn(&Minimal), "R31 has no extension host");
+	assert!(
+		!Route::Branch::Predicate::Spawns_Cocoon::Fn(&Minimal),
+		"R31 has no extension host"
+	);
 
 	assert!(Route::Branch::Predicate::Opens_Window::Fn(&Minimal));
 
@@ -116,6 +122,7 @@ use std::{
 	sync::{Arc, Mutex},
 	time::{Duration, Instant},
 };
+
 use LibraryMountain::{
 	ProcessManagement::ServerManagement,
 	Route::{
@@ -126,6 +133,9 @@ use LibraryMountain::{
 		Url::{self, Initial_URL, Initial_URL_With},
 	},
 };
-use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
-use crate::Support::Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths;
-use crate::Support::Rest_File::Fn as Rest_File;
+
+use crate::Support::{
+	ChildGuard::Struct::Struct as Child_Guard,
+	Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths,
+	Rest_File::Fn as Rest_File,
+};

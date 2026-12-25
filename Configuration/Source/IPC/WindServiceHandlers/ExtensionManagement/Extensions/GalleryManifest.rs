@@ -64,7 +64,6 @@ pub mod Query;
 
 #[cfg(test)]
 mod Test {
-
 	/// The gallery dispatcher answers the target platform and control manifest
 	/// under both prefixes, refuses unknown commands, and names the missing
 	/// product gallery when `getManifest` has no configuration.

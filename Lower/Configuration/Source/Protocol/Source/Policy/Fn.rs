@@ -2,8 +2,9 @@
 
 /// Every policy value under one root.
 pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
-	let Files =
-		crate::Protocol::Source::Feature::Read::Files::Fn(&Root.join("Configuration/Source"));
+	let Files = crate::Protocol::Source::Feature::Read::Files::Fn(
+		&Root.join("Configuration/Source"),
+	);
 
 	let mut Out:Vec<Struct> = Vec::new();
 
@@ -37,5 +38,5 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 }
 
 use std::path::Path;
-use super::Struct::Struct;
-use super::Collector::Struct::Struct as Collector;
+
+use super::{Collector::Struct::Struct as Collector, Struct::Struct};

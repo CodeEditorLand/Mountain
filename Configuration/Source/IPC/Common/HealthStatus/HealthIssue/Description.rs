@@ -1,5 +1,4 @@
 impl Enum {
-
 	/// Return the description carried by the variant.
 	pub fn Description(&self) -> &str {
 		match self {

@@ -26,12 +26,23 @@ impl Default for Struct {
 	}
 }
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering as AtomicOrdering;
+use std::sync::{
+	Arc,
+	atomic::{AtomicBool, Ordering as AtomicOrdering},
+};
+
 use parking_lot::Mutex;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct as WindowStateDTO;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct;
-use crate::ApplicationState::State::WorkspaceState::WorkspaceState::Workspace::Struct as Workspace;
+
+use crate::{
+	ApplicationState::{
+		DTO::{
+			Surface::WindowStateDTO::Struct as WindowStateDTO,
+			Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		},
+		State::WorkspaceState::WorkspaceState::{
+			Struct,
+			Workspace::Struct as Workspace,
+		},
+	},
+	dev_log,
+};

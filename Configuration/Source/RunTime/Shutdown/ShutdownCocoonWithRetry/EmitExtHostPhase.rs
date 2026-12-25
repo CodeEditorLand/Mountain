@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(ApplicationHandle, Phase, Forced)`: emits one ext-host lifecycle
-//!   phase on the existing `sky://exthost/debug-close` channel.
+//! - `Fn(ApplicationHandle, Phase, Forced)`: emits one ext-host lifecycle phase
+//!   on the existing `sky://exthost/debug-close` channel.
 //!
 //! ## Limits
 //!
@@ -41,5 +41,4 @@ use Common::IPC::SkyEvent;
 use tauri::Emitter;
 
 use super::SideCarIdentifier;
-
 use crate::dev_log;

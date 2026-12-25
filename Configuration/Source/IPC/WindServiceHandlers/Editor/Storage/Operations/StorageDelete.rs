@@ -39,7 +39,11 @@ pub async fn Fn(
 		.await
 		|> Context("storage:delete failed"))?;
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Storage:StorageDelete"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"Storage:StorageDelete",
+		),
+	)
 }
 
 use std::sync::Arc;

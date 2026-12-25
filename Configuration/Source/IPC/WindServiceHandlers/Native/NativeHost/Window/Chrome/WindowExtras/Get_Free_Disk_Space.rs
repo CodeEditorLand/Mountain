@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Get_Free_Disk_Space::Fn: Get_Free_Disk_Space
-//!
 
 /// `nativeHost:getFreeDiskSpace(path)`: available bytes on the disk holding
 /// `path` (the longest matching mount point), or `0` when none matches.

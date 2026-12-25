@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Entry::ParseLandURI::Fn(<URI>) -> Result<(String, String), String>`: splits a
-//!   `land://` URI into domain and path.
+//! - `Entry::ParseLandURI::Fn(<URI>) -> Result<(String, String), String>`:
+//!   splits a `land://` URI into domain and path.
 //! - `Entry::LandSchemeHandler::Fn(<Request>) -> Response`: routes `land://`
 //!   requests to the registered local service through `LandSchemeHandler::Fn`.
 //! - `Entry::VSCodeFileSchemeHandler::Fn(<AppHandle>, <Request>) -> Response`:
 //!   resolves `vscode-file://` requests via `VSCodeFileSchemeHandlerInner::Fn`,
 //!   catching panics as 500 responses.
-//! - `Entry::VSCodeWebviewSchemeHandler::Fn(<AppHandle>, <Request>) -> Response`:
-//!   resolves `vscode-webview://` requests via
+//! - `Entry::VSCodeWebviewSchemeHandler::Fn(<AppHandle>, <Request>) ->
+//!   Response`: resolves `vscode-webview://` requests via
 //!   `VSCodeWebviewSchemeHandlerInner::Fn`, catching panics as 500 responses.
 //! - `MUST` keep the six handler children (`ForwardHTTPRequest`,
 //!   `LandSchemeHandler`, `MIMEFromExtension`, `ParseHTTPResponse`,
@@ -55,5 +55,4 @@ pub mod State;
 pub mod Handlers;
 
 pub use State::*;
-
 pub use Handlers::*;

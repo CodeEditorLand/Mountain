@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(args) -> Result<Value, String>`: returns metadata for the path at
-//!   arg 0: timestamps, size, type flags, `readonly`, and Unix `permissions`.
+//! - `Fn(args) -> Result<Value, String>`: returns metadata for the path at arg
+//!   0: timestamps, size, type flags, `readonly`, and Unix `permissions`.
 //!
 //! ## Limits
 //!

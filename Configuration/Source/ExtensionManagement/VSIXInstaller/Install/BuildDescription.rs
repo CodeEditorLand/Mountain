@@ -7,11 +7,14 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 ) -> Result<ExtensionDescriptionStateDTO, InstallError::Enum> {
 	let ManifestPath = InstalledAt.join("package.json");
 
-	let Raw = fs::read_to_string(&ManifestPath)
-		.map_err(|Error| InstallError::Enum::ManifestMissing(Error.to_string()))?;
+	let Raw = fs::read_to_string(&ManifestPath).map_err(|Error| {
+		InstallError::Enum::ManifestMissing(Error.to_string())
+	})?;
 
-	let mut ManifestValue:Value = serde_json::from_str(&Raw)
-		.map_err(|Error| InstallError::Enum::ManifestMissing(Error.to_string()))?;
+	let mut ManifestValue:Value =
+		serde_json::from_str(&Raw).map_err(|Error| {
+			InstallError::Enum::ManifestMissing(Error.to_string())
+		})?;
 
 	let mut Description:ExtensionDescriptionStateDTO =
 		serde_json::from_value(ManifestValue.clone()).map_err(|Error| {
@@ -75,8 +78,9 @@ use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::VSIXInstaller::{
+		Archive::Extract::Normalise_Platform,
+		Contract::InstallError,
+	},
 	dev_log,
 };
-
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Normalise_Platform;
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;

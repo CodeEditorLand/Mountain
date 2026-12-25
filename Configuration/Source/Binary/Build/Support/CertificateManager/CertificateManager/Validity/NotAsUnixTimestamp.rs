@@ -18,21 +18,17 @@ pub(super) fn Fn(not_after:&x509_parser::time::ASN1Time) -> Option<i64> {
 
 	// Parse manually for now as fallback
 	// Format is typically YYYYMMDDHHMMSSZ or similar
-	let dt =
-		chrono::NaiveDateTime::parse_from_str(&time_str, "%Y%m%d%H%M%SZ")
-			.or_else(|_| {
-				chrono::NaiveDateTime::parse_from_str(
-					&time_str,
-					"%Y%m%d%H%M%S",
-				)
-			})
-			.or_else(|_| {
-				chrono::NaiveDateTime::parse_from_str(
-					&format!("{}000000", time_str),
-					"%Y%m%d%H%M%S",
-				)
-			})
-			.ok()?;
+	let dt = chrono::NaiveDateTime::parse_from_str(&time_str, "%Y%m%d%H%M%SZ")
+		.or_else(|_| {
+			chrono::NaiveDateTime::parse_from_str(&time_str, "%Y%m%d%H%M%S")
+		})
+		.or_else(|_| {
+			chrono::NaiveDateTime::parse_from_str(
+				&format!("{}000000", time_str),
+				"%Y%m%d%H%M%S",
+			)
+		})
+		.ok()?;
 
 	Some(dt.and_utc().timestamp())
 }

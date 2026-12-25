@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideSemanticTokensFullWithPrevious: leaf
 
 impl MountainEnvironment {
-/// Provides full-document semantic tokens, forwarding the renderer's
+	/// Provides full-document semantic tokens, forwarding the renderer's
 	/// previous result id string to the matching `SemanticTokens` provider.
 	///
 	/// The `Registry::Trait` method has no previous-result-id parameter (the
@@ -50,6 +50,6 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 use super::super::super::Support::FeatureMethods;

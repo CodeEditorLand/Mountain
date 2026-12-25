@@ -20,8 +20,6 @@
 //! alone and own the key set, so they live here rather than at their own
 //! address.
 
-
-
 /// Emit `Line` once for `Key`, tagging the line with `Tag`.
 pub fn Fn(Tag:&str, Key:&str, Line:&str) {
 	match DebugOnceKeys::Fn().lock() {
@@ -55,6 +53,5 @@ use std::{
 	collections::HashSet,
 	sync::{Mutex, OnceLock},
 };
-
 
 use crate::IPC::DevLog::{IsEnabled, Sink::WriteToFile};

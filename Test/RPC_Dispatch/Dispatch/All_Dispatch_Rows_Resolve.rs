@@ -4,12 +4,19 @@
 #[test]
 fn Fn() {
 	assert_eq!(Generated::RPC::COUNT, 172, "handler count");
+
 	assert_eq!(Generated::RPC::HANDLERS.len(), 172, "handler rows");
+
 	assert_eq!(Generated::RPC::METHOD_COUNT, 1037, "method count");
+
 	assert_eq!(Generated::RPC::METHODS.len(), 1037, "method rows");
+
 	assert_eq!(Generated::RPC::DISPATCH_COUNT, 565, "dispatch count");
+
 	assert_eq!(Generated::RPC::DISPATCH.len(), 565, "dispatch rows");
+
 	assert_eq!(Generated::RPC::GAP_COUNT, 3, "gap count");
+
 	assert_eq!(Generated::RPC::GAPS.len(), 3, "gap rows");
 
 	for Row in Generated::RPC::DISPATCH {
@@ -17,6 +24,7 @@ fn Fn() {
 			.unwrap_or_else(|| panic!("find dispatch {}", Row.Surface));
 
 		assert_eq!(Found.Shape, Row.Shape);
+
 		assert_eq!(Found.Method, Row.Method);
 
 		assert_eq!(
@@ -28,11 +36,7 @@ fn Fn() {
 			Row.Surface
 		);
 
-		Assert_Handler(
-			Resolve(Row.Surface),
-			Row.Shape,
-			Some(Row.Method),
-		);
+		Assert_Handler(Resolve(Row.Surface), Row.Shape, Some(Row.Method));
 
 		Assert_Handler(
 			Resolve_Method(Row.Shape, Row.Method),
@@ -58,4 +62,5 @@ use LibraryMountain::{
 		Resolve_Method::Fn as Resolve_Method,
 	},
 };
+
 use crate::Support::Assert_Handler::Fn as Assert_Handler;

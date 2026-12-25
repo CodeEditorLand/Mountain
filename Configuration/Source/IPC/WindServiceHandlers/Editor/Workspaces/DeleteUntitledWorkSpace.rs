@@ -36,9 +36,11 @@ pub async fn Fn(
 	if ConfigPath.is_empty() {
 		dev_log!("workspaces", "deleteUntitledWorkspace: no configPath");
 
-		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-			"Workspaces:DeleteUntitledWorkSpace",
-		));
+		return Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"Workspaces:DeleteUntitledWorkSpace",
+			),
+		);
 	}
 
 	let PathResolver = ApplicationHandle.path();
@@ -64,9 +66,11 @@ pub async fn Fn(
 			ConfigPath
 		);
 
-		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-			"Workspaces:DeleteUntitledWorkSpace",
-		));
+		return Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"Workspaces:DeleteUntitledWorkSpace",
+			),
+		);
 	}
 
 	tokio::fs::remove_file(&Target).await.map_err(|E| {
@@ -75,9 +79,11 @@ pub async fn Fn(
 
 	dev_log!("workspaces", "deleteUntitledWorkspace: removed {}", ConfigPath);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"Workspaces:DeleteUntitledWorkSpace",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"Workspaces:DeleteUntitledWorkSpace",
+		),
+	)
 }
 
 use serde_json::Value;

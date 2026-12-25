@@ -2,10 +2,10 @@
 
 #[test]
 fn Fn() {
-	let Utilities = Read_Tree("Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/Utilities");
-
 	Contains_All(
-		&Utilities,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/Utilities",
+		),
 		"MainThread/Utilities.rs",
 		&[
 			"pub mod KeyText;",
@@ -43,11 +43,9 @@ fn Fn() {
 		}
 	}
 
-	let Chat = Read_Tree(
+	assert!(!Read_Tree(
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat",
-	);
-
-	assert!(!Chat.contains("fn HandleValue("));
+	).contains("fn HandleValue("));
 
 	let Testing = Read_Tree(
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadTesting",
@@ -57,9 +55,10 @@ fn Fn() {
 
 	assert!(Testing.contains("RunStatusFromResults,"));
 
-	let TestProvider = Read_Tree("Configuration/Source/Environment/Runtime/TestProvider");
-
-	assert!(TestProvider.contains("pub fn Fn("));
+	assert!(
+		Read_Tree("Configuration/Source/Environment/Runtime/TestProvider")
+			.contains("pub fn Fn(")
+	);
 
 	let Services = Read_Tree(
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices",
@@ -68,7 +67,9 @@ fn Fn() {
 	assert!(!Services.contains("fn EmitCommentsChanged("));
 
 	assert!(
-		Services.contains("Environment::CommentsProvider::Emit::EmitCommentsChanged")
+		Services.contains(
+			"Environment::CommentsProvider::Emit::EmitCommentsChanged"
+		)
 	);
 
 	let Auth = Read_Tree(
@@ -79,10 +80,12 @@ fn Fn() {
 
 	assert!(Auth.contains("Environment::AuthenticationProvider::SessionKey"));
 
-	let AuthProvider =
-		Read_Tree("Configuration/Source/Environment/Language/AuthenticationProvider");
-
-	assert!(AuthProvider.contains("pub(crate) fn Fn("));
+	assert!(
+		Read_Tree(
+			"Configuration/Source/Environment/Language/AuthenticationProvider"
+		)
+		.contains("pub(crate) fn Fn(")
+	);
 
 	let MainThread = Read_Tree(
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/CreateEffect",
@@ -113,7 +116,10 @@ use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,
 };
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Contains_All::Fn as Contains_All;
-use crate::Support::Read::Fn as Read;
-use crate::Support::Root::Fn as Root;
+
+use crate::Support::{
+	Contains_All::Fn as Contains_All,
+	Read::Fn as Read,
+	Read_Tree::Fn as Read_Tree,
+	Root::Fn as Root,
+};

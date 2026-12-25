@@ -7,8 +7,9 @@
 //!   `itemId` strings (`_sessionId`/`_itemId` accepted first) and the optional
 //!   provider `handle` from the item DTO; resolves the registration by that
 //!   handle when it is registered for `<ProviderType>`, otherwise resolves the
-//!   item's `uri`/`resource` and asks `ProviderLookup::Lookup::GetMatchingProvider::Fn`;
-//!   invokes `<Method>` with `[handle, sessionId, itemId]`.
+//!   item's `uri`/`resource` and asks
+//!   `ProviderLookup::Lookup::GetMatchingProvider::Fn`; invokes `<Method>` with
+//!   `[handle, sessionId, itemId]`.
 //! - `MUST` send `[handle, sessionId, itemId]` as strings so Cocoon's
 //!   `HierarchyArgsOf` accepts the call (mechanism: `Value::String`).
 //! - `MUST` reconcile the lifecycle against the live `LanguageProviders` map

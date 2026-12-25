@@ -15,5 +15,7 @@ impl crate::Generated::Index::Contract::Surface for super::Struct {
 
 	const SURFACE:&'static str = super::Contract::SURFACE::Const;
 
-	fn Handle(&self, Args:&str) -> Result<String, String> { super::Resolve::Fn(Args) }
+	fn Handle(&self, Args:&str) -> Result<String, String> {
+		super::Resolve::Fn(Args)
+	}
 }

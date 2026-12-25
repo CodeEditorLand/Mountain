@@ -1,10 +1,13 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Reg_Query_Value::Fn: Reg_Query_Value
-//!
 
 /// The string value `Name` of a `reg query` output, when its type is
 /// `REG_SZ` or `REG_EXPAND_SZ`.
 #[cfg(windows)]
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(Text:&str, Name:&str) -> Option<String> {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
+	Text:&str,
+
+	Name:&str,
+) -> Option<String> {
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
 
@@ -12,17 +15,13 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 			continue;
 		};
 
-		let ValueName = Left.trim_end();
-
-		if !ValueName.eq_ignore_ascii_case(Name) {
+		if !Left.trim_end().eq_ignore_ascii_case(Name) {
 			continue;
 		}
 
 		let TypeEnd = Right.find(char::is_whitespace).unwrap_or(Right.len());
 
-		let Kind = &Right[..TypeEnd];
-
-		if !matches!(Kind, "SZ" | "EXPAND_SZ") {
+		if !matches!((&Right[..TypeEnd]), "SZ" | "EXPAND_SZ") {
 			return None;
 		}
 

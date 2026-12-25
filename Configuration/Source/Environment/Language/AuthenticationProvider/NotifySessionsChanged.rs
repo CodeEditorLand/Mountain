@@ -2,25 +2,17 @@
 
 /// Sends `$onDidChangeAuthenticationSessions` to `cocoon-main`, logging and
 /// swallowing failures.
-pub(crate) async fn Fn(
-	ProviderID:&str,
-
-	Added:Vec<Value>,
-
-	Removed:Vec<Value>,
-) {
-	let Payload = json!({
-		"added": Added,
-
-		"providerId": ProviderID,
-
-		"removed": Removed,
-	});
-
+pub(crate) async fn Fn(ProviderID:&str, Added:Vec<Value>, Removed:Vec<Value>) {
 	if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"$onDidChangeAuthenticationSessions".to_string(),
-		Payload,
+		json!({
+			"added": Added,
+
+			"providerId": ProviderID,
+
+			"removed": Removed,
+		}),
 	)
 	.await
 	{
@@ -35,11 +27,17 @@ pub(crate) async fn Fn(
 }
 
 use std::sync::Arc;
+
 use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Manager;
+
 use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

@@ -15,12 +15,11 @@ pub fn Fn(
 
 	Raw:Value,
 ) -> Option<Value> {
-	let mut TaskValue = super::super::Registry::ResolveTaskDTO::Fn(RunTime, &Raw)?;
-
-	let TaskID = super::super::Registry::EnsureTaskID::Fn(RunTime, &mut TaskValue);
+	let mut TaskValue =
+		super::super::Registry::ResolveTaskDTO::Fn(RunTime, &Raw)?;
 
 	Some(json!({
-		"id": super::TaskEventID::Fn(TaskID),
+		"id": super::TaskEventID::Fn(super::super::Registry::EnsureTaskID::Fn(RunTime, &mut TaskValue)),
 		"task": TaskValue,
 	}))
 }

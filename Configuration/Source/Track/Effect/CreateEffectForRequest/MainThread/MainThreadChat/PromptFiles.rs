@@ -15,9 +15,9 @@
 //!   and merges them into the matching `Chat.*` registry (or the per-handle
 //!   `PromptFiles["<handle>:resources"]` slot for `prompt` type); returns
 //!   `true` when the pull succeeded.
-//! - `EnsurePromptFileResources::Fn(&Arc<ApplicationRunTime>, &ChatState, &str)`:
-//!   pulls every registered prompt-file provider of `Type` that has not been
-//!   pulled yet (the registration-time pull failed or the ext host was not
+//! - `EnsurePromptFileResources::Fn(&Arc<ApplicationRunTime>, &ChatState,
+//!   &str)`: pulls every registered prompt-file provider of `Type` that has not
+//!   been pulled yet (the registration-time pull failed or the ext host was not
 //!   ready).
 //! - `NotifyPromptFileChange::Fn(&str)`: sends the ext-host change notification
 //!   for one prompt-file type so the `ExtHostChatAgents2` cached `provide*`
@@ -25,9 +25,9 @@
 //!
 //! ## Limits
 //!
-//! - Prompt-file pulls time out after 15 s and a failed pull leaves the provider
-//!   unpulled so a later getter retries; the provider change notification is
-//!   fire-and-forget.
+//! - Prompt-file pulls time out after 15 s and a failed pull leaves the
+//!   provider unpulled so a later getter retries; the provider change
+//!   notification is fire-and-forget.
 //! - The helpers hold no state; providers and resources live in
 //!   `ApplicationState.Feature.MainThread.Chat`.
 //!

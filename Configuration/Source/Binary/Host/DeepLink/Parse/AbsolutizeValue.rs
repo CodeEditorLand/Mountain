@@ -31,5 +31,4 @@ pub(in super::super) fn Fn(Token:&str, Cwd:Option<&Path>) -> String {
 
 use std::path::Path;
 
-use super::IsUri;
-use super::LooksLikePath;
+use super::{IsUri, LooksLikePath};

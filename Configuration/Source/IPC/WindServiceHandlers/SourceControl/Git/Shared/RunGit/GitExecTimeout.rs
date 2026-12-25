@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit::GitExecTimeout: git invocation timeout
-//!
 
 /// Upper-bound wall time for any single `git` invocation. Generous enough that
 /// legitimately slow operations (large monorepo clones with credential

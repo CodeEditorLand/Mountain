@@ -7,7 +7,8 @@
 //!   short commit, iso-strict creation date, and returns `{ tags: [{ name,
 //!   commit, date }] }` newest first.
 //! - Refuses a missing workspace folder or a non-file folder URI with the
-//!   `Support::RepositoryCwd::Cwd::Fn` error verbatim (mechanism: `?` on `Result`).
+//!   `Support::RepositoryCwd::Cwd::Fn` error verbatim (mechanism: `?` on
+//!   `Result`).
 //! - Refuses a non-zero git exit with git's trimmed stderr, or `git tag exited
 //!   with code <ExitCode>` when stderr is empty (mechanism: `match` on
 //!   `ExitCode`).
@@ -25,9 +26,9 @@
 ///
 /// # Errors
 ///
-/// Returns the `Support::RepositoryCwd::Cwd::Fn` message when no workspace folder resolves
-/// to a local path, and git's trimmed stderr (or an exit-code message) when
-/// `git tag --list` exits non-zero.
+/// Returns the `Support::RepositoryCwd::Cwd::Fn` message when no workspace
+/// folder resolves to a local path, and git's trimmed stderr (or an exit-code
+/// message) when `git tag --list` exits non-zero.
 pub async fn GetSCMTags(
 	State:State<'_, Arc<ApplicationState>>,
 

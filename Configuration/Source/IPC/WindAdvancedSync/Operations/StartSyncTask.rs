@@ -5,9 +5,9 @@
 //! - `Fn(Sync:&WindAdvancedSync)`: spawns a 5 s Tokio interval that calls
 //!   `SyncOnce` on each tick with an emit sink gated by
 //!   `LAND_SYNC_STATUS_EMIT`.
-//! - `SyncOnce::Fn(DocumentSync:&Arc<Mutex<DocumentSynchronization>>, Emit:F) ->
-//!   usize`: counts documents in `SyncState::Modified`, stamps `last_sync_time`
-//!   in milliseconds, recomputes `sync_status`, and emits
+//! - `SyncOnce::Fn(DocumentSync:&Arc<Mutex<DocumentSynchronization>>, Emit:F)
+//!   -> usize`: counts documents in `SyncState::Modified`, stamps
+//!   `last_sync_time` in milliseconds, recomputes `sync_status`, and emits
 //!   `mountain_sync_status_update` with the serialized status after the guard
 //!   is dropped; returns the modified count when `Emit` accepts the event,
 //!   otherwise 0.
@@ -26,10 +26,8 @@
 //! Because: `SyncOnce` is private to this module because only the tick loop
 //! and its tests call it.
 
-
 #[path = "StartSyncTask/SyncOnce.rs"]
 pub mod SyncOnce;
-
 
 /// Spawns the 5 s document-sync tick loop for `Sync`.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
@@ -63,10 +61,8 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	});
 }
 
-
 #[cfg(test)]
 mod Test {
-
 	/// A tick that holds the guard across `emit` blocks forever, so the bound
 	/// is what turns the hang into a failure instead of a stuck suite.
 	const Bound:Duration = Duration::from_secs(2);
@@ -144,11 +140,11 @@ mod Test {
 	use serde_json::Value;
 
 	use super::SyncOnce::Fn as SyncOnce;
-	use crate::IPC::WindAdvancedSync::{
-		Document::DocumentSynchronization::Struct as DocumentSynchronization,
-		Document::SyncState::Enum as SyncState,
-		Document::SyncStatus::Struct as SyncStatus,
-		Document::SynchronizedDocument::Struct as SynchronizedDocument,
+	use crate::IPC::WindAdvancedSync::Document::{
+		DocumentSynchronization::Struct as DocumentSynchronization,
+		SyncState::Enum as SyncState,
+		SyncStatus::Struct as SyncStatus,
+		SynchronizedDocument::Struct as SynchronizedDocument,
 	};
 }
 
@@ -163,8 +159,10 @@ use tokio::time::interval;
 
 use crate::{
 	IPC::WindAdvancedSync::{
-		Document::DocumentSynchronization::Struct as DocumentSynchronization,
-		Document::SyncState::Enum as SyncState,
+		Document::{
+			DocumentSynchronization::Struct as DocumentSynchronization,
+			SyncState::Enum as SyncState,
+		},
 		UI::WindAdvancedSync::Struct as WindAdvancedSync,
 	},
 	dev_log,

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Configuration::Router::route::Fn: route
-//!
 
 /// Routes configuration, environment, and workbench-configuration commands.
 ///
@@ -35,9 +34,11 @@ pub(crate) async fn Fn(
 		// channel-listen with Null so the ChannelClient doesn't
 		// leak a pending promise.
 		Store::Foundation::Vocabulary::IPC::Configuration_On_Did_Change => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Configuration:Router",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Configuration:Router",
+				),
+			))
 		},
 
 		// `configuration:inspect` is `IConfigurationService.inspect(key)`.
@@ -133,7 +134,6 @@ use Common::{
 	},
 	Environment::Requires::Trait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{

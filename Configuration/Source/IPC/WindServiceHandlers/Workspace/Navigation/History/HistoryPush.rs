@@ -32,7 +32,11 @@ pub async fn Fn(
 			.to_owned(),
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Navigation:HistoryPush"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"Navigation:HistoryPush",
+		),
+	)
 }
 
 use std::sync::Arc;

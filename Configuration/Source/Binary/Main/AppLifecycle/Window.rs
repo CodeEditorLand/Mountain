@@ -9,8 +9,8 @@
 //!   from the menu, and installs debug-build DevTools auto-open and DebugServer
 //!   hooks.
 //! - `MUST` propagate window-build failure: `WindowBuild` errors return `Err`.
-//! - `Inspect` (`Common::Probe::Diagnostics::Disable::Variable_Inspect::Const`) gates
-//!   debug-build DevTools auto-open.
+//! - `Inspect` (`Common::Probe::Diagnostics::Disable::Variable_Inspect::Const`)
+//!   gates debug-build DevTools auto-open.
 //!
 //! ## Limits
 //!
@@ -42,10 +42,12 @@ pub fn Fn(
 	// webview at its URL. `Workbench=RemoteWeb` does the same when no
 	// `LandRemoteURL` is set: the window then loads the local server instead
 	// of an empty URL. Every other route leaves `ServerURL` empty.
-	let Needs_Server = crate::Route::Branch::Predicate::Server_Branch::Fn(Route)
-		|| (crate::Route::Dimension::Workbench::As_Str::Fn(Route.Workbench)
-			== "RemoteWeb"
-			&& crate::Route::Url::Remote_URL::Fn().is_empty());
+	let Needs_Server =
+		crate::Route::Branch::Predicate::Server_Branch::Fn(Route)
+			|| (crate::Route::Dimension::Workbench::As_Str::Fn(
+				Route.Workbench,
+			) == "RemoteWeb"
+				&& crate::Route::Url::Remote_URL::Fn().is_empty());
 
 	let ServerURL = if Needs_Server {
 		#[cfg(feature = "RouteServer")]
@@ -216,9 +218,11 @@ pub fn Fn(
 	// work when needed.
 	#[cfg(debug_assertions)]
 	{
-		if std::env::var(Common::Probe::Diagnostics::Disable::Variable_Inspect::Const)
-			.map(|Value| !Value.is_empty() && Value != "0")
-			.unwrap_or(false)
+		if std::env::var(
+			Common::Probe::Diagnostics::Disable::Variable_Inspect::Const,
+		)
+		.map(|Value| !Value.is_empty() && Value != "0")
+		.unwrap_or(false)
 		{
 			dev_log!(
 				"lifecycle",
@@ -251,9 +255,17 @@ pub fn Fn(
 				Common::Probe::DebugServer::Query::CocoonPort::Fn()
 			);
 
-			WebKitServer::Fn(
-				MainWindow.as_ref().expect("debug server needs a window"),
-			);
+			match MainWindow.as_ref() {
+				Some(MainWindow) => WebKitServer::Fn(MainWindow),
+
+				None => {
+					dev_log!(
+						"lifecycle",
+						"warn: [Debug] [Webkit] DebugServer active but this \
+						 route has no main window; skipping WebKitServer"
+					);
+				},
+			}
 		}
 	}
 

@@ -2,9 +2,7 @@
 
 /// Overlays the persisted metadata fields onto a scanned description.
 pub fn Fn(Description:&mut ExtensionDescriptionStateDTO) {
-	let Persisted = All::Fn();
-
-	Apply_With::Fn(Description, &Persisted);
+	Apply_With::Fn(Description, &All::Fn());
 }
 
 use std::{fs, path::PathBuf, sync::OnceLock};
@@ -14,8 +12,9 @@ use serde_json::{Map, Value, json};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::Enablement::Metadata::{
+		Overlay::Apply_With,
+		Record::All,
+	},
 	dev_log,
 };
-
-use crate::ExtensionManagement::Enablement::Metadata::Overlay::Apply_With;
-use crate::ExtensionManagement::Enablement::Metadata::Record::All;

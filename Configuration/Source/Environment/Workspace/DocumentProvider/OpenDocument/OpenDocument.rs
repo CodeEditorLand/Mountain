@@ -168,16 +168,13 @@ pub(crate) async fn Fn(
 							});
 						};
 
-						let Resource =
-							crate::Environment::FileSystemProvider::Registry::Components::Components::Fn(
-								uri.as_str(),
-							);
-
 						let Bytes =
 							crate::Environment::FileSystemProvider::Bridge::Read::ReadFile::Fn(
 								&FileSystemRegistration,
 
-								Resource,
+								crate::Environment::FileSystemProvider::Registry::Components::Components::Fn(
+								uri.as_str(),
+							),
 							)
 							.await
 							.map_err(|Reason| {
@@ -241,6 +238,7 @@ pub(crate) async fn Fn(
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Environment::Requires::Trait as _,
@@ -253,6 +251,7 @@ use Common::{
 use serde_json::{Value, json};
 use tauri::Manager;
 use url::Url;
+
 use crate::{
 	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
 	Environment::LanguageFeatureProvider::ProviderLookup,

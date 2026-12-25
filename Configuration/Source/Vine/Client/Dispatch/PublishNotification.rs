@@ -5,8 +5,8 @@
 //! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>)`: builds a
 //!   `Vine::Client::Contract::NotificationFrame::Struct` with a fresh sequence,
 //!   `Vine::DevLog::Now::Fn()` timestamp and direction `Outbound`, and sends it
-//!   on `Vine::Client::State::Shared::Registry::NotificationBroadcast::Const` so every
-//!   `SubscribeNotifications` receiver sees it.
+//!   on `Vine::Client::State::Shared::Registry::NotificationBroadcast::Const`
+//!   so every `SubscribeNotifications` receiver sees it.
 //! - `MUST NOT` stall the producer: the broadcast `send` result is discarded
 //!   (no receivers simply drops the frame).
 //!
@@ -21,28 +21,26 @@
 pub fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {
 	let _ = Shared::Registry::NotificationBroadcast::Const.send(
 		NotificationFrame::Struct {
-		Direction:NotificationFrame::Direction::Enum::Outbound,
+			Direction:NotificationFrame::Direction::Enum::Outbound,
 
-		Method:Method.to_string(),
+			Method:Method.to_string(),
 
-		Parameters:Parameters.clone(),
+			Parameters:Parameters.clone(),
 
-		Sequence:NotificationFrame::NextSequence::Fn(),
+			Sequence:NotificationFrame::NextSequence::Fn(),
 
-		SideCarIdentifier:SideCarIdentifier.to_string(),
+			SideCarIdentifier:SideCarIdentifier.to_string(),
 
-		TimestampNanos:DevLog::Now::Fn(),
+			TimestampNanos:DevLog::Now::Fn(),
 		},
 	);
 }
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn PublishNotification_Fans_Out_On_Shared_Broadcast() {
-		let mut Receiver =
-			Vine::Client::Dispatch::SubscribeNotifications::Fn();
+		let mut Receiver = Vine::Client::Dispatch::SubscribeNotifications::Fn();
 
 		// Drain any frames published by other tests before asserting.
 		while Receiver.try_recv().is_ok() {}
@@ -53,7 +51,10 @@ mod Test {
 
 		let Frame = Receiver.try_recv().expect("published frame");
 
-		assert_eq!(Frame.Direction, NotificationFrame::Direction::Enum::Outbound);
+		assert_eq!(
+			Frame.Direction,
+			NotificationFrame::Direction::Enum::Outbound
+		);
 
 		assert_eq!(Frame.SideCarIdentifier, "cocoon-main");
 

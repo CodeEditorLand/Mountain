@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::ContentChangedIsDirty: dirty state for a Sky content push
-//!
 /// Dirty state to report to Cocoon for a Sky content push.
 ///
 /// The stored document is the only record Mountain keeps of "differs from

@@ -15,14 +15,13 @@
 //! - `Tables::Generated::Commands::Struct`,
 //!   `Tables::Generated::Environment::Struct` and
 //!   `Tables::Generated::Terminals::Struct`: markers for the other compiled
-//!   `Generated/Rest` tables that expose a row slice
-//!   (`Command::Registry::ALL`, `LandFixTier::ALL`,
-//!   `Binary::Shutdown::Exit::TERMINALS`).
+//!   `Generated/Rest` tables that expose a row slice (`Command::Registry::ALL`,
+//!   `LandFixTier::ALL`, `Binary::Shutdown::Exit::TERMINALS`).
 //! - `Contract::Rows::Fn::<Table>()`, `Contract::Walk::Fn::<Table>(Visit)`,
 //!   `Contract::Find::Fn::<Table>(Key, Key_Of)`,
 //!   `Contract::Contains::Fn::<Table>(Key, Key_Of)` and
-//!   `Contract::Count::Fn::<Table>()`: generic row slice, iteration, key lookup,
-//!   membership and count.
+//!   `Contract::Count::Fn::<Table>()`: generic row slice, iteration, key
+//!   lookup, membership and count.
 //! - `MUST` borrow every row from its generated store; only the adapters for
 //!   the const-only generated files (`Constants`, `TauriConfig`, `Lifecycle`)
 //!   list names, and their values are the generated constants.
@@ -49,6 +48,9 @@
 //! - `Tables`: `Rest` and `Generated` markers.
 
 pub mod Adapters;
+
 pub mod Contract;
+
 pub mod Shapes;
+
 pub mod Tables;

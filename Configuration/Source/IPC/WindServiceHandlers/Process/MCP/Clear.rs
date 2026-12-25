@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Process::MCP::Clear: reset the MCP registry
-//!
 
 /// Drops installed servers and the gallery manifest (tests).
 pub fn Fn() {
@@ -8,5 +7,4 @@ pub fn Fn() {
 	}
 }
 
-use super::Registry;
-use super::State;
+use super::{Registry, State};

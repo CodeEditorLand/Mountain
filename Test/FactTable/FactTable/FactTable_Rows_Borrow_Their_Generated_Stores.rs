@@ -60,7 +60,6 @@ fn Fn() {
 		Terminals::Struct::rows().len(),
 		LibraryMountain::Binary::Shutdown::Exit::TERMINALS.len()
 	);
-
 }
 
 use std::path::Path;

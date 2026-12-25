@@ -3,11 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(&TreeViewsState::Type, <ViewIdentifier>, <StateValue>, Emit) ->
-//!   Result<(),
-//!   Error_Common::Enum>`: applies persisted `Title`, `Description`, `Message`,
-//!   `Badge`, `CanSelectMany`, `HasHandleDrag`, `HasHandleDrop` and `IsVisible`
-//!   under the map update guard, then emits `TreeViewRestoreState` with
-//!   `{state, viewId}` after dropping the guard.
+//!   Result<(), Error_Common::Enum>`: applies persisted `Title`, `Description`,
+//!   `Message`, `Badge`, `CanSelectMany`, `HasHandleDrag`, `HasHandleDrop` and
+//!   `IsVisible` under the map update guard, then emits `TreeViewRestoreState`
+//!   with `{state, viewId}` after dropping the guard.
 //! - `MUST NOT` hold the `ActiveTreeViews` guard across the emit; a listener
 //!   may re-read the map (covered by the re-entrancy test).
 //! - Refuses an unknown view with

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Update configuration from Wind frontend
 	///
 	/// # Errors

@@ -75,6 +75,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use Store::Foundation::Discard;
-use crate::Support::Files::Fn as Files;
-use crate::Support::Scan_Tree::Fn as Scan_Tree;
-use crate::Support::SourceRoot::Fn as SourceRoot;
+
+use crate::Support::{
+	Files::Fn as Files,
+	Scan_Tree::Fn as Scan_Tree,
+	SourceRoot::Fn as SourceRoot,
+};

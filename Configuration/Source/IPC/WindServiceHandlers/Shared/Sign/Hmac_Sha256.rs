@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Sign::Hmac_Sha256: HMAC-SHA256 over a byte slice
-//!
 
 /// HMAC-SHA256 over `Value` with `Key` (RFC 2104, SHA-256 block size 64).
 pub(super) fn Fn(Key:&[u8], Value:&[u8]) -> [u8; 32] {

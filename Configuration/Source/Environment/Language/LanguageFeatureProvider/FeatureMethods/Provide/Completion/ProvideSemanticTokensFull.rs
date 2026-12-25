@@ -4,10 +4,10 @@
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <PreviousResultId: Option<String>>) ->
 //!   Result<Option<Value>, Error_Common::Enum>`: finds the matching
-//!   `SemanticTokens` provider and invokes `InvokeProvider::Dispatch::Fn::Fn` with `[handle,
-//!   tagged URI, previousResultId]`, where a `Some` string is the extHost
-//!   adapter result id threaded from Sky/Mountain and `None` becomes the
-//!   numeric `0` (no previous result) so the compiled extHost
+//!   `SemanticTokens` provider and invokes `InvokeProvider::Dispatch::Fn::Fn`
+//!   with `[handle, tagged URI, previousResultId]`, where a `Some` string is
+//!   the extHost adapter result id threaded from Sky/Mountain and `None`
+//!   becomes the numeric `0` (no previous result) so the compiled extHost
 //!   `$provideDocumentSemanticTokens(handle, resource, previousResultId:
 //!   number, token)` keeps its positional shape. Then it records the reply's
 //!   `id` (the extHost semantic-token result id) in the lifecycle and annotates
@@ -53,16 +53,17 @@ pub(crate) async fn Fn(
 		_ => json!(0),
 	};
 
-	let (Handle, Response) = super::super::super::super::Forward::Request_With_Handle::Fn(
-		Environment,
-		ProviderType::Enum::SemanticTokens,
-		&document_uri,
-		vec![
-			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-			PreviousResult,
-		],
-	)
-	.await?;
+	let (Handle, Response) =
+		super::super::super::super::Forward::Request_With_Handle::Fn(
+			Environment,
+			ProviderType::Enum::SemanticTokens,
+			&document_uri,
+			vec![
+				json!({ "external": document_uri.to_string(), "$mid": 1 }),
+				PreviousResult,
+			],
+		)
+		.await?;
 
 	Ok(Response.map(|Reply| {
 		let Annotated = super::super::super::super::Resolve::RecordAndAnnotate::Fn(

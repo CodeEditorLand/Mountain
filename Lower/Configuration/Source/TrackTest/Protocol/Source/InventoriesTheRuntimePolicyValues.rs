@@ -3,9 +3,12 @@
 /// Asserts policy values are found with non-empty owners and positive lines.
 #[test]
 fn Fn() {
-	let Rows = M!(Take_Ok(crate::Protocol::Source::Policy::Fn::Fn(&Root()), Each, Each, {
-		panic!("the policy values must be readable:\n{}", Each.join("\n"))
-	}));
+	let Rows = M!(Take_Ok(
+		crate::Protocol::Source::Policy::Fn::Fn(&Root()),
+		Each,
+		Each,
+		{ panic!("the policy values must be readable:\n{}", Each.join("\n")) }
+	));
 
 	println!("policy values: {}", Rows.len());
 

@@ -2,7 +2,7 @@
 
 /// Reads a custom-editor relay argument by array position or named key.
 pub(crate) fn Fn(Parameters:&Value, Index:usize, Key:&str) -> Value {
-	let Source = match Parameters {
+	match match Parameters {
 		Value::Object(Object) => {
 			Object
 				.get("args")
@@ -14,9 +14,7 @@ pub(crate) fn Fn(Parameters:&Value, Index:usize, Key:&str) -> Value {
 		},
 
 		_ => Parameters,
-	};
-
-	match Source {
+	} {
 		Value::Array(Items) => Items.get(Index).cloned().unwrap_or(Value::Null),
 
 		Value::Object(Object) => {

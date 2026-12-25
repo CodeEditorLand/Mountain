@@ -26,9 +26,10 @@ pub(crate) fn Fn(
 	if let Some(Object) = Reply.as_object_mut() {
 		if let Some(Legend) = Legend.as_ref() {
 			if let Some(Data) = Object.get("data").and_then(Value::as_array) {
-				let Remapped = RemapTokenData::Fn(Data, Legend, &Global);
-
-				Object.insert("data".to_string(), Value::Array(Remapped));
+				Object.insert(
+					"data".to_string(),
+					Value::Array(RemapTokenData::Fn(Data, Legend, &Global)),
+				);
 			}
 
 			if let Some(Value::Array(Deltas)) = Object.get("deltas") {
@@ -64,13 +65,17 @@ pub(crate) fn Fn(
 }
 
 use std::collections::BTreeSet;
+
 use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;
+
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
-use super::super::GlobalExtendedLegend;
-use super::super::OptionsOf;
-use super::super::RemapTokenData;
-use super::super::Legend::LegendOf::Fn as LegendOf;
+use super::super::{
+	GlobalExtendedLegend,
+	Legend::LegendOf::Fn as LegendOf,
+	OptionsOf,
+	RemapTokenData,
+};

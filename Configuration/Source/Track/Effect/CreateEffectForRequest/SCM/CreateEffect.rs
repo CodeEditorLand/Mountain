@@ -460,9 +460,11 @@ pub fn Fn<R:Runtime>(
 		// forwards the vanilla `ExtHostSCM` callback to `cocoon-main`.
 		"$scm:onInputBoxValueChange" => {
 			effect!(run_time, {
-				let Handle = super::Params::HandleParamOf::Fn(&Parameters, "handle", 0);
+				let Handle =
+					super::Params::HandleParamOf::Fn(&Parameters, "handle", 0);
 
-				let Value_ = super::Params::StringParamOf::Fn(&Parameters, "value", 1);
+				let Value_ =
+					super::Params::StringParamOf::Fn(&Parameters, "value", 1);
 
 				let Result =
 					crate::Environment::SourceControlManagementProvider::OnInputBoxValueChange::Fn(
@@ -481,7 +483,11 @@ pub fn Fn<R:Runtime>(
 
 		"$scm:setSelectedSourceControl" => {
 			effect!(run_time, {
-				let Handle = super::Params::OptionalHandleParamOf::Fn(&Parameters, "handle", 0);
+				let Handle = super::Params::OptionalHandleParamOf::Fn(
+					&Parameters,
+					"handle",
+					0,
+				);
 
 				let Result =
 					crate::Environment::SourceControlManagementProvider::SetSelectedSourceControl::Fn(
@@ -498,15 +504,26 @@ pub fn Fn<R:Runtime>(
 
 		"$scm:executeResourceCommand" => {
 			effect!(run_time, {
-				let Handle = super::Params::HandleParamOf::Fn(&Parameters, "handle", 0);
+				let Handle =
+					super::Params::HandleParamOf::Fn(&Parameters, "handle", 0);
 
-				let GroupHandle = super::Params::HandleParamOf::Fn(&Parameters, "groupHandle", 1);
+				let GroupHandle = super::Params::HandleParamOf::Fn(
+					&Parameters,
+					"groupHandle",
+					1,
+				);
 
-				let ResourceHandle =
-					super::Params::HandleParamOf::Fn(&Parameters, "resourceHandle", 2);
+				let ResourceHandle = super::Params::HandleParamOf::Fn(
+					&Parameters,
+					"resourceHandle",
+					2,
+				);
 
-				let PreserveFocus =
-					super::Params::BoolParamOf::Fn(&Parameters, "preserveFocus", 3);
+				let PreserveFocus = super::Params::BoolParamOf::Fn(
+					&Parameters,
+					"preserveFocus",
+					3,
+				);
 
 				let Result =
 					crate::Environment::SourceControlManagementProvider::ExecuteResourceCommand::Fn(

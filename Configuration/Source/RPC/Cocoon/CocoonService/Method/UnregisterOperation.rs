@@ -14,5 +14,4 @@ impl Struct {
 }
 
 use crate::dev_log;
-
 use super::super::Struct;

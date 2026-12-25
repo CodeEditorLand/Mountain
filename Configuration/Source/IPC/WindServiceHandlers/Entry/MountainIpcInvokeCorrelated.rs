@@ -22,7 +22,8 @@
 ///
 /// # Errors
 ///
-/// Propagates the error returned by `DispatchMatch::Invoke::MountainIpcInvoke::Fn`.
+/// Propagates the error returned by
+/// `DispatchMatch::Invoke::MountainIpcInvoke::Fn`.
 pub async fn Fn(
 	ApplicationHandle:tauri::AppHandle,
 
@@ -34,8 +35,11 @@ pub async fn Fn(
 ) -> Result<serde_json::Value, String> {
 	crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIpcInvoke::Fn(
 		ApplicationHandle,
+
 		command,
+
 		Arguments,
+
 		CorrelationID,
 	)
 	.await

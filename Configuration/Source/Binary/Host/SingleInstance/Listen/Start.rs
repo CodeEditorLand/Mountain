@@ -47,7 +47,5 @@ pub fn Fn() -> bool {
 	}
 }
 
-use super::AcceptLoop;
-use super::ListenerSlot;
-use super::Token;
+use super::{AcceptLoop, ListenerSlot, Token};
 use crate::dev_log;

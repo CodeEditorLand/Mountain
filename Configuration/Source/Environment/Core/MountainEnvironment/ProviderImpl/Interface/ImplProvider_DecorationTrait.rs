@@ -4,6 +4,7 @@
 impl_provider!(Decoration::Trait);
 
 use std::sync::Arc;
+
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
 use Air::Vine::Generated::air::{
@@ -67,6 +68,7 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Wry};
+
 use crate::{
 	ApplicationState::{
 		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
@@ -80,6 +82,7 @@ use crate::{
 // Import the macro for generating trait implementations
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
-
-use super::super::super::Types::MountainEnvironment::Struct as MountainEnvironment;
-use super::super::super::Helpers::ActivationNowMillis::Fn as ActivationNowMillis;
+use super::super::super::{
+	Helpers::ActivationNowMillis::Fn as ActivationNowMillis,
+	Types::MountainEnvironment::Struct as MountainEnvironment,
+};

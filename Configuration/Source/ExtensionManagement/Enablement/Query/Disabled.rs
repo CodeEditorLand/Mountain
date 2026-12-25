@@ -59,6 +59,8 @@ use Common::{
 };
 use serde_json::{Value, json};
 
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
-use crate::ExtensionManagement::Enablement::Query::Collect;
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	ExtensionManagement::Enablement::Query::Collect,
+	dev_log,
+};

@@ -16,7 +16,9 @@ impl Default for Struct {
 	}
 }
 
-use serde::Deserialize;
-use serde::Serialize;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::WindowStateDTO::Support::DefaultZoom::Const as DefaultZoom;
+use serde::{Deserialize, Serialize};
+
+use crate::ApplicationState::DTO::Surface::WindowStateDTO::{
+	Struct,
+	Support::DefaultZoom::Const as DefaultZoom,
+};

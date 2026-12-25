@@ -21,11 +21,14 @@ impl Struct {
 
 		self.Transport.Detach();
 
-		let Tauri:Arc<dyn RendererTransport> = Arc::new(
-			TauriRendererTransport::Struct::New(self.ApplicationHandle.clone()),
-		);
+		Install::Fn({
+			let Eliminated:Arc<dyn RendererTransport> =
+				Arc::new(TauriRendererTransport::Struct::New(
+					self.ApplicationHandle.clone(),
+				));
 
-		Install::Fn(Tauri);
+			Eliminated
+		});
 
 		crate::dev_log!(
 			"grpc",
@@ -38,7 +41,6 @@ impl Struct {
 use std::sync::Arc;
 
 use super::super::Struct;
-
 use crate::Transport::RendererAdapter::{
 	Contract::RendererTransport::Trait as RendererTransport,
 	Operations::Install,

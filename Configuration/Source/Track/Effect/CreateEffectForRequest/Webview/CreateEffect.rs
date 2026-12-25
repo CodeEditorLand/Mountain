@@ -7,10 +7,10 @@
 //!   methods, `$resolveCustomEditor` and the `webview.customEditor.*`
 //!   working-copy family (`create`, `resolve`, `dispose`, `save`, `saveAs`,
 //!   `undo`, `redo`, `revert`, `disposeEdits`); returns `None` otherwise.
-//! - The full arm contract (channels, payload projection, provider
-//!   registration and error behaviour) is stated on the parent `Webview`
-//!   module; this leaf owns the `match`, and the shared readers/builders live
-//!   in `super::Params`, `super::Payload` and `super::Event`.
+//! - The full arm contract (channels, payload projection, provider registration
+//!   and error behaviour) is stated on the parent `Webview` module; this leaf
+//!   owns the `match`, and the shared readers/builders live in `super::Params`,
+//!   `super::Payload` and `super::Event`.
 //!
 //! ## Limits
 //!
@@ -38,11 +38,13 @@ pub fn Fn<R:Runtime>(
 				let provider:Arc<dyn Webview::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let ViewID = super::Params::WebviewViewIDOf::Fn(&Parameters, false);
+				let ViewID =
+					super::Params::WebviewViewIDOf::Fn(&Parameters, false);
 
 				let Options = super::Params::OptionsOf::Fn(&Parameters, 2);
 
-				let ProviderHandle = super::Params::ProviderHandleOf::Fn(&Parameters);
+				let ProviderHandle =
+					super::Params::ProviderHandleOf::Fn(&Parameters);
 
 				M!(provider
 					.RegisterWebviewViewProvider(
@@ -65,7 +67,8 @@ pub fn Fn<R:Runtime>(
 				let provider:Arc<dyn Webview::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let ViewID = super::Params::WebviewViewIDOf::Fn(&Parameters, true);
+				let ViewID =
+					super::Params::WebviewViewIDOf::Fn(&Parameters, true);
 
 				M!(provider
 					.UnregisterWebviewViewProvider(ViewID)
@@ -94,9 +97,11 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
-				let ViewType = super::Params::TextAt::Fn(&Parameters, "viewType", 0);
+				let ViewType =
+					super::Params::TextAt::Fn(&Parameters, "viewType", 0);
 
-				let ResourceText = super::Params::TextAt::Fn(&Parameters, "resource", 1);
+				let ResourceText =
+					super::Params::TextAt::Fn(&Parameters, "resource", 1);
 
 				let Resource = match Url::parse(&ResourceText) {
 					Ok(Url) => Url,
@@ -134,9 +139,14 @@ pub fn Fn<R:Runtime>(
 					},
 
 					"webview.customEditor.resolve" => {
-						let Handle = super::Params::TextAt::Fn(&Parameters, "handle", 2);
+						let Handle =
+							super::Params::TextAt::Fn(&Parameters, "handle", 2);
 
-						let InitData = super::Params::Field::Fn(&Parameters, "initData", 3);
+						let InitData = super::Params::Field::Fn(
+							&Parameters,
+							"initData",
+							3,
+						);
 
 						let Position = Parameters
 							.get("position")
@@ -180,7 +190,8 @@ pub fn Fn<R:Runtime>(
 					},
 
 					"webview.customEditor.saveAs" => {
-						let TargetText = super::Params::TextAt::Fn(&Parameters, "target", 2);
+						let TargetText =
+							super::Params::TextAt::Fn(&Parameters, "target", 2);
 
 						let Target = match Url::parse(&TargetText) {
 							Ok(Url) => Url,
@@ -342,7 +353,8 @@ pub fn Fn<R:Runtime>(
 				if RawSuffix == "registerCustomEditor"
 					|| RawSuffix == "unregisterCustomEditor"
 				{
-					let ViewType = super::Params::TextAt::Fn(&Parameters, "viewType", 1);
+					let ViewType =
+						super::Params::TextAt::Fn(&Parameters, "viewType", 1);
 
 					if !ViewType.is_empty() {
 						let provider:Arc<dyn CustomEditor::Trait> =
@@ -643,11 +655,15 @@ pub fn Fn<R:Runtime>(
 					},
 				};
 
-				super::Event::EmitWebviewEvent::Fn(&run_time, &EventName, Payload);
+				super::Event::EmitWebviewEvent::Fn(
+					&run_time, &EventName, Payload,
+				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Webview",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Webview",
+					),
+				)
 			})
 		},
 
@@ -665,11 +681,14 @@ pub fn Fn<R:Runtime>(
 
 				let Handle = super::Params::Field::Fn(&Parameters, "handle", 1);
 
-				let ViewType = super::Params::TextAt::Fn(&Parameters, "viewType", 2);
+				let ViewType =
+					super::Params::TextAt::Fn(&Parameters, "viewType", 2);
 
-				let InitData = super::Params::Field::Fn(&Parameters, "initData", 3);
+				let InitData =
+					super::Params::Field::Fn(&Parameters, "initData", 3);
 
-				let ShowOptions = super::Params::Field::Fn(&Parameters, "showOptions", 4);
+				let ShowOptions =
+					super::Params::Field::Fn(&Parameters, "showOptions", 4);
 
 				let mut InitData = match InitData {
 					Value::Object(_) => InitData,
@@ -692,11 +711,17 @@ pub fn Fn<R:Runtime>(
 					Parameters.get("options"),
 				);
 
-				super::Event::EmitWebviewEvent::Fn(&run_time, "sky://webview/create", Payload);
+				super::Event::EmitWebviewEvent::Fn(
+					&run_time,
+					"sky://webview/create",
+					Payload,
+				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Webview",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Webview",
+					),
+				)
 			})
 		},
 
@@ -718,11 +743,17 @@ pub fn Fn<R:Runtime>(
 					"handle": Handle,
 				});
 
-				super::Event::EmitWebviewEvent::Fn(&run_time, "sky://webview/dispose", Payload);
+				super::Event::EmitWebviewEvent::Fn(
+					&run_time,
+					"sky://webview/dispose",
+					Payload,
+				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Webview",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Webview",
+					),
+				)
 			})
 		},
 
@@ -739,7 +770,8 @@ pub fn Fn<R:Runtime>(
 
 				let Handle = super::Params::Field::Fn(&Parameters, "handle", 0);
 
-				let ShowOptions = super::Params::Field::Fn(&Parameters, "showOptions", 1);
+				let ShowOptions =
+					super::Params::Field::Fn(&Parameters, "showOptions", 1);
 
 				let PreserveFocus = ShowOptions
 					.get("preserveFocus")
@@ -758,11 +790,17 @@ pub fn Fn<R:Runtime>(
 						.unwrap_or(Value::Null),
 				);
 
-				super::Event::EmitWebviewEvent::Fn(&run_time, "sky://webview/reveal", Payload);
+				super::Event::EmitWebviewEvent::Fn(
+					&run_time,
+					"sky://webview/reveal",
+					Payload,
+				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Webview",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Webview",
+					),
+				)
 			})
 		},
 
@@ -783,11 +821,17 @@ pub fn Fn<R:Runtime>(
 
 				let Payload = json!({ "handle": Handle, "title": Title });
 
-				super::Event::EmitWebviewEvent::Fn(&run_time, "sky://webview/setTitle", Payload);
+				super::Event::EmitWebviewEvent::Fn(
+					&run_time,
+					"sky://webview/setTitle",
+					Payload,
+				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Webview",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Webview",
+					),
+				)
 			})
 		},
 
@@ -804,7 +848,8 @@ pub fn Fn<R:Runtime>(
 
 				let Handle = super::Params::Field::Fn(&Parameters, "handle", 0);
 
-				let IconPath = super::Params::Field::Fn(&Parameters, "iconPath", 1);
+				let IconPath =
+					super::Params::Field::Fn(&Parameters, "iconPath", 1);
 
 				let Payload = json!({ "handle": Handle, "iconPath": IconPath });
 
@@ -814,9 +859,11 @@ pub fn Fn<R:Runtime>(
 					Payload,
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Webview",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Webview",
+					),
+				)
 			})
 		},
 
@@ -833,21 +880,28 @@ pub fn Fn<R:Runtime>(
 
 				let Handle = super::Params::Field::Fn(&Parameters, "handle", 0);
 
-				let HTML = match super::Params::Field::Fn(&Parameters, "html", 1) {
-					Value::String(Text) => Text,
+				let HTML =
+					match super::Params::Field::Fn(&Parameters, "html", 1) {
+						Value::String(Text) => Text,
 
-					Value::Null => String::new(),
+						Value::Null => String::new(),
 
-					Other => Other.to_string(),
-				};
+						Other => Other.to_string(),
+					};
 
 				let Payload = json!({ "handle": Handle, "html": HTML });
 
-				super::Event::EmitWebviewEvent::Fn(&run_time, "sky://webview/set-html", Payload);
+				super::Event::EmitWebviewEvent::Fn(
+					&run_time,
+					"sky://webview/set-html",
+					Payload,
+				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Webview",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Webview",
+					),
+				)
 			})
 		},
 
@@ -864,7 +918,8 @@ pub fn Fn<R:Runtime>(
 
 				let Handle = super::Params::Field::Fn(&Parameters, "handle", 0);
 
-				let Options = super::Params::Field::Fn(&Parameters, "options", 1);
+				let Options =
+					super::Params::Field::Fn(&Parameters, "options", 1);
 
 				let Payload = json!({ "handle": Handle, "options": Options });
 
@@ -874,9 +929,11 @@ pub fn Fn<R:Runtime>(
 					Payload,
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Webview",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Webview",
+					),
+				)
 			})
 		},
 
@@ -895,7 +952,8 @@ pub fn Fn<R:Runtime>(
 
 				let Handle = super::Params::Field::Fn(&Parameters, "handle", 0);
 
-				let Message = super::Params::Field::Fn(&Parameters, "message", 1);
+				let Message =
+					super::Params::Field::Fn(&Parameters, "message", 1);
 
 				let Payload = json!({
 					"handle": Handle,
@@ -909,9 +967,11 @@ pub fn Fn<R:Runtime>(
 					Payload,
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Webview",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Webview",
+					),
+				)
 			})
 		},
 
@@ -927,7 +987,8 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
-				let ViewID = super::Params::WebviewViewIDOf::Fn(&Parameters, false);
+				let ViewID =
+					super::Params::WebviewViewIDOf::Fn(&Parameters, false);
 
 				let Options = super::Params::OptionsOf::Fn(&Parameters, 2);
 
@@ -961,7 +1022,8 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
-				let ViewID = super::Params::WebviewViewIDOf::Fn(&Parameters, true);
+				let ViewID =
+					super::Params::WebviewViewIDOf::Fn(&Parameters, true);
 
 				let provider:Arc<dyn Webview::Provider::Trait> =
 					run_time.Environment.Require();
@@ -1005,7 +1067,8 @@ pub fn Fn<R:Runtime>(
 
 				let Handle = super::Params::Field::Fn(&Parameters, "handle", 0);
 
-				let Value_ = super::Params::Field::Fn(&Parameters, FieldName, 1);
+				let Value_ =
+					super::Params::Field::Fn(&Parameters, FieldName, 1);
 
 				let mut Payload = serde_json::Map::new();
 
@@ -1021,9 +1084,11 @@ pub fn Fn<R:Runtime>(
 					Payload,
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Webview",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Webview",
+					),
+				)
 			})
 		},
 
@@ -1046,13 +1111,23 @@ pub fn Fn<R:Runtime>(
 					.or_else(|| Parameters.get(1).and_then(Value::as_bool))
 					.unwrap_or(false);
 
-				let Payload = super::Payload::RevealPayload::Fn(Handle, PreserveFocus, Value::Null);
+				let Payload = super::Payload::RevealPayload::Fn(
+					Handle,
+					PreserveFocus,
+					Value::Null,
+				);
 
-				super::Event::EmitWebviewEvent::Fn(&run_time, "sky://webview/reveal", Payload);
+				super::Event::EmitWebviewEvent::Fn(
+					&run_time,
+					"sky://webview/reveal",
+					Payload,
+				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Webview",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Webview",
+					),
+				)
 			})
 		},
 
@@ -1064,7 +1139,8 @@ pub fn Fn<R:Runtime>(
 		// `sky://webview/unregisterSerializer`.
 		"$registerSerializer" | "registerSerializer" => {
 			effect!(run_time, {
-				let ViewType = super::Params::TextAt::Fn(&Parameters, "viewType", 0);
+				let ViewType =
+					super::Params::TextAt::Fn(&Parameters, "viewType", 0);
 
 				let Options = super::Params::OptionsOf::Fn(&Parameters, 1);
 
@@ -1089,7 +1165,8 @@ pub fn Fn<R:Runtime>(
 
 		"$unregisterSerializer" | "unregisterSerializer" => {
 			effect!(run_time, {
-				let ViewType = super::Params::TextAt::Fn(&Parameters, "viewType", 0);
+				let ViewType =
+					super::Params::TextAt::Fn(&Parameters, "viewType", 0);
 
 				let provider:Arc<dyn Webview::Provider::Trait> =
 					run_time.Environment.Require();
@@ -1116,13 +1193,15 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
-				let ViewType = super::Params::TextAt::Fn(&Parameters, "viewType", 1);
+				let ViewType =
+					super::Params::TextAt::Fn(&Parameters, "viewType", 1);
 
-				let mut Options = match super::Params::Field::Fn(&Parameters, "options", 2) {
-					Value::Object(Map) => Map,
+				let mut Options =
+					match super::Params::Field::Fn(&Parameters, "options", 2) {
+						Value::Object(Map) => Map,
 
-					_ => serde_json::Map::new(),
-				};
+						_ => serde_json::Map::new(),
+					};
 
 				let SupportsMultiple = Parameters
 					.get("supportsMultipleEditorsPerDocument")
@@ -1135,7 +1214,8 @@ pub fn Fn<R:Runtime>(
 					Value::Bool(SupportsMultiple),
 				);
 
-				let Capabilities = super::Params::Field::Fn(&Parameters, "capabilities", 3);
+				let Capabilities =
+					super::Params::Field::Fn(&Parameters, "capabilities", 3);
 
 				let Selector =
 					Parameters.get("selector").cloned().unwrap_or(Value::Null);
@@ -1177,9 +1257,11 @@ pub fn Fn<R:Runtime>(
 					Payload,
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Webview",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Webview",
+					),
+				)
 			})
 		},
 
@@ -1194,7 +1276,8 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
-				let ViewType = super::Params::TextAt::Fn(&Parameters, "viewType", 0);
+				let ViewType =
+					super::Params::TextAt::Fn(&Parameters, "viewType", 0);
 
 				if !ViewType.is_empty() {
 					let provider:Arc<dyn CustomEditor::Trait> =
@@ -1220,9 +1303,11 @@ pub fn Fn<R:Runtime>(
 					Payload,
 				);
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-					"Effect:Webview",
-				))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Webview",
+					),
+				)
 			})
 		},
 
@@ -1231,8 +1316,16 @@ pub fn Fn<R:Runtime>(
 				let (view_type, resource_uri_str, webview_handle) =
 					if Parameters.is_object() {
 						(
-							super::Params::TextAt::Fn(&Parameters, "viewType", 0),
-							super::Params::TextAt::Fn(&Parameters, "resource", 1),
+							super::Params::TextAt::Fn(
+								&Parameters,
+								"viewType",
+								0,
+							),
+							super::Params::TextAt::Fn(
+								&Parameters,
+								"resource",
+								1,
+							),
 							super::Params::TextAt::Fn(&Parameters, "handle", 2),
 						)
 					} else {
@@ -1301,7 +1394,8 @@ pub fn Fn<R:Runtime>(
 				// Forward the optional `initData`/`position` when the caller
 				// supplies them; the ext-host `$resolveCustomEditor` otherwise
 				// receives the provider's minimal default init data.
-				let InitData = super::Params::Field::Fn(&Parameters, "initData", 3);
+				let InitData =
+					super::Params::Field::Fn(&Parameters, "initData", 3);
 
 				let Position = Parameters
 					.get("position")
@@ -1334,7 +1428,6 @@ pub fn Fn<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn PanelOptionsOf_Flattens_Option_Groups_And_Overlays_Extra() {
 		let InitData = json!({
@@ -1402,13 +1495,16 @@ mod Test {
 
 	use serde_json::json;
 
-	use super::*;
-
-	use super::super::Params::WebviewViewIDOf::Fn as WebviewViewIDOf;
-
-	use super::super::Payload::PanelCreatePayload::Fn as PanelCreatePayload;
-
-	use super::super::Payload::PanelOptionsOf::Fn as PanelOptionsOf;
+	use super::{
+		super::{
+			Params::WebviewViewIDOf::Fn as WebviewViewIDOf,
+			Payload::{
+				PanelCreatePayload::Fn as PanelCreatePayload,
+				PanelOptionsOf::Fn as PanelOptionsOf,
+			},
+		},
+		*,
+	};
 }
 
 use std::sync::Arc;
@@ -1426,7 +1522,10 @@ use url::Url;
 
 use crate::{
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{Text::StrAt::Fn as StrAt, Text::StringAt::Fn as StringAt},
+		CreateEffectForRequest::Utilities::Params::Text::{
+			StrAt::Fn as StrAt,
+			StringAt::Fn as StringAt,
+		},
 		MappedEffectType::MappedEffect::Type as MappedEffect,
 	},
 	dev_log,

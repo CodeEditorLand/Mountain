@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Resolve_Proxy_With_Package::Fn: Resolve_Proxy_With_Package
-//!
 
 /// `nativeHost:resolveProxyWithPackage(url)`: resolves the macOS system proxy
 /// list for `Arguments[0]` through `scutil --proxy`.

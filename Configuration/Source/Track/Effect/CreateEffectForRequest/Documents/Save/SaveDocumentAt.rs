@@ -11,9 +11,7 @@
 
 /// Saves the document at `URI` through the document provider.
 pub(in super::super) async fn Fn(
-	run_time:&std::sync::Arc<
-		crate::RunTime::ApplicationRunTime::Struct,
-	>,
+	run_time:&std::sync::Arc<crate::RunTime::ApplicationRunTime::Struct>,
 
 	URI:Url,
 ) -> Result<Value, String> {

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `MappedEffect::Type`: boxed `FnOnce(Arc<ApplicationRunTime>) -> Pin<Box<dyn
-//!   Future<Output = Result<Value, String>> + Send>> + Send`.
+//! - `MappedEffect::Type`: boxed `FnOnce(Arc<ApplicationRunTime>) ->
+//!   Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> + Send`.
 //! - `effect!(<run_time>, { <body> })`: wraps an async body into
 //!   `Some(Ok(Box::new(effect) as MappedEffect::Type))`, binding `$run_time` to
 //!   the `Arc<ApplicationRunTime>`.
@@ -16,8 +16,8 @@
 //!   `Result`.
 //! - Does not clone `run_time`; the closure consumes the `Arc`.
 //!
-//! Cohesive mechanism: `MappedEffect::Type` and `effect!` define the one closure
-//! shape every domain constructor returns.
+//! Cohesive mechanism: `MappedEffect::Type` and `effect!` define the one
+//! closure shape every domain constructor returns.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

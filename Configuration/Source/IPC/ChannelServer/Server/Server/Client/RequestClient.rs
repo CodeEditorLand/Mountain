@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Encodes a server-initiated `Promise` request to a renderer channel.
 	pub fn Request_Client(
 		&mut self,

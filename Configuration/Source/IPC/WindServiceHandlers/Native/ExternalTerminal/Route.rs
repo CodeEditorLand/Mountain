@@ -1,12 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::ExternalTerminal::Route::Fn: Route
-//!
 
 /// Dispatches one `externalTerminal:*` command, or `None` when unknown.
-pub fn Fn(
-	Command:&str,
-
-	_Arguments:&[Value],
-) -> Option<Result<Value, String>> {
+pub fn Fn(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
 	if Command != "externalTerminal:getDefaultTerminalForPlatforms" {
 		return None;
 	}
@@ -26,5 +21,4 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use Common::Probe::Terminal;

@@ -5,9 +5,9 @@
 //! - `Fn(<Environment>, <DocumentURI>, <Position>, <Context>,
 //!   <CancellationToken>) -> Result<Option<CompletionList::Struct>,
 //!   Error_Common::Enum>`: finds the matching `Completion` provider and invokes
-//!   `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged URI, one-based position, wire
-//!   context, cancellation token]`, then deserialises a non-null reply into
-//!   `CompletionList::Struct`.
+//!   `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged URI, one-based
+//!   position, wire context, cancellation token]`, then deserialises a non-null
+//!   reply into `CompletionList::Struct`.
 //! - `MUST` send the position through `Wire::Position` and the context as the
 //!   extHost wire shape `{triggerKind: 0|1, triggerCharacter?}` (mechanism:
 //!   `Wire::Position` and the `serde_json::Map` built from the DTO); the Common

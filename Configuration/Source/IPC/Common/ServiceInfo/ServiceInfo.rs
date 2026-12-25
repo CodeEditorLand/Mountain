@@ -22,7 +22,6 @@
 //! - `IsHealthy` checks only state, heartbeat age and error rate; it does not
 //!   probe the endpoint or dependencies.
 
-
 pub mod New;
 
 pub mod UpdateState;
@@ -32,7 +31,6 @@ pub mod RecordHeartbeat;
 pub mod IsHealthy;
 
 pub mod AddDependency;
-
 
 /// Live descriptor of one registered service.
 #[derive(Debug, Clone, Serialize)]
@@ -69,9 +67,7 @@ pub struct Struct {
 
 use std::time::{Duration, Instant};
 
-
 use serde::Serialize;
-
 
 use crate::IPC::Common::ServiceInfo::{
 	ServiceEndpoint,

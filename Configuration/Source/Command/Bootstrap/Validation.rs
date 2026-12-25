@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ValidateCommandParameters::Fn(CommandName, Argument) -> Result<(), String>`:
-//!   validates the argument shape of a native command before its handler runs.
+//! - `ValidateCommandParameters::Fn(CommandName, Argument) -> Result<(),
+//!   String>`: validates the argument shape of a native command before its
+//!   handler runs.
 //! - `CommandProvider::ExecuteCommand` calls it for every `Native` handler and
 //!   refuses invalid arguments with `CommandExecution` naming the command.
 //!

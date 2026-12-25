@@ -2,10 +2,10 @@
 
 #[test]
 fn Fn() {
-	let TerminalRouter = Read("Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs");
-
 	Contains_All(
-		&TerminalRouter,
+		&Read(
+			"Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs",
+		),
 		"TerminalRouter.rs",
 		&[
 			"Local_Pty_Install_Auto_Reply",
@@ -15,10 +15,10 @@ fn Fn() {
 		],
 	);
 
-	let Gallery = Read_Tree("Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/GalleryManifest");
-
 	Contains_All(
-		&Gallery,
+		&Read_Tree(
+			"Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/GalleryManifest",
+		),
 		"GalleryManifest.rs",
 		&[
 			"\"getReadme\"",
@@ -30,12 +30,10 @@ fn Fn() {
 		],
 	);
 
-	let Services = Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices",
-	);
-
 	Contains_All(
-		&Services,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices",
+		),
 		"MainThreadServices.rs",
 		&[
 			"\"computeDocumentDiff\"",
@@ -59,7 +57,10 @@ use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,
 };
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Contains_All::Fn as Contains_All;
-use crate::Support::Read::Fn as Read;
-use crate::Support::Root::Fn as Root;
+
+use crate::Support::{
+	Contains_All::Fn as Contains_All,
+	Read::Fn as Read,
+	Read_Tree::Fn as Read_Tree,
+	Root::Fn as Root,
+};

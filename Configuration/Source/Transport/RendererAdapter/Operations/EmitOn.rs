@@ -36,8 +36,7 @@ pub fn Fn<R:tauri::Runtime>(
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 
-use super::Active;
-
-use super::super::Contract::RendererTransport;
-
-use super::super::Contract::RendererTransport::Trait as _;
+use super::{
+	super::Contract::{RendererTransport, RendererTransport::Trait as _},
+	Active,
+};

@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare the external open handlers: `OpenExternal`,
-//!   `OpenDevTools`, `ToggleDevTools`, `MoveItemToTrash` and
-//!   `ShowItemInFolder`.
+//! - `MUST` declare the external open handlers: `OpenExternal`, `OpenDevTools`,
+//!   `ToggleDevTools`, `MoveItemToTrash` and `ShowItemInFolder`.
 //!
 //! ## Limits
 //!

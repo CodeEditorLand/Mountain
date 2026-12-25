@@ -17,7 +17,6 @@ use serde_json::{Map, Value, json};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::Enablement::Metadata::Overlay::Apply_With_Profile,
 	dev_log,
 };
-
-use crate::ExtensionManagement::Enablement::Metadata::Overlay::Apply_With_Profile;

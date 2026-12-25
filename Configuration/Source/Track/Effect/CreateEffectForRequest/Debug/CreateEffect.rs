@@ -83,12 +83,18 @@ pub fn Fn<R:Runtime>(
 
 				crate::Environment::DebugProvider::Helpers::ObserveDapMessage::Fn(
 					&run_time.Environment,
+
 					&session_id,
+
 					&message,
 				)
 				.await;
 
-				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
+				Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Effect:Debug",
+					),
+				)
 			})
 		},
 
@@ -421,7 +427,9 @@ pub fn Fn<R:Runtime>(
 
 				crate::Environment::DebugProvider::Helpers::ObserveDapMessage::Fn(
 					&run_time.Environment,
+
 					&SessionID,
+
 					&message,
 				)
 				.await;
@@ -889,8 +897,11 @@ pub fn Fn<R:Runtime>(
 
 				crate::Environment::DebugProvider::Helpers::HandleAdapterExit::Fn(
 					&run_time.Environment.ApplicationState,
+
 					&run_time.Environment.ApplicationHandle,
+
 					IPCProvider,
+
 					&SessionID,
 				)
 				.await;
@@ -1119,10 +1130,11 @@ pub fn Fn<R:Runtime>(
 		// host does not treat them as unimplemented.
 		"unregisterDebugAdapterDescriptorFactory" => {
 			effect!(run_time, {
-				let Handle =
-					KeyText::Fn(&Parameters.get(0).cloned().unwrap_or(Value::Null))
-						.parse::<u32>()
-						.unwrap_or(0);
+				let Handle = KeyText::Fn(
+					&Parameters.get(0).cloned().unwrap_or(Value::Null),
+				)
+				.parse::<u32>()
+				.unwrap_or(0);
 
 				let _ = run_time
 					.Environment
@@ -1137,10 +1149,11 @@ pub fn Fn<R:Runtime>(
 
 		"unregisterDebugConfigurationProvider" => {
 			effect!(run_time, {
-				let Handle =
-					KeyText::Fn(&Parameters.get(0).cloned().unwrap_or(Value::Null))
-						.parse::<u32>()
-						.unwrap_or(0);
+				let Handle = KeyText::Fn(
+					&Parameters.get(0).cloned().unwrap_or(Value::Null),
+				)
+				.parse::<u32>()
+				.unwrap_or(0);
 
 				let _ = run_time
 					.Environment
@@ -1173,13 +1186,14 @@ use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
 			Number::I64AtOr::Fn as I64AtOr,
-			Text::StrAt::Fn as StrAt,
-			Text::StringAt::Fn as StringAt,
-			Text::StringAtOr::Fn as StringAtOr,
+			Text::{
+				StrAt::Fn as StrAt,
+				StringAt::Fn as StringAt,
+				StringAtOr::Fn as StringAtOr,
+			},
 		},
 		MappedEffectType::MappedEffect::Type as MappedEffect,
 	},
 	dev_log,
 };
-
 use super::Utilities::{AdapterSessionID, KeyText, NowMillis, URIText};

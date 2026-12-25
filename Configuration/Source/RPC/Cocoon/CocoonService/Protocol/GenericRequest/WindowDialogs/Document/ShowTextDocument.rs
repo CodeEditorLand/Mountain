@@ -108,7 +108,9 @@ pub async fn Fn(
 
 	match crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
 		Environment,
+
 		"sky://window/showTextDocument",
+
 		Payload,
 	)
 	.await
@@ -118,7 +120,9 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("editor.showTextDocument: {}", Error),
 			)
 		},

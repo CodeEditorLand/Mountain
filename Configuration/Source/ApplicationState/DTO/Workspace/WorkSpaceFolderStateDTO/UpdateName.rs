@@ -20,9 +20,11 @@ impl Struct {
 	}
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use url::Url;
 use Common::Utility::URLSerializationHelper;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Support::MaxFolderNameLength::Const as MaxFolderNameLength;
+
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::{
+	Struct,
+	Support::MaxFolderNameLength::Const as MaxFolderNameLength,
+};

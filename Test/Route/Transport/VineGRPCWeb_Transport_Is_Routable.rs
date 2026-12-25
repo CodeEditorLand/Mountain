@@ -2,7 +2,10 @@
 
 #[test]
 fn Fn() {
-	assert_eq!(Transport::As_Str::Fn(Transport::Enum::Enum::VineGRPCWeb), "VineGRPCWeb");
+	assert_eq!(
+		Transport::As_Str::Fn(Transport::Enum::Enum::VineGRPCWeb),
+		"VineGRPCWeb"
+	);
 
 	assert_eq!(
 		Transport::From_Str::Fn("VineGRPCWeb"),
@@ -41,7 +44,8 @@ fn Fn() {
 		);
 
 		assert!(
-			!Route::Branch::Feature::Required_Features::Fn(&Route).contains(&"RouteIPC"),
+			!Route::Branch::Feature::Required_Features::Fn(&Route)
+				.contains(&"RouteIPC"),
 			"{Preset_Name}: VineGRPCWeb must not require RouteIPC"
 		);
 

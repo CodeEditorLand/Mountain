@@ -31,6 +31,5 @@ pub(crate) struct Struct {
 
 use serde::Deserialize;
 
-use super::Kind::Enum as Kind;
-use super::Instruction::Enum as Instruction;
+use super::{Instruction::Enum as Instruction, Kind::Enum as Kind};
 use crate::Model::Shape::Parameter::Struct as Parameter;

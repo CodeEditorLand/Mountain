@@ -13,10 +13,11 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Options:&Query_Options::Struct,
 ) -> Vec<Value> {
-	let Candidates:Vec<Version_Candidate::Struct> = Version_Candidates::Fn(Entry)
-		.into_iter()
-		.filter(|Each| Candidate_Accepted::Fn(Each, Options))
-		.collect();
+	let Candidates:Vec<Version_Candidate::Struct> =
+		Version_Candidates::Fn(Entry)
+			.into_iter()
+			.filter(|Each| Candidate_Accepted::Fn(Each, Options))
+			.collect();
 
 	let mut Latest = String::new();
 
@@ -62,11 +63,16 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-use crate::ExtensionManagement::Gallery::Platform::Version::Compare_Version;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Candidate_Accepted;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Engine_String;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidates;
-use crate::ExtensionManagement::Gallery::Version::Row::Sort_Versions;
-use crate::ExtensionManagement::Gallery::Version::Row::Version_Row;
+use crate::ExtensionManagement::Gallery::{
+	Options::Query_Options,
+	Platform::Version::Compare_Version,
+	Version::{
+		Candidate::{
+			Candidate_Accepted,
+			Engine_String,
+			Version_Candidate,
+			Version_Candidates,
+		},
+		Row::{Sort_Versions, Version_Row},
+	},
+};

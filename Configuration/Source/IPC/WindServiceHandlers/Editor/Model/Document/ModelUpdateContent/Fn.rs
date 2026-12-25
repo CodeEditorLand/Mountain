@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Model::Document::ModelUpdateContent::Fn::Fn: replace an open model's content
-//!
 
 /// Replaces an open model's content and returns its updated snapshot.
 ///

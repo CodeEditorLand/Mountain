@@ -46,15 +46,17 @@ pub(crate) async fn Fn(
 		},
 	}
 
-	let Provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+	{
+		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
-	Provider
-		.SendNotificationToSideCar(
-			"cocoon-main".to_string(),
-			"$setSelectedSourceControl".to_string(),
-			json!([ProviderHandle]),
-		)
-		.await?;
+		Eliminated
+	}
+	.SendNotificationToSideCar(
+		"cocoon-main".to_string(),
+		"$setSelectedSourceControl".to_string(),
+		json!([ProviderHandle]),
+	)
+	.await?;
 
 	Ok(json!({
 		"phase": "Notified",
@@ -63,6 +65,7 @@ pub(crate) async fn Fn(
 }
 
 use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -86,5 +89,6 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
+
 use super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;

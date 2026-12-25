@@ -31,7 +31,9 @@ fn Fn() {
 		assert!(GrpcWeb.contains(Marker), "GrpcWeb.rs missing {Marker}");
 	}
 
-	let WindowBuild = Read("Configuration/Source/Binary/Build/Builder/WindowBuild/WindowBuild.rs");
+	let WindowBuild = Read(
+		"Configuration/Source/Binary/Build/Builder/WindowBuild/WindowBuild.rs",
+	);
 
 	for Marker in [
 		"__LAND_GRPC_ENDPOINT__",
@@ -45,7 +47,8 @@ fn Fn() {
 		);
 	}
 
-	let Bridge = Read("../Sky/Source/Function/Sky/Bridge/Function/CreateGrpcBridge.ts");
+	let Bridge =
+		Read("../Sky/Source/Function/Sky/Bridge/Function/CreateGrpcBridge.ts");
 
 	assert!(
 		Bridge.contains("__LAND_GRPC_ENDPOINT__")
@@ -56,7 +59,9 @@ fn Fn() {
 		"Sky LoadGrpcRendererClient must pass injected endpoint/token/shell"
 	);
 
-	let Grpc_Client = Read("../Wind/Source/Service/GrpcChannelClient/Transport/CreateNativeH2Transport.ts");
+	let Grpc_Client = Read(
+		"../Wind/Source/Service/GrpcChannelClient/Transport/CreateNativeH2Transport.ts",
+	);
 
 	assert!(
 		Grpc_Client.contains("IsLoopbackGrpcEndpoint")
@@ -71,10 +76,14 @@ use std::{
 	fs,
 	path::{Path, PathBuf},
 };
+
 use LibraryMountain::Generated_Transport;
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Cfg_Features::Fn as Cfg_Features;
-use crate::Support::Features::Fn as Features;
-use crate::Support::ROUTE_FEATURES::Const as ROUTE_FEATURES;
-use crate::Support::Rust_Files::Fn as Rust_Files;
-use crate::Support::UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST;
+
+use crate::Support::{
+	Cfg_Features::Fn as Cfg_Features,
+	Features::Fn as Features,
+	ROUTE_FEATURES::Const as ROUTE_FEATURES,
+	Read_Tree::Fn as Read_Tree,
+	Rust_Files::Fn as Rust_Files,
+	UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST,
+};

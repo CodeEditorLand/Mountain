@@ -9,6 +9,4 @@ pub(crate) fn Fn(Type:&syn::Type) -> Option<String> {
 	}
 }
 
-use super::Argument::Fn as Argument;
-use super::Name::Fn as Name;
-use super::Text::Fn as Text;
+use super::{Argument::Fn as Argument, Name::Fn as Name, Text::Fn as Text};

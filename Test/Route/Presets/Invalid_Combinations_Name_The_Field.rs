@@ -70,8 +70,8 @@ fn Fn() {
 			panic!("{Label}: parse should succeed, got {Error}")
 		});
 
-		let Refusal =
-			Resolution::Validate::Fn(&Route).expect_err(&format!("{Label}: must be refused"));
+		let Refusal = Resolution::Validate::Fn(&Route)
+			.expect_err(&format!("{Label}: must be refused"));
 
 		assert!(
 			Refusal.starts_with(Expected),

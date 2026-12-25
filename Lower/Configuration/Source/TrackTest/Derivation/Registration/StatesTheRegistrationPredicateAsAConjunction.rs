@@ -35,7 +35,11 @@ fn Fn() {
 	);
 }
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use crate::Track::Predicate::Enum::Type as Predicate;
-use crate::Track::Predicate::Evaluate;
-use crate::Track::Predicate::Evaluation::Type as Evaluation;
+use crate::{
+	Track::Predicate::{
+		Enum::Type as Predicate,
+		Evaluate,
+		Evaluation::Type as Evaluation,
+	},
+	TrackTest::Support::Model::Model::Fn as Model,
+};

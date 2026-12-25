@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Media::Get_App_Windows::Fn: Get_App_Windows
-//!
 
 /// `nativeHost:getAppWindows`: on Windows lists other applications' visible
 /// main windows; elsewhere the platform picker is the supported shape.

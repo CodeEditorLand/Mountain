@@ -1,6 +1,3 @@
-
-
-
 /// Change type for document modifications
 #[derive(Clone, Copy, Debug)]
 pub enum Enum {
@@ -26,18 +23,15 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
-
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
-
 use crate::{
-	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+	IPC::{
+		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		WindAdvancedSync::Document::ChangeType::Enum as ChangeType,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::IPC::WindAdvancedSync::Document::ChangeType::Enum as ChangeType;

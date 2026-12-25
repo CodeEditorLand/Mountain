@@ -19,9 +19,7 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn(
 		return None;
 	}
 
-	let Head = FolderName.get(..Prefix.len())?;
-
-	if !Head.eq_ignore_ascii_case(&Prefix) {
+	if !FolderName.get(..Prefix.len())?.eq_ignore_ascii_case(&Prefix) {
 		return None;
 	}
 
@@ -50,9 +48,10 @@ use crate::{
 		State::ApplicationState::Struct as ApplicationState,
 	},
 	Environment::Utility,
+	ExtensionManagement::Scanner::Scan::Platform::{
+		Identifier_Of,
+		Normalise_Platform,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::ExtensionManagement::Scanner::Scan::Platform::Identifier_Of;
-use crate::ExtensionManagement::Scanner::Scan::Platform::Normalise_Platform;

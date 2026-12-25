@@ -63,16 +63,15 @@ pub(crate) async fn Fn(
 		None => {},
 	}
 
-	let PickedFile =
+	let Some(Picked) =
 		tokio::task::spawn_blocking(move || Builder.blocking_save_file())
 			.await
 			.map_err(|Error| {
 				Error_Common::Enum::UserInterfaceInteraction {
 					Reason:format!("Dialog task failed: {}", Error),
 				}
-			})?;
-
-	let Some(Picked) = PickedFile else {
+			})?
+	else {
 		return Ok(None);
 	};
 
@@ -88,6 +87,7 @@ pub(crate) async fn Fn(
 }
 
 use std::path::PathBuf;
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
@@ -110,5 +110,9 @@ use tauri::Emitter;
 use tauri_plugin_dialog::{DialogExt, FilePath};
 use tokio::time::{Duration, timeout};
 use uuid::Uuid;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::super::super::super::{
+	MountainEnvironment::MountainEnvironment,
+	Utility,
+};
 use crate::dev_log;

@@ -1,20 +1,19 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::System::Sync_System_Wide_Keybindings::Fn: Sync_System_Wide_Keybindings
-//!
 
 /// `nativeHost:syncSystemWideKeybindings(keybindings)`: this host registers no
 /// global shortcuts, so every requested binding is reported as failed.
-pub fn Fn(
-	Arguments:&[Value],
-) -> Result<Value, String> {
-	let Requested:Vec<Value> = Arguments
-		.first()
-		.and_then(Value::as_array)
-		.cloned()
-		.unwrap_or_default();
-
+pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	let mut Failed:Vec<Value> = Vec::new();
 
-	for Each in Requested {
+	for Each in {
+		let Eliminated:Vec<Value> = Arguments
+			.first()
+			.and_then(Value::as_array)
+			.cloned()
+			.unwrap_or_default();
+
+		Eliminated
+	} {
 		let Label = Each
 			.get("userSettingsLabel")
 			.and_then(Value::as_str)

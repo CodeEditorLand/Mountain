@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Build an endpoint with no `Path`.
 	pub fn new(
 		Protocol:impl Into<String>,

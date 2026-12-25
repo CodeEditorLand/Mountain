@@ -73,13 +73,14 @@ pub async fn Fn(
 	let HasMultiSelections =
 		Properties.iter().any(|Each| Each.as_str() == "multiSelections");
 
-	let CanSelectFolders = Flag_Of::Fn(Options, "canSelectFolders").or_else(|| {
-		match HasOpenDirectory {
-			true => Some(true),
+	let CanSelectFolders =
+		Flag_Of::Fn(Options, "canSelectFolders").or_else(|| {
+			match HasOpenDirectory {
+				true => Some(true),
 
-			false => None,
-		}
-	});
+				false => None,
+			}
+		});
 
 	let CanSelectFiles = Flag_Of::Fn(Options, "canSelectFiles").or_else(|| {
 		match HasOpenDirectory {
@@ -136,7 +137,9 @@ pub async fn Fn(
 			super::super::super::FileSystem::Ok::Fn(RequestID, &json!(URIs))
 		},
 
-		Ok(None) => super::super::super::FileSystem::Ok::Fn(RequestID, &Value::Null),
+		Ok(None) => {
+			super::super::super::FileSystem::Ok::Fn(RequestID, &Value::Null)
+		},
 
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(

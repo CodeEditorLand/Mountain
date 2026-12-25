@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn: extract a path from a VS Code argument
-//!
 
 /// Extracts a filesystem path from a VS Code argument.
 ///

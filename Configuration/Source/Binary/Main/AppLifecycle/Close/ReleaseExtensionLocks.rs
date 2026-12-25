@@ -29,7 +29,7 @@ pub(super) fn Fn(Window:&tauri::WebviewWindow<tauri::Wry>) {
 
 		Released.push(ID.to_string());
 
-	crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire::Lifecycle::Release_Window::Fn(
+		crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire::Lifecycle::Release_Window::Fn(
 			ID,
 		);
 	}

@@ -51,9 +51,11 @@ pub async fn Fn(
 
 	UpdateWorkSpaceFoldersAndNotify(Workspace, Folders);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"UI:WorkSpacesRemoveFolder",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"UI:WorkSpacesRemoveFolder",
+		),
+	)
 }
 
 use std::sync::Arc;

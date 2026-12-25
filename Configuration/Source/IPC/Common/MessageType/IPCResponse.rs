@@ -15,11 +15,9 @@
 //! - Neither constructor validates `CorrelationID`; no matching against a
 //!   request happens here.
 
-
 pub mod Success;
 
 pub mod Error;
-
 
 /// An IPC response envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]

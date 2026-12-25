@@ -1,11 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::MergeSettingsTrees: leaf
 
 /// Merges every top-level entry of `Overlay` into `Base`.
-pub(crate) fn Fn(
-	Base:&mut Map<String, Value>,
-
-	Overlay:&Map<String, Value>,
-) {
+pub(crate) fn Fn(Base:&mut Map<String, Value>, Overlay:&Map<String, Value>) {
 	for (Key, Entry) in Overlay {
 		match Base.get_mut(Key) {
 			Some(Existing) => MergeValues(Existing, Entry.clone()),
@@ -23,6 +19,7 @@ use std::{
 	sync::{Arc, Mutex, OnceLock},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Effect::RunTime::Trait as _,
@@ -31,12 +28,14 @@ use Common::{
 };
 use serde_json::{Map, Value};
 use tauri::Manager;
+
 use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::{
+		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	},
 	Environment::Utility,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use super::MergeValues::Fn as MergeValues;

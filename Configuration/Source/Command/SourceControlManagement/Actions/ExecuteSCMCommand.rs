@@ -15,9 +15,9 @@
 //!   trimmed stdout or trimmed stderr when stdout is empty.
 //! - Refuses an unknown `CommandName` with an error naming it, a missing or
 //!   empty commit message (`"commit requires a non-empty message"`), a missing
-//!   workspace folder via `Support::RepositoryCwd::Cwd::Fn`, `RunGit` failures, and a non-zero
-//!   exit with git's stderr (or an exit-code message) (mechanism: `Result` and
-//!   `match`).
+//!   workspace folder via `Support::RepositoryCwd::Cwd::Fn`, `RunGit` failures,
+//!   and a non-zero exit with git's stderr (or an exit-code message)
+//!   (mechanism: `Result` and `match`).
 //!
 //! ## Limits
 //!

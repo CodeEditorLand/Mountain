@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Reads the `APP_ROOT` environment variable.
 	///
 	/// # Errors

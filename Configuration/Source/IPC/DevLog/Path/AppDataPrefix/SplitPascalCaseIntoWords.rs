@@ -1,7 +1,7 @@
-
-
 /// Split a PascalCase/digit segment into words at case and digit boundaries.
-pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn(Segment:&str) -> Vec<String> {
+pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn(
+	Segment:&str,
+) -> Vec<String> {
 	let mut Words:Vec<String> = Vec::new();
 
 	let mut Current = String::new();

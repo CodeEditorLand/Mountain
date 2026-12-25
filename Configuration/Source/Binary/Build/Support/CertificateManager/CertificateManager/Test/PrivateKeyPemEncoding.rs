@@ -14,8 +14,7 @@ fn Fn() {
 	let pem = CertificateManager::PrivateKeyDERToPEM(test_data).unwrap();
 
 	assert!(
-		String::from_utf8_lossy(&pem)
-			.contains("-----BEGIN PRIVATE KEY-----")
+		String::from_utf8_lossy(&pem).contains("-----BEGIN PRIVATE KEY-----")
 	);
 
 	assert!(

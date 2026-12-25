@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Debug::SourceURI::Fn: SourceURI
-//!
 
 /// Converts a DAP `Source` into the URI string returned by
 /// `debug:asDebugSourceUri`.
@@ -8,15 +7,14 @@ pub(super) fn Fn(Source:&Value, SessionID:&str) -> Value {
 		Source.get("sourceReference").and_then(Value::as_u64).unwrap_or(0);
 
 	if SourceReference > 0 {
-		let Session = match SessionID.is_empty() {
-			true => String::new(),
-
-			false => format!("&session={}", SessionID),
-		};
-
 		return json!(format!(
 			"debug:sourceReference?sourceReference={}{}",
-			SourceReference, Session
+			SourceReference,
+			(match SessionID.is_empty() {
+				true => String::new(),
+
+				false => format!("&session={}", SessionID),
+			})
 		));
 	}
 

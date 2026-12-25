@@ -2,21 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - `Outcome::Struct { Value, Changes }`: the JSON result plus the storage changes
-//!   (`(key, Some(value))` for a write, `(key, None)` for a delete) the caller
-//!   publishes as `onDidChangeStorage`.
-//! - `Call::Fn(Transport: &dyn RendererTransport, Command: &str, Arg: &Value) ->
-//!   Result<Outcome, String>`: implements the vanilla `StorageDatabaseChannel`
-//!   commands over Mountain's `Storage::Provider::Trait`; the transport
-//!   supplies the Tauri handle that owns the managed runtime:
+//! - `Outcome::Struct { Value, Changes }`: the JSON result plus the storage
+//!   changes (`(key, Some(value))` for a write, `(key, None)` for a delete) the
+//!   caller publishes as `onDidChangeStorage`.
+//! - `Call::Fn(Transport: &dyn RendererTransport, Command: &str, Arg: &Value)
+//!   -> Result<Outcome, String>`: implements the vanilla
+//!   `StorageDatabaseChannel` commands over Mountain's
+//!   `Storage::Provider::Trait`; the transport supplies the Tauri handle that
+//!   owns the managed runtime:
 //!   - `getValue` `{ key }` -> stored value or `null`;
 //!   - `getItems` -> `[[key, value], ...]` tuples of the scope;
 //!   - `updateItems` `{ insert?: [[key, value], ...], delete?: [key, ...] }` ->
 //!     writes/deletes each entry, returns `null`;
 //!   - `compareAndSwap` `{ key, expectedValue, newValue }` -> `{ swapped,
 //!     currentValue }`;
-//!   - `optimize` -> delegates to `Operations::DispatchRendererMethod::Fn(Transport,
-//!     "storage:optimize", [], None)`;
+//!   - `optimize` -> delegates to
+//!     `Operations::DispatchRendererMethod::Fn(Transport, "storage:optimize",
+//!     [], None)`;
 //!   - `isUsed` -> `false` (Mountain keeps JSON mementos, no sqlite path);
 //!   - `getFallbackApplicationStorageItems` -> `[]`.
 //! - Scope: a non-null `Arg.workspace` selects workspace storage (`IsGlobal =
@@ -35,7 +37,6 @@
 //!   channel's `updateItems` (the `sky://storage/changed` path is not bridged
 //!   here).
 //! - `isUsed` is always `false`; `optimize` flushes through the storage router.
-
 
 pub mod Outcome;
 

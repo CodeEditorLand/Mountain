@@ -3,7 +3,7 @@
 /// Sends one lifecycle notification with a literal extHost method name so the
 /// static reverse audit can map every sender.
 pub(crate) async fn Fn(Method:&str, Args:Value) {
-	let Outcome = match Method {
+	if let Err(Error) = match Method {
 		"$releaseCompletionItems" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
@@ -193,9 +193,7 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 
 			return;
 		},
-	};
-
-	if let Err(Error) = Outcome {
+	} {
 		dev_log!(
 			"language",
 			"warn: [Resolve] lifecycle notification '{}' failed: {}",
@@ -211,6 +209,6 @@ use Common::{
 };
 use serde_json::{Value, json};
 use url::Url;
+
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
-use super::CocoonSideCar;
-use super::Fn;
+use super::{CocoonSideCar, Fn};

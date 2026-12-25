@@ -21,24 +21,15 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 		_ => json!({}),
 	};
 
-	let Title =
-		Options.get("title").and_then(Value::as_str).unwrap_or("").to_string();
-
-	let Location =
-		Options.get("location").cloned().unwrap_or(json!("notification"));
-
-	let Cancellable =
-		Options.get("cancellable").and_then(Value::as_bool).unwrap_or(false);
-
 	Ok(json!({
-		"cancellable":Cancellable,
-		"location":Location,
+		"cancellable":Options.get("cancellable").and_then(Value::as_bool).unwrap_or(false),
+		"location":Options.get("location").cloned().unwrap_or(json!("notification")),
 		"provider":PROVIDER,
-		"title":Title,
+		"title":Options.get("title").and_then(Value::as_str).unwrap_or("").to_string(),
 	})
 	.to_string())
 }
 
-use serde_json::Value;
-use serde_json::json;
+use serde_json::{Value, json};
+
 use super::super::Contract::PROVIDER::Const as PROVIDER;

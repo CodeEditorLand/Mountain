@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::ForwardToCocoon: forward an IPC command to Cocoon
-//!
 /// Forwards an IPC command and arguments to Cocoon's gRPC endpoint, answering
 /// `null` when Cocoon is disconnected or the request fails.
 macro_rules! forward_to_cocoon {
@@ -14,7 +13,8 @@ macro_rules! forward_to_cocoon {
 		// 3-second WaitForClientConnection that serialized boot-time RPC
 		// and left dead-channel SendRequest running against a disconnected
 		// endpoint.
-		if crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
+		if crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main")
+		{
 			Ok(crate::Vine::Client::Dispatch::SendRequest::Fn(
 				"cocoon-main",
 				$command.to_string(),

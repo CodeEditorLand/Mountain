@@ -11,23 +11,32 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
 pub mod CanGoBack;
+
 pub mod CanGoForward;
+
 pub mod GoBack;
+
 pub mod GoForward;
+
 pub mod Push;
+
 pub mod Clear;
+
 pub mod GetStack;
 
 #[cfg(test)]
 impl Struct {
 	/// Test-only access to the shared history guard for invariant checks.
-	pub(crate) fn Test_Inner(&self) -> &Arc<Mutex<History>> {
-		&self.Inner
-	}
+	pub(crate) fn Test_Inner(&self) -> &Arc<Mutex<History>> { &self.Inner }
 }
 
 use std::sync::Arc;
+
 use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;
+
+use crate::{
+	ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History,
+	dev_log,
+};

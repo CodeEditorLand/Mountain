@@ -7,9 +7,7 @@ pub fn Fn(Form:&Predicate) -> bool {
 
 		Predicate::Prefix(_) | Predicate::Suffix(_) => true,
 
-		Predicate::All(Each) | Predicate::Any(Each) => {
-			Each.iter().all(Fn)
-		},
+		Predicate::All(Each) | Predicate::Any(Each) => Each.iter().all(Fn),
 
 		Predicate::Not(One) => Fn(One),
 

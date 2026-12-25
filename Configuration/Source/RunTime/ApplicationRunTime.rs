@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: Echo-scheduler-backed runtime holding a shared `Scheduler` and
-//!   a shared `MountainEnvironment`.
+//! - `Struct`: Echo-scheduler-backed runtime holding a shared `Scheduler` and a
+//!   shared `MountainEnvironment`.
 //! - `Create::Fn(Scheduler, Environment) -> Struct`: constructs the runtime
 //!   from both handles.
 //! - `MUST` expose the same `MountainEnvironment` through `Has::Trait`: the

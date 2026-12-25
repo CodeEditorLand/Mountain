@@ -7,11 +7,10 @@ fn Fn() {
 	let Proto_Raw = fs::read_to_string(Root.join("../Vine/Proto/Vine.proto"))
 		.expect("read Vine proto");
 
-	let Copy_Raw = fs::read_to_string(Root.join("Proto/Vine.proto"))
-		.expect("read Mountain protocol copy");
-
 	assert_eq!(
-		Proto_Raw, Copy_Raw,
+		Proto_Raw,
+		fs::read_to_string(Root.join("Proto/Vine.proto"))
+			.expect("read Mountain protocol copy"),
 		"protocol authority copy must stay identical"
 	);
 
@@ -107,13 +106,10 @@ fn Fn() {
 		"RendererService must share the session interceptor"
 	);
 
-	let VineModule =
+	assert!(
 		fs::read_to_string(Root.join("Configuration/Source/Vine.rs"))
 			.expect("read Mountain Vine.rs")
-			.replace("\r\n", "\n");
-
-	assert!(
-		VineModule
+			.replace("\r\n", "\n")
 			.contains("#[cfg(feature = \"RouteCocoon\")]\npub mod Server;"),
 		"Vine::Server (and the renderer service) must stay RouteCocoon-gated"
 	);
@@ -124,10 +120,14 @@ use std::{
 	fs,
 	path::{Path, PathBuf},
 };
+
 use LibraryMountain::Generated_Transport;
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Cfg_Features::Fn as Cfg_Features;
-use crate::Support::Features::Fn as Features;
-use crate::Support::ROUTE_FEATURES::Const as ROUTE_FEATURES;
-use crate::Support::Rust_Files::Fn as Rust_Files;
-use crate::Support::UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST;
+
+use crate::Support::{
+	Cfg_Features::Fn as Cfg_Features,
+	Features::Fn as Features,
+	ROUTE_FEATURES::Const as ROUTE_FEATURES,
+	Read_Tree::Fn as Read_Tree,
+	Rust_Files::Fn as Rust_Files,
+	UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST,
+};

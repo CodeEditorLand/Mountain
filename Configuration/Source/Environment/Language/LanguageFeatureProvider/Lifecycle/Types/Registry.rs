@@ -17,11 +17,14 @@ use std::{
 	collections::BTreeMap,
 	sync::{LazyLock, Mutex},
 };
+
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
-use crate::dev_log;
 
-use super::Kind::Enum as Kind;
-use super::Session::Struct as Session;
-use super::Provider::Struct as Provider;
-use super::InlineList::Struct as InlineList;
+use crate::dev_log;
+use super::{
+	InlineList::Struct as InlineList,
+	Kind::Enum as Kind,
+	Provider::Struct as Provider,
+	Session::Struct as Session,
+};

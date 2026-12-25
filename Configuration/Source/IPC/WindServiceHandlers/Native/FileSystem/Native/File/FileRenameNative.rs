@@ -77,9 +77,11 @@ pub async fn Fn(
 		}
 	});
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"FileSystem:FileRenameNative",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"FileSystem:FileRenameNative",
+		),
+	)
 }
 
 use std::sync::Arc;

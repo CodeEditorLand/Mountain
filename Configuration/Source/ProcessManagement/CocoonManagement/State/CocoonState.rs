@@ -11,9 +11,7 @@
 
 /// Shared Cocoon process lifecycle state behind a Tokio mutex.
 pub(crate) static Const:Lazy<Arc<Mutex<CocoonProcessState::Struct>>> =
-	Lazy::new(|| {
-		Arc::new(Mutex::new(CocoonProcessState::Struct::default()))
-	});
+	Lazy::new(|| Arc::new(Mutex::new(CocoonProcessState::Struct::default())));
 
 use std::sync::Arc;
 

@@ -3,13 +3,12 @@
 /// Reads the requested scopes from positional index `1` (string array or
 /// `{ fallbackScopes }` WWW-Authenticate request) or a named `scopes` field.
 pub(in super::super) fn Fn(Parameters:&Value) -> Vec<String> {
-	let Raw = Parameters
+	let Items = match Parameters
 		.get(1)
 		.or_else(|| Parameters.get("scopes"))
 		.cloned()
-		.unwrap_or_else(|| json!([]));
-
-	let Items = match Raw {
+		.unwrap_or_else(|| json!([]))
+	{
 		Value::Array(Items) => Items,
 
 		Value::Object(Object) => {

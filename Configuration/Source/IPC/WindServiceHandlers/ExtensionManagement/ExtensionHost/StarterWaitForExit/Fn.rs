@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::StarterWaitForExit::Fn::Fn: `extensionHostStarter:waitForExit` handler
-//!
 
 /// Waits for the Cocoon PID to disappear or change, up to 30 s, and answers
 /// the null exit-info shape.
@@ -35,6 +34,7 @@ use std::time::Duration;
 use serde_json::{Value, json};
 
 use super::{
-	Cap_Seconds::Const as Cap_Seconds, Poll_Millis::Const as Poll_Millis,
+	Cap_Seconds::Const as Cap_Seconds,
+	Poll_Millis::Const as Poll_Millis,
 };
 use crate::ProcessManagement::CocoonManagement::State::GetCocoonPID::Fn as GetCocoonPID;

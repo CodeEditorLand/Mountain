@@ -165,12 +165,13 @@ pub fn Fn<R:Runtime>(
 					"value": RawState,
 				});
 
-				if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"ExtHostStorage$acceptValue".to_string(),
-					Payload,
-				)
-				.await
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"ExtHostStorage$acceptValue".to_string(),
+						Payload,
+					)
+					.await
 				{
 					crate::dev_log!(
 						"storage",
@@ -236,6 +237,9 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{Flag::BoolAt::Fn as BoolAt, Text::StringAt::Fn as StringAt},
+	CreateEffectForRequest::Utilities::Params::{
+		Flag::BoolAt::Fn as BoolAt,
+		Text::StringAt::Fn as StringAt,
+	},
 	MappedEffectType::MappedEffect::Type as MappedEffect,
 };

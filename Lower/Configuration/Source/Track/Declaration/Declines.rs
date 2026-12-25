@@ -1,6 +1,5 @@
 //! # Track::Declaration::Declines: whether a module may hand a method on
 
-//!
 //! ## Contract
 //!
 //! - `Fn(Source) -> bool`: whether the Declining leaf declares `Const` as the

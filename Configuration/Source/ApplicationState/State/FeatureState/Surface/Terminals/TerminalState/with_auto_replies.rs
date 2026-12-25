@@ -14,11 +14,18 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Struct;
-use crate::ApplicationState::State::FeatureState::Surface::Terminals::AutoReplyRule::Struct as AutoReplyRule;
+
+use crate::{
+	ApplicationState::{
+		DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+		State::FeatureState::Surface::Terminals::{
+			AutoReplyRule::Struct as AutoReplyRule,
+			TerminalState::Struct,
+		},
+	},
+	dev_log,
+};

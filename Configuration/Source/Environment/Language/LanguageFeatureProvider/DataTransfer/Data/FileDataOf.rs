@@ -6,26 +6,26 @@ pub(crate) fn Fn(Item:&Value) -> Option<(String, Vec<u8>)> {
 
 	let Object = File.as_object()?;
 
-	let Id = Object
-		.get("id")
-		.or_else(|| Object.get("dataId"))
-		.and_then(Value::as_str)
-		.filter(|Text| !Text.is_empty())?
-		.to_string();
-
-	let Bytes = Object
-		.get("data")
-		.or_else(|| Object.get("bytes"))
-		.or_else(|| Object.get("buffer"))
-		.and_then(BytesOf)?;
-
-	Some((Id, Bytes))
+	Some((
+		Object
+			.get("id")
+			.or_else(|| Object.get("dataId"))
+			.and_then(Value::as_str)
+			.filter(|Text| !Text.is_empty())?
+			.to_string(),
+		Object
+			.get("data")
+			.or_else(|| Object.get("bytes"))
+			.or_else(|| Object.get("buffer"))
+			.and_then(BytesOf)?,
+	))
 }
 
 use std::{
 	collections::BTreeMap,
 	sync::{LazyLock, Mutex},
 };
+
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::Value;
 

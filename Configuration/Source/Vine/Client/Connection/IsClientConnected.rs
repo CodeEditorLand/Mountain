@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(&str) -> bool`: delegates to
-//!   `Vine::Client::Connection::IsClientConnected::Fn`,
-//!   which returns false while the client is shutting down and otherwise
-//!   reports whether the identifier is in the connection pool without an RPC.
+//!   `Vine::Client::Connection::IsClientConnected::Fn`, which returns false
+//!   while the client is shutting down and otherwise reports whether the
+//!   identifier is in the connection pool without an RPC.
 //!
 //! ## Limits
 //!

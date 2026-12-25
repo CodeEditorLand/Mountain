@@ -33,7 +33,11 @@ pub async fn Fn(
 
 	match RunTime.Environment.ApplicationState.Feature.Documents.Get(URI) {
 		None => {
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Model:ModelGet"))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Model:ModelGet",
+				),
+			)
 		},
 
 		Some(Document) => {

@@ -4,6 +4,7 @@
 /// distinct random sessions never collide textually.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) static Static:OnceLock<
 	Mutex<std::collections::HashMap<String, ProviderWatch>>,
+
 > = OnceLock::new();
 
 use std::sync::{Mutex, OnceLock};

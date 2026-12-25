@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `CloseNotebook::Fn(&Arc<ApplicationRunTime>, Value) -> Result<Value, String>`:
-//!   evicts a closed document, its editors, its cell and notebook executions,
-//!   tells the ext host (`removedDocuments`/`removedEditors`) and emits
-//!   `sky://notebook/closed`.
+//! - `CloseNotebook::Fn(&Arc<ApplicationRunTime>, Value) -> Result<Value,
+//!   String>`: evicts a closed document, its editors, its cell and notebook
+//!   executions, tells the ext host (`removedDocuments`/`removedEditors`) and
+//!   emits `sky://notebook/closed`.
 //! - `PostRendererMessage::Fn(&Arc<ApplicationRunTime>, &str, &str, Value) ->
 //!   Result<Value, String>`: forwards one renderer message through
 //!   `ExtHostNotebookRenderers$postRendererMessage`.

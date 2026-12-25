@@ -10,7 +10,7 @@ pub(crate) async fn Fn(
 
 	let Sequence = PrioritySequence.fetch_add(1, Ordering::Relaxed);
 
-	let ShouldSpawn = {
+	if {
 		let mut Guard = match PriorityTable().lock() {
 			Ok(Guard) => Guard,
 
@@ -39,9 +39,7 @@ pub(crate) async fn Fn(
 
 			true
 		}
-	};
-
-	if ShouldSpawn {
+	} {
 		tokio::spawn(RunPriorityDispatcher(SideCarIdentifier.to_string()));
 	}
 
@@ -64,18 +62,27 @@ use std::{
 		atomic::{AtomicU64, Ordering},
 	},
 };
+
 use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
 use Vine::Client;
-use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
 
-use super::super::super::State::MaxConcurrentSidecarRequests::Const as MaxConcurrentSidecarRequests;
-use super::super::super::Types::PriorityWaiter::Struct as PriorityWaiter;
-use super::super::super::Types::PriorityState::Struct as PriorityState;
-use super::super::super::State::PrioritySequence::Const as PrioritySequence;
-use super::super::super::State::PriorityTable::Fn as PriorityTable;
-use super::RunPriorityDispatcher::Fn as RunPriorityDispatcher;
-use super::super::super::Queue;
+use super::{
+	super::super::{
+		super::super::MountainEnvironment::MountainEnvironment,
+		Queue,
+		State::{
+			MaxConcurrentSidecarRequests::Const as MaxConcurrentSidecarRequests,
+			PrioritySequence::Const as PrioritySequence,
+			PriorityTable::Fn as PriorityTable,
+		},
+		Types::{
+			PriorityState::Struct as PriorityState,
+			PriorityWaiter::Struct as PriorityWaiter,
+		},
+	},
+	RunPriorityDispatcher::Fn as RunPriorityDispatcher,
+};
+use crate::dev_log;

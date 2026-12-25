@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Diagnostic::BootMarks::Contract::RequestChannel: boot-marks request channel
-//!
 
 /// Channel the webview listens on; it answers through
 /// `diagnostic:bootMarksResponse`.

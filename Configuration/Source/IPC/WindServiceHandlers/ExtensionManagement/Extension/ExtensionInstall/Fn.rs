@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Fn::Fn: `extensions:install` handler
-//!
 
 /// Installs a local VSIX, or a gallery identifier's VSIX after downloading it,
 /// and answers its `ILocalExtension` envelope.
@@ -90,40 +89,48 @@ pub async fn Fn(
 			let URI =
 				crate::ExtensionManagement::Gallery::Api::Download::Download_With_Options::Fn(
 					&Identifier,
+
 					&Version,
+
 					&TargetPlatform,
+
 					&Options,
 				)
 				.await?;
 
-			let Path = VSIXPathFromArgs(&[URI]).ok_or_else(|| {
-				String::from(
-					"extensions:install: gallery download returned no VSIX path",
-				)
-			})?;
+			(
+				VSIXPathFromArgs(&[URI]).ok_or_else(|| {
+					String::from(
+						"extensions:install: gallery download returned no VSIX path",
+					)
+				})?,
+				match TargetPlatform.trim().to_lowercase().as_str() {
+					"" | "universal" | "undefined" | "unknown" => None,
 
-			let Platform = match TargetPlatform.trim().to_lowercase().as_str() {
-				"" | "universal" | "undefined" | "unknown" => None,
-
-				_ => Some(TargetPlatform),
-			};
-
-			(Path, Platform)
+					_ => Some(TargetPlatform),
+				},
+			)
 		},
 	};
 
 	if let Some(Expected) = &ExpectedChecksum {
-		VSIXInstaller::Verify::Verify_SHA256::Fn(&VSIXPath, Expected).map_err(|Error| {
-			format!("extensions:install checksum verification failed: {Error}")
-		})?;
+		VSIXInstaller::Verify::Verify_SHA256::Fn(&VSIXPath, Expected).map_err(
+			|Error| {
+				format!(
+					"extensions:install checksum verification failed: {Error}"
+				)
+			},
+		)?;
 	}
 
 	if Requests_Signature_Verification(&Args) {
-		VSIXInstaller::Verify::Verify_Signature::Fn(&VSIXPath).map_err(|Error| {
-			format!(
-				"extensions:install signature verification refused: {Error}"
-			)
-		})?;
+		VSIXInstaller::Verify::Verify_Signature::Fn(&VSIXPath).map_err(
+			|Error| {
+				format!(
+					"extensions:install signature verification refused: {Error}"
+				)
+			},
+		)?;
 	}
 
 	let InstallRoot = UserExtensionDirectory();

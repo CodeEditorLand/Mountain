@@ -4,11 +4,14 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/window/showTextDocument`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/window/showTextDocument`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and returns the
-//!   sky://window/showTextDocument event instruction with the extracted URI.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and
+//!   returns the sky://window/showTextDocument event instruction with the
+//!   extracted URI.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -18,8 +21,8 @@
 //! - `Handle` and `Struct` exist only with `Water_Generated`.
 //!
 //! Because: borrowed from
-//! Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace/CreateEffect.rs:
-//! 98-134.
+//! Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace/
+//! CreateEffect.rs: 98-134.
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Water_Generated")]
@@ -27,7 +30,9 @@ pub struct Struct;
 
 #[path = "showTextDocument/Contract.rs"]
 pub mod Contract;
+
 #[path = "showTextDocument/Effect.rs"]
 pub mod Effect;
+
 #[path = "showTextDocument/ImplSurface.rs"]
 pub mod ImplSurface;

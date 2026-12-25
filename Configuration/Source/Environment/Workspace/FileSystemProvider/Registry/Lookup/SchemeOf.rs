@@ -19,9 +19,7 @@ pub fn Fn(Text:&str) -> Option<String> {
 
 	let mut Characters = Scheme.chars();
 
-	let First = Characters.next()?;
-
-	if !First.is_ascii_alphabetic() {
+	if !Characters.next()?.is_ascii_alphabetic() {
 		return None;
 	}
 
@@ -48,7 +46,9 @@ pub fn Fn(Text:&str) -> Option<String> {
 }
 
 use std::collections::HashMap;
+
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;
 use serde_json::{Value, json};
+
 use crate::dev_log;

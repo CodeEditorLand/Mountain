@@ -26,7 +26,9 @@ pub(crate) struct Struct {
 
 use serde::Deserialize;
 
-use super::Field::Struct as Field;
-use super::Variant::Struct as Variant;
-use super::Service::Struct as Service;
+use super::{
+	Field::Struct as Field,
+	Service::Struct as Service,
+	Variant::Struct as Variant,
+};
 use crate::Model::Operation::Operation::Struct as Operation;

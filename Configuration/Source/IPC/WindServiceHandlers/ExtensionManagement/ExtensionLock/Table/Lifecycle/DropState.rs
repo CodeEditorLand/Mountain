@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Lifecycle::DropState: drop an empty extension entry
-//!
 
 /// Drop an extension's entry once nothing holds or waits for it.
 pub fn Fn(

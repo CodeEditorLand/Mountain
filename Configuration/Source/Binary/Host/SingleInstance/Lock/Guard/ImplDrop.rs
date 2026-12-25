@@ -12,5 +12,4 @@ impl Drop for Struct {
 	fn drop(&mut self) { Release::Fn(); }
 }
 
-use super::Struct;
-use super::super::Release;
+use super::{super::Release, Struct};

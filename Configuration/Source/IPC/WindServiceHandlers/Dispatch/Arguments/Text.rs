@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Arguments::Text::Fn: Text
-//!
 
 /// Reads a required string argument or returns an error naming the method.
 pub fn Fn(

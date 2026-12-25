@@ -93,7 +93,8 @@ pub fn Fn<R:Runtime>(
 
 				let Ranges = super::Arguments::ValueAt::Fn(&Parameters, 2);
 
-				let URI = super::Arguments::ResolveEditorURI::Fn(&run_time, &ID);
+				let URI =
+					super::Arguments::ResolveEditorURI::Fn(&run_time, &ID);
 
 				if !ID.is_empty() {
 					State.TextEditors.UpdateEntry(&ID, |Editor| {
@@ -140,7 +141,8 @@ pub fn Fn<R:Runtime>(
 
 				let RevealType = super::Arguments::ValueAt::Fn(&Parameters, 2);
 
-				let URI = super::Arguments::ResolveEditorURI::Fn(&run_time, &ID);
+				let URI =
+					super::Arguments::ResolveEditorURI::Fn(&run_time, &ID);
 
 				if !ID.is_empty() {
 					if let Some(Editor) = run_time
@@ -204,7 +206,8 @@ pub fn Fn<R:Runtime>(
 
 				let Options = super::Arguments::ValueAt::Fn(&Parameters, 3);
 
-				let URI = super::Arguments::ResolveEditorURI::Fn(&run_time, &ID);
+				let URI =
+					super::Arguments::ResolveEditorURI::Fn(&run_time, &ID);
 
 				if !ID.is_empty() {
 					State.TextEditors.UpdateEntry(&ID, |Record| {
@@ -256,7 +259,9 @@ pub fn Fn<R:Runtime>(
 		},
 
 		"tryInsertSnippet" => {
-			effect!(run_time, { super::TryInsertSnippet::Fn(&run_time, &Parameters) })
+			effect!(run_time, {
+				super::TryInsertSnippet::Fn(&run_time, &Parameters)
+			})
 		},
 
 		"tryShowEditor" => {
@@ -430,7 +435,10 @@ pub fn Fn<R:Runtime>(
 
 				let IDs:Vec<String> = match &Raw {
 					Value::Array(Array) => {
-						Array.iter().map(super::Arguments::KeyText::Fn).collect()
+						Array
+							.iter()
+							.map(super::Arguments::KeyText::Fn)
+							.collect()
 					},
 
 					Value::Null => Vec::new(),
@@ -505,7 +513,9 @@ pub fn Fn<R:Runtime>(
 								.get_mut("tabs")
 								.and_then(Value::as_array_mut)
 							{
-								Tabs.retain(|Tab| super::Arguments::KeyText::Fn(Tab) != ID);
+								Tabs.retain(|Tab| {
+									super::Arguments::KeyText::Fn(Tab) != ID
+								});
 							}
 						});
 					}
@@ -593,12 +603,13 @@ pub fn Fn<R:Runtime>(
 				}
 
 				for Notification in Notifications {
-					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$acceptTabOperation".to_string(),
-						Notification,
-					)
-					.await;
+					let _ =
+						crate::Vine::Client::Dispatch::SendNotification::Fn(
+							"cocoon-main".to_string(),
+							"$acceptTabOperation".to_string(),
+							Notification,
+						)
+						.await;
 				}
 
 				// Ask Sky to actually close the workbench tabs, after the
@@ -636,7 +647,10 @@ pub fn Fn<R:Runtime>(
 
 				let IDs:Vec<String> = match &Raw {
 					Value::Array(Array) => {
-						Array.iter().map(super::Arguments::KeyText::Fn).collect()
+						Array
+							.iter()
+							.map(super::Arguments::KeyText::Fn)
+							.collect()
 					},
 
 					Value::Null => Vec::new(),
@@ -753,12 +767,13 @@ pub fn Fn<R:Runtime>(
 				}
 
 				for Notification in Notifications {
-					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$acceptTabOperation".to_string(),
-						Notification,
-					)
-					.await;
+					let _ =
+						crate::Vine::Client::Dispatch::SendNotification::Fn(
+							"cocoon-main".to_string(),
+							"$acceptTabOperation".to_string(),
+							Notification,
+						)
+						.await;
 				}
 
 				// Ask Sky to close every tab in the requested groups and drop

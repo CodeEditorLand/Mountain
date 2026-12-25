@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Const: wall-clock milliseconds at the moment Fn() is entered; set once at
-//!   startup; read when the first RunEvent::Ready fires. `0` means "not yet set".
+//!   startup; read when the first RunEvent::Ready fires. `0` means "not yet
+//!   set".
 //!
 //! ## Limits
 //!

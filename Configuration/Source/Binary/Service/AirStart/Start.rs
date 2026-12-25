@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>, <Environment>) -> Result<(), String>`: resolves the Air
-//!   binary, spawns it detached and connects via Vine as air-main.
+//! - `Fn(<ApplicationHandle>, <Environment>) -> Result<(), String>`: resolves
+//!   the Air binary, spawns it detached and connects via Vine as air-main.
 //! - MUST return Ok(()) on every failure path.
 //!
 //! ## Limits
@@ -30,8 +30,11 @@ pub async fn Fn(
 
 	#[cfg(feature = "AirIntegration")]
 	{
-		super::LaunchAndConnectAir::Fn(_ApplicationHandle.clone(), _Environment.clone())
-			.await
+		super::LaunchAndConnectAir::Fn(
+			_ApplicationHandle.clone(),
+			_Environment.clone(),
+		)
+		.await
 	}
 
 	#[cfg(not(feature = "AirIntegration"))]

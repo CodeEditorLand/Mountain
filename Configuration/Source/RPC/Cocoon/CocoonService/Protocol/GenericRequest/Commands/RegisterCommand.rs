@@ -38,7 +38,8 @@ pub async fn Fn(
 		}
 	};
 
-	let ExtensionID = super::super::Parameters::Text::Fn(&Params, "extensionId", 1);
+	let ExtensionID =
+		super::super::Parameters::Text::Fn(&Params, "extensionId", 1);
 
 	let SideCar = match ExtensionID.is_empty() {
 		true => "cocoon-main".to_string(),

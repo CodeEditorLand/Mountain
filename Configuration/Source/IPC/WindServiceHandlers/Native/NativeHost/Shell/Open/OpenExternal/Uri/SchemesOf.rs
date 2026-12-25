@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Uri::SchemesOf: opener scheme list
-//!
 
 /// Normalizes a stored `schemes` field (`"http"` or `["http", "https"]`) into
 /// lowercase, deduplicated, non-empty scheme names.
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(Value_:&Value) -> Vec<String> {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
+	Value_:&Value,
+) -> Vec<String> {
 	let mut Schemes:Vec<String> = Vec::new();
 
 	let mut Push = |Raw:&str| {

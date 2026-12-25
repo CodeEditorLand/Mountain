@@ -13,7 +13,11 @@
 //! own.
 
 pub mod OutputChannelStateDTO;
+
 pub mod TerminalStateDTO;
+
 pub mod TreeViewStateDTO;
+
 pub mod WebviewStateDTO;
+
 pub mod WindowStateDTO;

@@ -1,7 +1,8 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Archive::Extract::Staging_Counter: Staging_Counter
 
 /// Monotonic suffix for staging/backup directory names.
-pub(in crate::ExtensionManagement::VSIXInstaller) static Const:AtomicU64 = AtomicU64::new(0);
+pub(in crate::ExtensionManagement::VSIXInstaller) static Const:AtomicU64 =
+	AtomicU64::new(0);
 
 use std::{
 	fs::{self, File},

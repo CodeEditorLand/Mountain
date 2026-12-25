@@ -7,8 +7,9 @@
 //! - `InitFileSink::Fn() -> &'static Mutex<Option<BufWriter<File>>>`: lazily
 //!   creates the sink, writes a startup header, and returns the shared slot.
 //! - `MUST` enable the sink when `Record`
-//!   (`Common::Probe::Diagnostics::Trace::Variable_Record::Const`) is `1`, `true`, `yes` or
-//!   `on`, or when `Record` is unset and both debug assertions and any `Trace`
+//!   (`Common::Probe::Diagnostics::Trace::Variable_Record::Const`) is `1`,
+//!   `true`, `yes` or `on`, or when `Record` is unset and both debug assertions
+//!   and any `Trace`
 //!   (`Common::Probe::Diagnostics::Trace::Variable_Trace::Const`) value hold.
 //! - `MUST` fall back to the temp directory under `land-editor-logs` when
 //!   `AppDataPrefix::Fn()` is `None`.
@@ -23,8 +24,6 @@
 //! - The file name `Mountain.dev.log` and the `Record`/`Trace` environment
 //!   spellings are external contracts; the spellings are owned by
 //!   `Common::Probe::Diagnostics`.
-
-
 
 /// Append `Line` to the session log if the sink is open.
 pub fn Fn(Line:&str) {
@@ -70,8 +69,11 @@ use std::{
 	sync::{Mutex, OnceLock},
 };
 
-
 use Common::Probe::Diagnostics;
 
-
-use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};
+use crate::IPC::DevLog::{
+	IsEnabled,
+	IsShort,
+	Path::AppDataPrefix,
+	SessionTimestamp,
+};

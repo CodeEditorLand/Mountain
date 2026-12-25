@@ -1,8 +1,9 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Payload::TaggedUri::Fn: TaggedUri
-//!
 
 /// The tagged URI shape the extension host expects.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(URI:&Url) -> Value {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
+	URI:&Url,
+) -> Value {
 	json!({ "$mid": 1, "external": URI.to_string() })
 }
 
@@ -15,11 +16,8 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

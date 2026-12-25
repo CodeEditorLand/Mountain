@@ -2,11 +2,10 @@
 
 #[test]
 fn Fn() {
-	let WorkspaceProvider =
-		Read_Tree("Configuration/Source/Environment/Workspace/WorkspaceProvider");
-
 	Contains_All(
-		&WorkspaceProvider,
+		&Read_Tree(
+			"Configuration/Source/Environment/Workspace/WorkspaceProvider",
+		),
 		"WorkspaceProvider.rs",
 		&[
 			"CanonicalUriProviders",
@@ -32,12 +31,10 @@ fn Fn() {
 		],
 	);
 
-	let Workspace = Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace",
-	);
-
 	Contains_All(
-		&Workspace,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace",
+		),
 		"Track Workspace.rs",
 		&[
 			"\"registerCanonicalUriProvider\"",
@@ -50,11 +47,8 @@ fn Fn() {
 		],
 	);
 
-	let WindowProvider =
-		Read_Tree("Configuration/Source/Environment/Interface/WindowProvider");
-
 	Contains_All(
-		&WindowProvider,
+		&Read_Tree("Configuration/Source/Environment/Interface/WindowProvider"),
 		"WindowProvider.rs",
 		&[
 			"EmitQuickPickHide",
@@ -68,12 +62,10 @@ fn Fn() {
 		],
 	);
 
-	let LanguageModels = Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels",
-	);
-
 	Contains_All(
-		&LanguageModels,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels",
+		),
 		"MainThreadLanguageModels.rs",
 		&[
 			"\"startAiSettingsSearch\"",
@@ -86,11 +78,10 @@ fn Fn() {
 		],
 	);
 
-	let WebviewProvider =
-		Read_Tree("Configuration/Source/Environment/Interface/WebviewProvider");
-
 	Contains_All(
-		&WebviewProvider,
+		&Read_Tree(
+			"Configuration/Source/Environment/Interface/WebviewProvider",
+		),
 		"WebviewProvider.rs",
 		&[
 			"RegisterWebviewPanelSerializer",
@@ -99,11 +90,8 @@ fn Fn() {
 		],
 	);
 
-	let TerminalProvider =
-		Read_Tree("Configuration/Source/Environment/Runtime/TerminalProvider");
-
 	Contains_All(
-		&TerminalProvider,
+		&Read_Tree("Configuration/Source/Environment/Runtime/TerminalProvider"),
 		"TerminalProvider.rs",
 		&[
 			"VSCODE_NONCE",
@@ -115,28 +103,22 @@ fn Fn() {
 		],
 	);
 
-	let TerminalScripts = Read_Tree("Configuration/Source/Environment/Runtime/Terminal");
-
 	Contains_All(
-		&TerminalScripts,
+		&Read_Tree("Configuration/Source/Environment/Runtime/Terminal"),
 		"Terminal.rs",
 		&["bash.rc", "zsh.zsh", "fish.fish", "powershell.ps1"],
 	);
 
-	let Orphan = Read_Tree("Configuration/Source/Environment/Core/OrphanProvider");
-
 	Contains_All(
-		&Orphan,
+		&Read_Tree("Configuration/Source/Environment/Core/OrphanProvider"),
 		"OrphanProvider.rs",
 		&["Clear_On_Reconnect", "ClearTerminalProviderPhases"],
 	);
 
-	let ExposeAccessor = Read(
-		"../Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
-	);
-
 	Contains_All(
-		&ExposeAccessor,
+		&Read(
+			"../Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
+		),
 		"CELExposeAccessor.ts",
 		&[
 			"ICommentService",
@@ -148,10 +130,8 @@ fn Fn() {
 		],
 	);
 
-	let Comments = Read("../Sky/Source/Function/Sky/Bridge/InstallComments.ts");
-
 	Contains_All(
-		&Comments,
+		&Read("../Sky/Source/Function/Sky/Bridge/InstallComments.ts"),
 		"InstallComments.ts",
 		&[
 			"__CEL_COMMENTS_SEED__",
@@ -164,12 +144,10 @@ fn Fn() {
 		],
 	);
 
-	let TerminalBridge = Read(
-		"../Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
-	);
-
 	Contains_All(
-		&TerminalBridge,
+		&Read(
+			"../Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
+		),
 		"InstallProgressTerminalWorkSpace.ts",
 		&[
 			"ShellIntegrationNonces",
@@ -183,11 +161,8 @@ fn Fn() {
 		],
 	);
 
-	let EditorOperations =
-		Read("../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts");
-
 	Contains_All(
-		&EditorOperations,
+		&Read("../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts"),
 		"InstallEditorOperations.ts",
 		&[
 			"WebviewService",
@@ -201,10 +176,8 @@ fn Fn() {
 		],
 	);
 
-	let Search = Read("../Sky/Source/Function/Sky/Bridge/InstallSearch.ts");
-
 	Contains_All(
-		&Search,
+		&Read("../Sky/Source/Function/Sky/Bridge/InstallSearch.ts"),
 		"InstallSearch.ts",
 		&[
 			"isCancellationRequested",
@@ -215,11 +188,8 @@ fn Fn() {
 		],
 	);
 
-	let UIRequests =
-		Read("../Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts");
-
 	Contains_All(
-		&UIRequests,
+		&Read("../Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts"),
 		"InstallUIRequests.ts",
 		&[
 			"\"sky://quickpick/hide\"",
@@ -241,7 +211,10 @@ use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,
 };
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Contains_All::Fn as Contains_All;
-use crate::Support::Read::Fn as Read;
-use crate::Support::Root::Fn as Root;
+
+use crate::Support::{
+	Contains_All::Fn as Contains_All,
+	Read::Fn as Read,
+	Read_Tree::Fn as Read_Tree,
+	Root::Fn as Root,
+};

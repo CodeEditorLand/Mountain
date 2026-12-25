@@ -20,12 +20,10 @@
 pub(crate) fn Fn(Arguments:&[Value]) -> bool {
 	match Arguments.first().and_then(Value::as_object) {
 		Some(Request) => {
-			let ApplicationShared = Request
+			Request
 				.get("applicationShared")
 				.and_then(Value::as_bool)
-				.unwrap_or(false);
-
-			ApplicationShared
+				.unwrap_or(false)
 				|| Request
 					.get("workspace")
 					.map_or(true, |Workspace| Workspace.is_null())
@@ -37,7 +35,6 @@ pub(crate) fn Fn(Arguments:&[Value]) -> bool {
 
 #[cfg(test)]
 mod Test {
-
 	/// A workspace request object selects workspace scope; every other shape
 	/// selects global scope.
 	#[test]

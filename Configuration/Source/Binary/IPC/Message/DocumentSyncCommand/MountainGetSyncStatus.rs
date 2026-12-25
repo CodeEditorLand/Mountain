@@ -23,7 +23,9 @@ pub async fn MountainGetSyncStatus(
 		.map_err(|Error| {
 			dev_log!(
 				"ipc",
+
 				"error: [IPC] [Sync] Failed to get sync status: {}",
+
 				Error
 			);
 

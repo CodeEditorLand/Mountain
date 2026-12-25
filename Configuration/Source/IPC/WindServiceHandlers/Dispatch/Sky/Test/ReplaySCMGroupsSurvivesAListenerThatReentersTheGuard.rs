@@ -52,5 +52,7 @@ use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use Common::SourceControlManagement::DTO::Group;
 
-use super::super::ReplaySCMGroups::Fn as ReplaySCMGroups;
-use super::Support::{Bound, GroupsState};
+use super::{
+	super::ReplaySCMGroups::Fn as ReplaySCMGroups,
+	Support::{Bound, GroupsState},
+};

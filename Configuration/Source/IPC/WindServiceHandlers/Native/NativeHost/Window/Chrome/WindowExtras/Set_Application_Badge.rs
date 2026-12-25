@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Set_Application_Badge::Fn: Set_Application_Badge
-//!
 
 /// `nativeHost:setApplicationBadge(badge?, options?)`: sets the dock badge
 /// count for a numeric badge or numeric string, the label for a non-numeric
@@ -16,9 +15,11 @@ pub fn Fn(
 		Some(Window) => Window,
 
 		None => {
-			return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"NativeHost:WindowExtras",
-			));
+			return Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"NativeHost:WindowExtras",
+				),
+			);
 		},
 	};
 
@@ -79,7 +80,11 @@ pub fn Fn(
 		},
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:WindowExtras"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"NativeHost:WindowExtras",
+		),
+	)
 }
 
 use std::sync::Arc;

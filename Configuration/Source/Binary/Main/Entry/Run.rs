@@ -7,9 +7,9 @@
 //!   starts the power monitor on `RunEvent::Ready` through
 //!   `MainThreadServices::StartPowerMonitor::Fn`, sends
 //!   `ExtHostPower$onWillShutdown` through
-//!   `MainThreadServices::NotifyWillShutdown::Fn` before stopping the runtime, and
-//!   starts graceful shutdown on `RunEvent::ExitRequested`; logs the final exit
-//!   line when the loop returns.
+//!   `MainThreadServices::NotifyWillShutdown::Fn` before stopping the runtime,
+//!   and starts graceful shutdown on `RunEvent::ExitRequested`; logs the final
+//!   exit line when the loop returns.
 //! - `MUST` run shutdown at most once (mechanism: `ShuttingDown` `AtomicBool`
 //!   swap).
 //! - `MUST` emit the startup timing at most once (mechanism: `StartupLogged`

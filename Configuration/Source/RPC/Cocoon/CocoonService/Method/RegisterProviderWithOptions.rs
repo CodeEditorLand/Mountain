@@ -61,5 +61,4 @@ use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	dev_log,
 };
-
 use super::super::Struct;

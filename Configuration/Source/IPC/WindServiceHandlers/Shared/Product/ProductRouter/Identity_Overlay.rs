@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Identity_Overlay::Fn: Identity_Overlay
-//!
 
 /// Resolves every identity field through the frozen descriptor, then the
 /// generated tier table.

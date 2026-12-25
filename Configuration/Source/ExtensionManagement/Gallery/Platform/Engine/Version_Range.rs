@@ -29,7 +29,8 @@ pub(in crate::ExtensionManagement::Gallery) struct Struct {
 
 	/// Product-date lower bound (`-YYYYMMDD[HH[MM]]` suffix) as
 	/// `(year, month, day, hour, minute)`, when the range carries one.
-	pub(in crate::ExtensionManagement::Gallery) NotBefore:Option<(u16, u8, u8, u8, u8)>,
+	pub(in crate::ExtensionManagement::Gallery) NotBefore:
+		Option<(u16, u8, u8, u8, u8)>,
 }
 
 use std::{

@@ -1,8 +1,8 @@
-
-
 /// Estimated response time in milliseconds (fixed per-service estimate; the
 /// reporter carries no per-service timing yet).
-pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(Service:&str) -> f64 {
+pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(
+	Service:&str,
+) -> f64 {
 	match Service {
 		"EditorService" => 5.0,
 
@@ -20,9 +20,7 @@ pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(Service:&s
 
 use std::time::SystemTime;
 
-
 use tauri::Emitter;
-
 
 use crate::{
 	IPC::StatusReporter::{

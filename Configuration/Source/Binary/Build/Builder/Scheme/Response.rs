@@ -3,13 +3,14 @@
 //! ## Contract
 //!
 //! - `BuildErrorResponse::Fn(<Status>, <Message>) -> Response`: JSON error body
-//!   with CORS headers; falls back to an empty `500` when the response cannot be
-//!   built.
+//!   with CORS headers; falls back to an empty `500` when the response cannot
+//!   be built.
 //! - `BuildCORSPreflightResponse::Fn() -> Response`: `204` CORS preflight with
 //!   allowed methods, headers and max age.
 //! - `BuildCachedResponse::Fn(<CacheEntry>) -> Response`: `200` response from a
 //!   cached entry with its content type, cache control and validators.
-//! - `GetCORSOrigins::Fn() -> &'static str`: combined custom-scheme origin list.
+//! - `GetCORSOrigins::Fn() -> &'static str`: combined custom-scheme origin
+//!   list.
 //!
 //! ## Limits
 //!

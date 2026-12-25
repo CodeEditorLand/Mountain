@@ -29,11 +29,14 @@ pub(crate) fn Fn(Raw:&Value) -> Option<Value> {
 }
 
 use std::collections::HashMap;
+
 use once_cell::sync::Lazy;
 use parking_lot::RwLock;
 use serde_json::{Value, json};
-use crate::dev_log;
 
-use super::super::State::Registry::Const as Registry;
-use super::ComponentsFromObject::Fn as ComponentsFromObject;
+use crate::dev_log;
+use super::{
+	super::State::Registry::Const as Registry,
+	ComponentsFromObject::Fn as ComponentsFromObject,
+};
 use self::Fn as FindUriObject;

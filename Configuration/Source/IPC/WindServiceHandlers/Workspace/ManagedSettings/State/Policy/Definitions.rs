@@ -26,8 +26,4 @@ use std::collections::HashMap;
 
 use parking_lot::Mutex;
 
-use super::{
-	Controls,
-	Kind,
-	Watched,
-};
+use super::{Controls, Kind, Watched};

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardPNG::Paeth: PNG Paeth predictor
-//!
 
 /// Paeth predictor (PNG filter type 4).
 pub(super) fn Fn(Left:u8, Up:u8, Upper_Left:u8) -> u8 {

@@ -51,7 +51,8 @@ pub async fn Fn(
 ) -> Response<GenericResponse> {
 	let Severity = Severity_Of::Fn(&Params);
 
-	let Message = super::super::super::Parameters::Text::Fn(&Params, "message", 1);
+	let Message =
+		super::super::super::Parameters::Text::Fn(&Params, "message", 1);
 
 	let Commands:Vec<Value> = match &Params {
 		Value::Array(Items) => {
@@ -69,28 +70,39 @@ pub async fn Fn(
 		_ => Vec::new(),
 	};
 
-	let OptionsSource:Option<&Value> = match &Params {
-		Value::Array(Items) => Items.get(2).filter(|Each| Each.is_object()),
+	match Environment
+		.ShowMessage(
+			Severity,
+			Message,
+			super::ShowMessage::MessageOptions::Fn(&Commands, {
+				let Eliminated:Option<&Value> = match &Params {
+					Value::Array(Items) => {
+						Items.get(2).filter(|Each| Each.is_object())
+					},
 
-		Value::Object(Map) => {
-			Map.get("options").filter(|Each| Each.is_object())
-		},
+					Value::Object(Map) => {
+						Map.get("options").filter(|Each| Each.is_object())
+					},
 
-		_ => None,
-	};
+					_ => None,
+				};
 
-	let Options =
-		super::ShowMessage::MessageOptions::Fn(&Commands, OptionsSource);
-
-	match Environment.ShowMessage(Severity, Message, Options).await {
+				Eliminated
+			}),
+		)
+		.await
+	{
 		Ok(Some(Selected)) => {
-			let Handle = super::ShowMessage::ActionHandle::Fn(&Commands, &Selected)
-				.map_or(Value::Null, |Handle| json!(Handle));
+			let Handle =
+				super::ShowMessage::ActionHandle::Fn(&Commands, &Selected)
+					.map_or(Value::Null, |Handle| json!(Handle));
 
 			super::super::super::FileSystem::Ok::Fn(RequestID, &Handle)
 		},
 
-		Ok(None) => super::super::super::FileSystem::Ok::Fn(RequestID, &Value::Null),
+		Ok(None) => {
+			super::super::super::FileSystem::Ok::Fn(RequestID, &Value::Null)
+		},
 
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(

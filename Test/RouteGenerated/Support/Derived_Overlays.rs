@@ -1,7 +1,8 @@
 //! # LibraryMountain::Test::RouteGenerated::Support::Derived_Overlays: shared test helper
 
 /// Derives the overlay -> implied preset table from the generated
-/// `Kind: "Overlay"` rows (the same source `Route::Lookup::Overlay_Route::Fn` consumes).
+/// `Kind: "Overlay"` rows (the same source `Route::Lookup::Overlay_Route::Fn`
+/// consumes).
 pub fn Fn() -> Vec<(&'static str, Option<&'static str>)> {
 	ROUTES
 		.iter()
@@ -25,7 +26,10 @@ use LibraryMountain::{
 		Resolution::{self, Validate},
 	},
 };
-use crate::Support::Compile_For::Fn as Compile_For;
-use crate::Support::Derived_Profiles::Fn as Derived_Profiles;
-use crate::Support::Same_Dims::Fn as Same_Dims;
-use crate::Support::Struct_Of::Fn as Struct_Of;
+
+use crate::Support::{
+	Compile_For::Fn as Compile_For,
+	Derived_Profiles::Fn as Derived_Profiles,
+	Same_Dims::Fn as Same_Dims,
+	Struct_Of::Fn as Struct_Of,
+};

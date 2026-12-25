@@ -2,11 +2,7 @@
 
 /// Returns whether a terminal-completion provider is registered for
 /// `ProviderID`.
-pub(crate) fn Fn(
-	Environment:&MountainEnvironment,
-
-	ProviderID:&str,
-) -> bool {
+pub(crate) fn Fn(Environment:&MountainEnvironment, ProviderID:&str) -> bool {
 	Environment
 		.ApplicationState
 		.Feature
@@ -24,6 +20,7 @@ use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
 };
+
 use bbtree::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
@@ -46,10 +43,16 @@ use portable_pty::{
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::super::super::super::super::super::{
+	MountainEnvironment::MountainEnvironment,
+	Utility,
+};
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	ApplicationState::DTO::{
+		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+		Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	},
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };

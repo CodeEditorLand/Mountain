@@ -13,7 +13,8 @@ pub(crate) fn Fn(
 		return Reply;
 	};
 
-	if let Some(Kind) = Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind) {
+	if let Some(Kind) = Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind)
+	{
 		let _ = Lifecycle::RecordItem(Handle, Kind, &Reply);
 	}
 
@@ -26,5 +27,6 @@ use Common::{
 };
 use serde_json::{Value, json};
 use url::Url;
+
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
 use super::Annotate;

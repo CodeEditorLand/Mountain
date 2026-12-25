@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn()`: binds `127.0.0.1:<DebugServer::MountainPort()>` (logging and
-//!   returning when the bind fails), logs the listening URL and spawns a
-//!   thread per connection that calls `HandleConnection::Fn`.
+//!   returning when the bind fails), logs the listening URL and spawns a thread
+//!   per connection that calls `HandleConnection::Fn`.
 //!
 //! ## Limits
 //!
@@ -51,6 +51,6 @@ pub(super) fn Fn() {
 
 use std::net::TcpListener;
 
-use super::HandleConnection;
-use super::Window::Static as Window;
 use Common::Probe::DebugServer;
+
+use super::{HandleConnection, Window::Static as Window};

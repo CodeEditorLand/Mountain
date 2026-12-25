@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Logs the registration call; registers no commands.
 	pub fn RegisterCommands(
 		_app:&mut tauri::App,

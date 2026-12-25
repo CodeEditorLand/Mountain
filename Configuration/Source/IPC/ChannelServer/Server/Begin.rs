@@ -1,6 +1,3 @@
-
-
-
 /// What `Begin` wants the caller to do next.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Enum {
@@ -31,16 +28,14 @@ pub enum Enum {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
 
-
 use crate::IPC::ChannelServer::{
-	Protocol::{self, Shape::{Frame::Enum as Frame, RequestType, ResponseType}},
+	Protocol::{
+		self,
+		Shape::{Frame::Enum as Frame, RequestType, ResponseType},
+	},
 	Registry,
+	Server::{Begin::Enum as Begin, CallKind::Enum as CallKind},
 	VQL,
 };
-
-use crate::IPC::ChannelServer::Server::CallKind::Enum as CallKind;
-
-use crate::IPC::ChannelServer::Server::Begin::Enum as Begin;

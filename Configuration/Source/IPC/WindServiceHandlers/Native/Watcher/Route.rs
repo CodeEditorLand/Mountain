@@ -1,12 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Watcher::Route::Fn: Route
-//!
 
 /// Dispatches one `watcher:*` command, or `None` when unknown.
-pub fn Fn(
-	Command:&str,
-
-	Arguments:&[Value],
-) -> Option<Result<Value, String>> {
+pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
 	match Command {
 		"watcher:setVerboseLogging" => {
 			let Enabled =
@@ -16,9 +11,11 @@ pub fn Fn(
 
 			dev_log!("watcher", "[Watcher] verbose logging = {}", Enabled);
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Watcher:VerboseLogging",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Watcher:VerboseLogging",
+				),
+			))
 		},
 
 		_ => None,

@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `RevealTreeItem::Fn(<Environment>, <ViewIdentifier>, <ItemHandle>,
-//!   <Options>) -> Result<(), Error_Common::Enum>`: emits `TreeViewReveal`
-//!   with `{itemHandle, options, viewId}`.
-//! - `RefreshTreeView::Fn(<Environment>, <ViewIdentifier>, <ItemsToRefresh>)
-//!   -> Result<(), Error_Common::Enum>`: emits `TreeViewRefresh` with
+//!   <Options>) -> Result<(), Error_Common::Enum>`: emits `TreeViewReveal` with
+//!   `{itemHandle, options, viewId}`.
+//! - `RefreshTreeView::Fn(<Environment>, <ViewIdentifier>, <ItemsToRefresh>) ->
+//!   Result<(), Error_Common::Enum>`: emits `TreeViewRefresh` with
 //!   `{itemsToRefresh, viewId}`.
 //! - Refuses an emit failure with
 //!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`).

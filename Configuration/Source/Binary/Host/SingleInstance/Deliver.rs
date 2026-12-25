@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Submit::Fn(<Targets>)`: appends parsed file/URI targets to the
-//!   process-wide pending queue. Safe before the Tauri app exists (startup argv,
-//!   early forwarded argv).
+//!   process-wide pending queue. Safe before the Tauri app exists (startup
+//!   argv, early forwarded argv).
 //! - `RequestFocus::Fn()`: marks the primary's `main` window for reveal/focus
 //!   on the next flusher tick (a second launch should raise the running window
 //!   even when it carried no arguments).

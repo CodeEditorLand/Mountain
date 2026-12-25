@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ReleaseCustomTextEditorViewState: leaf
 
 impl MountainEnvironment {
-/// Releases a navigation view state through
+	/// Releases a navigation view state through
 	/// `$releaseCustomTextEditorViewState`.
 	pub async fn ReleaseCustomTextEditorViewState(
 		&self,
@@ -17,24 +17,27 @@ impl MountainEnvironment {
 			});
 		}
 
-		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
+		{
+			let Eliminated:Arc<dyn IPC::Provider::Trait> = self.Require();
 
-		IPCProvider
-			.SendNotificationToSideCar(
-				LookupSidecarForHandle(&Handle),
-				format!(
-					"{}$releaseCustomTextEditorViewState",
-					Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
-				),
-				json!([Handle, StateID]),
-			)
-			.await?;
+			Eliminated
+		}
+		.SendNotificationToSideCar(
+			LookupSidecarForHandle(&Handle),
+			format!(
+				"{}$releaseCustomTextEditorViewState",
+				Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
+			),
+			json!([Handle, StateID]),
+		)
+		.await?;
 
 		Ok(())
 	}
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -48,11 +51,13 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	State::LookupSidecarForHandle::Fn as LookupSidecarForHandle,
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::super::super::State::LookupSidecarForHandle::Fn as LookupSidecarForHandle;

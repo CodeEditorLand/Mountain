@@ -6,7 +6,6 @@ pub(crate) fn Fn() -> (bool, bool) {
 	(
 		super::PendingSuspend::Static
 			.swap(false, std::sync::atomic::Ordering::SeqCst),
-
 		super::PendingResume::Static
 			.swap(false, std::sync::atomic::Ordering::SeqCst),
 	)

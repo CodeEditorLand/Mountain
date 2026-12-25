@@ -6,8 +6,8 @@
 //!   collects the registered embedding model identifiers.
 //! - `NotifyEmbeddingModelsChanged::Fn(Vec<String>)`: sends
 //!   `ExtHostEmbeddings$acceptEmbeddingModels(models)`.
-//! - `RefreshEmbeddingModelSet::Fn(&Arc<ApplicationRunTime>)`: recomputes
-//!   the embedding model-id set and notifies only when it changed.
+//! - `RefreshEmbeddingModelSet::Fn(&Arc<ApplicationRunTime>)`: recomputes the
+//!   embedding model-id set and notifies only when it changed.
 //!
 //! ## Limits
 //!

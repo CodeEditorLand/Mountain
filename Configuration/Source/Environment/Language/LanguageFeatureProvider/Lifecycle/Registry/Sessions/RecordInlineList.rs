@@ -28,14 +28,21 @@ use std::{
 	collections::BTreeMap,
 	sync::{LazyLock, Mutex},
 };
+
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
-use crate::dev_log;
 
-use super::super::super::Types::Phase::Enum as Phase;
-use super::super::super::Types::Kind::Enum as Kind;
-use super::super::super::Types::Provider::Struct as Provider;
-use super::super::super::Types::InlineList::Struct as InlineList;
-use super::super::super::Types::Registry::Struct as Registry;
-use super::super::Lifecycle::LifecycleRegistry::Const as LifecycleRegistry;
-use super::super::Lifecycle::ProviderRegistered::Fn as ProviderRegistered;
+use crate::dev_log;
+use super::super::{
+	super::Types::{
+		InlineList::Struct as InlineList,
+		Kind::Enum as Kind,
+		Phase::Enum as Phase,
+		Provider::Struct as Provider,
+		Registry::Struct as Registry,
+	},
+	Lifecycle::{
+		LifecycleRegistry::Const as LifecycleRegistry,
+		ProviderRegistered::Fn as ProviderRegistered,
+	},
+};

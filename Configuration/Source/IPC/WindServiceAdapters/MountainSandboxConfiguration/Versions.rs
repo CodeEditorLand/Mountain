@@ -1,6 +1,3 @@
-
-
-
 /// Component version strings for the host and embedded runtime.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(in crate::IPC::WindServiceAdapters) struct Struct {
@@ -18,7 +15,6 @@ pub(in crate::IPC::WindServiceAdapters) struct Struct {
 }
 
 use std::collections::HashMap;
-
 
 use serde::{Deserialize, Serialize};
 

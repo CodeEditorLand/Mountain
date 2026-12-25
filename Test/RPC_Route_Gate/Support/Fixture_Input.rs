@@ -3,8 +3,11 @@
 /// Fixture input with every condition green.
 pub fn Fn<'a>(
 	Dispatch:&'a [Dispatch_Row],
+
 	Gaps:&'a [Gap],
+
 	Surfaces:&'a [Surface_Row],
+
 	Classified:&'a BBTreeSet<String>,
 ) -> Input<'a> {
 	Input {
@@ -42,9 +45,12 @@ use LibraryMountain::{
 		Verification::Evaluate::Fn as Evaluate,
 	},
 };
-use crate::Support::FixtureLookup::Struct::Struct as Fixture_Lookup;
-use crate::Support::Dispatch_Fn::Fn as Dispatch_Fn;
-use crate::Support::Gap_Fn::Fn as Gap_Fn;
-use crate::Support::Surface_Fn::Fn as Surface_Fn;
-use crate::Support::Temp_Root::Fn as Temp_Root;
-use crate::Support::Write_Route::Fn as Write_Route;
+
+use crate::Support::{
+	Dispatch_Fn::Fn as Dispatch_Fn,
+	FixtureLookup::Struct::Struct as Fixture_Lookup,
+	Gap_Fn::Fn as Gap_Fn,
+	Surface_Fn::Fn as Surface_Fn,
+	Temp_Root::Fn as Temp_Root,
+	Write_Route::Fn as Write_Route,
+};

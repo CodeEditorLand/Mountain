@@ -18,11 +18,6 @@
 //! `ProductConfiguration` are nested constituents of `Struct`'s payload;
 //! splitting them would separate the DTO from its only owner.
 
-
-
-
-
-
 /// Mountain's sandbox-configuration payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(in crate::IPC::WindServiceAdapters) struct Struct {
@@ -103,6 +98,5 @@ pub mod NLSConfiguration;
 pub mod ProductConfiguration;
 
 use std::collections::HashMap;
-
 
 use serde::{Deserialize, Serialize};

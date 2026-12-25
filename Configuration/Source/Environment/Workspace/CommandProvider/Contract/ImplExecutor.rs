@@ -31,14 +31,12 @@ impl Executor::Trait for MountainEnvironment {
 					.ExecuteAwait(&CommandIdentifier, RelayArguments(Argument))
 					.await;
 
-				let Result = RelayResult.map_err(|Error| {
+				return Ok(RelayResult.map_err(|Error| {
 					Error_Common::Enum::CommandExecution {
 						CommandIdentifier,
 						Reason:Error,
 					}
-				})?;
-
-				return Ok(Result);
+				})?);
 			},
 
 			Some(CommandHandler::Native(Function)) => {
@@ -70,6 +68,7 @@ impl Executor::Trait for MountainEnvironment {
 
 				crate::Command::Bootstrap::Validation::ValidateCommandParameters::Fn(
 					&CommandIdentifier,
+
 					ValidationArgument,
 				)
 				.map_err(|Reason| {
@@ -173,7 +172,9 @@ impl Executor::Trait for MountainEnvironment {
 						),
 					);
 
-					return Store::Foundation::Discard::Ack_With::Fn::<Error_Common::Enum>(
+					return Store::Foundation::Discard::Ack_With::Fn::<
+						Error_Common::Enum,
+					>(
 						Store::Foundation::Discard::Reason::Struct::New(
 							"Environment:CommandProvider",
 						),
@@ -224,7 +225,9 @@ impl Executor::Trait for MountainEnvironment {
 						),
 					);
 
-					return Store::Foundation::Discard::Ack_With::Fn::<Error_Common::Enum>(
+					return Store::Foundation::Discard::Ack_With::Fn::<
+						Error_Common::Enum,
+					>(
 						Store::Foundation::Discard::Reason::Struct::New(
 							"Environment:CommandProvider",
 						),
@@ -279,7 +282,9 @@ impl Executor::Trait for MountainEnvironment {
 						CommandIdentifier
 					);
 
-					return Store::Foundation::Discard::Ack_With::Fn::<Error_Common::Enum>(
+					return Store::Foundation::Discard::Ack_With::Fn::<
+						Error_Common::Enum,
+					>(
 						Store::Foundation::Discard::Reason::Struct::New(
 							"Environment:CommandProvider",
 						),
@@ -321,7 +326,9 @@ impl Executor::Trait for MountainEnvironment {
 						CommandIdentifier
 					);
 
-					return Store::Foundation::Discard::Ack_With::Fn::<Error_Common::Enum>(
+					return Store::Foundation::Discard::Ack_With::Fn::<
+						Error_Common::Enum,
+					>(
 						Store::Foundation::Discard::Reason::Struct::New(
 							"Environment:CommandProvider",
 						),
@@ -393,15 +400,14 @@ impl Executor::Trait for MountainEnvironment {
 										)
 										.await;
 
-									let Result =
-										RelayResult.map_err(|Error| {
+									return Ok(RelayResult.map_err(
+										|Error| {
 											Error_Common::Enum::CommandExecution {
 											CommandIdentifier,
 											Reason:Error,
 										}
-										})?;
-
-									return Ok(Result);
+										},
+									)?);
 								},
 
 								CommandHandler::Native(Function) => {
@@ -559,6 +565,7 @@ impl Executor::Trait for MountainEnvironment {
 }
 
 use std::{future::Future, pin::Pin, sync::Arc};
+
 use Common::{
 	Command::{Executor, Executor::Trait as _},
 	Error::Common as Error_Common,
@@ -568,12 +575,19 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
 use Vine::Client;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Helpers::{
+		LookupCommandContributingExtension::Fn as LookupCommandContributingExtension,
+		NativeArgument::Fn as NativeArgument,
+		RelayArguments::Fn as RelayArguments,
+	},
+	Types::CommandHandler::Enum as CommandHandler,
+};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
 #[Rail::when("Capability/CommandRelay")]
 use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
-
-use super::super::Types::CommandHandler::Enum as CommandHandler;
-use super::super::Helpers::LookupCommandContributingExtension::Fn as LookupCommandContributingExtension;
-use super::super::Helpers::NativeArgument::Fn as NativeArgument;
-use super::super::Helpers::RelayArguments::Fn as RelayArguments;

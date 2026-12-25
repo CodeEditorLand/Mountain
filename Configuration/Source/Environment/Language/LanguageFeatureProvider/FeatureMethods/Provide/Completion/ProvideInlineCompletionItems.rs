@@ -68,9 +68,13 @@ pub(crate) async fn Fn(
 			.WithRequestIdentifier(Some(Identifier), async move {
 				super::super::super::super::Forward::Request_Method_With_Handle::Fn(
 					Environment,
+
 					ProviderType::Enum::InlineCompletion,
+
 					&document_uri,
+
 					"$provideInlineCompletions",
+
 					Parameters,
 				)
 				.await
@@ -113,11 +117,12 @@ pub(crate) async fn Fn(
 				}
 			}
 
-			let Annotated = super::super::super::super::Resolve::RecordAndAnnotate::Fn(
-				ProviderType::Enum::InlineCompletion,
-				Handle,
-				Reply,
-			);
+			let Annotated =
+				super::super::super::super::Resolve::RecordAndAnnotate::Fn(
+					ProviderType::Enum::InlineCompletion,
+					Handle,
+					Reply,
+				);
 
 			// An empty list has no item that triggers Sky's dispose path, so
 			// free the extHost cache immediately instead of leaking it.
@@ -131,9 +136,12 @@ pub(crate) async fn Fn(
 
 					let _ = super::super::super::super::Resolve::InlineLifecycle::Fn(
 						"$freeInlineCompletionsList",
+
 						vec![
 							json!(Handle),
+
 							json!(Pid),
+
 							json!({ "kind": "empty" }),
 						],
 					)

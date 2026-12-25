@@ -29,11 +29,15 @@ pub async fn Fn(
 	let _ = ApplicationHandle
 		.emit(SkyEvent::Enum::ProgressEnd.AsStr(), json!({ "id": ID }));
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:ProgressEnd"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("UI:ProgressEnd"),
+	)
 }
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter};
+
 use Common::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString;

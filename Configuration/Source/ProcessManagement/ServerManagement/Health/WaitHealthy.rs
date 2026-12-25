@@ -44,8 +44,10 @@ pub async fn Fn(URL:&str, Timeout:Duration) -> Result<(), String> {
 			},
 		}
 
-		tokio::time::sleep(Duration::from_millis(HealthIntervalMilliseconds::Const))
-			.await;
+		tokio::time::sleep(Duration::from_millis(
+			HealthIntervalMilliseconds::Const,
+		))
+		.await;
 	}
 
 	Err(format!(

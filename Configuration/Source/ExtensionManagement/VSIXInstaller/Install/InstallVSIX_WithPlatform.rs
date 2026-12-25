@@ -203,16 +203,18 @@ use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::VSIXInstaller::{
+		Archive::{
+			Extract::{
+				ExtractPayload,
+				Normalise_Platform,
+				Platform_From_VSIX_Name,
+				Sibling_Name,
+			},
+			Read::ReadManifestFacts,
+		},
+		Contract::{InstallError, InstallOutcome},
+		Install::{BuildDescription, CreateParent, HealExecutableBits},
+	},
 	dev_log,
 };
-
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::ExtractPayload;
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Normalise_Platform;
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Platform_From_VSIX_Name;
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Sibling_Name;
-use crate::ExtensionManagement::VSIXInstaller::Archive::Read::ReadManifestFacts;
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallOutcome;
-use crate::ExtensionManagement::VSIXInstaller::Install::BuildDescription;
-use crate::ExtensionManagement::VSIXInstaller::Install::CreateParent;
-use crate::ExtensionManagement::VSIXInstaller::Install::HealExecutableBits;

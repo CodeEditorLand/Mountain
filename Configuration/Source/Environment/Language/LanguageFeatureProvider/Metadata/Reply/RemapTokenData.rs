@@ -34,14 +34,15 @@ pub(crate) fn Fn(Data:&[Value], Legend:&Value, Target:&Value) -> Vec<Value> {
 			Some(TokenModifiers),
 		) = (DeltaLine, DeltaStart, Length, TokenType, TokenModifiers)
 		{
-			let TypeName = ProviderTypes
-				.get(TokenType as usize)
-				.map(String::as_str)
-				.unwrap_or("");
-
 			let CanonicalType = TargetTypes
 				.iter()
-				.position(|Candidate| Candidate.as_str() == TypeName)
+				.position(|Candidate| {
+					Candidate.as_str()
+						== ProviderTypes
+							.get(TokenType as usize)
+							.map(String::as_str)
+							.unwrap_or("")
+				})
 				.or_else(|| {
 					TargetTypes
 						.iter()
@@ -92,11 +93,12 @@ pub(crate) fn Fn(Data:&[Value], Legend:&Value, Target:&Value) -> Vec<Value> {
 }
 
 use std::collections::BTreeSet;
+
 use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;
+
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
-use super::super::LegendStrings;
-use super::super::NumberOf;
+use super::super::{LegendStrings, NumberOf};

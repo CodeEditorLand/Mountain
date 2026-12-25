@@ -1,22 +1,28 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Contract::OpenerEvaluation: canOpenUri evaluation
-//!
 
 /// One `$canOpenUri` evaluation result.
 #[derive(Clone, Debug)]
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) struct Struct {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal)
+struct Struct
+{
 	/// Opener id this evaluation belongs to.
-	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) OpenerID:String,
+	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) OpenerID:
+		String,
 
 	/// Extension identifier that registered the opener.
-	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) ExtensionID:String,
+	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) ExtensionID:
+		String,
 
 	/// `ExternalUriOpenerPriority` (`None=0`, `Option=1`, `Default=2`,
 	/// `Preferred=3`).
-	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) Priority:i64,
+	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) Priority:
+		i64,
 
 	/// Optional target URI the opener wants opened instead of itself.
-	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) TargetUri:Option<String>,
+	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) TargetUri:
+		Option<String>,
 
 	/// Transport or shape error, when the call failed.
-	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) Error:Option<String>,
+	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) Error:
+		Option<String>,
 }

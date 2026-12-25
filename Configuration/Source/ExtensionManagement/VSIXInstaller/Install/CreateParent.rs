@@ -1,7 +1,9 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Install::CreateParent: CreateParent
 
 /// Creates the parent directory of the install path when present.
-pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(InstalledAt:&Path) -> Result<(), InstallError::Enum> {
+pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
+	InstalledAt:&Path,
+) -> Result<(), InstallError::Enum> {
 	match InstalledAt.parent() {
 		Some(Parent) => {
 			fs::create_dir_all(Parent).map_err(|Error| {
@@ -30,7 +32,6 @@ use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::VSIXInstaller::Contract::InstallError,
 	dev_log,
 };
-
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;

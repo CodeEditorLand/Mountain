@@ -61,22 +61,21 @@ pub(crate) async fn Fn(
 			RequestIdentifier,
 		);
 
-	let Outcome = super::super::super::Forward::Request_Method_With_Handle::Fn(
-		Environment,
-		ProviderType::Enum::DocumentPasteEdit,
-		&document_uri,
-		"$providePasteEdits",
-		vec![
-			json!(RequestIdentifier),
-			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-			super::super::super::Wire::Ranges::Fn(&ranges_dto),
-			data_transfer_dto,
-			context_dto,
-		],
-	)
-	.await;
-
-	let (Handle, Response) = Outcome?;
+	let (Handle, Response) =
+		super::super::super::Forward::Request_Method_With_Handle::Fn(
+			Environment,
+			ProviderType::Enum::DocumentPasteEdit,
+			&document_uri,
+			"$providePasteEdits",
+			vec![
+				json!(RequestIdentifier),
+				json!({ "external": document_uri.to_string(), "$mid": 1 }),
+				super::super::super::Wire::Ranges::Fn(&ranges_dto),
+				data_transfer_dto,
+				context_dto,
+			],
+		)
+		.await?;
 
 	Ok(Response.map(|Reply| {
 		super::super::super::Resolve::RecordAndAnnotate::Fn(

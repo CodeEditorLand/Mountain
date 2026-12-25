@@ -8,9 +8,10 @@
 //!   path with sorted, deduplicated index stages.
 //! - `MUST` read stage numbers from the third whitespace field of each
 //!   NUL-separated entry and ignore entries without a tab or a positive stage.
-//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`, `RunGit` failures,
-//!   and a non-zero git exit with git's stderr (or `git ls-files -u exited with
-//!   code <N>` when stderr is empty) (mechanism: `Result`).
+//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`,
+//!   `RunGit` failures, and a non-zero git exit with git's stderr (or `git
+//!   ls-files -u exited with code <N>` when stderr is empty) (mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!

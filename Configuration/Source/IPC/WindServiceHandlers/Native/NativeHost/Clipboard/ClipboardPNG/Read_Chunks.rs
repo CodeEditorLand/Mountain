@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardPNG::Read_Chunks: parse PNG chunks
-//!
 
 /// Parses PNG chunks into `(type, data)` views, or `None` when the signature
 /// or a chunk boundary is invalid.

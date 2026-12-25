@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<CacheEntry>) -> Response`: `200` response with the entry's content
-//!   type, cache control, optional `ETag` and `Last-Modified`, and CORS headers;
-//!   falls back to `BuildErrorResponse::Fn(500, ...)` when the response cannot
-//!   be built.
+//!   type, cache control, optional `ETag` and `Last-Modified`, and CORS
+//!   headers; falls back to `BuildErrorResponse::Fn(500, ...)` when the
+//!   response cannot be built.
 //!
 //! ## Limits
 //!
@@ -35,9 +35,9 @@ pub(crate) fn Fn(entry:CacheEntry) -> Response<Vec<u8>> {
 		None => {},
 	}
 
-	builder
-		.body(entry.body)
-		.unwrap_or_else(|_| BuildErrorResponse::Fn(500, "Internal Server Error"))
+	builder.body(entry.body).unwrap_or_else(|_| {
+		BuildErrorResponse::Fn(500, "Internal Server Error")
+	})
 }
 
 use tauri::http::response::{Builder, Response};

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Updates the score and error count from one operation outcome: +10 points
 	/// (capped at 100) and a cleared error count on success, -25 points
 	/// (floored at 0) and one more error on failure; stamps `last_used`.

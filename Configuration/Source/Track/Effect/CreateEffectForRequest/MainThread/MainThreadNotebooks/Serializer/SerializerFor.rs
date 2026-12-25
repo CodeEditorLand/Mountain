@@ -36,15 +36,16 @@ pub(in super::super) fn Fn(
 		}
 
 		if let Some(Registration) = Entry.get("registration") {
-			let Patterns = Registration
+			if Registration
 				.get("filenamePattern")
 				.and_then(Value::as_array)
 				.cloned()
-				.unwrap_or_default();
-
-			if Patterns.iter().any(|Pattern| {
-				super::PatternMatches::Fn(Pattern, Path) || super::PatternMatches::Fn(Pattern, URI)
-			}) {
+				.unwrap_or_default()
+				.iter()
+				.any(|Pattern| {
+					super::PatternMatches::Fn(Pattern, Path)
+						|| super::PatternMatches::Fn(Pattern, URI)
+				}) {
 				return Some((Key, EntryViewType));
 			}
 		}

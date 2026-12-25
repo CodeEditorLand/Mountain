@@ -88,9 +88,15 @@
 //! share one process-wide view-type/document model.
 
 pub mod Contract;
+
 pub mod Documents;
+
 pub mod Methods;
+
 pub mod Operations;
+
 pub mod Registry;
+
 pub mod State;
+
 pub mod Types;

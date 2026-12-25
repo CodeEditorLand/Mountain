@@ -184,8 +184,10 @@ pub(crate) enum Enum {
 
 use serde::Deserialize;
 
-use super::Arithmetic::Enum as Arithmetic;
-use super::Comparison::Enum as Comparison;
-use super::Intrinsic::Enum as Intrinsic;
-use super::Logic::Enum as Logic;
-use super::RecordField::Struct as RecordField;
+use super::{
+	Arithmetic::Enum as Arithmetic,
+	Comparison::Enum as Comparison,
+	Intrinsic::Enum as Intrinsic,
+	Logic::Enum as Logic,
+	RecordField::Struct as RecordField,
+};

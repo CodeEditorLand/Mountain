@@ -37,8 +37,7 @@ pub(super) fn Fn(
 	M!(serde_json::from_str(&result_str) |> Text)
 }
 
-use std::sync::Arc;
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use serde_json::Value;
 use tauri::{WebviewWindow, Wry};

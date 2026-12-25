@@ -1,6 +1,5 @@
 //! # LibraryMountain::Test::Route::Support::Find: shared test helper
 
-
 pub fn Fn<'a>(Pairs:&'a [(&str, &str)], Key:&str) -> Option<&'a str> {
 	Pairs.iter().find(|Row| Row.0 == Key).map(|Row| Row.1)
 }

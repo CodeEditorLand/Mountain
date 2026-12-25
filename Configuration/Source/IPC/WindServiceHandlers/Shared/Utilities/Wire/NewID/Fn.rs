@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Utilities::Wire::NewID::Fn::Fn: monotonic ids
-//!
 
 /// Returns `<Prefix>-<n>` from the shared monotonic sequence.
 pub fn Fn(Prefix:&str) -> String {

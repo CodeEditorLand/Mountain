@@ -11,13 +11,14 @@ pub(in super::super) fn Fn(Parameters:&Value) -> (String, String) {
 		.map(str::to_string)
 		.unwrap_or_else(|| StringAt(Parameters, 0));
 
-	let ClientID = Parameters
-		.get("clientId")
-		.and_then(Value::as_str)
-		.map(str::to_string)
-		.unwrap_or_else(|| StringAt(Parameters, 1));
-
-	(ProviderID, ClientID)
+	(
+		ProviderID,
+		Parameters
+			.get("clientId")
+			.and_then(Value::as_str)
+			.map(str::to_string)
+			.unwrap_or_else(|| StringAt(Parameters, 1)),
+	)
 }
 
 use serde_json::Value;

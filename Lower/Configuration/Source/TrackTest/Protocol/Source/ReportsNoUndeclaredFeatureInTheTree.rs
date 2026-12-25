@@ -27,21 +27,23 @@ fn Fn() {
 		"#[cfg(feature = \"Missing\")]\nfn Probe() {}\n",
 	);
 
-	let Found = M!(Take_Ok(
-		crate::Protocol::Source::Feature::Report::Undeclared::Fn(&Fixture),
-		Each,
-		Each,
-		{
-			panic!(
-				"the fixture feature sets must be readable:\n{}",
-				Each.join("\n")
-			)
-		}
-	));
-
-	assert_eq!(Found, vec!["Missing".to_string()]);
+	assert_eq!(
+		M!(Take_Ok(
+			crate::Protocol::Source::Feature::Report::Undeclared::Fn(&Fixture),
+			Each,
+			Each,
+			{
+				panic!(
+					"the fixture feature sets must be readable:\n{}",
+					Each.join("\n")
+				)
+			}
+		)),
+		vec!["Missing".to_string()]
+	);
 }
 
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-use crate::TrackTest::Support::Fixture::Scratch::Fn as Scratch;
-use crate::TrackTest::Support::Fixture::Write::Fn as Write;
+use crate::TrackTest::Support::{
+	Fixture::{Scratch::Fn as Scratch, Write::Fn as Write},
+	Model::Root::Fn as Root,
+};

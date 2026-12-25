@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingResolve::SourceWeight: rank a rule by source
-//!
 
 /// Ranks a resolved rule by its `source` tag: user 3, dynamic 2, extension 1,
 /// other 0.

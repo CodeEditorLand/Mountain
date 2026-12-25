@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::NormalizeURIPath: percent-decode and remap URI paths
-//!
 
 /// Percent-decodes, remaps userdata/static prefixes and normalises Windows
 /// drive paths.

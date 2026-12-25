@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Value) -> (Option<String>, Value)`: extracts
-//!   `(extHostTerminalId, options)` from a terminal creation payload. Accepts
-//!   the ext host's positional `[extHostTerminalId, launchConfig]`, a single
-//!   options array `[launchConfig]`, an object carrying `extHostTerminalId`
-//!   plus `config`/`launchConfig`, or a bare options object.
+//! - `Fn(&Value) -> (Option<String>, Value)`: extracts `(extHostTerminalId,
+//!   options)` from a terminal creation payload. Accepts the ext host's
+//!   positional `[extHostTerminalId, launchConfig]`, a single options array
+//!   `[launchConfig]`, an object carrying `extHostTerminalId` plus
+//!   `config`/`launchConfig`, or a bare options object.
 //!
 //! ## Limits
 //!
@@ -19,11 +19,9 @@
 /// `extHostTerminalId` plus `config`/`launchConfig`, or a bare options object.
 pub(crate) fn Fn(Parameters:&Value) -> (Option<String>, Value) {
 	if let Some(Items) = Parameters.as_array() {
-		let First = Items.first();
-
 		let Second = Items.get(1);
 
-		match (First, Second) {
+		match (Items.first(), Second) {
 			(Some(Value::String(Id)), None) => {
 				return (Some(Id.clone()), json!({}));
 			},
@@ -33,12 +31,13 @@ pub(crate) fn Fn(Parameters:&Value) -> (Option<String>, Value) {
 			},
 
 			(Some(Options), _) => {
-				let Id = Options
-					.get("extHostTerminalId")
-					.and_then(Value::as_str)
-					.map(str::to_string);
-
-				return (Id, Options.clone());
+				return (
+					Options
+						.get("extHostTerminalId")
+						.and_then(Value::as_str)
+						.map(str::to_string),
+					Options.clone(),
+				);
 			},
 
 			(None, _) => return (None, json!({})),

@@ -47,7 +47,8 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;
-use crate::ExtensionManagement::Gallery::Version::Row::Detail_Versions;
-use crate::ExtensionManagement::Gallery::Version::Shape::Extension_Shape;
+use crate::ExtensionManagement::Gallery::{
+	Options::Query_Options,
+	Platform::Target::Is_Safe_Segment,
+	Version::{Row::Detail_Versions, Shape::Extension_Shape},
+};

@@ -4,7 +4,9 @@
 /// ext-host camelCase flags and the correlated `filter` bitmask
 /// (`FileChangeFilter`: UPDATED=2, ADDED=4, DELETED=8). Absent flags mean
 /// "honor every kind".
-pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(Options:&Value) -> WatchFilter {
+pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(
+	Options:&Value,
+) -> WatchFilter {
 	let mut Filter = WatchFilter::default();
 
 	let Some(Map) = Options.as_object() else {

@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::GetEncodedLanguageIDImpl: leaf
 
 impl MountainEnvironment {
-/// Returns the numeric language identifier encoded for `LanguageID`.
+	/// Returns the numeric language identifier encoded for `LanguageID`.
 	///
 	/// Known language ids are encoded as their 1-based index in the sorted
 	/// `GetLanguages` list; an unknown id gets a stable non-zero hash so the
@@ -11,15 +11,18 @@ impl MountainEnvironment {
 
 		LanguageID:String,
 	) -> Result<u32, Error_Common::Enum> {
-		let Languages = self.GetLanguages().await?;
+		if let Some(Position) = {
+			let Eliminated:Vec<String> = self
+				.GetLanguages()
+				.await?
+				.into_iter()
+				.filter_map(|Each| Each.as_str().map(str::to_string))
+				.collect();
 
-		let Known:Vec<String> = Languages
-			.into_iter()
-			.filter_map(|Each| Each.as_str().map(str::to_string))
-			.collect();
-
-		if let Some(Position) =
-			Known.iter().position(|Each| Each == &LanguageID)
+			Eliminated
+		}
+		.iter()
+		.position(|Each| Each == &LanguageID)
 		{
 			return Ok((Position as u32).saturating_add(1));
 		}
@@ -57,4 +60,5 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
+
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

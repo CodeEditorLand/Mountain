@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(&str) -> Result<bool, VineError>`: delegates to
-//!   `Vine::Client::Connection::CheckSideCarHealth::Fn`; `true` for a ready connection,
-//!   `false` for a degraded one and `Err(VineError::ClientNotConnected)` when
-//!   absent.
+//!   `Vine::Client::Connection::CheckSideCarHealth::Fn`; `true` for a ready
+//!   connection, `false` for a degraded one and
+//!   `Err(VineError::ClientNotConnected)` when absent.
 //! - Refuses nothing locally: returns the canonical `VineError` (mechanism:
 //!   `Result`).
 //!
@@ -21,8 +21,8 @@
 ///
 /// # Errors
 ///
-/// Returns `VineError` from `Vine::Client::Connection::CheckSideCarHealth::Fn`, including
-/// `VineError::ClientNotConnected` when no metadata entry exists.
+/// Returns `VineError` from `Vine::Client::Connection::CheckSideCarHealth::Fn`,
+/// including `VineError::ClientNotConnected` when no metadata entry exists.
 pub fn Fn(SideCarIdentifier:&str) -> Result<bool, VineError> {
 	Vine::Client::Connection::CheckSideCarHealth::Fn(SideCarIdentifier)
 }

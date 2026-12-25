@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::KeyboardLayout::Read_InputSource::Fn: Read_InputSource
-//!
 
 /// Reads the current input source id (macOS) or layout name (other OSes).
 pub fn Fn() -> String {

@@ -29,7 +29,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn Diagnostics_Reports_System_And_Performance_Info() {
 		let SystemInfo = Route("diagnostics:getSystemInfo", &[])
@@ -62,8 +61,5 @@ mod Test {
 
 	use serde_json::json;
 
-	use super::{
-	Memory::Fn as Memory,
-	Route::Fn as Route,
-};
+	use super::{Memory::Fn as Memory, Route::Fn as Route};
 }

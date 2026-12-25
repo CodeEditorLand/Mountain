@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::Number::ArgU64: coercer
-//!
 
 /// Returns the unsigned integer at `n`, or `0`.
 pub fn Fn(args:&[Value], n:usize) -> u64 {

@@ -24,8 +24,9 @@
 //!   provider honors them when emitting events.
 //! - `Unwatch` is the handle-taking alias of `Unregister`.
 //! - `WatchStatus` MUST report live watcher state from
-//!   `Environment::FileWatcherProvider::State::Watchers::WatcherState::Struct`: for a handle `{ handle,
-//!   active, aliasOf }`, otherwise `{ count, primaries, aliases }`.
+//!   `Environment::FileWatcherProvider::State::Watchers::WatcherState::Struct`:
+//!   for a handle `{ handle, active, aliasOf }`, otherwise `{ count, primaries,
+//!   aliases }`.
 //! - Refuses a method outside the list with `Matches == false` and
 //!   `CreateEffect == None` (mechanism: `match`).
 //!
@@ -37,8 +38,8 @@
 //! - For `file:`/bare paths, `watch` registers under the session-stable handle
 //!   `fs-event-<session>` and `unwatch` removes the same handle; both delegate
 //!   to `Common::FileSystem::Watcher::Trait`. Provider schemes go through the
-//!   `Bridge::Watch::Watch::Fn`/`Bridge::Watch::Unwatch::Fn` table instead (see the provider-scheme
-//!   contract above).
+//!   `Bridge::Watch::Watch::Fn`/`Bridge::Watch::Unwatch::Fn` table instead (see
+//!   the provider-scheme contract above).
 //! - The vanilla extension host filters `ignore*Events` locally and does not
 //!   transmit them through uncorrelated `$watch`; Mountain carries them when a
 //!   caller supplies the flags explicitly (legacy `Watch`/`Register`, a
@@ -52,13 +53,14 @@
 //! - `watch`/`unwatch` register local `FileWatcherProvider` watchers for
 //!   `file:` URIs and bare paths. A provider scheme (`vscode-vfs:`, `memfs:`,
 //!   ...) is looked up with `Environment::FileSystemProvider::Registry::Lookup`
-//!   and forwarded through `Bridge::Watch::Watch::Fn` / `Bridge::Watch::Unwatch::Fn` (`fs.watch` /
-//!   `fs.unwatch` -> `ExtHostFileSystem.$watch` / `$unwatch`) instead of
-//!   touching local disk. The ext-host session is a random `f64`, while
-//!   `Bridge::Watch::Watch::Fn` takes a `u64`: each ext-host session is mapped to a
-//!   monotonic numeric session and remembered in a session -> provider-watch
-//!   table so `unwatch` can address the same provider session. An unregistered
-//!   provider scheme is refused with `Err(String)`.
+//!   and forwarded through `Bridge::Watch::Watch::Fn` /
+//!   `Bridge::Watch::Unwatch::Fn` (`fs.watch` / `fs.unwatch` ->
+//!   `ExtHostFileSystem.$watch` / `$unwatch`) instead of touching local disk.
+//!   The ext-host session is a random `f64`, while `Bridge::Watch::Watch::Fn`
+//!   takes a `u64`: each ext-host session is mapped to a monotonic numeric
+//!   session and remembered in a session -> provider-watch table so `unwatch`
+//!   can address the same provider session. An unregistered provider scheme is
+//!   refused with `Err(String)`.
 //! - `EmitProviderFileEvents::Fn(Handle, Changes)` fans a provider change batch
 //!   (`MainThreadFileSystemShape.$onFileSystemChange`) to every correlated
 //!   provider watch on that handle as `$onFileEvent` with the original ext-host

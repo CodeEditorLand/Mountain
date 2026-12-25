@@ -21,5 +21,4 @@ pub(crate) fn Fn(Bytes:usize) -> String {
 	format!("{:.2} {}", Size, Units[MutIndex])
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};

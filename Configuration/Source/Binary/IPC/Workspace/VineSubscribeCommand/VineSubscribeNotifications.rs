@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `vine_subscribe_notifications(Channel<NotificationFramePayload::Struct>) ->
-//!   Result<usize, String>`: returns a fresh broadcast subscription, spawns a
-//!   drain task onto the Tauri channel and returns the post-subscribe
+//! - `vine_subscribe_notifications(Channel<NotificationFramePayload::Struct>)
+//!   -> Result<usize, String>`: returns a fresh broadcast subscription, spawns
+//!   a drain task onto the Tauri channel and returns the post-subscribe
 //!   subscriber count.
 //! - `MUST NOT` block the Vine producer: a slow subscriber drops the oldest
 //!   frames (capacity 4096) and reports the gap via `ReportNotificationLag`.
@@ -70,6 +70,7 @@ pub async fn vine_subscribe_notifications(
 					// whether to refresh state.
 					Vine::Client::State::Shared::Operations::ReportNotificationLag::Fn(
 						"VineSubscribeCommand(webview)",
+
 						N,
 					);
 				},

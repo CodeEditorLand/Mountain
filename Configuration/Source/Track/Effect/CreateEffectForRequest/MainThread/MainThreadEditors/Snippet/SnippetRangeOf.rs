@@ -5,28 +5,46 @@ pub fn Fn(Range:&Value) -> Option<Value> {
 	let StartLine =
 		super::SnippetPositionOf::Fn(Range, "startLineNumber", "/start/line")
 			.or_else(|| {
-				super::SnippetPositionOf::Fn(Range, "startLineNumber", "/start/_line")
+				super::SnippetPositionOf::Fn(
+					Range,
+					"startLineNumber",
+					"/start/_line",
+				)
 			});
 
-	let StartColumn = super::SnippetPositionOf::Fn(
-		Range,
-		"startColumn",
-		"/start/character",
-	)
-	.or_else(|| {
-		super::SnippetPositionOf::Fn(Range, "startColumn", "/start/_character")
-	});
+	let StartColumn =
+		super::SnippetPositionOf::Fn(Range, "startColumn", "/start/character")
+			.or_else(|| {
+				super::SnippetPositionOf::Fn(
+					Range,
+					"startColumn",
+					"/start/_character",
+				)
+			});
 
-	let EndLine = super::SnippetPositionOf::Fn(Range, "endLineNumber", "/end/line")
-		.or_else(|| super::SnippetPositionOf::Fn(Range, "endLineNumber", "/end/_line"));
+	let EndLine =
+		super::SnippetPositionOf::Fn(Range, "endLineNumber", "/end/line")
+			.or_else(|| {
+				super::SnippetPositionOf::Fn(
+					Range,
+					"endLineNumber",
+					"/end/_line",
+				)
+			});
 
-	let EndColumn =
+	match (
+		StartLine,
+		StartColumn,
+		EndLine,
 		super::SnippetPositionOf::Fn(Range, "endColumn", "/end/character")
 			.or_else(|| {
-				super::SnippetPositionOf::Fn(Range, "endColumn", "/end/_character")
-			});
-
-	match (StartLine, StartColumn, EndLine, EndColumn) {
+				super::SnippetPositionOf::Fn(
+					Range,
+					"endColumn",
+					"/end/_character",
+				)
+			}),
+	) {
 		(Some(SL), Some(SC), Some(EL), Some(EC)) => {
 			Some(json!({
 				"endColumn": EC.max(1),

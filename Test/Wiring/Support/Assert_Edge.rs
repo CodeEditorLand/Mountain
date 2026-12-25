@@ -12,7 +12,10 @@ pub fn Fn(Graph:&Connective, From:Node, Kind:Edge, To:Node) {
 }
 
 use Compositional::Graph::{
-	Structure::{Connection::Struct as Connection, Connective::Struct as Connective},
+	Structure::{
+		Connection::Struct as Connection,
+		Connective::Struct as Connective,
+	},
 	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
 };
 use Composite::Structure::Atlas::Atlas::Struct as Atlas;
@@ -22,4 +25,5 @@ use LibraryMountain::{
 	Generated,
 	Wiring,
 };
+
 use crate::Support::Attribute::Fn as Attribute;

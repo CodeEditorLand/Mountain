@@ -5,13 +5,13 @@
 //! - `Fn()`: takes the stored child handle; if still alive sends SIGKILL
 //!   (`start_kill`) and waits up to 2 s, then sets `IsRunning = false`.
 //! - Clears the extension file-system provider registry
-//!   (`Environment::FileSystemProvider::Registry::Lookup::Clear::Fn`): the killed host
-//!   owned every registered provider, so later provider calls fail as
-//!   unsupported instead of reaching a dead sidecar.
+//!   (`Environment::FileSystemProvider::Registry::Lookup::Clear::Fn`): the
+//!   killed host owned every registered provider, so later provider calls fail
+//!   as unsupported instead of reaching a dead sidecar.
 //! - Clears the reserved subscription registry
 //!   (`Environment::MountainEnvironment::SubscriptionProvider::ClearAll::Fn`):
-//!   the killed host owned every recorded listener handle, and the registry
-//!   is bookkeeping only (delivery is out-of-band).
+//!   the killed host owned every recorded listener handle, and the registry is
+//!   bookkeeping only (delivery is out-of-band).
 //! - Refuses no stored child as a no-op (mechanism: `match` on `take()`);
 //!   kill/wait failures are logged (mechanism: `dev_log!`).
 //!
@@ -31,7 +31,8 @@ pub(crate) async fn Fn() {
 
 	// The extension host that owned every recorded listener handle is gone;
 	// drop the reserved subscription bookkeeping as well.
-	crate::Environment::MountainEnvironment::SubscriptionProvider::ClearAll::Fn();
+	crate::Environment::MountainEnvironment::SubscriptionProvider::ClearAll::Fn(
+	);
 
 	let mut State = super::super::super::State::CocoonState::Const.lock().await;
 

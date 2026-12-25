@@ -1,11 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries::Fn: BreakpointEntries
-//!
 
 /// Parses a VS Code breakpoint list into Mountain's `BreakpointEntry`
 /// records.
 pub(crate) fn Fn(
 	RawBreakpoints:&[Value],
-) -> Vec<crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct> {
+) -> Vec<crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct>{
 	RawBreakpoints
 		.iter()
 		.filter_map(|Raw| {

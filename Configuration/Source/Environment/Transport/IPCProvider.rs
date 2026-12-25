@@ -14,9 +14,9 @@
 //!   (only notifications queue).
 //! - `SendRequestToSideCarCancellable` forwards the caller's
 //!   `tokio::sync::watch::Receiver<bool>` to Vine's
-//!   `Client::Dispatch::SendRequest::Cancellable::Fn`, so flipping the signal cancels the
-//!   in-flight RPC and returns `IPCError`; a cancelled call records the
-//!   `cancelled` outcome.
+//!   `Client::Dispatch::SendRequest::Cancellable::Fn`, so flipping the signal
+//!   cancels the in-flight RPC and returns `IPCError`; a cancelled call records
+//!   the `cancelled` outcome.
 //! - `SendRequestToSideCarWithPriority` admits requests through a per-sidecar
 //!   priority dispatcher: lower `Priority` values are granted the next slot
 //!   first, at most `MaxConcurrentSidecarRequests` requests run at once, and
@@ -34,13 +34,13 @@
 //! ## Limits
 //!
 //! - Transport-level streaming is delegated to Vine's multiplexer
-//!   (`Client::Dispatch::SendRequest` / `Client::Dispatch::SendNotification` prefer it under
-//!   `LAND_VINE_STREAMING=1`); the `IPC::Provider::Trait` contract exposes only
-//!   notification and request/reply, so this layer does not expose
-//!   payload-chunk streaming or sidecar-to-main requests. Sidecar-to-main
-//!   requests already flow through `Vine::Server` and the request handler
-//!   installed by `MountainVinegRPCService`; adding provider-level streaming
-//!   needs a Vine proto/trait extension.
+//!   (`Client::Dispatch::SendRequest` / `Client::Dispatch::SendNotification`
+//!   prefer it under `LAND_VINE_STREAMING=1`); the `IPC::Provider::Trait`
+//!   contract exposes only notification and request/reply, so this layer does
+//!   not expose payload-chunk streaming or sidecar-to-main requests.
+//!   Sidecar-to-main requests already flow through `Vine::Server` and the
+//!   request handler installed by `MountainVinegRPCService`; adding
+//!   provider-level streaming needs a Vine proto/trait extension.
 //! - Notification delivery is best effort: queued notifications are dropped
 //!   when the queue overflows or the sidecar does not connect in time.
 //! - Batching is provider-level queue admission only; Vine's transport has no
@@ -62,6 +62,9 @@
 mod Queue;
 
 pub mod Contract;
+
 pub mod Requests;
+
 pub mod State;
+
 pub mod Types;

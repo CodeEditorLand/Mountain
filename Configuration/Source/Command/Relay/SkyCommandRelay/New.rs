@@ -4,8 +4,8 @@
 //!
 //! - `Fn(ApplicationHandle) -> Struct`: builds the relay over the composition's
 //!   application handle.
-//! - `ExecuteAwait` additionally reads the managed `Arc<ApplicationState>`
-//!   from that handle to reach the shared pending-UI-request map.
+//! - `ExecuteAwait` additionally reads the managed `Arc<ApplicationState>` from
+//!   that handle to reach the shared pending-UI-request map.
 //!
 //! ## Limits
 //!
@@ -21,5 +21,6 @@ impl Struct {
 	}
 }
 
-use super::Struct;
 use tauri::{AppHandle, Wry};
+
+use super::Struct;

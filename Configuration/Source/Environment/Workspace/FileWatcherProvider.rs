@@ -56,8 +56,11 @@
 //! state.
 
 pub mod Contract;
+
 pub mod Events;
+
 pub mod Methods;
+
 pub mod State;
 
 #[cfg(test)]

@@ -29,18 +29,16 @@ pub(crate) fn Fn(Record:&Value) -> Testing::DTO::Item::TestItem::Struct {
 
 	let Range = Record.get("range").cloned().filter(|Each| !Each.is_null());
 
-	let Error = Record.get("error").and_then(|Each| {
-		Each.as_str().map(str::to_string).or_else(|| {
-			Each.get("value").and_then(Value::as_str).map(str::to_string)
-		})
-	});
-
 	Testing::DTO::Item::TestItem::Struct {
 		Children,
 
 		Description,
 
-		Error,
+		Error:Record.get("error").and_then(|Each| {
+			Each.as_str().map(str::to_string).or_else(|| {
+				Each.get("value").and_then(Value::as_str).map(str::to_string)
+			})
+		}),
 
 		ID,
 
@@ -55,6 +53,7 @@ pub(crate) fn Fn(Record:&Value) -> Testing::DTO::Item::TestItem::Struct {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -65,9 +64,14 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
-use crate::Environment::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 
-use super::TestIDOf::Fn as TestIDOf;
-use super::UriTextOf::Fn as UriTextOf;
+use crate::{
+	Environment::MountainEnvironment::{
+		MountainEnvironment,
+		SubscriptionProvider,
+	},
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
+use super::{TestIDOf::Fn as TestIDOf, UriTextOf::Fn as UriTextOf};
 use self::Fn as TestItemOf;

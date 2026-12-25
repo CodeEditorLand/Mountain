@@ -26,6 +26,7 @@ fn Fn() {
 	assert_eq!(Model().Provider.len(), 37);
 }
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use crate::TrackTest::Support::Model::Root::Fn as Root;
-use crate::Track::Pipeline::Emit;
+use crate::{
+	Track::Pipeline::Emit,
+	TrackTest::Support::Model::{Model::Fn as Model, Root::Fn as Root},
+};

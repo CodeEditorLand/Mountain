@@ -29,21 +29,27 @@ pub fn Route(
 		"process:startTunnel" => Some(Ok(json!({}))),
 
 		"process:setAddress" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"ProcessTunnel:SetAddress",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"ProcessTunnel:SetAddress",
+				),
+			))
 		},
 
 		"process:setTunnelInUse" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"ProcessTunnel:SetTunnelInUse",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"ProcessTunnel:SetTunnelInUse",
+				),
+			))
 		},
 
 		"process:destroyTunnel" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"ProcessTunnel:DestroyTunnel",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"ProcessTunnel:DestroyTunnel",
+				),
+			))
 		},
 
 		_ => None,
@@ -52,7 +58,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn ProcessTunnel_Acks_Tunnel_Methods() {
 		assert_eq!(

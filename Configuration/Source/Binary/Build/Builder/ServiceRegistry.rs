@@ -8,12 +8,11 @@
 //!   TLS is enabled.
 //! - `ServiceRegistry::Struct`: thread-safe `Arc<BBTreeMap<...>>` map with
 //!   optional certificate manager; `ServiceRegistry::new::Fn`,
-//!   `ServiceRegistry::RegisterWithOptions::Fn`,
-//!   `ServiceRegistry::lookup::Fn`, `ServiceRegistry::AllServices::Fn`,
-//!   `ServiceRegistry::HealthCheck::Fn`,
-//!   `ServiceRegistry::unregister::Fn`,
-//!   `ServiceRegistry::GetTLSConfig::Fn` and `ServiceRegistry::UsesTLS::Fn`
-//!   expose registration, lookup, health and TLS queries.
+//!   `ServiceRegistry::RegisterWithOptions::Fn`, `ServiceRegistry::lookup::Fn`,
+//!   `ServiceRegistry::AllServices::Fn`, `ServiceRegistry::HealthCheck::Fn`,
+//!   `ServiceRegistry::unregister::Fn`, `ServiceRegistry::GetTLSConfig::Fn` and
+//!   `ServiceRegistry::UsesTLS::Fn` expose registration, lookup, health and TLS
+//!   queries.
 //! - Refuses an unknown domain with `None` from `lookup`/`UsesTLS` and `Err`
 //!   from `HealthCheck`; reports connection, read and write health failures as
 //!   `Ok(false)` (mechanism: `Option`/`Result` and `match`).

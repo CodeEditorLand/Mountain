@@ -76,8 +76,10 @@ pub(super) fn Fn(method:&str, path:&str, body:&str) -> (u16, Value) {
 	})
 }
 
-use std::io::{Read, Write};
-use std::time::Duration;
+use std::{
+	io::{Read, Write},
+	time::Duration,
+};
 
 use serde_json::{Value, json};
 use Common::Probe::DebugServer;

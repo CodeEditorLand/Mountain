@@ -7,6 +7,5 @@ pub(crate) fn Fn() -> Record::Struct {
 	}))
 }
 
-use crate::Track::Model::Record;
-use crate::Track::Pipeline::Derive;
+use crate::Track::{Model::Record, Pipeline::Derive};
 use super::Root::Fn as Root;

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare the window geometry handlers: `IsFullscreen`, `IsMaximized`,
-//!   `MaximizeWindow`, `MinimizeWindow`, `PositionWindow`, `SetMinimumSize`,
-//!   `ToggleFullScreen` and `UnmaximizeWindow`.
+//! - `MUST` declare the window geometry handlers: `IsFullscreen`,
+//!   `IsMaximized`, `MaximizeWindow`, `MinimizeWindow`, `PositionWindow`,
+//!   `SetMinimumSize`, `ToggleFullScreen` and `UnmaximizeWindow`.
 //!
 //! ## Limits
 //!

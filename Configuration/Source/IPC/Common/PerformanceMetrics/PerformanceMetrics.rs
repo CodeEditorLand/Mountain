@@ -24,7 +24,6 @@
 //!   failures without messages can make `SuccessRate` negative.
 //! - `LastUpdated` is skipped by serde.
 
-
 pub mod New;
 
 pub mod RecordMessage;
@@ -38,7 +37,6 @@ pub mod IsLatencyAcceptable;
 pub mod SuccessRatePercent;
 
 pub mod ImplDefault;
-
 
 /// Aggregate IPC performance snapshot.
 #[derive(Debug, Clone, Serialize)]
@@ -76,6 +74,5 @@ pub struct Struct {
 }
 
 use std::time::{Duration, Instant};
-
 
 use serde::Serialize;

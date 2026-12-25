@@ -35,7 +35,9 @@ pub(in super::super) fn Fn(mut Stream:TcpStream) {
 	}
 }
 
-use std::io::{BufRead, BufReader, Write};
-use std::net::TcpStream;
+use std::{
+	io::{BufRead, BufReader, Write},
+	net::TcpStream,
+};
 
 use super::Answer;

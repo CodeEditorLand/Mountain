@@ -10,6 +10,9 @@ pub fn Fn(Root:&Path) -> Result<Struct, String> {
 }
 
 use std::path::Path;
+
 use super::Struct::Struct;
-use crate::Track::Pipeline::Derive::Fn as Derive;
-use crate::Track::Pipeline::Generate::Fn::Fn as Generate;
+use crate::Track::Pipeline::{
+	Derive::Fn as Derive,
+	Generate::Fn::Fn as Generate,
+};

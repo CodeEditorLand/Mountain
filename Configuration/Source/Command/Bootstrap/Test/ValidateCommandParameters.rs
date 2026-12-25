@@ -13,7 +13,10 @@
 #[test]
 fn Validate_Command_Parameters_Enforces_Argument_Shapes() {
 	assert_eq!(
-		ValidateCommandParameters::Fn(ID::vscode_open, &json!("file:///tmp/a.rs")),
+		ValidateCommandParameters::Fn(
+			ID::vscode_open,
+			&json!("file:///tmp/a.rs")
+		),
 		Ok(())
 	);
 
@@ -42,14 +45,15 @@ fn Validate_Command_Parameters_Enforces_Argument_Shapes() {
 		Ok(())
 	);
 
-	assert!(
-		ValidateCommandParameters::Fn(ID::setContext, &json!("")).is_err()
-	);
+	assert!(ValidateCommandParameters::Fn(ID::setContext, &json!("")).is_err());
 
 	assert!(ValidateCommandParameters::Fn(ID::setContext, &json!(42)).is_err());
 
 	assert_eq!(
-		ValidateCommandParameters::Fn(ID::workbench_action_files_save, &json!(null)),
+		ValidateCommandParameters::Fn(
+			ID::workbench_action_files_save,
+			&json!(null)
+		),
 		Ok(())
 	);
 
@@ -62,8 +66,11 @@ fn Validate_Command_Parameters_Enforces_Argument_Shapes() {
 	);
 
 	assert!(
-		ValidateCommandParameters::Fn(ID::workbench_action_files_save, &json!(7))
-			.is_err()
+		ValidateCommandParameters::Fn(
+			ID::workbench_action_files_save,
+			&json!(7)
+		)
+		.is_err()
 	);
 
 	assert_eq!(

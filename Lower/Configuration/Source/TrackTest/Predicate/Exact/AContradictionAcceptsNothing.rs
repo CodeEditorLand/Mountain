@@ -14,6 +14,7 @@ fn Fn() {
 	);
 }
 
-use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
-use crate::Track::Predicate::Exact;
-use crate::Track::Predicate::Forms;
+use crate::{
+	Track::Predicate::{Exact, Forms},
+	TrackTest::Support::Parse::Expression::Fn as Expression,
+};

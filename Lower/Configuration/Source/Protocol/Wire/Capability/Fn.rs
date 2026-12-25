@@ -75,7 +75,6 @@ pub fn Fn(
 }
 
 use std::path::Path;
-use super::Surface::Const as SURFACE;
-use super::Struct::Struct;
-use super::Parse::Fn as Surface;
+
+use super::{Parse::Fn as Surface, Struct::Struct, Surface::Const as SURFACE};
 use crate::Track::Model::Provider;

@@ -7,11 +7,9 @@
 //!
 //! ## Limits
 //!
-//! - Serialization failure logs and maps to `-32603` via
-//!   `CreateErrorResponse`.
+//! - Serialization failure logs and maps to `-32603` via `CreateErrorResponse`.
 
 impl Struct {
-
 	/// Creates a successful JSON-RPC response.
 	pub(in super::super) fn CreateSuccessResponse(
 		RequestIdentifier:u64,
@@ -48,5 +46,4 @@ use serde_json::Value;
 use Vine::Generated::GenericResponse;
 
 use super::super::Struct;
-
 use crate::dev_log;

@@ -4,13 +4,7 @@
 ///
 /// `ExactOnly` is the `Claims` lookup, which the generated table defines as the
 /// exact methods only; `Matches` reads every row kind.
-pub(crate) fn Fn(
-	Domain:&str,
-
-	Table:&Table,
-
-	ExactOnly:bool,
-) -> Predicate {
+pub(crate) fn Fn(Domain:&str, Table:&Table, ExactOnly:bool) -> Predicate {
 	let Some(Rows) = Table.get(Domain) else {
 		return Predicate::Any(Vec::new());
 	};

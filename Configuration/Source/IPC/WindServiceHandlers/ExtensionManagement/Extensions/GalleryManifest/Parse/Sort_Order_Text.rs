@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Parse::Sort_Order_Text::Fn: Sort_Order_Text
-//!
 
 /// The sort order of an argument: an enum name, `asc`/`desc`, or the numeric
 /// `SortOrder` value (`1` ascending, `2` descending).
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(Value:&Value) -> String {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
+	Value:&Value,
+) -> String {
 	match Value {
 		Value::String(Text) => Text.clone(),
 

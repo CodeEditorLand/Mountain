@@ -4,13 +4,7 @@
 /// creating intermediate object nodes as needed. Mirrors
 /// `InspectConfigurationValue`'s `try_fold` traversal so a lookup
 /// for `git.enabled` finds `target["git"]["enabled"]`.
-pub(crate) fn Fn(
-	Target:&mut Map<String, Value>,
-
-	dotted:&str,
-
-	value:Value,
-) {
+pub(crate) fn Fn(Target:&mut Map<String, Value>, dotted:&str, value:Value) {
 	let parts:Vec<&str> = dotted.split('.').collect();
 
 	if parts.is_empty() {
@@ -33,7 +27,7 @@ pub(crate) fn Fn(
 		// Conflicting prior insert (e.g. another extension declared
 		// `git` as a non-object). Replace with a fresh map so we don't
 		// silently drop the deeper key. Last-writer-wins matches the
-	// merge precedence in `Loading::Load::Fn::Fn`.
+		// merge precedence in `Loading::Load::Fn::Fn`.
 		*entry = Value::Object(Map::new());
 	}
 
@@ -60,6 +54,7 @@ use std::{
 	sync::{Arc, Mutex, OnceLock},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Effect::RunTime::Trait as _,
@@ -68,12 +63,14 @@ use Common::{
 };
 use serde_json::{Map, Value};
 use tauri::Manager;
+
 use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::{
+		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	},
 	Environment::Utility,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use self::Fn as InsertDottedDefault;

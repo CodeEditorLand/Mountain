@@ -7,11 +7,13 @@
 //!
 //! ## Limits
 //!
-//! - An unknown or swept id answers the placeholder registration, not an
-//!   error; only a missing payload/service id is refused.
+//! - An unknown or swept id answers the placeholder registration, not an error;
+//!   only a missing payload/service id is refused.
 
 /// `grove:getServiceInfo`: stored registration or the Grove placeholder.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
+	Arguments:&[Value],
+) -> Result<Value, String> {
 	let Some(Payload) = Payload::Fn(Arguments) else {
 		return Err("missing getServiceInfo payload".to_string());
 	};
@@ -40,7 +42,8 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(Argume
 
 use serde_json::{Value, json};
 
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::Payload;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Registry;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::ServiceId;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::SweepExpired;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::{
+	Contract::Registry,
+	Lifecycle::SweepExpired,
+	Query::{Payload, ServiceId},
+};

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>) -> Value`: builds the vanilla
-//!   `IConfigurationInitData` payload for the hosted extension host from
-//!   Mountain's merged configuration and settings files.
+//! - `Fn(<Environment>) -> Value`: builds the vanilla `IConfigurationInitData`
+//!   payload for the hosted extension host from Mountain's merged configuration
+//!   and settings files.
 //! - The merged `GlobalConfiguration` map (defaults + user + workspace and, in
 //!   a single-folder workspace, the workspace settings file, normalized) is
 //!   sent as `defaults.contents`; the user settings file, workspace settings
@@ -53,7 +53,8 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 
 			let SettingsPath = Root.join(".vscode").join("settings.json");
 
-			let Settings = super::ReadSettingsFile::Fn(Some(SettingsPath.as_path()));
+			let Settings =
+				super::ReadSettingsFile::Fn(Some(SettingsPath.as_path()));
 
 			// `file::Fn` yields decoded URI components (Windows drive and
 			// UNC forms included), the same shape `URI.revive` expects.

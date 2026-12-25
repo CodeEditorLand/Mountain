@@ -9,10 +9,8 @@
 //!
 //! - Initialized lazily; stores at most one listener.
 
-pub(super) static Static:OnceLock<Mutex<Option<TcpListener>>> =
-	OnceLock::new();
+pub(super) static Static:OnceLock<Mutex<Option<TcpListener>>> = OnceLock::new();
 
-use std::net::TcpListener;
-use std::sync::OnceLock;
+use std::{net::TcpListener, sync::OnceLock};
 
 use parking_lot::Mutex;

@@ -9,5 +9,4 @@ pub fn Fn(Route:&Struct) -> bool {
 	)
 }
 
-use crate::Route::Dimension::ExtensionHost;
-use crate::Route::Record::Struct;
+use crate::Route::{Dimension::ExtensionHost, Record::Struct};

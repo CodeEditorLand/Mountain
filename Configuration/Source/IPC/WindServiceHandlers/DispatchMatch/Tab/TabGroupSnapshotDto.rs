@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::TabGroupSnapshotDto: vanilla IEditorTabGroupDto wire shape
-//!
 
 /// Vanilla `IEditorTabGroupDto` wire shape.
 pub(super) fn Fn(
@@ -20,4 +19,8 @@ pub(super) fn Fn(
 }
 
 use serde_json::{Value, json};
-use super::{TabSnapshot::Struct as TabSnapshot, TabSnapshotDto::Fn as TabSnapshotDto};
+
+use super::{
+	TabSnapshot::Struct as TabSnapshot,
+	TabSnapshotDto::Fn as TabSnapshotDto,
+};

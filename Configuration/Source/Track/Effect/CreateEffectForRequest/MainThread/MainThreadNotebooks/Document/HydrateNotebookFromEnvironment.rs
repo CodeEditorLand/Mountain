@@ -18,7 +18,8 @@ pub async fn Fn(
 		.try_state::<Arc<ApplicationRunTime>>()
 		.map(|State| State.inner().clone())?;
 
-	let Normalized = super::HydrateNotebook::Fn(&RunTime, Key, URI, ViewType).await;
+	let Normalized =
+		super::HydrateNotebook::Fn(&RunTime, Key, URI, ViewType).await;
 
 	if Normalized.is_some() {
 		let StatusViewType = Environment
@@ -36,7 +37,8 @@ pub async fn Fn(
 			})
 			.unwrap_or_else(|| ViewType.to_string());
 
-		super::ProvideCellStatusBar::Fn(&RunTime, Key, URI, &StatusViewType).await;
+		super::ProvideCellStatusBar::Fn(&RunTime, Key, URI, &StatusViewType)
+			.await;
 	}
 
 	Normalized

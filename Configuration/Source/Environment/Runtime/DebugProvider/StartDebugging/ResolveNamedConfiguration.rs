@@ -55,9 +55,9 @@ pub(crate) fn Fn(
 	if let Some(Folder) = FolderURI {
 		if Folder.scheme() == "file" {
 			if let Ok(Base) = Folder.to_file_path() {
-				let LaunchPath = Base.join(".vscode").join("launch.json");
-
-				if let Ok(Text) = std::fs::read_to_string(&LaunchPath) {
+				if let Ok(Text) = std::fs::read_to_string(
+					&Base.join(".vscode").join("launch.json"),
+				) {
 					if let Ok(Parsed) =
 						serde_json::from_str::<Value>(&StripJsonc::Fn(&Text))
 					{
@@ -89,6 +89,7 @@ pub(crate) fn Fn(
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -98,5 +99,6 @@ use Common::{
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
+
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 use super::StripJsonc;

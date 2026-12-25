@@ -24,19 +24,18 @@ pub(crate) async fn Fn(
 ) -> Result<Value, Error_Common::Enum> {
 	let Provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
-	let Reply = Provider
+	Ok(Provider
 		.SendRequestToSideCar(
 			"cocoon-main".to_string(),
 			"$executeResourceCommand".to_string(),
 			json!([ProviderHandle, GroupHandle, ResourceHandle, PreserveFocus]),
 			30_000,
 		)
-		.await?;
-
-	Ok(Reply)
+		.await?)
 }
 
 use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -60,5 +59,6 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
+
 use super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;

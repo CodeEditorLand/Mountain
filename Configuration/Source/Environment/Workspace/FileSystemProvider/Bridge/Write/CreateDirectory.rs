@@ -78,7 +78,8 @@ pub async fn Fn(
 		{
 			// A provider may refuse an existing directory; treat it as
 			// success when stat confirms the entry is a directory.
-			let AlreadyDirectory = match Stat::Fn(Registration, Ancestor).await {
+			let AlreadyDirectory = match Stat::Fn(Registration, Ancestor).await
+			{
 				Ok(Reply) => {
 					match StatFromIStat::Fn(&Reply) {
 						Ok(Info) => {
@@ -104,9 +105,12 @@ pub async fn Fn(
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
 use Common::FileSystem::DTO::Type;
-use super::super::super::Registry::{self, Registration};
-use super::super::RequireWritable;
-use super::super::Send;
-use super::super::Stat;
-use super::super::StatFromIStat;
-use super::super::WriteTimeoutMilliseconds;
+
+use super::super::{
+	super::Registry::{self, Registration},
+	RequireWritable,
+	Send,
+	Stat,
+	StatFromIStat,
+	WriteTimeoutMilliseconds,
+};

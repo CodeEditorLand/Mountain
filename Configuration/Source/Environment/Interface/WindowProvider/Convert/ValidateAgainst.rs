@@ -34,11 +34,10 @@ pub(crate) fn Fn(Validator:&Value, Input:&str) -> Option<(String, u8)> {
 	}
 
 	if let Some(Pattern) = Object.get("pattern").and_then(Value::as_str) {
-		let Matched = regex::Regex::new(Pattern)
+		if !regex::Regex::new(Pattern)
 			.map(|Compiled| Compiled.is_match(Input))
-			.unwrap_or(false);
-
-		if !Matched {
+			.unwrap_or(false)
+		{
 			return Some((Message, Severity));
 		}
 	}
@@ -47,6 +46,7 @@ pub(crate) fn Fn(Validator:&Value, Input:&str) -> Option<(String, u8)> {
 }
 
 use std::collections::BTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	Error::Common as Error_Common,
@@ -57,4 +57,8 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+
+use super::super::super::super::MountainEnvironment::{
+	MountainEnvironment,
+	SubscriptionProvider,
+};

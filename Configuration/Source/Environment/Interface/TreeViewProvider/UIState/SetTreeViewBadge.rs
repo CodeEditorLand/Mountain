@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <ViewIdentifier>, <Badge>) -> Result<(),
-//!   Error_Common::Enum>`: stores `Badge.to_string()` via `SetBadge` when `Some`
-//!   and emits `TreeViewSetBadge` with `{badge, viewId}`.
+//!   Error_Common::Enum>`: stores `Badge.to_string()` via `SetBadge` when
+//!   `Some` and emits `TreeViewSetBadge` with `{badge, viewId}`.
 //! - Refuses an emit failure with
 //!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`); a
 //!   `SetBadge` failure is logged and does not fail the call (mechanism:

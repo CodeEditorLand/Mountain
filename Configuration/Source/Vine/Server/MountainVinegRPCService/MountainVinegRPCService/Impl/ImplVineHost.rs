@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Vine::Host::VineHost::Trait`: renderer emit, provider registration,
-//!   command registry, terminal creation, SCM registration and language
-//!   provider registration.
+//! - Implements `Vine::Host::VineHost::Trait`: renderer emit, provider
+//!   registration, command registry, terminal creation, SCM registration and
+//!   language provider registration.
 //! - `MUST` keep `RegisterLanguageProvider` selector/options shapes so
 //!   authentication, task, file-system and language provider registrations
 //!   survive the gRPC path.
@@ -15,7 +15,9 @@
 //!   answers `false` for an unknown provider type.
 
 impl Vine::Host::VineHost::Trait for Struct {
-	fn ApplicationState(&self) -> &dyn Vine::Host::ApplicationStateAccess::Trait {
+	fn ApplicationState(
+		&self,
+	) -> &dyn Vine::Host::ApplicationStateAccess::Trait {
 		self
 	}
 
@@ -102,6 +104,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 			let _ =
 				crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalDispose::Fn(
 					RunTime,
+
 					vec![serde_json::json!(TerminalID)],
 				)
 				.await;
@@ -343,15 +346,13 @@ impl Vine::Host::VineHost::Trait for Struct {
 		// (which matches `[{"provider": id}]`) and task dispatch find them.
 		let (Selector, Options) = match ProvType {
 			ProviderType::Enum::Authentication => {
-				let ProviderID = M!(Alias_Valued(
+				(
+					serde_json::json!([{ "provider": M!(Alias_Valued(
 					Payload,
 					"id",
 					"providerId",
 					serde_json::json!("")
-				));
-
-				(
-					serde_json::json!([{ "provider": ProviderID }]),
+				)) }]),
 					Some(serde_json::json!({
 						"label": M!(Alias_Valued(
 							Payload,
@@ -376,16 +377,14 @@ impl Vine::Host::VineHost::Trait for Struct {
 			},
 
 			ProviderType::Enum::Task => {
-				let TaskType = M!(Alias_Valued(
+				(
+					serde_json::json!([{ "language": "*" }]),
+					Some(serde_json::json!({ "type": M!(Alias_Valued(
 					Payload,
 					"type",
 					"type",
 					serde_json::json!("")
-				));
-
-				(
-					serde_json::json!([{ "language": "*" }]),
-					Some(serde_json::json!({ "type": TaskType })),
+				)) })),
 				)
 			},
 
@@ -397,15 +396,16 @@ impl Vine::Host::VineHost::Trait for Struct {
 					serde_json::json!("")
 				));
 
-				let Selector = match Scheme.as_str() {
-					Some(Text) if !Text.is_empty() => {
-						serde_json::json!([{ "scheme": Text }])
+				(
+					match Scheme.as_str() {
+						Some(Text) if !Text.is_empty() => {
+							serde_json::json!([{ "scheme": Text }])
+						},
+
+						_ => serde_json::json!([{ "language": "*" }]),
 					},
-
-					_ => serde_json::json!([{ "language": "*" }]),
-				};
-
-				(Selector, Some(serde_json::json!({ "scheme": Scheme })))
+					Some(serde_json::json!({ "scheme": Scheme })),
+				)
 			},
 
 			_ => {
@@ -484,6 +484,4 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 use std::sync::Arc;
 
-use super::super::Struct;
-
-use super::super::super::VineIPCProvider;
+use super::super::{super::VineIPCProvider, Struct};

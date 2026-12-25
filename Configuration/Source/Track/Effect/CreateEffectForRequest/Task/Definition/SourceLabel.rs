@@ -2,15 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Option<&Value>) -> String`: reads a source label from a string or
-//!   `{ label }` object.
+//! - `Fn(Option<&Value>) -> String`: reads a source label from a string or `{
+//!   label }` object.
 //!
 //! ## Limits
 //!
 //! - Missing or unreadable values yield an empty string.
 
 /// Reads a source label from a string or `{ label }` object.
-pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(Value:Option<&Value>) -> String {
+pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(
+	Value:Option<&Value>,
+) -> String {
 	match Value {
 		Some(Value::String(Label)) => Label.clone(),
 

@@ -18,8 +18,9 @@
 //!   `GetEnvironmentPaths`, `ResolveProxy`, `GetWebSocketConfig`,
 //!   `HasWSLFeatureInstalled`, `IsRunningUnderARM64Translation` and
 //!   `GetColorScheme`.
-//! - `System` groups system-state handlers and host probes: `GetSystemIdleState`,
-//!   `GetSystemIdleTime`, `OSProperties`, `OSStatistics` and `HostProbe`.
+//! - `System` groups system-state handlers and host probes:
+//!   `GetSystemIdleState`, `GetSystemIdleTime`, `OSProperties`, `OSStatistics`
+//!   and `HostProbe`.
 //!
 //! Both categories are public and re-exported at this root, so every original
 //! path (`Info::<Child>`) remains valid.
@@ -32,5 +33,4 @@ pub mod Environment;
 pub mod System;
 
 pub use Environment::*;
-
 pub use System::*;

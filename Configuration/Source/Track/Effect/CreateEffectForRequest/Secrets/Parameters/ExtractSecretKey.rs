@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&Value) -> (String, String)`: extracts `(Key, ExtensionIdentifier)`
-//!   from an object (`key`, `extension_id` or `extensionId`) or from
-//!   positional parameters (index 0 key, index 2 extension identifier).
+//!   from an object (`key`, `extension_id` or `extensionId`) or from positional
+//!   parameters (index 0 key, index 2 extension identifier).
 //! - Missing fields fall back to `""` and `"unknown"` (mechanism: `Or("")`,
 //!   `unwrap_or("unknown")`, `StringAtOr`).
 //!
@@ -42,6 +42,7 @@ pub(in super::super) fn Fn(Parameters:&Value) -> (String, String) {
 
 use serde_json::Value;
 
-use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::{
-	Text::StringAt::Fn as StringAt, Text::StringAtOr::Fn as StringAtOr,
+use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::Text::{
+	StringAt::Fn as StringAt,
+	StringAtOr::Fn as StringAtOr,
 };

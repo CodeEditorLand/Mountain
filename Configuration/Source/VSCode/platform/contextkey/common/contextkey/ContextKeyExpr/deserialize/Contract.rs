@@ -8,7 +8,9 @@
 
 #[path = "Contract/CompareOperator.rs"]
 pub mod CompareOperator;
+
 #[path = "Contract/Token.rs"]
 pub mod Token;
+
 #[path = "Contract/WhenExpression.rs"]
 pub mod WhenExpression;

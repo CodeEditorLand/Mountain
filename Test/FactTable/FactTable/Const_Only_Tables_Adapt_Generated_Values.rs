@@ -4,13 +4,17 @@
 fn Fn() {
 	assert_eq!(Constants::Struct::NAME, "Constants");
 
-	assert_eq!(Constants::Struct::rows().len(), Generated_Const_Count("Constants.rs"));
-
-	let Managed = Find::Fn::<Constants::Struct>("ManagedSettingsFileName", |Row| Row.Name)
-		.expect("managed settings file name");
+	assert_eq!(
+		Constants::Struct::rows().len(),
+		Generated_Const_Count("Constants.rs")
+	);
 
 	assert_eq!(
-		Managed.Value,
+		Find::Fn::<Constants::Struct>("ManagedSettingsFileName", |Row| {
+			Row.Name
+		})
+		.expect("managed settings file name")
+		.Value,
 		LibraryMountain::Tables::Constants::ManagedSettingsFileName
 	);
 
@@ -21,23 +25,24 @@ fn Fn() {
 		Generated_Const_Count("TauriConfig.rs")
 	);
 
-	let Product = Find::Fn::<TauriConfig::Struct>("ProductName", |Row| Row.Name)
-		.expect("product name");
-
 	assert_eq!(
-		Product.Value,
+		Find::Fn::<TauriConfig::Struct>("ProductName", |Row| Row.Name)
+			.expect("product name")
+			.Value,
 		LibraryMountain::Tables::TauriConfig::ProductName
 	);
 
 	assert_eq!(Lifecycle::Struct::NAME, "Lifecycle");
 
-	assert_eq!(Lifecycle::Struct::rows().len(), Generated_Const_Count("Lifecycle.rs"));
+	assert_eq!(
+		Lifecycle::Struct::rows().len(),
+		Generated_Const_Count("Lifecycle.rs")
+	);
 
-	let Ready =
-		Find::Fn::<Lifecycle::Struct>("Ready", |Row| Row.Name).expect("ready phase");
+	let Ready = Find::Fn::<Lifecycle::Struct>("Ready", |Row| Row.Name)
+		.expect("ready phase");
 
 	assert_eq!(Ready.Phase, LibraryMountain::Tables::Lifecycle::Ready);
-
 }
 
 use std::path::Path;
@@ -66,5 +71,7 @@ use LibraryMountain::{
 	},
 };
 
-use crate::Support::Generated_Const_Count::Fn as Generated_Const_Count;
-use crate::Support::Row_Count::Fn as Row_Count;
+use crate::Support::{
+	Generated_Const_Count::Fn as Generated_Const_Count,
+	Row_Count::Fn as Row_Count,
+};

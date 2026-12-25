@@ -11,9 +11,7 @@
 //! - No transition validation: any variant can be assigned in any order.
 //! - It is a plain serializable enum and carries no timestamps or reasons.
 
-
 pub mod IsOperational;
-
 
 /// Lifecycle state of a registered service.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(<Editor>, <Provider>) -> Result<Vec<Struct::Struct>, Vec<String>>`:
-//!   reads `Surface::Const` under `<Editor>` and returns one row per
-//!   registration with its wire name, kind, upstream method and `path:line`
+//! - `Fn::Fn(<Editor>, <Provider>) -> Result<Vec<Struct::Struct>,
+//!   Vec<String>>`: reads `Surface::Const` under `<Editor>` and returns one row
+//!   per registration with its wire name, kind, upstream method and `path:line`
 //!   evidence.
 //! - `Parameter::Fn(<Editor>, <Method>) -> Result<Vec<String>, Vec<String>>`:
 //!   reads the parameter names one surface method declares.

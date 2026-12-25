@@ -1,7 +1,9 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Sort::Normalize_SortOrder: Normalize_SortOrder
 
 /// Maps a workbench `SortOrder` enum/name to the registry's `asc`/`desc`.
-pub(in crate::ExtensionManagement::Gallery) fn Fn(SortOrder:&str) -> Option<&'static str> {
+pub(in crate::ExtensionManagement::Gallery) fn Fn(
+	SortOrder:&str,
+) -> Option<&'static str> {
 	match SortOrder.trim() {
 		"Ascending" | "asc" | "1" => Some("asc"),
 

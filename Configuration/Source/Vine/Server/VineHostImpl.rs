@@ -4,7 +4,8 @@
 //!
 //! - `TauriRendererEmitter::Struct::New(<Handle>) -> Self`: wraps a Tauri
 //!   `AppHandle`; `Emit(<Channel>, <Payload>)` forwards the event through the
-//!   renderer transport port (`Transport::RendererAdapter::Operations::EmitOn::Fn`).
+//!   renderer transport port
+//!   (`Transport::RendererAdapter::Operations::EmitOn::Fn`).
 //! - `UpdateSCMGroupMarkers::Fn(<RunTime>, <SCMHandle>, <GroupID>,
 //!   <ResourceStates>)`: reads resource objects from an array payload
 //!   (`resourceUri`, else `sourceUri`, else `uri`), skips entries with no URI,
@@ -15,8 +16,8 @@
 //! ## Limits
 //!
 //! - `Emit` discards the transport emit result because the
-//!   `RendererEmitter::Trait`
-//!   trait returns `()`; a delivery failure is invisible to the caller.
+//!   `RendererEmitter::Trait` trait returns `()`; a delivery failure is
+//!   invisible to the caller.
 //! - `UpdateSCMGroupMarkers::Fn` discards the registry update result and does
 //!   not report malformed entries beyond skipping a missing URI.
 //!

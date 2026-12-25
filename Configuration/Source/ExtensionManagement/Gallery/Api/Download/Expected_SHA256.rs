@@ -4,7 +4,9 @@
 /// metadata: top-level `sha256`/`checksum`/`hash`, `files.*`, or
 /// `properties.*` (string or `{ sha256, value }` object). Non-digest values
 /// are ignored so malformed metadata never blocks an install.
-pub(in crate::ExtensionManagement::Gallery) fn Fn(Meta:&Value) -> Option<String> {
+pub(in crate::ExtensionManagement::Gallery) fn Fn(
+	Meta:&Value,
+) -> Option<String> {
 	fn Candidate(Value:&Value) -> Option<String> {
 		match Value {
 			Value::String(Text) if Is_SHA256_Hex::Fn(Text.trim()) => {

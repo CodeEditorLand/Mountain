@@ -31,6 +31,7 @@ pub(crate) fn Fn(Value_:Option<&Value>) -> Vec<String> {
 }
 
 use std::collections::BTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	Error::Common as Error_Common,
@@ -41,4 +42,8 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+
+use super::super::super::super::MountainEnvironment::{
+	MountainEnvironment,
+	SubscriptionProvider,
+};

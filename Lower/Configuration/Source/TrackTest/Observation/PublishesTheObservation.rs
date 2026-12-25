@@ -6,8 +6,9 @@
 fn Fn() {
 	let Model = Model();
 
-	let Text = crate::Track::Pipeline::Observation::Fn::Fn(&Root(), &Model, None)
-		.expect("the observation must serialise");
+	let Text =
+		crate::Track::Pipeline::Observation::Fn::Fn(&Root(), &Model, None)
+			.expect("the observation must serialise");
 
 	let Value:serde_json::Value =
 		serde_json::from_str(&Text).expect("the observation must be JSON");
@@ -38,5 +39,4 @@ fn Fn() {
 	);
 }
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use crate::TrackTest::Support::Model::Root::Fn as Root;
+use crate::TrackTest::Support::Model::{Model::Fn as Model, Root::Fn as Root};

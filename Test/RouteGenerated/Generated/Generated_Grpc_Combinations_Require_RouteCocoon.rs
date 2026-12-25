@@ -24,11 +24,10 @@ fn Fn() {
 		Row.Kind == "Combination"
 			&& matches!(Row.Transport, "VineGRPC" | "VineGRPCWeb")
 	}) {
-		let Generated = Struct_Of(Row, "Combination")
-			.unwrap_or_else(|Error| panic!("{Error}"));
 
 		assert!(
-			Route::Branch::Feature::Required_Features::Fn(&Generated).contains(&"RouteCocoon"),
+			Route::Branch::Feature::Required_Features::Fn(&Struct_Of(Row, "Combination")
+			.unwrap_or_else(|Error| panic!("{Error}"))).contains(&"RouteCocoon"),
 			"gRPC combination {} must compile RouteCocoon",
 			Row.ID
 		);

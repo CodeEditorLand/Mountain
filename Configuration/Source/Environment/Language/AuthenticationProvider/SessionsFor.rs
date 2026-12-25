@@ -5,8 +5,10 @@ pub(crate) fn Fn(
 	State:&ServiceState,
 
 	ProviderID:&str,
-) -> Result<Vec<Authentication::DTO::Session::AuthenticationSession::Struct>, Error_Common::Enum>
-{
+) -> Result<
+	Vec<Authentication::DTO::Session::AuthenticationSession::Struct>,
+	Error_Common::Enum,
+> {
 	let Prefix = format!("{}/", ProviderID);
 
 	let mut Sessions = Vec::new();
@@ -20,30 +22,36 @@ pub(crate) fn Fn(
 			continue;
 		};
 
-		let Parsed = serde_json::from_value::<
-			Authentication::DTO::Session::AuthenticationSession::Struct,
-		>(Stored)
-		.map_err(|Error| {
-			Error_Common::Enum::SerializationError {
-				Description:format!(
-					"AuthenticationSessions['{}']: {}",
-					Key, Error
-				),
-			}
-		})?;
-
-		Sessions.push(Parsed);
+		Sessions.push(
+			serde_json::from_value::<
+				Authentication::DTO::Session::AuthenticationSession::Struct,
+			>(Stored)
+			.map_err(|Error| {
+				Error_Common::Enum::SerializationError {
+					Description:format!(
+						"AuthenticationSessions['{}']: {}",
+						Key, Error
+					),
+				}
+			})?,
+		);
 	}
 
 	Ok(Sessions)
 }
 
 use std::sync::Arc;
+
 use Common::{Authentication, Error::Common as Error_Common, IPC::DTO::Target};
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Manager;
+
 use super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

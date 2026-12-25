@@ -1,9 +1,9 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Windows_Get_String_Reg_Key::Fn: Windows_Get_String_Reg_Key
-//!
 
 /// `nativeHost:windowsGetStringRegKey(hive, path, name)`: reads a string
 /// registry value through `reg query` on Windows; answers `null` for a missing
-/// key/value or a non-string value.
+/// key/value or a non-string value. The workbench native-host proxy prepends a
+/// `windowId`, so the hive is located by value rather than by fixed position.
 ///
 /// # Errors
 ///
@@ -12,22 +12,48 @@
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	#[cfg(windows)]
 	{
-		let Hive = Arguments.first().and_then(Value::as_str).unwrap_or("");
+		let HiveIndex = Arguments
+			.iter()
+			.position(|Arg| {
+				matches!(
+					Arg.as_str().map(str::to_ascii_uppercase).as_deref(),
+					Some(
+						"HKEY_CURRENT_USER"
+							| "HKCU"
+							| "HKEY_LOCAL_MACHINE"
+							| "HKLM"
+							| "HKEY_CLASSES_ROOT"
+							| "HKCR"
+							| "HKEY_USERS"
+							| "HKU"
+							| "HKEY_CURRENT_CONFIG"
+							| "HKCC"
+					)
+				)
+			})
+			.unwrap_or(0);
 
-		let Path = Arguments.get(1).and_then(Value::as_str).unwrap_or("");
+		let Hive =
+			Arguments.get(HiveIndex).and_then(Value::as_str).unwrap_or("");
 
-		let Name = Arguments.get(2).and_then(Value::as_str).unwrap_or("");
+		let Path =
+			Arguments.get(HiveIndex + 1).and_then(Value::as_str).unwrap_or("");
 
-		let Root = match Hive {
-			"HKEY_CURRENT_USER" => "HKCU",
+		let Name =
+			Arguments.get(HiveIndex + 2).and_then(Value::as_str).unwrap_or("");
 
-			"HKEY_LOCAL_MACHINE" => "HKLM",
+		let HiveUpper = Hive.to_ascii_uppercase();
 
-			"HKEY_CLASSES_ROOT" => "HKCR",
+		let Root = match HiveUpper.as_str() {
+			"HKEY_CURRENT_USER" | "HKCU" => "HKCU",
 
-			"HKEY_USERS" => "HKU",
+			"HKEY_LOCAL_MACHINE" | "HKLM" => "HKLM",
 
-			"HKEY_CURRENT_CONFIG" => "HKCC",
+			"HKEY_CLASSES_ROOT" | "HKCR" => "HKCR",
+
+			"HKEY_USERS" | "HKU" => "HKU",
+
+			"HKEY_CURRENT_CONFIG" | "HKCC" => "HKCC",
 
 			_ => {
 				return Err(format!(

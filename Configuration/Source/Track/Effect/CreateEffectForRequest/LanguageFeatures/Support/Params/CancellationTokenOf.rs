@@ -16,7 +16,7 @@
 /// positional argument; a string is the request id and an object may carry
 /// `requestId` / `requestID` / `id`.
 pub fn Fn(Parameters:&Value) -> Option<String> {
-	let Candidate = match Parameters {
+	let Candidate = (match Parameters {
 		// Require at least `[handle, argument, token]` so a two-argument call
 		// whose second argument is a string (for example the workspace-symbol
 		// query) is not mistaken for a cancellation token.
@@ -32,9 +32,7 @@ pub fn Fn(Parameters:&Value) -> Option<String> {
 		},
 
 		_ => None,
-	};
-
-	let Candidate = Candidate?;
+	})?;
 
 	match Candidate {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),

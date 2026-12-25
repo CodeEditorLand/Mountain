@@ -40,7 +40,9 @@ pub fn Fn(
 		}
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:SetTitle"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("NativeHost:SetTitle"),
+	)
 }
 
 use serde_json::Value;

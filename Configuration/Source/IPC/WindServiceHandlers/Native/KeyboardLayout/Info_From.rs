@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::KeyboardLayout::Info_From::Fn: Info_From
-//!
 
 /// Maps a macOS input source id or a `LANG` value onto layout info.
 pub fn Fn(InputSource:&str, Lang:&str) -> Value {

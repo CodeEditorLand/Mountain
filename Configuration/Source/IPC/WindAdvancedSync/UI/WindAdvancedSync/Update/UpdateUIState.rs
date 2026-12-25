@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Update UI state
 	pub(in crate::IPC::WindAdvancedSync) async fn UpdateUIState(
 		&self,

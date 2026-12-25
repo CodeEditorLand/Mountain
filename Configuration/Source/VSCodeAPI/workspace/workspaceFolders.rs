@@ -4,11 +4,13 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/workspace/workspaceFolders`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/workspace/workspaceFolders`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as JSON and
-//!   returns the Workspace:GetWorkspaceFolders read instruction.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as
+//!   JSON and returns the Workspace:GetWorkspaceFolders read instruction.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -26,8 +28,9 @@ pub struct Struct;
 
 #[path = "workspaceFolders/Contract.rs"]
 pub mod Contract;
+
 #[path = "workspaceFolders/Effect.rs"]
 pub mod Effect;
+
 #[path = "workspaceFolders/ImplSurface.rs"]
 pub mod ImplSurface;
-

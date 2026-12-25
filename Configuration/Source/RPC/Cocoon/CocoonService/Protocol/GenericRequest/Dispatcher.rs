@@ -11,11 +11,11 @@
 //! - `MUST` try the explicit `Routes` table first; an explicit route always
 //!   wins over the fallback.
 //! - Falls back for a method outside `Routes` through `Passthrough::Fn`, which
-//!   dispatches through `Track::SideCarRequest::Fn` and
-//!   returns the effect's JSON result. A Track failure with `"Unknown method:
-//!   ..."` becomes `FileSystem::Err::Fn` code `-32601` and `"Method '<method>'
-//!   not found"`; any other Track failure becomes code `-32000` with the Track
-//!   error text (mechanism: `match` on `Result`).
+//!   dispatches through `Track::SideCarRequest::Fn` and returns the effect's
+//!   JSON result. A Track failure with `"Unknown method: ..."` becomes
+//!   `FileSystem::Err::Fn` code `-32601` and `"Method '<method>' not found"`;
+//!   any other Track failure becomes code `-32000` with the Track error text
+//!   (mechanism: `match` on `Result`).
 //! - `MUST NOT` silently answer `null` for an unresolved method (mechanism:
 //!   both the explicit and fallback paths end in `Ok` or `Err`).
 //! - Routes MainThread provider-boundary methods (`registerUriHandler`,
@@ -86,7 +86,6 @@
 //!
 //! Because: the generic `process_mountain_request` endpoint multiplexes many
 //! Cocoon methods over one generic envelope.
-
 
 mod Route;
 
@@ -191,17 +190,13 @@ pub async fn Fn(
 	let Response = Ok(match Route {
 		Enum::FsReadFile => FileSystem::ReadFile::Fn(RequestID, Params).await,
 
-		Enum::FsWriteFile => {
-			FileSystem::WriteFile::Fn(RequestID, Params).await
-		},
+		Enum::FsWriteFile => FileSystem::WriteFile::Fn(RequestID, Params).await,
 
 		Enum::FsStat => FileSystem::Stat::Fn(RequestID, Params).await,
 
 		Enum::FsReaddir => FileSystem::Readdir::Fn(RequestID, Params).await,
 
-		Enum::FsCreateDir => {
-			FileSystem::CreateDir::Fn(RequestID, Params).await
-		},
+		Enum::FsCreateDir => FileSystem::CreateDir::Fn(RequestID, Params).await,
 
 		Enum::FsDelete => FileSystem::Delete::Fn(RequestID, Params).await,
 
@@ -361,9 +356,7 @@ pub async fn Fn(
 
 		Enum::StatURI => FileSystem::StatURI::Fn(RequestID, Params).await,
 
-		Enum::ReaddirURI => {
-			FileSystem::ReaddirURI::Fn(RequestID, Params).await
-		},
+		Enum::ReaddirURI => FileSystem::ReaddirURI::Fn(RequestID, Params).await,
 
 		Enum::Copy => {
 			FileSystem::Copy::Fn(RequestID, Params, Environment).await
@@ -594,18 +587,16 @@ pub async fn Fn(
 		},
 
 		Enum::ProviderBoundary => {
-			let Recognised =
-	crate::RPC::CocoonService::Protocol::GenericNotification::LanguageProviders::Dispatch::HandleProviderBoundary::Fn(
+			if !crate::RPC::CocoonService::Protocol::GenericNotification::LanguageProviders::Dispatch::HandleProviderBoundary::Fn(
 					&Request.method,
 
 					&Params,
 
 					Environment,
-				);
-
-			if !Recognised {
+				) {
 				dev_log!(
 					"cocoon",
+
 					"warn: [CocoonService] provider boundary method '{}' was \
 					 not recognised for handle storage",
 					Request.method
@@ -731,5 +722,4 @@ use super::{
 	WindowDialogs,
 };
 use crate::{RPC::CocoonService::Struct, dev_log};
-
 use self::Route::Enum;

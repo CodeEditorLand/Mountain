@@ -26,57 +26,75 @@ pub fn Route(
 ) -> Option<Result<Value, String>> {
 	match Command {
 		"playwright:__initialize" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Playwright:Initialized",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Playwright:Initialized",
+				),
+			))
 		},
 
 		"playwright:click" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Playwright:Clicked",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Playwright:Clicked",
+				),
+			))
 		},
 
 		"playwright:hover" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Playwright:Hovered",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Playwright:Hovered",
+				),
+			))
 		},
 
 		"playwright:drag" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Playwright:Dragged",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Playwright:Dragged",
+				),
+			))
 		},
 
 		"playwright:fill" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Playwright:Filled",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Playwright:Filled",
+				),
+			))
 		},
 
 		"playwright:select" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Playwright:Selected",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Playwright:Selected",
+				),
+			))
 		},
 
 		"playwright:screenshot" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Playwright:Screenshot",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Playwright:Screenshot",
+				),
+			))
 		},
 
 		"playwright:snapshot" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Playwright:Snapshot",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Playwright:Snapshot",
+				),
+			))
 		},
 
 		"playwright:evaluate" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Playwright:Evaluate",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Playwright:Evaluate",
+				),
+			))
 		},
 
 		_ => None,
@@ -85,7 +103,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn Playwright_Acks_And_Returns_Null_Media() {
 		assert!(

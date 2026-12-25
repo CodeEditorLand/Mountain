@@ -16,13 +16,15 @@
 pub fn Fn(Arguments:&[Value]) -> Option<(String, bool)> {
 	let First = Arguments.first()?;
 
-	let Name = crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of(First).or_else(|| {
-		First
-			.get("path")
-			.and_then(Value::as_str)
-			.filter(|Path| !Path.is_empty())
-			.map(String::from)
-	});
+	let Name =
+		crate::IPC::WindServiceHandlers::Dispatch::Arguments::Id_Of(First)
+			.or_else(|| {
+				First
+					.get("path")
+					.and_then(Value::as_str)
+					.filter(|Path| !Path.is_empty())
+					.map(String::from)
+			});
 
 	let Some(Name) = Name else {
 		dev_log!(
@@ -43,5 +45,4 @@ pub fn Fn(Arguments:&[Value]) -> Option<(String, bool)> {
 use serde_json::Value;
 
 use super::SetVisibility;
-
 use crate::dev_log;

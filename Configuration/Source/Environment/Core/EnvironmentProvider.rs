@@ -93,28 +93,6 @@
 //!   language subtag and does not check installed language packs;
 //!   `ResolveLanguage` does not consult `LC_MESSAGES`.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #[async_trait]
 impl Common::Environment::Values::Trait for MountainEnvironment {
 	/// Returns a stable digest of the host machine name.
@@ -236,7 +214,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 		let Configured =
 			std::env::var("RUST_LOG").unwrap_or_default().to_lowercase();
 
-		let Level = if Configured.contains("trace") {
+		Ok(if Configured.contains("trace") {
 			LogLevel::Trace
 		} else if Configured.contains("debug") {
 			LogLevel::Debug
@@ -248,9 +226,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 			LogLevel::Off
 		} else {
 			LogLevel::Info
-		};
-
-		Ok(Level)
+		})
 	}
 
 	/// Opens `URI` through the OS default handler.
@@ -297,7 +273,10 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 
 		ListenerHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
-		SubscriptionProvider::Subscribe::Fn("env.onDidChangeShell", ListenerHandle);
+		SubscriptionProvider::Subscribe::Fn(
+			"env.onDidChangeShell",
+			ListenerHandle,
+		);
 
 		Ok(())
 	}
@@ -358,18 +337,18 @@ use std::{
 };
 
 use Common::{
-	Environment::Values::DTO::LogLevel::Enum as LogLevel,
-	Environment::Values::DTO::UiKind::Enum as UiKind,
+	Environment::Values::DTO::{
+		LogLevel::Enum as LogLevel,
+		UiKind::Enum as UiKind,
+	},
 	Error::Common as Error_Common,
 };
 use async_trait::async_trait;
 use serde_json::Value;
 use tauri::Manager;
 use url::Url;
+pub use Configuration::*;
+pub use Identity::*;
 
 use super::{MountainEnvironment, SubscriptionProvider};
 use crate::Environment::Terminal;
-
-pub use Configuration::*;
-
-pub use Identity::*;

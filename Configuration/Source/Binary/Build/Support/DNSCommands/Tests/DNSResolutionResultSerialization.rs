@@ -20,8 +20,7 @@ fn Fn() {
 
 	let json = serde_json::to_string(&result).unwrap();
 
-	let deserialized:DNSResolutionResult =
-		serde_json::from_str(&json).unwrap();
+	let deserialized:DNSResolutionResult = serde_json::from_str(&json).unwrap();
 
 	assert_eq!(deserialized.domain, "code.editor.land.");
 

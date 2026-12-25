@@ -247,8 +247,10 @@ pub async fn Fn(
 							// manifest `__metadata` wins when present; the
 							// folder suffix is the fallback for VSIX payloads
 							// that do not carry the stamped metadata.
-							let Folder_Platform =
-								Platform_From_Folder::Fn(&EntryName, &Description);
+							let Folder_Platform = Platform_From_Folder::Fn(
+								&EntryName,
+								&Description,
+							);
 
 							Description.TargetPlatform =
 								Embedded_Platform.or(Folder_Platform);
@@ -336,11 +338,13 @@ pub async fn Fn(
 	// Overlay persisted metadata (`pinned`, `preRelease`, scopes,
 	// `installedTimestamp`, ...) once from one metadata-file read so a rescan
 	// does not lose the user's extension metadata.
-	let Persisted = crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn();
+	let Persisted =
+		crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn();
 
 	for Description in &mut FoundExtensions {
 		crate::ExtensionManagement::Enablement::Metadata::Overlay::Apply_With::Fn(
 			Description,
+
 			&Persisted,
 		);
 	}
@@ -365,6 +369,7 @@ pub async fn Fn(
 
 				crate::ExtensionManagement::Gallery::Platform::Version::Compare_Version::Fn(
 					&Description.Version,
+
 					&Existing.Version,
 				) == Ordering::Greater
 			},
@@ -420,17 +425,26 @@ use crate::{
 		State::ApplicationState::Struct as ApplicationState,
 	},
 	Environment::Utility,
+	ExtensionManagement::Scanner::{
+		Nls::{
+			LoadNLSBundle,
+			ManifestContainsNLSPlaceholders,
+			ResolveNLSPlaceholdersInner,
+		},
+		Scan::{
+			Directory::IsUserExtensionScanPath,
+			Platform::{
+				Identifier_Of,
+				Platform_From_Folder,
+				Platform_From_Manifest,
+			},
+			Policy::{
+				IncludeTestExtensions,
+				IsDeniedDirectory,
+				IsTestOnlyExtension,
+			},
+		},
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::ExtensionManagement::Scanner::Nls::LoadNLSBundle;
-use crate::ExtensionManagement::Scanner::Nls::ManifestContainsNLSPlaceholders;
-use crate::ExtensionManagement::Scanner::Nls::ResolveNLSPlaceholdersInner;
-use crate::ExtensionManagement::Scanner::Scan::Directory::IsUserExtensionScanPath;
-use crate::ExtensionManagement::Scanner::Scan::Platform::Identifier_Of;
-use crate::ExtensionManagement::Scanner::Scan::Platform::Platform_From_Folder;
-use crate::ExtensionManagement::Scanner::Scan::Platform::Platform_From_Manifest;
-use crate::ExtensionManagement::Scanner::Scan::Policy::IncludeTestExtensions;
-use crate::ExtensionManagement::Scanner::Scan::Policy::IsDeniedDirectory;
-use crate::ExtensionManagement::Scanner::Scan::Policy::IsTestOnlyExtension;

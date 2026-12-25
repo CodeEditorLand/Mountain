@@ -9,7 +9,7 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	let Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
-	let Options = match &Parsed {
+	Ok(json!({ "options":(match &Parsed {
 		Value::Array(Items) => Items.first().cloned().unwrap_or(Value::Null),
 
 		Value::Object(Map) => {
@@ -20,11 +20,10 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 		},
 
 		_ => Value::Null,
-	};
-
-	Ok(json!({ "options":Options, "provider":PROVIDER }).to_string())
+	}), "provider":PROVIDER })
+	.to_string())
 }
 
-use serde_json::Value;
-use serde_json::json;
+use serde_json::{Value, json};
+
 use super::super::Contract::PROVIDER::Const as PROVIDER;

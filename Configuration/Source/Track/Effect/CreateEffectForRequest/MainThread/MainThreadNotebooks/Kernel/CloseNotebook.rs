@@ -27,7 +27,9 @@ pub async fn Fn(
 
 	if !Key.is_empty() {
 		let RemovedURI = match &URI {
-			Value::String(Text) => super::super::Cell::UriComponentsOfText::Fn(Text),
+			Value::String(Text) => {
+				super::super::Cell::UriComponentsOfText::Fn(Text)
+			},
 
 			_ => URI.clone(),
 		};
@@ -128,11 +130,9 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 use tauri::Emitter;
-
 use Common::IPC::SkyEvent;
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 use super::super::super::super::Utilities::{
 	KeyText::Fn as KeyText,
 	ValueAt::Fn as ValueAt,

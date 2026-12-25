@@ -3,9 +3,11 @@
 /// Folding is deterministic, order-independent and parse-round-trippable.
 #[test]
 fn Fn() {
-	let First = Wiring::Topology::Graph::Fn().expect("the wiring graph folds and validates");
+	let First = Wiring::Topology::Graph::Fn()
+		.expect("the wiring graph folds and validates");
 
-	let Second = Wiring::Topology::Graph::Fn().expect("the wiring graph folds and validates");
+	let Second = Wiring::Topology::Graph::Fn()
+		.expect("the wiring graph folds and validates");
 
 	assert_eq!(First.Nodes, Second.Nodes, "nodes are deterministic");
 
@@ -24,11 +26,11 @@ fn Fn() {
 
 	Connections.reverse();
 
-	let Reversed = Connective::Fold(Nodes, Connections)
-		.expect("reversed inputs fold and validate");
-
 	assert_eq!(
-		Reversed.Digest, First.Digest,
+		Connective::Fold(Nodes, Connections)
+			.expect("reversed inputs fold and validate")
+			.Digest,
+		First.Digest,
 		"input order does not change the digest"
 	);
 
@@ -46,7 +48,10 @@ fn Fn() {
 }
 
 use Compositional::Graph::{
-	Structure::{Connection::Struct as Connection, Connective::Struct as Connective},
+	Structure::{
+		Connection::Struct as Connection,
+		Connective::Struct as Connective,
+	},
 	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
 };
 use Composite::Structure::Atlas::Atlas::Struct as Atlas;
@@ -56,5 +61,8 @@ use LibraryMountain::{
 	Generated,
 	Wiring,
 };
-use crate::Support::Assert_Edge::Fn as Assert_Edge;
-use crate::Support::Attribute::Fn as Attribute;
+
+use crate::Support::{
+	Assert_Edge::Fn as Assert_Edge,
+	Attribute::Fn as Attribute,
+};

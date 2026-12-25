@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> bool`: delegates to `Vine::Client::Lifecycle::IsShuttingDown::Fn`, which
-//!   reads the process-wide shutdown flag.
+//! - `Fn() -> bool`: delegates to
+//!   `Vine::Client::Lifecycle::IsShuttingDown::Fn`, which reads the
+//!   process-wide shutdown flag.
 //!
 //! ## Limits
 //!

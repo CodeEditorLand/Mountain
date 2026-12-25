@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Returns `Err` when the path or contents are missing or unsupported, or
-//!   the write fails.
+//! - Returns `Err` when the path or contents are missing or unsupported, or the
+//!   write fails.
 
 /// Writes the content at arg 1 (decoded by `Utilities::BufferBytes`: string,
 /// byte array or `{ buffer }`) to the path at arg 0 and returns `null`.

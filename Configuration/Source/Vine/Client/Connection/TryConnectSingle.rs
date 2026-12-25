@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<SideCarIdentifier>, <Endpoint>) -> Result<(), VineError>`: delegates
-//!   to `Vine::Client::Connection::TryConnectSingle::Fn`, which parses the endpoint, builds
-//!   and connects a tonic channel, tunes HTTP/2 windows (4 MB stream / 16 MB
-//!   connection) unless `LAND_TONIC_TUNED=0`, pins codec limits to
-//!   `Message::Const`, stores the client in `SIDECAR_CLIENTS` and, with
+//!   to `Vine::Client::Connection::TryConnectSingle::Fn`, which parses the
+//!   endpoint, builds and connects a tonic channel, tunes HTTP/2 windows (4 MB
+//!   stream / 16 MB connection) unless `LAND_TONIC_TUNED=0`, pins codec limits
+//!   to `Message::Const`, stores the client in `SIDECAR_CLIENTS` and, with
 //!   `LAND_VINE_STREAMING=1` and the `multiplexer` feature, opens the streaming
 //!   multiplexer (failure logged and tolerated).
 //! - `MUST` tolerate a multiplexer open failure: the unary client stays in the
@@ -25,8 +25,9 @@
 ///
 /// # Errors
 ///
-/// Returns the `VineError` from `Vine::Client::Connection::TryConnectSingle::Fn` for a
-/// malformed endpoint, a channel build failure or a connect failure.
+/// Returns the `VineError` from
+/// `Vine::Client::Connection::TryConnectSingle::Fn` for a malformed endpoint, a
+/// channel build failure or a connect failure.
 pub async fn Fn(
 	SideCarIdentifier:&str,
 

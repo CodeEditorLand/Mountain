@@ -32,7 +32,9 @@ pub async fn Fn(
 			.ok_or("keybinding:remove requires commandId".to_string())?,
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:KeybindingRemove"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("UI:KeybindingRemove"),
+	)
 }
 
 use std::sync::Arc;

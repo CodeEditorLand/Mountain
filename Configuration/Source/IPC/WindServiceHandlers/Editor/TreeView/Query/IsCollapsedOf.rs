@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Query::IsCollapsedOf: tree child lookup helper
-//!
 
 /// Reads a tree item's collapsed state from `isCollapsed` or the vanilla
 /// `collapsibleState` (1 = collapsed).

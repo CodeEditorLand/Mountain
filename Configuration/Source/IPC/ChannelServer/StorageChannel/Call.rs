@@ -1,5 +1,3 @@
-
-
 /// Dispatches one vanilla `storage` channel command.
 ///
 /// # Errors
@@ -175,9 +173,10 @@ pub async fn Fn(
 		},
 
 		"optimize" => {
-	DispatchRendererMethod::Fn(
+			DispatchRendererMethod::Fn(
 				Transport,
-				Store::Foundation::Vocabulary::IPC::Storage_Optimize.to_string(),
+				Store::Foundation::Vocabulary::IPC::Storage_Optimize
+					.to_string(),
 				Value::Array(Vec::new()),
 				None,
 			)
@@ -201,24 +200,19 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Manager;
 
-
 use crate::{
+	IPC::ChannelServer::StorageChannel::{
+		GlobalScope::Fn as Global_Scope,
+		KeyOf::Fn as Key_Of,
+		Outcome::Struct as Outcome,
+		ProviderOf::Fn as Provider_Of,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Transport::RendererAdapter::{
-		Operations::DispatchRendererMethod,
 		Contract::RendererTransport::Trait as RendererTransport,
+		Operations::DispatchRendererMethod,
 	},
 };
-
-use crate::IPC::ChannelServer::StorageChannel::Outcome::Struct as Outcome;
-
-use crate::IPC::ChannelServer::StorageChannel::GlobalScope::Fn as Global_Scope;
-
-use crate::IPC::ChannelServer::StorageChannel::ProviderOf::Fn as Provider_Of;
-
-use crate::IPC::ChannelServer::StorageChannel::KeyOf::Fn as Key_Of;

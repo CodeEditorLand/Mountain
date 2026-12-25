@@ -4,10 +4,10 @@
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Options>) ->
 //!   Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum>`: finds the
-//!   matching `DocumentFormatting` provider and invokes `InvokeProvider::Dispatch::Fn::Fn`
-//!   with `[handle, tagged URI, options]`, then maps a non-null extHost
-//!   TextEdit DTO reply (`range` plus `text`/`newText`) into
-//!   `Vec<TextEdit::Struct>` through `Wire::TextEdits`.
+//!   matching `DocumentFormatting` provider and invokes
+//!   `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged URI, options]`,
+//!   then maps a non-null extHost TextEdit DTO reply (`range` plus
+//!   `text`/`newText`) into `Vec<TextEdit::Struct>` through `Wire::TextEdits`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` and `Value::is_null`).
 //! - Refuses a reply that does not deserialise into `Vec<TextEdit::Struct>`

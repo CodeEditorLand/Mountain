@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::PowerSaveBlocker::On_Battery::Fn: On_Battery
-//!
 
 /// `nativeHost:isOnBatteryPower`: on macOS the answer is `pmset -g batt`
 /// naming `Battery Power`; elsewhere `false`.

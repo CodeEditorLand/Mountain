@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `CommandVSCodeOpen::Fn`: the built-in `vscode.open(uri,
-//!   columnOrOptions?, label?)` command every extension uses to jump to a file
-//!   or open an external URL.
+//! - `CommandVSCodeOpen::Fn`: the built-in `vscode.open(uri, columnOrOptions?,
+//!   label?)` command every extension uses to jump to a file or open an
+//!   external URL.
 //! - `IsExternalVSCodeOpenScheme::Fn`, `VSCodeOpenScheme::Fn` and
 //!   `VSCodeOpenViewColumnFromPosition::Fn`: the scheme and view-column helpers
 //!   the command uses to route external schemes to `NativeHost::OpenExternal`

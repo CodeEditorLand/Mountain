@@ -38,15 +38,9 @@ pub fn Fn(Expression:&syn::Expr, Table:&Table) -> Predicate {
 
 						_ => {
 							match (IsMethod(&Each.right), Literal(&Each.left)) {
-								(true, Some(Text)) => {
-									Predicate::Exact(Text)
-								},
+								(true, Some(Text)) => Predicate::Exact(Text),
 
-								_ => {
-									Predicate::Unsupported(Render(
-										Expression,
-									))
-								},
+								_ => Predicate::Unsupported(Render(Expression)),
 							}
 						},
 					}
@@ -89,9 +83,7 @@ pub fn Fn(Expression:&syn::Expr, Table:&Table) -> Predicate {
 					match Each.args.first().and_then(Literal) {
 						Some(Text) => Predicate::Prefix(Text),
 
-						None => {
-							Predicate::Unsupported(Render(Expression))
-						},
+						None => Predicate::Unsupported(Render(Expression)),
 					}
 				},
 
@@ -99,9 +91,7 @@ pub fn Fn(Expression:&syn::Expr, Table:&Table) -> Predicate {
 					match Each.args.first().and_then(Literal) {
 						Some(Text) => Predicate::Suffix(Text),
 
-						None => {
-							Predicate::Unsupported(Render(Expression))
-						},
+						None => Predicate::Unsupported(Render(Expression)),
 					}
 				},
 
@@ -124,13 +114,21 @@ pub fn Fn(Expression:&syn::Expr, Table:&Table) -> Predicate {
 	}
 }
 
-use crate::Track::Declaration::Claims::Table::Type as Table;
-use crate::Track::Syntax::Find::IsMethod::Fn as IsMethod;
-use super::super::Enum::Type as Predicate;
-use super::Claim::ClaimForm::Fn as ClaimForm;
-use super::Claim::ClaimDomain::Fn as ClaimDomain;
-use super::Claim::ClaimDomainCall::Fn as ClaimDomainCall;
-use super::Claim::IsMethodArgument::Fn as IsMethodArgument;
-use super::Syntax::MatchForms::Fn as MatchForms;
-use super::Syntax::Literal::Fn as Literal;
-use super::Syntax::Render::Fn as Render;
+use crate::Track::{
+	Declaration::Claims::Table::Type as Table,
+	Syntax::Find::IsMethod::Fn as IsMethod,
+};
+use super::{
+	super::Enum::Type as Predicate,
+	Claim::{
+		ClaimDomain::Fn as ClaimDomain,
+		ClaimDomainCall::Fn as ClaimDomainCall,
+		ClaimForm::Fn as ClaimForm,
+		IsMethodArgument::Fn as IsMethodArgument,
+	},
+	Syntax::{
+		Literal::Fn as Literal,
+		MatchForms::Fn as MatchForms,
+		Render::Fn as Render,
+	},
+};

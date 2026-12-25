@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Process::MCP::Test::Mcp_Registry_Installs_Lists_Updates_And_Uninstalls: MCP registry test
-//!
 
 #[test]
 fn Mcp_Registry_Installs_Lists_Updates_And_Uninstalls() {
@@ -47,9 +46,7 @@ fn Mcp_Registry_Installs_Lists_Updates_And_Uninstalls() {
 
 	Route(
 		"mcpGalleryManifest:setMcpGalleryManifest",
-		&[
-			json!({ "servers": [{ "name": "filesystem", "version": "2.0.0" }] }),
-		],
+		&[json!({ "servers": [{ "name": "filesystem", "version": "2.0.0" }] })],
 	)
 	.expect("manifest arm")
 	.expect("manifest ok");

@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Generated once per process with `Uuid::new_v4`; cached for the lifetime
-//!   of the process.
+//! - Generated once per process with `Uuid::new_v4`; cached for the lifetime of
+//!   the process.
 
 /// Returns the process-wide session ID, generating it on first access.
 pub(crate) fn Fn() -> &'static str {

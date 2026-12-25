@@ -2,16 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Declares the bootstrap payload categories: `Sandbox` (`ISandboxConfiguration`
-//!   for Sky), `ExtensionHost` (`IExtensionHostInitData` for Cocoon),
-//!   `Configuration` (`IConfigurationInitData` and `configuration.changed`) and
-//!   `Identity` (session, machine and new-install identity).
+//! - Declares the bootstrap payload categories: `Sandbox`
+//!   (`ISandboxConfiguration` for Sky), `ExtensionHost`
+//!   (`IExtensionHostInitData` for Cocoon), `Configuration`
+//!   (`IConfigurationInitData` and `configuration.changed`) and `Identity`
+//!   (session, machine and new-install identity).
 //! - `Sandbox::ConstructSandboxConfiguration::Fn(<ApplicationHandle>,
 //!   <ApplicationState>) -> Result<Value, Error_Common::Enum>`: builds the
-//!   `ISandboxConfiguration` payload for Sky (host paths, platform/arch mapping,
-//!   versions, machine/session ids, user env, storage paths, profiles, product
-//!   configuration, `appLanguage` from `GetLanguage`/`locale`, `appUriScheme`
-//!   from `ProductUrlProtocol`).
+//!   `ISandboxConfiguration` payload for Sky (host paths, platform/arch
+//!   mapping, versions, machine/session ids, user env, storage paths, profiles,
+//!   product configuration, `appLanguage` from `GetLanguage`/`locale`,
+//!   `appUriScheme` from `ProductUrlProtocol`).
 //! - `ExtensionHost::ConstructExtensionHostInitializationData::Fn(<Environment>)
 //!   -> Result<Value, Error_Common::Enum>`: builds the
 //!   `IExtensionHostInitData` payload for Cocoon (environment URLs, resolved

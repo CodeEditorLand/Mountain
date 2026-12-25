@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the eight output-channel sky-emit handler modules: `OutputAppend`,
-//!   `OutputAppendLine`, `OutputClear`, `OutputCreate`, `OutputDispose`,
-//!   `OutputHide`, `OutputReplace` and `OutputShow`.
+//! - Declares the eight output-channel sky-emit handler modules:
+//!   `OutputAppend`, `OutputAppendLine`, `OutputClear`, `OutputCreate`,
+//!   `OutputDispose`, `OutputHide`, `OutputReplace` and `OutputShow`.
 //!
 //! ## Limits
 //!

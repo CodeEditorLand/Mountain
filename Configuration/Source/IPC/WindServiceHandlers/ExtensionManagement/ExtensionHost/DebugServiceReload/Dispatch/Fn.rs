@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugServiceReload::Dispatch::Fn: extensionhostdebugservice reload handler
-//!
 
 /// Emits the debug-reload event, tells Cocoon to reload, and waits for the
 /// health-monitor respawn to reattach a fresh host.
@@ -143,9 +142,11 @@ pub async fn Fn(
 				SessionLabel
 			);
 
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"ExtensionHost:DebugServiceReload",
-			))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"ExtensionHost:DebugServiceReload",
+				),
+			)
 		},
 
 		None => {

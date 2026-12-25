@@ -1,5 +1,3 @@
-
-
 /// Tauri command handler for Wind to check connection status
 ///
 /// **Command Registration:** Registered in Tauri's invoke_handler
@@ -43,31 +41,25 @@ use std::{
 	time::Duration,
 };
 
-
 use base64::{Engine, engine::general_purpose};
-
 use bbtree::BBTreeMap;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use ring::{
 	aead::{self, AES_256_GCM, LessSafeKey, UnboundKey},
 	hmac,
 	rand::{SecureRandom, SystemRandom},
 };
-
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Emitter, Manager};
-
 use tokio::{
 	sync::{Mutex as AsyncMutex, RwLock, Semaphore},
 	time::timeout,
 };
 
-
-use crate::dev_log;
-
-use crate::IPC::TauriIPCServer::Server::ConnectionStatus::Struct as ConnectionStatus;
-
-use crate::IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer;
+use crate::{
+	IPC::TauriIPCServer::Server::{
+		ConnectionStatus::Struct as ConnectionStatus,
+		TauriIPCServer::Struct as TauriIPCServer,
+	},
+	dev_log,
+};

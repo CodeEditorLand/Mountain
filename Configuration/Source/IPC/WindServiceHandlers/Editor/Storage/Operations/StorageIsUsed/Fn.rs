@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Storage::Operations::StorageIsUsed::Fn::Fn: storage:isUsed handler
-//!
 
 /// Answers whether the requested path is inside an active storage directory.
 ///
@@ -22,36 +21,35 @@ pub async fn Fn(
 		return Ok(json!(false));
 	}
 
-	let Requested = Normalize(Path::new(Requested));
-
-	let GlobalDirectory = {
-		RunTime
-			.Environment
-			.ApplicationState
-			.GlobalMementoPath
-			.lock()
-			.parent()
-			.map(|Parent| Parent.to_path_buf())
-	};
-
-	let WorkspaceDirectory = {
-		RunTime
-			.Environment
-			.ApplicationState
-			.WorkSpaceMementoPath
-			.lock()
-			.as_ref()
-			.and_then(|Stored| {
-				Stored.parent().map(|Parent| Parent.to_path_buf())
+	Ok(json!(
+		[
+			({
+				RunTime
+					.Environment
+					.ApplicationState
+					.GlobalMementoPath
+					.lock()
+					.parent()
+					.map(|Parent| Parent.to_path_buf())
+			}),
+			({
+				RunTime
+					.Environment
+					.ApplicationState
+					.WorkSpaceMementoPath
+					.lock()
+					.as_ref()
+					.and_then(|Stored| {
+						Stored.parent().map(|Parent| Parent.to_path_buf())
+					})
 			})
-	};
-
-	let InUse = [GlobalDirectory, WorkspaceDirectory]
+		]
 		.into_iter()
 		.flatten()
-		.any(|Directory| Contains(&Requested, &Normalize(&Directory)));
-
-	Ok(json!(InUse))
+		.any(|Directory| {
+			Contains(&Normalize(Path::new(Requested)), &Normalize(&Directory))
+		})
+	))
 }
 
 use std::{path::Path, sync::Arc};

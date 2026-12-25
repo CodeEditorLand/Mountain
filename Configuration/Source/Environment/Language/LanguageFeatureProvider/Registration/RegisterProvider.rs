@@ -37,7 +37,9 @@ pub(crate) async fn Fn(
 		.LanguageProviders
 		.insert(u64::from(handle), new_registration);
 
-	if let Some(Kind) = Lifecycle::Types::Kind::Enum::FromProvider(provider_type) {
+	if let Some(Kind) =
+		Lifecycle::Types::Kind::Enum::FromProvider(provider_type)
+	{
 		Lifecycle::ProviderRegistered(handle, Kind);
 	}
 
@@ -49,6 +51,7 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 };
 use serde_json::Value;
+
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,

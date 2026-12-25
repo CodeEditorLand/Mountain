@@ -43,7 +43,11 @@ pub async fn Fn(
 
 	dev_log!("vfs-verbose", "deleted: {}", path);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("FileSystem:FileDelete"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"FileSystem:FileDelete",
+		),
+	)
 }
 
 use std::{path::PathBuf, sync::Arc};
@@ -55,4 +59,7 @@ use Common::{
 };
 use serde_json::Value;
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

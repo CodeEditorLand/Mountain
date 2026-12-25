@@ -7,8 +7,8 @@
 //!   CanSelectMany, Description, HasHandleDrag, HasHandleDrop, IsVisible,
 //!   Message, Title, ViewIdentifier}` JSON.
 //! - Refuses an unknown view with
-//!   `Error_Common::Enum::TreeViewProviderNotFound` (mechanism: `Option`/`match`
-//!   on the `read` result).
+//!   `Error_Common::Enum::TreeViewProviderNotFound` (mechanism:
+//!   `Option`/`match` on the `read` result).
 //!
 //! ## Limits
 //!
@@ -53,7 +53,7 @@ pub(crate) async fn Fn(
 	})
 }
 
-use Common::{Error::Common as Error_Common};
+use Common::Error::Common as Error_Common;
 use serde_json::json;
 
 use crate::dev_log;

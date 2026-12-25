@@ -7,8 +7,9 @@
 //! - `Struct` implements `CommandRelay::Trait`: resolves the `main` webview
 //!   window per call and emits `sky://command/execute` with `{ args, id }` for
 //!   `Execute`, or `{ RequestIdentifier, Payload: { args, id } }` for
-//!   `ExecuteAwait` through `UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn`,
-//!   which awaits the matching `ResolveUIRequest` reply (300 s timeout).
+//!   `ExecuteAwait` through
+//!   `UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn`, which
+//!   awaits the matching `ResolveUIRequest` reply (300 s timeout).
 //!
 //! ## Limits
 //!

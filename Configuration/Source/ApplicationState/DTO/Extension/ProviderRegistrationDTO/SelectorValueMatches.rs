@@ -19,6 +19,5 @@ pub(crate) fn Fn(Filter:&Value, Actual:&str) -> bool {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Matches::Fn(&str) -> bool`: true for the MainThread service methods: power
-//!   state and power-save blockers, tunnels and port candidates, MCP
+//! - `Matches::Fn(&str) -> bool`: true for the MainThread service methods:
+//!   power state and power-save blockers, tunnels and port candidates, MCP
 //!   collections/servers/messages/state/logs/tokens, speech providers and
 //!   events, timeline providers and change events, localization bundles,
 //!   loggers/log entries, managed sockets, comment controllers/threads/views,
@@ -123,18 +123,17 @@
 //!   re-delivers it with `$acceptLinkPresentation`. When no extension provider
 //!   matches the requested id, an error presentation is delivered instead.
 //! - Profile content and LF helpers:
-//!   `Support::ProfileContent::SendReadProfile::Fn`/`SendSaveProfile::Fn`
-//!   send `ExtHostProfileContentHandlers$readProfile`/`$saveProfile` and store
-//!   the reply in `ProfileContent` (no caller yet; see Limits);
+//!   `Support::ProfileContent::SendReadProfile::Fn`/`SendSaveProfile::Fn` send
+//!   `ExtHostProfileContentHandlers$readProfile`/`$saveProfile` and store the
+//!   reply in `ProfileContent` (no caller yet; see Limits);
 //!   `SendSupportsAutomaticNewSymbolNamesTriggerKind::Fn` sends
 //!   `ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind`;
 //!   `SendSetWordDefinitions::Fn` and
 //!   `SendInlineCompletionsUnificationState::Fn` send the matching
-//!   `ExtHostLanguageFeatures` notifications and store the last
-//!   accepted value in `ServiceState.WordDefinitions` /
-//!   `InlineCompletionsUnificationState`. Callers:
-//!   `SendSupportsAutomaticNewSymbolNamesTriggerKind::Fn` is invoked by
-//!   `LanguageFeatures::provideNewSymbolNames` (answer stored in
+//!   `ExtHostLanguageFeatures` notifications and store the last accepted value
+//!   in `ServiceState.WordDefinitions` / `InlineCompletionsUnificationState`.
+//!   Callers: `SendSupportsAutomaticNewSymbolNamesTriggerKind::Fn` is invoked
+//!   by `LanguageFeatures::provideNewSymbolNames` (answer stored in
 //!   `MainThread.Services.NewSymbolNamesTriggerSupport[<handle>]`);
 //!   `SendSetWordDefinitions::Fn` is invoked by
 //!   `Languages::setLanguageConfiguration` when the configuration carries a
@@ -173,13 +172,13 @@
 //!   polled every 5 s. On Windows suspend/resume is delivered by
 //!   `PowerRegisterSuspendResumeNotification`; other platforms infer it from a
 //!   wall-clock gap the monotonic clock did not see. `$onWillShutdown` is sent
-//!   by `Entry::Run` on `RunEvent::ExitRequested` through `NotifyWillShutdown::Fn`;
-//!   the shutdown hook lives in the launcher, not in this effect module. No OS
-//!   speed-limit signal is probed, so `$onDidChangeSpeedLimit` is only sent by
-//!   the exposed `Support::Power::NotifySpeedLimit::Fn` sender. The
-//!   last-observed power snapshot lives in
-//!   `ApplicationState.Feature.MainThread.Services.PowerState`
-//!   (`"current"`).
+//!   by `Entry::Run` on `RunEvent::ExitRequested` through
+//!   `NotifyWillShutdown::Fn`; the shutdown hook lives in the launcher, not in
+//!   this effect module. No OS speed-limit signal is probed, so
+//!   `$onDidChangeSpeedLimit` is only sent by the exposed
+//!   `Support::Power::NotifySpeedLimit::Fn` sender. The last-observed power
+//!   snapshot lives in
+//!   `ApplicationState.Feature.MainThread.Services.PowerState` (`"current"`).
 //! - `computeDocumentDiff` matches lines with a bounded LCS table (at most
 //!   4,000,000 cells); a larger document, or one whose computation passes
 //!   `maxComputationTimeMs` (default 5000; 0 disables the deadline), falls back
@@ -204,21 +203,22 @@
 //! - Link presentation has no Sky link-preview UI: Mountain stores watcher
 //!   presentation data and mirrors it to the ext host, but no Sky consumer
 //!   paints a preview; Sky's `InstallEditorOperations` only relays
-//!   data-channel/link-presentation DOM events and provider rules.
-//!   Profile content is not wired end to end: `Support::ProfileContent::SendReadProfile::Fn` and
-//!   `Support::ProfileContent::SendSaveProfile::Fn` have no caller in Mountain, and no Sky/workbench
-//!   consumer invokes Cocoon's `profileContent.readProfile` /
-//!   `profileContent.saveProfile` (or the `ExtHostProfileContentHandlers$*`
-//!   aliases) routes. `$registerProfileContentHandler` only records handler
-//!   metadata in `ProfileContentHandlers`; the workbench's
-//!   `IUserDataProfileImportExportService.registerProfileContentHandler`
-//!   bridge (vanilla `MainThreadProfileContentHandlers`) is not implemented,
-//!   so extension profile content handlers cannot be reached from the
-//!   workbench profile import/export UI.
-//!   The LF helpers are called from the arms named in the contract above, so
-//!   `$supportsAutomaticNewSymbolNamesTriggerKind` is consulted by the
-//!   `provideNewSymbolNames` arm and word definitions / unification state are
-//!   pushed to Cocoon. Trait-driven comment mutations in
+//!   data-channel/link-presentation DOM events and provider rules. Profile
+//!   content is not wired end to end:
+//!   `Support::ProfileContent::SendReadProfile::Fn` and
+//!   `Support::ProfileContent::SendSaveProfile::Fn` have no caller in Mountain,
+//!   and no Sky/workbench consumer invokes Cocoon's
+//!   `profileContent.readProfile` / `profileContent.saveProfile` (or the
+//!   `ExtHostProfileContentHandlers$*` aliases) routes.
+//!   `$registerProfileContentHandler` only records handler metadata in
+//!   `ProfileContentHandlers`; the workbench's
+//!   `IUserDataProfileImportExportService.registerProfileContentHandler` bridge
+//!   (vanilla `MainThreadProfileContentHandlers`) is not implemented, so
+//!   extension profile content handlers cannot be reached from the workbench
+//!   profile import/export UI. The LF helpers are called from the arms named in
+//!   the contract above, so `$supportsAutomaticNewSymbolNamesTriggerKind` is
+//!   consulted by the `provideNewSymbolNames` arm and word definitions /
+//!   unification state are pushed to Cocoon. Trait-driven comment mutations in
 //!   `Environment/CommentsProvider.rs` emit the same channel through the shared
 //!   `CommentsProvider::Emit::EmitCommentsChanged::Fn` helper.
 //! - Tunnel/port callbacks: no Mountain port scanner exists, so
@@ -251,28 +251,32 @@
 //!
 //! ## Schema index
 //!
-//! - `Matches::Fn` and `CreateEffect::Fn`: service predicate and effect builder.
+//! - `Matches::Fn` and `CreateEffect::Fn`: service predicate and effect
+//!   builder.
 //! - `StartPowerMonitor::Fn`, `NotifyWillShutdown::Fn`: power startup/shutdown
 //!   entry points.
 //! - `SendInlineCompletionsUnificationState::Fn`, `SendSetWordDefinitions::Fn`,
 //!   `SendSupportsAutomaticNewSymbolNamesTriggerKind::Fn`: language-feature
 //!   senders.
 //! - `Support`: category router for the remaining helpers:
-//!   - `Support::Power`: `Probes::{SystemIdleSeconds,IsOnBatteryPower,CurrentThermalState,IsScreenLocked}::Fn`,
-//!     `PowerSnapshot::Struct`, `PowerNotify::{Register,Take}::Fn`,
-//!     `PublishPowerSnapshot::Fn`, `MonitorPowerEvents::Fn`,
-//!     `EnsurePowerMonitor::Fn`, `NotifySpeedLimit::Fn`.
+//!   - `Support::Power`:
+//!     `Probes::{SystemIdleSeconds,IsOnBatteryPower,CurrentThermalState,
+//!     IsScreenLocked}::Fn`, `PowerSnapshot::Struct`,
+//!     `PowerNotify::{Register,Take}::Fn`, `PublishPowerSnapshot::Fn`,
+//!     `MonitorPowerEvents::Fn`, `EnsurePowerMonitor::Fn`,
+//!     `NotifySpeedLimit::Fn`.
 //!   - `Support::ProfileContent`: `SendReadProfile::Fn`, `SendSaveProfile::Fn`.
 //!   - `Support::LinkPresentation`: `LinkPresentationProviderHandleOf::Fn`,
-//!     `SendLinkPresentationCreateWatcher::Fn`, `SendLinkPresentationAccept::Fn`,
-//!     `SendLinkPresentationDispose::Fn`.
+//!     `SendLinkPresentationCreateWatcher::Fn`,
+//!     `SendLinkPresentationAccept::Fn`, `SendLinkPresentationDispose::Fn`.
 //!   - `Support::Uri`: `URIText::Fn`, `URIAt::Fn`, `UriOpenerSchemesOf::Fn`,
 //!     `UriOpenerExtensionIDOf::Fn`, `UriOpenerPriorityOf::Fn`,
 //!     `MirrorExternalURIOpener::Fn`.
 //!   - `Support::CustomEditor`: `CustomEditorParameterAt::Fn`,
 //!     `CustomEditorIntAt::Fn`, `CustomEditorResourceParameterAt::Fn`.
-//!   - `Support::DocumentDiff`: `DocumentDiffChange::Fn`, `DocumentDiffLcs::Fn`,
-//!     `DocumentDiffChanges::Fn`, `DocumentDiffCoarse::Fn`.
+//!   - `Support::DocumentDiff`: `DocumentDiffChange::Fn`,
+//!     `DocumentDiffLcs::Fn`, `DocumentDiffChanges::Fn`,
+//!     `DocumentDiffCoarse::Fn`.
 //!   - `Support::Mcp`: `McpDefinitionSnapshot::Fn`.
 //!
 //! Schema index: this file declares its children and holds no definition of its

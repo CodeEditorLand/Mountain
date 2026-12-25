@@ -125,15 +125,14 @@ impl Testing::Trait for MountainEnvironment {
 				Some(State) => State,
 
 				None => {
-					let FeatureController = self
+					match self
 						.ApplicationState
 						.Feature
 						.MainThread
 						.Testing
 						.Controllers
-						.Get(&ControllerIdentifier);
-
-					match FeatureController {
+						.Get(&ControllerIdentifier)
+					{
 						Some(Record) => {
 							TestControllerState::Struct {
 								ControllerIdentifier:ControllerIdentifier
@@ -467,28 +466,21 @@ impl Testing::Trait for MountainEnvironment {
 		let IsDebug =
 			Request.get("isDebug").and_then(Value::as_bool).unwrap_or(false);
 
-		let Exclude =
-			Request.get("exclude").cloned().unwrap_or_else(|| json!([]));
-
-		let Include = Request.get("include").cloned().unwrap_or(Value::Null);
-
-		let StartedAt = std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Duration| Duration.as_millis() as u64)
-			.unwrap_or(0);
-
 		State.Runs.Insert(
 			RunKey.clone(),
 			json!({
 				"controllerId": ControllerID,
-				"exclude": Exclude,
-				"include": Include,
+				"exclude": Request.get("exclude").cloned().unwrap_or_else(|| json!([])),
+				"include": Request.get("include").cloned().unwrap_or(Value::Null),
 				"isDebug": IsDebug,
 				"phase": "RunStarted",
 				"profileId": ProfileID,
 				"results": {},
 				"runId": RunKey,
-				"startedAt": StartedAt,
+				"startedAt": std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.map(|Duration| Duration.as_millis() as u64)
+			.unwrap_or(0),
 				"status": "queued",
 				"tasks": {},
 			}),
@@ -567,15 +559,6 @@ impl Testing::Trait for MountainEnvironment {
 			}),
 		);
 
-		let Emitted = EmitResult.map_err(|Error| {
-			Error_Common::Enum::IPCError {
-				Description:format!(
-					"Failed to emit test run ended event: {}",
-					Error
-				),
-			}
-		});
-
 		self.ApplicationState
 			.TestProviderState
 			.write()
@@ -586,7 +569,14 @@ impl Testing::Trait for MountainEnvironment {
 
 		self.RetainFinishedRunsAndDispose().await;
 
-		Emitted?;
+		EmitResult.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Failed to emit test run ended event: {}",
+					Error
+				),
+			}
+		})?;
 
 		Ok(())
 	}
@@ -813,9 +803,9 @@ impl Testing::Trait for MountainEnvironment {
 		}
 
 		let ProviderRuns:Vec<Value> = {
-			let StateGuard = self.ApplicationState.TestProviderState.read();
-
-			StateGuard
+			self.ApplicationState
+				.TestProviderState
+				.read()
 				.ActiveRuns
 				.iter()
 				.map(|(RunID, Run)| {
@@ -847,7 +837,8 @@ impl Testing::Trait for MountainEnvironment {
 		&self,
 
 		ControllerID:String,
-	) -> Result<Vec<Testing::DTO::Item::TestItem::Struct>, Error_Common::Enum> {
+	) -> Result<Vec<Testing::DTO::Item::TestItem::Struct>, Error_Common::Enum>
+	{
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
 		let mut Items:Vec<Testing::DTO::Item::TestItem::Struct> = Vec::new();
@@ -857,13 +848,12 @@ impl Testing::Trait for MountainEnvironment {
 				continue;
 			};
 
-			let Belongs = Stored
+			if Stored
 				.get("controllerId")
 				.and_then(Value::as_str)
 				.map(|Owner| Owner == ControllerID.as_str())
-				.unwrap_or(false);
-
-			if Belongs {
+				.unwrap_or(false)
+			{
 				Items.push(TestItemOf(&Stored));
 			}
 		}
@@ -962,17 +952,14 @@ impl Testing::Trait for MountainEnvironment {
 			return Ok(());
 		}
 
-		let SideCar = SideCar.unwrap_or_default();
-
-		let Refreshed = crate::Vine::Client::Dispatch::SendRequest::Fn(
-			&SideCar,
+		if let Err(Error) = crate::Vine::Client::Dispatch::SendRequest::Fn(
+			&SideCar.unwrap_or_default(),
 			"test.refreshTests".to_string(),
 			json!({ "controllerId": ControllerID }),
 			30_000,
 		)
-		.await;
-
-		if let Err(Error) = Refreshed {
+		.await
+		{
 			if MainThreadControllers.Contains(&ControllerID) {
 				MainThreadControllers.UpdateEntry(
 					&ControllerID,
@@ -1060,7 +1047,8 @@ impl Testing::Trait for MountainEnvironment {
 	/// Returns the numeric-handle runs stored in the MainThread testing state.
 	async fn GetTestRuns(
 		&self,
-	) -> Result<Vec<Testing::DTO::Run::TestRun::Struct>, Error_Common::Enum> {
+	) -> Result<Vec<Testing::DTO::Run::TestRun::Struct>, Error_Common::Enum>
+	{
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
 		let mut Runs:Vec<Testing::DTO::Run::TestRun::Struct> = Vec::new();
@@ -1069,17 +1057,6 @@ impl Testing::Trait for MountainEnvironment {
 			let Some(Run) = State.Runs.Get(&Key) else {
 				continue;
 			};
-
-			let RunID = Key
-				.strip_prefix("test-run-")
-				.and_then(|Text| Text.parse::<u32>().ok())
-				.unwrap_or(0);
-
-			let ControllerID = Run
-				.get("controllerId")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
 
 			let Name = Run
 				.get("name")
@@ -1090,19 +1067,21 @@ impl Testing::Trait for MountainEnvironment {
 			let IsDebug =
 				Run.get("isDebug").and_then(Value::as_bool).unwrap_or(false);
 
-			let Status =
-				Run.get("status").and_then(Value::as_str).unwrap_or("");
-
-			let Completed = Run.get("finishedAt").is_some()
-				|| matches!(
-					Status,
-					"passed" | "failed" | "skipped" | "errored"
-				);
-
 			Runs.push(Testing::DTO::Run::TestRun::Struct {
-				Completed,
-				ControllerID,
-				ID:RunID,
+				Completed:Run.get("finishedAt").is_some()
+					|| matches!(
+						Run.get("status").and_then(Value::as_str).unwrap_or(""),
+						"passed" | "failed" | "skipped" | "errored"
+					),
+				ControllerID:Run
+					.get("controllerId")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+				ID:Key
+					.strip_prefix("test-run-")
+					.and_then(|Text| Text.parse::<u32>().ok())
+					.unwrap_or(0),
 				IsDebug,
 				Name,
 			});
@@ -1171,6 +1150,7 @@ impl Testing::Trait for MountainEnvironment {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -1181,17 +1161,27 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
 
-use super::super::Helpers::TestRunKey::Fn as TestRunKey;
-use super::super::Helpers::ResultStateName::Fn as ResultStateName;
-use super::super::Helpers::RunStatusFromResults::Fn as RunStatusFromResults;
-use super::super::Helpers::TestIDOf::Fn as TestIDOf;
-use super::super::Helpers::TestItemOf::Fn as TestItemOf;
-use super::super::Helpers::ControllerKnown::Fn as ControllerKnown;
-use super::super::Helpers::NowMillis::Fn as NowMillis;
-use super::super::Helpers::ResolveProfileIdentifier::Fn as ResolveProfileIdentifier;
-use super::super::TestControllerState;
-use super::super::TestRun;
-use super::super::TestRunStatus;
+use super::super::{
+	super::super::MountainEnvironment::{
+		MountainEnvironment,
+		SubscriptionProvider,
+	},
+	Helpers::{
+		ControllerKnown::Fn as ControllerKnown,
+		NowMillis::Fn as NowMillis,
+		ResolveProfileIdentifier::Fn as ResolveProfileIdentifier,
+		ResultStateName::Fn as ResultStateName,
+		RunStatusFromResults::Fn as RunStatusFromResults,
+		TestIDOf::Fn as TestIDOf,
+		TestItemOf::Fn as TestItemOf,
+		TestRunKey::Fn as TestRunKey,
+	},
+	TestControllerState,
+	TestRun,
+	TestRunStatus,
+};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

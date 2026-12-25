@@ -1,8 +1,9 @@
 impl Struct {
-
 	/// Emit `ipc-performance-stats` every 10 seconds; an emit failure is
 	/// logged and the loop continues.
-	pub(in crate::IPC::AdvancedFeatures::Model::Features) async fn MonitorPerformance(&self) {
+	pub(in crate::IPC::AdvancedFeatures::Model::Features) async fn MonitorPerformance(
+		&self,
+	) {
 		let mut interval = interval(Duration::from_secs(10));
 
 		loop {

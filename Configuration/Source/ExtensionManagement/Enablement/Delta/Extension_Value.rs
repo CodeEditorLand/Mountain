@@ -2,7 +2,11 @@
 
 /// The serialized descriptor for one scanned extension, matched
 /// case-insensitively.
-pub(in crate::ExtensionManagement::Enablement) fn Fn(Environment:&MountainEnvironment, ID:&str) -> Option<Value> {
+pub(in crate::ExtensionManagement::Enablement) fn Fn(
+	Environment:&MountainEnvironment,
+
+	ID:&str,
+) -> Option<Value> {
 	let Collection = &Environment.ApplicationState.Extension.ScannedExtensions;
 
 	(match Collection.Get(ID) {

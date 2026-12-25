@@ -37,6 +37,8 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-use crate::ExtensionManagement::Gallery::Platform::Engine::Is_Engine_Compatible_At;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate;
+use crate::ExtensionManagement::Gallery::{
+	Options::Query_Options,
+	Platform::Engine::Is_Engine_Compatible_At,
+	Version::Candidate::Version_Candidate,
+};

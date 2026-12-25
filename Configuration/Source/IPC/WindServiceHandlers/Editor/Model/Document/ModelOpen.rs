@@ -49,9 +49,10 @@ pub async fn Fn(
 
 	// Decode a `file://` URI into a native path (percent escapes and the
 	// Windows `/C:/...` drive form); a bare path passes through unchanged.
-	let FilePath = crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&URI)
-		.to_string_lossy()
-		.into_owned();
+	let FilePath =
+		crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&URI)
+			.to_string_lossy()
+			.into_owned();
 
 	let Content =
 		tokio::fs::read_to_string(&FilePath).await.map_err(|Error| {

@@ -1,7 +1,7 @@
-
-
 /// Lazy session log writer; `None` when the sink is disabled or failed to open.
-pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) static Static:OnceLock<Mutex<Option<BufWriter<File>>>> = OnceLock::new();
+pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) static Static:OnceLock<
+	Mutex<Option<BufWriter<File>>>,
+> = OnceLock::new();
 
 use std::{
 	fs::{File, OpenOptions, create_dir_all},
@@ -10,8 +10,11 @@ use std::{
 	sync::{Mutex, OnceLock},
 };
 
-
 use Common::Probe::Diagnostics;
 
-
-use crate::IPC::DevLog::{IsEnabled, IsShort, Path::AppDataPrefix, SessionTimestamp};
+use crate::IPC::DevLog::{
+	IsEnabled,
+	IsShort,
+	Path::AppDataPrefix,
+	SessionTimestamp,
+};

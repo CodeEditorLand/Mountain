@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ProviderWatch::Struct`: one provider-scheme watch started through the
-//!   ext host's `$watch` (`Session`, `NumericSession`, `Handle`, `Scheme`,
+//! - `ProviderWatch::Struct`: one provider-scheme watch started through the ext
+//!   host's `$watch` (`Session`, `NumericSession`, `Handle`, `Scheme`,
 //!   `Correlated`, `RootURI`).
 //! - `ProviderWatches::Static` / `ProviderWatchMap::Fn`: process-wide table
 //!   mapping the ext-host session key to its `ProviderWatch::Struct`.

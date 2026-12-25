@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds language providers in a `BBTreeMap<u64, ...>` keyed
-//!   by handle.
+//! - `Struct`: holds language providers in a `BBTreeMap<u64, ...>` keyed by
+//!   handle.
 //! - `GetProviders() -> HashMap<u32, ProviderRegistrationDTO>`: returns all
 //!   providers keyed by their `u32` handle.
 //! - `RegisterProvider(<handle>, <provider>)`: inserts or replaces the provider
@@ -26,14 +26,22 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
 pub mod GetProviders;
+
 pub mod GetProvider;
+
 pub mod RegisterProvider;
+
 pub mod UnregisterProvider;
+
 pub mod GetProvidersForLanguage;
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	dev_log,
+};

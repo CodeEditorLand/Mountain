@@ -2,10 +2,10 @@
 
 #[test]
 fn Fn() {
-	let Loading = Read_Tree("Configuration/Source/Environment/Workspace/ConfigurationProvider/Loading");
-
 	Contains_All(
-		&Loading,
+		&Read_Tree(
+			"Configuration/Source/Environment/Workspace/ConfigurationProvider/Loading",
+		),
 		"Loading.rs",
 		&[
 			"GetMemoryConfiguration",
@@ -16,10 +16,10 @@ fn Fn() {
 		],
 	);
 
-	let UpdateValue = Read_Tree("Configuration/Source/Environment/Workspace/ConfigurationProvider/UpdateValue");
-
 	Contains_All(
-		&UpdateValue,
+		&Read_Tree(
+			"Configuration/Source/Environment/Workspace/ConfigurationProvider/UpdateValue",
+		),
 		"UpdateValue.rs",
 		&[
 			"Target::Enum::Memory",
@@ -29,28 +29,24 @@ fn Fn() {
 		],
 	);
 
-	let InspectValue = Read("Configuration/Source/Environment/Workspace/ConfigurationProvider/InspectValue.rs");
-
 	Contains_All(
-		&InspectValue,
+		&Read(
+			"Configuration/Source/Environment/Workspace/ConfigurationProvider/InspectValue.rs",
+		),
 		"InspectValue.rs",
 		&["MemoryValue", "LanguageIdentifiers", "LanguageValueFor"],
 	);
 
-	let EnvironmentProvider =
-		Read_Tree("Configuration/Source/Environment/Core/EnvironmentProvider");
-
 	Contains_All(
-		&EnvironmentProvider,
+		&Read_Tree("Configuration/Source/Environment/Core/EnvironmentProvider"),
 		"EnvironmentProvider.rs",
 		&["EffectiveConfigurationForRead"],
 	);
 
-	let DispatchMatch =
-		Read_Tree("Configuration/Source/IPC/WindServiceHandlers/DispatchMatch");
-
 	Contains_All(
-		&DispatchMatch,
+		&Read_Tree(
+			"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch",
+		),
 		"DispatchMatch.rs",
 		&["\"mountain_get_configuration\"", "EffectiveConfigurationForRead"],
 	);
@@ -63,7 +59,10 @@ use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,
 };
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Contains_All::Fn as Contains_All;
-use crate::Support::Read::Fn as Read;
-use crate::Support::Root::Fn as Root;
+
+use crate::Support::{
+	Contains_All::Fn as Contains_All,
+	Read::Fn as Read,
+	Read_Tree::Fn as Read_Tree,
+	Root::Fn as Root,
+};

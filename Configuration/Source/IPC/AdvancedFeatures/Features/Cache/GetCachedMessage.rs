@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return a clone of the payload cached under `message_id` and count a hit
 	/// or a miss; `ttl` is not checked here.
 	pub async fn GetCachedMessage(

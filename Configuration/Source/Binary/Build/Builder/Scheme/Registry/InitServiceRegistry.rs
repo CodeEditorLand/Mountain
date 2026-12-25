@@ -24,5 +24,7 @@ pub fn Fn(registry:ServiceRegistry) {
 }
 
 use super::Registry::Static as Registry;
-use crate::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::Struct as ServiceRegistry;
-use crate::dev_log;
+use crate::{
+	Binary::Build::Builder::ServiceRegistry::ServiceRegistry::Struct as ServiceRegistry,
+	dev_log,
+};

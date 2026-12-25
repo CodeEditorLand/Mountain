@@ -66,5 +66,4 @@ pub fn Fn(Args:&[String]) -> Vec<Target> {
 	Targets
 }
 
-use super::Classify;
-use super::Target::Enum as Target;
+use super::{Classify, Target::Enum as Target};

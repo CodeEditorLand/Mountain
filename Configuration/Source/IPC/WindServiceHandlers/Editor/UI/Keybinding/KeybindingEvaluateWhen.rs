@@ -36,7 +36,9 @@ pub async fn Fn(
 	let Clause = Arguments.first().and_then(|V| V.as_str());
 
 	if let Some(Context) = Arguments.get(1).filter(|V| V.is_object()) {
-		return Ok(json!(deserialize::Evaluate::EvaluateClause::Fn(Clause, Context)));
+		return Ok(json!(deserialize::Evaluate::EvaluateClause::Fn(
+			Clause, Context
+		)));
 	}
 
 	// No caller snapshot: evaluate against the provider's live state context
@@ -44,18 +46,18 @@ pub async fn Fn(
 	let Provider:Arc<dyn Common::Keybinding::Trait> =
 		RunTime.Environment.Require();
 
-	let Result = match Clause {
-		Some(Clause) if !Clause.is_empty() => {
-			Provider
-				.EvaluateWhenClause(Clause.to_string())
-				.await
-				.unwrap_or(false)
-		},
+	Ok(json!(
+		(match Clause {
+			Some(Clause) if !Clause.is_empty() => {
+				Provider
+					.EvaluateWhenClause(Clause.to_string())
+					.await
+					.unwrap_or(false)
+			},
 
-		_ => true,
-	};
-
-	Ok(json!(Result))
+			_ => true,
+		})
+	))
 }
 
 use std::sync::Arc;

@@ -21,5 +21,4 @@ fn Fn() {
 	assert_eq!(Rows[1].Provider, "Hover");
 }
 
-use crate::Track::Declaration::Table;
-use crate::Track::Model::Provider;
+use crate::Track::{Declaration::Table, Model::Provider};

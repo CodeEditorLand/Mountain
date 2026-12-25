@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `EmbedderName(&self) -> &'static str`: answers `crate::TauriConfig::ProductName`.
+//! - `EmbedderName(&self) -> &'static str`: answers
+//!   `crate::TauriConfig::ProductName`.
 //!
 //! ## Limits
 //!

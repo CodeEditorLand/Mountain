@@ -8,22 +8,24 @@
 //! - `IsCancelled::Fn(&Option<Arc<AtomicBool>>) -> bool`: reads the token's
 //!   flag.
 //! - `Scoped::Fn(<Scope>, <Future>) -> <Output>`: runs the future with the
-//!   admitted request published to the `State::CurrentRequest::Const` task-local.
-//! - `BindCurrent::Fn(State::Target::Enum)`: publishes the handler's internal id
-//!   (`searchID`, git `OperationID`) so `Consume::Fn` can fire the family's
+//!   admitted request published to the `State::CurrentRequest::Const`
+//!   task-local.
+//! - `BindCurrent::Fn(State::Target::Enum)`: publishes the handler's internal
+//!   id (`searchID`, git `OperationID`) so `Consume::Fn` can fire the family's
 //!   cancel verb.
 //! - `Consume::Fn(&AppHandle, &str, &str) -> bool`: removes the in-flight
 //!   entry, flips its token and fires the bound cancel verb; returns whether an
 //!   entry was in flight.
-//! - `Settle::Fn(&State::Admission::Struct)`: removes the entry and decrements the
-//!   server's in-flight count; safe after `Consume::Fn`.
+//! - `Settle::Fn(&State::Admission::Struct)`: removes the entry and decrements
+//!   the server's in-flight count; safe after `Consume::Fn`.
 //! - `MUST NOT` abort a handler: cancellation lands at the next cooperative
 //!   boundary (`Consume::Fn` only flips the flag and calls the family verb).
 //! - Refuses a correlation id already tombstoned by an earlier `Cancel` with
-//!   `State::Admission::Struct { Refused: true }` (mechanism: `match` on the cancel
-//!   registry).
-//! - `MUST` bound the in-flight table at `State::InflightLimit::Const`; overflow
-//!   clears the table with a warning (mechanism: count check in `Admit::Fn`).
+//!   `State::Admission::Struct { Refused: true }` (mechanism: `match` on the
+//!   cancel registry).
+//! - `MUST` bound the in-flight table at `State::InflightLimit::Const`;
+//!   overflow clears the table with a warning (mechanism: count check in
+//!   `Admit::Fn`).
 //!
 //! ## Limits
 //!

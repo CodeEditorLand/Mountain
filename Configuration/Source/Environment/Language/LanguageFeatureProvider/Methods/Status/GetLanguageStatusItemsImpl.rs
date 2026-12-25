@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::GetLanguageStatusItemsImpl: leaf
 
 impl MountainEnvironment {
-/// Returns every language status item.
+	/// Returns every language status item.
 	pub(crate) async fn GetLanguageStatusItemsImpl(
 		&self,
 	) -> Result<Vec<LanguageStatusItem::Struct>, Error_Common::Enum> {
@@ -50,4 +50,5 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
+
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

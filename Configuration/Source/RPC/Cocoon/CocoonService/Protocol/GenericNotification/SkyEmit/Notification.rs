@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the six notification sky-emit handler modules:
-//!   `LanguageServerStatus`, `MarkersChange`, `OpenExternal`, `SecurityIncident`,
-//!   `SetLanguageConfiguration` and `WindowShowMessage`.
+//!   `LanguageServerStatus`, `MarkersChange`, `OpenExternal`,
+//!   `SecurityIncident`, `SetLanguageConfiguration` and `WindowShowMessage`.
 //!
 //! ## Limits
 //!

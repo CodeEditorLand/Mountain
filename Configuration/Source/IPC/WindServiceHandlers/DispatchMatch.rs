@@ -6,9 +6,9 @@
 //!   CorrelationID) -> Result<Value, String>`: routes a Wind IPC `method`
 //!   string to its subsystem handler, with tier gates forwarding families to
 //!   Cocoon and fast paths for high-frequency event acks.
-//! - `Invoke::RegisterWindIpcHandlers::Fn(ApplicationHandle) ->
-//!   Result<(), String>`: logs registration and returns `Ok(())`; Tauri
-//!   registers the command through `invoke_handler!`.
+//! - `Invoke::RegisterWindIpcHandlers::Fn(ApplicationHandle) -> Result<(),
+//!   String>`: logs registration and returns `Ok(())`; Tauri registers the
+//!   command through `invoke_handler!`.
 //! - `MUST` admit cancellable requests through `IPC::Cancellation` and submit
 //!   the dispatch future to the Echo scheduler.
 //! - Refuses a cancelled request with an error string, an unknown command with
@@ -56,15 +56,15 @@
 //!   reused by `closeTab`/`moveTab`. Every tab carries Sky's `input` descriptor
 //!   (`AnyInputDto`: text, text diff, text merge, notebook, notebook diff,
 //!   custom editor, webview, terminal, interactive, chat or multi-diff, and
-//!   `kind: 0` only when the workbench input type is unknown); `Tab::TabSnapshot`
-//!   preserves it in the mirror and every `tabDto` (full resync and
-//!   open/close/update/move operations) forwards it so Cocoon maps it to the
-//!   matching `TabInputKind`. Extension-initiated `closeTab`/`closeGroup`
-//!   (`MainThreadEditors`) remove the mirrored tabs and emit
-//!   `sky://editor/tab-close` / `sky://editor/tab-group-close` so Sky closes
-//!   the live workbench tabs/groups; the next snapshot agrees with the mirror
-//!   on success (no duplicate `$acceptTabOperation` close) or re-opens the
-//!   tab/group when the workbench vetoed the close.
+//!   `kind: 0` only when the workbench input type is unknown);
+//!   `Tab::TabSnapshot` preserves it in the mirror and every `tabDto` (full
+//!   resync and open/close/update/move operations) forwards it so Cocoon maps
+//!   it to the matching `TabInputKind`. Extension-initiated
+//!   `closeTab`/`closeGroup` (`MainThreadEditors`) remove the mirrored tabs and
+//!   emit `sky://editor/tab-close` / `sky://editor/tab-group-close` so Sky
+//!   closes the live workbench tabs/groups; the next snapshot agrees with the
+//!   mirror on success (no duplicate `$acceptTabOperation` close) or re-opens
+//!   the tab/group when the workbench vetoed the close.
 //!
 //! ## Limits
 //!
@@ -75,19 +75,19 @@
 //! - Cocoon failures during deferred forwarding answer `null` rather than an
 //!   error.
 //!
-//! Cohesive mechanism: `Invoke::MountainIpcInvoke::Fn` is one dispatch mechanism
-//! sharing the routing table and scheduler with `Invoke::ForwardToCocoon`'s
-//! `forward_to_cocoon!` macro (imported with `#[macro_use]`), the tier consts,
-//! `Tier::Routing::RouteTier::Enum`, `Tier::Routing::RouteTiers::Const`,
-//! `Tier::Routing::ResolveRouteTier::Fn`,
+//! Cohesive mechanism: `Invoke::MountainIpcInvoke::Fn` is one dispatch
+//! mechanism sharing the routing table and scheduler with
+//! `Invoke::ForwardToCocoon`'s `forward_to_cocoon!` macro (imported with
+//! `#[macro_use]`), the tier consts, `Tier::Routing::RouteTier::Enum`,
+//! `Tier::Routing::RouteTiers::Const`, `Tier::Routing::ResolveRouteTier::Fn`,
 //! `Tier::Routing::TierRoutesToNode::Fn`, the Sky model-change parsers, the Sky
 //! tab mirror helpers, `Invoke::LoggerMessage::Fn` and
 //! `Invoke::RegisterWindIpcHandlers::Fn`. The `call!` macro is defined inside
 //! `Invoke::MountainIpcInvoke::Fn` and expands against the function's local
 //! imports.
-//! Test harness: `Test` proves `Model::ContentChangedIsDirty::Fn` reports stored
-//! dirty state and delta parsing converts 1-based ranges to 0-based; test names
-//! stay identities.
+//! Test harness: `Test` proves `Model::ContentChangedIsDirty::Fn` reports
+//! stored dirty state and delta parsing converts 1-based ranges to 0-based;
+//! test names stay identities.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

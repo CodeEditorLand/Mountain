@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::ProvideMappedEditsImpl: leaf
 
 impl MountainEnvironment {
-/// Provides mapped edits for `CodeBlocks` in the document at
+	/// Provides mapped edits for `CodeBlocks` in the document at
 	/// `DocumentURI`.
 	///
 	/// Refuses with `NotImplemented`: mapped edits are served by the chat
@@ -52,4 +52,5 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
+
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

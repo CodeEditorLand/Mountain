@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Sign::Key: profile signing key
-//!
 
 /// Reads or creates the profile signing key.
 pub fn Fn() -> &'static Vec<u8> {

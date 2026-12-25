@@ -14,9 +14,7 @@ pub(super) unsafe extern "system" fn Fn(
 
 		// PBT_APMRESUMECRITICAL / PBT_APMRESUMESUSPEND /
 		// PBT_APMRESUMEAUTOMATIC
-		0x0006 | 0x0007 | 0x0012 => {
-			PendingResume.store(true, Ordering::SeqCst)
-		},
+		0x0006 | 0x0007 | 0x0012 => PendingResume.store(true, Ordering::SeqCst),
 
 		_ => {},
 	}
@@ -24,8 +22,9 @@ pub(super) unsafe extern "system" fn Fn(
 	0
 }
 
-use std::ffi::c_void;
-use std::sync::atomic::Ordering;
+use std::{ffi::c_void, sync::atomic::Ordering};
 
-use super::PendingResume::Static as PendingResume;
-use super::PendingSuspend::Static as PendingSuspend;
+use super::{
+	PendingResume::Static as PendingResume,
+	PendingSuspend::Static as PendingSuspend,
+};

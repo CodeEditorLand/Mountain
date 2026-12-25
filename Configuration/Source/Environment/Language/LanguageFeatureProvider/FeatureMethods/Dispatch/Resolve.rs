@@ -15,8 +15,9 @@
 //! - `CompletionItemsRaw(<Environment>, <DocumentURI>, <Position>, <Context>,
 //!   <Token>) -> Result<Option<Value>, Error_Common::Enum>`: forwards the raw
 //!   `$provideCompletionItems` call with the same `[tagged URI, one-based
-//!   position, context, token]` arguments as `ProviderLookup::Lookup::ProvideRawValue::Fn`
-//!   and returns the reply recorded/annotated as above.
+//!   position, context, token]` arguments as
+//!   `ProviderLookup::Lookup::ProvideRawValue::Fn` and returns the reply
+//!   recorded/annotated as above.
 //! - `Fn(<Environment>, <ProviderKind>, <Method>, <Handle>, <IdArgs>) ->
 //!   Result<Option<Value>, Error_Common::Enum>`: validates that `<Handle>` is a
 //!   registered provider of `<ProviderKind>`, moves the session `ItemProvided
@@ -75,5 +76,4 @@ pub mod Callbacks;
 pub mod Annotation;
 
 pub use Callbacks::*;
-
 pub use Annotation::*;

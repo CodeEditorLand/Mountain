@@ -12,6 +12,7 @@ pub(crate) fn Fn<R>(
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -25,12 +26,16 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::{
+	super::{
+		super::super::MountainEnvironment::MountainEnvironment,
+		Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState,
+	},
+	Registry::DocumentRegistry::Fn as DocumentRegistry,
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
-use super::super::Registry::DocumentRegistry::Fn as DocumentRegistry;

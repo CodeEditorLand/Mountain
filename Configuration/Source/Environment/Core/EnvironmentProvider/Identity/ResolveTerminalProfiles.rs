@@ -23,7 +23,8 @@ pub async fn Fn(
 		Some(Each) => Some(Each),
 
 		None => {
-			ConfigurationText::Fn(Environment, "terminal.integrated.shell").await
+			ConfigurationText::Fn(Environment, "terminal.integrated.shell")
+				.await
 		},
 	};
 
@@ -36,8 +37,11 @@ pub async fn Fn(
 		Some(Each) => Some(Each),
 
 		None => {
-			ConfigurationTextArray::Fn(Environment, "terminal.integrated.shellArgs")
-				.await
+			ConfigurationTextArray::Fn(
+				Environment,
+				"terminal.integrated.shellArgs",
+			)
+			.await
 		},
 	};
 
@@ -50,8 +54,11 @@ pub async fn Fn(
 		Some(Each) => Some(Each),
 
 		None => {
-			ConfigurationText::Fn(Environment, "terminal.integrated.defaultProfile")
-				.await
+			ConfigurationText::Fn(
+				Environment,
+				"terminal.integrated.defaultProfile",
+			)
+			.await
 		},
 	};
 
@@ -107,17 +114,23 @@ use std::{
 	hash::{Hash, Hasher},
 	sync::OnceLock,
 };
+
 use Common::{
-	Environment::Values::DTO::LogLevel::Enum as LogLevel,
-	Environment::Values::DTO::UiKind::Enum as UiKind,
+	Environment::Values::DTO::{
+		LogLevel::Enum as LogLevel,
+		UiKind::Enum as UiKind,
+	},
 	Error::Common as Error_Common,
 };
 use async_trait::async_trait;
 use serde_json::Value;
 use tauri::Manager;
 use url::Url;
-use super::super::super::{MountainEnvironment, SubscriptionProvider};
+
+use super::super::{
+	super::{MountainEnvironment, SubscriptionProvider},
+	ConfigurationLookup,
+	ConfigurationText,
+	ConfigurationTextArray,
+};
 use crate::Environment::Terminal;
-use super::super::ConfigurationLookup;
-use super::super::ConfigurationText;
-use super::super::ConfigurationTextArray;

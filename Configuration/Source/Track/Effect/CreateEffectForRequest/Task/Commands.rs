@@ -11,7 +11,8 @@
 //! - `ExecutionID::Fn(&Value) -> Option<u64>`: reads a run id from a number,
 //!   numeric/`task-<n>` string or id-bearing object.
 //! - `ProviderHandleOf::Fn(&Value) -> Option<u32>`: reads an extHost
-//!   task-provider handle from a number, numeric string or `{ handle }` wrapper.
+//!   task-provider handle from a number, numeric string or `{ handle }`
+//!   wrapper.
 //! - `GetTaskExecution::Fn(&RunTime, Value) -> Option<Value>`: resolves a task
 //!   handle or DTO to `{ id, task }`, storing the definition.
 //!

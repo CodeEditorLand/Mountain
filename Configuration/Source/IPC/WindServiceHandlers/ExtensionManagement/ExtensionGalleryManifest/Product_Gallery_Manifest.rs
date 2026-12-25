@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionGalleryManifest::Product_Gallery_Manifest::Fn: Product_Gallery_Manifest
-//!
 
 /// The `extensionsGallery` object from the application root's `product.json`
 /// (the file the workbench loads as its product configuration; the source copy

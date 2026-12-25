@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Install::UninstallShellCommand::Fn::Fn: removes the CLI link
-//!
 
 /// Removes the installed `land` CLI symlink.
 ///
@@ -63,5 +62,8 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 
-use super::{CLIName::Const as CLIName, SymlinkDirectory::Const as SymlinkDirectory};
+use super::{
+	CLIName::Const as CLIName,
+	SymlinkDirectory::Const as SymlinkDirectory,
+};
 use crate::dev_log;

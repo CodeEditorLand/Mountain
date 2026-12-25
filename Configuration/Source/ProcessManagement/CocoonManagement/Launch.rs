@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares `BuildCocoonEnvironment`, `LaunchAndManageCocoonSideCar`,
-//!   `ResolveBootstrapScript`, `SpawnCocoonIOForwarders`,
-//!   `SpawnRestartHandler` and `SweepStaleCocoon`.
+//!   `ResolveBootstrapScript`, `SpawnCocoonIOForwarders`, `SpawnRestartHandler`
+//!   and `SweepStaleCocoon`.
 //! - `MUST` keep each helper at its declared module path.
 //!
 //! ## Limits

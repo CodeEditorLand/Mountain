@@ -25,14 +25,14 @@
 //!   to `LanguageFeatures::CreateMainThreadRegistration::Fn` and
 //!   `LanguageFeatures::CreateSupportEffect::Fn`.
 //! - MUST consult the stateful family modules before the fallback match, in
-//!   this order: `Families::MainThreadTesting`, `Families::MainThreadNotebooks`,
-//!   `Families::MainThreadChat`, `Families::MainThreadLanguageModels`,
-//!   `Families::MainThreadEditors` and `Families::MainThreadServices`.
-//!   Those modules keep registries in `ApplicationState.Feature.MainThread`
-//!   (testing controllers/items/runs, notebook
-//!   documents/editors/kernels/executions, chat agents/sessions/ context,
-//!   language-model providers/tools/requests, editor tabs/insets/ decorations,
-//!   and power/tunnel/MCP/speech/timeline/localization/logger/
+//!   this order: `Families::MainThreadTesting`,
+//!   `Families::MainThreadNotebooks`, `Families::MainThreadChat`,
+//!   `Families::MainThreadLanguageModels`, `Families::MainThreadEditors` and
+//!   `Families::MainThreadServices`. Those modules keep registries in
+//!   `ApplicationState.Feature.MainThread` (testing controllers/items/runs,
+//!   notebook documents/editors/kernels/executions, chat agents/sessions/
+//!   context, language-model providers/tools/requests, editor tabs/insets/
+//!   decorations, and power/tunnel/MCP/speech/timeline/localization/logger/
 //!   socket/comment/automation providers), fan lifecycle events out to the
 //!   existing `sky://tests/*` channels, and resolve URIs through those
 //!   registries before emitting editor channels. The power family
@@ -42,9 +42,9 @@
 //!   `$onDidSuspend` and `$onDidResume` to the extension host.
 //! - Refuses a method outside the claimed set with `None` (mechanism: `match`
 //!   fall-through).
-//! - Declares only its children: `Matches`, `CreateEffect`, `UriText`,
-//!   `UriAt`, `Utilities` and the `Families` category router; this file holds
-//!   no definition of its own.
+//! - Declares only its children: `Matches`, `CreateEffect`, `UriText`, `UriAt`,
+//!   `Utilities` and the `Families` category router; this file holds no
+//!   definition of its own.
 //!
 //! ## Limits
 //!

@@ -22,6 +22,7 @@ pub fn Fn(
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -35,14 +36,18 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Operations::{
+		CustomEditorDocumentKey::Fn as CustomEditorDocumentKey,
+		NewDocumentState::Fn as NewDocumentState,
+	},
+	State::WithDocuments::Fn as WithDocuments,
+	Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState,
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState;
-use super::super::State::WithDocuments::Fn as WithDocuments;
-use super::super::Operations::CustomEditorDocumentKey::Fn as CustomEditorDocumentKey;
-use super::super::Operations::NewDocumentState::Fn as NewDocumentState;

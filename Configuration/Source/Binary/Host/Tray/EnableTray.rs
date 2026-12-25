@@ -74,12 +74,9 @@ pub fn Fn(app:&App) -> Result<(), String> {
 				"[Tray] No configured tray found; building one from embedded icon"
 			);
 
-			let Icon = app
-				.default_window_icon()
-				.cloned()
-				.ok_or_else(|| {
-					String::from("tray icon: no embedded app icon")
-				})?;
+			let Icon = app.default_window_icon().cloned().ok_or_else(|| {
+				String::from("tray icon: no embedded app icon")
+			})?;
 
 			TrayIconBuilder::with_id(TrayID::Const)
 				.icon(Icon)

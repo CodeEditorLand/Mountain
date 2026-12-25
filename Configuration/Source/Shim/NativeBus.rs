@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Handle::Fn(&AppHandle, &str, &[Value]) -> Result<Value, String>`: routes a
-//!   swallowed IPC method to a direct native handler.
+//! - `Handle::Fn(&AppHandle, &str, &[Value]) -> Result<Value, String>`: routes
+//!   a swallowed IPC method to a direct native handler.
 //! - `file:{read,write,stat,delete,mkdir,readdir}` MUST use `tokio::fs`;
 //!   `terminal:write` and `terminal:resize` MUST use the runtime terminal
 //!   provider; `statusbar:set` MUST emit `sky:statusbar:set`; `telemetry:*`

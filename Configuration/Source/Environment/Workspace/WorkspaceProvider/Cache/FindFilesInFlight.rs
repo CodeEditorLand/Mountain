@@ -9,8 +9,8 @@
 /// extension boot with a ~67% cache hit rate; the misses fired before the
 /// first walker for a given key populated the cache, so each re-walked the
 /// same tree. The leader walks once, followers await and read the cache.
-pub(crate) fn Fn()
--> &'static Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>> {
+pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>>
+{
 	static InFlight:OnceLock<Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>>> =
 		OnceLock::new();
 
@@ -28,7 +28,9 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	DTO::Struct,
@@ -38,13 +40,21 @@ use Common::{
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use globset::GlobBuilder;
+
 use ignore::WalkBuilder;
+
 use serde_json::{Value, json};
+
 use tokio::sync::Notify;
+
 use url::Url;
+
 use crate::Environment::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,

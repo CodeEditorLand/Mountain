@@ -44,7 +44,8 @@ pub(crate) async fn Fn(
 		return Value::Null;
 	}
 
-	if let Some(Kind) = Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind) {
+	if let Some(Kind) = Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind)
+	{
 		Lifecycle::EnsureProvider(Handle, Kind);
 
 		let SessionId = SessionIdOfArgument::Fn(Kind, &Id);
@@ -52,9 +53,7 @@ pub(crate) async fn Fn(
 		Lifecycle::Released(Handle, Kind, SessionId);
 	}
 
-	let Args = json!([json!(Handle), Id]);
-
-	SendLifecycleNotification::Fn(Method, Args).await;
+	SendLifecycleNotification::Fn(Method, json!([json!(Handle), Id])).await;
 
 	Value::Null
 }
@@ -65,6 +64,6 @@ use Common::{
 };
 use serde_json::{Value, json};
 use url::Url;
+
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
-use super::SendLifecycleNotification;
-use super::SessionIdOfArgument;
+use super::{SendLifecycleNotification, SessionIdOfArgument};

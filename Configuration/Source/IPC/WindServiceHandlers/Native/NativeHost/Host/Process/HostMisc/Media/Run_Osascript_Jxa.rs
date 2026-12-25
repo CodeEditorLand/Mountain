@@ -1,10 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Media::Run_Osascript_Jxa::Fn: Run_Osascript_Jxa
-//!
 
 /// Runs a JXA script through `osascript -l JavaScript` and returns its trimmed
 /// stdout, or `None` when `osascript` fails.
 #[cfg(target_os = "macos")]
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(Script:&str) -> Option<String> {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
+	Script:&str,
+) -> Option<String> {
 	let Output = std::process::Command::new("osascript")
 		.args(["-l", "JavaScript", "-e", Script])
 		.output()

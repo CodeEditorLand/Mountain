@@ -10,7 +10,6 @@
 //! - Thin read only; atoms should never mutate the handle.
 
 impl Struct {
-
 	/// Accessor for Tauri `AppHandle` - used by the per-wire-method atoms
 	/// in `Vine::Server::Notification::*` that need to emit
 	/// `sky://` / `cocoon:*` events downstream. Kept as a thin read so the

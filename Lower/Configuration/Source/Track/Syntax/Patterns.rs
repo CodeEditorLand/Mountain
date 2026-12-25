@@ -1,6 +1,5 @@
 //! # Track::Syntax::Patterns: the string literals a pattern names
 
-//!
 //! ## Contract
 //!
 //! - `Fn(Pattern) -> Vec<String>`: the string literals one pattern names,

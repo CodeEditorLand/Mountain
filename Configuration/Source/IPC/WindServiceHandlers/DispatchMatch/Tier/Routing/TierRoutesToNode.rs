@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::TierRoutesToNode: whether a subsystem routes to Node
-//!
 
 /// Returns whether the subsystem resolves to the `Node` tier.
 #[inline]
@@ -11,4 +10,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 	ResolveRouteTier(BakedConst, EnvironmentKey) == RouteTier::Node
 }
 
-use super::{ResolveRouteTier::Fn as ResolveRouteTier, RouteTier::Enum as RouteTier};
+use super::{
+	ResolveRouteTier::Fn as ResolveRouteTier,
+	RouteTier::Enum as RouteTier,
+};

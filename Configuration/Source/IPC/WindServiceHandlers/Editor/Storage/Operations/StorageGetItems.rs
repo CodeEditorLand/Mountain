@@ -29,9 +29,7 @@ pub async fn Fn(
 	let provider:Arc<dyn Storage::Provider::Trait> =
 		RunTime.Environment.Require();
 
-	let IsGlobalScope = RequestScope::Fn(&Arguments);
-
-	match provider.GetAllStorage(IsGlobalScope).await {
+	match provider.GetAllStorage(RequestScope::Fn(&Arguments)).await {
 		Ok(State) => {
 			match State.as_object() {
 				Some(Obj) => {

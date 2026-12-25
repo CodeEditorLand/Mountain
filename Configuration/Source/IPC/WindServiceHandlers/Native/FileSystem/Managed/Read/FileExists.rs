@@ -45,4 +45,7 @@ use std::{path::PathBuf, sync::Arc};
 use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
 use serde_json::{Value, json};
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

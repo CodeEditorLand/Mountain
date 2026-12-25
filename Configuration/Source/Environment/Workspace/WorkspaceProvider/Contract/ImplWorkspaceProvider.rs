@@ -93,18 +93,21 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 					if Persisted {
 						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$onDidGrantWorkspaceTrust".to_string(),
+
 							serde_json::json!({}),
 						)
 						.await;
 					}
 
-					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$onDidChangeWorkspaceTrustedFolders".to_string(),
-						serde_json::json!({ "trusted": Persisted }),
-					)
-					.await;
+					let _ =
+						crate::Vine::Client::Dispatch::SendNotification::Fn(
+							"cocoon-main".to_string(),
+							"$onDidChangeWorkspaceTrustedFolders".to_string(),
+							serde_json::json!({ "trusted": Persisted }),
+						)
+						.await;
 				}
 
 				Ok(Persisted)
@@ -143,12 +146,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				self.ApplicationState.Workspace.SetTrustStatus(Persisted);
 
 				if Persisted {
-					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$onDidGrantWorkspaceTrust".to_string(),
-						serde_json::json!({}),
-					)
-					.await;
+					let _ =
+						crate::Vine::Client::Dispatch::SendNotification::Fn(
+							"cocoon-main".to_string(),
+							"$onDidGrantWorkspaceTrust".to_string(),
+							serde_json::json!({}),
+						)
+						.await;
 				}
 
 				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -227,7 +231,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			];
 		}
 
-		let Selected = self
+		// The first button (or a `Continue`-typed button) grants trust; a
+		// dismissed prompt or a `Cancel` button denies it.
+		let Trusted = match self
 			.ShowMessage(
 				Severity::Enum::Info,
 				Message,
@@ -236,11 +242,8 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 					"modal": true,
 				})),
 			)
-			.await?;
-
-		// The first button (or a `Continue`-typed button) grants trust; a
-		// dismissed prompt or a `Cancel` button denies it.
-		let Trusted = match Selected {
+			.await?
+		{
 			Some(Title) => {
 				match Actions.iter().find(|Action| {
 					Action.get("title").and_then(Value::as_str)
@@ -701,7 +704,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			});
 		}
 
-		let Final = Arc::try_unwrap(Results)
+		// The ignore walker is parallel, so its push order is scheduling order;
+		// sort the final URI list so callers and the cache see a deterministic
+		// result.
+		let mut Final = Arc::try_unwrap(Results)
 			.map_err(|_| {
 				Error_Common::Enum::Unknown {
 					Description:"FindFilesInWorkSpace: result Arc had \
@@ -711,11 +717,6 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			})?
 			.into_inner()
 			.unwrap_or_else(|Poisoned| Poisoned.into_inner());
-
-		// The ignore walker is parallel, so its push order is scheduling order;
-		// sort the final URI list so callers and the cache see a deterministic
-		// result.
-		let mut Final = Final;
 
 		Final.sort_by(|A, B| A.as_str().cmp(B.as_str()));
 
@@ -772,7 +773,6 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	/// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit
 	/// fails.
 	async fn OpenFile(&self, path:PathBuf) -> Result<(), Error_Common::Enum> {
-
 		dev_log!(
 			"workspaces",
 			"[WorkspaceProvider] OpenFile called for: {:?}",
@@ -976,20 +976,22 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let ID = self.ApplicationState.GetNextProviderHandle();
 
-		let Filter = crate::Environment::FileWatcherProvider::State::Filters::WatchFilter::Struct {
+		self.RegisterFilteredWatcher(
+			format!("workspace-watcher:{}", ID),
+
+			Root,
+
+			true,
+
+			Pattern,
+
+			crate::Environment::FileWatcherProvider::State::Filters::WatchFilter::Struct {
 			IgnoreChange,
 
 			IgnoreCreate,
 
 			IgnoreDelete,
-		};
-
-		self.RegisterFilteredWatcher(
-			format!("workspace-watcher:{}", ID),
-			Root,
-			true,
-			Pattern,
-			Filter,
+		},
 		)
 		.await?;
 
@@ -1503,8 +1505,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	/// `DTO::WorkspaceFolder`.
 	async fn GetWorkSpaceFolders(
 		&self,
-	) -> Result<Vec<Common::Workspace::DTO::Folder::WorkspaceFolder::Struct>, Error_Common::Enum>
-	{
+	) -> Result<
+		Vec<Common::Workspace::DTO::Folder::WorkspaceFolder::Struct>,
+		Error_Common::Enum,
+	> {
 		Ok(self
 			.ApplicationState
 			.Workspace
@@ -1532,7 +1536,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		Error_Common::Enum,
 	> {
 		Ok(self.GetWorkSpaceFolderInfo(URI).await?.map(|(URI, Name, Index)| {
-			Common::Workspace::DTO::Folder::WorkspaceFolder::Struct { Index, Name, URI }
+			Common::Workspace::DTO::Folder::WorkspaceFolder::Struct {
+				Index,
+				Name,
+				URI,
+			}
 		}))
 	}
 
@@ -1545,9 +1553,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		ModifiedURI:Url,
 
-		Options:Option<Common::Workspace::DTO::TextDiff::TextDiffOptions::Struct>,
-	) -> Result<Common::Workspace::DTO::TextDiff::TextDiffResponse::Struct, Error_Common::Enum>
-	{
+		Options:Option<
+			Common::Workspace::DTO::TextDiff::TextDiffOptions::Struct,
+		>,
+	) -> Result<
+		Common::Workspace::DTO::TextDiff::TextDiffResponse::Struct,
+		Error_Common::Enum,
+	> {
 		let OriginalText = WorkspaceDocumentText(self, &OriginalURI).await?;
 
 		let ModifiedText = WorkspaceDocumentText(self, &ModifiedURI).await?;
@@ -1572,13 +1584,14 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		Ok(Common::Workspace::DTO::TextDiff::TextDiffResponse::Struct {
 			Changes,
 
-			Complete:Common::Workspace::DTO::TextDiff::TextDiffComplete::Struct {
-				Identical:OriginalText == ModifiedText,
+			Complete:
+				Common::Workspace::DTO::TextDiff::TextDiffComplete::Struct {
+					Identical:OriginalText == ModifiedText,
 
-				MayBeIncomplete,
+					MayBeIncomplete,
 
-				Moves:Vec::new(),
-			},
+					Moves:Vec::new(),
+				},
 		})
 	}
 
@@ -1616,14 +1629,15 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<String, Error_Common::Enum> {
-		let Encoding = Options
-			.as_ref()
-			.and_then(|Each| Each.get("encoding"))
-			.and_then(Value::as_str);
-
 		let Bytes = DecodeContentBytes(&Content);
 
-		Ok(DecodeWithEncoding(&Bytes, Encoding))
+		Ok(DecodeWithEncoding(
+			&Bytes,
+			Options
+				.as_ref()
+				.and_then(|Each| Each.get("encoding"))
+				.and_then(Value::as_str),
+		))
 	}
 
 	/// Encodes `Content` into a byte-array JSON value using the requested
@@ -1665,7 +1679,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		Patterns:Vec<Value>,
 
-		Options:Option<Common::Workspace::DTO::Search::FindFiles2Options::Struct>,
+		Options:Option<
+			Common::Workspace::DTO::Search::FindFiles2Options::Struct,
+		>,
 	) -> Result<Vec<Url>, Error_Common::Enum> {
 		let OptionsRef = Options.as_ref();
 
@@ -1738,12 +1754,19 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	async fn ApplyEditSequence(
 		&self,
 
-		Steps:Vec<Common::Workspace::DTO::Folder::WorkspaceEditUndoStep::Struct>,
+		Steps:Vec<
+			Common::Workspace::DTO::Folder::WorkspaceEditUndoStep::Struct,
+		>,
 	) -> Result<bool, Error_Common::Enum> {
 		for Step in Steps {
-			let Edit:Struct = serde_json::from_value(Step.Edit)?;
+			if !self
+				.ApplyWorkSpaceEdit({
+					let Eliminated:Struct = serde_json::from_value(Step.Edit)?;
 
-			if !self.ApplyWorkSpaceEdit(Edit).await? {
+					Eliminated
+				})
+				.await?
+			{
 				return Ok(false);
 			}
 		}
@@ -1977,17 +2000,15 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let _SessionGuard = SearchSessionGuard(Session);
 
-		let Payload = json!({
-			"handle": Handle,
-			"query": RawQuery,
-			"scheme": Scheme.clone(),
-			"session": Session,
-		});
-
 		let Outcome = crate::Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar,
 			"search.provideFileSearchResults".to_string(),
-			Payload,
+			json!({
+				"handle": Handle,
+				"query": RawQuery,
+				"scheme": Scheme.clone(),
+				"session": Session,
+			}),
 			SearchInvocationTimeoutMilliseconds,
 		)
 		.await;
@@ -2021,26 +2042,22 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		Options:Common::Workspace::DTO::Search::TextSearchOptions::Struct,
 	) -> Result<Value, Error_Common::Enum> {
 		if Scheme == "file" || Scheme.is_empty() {
-			let QueryValue = json!({
-				"is_case_sensitive": Query.IsCaseSensitive,
-				"is_multiline": Query.IsMultiline,
-				"is_reg_exp": Query.IsRegExp,
-				"is_word_match": Query.IsWordMatch,
-				"pattern": Query.Pattern,
-			});
-
-			let OptionsValue = json!({
-				"exclude": Options.Search.Excludes,
-				"follow_symlinks": Options.Search.FollowSymlinks,
-				"include": Options.Search.Includes,
-				"max_file_size": Options.MaxFileSize,
-				"max_results": Options.MaxResults as usize,
-			});
-
 			return Common::Search::Trait::TextSearch(
 				self,
-				QueryValue,
-				OptionsValue,
+				json!({
+					"is_case_sensitive": Query.IsCaseSensitive,
+					"is_multiline": Query.IsMultiline,
+					"is_reg_exp": Query.IsRegExp,
+					"is_word_match": Query.IsWordMatch,
+					"pattern": Query.Pattern,
+				}),
+				json!({
+					"exclude": Options.Search.Excludes,
+					"follow_symlinks": Options.Search.FollowSymlinks,
+					"include": Options.Search.Includes,
+					"max_file_size": Options.MaxFileSize,
+					"max_results": Options.MaxResults as usize,
+				}),
 			)
 			.await;
 		}
@@ -2120,25 +2137,23 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let _SessionGuard = SearchSessionGuard(Session);
 
-		let Payload = json!({
-			"handle": Handle,
-			"query": RawQuery,
-			"scheme": Scheme.clone(),
-			"session": Session,
-		});
-
 		let Outcome = crate::Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar,
 			"search.provideTextSearchResults".to_string(),
-			Payload,
+			json!({
+				"handle": Handle,
+				"query": RawQuery,
+				"scheme": Scheme.clone(),
+				"session": Session,
+			}),
 			SearchInvocationTimeoutMilliseconds,
 		)
 		.await;
 
-		let Batches = SettleSearchInvocation(Session).await;
-
 		match Outcome {
-			Ok(_) => Ok(TextSearchMatches(Batches)),
+			Ok(_) => {
+				Ok(TextSearchMatches(SettleSearchInvocation(Session).await))
+			},
 
 			Err(Error) => {
 				Err(Error_Common::Enum::IPCError {
@@ -2178,7 +2193,9 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	DTO::Struct,
@@ -2188,14 +2205,23 @@ use Common::{
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use globset::GlobBuilder;
+
 use ignore::WalkBuilder;
+
 use serde_json::{Value, json};
+
 use tokio::sync::Notify;
+
 use url::Url;
+
 use tauri::Emitter;
+
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
@@ -2206,23 +2232,43 @@ use crate::{
 };
 
 use super::super::Cache::FindFilesCacheKey::Struct as FindFilesCacheKey;
+
 use super::super::Cache::FindFilesCachePut::Fn as FindFilesCachePut;
+
 use super::super::Cache::FindFilesCacheGet::Fn as FindFilesCacheGet;
+
 use super::super::Search::Session::SearchInvocationTimeoutMilliseconds::Const as SearchInvocationTimeoutMilliseconds;
+
 use super::super::Search::Session::OpenSearchInvocation::Fn as OpenSearchInvocation;
+
 use super::super::Search::Session::SearchSessionGuard::Struct as SearchSessionGuard;
+
 use super::super::Search::Session::SettleSearchInvocation::Fn as SettleSearchInvocation;
+
 use super::super::Search::Queries::SearchGlobMap::Fn as SearchGlobMap;
+
 use super::super::Search::Queries::SearchFolderQueries::Fn as SearchFolderQueries;
+
 use super::super::Search::Queries::SearchCacheKey::Fn as SearchCacheKey;
+
 use super::super::Search::Queries::FileSearchUrls::Fn as FileSearchUrls;
+
 use super::super::Search::Queries::TextSearchMatches::Fn as TextSearchMatches;
+
 use super::super::Registration::SearchRegistration::Fn as SearchRegistration;
+
 use super::super::Registration::URIStartsWithFolder::Fn as URIStartsWithFolder;
+
 use super::super::Cache::FindFilesInFlight::Fn as FindFilesInFlight;
+
 use super::super::Trust::LoadPersistedWorkspaceTrust::Fn as LoadPersistedWorkspaceTrust;
+
 use super::super::Trust::PersistWorkspaceTrust::Fn as PersistWorkspaceTrust;
+
 use super::super::Documents::WorkspaceDocumentText::Fn as WorkspaceDocumentText;
+
 use super::super::Documents::TextDiffChanges::Fn as TextDiffChanges;
+
 use super::super::Documents::DecodeContentBytes::Fn as DecodeContentBytes;
+
 use super::super::Documents::DecodeWithEncoding::Fn as DecodeWithEncoding;

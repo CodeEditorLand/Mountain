@@ -33,5 +33,7 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Api::Download::Download_With_Options;
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
+use crate::ExtensionManagement::Gallery::{
+	Api::Download::Download_With_Options,
+	Options::Query_Options,
+};

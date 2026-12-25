@@ -6,8 +6,8 @@
 ///
 /// # Errors
 ///
-/// Returns `InstallError::Enum` for a missing source, archive/manifest failure, a
-/// missing manifest field, a rejected zip-slip entry or a filesystem failure.
+/// Returns `InstallError::Enum` for a missing source, archive/manifest failure,
+/// a missing manifest field, a rejected zip-slip entry or a filesystem failure.
 pub fn Fn(
 	VSIXPath:&Path,
 
@@ -31,9 +31,9 @@ use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::VSIXInstaller::{
+		Contract::{InstallError, InstallOutcome},
+		Install::InstallVSIX_WithPlatform,
+	},
 	dev_log,
 };
-
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallOutcome;
-use crate::ExtensionManagement::VSIXInstaller::Install::InstallVSIX_WithPlatform;

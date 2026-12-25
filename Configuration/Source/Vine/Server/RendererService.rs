@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Service::RendererService::Struct` implements the
-//!   `Vine::Generated::renderer_service_server::RendererService` trait:
-//!   `call`, `notify`, `cancel`, `open_stream` and `watch`, reusing the generic
+//!   `Vine::Generated::renderer_service_server::RendererService` trait: `call`,
+//!   `notify`, `cancel`, `open_stream` and `watch`, reusing the generic
 //!   `GenericRequest` / `GenericResponse` / `GenericNotification` /
 //!   `CancelOperationRequest` / `Envelope` messages.
 //! - `Service::RendererService::Struct::Create(<AppHandle>) -> Self` builds the
@@ -13,26 +13,23 @@
 //!   (dispatch handle plus emitter) and one per-connection registry keyed by
 //!   `ChannelId`: connection `0` is the unary connection used by `call` /
 //!   `notify` / `cancel`; `open_stream` and `watch` each allocate a fresh
-//!   `ChannelId` with its own
-//!   `ActiveOperations` map, outbound `Envelope` sender and (for `watch`)
-//!   channel filter. There is no second active-operation map and no second
-//!   channel registry.
+//!   `ChannelId` with its own `ActiveOperations` map, outbound `Envelope`
+//!   sender and (for `watch`) channel filter. There is no second
+//!   active-operation map and no second channel registry.
 //! - `call` and every `Request` frame on `open_stream` run through the single
-//!   `Transport::RendererAdapter::Operations::DispatchRendererMethod::Fn`
-//!   seam; `notify`
-//!   and `Notification` frames run through the same seam as fire-and-forget
-//!   requests. `open_stream` answers with `Envelope` `Response` frames carrying
-//!   the request id and the connection `ChannelId`.
+//!   `Transport::RendererAdapter::Operations::DispatchRendererMethod::Fn` seam;
+//!   `notify` and `Notification` frames run through the same seam as
+//!   fire-and-forget requests. `open_stream` answers with `Envelope` `Response`
+//!   frames carrying the request id and the connection `ChannelId`.
 //! - `watch` opens a server-streaming event subscription: the notification
 //!   `Method` is the channel filter (empty or `*` matches every channel,
 //!   `prefix*` is a prefix match, anything else is an exact match) and matching
 //!   Mountain emits arrive as `Envelope` `Notification` frames.
 //! - Mountain emits reach attached streams through
-//!   `Transport::RendererAdapter::Operations::Emit::Fn`:
-//!   the first attached stream attaches the service's emitter to the shared
-//!   `Transport::GrpcRendererTransport::Struct` and installs it in the
-//!   renderer port; the
-//!   last detached stream detaches it and restores
+//!   `Transport::RendererAdapter::Operations::Emit::Fn`: the first attached
+//!   stream attaches the service's emitter to the shared
+//!   `Transport::GrpcRendererTransport::Struct` and installs it in the renderer
+//!   port; the last detached stream detaches it and restores
 //!   `Transport::TauriRendererTransport::Struct`. While no stream is attached
 //!   `Transport::GrpcRendererTransport::Struct::Emit` refuses, so the Tauri
 //!   emit path is unchanged.
@@ -58,9 +55,9 @@
 //! - A slow or full stream drops the frame (`try_send`) instead of applying
 //!   backpressure; the emit returns an error when no stream accepts it.
 //! - The renderer port is process-wide
-//!   (`Transport::RendererAdapter::Operations::Install::Fn`); while
-//!   a renderer stream is attached every `EmitOn::Fn` site routes to it, and
-//!   the transport restored on the last detach is the Tauri transport.
+//!   (`Transport::RendererAdapter::Operations::Install::Fn`); while a renderer
+//!   stream is attached every `EmitOn::Fn` site routes to it, and the transport
+//!   restored on the last detach is the Tauri transport.
 //! - Does not authenticate callers itself: the shared tonic router in
 //!   `Initialize` wraps it in the `SessionInterceptor` and the 4 MB message
 //!   caps.

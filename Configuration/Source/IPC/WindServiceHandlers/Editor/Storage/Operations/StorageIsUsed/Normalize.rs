@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Storage::Operations::StorageIsUsed::Normalize: normalize a path for comparison
-//!
 
 /// Normalize a path for comparison: Windows paths are lowercased and use `/`.
 #[cfg(windows)]

@@ -20,8 +20,8 @@
 //! ## Limits
 //!
 //! - `Scanned` is a text scan and not authoritative; `Protocol::Wire::Dispatch`
-//!   reads the match arms, including `Store::Foundation::Vocabulary::IPC` constant arms
-//!   resolved through `Vocabulary.rs`.
+//!   reads the match arms, including `Store::Foundation::Vocabulary::IPC`
+//!   constant arms resolved through `Vocabulary.rs`.
 //! - Compares Common with Track only; Mountain's IPC dispatch is a separate
 //!   table this reader does not claim to understand.
 //! - Reports differences only; it does not decide which side is wrong.

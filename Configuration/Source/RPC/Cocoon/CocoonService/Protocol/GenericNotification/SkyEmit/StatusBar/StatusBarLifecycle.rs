@@ -18,34 +18,33 @@
 
 /// Emit `sky://statusbar/<suffix>` for `statusBar.update`/`statusBar.dispose`.
 pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
-	let Suffix = Method.strip_prefix("statusBar.").unwrap_or(Method);
+	let ChannelSuffix =
+		match Method.strip_prefix("statusBar.").unwrap_or(Method) {
+			"update" => "update",
 
-	let ChannelSuffix = match Suffix {
-		"update" => "update",
+			"create" => "create",
 
-		"create" => "create",
+			"dispose" => "dispose",
 
-		"dispose" => "dispose",
+			"disposeEntry" | "dispose-entry" => "dispose-entry",
 
-		"disposeEntry" | "dispose-entry" => "dispose-entry",
+			"setEntry" | "set-entry" => "set-entry",
 
-		"setEntry" | "set-entry" => "set-entry",
+			"setMessage" | "set-message" => "set-message",
 
-		"setMessage" | "set-message" => "set-message",
+			"disposeMessage" | "dispose-message" => "dispose-message",
 
-		"disposeMessage" | "dispose-message" => "dispose-message",
-
-		Other => {
-			dev_log!(
-				"grpc",
-				"warn: [SkyEmit::StatusBarLifecycle] unknown statusBar suffix \
+			Other => {
+				dev_log!(
+					"grpc",
+					"warn: [SkyEmit::StatusBarLifecycle] unknown statusBar suffix \
 				 '{}'",
-				Other
-			);
+					Other
+				);
 
-			return;
-		},
-	};
+				return;
+			},
+		};
 
 	if let Value::Object(Object) = &mut Params {
 		if !Object.contains_key("id") {

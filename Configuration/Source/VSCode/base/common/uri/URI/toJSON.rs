@@ -3,8 +3,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Input:Value) -> Value`: inserts `"$mid": URI::Value::Const` into a JSON
-//!   object and returns any other value unchanged.
+//! - `Fn(Input:Value) -> Value`: inserts `"$mid": URI::Value::Const` into a
+//!   JSON object and returns any other value unchanged.
 //! - `MUST NOT` overwrite an existing `$mid` (mechanism:
 //!   `Map::entry(...).or_insert(...)`).
 //! - `Surface::Const`: `VSCode/base/common/uri/URI/toJSON`.

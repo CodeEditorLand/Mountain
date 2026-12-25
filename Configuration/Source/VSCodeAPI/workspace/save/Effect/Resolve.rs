@@ -22,7 +22,7 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 		_ => Value::Null,
 	};
 
-	let Text = URI
+	Ok(json!({ "event":EVENT, "payload":URI
 		.as_str()
 		.map(str::to_string)
 		.or_else(|| {
@@ -31,11 +31,10 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 				.and_then(Value::as_str)
 				.map(str::to_string)
 		})
-		.unwrap_or_default();
-
-	Ok(json!({ "event":EVENT, "payload":Text }).to_string())
+		.unwrap_or_default() })
+	.to_string())
 }
 
-use serde_json::Value;
-use serde_json::json;
+use serde_json::{Value, json};
+
 use super::super::Contract::EVENT::Const as EVENT;

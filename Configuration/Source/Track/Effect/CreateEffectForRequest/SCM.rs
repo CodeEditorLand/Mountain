@@ -39,16 +39,16 @@
 //!   Sky's `sky://scm/command` (`setInputBoxEnablement` /
 //!   `setInputBoxVisibility`), with the same no-`SCMProviderChanged` rule.
 //! - `$scm:onInputBoxValueChange` calls
-//!   `SourceControlManagementProvider::OnInputBoxValueChange::Fn` (state machine
-//!   `InputBoxIdle -> ValueChanged -> Notified`);
+//!   `SourceControlManagementProvider::OnInputBoxValueChange::Fn` (state
+//!   machine `InputBoxIdle -> ValueChanged -> Notified`);
 //!   `$scm:setSelectedSourceControl` calls `SetSelectedSourceControl`
 //!   (`SelectedProvider -> Selected -> Notified`);
 //!   `$scm:executeResourceCommand` calls `ExecuteResourceCommand` (`Requested
 //!   -> Dispatched -> Replied`). Payloads accept named object fields (`handle`,
 //!   `value`, `groupHandle`, `resourceHandle`, `preserveFocus`) and positional
 //!   arrays.
-//! - Refuses any other method with `Matches::Fn == false` and
-//!   `CreateEffect::Fn == None` (mechanism: `match`).
+//! - Refuses any other method with `Matches::Fn == false` and `CreateEffect::Fn
+//!   == None` (mechanism: `match`).
 //!
 //! ## Limits
 //!

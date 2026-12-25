@@ -4,12 +4,12 @@
 /// changed (so the caller can queue a write). Version 0/1 maps gain the
 /// version marker and large plain values are compressed.
 pub(crate) fn Fn(Map:&BBTreeMap<String, Value>) -> bool {
-	let Current = Map
+	if Map
 		.read(SchemaVersionField, |_, Value| Value.as_u64())
 		.flatten()
-		.unwrap_or(0);
-
-	if Current >= CurrentSchemaVersion {
+		.unwrap_or(0)
+		>= CurrentSchemaVersion
+	{
 		return false;
 	}
 
@@ -53,6 +53,7 @@ use std::{
 	},
 	time::{SystemTime, UNIX_EPOCH},
 };
+
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use bbtree::BBTreeMap;
 use Common::{
@@ -66,10 +67,14 @@ use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::fs;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
 
-use super::super::Constants::Envelope::CurrentSchemaVersion::Const as CurrentSchemaVersion;
-use super::super::Constants::Envelope::SchemaVersionField::Const as SchemaVersionField;
-use super::super::Validation::IsReservedKey::Fn as IsReservedKey;
-use super::super::Compression::CompressStoredValue::Fn as CompressStoredValue;
+use super::super::{
+	super::super::{MountainEnvironment::MountainEnvironment, Utility},
+	Compression::CompressStoredValue::Fn as CompressStoredValue,
+	Constants::Envelope::{
+		CurrentSchemaVersion::Const as CurrentSchemaVersion,
+		SchemaVersionField::Const as SchemaVersionField,
+	},
+	Validation::IsReservedKey::Fn as IsReservedKey,
+};
+use crate::dev_log;

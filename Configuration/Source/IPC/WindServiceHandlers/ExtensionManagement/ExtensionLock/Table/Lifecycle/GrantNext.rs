@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Lifecycle::GrantNext: hand a free lock to the next waiter
-//!
 
 /// Hand a free lock to the first waiter whose receiver is still alive.
 pub fn Fn(State:&mut ExtensionState::Struct) {

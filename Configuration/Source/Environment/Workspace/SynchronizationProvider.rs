@@ -33,10 +33,6 @@
 //! Because: Settings Sync needs a durable local snapshot so a push is not
 //! discarded and a later pull returns what was pushed.
 
-
-
-
-
 #[async_trait]
 impl Synchronization::Trait for MountainEnvironment {
 	/// Writes the user-data snapshot to the local sync file.
@@ -157,7 +153,9 @@ impl Synchronization::Trait for MountainEnvironment {
 					Target.display()
 				);
 
-				return Store::Foundation::Discard::Ack_With::Fn::<Error_Common::Enum>(
+				return Store::Foundation::Discard::Ack_With::Fn::<
+					Error_Common::Enum,
+				>(
 					Store::Foundation::Discard::Reason::Struct::New(
 						"Environment:SynchronizationProvider",
 					),

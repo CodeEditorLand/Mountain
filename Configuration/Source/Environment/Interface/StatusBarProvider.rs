@@ -39,7 +39,8 @@ impl Trait for MountainEnvironment {
 
 		entry_identifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		EntryManagement::DisposeStatusBarEntryImpl::Fn(self, entry_identifier).await
+		EntryManagement::DisposeStatusBarEntryImpl::Fn(self, entry_identifier)
+			.await
 	}
 
 	/// Shows a temporary message in the status bar.
@@ -79,9 +80,8 @@ use Common::{
 };
 use async_trait::async_trait;
 use serde_json::Value;
-
-use super::super::MountainEnvironment::MountainEnvironment;
-
 /// Replays the active status bar entries to a freshly connected extension
 /// host.
 pub(crate) use EntryManagement::ReplayStatusBarEntries::Fn as ReplayStatusBarEntries;
+
+use super::super::MountainEnvironment::MountainEnvironment;

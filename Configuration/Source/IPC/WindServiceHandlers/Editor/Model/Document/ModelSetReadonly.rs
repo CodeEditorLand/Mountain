@@ -40,17 +40,13 @@ pub async fn Fn(
 			"model:setReadonly requires boolean readonly".to_string()
 		})?;
 
-	let Parsed = url::Url::parse(&URI)
-		.map_err(|Error| format!("model:setReadonly invalid uri: {}", Error))?;
-
-	let Changed = RunTime
-		.Environment
-		.SetDocumentReadonly(&Parsed, IsReadonly)
-		.await
-		.map_err(|Error| format!("model:setReadonly failed: {}", Error))?;
-
 	Ok(json!({
-		"changed": Changed,
+		"changed": RunTime
+		.Environment
+		.SetDocumentReadonly(&url::Url::parse(&URI)
+		.map_err(|Error| format!("model:setReadonly invalid uri: {}", Error))?, IsReadonly)
+		.await
+		.map_err(|Error| format!("model:setReadonly failed: {}", Error))?,
 		"readonly": IsReadonly,
 		"uri": URI,
 	}))

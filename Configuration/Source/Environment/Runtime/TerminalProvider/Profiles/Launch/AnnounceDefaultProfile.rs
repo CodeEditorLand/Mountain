@@ -19,10 +19,9 @@ pub(crate) async fn Fn(
 	MarkDefaultProfilePhase("ProfileSelected");
 
 	if OnlyWhenChanged {
-		let Same = LastNotifiedShellSlot().lock().as_deref()
-			== Some(DefaultProfile.Path.as_str());
-
-		if Same {
+		if LastNotifiedShellSlot().lock().as_deref()
+			== Some(DefaultProfile.Path.as_str())
+		{
 			return false;
 		}
 	}
@@ -45,6 +44,7 @@ use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
 };
+
 use bbtree::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
@@ -67,14 +67,25 @@ use portable_pty::{
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::{
+	super::{
+		super::super::super::{
+			MountainEnvironment::MountainEnvironment,
+			Utility,
+		},
+		Default::{
+			MarkDefaultProfilePhase::Fn as MarkDefaultProfilePhase,
+			SendDefaultProfile::Fn as SendDefaultProfile,
+		},
+	},
+	LastNotifiedShellSlot::Fn as LastNotifiedShellSlot,
+};
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	ApplicationState::DTO::{
+		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+		Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	},
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-
-use super::super::Default::SendDefaultProfile::Fn as SendDefaultProfile;
-use super::super::Default::MarkDefaultProfilePhase::Fn as MarkDefaultProfilePhase;
-use super::LastNotifiedShellSlot::Fn as LastNotifiedShellSlot;

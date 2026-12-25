@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Install::InstallShellCommand::Dispatch::Fn: install shell command
-//!
 
 /// Installs the `/usr/local/bin/land` wrapper, elevating on macOS if needed.
 ///
@@ -12,7 +11,8 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		format!("installShellCommand: cannot get exe path: {E}")
 	})?;
 
-	let Target = PathBuf::from(super::super::Contract::CommandDirectory::Const).join(super::super::Contract::CLIName::Const);
+	let Target = PathBuf::from(super::super::Contract::CommandDirectory::Const)
+		.join(super::super::Contract::CLIName::Const);
 
 	let ExeText = ExePath.to_string_lossy().to_string();
 

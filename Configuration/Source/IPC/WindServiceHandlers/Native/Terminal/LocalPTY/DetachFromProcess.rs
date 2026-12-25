@@ -36,13 +36,18 @@ pub async fn Fn(
 	// Mountain intentionally keeps the PTY alive - no action needed.
 	// The next `localPty:attachToProcess` or `sky:replay-events` will
 	// drain the output buffer back to the renderer.
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"Terminal:DetachFromProcess",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"Terminal:DetachFromProcess",
+		),
+	)
 }
 
 use std::sync::Arc;
 
 use serde_json::Value;
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

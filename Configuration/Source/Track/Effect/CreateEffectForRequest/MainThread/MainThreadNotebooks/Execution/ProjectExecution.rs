@@ -94,28 +94,30 @@ pub(in super::super) fn Fn(
 			return;
 		};
 
-		let EnsureCell = |Cells:&mut Vec<Value>,
-		                  Handle:&str|
-		 -> Option<usize> {
-			if let Some(Index) = super::super::Cell::CellIndexForHandle::Fn(Cells.as_slice(), Handle) {
-				return Some(Index);
-			}
+		let EnsureCell =
+			|Cells:&mut Vec<Value>, Handle:&str| -> Option<usize> {
+				if let Some(Index) = super::super::Cell::CellIndexForHandle::Fn(
+					Cells.as_slice(),
+					Handle,
+				) {
+					return Some(Index);
+				}
 
-			if !Synthetic {
-				return None;
-			}
+				if !Synthetic {
+					return None;
+				}
 
-			Cells.push(json!({
-				"handle": match Handle.parse::<u64>() {
-					Ok(Number) => json!(Number),
+				Cells.push(json!({
+					"handle": match Handle.parse::<u64>() {
+						Ok(Number) => json!(Number),
 
-					Err(_) => json!(Handle),
-				},
-				"outputs": [],
-			}));
+						Err(_) => json!(Handle),
+					},
+					"outputs": [],
+				}));
 
-			Some(Cells.len() - 1)
-		};
+				Some(Cells.len() - 1)
+			};
 
 		for (Handle, CellOutputs) in &Outputs {
 			let Some(Index) = EnsureCell(Cells, Handle) else {
@@ -205,7 +207,9 @@ pub(in super::super) fn Fn(
 						Summary.clone(),
 					);
 
-					let RawMetadata = match Cell
+					RawEvents.push(json!({
+						"index": Index,
+						"internalMetadata": (match Cell
 						.get_mut("internalMetadata")
 						.and_then(Value::as_object_mut)
 					{
@@ -218,11 +222,7 @@ pub(in super::super) fn Fn(
 						},
 
 						None => Summary,
-					};
-
-					RawEvents.push(json!({
-						"index": Index,
-						"internalMetadata": RawMetadata,
+					}),
 						"kind": 12,
 					}));
 				}

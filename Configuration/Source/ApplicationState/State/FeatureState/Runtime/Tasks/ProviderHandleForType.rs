@@ -5,9 +5,9 @@ impl Struct {
 	pub fn ProviderHandleForType(&self, task_type:&str) -> Option<u32> {
 		self.TaskProviders.range_cloned::<u64, _>(..).find_map(
 			|(_, Provider)| {
-				let Type = Provider.get("type").and_then(Value::as_str);
-
-				if Type == Some(task_type) {
+				if Provider.get("type").and_then(Value::as_str)
+					== Some(task_type)
+				{
 					Provider
 						.get("handle")
 						.and_then(Value::as_u64)
@@ -20,10 +20,15 @@ impl Struct {
 	}
 }
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
+use std::sync::{
+	Arc,
+	atomic::{AtomicU64, Ordering as AtomicOrdering},
+};
+
 use bbtree::BBTreeMap;
 use serde_json::Value;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Tasks::Struct;
+
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::Tasks::Struct,
+	dev_log,
+};

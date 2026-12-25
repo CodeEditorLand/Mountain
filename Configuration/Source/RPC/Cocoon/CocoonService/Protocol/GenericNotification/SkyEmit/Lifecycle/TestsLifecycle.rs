@@ -17,27 +17,29 @@
 
 /// Forward a `tests.*` notification to its Sky channel.
 pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
-	let EventName = match Method {
-		"tests.controller_created" => "sky://tests/controller-created",
+	let _ = Environment.ApplicationHandle.emit_to(
+		"main",
+		match Method {
+			"tests.controller_created" => "sky://tests/controller-created",
 
-		"tests.run_started" => "sky://tests/run-started",
+			"tests.run_started" => "sky://tests/run-started",
 
-		"tests.run_ended" => "sky://tests/run-ended",
+			"tests.run_ended" => "sky://tests/run-ended",
 
-		"tests.result" => "sky://tests/result",
+			"tests.result" => "sky://tests/result",
 
-		Other => {
-			dev_log!(
-				"grpc",
-				"warn: [SkyEmit::TestsLifecycle] unknown tests method '{}'",
-				Other
-			);
+			Other => {
+				dev_log!(
+					"grpc",
+					"warn: [SkyEmit::TestsLifecycle] unknown tests method '{}'",
+					Other
+				);
 
-			return;
+				return;
+			},
 		},
-	};
-
-	let _ = Environment.ApplicationHandle.emit_to("main", EventName, &Params);
+		&Params,
+	);
 }
 
 use serde_json::Value;

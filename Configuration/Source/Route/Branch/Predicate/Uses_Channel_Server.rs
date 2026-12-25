@@ -12,5 +12,7 @@ pub fn Fn(Route:&Struct) -> bool {
 	) && Route.Workbench != Workbench::Enum::Enum::Sky
 }
 
-use crate::Route::Dimension::{Transport, Workbench};
-use crate::Route::Record::Struct;
+use crate::Route::{
+	Dimension::{Transport, Workbench},
+	Record::Struct,
+};

@@ -24,11 +24,13 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ExtensionID = super::super::Parameters::Text::Fn(&Params, "extensionId", 0);
-
-	let Key = super::super::Parameters::Text::Fn(&Params, "key", 1);
-
-	match Environment.DeleteSecret(ExtensionID, Key).await {
+	match Environment
+		.DeleteSecret(
+			super::super::Parameters::Text::Fn(&Params, "extensionId", 0),
+			super::super::Parameters::Text::Fn(&Params, "key", 1),
+		)
+		.await
+	{
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,

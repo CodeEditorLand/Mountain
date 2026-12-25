@@ -28,15 +28,15 @@ pub fn Fn(
 
 	let Text = super::super::super::Parameters::Text::Fn(&Params, "text", 1);
 
-	let Tooltip = super::super::super::Parameters::Text::Fn(&Params, "tooltip", 2);
-
 	match Environment.ApplicationHandle.emit(
 		"sky://statusbar/set-entry",
-		json!({ "id": ID, "text": Text, "tooltip": Tooltip }),
+
+		json!({ "id": ID, "text": Text, "tooltip": super::super::super::Parameters::Text::Fn(&Params, "tooltip", 2) }),
 	) {
 		Ok(()) => {
 			super::super::super::FileSystem::Ok::Fn(
 				RequestID,
+
 				&json!({ "itemId": ID }),
 			)
 		},
@@ -44,7 +44,9 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("statusbar.createItem: {}", Error),
 			)
 		},

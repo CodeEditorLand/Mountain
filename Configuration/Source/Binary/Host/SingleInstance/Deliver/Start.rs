@@ -89,14 +89,19 @@ pub fn Fn(AppHandle:tauri::AppHandle, AppState:Arc<ApplicationState>) {
 	});
 }
 
-use std::sync::Arc;
-use std::sync::atomic::Ordering;
-use std::time::Duration;
+use std::{
+	sync::{Arc, atomic::Ordering},
+	time::Duration,
+};
 
 use tauri::Manager;
 
-use super::FocusPending::Static as FocusPending;
-use super::Queue;
-use super::Started::Static as Started;
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-use crate::dev_log;
+use super::{
+	FocusPending::Static as FocusPending,
+	Queue,
+	Started::Static as Started,
+};
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

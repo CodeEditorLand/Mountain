@@ -21,9 +21,10 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 	let mut Keys:Vec<String> = Vec::new();
 
 	for Each in Files {
-		let Parsed = crate::Track::Syntax::Read::Fn(&Each)?;
-
-		syn::visit::Visit::visit_file(&mut Found { Keys:&mut Keys }, &Parsed);
+		syn::visit::Visit::visit_file(
+			&mut Found { Keys:&mut Keys },
+			&crate::Track::Syntax::Read::Fn(&Each)?,
+		);
 	}
 
 	match Keys.is_empty() {
@@ -34,6 +35,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 }
 
 use std::path::Path;
-use super::Source::Const as SOURCE;
-use super::Domain::Const as DOMAIN;
-use super::Found::Struct::Struct as Found;
+
+use super::{
+	Domain::Const as DOMAIN,
+	Found::Struct::Struct as Found,
+	Source::Const as SOURCE,
+};

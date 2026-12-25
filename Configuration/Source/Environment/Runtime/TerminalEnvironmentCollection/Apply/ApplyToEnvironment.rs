@@ -28,12 +28,19 @@ pub fn Fn(Environment:&mut HashMap<String, String>) {
 }
 
 use std::{collections::HashMap, sync::OnceLock};
+
 use bbtree::BBTreeMap;
 use serde_json::{Value, json};
 
-use super::super::Types::MutatorType::Enum as MutatorType;
-use super::super::Types::ExtensionCollection::Struct as ExtensionCollection;
-use super::super::State::Get::Fn as Get;
-use super::super::Mutations::Replace::Fn as Replace;
-use super::super::Mutations::Append::Fn as Append;
-use super::super::Mutations::Prepend::Fn as Prepend;
+use super::super::{
+	Mutations::{
+		Append::Fn as Append,
+		Prepend::Fn as Prepend,
+		Replace::Fn as Replace,
+	},
+	State::Get::Fn as Get,
+	Types::{
+		ExtensionCollection::Struct as ExtensionCollection,
+		MutatorType::Enum as MutatorType,
+	},
+};

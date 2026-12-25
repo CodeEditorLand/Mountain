@@ -8,10 +8,10 @@
 //! - `Fn` also handles the legacy snake_case file-system provider
 //!   notifications: `register_file_system_provider` records the scheme → handle
 //!   entry in `Environment::FileSystemProvider::Registry` via
-//!   `Registry::Parameters::RegisterFromParams::Fn` before the language-feature registration,
-//!   and `unregister_file_system_provider` removes it via
-//!   `Registry::Parameters::UnregisterFromParams::Fn` and prunes the handle from
-//!   `ProviderRegistration`.
+//!   `Registry::Parameters::RegisterFromParams::Fn` before the language-feature
+//!   registration, and `unregister_file_system_provider` removes it via
+//!   `Registry::Parameters::UnregisterFromParams::Fn` and prunes the handle
+//!   from `ProviderRegistration`.
 //! - `HandleProviderBoundary(Method, Params, Environment) -> bool`: persists
 //!   the extHost handle for decoration and text-document-content providers
 //!   (`registerDecorationProvider`, `registerFileDecorationProvider`,

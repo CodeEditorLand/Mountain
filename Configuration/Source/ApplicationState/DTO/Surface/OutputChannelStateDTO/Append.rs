@@ -26,7 +26,9 @@ impl Struct {
 	}
 }
 
-use serde::Deserialize;
-use serde::Serialize;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Support::MaxBufferSize::Const as MaxBufferSize;
+use serde::{Deserialize, Serialize};
+
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::{
+	Struct,
+	Support::MaxBufferSize::Const as MaxBufferSize,
+};

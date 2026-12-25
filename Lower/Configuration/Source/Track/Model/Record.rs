@@ -1,6 +1,5 @@
 //! # Track::Model::Record: one derived model
 
-//!
 //! ## Contract
 //!
 //! - `Struct`: one derived Track model - domains in dispatch order, the

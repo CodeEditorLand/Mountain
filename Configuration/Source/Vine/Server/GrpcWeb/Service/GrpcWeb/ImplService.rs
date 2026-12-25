@@ -22,7 +22,8 @@ where
 	B: HttpBody<Data = Bytes> + Send + 'static,
 	B::Error: Into<Box<dyn std::error::Error + Send + Sync>> + Send + 'static,
 	ResBody: HttpBody<Data = Bytes> + Send + 'static,
-	ResBody::Error: Into<Box<dyn std::error::Error + Send + Sync>> + Send + 'static,
+	ResBody::Error:
+		Into<Box<dyn std::error::Error + Send + Sync>> + Send + 'static,
 {
 	type Response = Response<TonicBody>;
 
@@ -94,9 +95,8 @@ where
 					.headers
 					.insert(header::TE, HeaderValue::from_static("trailers"));
 
-				let Web_Request = Request::from_parts(Parts, Body);
-
-				let Inner_Response = Inner.call(Web_Request).await?;
+				let Inner_Response =
+					Inner.call(Request::from_parts(Parts, Body)).await?;
 
 				let (mut Parts, Body) = Inner_Response.into_parts();
 
@@ -111,12 +111,12 @@ where
 
 				ApplyCors::Fn(&mut Parts.headers, Origin.as_ref());
 
-				let Wrapped =
-					GrpcWebBody::Struct::New(TonicBody::new(Body), Initial);
-
 				return Ok(Response::from_parts(
 					Parts,
-					TonicBody::new(Wrapped),
+					TonicBody::new(GrpcWebBody::Struct::New(
+						TonicBody::new(Body),
+						Initial,
+					)),
 				));
 			}
 
@@ -137,7 +137,7 @@ impl<S> tonic::server::NamedService for Struct<S>
 where
 	S: tonic::server::NamedService,
 {
-	const NAME: &'static str = S::NAME;
+	const NAME:&'static str = S::NAME;
 }
 
 use std::{
@@ -159,11 +159,10 @@ use http_body::Body as HttpBody;
 use tonic::body::Body as TonicBody;
 use tower::Service;
 
-use super::Struct;
-
-use super::super::GrpcWebBody;
-
-use super::super::super::Headers::{
-	ApplyCors,
-	InitialStatus,
+use super::{
+	super::{
+		super::Headers::{ApplyCors, InitialStatus},
+		GrpcWebBody,
+	},
+	Struct,
 };

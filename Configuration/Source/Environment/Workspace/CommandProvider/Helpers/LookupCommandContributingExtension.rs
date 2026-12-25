@@ -40,6 +40,7 @@ pub(crate) fn Fn(
 }
 
 use std::{future::Future, pin::Pin, sync::Arc};
+
 use Common::{
 	Command::{Executor, Executor::Trait as _},
 	Error::Common as Error_Common,
@@ -49,7 +50,11 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
 use Vine::Client;
+
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
 #[Rail::when("Capability/CommandRelay")]
 use crate::Command::Relay::CommandRelay::Trait as CommandRelay;

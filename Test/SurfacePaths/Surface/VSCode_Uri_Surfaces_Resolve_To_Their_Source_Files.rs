@@ -2,7 +2,9 @@
 
 #[test]
 fn Fn() {
-	let Surfaces = [
+	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	for Surface in [
 		parse::Surface::Const,
 		file::Surface::Const,
 		revive::Surface::Const,
@@ -10,11 +12,7 @@ fn Fn() {
 		percentDecode::Surface::Const,
 		from::Surface::Const,
 		URI::Surface::Const,
-	];
-
-	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
-
-	for Surface in Surfaces {
+	] {
 		let Relative = SourceFile::Fn(Surface);
 
 		assert_eq!(
@@ -42,7 +40,9 @@ use Common::Surface::Identity::{
 	Classify::Check::Fn as Check,
 	Kind::Enum as Kind,
 };
+
 use Common::Surface::Path::Build::SourceFile;
+
 use LibraryMountain::VSCode::{
 	base::common::{
 		marshallingIDs::MarshalledID::URI,

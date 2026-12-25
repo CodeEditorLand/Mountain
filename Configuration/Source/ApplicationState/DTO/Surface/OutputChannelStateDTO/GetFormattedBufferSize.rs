@@ -7,7 +7,9 @@ impl Struct {
 	}
 }
 
-use serde::Deserialize;
-use serde::Serialize;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Support::FormatBytes::Fn as FormatBytes;
+use serde::{Deserialize, Serialize};
+
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::{
+	Struct,
+	Support::FormatBytes::Fn as FormatBytes,
+};

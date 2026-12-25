@@ -1,6 +1,3 @@
-
-
-
 /// One subscribed listener.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Struct {
@@ -12,14 +9,14 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
 
-
 use crate::IPC::ChannelServer::{
-	Protocol::{self, Shape::{Frame::Enum as Frame, RequestType, ResponseType}},
+	Protocol::{
+		self,
+		Shape::{Frame::Enum as Frame, RequestType, ResponseType},
+	},
 	Registry,
+	Server::Listener::Struct as Listener,
 	VQL,
 };
-
-use crate::IPC::ChannelServer::Server::Listener::Struct as Listener;

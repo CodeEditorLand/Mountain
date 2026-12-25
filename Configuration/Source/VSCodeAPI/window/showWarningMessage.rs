@@ -4,14 +4,16 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/window/showWarningMessage`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/window/showWarningMessage`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses JSON call arguments
-//!   (`[message, ...items]`, `{"message": message, "items": [...]}` or `{"0":
-//!   message}`) and returns the warning instruction
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses JSON call
+//!   arguments (`[message, ...items]`, `{"message": message, "items": [...]}`
+//!   or `{"0": message}`) and returns the warning instruction
 //!   `{"provider":"UserInterface:ShowMessage","severity":"warning","message":
 //!   message,"items":itemsOrNull,"success":true}`.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -37,8 +39,9 @@ pub struct Struct;
 
 #[path = "showWarningMessage/Contract.rs"]
 pub mod Contract;
+
 #[path = "showWarningMessage/Effect.rs"]
 pub mod Effect;
+
 #[path = "showWarningMessage/ImplSurface.rs"]
 pub mod ImplSurface;
-

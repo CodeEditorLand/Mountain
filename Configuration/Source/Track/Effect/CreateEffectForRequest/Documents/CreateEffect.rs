@@ -166,8 +166,10 @@ use super::{
 	Save::SaveDocumentAt::Fn as SaveDocumentAt,
 	Uri::{ParsedURI::Fn as ParsedURI, UriString::Fn as UriString},
 };
-
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{Text::StrAt::Fn as StrAt, Value::ValAt::Fn as ValAt},
+	CreateEffectForRequest::Utilities::Params::{
+		Text::StrAt::Fn as StrAt,
+		Value::ValAt::Fn as ValAt,
+	},
 	MappedEffectType::MappedEffect::Type as MappedEffect,
 };

@@ -24,9 +24,9 @@ pub(crate) async fn Fn(Key:&str, Value:&Value) -> Value {
 		},
 	};
 
-	match crate::IPC::WindServiceHandlers::Shared::Encryption::Encrypt::Fn(vec![json!(
-		Plaintext
-	)])
+	match crate::IPC::WindServiceHandlers::Shared::Encryption::Encrypt::Fn(
+		vec![json!(Plaintext)],
+	)
 	.await
 	{
 		Ok(Sealed) => {
@@ -72,6 +72,7 @@ use std::{
 	},
 	time::{SystemTime, UNIX_EPOCH},
 };
+
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use bbtree::BBTreeMap;
 use Common::{
@@ -85,8 +86,10 @@ use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::fs;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
 
-use super::super::Constants::Envelope::EncryptedEnvelopeField::Const as EncryptedEnvelopeField;
-use super::super::Validation::IsSensitiveKey::Fn as IsSensitiveKey;
+use super::super::{
+	super::super::{MountainEnvironment::MountainEnvironment, Utility},
+	Constants::Envelope::EncryptedEnvelopeField::Const as EncryptedEnvelopeField,
+	Validation::IsSensitiveKey::Fn as IsSensitiveKey,
+};
+use crate::dev_log;

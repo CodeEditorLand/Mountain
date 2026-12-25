@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileWriteFd::ExtractBytes: decode wire bytes
-//!
 
 /// Recovers raw bytes from any of the JSON shapes a VSBuffer takes on the
 /// wire. Returns `None` when the value is not one of those shapes or an index

@@ -5,8 +5,9 @@
 //! - `impl CommandRelay::Trait for Struct`: resolves the `main` webview window
 //!   per call and emits `sky://command/execute` with `{ args, id }` for
 //!   `Execute`, or `{ RequestIdentifier, Payload: { args, id } }` for
-//!   `ExecuteAwait` through `UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn`,
-//!   which awaits the matching `ResolveUIRequest` reply (300 s timeout).
+//!   `ExecuteAwait` through
+//!   `UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn`, which
+//!   awaits the matching `ResolveUIRequest` reply (300 s timeout).
 //! - Refuses a missing `main` webview and an emit failure (mechanism: `Result`
 //!   from `ok_or_else` and `Emitter::emit`); `ExecuteAwait` also refuses an
 //!   unavailable application state, a closed response channel and a timeout.
@@ -71,7 +72,9 @@ impl CommandRelay for Struct {
 
 		crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
 			&Environment,
+
 			"sky://command/execute",
+
 			json!({ "args": Args, "id": ID }),
 		)
 		.await

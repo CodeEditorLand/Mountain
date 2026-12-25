@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Installer::Open_Installer_Path::Fn: Open_Installer_Path
-//!
 
 /// Verify a specific cache path (without a version comparison) and open it.
 ///
@@ -27,5 +26,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

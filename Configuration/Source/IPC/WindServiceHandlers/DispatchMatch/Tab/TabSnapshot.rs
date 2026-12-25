@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::TabSnapshot: one tab in the mirrored tab model
-//!
 
 /// One tab in the mirrored tab model: the stable ext-host tab id plus the
 /// fields carried by vanilla `ITabDto`.

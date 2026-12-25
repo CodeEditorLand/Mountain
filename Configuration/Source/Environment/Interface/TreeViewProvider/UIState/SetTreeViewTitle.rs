@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <ViewIdentifier>, <Title>, <Description>) ->
-//!   Result<(), Error_Common::Enum>`: updates `Title` and `Description` and
-//!   emits `TreeViewSetTitle` with `{description, title, viewId}`.
+//! - `Fn(<Environment>, <ViewIdentifier>, <Title>, <Description>) -> Result<(),
+//!   Error_Common::Enum>`: updates `Title` and `Description` and emits
+//!   `TreeViewSetTitle` with `{description, title, viewId}`.
 //! - Refuses an emit failure with
 //!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`).
 //!

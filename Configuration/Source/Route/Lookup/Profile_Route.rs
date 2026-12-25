@@ -17,12 +17,11 @@ pub fn Fn(Profile:&str) -> Option<Struct> {
 		})?;
 
 	#[cfg(not(feature = "Water_Generated"))]
-	let Name = Profiles::Const.iter().find(|Row| Row.0 == Profile).map(|Row| Row.1)?;
+	let Name =
+		Profiles::Const.iter().find(|Row| Row.0 == Profile).map(|Row| Row.1)?;
 
 	Preset::Fn(Name)
 }
 
-use crate::Route::Record::Struct;
-use crate::Route::Table::Profiles;
-
+use crate::Route::{Record::Struct, Table::Profiles};
 use super::Preset;

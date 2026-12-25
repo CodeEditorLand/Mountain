@@ -22,23 +22,19 @@ pub fn Fn(Root:&Path, Relative:&str) -> Result<Vec<Struct>, Vec<String>> {
 		let Parsed = crate::Track::Syntax::Read::Fn(&Each)?;
 
 		let Source = match Directory {
-			true => Each
-				.strip_prefix(Root)
-				.map(|One| One.to_string_lossy().replace('\\', "/"))
-				.unwrap_or_else(|_| {
-					Each.to_string_lossy().replace('\\', "/")
-				}),
+			true => {
+				Each.strip_prefix(Root)
+					.map(|One| One.to_string_lossy().replace('\\', "/"))
+					.unwrap_or_else(|_| {
+						Each.to_string_lossy().replace('\\', "/")
+					})
+			},
 
 			false => Relative.to_string(),
 		};
 
-		let mut Found = Collector {
-			Out:Vec::new(),
-
-			Owner:Source.clone(),
-
-			Source,
-		};
+		let mut Found =
+			Collector { Out:Vec::new(), Owner:Source.clone(), Source };
 
 		syn::visit::Visit::visit_file(&mut Found, &Parsed);
 
@@ -49,5 +45,5 @@ pub fn Fn(Root:&Path, Relative:&str) -> Result<Vec<Struct>, Vec<String>> {
 }
 
 use std::path::Path;
-use super::Struct::Struct;
-use super::Collector::Struct::Struct as Collector;
+
+use super::{Collector::Struct::Struct as Collector, Struct::Struct};

@@ -17,13 +17,11 @@ pub fn Fn(Parameters:&Value, RequireNonEmptySecond:bool) -> String {
 		}
 	}
 
-	let Positional = match Parameters.get("args") {
+	if let Some(Items) = match Parameters.get("args") {
 		Some(Value::Array(Items)) => Some(Items),
 
 		_ => Parameters.as_array(),
-	};
-
-	if let Some(Items) = Positional {
+	} {
 		if let Some(Text) = Items.get(1).and_then(Value::as_str) {
 			if !RequireNonEmptySecond || !Text.is_empty() {
 				return Text.to_string();

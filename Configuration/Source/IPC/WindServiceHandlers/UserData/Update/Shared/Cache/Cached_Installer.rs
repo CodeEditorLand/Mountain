@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Cache::Cached_Installer::Fn: Cached_Installer
-//!
 
 /// The cached installer with the highest version parsed from its file name.
 ///
@@ -48,7 +47,9 @@ pub fn Fn() -> Option<PathBuf> {
 			Some(Current) => {
 				match (&Candidate.0, &Current.0) {
 					(Some(Left), Some(Right)) => {
-						match super::super::Version::Compare_Version::Fn(Left, Right) {
+						match super::super::Version::Compare_Version::Fn(
+							Left, Right,
+						) {
 							Ordering::Greater => true,
 
 							Ordering::Less => false,
@@ -80,5 +81,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

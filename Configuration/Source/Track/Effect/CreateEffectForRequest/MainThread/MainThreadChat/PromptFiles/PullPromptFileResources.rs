@@ -20,22 +20,19 @@ pub(in super::super) async fn Fn(
 	let ExtensionID =
 		Provider.get("extensionId").cloned().unwrap_or(Value::Null);
 
-	let Payload = json!({
-		"context": {},
-		"handle": HandleValue(Handle),
-		"type": Type,
-	});
-
-	let Response = ProxyCocoon(
+	let Items = match ProxyCocoon(
 		run_time,
 		IPCTarget::Enum::ExtHostChatProvider,
 		"providePromptFiles",
-		Payload,
+		json!({
+			"context": {},
+			"handle": HandleValue(Handle),
+			"type": Type,
+		}),
 		15000,
 	)
-	.await;
-
-	let Items = match Response {
+	.await
+	{
 		Ok(Value::Array(Items)) => Items,
 
 		Ok(Other) => {
@@ -111,16 +108,23 @@ pub(in super::super) async fn Fn(
 use std::sync::Arc;
 
 use Common::IPC::DTO::Target as IPCTarget;
+
 use serde_json::{Value, json};
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Struct as ChatState;
+
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
 use crate::Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon;
+
 use crate::dev_log;
 
 use super::NormalizePromptResource::Fn as NormalizePromptResource;
+
 use super::PromptFileRegistry::Fn as PromptFileRegistry;
+
 use super::super::Resources::ResourceKey::Fn as ResourceKey;
+
 use super::super::super::super::Utilities::{
 	HandleValue::Fn as HandleValue,
 	NowMillis::Fn as NowMillis,

@@ -3,14 +3,13 @@
 impl Struct {
 	/// Returns every registered window in label order.
 	pub fn List(&self) -> Vec<WindowRecord::Struct> {
-		let Guard = self
-			.Windows
+		self.Windows
 			.lock()
-			.unwrap_or_else(|Poisoned| Poisoned.into_inner());
-
-		Guard.values().cloned().collect()
+			.unwrap_or_else(|Poisoned| Poisoned.into_inner())
+			.values()
+			.cloned()
+			.collect()
 	}
 }
 
-use super::super::super::WindowRecord;
-use super::super::Struct;
+use super::super::{super::WindowRecord, Struct};

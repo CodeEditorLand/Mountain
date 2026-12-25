@@ -16,11 +16,16 @@ pub fn Fn(ExtensionID:&str, Variable:String, Value:String) {
 }
 
 use std::{collections::HashMap, sync::OnceLock};
+
 use bbtree::BBTreeMap;
 use serde_json::{Value, json};
 
-use super::super::Types::MutatorType::Enum as MutatorType;
-use super::super::Types::Mutator::Struct as Mutator;
-use super::super::Types::ExtensionCollection::Struct as ExtensionCollection;
-use super::super::State::Get::Fn as Get;
+use super::super::{
+	State::Get::Fn as Get,
+	Types::{
+		ExtensionCollection::Struct as ExtensionCollection,
+		Mutator::Struct as Mutator,
+		MutatorType::Enum as MutatorType,
+	},
+};
 use self::Fn as Prepend;

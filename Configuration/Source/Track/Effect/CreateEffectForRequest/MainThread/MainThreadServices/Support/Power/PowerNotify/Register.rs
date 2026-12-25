@@ -17,11 +17,12 @@ pub(crate) fn Fn() {
 	static Registered:Once = Once::new();
 
 	Registered.call_once(|| {
-		let Parameters = Box::leak(Box::new(super::SubscribeParameters::Struct {
-			Callback:Some(super::Callback::Fn),
+		let Parameters =
+			Box::leak(Box::new(super::SubscribeParameters::Struct {
+				Callback:Some(super::Callback::Fn),
 
-			Context:std::ptr::null_mut(),
-		}));
+				Context:std::ptr::null_mut(),
+			}));
 
 		let mut Handle:*mut std::ffi::c_void = std::ptr::null_mut();
 

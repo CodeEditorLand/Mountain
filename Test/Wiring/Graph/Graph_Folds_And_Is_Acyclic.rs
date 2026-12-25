@@ -3,7 +3,8 @@
 /// The graph folds, validates and has the declared shape.
 #[test]
 fn Fn() {
-	let Graph = Wiring::Topology::Graph::Fn().expect("the wiring graph folds and validates");
+	let Graph = Wiring::Topology::Graph::Fn()
+		.expect("the wiring graph folds and validates");
 
 	assert!(Graph.Validate().is_ok(), "graph endpoints validate");
 
@@ -43,7 +44,10 @@ fn Fn() {
 }
 
 use Compositional::Graph::{
-	Structure::{Connection::Struct as Connection, Connective::Struct as Connective},
+	Structure::{
+		Connection::Struct as Connection,
+		Connective::Struct as Connective,
+	},
 	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
 };
 use Composite::Structure::Atlas::Atlas::Struct as Atlas;
@@ -53,5 +57,8 @@ use LibraryMountain::{
 	Generated,
 	Wiring,
 };
-use crate::Support::Assert_Edge::Fn as Assert_Edge;
-use crate::Support::Attribute::Fn as Attribute;
+
+use crate::Support::{
+	Assert_Edge::Fn as Assert_Edge,
+	Attribute::Fn as Attribute,
+};

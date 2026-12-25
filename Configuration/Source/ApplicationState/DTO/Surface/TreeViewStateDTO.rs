@@ -70,15 +70,22 @@ pub struct Struct {
 }
 
 mod Support;
+
 pub mod New;
+
 pub mod SetMessage;
+
 pub mod SetTitle;
+
 pub mod SetDescription;
+
 pub mod SetBadge;
+
 pub mod IsNative;
+
 pub mod IsProxy;
 
 use std::sync::Arc;
+
 use bbtree::BBTreeMap;
-use Common::TreeView;
-use Common::TreeView::Provider::Trait as _;
+use Common::{TreeView, TreeView::Provider::Trait as _};

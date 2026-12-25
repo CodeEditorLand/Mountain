@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Identity_Fields::Const: Identity_Fields
-//!
 
 /// The frozen identity fields overlaid onto the product document, in
 /// `(field, tier key)` order. `sharedDataFolderName` shares the data-folder

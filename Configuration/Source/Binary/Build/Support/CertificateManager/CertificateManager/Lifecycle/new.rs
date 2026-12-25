@@ -2,13 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `new(<AppId>) -> Result<Struct>`: creates an empty certificate manager with
-//!   no cached CA and an empty server certificate map.
+//! - `new(<AppId>) -> Result<Struct>`: creates an empty certificate manager
+//!   with no cached CA and an empty server certificate map.
 //!
 //! ## Limits
 //!
-//! - Never returns `Err`; the `Result` matches the async constructor
-//!   signature.
+//! - Never returns `Err`; the `Result` matches the async constructor signature.
 
 impl Struct {
 	/// Create a new CertificateManager instance

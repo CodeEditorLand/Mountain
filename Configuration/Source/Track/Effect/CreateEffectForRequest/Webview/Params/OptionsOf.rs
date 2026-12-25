@@ -7,15 +7,13 @@ pub fn Fn(Parameters:&Value, Index:usize) -> Value {
 		return Options.clone();
 	}
 
-	let Positional = match Parameters.get("args") {
+	(match Parameters.get("args") {
 		Some(Value::Array(Items)) => Some(Items),
 
 		_ => Parameters.as_array(),
-	};
-
-	Positional
-		.and_then(|Items| Items.get(Index).cloned())
-		.unwrap_or(Value::Null)
+	})
+	.and_then(|Items| Items.get(Index).cloned())
+	.unwrap_or(Value::Null)
 }
 
 use serde_json::Value;

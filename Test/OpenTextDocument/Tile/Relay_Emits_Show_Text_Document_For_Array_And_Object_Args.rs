@@ -18,8 +18,6 @@ fn Fn() {
 	);
 }
 
-use crate::Support::Instruction::Fn as Instruction;
-
 use LibraryMountain::{
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::workspace::openTextDocument::{
@@ -33,3 +31,5 @@ use LibraryMountain::{
 		Struct as Tile,
 	},
 };
+
+use crate::Support::Instruction::Fn as Instruction;

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::PowerSaveBlocker::NextBlocker::Const: NextBlocker
-//!
 
 /// Monotonic blocker id.
 pub(super) static Const:std::sync::atomic::AtomicU64 =

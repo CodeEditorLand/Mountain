@@ -26,7 +26,8 @@
 //! - The helpers only shape replies; the caller owns the operation label used
 //!   in `ForwardError` and the choice of read versus write timeout.
 //! - `DirectoryRecords` collapses a symlink-to-directory bitmask to `1` or `2`;
-//!   the detailed bitmask is only available through `Bridge::ReadDirectory::Fn`.
+//!   the detailed bitmask is only available through
+//!   `Bridge::ReadDirectory::Fn`.
 
 /// Reads the URI/path text, preferring the requested extractor.
 pub mod Text;

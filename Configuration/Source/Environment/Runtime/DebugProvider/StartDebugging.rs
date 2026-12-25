@@ -60,29 +60,22 @@
 //!   frames through `ExtHostDebugService.$sendDAMessage` with the handle
 //!   allocated here.
 
-
-
-
-
-
-
 #[cfg(test)]
 mod Test {
-
 	/// JSONC comments and trailing commas are stripped before launch.json is
 	/// parsed.
 	#[test]
 	fn strips_jsonc_comments_and_trailing_commas() {
-		let Text = r#"{
+		let Clean = StripJsonc::Fn(
+			r#"{
 			// line comment
 			"version": "0.2.0",
 			/* block comment */
 			"configurations": [
 				{ "name": "Run", "type": "node", "request": "launch", },
 			],
-		}"#;
-
-		let Clean = StripJsonc::Fn(Text);
+		}"#,
+		);
 
 		let Parsed:serde_json::Value =
 			serde_json::from_str(&Clean).expect("clean JSON parses");

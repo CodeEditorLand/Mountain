@@ -220,7 +220,6 @@ pub fn Fn<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn EntryFromParameters_Reads_Object_And_Positional_Shapes() {
 		let Object = EntryFromParameters::Fn(&json!({
@@ -255,7 +254,9 @@ mod Test {
 
 		assert_eq!(Positional.IsAlignedLeft, false);
 
-		assert!(EntryFromParameters::Fn(&json!({ "text": "missing id" })).is_err());
+		assert!(
+			EntryFromParameters::Fn(&json!({ "text": "missing id" })).is_err()
+		);
 	}
 
 	#[test]
@@ -274,17 +275,15 @@ mod Test {
 
 	use serde_json::json;
 
-	use super::*;
-
-	use super::super::Parameters::{EntryFromParameters, IDOf};
+	use super::{
+		super::Parameters::{EntryFromParameters, IDOf},
+		*,
+	};
 }
 
 use std::sync::Arc;
 
-use Common::{
-	Environment::Requires::Trait as _,
-	StatusBar::Provider::Trait,
-};
+use Common::{Environment::Requires::Trait as _, StatusBar::Provider::Trait};
 use serde_json::{Value, json};
 use tauri::Runtime;
 

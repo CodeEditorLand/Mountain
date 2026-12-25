@@ -32,7 +32,8 @@ impl Output::Manager::Trait
 
 		language_identifier:Option<String>,
 	) -> Result<String, Common::Error::Common::Enum> {
-		ChannelLifecycle::RegisterChannel::Fn(self, name, language_identifier).await
+		ChannelLifecycle::RegisterChannel::Fn(self, name, language_identifier)
+			.await
 	}
 
 	/// Appends text to a channel.
@@ -43,7 +44,12 @@ impl Output::Manager::Trait
 
 		value:String,
 	) -> Result<(), Common::Error::Common::Enum> {
-		ChannelContent::Content::AppendToChannel::Fn(self, channel_identifier, value).await
+		ChannelContent::Content::AppendToChannel::Fn(
+			self,
+			channel_identifier,
+			value,
+		)
+		.await
 	}
 
 	/// Replaces a channel's buffer.
@@ -54,8 +60,12 @@ impl Output::Manager::Trait
 
 		value:String,
 	) -> Result<(), Common::Error::Common::Enum> {
-		ChannelContent::Content::ReplaceChannelContent::Fn(self, channel_identifier, value)
-			.await
+		ChannelContent::Content::ReplaceChannelContent::Fn(
+			self,
+			channel_identifier,
+			value,
+		)
+		.await
 	}
 
 	/// Clears a channel's buffer.
@@ -64,7 +74,8 @@ impl Output::Manager::Trait
 
 		channel_identifier:String,
 	) -> Result<(), Common::Error::Common::Enum> {
-		ChannelContent::Content::ClearChannel::Fn(self, channel_identifier).await
+		ChannelContent::Content::ClearChannel::Fn(self, channel_identifier)
+			.await
 	}
 
 	/// Shows a channel in the UI.
@@ -89,7 +100,8 @@ impl Output::Manager::Trait
 
 		channel_identifier:String,
 	) -> Result<(), Common::Error::Common::Enum> {
-		ChannelVisibility::Content::CloseChannel::Fn(self, channel_identifier).await
+		ChannelVisibility::Content::CloseChannel::Fn(self, channel_identifier)
+			.await
 	}
 
 	/// Removes a channel permanently.

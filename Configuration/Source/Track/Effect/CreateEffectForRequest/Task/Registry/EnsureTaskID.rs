@@ -32,7 +32,10 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 		});
 
 	if let Some(Object) = Task.as_object_mut() {
-		Object.insert("_id".to_string(), json!(super::super::Commands::TaskEventID::Fn(ID)));
+		Object.insert(
+			"_id".to_string(),
+			json!(super::super::Commands::TaskEventID::Fn(ID)),
+		);
 	}
 
 	State.StoreTask(ID, Task.clone());

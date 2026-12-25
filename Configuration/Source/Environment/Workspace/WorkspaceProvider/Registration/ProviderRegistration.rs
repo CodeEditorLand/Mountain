@@ -9,9 +9,6 @@ pub(crate) fn Fn(
 ) -> Option<(u32, String)> {
 	let Entry = Registry.Get(Scheme)?;
 
-	let Handle =
-		Entry.get("handle").and_then(Value::as_u64).unwrap_or(0) as u32;
-
 	let SideCar = Entry
 		.get("sidecar")
 		.and_then(Value::as_str)
@@ -19,7 +16,10 @@ pub(crate) fn Fn(
 		.unwrap_or(crate::Relay::Target::Const)
 		.to_string();
 
-	Some((Handle, SideCar))
+	Some((
+		Entry.get("handle").and_then(Value::as_u64).unwrap_or(0) as u32,
+		SideCar,
+	))
 }
 
 use std::{
@@ -33,7 +33,9 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	DTO::Struct,
@@ -43,13 +45,21 @@ use Common::{
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use globset::GlobBuilder;
+
 use ignore::WalkBuilder;
+
 use serde_json::{Value, json};
+
 use tokio::sync::Notify;
+
 use url::Url;
+
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,

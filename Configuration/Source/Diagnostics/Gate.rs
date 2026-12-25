@@ -22,9 +22,15 @@
 //! - Nothing at this level: declaration file; the children own each gate.
 
 pub mod DebugEnabled;
+
 pub mod EnvTruthy;
+
 pub mod ResearchPreviewEnabled;
+
 pub mod SpanTag;
+
 pub mod TelemetryEnabled;
+
 pub mod TraceAllows;
+
 pub mod TraceTagEnabled;

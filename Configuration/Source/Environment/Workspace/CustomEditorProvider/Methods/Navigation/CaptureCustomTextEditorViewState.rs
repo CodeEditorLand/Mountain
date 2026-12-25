@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::CaptureCustomTextEditorViewState: leaf
 
 impl MountainEnvironment {
-/// Captures the navigation view state through
+	/// Captures the navigation view state through
 	/// `$captureCustomTextEditorViewState`.
 	pub async fn CaptureCustomTextEditorViewState(
 		&self,
@@ -17,10 +17,8 @@ impl MountainEnvironment {
 			});
 		}
 
-		let run_time = self.CustomEditorRunTime();
-
 		ProxyCustomEditor(
-			&run_time,
+			&self.CustomEditorRunTime(),
 			&LookupSidecarForHandle(&Handle),
 			"captureCustomTextEditorViewState",
 			json!([Handle, StateID]),
@@ -33,6 +31,7 @@ impl MountainEnvironment {
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -46,12 +45,14 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::super::super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Operations::ProxyCustomEditor::Fn as ProxyCustomEditor,
+	State::LookupSidecarForHandle::Fn as LookupSidecarForHandle,
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::super::super::super::State::LookupSidecarForHandle::Fn as LookupSidecarForHandle;
-use super::super::super::super::Operations::ProxyCustomEditor::Fn as ProxyCustomEditor;

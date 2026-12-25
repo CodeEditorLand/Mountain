@@ -31,11 +31,15 @@ pub async fn Fn(
 		json!({ "channel": ChannelName, "text": Text }),
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Output:OutputReplace"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("Output:OutputReplace"),
+	)
 }
 
 use Common::IPC::SkyEvent;
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString;

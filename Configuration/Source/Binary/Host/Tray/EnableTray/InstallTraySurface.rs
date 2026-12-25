@@ -13,11 +13,7 @@
 //! - Window actions are best-effort; no uninstall or rebuild path.
 
 /// Installs the Show/Hide/Quit menu and handlers on an existing tray icon.
-pub(super) fn Fn(
-	Tray:&TrayIcon,
-
-	AppHandle:&AppHandle,
-) -> Result<(), String> {
+pub(super) fn Fn(Tray:&TrayIcon, AppHandle:&AppHandle) -> Result<(), String> {
 	let ShowItem = MenuItem::with_id(
 		AppHandle,
 		MenuShowID::Const,
@@ -48,14 +44,14 @@ pub(super) fn Fn(
 	let Separator = PredefinedMenuItem::separator(AppHandle)
 		.map_err(|Error| format!("tray separator: {}", Error))?;
 
-	let TrayMenu = Menu::with_items(
-		AppHandle,
-		&[&ShowItem, &HideItem, &Separator, &QuitItem],
-	)
-	.map_err(|Error| format!("tray menu: {}", Error))?;
-
-	Tray.set_menu(Some(TrayMenu))
-		.map_err(|Error| format!("tray set_menu: {}", Error))?;
+	Tray.set_menu(Some(
+		Menu::with_items(
+			AppHandle,
+			&[&ShowItem, &HideItem, &Separator, &QuitItem],
+		)
+		.map_err(|Error| format!("tray menu: {}", Error))?,
+	))
+	.map_err(|Error| format!("tray set_menu: {}", Error))?;
 
 	Tray.set_tooltip(Some("Land"))
 		.map_err(|Error| format!("tray set_tooltip: {}", Error))?;
@@ -100,9 +96,11 @@ use tauri::{
 	tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconEvent},
 };
 
-use super::HideMainWindow;
-use super::MenuHideID;
-use super::MenuQuitID;
-use super::MenuShowID;
-use super::RevealMainWindow;
+use super::{
+	HideMainWindow,
+	MenuHideID,
+	MenuQuitID,
+	MenuShowID,
+	RevealMainWindow,
+};
 use crate::dev_log;

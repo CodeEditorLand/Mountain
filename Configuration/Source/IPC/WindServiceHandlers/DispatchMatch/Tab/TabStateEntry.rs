@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::TabStateEntry: mirror one tab into State.Tabs
-//!
 
 /// Mirrors one tab into `State.Tabs` (the legacy `active`/`dirty`/`pinned`
 /// keys plus `preview`, the stable id and the resolved `input` descriptor
@@ -25,4 +24,5 @@ pub(super) fn Fn(Tab:&TabSnapshot, GroupID:&str, Index:usize) -> Value {
 }
 
 use serde_json::{Value, json};
+
 use super::TabSnapshot::Struct as TabSnapshot;

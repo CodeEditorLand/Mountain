@@ -8,8 +8,8 @@
 //!   working directory.
 //! - `MUST` time out the git process after 30 seconds and return `exitCode`,
 //!   `stdout` and `stderr` as JSON.
-//! - Refuses any other method with `Matches::Fn == false` and
-//!   `CreateEffect::Fn == None` (mechanism: exact equality and `match`).
+//! - Refuses any other method with `Matches::Fn == false` and `CreateEffect::Fn
+//!   == None` (mechanism: exact equality and `match`).
 //!
 //! ## Limits
 //!

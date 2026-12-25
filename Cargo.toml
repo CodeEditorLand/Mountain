@@ -71,9 +71,6 @@ default = [
 	"ExtensionHostCocoon",
 	"AirIntegration",
 	"terminals",
-	"debug-protocol",
-	"scm-support",
-	"child-processes",
 	# Product build compiles the Water ProductTile generated tree and the
 	# authored Override overlay: the generated `Contract`/`Surfaces`/`RPC`
 	# tables are the product contract (`Tile::Dispatch` -> `ProviderLookup::
@@ -122,9 +119,6 @@ RouteServer = []
 RouteWindow = []
 
 # Feature flags for conditional compilation
-child-processes = []
-debug-protocol = []
-scm-support = []
 terminals = []
 
 # Dev logging (`dev_log!`, `[DEV:*]` stderr + session file sink). Emitted by the
@@ -241,9 +235,10 @@ tauri = { workspace = true, features = [
 	# is derived from this feature, and `Configuration/Build.rs` skips
 	# `tauri_build::build()` when `is_dev()` holds - which would leave
 	# `generate_context!` without the `acl-manifests.json` that resolves the
-	# capability permissions. Debug windows still load `build.devUrl`
-	# (`WindowBuild` publishes it as `Route::Dev_URL`); Maintain Build passes
-	# the per-host `frontendDist` through `--config`.
+	# capability permissions. Debug windows load `build.devUrl` only when that
+	# URL accepts TCP connections (`WindowBuild` publishes it as
+	# `Route::Dev_URL`), so a static debug build uses the embedded frontend;
+	# Maintain Build passes the per-host `frontendDist` through `--config`.
 	"custom-protocol",
 	"devtools",
 	"image-png",

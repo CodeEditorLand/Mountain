@@ -30,11 +30,12 @@ pub fn Fn<R:Runtime>(
 					.cloned()
 					.unwrap_or_default();
 
-				let Cells =
-					super::Serializer::NormalizeNotebookData::Fn(&json!({ "cells": RawCells }))
-						.get("cells")
-						.cloned()
-						.unwrap_or_else(|| json!([]));
+				let Cells = super::Serializer::NormalizeNotebookData::Fn(
+					&json!({ "cells": RawCells }),
+				)
+				.get("cells")
+				.cloned()
+				.unwrap_or_else(|| json!([]));
 
 				let Metadata = Options
 					.pointer("/content/metadata")
@@ -91,7 +92,10 @@ pub fn Fn<R:Runtime>(
 					}),
 				);
 
-				super::Document::ProvideCellStatusBar::Fn(&run_time, &Path, &URI, &ViewType).await;
+				super::Document::ProvideCellStatusBar::Fn(
+					&run_time, &Path, &URI, &ViewType,
+				)
+				.await;
 
 				Ok(URI)
 			})
@@ -144,8 +148,10 @@ pub fn Fn<R:Runtime>(
 						})
 						.unwrap_or_default();
 
-					let _ =
-						super::Document::HydrateNotebook::Fn(&run_time, &Key, &URI, &ViewType).await;
+					let _ = super::Document::HydrateNotebook::Fn(
+						&run_time, &Key, &URI, &ViewType,
+					)
+					.await;
 
 					let Document =
 						State.Documents.Get(&Key).unwrap_or(Value::Null);
@@ -183,8 +189,10 @@ pub fn Fn<R:Runtime>(
 						}),
 					);
 
-					super::Document::ProvideCellStatusBar::Fn(&run_time, &Key, &URI, &ViewType)
-						.await;
+					super::Document::ProvideCellStatusBar::Fn(
+						&run_time, &Key, &URI, &ViewType,
+					)
+					.await;
 				}
 
 				Ok(URI)
@@ -195,7 +203,9 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let URI = ValueAt(&Parameters, 0);
 
-				super::Document::SaveNotebook::Fn(&run_time, &URI).await.map(|Saved| json!(Saved))
+				super::Document::SaveNotebook::Fn(&run_time, &URI)
+					.await
+					.map(|Saved| json!(Saved))
 			})
 		},
 
@@ -260,8 +270,10 @@ pub fn Fn<R:Runtime>(
 				// Deserialize the notebook bytes before announcing a newly
 				// created document so its `addedDocuments` cells are populated.
 				if AddedDocument {
-					let _ =
-						super::Document::HydrateNotebook::Fn(&run_time, &Key, &URI, &ViewType).await;
+					let _ = super::Document::HydrateNotebook::Fn(
+						&run_time, &Key, &URI, &ViewType,
+					)
+					.await;
 				}
 
 				// Announce the editor (and, when newly created, its document)
@@ -288,14 +300,16 @@ pub fn Fn<R:Runtime>(
 						if let Some(Object) = Delta.as_object_mut() {
 							Object.insert(
 								"addedDocuments".to_string(),
-								json!([super::Document::NotebookModelAddData::Fn(
-									&State
-										.Documents
-										.Get(&Key)
-										.unwrap_or(Value::Null),
-									&URI,
-									&Key,
-								)]),
+								json!([
+									super::Document::NotebookModelAddData::Fn(
+										&State
+											.Documents
+											.Get(&Key)
+											.unwrap_or(Value::Null),
+										&URI,
+										&Key,
+									)
+								]),
 							);
 						}
 					}
@@ -353,7 +367,10 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				super::Document::ProvideCellStatusBar::Fn(&run_time, &Key, &URI, &ViewType).await;
+				super::Document::ProvideCellStatusBar::Fn(
+					&run_time, &Key, &URI, &ViewType,
+				)
+				.await;
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://editor/openDocument",
@@ -613,7 +630,10 @@ pub fn Fn<R:Runtime>(
 					// Pull the provider's initial source actions through the
 					// ext host so Sky can render them without an extra round
 					// trip.
-					let _ = super::Kernel::PullKernelSourceActions::Fn(&run_time, &Handle).await;
+					let _ = super::Kernel::PullKernelSourceActions::Fn(
+						&run_time, &Handle,
+					)
+					.await;
 				}
 
 				Ok(json!(null))
@@ -686,14 +706,17 @@ pub fn Fn<R:Runtime>(
 						.collect();
 
 					if Providers.is_empty() {
-						let _ =
-							super::Kernel::PullKernelSourceActions::Fn(&run_time, &EventHandle)
-								.await;
+						let _ = super::Kernel::PullKernelSourceActions::Fn(
+							&run_time,
+							&EventHandle,
+						)
+						.await;
 					} else {
 						for Provider in Providers {
-							let _ =
-								super::Kernel::PullKernelSourceActions::Fn(&run_time, &Provider)
-									.await;
+							let _ = super::Kernel::PullKernelSourceActions::Fn(
+								&run_time, &Provider,
+							)
+							.await;
 						}
 					}
 				}
@@ -827,7 +850,8 @@ pub fn Fn<R:Runtime>(
 
 				let Handle = KeyAt(&Parameters, 0);
 
-				let Updates = super::Execution::UpdatesOf::Fn(&ValueAt(&Parameters, 1));
+				let Updates =
+					super::Execution::UpdatesOf::Fn(&ValueAt(&Parameters, 1));
 
 				if !Handle.is_empty() && !Updates.is_empty() {
 					State.Executions.UpdateEntry(&Handle, |Execution| {
@@ -1075,9 +1099,10 @@ pub fn Fn<R:Runtime>(
 								Execution.get("uri").unwrap_or(&Value::Null),
 							);
 
-							let RawEvents = super::Execution::ProjectExecution::Fn(
-								State, &Execution, false, true,
-							);
+							let RawEvents =
+								super::Execution::ProjectExecution::Fn(
+									State, &Execution, false, true,
+								);
 
 							if !RawEvents.is_empty() && !NotebookKey.is_empty()
 							{
@@ -1086,8 +1111,11 @@ pub fn Fn<R:Runtime>(
 								{
 									super::Transport::EmitNotebookDocumentChanged::Fn(
 										&run_time,
+
 										&NotebookKey,
+
 										&Document,
+
 										RawEvents,
 									);
 								}
@@ -1230,10 +1258,11 @@ pub fn Fn<R:Runtime>(
 						let RequestID = format!(
 							"notebook-variables-{}-{}",
 							Handle,
-							super::Kernel::NextVariablesRequestID::Static.fetch_add(
-								1,
-								std::sync::atomic::Ordering::Relaxed,
-							)
+							super::Kernel::NextVariablesRequestID::Static
+								.fetch_add(
+									1,
+									std::sync::atomic::Ordering::Relaxed,
+								)
 						);
 
 						let _ = super::Kernel::PullKernelVariables::Fn(
@@ -1454,11 +1483,9 @@ pub fn Fn<R:Runtime>(
 
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
-
 use Common::IPC::SkyEvent;
 
 use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
-
 use super::super::super::Utilities::{
 	KeyAt::Fn as KeyAt,
 	KeyText::Fn as KeyText,

@@ -43,7 +43,6 @@ use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::VSIXInstaller::Contract::InstallError,
 	dev_log,
 };
-
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;

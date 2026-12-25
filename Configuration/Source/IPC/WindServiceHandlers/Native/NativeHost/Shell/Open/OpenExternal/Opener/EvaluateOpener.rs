@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Opener::EvaluateOpener: canOpenUri evaluation
-//!
 
 /// Calls `ExtHostUriOpeners$canOpenUri` for one candidate and normalizes the
 /// numeric-or-object reply.
@@ -8,14 +7,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 	URI:&str,
 ) -> OpenerEvaluation::Struct {
-	let Response = crate::Vine::Client::Dispatch::SendRequest::Fn(
-		"cocoon-main",
-		"ExtHostUriOpeners$canOpenUri".to_string(),
-		json!({ "id": Candidate.OpenerID.clone(), "uri": URI }),
-		UriOpenerTimeoutMs::Const,
-	)
-	.await;
-
 	let mut Evaluation = OpenerEvaluation::Struct {
 		OpenerID:Candidate.OpenerID.clone(),
 
@@ -28,7 +19,14 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		Error:None,
 	};
 
-	match Response {
+	match crate::Vine::Client::Dispatch::SendRequest::Fn(
+		"cocoon-main",
+		"ExtHostUriOpeners$canOpenUri".to_string(),
+		json!({ "id": Candidate.OpenerID.clone(), "uri": URI }),
+		UriOpenerTimeoutMs::Const,
+	)
+	.await
+	{
 		Ok(Value::Number(Number)) => {
 			Evaluation.Priority = Number
 				.as_i64()
@@ -65,6 +63,9 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 	Evaluation
 }
 
-use super::super::Contract::{OpenerCandidate, OpenerEvaluation, UriOpenerTimeoutMs};
-use super::super::Uri::{UriStringOf};
 use serde_json::{Value, json};
+
+use super::super::{
+	Contract::{OpenerCandidate, OpenerEvaluation, UriOpenerTimeoutMs},
+	Uri::UriStringOf,
+};

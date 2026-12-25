@@ -2,7 +2,9 @@
 
 /// Builds the complete tab/group state from the editor registry, deriving tabs
 /// from the tracked editors when the tab registry is empty.
-pub(crate) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::Tab::TabGroups::Struct {
+pub(crate) fn Fn(
+	Environment:&MountainEnvironment,
+) -> Window::DTO::Tab::TabGroups::Struct {
 	let Editors = &Environment.ApplicationState.Feature.MainThread.Editors;
 
 	let ActiveURI =
@@ -10,7 +12,8 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::Tab::TabGroup
 
 	let EditorList = StoredEditors::Fn(Environment, ActiveURI.as_deref());
 
-	let mut TabsById:BTreeMap<String, Window::DTO::Tab::Tab::Struct> = BTreeMap::new();
+	let mut TabsById:BTreeMap<String, Window::DTO::Tab::Tab::Struct> =
+		BTreeMap::new();
 
 	for Key in Editors.Tabs.Keys() {
 		if let Some(Stored) = Editors.Tabs.Get(&Key) {
@@ -20,8 +23,10 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::Tab::TabGroup
 
 	if TabsById.is_empty() {
 		for Editor in EditorList.iter() {
-			TabsById
-				.insert(Editor.DocumentURI.to_string(), TabFromEditor::Fn(Editor));
+			TabsById.insert(
+				Editor.DocumentURI.to_string(),
+				TabFromEditor::Fn(Editor),
+			);
 		}
 	}
 
@@ -49,23 +54,23 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::Tab::TabGroup
 
 		if let Some(Ids) = Stored.get("tabs").and_then(Value::as_array) {
 			for Id in Ids {
-				let Key = match Id {
-					Value::String(Text) => Text.clone(),
+				if let Some(Tab) = TabsById.get(
+					&(match Id {
+						Value::String(Text) => Text.clone(),
 
-					Value::Number(Number) => Number.to_string(),
+						Value::Number(Number) => Number.to_string(),
 
-					Value::Object(Object) => {
-						Object
-							.get("id")
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string()
-					},
+						Value::Object(Object) => {
+							Object
+								.get("id")
+								.and_then(Value::as_str)
+								.unwrap_or("")
+								.to_string()
+						},
 
-					_ => String::new(),
-				};
-
-				if let Some(Tab) = TabsById.get(&Key) {
+						_ => String::new(),
+					}),
+				) {
 					GroupTabs.push(Tab.clone());
 				}
 			}
@@ -79,14 +84,17 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::Tab::TabGroup
 	}
 
 	if Groups.is_empty() {
-		let Tabs:Vec<Window::DTO::Tab::Tab::Struct> = TabsById.values().cloned().collect();
-
 		Groups.push(Window::DTO::Tab::TabGroup::Struct {
 			IsActive:true,
 
 			ViewColumn:1,
 
-			Tabs,
+			Tabs:{
+				let Eliminated:Vec<Window::DTO::Tab::Tab::Struct> =
+					TabsById.values().cloned().collect();
+
+				Eliminated
+			},
 		});
 	}
 
@@ -124,6 +132,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Window::DTO::Tab::TabGroup
 }
 
 use std::collections::BTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	Error::Common as Error_Common,
@@ -134,7 +143,13 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use super::super::StoredEditors;
-use super::super::TabFromEditor;
-use super::super::TabFromStored;
+
+use super::super::{
+	super::super::MountainEnvironment::{
+		MountainEnvironment,
+		SubscriptionProvider,
+	},
+	StoredEditors,
+	TabFromEditor,
+	TabFromStored,
+};

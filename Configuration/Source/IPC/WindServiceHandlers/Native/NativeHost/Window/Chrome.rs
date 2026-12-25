@@ -17,8 +17,8 @@
 //!   `FocusWindow`, `GetWindows`, `OnDidChangeMaximizeState`,
 //!   `SetDocumentEdited`, `SetRepresentedFilename` and `SetTitle`.
 //! - `Extras` groups auxiliary, always-on-top and extra window handlers:
-//!   `OpenAuxiliaryWindow`, `SetWindowAlwaysOnTop`,
-//!   `ToggleWindowAlwaysOnTop` and `WindowExtras`.
+//!   `OpenAuxiliaryWindow`, `SetWindowAlwaysOnTop`, `ToggleWindowAlwaysOnTop`
+//!   and `WindowExtras`.
 //!
 //! Both categories are public and re-exported at this root, so every original
 //! path (`Chrome::<Child>`) remains valid.
@@ -31,5 +31,4 @@ pub mod Controls;
 pub mod Extras;
 
 pub use Controls::*;
-
 pub use Extras::*;

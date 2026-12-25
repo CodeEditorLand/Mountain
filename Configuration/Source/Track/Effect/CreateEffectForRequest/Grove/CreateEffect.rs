@@ -12,7 +12,8 @@
 //!
 //! - Parameters arrive as one JSON value; does not validate registration here.
 
-/// Builds the effect for a `grove:*` method, or returns `None` when not matched.
+/// Builds the effect for a `grove:*` method, or returns `None` when not
+/// matched.
 pub fn Fn<R:Runtime>(
 	MethodName:&str,
 
@@ -27,6 +28,7 @@ pub fn Fn<R:Runtime>(
 	effect!(run_time, {
 		crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Contract::Route::Fn(
 			&Method,
+
 			&[Parameters],
 		)
 			.unwrap_or_else(|| {

@@ -2,7 +2,10 @@
 
 #[test]
 fn Fn() {
-	assert_eq!(Transport::As_Str::Fn(Transport::Enum::Enum::VineGRPC), "VineGRPC");
+	assert_eq!(
+		Transport::As_Str::Fn(Transport::Enum::Enum::VineGRPC),
+		"VineGRPC"
+	);
 
 	assert_eq!(
 		Transport::From_Str::Fn("VineGRPC"),
@@ -21,7 +24,11 @@ fn Fn() {
 		])
 		.expect("VineGRPC override parses");
 
-		assert_eq!(Route.Transport, Transport::Enum::Enum::VineGRPC, "{Preset_Name}");
+		assert_eq!(
+			Route.Transport,
+			Transport::Enum::Enum::VineGRPC,
+			"{Preset_Name}"
+		);
 
 		assert_eq!(Route.Workbench, Workbench_Value, "{Preset_Name}");
 

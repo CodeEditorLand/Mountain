@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Protocol::Delegation::Stat` fills the fields
-//!   and owns the classification.
+//! - Nothing at this level: declaration file; `Protocol::Delegation::Stat`
+//!   fills the fields and owns the classification.
 //! - No constructor or validation: the closed sets on `Link`, `Authority` and
 //!   `Representation` are documented, not enforced by the type.
 

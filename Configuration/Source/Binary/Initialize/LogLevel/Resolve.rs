@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn() -> LevelFilter`: returns `RUST_LOG`
-//!   (`Common::Probe::Diagnostics::Preview::Variable_RUST_LOG::Const`) when it parses as a
-//!   `LevelFilter`, otherwise the build-type default.
+//!   (`Common::Probe::Diagnostics::Preview::Variable_RUST_LOG::Const`) when it
+//!   parses as a `LevelFilter`, otherwise the build-type default.
 //!
 //! ## Limits
 //!

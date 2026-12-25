@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Window::Chrome::WindowExtras::Set_Zoom::Fn: Set_Zoom
-//!
 
 /// `window:setZoom(level)`: applies a VS Code zoom level to the main webview
 /// and records it in the workspace window state.

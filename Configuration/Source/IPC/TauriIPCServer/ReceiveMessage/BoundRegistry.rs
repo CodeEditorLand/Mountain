@@ -1,9 +1,11 @@
-
-
 /// Warn and clear a registry that reached `RegistryLimit` so it stays bounded.
 /// Late/duplicate-cancel detection degrades for a single window; the IPC
 /// server itself never panics.
-pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(Name:&str, Guard:&mut HashSet<(String, String)>) {
+pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
+	Name:&str,
+
+	Guard:&mut HashSet<(String, String)>,
+) {
 	if Guard.len() >= RegistryLimit {
 		dev_log!(
 			"ipc",
@@ -19,17 +21,19 @@ pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(Name:&str, Guard:&mut H
 
 use std::collections::HashSet;
 
-
 use tauri::Manager;
 
-
-use crate::IPC::TauriIPCServer::{
-	Security::SecurityEvent::Struct as SecurityEvent,
-	Security::SecurityEventType::Enum as SecurityEventType,
-	Server::TauriIPCMessage::Struct as TauriIPCMessage,
-	Server::TauriIPCServer::Struct as TauriIPCServer,
+use crate::{
+	IPC::TauriIPCServer::{
+		ReceiveMessage::RegistryLimit::Const as RegistryLimit,
+		Security::{
+			SecurityEvent::Struct as SecurityEvent,
+			SecurityEventType::Enum as SecurityEventType,
+		},
+		Server::{
+			TauriIPCMessage::Struct as TauriIPCMessage,
+			TauriIPCServer::Struct as TauriIPCServer,
+		},
+	},
+	dev_log,
 };
-
-use crate::dev_log;
-
-use crate::IPC::TauriIPCServer::ReceiveMessage::RegistryLimit::Const as RegistryLimit;

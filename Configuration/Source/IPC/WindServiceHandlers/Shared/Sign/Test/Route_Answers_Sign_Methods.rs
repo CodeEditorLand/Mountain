@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Sign::Test::Route_Answers_Sign_Methods: sign channel routing test
-//!
 
 #[test]
 fn Route_Answers_Sign_Methods() {
@@ -26,12 +25,9 @@ fn Route_Answers_Sign_Methods() {
 	);
 
 	assert_eq!(
-		Route(
-			"sign:validate",
-			&[json!("payload"), json!("not-a-signature")],
-		)
-		.expect("validate arm")
-		.expect("validate ok"),
+		Route("sign:validate", &[json!("payload"), json!("not-a-signature")],)
+			.expect("validate arm")
+			.expect("validate ok"),
 		json!(false)
 	);
 

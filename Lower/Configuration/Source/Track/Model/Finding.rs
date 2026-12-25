@@ -1,6 +1,5 @@
 //! # Track::Model::Finding: one disagreement the derivation could prove
 
-//!
 //! ## Contract
 //!
 //! - `Struct`: one observed disagreement - its kind, domain, subject and the

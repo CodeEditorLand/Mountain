@@ -113,9 +113,11 @@ pub async fn Fn(
 		None => {},
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"Storage:StorageUpdateItems",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"Storage:StorageUpdateItems",
+		),
+	)
 }
 
 use std::sync::Arc;

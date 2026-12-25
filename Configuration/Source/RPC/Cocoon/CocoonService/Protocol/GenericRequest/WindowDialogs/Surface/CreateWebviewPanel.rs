@@ -38,7 +38,8 @@ pub fn Fn(
 ) -> Response<GenericResponse> {
 	let Positional = Params.is_array();
 
-	let ViewType = super::super::super::Parameters::Text::Fn(&Params, "viewType", 2);
+	let ViewType =
+		super::super::super::Parameters::Text::Fn(&Params, "viewType", 2);
 
 	let Title = match Positional {
 		true => {
@@ -55,25 +56,26 @@ pub fn Fn(
 	// Stock VS Code's `$createWebviewPanel` already minted the handle and sends
 	// it with the request; reuse it so the reply and the Sky panel registry
 	// agree. Older callers omit it and get the historical millisecond handle.
-	let Handle = match super::super::super::Parameters::At::Fn(&Params, "handle", 1) {
-		Some(Value::String(Text)) if !Text.is_empty() => {
-			Value::String(Text.clone())
-		},
+	let Handle =
+		match super::super::super::Parameters::At::Fn(&Params, "handle", 1) {
+			Some(Value::String(Text)) if !Text.is_empty() => {
+				Value::String(Text.clone())
+			},
 
-		Some(Value::Number(Number)) => Value::Number(Number.clone()),
+			Some(Value::Number(Number)) => Value::Number(Number.clone()),
 
-		_ => {
-			let Minted = M!(
-				std::time::SystemTime::now()
-					|> Since(std::time::UNIX_EPOCH)
-					|> Ok
-					|> Map(|D| D.as_millis() as u64)
-					|> Default
-			);
+			_ => {
+				let Minted = M!(
+					std::time::SystemTime::now()
+						|> Since(std::time::UNIX_EPOCH)
+						|> Ok
+						|> Map(|D| D.as_millis() as u64)
+						|> Default
+				);
 
-			Value::Number(Minted.into())
-		},
-	};
+				Value::Number(Minted.into())
+			},
+		};
 
 	let PreserveFocus = match Positional {
 		true => {
@@ -83,7 +85,13 @@ pub fn Fn(
 				.unwrap_or(false)
 		},
 
-		false => super::super::super::Parameters::Flag::Fn(&Params, "preserveFocus", 0),
+		false => {
+			super::super::super::Parameters::Flag::Fn(
+				&Params,
+				"preserveFocus",
+				0,
+			)
+		},
 	};
 
 	let ViewColumn = match Positional {
@@ -119,24 +127,22 @@ pub fn Fn(
 		false => Params.get("options").cloned().unwrap_or(Value::Null),
 	};
 
-	let IconPath = match Positional {
-		true => Value::Null,
-
-		false => Params.get("iconPath").cloned().unwrap_or(Value::Null),
-	};
-
 	match Environment.ApplicationHandle.emit(
 		"sky://webview/create",
 		json!({
-			"extension": Extension,
-			"handle": Handle,
-			"iconPath": IconPath,
-			"options": Options,
-			"preserveFocus": PreserveFocus,
-			"title": Title,
-			"viewColumn": ViewColumn,
-			"viewType": ViewType,
+				"extension": Extension,
+				"handle": Handle,
+				"iconPath": (match Positional {
+			true => Value::Null,
+
+			false => Params.get("iconPath").cloned().unwrap_or(Value::Null),
 		}),
+				"options": Options,
+				"preserveFocus": PreserveFocus,
+				"title": Title,
+				"viewColumn": ViewColumn,
+				"viewType": ViewType,
+			}),
 	) {
 		Ok(()) => {
 			super::super::super::FileSystem::Ok::Fn(

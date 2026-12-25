@@ -20,30 +20,33 @@ fn Fn() {
 	let Wiring_Nodes:std::collections::BTreeSet<String> =
 		Wiring::Topology::Nodes::Fn().iter().map(Node::Key).collect();
 
-	assert_eq!(Manifest_Nodes, Wiring_Nodes, "Atlas nodes match Wiring::Topology::Nodes::Fn");
-
-	let Manifest_Edges =
-		Nodes.iter().filter(|Each| Each.Kind == "GraphEdge").count();
+	assert_eq!(
+		Manifest_Nodes, Wiring_Nodes,
+		"Atlas nodes match Wiring::Topology::Nodes::Fn"
+	);
 
 	assert_eq!(
-		Manifest_Edges,
+		Nodes.iter().filter(|Each| Each.Kind == "GraphEdge").count(),
 		Wiring::Topology::Connections::Fn().len(),
 		"Atlas edges match Wiring::Topology::Connections::Fn"
 	);
 
-	let Root = Nodes
-		.iter()
-		.find(|Each| Each.ID == "Mountain.Wiring")
-		.expect("Atlas root");
-
 	assert_eq!(
-		Root.Parent.as_deref(),
+		Nodes
+			.iter()
+			.find(|Each| Each.ID == "Mountain.Wiring")
+			.expect("Atlas root")
+			.Parent
+			.as_deref(),
 		Some("Land/Element/Mountain/Configuration/Source/Wiring.rs")
 	);
 }
 
 use Compositional::Graph::{
-	Structure::{Connection::Struct as Connection, Connective::Struct as Connective},
+	Structure::{
+		Connection::Struct as Connection,
+		Connective::Struct as Connective,
+	},
 	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
 };
 use Composite::Structure::Atlas::Atlas::Struct as Atlas;
@@ -53,5 +56,8 @@ use LibraryMountain::{
 	Generated,
 	Wiring,
 };
-use crate::Support::Assert_Edge::Fn as Assert_Edge;
-use crate::Support::Attribute::Fn as Attribute;
+
+use crate::Support::{
+	Assert_Edge::Fn as Assert_Edge,
+	Attribute::Fn as Attribute,
+};

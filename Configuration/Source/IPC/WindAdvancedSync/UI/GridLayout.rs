@@ -1,6 +1,3 @@
-
-
-
 /// Grid layout
 #[derive(Clone, Debug)]
 pub struct Struct {
@@ -23,18 +20,15 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
-
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
-
 use crate::{
-	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+	IPC::{
+		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		WindAdvancedSync::UI::GridLayout::Struct as GridLayout,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::IPC::WindAdvancedSync::UI::GridLayout::Struct as GridLayout;

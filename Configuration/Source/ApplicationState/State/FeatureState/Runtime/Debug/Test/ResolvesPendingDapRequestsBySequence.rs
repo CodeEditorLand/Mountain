@@ -10,8 +10,6 @@ async fn resolves_pending_dap_requests_by_sequence() {
 
 	assert_eq!(Seq, 1);
 
-	let Receiver = State.RegisterPendingDapRequest(Seq);
-
 	let Message = serde_json::json!({
 		"request_seq": Seq,
 		"type": "response"
@@ -19,7 +17,10 @@ async fn resolves_pending_dap_requests_by_sequence() {
 
 	assert!(State.ResolvePendingDapRequest(Seq, &Message));
 
-	assert_eq!(Receiver.await.expect("resolved"), Message);
+	assert_eq!(
+		State.RegisterPendingDapRequest(Seq).await.expect("resolved"),
+		Message
+	);
 
 	assert!(!State.ResolvePendingDapRequest(Seq, &Message));
 
@@ -32,11 +33,18 @@ async fn resolves_pending_dap_requests_by_sequence() {
 	assert!(Cancelled.await.is_err());
 }
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
+use std::{
+	collections::HashMap,
+	sync::{
+		Arc,
+		atomic::{AtomicU64, Ordering},
+	},
+};
+
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct as DebugState;
+
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct as DebugState,
+	dev_log,
+};

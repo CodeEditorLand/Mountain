@@ -62,5 +62,4 @@ pub fn Fn(
 	}
 }
 
-use crate::Route::Dimension::Workbench;
-use crate::Route::Record::Struct;
+use crate::Route::{Dimension::Workbench, Record::Struct};

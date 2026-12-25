@@ -9,7 +9,8 @@
 //!   schemes/invoke handler, `Setup::Fn`, then the event loop with startup
 //!   timing and graceful shutdown.
 //! - `MUST` install the panic hook before building the Tokio runtime.
-//! - `MUST` run `Host::SingleInstance::Startup::Claim::Fn` before `Parse::Run::Fn`.
+//! - `MUST` run `Host::SingleInstance::Startup::Claim::Fn` before
+//!   `Parse::Run::Fn`.
 //! - Schema index: declares the boot step leaves `Parse`, `Run`, `Setup`,
 //!   `State` and `Window`; `Boot::Fn` delegates to them in order.
 //!

@@ -28,7 +28,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn ExtensionGalleryManifest_Stores_The_Manifest() {
 		assert!(
@@ -51,8 +50,8 @@ mod Test {
 	use serde_json::json;
 
 	use super::{
-	Manifest::Fn as Manifest,
-	Product_Gallery_Manifest::Fn as Product_Gallery_Manifest,
-	Route::Fn as Route,
-};
+		Manifest::Fn as Manifest,
+		Product_Gallery_Manifest::Fn as Product_Gallery_Manifest,
+		Route::Fn as Route,
+	};
 }

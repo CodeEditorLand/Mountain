@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Version::Platform_Asset::Fn: Platform_Asset
-//!
 
 /// The first asset whose lowercased name contains a token for this machine's
 /// OS and architecture: `(name, url)`, or `None` when the release ships
@@ -53,5 +52,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

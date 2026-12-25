@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Debug::PayloadHandle::Fn: PayloadHandle
-//!
 
 /// Reads a numeric handle payload field from either an object payload or a
 /// positional argument.

@@ -9,6 +9,5 @@ pub fn Fn(Extension:&Value) -> Option<&Value> {
 		.or_else(|| Extension.get("ExtensionLocation"))
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;

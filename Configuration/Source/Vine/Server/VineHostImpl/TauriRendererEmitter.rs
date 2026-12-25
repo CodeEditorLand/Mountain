@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct { Handle }`: satisfies `Vine::Host::RendererEmitter::Trait` by forwarding
-//!   events to a Tauri `AppHandle`.
+//! - `Struct { Handle }`: satisfies `Vine::Host::RendererEmitter::Trait` by
+//!   forwarding events to a Tauri `AppHandle`.
 //! - `New(<Handle>) -> Self`: wraps the given `AppHandle`.
 //! - `Emit(<Channel>, <Payload>)`: forwards the event through the renderer
 //!   transport port (`Transport::RendererAdapter::Operations::EmitOn::Fn`).

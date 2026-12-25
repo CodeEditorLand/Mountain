@@ -13,9 +13,9 @@
 //!   empty id (mechanism: `Require`/`filter` mapped into `Err(String)`).
 //! - `MUST` treat disposal as an explicit request: `$disposeStatusBarMessage`
 //!   is a separate matched method, not inferred from the next message.
-//! - `Parameters::EntryFromParameters::Fn` builds the status-bar entry DTO
-//!   from either call shape; `Parameters::IDOf::Fn` reads an entry or message
-//!   id from the named aliases or the positional/bare shape.
+//! - `Parameters::EntryFromParameters::Fn` builds the status-bar entry DTO from
+//!   either call shape; `Parameters::IDOf::Fn` reads an entry or message id
+//!   from the named aliases or the positional/bare shape.
 //!
 //! ## Limits
 //!

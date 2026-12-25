@@ -11,26 +11,24 @@ pub(crate) fn Fn(
 	let Range = Stored.get("range").cloned().unwrap_or(Value::Null);
 
 	let CommentList = match Stored.get("comments") {
-		Some(Value::Array(Items)) => {
-			serde_json::from_value::<Vec<Comments::DTO::Content::Comment::Struct>>(Value::Array(
-				Items.clone(),
-			))
-			.map_err(|Error| {
-				Error_Common::Enum::SerializationError {
-					Description:format!(
-						"CommentThreads['{}'].comments: {}",
-						Key, Error
-					),
-				}
-			})?
-		},
+		Some(Value::Array(Items)) => serde_json::from_value::<
+			Vec<Comments::DTO::Content::Comment::Struct>,
+		>(Value::Array(Items.clone()))
+		.map_err(|Error| {
+			Error_Common::Enum::SerializationError {
+				Description:format!(
+					"CommentThreads['{}'].comments: {}",
+					Key, Error
+				),
+			}
+		})?,
 
 		_ => Vec::new(),
 	};
 
-	let CollapsibleState = match Stored.get("collapsibleState") {
-		Some(Value_) if !Value_.is_null() => {
-			Some(
+	let CollapsibleState =
+		match Stored.get("collapsibleState") {
+			Some(Value_) if !Value_.is_null() => Some(
 				serde_json::from_value::<
 					Comments::DTO::Thread::CommentThreadCollapsibleState::Enum,
 				>(Value_.clone())
@@ -42,41 +40,21 @@ pub(crate) fn Fn(
 						),
 					}
 				})?,
-			)
-		},
-
-		_ => None,
-	};
-
-	let State =
-		match Stored.get("state") {
-			Some(Value_) if !Value_.is_null() => Some(
-				serde_json::from_value::<Comments::DTO::Thread::CommentThreadState::Enum>(
-					Value_.clone(),
-				)
-				.map_err(|Error| {
-					Error_Common::Enum::SerializationError {
-						Description:format!(
-							"CommentThreads['{}'].state: {}",
-							Key, Error
-						),
-					}
-				})?,
 			),
 
 			_ => None,
 		};
 
-	let Applicability = match Stored.get("applicability") {
+	let State = match Stored.get("state") {
 		Some(Value_) if !Value_.is_null() => {
 			Some(
 				serde_json::from_value::<
-					Comments::DTO::Thread::CommentThreadApplicability::Enum,
+					Comments::DTO::Thread::CommentThreadState::Enum,
 				>(Value_.clone())
 				.map_err(|Error| {
 					Error_Common::Enum::SerializationError {
 						Description:format!(
-							"CommentThreads['{}'].applicability: {}",
+							"CommentThreads['{}'].state: {}",
 							Key, Error
 						),
 					}
@@ -98,20 +76,45 @@ pub(crate) fn Fn(
 		Comments:CommentList,
 		CollapsibleState,
 		State,
-		Applicability,
+		Applicability:match Stored.get("applicability") {
+			Some(Value_) if !Value_.is_null() => {
+				Some(
+					serde_json::from_value::<
+						Comments::DTO::Thread::CommentThreadApplicability::Enum,
+					>(Value_.clone())
+					.map_err(|Error| {
+						Error_Common::Enum::SerializationError {
+							Description:format!(
+								"CommentThreads['{}'].applicability: {}",
+								Key, Error
+							),
+						}
+					})?,
+				)
+			},
+
+			_ => None,
+		},
 		ContextValue,
 		Label,
 	})
 }
 
 use std::sync::Arc;
+
 use Common::{Comments, Error::Common as Error_Common};
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 };
+
 use super::URIText::Fn as URIText;

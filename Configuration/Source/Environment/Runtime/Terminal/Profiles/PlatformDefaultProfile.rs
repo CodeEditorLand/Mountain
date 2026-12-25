@@ -75,10 +75,15 @@ pub fn Fn(Platform:&str) -> Option<ResolvedProfile> {
 }
 
 use std::path::{Path, PathBuf};
+
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
-use crate::dev_log;
 
-use super::super::Discovery::ShellName::Fn as ShellName;
-use super::super::Types::ResolvedProfile::Struct as ResolvedProfile;
-use super::super::Discovery::FindExecutable::Fn as FindExecutable;
+use crate::dev_log;
+use super::super::{
+	Discovery::{
+		FindExecutable::Fn as FindExecutable,
+		ShellName::Fn as ShellName,
+	},
+	Types::ResolvedProfile::Struct as ResolvedProfile,
+};

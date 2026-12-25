@@ -18,17 +18,28 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
 pub mod GetAll;
+
 pub mod Get;
+
 pub mod AddOrUpdate;
+
 pub mod Remove;
+
 pub mod Clear;
+
 pub mod Count;
+
 pub mod Contains;
+
 pub mod GetURIs;
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
+	dev_log,
+};

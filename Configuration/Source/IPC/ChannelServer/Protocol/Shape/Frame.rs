@@ -1,4 +1,3 @@
-
 /// One decoded frame from a `MountainChannelFrame` payload.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Enum {

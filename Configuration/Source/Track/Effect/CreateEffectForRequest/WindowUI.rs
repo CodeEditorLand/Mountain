@@ -23,10 +23,9 @@
 //!   `https`, `mailto`, `ftp`, `tel`, `callto`, `ssh`, `slack`, `teams`,
 //!   `zoommtg`, `x-github-client`, `github-windows`, `vsls`, ...) go directly
 //!   to `IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Fn`
-//!   and return its
-//!   boolean; `file`, `untitled` and other schemes send a wrapped UI request `{
-//!   uri, viewColumn }` on `sky://editor/openDocument` through
-//!   `SendUserInterfaceRequest` and return Sky's reply. State machine:
+//!   and return its boolean; `file`, `untitled` and other schemes send a
+//!   wrapped UI request `{ uri, viewColumn }` on `sky://editor/openDocument`
+//!   through `SendUserInterfaceRequest` and return Sky's reply. State machine:
 //!   `OpenRequested` -> `Routed(External|Editor)` -> `Opened`/`Resolved`; the
 //!   external route creates no pending UI request, and the editor route's
 //!   pending entry is removed on emit failure, closed response channel, timeout

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&Value) -> (String, String)`: reads `(source, languageId)` from the
-//!   positional `[source, languageId]` or object
-//!   `{ source, languageId | language }` shape.
+//!   positional `[source, languageId]` or object `{ source, languageId |
+//!   language }` shape.
 //!
 //! ## Limits
 //!

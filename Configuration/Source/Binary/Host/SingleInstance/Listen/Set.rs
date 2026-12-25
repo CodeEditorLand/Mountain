@@ -19,5 +19,4 @@ pub fn Fn(ListenerValue:TcpListener, TokenValue:String) {
 
 use std::net::TcpListener;
 
-use super::ListenerSlot;
-use super::Token;
+use super::{ListenerSlot, Token};

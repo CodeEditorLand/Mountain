@@ -5,7 +5,9 @@ impl Struct {
 	///
 	/// Virtual schemes (`untitled:`, `output:`, `vscode-*:`, `extension*:`) and
 	/// unknown schemes return `None`, as do an absent URI and an empty value.
-	pub(in super::super) fn URIToPath(uri_opt:Option<&Uri>) -> Option<std::path::PathBuf> {
+	pub(in super::super) fn URIToPath(
+		uri_opt:Option<&Uri>,
+	) -> Option<std::path::PathBuf> {
 		let value = uri_opt?.value.as_str();
 
 		if value.is_empty() {
@@ -17,9 +19,9 @@ impl Struct {
 		// `Url::to_file_path`. Stripping the literal prefix left
 		// `/C:/...`, which no Windows file API accepts.
 		if value.starts_with("file://") {
-			return Some(crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
-				value,
-			));
+			return Some(
+				crate::VSCode::base::common::uri::URI::file::ToPath::Fn(value),
+			);
 		}
 
 		Some(std::path::PathBuf::from(match value.strip_prefix("file://") {
@@ -96,5 +98,4 @@ impl Struct {
 use Vine::Generated::Uri;
 
 use crate::dev_log;
-
 use super::super::Struct;

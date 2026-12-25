@@ -79,6 +79,7 @@ pub struct Struct {
 
 #[cfg(feature = "Water_Generated")]
 pub mod Detail;
+
 #[cfg(feature = "Water_Generated")]
 pub mod Passed;
 

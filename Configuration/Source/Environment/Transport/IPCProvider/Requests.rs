@@ -3,11 +3,11 @@
 //! ## Categories
 //!
 //! - `Dispatch` groups the request-sending and priority-dispatch methods:
-//!   `SendRequestRaw`, `SendRequestCancellableRaw`,
-//!   `SendRequestDeduplicated`, `SendRequestWithPriority`,
-//!   `AcquirePrioritySlot` and `RunPriorityDispatcher`.
-//! - `Diagnostics` groups the error-mapping and timing helpers:
-//!   `MapVineError`, `WarnIfSlow` and `RecordRequestSpan`.
+//!   `SendRequestRaw`, `SendRequestCancellableRaw`, `SendRequestDeduplicated`,
+//!   `SendRequestWithPriority`, `AcquirePrioritySlot` and
+//!   `RunPriorityDispatcher`.
+//! - `Diagnostics` groups the error-mapping and timing helpers: `MapVineError`,
+//!   `WarnIfSlow` and `RecordRequestSpan`.
 //!
 //! Both categories are public and re-exported at this root, so every original
 //! path (`Requests::<Child>`) remains valid.
@@ -20,5 +20,4 @@ pub mod Dispatch;
 pub mod Diagnostics;
 
 pub use Dispatch::*;
-
 pub use Diagnostics::*;

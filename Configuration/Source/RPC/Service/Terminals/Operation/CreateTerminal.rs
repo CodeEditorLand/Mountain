@@ -20,7 +20,6 @@ impl Struct {
 }
 
 use serde_json::Value;
-
 use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
 
 use super::super::Struct;

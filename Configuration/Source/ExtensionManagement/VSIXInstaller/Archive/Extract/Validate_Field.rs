@@ -4,7 +4,10 @@
 /// or overlong manifest field. Publisher, name and version become one
 /// directory name under the install root, so a value carrying `/`, `\`, `..`
 /// or a Windows-reserved character must never reach `Path::join`.
-pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(Field:&'static str, Value:&str) -> Result<(), InstallError::Enum> {
+pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
+	Field:&'static str,
+	Value:&str,
+) -> Result<(), InstallError::Enum> {
 	if Value.is_empty()
 		|| Value.trim() != Value
 		|| Value == "."
@@ -45,7 +48,6 @@ use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::VSIXInstaller::Contract::InstallError,
 	dev_log,
 };
-
-use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;

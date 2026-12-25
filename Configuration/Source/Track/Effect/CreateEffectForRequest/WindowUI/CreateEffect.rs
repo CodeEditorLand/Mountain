@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn<R: Runtime>(&str, Value) -> Option<Result<MappedEffect, String>>`:
-//!   handles `Window.ShowMessage`, `Window.ShowQuickPick`, `Window.ShowInputBox`,
-//!   `Window.ShowOpenDialog`, `Window.ShowSaveDialog`, `Window.GetInitialState`
-//!   / `getInitialState`, `Window.OpenUri` / `openUri`,
-//!   `Window.AsExternalUri`, `Window.RevealRange`, `Window.ShowTextDocument`,
-//!   `setStatusBarMessage`, `createStatusBarItem`, `createOutputChannel`, the
-//!   `output.*` service methods and the `MainThreadQuickOpenShape` methods;
-//!   returns `None` otherwise.
+//!   handles `Window.ShowMessage`, `Window.ShowQuickPick`,
+//!   `Window.ShowInputBox`, `Window.ShowOpenDialog`, `Window.ShowSaveDialog`,
+//!   `Window.GetInitialState` / `getInitialState`, `Window.OpenUri` /
+//!   `openUri`, `Window.AsExternalUri`, `Window.RevealRange`,
+//!   `Window.ShowTextDocument`, `setStatusBarMessage`, `createStatusBarItem`,
+//!   `createOutputChannel`, the `output.*` service methods and the
+//!   `MainThreadQuickOpenShape` methods; returns `None` otherwise.
 //! - Refuses a method matched by prefix but without an arm by returning `None`
 //!   (mechanism: `match`; the dispatcher reports matched-without-handler).
 //! - Refuses an emit failure by removing the pending request and returning
@@ -172,7 +172,8 @@ pub fn Fn<R:Runtime>(
 					_ => Parameters.clone(),
 				};
 
-				let Text = super::OpenUri::OpenUriText::Fn(&Raw).unwrap_or_default();
+				let Text =
+					super::OpenUri::OpenUriText::Fn(&Raw).unwrap_or_default();
 
 				if Text.is_empty() {
 					return Ok(Raw);
@@ -228,7 +229,9 @@ pub fn Fn<R:Runtime>(
 		"Window.ShowTextDocument" => {
 			effect!(run_time, {
 				let Payload =
-					super::ShowTextDocument::ShowTextDocumentPayload::Fn(&Parameters);
+					super::ShowTextDocument::ShowTextDocumentPayload::Fn(
+						&Parameters,
+					);
 
 				match crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
 					&run_time.Environment,
@@ -413,9 +416,11 @@ pub fn Fn<R:Runtime>(
 						}),
 					);
 
-					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-						"Effect:WindowUI",
-					));
+					return Store::Foundation::Discard::Ack::Fn(
+						Store::Foundation::Discard::Reason::Struct::New(
+							"Effect:WindowUI",
+						),
+					);
 				}
 
 				// Round-trip: emit to the show-message-request channel
@@ -473,7 +478,9 @@ pub fn Fn<R:Runtime>(
 						);
 
 						return Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"),
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:WindowUI",
+							),
 						);
 					},
 
@@ -496,9 +503,11 @@ pub fn Fn<R:Runtime>(
 					},
 
 					_ => {
-						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-							"Effect:WindowUI",
-						))
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:WindowUI",
+							),
+						)
 					},
 				}
 			})
@@ -588,9 +597,11 @@ pub fn Fn<R:Runtime>(
 							MethodNameOwned
 						);
 
-						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-							"Effect:WindowUI",
-						))
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:WindowUI",
+							),
+						)
 					},
 				}
 			})
@@ -603,7 +614,8 @@ pub fn Fn<R:Runtime>(
 		// `$close`/`$dispose` calls pass back.
 		"output.create" => {
 			effect!(run_time, {
-				let Label = super::Output::FieldOrAt::Fn(&Parameters, "label", 0);
+				let Label =
+					super::Output::FieldOrAt::Fn(&Parameters, "label", 0);
 
 				let File = match &Parameters {
 					Value::Array(_) => {
@@ -815,10 +827,9 @@ pub fn Fn<R:Runtime>(
 
 				let Payload = Parameters.get(1).cloned().unwrap_or(Value::Null);
 
-				if let (Some(Id), Ok(mut Guard)) = (
-					Id,
-					super::QuickOpen::QuickOpenInstances::Static.lock(),
-				) {
+				if let (Some(Id), Ok(mut Guard)) =
+					(Id, super::QuickOpen::QuickOpenInstances::Static.lock())
+				{
 					let Entry = Guard.entry(Id).or_insert_with(|| json!({}));
 
 					if let Some(Target) = Entry.as_object_mut() {
@@ -900,8 +911,10 @@ pub fn Fn<R:Runtime>(
 						let Indices:Vec<Value> = Selections
 							.iter()
 							.filter_map(|Entry| {
-								super::QuickOpen::QuickPickIndex::Fn(&List, Entry)
-									.map(|Index| json!(Index))
+								super::QuickOpen::QuickPickIndex::Fn(
+									&List, Entry,
+								)
+								.map(|Index| json!(Index))
 							})
 							.collect();
 
@@ -959,8 +972,10 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
-			Shape::ArrayUnwrap::Fn as ArrayUnwrap,
-			Shape::EnsureArray::Fn as EnsureArray,
+			Shape::{
+				ArrayUnwrap::Fn as ArrayUnwrap,
+				EnsureArray::Fn as EnsureArray,
+			},
 			Text::StringAt::Fn as StringAt,
 		},
 		MappedEffectType::MappedEffect::Type as MappedEffect,

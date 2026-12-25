@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(MainWindow)`: when a window exists, installs one on_window_event`n//!   handler on it. When Gate::IsLandDisabled() is false, intercepts
+//! - `Fn(MainWindow)`: when a window exists, installs one on_window_event`n//!
+//!   handler on it. When Gate::IsLandDisabled() is false, intercepts
 //!   WindowEvent::CloseRequested, prevents the close, and emits
-//!   sky://window/close-requested to the webview. On WindowEvent::Destroyed`n//!   it releases every extension lock and waiter owned by the closing window
-//!   through ReleaseExtensionLocks::Fn. Focus events update workspace window
-//!   state and notify the ext host.
+//!   sky://window/close-requested to the webview. On
+//!   WindowEvent::Destroyed`n//!   it releases every extension lock and waiter
+//!   owned by the closing window through ReleaseExtensionLocks::Fn. Focus
+//!   events update workspace window state and notify the ext host.
 //!
 //! ## Limits
 //!
@@ -124,8 +126,10 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 					tauri::async_runtime::spawn(async move {
 						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"ExtHostWindow$onDidChangeActiveNativeWindowHandle"
 								.to_string(),
+
 							serde_json::json!([Handle]),
 						)
 						.await;
@@ -133,8 +137,10 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 						if FocusChanged {
 							let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 								"cocoon-main".to_string(),
+
 								"ExtHostWindow$onDidChangeWindowFocus"
 									.to_string(),
+
 								serde_json::json!([FocusValue]),
 							)
 							.await;
@@ -143,8 +149,10 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 						if ActiveChanged {
 							let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 								"cocoon-main".to_string(),
+
 								"ExtHostWindow$onDidChangeWindowActive"
 									.to_string(),
+
 								serde_json::json!([ActiveValue]),
 							)
 							.await;

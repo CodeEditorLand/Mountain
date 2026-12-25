@@ -9,11 +9,12 @@ impl Reader::Trait for MountainEnvironment {
 		path:&PathBuf,
 	) -> Result<Vec<u8>, Error_Common::Enum> {
 		if let Some(Scheme) = SchemeOfPath(path) {
-			let Registration = RequireRegistration(&Scheme, "Path")?;
-
-			return Bridge::ReadFile::Fn(&Registration, ResourceOfPath(path))
-				.await
-				.map_err(BridgeFailure);
+			return Bridge::ReadFile::Fn(
+				&RequireRegistration(&Scheme, "Path")?,
+				ResourceOfPath(path),
+			)
+			.await
+			.map_err(BridgeFailure);
 		}
 
 		ReadOperations::ReadFileImpl::Fn(self, path).await
@@ -69,6 +70,7 @@ impl Reader::Trait for MountainEnvironment {
 }
 
 use std::path::PathBuf;
+
 use Common::{
 	Error::Common as Error_Common,
 	FileSystem::{
@@ -81,11 +83,15 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use url::Url;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
 
-use super::super::Helpers::SchemeOfPath::Fn as SchemeOfPath;
-use super::super::Helpers::RequireRegistration::Fn as RequireRegistration;
-use super::super::Helpers::BridgeFailure::Fn as BridgeFailure;
-use super::super::Helpers::ResourceOfPath::Fn as ResourceOfPath;
-use super::super::ReadOperations;
-use super::super::Bridge;
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Bridge,
+	Helpers::{
+		BridgeFailure::Fn as BridgeFailure,
+		RequireRegistration::Fn as RequireRegistration,
+		ResourceOfPath::Fn as ResourceOfPath,
+		SchemeOfPath::Fn as SchemeOfPath,
+	},
+	ReadOperations,
+};

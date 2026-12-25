@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<App>, <AppHandle>, <LocalhostURL>, <Scheduler>, <State>) -> Result<(), Box<dyn Error>>`:
-//!   runs the setup sequence: localhost URL registration, tray, command
-//!   registration, IPC server, main window, menu, debug DevTools/DebugServer,
-//!   CloseRequested intercept and Destroyed extension-lock cleanup,
-//!   readiness-gated deep-link delivery, userdata directories, memento hydration,
-//!   environment/runtime creation, status reporter, advanced features, Wind sync
-//!   and async post-setup services.
+//! - `Fn(<App>, <AppHandle>, <LocalhostURL>, <Scheduler>, <State>) ->
+//!   Result<(), Box<dyn Error>>`: runs the setup sequence: localhost URL
+//!   registration, tray, command registration, IPC server, main window, menu,
+//!   debug DevTools/DebugServer, CloseRequested intercept and Destroyed
+//!   extension-lock cleanup, readiness-gated deep-link delivery, userdata
+//!   directories, memento hydration, environment/runtime creation, status
+//!   reporter, advanced features, Wind sync and async post-setup services.
 //! - MUST seed Common::Profile::Layout::TrustSettingKey (false).
 //! - MUST propagate window-build failure: WindowBuild errors return Err.
 //!
@@ -54,10 +54,10 @@ pub fn Fn(
 
 	super::Registrations::Fn(app, &app_handle_for_setup, &app_state);
 
-	let MainWindow =
-		super::Window::Fn(app, &app_handle_for_setup, localhost_url, &Route)?;
-
-	super::Close::Intercept::Fn(MainWindow.as_ref());
+	super::Close::Intercept::Fn(
+		super::Window::Fn(app, &app_handle_for_setup, localhost_url, &Route)?
+			.as_ref(),
+	);
 
 	// Start the readiness-gated deep-link flusher. Startup argv targets and
 	// argv forwarded by a second instance are queued in `Deliver`; the flusher
@@ -69,8 +69,12 @@ pub fn Fn(
 
 	let DirsReady = super::Dirs::Resolve::Fn(app, &app_state);
 
-	let Environment =
-		super::Services::Fn(&app_handle_for_setup, &scheduler, &app_state, &Route);
+	let Environment = super::Services::Fn(
+		&app_handle_for_setup,
+		&scheduler,
+		&app_state,
+		&Route,
+	);
 
 	super::PostSetup::Fn(app_handle_for_setup, Environment, Route, DirsReady);
 

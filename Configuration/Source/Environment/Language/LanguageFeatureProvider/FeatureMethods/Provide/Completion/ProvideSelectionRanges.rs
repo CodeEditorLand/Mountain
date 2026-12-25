@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Positions>) -> Result<Option<Value>,
 //!   Error_Common::Enum>`: finds the matching `SelectionRange` provider and
-//!   invokes `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged URI, positions]`,
-//!   serialising `<Positions>` as a JSON array.
+//!   invokes `InvokeProvider::Dispatch::Fn::Fn` with `[handle, tagged URI,
+//!   positions]`, serialising `<Positions>` as a JSON array.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:

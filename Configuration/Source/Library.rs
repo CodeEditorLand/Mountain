@@ -10,8 +10,8 @@
 //!   `Tile`, `TileSet`, `Route`, `Boundary`, `Relay`, `VSCode`, `Tables`,
 //!   `Generated`, `Generated_Transport`, `Generated_DTO`, `Override`,
 //!   `VSCodeAPI` and `ExtHostRPC`; owns `main`.
-//! - `Script` (`Script!`): includes one compiled script from `OUT_DIR/<Path>.js`
-//!   (the build's esbuild output).
+//! - `Script` (`Script!`): includes one compiled script from
+//!   `OUT_DIR/<Path>.js` (the build's esbuild output).
 //! - `Tables` (`Tables::AgentDirectories`, `Tables::Constants`,
 //!   `Tables::TauriConfig`, `Tables::Lifecycle`, `Tables::EffectClaims`,
 //!   `Tables::Walk`, `Tables::Find`): Rest-fact tables compiled into the binary
@@ -20,13 +20,15 @@
 //!   (`Configuration/Generated/Water/`), declared over the generated files.
 //! - `Generated_Transport`: generated transport manifest rows over
 //!   `Configuration/Generated/Transport/Manifest.rs`.
-//! - `Generated_DTO`: generated DTO aliases over `Configuration/Generated/DTO/`.
+//! - `Generated_DTO`: generated DTO aliases over
+//!   `Configuration/Generated/DTO/`.
 //! - `Override` (`Water_Override`): the authored override tree over
 //!   `Configuration/Override/Water/`.
 //! - `VSCodeAPI` and `ExtHostRPC` are derived at compile time by
 //!   `Grammar::ModuleTree!` from their Source files, checked against the Water
 //!   `Surfaces.rs`/`RPC.rs` surface rows; no hand-authored module list.
-//! - `main()`: calls `Binary::Main::Entry::Boot::Fn` and starts the application.
+//! - `main()`: calls `Binary::Main::Entry::Boot::Fn` and starts the
+//!   application.
 //! - `MUST` keep the crate-wide `allow` list so PascalCase and `match` control
 //!   flow compile without per-file attributes.
 //!

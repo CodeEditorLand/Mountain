@@ -39,6 +39,7 @@ use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
 };
+
 use bbtree::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
@@ -61,15 +62,28 @@ use portable_pty::{
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::super::{
+	super::{
+		super::super::super::{
+			MountainEnvironment::MountainEnvironment,
+			Utility,
+		},
+		Phase::{
+			MarkTerminalProviderPhase::Fn as MarkTerminalProviderPhase,
+			TerminalProviderPhaseKey::Fn as TerminalProviderPhaseKey,
+		},
+	},
+	Providers::{
+		HasTerminalCompletionProvider::Fn as HasTerminalCompletionProvider,
+		SendTerminalProviderRequest::Fn as SendTerminalProviderRequest,
+	},
+};
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	ApplicationState::DTO::{
+		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+		Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	},
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-
-use super::super::super::Phase::TerminalProviderPhaseKey::Fn as TerminalProviderPhaseKey;
-use super::super::super::Phase::MarkTerminalProviderPhase::Fn as MarkTerminalProviderPhase;
-use super::super::Providers::HasTerminalCompletionProvider::Fn as HasTerminalCompletionProvider;
-use super::super::Providers::SendTerminalProviderRequest::Fn as SendTerminalProviderRequest;

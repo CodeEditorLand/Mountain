@@ -7,9 +7,10 @@
 //!   the shared state, installs the setup hook (`Setup::Fn`), registers the
 //!   `fcd` / `vscode-*` URI scheme protocols, adds the dialog and fs plugins,
 //!   registers the invoke handler and builds the application.
-//! - `MountainChannelFrame::MountainChannelFrameCommand`: Tauri command delegating to
-//!   `IPC::ChannelServer::Dispatch::Command::MountainChannelFrame` when `RouteIPC` is compiled, or
-//!   returning an explicit error when it is off.
+//! - `MountainChannelFrame::MountainChannelFrameCommand`: Tauri command
+//!   delegating to
+//!   `IPC::ChannelServer::Dispatch::Command::MountainChannelFrame` when
+//!   `RouteIPC` is compiled, or returning an explicit error when it is off.
 //! - Refuses a Tauri build failure by logging and returning `None` (mechanism:
 //!   `M!` on `Take_Ok`).
 //!
@@ -17,9 +18,10 @@
 //!
 //! - Does not run the setup hook body (`Setup`) or the event loop (`Run`).
 
-
 /// Builds the Tauri application from the prepared boot state.
-pub fn Fn(Prepared:super::super::State::Prepared::Struct) -> Option<tauri::App> {
+pub fn Fn(
+	Prepared:super::super::State::Prepared::Struct,
+) -> Option<tauri::App> {
 	// ---------------------------------------------------------------------
 	// [Boot] [Logging] Log level resolution (using LogLevel module)
 	// ---------------------------------------------------------------------
@@ -37,7 +39,9 @@ pub fn Fn(Prepared:super::super::State::Prepared::Struct) -> Option<tauri::App> 
 			"lifecycle",
 			"[Boot] [Route] LocalhostPlugin SKIPPED for {} (Workbench={})",
 			Prepared.Route.Route,
-			crate::Route::Dimension::Workbench::As_Str::Fn(Prepared.Route.Workbench)
+			crate::Route::Dimension::Workbench::As_Str::Fn(
+				Prepared.Route.Workbench
+			)
 		);
 	}
 

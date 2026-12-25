@@ -22,7 +22,8 @@ pub(in crate::ExtensionManagement::Gallery) struct Struct {
 	pub(in crate::ExtensionManagement::Gallery) Signature:String,
 
 	/// `(locale, url)` core-translation assets the candidate carries.
-	pub(in crate::ExtensionManagement::Gallery) Translations:Vec<(String, String)>,
+	pub(in crate::ExtensionManagement::Gallery) Translations:
+		Vec<(String, String)>,
 }
 
 use std::{

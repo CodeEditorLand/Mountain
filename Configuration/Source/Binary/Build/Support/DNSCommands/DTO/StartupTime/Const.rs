@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const` is the single `OnceCell<String>` holding the bind instant; `Init::Fn`
-//!   writes it once and `Get::Fn` reads it.
+//! - `Const` is the single `OnceCell<String>` holding the bind instant;
+//!   `Init::Fn` writes it once and `Get::Fn` reads it.
 //! - `MUST` set the cell at most once: `OnceCell::set` ignores later writes.
 //!
 //! ## Limits

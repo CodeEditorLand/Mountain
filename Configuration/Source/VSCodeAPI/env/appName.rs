@@ -4,11 +4,13 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/env/appName`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/env/appName`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as JSON and
-//!   returns the constant product name from TauriConfig.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as
+//!   JSON and returns the constant product name from TauriConfig.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -26,8 +28,9 @@ pub struct Struct;
 
 #[path = "appName/Contract.rs"]
 pub mod Contract;
+
 #[path = "appName/Effect.rs"]
 pub mod Effect;
+
 #[path = "appName/ImplSurface.rs"]
 pub mod ImplSurface;
-

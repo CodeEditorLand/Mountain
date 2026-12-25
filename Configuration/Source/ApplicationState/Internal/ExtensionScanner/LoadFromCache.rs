@@ -110,15 +110,16 @@ pub async fn Fn(
 		return Ok(None);
 	}));
 
-	let Blob:CacheBlob::Struct = M!(Take_Ok(serde_json::from_slice(&Bytes), B, E, {
-		dev_log!(
-			"extensions",
-			"warn: [ExtensionCache] Parse error: {}; falling back to live scan",
-			E
-		);
+	let Blob:CacheBlob::Struct =
+		M!(Take_Ok(serde_json::from_slice(&Bytes), B, E, {
+			dev_log!(
+				"extensions",
+				"warn: [ExtensionCache] Parse error: {}; falling back to live scan",
+				E
+			);
 
-		return Ok(None);
-	}));
+			return Ok(None);
+		}));
 
 	if Blob.version != 1 {
 		dev_log!(
@@ -330,15 +331,21 @@ pub async fn Fn(
 }
 
 mod CachedEntry;
+
 mod CacheBlob;
+
 mod MaxCacheAge;
 
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::time::Duration;
+use std::{collections::HashMap, path::PathBuf, time::Duration};
+
 use Common::Error::Common as Error_Common;
 use serde::Deserialize;
 use serde_json::Value;
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::Internal::ExtensionScanner::LoadFromCache::MaxCacheAge::Const as MaxCacheAge;
+
+use crate::{
+	ApplicationState::{
+		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+		Internal::ExtensionScanner::LoadFromCache::MaxCacheAge::Const as MaxCacheAge,
+	},
+	dev_log,
+};

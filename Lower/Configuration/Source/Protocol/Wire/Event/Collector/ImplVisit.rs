@@ -27,4 +27,5 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use super::Struct::Struct as Collector;

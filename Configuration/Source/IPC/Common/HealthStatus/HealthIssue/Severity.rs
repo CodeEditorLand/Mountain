@@ -1,5 +1,4 @@
 impl Enum {
-
 	/// Return the fixed severity of this issue tag.
 	pub fn Severity(&self) -> SeverityLevel::Enum {
 		match self {

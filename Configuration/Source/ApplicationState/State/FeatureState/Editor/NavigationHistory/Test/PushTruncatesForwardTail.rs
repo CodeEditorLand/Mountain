@@ -31,7 +31,13 @@ fn test_push_truncates_forward_tail() {
 }
 
 use std::sync::Arc;
+
 use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct as NavigationHistoryState;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::Test::AssertInvariant::Fn as AssertInvariant;
+
+use crate::{
+	ApplicationState::State::FeatureState::Editor::NavigationHistory::{
+		NavigationHistoryState::Struct as NavigationHistoryState,
+		Test::AssertInvariant::Fn as AssertInvariant,
+	},
+	dev_log,
+};

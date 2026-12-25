@@ -1,15 +1,14 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Media::Mac_Media_Access_Status::Fn: Mac_Media_Access_Status
-//!
 
 /// The macOS media-access status: `AVCaptureDevice` for camera/microphone and
 /// `CGPreflightScreenCaptureAccess` for screen, through JXA; `unknown` when
 /// the bridge cannot answer.
 #[cfg(target_os = "macos")]
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(MediaType:&str) -> &'static str {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
+	MediaType:&str,
+) -> &'static str {
 	if MediaType == "screen" {
-		let Script = "ObjC.import('CoreGraphics'); $.CGPreflightScreenCaptureAccess() ? 'granted' : 'not-determined'";
-
-		return match super::Run_Osascript_Jxa::Fn(Script).as_deref() {
+		return match super::Run_Osascript_Jxa::Fn("ObjC.import('CoreGraphics'); $.CGPreflightScreenCaptureAccess() ? 'granted' : 'not-determined'").as_deref() {
 			Some("granted") => "granted",
 
 			Some(_) => "not-determined",

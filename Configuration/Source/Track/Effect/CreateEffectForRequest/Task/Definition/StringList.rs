@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Option<&Value>) -> Vec<String>`: reads an array of string or
-//!   `{ value }` DTOs.
+//! - `Fn(Option<&Value>) -> Vec<String>`: reads an array of string or `{ value
+//!   }` DTOs.
 //!
 //! ## Limits
 //!
@@ -14,7 +14,10 @@ pub(super) fn Fn(Value:Option<&Value>) -> Vec<String> {
 	Value
 		.and_then(Value::as_array)
 		.map(|Array| {
-			Array.iter().filter_map(|Item| super::StringValue::Fn(Some(Item))).collect()
+			Array
+				.iter()
+				.filter_map(|Item| super::StringValue::Fn(Some(Item)))
+				.collect()
 		})
 		.unwrap_or_default()
 }

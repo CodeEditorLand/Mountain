@@ -29,14 +29,13 @@ pub(crate) async fn Fn(
 		}
 	})?;
 
-	let Bytes = std::fs::read(&Path).map_err(|Error| {
+	let Content = String::from_utf8(std::fs::read(&Path).map_err(|Error| {
 		Error_Common::Enum::FileSystemIO {
 			Description:Error.to_string(),
 			Path:Path.clone(),
 		}
-	})?;
-
-	let Content = String::from_utf8(Bytes).map_err(|Error| {
+	})?)
+	.map_err(|Error| {
 		Error_Common::Enum::FileSystemIO {
 			Description:Error.to_string(),
 			Path:Path.clone(),
@@ -47,7 +46,7 @@ pub(crate) async fn Fn(
 
 	let mut Replaced:Option<(i64, String)> = None;
 
-	let Found = Environment
+	if Environment
 		.ApplicationState
 		.Feature
 		.Documents
@@ -64,9 +63,9 @@ pub(crate) async fn Fn(
 			Document.VersionIdentifier += 1;
 
 			Replaced = Some((Document.Version, Content.clone()));
-		});
-
-	if Found.is_none() {
+		})
+		.is_none()
+	{
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"URI".into(),
 			Reason:format!("Document is not open: {}", uri),

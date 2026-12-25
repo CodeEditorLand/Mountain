@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled::Dispatch::Fn: return workbench-shaped installed extensions
-//!
 
 /// Returns scanned extensions as `ILocalExtension[]`, optionally filtered by
 /// type.
@@ -106,7 +105,8 @@ pub async fn Fn(
 		}
 	}
 
-	let Persisted = crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn();
+	let Persisted =
+		crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn();
 
 	let Wrapped:Vec<Value> = Extensions
 		.into_iter()
@@ -119,6 +119,7 @@ pub async fn Fn(
 
 			match TypeFilter {
 				Some(Wanted)
+
 					if Wanted == ExtensionTypeSystem::Const
 						|| Wanted == ExtensionTypeUser::Const =>
 				{
@@ -179,6 +180,7 @@ pub async fn Fn(
 				Value::Object(ref mut Map) => {
 					Map.insert(
 						"extensionLocation".to_string(),
+
 						Location.clone(),
 					);
 
@@ -246,6 +248,7 @@ pub async fn Fn(
 			let HasPreReleaseVersion = Read_Bool("hasPreReleaseVersion", false);
 
 			let IsPreReleaseVersion = Read_Bool("isPreReleaseVersion", false)
+
 				|| Manifest
 					.get("version")
 					.and_then(Value::as_str)
@@ -258,6 +261,7 @@ pub async fn Fn(
 				.map(str::to_string)
 				.filter(|Each| {
 					!Each.is_empty()
+
 						&& Each != "universal"
 						&& Each != "undefined"
 				})
@@ -332,6 +336,7 @@ pub async fn Fn(
 				if let Value::Object(ref mut Fields) = Envelope {
 					Fields.insert(
 						"installedTimestamp".to_string(),
+
 						json!(Timestamp),
 					);
 				}
@@ -379,8 +384,13 @@ use crate::{
 	VSCode::base::common::uri::URI::revive::Fn as NormalizeURI,
 	dev_log,
 };
-
-use super::super::Cache::CacheIndex;
-use super::super::Contract::{ExtensionTypeSystem, ExtensionTypeUser, ScanWaitCapMilliseconds};
-use super::super::Size::Directory_Size;
-use super::super::State::{InstalledCache, ScanGeneration};
+use super::super::{
+	Cache::CacheIndex,
+	Contract::{
+		ExtensionTypeSystem,
+		ExtensionTypeUser,
+		ScanWaitCapMilliseconds,
+	},
+	Size::Directory_Size,
+	State::{InstalledCache, ScanGeneration},
+};

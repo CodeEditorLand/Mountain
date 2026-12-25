@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Notification::Show_Toast::Fn: Show_Toast
-//!
 
 /// `nativeHost:showToast(options)`: on macOS, Windows and Linux dispatches a
 /// native notification and tracks the toast id; elsewhere reports unsupported.
@@ -26,7 +25,9 @@ pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 		let Supported = super::Dispatch_Toast::Fn(&Title, &Body);
 
 		if Supported && !ID.is_empty() {
-			let mut Guard = super::super::State::Lock_Map::Fn(super::super::State::Live_Toasts::Fn());
+			let mut Guard = super::super::State::Lock_Map::Fn(
+				super::super::State::Live_Toasts::Fn(),
+			);
 
 			if !Guard.iter().any(|Known| Known == &ID) {
 				Guard.push(ID);

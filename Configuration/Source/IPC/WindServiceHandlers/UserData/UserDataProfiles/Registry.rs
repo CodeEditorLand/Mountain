@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles::Registry: in-memory profile registry
-//!
 
 #[path = "Registry/New.rs"]
 mod New;

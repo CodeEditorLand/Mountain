@@ -9,10 +9,8 @@ fn Fn() {
 		.chain(LibraryMountain::ExtHostRPC::Implemented.iter())
 		.chain(LibraryMountain::VSCode::Implemented.iter())
 	{
-		let Relative = SourceFile::Fn(Surface);
-
 		assert!(
-			Root.join(&Relative).is_file(),
+			Root.join(&SourceFile::Fn(Surface)).is_file(),
 			"derived module `{Surface}` has no source file"
 		);
 
@@ -26,10 +24,8 @@ fn Fn() {
 		.iter()
 		.chain(LibraryMountain::ExtHostRPC::Missing.iter())
 	{
-		let Relative = SourceFile::Fn(Surface);
-
 		assert!(
-			!Root.join(&Relative).is_file(),
+			!Root.join(&SourceFile::Fn(Surface)).is_file(),
 			"surface `{Surface}` is in Missing but has a source file"
 		);
 	}
@@ -46,7 +42,9 @@ use Common::Surface::Identity::{
 	Classify::Check::Fn as Check,
 	Kind::Enum as Kind,
 };
+
 use Common::Surface::Path::Build::SourceFile;
+
 use LibraryMountain::VSCode::{
 	base::common::{
 		marshallingIDs::MarshalledID::URI,

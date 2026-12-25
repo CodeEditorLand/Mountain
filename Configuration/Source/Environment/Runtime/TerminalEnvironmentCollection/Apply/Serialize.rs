@@ -11,39 +11,44 @@ pub fn Fn() -> Value {
 	let Snapshot:Vec<(String, ExtensionCollection)> =
 		Get().range_cloned::<String, _>(..).collect();
 
-	let Collections:Vec<Value> = Snapshot
-		.into_iter()
-		.filter_map(|(ExtensionID, Collection)| {
-			if Collection.Mutators.is_empty() {
-				return None;
-			}
+	Value::Array({
+		let Eliminated:Vec<Value> = Snapshot
+			.into_iter()
+			.filter_map(|(ExtensionID, Collection)| {
+				if Collection.Mutators.is_empty() {
+					return None;
+				}
 
-			let Mutators:Vec<Value> = Collection
-				.Mutators
-				.values()
-				.map(|Mut| {
-					json!([
-						Mut.Variable.clone(),
+				let Mutators:Vec<Value> = Collection
+					.Mutators
+					.values()
+					.map(|Mut| {
+						json!([
+							Mut.Variable.clone(),
 
-						{
-							"type": Mut.Kind as u8,
-							"value": Mut.Value.clone(),
-							"variable": Mut.Variable.clone(),
-						},
-					])
-				})
-				.collect();
+							{
+								"type": Mut.Kind as u8,
+								"value": Mut.Value.clone(),
+								"variable": Mut.Variable.clone(),
+							},
+						])
+					})
+					.collect();
 
-			Some(json!([ExtensionID, Mutators]))
-		})
-		.collect();
+				Some(json!([ExtensionID, Mutators]))
+			})
+			.collect();
 
-	Value::Array(Collections)
+		Eliminated
+	})
 }
 
 use std::{collections::HashMap, sync::OnceLock};
+
 use bbtree::BBTreeMap;
 use serde_json::{Value, json};
 
-use super::super::Types::ExtensionCollection::Struct as ExtensionCollection;
-use super::super::State::Get::Fn as Get;
+use super::super::{
+	State::Get::Fn as Get,
+	Types::ExtensionCollection::Struct as ExtensionCollection,
+};

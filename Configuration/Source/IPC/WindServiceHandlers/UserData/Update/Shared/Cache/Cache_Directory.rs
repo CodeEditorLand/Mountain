@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Cache::Cache_Directory::Fn: Cache_Directory
-//!
 
 /// Where downloaded installers are kept: `~/.fcd/cache/updates`.
 pub fn Fn() -> PathBuf {
@@ -14,5 +13,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

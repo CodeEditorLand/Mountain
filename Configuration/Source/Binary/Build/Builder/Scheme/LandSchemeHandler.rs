@@ -153,7 +153,10 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 					)
 					.body(Vec::<u8>::new())
 					.unwrap_or_else(|_| {
-						BuildErrorResponse::Fn(500, "Failed to build 404 response")
+						BuildErrorResponse::Fn(
+							500,
+							"Failed to build 404 response",
+						)
 					});
 			}
 
@@ -250,20 +253,23 @@ use tauri::http::{
 	response::{Builder, Response},
 };
 
-use super::{Entry::ParseLandURI, ForwardHTTPRequest};
-use super::super::State::{
-	Cache::{
-		CacheEntry::Struct as CacheEntry,
-		GetCached,
-		InitCache,
-		SetCached,
-		ShouldCache,
+use super::{
+	super::State::{
+		Cache::{
+			CacheEntry::Struct as CacheEntry,
+			GetCached,
+			InitCache,
+			SetCached,
+			ShouldCache,
+		},
+		Registry::GetServiceRegistry,
+		Response::{
+			BuildCORSPreflightResponse,
+			BuildCachedResponse,
+			BuildErrorResponse,
+		},
 	},
-	Registry::GetServiceRegistry,
-	Response::{
-		BuildCORSPreflightResponse,
-		BuildCachedResponse,
-		BuildErrorResponse,
-	},
+	Entry::ParseLandURI,
+	ForwardHTTPRequest,
 };
 use crate::dev_log;

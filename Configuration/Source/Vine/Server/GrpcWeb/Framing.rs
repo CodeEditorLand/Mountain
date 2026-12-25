@@ -7,8 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; each child owns one framing
-//!   unit.
+//! - Nothing at this level: declaration file; each child owns one framing unit.
 
 /// Encodes a flag-`0x80` status trailer frame.
 pub mod EncodeStatusTrailer;

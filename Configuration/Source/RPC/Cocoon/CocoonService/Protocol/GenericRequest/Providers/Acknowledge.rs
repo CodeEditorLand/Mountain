@@ -37,18 +37,14 @@ pub fn Fn(
 
 	_Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Handle = super::super::Parameters::At::Fn(&Params, "handle", 0)
-		.cloned()
-		.unwrap_or(Value::Null);
-
-	let Second = super::super::Parameters::Text::Fn(&Params, "scheme", 1);
-
 	dev_log!(
 		"cocoon",
 		"[CocoonService] provider method '{}' handle={} second='{}'",
 		Method,
-		Handle,
-		Second
+		super::super::Parameters::At::Fn(&Params, "handle", 0)
+			.cloned()
+			.unwrap_or(Value::Null),
+		super::super::Parameters::Text::Fn(&Params, "scheme", 1)
 	);
 
 	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true }))

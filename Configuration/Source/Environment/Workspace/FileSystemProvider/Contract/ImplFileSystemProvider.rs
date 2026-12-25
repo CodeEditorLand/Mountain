@@ -34,7 +34,8 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 			.and_then(Value::as_bool)
 			.unwrap_or(false)
 		{
-			Capabilities |= Registry::Constants::CapabilityPathCaseSensitive::Const;
+			Capabilities |=
+				Registry::Constants::CapabilityPathCaseSensitive::Const;
 		}
 
 		let ReadOnlyMessage = OptionsValue
@@ -79,16 +80,19 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 	/// Reads the resource at `URI`, bridging non-`file` schemes.
 	async fn ReadFile(&self, URI:Url) -> Result<Vec<u8>, Error_Common::Enum> {
 		if URI.scheme() == "file" {
-			let Path = LocalPathOfUrl(&URI)?;
-
-			return ReadOperations::ReadFileImpl::Fn(self, &Path).await;
+			return ReadOperations::ReadFileImpl::Fn(
+				self,
+				&LocalPathOfUrl(&URI)?,
+			)
+			.await;
 		}
 
-		let Registration = RequireRegistration(URI.scheme(), "URI")?;
-
-		Bridge::ReadFile::Fn(&Registration, ResourceOfUrl(&URI))
-			.await
-			.map_err(BridgeFailure)
+		Bridge::ReadFile::Fn(
+			&RequireRegistration(URI.scheme(), "URI")?,
+			ResourceOfUrl(&URI),
+		)
+		.await
+		.map_err(BridgeFailure)
 	}
 
 	/// Writes `Content` to `URI`, bridging non-`file` schemes.
@@ -102,15 +106,15 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		Options:Value,
 	) -> Result<(), Error_Common::Enum> {
 		if URI.scheme() == "file" {
-			let Path = LocalPathOfUrl(&URI)?;
-
 			return WriteOperations::WriteFileImpl::Fn(
-				self, &Path, Content, true, true,
+				self,
+				&LocalPathOfUrl(&URI)?,
+				Content,
+				true,
+				true,
 			)
 			.await;
 		}
-
-		let Registration = RequireRegistration(URI.scheme(), "URI")?;
 
 		let Create =
 			Options.get("create").and_then(Value::as_bool).unwrap_or(true);
@@ -119,7 +123,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 			Options.get("overwrite").and_then(Value::as_bool).unwrap_or(true);
 
 		Bridge::WriteFile::Fn(
-			&Registration,
+			&RequireRegistration(URI.scheme(), "URI")?,
 			ResourceOfUrl(&URI),
 			Content,
 			json!({ "create": Create, "overwrite": Overwrite }),
@@ -131,9 +135,11 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 	/// Returns metadata for `URI`, bridging non-`file` schemes.
 	async fn Stat(&self, URI:Url) -> Result<Stat::Struct, Error_Common::Enum> {
 		if URI.scheme() == "file" {
-			let Path = LocalPathOfUrl(&URI)?;
-
-			return ReadOperations::StatFileImpl::Fn(self, &Path).await;
+			return ReadOperations::StatFileImpl::Fn(
+				self,
+				&LocalPathOfUrl(&URI)?,
+			)
+			.await;
 		}
 
 		let Registration = RequireRegistration(URI.scheme(), "URI")?;
@@ -152,38 +158,42 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		URI:Url,
 	) -> Result<Vec<(String, u8)>, Error_Common::Enum> {
 		if URI.scheme() == "file" {
-			let Path = LocalPathOfUrl(&URI)?;
-
-			let Entries =
-				ReadOperations::ReadDirectoryImpl::Fn(self, &Path).await?;
-
-			return Ok(Entries
-				.into_iter()
-				.map(|(Name, Kind)| (Name, Kind as u8))
-				.collect());
+			return Ok(ReadOperations::ReadDirectoryImpl::Fn(
+				self,
+				&LocalPathOfUrl(&URI)?,
+			)
+			.await?
+			.into_iter()
+			.map(|(Name, Kind)| (Name, Kind as u8))
+			.collect());
 		}
 
-		let Registration = RequireRegistration(URI.scheme(), "URI")?;
-
-		Bridge::ReadDirectory::Fn(&Registration, ResourceOfUrl(&URI))
-			.await
-			.map_err(BridgeFailure)
+		Bridge::ReadDirectory::Fn(
+			&RequireRegistration(URI.scheme(), "URI")?,
+			ResourceOfUrl(&URI),
+		)
+		.await
+		.map_err(BridgeFailure)
 	}
 
 	/// Creates the directory at `URI`, creating ancestors.
 	async fn CreateDirectory(&self, URI:Url) -> Result<(), Error_Common::Enum> {
 		if URI.scheme() == "file" {
-			let Path = LocalPathOfUrl(&URI)?;
-
-			return WriteOperations::CreateDirectoryImpl::Fn(self, &Path, true)
-				.await;
+			return WriteOperations::CreateDirectoryImpl::Fn(
+				self,
+				&LocalPathOfUrl(&URI)?,
+				true,
+			)
+			.await;
 		}
 
-		let Registration = RequireRegistration(URI.scheme(), "URI")?;
-
-		Bridge::CreateDirectory::Fn(&Registration, ResourceOfUrl(&URI), true)
-			.await
-			.map_err(BridgeFailure)
+		Bridge::CreateDirectory::Fn(
+			&RequireRegistration(URI.scheme(), "URI")?,
+			ResourceOfUrl(&URI),
+			true,
+		)
+		.await
+		.map_err(BridgeFailure)
 	}
 
 	/// Deletes `URI` with `Options` (`{recursive, useTrash}`).
@@ -201,18 +211,17 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 			Options.get("useTrash").and_then(Value::as_bool).unwrap_or(false);
 
 		if URI.scheme() == "file" {
-			let Path = LocalPathOfUrl(&URI)?;
-
 			return WriteOperations::DeleteImpl::Fn(
-				self, &Path, Recursive, UseTrash,
+				self,
+				&LocalPathOfUrl(&URI)?,
+				Recursive,
+				UseTrash,
 			)
 			.await;
 		}
 
-		let Registration = RequireRegistration(URI.scheme(), "URI")?;
-
 		Bridge::Delete::Fn(
-			&Registration,
+			&RequireRegistration(URI.scheme(), "URI")?,
 			ResourceOfUrl(&URI),
 			json!({ "recursive": Recursive, "useTrash": UseTrash }),
 		)
@@ -255,10 +264,8 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 			},
 
 			Some(Scheme) => {
-				let Registration = RequireRegistration(&Scheme, "Source")?;
-
 				Bridge::Rename::Fn(
-					&Registration,
+					&RequireRegistration(&Scheme, "Source")?,
 					ResourceOfUrl(&Source),
 					ResourceOfUrl(&Target),
 					json!({ "overwrite": Overwrite }),
@@ -301,10 +308,8 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 			},
 
 			Some(Scheme) => {
-				let Registration = RequireRegistration(&Scheme, "Source")?;
-
 				Bridge::Copy::Fn(
-					&Registration,
+					&RequireRegistration(&Scheme, "Source")?,
 					ResourceOfUrl(&Source),
 					ResourceOfUrl(&Target),
 					json!({ "overwrite": Overwrite }),
@@ -317,6 +322,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 }
 
 use std::path::PathBuf;
+
 use Common::{
 	Error::Common as Error_Common,
 	FileSystem::{
@@ -329,15 +335,19 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use url::Url;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
 
-use super::super::Helpers::RequireRegistration::Fn as RequireRegistration;
-use super::super::Helpers::BridgeFailure::Fn as BridgeFailure;
-use super::super::Helpers::ResourceOfUrl::Fn as ResourceOfUrl;
-use super::super::Helpers::LocalPathOfUrl::Fn as LocalPathOfUrl;
-use super::super::Helpers::UrlScheme::Fn as UrlScheme;
-use super::super::Helpers::ResolveSchemePair::Fn as ResolveSchemePair;
-use super::super::ReadOperations;
-use super::super::WriteOperations;
-use super::super::Registry;
-use super::super::Bridge;
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Bridge,
+	Helpers::{
+		BridgeFailure::Fn as BridgeFailure,
+		LocalPathOfUrl::Fn as LocalPathOfUrl,
+		RequireRegistration::Fn as RequireRegistration,
+		ResolveSchemePair::Fn as ResolveSchemePair,
+		ResourceOfUrl::Fn as ResourceOfUrl,
+		UrlScheme::Fn as UrlScheme,
+	},
+	ReadOperations,
+	Registry,
+	WriteOperations,
+};

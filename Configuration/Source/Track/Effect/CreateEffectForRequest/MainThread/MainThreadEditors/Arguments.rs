@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `KeyText::Fn(&Value) -> String`: reads a handle-ish value (string,
-//!   number, boolean or `{ external/value/path/fsPath/id/handle }`) into its
-//!   string form.
+//! - `KeyText::Fn(&Value) -> String`: reads a handle-ish value (string, number,
+//!   boolean or `{ external/value/path/fsPath/id/handle }`) into its string
+//!   form.
 //! - `KeyAt::Fn(&Value, usize) -> String`: reads the positional argument at
 //!   `Index` as text through `KeyText::Fn`.
 //! - `ValueAt::Fn(&Value, usize) -> Value`: reads the positional argument at

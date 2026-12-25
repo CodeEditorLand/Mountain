@@ -74,40 +74,54 @@
 //! helpers share the parse cache and merge state.
 
 pub mod Language;
+
 pub mod Load;
+
 pub mod Merge;
+
 pub mod Paths;
+
 pub mod State;
 
 #[cfg(test)]
 mod Test;
 
-pub(crate) use Language::HasLanguageOverride::Fn as HasLanguageOverride;
-pub(crate) use Language::IsLanguageOverrideKey::Fn as IsLanguageOverrideKey;
-pub(crate) use Language::LanguageIdentifiersFor::Fn as LanguageIdentifiersFor;
-pub(crate) use Language::LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey;
-pub(crate) use Language::LanguageLayerFor::Fn as LanguageLayerFor;
-pub(crate) use Language::LanguageValueFor::Fn as LanguageValueFor;
-pub(crate) use Language::LookupDottedMap::Fn as LookupDottedMap;
-pub(crate) use Language::MatchingLanguageBlocks::Fn as MatchingLanguageBlocks;
-pub(crate) use Load::CollectDefaultConfigurations::Fn as CollectDefaultConfigurations;
-pub(crate) use Load::Fn::Fn as Fn;
-pub(crate) use Load::InsertDottedDefault::Fn as InsertDottedDefault;
-pub(crate) use Merge::ApplySettingsWrite::Fn as ApplySettingsWrite;
-pub(crate) use Merge::InsertDottedEntry::Fn as InsertDottedEntry;
-pub(crate) use Merge::MergeSettingsTrees::Fn as MergeSettingsTrees;
-pub(crate) use Merge::MergeValues::Fn as MergeValues;
-pub(crate) use Merge::NormalizeSettingsTree::Fn as NormalizeSettingsTree;
-pub(crate) use Merge::RemoveDottedRecursive::Fn as RemoveDottedRecursive;
-pub(crate) use Merge::RemoveDottedValue::Fn as RemoveDottedValue;
-pub(crate) use Merge::SetDottedValue::Fn as SetDottedValue;
-pub(crate) use Paths::EffectiveConfigurationForRead::Fn as EffectiveConfigurationForRead;
-pub(crate) use Paths::FolderContainingResource::Fn as FolderContainingResource;
-pub(crate) use Paths::FolderSettingsPath::Fn as FolderSettingsPath;
-pub(crate) use Paths::FolderSettingsPathsForRead::Fn as FolderSettingsPathsForRead;
-pub(crate) use Paths::LoadFolderLayerForRead::Fn as LoadFolderLayerForRead;
-pub(crate) use Paths::ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile;
-pub(crate) use Paths::ResourceURLOf::Fn as ResourceURLOf;
-pub(crate) use State::ClearSettingsFileCache::Fn as ClearSettingsFileCache;
-pub(crate) use State::SettingsFileCache::Fn as SettingsFileCache;
-pub(crate) use State::SettingsFileCacheTTLMilliseconds::Const as SettingsFileCacheTTLMilliseconds;
+pub(crate) use Language::{
+	HasLanguageOverride::Fn as HasLanguageOverride,
+	IsLanguageOverrideKey::Fn as IsLanguageOverrideKey,
+	LanguageIdentifiersFor::Fn as LanguageIdentifiersFor,
+	LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey,
+	LanguageLayerFor::Fn as LanguageLayerFor,
+	LanguageValueFor::Fn as LanguageValueFor,
+	LookupDottedMap::Fn as LookupDottedMap,
+	MatchingLanguageBlocks::Fn as MatchingLanguageBlocks,
+};
+pub(crate) use Load::{
+	CollectDefaultConfigurations::Fn as CollectDefaultConfigurations,
+	Fn::Fn,
+	InsertDottedDefault::Fn as InsertDottedDefault,
+};
+pub(crate) use Merge::{
+	ApplySettingsWrite::Fn as ApplySettingsWrite,
+	InsertDottedEntry::Fn as InsertDottedEntry,
+	MergeSettingsTrees::Fn as MergeSettingsTrees,
+	MergeValues::Fn as MergeValues,
+	NormalizeSettingsTree::Fn as NormalizeSettingsTree,
+	RemoveDottedRecursive::Fn as RemoveDottedRecursive,
+	RemoveDottedValue::Fn as RemoveDottedValue,
+	SetDottedValue::Fn as SetDottedValue,
+};
+pub(crate) use Paths::{
+	EffectiveConfigurationForRead::Fn as EffectiveConfigurationForRead,
+	FolderContainingResource::Fn as FolderContainingResource,
+	FolderSettingsPath::Fn as FolderSettingsPath,
+	FolderSettingsPathsForRead::Fn as FolderSettingsPathsForRead,
+	LoadFolderLayerForRead::Fn as LoadFolderLayerForRead,
+	ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile,
+	ResourceURLOf::Fn as ResourceURLOf,
+};
+pub(crate) use State::{
+	ClearSettingsFileCache::Fn as ClearSettingsFileCache,
+	SettingsFileCache::Fn as SettingsFileCache,
+	SettingsFileCacheTTLMilliseconds::Const as SettingsFileCacheTTLMilliseconds,
+};

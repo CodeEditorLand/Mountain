@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Value) -> String`: converts a URI-shaped JSON value (a string,
-//!   `{ external }`, `{ value }` or a serialized UriComponents object) into a
-//!   URI string.
+//! - `Fn(&Value) -> String`: converts a URI-shaped JSON value (a string, `{
+//!   external }`, `{ value }` or a serialized UriComponents object) into a URI
+//!   string.
 //!
 //! ## Limits
 //!

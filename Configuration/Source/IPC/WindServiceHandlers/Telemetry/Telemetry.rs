@@ -39,15 +39,19 @@ pub fn Route(
 					.unwrap_or_else(|| "null".to_string())
 			);
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Telemetry:Logged",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Telemetry:Logged",
+				),
+			))
 		},
 
 		"telemetryAppender:flush" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Telemetry:Flushed",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Telemetry:Flushed",
+				),
+			))
 		},
 
 		"customEndpointTelemetry:publicLog"
@@ -68,9 +72,11 @@ pub fn Route(
 				Data
 			);
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Telemetry:CustomEndpoint",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Telemetry:CustomEndpoint",
+				),
+			))
 		},
 
 		_ => None,
@@ -79,7 +85,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn Telemetry_Appender_Forwards_To_Log() {
 		assert!(

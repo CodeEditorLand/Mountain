@@ -16,13 +16,16 @@ pub(crate) fn Fn(Headers:&HeaderMap) -> Option<(u16, String)> {
 		.and_then(|Value| Value.to_str().ok())
 		.and_then(|Value| Value.trim().parse::<u16>().ok())?;
 
-	let Message = Headers
-		.get("grpc-message")
-		.and_then(|Value| Value.to_str().ok())
-		.unwrap_or("")
-		.to_string();
-
-	Some((Status, Sanitize::Fn(Message)))
+	Some((
+		Status,
+		Sanitize::Fn(
+			Headers
+				.get("grpc-message")
+				.and_then(|Value| Value.to_str().ok())
+				.unwrap_or("")
+				.to_string(),
+		),
+	))
 }
 
 use http::HeaderMap;

@@ -3,14 +3,13 @@
 //! ## Contract
 //!
 //! - `Dispatch::Fn::Fn(<RunTime>, <Arguments>) -> Result<Value, String>`:
-//!   handles wire method
-//!   `extensions:getInstalled(type?, profileLocation?, productVersion?)`; the
-//!   optional second argument selects the profile-scoped persisted metadata
-//!   entry (`<id>@<location>`, falling back to the base `<id>`) and bypasses
-//!   the profile-agnostic per-type cache; wraps scanned manifests as
-//!   `ILocalExtension[]` (identifier, manifest with publisher/name/version
-//!   defaults, normalized location) and filters by type (0 System, 1 User, any
-//!   other value all).
+//!   handles wire method `extensions:getInstalled(type?, profileLocation?,
+//!   productVersion?)`; the optional second argument selects the profile-scoped
+//!   persisted metadata entry (`<id>@<location>`, falling back to the base
+//!   `<id>`) and bypasses the profile-agnostic per-type cache; wraps scanned
+//!   manifests as `ILocalExtension[]` (identifier, manifest with
+//!   publisher/name/version defaults, normalized location) and filters by type
+//!   (0 System, 1 User, any other value all).
 //! - `MUST` carry persisted install metadata onto the envelope:
 //!   `targetPlatform` (from the DTO/platform folder suffix, `"undefined"` when
 //!   universal), `preRelease`, `pinned`, `isApplicationScoped`,

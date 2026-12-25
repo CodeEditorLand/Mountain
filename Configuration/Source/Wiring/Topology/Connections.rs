@@ -31,12 +31,21 @@ pub fn Fn() -> Vec<Connection> {
 	}
 
 	use crate::Wiring::Node::{
-		Contract, Dispatch_Table, Dispatcher, Family, Gap_Table, Gate,
-		Handler_Table, Method_Table, Tile,
+		Contract,
+		Dispatch_Table,
+		Dispatcher,
+		Family,
+		Gap_Table,
+		Gate,
+		Handler_Table,
+		Method_Table,
+		Tile,
 	};
 
 	Out
 }
 
-use Compositional::Graph::Structure::Connection::Struct as Connection;
-use Compositional::Graph::Vocabulary::Edge::Enum as Edge;
+use Compositional::Graph::{
+	Structure::Connection::Struct as Connection,
+	Vocabulary::Edge::Enum as Edge,
+};

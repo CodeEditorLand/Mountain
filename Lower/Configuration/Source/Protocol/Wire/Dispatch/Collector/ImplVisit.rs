@@ -33,6 +33,11 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 }
 
 use bbtree::unsync::BBTreeSet;
-use super::Struct::Struct;
-use super::super::Read::ChannelNames::Fn as ChannelNames;
-use super::super::Read::WalkTokens::Fn as WalkTokens;
+
+use super::{
+	super::Read::{
+		ChannelNames::Fn as ChannelNames,
+		WalkTokens::Fn as WalkTokens,
+	},
+	Struct::Struct,
+};

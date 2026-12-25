@@ -21,8 +21,12 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 	.to_string())
 }
 
-use serde_json::Value;
-use serde_json::json;
-use super::super::Contract::PROVIDER::Const as PROVIDER;
-use super::super::Contract::SEVERITY::Const as SEVERITY;
-use super::Parts_Of::Fn as Parts_Of;
+use serde_json::{Value, json};
+
+use super::{
+	super::Contract::{
+		PROVIDER::Const as PROVIDER,
+		SEVERITY::Const as SEVERITY,
+	},
+	Parts_Of::Fn as Parts_Of,
+};

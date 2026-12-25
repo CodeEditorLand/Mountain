@@ -42,8 +42,12 @@ pub(crate) fn Fn(JSON:&str) -> Result<Token, String> {
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use proc_macro2::TokenStream as Token;
-use crate::Model::Operation::Kind::Enum as Kind;
-use crate::Model::Shape::Projection::Struct as Projection;
-use super::Contract::Schema::Const as SCHEMA;
-use super::Type::One::Fn as One;
-use super::Type::Snake::Fn as Snake;
+
+use crate::Model::{
+	Operation::Kind::Enum as Kind,
+	Shape::Projection::Struct as Projection,
+};
+use super::{
+	Contract::Schema::Const as SCHEMA,
+	Type::{One::Fn as One, Snake::Fn as Snake},
+};

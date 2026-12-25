@@ -41,9 +41,11 @@ pub async fn Fn(
 	};
 
 	if TerminalID == 0 {
-		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-			"Terminal:LocalPTYResize",
-		));
+		return Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"Terminal:LocalPTYResize",
+			),
+		);
 	}
 
 	let Columns = if Columns == 0 { 1 } else { Columns };
@@ -55,9 +57,11 @@ pub async fn Fn(
 
 	match Provider.ResizeTerminal(TerminalID, Columns, Rows).await {
 		Ok(_) => {
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Terminal:LocalPTYResize",
-			))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Terminal:LocalPTYResize",
+				),
+			)
 		},
 
 		Err(Error) => {
@@ -75,9 +79,11 @@ pub async fn Fn(
 				Error
 			);
 
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Terminal:LocalPTYResize",
-			))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Terminal:LocalPTYResize",
+				),
+			)
 		},
 	}
 }
@@ -92,6 +98,9 @@ use Common::{
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgU64::Fn as ArgU64, ArgU64Or::Fn as ArgU64Or },
+	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{
+		ArgU64::Fn as ArgU64,
+		ArgU64Or::Fn as ArgU64Or,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 };

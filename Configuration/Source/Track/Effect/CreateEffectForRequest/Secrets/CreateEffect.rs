@@ -49,9 +49,11 @@ pub fn Fn<R:Runtime>(
 				match provider.GetSecret(ExtensionID, Key).await {
 					Ok(Some(Value)) => Ok(json!(Value)),
 					Ok(None) => {
-						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-							"Effect:Secrets",
-						))
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:Secrets",
+							),
+						)
 					},
 					Err(Error) => Err(Error.to_string()),
 				}
@@ -109,9 +111,11 @@ pub fn Fn<R:Runtime>(
 				match provider.GetSecret(ExtensionID, Key).await {
 					Ok(Some(Value)) => Ok(json!(Value)),
 					Ok(None) => {
-						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-							"Effect:Secrets",
-						))
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:Secrets",
+							),
+						)
 					},
 					Err(Error) => Err(Error.to_string()),
 				}
@@ -189,7 +193,6 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use super::Parameters::ExtractSecretKey::Fn as ExtractSecretKey;
-
 use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
 	MappedEffectType::MappedEffect::Type as MappedEffect,

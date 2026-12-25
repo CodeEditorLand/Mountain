@@ -34,14 +34,15 @@ pub async fn Fn(
 		vec![Params]
 	};
 
-	let Handle = Transport.Application_Handle().ok_or_else(|| {
-		"Renderer transport has no application handle".to_string()
-	})?;
-
 	crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIpcInvoke::Fn(
-		Handle,
+		Transport.Application_Handle().ok_or_else(|| {
+		"Renderer transport has no application handle".to_string()
+	})?,
+
 		Method,
+
 		Arguments,
+
 		CorrelationID,
 	)
 	.await

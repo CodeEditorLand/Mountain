@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::PowerSaveBlocker::Start::Fn: Start
-//!
 
 /// `nativeHost:startPowerSaveBlocker`: spawns `caffeinate` and answers its
 /// blocker id (or `null` where the platform has no `caffeinate`).
@@ -20,7 +19,8 @@ pub fn Fn() -> Result<Value, String> {
 				)
 			})?;
 
-		let ID = super::NextBlocker::Const.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+		let ID = super::NextBlocker::Const
+			.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
 		let mut Guard = match super::Table::Fn().lock() {
 			Ok(Guard) => Guard,
@@ -37,9 +37,11 @@ pub fn Fn() -> Result<Value, String> {
 
 	#[cfg(not(target_os = "macos"))]
 	{
-		Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-			"NativeHost:PowerSaveBlocker",
-		))
+		Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"NativeHost:PowerSaveBlocker",
+			),
+		)
 	}
 }
 

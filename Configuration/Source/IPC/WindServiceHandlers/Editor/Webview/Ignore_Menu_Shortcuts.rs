@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Webview::Ignore_Menu_Shortcuts::Fn: Ignore_Menu_Shortcuts
-//!
 
 /// Reads the stored `Ignore_Menu_Shortcuts` flag.
 pub fn Fn() -> bool {
@@ -13,7 +12,6 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;

@@ -45,18 +45,6 @@
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
 //!   nothing; locale-change delivery is out-of-band.
 
-
-
-
-
-
-
-
-
-
-
-
-
 #[async_trait]
 impl Localization::Trait for MountainEnvironment {
 	/// Returns the registered bundle, or the extension's `l10n` file when one
@@ -130,9 +118,11 @@ impl Localization::Trait for MountainEnvironment {
 
 		BundleID:String,
 	) -> Result<Option<Url>, Error_Common::Enum> {
-		let State = &self.ApplicationState.Feature.MainThread.Services;
-
-		if let Some(Entry) = State.LocalizationBundles.Get(&BundleID) {
+		if let Some(Entry) =
+			(&self.ApplicationState.Feature.MainThread.Services)
+				.LocalizationBundles
+				.Get(&BundleID)
+		{
 			if let Some(URI) = Entry.get("uri").and_then(Value::as_str) {
 				if URI.is_empty() {
 					return Ok(None);
@@ -176,11 +166,10 @@ impl Localization::Trait for MountainEnvironment {
 	/// Returns the selectable locales known to the host.
 	async fn GetLocales(
 		&self,
-	) -> Result<Vec<Localization::DTO::Locale::Struct>, Error_Common::Enum> {
+	) -> Result<Vec<Localization::DTO::Locale::Struct>, Error_Common::Enum>
+	{
 		let Active =
 			self.GetLanguage().await.unwrap_or_else(|_| "en".to_string());
-
-		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let mut Ids = vec!["en".to_string()];
 
@@ -188,7 +177,9 @@ impl Localization::Trait for MountainEnvironment {
 			Ids.push(Active);
 		}
 
-		for Locale in RegisteredLocales::Fn(State) {
+		for Locale in RegisteredLocales::Fn(
+			&self.ApplicationState.Feature.MainThread.Services,
+		) {
 			if !Ids.contains(&Locale) {
 				Ids.push(Locale);
 			}
@@ -196,7 +187,9 @@ impl Localization::Trait for MountainEnvironment {
 
 		Ok(Ids
 			.into_iter()
-			.map(|ID| Localization::DTO::Locale::Struct { Label:LocaleLabel(&ID), ID })
+			.map(|ID| {
+				Localization::DTO::Locale::Struct { Label:LocaleLabel(&ID), ID }
+			})
 			.collect())
 	}
 
@@ -206,19 +199,18 @@ impl Localization::Trait for MountainEnvironment {
 
 		Bundle:Localization::DTO::Bundle::Struct,
 	) -> Result<(), Error_Common::Enum> {
-		let Key = Bundle
-			.URI
-			.clone()
-			.filter(|URI| !URI.is_empty())
-			.unwrap_or_else(|| "default".to_string());
-
 		self.ApplicationState
 			.Feature
 			.MainThread
 			.Services
 			.LocalizationBundles
 			.Insert(
-				Key.clone(),
+				Bundle
+					.URI
+					.clone()
+					.filter(|URI| !URI.is_empty())
+					.unwrap_or_else(|| "default".to_string())
+					.clone(),
 				json!({
 					"contents": Bundle.Contents,
 
@@ -270,10 +262,15 @@ use Common::{
 	ExtensionManagement::Trait as _,
 	Localization,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
+
 use self::LocaleLabel::Fn as LocaleLabel;

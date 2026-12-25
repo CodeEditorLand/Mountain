@@ -11,10 +11,14 @@ use std::{
 	time::Instant,
 };
 
-use super::super::State::CacheCapacity::Const as CacheCapacity;
-use super::super::State::Entry::Struct as Entry;
-use super::super::State::Cache::Fn as Cache;
+use super::{
+	super::State::{
+		Cache::Fn as Cache,
+		CacheCapacity::Const as CacheCapacity,
+		Entry::Struct as Entry,
+	},
+	Clear::Fn as Clear,
+	Get::Fn as Get,
+	Put::Fn as Put,
+};
 use self::Fn as KeyOf;
-use super::Get::Fn as Get;
-use super::Put::Fn as Put;
-use super::Clear::Fn as Clear;

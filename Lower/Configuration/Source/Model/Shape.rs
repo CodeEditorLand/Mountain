@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Projection`, `Module`, `Type`, `Service`, `Variant`, `Field`
-//!   and `Parameter`.
+//! - Declares `Projection`, `Module`, `Type`, `Service`, `Variant`, `Field` and
+//!   `Parameter`.
 
 pub mod Projection;
 

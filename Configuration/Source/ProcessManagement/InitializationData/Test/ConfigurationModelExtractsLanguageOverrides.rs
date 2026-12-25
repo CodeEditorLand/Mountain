@@ -39,14 +39,15 @@ fn ConfigurationModelExtractsLanguageOverrides() {
 
 	assert_eq!(Single["contents"], json!({ "editor": { "tabSize": 2 } }));
 
-	let Combined = Overrides
-		.iter()
-		.find(|Each| {
-			Each["identifiers"] == json!(["javascript", "typescript"])
-		})
-		.expect("combined override");
-
-	assert_eq!(Combined["contents"], json!({ "editor": { "tabSize": 4 } }));
+	assert_eq!(
+		Overrides
+			.iter()
+			.find(|Each| {
+				Each["identifiers"] == json!(["javascript", "typescript"])
+			})
+			.expect("combined override")["contents"],
+		json!({ "editor": { "tabSize": 4 } })
+	);
 }
 
 use serde_json::json;

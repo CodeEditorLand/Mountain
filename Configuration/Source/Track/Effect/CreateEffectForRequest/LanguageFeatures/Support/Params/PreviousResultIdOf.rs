@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&Value, usize) -> Option<String>`: reads an optional semantic-token
-//!   previous result id as a string from either the positional MainThread
-//!   array or a named object.
+//!   previous result id as a string from either the positional MainThread array
+//!   or a named object.
 //!
 //! ## Limits
 //!

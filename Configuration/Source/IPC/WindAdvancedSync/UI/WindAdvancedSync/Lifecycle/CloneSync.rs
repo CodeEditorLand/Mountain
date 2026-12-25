@@ -1,7 +1,8 @@
 impl Struct {
-
 	/// Clone sync for async tasks
-	pub(in crate::IPC::WindAdvancedSync) fn CloneSync(&self) -> WindAdvancedSync {
+	pub(in crate::IPC::WindAdvancedSync) fn CloneSync(
+		&self,
+	) -> WindAdvancedSync {
 		WindAdvancedSync {
 			document_sync:self.document_sync.clone(),
 

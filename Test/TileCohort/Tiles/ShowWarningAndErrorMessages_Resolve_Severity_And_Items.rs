@@ -12,8 +12,10 @@ fn Fn() {
 
 	assert_eq!(
 		Parsed(
-			&Warning_Tile::Effect::Resolve::Fn(r#"["Unsaved changes", "Retry", "Cancel"]"#)
-				.expect("warning array")
+			&Warning_Tile::Effect::Resolve::Fn(
+				r#"["Unsaved changes", "Retry", "Cancel"]"#
+			)
+			.expect("warning array")
 		),
 		ExpectedWarning
 	);
@@ -31,7 +33,10 @@ fn Fn() {
 	assert_eq!(Warning_Tile::Contract::SEVERITY::Const, "warning");
 
 	assert_eq!(
-		Parsed(&Error_Tile::Effect::Resolve::Fn(r#"["Boom"]"#).expect("error array")),
+		Parsed(
+			&Error_Tile::Effect::Resolve::Fn(r#"["Boom"]"#)
+				.expect("error array")
+		),
 		json!({
 			"items":Value::Null,
 			"message":"Boom",
@@ -60,7 +65,10 @@ fn Fn() {
 		"VSCodeAPI/window/showWarningMessage"
 	);
 
-	assert_eq!(Error_Tile::Struct::SURFACE, "VSCodeAPI/window/showErrorMessage");
+	assert_eq!(
+		Error_Tile::Struct::SURFACE,
+		"VSCodeAPI/window/showErrorMessage"
+	);
 
 	assert!(!Warning_Tile::Contract::EVIDENCE::Const.is_empty());
 
@@ -72,7 +80,10 @@ use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::{
-		commands::{executeCommand as Command_Tile, getCommands as GetCommands_Tile},
+		commands::{
+			executeCommand as Command_Tile,
+			getCommands as GetCommands_Tile,
+		},
 		env::isNewAppInstall as NewInstall_Tile,
 		window::{
 			showErrorMessage as Error_Tile,
@@ -86,5 +97,5 @@ use LibraryMountain::{
 		},
 	},
 };
-use crate::OverrideSurfaces;
-use crate::Support::Parsed::Fn as Parsed;
+
+use crate::{OverrideSurfaces, Support::Parsed::Fn as Parsed};

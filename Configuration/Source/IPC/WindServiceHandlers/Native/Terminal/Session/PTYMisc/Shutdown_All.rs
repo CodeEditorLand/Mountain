@@ -1,10 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Shutdown_All::Fn: Shutdown_All
-//!
 
 /// `localPty:shutdownAll`: dispose every active terminal.
-pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
-) -> Result<Value, String> {
+pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let IDs:Vec<u64> = RunTime
 		.Environment
 		.ApplicationState
@@ -21,7 +18,9 @@ pub async fn Fn(
 
 	use Common::Terminal::Provider::Trait as _;
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"),
+	)
 }
 
 use std::sync::Arc;

@@ -111,6 +111,8 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 }
 
 use quote::ToTokens;
-use super::Struct::Struct as Collector;
-use super::super::Struct::Struct;
-use super::super::Call::Const as CALL;
+
+use super::{
+	super::{Call::Const as CALL, Struct::Struct},
+	Struct::Struct as Collector,
+};

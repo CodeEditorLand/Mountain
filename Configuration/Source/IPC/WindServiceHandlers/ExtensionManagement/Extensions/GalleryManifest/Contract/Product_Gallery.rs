@@ -1,8 +1,8 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Contract::Product_Gallery::Fn: Product_Gallery
-//!
 
 /// The `extensionsGallery` object from the application root's `product.json`.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn() -> Option<Value> {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn()
+-> Option<Value> {
 	let Root =
 		crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()?;
 

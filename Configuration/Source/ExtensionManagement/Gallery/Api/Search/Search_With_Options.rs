@@ -110,11 +110,14 @@ pub async fn Fn(
 		.collect();
 
 	if let Some(Key) = Client_Sort_Key::Fn(Effective_SortBy) {
-		let Descending =
-			!matches!(Normalize_SortOrder::Fn(Effective_SortOrder), Some("asc"));
+		let Descending = !matches!(
+			Normalize_SortOrder::Fn(Effective_SortOrder),
+			Some("asc")
+		);
 
 		Gallery.sort_by(|Left, Right| {
-			let Compared = Sort_Value::Fn(Left, Key).cmp(&Sort_Value::Fn(Right, Key));
+			let Compared =
+				Sort_Value::Fn(Left, Key).cmp(&Sort_Value::Fn(Right, Key));
 
 			match Descending {
 				true => Compared.reverse(),
@@ -144,11 +147,15 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-use crate::ExtensionManagement::Gallery::Platform::Target::Preferred_Platform;
-use crate::ExtensionManagement::Gallery::Sort::Client_Sort_Key;
-use crate::ExtensionManagement::Gallery::Sort::Normalize_SortBy;
-use crate::ExtensionManagement::Gallery::Sort::Normalize_SortOrder;
-use crate::ExtensionManagement::Gallery::Sort::Sort_Value;
-use crate::ExtensionManagement::Gallery::Transport::Client;
-use crate::ExtensionManagement::Gallery::Version::Shape::To_Extension;
+use crate::ExtensionManagement::Gallery::{
+	Options::Query_Options,
+	Platform::Target::Preferred_Platform,
+	Sort::{
+		Client_Sort_Key,
+		Normalize_SortBy,
+		Normalize_SortOrder,
+		Sort_Value,
+	},
+	Transport::Client,
+	Version::Shape::To_Extension,
+};

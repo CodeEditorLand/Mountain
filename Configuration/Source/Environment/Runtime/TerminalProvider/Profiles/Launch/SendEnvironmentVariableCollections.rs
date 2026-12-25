@@ -2,9 +2,7 @@
 
 /// Seeds the extension host with the registered environment-variable
 /// collections (`$initEnvironmentVariableCollections`) when any exist.
-pub(crate) async fn Fn(
-	Provider:&Arc<dyn IPC::Provider::Trait>,
-) {
+pub(crate) async fn Fn(Provider:&Arc<dyn IPC::Provider::Trait>) {
 	let Collections = super::super::super::super::super::TerminalEnvironmentCollection::Apply::Serialize::Fn();
 
 	let HasEntries =
@@ -24,6 +22,7 @@ use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
 };
+
 use bbtree::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
@@ -46,12 +45,16 @@ use portable_pty::{
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tokio::sync::mpsc as TokioMPSC;
-use super::super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::super::{
+	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
+	Default::SendCocoonNotification::Fn as SendCocoonNotification,
+};
 use crate::{
-	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	ApplicationState::DTO::{
+		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+		Surface::TerminalStateDTO::Struct as TerminalStateDTO,
+	},
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
-
-use super::super::Default::SendCocoonNotification::Fn as SendCocoonNotification;

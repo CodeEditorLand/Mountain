@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::PlatformOpener::Open_Detached::Fn: Open_Detached
-//!
 
 /// Spawns the platform opener for `URI` without waiting for exit status.
 pub fn Fn(URI:&str) -> Result<(), String> {

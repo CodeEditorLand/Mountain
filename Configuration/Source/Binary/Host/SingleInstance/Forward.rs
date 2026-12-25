@@ -4,8 +4,8 @@
 //!
 //! - `Send::Fn(<Port>, <Token>, <Args>) -> Result<(), SendFailure::Enum>`:
 //!   connects to the primary's loopback listener with a short timeout, writes
-//!   one JSON line `{ token, args }`, and waits for the primary's
-//!   `{ "ok": true }` reply.
+//!   one JSON line `{ token, args }`, and waits for the primary's `{ "ok": true
+//!   }` reply.
 //! - `SendFailure::Enum::Stale` means the primary is not listening or rejected
 //!   the handshake (connect failure, reset, or `ok: false`): the caller may
 //!   remove the stale lockfile. `SendFailure::Enum::Busy` means the primary

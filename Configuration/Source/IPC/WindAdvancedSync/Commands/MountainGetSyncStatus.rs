@@ -1,5 +1,3 @@
-
-
 /// Tauri command to get sync status
 ///
 /// # Errors
@@ -26,20 +24,18 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
-
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
-
 use crate::{
-	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+	IPC::{
+		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		WindAdvancedSync::{
+			Document::SyncStatus::Struct as SyncStatus,
+			UI::WindAdvancedSync::Struct as WindAdvancedSync,
+		},
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::IPC::WindAdvancedSync::Document::SyncStatus::Struct as SyncStatus;
-
-use crate::IPC::WindAdvancedSync::UI::WindAdvancedSync::Struct as WindAdvancedSync;

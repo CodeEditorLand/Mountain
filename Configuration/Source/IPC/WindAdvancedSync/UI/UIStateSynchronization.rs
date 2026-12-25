@@ -1,6 +1,3 @@
-
-
-
 /// UI state synchronization
 #[derive(Clone, Debug)]
 pub struct Struct {
@@ -29,22 +26,19 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
-
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
-
 use crate::{
-	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+	IPC::{
+		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		WindAdvancedSync::UI::{
+			LayoutState::Struct as LayoutState,
+			UIStateSynchronization::Struct as UIStateSynchronization,
+			ViewState::Struct as ViewState,
+		},
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::IPC::WindAdvancedSync::UI::ViewState::Struct as ViewState;
-
-use crate::IPC::WindAdvancedSync::UI::LayoutState::Struct as LayoutState;
-
-use crate::IPC::WindAdvancedSync::UI::UIStateSynchronization::Struct as UIStateSynchronization;

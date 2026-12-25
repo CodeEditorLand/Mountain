@@ -40,9 +40,8 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let RawHandle = super::super::Parameters::At::Fn(&Params, "handle", 0);
-
-	let Handle = HandleOf::Fn(RawHandle);
+	let Handle =
+		HandleOf::Fn(super::super::Parameters::At::Fn(&Params, "handle", 0));
 
 	let TaskType = super::super::Parameters::Text::Fn(&Params, "type", 1);
 

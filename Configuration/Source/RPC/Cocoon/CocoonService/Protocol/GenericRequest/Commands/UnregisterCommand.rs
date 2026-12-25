@@ -24,7 +24,8 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ExtensionID = super::super::Parameters::Text::Fn(&Params, "extensionId", 1);
+	let ExtensionID =
+		super::super::Parameters::Text::Fn(&Params, "extensionId", 1);
 
 	let SideCar = match ExtensionID.is_empty() {
 		true => "cocoon-main".to_string(),

@@ -45,6 +45,7 @@ pub(crate) fn Fn(
 	None
 }
 
-use crate::Track::Model::Domain;
-use crate::Track::Predicate::Evaluate;
-use crate::Track::Predicate::Evaluation::Type as Evaluation;
+use crate::Track::{
+	Model::Domain,
+	Predicate::{Evaluate, Evaluation::Type as Evaluation},
+};

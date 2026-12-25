@@ -9,7 +9,8 @@
 //!   through `Bridge::Rename::Fn`; an unregistered scheme returns `-32000` and
 //!   `"fs.rename: No file system provider registered for scheme '<scheme>'"`,
 //!   and a cross-scheme rename returns `-32000` with a typed refusal
-//!   (mechanism: `Registry::Lookup::SchemeOf::Fn` + `match` on the two schemes).
+//!   (mechanism: `Registry::Lookup::SchemeOf::Fn` + `match` on the two
+//!   schemes).
 //! - Refuses a rename the filesystem rejects: returns `FileSystem::Err::Fn`
 //!   with code `-32000` and `"fs.rename: <Error>"` (mechanism: `match`).
 //!
@@ -24,22 +25,29 @@
 /// Rename the `from` path to `to`.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let SourceRaw = super::super::super::Parameters::At::Fn(&Params, "from", 0)
-		.or_else(|| super::super::super::Parameters::At::Fn(&Params, "source", 0))
+		.or_else(|| {
+			super::super::super::Parameters::At::Fn(&Params, "source", 0)
+		})
 		.cloned();
 
 	let TargetRaw = super::super::super::Parameters::At::Fn(&Params, "to", 1)
-		.or_else(|| super::super::super::Parameters::At::Fn(&Params, "target", 1))
+		.or_else(|| {
+			super::super::super::Parameters::At::Fn(&Params, "target", 1)
+		})
 		.cloned();
 
 	let SourceText = super::super::ProviderForward::Text::Fn(&Params, false);
 
 	let SourceText = {
-		let FromField = super::super::super::Parameters::Uri_Field::Fn(&Params, "from", 0);
+		let FromField =
+			super::super::super::Parameters::Uri_Field::Fn(&Params, "from", 0);
 
 		match FromField.is_empty() {
 			true => {
 				let SourceField =
-					super::super::super::Parameters::Uri_Field::Fn(&Params, "source", 0);
+					super::super::super::Parameters::Uri_Field::Fn(
+						&Params, "source", 0,
+					);
 
 				match SourceField.is_empty() {
 					true => SourceText,
@@ -53,12 +61,15 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	};
 
 	let TargetText = {
-		let ToField = super::super::super::Parameters::Uri_Field::Fn(&Params, "to", 1);
+		let ToField =
+			super::super::super::Parameters::Uri_Field::Fn(&Params, "to", 1);
 
 		match ToField.is_empty() {
 			true => {
 				let TargetField =
-					super::super::super::Parameters::Uri_Field::Fn(&Params, "target", 1);
+					super::super::super::Parameters::Uri_Field::Fn(
+						&Params, "target", 1,
+					);
 
 				match TargetField.is_empty() {
 					true => String::new(),
@@ -79,7 +90,8 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		(Some(SourceScheme), Some(TargetScheme))
 			if SourceScheme == TargetScheme =>
 		{
-			let Registration = match Bridge::RegistrationFor::Fn(&SourceScheme) {
+			let Registration = match Bridge::RegistrationFor::Fn(&SourceScheme)
+			{
 				Ok(Registration) => Registration,
 
 				Err(Message) => {
@@ -91,19 +103,22 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 				},
 			};
 
-			let Overwrite =
-				super::super::ProviderForward::Flag::Fn(&Params, "overwrite", true);
-
-			let Source =
-				Registry::Components::ResourceFrom::Fn(SourceRaw.as_ref(), &SourceText);
-
-			let Target =
-				Registry::Components::ResourceFrom::Fn(TargetRaw.as_ref(), &TargetText);
+			let Overwrite = super::super::ProviderForward::Flag::Fn(
+				&Params,
+				"overwrite",
+				true,
+			);
 
 			return match Bridge::Rename::Fn(
 				&Registration,
-				Source,
-				Target,
+				Registry::Components::ResourceFrom::Fn(
+					SourceRaw.as_ref(),
+					&SourceText,
+				),
+				Registry::Components::ResourceFrom::Fn(
+					TargetRaw.as_ref(),
+					&TargetText,
+				),
 				serde_json::json!({ "overwrite": Overwrite }),
 			)
 			.await
@@ -159,15 +174,21 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		(None, None) => {},
 	}
 
-	let From = crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&SourceText);
+	let From =
+		crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&SourceText);
 
-	let To = crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&TargetText);
+	let To =
+		crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&TargetText);
 
 	match tokio::fs::rename(&From, &To).await {
 		Ok(()) => super::super::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
-			super::super::Err::Fn(RequestID, -32000, format!("fs.rename: {}", Error))
+			super::super::Err::Fn(
+				RequestID,
+				-32000,
+				format!("fs.rename: {}", Error),
+			)
 		},
 	}
 }

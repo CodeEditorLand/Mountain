@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::ParseModelChanges: parse one Sky changes array
-//!
 
 /// Parses one `changes` array from a Sky model-change payload into the 1-based
 /// wire change shape, or `None` when any entry is malformed.

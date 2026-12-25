@@ -36,9 +36,11 @@ pub async fn Fn(
 	let Lifecycle = &RunTime.Environment.ApplicationState.Feature.Lifecycle;
 
 	if Lifecycle.GetPhase() >= RequestedPhase {
-		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-			"UI:LifecycleWhenPhase",
-		));
+		return Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"UI:LifecycleWhenPhase",
+			),
+		);
 	}
 
 	let Notify = Lifecycle.PhaseNotify.clone();
@@ -54,7 +56,11 @@ pub async fn Fn(
 	})
 	.await;
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:LifecycleWhenPhase"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"UI:LifecycleWhenPhase",
+		),
+	)
 }
 
 use std::sync::Arc;

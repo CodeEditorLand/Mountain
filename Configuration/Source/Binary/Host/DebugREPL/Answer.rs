@@ -24,7 +24,10 @@ pub(in super::super) fn Fn(Line:&str) -> String {
 				"ok pid={} uptime_ms={} watches={} debugserver={}",
 				std::process::id(),
 				Booted::Fn().elapsed().as_millis(),
-				Buffer::Fn().lock().unwrap_or_else(|Each| Each.into_inner()).len(),
+				Buffer::Fn()
+					.lock()
+					.unwrap_or_else(|Each| Each.into_inner())
+					.len(),
 				std::env::var("DebugServer")
 					.unwrap_or_else(|_| String::from("off")),
 			)
@@ -41,7 +44,8 @@ pub(in super::super) fn Fn(Line:&str) -> String {
 			let Count:usize =
 				Words.next().and_then(|Each| Each.parse().ok()).unwrap_or(20);
 
-			let Buf = Buffer::Fn().lock().unwrap_or_else(|Each| Each.into_inner());
+			let Buf =
+				Buffer::Fn().lock().unwrap_or_else(|Each| Each.into_inner());
 
 			let From = Buf.len().saturating_sub(Count);
 
@@ -52,7 +56,8 @@ pub(in super::super) fn Fn(Line:&str) -> String {
 		},
 
 		"watch" => {
-			let Buf = Buffer::Fn().lock().unwrap_or_else(|Each| Each.into_inner());
+			let Buf =
+				Buffer::Fn().lock().unwrap_or_else(|Each| Each.into_inner());
 
 			let Lines:Vec<&str> = Buf.iter().map(String::as_str).collect();
 
@@ -77,5 +82,4 @@ pub(in super::super) fn Fn(Line:&str) -> String {
 	}
 }
 
-use super::super::Config::Booted;
-use super::Buffer;
+use super::{super::Config::Booted, Buffer};

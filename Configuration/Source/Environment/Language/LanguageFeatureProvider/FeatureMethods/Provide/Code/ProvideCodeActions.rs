@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <RangeOrSelection>, <Context>) ->
 //!   Result<Option<Value>, Error_Common::Enum>`: finds the matching
-//!   `CodeAction` provider and invokes `InvokeProvider::Dispatch::Fn::Fn` with `[handle,
-//!   tagged URI, range or selection, context]`.
+//!   `CodeAction` provider and invokes `InvokeProvider::Dispatch::Fn::Fn` with
+//!   `[handle, tagged URI, range or selection, context]`.
 //! - `MUST` record the reply's `cacheId` in the resolve lifecycle and annotate
 //!   the reply (`_providerHandle` on the reply object and each action) so
 //!   `$resolveCodeAction`/`$releaseCodeActions` can be routed by provider
@@ -36,17 +36,18 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	let (Handle, Response) = super::super::super::Forward::Request_With_Handle::Fn(
-		Environment,
-		ProviderType::Enum::CodeAction,
-		&document_uri,
-		vec![
-			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-			super::super::super::Wire::Range::Fn(&range_or_selection_dto),
-			context_dto,
-		],
-	)
-	.await?;
+	let (Handle, Response) =
+		super::super::super::Forward::Request_With_Handle::Fn(
+			Environment,
+			ProviderType::Enum::CodeAction,
+			&document_uri,
+			vec![
+				json!({ "external": document_uri.to_string(), "$mid": 1 }),
+				super::super::super::Wire::Range::Fn(&range_or_selection_dto),
+				context_dto,
+			],
+		)
+		.await?;
 
 	Ok(Response.map(|Reply| {
 		super::super::super::Resolve::RecordAndAnnotate::Fn(

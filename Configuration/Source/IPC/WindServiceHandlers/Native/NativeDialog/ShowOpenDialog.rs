@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<ApplicationHandle>, <Args>) -> Result<Value, String>`: handles wire
-//!   methods `nativeHost:showOpenDialog` (through `NativeHost::Shell::Dialog::ShowOpenDialog`)
-//!   and `nativeDialog:showOpenDialog`; maps `properties` (`openDirectory`,
+//!   methods `nativeHost:showOpenDialog` (through
+//!   `NativeHost::Shell::Dialog::ShowOpenDialog`) and
+//!   `nativeDialog:showOpenDialog`; maps `properties` (`openDirectory`,
 //!   `multiSelections`), `title`, `defaultPath` and `filters` onto the Tauri
 //!   dialog plugin (filters applied only for file pickers) and returns `{
 //!   canceled, filePaths }`.

@@ -119,12 +119,11 @@ pub(crate) async fn InspectConfigurationValue(
 
 	result_dto.MemoryValue = get_value_from_dot_path(&memory_config, &key);
 
-	let language_identifier = overrides
+	if let Some(ref identifier) = overrides
 		.OverrideIdentifier
 		.clone()
-		.filter(|Identifier| !Identifier.is_empty());
-
-	if let Some(ref identifier) = language_identifier {
+		.filter(|Identifier| !Identifier.is_empty())
+	{
 		// `LanguageValueFor` handles both `[<lang>]` and multi-identifier
 		// `[a][b]` blocks naming the requested identifier.
 		result_dto.DefaultLanguageValue =

@@ -57,12 +57,19 @@ pub fn Fn(
 }
 
 use std::path::{Path, PathBuf};
+
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
-use crate::dev_log;
 
-use super::super::Discovery::ShellName::Fn as ShellName;
-use super::super::Types::ResolvedProfile::Struct as ResolvedProfile;
-use super::super::Discovery::ResolveNamedShell::Fn as ResolveNamedShell;
-use super::PlatformDefaultProfile::Fn as PlatformDefaultProfile;
-use super::ProfileEntry::Fn as ProfileEntry;
+use crate::dev_log;
+use super::{
+	super::{
+		Discovery::{
+			ResolveNamedShell::Fn as ResolveNamedShell,
+			ShellName::Fn as ShellName,
+		},
+		Types::ResolvedProfile::Struct as ResolvedProfile,
+	},
+	PlatformDefaultProfile::Fn as PlatformDefaultProfile,
+	ProfileEntry::Fn as ProfileEntry,
+};

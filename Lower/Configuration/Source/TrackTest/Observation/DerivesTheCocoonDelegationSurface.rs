@@ -58,13 +58,15 @@ fn Fn() {
 		"GenericNotification::Dispatcher::Fn(self, request)"
 	);
 
-	let Channel = Model
-		.Delegate
-		.iter()
-		.find(|Each| Each.Name == "open_channel_from_mountain")
-		.expect("open_channel_from_mountain must be a delegate");
-
-	assert_eq!(Channel.Kind, "Special");
+	assert_eq!(
+		Model
+			.Delegate
+			.iter()
+			.find(|Each| Each.Name == "open_channel_from_mountain")
+			.expect("open_channel_from_mountain must be a delegate")
+			.Kind,
+		"Special"
+	);
 }
 
 use crate::TrackTest::Support::Model::Model::Fn as Model;

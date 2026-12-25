@@ -11,7 +11,9 @@ pub(in super::super) async fn Fn(
 ) -> Value {
 	match crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
 		Environment,
+
 		Channel,
+
 		Payload,
 	)
 	.await
@@ -21,8 +23,11 @@ pub(in super::super) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"scm",
+
 				"warn: [SCM] {} did not answer ({:?}); returning null",
+
 				Channel,
+
 				Error
 			);
 

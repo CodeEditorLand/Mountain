@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const: u64`: timeout in milliseconds for the
-//!   `InitializeExtensionHost` handshake request.
+//! - `Const: u64`: timeout in milliseconds for the `InitializeExtensionHost`
+//!   handshake request.
 //!
 //! ## Limits
 //!

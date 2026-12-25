@@ -38,9 +38,10 @@
 //!   registration arm stores the provider id in `Options.providerId` so the
 //!   snapshot can name it. The snapshot also carries `defaultProfile` (`{ name,
 //!   path, args, automationProfile }`) resolved by
-//!   `EnvironmentProvider::Identity::ResolveTerminalProfiles::Fn` and `defaultProfilePhase`
-//!   (`ShellResolved` -> `ProfileSelected` -> `ChangedNotified`), which the
-//!   bridge uses to register its built-in `land.default` profile provider.
+//!   `EnvironmentProvider::Identity::ResolveTerminalProfiles::Fn` and
+//!   `defaultProfilePhase` (`ShellResolved` -> `ProfileSelected` ->
+//!   `ChangedNotified`), which the bridge uses to register its built-in
+//!   `land.default` profile provider.
 //! - `Terminal.ProvideLinks`/`$terminal:provideLinks`,
 //!   `Terminal.ActivateLink`/`$terminal:activateLink`,
 //!   `Terminal.ProvideTerminalCompletions`/

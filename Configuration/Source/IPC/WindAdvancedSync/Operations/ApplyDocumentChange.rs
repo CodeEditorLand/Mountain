@@ -33,10 +33,8 @@
 //! - Recovers a poisoned `document_sync` lock by taking the inner guard
 //!   (`Locked`).
 
-
 #[path = "ApplyDocumentChange/ContentHash.rs"]
 pub mod ContentHash;
-
 
 /// Checks `change` for conflicts, applies its content and marks it applied.
 ///
@@ -98,31 +96,33 @@ pub(crate) async fn Fn(
 				ChangeType::Insert => {
 					match &change.content {
 						Some(Extra) => {
-							let Existing = if Tracked.file_path.is_empty() {
-								String::new()
-							} else {
-								match Reader.ReadFile(&Path).await {
-									Ok(Bytes) => {
-										String::from_utf8_lossy(&Bytes)
-											.into_owned()
-									},
+							Some(format!(
+								"{}{}",
+								(if Tracked.file_path.is_empty() {
+									String::new()
+								} else {
+									match Reader.ReadFile(&Path).await {
+										Ok(Bytes) => {
+											String::from_utf8_lossy(&Bytes)
+												.into_owned()
+										},
 
-									Err(Error) => {
-										dev_log!(
-											"lifecycle",
-											"warn: [WindAdvancedSync] insert \
+										Err(Error) => {
+											dev_log!(
+												"lifecycle",
+												"warn: [WindAdvancedSync] insert \
 										 could not read {}: {}; treating \
 										 as empty",
-											Tracked.file_path,
-											Error
-										);
+												Tracked.file_path,
+												Error
+											);
 
-										String::new()
-									},
-								}
-							};
-
-							Some(format!("{}{}", Existing, Extra))
+											String::new()
+										},
+									}
+								}),
+								Extra
+							))
 						},
 
 						None => None,
@@ -149,10 +149,13 @@ pub(crate) async fn Fn(
 	if let Some(Content) = NewContent.as_ref() {
 		if let Some(Tracked) = Document.as_ref() {
 			if !Tracked.file_path.is_empty() {
-				let Path = PathBuf::from(&Tracked.file_path);
-
 				Writer
-					.WriteFile(&Path, Content.clone().into_bytes(), true, true)
+					.WriteFile(
+						&PathBuf::from(&Tracked.file_path),
+						Content.clone().into_bytes(),
+						true,
+						true,
+					)
 					.await
 					.map_err(|Error| {
 						format!(
@@ -223,9 +226,11 @@ use Common::{
 
 use crate::{
 	IPC::WindAdvancedSync::{
-		Document::ChangeType::Enum as ChangeType,
-		Document::DocumentChange::Struct as DocumentChange,
-		Document::SyncState::Enum as SyncState,
+		Document::{
+			ChangeType::Enum as ChangeType,
+			DocumentChange::Struct as DocumentChange,
+			SyncState::Enum as SyncState,
+		},
 		UI::WindAdvancedSync::Struct as WindAdvancedSync,
 	},
 	dev_log,

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Storage::Operations::StorageIsUsed::Contains: directory containment check
-//!
 
 /// Whether `Requested` is `Directory` or lies below it.
 pub(super) fn Fn(Requested:&str, Directory:&str) -> bool {

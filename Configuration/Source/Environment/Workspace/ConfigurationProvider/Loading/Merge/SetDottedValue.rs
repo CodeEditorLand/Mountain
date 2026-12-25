@@ -2,13 +2,7 @@
 
 /// Writes `Value_` at the dotted path `Key` in the nested `Tree`, creating
 /// intermediate objects as needed.
-pub(crate) fn Fn(
-	Tree:&mut Map<String, Value>,
-
-	Key:&str,
-
-	Value_:Value,
-) {
+pub(crate) fn Fn(Tree:&mut Map<String, Value>, Key:&str, Value_:Value) {
 	let Parts:Vec<&str> = Key.split('.').collect();
 
 	let Some((Last, Parents)) = Parts.split_last() else {
@@ -42,6 +36,7 @@ use std::{
 	sync::{Arc, Mutex, OnceLock},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
 use Common::{
 	Effect::RunTime::Trait as _,
@@ -50,9 +45,12 @@ use Common::{
 };
 use serde_json::{Map, Value};
 use tauri::Manager;
+
 use crate::{
-	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	ApplicationState::DTO::Workspace::{
+		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	},
 	Environment::Utility,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

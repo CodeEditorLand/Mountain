@@ -1,11 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Payload::UriOf::Fn: UriOf
-//!
 
 /// Reads the payload URI from `uri` or `resource`.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(Payload:&Value) -> Option<Url> {
-	let Raw = Payload.get("uri").or_else(|| Payload.get("resource"))?;
-
-	let Text = match Raw {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
+	Payload:&Value,
+) -> Option<Url> {
+	let Text = match Payload.get("uri").or_else(|| Payload.get("resource"))? {
 		Value::String(Text) => Text.clone(),
 
 		Value::Object(Object) => {
@@ -18,11 +17,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) f
 			{
 				Value_.to_string()
 			} else {
-				let Scheme = Object
-					.get("scheme")
-					.and_then(Value::as_str)
-					.unwrap_or("file");
-
 				let Authority = Object
 					.get("authority")
 					.and_then(Value::as_str)
@@ -31,7 +25,15 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) f
 				let Path =
 					Object.get("path").and_then(Value::as_str).unwrap_or("");
 
-				format!("{}://{}{}", Scheme, Authority, Path)
+				format!(
+					"{}://{}{}",
+					Object
+						.get("scheme")
+						.and_then(Value::as_str)
+						.unwrap_or("file"),
+					Authority,
+					Path
+				)
 			}
 		},
 
@@ -54,11 +56,8 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

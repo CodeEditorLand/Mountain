@@ -34,8 +34,8 @@
 //!
 //! ## Categories
 //!
-//! - `Targets` groups target extraction and argv splitting: `Target`, `Outcome`,
-//!   `Split`, `Forwarded` and `Classify`.
+//! - `Targets` groups target extraction and argv splitting: `Target`,
+//!   `Outcome`, `Split`, `Forwarded` and `Classify`.
 //! - `Paths` groups path predicates and absolutisation: `Absolutize`,
 //!   `AbsolutizeValue`, `IsUri` and `LooksLikePath`.
 //!
@@ -50,5 +50,4 @@ pub mod Targets;
 pub mod Paths;
 
 pub use Targets::*;
-
 pub use Paths::*;

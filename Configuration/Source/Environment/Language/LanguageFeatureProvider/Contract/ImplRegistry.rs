@@ -111,7 +111,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position:Position::Struct,
 	) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
-		FeatureMethods::ProvideTypeDefinition::Fn(self, DocumentURI, Position).await
+		FeatureMethods::ProvideTypeDefinition::Fn(self, DocumentURI, Position)
+			.await
 	}
 
 	/// Resolves implementation locations at a position.
@@ -122,7 +123,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position:Position::Struct,
 	) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
-		FeatureMethods::ProvideImplementation::Fn(self, DocumentURI, Position).await
+		FeatureMethods::ProvideImplementation::Fn(self, DocumentURI, Position)
+			.await
 	}
 
 	/// Resolves declaration locations at a position.
@@ -133,7 +135,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position:Position::Struct,
 	) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
-		FeatureMethods::ProvideDeclaration::Fn(self, DocumentURI, Position).await
+		FeatureMethods::ProvideDeclaration::Fn(self, DocumentURI, Position)
+			.await
 	}
 
 	/// Computes whole-document formatting edits.
@@ -160,8 +163,12 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position:Position::Struct,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		FeatureMethods::ProvideDocumentHighlights::Fn(self, DocumentURI, Position)
-			.await
+		FeatureMethods::ProvideDocumentHighlights::Fn(
+			self,
+			DocumentURI,
+			Position,
+		)
+		.await
 	}
 
 	/// Computes document links for a document.
@@ -252,8 +259,13 @@ impl Registry::Trait for MountainEnvironment {
 
 		NewName:String,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		FeatureMethods::ProvideRenameEdits::Fn(self, DocumentURI, Position, NewName)
-			.await
+		FeatureMethods::ProvideRenameEdits::Fn(
+			self,
+			DocumentURI,
+			Position,
+			NewName,
+		)
+		.await
 	}
 
 	/// Lists document symbols (outline).
@@ -320,7 +332,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		FeatureMethods::ProvideSemanticTokensFull::Fn(self, DocumentURI, None).await
+		FeatureMethods::ProvideSemanticTokensFull::Fn(self, DocumentURI, None)
+			.await
 	}
 
 	/// Computes range semantic tokens for a document.
@@ -394,7 +407,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position:Position::Struct,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		FeatureMethods::PrepareCallHierarchy::Fn(self, DocumentURI, Position).await
+		FeatureMethods::PrepareCallHierarchy::Fn(self, DocumentURI, Position)
+			.await
 	}
 
 	/// Establishes the type hierarchy root at a position.
@@ -405,7 +419,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position:Position::Struct,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		FeatureMethods::PrepareTypeHierarchy::Fn(self, DocumentURI, Position).await
+		FeatureMethods::PrepareTypeHierarchy::Fn(self, DocumentURI, Position)
+			.await
 	}
 
 	/// Lists supertypes for a type hierarchy item.
@@ -432,7 +447,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		ItemDTO:Value,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		FeatureMethods::ProvideCallHierarchyIncomingCalls::Fn(self, ItemDTO).await
+		FeatureMethods::ProvideCallHierarchyIncomingCalls::Fn(self, ItemDTO)
+			.await
 	}
 
 	/// Lists outgoing calls for a call hierarchy item.
@@ -441,7 +457,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		ItemDTO:Value,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		FeatureMethods::ProvideCallHierarchyOutgoingCalls::Fn(self, ItemDTO).await
+		FeatureMethods::ProvideCallHierarchyOutgoingCalls::Fn(self, ItemDTO)
+			.await
 	}
 
 	/// Computes linked editing ranges at a position.
@@ -452,8 +469,12 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position:Position::Struct,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		FeatureMethods::ProvideLinkedEditingRanges::Fn(self, DocumentURI, Position)
-			.await
+		FeatureMethods::ProvideLinkedEditingRanges::Fn(
+			self,
+			DocumentURI,
+			Position,
+		)
+		.await
 	}
 
 	/// Computes file decoration for a resource URI.
@@ -861,7 +882,6 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
-use super::super::Support::Registration;
-use super::super::Support::FeatureMethods;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+use super::super::Support::{FeatureMethods, Registration};

@@ -1,6 +1,5 @@
 //! # Track::Model::Domain: one domain as the dispatcher runs it
 
-//!
 //! ## Contract
 //!
 //! - `Struct`: one domain - its name, position, decline convention, recursive

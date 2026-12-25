@@ -11,16 +11,14 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Vec<u8>> {
 				.filter(|Character| !Character.is_whitespace())
 				.collect();
 
-			let LooksBase64 = !Compact.is_empty()
+			if !Compact.is_empty()
 				&& Compact.len() % 4 == 0
 				&& Compact.chars().all(|Character| {
 					Character.is_ascii_alphanumeric()
 						|| Character == '+'
 						|| Character == '/'
 						|| Character == '='
-				});
-
-			if LooksBase64 {
+				}) {
 				Some(
 					B64.decode(&Compact)
 						.unwrap_or_else(|_| Text.as_bytes().to_vec()),

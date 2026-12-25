@@ -13,6 +13,7 @@ impl Struct {
 	/// Returns the connection registered under `ChannelID`.
 	pub(in super::super) fn Connection(
 		&self,
+
 		ChannelID:u64,
 	) -> Option<Arc<RendererConnection::Struct>> {
 		self.Connections.read().get(&ChannelID).cloned()
@@ -21,6 +22,4 @@ impl Struct {
 
 use std::sync::Arc;
 
-use super::super::Struct;
-
-use super::super::super::super::Contract::RendererConnection;
+use super::super::{super::super::Contract::RendererConnection, Struct};

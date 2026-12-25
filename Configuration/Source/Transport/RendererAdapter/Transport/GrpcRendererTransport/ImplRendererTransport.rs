@@ -18,9 +18,7 @@ impl Trait for Struct {
 	}
 
 	fn Emit(&self, Channel:&str, Payload:Value) -> Result<(), String> {
-		let Attached = self.Attached.read().clone();
-
-		let Some(Emitter) = Attached else {
+		let Some(Emitter) = self.Attached.read().clone() else {
 			return Err(format!(
 				"GrpcRendererTransport: renderer stream is not attached; cannot emit '{}'",
 				Channel
@@ -35,5 +33,4 @@ use serde_json::Value;
 use tauri::AppHandle;
 
 use super::Struct;
-
 use crate::Transport::RendererAdapter::Contract::RendererTransport::Trait;

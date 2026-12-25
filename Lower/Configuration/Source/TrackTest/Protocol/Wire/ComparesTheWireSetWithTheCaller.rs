@@ -28,6 +28,6 @@ fn Fn() {
 	});
 }
 
-use crate::TrackTest::Support::Model::Model::Fn as Model;
-use crate::TrackTest::Support::Model::Root::Fn as Root;
 use bbtree::unsync::BBTreeSet;
+
+use crate::TrackTest::Support::Model::{Model::Fn as Model, Root::Fn as Root};

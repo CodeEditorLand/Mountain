@@ -1,4 +1,3 @@
-
 /// Serialised size of `Payload`, for the `sky-emit` log line only.
 ///
 /// Compiled only where the number can reach a reader: the `trace` feature and

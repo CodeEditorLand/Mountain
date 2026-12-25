@@ -22,9 +22,10 @@ fn Set_Value_Writes_Nested_Leaf_And_Keeps_Parent() {
 	);
 }
 
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::Value;
-use crate::dev_log;
-use serde_json::json;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+use crate::{
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+	dev_log,
+};

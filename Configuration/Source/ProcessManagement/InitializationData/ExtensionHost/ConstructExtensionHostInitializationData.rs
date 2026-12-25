@@ -67,8 +67,9 @@ pub async fn Fn(
 	// Disabled extensions stay in the scanned list (the workbench must list
 	// them so the user can enable them again) but are left out of the host's
 	// registry, so startup activation events cannot reach them.
-	let Disabled =
-		crate::ExtensionManagement::Enablement::Query::Disabled::Fn(Environment);
+	let Disabled = crate::ExtensionManagement::Enablement::Query::Disabled::Fn(
+		Environment,
+	);
 
 	let ExtensionsDTO:Vec<Value> = ExtensionsDTO
 		.into_iter()
@@ -103,13 +104,15 @@ pub async fn Fn(
 				continue;
 			}
 
-			let Events = Each
-				.get("activationEvents")
-				.and_then(Value::as_array)
-				.cloned()
-				.unwrap_or_default();
-
-			Map.insert(Identifier.to_lowercase(), Value::Array(Events));
+			Map.insert(
+				Identifier.to_lowercase(),
+				Value::Array(
+					Each.get("activationEvents")
+						.and_then(Value::as_array)
+						.cloned()
+						.unwrap_or_default(),
+				),
+			);
 		}
 
 		Value::Object(Map)
@@ -254,8 +257,7 @@ pub async fn Fn(
 		Error_Common::Enum::ConfigurationLoad { Description:Error.to_string() }
 	})?;
 
-	let WorkSpaceStorage =
-		AppData.join(Storage::WorkspaceStorageDir::Const);
+	let WorkSpaceStorage = AppData.join(Storage::WorkspaceStorageDir::Const);
 
 	// `Url::from_directory_path` fails on relative paths (common in dev
 	// launches); propagate as ConfigurationLoad instead of panicking.
@@ -414,7 +416,4 @@ use Common::{
 use serde_json::{Value, json};
 use tauri::Manager;
 
-use crate::{
-	Environment::MountainEnvironment::MountainEnvironment,
-	dev_log,
-};
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

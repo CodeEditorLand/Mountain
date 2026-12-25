@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::RunWillFileOperation: leaf
 
 impl MountainEnvironment {
-/// Runs the `workspace.onWill*Files` participants for one real file
+	/// Runs the `workspace.onWill*Files` participants for one real file
 	/// operation through Cocoon's `$onWillRunFileOperation` request, applies
 	/// the returned text edits, and returns the participant extension names.
 	///
@@ -16,7 +16,9 @@ impl MountainEnvironment {
 
 		Files:Vec<Value>,
 	) -> Vec<String> {
-		if !crate::Vine::Client::Connection::IsClientConnected::Fn(crate::Relay::Target::Const) {
+		if !crate::Vine::Client::Connection::IsClientConnected::Fn(
+			crate::Relay::Target::Const,
+		) {
 			return Vec::new();
 		}
 
@@ -127,7 +129,9 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	DTO::Struct,
@@ -137,13 +141,21 @@ use Common::{
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use globset::GlobBuilder;
+
 use ignore::WalkBuilder;
+
 use serde_json::{Value, json};
+
 use tokio::sync::Notify;
+
 use url::Url;
+
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
@@ -154,5 +166,7 @@ use crate::{
 };
 
 use super::super::super::Operations::DefaultWillFileOperationTimeoutMilliseconds::Const as DefaultWillFileOperationTimeoutMilliseconds;
+
 use super::super::super::Operations::WillFileOperationTransportGraceMilliseconds::Const as WillFileOperationTransportGraceMilliseconds;
+
 use super::super::super::Operations::WillWorkspaceEditOf::Fn as WillWorkspaceEditOf;

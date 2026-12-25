@@ -35,6 +35,5 @@ use serde::{Deserialize, Serialize};
 
 use crate::IPC::StatusReporter::{
 	Health::HealthMonitor,
-	Report::IPCStatusReport,
-	Report::PerformanceMetrics,
+	Report::{IPCStatusReport, PerformanceMetrics},
 };

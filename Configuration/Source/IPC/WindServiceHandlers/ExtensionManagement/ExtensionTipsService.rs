@@ -37,7 +37,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn ExtensionTipsService_Reports_No_Tips() {
 		for Method in [

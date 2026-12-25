@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Routing::Route::Fn: Route
-//!
 
 /// Routes one language-feature IPC call.
 ///
@@ -69,7 +68,6 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
 
 					// Monaco's completion context uses the extension-host wire
 					// discriminants (0 Invoke, 1 TriggerCharacter, 2 Incomplete), so
@@ -88,7 +86,7 @@ pub async fn Fn(
 
 							URI,
 
-							Position_,
+							super::super::Position::PositionOf::Fn(&Payload),
 
 							Context,
 
@@ -294,7 +292,6 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
 
 					let NewName = Payload
 						.get("newName")
@@ -305,7 +302,7 @@ pub async fn Fn(
 					super::super::Payload::JsonOf::Fn(
 						RunTime
 							.Environment
-							.ProvideRenameEdits(URI, Position_, NewName)
+							.ProvideRenameEdits(URI, super::super::Position::PositionOf::Fn(&Payload), NewName)
 							.await,
 					)
 				},
@@ -315,9 +312,8 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
 
-					super::super::Payload::JsonOf::Fn(RunTime.Environment.PrepareRename(URI, Position_).await)
+					super::super::Payload::JsonOf::Fn(RunTime.Environment.PrepareRename(URI, super::super::Position::PositionOf::Fn(&Payload)).await)
 				},
 
 				"language:provideInlayHints" => {
@@ -344,7 +340,6 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					let PreviousResultId = super::super::Payload::PreviousResultIdOf::Fn(&Payload);
 
 					super::super::Payload::JsonOf::Fn(
 						RunTime
@@ -352,7 +347,7 @@ pub async fn Fn(
 							.ProvideSemanticTokensFullWithPrevious(
 								URI,
 
-								PreviousResultId,
+								super::super::Payload::PreviousResultIdOf::Fn(&Payload),
 							)
 							.await,
 					)
@@ -366,7 +361,6 @@ pub async fn Fn(
 					let Range =
 						Payload.get("range").cloned().unwrap_or(Value::Null);
 
-					let PreviousResultId = super::super::Payload::PreviousResultIdOf::Fn(&Payload);
 
 					super::super::Payload::JsonOf::Fn(
 						RunTime
@@ -376,7 +370,7 @@ pub async fn Fn(
 
 								Range,
 
-								PreviousResultId,
+								super::super::Payload::PreviousResultIdOf::Fn(&Payload),
 							)
 							.await,
 					)
@@ -387,14 +381,13 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
 
 					let Context = Payload.get("context").cloned().unwrap_or(json!({}));
 
 					super::super::Payload::JsonOf::Fn(
 						RunTime
 							.Environment
-							.ProvideSignatureHelp(URI, Position_, Context)
+							.ProvideSignatureHelp(URI, super::super::Position::PositionOf::Fn(&Payload), Context)
 							.await,
 					)
 				},
@@ -404,12 +397,11 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					let Positions = super::super::Position::PositionsOf::Fn(&Payload);
 
 					super::super::Payload::JsonOf::Fn(
 						RunTime
 							.Environment
-							.ProvideSelectionRanges(URI, Positions)
+							.ProvideSelectionRanges(URI, super::super::Position::PositionsOf::Fn(&Payload))
 							.await,
 					)
 				},
@@ -419,12 +411,11 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
 
 					super::super::Payload::JsonOf::Fn(
 						RunTime
 							.Environment
-							.ProvideLinkedEditingRanges(URI, Position_)
+							.ProvideLinkedEditingRanges(URI, super::super::Position::PositionOf::Fn(&Payload))
 							.await,
 					)
 				},
@@ -434,12 +425,11 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
 
 					super::super::Payload::JsonOf::Fn(
 						RunTime
 							.Environment
-							.ProvideDocumentHighlights(URI, Position_)
+							.ProvideDocumentHighlights(URI, super::super::Position::PositionOf::Fn(&Payload))
 							.await,
 					)
 				},
@@ -483,12 +473,11 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
 
 					super::super::Payload::JsonOf::Fn(
 						RunTime
 							.Environment
-							.ProvideEvaluatableExpression(URI, Position_)
+							.ProvideEvaluatableExpression(URI, super::super::Position::PositionOf::Fn(&Payload))
 							.await,
 					)
 				},
@@ -636,7 +625,6 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
 
 					let OtherDocuments = Payload
 						.get("otherDocuments")
@@ -650,7 +638,7 @@ pub async fn Fn(
 							.ProvideMultiDocumentHighlights(
 								URI,
 
-								Position_,
+								super::super::Position::PositionOf::Fn(&Payload),
 
 								OtherDocuments,
 							)
@@ -663,7 +651,6 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
 
 					let DataTransfer = Payload
 						.get("dataTransfer")
@@ -677,7 +664,7 @@ pub async fn Fn(
 							.ProvideDocumentOnDropEdits(
 								URI,
 
-								Position_,
+								super::super::Position::PositionOf::Fn(&Payload),
 
 								DataTransfer,
 							)
@@ -746,12 +733,11 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
 
 					super::super::Payload::JsonOf::Fn(
 						RunTime
 							.Environment
-							.PrepareCallHierarchy(URI, Position_)
+							.PrepareCallHierarchy(URI, super::super::Position::PositionOf::Fn(&Payload))
 							.await,
 					)
 				},
@@ -779,12 +765,11 @@ pub async fn Fn(
 						return Ok(Value::Null);
 					};
 
-					let Position_ = super::super::Position::PositionOf::Fn(&Payload);
 
 					super::super::Payload::JsonOf::Fn(
 						RunTime
 							.Environment
-							.PrepareTypeHierarchy(URI, Position_)
+							.PrepareTypeHierarchy(URI, super::super::Position::PositionOf::Fn(&Payload))
 							.await,
 					)
 				},
@@ -1383,11 +1368,8 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

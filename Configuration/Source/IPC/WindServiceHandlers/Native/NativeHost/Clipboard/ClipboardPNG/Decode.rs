@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardPNG::Decode::Fn: PNG decoder
-//!
 
 /// Decode an 8-bit non-interlaced PNG (grey, RGB or RGBA) into RGBA8 pixels:
 /// `(width, height, rgba)`. Answers `None` for any other shape or a corrupt

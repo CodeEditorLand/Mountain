@@ -95,19 +95,23 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::sync::Arc;
+use std::{collections::HashMap, path::PathBuf, sync::Arc};
+
 use parking_lot::Mutex;
 use portable_pty::MasterPty;
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tokio::sync::Mutex as TokioMutex;
-use tokio::sync::mpsc as TokioMPSC;
-use tokio::task::JoinHandle;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Support::MaxTerminalNameLength::Const as MaxTerminalNameLength;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Support::MaxShellPathLength::Const as MaxShellPathLength;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Support::MaxShellArguments::Const as MaxShellArguments;
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Support::MaxArgumentLength::Const as MaxArgumentLength;
+use tokio::{
+	sync::{Mutex as TokioMutex, mpsc as TokioMPSC},
+	task::JoinHandle,
+};
+
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::{
+	Struct,
+	Support::{
+		MaxArgumentLength::Const as MaxArgumentLength,
+		MaxShellArguments::Const as MaxShellArguments,
+		MaxShellPathLength::Const as MaxShellPathLength,
+		MaxTerminalNameLength::Const as MaxTerminalNameLength,
+	},
+};

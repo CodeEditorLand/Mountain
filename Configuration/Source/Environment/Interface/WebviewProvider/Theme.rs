@@ -20,13 +20,8 @@
 //! - The value is a snapshot taken when a panel is created; live theme changes
 //!   still arrive through the workbench's `sky://webview/theme-update` event.
 
-
-
-
-
 #[cfg(test)]
 mod Test {
-
 	/// The theme-id heuristic is case-insensitive and ordered from the most
 	/// specific high-contrast spelling down to dark.
 	#[test]

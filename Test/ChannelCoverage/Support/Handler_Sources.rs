@@ -26,7 +26,11 @@ pub fn Fn(Dir:&Path) -> String {
 }
 
 use std::{collections::BTreeSet, path::Path};
+
 use LibraryMountain::IPC::ChannelServer::Registry;
-use crate::Support::Commands::Fn as Commands;
-use crate::Support::Starts_With_Prefixes::Fn as Starts_With_Prefixes;
-use crate::Support::Vocabulary::Fn as Vocabulary;
+
+use crate::Support::{
+	Commands::Fn as Commands,
+	Starts_With_Prefixes::Fn as Starts_With_Prefixes,
+	Vocabulary::Fn as Vocabulary,
+};

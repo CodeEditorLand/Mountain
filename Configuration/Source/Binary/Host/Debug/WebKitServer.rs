@@ -15,9 +15,9 @@
 //! - Refuses release builds by not compiling (mechanism:
 //!   `#[cfg(debug_assertions)]` in `Debug.rs`), `DebugServer` off or unknown
 //!   values by not starting the listener (mechanism:
-//!   `Common::Probe::DebugServer::Mode::Parse::Fn`), and malformed request lines/bodies or
-//!   missing parameters with `io::Error` or `400` JSON errors (mechanism:
-//!   `Result`/`match`).
+//!   `Common::Probe::DebugServer::Mode::Parse::Fn`), and malformed request
+//!   lines/bodies or missing parameters with `io::Error` or `400` JSON errors
+//!   (mechanism: `Result`/`match`).
 //!
 //! ## Limits
 //!

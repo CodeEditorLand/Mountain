@@ -1,7 +1,9 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Version::Candidate::Engine_String: Engine_String
 
 /// The `engines.vscode` string of an optional engines object.
-pub(in crate::ExtensionManagement::Gallery) fn Fn(Engines:&Option<Value>) -> String {
+pub(in crate::ExtensionManagement::Gallery) fn Fn(
+	Engines:&Option<Value>,
+) -> String {
 	Engines
 		.as_ref()
 		.and_then(|Each| Each.get("vscode"))

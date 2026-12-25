@@ -28,14 +28,9 @@
 //!
 //! Implementation detail: AlreadyOpenEvent is used only by OpenDocument.
 
-
-
-
-
 /// Proves an already-open document focuses its tab instead of reopening.
 #[cfg(test)]
 mod Test {
-
 	/// Opening a document that is already open must focus its tab instead of
 	/// announcing it as newly opened.
 	#[test]

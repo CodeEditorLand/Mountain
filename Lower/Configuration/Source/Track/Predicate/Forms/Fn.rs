@@ -6,5 +6,4 @@ pub fn Fn(Expression:&syn::Expr) -> Predicate {
 }
 
 use crate::Track::Declaration::Claims::Table::Type as Table;
-use super::With::Fn as With;
-use super::super::Enum::Type as Predicate;
+use super::{super::Enum::Type as Predicate, With::Fn as With};

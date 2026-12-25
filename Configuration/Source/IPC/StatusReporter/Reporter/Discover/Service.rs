@@ -25,14 +25,6 @@
 //! `Throughput`, `Memory` and `Processor` are read by `Fn` alone, so they stay
 //! here rather than taking an address of their own.
 
-
-
-
-
-
-
-
-
 /// Runs one discovery pass and returns the services it recorded.
 ///
 /// # Errors
@@ -146,9 +138,7 @@ pub mod Processor;
 
 use std::time::SystemTime;
 
-
 use tauri::Emitter;
-
 
 use crate::{
 	IPC::StatusReporter::{

@@ -30,5 +30,4 @@ pub fn Fn(Text:&str) -> Result<String, String> {
 	}
 }
 
-use super::super::Contract::Schema::Const as SCHEMA;
-use super::Expand::Fn as Expand;
+use super::{super::Contract::Schema::Const as SCHEMA, Expand::Fn as Expand};

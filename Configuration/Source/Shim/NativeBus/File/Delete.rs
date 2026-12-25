@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(args) -> Result<Value, String>`: deletes the file or directory tree
-//!   at arg 0; a missing path succeeds silently.
+//! - `Fn(args) -> Result<Value, String>`: deletes the file or directory tree at
+//!   arg 0; a missing path succeeds silently.
 //!
 //! ## Limits
 //!

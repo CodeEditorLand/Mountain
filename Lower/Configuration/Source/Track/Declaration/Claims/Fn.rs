@@ -73,6 +73,5 @@ pub fn Fn(Source:&syn::File) -> Result<Table, String> {
 }
 
 use std::collections::{BTreeMap, BTreeSet};
-use super::Table::Type as Table;
-use super::Constant::Fn as Constant;
-use super::Text::Fn as Text;
+
+use super::{Constant::Fn as Constant, Table::Type as Table, Text::Fn as Text};

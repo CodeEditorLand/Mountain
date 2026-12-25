@@ -11,13 +11,12 @@
 //! - `send_cocoon_notification` dispatches the explicit notification atoms
 //!   first; an unhandled method claimed by a Track domain
 //!   (`EffectClaims::Domain`, exact spelling first, then the `$`-stripped Relay
-//!   spelling) is routed through
-//!   `Track::SideCarRequest::Fn` so MainContext-style
-//!   `$onDid*` / `$accept*` / `$update*` / `$set*` / `$show*` / `$hide*` /
-//!   `$dispose*` / `$register*` / `$unregister*` / `$provide*` notifications
-//!   reach the same providers and Sky channels as their request counterparts.
-//!   Only methods no domain claims are logged as `notif-drop` and emitted as
-//!   `cocoon:<method>`.
+//!   spelling) is routed through `Track::SideCarRequest::Fn` so
+//!   MainContext-style `$onDid*` / `$accept*` / `$update*` / `$set*` / `$show*`
+//!   / `$hide*` / `$dispose*` / `$register*` / `$unregister*` / `$provide*`
+//!   notifications reach the same providers and Sky channels as their request
+//!   counterparts. Only methods no domain claims are logged as `notif-drop` and
+//!   emitted as `cocoon:<method>`.
 //! - `MountainVinegRPCService::Struct::Create(<ApplicationHandle>, <RunTime>)
 //!   -> Self` builds the service and installs its request handler on
 //!   `Vine::Multiplexer::Multiplexer::Struct::InstallRequestHandler`.

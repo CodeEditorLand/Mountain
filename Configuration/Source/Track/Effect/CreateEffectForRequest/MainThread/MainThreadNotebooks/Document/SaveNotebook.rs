@@ -30,34 +30,41 @@ pub async fn Fn(
 
 	let Version = Document.get("version").and_then(Value::as_u64).unwrap_or(0);
 
-	let Serialized =
-		if let Some((Handle, _)) = super::super::Serializer::SerializerFor::Fn(State, &ViewType, &Key) {
-			let Cells:Vec<Value> = Document
-				.get("cells")
-				.and_then(Value::as_array)
-				.map(|Cells| Cells.iter().map(super::super::Serializer::SerializerCellOf::Fn).collect())
-				.unwrap_or_default();
+	let Serialized = if let Some((Handle, _)) =
+		super::super::Serializer::SerializerFor::Fn(State, &ViewType, &Key)
+	{
+		let Cells:Vec<Value> = Document
+			.get("cells")
+			.and_then(Value::as_array)
+			.map(|Cells| {
+				Cells
+					.iter()
+					.map(super::super::Serializer::SerializerCellOf::Fn)
+					.collect()
+			})
+			.unwrap_or_default();
 
-			let Data = json!({
-				"cells": Cells,
-				"metadata": Document
-					.get("metadata")
-					.cloned()
-					.unwrap_or_else(|| json!({})),
-			});
-
-			ReverseRequest(
-				run_time,
-				"ExtHostNotebook$notebookToData",
-				json!([HandleValue(&Handle), Data]),
-				15000,
-			)
-			.await
-			.ok()
-			.and_then(|Answer| super::super::Serializer::Base64Of::Fn(&Answer))
-		} else {
-			None
-		};
+		ReverseRequest(
+			run_time,
+			"ExtHostNotebook$notebookToData",
+			json!([
+				HandleValue(&Handle),
+				json!({
+					"cells": Cells,
+					"metadata": Document
+						.get("metadata")
+						.cloned()
+						.unwrap_or_else(|| json!({})),
+				})
+			]),
+			15000,
+		)
+		.await
+		.ok()
+		.and_then(|Answer| super::super::Serializer::Base64Of::Fn(&Answer))
+	} else {
+		None
+	};
 
 	let Payload = match &Serialized {
 		Some(Bytes) => {
@@ -76,14 +83,18 @@ pub async fn Fn(
 	if let Err(Error) =
 		crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
 			&run_time.Environment,
+
 			"sky://workspace/save",
+
 			Payload,
 		)
 		.await
 	{
 		dev_log!(
 			"ipc",
+
 			"warn: [trySaveNotebook] Sky did not answer ({:?}); returning false",
+
 			Error
 		);
 
@@ -111,8 +122,11 @@ pub async fn Fn(
 	)
 	.await;
 
-	super::super::Transport::NotifyExtHost::Fn("ExtHostNotebookDocuments$acceptModelSaved", json!([URI]))
-		.await;
+	super::super::Transport::NotifyExtHost::Fn(
+		"ExtHostNotebookDocuments$acceptModelSaved",
+		json!([URI]),
+	)
+	.await;
 
 	Ok(true)
 }
@@ -121,8 +135,10 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
-
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};
 use super::super::super::super::Utilities::{
 	HandleValue::Fn as HandleValue,
 	KeyText::Fn as KeyText,

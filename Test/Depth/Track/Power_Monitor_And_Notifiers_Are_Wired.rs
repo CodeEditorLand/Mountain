@@ -2,12 +2,10 @@
 
 #[test]
 fn Fn() {
-	let Services = Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices",
-	);
-
 	Contains_All(
-		&Services,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices",
+		),
 		"MainThreadServices.rs",
 		&[
 			"pub mod StartPowerMonitor;",
@@ -25,9 +23,11 @@ fn Fn() {
 		],
 	);
 
-	let Run = Read("Configuration/Source/Binary/Main/Entry/Run.rs");
-
-	Contains_All(&Run, "Run.rs", &["StartPowerMonitor"]);
+	Contains_All(
+		&Read("Configuration/Source/Binary/Main/Entry/Run.rs"),
+		"Run.rs",
+		&["StartPowerMonitor"],
+	);
 }
 
 use std::path::PathBuf;
@@ -37,7 +37,10 @@ use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,
 };
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Contains_All::Fn as Contains_All;
-use crate::Support::Read::Fn as Read;
-use crate::Support::Root::Fn as Root;
+
+use crate::Support::{
+	Contains_All::Fn as Contains_All,
+	Read::Fn as Read,
+	Read_Tree::Fn as Read_Tree,
+	Root::Fn as Root,
+};

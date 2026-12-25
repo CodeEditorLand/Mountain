@@ -1,4 +1,3 @@
-
 /// Maps a VQL value to JSON (`Undefined` becomes `null`, buffers become a
 /// number array, `Object` returns the decoded JSON).
 pub fn Fn(Vql:&Value) -> serde_json::Value {
@@ -26,5 +25,7 @@ pub fn Fn(Vql:&Value) -> serde_json::Value {
 	}
 }
 
-use crate::IPC::ChannelServer::VQL::Model::Value::Enum as Value;
-use crate::IPC::ChannelServer::VQL::Convert::ToJSON::Fn as To_JSON;
+use crate::IPC::ChannelServer::VQL::{
+	Convert::ToJSON::Fn as To_JSON,
+	Model::Value::Enum as Value,
+};

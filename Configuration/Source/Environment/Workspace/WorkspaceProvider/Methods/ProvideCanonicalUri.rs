@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::ProvideCanonicalUri: leaf
 
 impl MountainEnvironment {
-/// Sends `ExtHostWorkspace$provideCanonicalUri(uri, targetScheme, token)`
+	/// Sends `ExtHostWorkspace$provideCanonicalUri(uri, targetScheme, token)`
 	/// to the provider sidecar registered for the URI scheme and records the
 	/// `registered -> requested -> replied/failed` state transition.
 	pub(crate) async fn ProvideCanonicalUri(
@@ -97,7 +97,9 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	DTO::Struct,
@@ -107,13 +109,21 @@ use Common::{
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use globset::GlobBuilder;
+
 use ignore::WalkBuilder;
+
 use serde_json::{Value, json};
+
 use tokio::sync::Notify;
+
 use url::Url;
+
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,
@@ -124,6 +134,9 @@ use crate::{
 };
 
 use super::super::super::Registration::ProviderRegistration::Fn as ProviderRegistration;
+
 use super::super::super::Registration::URIComponentsOf::Fn as URIComponentsOf;
+
 use super::super::super::Registration::SetProviderState::Fn as SetProviderState;
+
 use super::super::super::Operations::CanonicalUriRequestTimeoutMilliseconds::Const as CanonicalUriRequestTimeoutMilliseconds;

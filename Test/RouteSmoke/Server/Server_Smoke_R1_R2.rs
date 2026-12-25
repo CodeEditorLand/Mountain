@@ -3,10 +3,14 @@
 #[test]
 fn Fn() {
 	for Name in ["Server", "ServerBrowser", "ServerNode"] {
-		let Route =
-			Route::Lookup::Preset::Fn(Name).unwrap_or_else(|| panic!("preset {Name}"));
+		let Route = Route::Lookup::Preset::Fn(Name)
+			.unwrap_or_else(|| panic!("preset {Name}"));
 
-		assert_eq!(Resolution::Validate::Fn(&Route), Ok(()), "{Name} must validate");
+		assert_eq!(
+			Resolution::Validate::Fn(&Route),
+			Ok(()),
+			"{Name} must validate"
+		);
 
 		assert_eq!(Route.Workbench, Workbench::Enum::Enum::Server, "{Name}");
 
@@ -18,12 +22,15 @@ fn Fn() {
 	}
 
 	assert!(
-		!Route::Branch::Predicate::Opens_Window::Fn(&Route::Lookup::Preset::Fn("ServerNode").expect("ServerNode")),
+		!Route::Branch::Predicate::Opens_Window::Fn(
+			&Route::Lookup::Preset::Fn("ServerNode").expect("ServerNode")
+		),
 		"pure Node shell must not open a Tauri window"
 	);
 
-	let Script = ServerManagement::Discovery::ResolveServeScriptStandalone::Fn()
-		.expect("serve.js must exist for the R1/R2 smoke gate");
+	let Script =
+		ServerManagement::Discovery::ResolveServeScriptStandalone::Fn()
+			.expect("serve.js must exist for the R1/R2 smoke gate");
 
 	let Port = portpicker::pick_unused_port().expect("free loopback port");
 
@@ -75,7 +82,10 @@ fn Fn() {
 		.expect("tokio runtime");
 
 	Runtime
-		.block_on(ServerManagement::Health::WaitHealthy::Fn(&URL, Duration::from_secs(60)))
+		.block_on(ServerManagement::Health::WaitHealthy::Fn(
+			&URL,
+			Duration::from_secs(60),
+		))
 		.expect("vanilla server must become healthy");
 
 	Runtime.block_on(async {
@@ -152,6 +162,7 @@ use std::{
 	sync::{Arc, Mutex},
 	time::{Duration, Instant},
 };
+
 use LibraryMountain::{
 	ProcessManagement::ServerManagement,
 	Route::{
@@ -162,6 +173,9 @@ use LibraryMountain::{
 		Url::{self, Initial_URL, Initial_URL_With},
 	},
 };
-use crate::Support::ChildGuard::Struct::Struct as Child_Guard;
-use crate::Support::Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths;
-use crate::Support::Rest_File::Fn as Rest_File;
+
+use crate::Support::{
+	ChildGuard::Struct::Struct as Child_Guard,
+	Cocoon_Bootstrap_Paths::Fn as Cocoon_Bootstrap_Paths,
+	Rest_File::Fn as Rest_File,
+};

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Webview::Reference_State::Fn: Reference_State
-//!
 
 /// Process-local last shown reference payload.
 pub(in super::super) fn Fn() -> &'static Mutex<Option<Value>> {
@@ -15,7 +14,6 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;

@@ -28,9 +28,11 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 		0,
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"UI:LifecycleRequestShutdown",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"UI:LifecycleRequestShutdown",
+		),
+	)
 }
 
 use serde_json::Value;

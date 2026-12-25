@@ -3,5 +3,8 @@
 /// The family tiles' borrowed evidence rows (`RPC::Family`, `Relay`).
 #[cfg(feature = "Water_Generated")]
 pub fn Fn() -> [&'static [&'static str]; 2] {
-	[&crate::RPC::Generated::Family::EVIDENCE::Const, &crate::Relay::Evidence::Const]
+	[
+		&crate::RPC::Generated::Family::EVIDENCE::Const,
+		&crate::Relay::Evidence::Const,
+	]
 }

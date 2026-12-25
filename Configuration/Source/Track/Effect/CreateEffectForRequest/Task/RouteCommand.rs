@@ -43,7 +43,11 @@ pub async fn Fn(
 
 			let Filter = Raw.get("filter").cloned().unwrap_or(Raw);
 
-			Some(super::Execution::FetchTasks::Fn(RunTime, Filter).await.map(|Tasks| json!(Tasks)))
+			Some(
+				super::Execution::FetchTasks::Fn(RunTime, Filter)
+					.await
+					.map(|Tasks| json!(Tasks)),
+			)
 		},
 
 		"tasks:taskExecutions" | "tasks.taskExecutions" => {
@@ -60,9 +64,10 @@ pub async fn Fn(
 		"tasks:getTaskExecution" | "tasks.getTaskExecution" => {
 			let Raw = Arguments.first().cloned().unwrap_or(Value::Null);
 
-			let Stored = super::Commands::ExecutionID::Fn(&Raw).and_then(|ID| {
-				RunTime.Environment.ApplicationState.Feature.Tasks.Get(ID)
-			});
+			let Stored =
+				super::Commands::ExecutionID::Fn(&Raw).and_then(|ID| {
+					RunTime.Environment.ApplicationState.Feature.Tasks.Get(ID)
+				});
 
 			Some(Ok(Stored.unwrap_or(Value::Null)))
 		},
@@ -73,7 +78,11 @@ pub async fn Fn(
 			let Handle = Payload
 				.get("handle")
 				.and_then(super::Commands::ProviderHandleOf::Fn)
-				.or_else(|| Arguments.first().and_then(super::Commands::ProviderHandleOf::Fn));
+				.or_else(|| {
+					Arguments
+						.first()
+						.and_then(super::Commands::ProviderHandleOf::Fn)
+				});
 
 			let Some(Handle) = Handle else {
 				return Some(Err(
@@ -110,7 +119,11 @@ pub async fn Fn(
 			let Handle = Payload
 				.get("handle")
 				.and_then(super::Commands::ProviderHandleOf::Fn)
-				.or_else(|| Arguments.first().and_then(super::Commands::ProviderHandleOf::Fn));
+				.or_else(|| {
+					Arguments
+						.first()
+						.and_then(super::Commands::ProviderHandleOf::Fn)
+				});
 
 			let Some(Handle) = Handle else {
 				return Some(Err(
@@ -125,15 +138,19 @@ pub async fn Fn(
 				.Tasks
 				.UnregisterProvider(Handle);
 
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Task:UnregisterProvider",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Task:UnregisterProvider",
+				),
+			))
 		},
 
 		"tasks.unregisterEvent" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Task:UnregisterEvent",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Task:UnregisterEvent",
+				),
+			))
 		},
 
 		_ => None,

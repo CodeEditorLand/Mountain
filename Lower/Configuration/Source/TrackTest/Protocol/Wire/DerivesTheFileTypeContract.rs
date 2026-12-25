@@ -10,10 +10,12 @@ fn Fn() {
 		return;
 	}
 
-	let Rows =
-		M!(Take_Ok(crate::Protocol::Source::FileType::Fn::Fn(&Editor), Each, Each, {
-			panic!("the declaration must be readable:\n{}", Each.join("\n"))
-		}));
+	let Rows = M!(Take_Ok(
+		crate::Protocol::Source::FileType::Fn::Fn(&Editor),
+		Each,
+		Each,
+		{ panic!("the declaration must be readable:\n{}", Each.join("\n")) }
+	));
 
 	let Find = |Name:&str| {
 		Rows.iter()

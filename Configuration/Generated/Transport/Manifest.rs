@@ -30,7 +30,7 @@ pub const ENTRY_COUNT: usize = 2088usize;
 /// The number of generated manifest channels.
 pub const CHANNEL_COUNT: usize = 266usize;
 /// The number of classified source rows.
-pub const CLASSIFIED_COUNT: usize = 728usize;
+pub const CLASSIFIED_COUNT: usize = 3424usize;
 /// One classified source row that is not a manifest row.
 #[derive(Clone, Copy, Debug)]
 pub struct Classified {
@@ -67,6 +67,71 @@ pub const CLASSIFIED: &[Classified] = &[
         Source: "ChannelServer",
         ID: "telemetry",
         Reason: "NoIpcChannel:telemetry",
+    },
+    Classified {
+        Source: "Command",
+        ID: "@vs/sessions/contrib/sessions/browser/sessionsActions.ts@2690",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "@vs/workbench/browser/appearanceCustomization/appearanceCustomizationWidget.ts@59",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "Report Issue@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@309",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "Restart@vs/workbench/contrib/userDataSync/browser/userDataSync.contribution.ts@50",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "Show Sync Logs@vs/workbench/contrib/userDataSync/browser/userDataSync.contribution.ts@45",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "Show Sync Logs@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@304",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_agentFeedbackReview.accept@vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackReviewCommands.ts@153",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_agentFeedbackReview.delete@vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackReviewCommands.ts@139",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_agentFeedbackReview.getComments@vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackReviewCommands.ts@68",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_agentFeedbackReview.getPullRequestThreadLinks@vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackReviewCommands.ts@81",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_agentFeedbackReview.reveal@vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackReviewCommands.ts@91",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_agentFeedbackReview.revealAt@vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackReviewCommands.ts@97",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_agentFeedbackReview.revealPullRequestThread@vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackReviewCommands.ts@122",
+        Reason: "CommandFact",
     },
     Classified {
         Source: "Command",
@@ -125,6 +190,11 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_chat.agentHost.manageToolApprovals@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolApprovals.ts@24",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_chat.editSessions.accept@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@1069",
         Reason: "CommandFact",
     },
@@ -136,6 +206,16 @@ pub const CLASSIFIED: &[Classified] = &[
     Classified {
         Source: "Command",
         ID: "_chat.notifyQuestionCarouselAnswer@vs/workbench/contrib/chat/browser/chat.shared.contribution.ts@310",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_chat.pickRepository@vs/workbench/contrib/chat/browser/chat.shared.contribution.ts@314",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_chat.planAwareness.askFromSearch@vs/workbench/contrib/chat/browser/planAwareness/chatPlanAwareness.contribution.ts@104",
         Reason: "CommandFact",
     },
     Classified {
@@ -166,6 +246,11 @@ pub const CLASSIFIED: &[Classified] = &[
     Classified {
         Source: "Command",
         ID: "_chat.showCodexContinuation@vs/workbench/contrib/chat/browser/agentSessions/agentHost/codexContinuation.contribution.ts@99",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_chat.showStatusDashboard@vs/workbench/contrib/chat/browser/chatStatus/chatStatusEntry.ts@191",
         Reason: "CommandFact",
     },
     Classified {
@@ -255,7 +340,17 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_developer.getConfigurationInformation@vs/workbench/contrib/preferences/browser/preferencesActions.ts@160",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_executeCodeActionProvider@vs/editor/contrib/codeAction/browser/codeAction.ts@346",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeCodeActionProvider@vs/workbench/api/common/extHostApiCommands.ts@310",
         Reason: "CommandFact",
     },
     Classified {
@@ -265,7 +360,17 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_executeCodeLensProvider@vs/workbench/api/common/extHostApiCommands.ts@300",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_executeColorPresentationProvider@vs/editor/contrib/colorPicker/browser/colorPickerContribution.ts@44",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeColorPresentationProvider@vs/workbench/api/common/extHostApiCommands.ts@353",
         Reason: "CommandFact",
     },
     Classified {
@@ -275,7 +380,37 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_executeCompletionItemProvider@vs/workbench/api/common/extHostApiCommands.ts@272",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_executeDataToNotebook@vs/workbench/api/browser/mainThreadNotebook.ts@199",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeDataToNotebook@vs/workbench/api/common/extHostNotebook.ts@736",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeDeclarationProvider@vs/workbench/api/common/extHostApiCommands.ts@108",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeDeclarationProvider_recursive@vs/workbench/api/common/extHostApiCommands.ts@113",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeDefinitionProvider@vs/workbench/api/common/extHostApiCommands.ts@88",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeDefinitionProvider_recursive@vs/workbench/api/common/extHostApiCommands.ts@93",
         Reason: "CommandFact",
     },
     Classified {
@@ -285,7 +420,27 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_executeDocumentColorProvider@vs/workbench/api/common/extHostApiCommands.ts@343",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeDocumentHighlights@vs/workbench/api/common/extHostApiCommands.ts@32",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeDocumentRenameProvider@vs/workbench/api/common/extHostApiCommands.ts@201",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_executeDocumentSymbolProvider@vs/editor/contrib/documentSymbols/browser/documentSymbols.ts@13",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeDocumentSymbolProvider@vs/workbench/api/common/extHostApiCommands.ts@38",
         Reason: "CommandFact",
     },
     Classified {
@@ -295,7 +450,17 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_executeFoldingRangeProvider@vs/workbench/api/common/extHostApiCommands.ts@375",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_executeFormatDocumentProvider@vs/editor/contrib/format/browser/format.ts@485",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeFormatDocumentProvider@vs/workbench/api/common/extHostApiCommands.ts@72",
         Reason: "CommandFact",
     },
     Classified {
@@ -305,12 +470,52 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_executeFormatOnTypeProvider@vs/workbench/api/common/extHostApiCommands.ts@82",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_executeFormatRangeProvider@vs/editor/contrib/format/browser/format.ts@469",
         Reason: "CommandFact",
     },
     Classified {
         Source: "Command",
+        ID: "_executeFormatRangeProvider@vs/workbench/api/common/extHostApiCommands.ts@77",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeHoverProvider@vs/workbench/api/common/extHostApiCommands.ts@139",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeHoverProvider_recursive@vs/workbench/api/common/extHostApiCommands.ts@144",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeImplementationProvider@vs/workbench/api/common/extHostApiCommands.ts@118",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeImplementationProvider_recursive@vs/workbench/api/common/extHostApiCommands.ts@123",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_executeInlayHintProvider@vs/editor/contrib/inlayHints/browser/inlayHintsController.ts@803",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeInlayHintProvider@vs/workbench/api/common/extHostApiCommands.ts@367",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeInlineValueProvider@vs/workbench/api/common/extHostApiCommands.ts@424",
         Reason: "CommandFact",
     },
     Classified {
@@ -325,7 +530,32 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_executeLinkProvider@vs/workbench/api/common/extHostApiCommands.ts@215",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_executeNotebookToData@vs/workbench/api/browser/mainThreadNotebook.ts@215",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeNotebookToData@vs/workbench/api/common/extHostNotebook.ts@742",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeNotebookVariableProvider@vs/workbench/api/common/extHostNotebookKernels.ts@94",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeNotebookVariableProvider@vs/workbench/contrib/notebook/browser/contrib/notebookVariables/notebookVariableCommands.ts@39",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executePrepareCallHierarchy@vs/workbench/api/common/extHostApiCommands.ts@172",
         Reason: "CommandFact",
     },
     Classified {
@@ -335,7 +565,22 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_executePrepareRename@vs/workbench/api/common/extHostApiCommands.ts@188",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executePrepareTypeHierarchy@vs/workbench/api/common/extHostApiCommands.ts@499",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_executePrepareTypeHierarchy@vs/workbench/contrib/typeHierarchy/common/typeHierarchy.ts@120",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeProvideIncomingCalls@vs/workbench/api/common/extHostApiCommands.ts@177",
         Reason: "CommandFact",
     },
     Classified {
@@ -345,7 +590,17 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_executeProvideOutgoingCalls@vs/workbench/api/common/extHostApiCommands.ts@182",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_executeProvideOutgoingCalls@vs/workbench/contrib/callHierarchy/common/callHierarchy.ts@184",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeProvideSubtypes@vs/workbench/api/common/extHostApiCommands.ts@509",
         Reason: "CommandFact",
     },
     Classified {
@@ -355,7 +610,22 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_executeProvideSupertypes@vs/workbench/api/common/extHostApiCommands.ts@504",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_executeProvideSupertypes@vs/workbench/contrib/typeHierarchy/common/typeHierarchy.ts@169",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeReferenceProvider@vs/workbench/api/common/extHostApiCommands.ts@128",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeReferenceProvider_recursive@vs/workbench/api/common/extHostApiCommands.ts@133",
         Reason: "CommandFact",
     },
     Classified {
@@ -365,12 +635,42 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_executeSelectionRangeProvider@vs/workbench/api/common/extHostApiCommands.ts@150",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_executeSignatureHelpProvider@vs/editor/contrib/parameterHints/browser/provideSignatureHelp.ts@47",
         Reason: "CommandFact",
     },
     Classified {
         Source: "Command",
+        ID: "_executeSignatureHelpProvider@vs/workbench/api/common/extHostApiCommands.ts@289",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_executeStructuralDiffProvider@vs/editor/contrib/structuralDiff/common/structuralDiff.contribution.ts@17",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeStructuralDiffProvider@vs/workbench/api/common/extHostApiCommands.ts@386",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeTypeDefinitionProvider@vs/workbench/api/common/extHostApiCommands.ts@98",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeTypeDefinitionProvider_recursive@vs/workbench/api/common/extHostApiCommands.ts@103",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_executeWorkspaceSymbolProvider@vs/workbench/api/common/extHostApiCommands.ts@164",
         Reason: "CommandFact",
     },
     Classified {
@@ -390,7 +690,22 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_extensions.manage@vs/sessions/contrib/extensions/browser/extensions.contribution.ts@91",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_extensions.manage@vs/workbench/contrib/extensions/browser/extensions.contribution.ts@395",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_files.newWindow@vs/workbench/contrib/files/browser/fileActions.contribution.ts@50",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_files.pickFolderAndOpen@vs/workbench/browser/actions/workspaceCommands.ts@42",
         Reason: "CommandFact",
     },
     Classified {
@@ -415,6 +730,21 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_getAllSettings@vs/workbench/contrib/preferences/browser/preferencesActions.ts@83",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_interactive.open@vs/workbench/api/common/extHostInteractive.ts@22",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_interactive.open@vs/workbench/contrib/interactive/browser/interactive.contribution.ts@336",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_issues.getSystemStatus@vs/workbench/contrib/issue/browser/issue.contribution.ts@48",
         Reason: "CommandFact",
     },
@@ -425,7 +755,57 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_listExtensionPromptFiles@vs/workbench/api/common/extHostApiCommands.ts@567",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_listExtensionPromptFiles@vs/workbench/contrib/chat/common/promptSyntax/chatPromptFilesContribution.ts@193",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_manageAccountPreferencesForExtension@vs/workbench/contrib/authentication/browser/actions/manageAccountPreferencesForExtensionAction.ts@20",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_manageAccountPreferencesForMcpServer@vs/workbench/contrib/authentication/browser/actions/manageAccountPreferencesForMcpServerAction.ts@20",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_manageTrustedExtensionsForAccount@vs/workbench/contrib/authentication/browser/actions/manageTrustedExtensionsForAccountAction.ts@23",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_manageTrustedMCPServersForAccount@vs/workbench/contrib/authentication/browser/actions/manageTrustedMcpServersForAccountAction.ts@25",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_notebook.selectKernel@vs/workbench/api/common/extHostNotebookKernels.ts@68",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_notebook.selectKernel@vs/workbench/contrib/notebook/browser/viewParts/notebookKernelView.ts@57",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_open.mergeEditor@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@87",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_open@vs/workbench/contrib/userDataProfile/browser/userDataProfilesEditorModel.ts@269",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_openChild@vs/workbench/contrib/userDataProfile/browser/userDataProfilesEditorModel.ts@320",
         Reason: "CommandFact",
     },
     Classified {
@@ -435,7 +815,17 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_provideDocumentRangeSemanticTokens@vs/workbench/api/common/extHostApiCommands.ts@256",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_provideDocumentRangeSemanticTokensLegend@vs/editor/contrib/semanticTokens/common/getSemanticTokens.ts@196",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_provideDocumentRangeSemanticTokensLegend@vs/workbench/api/common/extHostApiCommands.ts@246",
         Reason: "CommandFact",
     },
     Classified {
@@ -445,7 +835,17 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_provideDocumentSemanticTokens@vs/workbench/api/common/extHostApiCommands.ts@231",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_provideDocumentSemanticTokensLegend@vs/editor/contrib/semanticTokens/common/getSemanticTokens.ts@141",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_provideDocumentSemanticTokensLegend@vs/workbench/api/common/extHostApiCommands.ts@221",
         Reason: "CommandFact",
     },
     Classified {
@@ -470,6 +870,11 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_resolveNotebookContentProvider@vs/workbench/api/common/extHostApiCommands.ts@393",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_resolveNotebookContentProvider@vs/workbench/contrib/notebook/browser/controller/apiActions.ts@13",
         Reason: "CommandFact",
     },
@@ -480,7 +885,37 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_revealTestInExplorer@vs/workbench/api/common/extHostApiCommands.ts@515",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_revealTestInExplorer@vs/workbench/contrib/testing/browser/testing.contribution.ts@155",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_sessionsList.markRead@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1101",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_sessionsList.markUnread@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1102",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_setContext@vs/platform/contextkey/browser/contextKeyService.ts@724",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_setContext@vs/workbench/api/common/extHostApiCommands.ts@537",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_signOutOfAccount@vs/workbench/contrib/authentication/browser/actions/signOutOfAccountAction.ts@18",
         Reason: "CommandFact",
     },
     Classified {
@@ -491,6 +926,16 @@ pub const CLASSIFIED: &[Classified] = &[
     Classified {
         Source: "Command",
         ID: "_telemetry.setCapiAssignmentContext@vs/workbench/api/browser/mainThreadTelemetry.ts@88",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_testing.getExplorerSelection@vs/workbench/contrib/testing/browser/testExplorerActions.ts@573",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_update.applyupdate@vs/workbench/contrib/update/browser/update.contribution.ts@227",
         Reason: "CommandFact",
     },
     Classified {
@@ -525,6 +970,11 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_workbench.action.openFolderSettings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@449",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_workbench.addToRecentlyOpened@vs/workbench/browser/actions/workspaceCommands.ts@298",
         Reason: "CommandFact",
     },
@@ -540,6 +990,11 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_workbench.changes@vs/workbench/api/common/extHostApiCommands.ts@473",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_workbench.changes@vs/workbench/browser/parts/editor/editorCommands.ts@589",
         Reason: "CommandFact",
     },
@@ -550,12 +1005,37 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_workbench.diff@vs/workbench/api/common/extHostApiCommands.ts@460",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_workbench.diff@vs/workbench/browser/parts/editor/editorCommands.ts@536",
         Reason: "CommandFact",
     },
     Classified {
         Source: "Command",
+        ID: "_workbench.editSessions.actions.continueEditSession.openLocalFolder@vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts@84",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_workbench.editSessions.actions.continueEditSession@vs/workbench/api/common/extHostApiCommands.ts@531",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_workbench.editSessions.actions.continueEditSession@vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts@78",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_workbench.editor.configureDefaultEditor@vs/workbench/services/editor/browser/openWithEditorPicker.ts@239",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_workbench.extensions.action.cleanUpExtensionsFolder@vs/workbench/contrib/extensions/electron-browser/extensionsActions.ts@52",
         Reason: "CommandFact",
     },
     Classified {
@@ -575,12 +1055,32 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "_workbench.open@vs/workbench/api/common/extHostApiCommands.ts@436",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "_workbench.open@vs/workbench/browser/parts/editor/editorCommands.ts@473",
         Reason: "CommandFact",
     },
     Classified {
         Source: "Command",
         ID: "_workbench.openMultiDiffEditor@vs/workbench/browser/parts/editor/editorCommands.ts@604",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_workbench.openScmMultiDiffEditor@vs/workbench/contrib/multiDiffEditor/browser/scmMultiDiffSourceResolver.ts@234",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_workbench.openUserSettingsEditor@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1377",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "_workbench.openWith@vs/workbench/api/common/extHostApiCommands.ts@448",
         Reason: "CommandFact",
     },
     Classified {
@@ -615,7 +1115,897 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "accessibility.announcement.help@vs/workbench/contrib/accessibilitySignals/browser/commands.ts@92",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "actionList.remove@vs/platform/actionWidget/browser/actionList.ts@659",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "addBreakpoint@vs/workbench/contrib/debug/browser/breakpointEditorContribution.ts@476",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "addConditionalBreakpoint@vs/workbench/contrib/debug/browser/breakpointEditorContribution.ts@482",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "addLogPoint@vs/workbench/contrib/debug/browser/breakpointEditorContribution.ts@488",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "addModelAction@vs/workbench/contrib/chat/browser/chatManagement/chatModelsWidget.ts@932",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "addRootFolder@vs/workbench/browser/actions/workspaceCommands.ts@62",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "addTriggeredBreakpoint@vs/workbench/contrib/debug/browser/breakpointEditorContribution.ts@494",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "additionalComposites.action@vs/workbench/browser/parts/compositeBarActions.ts@461",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentFeedback.commentTarget.agentFeedback@vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorInputContribution.ts@601",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentFeedback.commentThread.addPullRequestComment@vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackWorkbenchComments.ts@998",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentFeedbackEditor.action.addAtCurrentLine@vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorInputContribution.ts@929",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentFeedbackEditor.action.clearAll@vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorActions.ts@160",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentFeedbackEditor.action.submit@vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorActions.ts@86",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentFeedbackEditor.action.submitActiveSession@vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorActions.ts@203",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentHost.exportDebugLogs@vs/sessions/contrib/providers/agentHost/browser/exportDebugLogsAction.ts@22",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentHost.openSessionEventsFile@vs/workbench/contrib/sessions/providers/agentHost/browser/openAgentHostStateFileAction.ts@30",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentHost.showRemoteHostOptions@vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteHostOptions.ts@311",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentHost.upgradeFromIncompatible@vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteHostOptions.ts@305",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentHostFilter.connection@vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/hostFilterActionViewItem.ts@508",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentHostFilter.rediscover@vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/hostFilterActionViewItem.ts@517",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentHostModePicker.configurePermissions@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostModePickerPresentation.ts@280",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentHostModePicker.mode@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostModePickerPresentation.ts@131",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentHostModePicker.permissions@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostModePickerPresentation.ts@272",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentPlugin.editor.update@vs/workbench/contrib/chat/browser/agentPluginEditor/agentPluginEditor.ts@588",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentPlugin.install@vs/workbench/contrib/chat/browser/agentPluginActions.ts@43",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentPlugin.manage@vs/workbench/contrib/chat/browser/agentPluginsView.ts@108",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentPlugin.openFolder@vs/workbench/contrib/chat/browser/agentPluginActions.ts@157",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentPlugin.openReadme@vs/workbench/contrib/chat/browser/agentPluginActions.ts@173",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentPlugin.uninstall@vs/workbench/contrib/chat/browser/agentPluginActions.ts@70",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentPlugin.update@vs/workbench/contrib/chat/browser/agentPluginsView.ts@93",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.archive@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@608",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.delete@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@924",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.dumpTerminalTracking@vs/sessions/contrib/terminal/browser/sessionsTerminalContribution.ts@1610",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.enterAgentSessionProjection@vs/workbench/contrib/chat/browser/agentSessions/experiments/agentSessionProjectionActions.ts@25",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.exitAgentSessionProjection@vs/workbench/contrib/chat/browser/agentSessions/experiments/agentSessionProjectionActions.ts@65",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.markRead@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@574",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.markUnread@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@541",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.openCustomizations.sessionsList@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@462",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.openCustomizations@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@436",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.pin@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@761",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.rename@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@845",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.restore@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@720",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.showAllTerminals@vs/sessions/contrib/terminal/browser/sessionsTerminalContribution.ts@1628",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.unarchive@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@684",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSession.unpin@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@795",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSessionSection.archive@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@242",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSessionSection.collapseAll@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@414",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSessionSection.markRead@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@388",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSessionSection.unarchive@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@318",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSessions.hideAgentSessionsSidebar@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@1376",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSessions.showAgentSessionsSidebar@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@1352",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSessions.toggleAgentSessionsSidebar@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@1400",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSessionsViewer.find@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@1223",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentSessionsViewer.refresh@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@1198",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentStatus.sparkle.dropdown@vs/workbench/contrib/chat/browser/agentSessions/experiments/agentTitleBarStatusWidget.ts@908",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentic.workbench.view.sessionsContainer@vs/sessions/contrib/sessions/browser/sessions.contribution.ts@65",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agents.openSessionInVSCode@vs/sessions/electron-browser/actions/vscodeActions.ts@52",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agents.openVSCodeWindow@vs/sessions/electron-browser/actions/vscodeActions.ts@198",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agents.returnToVSCodeEditor@vs/sessions/electron-browser/actions/vscodeActions.ts@231",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agents.shouldShowReturnToVSCodeEditor@vs/sessions/electron-browser/actions/vscodeActions.ts@246",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsBanner.hideGraphic@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsBanner.ts@159",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.cancelActiveRequest@vs/workbench/contrib/agentsVoice/browser/agentsVoice.contribution.ts@475",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.connecting@vs/workbench/contrib/agentsVoice/browser/agentsVoice.contribution.ts@190",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.disconnect@vs/workbench/contrib/agentsVoice/browser/agentsVoice.contribution.ts@370",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.openSettings@vs/workbench/contrib/agentsVoice/browser/agentsVoice.contribution.ts@505",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.openSettings@vs/workbench/contrib/chat/browser/speechToText/micButtonMenuActions.ts@135",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.pttStopInChat@vs/workbench/contrib/agentsVoice/browser/agentsVoice.contribution.ts@328",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.pushToTalk@vs/workbench/contrib/agentsVoice/browser/agentsVoice.contribution.ts@571",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.resetOnboarding@vs/workbench/contrib/agentsVoice/browser/agentsVoice.contribution.ts@555",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.showOnboarding@vs/workbench/contrib/agentsVoice/browser/agentsVoice.contribution.ts@520",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.showOnboarding@vs/workbench/contrib/chat/browser/speechToText/micButtonMenuActions.ts@151",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.showTranscripts@vs/workbench/contrib/agentsVoice/browser/transcriptsView/voiceTranscripts.contribution.ts@82",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.simulateConnection@vs/workbench/contrib/agentsVoice/browser/agentsVoice.contribution.ts@539",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.startVoiceInChat@vs/workbench/contrib/agentsVoice/browser/agentsVoice.contribution.ts@226",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsVoice.toggleMute@vs/workbench/contrib/agentsVoice/browser/agentsVoice.contribution.ts@434",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsWindowExtensions.runtimeAction@vs/sessions/contrib/extensions/browser/agentsWindowExtensionsWidget.ts@1152",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "agentsWindowExtensions.uninstall@vs/sessions/contrib/extensions/browser/agentsWindowExtensionsWidget.ts@1160",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomization.copyPath@vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts@130",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomization.deleteFile@vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts@98",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomization.disableItem@vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts@183",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomization.enableItem@vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts@214",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomization.focusView@vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts@295",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomization.openFile@vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts@63",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomization.runPrompt@vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts@82",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomizationManagement.copyPath@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts@469",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomizationManagement.delete@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts@321",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomizationManagement.disableItem@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts@692",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomizationManagement.enableItem@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts@716",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomizationManagement.installChatCustomizationExtension@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts@492",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomizationManagement.openFile@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts@250",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomizationManagement.revealInOS@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts@304",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomizationManagement.runPrompt@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts@282",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "aiCustomizationManagement.uninstallPlugin@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts@589",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "appearanceCustomization.appearance@vs/workbench/browser/appearanceCustomization/appearanceCustomization.ts@128",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "applyChangesToParentRepo.openFolder@vs/sessions/contrib/applyCommitsToParentRepo/browser/applyChangesToParentRepo.ts@86",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "archive@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@186",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "archive@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@303",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "artifactIntegration.open@vs/workbench/contrib/sessions/browser/chat/artifactIntegrationPresentation.ts@61",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.copyPath@vs/workbench/browser/parts/editor/breadcrumbsControl.ts@1156",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.focus@vs/workbench/browser/parts/editor/breadcrumbsControl.ts@954",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.focusAndSelect@vs/workbench/browser/parts/editor/breadcrumbsControl.ts@935",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.focusNext@vs/workbench/browser/parts/editor/breadcrumbsControl.ts@993",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.focusNextWithPicker@vs/workbench/browser/parts/editor/breadcrumbsControl.ts@1033",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.focusPrevious@vs/workbench/browser/parts/editor/breadcrumbsControl.ts@1013",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.focusPreviousWithPicker@vs/workbench/browser/parts/editor/breadcrumbsControl.ts@1051",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.revealFocused@vs/workbench/browser/parts/editor/breadcrumbsControl.ts@1085",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.revealFocusedFromTreeAside@vs/workbench/browser/parts/editor/breadcrumbsControl.ts@1118",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.selectEditor@vs/workbench/browser/parts/editor/breadcrumbsControl.ts@1101",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.selectFocused@vs/workbench/browser/parts/editor/breadcrumbsControl.ts@1069",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.toggle@vs/workbench/browser/parts/editor/breadcrumbsControl.ts@888",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.toggleFromEditorTitle@vs/workbench/contrib/notebook/browser/controller/layoutActions.ts@165",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "breadcrumbs.toggleToOn@vs/workbench/browser/parts/editor/breadcrumbsControl.ts@973",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "callStack.collapse@vs/workbench/contrib/debug/browser/callStackView.ts@1148",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "callStackWidget.goToFile@vs/workbench/contrib/debug/browser/callStackWidget.ts@730",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "canvas.retryExtensionConsent@vs/workbench/contrib/canvases/common/agentHostCanvasConsent.ts@113",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "changeset.review@vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts@928",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.agentHost.sessionPills.copyCommitHash@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionInputPills.ts@1164",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.agentHost.sessionPills.copyCommitUrl@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionInputPills.ts@1111",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.agentHost.sessionPills.copyFileRelativePath@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionInputPills.ts@1081",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.agentHost.sessionPills.copyReferenceUrl@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionInputPills.ts@1125",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.agentHost.sessionPills.copyWebsiteUrl@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionInputPills.ts@1118",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.agentHost.sessionPills.removeArtifact@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionInputPills.ts@1202",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.configureToolSets@vs/workbench/contrib/chat/browser/tools/toolSetsContribution.ts@439",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.dictation.disable@vs/workbench/contrib/chat/browser/speechToText/micButtonMenuActions.ts@60",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.dictation.openSettings@vs/workbench/contrib/chat/browser/speechToText/micButtonMenuActions.ts@143",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.modelPicker.details@vs/workbench/contrib/chat/browser/widget/input/modelPicker/modelPickerTabbedWidget.ts@1637",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.modelPicker.dismissConfigurationHint@vs/workbench/contrib/chat/browser/widget/input/modelPicker/modelPickerTabbedWidget.ts@1819",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.modelPicker.localModelDetails@vs/workbench/contrib/chat/browser/widget/input/modelPicker/modelPickerLocalModelItems.ts@526",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.models.action.clearSearchResults@vs/workbench/contrib/chat/browser/chatManagement/chatManagement.contribution.ts@172",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.nextActionPrediction.openSettings@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostNextActionPredictionActions.ts@30",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.nextActionPrediction.suggest@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostNextActionPredictionActions.ts@54",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.pet.blobby@vs/workbench/contrib/chat/browser/chatPetAchievements.contribution.ts@141",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.pet.changeColor@vs/workbench/contrib/chat/browser/chatPetAchievements.contribution.ts@166",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.pet.developer.resetAchievements@vs/workbench/contrib/chat/browser/chatPetAchievements.contribution.ts@79",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.pet.developer.resetSize@vs/workbench/contrib/chat/browser/chatPetAchievements.contribution.ts@106",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.pet.developer.unlockAllAchievements@vs/workbench/contrib/chat/browser/chatPetAchievements.contribution.ts@59",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.pet.openAchievements@vs/workbench/contrib/chat/browser/chatPetAchievements.contribution.ts@51",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.sessionLinkAttachment.copyLink@vs/sessions/contrib/chat/browser/sessionLinkAttachmentWidget.ts@246",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.sessionLinkAttachment.open@vs/sessions/contrib/chat/browser/sessionLinkAttachmentWidget.ts@241",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.sessionWorkingSet.keepAll@vs/workbench/contrib/chat/browser/widget/input/chatSessionWorkingSet.ts@208",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.sessionWorkingSet.showPill@vs/workbench/contrib/chat/browser/widget/input/chatSessionWorkingSet.ts@165",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.sessionWorkingSet.showWorkingSet@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionInputPills.ts@1663",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.sessionWorkingSet.toggleKeepUndo@vs/workbench/contrib/chat/browser/widget/input/chatSessionWorkingSet.ts@158",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.sessionWorkingSet.undoAll@vs/workbench/contrib/chat/browser/widget/input/chatSessionWorkingSet.ts@214",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.sessionWorkingSet.viewAll@vs/workbench/contrib/chat/browser/widget/input/chatSessionWorkingSet.ts@220",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.titleBar.openInAgentsWindow.enabled@vs/workbench/contrib/chat/electron-browser/agentSessions/agentSessionsActions.ts@299",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.titleBar.signIn.enabled@vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts@439",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.toolOutput.save@vs/workbench/contrib/chat/browser/widget/chatContentParts/chatResourceGroupWidget.ts@204",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.unifiedAgentsBar.enabled@vs/workbench/contrib/chat/browser/agentSessions/experiments/agentSessionProjectionActions.ts@97",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.voiceMode.disable@vs/workbench/contrib/chat/browser/speechToText/micButtonMenuActions.ts@100",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chat.voiceMode.toggleTranscript@vs/workbench/contrib/chat/browser/speechToText/micButtonMenuActions.ts@173",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatArtifacts.clearSource@vs/workbench/contrib/chat/browser/widget/chatArtifactsWidget.ts@466",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatArtifacts.copy@vs/workbench/contrib/chat/browser/chatArtifactPillSource.ts@108",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatArtifacts.save@vs/workbench/contrib/chat/browser/chatArtifactPillSource.ts@102",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatArtifacts.save@vs/workbench/contrib/chat/browser/widget/chatArtifactsWidget.ts@539",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatDebug.cache.agentSelectAll@vs/workbench/contrib/chat/browser/chatDebug/chatDebugCacheExplorerView.ts@675",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditing.acceptAllFiles@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@243",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditing.acceptFile@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@174",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditing.applyChangesToParentRepo@vs/sessions/contrib/applyCommitsToParentRepo/browser/applyChangesToParentRepo.ts@43",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditing.discardAllFiles@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@275",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditing.discardFile@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@207",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditing.multidiff.explain@vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorActions.ts@477",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditing.openFileInDiff@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@134",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditing.toggleExplanationWidget@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@305",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditing.versionsPicker@vs/workbench/contrib/sessionChanges/browser/changesView.ts@2403",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditing.viewChanges@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@349",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditor.action.accept@vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorActions.ts@237",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditor.action.acceptAllEdits@vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorActions.ts@395",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditor.action.acceptHunk@vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorActions.ts@302",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditor.action.reject@vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorActions.ts@246",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditor.action.reviewChanges@vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorActions.ts@375",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditor.action.showAccessibleDiffView@vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorActions.ts@354",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditor.action.toggleDiff@vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorActions.ts@320",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatEditor.action.undoHunk@vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorActions.ts@311",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "chatResources.showAboveInput@vs/workbench/contrib/chat/browser/chatResources/chatResourcesControl.ts@194",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "cleanSearchEditorState@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@212",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "clearFilterCodeActionWidget@vs/platform/actionWidget/browser/actionWidget.ts@364",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "closeQuickDiff@vs/workbench/contrib/scm/browser/quickDiffWidget.ts@941",
         Reason: "CommandFact",
     },
     Classified {
@@ -630,12 +2020,612 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "codelens.showLensesInCurrentLine@vs/editor/contrib/codelens/browser/codelensController.ts@468",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "codex.openAgentCustomizations@vs/workbench/contrib/chat/browser/chatStatus/codexStatusDashboard.ts@99",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "codex.signOutOfChatGPT@vs/workbench/services/agentHost/browser/codexAccountService.ts@77",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "collapseSectionCodeAction@vs/platform/actionWidget/browser/actionWidget.ts@433",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "comments.collapse@vs/workbench/contrib/comments/browser/comments.contribution.ts@36",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "comments.expand@vs/workbench/contrib/comments/browser/comments.contribution.ts@57",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "comments.reply@vs/workbench/contrib/comments/browser/comments.contribution.ts@78",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "commentsClearFilterText@vs/workbench/contrib/comments/browser/commentsViewActions.ts@112",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "commentsFocusFilter@vs/workbench/contrib/comments/browser/commentsViewActions.ts@130",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "commentsFocusViewFromFilter@vs/workbench/contrib/comments/browser/commentsViewActions.ts@94",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "compareFiles@vs/workbench/contrib/files/browser/fileActions.contribution.ts@418",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "compareFiles@vs/workbench/contrib/files/browser/fileCommands.ts@218",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "compareSelected@vs/workbench/contrib/files/browser/fileActions.contribution.ts@440",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "compareSelected@vs/workbench/contrib/files/browser/fileCommands.ts@200",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "configureModel@vs/workbench/contrib/chat/browser/chatManagement/chatModelsWidget.ts@1042",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "configureTestProfiles@vs/workbench/contrib/testing/browser/testingExplorerView.ts@402",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "copy@vs/workbench/contrib/processExplorer/browser/processExplorerControl.ts@417",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "copyActiveEditor@vs/workbench/browser/parts/editor/editorCommands.ts@214",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "copyAll@vs/workbench/contrib/processExplorer/browser/processExplorerControl.ts@437",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "copyFilePath@vs/workbench/contrib/files/browser/fileActions.contribution.ts@150",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "copyFilePath@vs/workbench/contrib/files/browser/fileCommands.ts@254",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "copyRelativeFilePath@vs/workbench/contrib/files/browser/fileActions.contribution.ts@155",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "copyRelativeFilePath@vs/workbench/contrib/files/browser/fileCommands.ts@281",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "copyToClipboard@vs/workbench/contrib/remoteTunnel/electron-browser/remoteTunnel.contribution.ts@745",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "cursorRedo@vs/editor/contrib/cursorUndo/browser/cursorUndo.ts@149",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "cursorUndo@vs/editor/contrib/cursorUndo/browser/cursorUndo.ts@130",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "cursorWordAccessibilityLeft@vs/workbench/contrib/output/browser/output.contribution.ts@855",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "cursorWordAccessibilityLeftSelect@vs/workbench/contrib/output/browser/output.contribution.ts@861",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "cursorWordAccessibilityRight@vs/workbench/contrib/output/browser/output.contribution.ts@867",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "cursorWordAccessibilityRightSelect@vs/workbench/contrib/output/browser/output.contribution.ts@873",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "cursorWordPartStartLeft@vs/editor/contrib/wordPartOperations/browser/wordPartOperations.ts@92",
         Reason: "CommandFact",
     },
     Classified {
         Source: "Command",
         ID: "cursorWordPartStartLeftSelect@vs/editor/contrib/wordPartOperations/browser/wordPartOperations.ts@111",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.action.goToDisassemblyAddress@vs/workbench/contrib/debug/browser/debugEditorActions.ts@646",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.action.openDisassemblyView@vs/workbench/contrib/debug/browser/debugEditorActions.ts@241",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.action.toggleDisassemblyViewSourceCode@vs/workbench/contrib/debug/browser/debugEditorActions.ts@280",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.addConfiguration@vs/workbench/contrib/debug/browser/debugCommands.ts@983",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.addToWatchExpressions@vs/workbench/contrib/debug/browser/variablesView.ts@851",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.attachToCurrentCodeRenderer@vs/workbench/contrib/debug/browser/debugCommands.ts@1174",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.breakWhenValueChanges@vs/workbench/contrib/debug/browser/debugCommands.ts@936",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.breakWhenValueIsAccessed@vs/workbench/contrib/debug/browser/debugCommands.ts@946",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.breakWhenValueIsRead@vs/workbench/contrib/debug/browser/debugCommands.ts@956",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.clearBreakpointCondition@vs/workbench/contrib/debug/browser/breakpointEditorContribution.ts@442",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.clearBreakpointCondition@vs/workbench/contrib/debug/browser/breakpointsView.ts@2428",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.collapseRepl@vs/workbench/contrib/debug/browser/repl.ts@1212",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.copyEvaluatePath@vs/workbench/contrib/debug/browser/variablesView.ts@836",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.copyStackTrace@vs/workbench/contrib/debug/browser/debugCommands.ts@329",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.copyWatchExpression@vs/workbench/contrib/debug/browser/watchExpressionsView.ts@650",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.editBreakpoint@vs/workbench/contrib/debug/browser/breakpointsView.ts@2377",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.editBreakpointMode@vs/workbench/contrib/debug/browser/breakpointsView.ts@2489",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.editFunctionBreakpoint@vs/workbench/contrib/debug/browser/breakpointsView.ts@2448",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.editFunctionBreakpointHitCount@vs/workbench/contrib/debug/browser/breakpointsView.ts@2468",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.enableOrDisableBreakpoint@vs/workbench/contrib/debug/browser/debugCommands.ts@846",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.installAdditionalDebuggers@vs/workbench/contrib/debug/browser/debugCommands.ts@966",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.jumpToCursor@vs/workbench/contrib/debug/browser/debugCommands.ts@369",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.openBreakpointToSide@vs/workbench/contrib/debug/browser/debugCommands.ts@1056",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.openLaunchConfiguration@vs/workbench/contrib/debug/browser/debugActionViewItems.ts@341",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.openView@vs/workbench/contrib/debug/browser/debugCommands.ts@1161",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.removeBreakpoint@vs/workbench/contrib/debug/browser/breakpointEditorContribution.ts@430",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.removeRecentDynamicConfiguration@vs/workbench/contrib/debug/browser/debugActionViewItems.ts@365",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.removeWatchExpression@vs/workbench/contrib/debug/browser/debugCommands.ts@907",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.renameWatchExpression@vs/workbench/contrib/debug/browser/debugCommands.ts@870",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.replCopy@vs/workbench/contrib/debug/browser/repl.ts@1284",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.replPaste@vs/workbench/contrib/debug/browser/repl.ts@1232",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.setVariable@vs/workbench/contrib/debug/browser/variablesView.ts@690",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.setWatchExpression@vs/workbench/contrib/debug/browser/debugCommands.ts@897",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.startFromConfig@vs/workbench/contrib/debug/browser/debugCommands.ts@708",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.toggleBreakpoint@vs/workbench/contrib/debug/browser/debugCommands.ts@828",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.toggleExceptionBreakpoints@vs/workbench/contrib/debug/browser/debugCommands.ts@1078",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.toggleHexValueFormat@vs/workbench/contrib/debug/browser/variablesView.ts@885",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug.toggleReplIgnoreFocus@vs/workbench/contrib/debug/browser/debugViewlet.ts@260",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debug@vs/workbench/contrib/processExplorer/browser/processExplorerControl.ts@451",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "debugViz@vs/workbench/contrib/debug/browser/variablesView.ts@544",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "decreaseSearchEditorContextLines@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@565",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "deleteAction@vs/workbench/contrib/chat/browser/chatManagement/chatModelsWidget.ts@939",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "deleteAllLeft@vs/editor/contrib/linesOperations/browser/linesOperations.ts@754",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "deleteAllRight@vs/editor/contrib/linesOperations/browser/linesOperations.ts@832",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "deleteFile@vs/workbench/contrib/files/browser/fileActions.contribution.ts@80",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "deleteInsideWord@vs/editor/contrib/wordOperations/browser/wordOperations.ts@473",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "details.back@vs/platform/actionWidget/browser/tabbedActionListWidget.ts@852",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "developer.onboarding.copyTryoutLink@vs/workbench/contrib/onboarding/browser/onboardingTryout.contribution.ts@126",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "developer.showCurrentFileAsReleaseNotes@vs/workbench/contrib/update/browser/update.contribution.ts@92",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "diffEditor.revert@vs/editor/browser/widget/diffEditor/commands.ts@173",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "diffEditor.toggleCollapseUnchangedRegions@vs/editor/browser/widget/diffEditor/commands.ts@27",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "diffEditor.toggleShowMovedCodeBlocks@vs/editor/browser/widget/diffEditor/commands.ts@51",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "diffEditor.toggleUseInlineViewWhenSpaceIsLimited@vs/editor/browser/widget/diffEditor/commands.ts@67",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "diffEditor.viewMode.inlineTemporary@vs/workbench/browser/parts/editor/diffEditorCommands.ts@98",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "diffreview.close@vs/editor/browser/widget/diffEditor/components/accessibleDiffViewer.ts@368",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "discoveryTime@vs/workbench/contrib/scm/browser/scmViewPane.ts@1351",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "doNotShowAgain@vs/workbench/contrib/remoteTunnel/electron-browser/remoteTunnel.contribution.ts@264",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "done@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@192",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "done@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@309",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "down@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@2120",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editBreakpoint@vs/workbench/contrib/debug/browser/breakpointEditorContribution.ts@462",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.accessibilityHelpConfigureAssignedKeybindings@vs/workbench/contrib/accessibility/browser/accessibleViewActions.ts@260",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.accessibilityHelpConfigureKeybindings@vs/workbench/contrib/accessibility/browser/accessibleViewActions.ts@233",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.accessibilityHelpOpenHelpLink@vs/workbench/contrib/accessibility/browser/accessibleViewActions.ts@288",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.accessibleViewAcceptInlineCompletion@vs/workbench/contrib/accessibility/browser/accessibleViewActions.ts@306",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.accessibleViewDisableHint@vs/workbench/contrib/accessibility/browser/accessibleViewActions.ts@206",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.accessibleViewGoToSymbol@vs/workbench/contrib/accessibility/browser/accessibleViewActions.ts@134",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.accessibleViewNext@vs/workbench/contrib/accessibility/browser/accessibleViewActions.ts@31",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.accessibleViewNextCodeBlock@vs/workbench/contrib/accessibility/browser/accessibleViewActions.ts@57",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.accessibleViewPrevious@vs/workbench/contrib/accessibility/browser/accessibleViewActions.ts@107",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.accessibleViewPreviousCodeBlock@vs/workbench/contrib/accessibility/browser/accessibleViewActions.ts@83",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.addCursorsToBottom@vs/editor/contrib/multicursor/browser/multicursor.ts@207",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.addCursorsToTop@vs/editor/contrib/multicursor/browser/multicursor.ts@239",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.addSelectionToNextFindMatch@vs/editor/contrib/multicursor/browser/multicursor.ts@728",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.addSelectionToPreviousFindMatch@vs/editor/contrib/multicursor/browser/multicursor.ts@752",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.announceCursorPosition@vs/workbench/contrib/codeEditor/browser/accessibility/accessibility.ts@58",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.autoFix@vs/editor/contrib/codeAction/browser/codeActionCommands.ts@277",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.blockComment@vs/editor/contrib/comment/browser/comment.ts@138",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.cancelSelectionAnchor@vs/editor/contrib/anchorSelect/browser/anchorSelect.ts@158",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.changeAll@vs/editor/contrib/multicursor/browser/multicursor.ts@826",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.changeTabDisplaySize@vs/editor/contrib/indentation/browser/indentation.ts@195",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.clipboardCopyAction@vs/workbench/browser/actions/textInputActions.ts@31",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.clipboardCopyWithSyntaxHighlightingAction@vs/editor/contrib/clipboard/browser/clipboard.ts@159",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.clipboardCutAction@vs/workbench/browser/actions/textInputActions.ts@25",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.clipboardPasteAction@vs/workbench/browser/actions/textInputActions.ts@37",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.debugEditorGpuRenderer@vs/editor/contrib/gpu/browser/gpuActions.ts@26",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.decreaseHoverVerbosityLevel@vs/editor/contrib/hover/browser/hoverActions.ts@456",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.defineKeybinding@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1285",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.deleteLines@vs/editor/contrib/linesOperations/browser/linesOperations.ts@510",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.detectIndentation@vs/editor/contrib/indentation/browser/indentation.ts@211",
         Reason: "CommandFact",
     },
     Classified {
@@ -650,7 +2640,112 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "editor.action.dirtydiff.next@vs/workbench/contrib/scm/browser/quickDiffWidget.ts@813",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.dirtydiff.previous@vs/workbench/contrib/scm/browser/quickDiffWidget.ts@780",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.duplicateSelection@vs/editor/contrib/linesOperations/browser/linesOperations.ts@127",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.extensioneditor.findNext@vs/workbench/contrib/extensions/browser/extensionEditor.ts@1419",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.extensioneditor.findPrevious@vs/workbench/contrib/extensions/browser/extensionEditor.ts@1439",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.extensioneditor.showfind@vs/workbench/contrib/extensions/browser/extensionEditor.ts@1401",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.findReferences@vs/editor/contrib/gotoSymbol/browser/goToCommands.ts@833",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.fixAll@vs/editor/contrib/codeAction/browser/codeActionCommands.ts@257",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.focusNextCursor@vs/editor/contrib/multicursor/browser/multicursor.ts@1126",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.focusPreviousCursor@vs/editor/contrib/multicursor/browser/multicursor.ts@1164",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.fontZoomIn@vs/editor/contrib/fontZoom/browser/fontZoom.ts@14",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.fontZoomOut@vs/editor/contrib/fontZoom/browser/fontZoom.ts@29",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.fontZoomReset@vs/editor/contrib/fontZoom/browser/fontZoom.ts@44",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.forceRetokenize@vs/editor/contrib/tokenization/browser/tokenization.ts@13",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "editor.action.format@vs/editor/contrib/format/browser/formatActions.ts@294",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.formatChanges@vs/workbench/contrib/format/browser/formatModified.ts@26",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.formatDocument.multiple@vs/workbench/contrib/format/browser/formatActionsMultiple.ts@361",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.formatDocument.none@vs/workbench/contrib/format/browser/formatActionsNone.ts@22",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.formatDocument@vs/editor/contrib/format/browser/formatActions.ts@217",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.formatSelection.multiple@vs/workbench/contrib/format/browser/formatActionsMultiple.ts@403",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.formatSelection@vs/editor/contrib/format/browser/formatActions.ts@249",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.goToBottomHover@vs/editor/contrib/hover/browser/hoverActions.ts@402",
         Reason: "CommandFact",
     },
     Classified {
@@ -660,12 +2755,512 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "editor.action.goToImplementation@vs/editor/contrib/gotoSymbol/browser/goToCommands.ts@576",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.goToLocations@vs/editor/contrib/gotoSymbol/browser/goToCommands.ts@769",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.goToSelectionAnchor@vs/editor/contrib/anchorSelect/browser/anchorSelect.ts@125",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.goToTopHover@vs/editor/contrib/hover/browser/hoverActions.ts@368",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.goToTypeDefinition@vs/editor/contrib/gotoSymbol/browser/goToCommands.ts@490",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.gotoLine@vs/editor/standalone/browser/quickAccess/standaloneGotoLineQuickAccess.ts@37",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.gotoOffset@vs/editor/standalone/browser/quickAccess/standaloneGotoLineQuickAccess.ts@69",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.hideColorPicker@vs/editor/contrib/colorPicker/browser/standaloneColorPicker/standaloneColorPickerActions.ts@39",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.hideEmptyEditorHint@vs/workbench/contrib/codeEditor/browser/emptyTextEditorHint/emptyTextEditorHint.ts@16",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.hideHover@vs/editor/contrib/hover/browser/hoverActions.ts@155",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.hideLongLineWarningHover@vs/editor/contrib/hover/browser/hoverContribution.ts@39",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inPlaceReplace.down@vs/editor/contrib/inPlaceReplace/browser/inPlaceReplace.ts@156",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inPlaceReplace.up@vs/editor/contrib/inPlaceReplace/browser/inPlaceReplace.ts@132",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.increaseHoverVerbosityLevel@vs/editor/contrib/hover/browser/hoverActions.ts@435",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.indentLines@vs/editor/contrib/linesOperations/browser/linesOperations.ts@613",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.indentUsingSpaces@vs/editor/contrib/indentation/browser/indentation.ts@179",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.indentUsingTabs@vs/editor/contrib/indentation/browser/indentation.ts@163",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.indentationToSpaces@vs/editor/contrib/indentation/browser/indentation.ts@32",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.indentationToTabs@vs/editor/contrib/indentation/browser/indentation.ts@68",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.acceptNextLine@vs/editor/contrib/inlineCompletions/browser/controller/commands.ts@166",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.acceptNextWord@vs/editor/contrib/inlineCompletions/browser/controller/commands.ts@140",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.cancelSnooze@vs/editor/browser/services/inlineCompletionsService.ts@283",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.commit@vs/editor/contrib/inlineCompletions/browser/controller/commands.ts@190",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.commitAlternativeAction@vs/editor/contrib/inlineCompletions/browser/controller/commands.ts@250",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.dev.extractRepro@vs/editor/contrib/inlineCompletions/browser/controller/commands.ts@399",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.hide@vs/editor/contrib/inlineCompletions/browser/controller/commands.ts@315",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.jump@vs/editor/contrib/inlineCompletions/browser/controller/commands.ts@281",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.renameSymbol@vs/editor/contrib/inlineCompletions/browser/model/renameSymbolProcessor.ts@436",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.showNext@vs/editor/contrib/inlineCompletions/browser/controller/commands.ts@29",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.showPrevious@vs/editor/contrib/inlineCompletions/browser/controller/commands.ts@49",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.snooze@vs/editor/browser/services/inlineCompletionsService.ts@183",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.toggleAlwaysShowToolbar@vs/editor/contrib/inlineCompletions/browser/controller/commands.ts@372",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.toggleShowCollapsed@vs/editor/contrib/inlineCompletions/browser/controller/commands.ts@346",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inlineSuggest.trigger@vs/editor/contrib/inlineCompletions/browser/controller/commands.ts@88",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.insertColorWithStandaloneColorPicker@vs/editor/contrib/colorPicker/browser/standaloneColorPicker/standaloneColorPickerActions.ts@64",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.insertCursorAbove@vs/editor/contrib/multicursor/browser/multicursor.ts@49",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.insertCursorAtEndOfEachLineSelected@vs/editor/contrib/multicursor/browser/multicursor.ts@153",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.insertCursorBelow@vs/editor/contrib/multicursor/browser/multicursor.ts@101",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.insertFinalNewLine@vs/editor/contrib/insertFinalNewLine/browser/insertFinalNewLine.ts@14",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.insertLineAfter@vs/editor/contrib/linesOperations/browser/linesOperations.ts@684",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.insertLineBefore@vs/editor/contrib/linesOperations/browser/linesOperations.ts@658",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.insertSnippet@vs/workbench/contrib/snippets/browser/commands/insertSnippet.ts@50",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inspectTMScopes@vs/workbench/contrib/codeEditor/browser/inspectEditorTokens/inspectEditorTokens.ts@120",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.inspectTokens@vs/editor/standalone/browser/inspectTokens/inspectTokens.ts@79",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.joinLines@vs/editor/contrib/linesOperations/browser/linesOperations.ts@899",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.jumpToBracket@vs/editor/contrib/bracketMatching/browser/bracketMatching.ts@31",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.linkedEditing@vs/editor/contrib/linkedEditing/browser/linkedEditing.ts@401",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.marker.next@vs/editor/contrib/gotoError/browser/gotoError.ts@193",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.marker.nextInFiles@vs/editor/contrib/gotoError/browser/gotoError.ts@241",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.marker.prev@vs/editor/contrib/gotoError/browser/gotoError.ts@217",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.marker.prevInFiles@vs/editor/contrib/gotoError/browser/gotoError.ts@263",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.measureExtHostLatency@vs/workbench/services/extensions/common/extensionHostManager.ts@651",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.moveSelectionToNextFindMatch@vs/editor/contrib/multicursor/browser/multicursor.ts@771",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.moveSelectionToPreviousFindMatch@vs/editor/contrib/multicursor/browser/multicursor.ts@789",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.nextCommentThreadAction@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@37",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.nextCommentedRangeAction@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@75",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.nextCommentingRange@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@149",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "editor.action.openDeclarationToTheSide@vs/editor/contrib/gotoSymbol/browser/goToCommands.ts@339",
         Reason: "CommandFact",
     },
     Classified {
         Source: "Command",
+        ID: "editor.action.openLink@vs/editor/contrib/links/browser/links.ts@403",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.organizeImports@vs/editor/contrib/codeAction/browser/codeActionCommands.ts@229",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.outdentLines@vs/editor/contrib/linesOperations/browser/linesOperations.ts@639",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.pageDownHover@vs/editor/contrib/hover/browser/hoverActions.ts@335",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.pageUpHover@vs/editor/contrib/hover/browser/hoverActions.ts@302",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.pasteAs@vs/editor/contrib/dropOrPasteInto/browser/copyPasteContribution.ts@85",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.pasteAsText@vs/editor/contrib/dropOrPasteInto/browser/copyPasteContribution.ts@115",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.pasteAsText@vs/workbench/contrib/chat/browser/actions/chatCopyActions.ts@219",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.peekImplementation@vs/editor/contrib/gotoSymbol/browser/goToCommands.ts@611",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.peekLocations@vs/editor/contrib/gotoSymbol/browser/goToCommands.ts@812",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.peekTypeDefinition@vs/editor/contrib/gotoSymbol/browser/goToCommands.ts@525",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "editor.action.previewDeclaration@vs/editor/contrib/gotoSymbol/browser/goToCommands.ts@372",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.previousCommentThreadAction@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@55",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.previousCommentedRangeAction@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@112",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.previousCommentingRange@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@187",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.quickCommand@vs/editor/standalone/browser/quickAccess/standaloneCommandsQuickAccess.ts@54",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.quickOutline@vs/editor/standalone/browser/quickAccess/standaloneGotoSymbolQuickAccess.ts@42",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.refactor@vs/editor/contrib/codeAction/browser/codeActionCommands.ts@136",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.reindentlines@vs/editor/contrib/indentation/browser/indentation.ts@239",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.reindentselectedlines@vs/editor/contrib/indentation/browser/indentation.ts@268",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.removeBrackets@vs/editor/contrib/bracketMatching/browser/bracketMatching.ts@83",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.removeDuplicateLines@vs/editor/contrib/linesOperations/browser/linesOperations.ts@300",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.rename@vs/editor/contrib/rename/browser/rename.ts@364",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.renderWhitespace.all@vs/workbench/contrib/codeEditor/browser/toggleRenderWhitespace.ts@88",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.renderWhitespace.boundary@vs/workbench/contrib/codeEditor/browser/toggleRenderWhitespace.ts@34",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.renderWhitespace.none@vs/workbench/contrib/codeEditor/browser/toggleRenderWhitespace.ts@16",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.renderWhitespace.selection@vs/workbench/contrib/codeEditor/browser/toggleRenderWhitespace.ts@52",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.renderWhitespace.trailing@vs/workbench/contrib/codeEditor/browser/toggleRenderWhitespace.ts@70",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.resetSuggestSize@vs/editor/contrib/suggest/browser/suggestController.ts@1140",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.reverseLines@vs/editor/contrib/linesOperations/browser/linesOperations.ts@376",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.scrollDownHover@vs/editor/contrib/hover/browser/hoverActions.ts@206",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.scrollLeftHover@vs/editor/contrib/hover/browser/hoverActions.ts@238",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.scrollRightHover@vs/editor/contrib/hover/browser/hoverActions.ts@270",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.scrollUpHover@vs/editor/contrib/hover/browser/hoverActions.ts@174",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.selectAll@vs/workbench/browser/actions/textInputActions.ts@64",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.selectFromAnchorToCursor@vs/editor/contrib/anchorSelect/browser/anchorSelect.ts@139",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.selectHighlights@vs/editor/contrib/multicursor/browser/multicursor.ts@802",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.selectToBracket@vs/editor/contrib/bracketMatching/browser/bracketMatching.ts@50",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.selectionClipboardPaste@vs/workbench/contrib/codeEditor/electron-browser/selectionClipboard.ts@131",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.setSelectionAnchor@vs/editor/contrib/anchorSelect/browser/anchorSelect.ts@106",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.showContextMenu@vs/editor/contrib/contextmenu/browser/contextmenu.ts@400",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.showDefinitionPreviewHover@vs/editor/contrib/hover/browser/hoverActions.ts@112",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.showHover@vs/editor/contrib/hover/browser/hoverActions.ts@31",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.showHover@vs/workbench/contrib/chat/browser/widget/input/editor/chatInputEditorHover.ts@33",
         Reason: "CommandFact",
     },
     Classified {
@@ -685,7 +3280,692 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "editor.action.sourceAction@vs/editor/contrib/codeAction/browser/codeActionCommands.ts@186",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.startDebugTextMate@vs/workbench/contrib/codeEditor/electron-browser/startDebugTextMate.ts@30",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.submitComment@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@431",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.toggleColumnSelection@vs/workbench/contrib/codeEditor/browser/toggleColumnSelection.ts@20",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.toggleHighContrast@vs/editor/standalone/browser/toggleHighContrast/toggleHighContrast.ts@18",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.toggleMinimap@vs/workbench/contrib/codeEditor/browser/toggleMinimap.ts@15",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.toggleOvertypeInsertMode@vs/workbench/contrib/codeEditor/browser/toggleOvertype.ts@17",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.toggleRenderControlCharacter@vs/workbench/contrib/codeEditor/browser/toggleRenderControlCharacter.ts@15",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.toggleRenderWhitespace@vs/workbench/contrib/codeEditor/browser/toggleRenderWhitespace.ts@107",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.toggleScreenReaderAccessibilityMode@vs/workbench/contrib/codeEditor/browser/accessibility/accessibility.ts@25",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.toggleTabFocusMode@vs/editor/contrib/toggleTabFocusMode/browser/toggleTabFocusMode.ts@15",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.toggleWordWrap@vs/workbench/contrib/codeEditor/browser/toggleWordWrap.ts@59",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.transformToCamelcase@vs/editor/contrib/linesOperations/browser/linesOperations.ts@1276",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.transformToKebabcase@vs/editor/contrib/linesOperations/browser/linesOperations.ts@1353",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.transformToLowercase@vs/editor/contrib/linesOperations/browser/linesOperations.ts@1173",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.transformToPascalcase@vs/editor/contrib/linesOperations/browser/linesOperations.ts@1304",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.transformToSnakecase@vs/editor/contrib/linesOperations/browser/linesOperations.ts@1247",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.transformToTitlecase@vs/editor/contrib/linesOperations/browser/linesOperations.ts@1221",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.transformToUppercase@vs/editor/contrib/linesOperations/browser/linesOperations.ts@1158",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.transpose@vs/editor/contrib/linesOperations/browser/linesOperations.ts@1059",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.transposeLetters@vs/editor/contrib/caretOperations/browser/transpose.ts@20",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.triggerParameterHints@vs/editor/contrib/parameterHints/browser/parameterHints.ts@78",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.triggerSuggest@vs/workbench/contrib/chat/common/promptSyntax/languageProviders/promptBodyAutocompletion.ts@146",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.trimTrailingWhitespace@vs/editor/contrib/linesOperations/browser/linesOperations.ts@456",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.unicodeHighlight.disableHighlightingInComments@vs/editor/contrib/unicodeHighlighter/browser/unicodeHighlighter.ts@579",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.unicodeHighlight.disableHighlightingInStrings@vs/editor/contrib/unicodeHighlighter/browser/unicodeHighlighter.ts@602",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.unicodeHighlight.disableHighlightingOfAmbiguousCharacters@vs/editor/contrib/unicodeHighlighter/browser/unicodeHighlighter.ts@625",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.unicodeHighlight.disableHighlightingOfInvisibleCharacters@vs/editor/contrib/unicodeHighlighter/browser/unicodeHighlighter.ts@649",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.unicodeHighlight.disableHighlightingOfNonBasicAsciiCharacters@vs/editor/contrib/unicodeHighlighter/browser/unicodeHighlighter.ts@673",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.unicodeHighlight.showExcludeOptions@vs/editor/contrib/unicodeHighlighter/browser/unicodeHighlighter.ts@704",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.webvieweditor.findNext@vs/workbench/contrib/webviewPanel/browser/webviewCommands.ts@64",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.webvieweditor.findPrevious@vs/workbench/contrib/webviewPanel/browser/webviewCommands.ts@85",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.webvieweditor.hideFind@vs/workbench/contrib/webviewPanel/browser/webviewCommands.ts@43",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.webvieweditor.showFind@vs/workbench/contrib/webviewPanel/browser/webviewCommands.ts@22",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.action.wordHighlight.trigger@vs/editor/contrib/wordHighlighter/browser/wordHighlighter.ts@1001",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.createFoldingRangeFromSelection@vs/editor/contrib/folding/browser/folding.ts@1140",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.debug.action.addLogPoint@vs/workbench/contrib/debug/browser/debugEditorActions.ts@138",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.debug.action.closeExceptionWidget@vs/workbench/contrib/debug/browser/debugEditorActions.ts@627",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.debug.action.conditionalBreakpoint@vs/workbench/contrib/debug/browser/debugEditorActions.ts@111",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.debug.action.copyAddress@vs/workbench/contrib/debug/browser/disassemblyView.ts@1099",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.debug.action.editBreakpoint@vs/workbench/contrib/debug/browser/debugEditorActions.ts@196",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.debug.action.runToCursor@vs/workbench/contrib/debug/browser/debugEditorActions.ts@308",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.debug.action.selectionToRepl@vs/workbench/contrib/debug/browser/debugEditorActions.ts@354",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.debug.action.selectionToWatch@vs/workbench/contrib/debug/browser/debugEditorActions.ts@398",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.debug.action.showDebugHover@vs/workbench/contrib/debug/browser/debugEditorActions.ts@454",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.debug.action.stepIntoTargets@vs/workbench/contrib/debug/browser/debugEditorActions.ts@480",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.debug.action.toggleBreakpoint@vs/workbench/contrib/debug/browser/debugEditorActions.ts@47",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.debug.action.toggleInlineBreakpoint@vs/workbench/contrib/debug/browser/debugCommands.ts@1032",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.debug.action.triggerByBreakpoint@vs/workbench/contrib/debug/browser/debugEditorActions.ts@167",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.detectLanguage@vs/workbench/contrib/languageDetection/browser/languageDetection.contribution.ts@122",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.emmet.action.expandAbbreviation@vs/workbench/contrib/emmet/browser/actions/expandAbbreviation.ts@18",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.fold@vs/editor/contrib/folding/browser/folding.ts@721",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.foldAll@vs/editor/contrib/folding/browser/folding.ts@997",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.foldAllBlockComments@vs/editor/contrib/folding/browser/folding.ts@858",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.foldAllExcept@vs/editor/contrib/folding/browser/folding.ts@954",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.foldAllMarkerRegions@vs/editor/contrib/folding/browser/folding.ts@890",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.foldRecursively@vs/editor/contrib/folding/browser/folding.ts@814",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.gotoNextFold@vs/editor/contrib/folding/browser/folding.ts@1110",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.gotoNextSymbolFromResult.cancel@vs/editor/contrib/gotoSymbol/browser/symbolNavigation.ts@172",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.gotoParentFold@vs/editor/contrib/folding/browser/folding.ts@1050",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.gotoPreviousFold@vs/editor/contrib/folding/browser/folding.ts@1080",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.inlayHints.Reset@vs/workbench/contrib/languageStatus/browser/languageStatus.ts@447",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.removeManualFoldingRanges@vs/editor/contrib/folding/browser/folding.ts@1191",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.tabs.addTab@vs/workbench/browser/parts/editor/editorAddTabControl.ts@105",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.toggleFold@vs/editor/contrib/folding/browser/folding.ts@792",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.toggleFoldRecursively@vs/editor/contrib/folding/browser/folding.ts@836",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.toggleImportFold@vs/editor/contrib/folding/browser/folding.ts@1216",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.unfold@vs/editor/contrib/folding/browser/folding.ts@638",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.unfoldAll@vs/editor/contrib/folding/browser/folding.ts@1017",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.unfoldAllExcept@vs/editor/contrib/folding/browser/folding.ts@976",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.unfoldAllMarkerRegions@vs/editor/contrib/folding/browser/folding.ts@922",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editor.unfoldRecursively@vs/editor/contrib/folding/browser/folding.ts@701",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editorType.openModified@vs/workbench/browser/parts/editor/editorTypePicker.ts@180",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "editorType.openOriginal@vs/workbench/browser/parts/editor/editorTypePicker.ts@173",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "enable@vs/workbench/api/browser/mainThreadExtensionService.ts@146",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "execCopy@vs/workbench/contrib/codeEditor/electron-browser/inputClipboardActions.ts@24",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "execCut@vs/workbench/contrib/codeEditor/electron-browser/inputClipboardActions.ts@17",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "execPaste@vs/workbench/contrib/codeEditor/electron-browser/inputClipboardActions.ts@31",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "expandLineSelection@vs/editor/contrib/lineSelection/browser/lineSelection.ts@21",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "expandSectionCodeAction@vs/platform/actionWidget/browser/actionWidget.ts@454",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "explorer.download@vs/workbench/contrib/files/browser/fileActions.ts@1096",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "explorer.newFile@vs/workbench/contrib/files/browser/fileActions.ts@988",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "explorer.newFolder@vs/workbench/contrib/files/browser/fileActions.ts@995",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "explorer.openAndPassFocus@vs/workbench/contrib/files/browser/fileCommands.ts@122",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "explorer.openToSide@vs/workbench/contrib/files/browser/fileActions.contribution.ts@312",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "explorer.openToSide@vs/workbench/contrib/files/browser/fileCommands.ts@84",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "explorer.openWith@vs/workbench/contrib/files/browser/fileCommands.ts@354",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "explorer.upload@vs/workbench/contrib/files/browser/fileActions.ts@1122",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extension.bisect.next@vs/workbench/services/extensionManagement/browser/extensionBisect.ts@255",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extension.bisect.start@vs/workbench/services/extensionManagement/browser/extensionBisect.ts@216",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extension.bisect.stop@vs/workbench/services/extensionManagement/browser/extensionBisect.ts@351",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extension.installing@vs/workbench/contrib/extensions/browser/extensionsActions.ts@776",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extension.installing@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@482",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "extension.open@vs/workbench/contrib/extensions/browser/extensions.contribution.ts@405",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extension.promptExtensionInstallFailure@vs/workbench/contrib/extensions/browser/extensionsActions.ts@111",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensionEditor.manageExtension@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1508",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.action.openExtension@vs/workbench/contrib/extensions/browser/extensionsViewer.ts@354",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.action.statusLabel@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2718",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.config@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@1088",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.disable@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2086",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.disableAIGlobally@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1997",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.disableAIInWorkspace@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2030",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.disableForWorkspace@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1815",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.disableGlobally@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1853",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.enable@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2068",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.enableAIGlobally@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1890",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.enableAIInWorkspace@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1935",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.enableForWorkspace@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1745",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.enableGlobally@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1780",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.ignore@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2493",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.install@vs/workbench/contrib/extensions/browser/extensionsActions.ts@479",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.install@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@258",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.installRemote@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@421",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.installWorkspace@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@317",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.jsonConfig@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@1121",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.manage@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1402",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.output@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@1045",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.restart@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@899",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.runtimeState@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2115",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.start@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@804",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.status@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2887",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.status@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@1329",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.stop@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@852",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.sync@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2810",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.uninstall@vs/workbench/contrib/extensions/browser/extensionsActions.ts@957",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensions.uninstall@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@498",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "extensionsAction.migrateDeprecatedExtension@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1212",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "fileWorkingCopy.overwrite@vs/workbench/services/workingCopy/common/storedFileWorkingCopy.ts@1154",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "fileWorkingCopy.retry@vs/workbench/services/workingCopy/common/storedFileWorkingCopy.ts@1190",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "fileWorkingCopy.revert@vs/workbench/services/workingCopy/common/storedFileWorkingCopy.ts@1155",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "fileWorkingCopy.saveAs@vs/workbench/services/workingCopy/common/storedFileWorkingCopy.ts@1194",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "fileWorkingCopy.saveElevated@vs/workbench/services/workingCopy/common/storedFileWorkingCopy.ts@1172",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "fileWorkingCopy.unlock@vs/workbench/services/workingCopy/common/storedFileWorkingCopy.ts@1185",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "files.participants.resetChoice@vs/workbench/api/browser/mainThreadFileSystemEventService.ts@280",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "filesExplorer.cancelCut@vs/workbench/contrib/files/browser/fileActions.contribution.ts@131",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "filesExplorer.copy@vs/workbench/contrib/files/browser/fileActions.contribution.ts@112",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "filesExplorer.cut@vs/workbench/contrib/files/browser/fileActions.contribution.ts@103",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "filesExplorer.openFilePreserveFocus@vs/workbench/contrib/files/browser/fileActions.contribution.ts@142",
         Reason: "CommandFact",
     },
     Classified {
@@ -695,7 +3975,42 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "firstCompressedFolder@vs/workbench/contrib/files/browser/fileCommands.ts@661",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "focusNextRenameSuggestion@vs/editor/contrib/rename/browser/rename.ts@456",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "focusPreviousRenameSuggestion@vs/editor/contrib/rename/browser/rename.ts@484",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "forceKillProcess@vs/workbench/contrib/processExplorer/browser/processExplorerControl.ts@412",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "getContextKeyInfo@vs/platform/contextkey/browser/contextKeyService.ts@726",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "goToNextReference@vs/editor/contrib/gotoSymbol/browser/peek/referencesController.ts@330",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "goToNextReferenceFromEmbeddedEditor@vs/editor/contrib/gotoSymbol/browser/peek/referencesController.ts@357",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "goToPreviousReference@vs/editor/contrib/gotoSymbol/browser/peek/referencesController.ts@343",
         Reason: "CommandFact",
     },
     Classified {
@@ -705,7 +4020,297 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "goToSettingsAction@vs/workbench/contrib/chat/browser/chatManagement/chatModelsWidget.ts@913",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "hideAccounts@vs/workbench/browser/parts/globalCompositeBar.ts@102",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "hideCodeActionWidget@vs/platform/actionWidget/browser/actionWidget.ts@345",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "hideCompactMenu@vs/workbench/browser/parts/activitybar/activitybarPart.ts@522",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "history.showNext@vs/platform/history/browser/contextScopedHistoryWidget.ts@126",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "history.showPrevious@vs/platform/history/browser/contextScopedHistoryWidget.ts@111",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "iconSelectBox.reset@vs/workbench/services/userDataProfile/browser/iconSelectBox.ts@85",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "imageCarousel.cancelMarkUp@vs/workbench/contrib/imageCarousel/browser/imageCarousel.contribution.ts@98",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "imageCarousel.download@vs/workbench/contrib/imageCarousel/browser/imageCarouselEditor.ts@608",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "imageCarousel.markUp@vs/workbench/contrib/imageCarousel/browser/imageCarouselEditor.ts@616",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "imagePreview.copyImage@vs/workbench/contrib/mediaPreview/browser/mediaPreviewActions.ts@130",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "imagePreview.reopenAsPreview@vs/workbench/contrib/mediaPreview/browser/mediaPreviewActions.ts@172",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "imagePreview.reopenAsText@vs/workbench/contrib/mediaPreview/browser/mediaPreviewActions.ts@150",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "imagePreview.selectZoomLevel@vs/workbench/contrib/mediaPreview/browser/mediaPreviewActions.ts@102",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "imagePreview.zoomIn@vs/workbench/contrib/mediaPreview/browser/mediaPreviewActions.ts@70",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "imagePreview.zoomOut@vs/workbench/contrib/mediaPreview/browser/mediaPreviewActions.ts@86",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "importProfile@vs/workbench/contrib/userDataProfile/browser/userDataProfilesEditor.ts@229",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "increaseSearchEditorContextLines@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@548",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "inlineChat.fixDiagnostics@vs/workbench/contrib/inlineChat/browser/inlineChatActions.ts@230",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "inlineChat.start@vs/workbench/api/common/extHostApiCommands.ts@546",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "inlineChat.start@vs/workbench/contrib/inlineChat/browser/inlineChatActions.ts@51",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "inlineChat2.continueInChat@vs/workbench/contrib/inlineChat/browser/inlineChatActions.ts@361",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "inlineChat2.rephrase@vs/workbench/contrib/inlineChat/browser/inlineChatActions.ts@384",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "install@vs/workbench/api/browser/mainThreadExtensionService.ts@174",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "installAdditionalDebuggers@vs/workbench/contrib/debug/browser/debugService.ts@611",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "interactive.execute@vs/workbench/contrib/interactive/browser/interactive.contribution.ts@454",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "interactive.history.focus@vs/workbench/contrib/interactive/browser/interactive.contribution.ts@796",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "interactive.history.next@vs/workbench/contrib/interactive/browser/interactive.contribution.ts@659",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "interactive.history.previous@vs/workbench/contrib/interactive/browser/interactive.contribution.ts@618",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "interactive.input.clear@vs/workbench/contrib/interactive/browser/interactive.contribution.ts@591",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "interactive.input.focus@vs/workbench/contrib/interactive/browser/interactive.contribution.ts@758",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "interactive.open@vs/workbench/api/common/extHostInteractive.ts@22",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "interactive.scrollToBottom@vs/workbench/contrib/interactive/browser/interactive.contribution.ts@728",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "interactive.scrollToTop@vs/workbench/contrib/interactive/browser/interactive.contribution.ts@699",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "interactiveEditor.start@vs/workbench/contrib/inlineChat/browser/inlineChatActions.ts@33",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "jumpToPrevSnippetPlaceholder@vs/editor/contrib/snippet/browser/snippetController2.ts@373",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.acceptWhenExpression@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1266",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.addKeybinding@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1092",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.clearSearchHistory@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1053",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.clearSearchResults@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1033",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.copyCommandKeybindingEntry@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1214",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.copyCommandTitle@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1227",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.copyKeybindingEntry@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1201",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.defineKeybinding@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1079",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.defineWhenExpression@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1105",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.focusKeybindings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1240",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.recordSearchKeys@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1160",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.rejectWhenExpression@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1253",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.removeKeybinding@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1118",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.resetKeybinding@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1134",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.searchKeybindings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1147",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.showConflicts@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1188",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.showDefaultKeybindings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@967",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.showExtensionKeybindings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@989",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.showUserKeybindings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1011",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "keybindings.editor.toggleSortByPrecedence@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1174",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "killProcess@vs/workbench/contrib/processExplorer/browser/processExplorerControl.ts@411",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "label@vs/platform/actions/browser/toolbar.ts@280",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "lastCompressedFolder@vs/workbench/contrib/files/browser/fileCommands.ts@680",
         Reason: "CommandFact",
     },
     Classified {
@@ -715,7 +4320,187 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "list.clear@vs/workbench/browser/actions/listCommands.ts@811",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.closeFind@vs/workbench/browser/actions/listCommands.ts@901",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.collapse@vs/workbench/browser/actions/listCommands.ts@354",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.collapseAll@vs/workbench/browser/actions/listCommands.ts@412",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.collapseAllToFocus@vs/workbench/browser/actions/listCommands.ts@430",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.expand@vs/workbench/browser/actions/listCommands.ts@479",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.expandSelectionDown@vs/workbench/browser/actions/listCommands.ts@294",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.expandSelectionUp@vs/workbench/browser/actions/listCommands.ts@324",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.find.replInputFocus@vs/workbench/contrib/replNotebook/browser/repl.contribution.ts@488",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.find@vs/workbench/browser/actions/listCommands.ts@879",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.focusAnyDown@vs/workbench/browser/actions/listCommands.ts@109",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.focusAnyFirst@vs/workbench/browser/actions/listCommands.ts@195",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.focusAnyLast@vs/workbench/browser/actions/listCommands.ts@208",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.focusAnyUp@vs/workbench/browser/actions/listCommands.ts@126",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.focusDown@vs/workbench/browser/actions/listCommands.ts@75",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.focusFirst@vs/workbench/browser/actions/listCommands.ts@169",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.focusLast@vs/workbench/browser/actions/listCommands.ts@182",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.focusPageDown@vs/workbench/browser/actions/listCommands.ts@143",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.focusPageUp@vs/workbench/browser/actions/listCommands.ts@156",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.focusParent@vs/workbench/browser/actions/listCommands.ts@452",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.focusUp@vs/workbench/browser/actions/listCommands.ts@92",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.resizeColumn@vs/workbench/contrib/list/browser/listResizeColumnAction.ts@15",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.scrollDown@vs/workbench/browser/actions/listCommands.ts@937",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.scrollLeft@vs/workbench/browser/actions/listCommands.ts@956",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.scrollRight@vs/workbench/browser/actions/listCommands.ts@971",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.scrollUp@vs/workbench/browser/actions/listCommands.ts@916",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.select@vs/workbench/browser/actions/listCommands.ts@577",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.selectAll@vs/workbench/browser/actions/listCommands.ts@620",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.selectAndPreserveFocus@vs/workbench/browser/actions/listCommands.ts@611",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.showHover@vs/workbench/browser/actions/listCommands.ts@717",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.stickyScroll.collapse@vs/workbench/browser/actions/listCommands.ts@392",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.stickyScrollselect@vs/workbench/browser/actions/listCommands.ts@591",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.stickyScrolltoggleExpand@vs/workbench/browser/actions/listCommands.ts@795",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.toggleExpand@vs/workbench/browser/actions/listCommands.ts@772",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "list.toggleFilterOnType@vs/workbench/browser/actions/listCommands.ts@877",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.toggleFindMatchType@vs/workbench/browser/actions/listCommands.ts@863",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.toggleFindMode@vs/workbench/browser/actions/listCommands.ts@851",
         Reason: "CommandFact",
     },
     Classified {
@@ -725,7 +4510,1027 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "list.toggleSelection@vs/workbench/browser/actions/listCommands.ts@688",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "list.triggerTypeNavigation@vs/workbench/browser/actions/listCommands.ts@843",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "lm.addLanguageModelsProviderGroup@vs/workbench/contrib/chat/browser/actions/chatLanguageModelActions.ts@233",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "lm.migrateLanguageModelsProviderGroup@vs/workbench/contrib/chat/browser/actions/chatLanguageModelActions.ts@253",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "loadedScripts.collapse@vs/workbench/contrib/debug/browser/loadedScriptsView.ts@800",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "loading@vs/workbench/contrib/sessionChanges/browser/changesBaseBranchPicker.ts@36",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "manageDynamicAuthProviders@vs/workbench/browser/parts/globalCompositeBar.ts@534",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "manageVendor@vs/workbench/contrib/chat/browser/chatManagement/chatModelsWidget.ts@1009",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "manageWorkspaceTrust@vs/workbench/api/browser/mainThreadExtensionService.ts@138",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "mcpServer.disable@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@687",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "mcpServer.disableForWorkspace@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@633",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "mcpServer.disableGlobally@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@600",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "mcpServer.enable@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@673",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "mcpServer.enableForWorkspace@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@563",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "mcpServer.enableGlobally@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@530",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "mcpServer.manage@vs/workbench/contrib/mcp/browser/mcpServerActions.ts@761",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "menu.resetHiddenStates@vs/platform/actions/common/menuResetAction.ts@15",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.acceptAllInput1@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@518",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.acceptAllInput2@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@536",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.columnLayout@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@204",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.dev.copyContentsJson@vs/workbench/contrib/mergeEditor/browser/commands/devCommands.ts@28",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.dev.loadContentsFromFolder@vs/workbench/contrib/mergeEditor/browser/commands/devCommands.ts@137",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.dev.openContentsJson@vs/workbench/contrib/mergeEditor/electron-browser/devCommands.ts@29",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.dev.openSelectionInTemporaryMergeEditor@vs/workbench/contrib/mergeEditor/electron-browser/devCommands.ts@130",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.dev.saveContentsToFolder@vs/workbench/contrib/mergeEditor/browser/commands/devCommands.ts@74",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.goToNextUnhandledConflict@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@354",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.goToPreviousUnhandledConflict@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@380",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.mixedLayout@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@178",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.openBaseEditor@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@501",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.openResult@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@331",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.showBase@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@254",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.showBaseCenter@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@304",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.showBaseTop@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@279",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.showNonConflictingChanges@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@228",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.toggleActiveConflictInput1@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@406",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "merge.toggleActiveConflictInput2@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@422",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "mergeEditor.compareInput1WithBase@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@438",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "mergeEditor.compareInput2WithBase@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@458",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "mergeEditor.resetCloseWithConflictsChoice@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@573",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "mergeEditor.resetResultToBaseAndAutoMerge@vs/workbench/contrib/mergeEditor/browser/commands/commands.ts@554",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "modelRouterForm.keepChanges@vs/workbench/contrib/chat/browser/chatManagement/modelRouters.contribution.ts@164",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "moveActiveEditor@vs/workbench/browser/parts/editor/editorCommands.ts@195",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "moveFileToTrash@vs/workbench/contrib/files/browser/fileActions.contribution.ts@67",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiDiffEditor.collapseAll@vs/workbench/contrib/multiDiffEditor/browser/actions.ts@363",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiDiffEditor.expandAll@vs/workbench/contrib/multiDiffEditor/browser/actions.ts@412",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiDiffEditor.focusFileList@vs/workbench/contrib/multiDiffEditor/browser/actions.ts@247",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiDiffEditor.goToFile@vs/workbench/contrib/multiDiffEditor/browser/actions.ts@89",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiDiffEditor.goToNextChange@vs/workbench/contrib/multiDiffEditor/browser/actions.ts@179",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiDiffEditor.goToPreviousChange@vs/workbench/contrib/multiDiffEditor/browser/actions.ts@213",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiDiffEditor.openLayoutDebug@vs/workbench/contrib/multiDiffEditor/browser/actions.ts@136",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiDiffEditor.positionFileListLeft@vs/workbench/contrib/multiDiffEditor/browser/actions.ts@351",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiDiffEditor.positionFileListRight@vs/workbench/contrib/multiDiffEditor/browser/actions.ts@357",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiDiffEditor.toggleFileList@vs/workbench/contrib/multiDiffEditor/browser/actions.ts@266",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiDiffEditor.toggleSyncSplitView@vs/workbench/contrib/multiDiffEditor/browser/actions.ts@43",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiDiffEditor.viewFileListAsList@vs/workbench/contrib/multiDiffEditor/browser/actions.ts@320",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiDiffEditor.viewFileListAsTree@vs/workbench/contrib/multiDiffEditor/browser/actions.ts@314",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "multiple@vs/workbench/contrib/scm/browser/scmViewPane.ts@1412",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "name@vs/workbench/contrib/scm/browser/scmViewPane.ts@1357",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "newProfile@vs/workbench/contrib/userDataProfile/browser/userDataProfilesEditor.ts@289",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "newSessionWorkspacePicker.quickChat@vs/workbench/contrib/sessions/browser/chat/newChatWidget.ts@3012",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "nextCompressedFolder@vs/workbench/contrib/files/browser/fileCommands.ts@642",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "noop@vs/platform/commands/common/commands.ts@149",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "noop@vs/workbench/contrib/debug/browser/debugCommands.ts@787",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "noteMultiCursor.deleteLeft@vs/workbench/contrib/notebook/browser/contrib/multicursor/notebookMulticursor.ts@1153",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "noteMultiCursor.deleteRight@vs/workbench/contrib/notebook/browser/contrib/multicursor/notebookMulticursor.ts@1196",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "noteMultiCursor.exit@vs/workbench/contrib/notebook/browser/contrib/multicursor/notebookMulticursor.ts@1118",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.action.changeTabDisplaySize@vs/workbench/contrib/notebook/browser/controller/notebookIndentationActions.ts@55",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.action.convertIndentationToSpaces@vs/workbench/contrib/notebook/browser/controller/notebookIndentationActions.ts@71",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.action.convertIndentationToTabs@vs/workbench/contrib/notebook/browser/controller/notebookIndentationActions.ts@87",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.action.indentUsingSpaces@vs/workbench/contrib/notebook/browser/controller/notebookIndentationActions.ts@39",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.action.indentUsingTabs@vs/workbench/contrib/notebook/browser/controller/notebookIndentationActions.ts@23",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.action.toggleNotebookStickyScroll@vs/workbench/contrib/notebook/browser/controller/layoutActions.ts@257",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.addFindMatchToSelection@vs/workbench/contrib/notebook/browser/contrib/multicursor/notebookMulticursor.ts@1079",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.cancelExecution@vs/workbench/contrib/notebook/browser/controller/executeActions.ts@440",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.changeLanguage@vs/workbench/contrib/notebook/browser/controller/editActions.ts@397",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.changeToCode@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@300",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.changeToMarkdown@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@324",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.chat.explainError@vs/workbench/contrib/notebook/browser/contrib/cellDiagnostics/cellDiagnosticsActions.ts@100",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.chat.fixError@vs/workbench/contrib/notebook/browser/contrib/cellDiagnostics/cellDiagnosticsActions.ts@66",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.chat.start@vs/workbench/contrib/notebook/browser/controller/chat/cellChatActions.ts@57",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.chat.startAtTop@vs/workbench/contrib/notebook/browser/controller/chat/cellChatActions.ts@170",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.clearOutputs@vs/workbench/contrib/notebook/browser/controller/editActions.ts@260",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.collapseAllCellInputs@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@488",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.collapseAllCellOutputs@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@516",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.collapseCellInput@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@361",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.collapseCellOutput@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@413",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.copy@vs/workbench/contrib/notebook/browser/contrib/clipboard/notebookClipboard.ts@433",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.copyDown@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@105",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.copyUp@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@86",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.cursorPageDown@vs/workbench/contrib/notebook/browser/contrib/navigation/arrow.ts@414",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.cursorPageDownSelect@vs/workbench/contrib/notebook/browser/contrib/navigation/arrow.ts@438",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.cursorPageUp@vs/workbench/contrib/notebook/browser/contrib/navigation/arrow.ts@365",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.cursorPageUpSelect@vs/workbench/contrib/notebook/browser/contrib/navigation/arrow.ts@389",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.cut@vs/workbench/contrib/notebook/browser/contrib/clipboard/notebookClipboard.ts@459",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.delete@vs/workbench/contrib/notebook/browser/controller/editActions.ts@192",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.detectLanguage@vs/workbench/contrib/notebook/browser/controller/editActions.ts@571",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.edit@vs/workbench/contrib/notebook/browser/controller/editActions.ts@55",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.execute@vs/workbench/contrib/notebook/browser/controller/executeActions.ts@262",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.executeAndFocusContainer@vs/workbench/contrib/notebook/browser/controller/executeActions.ts@399",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.executeAndInsertBelow@vs/workbench/contrib/notebook/browser/controller/executeActions.ts@572",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.executeAndSelectBelow@vs/workbench/contrib/notebook/browser/controller/executeActions.ts@505",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.executeCellAndBelow@vs/workbench/contrib/notebook/browser/controller/executeActions.ts@352",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.executeCellsAbove@vs/workbench/contrib/notebook/browser/controller/executeActions.ts@305",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.expandAllCellInputs@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@502",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.expandAllCellOutputs@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@530",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.expandCellInput@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@387",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.expandCellOutput@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@435",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.focusInOutput@vs/workbench/contrib/notebook/browser/contrib/navigation/arrow.ts@297",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.focusOutOutput@vs/workbench/contrib/notebook/browser/contrib/navigation/arrow.ts@323",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.insertCodeCellAtTop@vs/workbench/contrib/notebook/browser/controller/insertCellActions.ts@181",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.insertMarkdownCellAtTop@vs/workbench/contrib/notebook/browser/controller/insertCellActions.ts@209",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.joinAbove@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@218",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.joinBelow@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@245",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.joinSelected@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@271",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.moveDown@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@60",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.moveUp@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@34",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.nullAction@vs/workbench/contrib/notebook/browser/contrib/navigation/arrow.ts@40",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.openFailureActions@vs/workbench/contrib/notebook/browser/contrib/cellDiagnostics/cellDiagnosticsActions.ts@27",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.output.selectAll@vs/workbench/contrib/notebook/browser/contrib/clipboard/notebookClipboard.ts@594",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.paste@vs/workbench/contrib/notebook/browser/contrib/clipboard/notebookClipboard.ts@485",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.pasteAbove@vs/workbench/contrib/notebook/browser/contrib/clipboard/notebookClipboard.ts@523",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.quitEdit@vs/workbench/contrib/notebook/browser/controller/editActions.ts@103",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.split@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@141",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.toggleLineNumbers@vs/workbench/contrib/notebook/browser/view/cellParts/cellEditorOptions.ts@243",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.toggleOutputScrolling@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@544",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cell.toggleOutputs@vs/workbench/contrib/notebook/browser/contrib/cellCommands/cellCommands.ts@457",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cellOuput.showEmptyOutputs@vs/workbench/contrib/notebook/browser/controller/cellOutputActions.ts@30",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cellOutput.addToChat@vs/workbench/contrib/notebook/browser/controller/chat/notebook.chat.contribution.ts@315",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cellOutput.copy@vs/workbench/contrib/notebook/browser/controller/cellOutputActions.ts@58",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cellOutput.openInOutputPreview@vs/workbench/contrib/notebook/browser/controller/cellOutputActions.ts@273",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cellOutput.openInTextEditor@vs/workbench/contrib/notebook/browser/controller/cellOutputActions.ts@152",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.cellOutput.saveImage@vs/workbench/contrib/notebook/browser/controller/cellOutputActions.ts@186",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.centerActiveCell@vs/workbench/contrib/notebook/browser/contrib/navigation/arrow.ts@344",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.chat.selectAndInsertKernelVariable@vs/workbench/contrib/notebook/browser/controller/chat/notebook.chat.contribution.ts@163",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.clearAllCellsOutputs@vs/workbench/contrib/notebook/browser/controller/editActions.ts@318",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.clearAllInlineValues@vs/workbench/contrib/notebook/browser/contrib/notebookVariables/notebookInlineVariables.ts@637",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.clearNotebookEdtitorTypeCache@vs/workbench/contrib/notebook/browser/contrib/troubleshoot/layout.ts@393",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.clearNotebookKernelsMRUCache@vs/workbench/contrib/notebook/browser/services/notebookKernelHistoryServiceImpl.ts@139",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.commentSelectedCells@vs/workbench/contrib/notebook/browser/controller/editActions.ts@675",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.developer.addViewZones@vs/workbench/contrib/notebook/browser/viewParts/notebookViewZones.ts@219",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diff.action.next@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@670",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diff.action.previous@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@638",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diff.cell.revertInput@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@544",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diff.cell.revertMetadata@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@383",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diff.cell.revertOutputs@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@473",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diff.cell.switchOutputRenderingStyleToText@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@449",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diff.cell.toggleCollapseUnchangedRegions@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@68",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diff.inline.toggle@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@702",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diff.openFile@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@38",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diff.revertMetadata@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@219",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diff.showMetadata@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@625",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diff.showOutputs@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@612",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diff.switchToText@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@92",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diffEditor.2.cell.revertInput@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@256",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diffEditor.2.cell.revertMetadata@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@341",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diffEditor.2.cell.revertOutputs@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@298",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diffEditor.2.goToCell@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@186",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diffEditor.hideUnchangedCells@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@159",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.diffEditor.showUnchangedCells@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@132",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.execute@vs/workbench/contrib/notebook/browser/controller/executeActions.ts@195",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.find@vs/workbench/contrib/notebook/browser/contrib/find/notebookFind.ts@63",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.findNext.fromWidget@vs/workbench/contrib/notebook/browser/contrib/find/notebookFind.ts@278",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.findPrevious.fromWidget@vs/workbench/contrib/notebook/browser/contrib/find/notebookFind.ts@300",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.focusBottom@vs/workbench/contrib/notebook/browser/contrib/navigation/arrow.ts@260",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.focusNextEditor@vs/workbench/contrib/notebook/browser/contrib/navigation/arrow.ts@65",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.focusPreviousEditor@vs/workbench/contrib/notebook/browser/contrib/navigation/arrow.ts@150",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.focusTop@vs/workbench/contrib/notebook/browser/contrib/navigation/arrow.ts@229",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.fold@vs/workbench/contrib/notebook/browser/controller/foldingController.ts@187",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.format@vs/workbench/contrib/notebook/browser/contrib/format/formatting.ts@38",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.formatCell@vs/workbench/contrib/notebook/browser/contrib/format/formatting.ts@117",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.hideFind@vs/workbench/contrib/notebook/browser/contrib/find/notebookFind.ts@36",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.inspectLayout@vs/workbench/contrib/notebook/browser/contrib/troubleshoot/layout.ts@368",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.openVariablesView@vs/workbench/contrib/notebook/browser/controller/variablesActions.ts@22",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.outline.toggleCodeCellSymbols@vs/workbench/contrib/notebook/browser/contrib/outline/notebookOutline.ts@952",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.outline.toggleCodeCells@vs/workbench/contrib/notebook/browser/contrib/outline/notebookOutline.ts@928",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.outline.toggleShowMarkdownHeadersOnly@vs/workbench/contrib/notebook/browser/contrib/outline/notebookOutline.ts@905",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.quitEditAllCells@vs/workbench/contrib/notebook/browser/controller/editActions.ts@157",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.renderAllMarkdownCells@vs/workbench/contrib/notebook/browser/controller/executeActions.ts@182",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.revealLastFailedCell@vs/workbench/contrib/notebook/browser/controller/executeActions.ts@774",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.revealRunningCell@vs/workbench/contrib/notebook/browser/controller/executeActions.ts@699",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.saveMimeTypeOrder@vs/workbench/contrib/notebook/browser/controller/layoutActions.ts@190",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.section.expandSection@vs/workbench/contrib/notebook/browser/controller/sectionActions.ts@181",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.section.foldSection@vs/workbench/contrib/notebook/browser/controller/sectionActions.ts@137",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.section.runCells@vs/workbench/contrib/notebook/browser/controller/sectionActions.ts@67",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.section.runSingleCell@vs/workbench/contrib/notebook/browser/controller/sectionActions.ts@32",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.selectAllFindMatches@vs/workbench/contrib/notebook/browser/contrib/multicursor/notebookMulticursor.ts@1028",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.selectIndentation@vs/workbench/contrib/notebook/browser/controller/editActions.ts@618",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.selectKernel@vs/workbench/api/common/extHostNotebookKernels.ts@68",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.setProfile@vs/workbench/contrib/notebook/browser/contrib/profile/notebookProfile.ts@66",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.toggle.diff.cell.ignoreTrimWhitespace@vs/workbench/contrib/notebook/browser/diff/notebookDiffActions.ts@513",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.toggleCellToolbarPosition@vs/workbench/contrib/notebook/browser/contrib/layout/layoutActions.ts@17",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.toggleCellToolbarPositionFromEditorTitle@vs/workbench/contrib/notebook/browser/controller/layoutActions.ts@145",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.toggleLayoutTroubleshoot@vs/workbench/contrib/notebook/browser/contrib/troubleshoot/layout.ts@345",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.toggleLineNumbers@vs/workbench/contrib/notebook/browser/view/cellParts/cellEditorOptions.ts@208",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.toggleLineNumbersFromEditorTitle@vs/workbench/contrib/notebook/browser/controller/layoutActions.ts@117",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notebook.unfold@vs/workbench/contrib/notebook/browser/controller/foldingController.ts@257",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notification.acceptPrimaryAction@vs/workbench/browser/parts/notifications/notificationsCommands.ts@181",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notification.clear@vs/workbench/browser/parts/notifications/notificationsActions.ts@40",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notification.clear@vs/workbench/browser/parts/notifications/notificationsCommands.ts@146",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notification.collapse@vs/workbench/browser/parts/notifications/notificationsActions.ts@174",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notification.collapse@vs/workbench/browser/parts/notifications/notificationsCommands.ts@203",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notification.expand@vs/workbench/browser/parts/notifications/notificationsActions.ts@156",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notification.expand@vs/workbench/browser/parts/notifications/notificationsCommands.ts@166",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notification.toggle@vs/workbench/browser/parts/notifications/notificationsCommands.ts@218",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notifications.clearAll@vs/workbench/browser/parts/notifications/notificationsActions.ts@58",
         Reason: "CommandFact",
     },
     Classified {
@@ -735,7 +5540,37 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "notifications.focusFirstToast@vs/workbench/browser/parts/notifications/notificationsCommands.ts@278",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notifications.focusLastToast@vs/workbench/browser/parts/notifications/notificationsCommands.ts@290",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notifications.focusNextToast@vs/workbench/browser/parts/notifications/notificationsCommands.ts@256",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notifications.focusPreviousToast@vs/workbench/browser/parts/notifications/notificationsCommands.ts@267",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "notifications.focusToasts@vs/workbench/browser/parts/notifications/notificationsCommands.ts@253",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notifications.hideList@vs/workbench/browser/parts/notifications/notificationsActions.ts@138",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notifications.hideList@vs/workbench/browser/parts/notifications/notificationsCommands.ts@127",
         Reason: "CommandFact",
     },
     Classified {
@@ -745,7 +5580,22 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "notifications.showList@vs/workbench/browser/parts/notifications/notificationsCommands.ts@116",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notifications.toggleDoNotDisturbMode@vs/workbench/browser/parts/notifications/notificationsActions.ts@76",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "notifications.toggleDoNotDisturbMode@vs/workbench/browser/parts/notifications/notificationsCommands.ts@305",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "notifications.toggleDoNotDisturbModeBySource@vs/workbench/browser/parts/notifications/notificationsActions.ts@94",
         Reason: "CommandFact",
     },
     Classified {
@@ -760,7 +5610,422 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "open sync file@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@386",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "openArgv@vs/workbench/services/localization/electron-browser/localeService.ts@67",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "openEditors.closeAll@vs/workbench/contrib/files/browser/views/openEditorsView.ts@997",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "openEditors.newUntitledFile@vs/workbench/contrib/files/browser/views/openEditorsView.ts@1021",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "openInOriginalWindow@vs/workbench/contrib/customEditor/browser/customEditorInput.ts@453",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "openReference@vs/editor/contrib/gotoSymbol/browser/peek/referencesController.ts@424",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "openReferenceToSide@vs/editor/contrib/gotoSymbol/browser/peek/referencesController.ts@407",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "outline.collapse@vs/workbench/contrib/outline/browser/outlineActions.ts@19",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "outline.expand@vs/workbench/contrib/outline/browser/outlineActions.ts@39",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "outline.filterOnType@vs/workbench/contrib/outline/browser/outlineActions.ts@80",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "outline.followCursor@vs/workbench/contrib/outline/browser/outlineActions.ts@59",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "outline.sortByKind@vs/workbench/contrib/outline/browser/outlineActions.ts@144",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "outline.sortByName@vs/workbench/contrib/outline/browser/outlineActions.ts@123",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "outline.sortByPosition@vs/workbench/contrib/outline/browser/outlineActions.ts@102",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "path@vs/workbench/contrib/scm/browser/scmViewPane.ts@1363",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "perf.event.profiling@vs/workbench/contrib/performance/browser/performance.contribution.ts@117",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "perf.insta.printAsyncCycles@vs/workbench/contrib/performance/browser/performance.contribution.ts@69",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "perf.insta.printTraces@vs/workbench/contrib/performance/browser/performance.contribution.ts@93",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "perfview.show@vs/workbench/contrib/performance/browser/performance.contribution.ts@50",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "planReviewFeedback.action.clearAll@vs/workbench/contrib/chat/browser/planReviewFeedback/planReviewFeedbackEditorOverlay.ts@129",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "planReviewFeedback.action.submit@vs/workbench/contrib/chat/browser/planReviewFeedback/planReviewFeedbackEditorOverlay.ts@62",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "previousCompressedFolder@vs/workbench/contrib/files/browser/fileCommands.ts@623",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "primaryAction@vs/base/browser/ui/button/button.ts@441",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "progress.cancel@vs/workbench/services/progress/browser/progressService.ts@323",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "quickDiff.base.switch@vs/workbench/contrib/scm/browser/quickDiffWidget.ts@97",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "quickInput.accept@vs/platform/quickinput/browser/quickInputActions.ts@212",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "redo@vs/workbench/browser/actions/textInputActions.ts@23",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "refactorPreview.apply@vs/workbench/contrib/bulkEdit/browser/preview/bulkEdit.contribution.ts@168",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "refactorPreview.discard@vs/workbench/contrib/bulkEdit/browser/preview/bulkEdit.contribution.ts@197",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "refactorPreview.groupByFile@vs/workbench/contrib/bulkEdit/browser/preview/bulkEdit.contribution.ts@251",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "refactorPreview.groupByType@vs/workbench/contrib/bulkEdit/browser/preview/bulkEdit.contribution.ts@276",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "refactorPreview.toggleCheckedState@vs/workbench/contrib/bulkEdit/browser/preview/bulkEdit.contribution.ts@222",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "refactorPreview.toggleGrouping@vs/workbench/contrib/bulkEdit/browser/preview/bulkEdit.contribution.ts@301",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "registerWindowTitleVariable@vs/workbench/browser/parts/titlebar/titlebarPart.ts@139",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "reload@vs/workbench/api/browser/mainThreadExtensionService.ts@123",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remoteConnections.devTunnel@vs/workbench/contrib/chat/electron-browser/toggleRemoteConnectionsActionViewItem.ts@447",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remoteConnections.githubEnvironment@vs/workbench/contrib/chat/electron-browser/toggleRemoteConnectionsActionViewItem.ts@433",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remoteConnections.off@vs/workbench/contrib/chat/electron-browser/toggleRemoteConnectionsActionViewItem.ts@421",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remoteConnections.organizationSupport@vs/workbench/contrib/chat/electron-browser/toggleRemoteConnectionsActionViewItem.ts@294",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remoteConnections.rename@vs/workbench/contrib/chat/electron-browser/toggleRemoteConnectionsActionViewItem.ts@337",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remoteConnections.setUpCopilot@vs/workbench/contrib/chat/electron-browser/toggleRemoteConnectionsActionViewItem.ts@267",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remoteConnections.sharing@vs/workbench/contrib/chat/electron-browser/toggleRemoteConnectionsActionViewItem.ts@399",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remoteConnections.viewSetting@vs/workbench/contrib/chat/electron-browser/toggleRemoteConnectionsActionViewItem.ts@303",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remoteExplorer.toggleForwardedPortsView@vs/workbench/contrib/remote/browser/remote.contribution.ts@21",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remotes.header.addSSHHost@vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remotesWidget.ts@1149",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remotes.header.addWebSocketHost@vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remotesWidget.ts@1162",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remotes.header.createDevContainer@vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remotesWidget.ts@1155",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remotes.header.signInToTunnels@vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remotesWidget.ts@1167",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "remotes.troubleshootFailure@vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remotesWidget.ts@1250",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "removeInlineBreakpoint@vs/workbench/contrib/debug/browser/breakpointEditorContribution.ts@456",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "removeRootFolder@vs/workbench/contrib/files/browser/fileCommands.ts@600",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "renameFile@vs/workbench/contrib/files/browser/fileActions.contribution.ts@55",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "renameGroupAction@vs/workbench/contrib/chat/browser/chatManagement/chatModelsWidget.ts@919",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "reopenActiveEditorWith@vs/workbench/browser/parts/editor/editorCommands.ts@960",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "repl.action.acceptInput@vs/workbench/contrib/debug/browser/repl.ts@1013",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "repl.action.clearFilterText@vs/workbench/contrib/debug/browser/repl.ts@1112",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "repl.action.copyAll@vs/workbench/contrib/debug/browser/repl.ts@1089",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "repl.action.filter@vs/workbench/contrib/debug/browser/repl.ts@1035",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "repl.action.find@vs/workbench/contrib/debug/browser/repl.ts@1057",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "repl.execute@vs/workbench/contrib/replNotebook/browser/repl.contribution.ts@336",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "repl.focusLastItemExecuted@vs/workbench/contrib/replNotebook/browser/repl.contribution.ts@232",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "repl.input.focus@vs/workbench/contrib/replNotebook/browser/repl.contribution.ts@290",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "report.slow@vs/workbench/contrib/extensions/electron-browser/extensionsSlowActions.ts@77",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "rerunSearchEditorSearch@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@378",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "reset@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@325",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "reset@vs/workbench/contrib/userDataSync/browser/userDataSyncViews.ts@383",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "resetGettingStartedProgress@vs/workbench/contrib/welcomeGettingStarted/browser/gettingStartedService.ts@756",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "resetLocationAction@vs/workbench/browser/parts/paneCompositeBar.ts@247",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "resetThisMenu@vs/platform/actions/browser/toolbar.ts@298",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "revealFileInOS@vs/workbench/contrib/files/electron-browser/fileActions.contribution.ts@31",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "revealInExplorer@vs/workbench/contrib/files/browser/fileActions.contribution.ts@160",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "revealInExplorer@vs/workbench/contrib/files/browser/fileCommands.ts@317",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "revealReference@vs/editor/contrib/gotoSymbol/browser/peek/referencesController.ts@389",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "runCommands@vs/workbench/contrib/commands/common/commands.contribution.ts@24",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "runToLine@vs/workbench/contrib/debug/browser/breakpointEditorContribution.ts@504",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "saveAll@vs/workbench/contrib/files/browser/fileCommands.ts@532",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "scheduledRequest.save@vs/workbench/contrib/chat/browser/widget/chatListRenderer.ts@2669",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "scm.acceptInput@vs/workbench/contrib/scm/browser/scm.contribution.ts@423",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "scm.clearInput@vs/workbench/contrib/scm/browser/scm.contribution.ts@466",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "scm.clearValidation@vs/workbench/contrib/scm/browser/scm.contribution.ts@453",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "scm.editor.triggerSetup@vs/workbench/contrib/scm/browser/scm.contribution.ts@676",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "scm.forceViewNextCommit@vs/workbench/contrib/scm/browser/scm.contribution.ts@527",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "scm.forceViewPreviousCommit@vs/workbench/contrib/scm/browser/scm.contribution.ts@534",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "scm.input.triggerSetup@vs/workbench/contrib/scm/browser/scmInput.ts@864",
         Reason: "CommandFact",
     },
     Classified {
@@ -780,7 +6045,267 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "scm.viewNextCommit@vs/workbench/contrib/scm/browser/scm.contribution.ts@513",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "scm.viewPreviousCommit@vs/workbench/contrib/scm/browser/scm.contribution.ts@520",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "search.action.focusFilesToExclude@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@452",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "search.action.focusFilesToInclude@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@433",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "search.action.focusQueryEditorWidget@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@410",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "search.action.openEditor@vs/sessions/contrib/search/browser/search.contribution.ts@24",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "search.action.openInEditor@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@351",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "search.action.openNewEditorFromView@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@601",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "search.action.openNewEditorToSide@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@336",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "search.action.replaceAll@vs/workbench/contrib/search/browser/searchWidget.ts@77",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "search.searchEditor.action.deleteFileResults@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@283",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "selectAllSearchEditorMatches@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@582",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "selectDefaultTestConfigurations@vs/workbench/contrib/testing/browser/testingExplorerView.ts@394",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "selectForCompare@vs/workbench/contrib/files/browser/fileActions.contribution.ts@429",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "selectForCompare@vs/workbench/contrib/files/browser/fileCommands.ts@189",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "selectNextCodeAction@vs/platform/actionWidget/browser/actionWidget.ts@410",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "selectPrevCodeAction@vs/platform/actionWidget/browser/actionWidget.ts@387",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionChatPills.copyIssue@vs/workbench/contrib/sessions/browser/chat/sessionChatInputToolbar.ts@266",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionChatPills.copyPullRequest@vs/workbench/contrib/sessions/browser/chat/sessionChatInputToolbar.ts@189",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionChatPills.openPullRequestChanges@vs/workbench/contrib/sessions/browser/chat/sessionArtifacts.ts@356",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionChatPills.removeIssue@vs/workbench/contrib/sessions/browser/chat/sessionChatInputToolbar.ts@255",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionChatPills.removePullRequest@vs/workbench/contrib/sessions/browser/chat/sessionChatInputToolbar.ts@173",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.action.fixCIChecks@vs/sessions/contrib/changes/browser/checksActions.ts@31",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.action.revealCIChecks@vs/workbench/contrib/sessionChanges/browser/changesView.ts@2840",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.action.showMultipleChatTabs@vs/sessions/contrib/sessions/browser/sessionsActions.ts@2284",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.action.showSingleChat@vs/sessions/contrib/sessions/browser/sessionsActions.ts@2303",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.action.titleBarAccountWidget@vs/sessions/contrib/accountMenu/browser/account.contribution.ts@1084",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHost.agentMerge.openDefaults@vs/sessions/contrib/providers/agentHost/browser/agentMergeActions.ts@404",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHost.agentPicker@vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostAgentPicker.ts@134",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHost.mobileChatInputConfigPicker@vs/workbench/contrib/sessions/providers/agentHost/browser/mobile/mobileChatInputConfigPicker.ts@370",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHost.newSessionApprovePicker@vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostSessionConfigPicker.ts@3124",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHost.newSessionCodexApprovalsPicker@vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostSessionConfigPicker.ts@3170",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHost.newSessionModePicker@vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostSessionConfigPicker.ts@3192",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHost.newSessionPermissionModePicker@vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostSessionConfigPicker.ts@3144",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHost.openAgentPicker@vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostAgentPicker.ts@499",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHost.runningSessionCodexApprovalsPicker@vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostSessionConfigPicker.ts@3277",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHost.runningSessionConfigPicker@vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostSessionConfigPicker.ts@3222",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHost.runningSessionModePicker@vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostSessionConfigPicker.ts@3305",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHost.runningSessionPermissionModePicker@vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostSessionConfigPicker.ts@3247",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHost.showBranchChanges@vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostSessionConfigPicker.ts@332",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.agentHostFilter.pick@vs/sessions/contrib/providers/remoteAgentHost/browser/hostFilter.contribution.ts@37",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.aquarium.simulateStreak@vs/sessions/contrib/aquarium/browser/aquarium.contribution.ts@39",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.aquarium.toggleActionVisibility@vs/sessions/contrib/aquarium/browser/aquarium.contribution.ts@92",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.arrangeSessions@vs/sessions/contrib/sessions/browser/sessionsActions.ts@2524",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.artifacts.copyCommitHash@vs/workbench/contrib/sessions/browser/chat/sessionArtifacts.ts@416",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.artifacts.copyFileRelativePath@vs/workbench/contrib/sessions/browser/chat/sessionArtifacts.ts@381",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.artifacts.download@vs/workbench/contrib/sessions/browser/chat/sessionArtifacts.ts@282",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.artifacts.downloadImage@vs/workbench/contrib/sessions/browser/chat/sessionArtifacts.ts@567",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.artifacts.remove@vs/workbench/contrib/sessions/browser/chat/sessionArtifacts.ts@338",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.artifacts.revealInOS@vs/workbench/contrib/sessions/browser/chat/sessionArtifacts.ts@273",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "sessions.automations.acceptSkillCompletion@vs/sessions/contrib/automations/browser/automationInputCompletions.ts@35",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.automations.import@vs/sessions/contrib/sessions/browser/views/automationsView.ts@1760",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.automations.markAllRead@vs/sessions/contrib/automations/browser/automationRunHistory.ts@1248",
         Reason: "CommandFact",
     },
     Classified {
@@ -795,6 +6320,156 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "sessions.changeGroupColor@vs/workbench/contrib/sessions/browser/views/sessionsList.ts@5473",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.changeGroupIcon@vs/workbench/contrib/sessions/browser/views/sessionsList.ts@5468",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chat.addSessionReference@vs/sessions/contrib/chat/browser/chat.contribution.ts@361",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chat.disableSessionStorageCleanupSuggestions@vs/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanup.contribution.ts@70",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chat.manageAgentSessionWorktrees@vs/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanup.contribution.ts@37",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chat.replacePromptTemplatePlaceholder@vs/workbench/contrib/sessions/browser/chat/promptTemplatePlaceholder.ts@30",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatCompositeBar.addChat@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1089",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatCompositeBar.close@vs/sessions/contrib/sessions/browser/sessionsActions.ts@2431",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatCompositeBar.closeAllChats@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1300",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatCompositeBar.closeChat@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1200",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatCompositeBar.closeOtherChats@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1350",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatCompositeBar.deleteChat@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1380",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatCompositeBar.navigateNextChat@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1157",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatCompositeBar.navigatePreviousChat@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1177",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatCompositeBar.renameChat@vs/sessions/contrib/sessions/browser/sessionsActions.ts@784",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatCompositeBar.reopenLastClosedChat@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1430",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatCompositeBar.toggleMaximize@vs/sessions/contrib/sessions/browser/sessionsActions.ts@2630",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatCompositeBar.togglePin@vs/sessions/contrib/sessions/browser/sessionsActions.ts@2322",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatCompositeBar.togglePinChat@vs/sessions/contrib/sessions/browser/sessionsActions.ts@2357",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatWindow.closeEditorArea@vs/sessions/contrib/chatWindow/browser/chatWindowActions.ts@379",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatWindow.moveToMainWindow@vs/sessions/contrib/chatWindow/browser/openChatInWindow.ts@158",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatWindow.newSession@vs/sessions/contrib/chatWindow/browser/chatWindowActions.ts@89",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatWindow.openChat@vs/sessions/contrib/chatWindow/browser/openChatInWindow.ts@120",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatsPicker.quickNavigateNext@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1670",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.chatsPicker.quickNavigatePrevious@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1678",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.closeAllSessions@vs/sessions/contrib/sessions/browser/sessionsActions.ts@695",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.closeEditorArea@vs/sessions/contrib/sessions/browser/sessionsActions.ts@2702",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.closeMobileSidebarDrawer@vs/sessions/browser/workbench.ts@887",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.codeReview.run@vs/sessions/contrib/codeReview/browser/codeReview.contributions.ts@45",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.commandCenter.hideSessions@vs/sessions/contrib/sessions/browser/sessionsTitleBarWidget.ts@1044",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "sessions.commandCenter.searchSessions@vs/sessions/contrib/sessions/browser/sessionsTitleBarWidget.ts@147",
         Reason: "CommandFact",
     },
@@ -805,12 +6480,817 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "sessions.compareModels@vs/sessions/contrib/chat/browser/modelPicker.ts@28",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.connectRemote@vs/sessions/contrib/providers/remoteAgentHost/electron-browser/remotes.contribution.ts@95",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.copyAgentHostChatLink@vs/sessions/contrib/providers/agentHost/browser/agentHostSessionBranchActions.ts@64",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.copyAgentHostSessionLink@vs/sessions/contrib/providers/agentHost/browser/agentHostSessionBranchActions.ts@35",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.createGroup@vs/workbench/contrib/sessions/browser/views/sessionsList.ts@5281",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.createSubgroup@vs/workbench/contrib/sessions/browser/views/sessionsList.ts@5433",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.customView.hideTestView@vs/sessions/contrib/customViewTest/browser/customViewTest.contribution.ts@81",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.customView.showTestView@vs/sessions/contrib/customViewTest/browser/customViewTest.contribution.ts@64",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.customView.testView.ping@vs/sessions/contrib/customViewTest/browser/customViewTest.contribution.ts@99",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.customization.overview@vs/sessions/contrib/sessions/browser/customizationsToolbar.contribution.ts@244",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.debug.chatPills.copyArtifactPath@vs/workbench/contrib/sessions/browser/chat/sessionChatInputToolbar.ts@86",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.debug.showFakeChatPills@vs/workbench/contrib/sessions/browser/chat/sessionChatInputToolbarDebug.ts@106",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.deleteGroupAction@vs/workbench/contrib/sessions/browser/views/sessionsList.ts@5425",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.detachChat@vs/sessions/contrib/sessions/browser/sessionsActions.ts@628",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.devContainer.installAppleContainer@vs/sessions/contrib/providers/remoteAgentHost/electron-browser/installAppleContainerCommand.ts@44",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "sessions.devContainer.showEnvironmentLog@vs/sessions/contrib/providers/remoteAgentHost/browser/createDevContainerTool.ts@45",
         Reason: "CommandFact",
     },
     Classified {
         Source: "Command",
+        ID: "sessions.drafts.delete@vs/workbench/contrib/sessions/browser/sessionDraftsService.ts@259",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "sessions.drafts.open@vs/workbench/contrib/sessions/browser/sessionDraftsService.ts@212",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.drafts.resume@vs/workbench/contrib/sessions/browser/sessionDraftsService.ts@258",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.editGroupAction@vs/workbench/contrib/sessions/browser/views/sessionsList.ts@5553",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.evenSessionSizes@vs/sessions/contrib/sessions/browser/sessionsActions.ts@2543",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.files.action.collapseExplorerFolders@vs/sessions/contrib/files/browser/files.contribution.ts@159",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.files.action.downloadRemoteFile@vs/sessions/contrib/files/browser/files.contribution.ts@103",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.files.action.findInFolder@vs/sessions/contrib/search/browser/search.contribution.ts@52",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.focusActiveSession@vs/sessions/contrib/sessions/browser/sessionsActions.ts@470",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.focusNewSessionBranchPicker@vs/sessions/contrib/chat/browser/chat.contribution.ts@155",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.focusNewSessionEnvironmentPicker@vs/sessions/contrib/chat/browser/chat.contribution.ts@107",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.focusNewSessionHarnessPicker@vs/sessions/contrib/chat/browser/chat.contribution.ts@131",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.focusNewSessionWorkspacePicker@vs/sessions/contrib/chat/browser/chat.contribution.ts@83",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.focusNewSessionWorktreePicker@vs/sessions/contrib/chat/browser/chat.contribution.ts@179",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.focusNextChatGroup@vs/sessions/contrib/sessions/browser/sessionsActions.ts@543",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.focusPreviousChatGroup@vs/sessions/contrib/sessions/browser/sessionsActions.ts@522",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.focusSessionSyncAction@vs/sessions/contrib/chat/browser/chat.contribution.ts@203",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.getStarted.reset@vs/sessions/contrib/getStarted/browser/getStarted.contribution.ts@159",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.getStarted.show@vs/sessions/contrib/getStarted/browser/getStarted.contribution.ts@117",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.getStarted.showMe@vs/sessions/contrib/getStarted/browser/getStarted.contribution.ts@141",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.goBack@vs/sessions/contrib/sessions/browser/sessionsActions.ts@378",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.goForward@vs/sessions/contrib/sessions/browser/sessionsActions.ts@424",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.groups.edit@vs/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.ts@445",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.groups.new@vs/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.ts@411",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.inbox.editPriorities@vs/workbench/contrib/sessions/browser/sessionInboxPrioritiesActions.ts@51",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.inbox.hidePrioritiesHint@vs/workbench/contrib/sessions/browser/sessionInboxPrioritiesActions.ts@84",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.list.deleteChat@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1054",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.list.moveChatToSession@vs/sessions/contrib/sessions/browser/sessionsActions.ts@965",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.list.moveSessionIntoSession@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1009",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.list.openChatToSide@vs/sessions/contrib/sessions/browser/sessionsActions.ts@843",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.list.openInEditorWindow@vs/sessions/contrib/sessions/browser/sessionsActions.ts@869",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.list.openParentSession@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@2085",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.list.promoteChatToSession@vs/sessions/contrib/sessions/browser/sessionsActions.ts@897",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.mcpServersPanel.open@vs/sessions/contrib/customizationsPanel/browser/customizationsPanel.contribution.ts@97",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.mobile.agentHostFilter.pick@vs/sessions/contrib/providers/remoteAgentHost/browser/mobileHostFilter.contribution.ts@30",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.mobile.openChangesView@vs/sessions/contrib/sessions/browser/mobile/mobileOverlayContribution.ts@80",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.mobile.openDiffView@vs/sessions/contrib/sessions/browser/mobile/mobileOverlayContribution.ts@35",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.modelPicker@vs/workbench/contrib/sessions/browser/chat/modelPicker.ts@295",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.moveChatToNextGroup@vs/sessions/contrib/sessions/browser/sessionsActions.ts@612",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.moveChatToPreviousGroup@vs/sessions/contrib/sessions/browser/sessionsActions.ts@596",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.newChatComposer.sessionControls@vs/workbench/contrib/sessions/browser/chat/sharedChatInputComposerToolbar.ts@152",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.newSession.showOptionsToggle@vs/workbench/contrib/sessions/browser/chat/iconOnlySessionPickers.ts@110",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.newSession.togglePickerIconOnly@vs/workbench/contrib/sessions/browser/chat/iconOnlySessionPickers.ts@103",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.openActiveChatInChatWindow@vs/sessions/contrib/chatWindow/browser/openChatInWindow.ts@137",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.openComparison@vs/sessions/contrib/sessionComparison/browser/sessionComparison.contribution.ts@25",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.openCustomizationsAtLocation@vs/sessions/contrib/sessions/browser/customizationsToolbar.contribution.ts@139",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.openInChatWindow@vs/sessions/contrib/chatWindow/browser/openChatInWindow.ts@95",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.openInVSCode@vs/sessions/browser/actions/vscodeActions.ts@41",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.openOnMobile@vs/workbench/contrib/sessions/browser/openOn/sessionOpenOn.contribution.ts@464",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.openOnWeb@vs/workbench/contrib/sessions/browser/openOn/sessionOpenOn.contribution.ts@432",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.openRemotes@vs/sessions/contrib/providers/remoteAgentHost/electron-browser/remotes.contribution.ts@74",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.openRemotes@vs/sessions/contrib/tunnelHost/electron-browser/tunnelHost.contribution.ts@76",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.pending.actions@vs/workbench/contrib/sessions/browser/views/pendingSessions.ts@200",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.pending.open@vs/workbench/contrib/sessions/browser/views/pendingSessions.ts@98",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.ports.copyAddress@vs/workbench/contrib/sessions/browser/sessionPorts/sessionPorts.contribution.ts@220",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.ports.forward@vs/workbench/contrib/sessions/browser/sessionPorts/sessionPorts.contribution.ts@114",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.ports.openInBrowser@vs/workbench/contrib/sessions/browser/sessionPorts/sessionPorts.contribution.ts@195",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.ports.openSandboxDesktop@vs/workbench/contrib/chat/browser/agentSessions/agentHost/sandboxDesktopPill.ts@40",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.ports.openSandboxDesktop@vs/workbench/contrib/sessions/browser/sessionPorts/sessionDesktop.contribution.ts@73",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.ports.refresh@vs/workbench/contrib/sessions/browser/sessionPorts/sessionPorts.contribution.ts@174",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.ports.stopForwarding@vs/workbench/contrib/sessions/browser/sessionPorts/sessionPorts.contribution.ts@244",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.ports.viewDesktop@vs/sessions/contrib/sessionPorts/browser/sessionDesktop.contribution.ts@78",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.quickSwitchNextChat@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1629",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.quickSwitchPreviousChat@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1650",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.remotes.closeDetails@vs/sessions/contrib/providers/remoteAgentHost/electron-browser/remotes.contribution.ts@139",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.removeComparisonFromGroup@vs/workbench/contrib/sessions/browser/views/sessionsList.ts@5543",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.removeFromGroup@vs/workbench/contrib/sessions/browser/views/sessionsList.ts@5261",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.removeSectionFromGroup@vs/workbench/contrib/sessions/browser/views/sessionsList.ts@5368",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.renameFocusedGroup@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@2126",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.renameGroupAction@vs/workbench/contrib/sessions/browser/views/sessionsList.ts@5574",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.reopenLastClosedItem@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1457",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.retryComparisonJudge@vs/workbench/contrib/sessions/browser/views/sessionsList.ts@5597",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.scheduled.cancel@vs/workbench/contrib/sessions/browser/scheduledChatsService.ts@254",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.scheduled.cancelEdit@vs/workbench/contrib/sessions/browser/scheduledChatsService.ts@248",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.scheduled.edit@vs/workbench/contrib/sessions/browser/scheduledChatsService.ts@218",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.scheduled.editTime@vs/workbench/contrib/sessions/browser/scheduledChatsService.ts@750",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.scheduled.preview@vs/workbench/contrib/sessions/browser/scheduledChatsService.ts@250",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.scheduled.reconcile@vs/workbench/contrib/sessions/browser/scheduledChatsService.ts@272",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.scheduled.reschedule@vs/workbench/contrib/sessions/browser/scheduledChatsService.ts@252",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.scheduled.save@vs/workbench/contrib/sessions/browser/scheduledChatsService.ts@246",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.scheduled.sendNow@vs/workbench/contrib/sessions/browser/scheduledChatsService.ts@251",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.searchEditor.runSearch@vs/sessions/contrib/search/browser/searchEditorEmptyState.contribution.ts@85",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.sendInBackground@vs/sessions/contrib/chat/browser/sharedChatInputComposer.contribution.ts@35",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.sendLater@vs/sessions/contrib/chat/browser/sharedChatInputComposer.contribution.ts@72",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.sessionHeader.rename@vs/sessions/contrib/sessions/browser/sessionsActions.ts@2387",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.shareThisComputerAsGitHubEnvironment@vs/workbench/contrib/sessions/electron-browser/shareThisComputer.contribution.ts@39",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.showChatsPicker@vs/sessions/contrib/sessions/browser/sessionsActions.ts@1606",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.showConnectionDiagnostics@vs/sessions/contrib/providers/remoteAgentHost/browser/connectionDiagnostics.contribution.ts@209",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.showSessionDetails@vs/sessions/contrib/sessions/browser/sessionDetailsAction.ts@23",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.showSessionsPicker.navigateNext@vs/sessions/contrib/sessions/browser/sessionsActions.ts@352",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.showSessionsPicker.navigatePrevious@vs/sessions/contrib/sessions/browser/sessionsActions.ts@362",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.showSessionsPicker@vs/sessions/contrib/sessions/browser/sessionsActions.ts@144",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.splitChatGroupDown@vs/sessions/contrib/sessions/browser/sessionsActions.ts@580",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.splitChatGroupRight@vs/sessions/contrib/sessions/browser/sessionsActions.ts@564",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.tunnelHost.toggleSharing@vs/workbench/contrib/chat/electron-browser/tunnelHost.contribution.ts@251",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.updateSessionFoldersWithChats@vs/sessions/contrib/sessions/browser/updateSessionFoldersAction.ts@27",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.workspaceEditor.hideColors@vs/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.ts@73",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.workspaces.edit@vs/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.ts@170",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.workspaces.new@vs/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.ts@124",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.workspaces.openInEditor@vs/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.ts@195",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.workspaces.remove@vs/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.ts@257",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.worktreeSuggestion.preview@vs/sessions/contrib/worktreeSuggestion/browser/worktreeSuggestion.contribution.ts@52",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessions.worktreeSuggestion.reset@vs/sessions/contrib/worktreeSuggestion/browser/worktreeSuggestion.contribution.ts@80",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsList.showFocusedItemHover@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1627",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.deleteEmptyGroup@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1653",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.editWorkspace@vs/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.ts@376",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.manageAutomations@vs/sessions/contrib/automations/browser/automations.desktop.contribution.ts@39",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.manageAutomations@vs/sessions/contrib/mobile/browser/mobile.contribution.ts@108",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.markAllAutomationRunsRead@vs/sessions/contrib/sessions/browser/views/sessionsViewActions.ts@381",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.markAllInGroupAsDone@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@330",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.newQuickChat@vs/sessions/contrib/sessions/browser/views/sessionsViewActions.ts@237",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.newQuickChat@vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartActions.ts@237",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.newQuickChat@vs/workbench/contrib/sessions/browser/chat/newQuickChatAction.ts@37",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.newSessionInFocusedGroup@vs/sessions/contrib/sessions/browser/views/sessionsViewActions.ts@305",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.newSessionInGroup@vs/sessions/contrib/sessions/browser/views/sessionsViewActions.ts@286",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.openWorkspaceInEditorWindow@vs/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.ts@357",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.removeWorkspace@vs/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.ts@393",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.sectionArchive@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@238",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.sectionNewSession@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1014",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsView.sectionNewSessionInEnvironment@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1095",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.archiveChat@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@562",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.archiveSession@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@448",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.archiveSessionsWithUndo@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1106",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.closeFind@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1643",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.closeSession@vs/sessions/contrib/sessions/browser/views/sessionsViewActions.ts@47",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.collapseAllGroups@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1571",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.deleteSession@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@2204",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.deleteSessionGroupWithUndo@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1115",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.filter.allWorktrees@vs/workbench/contrib/sessions/browser/views/sessionsView.ts@1225",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.filterArchived@vs/workbench/contrib/sessions/browser/views/sessionsView.ts@1312",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.filterScheduled@vs/workbench/contrib/sessions/browser/views/sessionsView.ts@1123",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.find@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1605",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.groupByEnvironment@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1456",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.groupByRepository@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1424",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.groupByTime@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1440",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.groupByWorkspace@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1408",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.hideAutomationSessionFromList@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1954",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.hideCanvasSessionFromList@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1996",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.importSession@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@2054",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.inboxAcknowledge@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1777",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.inboxHold@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1903",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.inboxMergePullRequest@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1872",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.inboxMode@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1326",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.inboxResume@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1799",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.inboxSnooze@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1819",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.markAllInSectionRead@vs/workbench/contrib/sessions/browser/views/sessionsList.ts@5325",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.markAllNestedRead@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@2274",
         Reason: "CommandFact",
     },
     Classified {
@@ -825,7 +7305,767 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "sessionsViewPane.navigateNextSession@vs/sessions/contrib/sessions/browser/views/sessionsViewActions.ts@204",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.navigatePreviousSession@vs/sessions/contrib/sessions/browser/views/sessionsViewActions.ts@170",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.openCustomizations@vs/sessions/contrib/sessions/browser/views/sessionsViewActions.ts@324",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.openHostSettings@vs/sessions/contrib/providers/agentHost/browser/agentHostSettings.contribution.ts@63",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.openSectionFolderInNewWindow@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1241",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.openSessionAtIndex@vs/sessions/contrib/sessions/browser/views/sessionsViewActions.ts@104",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.openSessionSettings@vs/sessions/contrib/providers/agentHost/browser/agentSessionSettings.contribution.ts@54",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.openToTheSide@vs/sessions/contrib/sessions/browser/views/sessionsViewActions.ts@349",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.pinSession@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1679",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.refresh@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1589",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.removeHighPriority@vs/workbench/contrib/sessions/browser/views/sessionsListRenderers.ts@2104",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.renameSession@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@2147",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.resetFilters@vs/workbench/contrib/sessions/browser/views/sessionsView.ts@1342",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.showAllSessions@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1549",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.showApplicationFilters@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1124",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.showAutomationSessionInList@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1923",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.showRecentSessions@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1527",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.sortByCreated@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1372",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.sortByUpdated@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1390",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.toggleCompact@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1472",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.toggleExternalSessionsSection@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1194",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.toggleInboxHighPriority@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1756",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.toggleSeparateGroupsAndWorkspaces@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1499",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.unarchiveChat@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@618",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.unarchiveSession@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@508",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sessionsViewPane.unpinSession@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@1717",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "setContext@vs/workbench/api/common/extHostApiCommands.ts@537",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "setRootFolder@vs/workbench/browser/actions/workspaceCommands.ts@76",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.action.clearSearchResults@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@624",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.action.focusLevelUp@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@841",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.action.focusSearchFromSettings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@721",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.action.focusSettingControl@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@791",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.action.focusSettingsFile@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@646",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.action.focusSettingsFromSearch@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@661",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.action.focusSettingsFromSearchOnEnter@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@701",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.action.focusSettingsList@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@742",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.action.focusTOC@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@764",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.action.search@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@605",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.action.showContextMenu@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@817",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.action.showPreviousSearch@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@681",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.action.toggleAiSearch@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@497",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.applyToAllProfiles@vs/workbench/contrib/preferences/browser/settingsTree.ts@2870",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.copySettingAsJSON@vs/workbench/contrib/preferences/browser/settingsTree.ts@2783",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.copySettingAsURL@vs/workbench/contrib/preferences/browser/settingsTree.ts@2803",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.copySettingId@vs/workbench/contrib/preferences/browser/settingsTree.ts@2764",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.filterByOnline@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@476",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.filterByTelemetry@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@531",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.filterUntrusted@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@519",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.stopSyncingSetting@vs/workbench/contrib/preferences/browser/settingsTree.ts@2826",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "settings.switchToJSON@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1411",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "show synced data@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@330",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "show.slow@vs/workbench/contrib/extensions/electron-browser/extensionsSlowActions.ts@189",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "show.toggleCompositeBadge@vs/workbench/browser/parts/compositeBarActions.ts@756",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "show.toggleCompositePinned@vs/workbench/browser/parts/compositeBarActions.ts@735",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "showEditorScreenReaderNotification@vs/workbench/contrib/accessibility/browser/accessibilityStatus.ts@35",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "showExtension@vs/workbench/contrib/remoteTunnel/electron-browser/remoteTunnel.contribution.ts@259",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "showPortSourceSetting@vs/workbench/contrib/remote/browser/remoteExplorer.ts@312",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "signIn-github-copilot@vs/workbench/contrib/chat/browser/chatManagement/chatModelsWidget.ts@212",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "signOut@vs/workbench/browser/parts/globalCompositeBar.ts@511",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "signals.sounds.help@vs/workbench/contrib/accessibilitySignals/browser/commands.ts@19",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "single@vs/workbench/contrib/scm/browser/scmViewPane.ts@1406",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "sshHostKey.forget@vs/platform/agentHost/electron-browser/sshRemoteAgentHostServiceImpl.ts@1030",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "status@vs/workbench/contrib/scm/browser/scmViewPane.ts@1451",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "statusBar.entry.showTooltip@vs/workbench/services/statusbar/browser/statusbar.ts@104",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "statusBar.entry.toggleTooltip@vs/workbench/services/statusbar/browser/statusbar.ts@109",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "statusbar.manage.extension@vs/workbench/browser/parts/statusbar/statusbarActions.ts@56",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "switchBack@vs/workbench/contrib/remote/browser/remoteExplorer.ts@302",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.callStack.debug@vs/workbench/contrib/testing/browser/testResultsView/testResultsViewContent.ts@154",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.callStack.run@vs/workbench/contrib/testing/browser/testResultsView/testResultsViewContent.ts@135",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.cancelRun@vs/workbench/contrib/testing/browser/testExplorerActions.ts@709",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.cancelTestRefresh@vs/workbench/contrib/testing/browser/testExplorerActions.ts@1782",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.clearTestResults@vs/workbench/contrib/testing/browser/testExplorerActions.ts@929",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.collapseAll@vs/workbench/contrib/testing/browser/testExplorerActions.ts@905",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.collapsePeekStack@vs/workbench/contrib/testing/browser/testingOutputPeek.ts@1102",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.configureProfile@vs/workbench/contrib/testing/browser/testExplorerActions.ts@351",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.continuousRunUsingForTest@vs/workbench/contrib/testing/browser/testExplorerActions.ts@314",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.coverage.close@vs/workbench/contrib/testing/browser/testExplorerActions.ts@1798",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.coverage.goToNextMissedLine@vs/workbench/contrib/testing/browser/codeCoverageDecorations.ts@1024",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.coverage.goToPreviousMissedLine@vs/workbench/contrib/testing/browser/codeCoverageDecorations.ts@1059",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.coverage.uri@vs/workbench/contrib/testing/browser/testExplorerActions.ts@1231",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.coverageAll@vs/workbench/contrib/testing/browser/testExplorerActions.ts@691",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.coverageFilterToTest@vs/workbench/contrib/testing/browser/testCoverageView.ts@709",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.coverageFilterToTestInEditor@vs/workbench/contrib/testing/browser/codeCoverageDecorations.ts@894",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.coverageSelected@vs/workbench/contrib/testing/browser/testExplorerActions.ts@608",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.coverageToggleToolbar@vs/workbench/contrib/testing/browser/codeCoverageDecorations.ts@867",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.coverageViewChangeSorting@vs/workbench/contrib/testing/browser/testCoverageView.ts@766",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.coverageViewCollapseAll@vs/workbench/contrib/testing/browser/testCoverageView.ts@807",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.debug.uri@vs/workbench/contrib/testing/browser/testExplorerActions.ts@1221",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.debugAll@vs/workbench/contrib/testing/browser/testExplorerActions.ts@673",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.debugSelected@vs/workbench/contrib/testing/browser/testExplorerActions.ts@598",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.editFocusedTest@vs/workbench/contrib/testing/browser/testExplorerActions.ts@963",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.getSelectedProfiles@vs/workbench/contrib/testing/browser/testExplorerActions.ts@547",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.goToNextMessage@vs/workbench/contrib/testing/browser/testingOutputPeek.ts@1030",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.goToPreviousMessage@vs/workbench/contrib/testing/browser/testingOutputPeek.ts@1066",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.hideTest@vs/workbench/contrib/testing/browser/testExplorerActions.ts@91",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.openCoverage@vs/workbench/contrib/testing/browser/testExplorerActions.ts@1822",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.openMessageInEditor@vs/workbench/contrib/testing/browser/testingOutputPeek.ts@1127",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.openOutputPeek@vs/workbench/contrib/testing/browser/testExplorerActions.ts@1680",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.refreshTests@vs/workbench/contrib/testing/browser/testExplorerActions.ts@1751",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.run.uri@vs/workbench/contrib/testing/browser/testExplorerActions.ts@1211",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.runAll@vs/workbench/contrib/testing/browser/testExplorerActions.ts@655",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.runSelected@vs/workbench/contrib/testing/browser/testExplorerActions.ts@588",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.runUsing@vs/workbench/contrib/testing/browser/testExplorerActions.ts@209",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.searchForTestExtension@vs/workbench/contrib/testing/browser/testExplorerActions.ts@1667",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.selectDefaultTestProfiles@vs/workbench/contrib/testing/browser/testExplorerActions.ts@256",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.showMostRecentOutput@vs/workbench/contrib/testing/browser/testExplorerActions.ts@874",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.sortByDuration@vs/workbench/contrib/testing/browser/testExplorerActions.ts@850",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.sortByLocation@vs/workbench/contrib/testing/browser/testExplorerActions.ts@826",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.sortByStatus@vs/workbench/contrib/testing/browser/testExplorerActions.ts@802",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.startContinuousRun@vs/workbench/contrib/testing/browser/testExplorerActions.ts@489",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.startContinuousRunFromExtension@vs/workbench/api/common/extHostApiCommands.ts@520",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.startContinuousRunFromExtension@vs/workbench/contrib/testing/browser/testing.contribution.ts@162",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.stopContinuousRun@vs/workbench/contrib/testing/browser/testExplorerActions.ts@399",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.stopContinuousRunFromExtension@vs/workbench/api/common/extHostApiCommands.ts@525",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.stopContinuousRunFromExtension@vs/workbench/contrib/testing/browser/testing.contribution.ts@181",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.toggleContinuousRunForTest@vs/workbench/contrib/testing/browser/testExplorerActions.ts@281",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.toggleCoverageInExplorer@vs/workbench/contrib/testing/browser/codeCoverageDecorations.ts@998",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.toggleInlineCoverage@vs/workbench/contrib/testing/browser/codeCoverageDecorations.ts@837",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.toggleInlineTestOutput@vs/workbench/contrib/testing/browser/testExplorerActions.ts@1702",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.toggleResultsViewLayout@vs/workbench/contrib/testing/browser/testExplorerActions.ts@1989",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.toggleTestingPeekHistory@vs/workbench/contrib/testing/browser/testingOutputPeek.ts@1145",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.unhideAllTests@vs/workbench/contrib/testing/browser/testExplorerActions.ts@137",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.unhideTest@vs/workbench/contrib/testing/browser/testExplorerActions.ts@113",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.viewAsList@vs/workbench/contrib/testing/browser/testExplorerActions.ts@753",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "testing.viewAsTree@vs/workbench/contrib/testing/browser/testExplorerActions.ts@777",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "themeUpdated.noThanks@vs/workbench/services/themes/browser/workbenchThemeService.ts@295",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "themeUpdated.tryItOut@vs/workbench/services/themes/browser/workbenchThemeService.ts@290",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "timeline.compareSelected@vs/workbench/contrib/timeline/browser/timelinePane.ts@1566",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "timeline.refresh@vs/workbench/contrib/timeline/browser/timelinePane.ts@1529",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "timeline.showWorkspaceTimeline@vs/workbench/contrib/timeline/browser/timelinePane.ts@1548",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "timeline.toggleFollowActiveEditor@vs/workbench/contrib/timeline/browser/timelinePane.ts@1582",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toggle.diff.ignoreTrimWhitespace@vs/workbench/browser/parts/editor/diffEditorCommands.ts@130",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toggle.diff.renderSideBySide@vs/workbench/browser/parts/editor/diffEditorCommands.ts@76",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toggle.hideAccounts@vs/workbench/browser/parts/globalCompositeBar.ts@857",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toggle.hideManage@vs/workbench/browser/parts/globalCompositeBar.ts@858",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toggleAccountsVisibility@vs/workbench/browser/parts/globalCompositeBar.ts@146",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toggleMenuVisibility@vs/workbench/browser/parts/activitybar/activitybarPart.ts@517",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "togglePeekWidgetFocus@vs/editor/contrib/gotoSymbol/browser/peek/referencesController.ts@318",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toggleQuickDiffWidgetFocus@vs/workbench/contrib/scm/browser/quickDiffWidget.ts@964",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toggleSearchEditorCaseSensitive@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@471",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toggleSearchEditorRegex@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@509",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toggleSearchEditorWholeWord@vs/workbench/contrib/searchEditor/browser/searchEditor.contribution.ts@490",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toggleSectionCodeAction@vs/platform/actionWidget/browser/actionWidget.ts@475",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toolbar.toggle.more@vs/base/browser/ui/toolbar/toolbar.ts@1042",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toolbar.toggle.pickReactions@vs/workbench/contrib/comments/browser/reactionsAction.ts@14",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "toolbar.toggle.reaction@vs/workbench/contrib/comments/browser/reactionsAction.ts@108",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "tree.toggleStickyScroll@vs/workbench/browser/actions/listCommands.ts@988",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "turn on sync@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@253",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "undo@vs/workbench/browser/actions/textInputActions.ts@22",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "unstartedSessionPrompt.copy@vs/workbench/contrib/sessions/browser/chat/unstartedSessionPrompt.ts@65",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "unstartedSessionPrompt.restore@vs/workbench/contrib/sessions/browser/chat/unstartedSessionPrompt.ts@55",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "up@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@2114",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "update.cancelling@vs/workbench/browser/parts/titlebar/menubarControl.ts@416",
         Reason: "CommandFact",
     },
     Classified {
@@ -835,7 +8075,22 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "update.check@vs/workbench/browser/parts/titlebar/menubarControl.ts@388",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "update.check@vs/workbench/contrib/update/browser/update.ts@325",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "update.checkForUpdate@vs/workbench/contrib/update/browser/update.contribution.ts@125",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "update.checking@vs/workbench/browser/parts/titlebar/menubarControl.ts@394",
         Reason: "CommandFact",
     },
     Classified {
@@ -845,7 +8100,22 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "update.downloadNow@vs/workbench/browser/parts/titlebar/menubarControl.ts@397",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "update.downloadNow@vs/workbench/contrib/update/browser/update.ts@327",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "update.downloadUpdate@vs/workbench/contrib/update/browser/update.contribution.ts@142",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "update.downloading@vs/workbench/browser/parts/titlebar/menubarControl.ts@404",
         Reason: "CommandFact",
     },
     Classified {
@@ -855,7 +8125,22 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "update.install@vs/workbench/browser/parts/titlebar/menubarControl.ts@407",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "update.install@vs/workbench/contrib/update/browser/update.ts@329",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "update.installUpdate@vs/workbench/contrib/update/browser/update.contribution.ts@158",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "update.restart@vs/workbench/browser/parts/titlebar/menubarControl.ts@419",
         Reason: "CommandFact",
     },
     Classified {
@@ -865,12 +8150,977 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "update.restartToUpdate@vs/workbench/contrib/update/browser/update.contribution.ts@174",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "update.showCurrentReleaseNotes@vs/workbench/contrib/update/browser/update.contribution.ts@55",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "update.showUpdateInfo@vs/workbench/contrib/update/browser/update.contribution.ts@260",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "update.showUpdateReleaseNotes@vs/workbench/contrib/update/browser/update.ts@340",
         Reason: "CommandFact",
     },
     Classified {
         Source: "Command",
+        ID: "update.updating@vs/workbench/browser/parts/titlebar/menubarControl.ts@413",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "update.updating@vs/workbench/contrib/update/browser/update.ts@330",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "updateApiKeyAction@vs/workbench/contrib/chat/browser/chatManagement/chatModelsWidget.ts@925",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "variables.collapse@vs/workbench/contrib/debug/browser/variablesView.ts@864",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "voiceTranscripts.archiveAll@vs/workbench/contrib/agentsVoice/browser/transcriptsView/voiceTranscripts.contribution.ts@129",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "voiceTranscripts.deleteAll@vs/workbench/contrib/agentsVoice/browser/transcriptsView/voiceTranscripts.contribution.ts@151",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "voiceTranscripts.refresh@vs/workbench/contrib/agentsVoice/browser/transcriptsView/voiceTranscripts.contribution.ts@107",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vs.actions.empty@vs/base/common/actions.ts@298",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vs.tree.collapse@vs/base/browser/ui/tree/treeDefaults.ts@13",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.changes@vs/workbench/api/common/extHostApiCommands.ts@473",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.changes@vs/workbench/browser/parts/editor/editorCommands.ts@575",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.diff@vs/workbench/api/common/extHostApiCommands.ts@460",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.diff@vs/workbench/browser/parts/editor/editorCommands.ts@521",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.editorChat.start@vs/workbench/api/common/extHostApiCommands.ts@546",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeCodeActionProvider@vs/workbench/api/common/extHostApiCommands.ts@310",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeCodeLensProvider@vs/workbench/api/common/extHostApiCommands.ts@300",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeColorPresentationProvider@vs/workbench/api/common/extHostApiCommands.ts@353",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeCompletionItemProvider@vs/workbench/api/common/extHostApiCommands.ts@272",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeDataToNotebook@vs/workbench/api/common/extHostNotebook.ts@736",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeDeclarationProvider@vs/workbench/api/common/extHostApiCommands.ts@108",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeDefinitionProvider@vs/workbench/api/common/extHostApiCommands.ts@88",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeDocumentColorProvider@vs/workbench/api/common/extHostApiCommands.ts@343",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeDocumentHighlights@vs/workbench/api/common/extHostApiCommands.ts@32",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeDocumentRenameProvider@vs/workbench/api/common/extHostApiCommands.ts@201",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeDocumentSymbolProvider@vs/workbench/api/common/extHostApiCommands.ts@38",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeFoldingRangeProvider@vs/workbench/api/common/extHostApiCommands.ts@375",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeFormatDocumentProvider@vs/workbench/api/common/extHostApiCommands.ts@72",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeFormatOnTypeProvider@vs/workbench/api/common/extHostApiCommands.ts@82",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeFormatRangeProvider@vs/workbench/api/common/extHostApiCommands.ts@77",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeHoverProvider@vs/workbench/api/common/extHostApiCommands.ts@139",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeImplementationProvider@vs/workbench/api/common/extHostApiCommands.ts@118",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeInlayHintProvider@vs/workbench/api/common/extHostApiCommands.ts@367",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeInlineValueProvider@vs/workbench/api/common/extHostApiCommands.ts@424",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeLinkProvider@vs/workbench/api/common/extHostApiCommands.ts@215",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeNotebookToData@vs/workbench/api/common/extHostNotebook.ts@742",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeNotebookVariableProvider@vs/workbench/api/common/extHostNotebookKernels.ts@94",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeReferenceProvider@vs/workbench/api/common/extHostApiCommands.ts@128",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeSelectionRangeProvider@vs/workbench/api/common/extHostApiCommands.ts@150",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeSignatureHelpProvider@vs/workbench/api/common/extHostApiCommands.ts@289",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeStructuralDiffProvider@vs/workbench/api/common/extHostApiCommands.ts@386",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeTypeDefinitionProvider@vs/workbench/api/common/extHostApiCommands.ts@98",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.executeWorkspaceSymbolProvider@vs/workbench/api/common/extHostApiCommands.ts@164",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.experimental.editSession.continue@vs/workbench/api/common/extHostApiCommands.ts@531",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.experimental.executeDeclarationProvider_recursive@vs/workbench/api/common/extHostApiCommands.ts@113",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.experimental.executeDefinitionProvider_recursive@vs/workbench/api/common/extHostApiCommands.ts@93",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.experimental.executeHoverProvider_recursive@vs/workbench/api/common/extHostApiCommands.ts@144",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.experimental.executeImplementationProvider_recursive@vs/workbench/api/common/extHostApiCommands.ts@123",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.experimental.executeReferenceProvider@vs/workbench/api/common/extHostApiCommands.ts@133",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.experimental.executeTypeDefinitionProvider_recursive@vs/workbench/api/common/extHostApiCommands.ts@103",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.extensionPromptFileProvider@vs/workbench/api/common/extHostApiCommands.ts@567",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.getEditorLayout@vs/workbench/browser/parts/editor/editorCommands.ts@431",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.moveViews@vs/workbench/browser/parts/views/viewPaneContainer.ts@1420",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.newWindow@vs/workbench/browser/actions/workspaceCommands.ts@238",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.open@vs/workbench/api/common/extHostApiCommands.ts@436",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.open@vs/workbench/browser/parts/editor/editorCommands.ts@462",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.openFolder@vs/workbench/browser/actions/workspaceCommands.ts@166",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.openIssueReporter@vs/workbench/contrib/issue/common/issue.contribution.ts@100",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.openWith@vs/workbench/api/common/extHostApiCommands.ts@448",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.peekTestError@vs/workbench/contrib/testing/browser/testing.contribution.ts@191",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.pickMultipleTestProfiles@vs/workbench/contrib/testing/browser/testingConfigurationUi.ts@101",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.pickTestProfile@vs/workbench/contrib/testing/browser/testingConfigurationUi.ts@137",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.prepareCallHierarchy@vs/workbench/api/common/extHostApiCommands.ts@172",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.prepareRename@vs/workbench/api/common/extHostApiCommands.ts@188",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.prepareTypeHierarchy@vs/workbench/api/common/extHostApiCommands.ts@499",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.provideDocumentRangeSemanticTokens@vs/workbench/api/common/extHostApiCommands.ts@256",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.provideDocumentRangeSemanticTokensLegend@vs/workbench/api/common/extHostApiCommands.ts@246",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.provideDocumentSemanticTokens@vs/workbench/api/common/extHostApiCommands.ts@231",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.provideDocumentSemanticTokensLegend@vs/workbench/api/common/extHostApiCommands.ts@221",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.provideIncomingCalls@vs/workbench/api/common/extHostApiCommands.ts@177",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.provideOutgoingCalls@vs/workbench/api/common/extHostApiCommands.ts@182",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.provideSubtypes@vs/workbench/api/common/extHostApiCommands.ts@509",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.provideSupertypes@vs/workbench/api/common/extHostApiCommands.ts@504",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.removeFromRecentlyOpened@vs/workbench/browser/actions/workspaceCommands.ts@270",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.resolveNotebookContentProviders@vs/workbench/api/common/extHostApiCommands.ts@393",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.revealTest@vs/workbench/contrib/testing/browser/testing.contribution.ts@215",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.revealTestInExplorer@vs/workbench/api/common/extHostApiCommands.ts@515",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.runTestsById@vs/workbench/contrib/testing/browser/testing.contribution.ts@265",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.setEditorLayout@vs/workbench/browser/parts/editor/editorCommands.ts@394",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.startContinuousTestRun@vs/workbench/api/common/extHostApiCommands.ts@520",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.stopContinuousTestRun@vs/workbench/api/common/extHostApiCommands.ts@525",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.testing.getControllersWithTests@vs/workbench/contrib/testing/browser/testing.contribution.ts@278",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "vscode.testing.getTestsInFile@vs/workbench/contrib/testing/browser/testing.contribution.ts@288",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "walkthroughs.selectStep@vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts@160",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "watch.collapse@vs/workbench/contrib/debug/browser/watchExpressionsView.ts@578",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "welcome.goBack@vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts@137",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "welcome.markStepComplete@vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts@175",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "welcome.markStepIncomplete@vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts@191",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "welcome.showAllWalkthroughs@vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts@207",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "welcome.showNewFileEntries@vs/workbench/contrib/welcomeViews/common/newFile.contribution.ts@27",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "widgetNavigation.focusNext@vs/workbench/browser/actions/widgetNavigationCommands.ts@160",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "widgetNavigation.focusPrevious@vs/workbench/browser/actions/widgetNavigationCommands.ts@143",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "window.commandCenter@vs/workbench/browser/parts/titlebar/titlebarActions.ts@64",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.acceptSelectedQuickOpenItem@vs/workbench/browser/actions/quickAccessActions.ts@42",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.activityBar.size.compact@vs/workbench/browser/parts/activitybar/activitybarPart.ts@653",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.activityBar.size.default@vs/workbench/browser/parts/activitybar/activitybarPart.ts@652",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.activityBarLocation.bottom@vs/workbench/browser/parts/activitybar/activitybarPart.ts@723",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.activityBarLocation.default@vs/workbench/browser/parts/activitybar/activitybarPart.ts@671",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.activityBarLocation.hide@vs/workbench/browser/parts/activitybar/activitybarPart.ts@749",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.activityBarLocation.top@vs/workbench/browser/parts/activitybar/activitybarPart.ts@697",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.addComment@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@255",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.addRootFolder@vs/workbench/browser/actions/workspaceActions.ts@215",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.addCanvasToSidebar@vs/sessions/contrib/canvases/electron-browser/pinnedCanvasActions.ts@137",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.addFileAsContext@vs/sessions/contrib/editor/browser/editor.contribution.ts@397",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.closePinnedCanvas@vs/sessions/contrib/canvases/electron-browser/pinnedCanvasActions.ts@254",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.closeSidebarPinnedCanvas@vs/sessions/contrib/canvases/electron-browser/pinnedCanvasActions.ts@261",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.collapseAllDiffs@vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts@274",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.configureDefaultRunAction@vs/sessions/contrib/chat/browser/runScriptAction.ts@240",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.expandAllDiffs@vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts@305",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.generateRunAction@vs/sessions/contrib/chat/browser/runScriptAction.ts@264",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.goToPinnedCanvasChat@vs/sessions/contrib/canvases/electron-browser/pinnedCanvasActions.ts@205",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.hideMainEditorPart@vs/sessions/contrib/editor/browser/editor.contribution.ts@233",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.hidePinnedCanvasSessionFromList@vs/sessions/contrib/canvases/electron-browser/pinnedCanvasActions.ts@300",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.maximizeMainEditorPart@vs/sessions/contrib/editor/browser/editor.contribution.ts@148",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.newBrowserTab@vs/sessions/contrib/editor/browser/addTabActions.ts@169",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.newCanvasSession@vs/sessions/contrib/canvases/electron-browser/newCanvasSessionAction.ts@65",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.newChangesTab@vs/sessions/contrib/editor/browser/addTabActions.ts@295",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.newFileTab@vs/sessions/contrib/editor/browser/addTabActions.ts@119",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.newSearchTab@vs/sessions/contrib/editor/browser/addTabActions.ts@260",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.newSideChat@vs/sessions/contrib/chat/browser/newSideChatAction.ts@53",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.openBrowser@vs/sessions/contrib/editor/browser/addTabActions.ts@219",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.openChanges@vs/sessions/contrib/changes/browser/changesViewActions.ts@338",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.openChangesView@vs/sessions/contrib/changes/browser/changesViewActions.ts@45",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.openDesktop@vs/sessions/contrib/sessionPorts/browser/sessionDesktop.contribution.ts@53",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.openFile@vs/sessions/contrib/changes/browser/changesViewActions.ts@376",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.openFileInEmptyEditor@vs/sessions/contrib/editor/browser/emptyFileEditor.contribution.ts@68",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.openModalEditorInEditor@vs/sessions/contrib/editor/browser/editor.contribution.ts@297",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.openPullRequest@vs/sessions/contrib/changes/browser/changesViewActions.ts@102",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.pickCanvasToAddToSidebar@vs/sessions/contrib/canvases/electron-browser/pinnedCanvasActions.ts@328",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.removeCanvasFromSidebar@vs/sessions/contrib/canvases/electron-browser/pinnedCanvasActions.ts@158",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.restoreMainEditorPart@vs/sessions/contrib/editor/browser/editor.contribution.ts@193",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.revealCanvas@vs/workbench/contrib/canvases/electron-browser/canvasCommands.ts@13",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.runScript.notAvailable@vs/sessions/contrib/chat/browser/runScriptAction.ts@857",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.runScriptPrimary@vs/sessions/contrib/chat/browser/runScriptAction.ts@221",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.separateTestFiles@vs/sessions/contrib/changes/browser/changesViewActions.ts@294",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.setChangesListViewMode@vs/sessions/contrib/changes/browser/changesViewActions.ts@232",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.setChangesTreeViewMode@vs/sessions/contrib/changes/browser/changesViewActions.ts@263",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.showMainEditorPart@vs/sessions/contrib/editor/browser/editor.contribution.ts@265",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.showPinnedCanvasSessionInList@vs/sessions/contrib/canvases/electron-browser/pinnedCanvasActions.ts@274",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.swapChatAndSidePanelWidths@vs/sessions/browser/layoutActions.ts@397",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.toggleCanvasPinnedToSidebar@vs/sessions/contrib/canvases/electron-browser/pinnedCanvasActions.ts@102",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.toggleDetails@vs/sessions/contrib/layout/browser/desktop/desktopExistingSessionStrategy.ts@700",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.toggleDiffEditorWordWrap@vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts@166",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.toggleEditorWordWrap@vs/sessions/contrib/changes/browser/changesViewActions.ts@162",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.toggleFloatingDetails@vs/sessions/browser/layoutActions.ts@80",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.toggleSessionActivityBar@vs/sessions/browser/layoutActions.ts@134",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.toggleSessionActivityBar@vs/sessions/contrib/chat/browser/chat.contribution.ts@319",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.toggleSessionActivityBarFixedColumn@vs/sessions/browser/layoutActions.ts@212",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentSessions.toggleSessionActivityBarLayoutActions@vs/sessions/browser/layoutActions.ts@173",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentToggleSidePanel@vs/sessions/contrib/layout/browser/baseSessionLayoutController.ts@800",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentToggleSidebarVisibility@vs/sessions/browser/layoutActions.ts@288",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agenticSignIn@vs/sessions/contrib/accountMenu/browser/account.contribution.ts@108",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agenticSignOut@vs/sessions/contrib/accountMenu/browser/account.contribution.ts@136",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentsLauncher.sendInBackground@vs/sessions/contrib/agentsLauncher/electron-browser/agentsLauncher.contribution.ts@757",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentsLauncher@vs/sessions/contrib/agentsLauncher/electron-browser/agentsLauncher.contribution.ts@740",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentsLauncher@vs/workbench/contrib/chat/electron-browser/agentSessions/agentSessionsActions.ts@329",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentsView.closeAllChats@vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartActions.ts@132",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentsView.closeChat@vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartActions.ts@93",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentsView.closeChatPart@vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartActions.ts@164",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentsView.focusChatPart@vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartActions.ts@75",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentsView.newSession@vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartActions.ts@56",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentsView.newSessionInSameFolder@vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartActions.ts@247",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentsView.toggleChatPart@vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartActions.ts@182",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentsWindowExtensions.backToList@vs/sessions/contrib/extensions/browser/agentsWindowExtensionsWidget.ts@554",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.agentsWindowExtensions.backToList@vs/sessions/contrib/extensions/browser/extensions.contribution.ts@96",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.alignQuickInputCenter@vs/workbench/browser/actions/layoutActions.ts@1399",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.alignQuickInputTop@vs/workbench/browser/actions/layoutActions.ts@1383",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.alternativeAcceptSelectedQuickOpenItem@vs/workbench/browser/actions/quickAccessActions.ts@53",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.askVScode@vs/workbench/browser/actions/helpActions.ts@339",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.auxiliarybar.toggleShowLabels@vs/workbench/browser/parts/auxiliarybar/auxiliaryBarPart.ts@343",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.blur@vs/workbench/browser/actions/windowActions.ts@455",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.browseColorThemesInMarketplace@vs/workbench/contrib/themes/browser/themes.contribution.ts@854",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.browser.pickDevicePreset@vs/workbench/contrib/browserView/electron-browser/features/browserEditorEmulationFeatures.ts@880",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.browser.resetEmulation@vs/workbench/contrib/browserView/electron-browser/features/browserEditorEmulationFeatures.ts@975",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.browser.resetZoom@vs/workbench/contrib/browserView/electron-browser/features/browserEditorZoomFeature.ts@220",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.browser.setColorScheme@vs/workbench/contrib/browserView/electron-browser/features/browserEditorEmulationFeatures.ts@810",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.browser.setUserAgent@vs/workbench/contrib/browserView/electron-browser/features/browserEditorEmulationFeatures.ts@931",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.browser.stopElementSelection@vs/workbench/contrib/browserView/electron-browser/features/browserEditorChatFeatures.ts@978",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.browser.toggleDeviceEmulation@vs/workbench/contrib/browserView/electron-browser/features/browserEditorEmulationFeatures.ts@742",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.browser.toggleMobileEmulation@vs/workbench/contrib/browserView/electron-browser/features/browserEditorEmulationFeatures.ts@779",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.browser.zoomIn@vs/workbench/contrib/browserView/electron-browser/features/browserEditorZoomFeature.ts@146",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.browser.zoomOut@vs/workbench/contrib/browserView/electron-browser/features/browserEditorZoomFeature.ts@181",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.cancelSnoozeStatusBarLink@vs/workbench/contrib/chat/browser/chatStatus/chatStatusDashboard.ts@1258",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.acceptElicitation@vs/workbench/contrib/chat/browser/actions/chatElicitationActions.ts@22",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.acceptTool@vs/workbench/contrib/chat/browser/actions/chatToolActions.ts@93",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.addDynamicVariable@vs/workbench/contrib/chat/browser/attachments/chatDynamicVariables.ts@385",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.addPluginMarketplace@vs/workbench/contrib/chat/browser/actions/chatPluginActions.ts@265",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.agentHost.otel.exportAgentTracesDB@vs/workbench/contrib/chat/electron-browser/actions/exportAgentTracesDb.ts@39",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.agentHost.retryManagedPlugins@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostManagedPluginRetry.ts@66",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.agentHostNetworkDiagnostics@vs/workbench/contrib/chat/electron-browser/actions/networkDiagnosticsAction.ts@207",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.agentsParallelWork.feedback@vs/workbench/contrib/chat/electron-browser/agentSessions/agentSessionsActions.ts@718",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.agentsParallelWork.learnMore@vs/workbench/contrib/chat/electron-browser/agentSessions/agentSessionsActions.ts@712",
         Reason: "CommandFact",
     },
     Classified {
@@ -885,7 +9135,242 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "workbench.action.chat.applyCompareEdits@vs/workbench/contrib/chat/browser/actions/chatCodeblockActions.ts@676",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.applyInEditor@vs/workbench/contrib/chat/browser/actions/chatCodeblockActions.ts@310",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.archiveAllAgentSessions@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@142",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.askInSideChat@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@182",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.askSelectionInSideChat@vs/workbench/contrib/chat/browser/responseSelectionSideChatController.ts@726",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.assignSelectedAgent@vs/workbench/contrib/chat/browser/widget/input/editor/chatInputCompletions.ts@724",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.attachAppWindowScreenshot@vs/workbench/contrib/chat/electron-browser/actions/chatAppWindowScreenshotActions.ts@308",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.attachContext@vs/workbench/contrib/chat/browser/actions/chatContextActions.ts@484",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.attachFile@vs/workbench/contrib/chat/browser/actions/chatContextActions.ts@132",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.attachFolder@vs/workbench/contrib/chat/browser/actions/chatContextActions.ts@220",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.attachPinnedEditors@vs/workbench/contrib/chat/browser/actions/chatContextActions.ts@260",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.attachSelection@vs/workbench/contrib/chat/browser/actions/chatContextActions.ts@306",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.automationsDialog.insertNewline@vs/sessions/contrib/automations/browser/automationDialog.ts@3262",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.branchChatSession@vs/sessions/contrib/chat/browser/branchChatSessionAction.ts@32",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.cancel@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@891",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.cancelSpeechToText@vs/workbench/contrib/chat/browser/actions/chatSpeechToTextActions.ts@395",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.changeAgentSessionsBackground@vs/workbench/contrib/sessions/browser/chatBackgroundActions.ts@146",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.changeAgentSessionsBackgroundLayout@vs/workbench/contrib/sessions/browser/chatBackgroundActions.ts@257",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.changeModel@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@688",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.chatSessionPrimaryPicker@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@633",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.clearHistory@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@1005",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.clearInputHistory@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1056",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "workbench.action.chat.cloudSandbox.selectRepository@vs/workbench/contrib/chat/browser/remoteAgentHost/editorCloudSandboxContribution.ts@645",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.cloudSandbox.showStartupErrorDetails@vs/workbench/contrib/chat/browser/remoteAgentHost/cloudSandboxStartupError.ts@114",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.compactAgentHostConversation@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1354",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.configure.hooks@vs/workbench/contrib/chat/browser/promptSyntax/hookActions.ts@344",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.configure.instructions@vs/workbench/contrib/chat/browser/promptSyntax/attachInstructionsAction.ts@39",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.configure.prompts@vs/workbench/contrib/chat/browser/promptSyntax/runPromptAction.ts@247",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.configure.skills@vs/workbench/contrib/chat/browser/promptSyntax/skillActions.ts@26",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.configureCodeCompletions@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1458",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.configureDictationInstructions@vs/workbench/contrib/chat/browser/actions/configureVoiceInstructionsAction.ts@103",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.configureTools@vs/workbench/contrib/chat/browser/actions/chatToolActions.ts@134",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.configureVoiceInstructions@vs/workbench/contrib/chat/browser/actions/configureVoiceInstructionsAction.ts@94",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.connectMissionControlEnvironment@vs/workbench/contrib/chat/browser/remoteAgentHost/missionControlEnvironmentActions.ts@32",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.continueAgentHostChatInCopilot@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostPolicyContinuation.ts@307",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.continueInCopilot@vs/workbench/contrib/chat/browser/actions/chatContinueInAction.ts@188",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.copyAll@vs/workbench/contrib/chat/browser/actions/chatCopyActions.ts@267",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.copyCodeBlock@vs/workbench/contrib/chat/browser/actions/chatCodeblockActions.ts@145",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.copyFinalResponse@vs/workbench/contrib/chat/browser/actions/chatCopyActions.ts@355",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.copyImage@vs/workbench/contrib/chat/browser/chatImageActions.ts@82",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.copyImagePath@vs/workbench/contrib/chat/browser/chatImageActions.ts@97",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.copyItem@vs/workbench/contrib/chat/browser/actions/chatCopyActions.ts@300",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.copyKatexMathSource@vs/workbench/contrib/chat/browser/actions/chatCopyActions.ts@394",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.copySessionLink@vs/workbench/contrib/chat/browser/actions/chatCopyActions.ts@159",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.createPlugin@vs/workbench/contrib/chat/browser/actions/createPluginAction.ts@111",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.debugAgentHostInDevTools@vs/workbench/contrib/chat/electron-browser/actions/debugAgentHostAction.ts@19",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.delegateToAgentHostSession@vs/sessions/contrib/chat/browser/agentHostDelegation.ts@25",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.disableHookWarnings@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostHookWarnings.ts@19",
         Reason: "CommandFact",
     },
     Classified {
@@ -900,7 +9385,742 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "workbench.action.chat.disableTips@vs/workbench/contrib/chat/browser/widget/chatContentParts/chatTipContentPart.ts@283",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.discardCompareEdits@vs/workbench/contrib/chat/browser/actions/chatCodeblockActions.ts@730",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.discardSuggestedRequest@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@436",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.discardSuggestedRequestWithReason@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@449",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.dismissSuggestedRequest@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@505",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.dismissTip@vs/workbench/contrib/chat/browser/widget/chatContentParts/chatTipContentPart.ts@264",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.dismissTipToolbar@vs/workbench/contrib/chat/browser/widget/chatContentParts/chatTipContentPart.ts@240",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.editDecisionModelRouter@vs/workbench/contrib/chat/browser/chatManagement/modelRouterDecisionActions.ts@158",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.editPendingRequest@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@275",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.editRequests@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@838",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.editSuggestedRequest@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@399",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.editToolApproval@vs/workbench/contrib/chat/browser/actions/chatActions.ts@2048",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.enableComputerUse@vs/workbench/contrib/chat/browser/agentSessions/agentHost/computerUseSetup.ts@289",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.executeHandoff@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@1094",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.export@vs/workbench/contrib/chat/browser/actions/chatImportExport.ts@41",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.exportAgentDebugLog@vs/workbench/contrib/chat/browser/actions/chatOpenAgentDebugPanelAction.ts@111",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.exportAgentHostDebugLogs@vs/workbench/contrib/chat/browser/actions/exportAgentHostDebugLogsAction.ts@717",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.exportAsZip@vs/workbench/contrib/chat/electron-browser/actions/chatExportZip.ts@27",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.find@vs/workbench/contrib/chat/browser/actions/chatFindActions.ts@56",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.findNext@vs/workbench/contrib/chat/browser/actions/chatFindActions.ts@98",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.findPrevious@vs/workbench/contrib/chat/browser/actions/chatFindActions.ts@123",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.focusConfirmation@vs/workbench/contrib/chat/browser/actions/chatAccessibilityActions.ts@28",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.focusInput@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1148",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.focusQuestionCarousel@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1204",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.focusQuestionCarouselTerminal@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1280",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.focusTip@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1305",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.focusTodosView@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1173",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.forgetSSHHostKey@vs/sessions/contrib/providers/remoteAgentHost/electron-browser/forgetSSHHostKeyCommand.ts@47",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.forkConversation@vs/workbench/contrib/chat/browser/actions/chatForkActions.ts@63",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.generateAgent@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1631",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.generateAgentInstructions@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1561",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.generateHook@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1649",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.generateOnDemandInstructions@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1578",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.generatePrompt@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1595",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.generateSkill@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1613",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.getHandoffs@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@1035",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.hideFind@vs/workbench/contrib/chat/browser/actions/chatFindActions.ts@81",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.hideInputSuggestion@vs/workbench/contrib/chat/browser/sessionObserver/chatInputSuggestionService.ts@41",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.hideSetup@vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts@885",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.holdToSpeechToText@vs/workbench/contrib/chat/browser/actions/chatSpeechToTextActions.ts@257",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.holdToVoiceChatInChatView@vs/workbench/contrib/chat/electron-browser/actions/voiceChatActions.ts@443",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.import@vs/workbench/contrib/chat/browser/actions/chatImportExport.ts@85",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.importAgentDebugLog@vs/workbench/contrib/chat/browser/actions/chatOpenAgentDebugPanelAction.ts@184",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.inlineVoiceChat@vs/workbench/contrib/chat/electron-browser/actions/voiceChatActions.ts@499",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.insertCodeBlock@vs/workbench/contrib/chat/browser/actions/chatCodeblockActions.ts@353",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.insertForkConversationCommand@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1667",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.insertIntoNewFile@vs/workbench/contrib/chat/browser/actions/chatCodeblockActions.ts@389",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.insertIntoNotebook@vs/workbench/contrib/chat/browser/actions/chatTitleActions.ts@269",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.insertSearchResults@vs/workbench/contrib/chat/browser/actions/chatContextActions.ts@397",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.insertTroubleshootCommand@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1689",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.inspectAgentHostSubscriptions@vs/workbench/contrib/chat/browser/actions/chatDeveloperActions.ts@481",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.inspectChatModel@vs/workbench/contrib/chat/browser/actions/chatDeveloperActions.ts@316",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.inspectChatModelReferences@vs/workbench/contrib/chat/browser/actions/chatDeveloperActions.ts@370",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.installDictationModel@vs/workbench/contrib/chat/browser/speechToText/chatSpeechToTextService.ts@1253",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.installDictationModel@vs/workbench/contrib/chat/electron-browser/actions/installDictationModelAction.ts@30",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.installPluginFromSource@vs/workbench/contrib/chat/browser/actions/chatPluginActions.ts@69",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.installTrustedCA@vs/workbench/contrib/chat/browser/actions/chatDeveloperActions.ts@64",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "workbench.action.chat.localModel.newAutoChat@vs/workbench/contrib/chat/browser/agentSessions/agentHost/localModelReadyNotification.ts@410",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.localModel.showDetails@vs/workbench/contrib/chat/browser/agentSessions/agentHost/localModelActions.ts@327",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.logChatIndex@vs/workbench/contrib/chat/browser/actions/chatDeveloperActions.ts@296",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.logInputHistory@vs/workbench/contrib/chat/browser/actions/chatDeveloperActions.ts@276",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.manage@vs/workbench/contrib/chat/browser/chatManagement/chatManagement.contribution.ts@130",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.manageAdditionalSpend@vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts@525",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.manageLanguageModelAuthentication@vs/workbench/contrib/chat/browser/actions/chatLanguageModelActions.ts@24",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.manageModelGateways@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostModelGateway.contribution.ts@29",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.managePluginMarketplaces@vs/workbench/contrib/chat/browser/actions/chatPluginActions.ts@309",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.managePlugins@vs/workbench/contrib/chat/browser/actions/chatPluginActions.ts@36",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.manageSettings@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1402",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.manageTrustedCA@vs/workbench/contrib/chat/browser/actions/chatDeveloperActions.ts@112",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.markAllAgentSessionsRead@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@199",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.markHelpful@vs/workbench/contrib/chat/browser/actions/chatTitleActions.ts@39",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.markUnhelpful@vs/workbench/contrib/chat/browser/actions/chatTitleActions.ts@84",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.newChatInWorktree@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostNewChatActions.ts@153",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.newLocalChat@vs/workbench/contrib/chat/browser/actions/chatNewActions.ts@214",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.nextCodeBlock@vs/workbench/contrib/chat/browser/actions/chatCodeblockActions.ts@581",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.nextFileTree@vs/workbench/contrib/chat/browser/actions/chatFileTreeActions.ts@19",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.nextQuestion@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1256",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.nextTip@vs/workbench/contrib/chat/browser/widget/chatContentParts/chatTipContentPart.ts@218",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.nextUserPrompt@vs/workbench/contrib/chat/browser/actions/chatPromptNavigationActions.ts@19",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.open@vs/workbench/contrib/chat/browser/actions/chatActions.ts@727",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openAgentDebugPanel@vs/workbench/contrib/chat/browser/actions/chatOpenAgentDebugPanelAction.ts@37",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openAgentDebugPanelForSession@vs/workbench/contrib/chat/browser/actions/chatOpenAgentDebugPanelAction.ts@60",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openAgentHostAutoApprovePicker@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatInputPicker.contribution.ts@106",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openAgentHostChat@vs/workbench/contrib/chat/browser/widget/chatContentParts/chatSubagentOpenChat.ts@286",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openAgentHostCodexApprovalsPicker@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatInputPicker.contribution.ts@144",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openAgentHostFolderPicker@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatInputPicker.contribution.ts@44",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openAgentHostModePicker@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatInputPicker.contribution.ts@87",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openAgentHostPermissionModePicker@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatInputPicker.contribution.ts@125",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openAgentHostSettings@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSettings.contribution.ts@64",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openAgentSessionSettings@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentSessionSettings.contribution.ts@88",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openCompareBlockInDiffEditor@vs/workbench/contrib/chat/browser/actions/chatCodeblockActions.ts@781",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openCopilotCliStateFile@vs/workbench/contrib/chat/browser/actions/openAgentHostStateFileAction.ts@71",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openDelegationPicker@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@579",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openFeatureSettings@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1712",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openImageInCarousel@vs/sessions/contrib/mobile/browser/mobileImageViewer.ts@319",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openImageInCarousel@vs/workbench/contrib/imageCarousel/browser/imageCarousel.contribution.ts@71",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openInEditor@vs/workbench/contrib/chat/browser/actions/chatMoveActions.ts@34",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openInNewWindow@vs/workbench/contrib/chat/browser/actions/chatMoveActions.ts@57",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openInSidebar@vs/workbench/contrib/chat/browser/actions/chatMoveActions.ts@80",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openInlineAttachment@vs/workbench/contrib/chat/browser/widget/input/editor/chatInlineAttachments.ts@2067",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openLevelUp@vs/workbench/contrib/chat/browser/levelUp/levelUp.contribution.ts@85",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openLinkWith@vs/workbench/contrib/chat/browser/actions/chatCopyActions.ts@228",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openModePicker@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@483",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openModelFeedbackSurvey@vs/workbench/contrib/chat/browser/actions/chatModelFeedbackSurveyActions.ts@130",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openModelPicker@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@397",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openModelRoutersFolder@vs/workbench/contrib/chat/electron-browser/actions/openModelRoutersFolderAction.ts@24",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openPermissionPicker@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@443",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openQuotaExceededDialog@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1483",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openSessionInAgentsWindow@vs/workbench/contrib/chat/electron-browser/agentSessions/agentSessionsActions.ts@402",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openSessionTargetPicker@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@532",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openSkillAtCursor@vs/workbench/contrib/chat/browser/widget/input/editor/chatInputEditorContrib.ts@566",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openStorageFolder@vs/workbench/contrib/chat/electron-browser/actions/chatDeveloperActions.ts@29",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openWorkspaceInAgentsWindow.chatTitle@vs/workbench/contrib/chat/electron-browser/agentSessions/agentSessionsActions.ts@227",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.openWorkspaceInAgentsWindow.titleBar@vs/workbench/contrib/chat/electron-browser/agentSessions/agentSessionsActions.ts@252",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.pickAppWindowScreenshot@vs/workbench/contrib/chat/electron-browser/actions/chatAppWindowScreenshotActions.ts@333",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.planAwareness.focusMoment@vs/workbench/contrib/chat/browser/planAwareness/chatPlanCard.ts@41",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.planAwareness.preview@vs/workbench/contrib/chat/browser/planAwareness/chatPlanAwareness.contribution.ts@141",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.planAwareness.useCopilotFromCustomization@vs/workbench/contrib/chat/browser/planAwareness/chatPlanCustomizationBanner.ts@420",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.previousCodeBlock@vs/workbench/contrib/chat/browser/actions/chatCodeblockActions.ts@603",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.previousFileTree@vs/workbench/contrib/chat/browser/actions/chatFileTreeActions.ts@40",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.previousQuestion@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1232",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.previousTip@vs/workbench/contrib/chat/browser/widget/chatContentParts/chatTipContentPart.ts@196",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.previousUserPrompt@vs/workbench/contrib/chat/browser/actions/chatPromptNavigationActions.ts@40",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.profileAgentHost@vs/workbench/contrib/chat/electron-browser/actions/profileAgentHostAction.ts@242",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.queueMessage@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@69",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.queueSuggestedRequest@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@428",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.quickVoiceChat@vs/workbench/contrib/chat/electron-browser/actions/voiceChatActions.ts@517",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.readChatResponseAloud@vs/workbench/contrib/chat/electron-browser/actions/voiceChatActions.ts@854",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.redoEdit2@vs/workbench/contrib/chat/browser/actions/chatNewActions.ts@322",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.redoEdit@vs/workbench/contrib/chat/browser/actions/chatNewActions.ts@294",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.removeAllPendingRequests@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@346",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.removePendingRequest@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@236",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.removeTrustedCA@vs/workbench/contrib/chat/browser/actions/chatDeveloperActions.ts@80",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.renderAutomationsHarnessChip@vs/sessions/contrib/automations/browser/automationDialog.ts@1088",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.renderAutomationsIsolationGroup@vs/sessions/contrib/automations/browser/automationDialog.ts@1126",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.renderAutomationsWorkspacePicker@vs/sessions/contrib/automations/browser/automationDialog.ts@1107",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.reportIssueForBug@vs/workbench/contrib/chat/browser/actions/chatTitleActions.ts@130",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.resetConnectorSuggestions@vs/workbench/contrib/chat/browser/aiCustomization/customizationMarketplace.contribution.ts@47",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.resetCopilotHarnessIntroduction@vs/workbench/contrib/chat/electron-browser/agentSessions/agentSessionsActions.ts@310",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.resetDismissedTips@vs/workbench/contrib/chat/browser/widget/chatContentParts/chatTipContentPart.ts@311",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.resetGrowthSession@vs/workbench/contrib/chat/browser/chatSetup/chatSetupGrowthSession.ts@161",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.resetPermissionWarningDialogs@vs/workbench/contrib/chat/browser/actions/chatDeveloperActions.ts@510",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.resetSpeechToTextIntroduction@vs/workbench/contrib/chat/browser/actions/chatSpeechToTextActions.ts@380",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.resetTrustedTools@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1545",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.restartLocalAgentHost@vs/workbench/contrib/chat/electron-browser/actions/restartAgentHostAction.ts@17",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.restoreCheckpoint@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@625",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.restoreLastCheckpoint@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@719",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.retry@vs/workbench/contrib/chat/browser/actions/chatTitleActions.ts@172",
         Reason: "CommandFact",
     },
     Classified {
@@ -910,7 +10130,502 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "workbench.action.chat.rotateTrustedCA@vs/workbench/contrib/chat/browser/actions/chatDeveloperActions.ts@96",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.run-in-new-chat.prompt.current@vs/workbench/contrib/chat/browser/promptSyntax/runPromptAction.ts@312",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.run.prompt.current@vs/workbench/contrib/chat/browser/promptSyntax/runPromptAction.ts@170",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.run.prompt@vs/workbench/contrib/chat/browser/promptSyntax/runPromptAction.ts@192",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.runAutomation@vs/sessions/contrib/automations/browser/automations.contribution.ts@51",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.runInTerminal@vs/workbench/contrib/chat/browser/actions/chatCodeblockActions.ts@463",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.selectSpeechToTextMicrophone@vs/workbench/contrib/chat/browser/actions/chatSpeechToTextActions.ts@303",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.selectSpeechToTextMicrophone@vs/workbench/contrib/chat/browser/speechToText/micButtonMenuActions.ts@47",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.sendPendingImmediately@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@312",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.sendToNewChat@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@841",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.setAgentSessionsOrientationSideBySide@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@118",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.setAgentSessionsOrientationStacked@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@95",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.showAgentsWindowEntryPoint@vs/workbench/contrib/chat/electron-browser/agentSessions/agentsWindowEntryPointSpotlight.ts@33",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.showContextUsage@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1336",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.showExtensionsUsingCopilot@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1440",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.showSpeechToTextIntroduction@vs/workbench/contrib/chat/browser/actions/chatSpeechToTextActions.ts@354",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.showSpeechToTextIntroduction@vs/workbench/contrib/chat/browser/speechToText/micButtonMenuActions.ts@71",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.signInIndicator@vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts@402",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.simulateEntitlement@vs/workbench/contrib/chat/browser/chatSetup/chatEntitlementSimulation.ts@47",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.skipTool@vs/workbench/contrib/chat/browser/actions/chatToolActions.ts@114",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.speechToTextConnecting@vs/workbench/contrib/chat/browser/actions/chatSpeechToTextActions.ts@230",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.speechToTextPreparing@vs/workbench/contrib/chat/browser/actions/chatSpeechToTextActions.ts@202",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.startOver@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@677",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.startParameterizedPrompt@vs/workbench/contrib/chat/browser/widget/input/editor/chatInputCompletions.ts@749",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.startVoiceChat@vs/workbench/contrib/chat/electron-browser/actions/voiceChatActions.ts@549",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.steerWithMessage@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@124",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.steerWithSuggestedRequest@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@420",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.stopAgentHostProfile@vs/workbench/contrib/chat/electron-browser/actions/profileAgentHostAction.ts@272",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.stopListening@vs/workbench/contrib/chat/electron-browser/actions/voiceChatActions.ts@598",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.stopListeningAndSubmit@vs/workbench/contrib/chat/electron-browser/actions/voiceChatActions.ts@624",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.stopReadChatItemAloud@vs/workbench/contrib/chat/electron-browser/actions/voiceChatActions.ts@957",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.submit@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@213",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.submitWithCodebase@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@790",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.submitWithoutDispatching@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@757",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.switchToNextModel@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@357",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.switchToNextPinnedModel@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@377",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.takeSuggestedRequestIntoInput@vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts@490",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.toggle@vs/workbench/contrib/chat/browser/actions/chatActions.ts@849",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.toggleAgentHostNewWorktree@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostNewWorktreeToggle.ts@196",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.toggleAgentMode@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@285",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.toggleAgentSessionsBackgroundTint@vs/workbench/contrib/sessions/browser/chatBackgroundTint.ts@50",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.toggleCompareBlockDiffViewMode@vs/workbench/contrib/chat/browser/actions/chatCodeblockActions.ts@756",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.toggleDefaultVisibility@vs/workbench/contrib/chat/browser/actions/chatActions.ts@2021",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.toggleFindCaseSensitive@vs/workbench/contrib/chat/browser/actions/chatFindActions.ts@148",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.toggleFindRegex@vs/workbench/contrib/chat/browser/actions/chatFindActions.ts@166",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.toggleFindWholeWord@vs/workbench/contrib/chat/browser/actions/chatFindActions.ts@184",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.toggleShowAgentSessions@vs/workbench/contrib/chat/browser/agentSessions/agentSessionsActions.ts@61",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.toggleShowContextUsage@vs/workbench/contrib/chat/browser/actions/chatActions.ts@1378",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.toggleSpeechToText@vs/workbench/contrib/chat/browser/actions/chatSpeechToTextActions.ts@138",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.toggleThinkingContentAccessibleView@vs/workbench/contrib/chat/browser/actions/chatAccessibilityActions.ts@103",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/sessions/contrib/canvases/electron-browser/sessionCanvasActions.ts@87",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/browser/parts/titlebar/menubarControl.ts@257",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/contrib/canvases/browser/editorCanvasActions.ts@53",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/contrib/chat/browser/actions/chatAgentRecommendationActions.ts@67",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts@237",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/contrib/chat/browser/speechToText/micButtonMenuActions.ts@159",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/contrib/debug/browser/repl.ts@285",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@1319",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts@887",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostSessionConfigPicker.ts@3045",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/contrib/update/browser/update.ts@386",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/electron-browser/window.ts@703",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/services/authentication/browser/authenticationExtensionsService.ts@500",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/services/authentication/browser/authenticationMcpService.ts@528",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetup@vs/workbench/services/views/browser/viewsService.ts@479",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetupAnonymousWithoutDialog@vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts@359",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetupForceSignIn@vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts@340",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetupFromAccounts@vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts@378",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.triggerSetupSupportAnonymousAction@vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts@316",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.tuneDecisionModelRouter@vs/workbench/contrib/chat/browser/chatManagement/modelRouterDecisionActions.ts@159",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.turnOnComputerUse@vs/workbench/contrib/chat/browser/agentSessions/agentHost/computerUseSetup.ts@264",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.undoEdit@vs/workbench/contrib/chat/browser/actions/chatNewActions.ts@270",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.undoEdits@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@570",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.upgradePlan@vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts@457",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.voiceChatInChatView@vs/workbench/contrib/chat/electron-browser/actions/voiceChatActions.ts@428",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.voiceInputMode.holdToTalk@vs/workbench/contrib/chat/browser/voiceInputMode/voiceInputModeActionViewItem.ts@109",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.voiceInputMode.simulate.clear@vs/workbench/contrib/chat/browser/voiceInputMode/voiceInputModeActionViewItem.ts@250",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.voiceInputMode.simulate.step@vs/workbench/contrib/chat/browser/voiceInputMode/voiceInputModeActionViewItem.ts@234",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chat.voiceInputMode@vs/workbench/contrib/chat/browser/voiceInputMode/voiceInputModeActionViewItem.ts@75",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chatEditor.newChat@vs/workbench/contrib/chat/browser/actions/chatNewActions.ts@191",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chatWindow.addTerminal@vs/sessions/contrib/terminal/browser/chatWindowTerminalActions.ts@75",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chatWindow.close@vs/sessions/contrib/chatWindow/browser/chatWindowActions.ts@53",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chatWindow.resetLayout@vs/workbench/contrib/chatWindow/browser/chatWindowLayoutActions.ts@256",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chatWindow.toggleArrangement@vs/workbench/contrib/chatWindow/browser/chatWindowLayoutActions.ts@195",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chatWindow.toggleChat@vs/workbench/contrib/chatWindow/browser/chatWindowLayoutActions.ts@155",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chatWindow.toggleConversation@vs/workbench/contrib/chatWindow/browser/chatWindowLayoutActions.ts@223",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chatWindow.toggleEditor@vs/workbench/contrib/chatWindow/browser/chatWindowLayoutActions.ts@175",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.chatWindow.toggleTerminal@vs/sessions/contrib/terminal/browser/chatWindowTerminalActions.ts@31",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.clearCommandHistory@vs/workbench/contrib/quickaccess/browser/commandsQuickAccess.ts@296",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.clearEditorHistory@vs/workbench/browser/parts/editor/editorActions.ts@2047",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.clearEditorHistoryWithoutConfirm@vs/workbench/browser/parts/editor/editorActions.ts@2028",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.clearLocalePreference@vs/workbench/contrib/localization/common/localizationsActions.ts@99",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.clearRecentFiles@vs/workbench/browser/parts/editor/editorActions.ts@1731",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeActiveEditor@vs/workbench/browser/parts/editor/editorActions.ts@417",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeActiveEditor@vs/workbench/browser/parts/editor/editorCommands.ts@852",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "workbench.action.closeActivePinnedEditor@vs/workbench/browser/parts/editor/editorCommands.ts@863",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeAllEditors@vs/workbench/browser/parts/editor/editorActions.ts@805",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeAllGroups@vs/workbench/browser/parts/editor/editorActions.ts@830",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeAuxiliaryBar@vs/workbench/browser/parts/auxiliarybar/auxiliaryBarActions.ts@90",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeEditorInAllGroups@vs/workbench/browser/parts/editor/editorActions.ts@885",
         Reason: "CommandFact",
     },
     Classified {
@@ -920,7 +10635,1662 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "workbench.action.closeEditorsInGroup@vs/workbench/browser/parts/editor/editorCommands.ts@867",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeEditorsInOtherGroups@vs/workbench/browser/parts/editor/editorActions.ts@860",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeEditorsToTheLeft@vs/workbench/browser/parts/editor/editorActions.ts@570",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeEditorsToTheRight@vs/workbench/browser/parts/editor/editorCommands.ts@932",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeFolder@vs/workbench/browser/actions/workspaceActions.ts@164",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeGroup@vs/workbench/browser/parts/editor/editorCommands.ts@880",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeModalEditor@vs/workbench/browser/parts/editor/editorCommands.ts@1663",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeOtherEditorTabInGroup@vs/workbench/browser/parts/editor/editorActions.ts@494",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeOtherEditors@vs/workbench/browser/parts/editor/editorCommands.ts@909",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeOtherWindows@vs/workbench/electron-browser/actions/windowActions.ts@71",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closePanel@vs/workbench/browser/parts/panel/panelActions.ts@86",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeQuickOpen@vs/workbench/browser/actions/quickAccessActions.ts@31",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeSidebar@vs/workbench/browser/parts/sidebar/sidebarActions.ts@21",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeUnmodifiedEditors@vs/workbench/browser/parts/editor/editorCommands.ts@896",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.closeWindow@vs/workbench/electron-browser/actions/windowActions.ts@38",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.collapseAllComments@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@349",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.collapseVisibleComments@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@484",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.compareEditor.focusOtherSide@vs/workbench/browser/parts/editor/diffEditorCommands.ts@122",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.compareEditor.focusPrimarySide@vs/workbench/browser/parts/editor/diffEditorCommands.ts@106",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.compareEditor.focusSecondarySide@vs/workbench/browser/parts/editor/diffEditorCommands.ts@114",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.compareEditor.nextChange@vs/workbench/browser/parts/editor/diffEditorCommands.ts@46",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.compareEditor.openSide@vs/workbench/browser/parts/editor/diffEditorCommands.ts@31",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.compareEditor.previousChange@vs/workbench/browser/parts/editor/diffEditorCommands.ts@61",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.compareEditor.swapSides@vs/workbench/browser/parts/editor/diffEditorCommands.ts@138",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.configureDoNotDisturbMode@vs/workbench/browser/parts/notifications/notificationsActions.ts@112",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.configureEditor@vs/workbench/browser/actions/layoutActions.ts@743",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.configureEditorLargeFileConfirmation@vs/workbench/common/editor.ts@1124",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.configureEditorTabs@vs/workbench/browser/actions/layoutActions.ts@722",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.configureLanguageBasedSettings@vs/workbench/contrib/preferences/browser/preferencesActions.ts@32",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.configureLocale@vs/workbench/contrib/localization/common/localizationsActions.ts@16",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.configureMeteredConnection@vs/workbench/contrib/meteredConnection/browser/meteredConnection.contribution.ts@21",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.configureNotification@vs/workbench/browser/parts/notifications/notificationsActions.ts@192",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.configureNotificationsPosition@vs/workbench/browser/parts/notifications/notificationsActions.ts@125",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.configurePreferredDropAction@vs/workbench/contrib/dropOrPasteInto/browser/commands.ts@25",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.configurePreferredPasteAction@vs/workbench/contrib/dropOrPasteInto/browser/commands.ts@19",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.configureRuntimeArguments@vs/workbench/electron-browser/actions/developerActions.ts@55",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.continueOn.extensions@vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts@95",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.copyEditorGroupToNewWindow@vs/workbench/browser/parts/editor/editorActions.ts@2752",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.copyEditorToNewWindow@vs/workbench/browser/parts/editor/editorActions.ts@2687",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.copyNotificationMessage@vs/workbench/browser/parts/notifications/notificationsActions.ts@206",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.customizeLayout@vs/workbench/browser/actions/layoutActions.ts@1530",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.callStackBottom@vs/workbench/contrib/debug/browser/debugCommands.ts@416",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.callStackDown@vs/workbench/contrib/debug/browser/debugCommands.ts@432",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.callStackTop@vs/workbench/contrib/debug/browser/debugCommands.ts@408",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.callStackUp@vs/workbench/contrib/debug/browser/debugCommands.ts@424",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.configure@vs/workbench/contrib/debug/browser/debugService.ts@1038",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.configure@vs/workbench/contrib/debug/browser/debugTaskRunner.ts@207",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.configure@vs/workbench/contrib/debug/browser/debugViewlet.ts@189",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.continue@vs/workbench/contrib/debug/browser/debugCommands.ts@691",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.disconnect@vs/workbench/contrib/debug/browser/debugCommands.ts@649",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.disconnectAndSuspend@vs/workbench/contrib/debug/browser/debugCommands.ts@657",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.disconnectSingleSession@vs/workbench/contrib/debug/browser/debugCommands.ts@662",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.focusProcess@vs/workbench/contrib/debug/browser/debugCommands.ts@716",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.nextConsole@vs/workbench/contrib/debug/browser/debugCommands.ts@451",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.pause@vs/workbench/contrib/debug/browser/debugCommands.ts@552",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.prevConsole@vs/workbench/contrib/debug/browser/debugCommands.ts@462",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.restart@vs/workbench/contrib/debug/browser/debugCommands.ts@473",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.restartFrame@vs/workbench/contrib/debug/browser/debugCommands.ts@675",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.reverseContinue@vs/workbench/contrib/debug/browser/debugCommands.ts@343",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.run@vs/workbench/contrib/debug/browser/debugCommands.ts@810",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.selectDebugConsole@vs/workbench/contrib/debug/browser/debugCommands.ts@756",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.selectDebugSession@vs/workbench/contrib/debug/browser/debugCommands.ts@764",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.selectRepl@vs/workbench/contrib/debug/browser/repl.ts@1145",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.selectandstart@vs/workbench/contrib/debug/browser/debugCommands.ts@730",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.showLoadedScripts@vs/workbench/contrib/debug/browser/debugCommands.ts@701",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.start@vs/workbench/contrib/debug/browser/debugCommands.ts@771",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.stepBack@vs/workbench/contrib/debug/browser/debugCommands.ts@350",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.stepInto@vs/workbench/contrib/debug/browser/debugCommands.ts@521",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.stepIntoTarget@vs/workbench/contrib/debug/browser/debugCommands.ts@563",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.stepOut@vs/workbench/contrib/debug/browser/debugCommands.ts@537",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.stepOver@vs/workbench/contrib/debug/browser/debugCommands.ts@503",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.stop@vs/workbench/contrib/debug/browser/debugCommands.ts@667",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debug.terminateThread@vs/workbench/contrib/debug/browser/debugCommands.ts@362",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debugExtensionHostAndRenderer@vs/workbench/contrib/extensions/electron-browser/debugExtensionHostAction.ts@189",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.debugRenderer@vs/workbench/contrib/extensions/electron-browser/debugExtensionHostAction.ts@161",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.decreaseViewHeight@vs/workbench/browser/actions/layoutActions.ts@1314",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.decreaseViewSize@vs/workbench/browser/actions/layoutActions.ts@1283",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.decreaseViewWidth@vs/workbench/browser/actions/layoutActions.ts@1298",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.deleteLayout@vs/workbench/contrib/namedLayouts/browser/namedLayouts.contribution.ts@452",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.disableCompactAuxiliaryWindow@vs/workbench/browser/parts/editor/auxiliaryEditorPart.ts@113",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.disableWindowAlwaysOnTop@vs/workbench/electron-browser/actions/windowActions.ts@538",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.download@vs/workbench/contrib/update/browser/update.contribution.ts@190",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.duplicateActiveEditorGroupDown@vs/workbench/browser/parts/editor/editorActions.ts@1096",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.duplicateActiveEditorGroupLeft@vs/workbench/browser/parts/editor/editorActions.ts@1060",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.duplicateActiveEditorGroupRight@vs/workbench/browser/parts/editor/editorActions.ts@1072",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.duplicateActiveEditorGroupUp@vs/workbench/browser/parts/editor/editorActions.ts@1084",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.duplicateWorkspaceInNewWindow@vs/workbench/browser/actions/workspaceActions.ts@294",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editor.changeEOL@vs/workbench/browser/parts/editor/editorStatus.ts@1406",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editor.changeEncoding@vs/workbench/browser/parts/editor/editorStatus.ts@1455",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editor.changeLanguageMode@vs/workbench/browser/parts/editor/editorStatus.ts@1133",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editor.nextChange@vs/workbench/contrib/scm/browser/quickDiffWidget.ts@886",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editor.previousChange@vs/workbench/contrib/scm/browser/quickDiffWidget.ts@846",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editorActionsDefault@vs/workbench/browser/actions/layoutActions.ts@636",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editorActionsTitleBar@vs/workbench/browser/actions/layoutActions.ts@612",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editorLayoutSingle@vs/workbench/browser/parts/editor/editorActions.ts@2362",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editorLayoutThreeColumns@vs/workbench/browser/parts/editor/editorActions.ts@2390",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editorLayoutThreeRows@vs/workbench/browser/parts/editor/editorActions.ts@2418",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editorLayoutTwoByTwoGrid@vs/workbench/browser/parts/editor/editorActions.ts@2432",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editorLayoutTwoColumns@vs/workbench/browser/parts/editor/editorActions.ts@2376",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editorLayoutTwoColumnsBottom@vs/workbench/browser/parts/editor/editorActions.ts@2446",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editorLayoutTwoRows@vs/workbench/browser/parts/editor/editorActions.ts@2404",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.editorLayoutTwoRowsRight@vs/workbench/browser/parts/editor/editorActions.ts@2460",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.edits.addFilesFromReferences@vs/workbench/contrib/chat/browser/chatEditing/chatEditingActions.ts@953",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.edits.submit@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@713",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.enableCompactAuxiliaryWindow@vs/workbench/browser/parts/editor/auxiliaryEditorPart.ts@92",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.enableWindowAlwaysOnTop@vs/workbench/electron-browser/actions/windowActions.ts@513",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.evenEditorWidths@vs/workbench/browser/parts/editor/editorActions.ts@1149",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.exitZenMode@vs/workbench/browser/workbench.zenMode.contribution.ts@136",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.expandAllComments@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@378",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.expandUnresolvedComments@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@407",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "workbench.action.extensionHostProfiler.stop@vs/workbench/contrib/extensions/electron-browser/extensionProfileService.ts@64",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.copyPathOfActiveFile@vs/workbench/contrib/files/browser/fileCommands.ts@303",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.newFile@vs/workbench/contrib/files/browser/fileCommands.ts@741",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.newMarkdownDocumentFromNewTabButton@vs/workbench/contrib/files/browser/newTabButtonActions.ts@42",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.newUntitledFile@vs/sessions/contrib/editor/browser/emptyFileEditor.contribution.ts@102",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.newUntitledFile@vs/workbench/contrib/files/browser/fileCommands.ts@699",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.newUntitledFileFromNewTabButton@vs/workbench/contrib/files/browser/newTabButtonActions.ts@22",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.openFile@vs/workbench/browser/actions/workspaceActions.ts@31",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.openFileFolder@vs/workbench/browser/actions/workspaceActions.ts@117",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.openFileFolderInNewWindow@vs/workbench/browser/actions/workspaceCommands.ts@37",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.openFileInNewWindow@vs/workbench/browser/actions/workspaceCommands.ts@52",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.openFolder@vs/workbench/browser/actions/workspaceActions.ts@56",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.openFolderInNewWindow@vs/workbench/browser/actions/workspaceCommands.ts@47",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.openFolderViaWorkspace@vs/workbench/browser/actions/workspaceActions.ts@92",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.revealActiveFileInWindows@vs/workbench/contrib/files/electron-browser/fileActions.contribution.ts@47",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.revert@vs/workbench/contrib/files/browser/fileCommands.ts@572",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.revertEditors@vs/workbench/contrib/files/browser/fileCommands.ts@488",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.save@vs/workbench/contrib/files/browser/fileCommands.ts@501",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.saveAll@vs/workbench/contrib/files/browser/views/openEditorsView.ts@975",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.saveAs@vs/workbench/contrib/files/browser/fileCommands.ts@522",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.saveEditors@vs/workbench/contrib/files/browser/fileCommands.ts@485",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.saveFiles@vs/workbench/contrib/files/browser/fileCommands.ts@562",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.saveWithoutFormatting@vs/workbench/contrib/files/browser/fileCommands.ts@511",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.files.showOpenedFileInNewWindow@vs/workbench/contrib/files/browser/fileActions.ts@683",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.firstEditorInGroup@vs/workbench/browser/parts/editor/editorActions.ts@1434",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusAboveGroup@vs/workbench/browser/parts/editor/editorActions.ts@384",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusActiveEditorGroup@vs/workbench/browser/parts/editor/editorActions.ts@263",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusActivityBar@vs/workbench/browser/parts/activitybar/activitybarPart.ts@817",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusAuxiliaryBar@vs/workbench/browser/parts/auxiliarybar/auxiliaryBarActions.ts@105",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusBanner@vs/workbench/browser/parts/banner/bannerPart.ts@310",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusBelowGroup@vs/workbench/browser/parts/editor/editorActions.ts@401",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusCommentOnCurrentLine@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@296",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusFirstEditorGroup@vs/workbench/browser/parts/editor/editorActions.ts@298",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusFirstSideEditor@vs/workbench/browser/parts/editor/editorCommands.ts@1296",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusLastEditorGroup@vs/workbench/browser/parts/editor/editorActions.ts@314",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusLeftGroup@vs/workbench/browser/parts/editor/editorActions.ts@350",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusNextGroup@vs/workbench/browser/parts/editor/editorActions.ts@326",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusNextPart@vs/workbench/browser/actions/navigationActions.ts@378",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusOtherSideEditor@vs/workbench/browser/parts/editor/editorCommands.ts@1342",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusPanel@vs/workbench/browser/parts/panel/panelActions.ts@101",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusPreviousGroup@vs/workbench/browser/parts/editor/editorActions.ts@338",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusPreviousPart@vs/workbench/browser/actions/navigationActions.ts@394",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusQuickOpen@vs/workbench/browser/actions/quickAccessActions.ts@64",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusRightGroup@vs/workbench/browser/parts/editor/editorActions.ts@367",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusSecondSideEditor@vs/workbench/browser/parts/editor/editorCommands.ts@1319",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusSideBar@vs/workbench/browser/parts/sidebar/sidebarActions.ts@38",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusStatusBar@vs/workbench/browser/parts/statusbar/statusbarActions.ts@131",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.focusWindow@vs/workbench/electron-browser/actions/windowActions.ts@413",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.generateColorTheme@vs/workbench/contrib/themes/browser/themes.contribution.ts@740",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.getStartedWithAccessibilityFeatures@vs/workbench/browser/actions/helpActions.ts@315",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.gotoLine@vs/workbench/contrib/codeEditor/browser/quickaccess/gotoLineQuickAccess.ts@73",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.gotoOffset@vs/workbench/contrib/codeEditor/browser/quickaccess/gotoLineQuickAccess.ts@105",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.gotoSymbol@vs/workbench/contrib/codeEditor/browser/quickaccess/gotoSymbolQuickAccess.ts@355",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.hideAgentsLauncher@vs/sessions/contrib/agentsLauncher/electron-browser/agentsLauncher.contribution.ts@786",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.hideComment@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@444",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.hideEditorActions@vs/workbench/browser/actions/layoutActions.ts@664",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.hideEditorAreaForChat@vs/workbench/browser/actions/layoutActions.ts@306",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.hideEditorTabs@vs/workbench/browser/actions/layoutActions.ts@516",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.holdLockedScrolling@vs/workbench/contrib/scrollLocking/browser/scrollLocking.ts@208",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.increaseViewHeight@vs/workbench/browser/actions/layoutActions.ts@1267",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.increaseViewSize@vs/workbench/browser/actions/layoutActions.ts@1235",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.increaseViewWidth@vs/workbench/browser/actions/layoutActions.ts@1251",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.inspectContextKeys@vs/workbench/browser/actions/developerActions.ts@74",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.inspectKeyMappings@vs/workbench/contrib/codeEditor/browser/inspectKeybindings.ts@17",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.inspectKeyMappingsJSON@vs/workbench/contrib/codeEditor/browser/inspectKeybindings.ts@38",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.installCommandLine@vs/workbench/electron-browser/actions/installActions.ts@22",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.issueReporter.captureScreenshot@vs/workbench/contrib/issue/electron-browser/issueReporterKeybindings.ts@83",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.issueReporter.toggleRecording@vs/workbench/contrib/issue/electron-browser/issueReporterKeybindings.ts@91",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.joinAllGroups@vs/workbench/browser/parts/editor/editorActions.ts@226",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.joinEditorInGroup@vs/workbench/browser/parts/editor/editorCommands.ts@1222",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.joinTwoGroups@vs/workbench/browser/parts/editor/editorActions.ts@191",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.keepEditor@vs/workbench/browser/parts/editor/editorCommands.ts@1370",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.keybindingsReference@vs/workbench/browser/actions/helpActions.ts@24",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.lastEditorInGroup@vs/workbench/browser/parts/editor/editorActions.ts@1453",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.localHistory.compareWithFile@vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts@60",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.localHistory.compareWithPrevious@vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts@88",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.localHistory.compareWithSelected@vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts@153",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.localHistory.create@vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts@596",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.localHistory.delete@vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts@508",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.localHistory.deleteAll@vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts@561",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.localHistory.open@vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts@190",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.localHistory.rename@vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts@446",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.localHistory.restore@vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts@239",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.localHistory.restoreViaEditor@vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts@218",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.localHistory.restoreViaPicker@vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts@327",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.localHistory.revealInOS@vs/workbench/contrib/localHistory/electron-browser/localHistoryCommands.ts@22",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.localHistory.selectForCompare@vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts@128",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.lockEditorGroup@vs/workbench/browser/parts/editor/editorCommands.ts@1418",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.logStorage@vs/workbench/browser/actions/developerActions.ts@438",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.logWorkingCopies@vs/workbench/browser/actions/developerActions.ts@459",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.manageAccounts@vs/workbench/contrib/authentication/browser/actions/manageAccountsAction.ts@20",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.manageCopilot@vs/workbench/contrib/chat/browser/chatStatus/chatStatusDashboard.ts@177",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.manageSandboxProfiles@vs/workbench/contrib/terminalContrib/chatAgentTools/browser/terminal.chatAgentTools.contribution.ts@89",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.managementModal.closePanel@vs/workbench/browser/managementModal/managementModal.ts@282",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.maximizeAuxiliaryBar@vs/workbench/browser/parts/auxiliarybar/auxiliaryBarActions.ts@219",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.maximizeEditorHideSidebar@vs/workbench/browser/parts/editor/editorActions.ts@1190",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.minimizeOtherEditors@vs/workbench/browser/parts/editor/editorActions.ts@1108",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.minimizeOtherEditorsHideSidebar@vs/workbench/browser/parts/editor/editorActions.ts@1127",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveActiveEditorGroupDown@vs/workbench/browser/parts/editor/editorActions.ts@1033",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveActiveEditorGroupLeft@vs/workbench/browser/parts/editor/editorActions.ts@982",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveActiveEditorGroupRight@vs/workbench/browser/parts/editor/editorActions.ts@999",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveActiveEditorGroupUp@vs/workbench/browser/parts/editor/editorActions.ts@1016",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorGroupToNewWindow@vs/workbench/browser/parts/editor/editorActions.ts@2738",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorIntoNewPartAbove@vs/workbench/browser/parts/partGrid/partGridActions.ts@115",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorIntoNewPartBelow@vs/workbench/browser/parts/partGrid/partGridActions.ts@121",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorIntoNewPartLeft@vs/workbench/browser/parts/partGrid/partGridActions.ts@103",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorIntoNewPartRight@vs/workbench/browser/parts/partGrid/partGridActions.ts@109",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorLeftInGroup@vs/workbench/browser/parts/editor/editorActions.ts@2078",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorRightInGroup@vs/workbench/browser/parts/editor/editorActions.ts@2097",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorToAboveGroup@vs/workbench/browser/parts/editor/editorActions.ts@2178",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorToBelowGroup@vs/workbench/browser/parts/editor/editorActions.ts@2190",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorToEnd@vs/workbench/browser/parts/editor/editorActions.ts@2128",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorToFirstGroup@vs/workbench/browser/parts/editor/editorActions.ts@2226",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorToLastGroup@vs/workbench/browser/parts/editor/editorActions.ts@2245",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorToLeftGroup@vs/workbench/browser/parts/editor/editorActions.ts@2202",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorToNewWindow@vs/workbench/browser/parts/editor/editorActions.ts@2672",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorToNextGroup@vs/workbench/browser/parts/editor/editorActions.ts@2159",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorToPart@vs/workbench/browser/parts/editor/editorPartActions.ts@62",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorToPreviousGroup@vs/workbench/browser/parts/editor/editorActions.ts@2140",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorToRightGroup@vs/workbench/browser/parts/editor/editorActions.ts@2214",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveEditorToStart@vs/workbench/browser/parts/editor/editorActions.ts@2116",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveFocusedView@vs/workbench/browser/actions/layoutActions.ts@999",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveModalEditorToMain@vs/workbench/browser/parts/editor/editorCommands.ts@1502",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveModalEditorToWindow@vs/workbench/browser/parts/editor/editorCommands.ts@1549",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.movePanelToSecondarySideBar@vs/workbench/browser/parts/panel/panelActions.ts@389",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.movePanelToSidePanel@vs/workbench/browser/parts/panel/panelActions.ts@377",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.movePartDown@vs/workbench/browser/parts/partGrid/partGridActions.ts@68",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.movePartLeft@vs/workbench/browser/parts/partGrid/partGridActions.ts@50",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.movePartRight@vs/workbench/browser/parts/partGrid/partGridActions.ts@56",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.movePartUp@vs/workbench/browser/parts/partGrid/partGridActions.ts@62",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveSecondarySideBarToPanel@vs/workbench/browser/parts/panel/panelActions.ts@419",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveSideBarLeft@vs/workbench/browser/actions/layoutActions.ts@130",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveSideBarRight@vs/workbench/browser/actions/layoutActions.ts@122",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveSidePanelToPanel@vs/workbench/browser/parts/panel/panelActions.ts@406",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.moveView@vs/workbench/browser/actions/layoutActions.ts@853",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigateBack@vs/workbench/browser/parts/editor/editorActions.ts@1515",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigateBackInEditLocations@vs/workbench/browser/parts/editor/editorActions.ts@1585",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigateBackInNavigationLocations@vs/workbench/browser/parts/editor/editorActions.ts@1657",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigateEditorGroups@vs/workbench/browser/parts/editor/editorActions.ts@244",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigateForward@vs/workbench/browser/parts/editor/editorActions.ts@1480",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigateForwardInEditLocations@vs/workbench/browser/parts/editor/editorActions.ts@1568",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigateForwardInNavigationLocations@vs/workbench/browser/parts/editor/editorActions.ts@1640",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigateLast@vs/workbench/browser/parts/editor/editorActions.ts@1551",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigateModalEditorNext@vs/workbench/browser/parts/editor/editorCommands.ts@1753",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigateModalEditorPrevious@vs/workbench/browser/parts/editor/editorCommands.ts@1724",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigatePreviousInEditLocations@vs/workbench/browser/parts/editor/editorActions.ts@1602",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigatePreviousInNavigationLocations@vs/workbench/browser/parts/editor/editorActions.ts@1674",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigateToLastEditLocation@vs/workbench/browser/parts/editor/editorActions.ts@1619",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.navigateToLastNavigationLocation@vs/workbench/browser/parts/editor/editorActions.ts@1691",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.newEmptyEditorWindow@vs/workbench/browser/parts/editor/editorActions.ts@2788",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.newGroupAbove@vs/workbench/browser/parts/editor/editorActions.ts@2535",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.newGroupBelow@vs/workbench/browser/parts/editor/editorActions.ts@2547",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.newGroupLeft@vs/workbench/browser/parts/editor/editorActions.ts@2511",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.newGroupRight@vs/workbench/browser/parts/editor/editorActions.ts@2523",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.newLayout@vs/workbench/contrib/namedLayouts/browser/namedLayouts.contribution.ts@371",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.newWindow@vs/workbench/browser/actions/windowActions.ts@425",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.nextAuxiliaryBarView@vs/workbench/browser/parts/auxiliarybar/auxiliaryBarActions.ts@200",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.nextEditor@vs/workbench/browser/parts/editor/editorActions.ts@1284",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.nextEditorInGroup@vs/workbench/browser/parts/editor/editorActions.ts@1380",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.nextPanelView@vs/workbench/browser/parts/panel/panelActions.ts@269",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.nextSideBarView@vs/workbench/browser/parts/activitybar/activitybarPart.ts@805",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.onboarding.resetShownState@vs/workbench/contrib/onboarding/browser/onboarding.contribution.ts@159",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.onboarding.tryFeature@vs/workbench/contrib/onboarding/browser/onboardingTryout.contribution.ts@83",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openAccessibilitySettings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@372",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openAgentsWindow@vs/sessions/contrib/openAgentsWindow/electron-browser/openAgentsWindowCommand.ts@13",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openAgentsWindow@vs/workbench/contrib/chat/electron-browser/agentSessions/agentSessionsActions.ts@347",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openApplicationSettingsJson@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@293",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openChat@vs/workbench/contrib/chat/browser/actions/chatActions.ts@867",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openChatToSide@vs/workbench/contrib/chat/browser/actions/chatActions.ts@998",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openDefaultKeybindingsFile@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@927",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openDocumentationUrl@vs/workbench/browser/actions/helpActions.ts@126",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openEditorAtIndex@vs/workbench/browser/parts/editor/editorCommands.ts@659",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openExtensionLogsFolder@vs/workbench/contrib/logs/electron-browser/logsActions.ts@33",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openFolderSettings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@405",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openFolderSettingsFile@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@427",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openGlobalKeybindings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@878",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openGlobalKeybindingsFile@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@940",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openGlobalSettings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@312",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openImagesInCarousel@vs/workbench/contrib/imageCarousel/browser/imageCarousel.contribution.ts@157",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openIssueReporter@vs/workbench/contrib/issue/common/issue.contribution.ts@70",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openKeyboardLayoutPicker@vs/workbench/contrib/preferences/browser/keyboardLayoutPicker.ts@105",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openLanguageModelsJson@vs/workbench/contrib/chat/browser/chatManagement/chatManagement.contribution.ts@199",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openLargeFile@vs/workbench/common/editor.ts@1112",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openLicenseUrl@vs/workbench/browser/actions/helpActions.ts@245",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openLogFile@vs/workbench/contrib/output/browser/output.contribution.ts@580",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openLogsFolder@vs/workbench/contrib/logs/electron-browser/logsActions.ts@16",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openNewsletterSignupUrl@vs/workbench/browser/actions/helpActions.ts@159",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openNextRecentlyUsedEditor@vs/workbench/browser/parts/editor/editorActions.ts@1954",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openNextRecentlyUsedEditorInGroup@vs/workbench/browser/parts/editor/editorActions.ts@1990",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openPreviousEditorFromHistory@vs/workbench/browser/parts/editor/editorActions.ts@1923",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openPreviousRecentlyUsedEditor@vs/workbench/browser/parts/editor/editorActions.ts@1972",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openPreviousRecentlyUsedEditorInGroup@vs/workbench/browser/parts/editor/editorActions.ts@2009",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openPrivacyStatementUrl@vs/workbench/browser/actions/helpActions.ts@283",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openProcessExplorer@vs/workbench/contrib/processExplorer/browser/processExplorer.contribution.ts@91",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openRawDefaultSettings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@326",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openRecent@vs/workbench/browser/actions/windowActions.ts@290",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openRemoteSettings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@554",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openRemoteSettingsFile@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@571",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openRequestFeatureUrl@vs/workbench/browser/actions/helpActions.ts@213",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openSessionLogFile@vs/workbench/contrib/logs/common/logsActions.ts@163",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openSettings2@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@259",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openSettings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@229",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openSettingsJson@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@274",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openSnippets@vs/workbench/contrib/snippets/browser/commands/configureSnippets.ts@272",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openSurvey@vs/workbench/contrib/surveys/browser/survey.contribution.ts@40",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openTipsAndTricksUrl@vs/workbench/browser/actions/helpActions.ts@94",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openVideoTutorialsUrl@vs/workbench/browser/actions/helpActions.ts@62",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openView@vs/workbench/contrib/quickaccess/browser/viewQuickAccess.ts@231",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openWalkthrough@vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts@41",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openWorkspace@vs/workbench/browser/actions/workspaceActions.ts@143",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openWorkspaceConfigFile@vs/workbench/browser/actions/workspaceActions.ts@190",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openWorkspaceFromEditor@vs/workbench/contrib/workspaces/browser/workspaces.contribution.ts@117",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openWorkspaceInAgentsWindow@vs/workbench/contrib/chat/electron-browser/agentSessions/agentSessionsActions.ts@184",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openWorkspaceInNewWindow@vs/workbench/browser/actions/workspaceCommands.ts@57",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openWorkspaceSettings@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@353",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openWorkspaceSettingsFile@vs/workbench/contrib/preferences/browser/preferences.contribution.ts@388",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.openYouTubeUrl@vs/workbench/browser/actions/helpActions.ts@181",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.output.addCompoundLog@vs/workbench/contrib/output/browser/output.contribution.ts@199",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.output.remove@vs/workbench/contrib/output/browser/output.contribution.ts@246",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.panel.toggleShowLabels@vs/workbench/browser/parts/panel/panelPart.ts@183",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.pauseSocketWriting@vs/workbench/contrib/remote/common/remote.contribution.ts@174",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.pinEditor@vs/workbench/browser/parts/editor/editorCommands.ts@1446",
         Reason: "CommandFact",
     },
     Classified {
@@ -930,12 +12300,632 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "workbench.action.previousAuxiliaryBarView@vs/workbench/browser/parts/auxiliarybar/auxiliaryBarActions.ts@189",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.previousEditor@vs/workbench/browser/parts/editor/editorActions.ts@1332",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.previousEditorInGroup@vs/workbench/browser/parts/editor/editorActions.ts@1407",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.previousPanelView@vs/workbench/browser/parts/panel/panelActions.ts@258",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.previousSideBarView@vs/workbench/browser/parts/activitybar/activitybarPart.ts@794",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.problems.focus@vs/workbench/contrib/markers/browser/markers.contribution.ts@336",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickInputBack@vs/workbench/browser/actions/quickAccessActions.ts@111",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpen@vs/workbench/browser/actions/quickAccessActions.ts@127",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenLeastRecentlyUsedEditor@vs/workbench/browser/parts/editor/editorActions.ts@1872",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenLeastRecentlyUsedEditorInGroup@vs/workbench/browser/parts/editor/editorActions.ts@1904",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenNavigateNext@vs/workbench/browser/actions/quickAccessActions.ts@234",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenNavigateNextInEditorPicker@vs/workbench/browser/parts/editor/editor.contribution.ts@339",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenNavigateNextInFilePicker@vs/workbench/browser/actions/quickAccessActions.ts@76",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenNavigateNextInRecentFilesPicker@vs/workbench/browser/actions/windowActions.ts@484",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenNavigateNextInTerminalPicker@vs/workbench/contrib/terminalContrib/quickAccess/browser/terminal.quickAccess.contribution.ts@31",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenNavigateNextInViewPicker@vs/workbench/contrib/quickaccess/browser/quickAccess.contribution.ts@125",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenNavigatePrevious@vs/workbench/browser/actions/quickAccessActions.ts@241",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenNavigatePreviousInEditorPicker@vs/workbench/browser/parts/editor/editor.contribution.ts@349",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenNavigatePreviousInFilePicker@vs/workbench/browser/actions/quickAccessActions.ts@87",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenNavigatePreviousInRecentFilesPicker@vs/workbench/browser/actions/windowActions.ts@494",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenNavigatePreviousInTerminalPicker@vs/workbench/contrib/terminalContrib/quickAccess/browser/terminal.quickAccess.contribution.ts@33",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenNavigatePreviousInViewPicker@vs/workbench/contrib/quickaccess/browser/quickAccess.contribution.ts@136",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "workbench.action.quickOpenPreviousEditor@vs/workbench/browser/actions/quickAccessActions.ts@198",
         Reason: "CommandFact",
     },
     Classified {
         Source: "Command",
+        ID: "workbench.action.quickOpenPreviousRecentlyUsedEditor@vs/workbench/browser/parts/editor/editorActions.ts@1860",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup@vs/workbench/browser/parts/editor/editorActions.ts@1884",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenRecent@vs/workbench/browser/actions/windowActions.ts@322",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenSelectNext@vs/workbench/browser/actions/quickAccessActions.ts@248",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenSelectPrevious@vs/workbench/browser/actions/quickAccessActions.ts@266",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenView@vs/workbench/contrib/quickaccess/browser/viewQuickAccess.ts@249",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickOpenWithModes@vs/workbench/browser/actions/quickAccessActions.ts@157",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickPickManyToggle@vs/workbench/browser/actions/quickAccessActions.ts@100",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickchat.close@vs/workbench/contrib/chat/browser/actions/chatQuickInputActions.ts@46",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickchat.openInChatView@vs/workbench/contrib/chat/browser/actions/chatQuickInputActions.ts@24",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quickchat.toggle@vs/workbench/contrib/chat/browser/actions/chatQuickInputActions.ts@70",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.quit@vs/workbench/electron-browser/desktop.contribution.ts@71",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.reloadWindow@vs/workbench/browser/actions/windowActions.ts@372",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.reloadWindowWithExtensionsDisabled@vs/workbench/electron-browser/actions/developerActions.ts@77",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.removeDynamicAuthenticationProviders@vs/workbench/contrib/authentication/browser/actions/manageDynamicAuthenticationProvidersAction.ts@20",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.removeLargeStorageDatabaseEntries@vs/workbench/browser/actions/developerActions.ts@499",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.removeRootFolder@vs/workbench/browser/actions/workspaceActions.ts@236",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.renameLayout@vs/workbench/contrib/namedLayouts/browser/namedLayouts.contribution.ts@420",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.reopenClosedEditor@vs/workbench/browser/parts/editor/editorActions.ts@1707",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.reopenTextEditor@vs/workbench/browser/parts/editor/editorActions.ts@2603",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.reopenWithEditor@vs/workbench/browser/parts/editor/editorCommands.ts@950",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.reportPerformanceIssueUsingReporter@vs/workbench/contrib/issue/electron-browser/issue.contribution.ts@162",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.resetFocusedViewLocation@vs/workbench/browser/actions/layoutActions.ts@1158",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.resetUserData@vs/workbench/browser/web.main.ts@576",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.resetViewLocations@vs/workbench/browser/actions/layoutActions.ts@835",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.restartExtensionHost@vs/workbench/services/extensions/electron-browser/nativeExtensionService.ts@753",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.restoreAuxiliaryBar@vs/workbench/browser/parts/auxiliarybar/auxiliaryBarActions.ts@243",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.restoreEditorsToMainWindow@vs/workbench/browser/parts/editor/editorActions.ts@2766",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.returnToPrimaryFolderLocation@vs/workbench/contrib/workspaces/browser/folderLocationStatusBar.ts@285",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.revealUserDataFolder@vs/workbench/electron-browser/actions/developerActions.ts@93",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.revertAndCloseActiveEditor@vs/workbench/browser/parts/editor/editorActions.ts@526",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.saveLayout@vs/workbench/contrib/namedLayouts/browser/namedLayouts.contribution.ts@398",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.saveWorkspaceAs@vs/workbench/browser/actions/workspaceActions.ts@261",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.selectIconTheme@vs/workbench/contrib/themes/browser/themes.contribution.ts@495",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.selectProductIconTheme@vs/workbench/contrib/themes/browser/themes.contribution.ts@532",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.selectTheme@vs/workbench/contrib/themes/browser/themes.contribution.ts@410",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.sessions.changeRemoteAgentHostLocationPreference@vs/sessions/contrib/providers/remoteAgentHost/electron-browser/remoteAgentHostLocationPreferenceCommand.ts@137",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.sessions.changesRepositoryPicker@vs/workbench/contrib/sessionChanges/browser/changesRepositoryPicker.ts@44",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.sessions.customizeWelcomeMessage@vs/sessions/contrib/chat/browser/chat.contribution.ts@228",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.sessions.hideWelcomeMessage@vs/sessions/contrib/chat/browser/chat.contribution.ts@298",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.sessions.newSession.pickFolderQuickPick@vs/sessions/contrib/sessions/browser/views/sessionsViewActions.ts@243",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.sessions.newSession.pickFolderQuickPick@vs/workbench/contrib/sessions/browser/chat/newSessionFolderQuickPickAction.ts@78",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.sessions.syncChanges@vs/sessions/contrib/changes/browser/sessionSyncChanges.ts@78",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.setDefaultLogLevel@vs/workbench/contrib/logs/common/logs.contribution.ts@41",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.setLogLevel@vs/workbench/contrib/logs/common/logsActions.ts@26",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.setNotificationsPosition.bottomLeft@vs/workbench/browser/parts/notifications/notificationsCommands.ts@397",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.setNotificationsPosition.bottomRight@vs/workbench/browser/parts/notifications/notificationsCommands.ts@380",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.setNotificationsPosition.topRight@vs/workbench/browser/parts/notifications/notificationsCommands.ts@414",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.share@vs/workbench/contrib/share/browser/share.contribution.ts@88",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showAboutDialog@vs/workbench/browser/actions/windowActions.ts@398",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showAgentSessionsQuickAccess@vs/workbench/contrib/chat/browser/agentSessions/experiments/unifiedQuickAccessActions.ts@60",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showAiToolUsageProfile@vs/workbench/contrib/aiToolUsage/browser/aiToolUsage.contribution.ts@53",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showAllEditors@vs/workbench/browser/parts/editor/editorActions.ts@1789",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showAllEditorsByMostRecentlyUsed@vs/workbench/browser/parts/editor/editorActions.ts@1816",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showAllSymbols@vs/workbench/contrib/search/browser/searchActionsSymbol.ts@17",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showCommands@vs/workbench/contrib/quickaccess/browser/commandsQuickAccess.ts@272",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showCommandsQuickAccess@vs/workbench/contrib/chat/browser/agentSessions/experiments/unifiedQuickAccessActions.ts@86",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showContentTracing@vs/workbench/electron-browser/actions/developerActions.ts@129",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showEditorActions@vs/workbench/browser/actions/layoutActions.ts@688",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showEditorTab@vs/workbench/browser/actions/layoutActions.ts@570",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showEditorsInActiveGroup@vs/workbench/browser/parts/editor/editorActions.ts@1769",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showEditorsInGroup@vs/workbench/browser/parts/editor/editorCommands.ts@1476",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showFilesQuickAccess@vs/workbench/contrib/chat/browser/agentSessions/experiments/unifiedQuickAccessActions.ts@112",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showGPUInfo@vs/workbench/electron-browser/actions/developerActions.ts@112",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showHover@vs/platform/hover/browser/hoverService.ts@116",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showInteractivePlayground@vs/workbench/contrib/welcomeWalkthrough/browser/editor/editorWalkThrough.ts@34",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showLanguageExtensions@vs/workbench/browser/parts/editor/editorStatus.ts@1222",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showLogs@vs/workbench/contrib/output/browser/output.contribution.ts@537",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showMultipleEditorTabs@vs/workbench/browser/actions/layoutActions.ts@542",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showOutputChannels@vs/workbench/contrib/output/browser/output.contribution.ts@277",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showPolicyDiagnostics@vs/workbench/browser/actions/developerActions.ts@768",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showRuntimeExtensions@vs/workbench/contrib/extensions/browser/abstractRuntimeExtensionsEditor.ts@524",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showTelemetry@vs/workbench/contrib/telemetry/browser/telemetry.contribution.ts@243",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.showWindowLog@vs/workbench/contrib/logs/common/logs.contribution.ts@186",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.snapshotTrackedDisposables@vs/workbench/browser/actions/developerActions.ts@632",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.speech.stopReadAloud@vs/workbench/contrib/chat/electron-browser/actions/voiceChatActions.ts@931",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditor@vs/workbench/browser/parts/editor/editorActions.ts@82",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorDown@vs/workbench/browser/parts/editor/editorActions.ts@175",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorInGroup@vs/workbench/browser/parts/editor/editorCommands.ts@1169",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorLeft@vs/workbench/browser/parts/editor/editorActions.ts@123",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorOrthogonal@vs/workbench/browser/parts/editor/editorActions.ts@101",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorRight@vs/workbench/browser/parts/editor/editorActions.ts@139",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorToAboveGroup@vs/workbench/browser/parts/editor/editorActions.ts@2288",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorToBelowGroup@vs/workbench/browser/parts/editor/editorActions.ts@2300",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorToFirstGroup@vs/workbench/browser/parts/editor/editorActions.ts@2339",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorToLastGroup@vs/workbench/browser/parts/editor/editorActions.ts@2351",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorToLeftGroup@vs/workbench/browser/parts/editor/editorActions.ts@2311",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorToNextGroup@vs/workbench/browser/parts/editor/editorActions.ts@2276",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorToPreviousGroup@vs/workbench/browser/parts/editor/editorActions.ts@2264",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorToRightGroup@vs/workbench/browser/parts/editor/editorActions.ts@2327",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.splitEditorUp@vs/workbench/browser/parts/editor/editorActions.ts@157",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.startHeapTracing@vs/workbench/electron-browser/actions/developerActions.ts@205",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.startTracing@vs/workbench/electron-browser/actions/developerActions.ts@189",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.startTrackDisposables@vs/workbench/browser/actions/developerActions.ts@609",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.stopTracing@vs/workbench/electron-browser/actions/developerActions.ts@220",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.stopTrackDisposables@vs/workbench/browser/actions/developerActions.ts@652",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.switchFolderLocation@vs/workbench/contrib/workspaces/browser/folderLocationStatusBar.ts@304",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.switchLayout@vs/workbench/contrib/namedLayouts/browser/namedLayouts.contribution.ts@328",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.switchToDefaultLayout@vs/workbench/contrib/namedLayouts/browser/namedLayouts.contribution.ts@350",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.switchToMainWindow@vs/workbench/electron-browser/actions/windowActions.ts@397",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.syncAccountPolicy@vs/workbench/browser/actions/developerActions.ts@1409",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "workbench.action.tasks.build@vs/workbench/contrib/tasks/browser/abstractTaskService.ts@656",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.tasks.build@vs/workbench/contrib/tasks/browser/task.contribution.ts@392",
         Reason: "CommandFact",
     },
     Classified {
@@ -955,6 +12945,11 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "workbench.action.tasks.manageAutomaticRunning@vs/workbench/contrib/tasks/browser/runAutomaticTasks.ts@246",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "workbench.action.tasks.openUserTasks@vs/workbench/contrib/tasks/browser/abstractTaskService.ts@694",
         Reason: "CommandFact",
     },
@@ -970,7 +12965,22 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "workbench.action.tasks.rerunAllRunningTasks@vs/workbench/contrib/tasks/browser/abstractTaskService.ts@641",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.tasks.rerunForActiveTerminal@vs/workbench/contrib/tasks/browser/task.contribution.ts@608",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "workbench.action.tasks.restartTask@vs/workbench/contrib/tasks/browser/abstractTaskService.ts@635",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.tasks.runTask@vs/workbench/contrib/tasks/browser/abstractTaskService.ts@591",
         Reason: "CommandFact",
     },
     Classified {
@@ -1000,6 +13010,21 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "workbench.action.terminal.chat.disableSessionAutoApproval@vs/workbench/contrib/terminalContrib/chat/browser/terminalChatActions.ts@589",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.terminal.chat.focusMostRecentChatTerminal@vs/workbench/contrib/terminalContrib/chat/browser/terminalChatActions.ts@507",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.terminal.chat.focusMostRecentChatTerminalOutput@vs/workbench/contrib/terminalContrib/chat/browser/terminalChatActions.ts@521",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "workbench.action.terminal.chat.focusTerminalByExecutionId@vs/workbench/contrib/terminalContrib/chatAgentTools/browser/tools/sendToTerminalTool.ts@84",
         Reason: "CommandFact",
     },
@@ -1010,7 +13035,667 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "workbench.action.terminal.chat.openTerminalSettingsLink@vs/workbench/contrib/terminalContrib/chat/browser/terminalChatActions.ts@553",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.terminal.chat.viewHiddenChatTerminals@vs/workbench/contrib/terminalContrib/chat/browser/terminalChatActions.ts@333",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.terminal.focusAccessibleBuffer@vs/workbench/contrib/terminalContrib/accessibility/browser/terminal.accessibility.contribution.ts@273",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.terminal.launchHelp@vs/workbench/contrib/terminal/browser/terminalActions.ts@329",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.terminal.new@vs/workbench/contrib/terminal/browser/terminal.web.contribution.ts@17",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.terminal.newWithProfile@vs/workbench/contrib/terminal/browser/terminalActions.ts@1736",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.terminal.openNativeConsole@vs/workbench/contrib/externalTerminal/electron-browser/externalTerminal.contribution.ts@29",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.terminal.pastePwsh@vs/workbench/contrib/terminalContrib/sendSequence/browser/terminal.sendSequence.contribution.ts@138",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.terminal.sendSequence@vs/workbench/contrib/terminalContrib/sendSequence/browser/terminal.sendSequence.contribution.ts@108",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleActivityBarVisibility@vs/workbench/browser/parts/sidebar/sidebarPart.ts@338",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleAutoSave@vs/workbench/contrib/files/browser/fileActions.ts@539",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleAuxiliaryBar@vs/workbench/browser/parts/auxiliarybar/auxiliaryBarActions.ts@31",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleCenteredLayout@vs/workbench/browser/actions/layoutActions.ts@70",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleCommenting@vs/workbench/contrib/comments/browser/commentsEditorContribution.ts@225",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleCompactAuxiliaryWindow@vs/workbench/browser/parts/editor/auxiliaryEditorPart.ts@75",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "workbench.action.toggleConfirmBeforeClose@vs/workbench/browser/actions/windowActions.ts@503",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleDevTools@vs/workbench/electron-browser/actions/developerActions.ts@26",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleEditorGroupLayout@vs/workbench/contrib/files/browser/views/openEditorsView.ts@934",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleEditorGroupLock@vs/workbench/browser/parts/editor/editorCommands.ts@1404",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleEditorType@vs/workbench/browser/parts/editor/editorActions.ts@2559",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleEditorVisibility@vs/workbench/browser/actions/layoutActions.ts@260",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleEditorWidths@vs/workbench/browser/parts/editor/editorActions.ts@1172",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleFullScreen@vs/workbench/browser/actions/windowActions.ts@338",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleKeepEditors@vs/workbench/browser/parts/editor/editorCommands.ts@1385",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleKeybindingsLog@vs/workbench/contrib/keybindings/browser/keybindings.contribution.ts@23",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleLightDarkThemes@vs/workbench/contrib/themes/browser/themes.contribution.ts@794",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleLockedScrolling@vs/workbench/contrib/scrollLocking/browser/scrollLocking.ts@188",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleMaximizeEditorGroup@vs/workbench/browser/parts/editor/editorActions.ts@1215",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleMaximizedAuxiliaryBar@vs/workbench/browser/parts/auxiliarybar/auxiliaryBarActions.ts@271",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleMaximizedPanel@vs/workbench/browser/parts/panel/panelActions.ts@282",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleMenuBar@vs/workbench/browser/actions/layoutActions.ts@791",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleModalEditorMaximized@vs/workbench/browser/parts/editor/editorCommands.ts@1629",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleModalEditorSidebar@vs/workbench/browser/parts/editor/editorCommands.ts@1607",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleMultiCursorModifier@vs/workbench/contrib/codeEditor/browser/toggleMultiCursorModifier.ts@17",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleNotebookClipboardLog@vs/workbench/contrib/notebook/browser/contrib/clipboard/notebookClipboard.ts@574",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.togglePanel@vs/workbench/browser/parts/panel/panelActions.ts@32",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleScreencastMode@vs/workbench/browser/actions/developerActions.ts@140",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleSeparatePinnedEditorTabs@vs/workbench/browser/actions/layoutActions.ts@765",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleSidebarPosition@vs/workbench/browser/actions/layoutActions.ts@144",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleSidebarVisibility@vs/workbench/browser/actions/layoutActions.ts@345",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleSplitEditorInGroup@vs/workbench/browser/parts/editor/editorCommands.ts@1242",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleSplitEditorInGroupLayout@vs/workbench/browser/parts/editor/editorCommands.ts@1268",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleStatusbarVisibility@vs/workbench/browser/actions/layoutActions.ts@458",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleWindowAlwaysOnTop@vs/workbench/electron-browser/actions/windowActions.ts@494",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.toggleZenMode@vs/workbench/browser/workbench.zenMode.contribution.ts@106",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.triggerReconnect@vs/workbench/contrib/remote/common/remote.contribution.ts@159",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.troubleshootIssue.start@vs/workbench/contrib/issue/browser/issueTroubleshoot.ts@350",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.troubleshootIssue.stop@vs/workbench/contrib/issue/browser/issueTroubleshoot.ts@365",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.tryNewDefaultThemes@vs/workbench/contrib/themes/browser/themes.contribution.ts@567",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.unifiedQuickAccess@vs/workbench/contrib/chat/browser/agentSessions/experiments/unifiedQuickAccessActions.ts@34",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.uninstallCommandLine@vs/workbench/electron-browser/actions/installActions.ts@52",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.unlockEditorGroup@vs/workbench/browser/parts/editor/editorCommands.ts@1433",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.unpinActiveEditor@vs/workbench/browser/parts/editor/editorActions.ts@435",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.unpinEditor@vs/workbench/browser/parts/editor/editorCommands.ts@1461",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.url.openUrl@vs/workbench/contrib/url/browser/url.contribution.ts@30",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.webview.openDeveloperTools@vs/workbench/contrib/webview/electron-browser/webviewCommands.ts@16",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.webview.reloadWebviewAction@vs/workbench/contrib/webviewPanel/browser/webviewCommands.ts@106",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.welcomeOnboarding2026@vs/workbench/contrib/welcomeOnboarding/browser/welcomeOnboarding.contribution.ts@21",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.zenHideEditorTabs@vs/workbench/browser/actions/layoutActions.ts@529",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.zenShowEditorTab@vs/workbench/browser/actions/layoutActions.ts@588",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.zenShowMultipleEditorTabs@vs/workbench/browser/actions/layoutActions.ts@556",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.zoomIn@vs/workbench/electron-browser/actions/windowActions.ts@146",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.zoomOut@vs/workbench/electron-browser/actions/windowActions.ts@175",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.action.zoomReset@vs/workbench/electron-browser/actions/windowActions.ts@208",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.actions.accounts.signIn@vs/workbench/services/accounts/browser/defaultAccount.ts@1897",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.actions.problems.quickfix@vs/workbench/contrib/markers/browser/markersViewActions.ts@124",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.actions.syncData.reset@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@1221",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.actions.updateIndicator@vs/workbench/contrib/update/browser/updateTitleBarEntry.ts@62",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.agentPlugins.browse@vs/workbench/contrib/chat/browser/agentPluginsView.ts@573",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.agentPlugins.checkForUpdates@vs/workbench/contrib/chat/browser/agentPluginCommands.ts@144",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.agentPlugins.forceUpdate@vs/workbench/contrib/chat/browser/agentPluginCommands.ts@176",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.agentPlugins.refreshMarketplaces@vs/workbench/contrib/chat/browser/agentPluginsView.ts@599",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.agentSessions.action.copyIssueUrl@vs/sessions/contrib/github/browser/issueActions.ts@15",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.agentSessions.action.copyPullRequestUrl@vs/sessions/contrib/github/browser/pullRequestActions.ts@58",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.agentSessions.action.openIssue@vs/workbench/contrib/sessions/browser/github/gitHubReferenceActions.ts@99",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.agentSessions.action.openPullRequestChanges@vs/sessions/contrib/github/browser/pullRequestActions.ts@30",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.agentSessions.action.viewChanges@vs/sessions/contrib/changes/browser/changesActions.ts@26",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.agentSessions.changes.collapseUnchangedRegions@vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts@602",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.agentSessions.changes.expandFullFile@vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts@560",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.agentSessions.changes.openFile@vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts@481",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.agentSessions.newSessionFromPullRequest@vs/sessions/contrib/github/browser/createSessionFromPullRequestAction.ts@39",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.banner.focusBanner@vs/workbench/browser/parts/banner/bannerPart.ts@270",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.banner.focusNextAction@vs/workbench/browser/parts/banner/bannerPart.ts@281",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.banner.focusPreviousAction@vs/workbench/browser/parts/banner/bannerPart.ts@293",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.browser.reloadMenu@vs/workbench/contrib/browserView/electron-browser/features/browserAutoReloadFeatures.ts@280",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.browser.showInTitleBar@vs/workbench/contrib/browserView/electron-browser/features/browserTabManagementFeatures.ts@636",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.changesView.action.setListViewMode@vs/workbench/contrib/sessionChanges/browser/changesView.ts@2356",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.changesView.action.setTreeViewMode@vs/workbench/contrib/sessionChanges/browser/changesView.ts@2379",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.changesView.action.viewChanges@vs/workbench/contrib/sessionChanges/browser/changesView.ts@2813",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.changesView.headerActions@vs/sessions/contrib/changes/browser/changesViewActions.ts@194",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.command.new.agent@vs/workbench/contrib/chat/browser/promptSyntax/newPromptFileActions.ts@279",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.command.new.instructions@vs/workbench/contrib/chat/browser/promptSyntax/newPromptFileActions.ts@273",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.command.new.prompt@vs/workbench/contrib/chat/browser/promptSyntax/newPromptFileActions.ts@267",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.command.new.skill@vs/workbench/contrib/chat/browser/promptSyntax/newPromptFileActions.ts@285",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.command.new.untitled.prompt@vs/workbench/contrib/chat/browser/promptSyntax/newPromptFileActions.ts@393",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.action.addDebugSessionToChat@vs/workbench/contrib/debug/browser/debugChatIntegration.ts@630",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.action.addScopeToChat@vs/workbench/contrib/debug/browser/debugChatIntegration.ts@731",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.action.addVariableToChat@vs/workbench/contrib/debug/browser/debugChatIntegration.ts@662",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.action.addWatchExpressionToChat@vs/workbench/contrib/debug/browser/debugChatIntegration.ts@698",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.action.copyAll@vs/workbench/contrib/debug/browser/repl.ts@1264",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.action.editBreakpointAction@vs/workbench/contrib/debug/browser/breakpointEditorContribution.ts@435",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.action.focusRepl@vs/workbench/contrib/debug/browser/repl.ts@1331",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.panel.action.clearReplAction@vs/workbench/contrib/debug/browser/repl.ts@1173",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.addDataBreakpointOnAddress@vs/workbench/contrib/debug/browser/breakpointsView.ts@2135",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.addFunctionBreakpointAction@vs/workbench/contrib/debug/browser/breakpointsView.ts@1979",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.addWatchExpression@vs/workbench/contrib/debug/browser/watchExpressionsView.ts@604",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.copyAllWatchExpressions@vs/workbench/contrib/debug/browser/watchExpressionsView.ts@688",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.copyValue@vs/workbench/contrib/debug/browser/debug.contribution.ts@217",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.copyValue@vs/workbench/contrib/debug/browser/variablesView.ts@709",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.copyWorkspaceVariableValue@vs/workbench/contrib/notebook/browser/contrib/notebookVariables/notebookVariableCommands.ts@20",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.disableAllBreakpoints@vs/workbench/contrib/debug/browser/breakpointsView.ts@2301",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.editDataBreakpointOnAddress@vs/workbench/contrib/debug/browser/breakpointsView.ts@2160",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.enableAllBreakpoints@vs/workbench/contrib/debug/browser/breakpointsView.ts@2271",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.reapplyBreakpointsAction@vs/workbench/contrib/debug/browser/breakpointsView.ts@2331",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.removeAllBreakpoints@vs/workbench/contrib/debug/browser/breakpointsView.ts@2233",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.removeAllWatchExpressions@vs/workbench/contrib/debug/browser/watchExpressionsView.ts@627",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.removeBreakpoint@vs/workbench/contrib/debug/browser/breakpointsView.ts@2197",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.toggleBreakpointsActivatedAction@vs/workbench/contrib/debug/browser/breakpointsView.ts@2175",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.toggleBreakpointsPresentation@vs/workbench/contrib/debug/browser/breakpointsView.ts@2353",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.debug.viewlet.action.viewMemory@vs/workbench/contrib/debug/browser/variablesView.ts@769",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.edit.chat.cancel@vs/workbench/contrib/chat/browser/actions/chatExecuteActions.ts@969",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.editSessions.actions.delete@vs/workbench/contrib/editSessions/browser/editSessionsViews.ts@112",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.editSessions.actions.deleteAll@vs/workbench/contrib/editSessions/browser/editSessionsViews.ts@143",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.editSessions.actions.resetAuth@vs/workbench/contrib/editSessions/browser/editSessionsStorageService.ts@501",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.editSessions.actions.resume@vs/workbench/contrib/editSessions/browser/editSessionsViews.ts@74",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.editSessions.actions.resumeFromSerializedPayload@vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts@442",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.editSessions.actions.resumeLatest@vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts@428",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.editSessions.actions.showEditSessions@vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts@319",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.editSessions.actions.showOutputChannel@vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts@90",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.editSessions.actions.signIn@vs/workbench/contrib/editSessions/browser/editSessionsStorageService.ts@466",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.editSessions.actions.store@vs/workbench/contrib/editSessions/browser/editSessionsViews.ts@96",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.editSessions.actions.storeCurrent@vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts@464",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.editor.showTabs@vs/workbench/browser/actions/layoutActions.ts@521",
         Reason: "CommandFact",
     },
     Classified {
@@ -1030,6 +13715,116 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "workbench.experimental.share.enabled@vs/workbench/contrib/share/browser/shareService.ts@92",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.clearLanguage@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2401",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.configureWorkspaceFolderRecommendedExtensions@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2660",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.configureWorkspaceRecommendedExtensions@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2625",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.copyExtension@vs/workbench/contrib/extensions/browser/extensionsCopyActions.ts@20",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.copyExtensionId@vs/workbench/contrib/extensions/browser/extensionsCopyActions.ts@50",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.copyLink@vs/workbench/contrib/extensions/browser/extensionsCopyActions.ts@67",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.debugExtensionHost@vs/workbench/contrib/extensions/electron-browser/debugExtensionHostAction.ts@126",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.devtoolsExtensionHost@vs/workbench/contrib/extensions/electron-browser/debugExtensionHostAction.ts@79",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.extensionHostProfile@vs/workbench/contrib/extensions/electron-browser/runtimeExtensionsEditor.ts@134",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.install.anotherVersion@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1671",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.install.specificVersion@vs/workbench/contrib/extensions/browser/extensionsActions.ts@3262",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.installRecommendedExtension@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2463",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.manageAuthorizedExtensionURIs@vs/workbench/services/extensions/browser/extensionUrlHandler.ts@397",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.openExtensionHostProfile@vs/workbench/contrib/extensions/electron-browser/runtimeExtensionsEditor.ts@192",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.openExtensionsFolder@vs/workbench/contrib/extensions/electron-browser/extensionsActions.ts@20",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.openInstalledWebExtensionsResource@vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts@998",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.saveExtensionHostProfile@vs/workbench/contrib/extensions/electron-browser/runtimeExtensionsEditor.ts@237",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.setColorTheme@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2213",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.setDisplayLanguage@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2365",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.setFileIconTheme@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2264",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.setProductIconTheme@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2314",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "workbench.extensions.action.showExtensionsForLanguage@vs/workbench/contrib/extensions/browser/extensionsActions.ts@3571",
         Reason: "CommandFact",
     },
@@ -1040,12 +13835,697 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "Command",
+        ID: "workbench.extensions.action.showRecommendedExtension@vs/workbench/contrib/extensions/browser/extensionsActions.ts@2438",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.stopExtensionHostProfile@vs/workbench/contrib/extensions/electron-browser/runtimeExtensionsEditor.ts@163",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.toggleAutoUpdateForExtension@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1109",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.toggleAutoUpdatesForPublisher@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1177",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.action.togglePreRlease@vs/workbench/contrib/extensions/browser/extensionsActions.ts@1596",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.actions.gallery.signIn@vs/workbench/contrib/extensions/browser/extensions.contribution.ts@2047",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.actions.installLocalExtensionsInRemote@vs/workbench/contrib/extensions/browser/extensionsActions.ts@3425",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.actions.installLocalExtensionsInRemote@vs/workbench/contrib/extensions/browser/extensionsViewlet.ts@248",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.installExtension@vs/workbench/contrib/extensions/browser/extensions.contribution.ts@417",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.installLocalExtensions@vs/workbench/contrib/extensions/browser/extensionsViewlet.ts@223",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "workbench.extensions.installMissingDependencies@vs/workbench/contrib/extensions/browser/extensionsDependencyChecker.ts@31",
         Reason: "CommandFact",
     },
     Classified {
         Source: "Command",
+        ID: "workbench.extensions.search@vs/workbench/contrib/extensions/browser/extensions.contribution.ts@513",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.extensions.uninstallExtension@vs/workbench/contrib/extensions/browser/extensionsActions.ts@3535",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.closeGroup@vs/workbench/contrib/files/browser/fileActions.ts@617",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.collapseExplorerFolders@vs/workbench/contrib/files/browser/views/explorerView.ts@1259",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.compareFileWith@vs/workbench/contrib/files/browser/fileActions.ts@499",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.compareNewUntitledTextFiles@vs/workbench/contrib/files/browser/fileActions.ts@794",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.compareWithClipboard@vs/workbench/contrib/files/browser/fileActions.ts@823",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.compareWithSaved@vs/workbench/contrib/files/browser/fileCommands.ts@142",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.configureSaveConflict@vs/workbench/contrib/files/browser/editors/textFileSaveErrorHandler.ts@402",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.createFileFromExplorer@vs/workbench/contrib/files/browser/views/explorerView.ts@1185",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.createFolderFromExplorer@vs/workbench/contrib/files/browser/views/explorerView.ts@1208",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.createMissingFile@vs/workbench/contrib/files/browser/editors/textFileEditor.ts@214",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.focusFilesExplorer@vs/workbench/contrib/files/browser/fileActions.ts@631",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.openFolder@vs/workbench/contrib/files/browser/editors/textFileEditor.ts@176",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.refreshFilesExplorer@vs/workbench/contrib/files/browser/views/explorerView.ts@1231",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.resolveConflict@vs/workbench/contrib/files/browser/editors/textFileSaveErrorHandler.ts@247",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.resolveConflictLearnMore@vs/workbench/contrib/files/browser/editors/textFileSaveErrorHandler.ts@212",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.resolveConflictLearnMoreDoNotShowAgain@vs/workbench/contrib/files/browser/editors/textFileSaveErrorHandler.ts@225",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.reveal@vs/workbench/contrib/files/browser/editors/textFileEditor.ts@183",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.revertModel@vs/workbench/contrib/files/browser/editors/textFileSaveErrorHandler.ts@316",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.saveAllInGroup@vs/workbench/contrib/files/browser/fileActions.ts@603",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.saveAllInGroup@vs/workbench/contrib/files/browser/fileCommands.ts@544",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.saveIgnoreModifiedSince@vs/workbench/contrib/files/browser/editors/textFileSaveErrorHandler.ts@387",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.saveModel@vs/workbench/contrib/files/browser/editors/textFileSaveErrorHandler.ts@301",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.saveModelAs@vs/workbench/contrib/files/browser/editors/textFileSaveErrorHandler.ts@332",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.saveModelElevated@vs/workbench/contrib/files/browser/editors/textFileSaveErrorHandler.ts@280",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.showActiveFileInExplorer@vs/workbench/contrib/files/browser/fileActions.ts@655",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.files.action.unlock@vs/workbench/contrib/files/browser/editors/textFileSaveErrorHandler.ts@371",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
         ID: "workbench.getCodeExchangeProxyEndpoints@vs/workbench/contrib/authentication/browser/authentication.contribution.ts@25",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.layoutControl.enabled@vs/workbench/browser/parts/titlebar/titlebarActions.ts@76",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.addConfiguration@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1158",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.agentHostServerOptions@vs/workbench/contrib/mcp/browser/mcpCommands.ts@492",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.authenticateAgentHostServer@vs/workbench/contrib/mcp/browser/mcpCommands.ts@477",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.browseResources@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1756",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.browseServers@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1478",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.browseServersPage@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1498",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.configureSamplingModels@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1776",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.editStoredInput@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1236",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.installFromManifest@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1200",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.listServer@vs/workbench/contrib/mcp/browser/mcpCommands.ts@92",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.openRemoteUserMcpJson@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1638",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.openUserMcpJson@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1569",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.openWorkspaceFolderMcpJson@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1702",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.openWorkspaceMcpJson@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1732",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.removeStoredInput@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1221",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.resetCachedTools@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1141",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.resetTrust@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1123",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.restartServer@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1402",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.serverOptions@vs/workbench/contrib/mcp/browser/mcpCommands.ts@668",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.serverOptionsInConfirmation@vs/workbench/contrib/mcp/browser/mcpCommands.ts@629",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.setOAuthClientSecret@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1252",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.showConfiguration@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1343",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.showInstalledServers@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1534",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.showOutput@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1374",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.skipAutostart@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1852",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.startPromptForServer@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1820",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.startServer@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1427",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.mcp.stopServer@vs/workbench/contrib/mcp/browser/mcpCommands.ts@1457",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.models.filter@vs/workbench/contrib/chat/browser/chatManagement/chatModelsWidget.ts@230",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.navigationControl.enabled@vs/workbench/browser/parts/titlebar/titlebarActions.ts@70",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.notebook.action.installMissingViewType@vs/workbench/contrib/notebook/browser/services/notebookServiceImpl.ts@776",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.notebook.action.installOrEnableMissing@vs/workbench/contrib/notebook/browser/notebookEditor.ts@326",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.notebook.action.openAsText@vs/workbench/contrib/notebook/browser/notebookEditor.ts@243",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.notebook.action.openInTextEditor@vs/workbench/contrib/notebook/browser/notebookEditor.ts@419",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.notebook.layout.configure.editorTitle@vs/workbench/contrib/notebook/browser/controller/layoutActions.ts@86",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.notebook.layout.configure@vs/workbench/contrib/notebook/browser/controller/layoutActions.ts@64",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.notebook.layout.gettingStarted@vs/workbench/contrib/notebook/browser/contrib/gettingStarted/notebookGettingStarted.ts@87",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.notebook.layout.select@vs/workbench/contrib/notebook/browser/controller/layoutActions.ts@28",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.notebook.layout.webview.reset@vs/workbench/contrib/notebook/browser/controller/layoutActions.ts@225",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.notifications.showInTitleBar@vs/workbench/browser/parts/titlebar/titlebarActions.ts@82",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.profiles.actions.cleanupProfiles@vs/workbench/contrib/userDataProfile/browser/userDataProfileActions.ts@37",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.profiles.actions.createFromCurrentProfile@vs/workbench/contrib/userDataProfile/browser/userDataProfile.ts@440",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.profiles.actions.createProfile@vs/workbench/contrib/userDataProfile/browser/userDataProfile.ts@459",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.profiles.actions.createTemporaryProfile@vs/workbench/contrib/userDataProfile/browser/userDataProfileActions.ts@15",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.profiles.actions.deleteProfile@vs/workbench/contrib/userDataProfile/browser/userDataProfile.ts@484",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.profiles.actions.exportProfile@vs/workbench/contrib/userDataProfile/browser/userDataProfile.ts@413",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.profiles.actions.help@vs/workbench/contrib/userDataProfile/browser/userDataProfile.ts@528",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.profiles.actions.resetWorkspaces@vs/workbench/contrib/userDataProfile/browser/userDataProfileActions.ts@52",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.remote.action.closeUnusedPorts@vs/workbench/contrib/remote/electron-browser/remote.contribution.ts@263",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.focusNextInput@vs/workbench/contrib/scm/browser/scm.contribution.ts@637",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.focusNextResourceGroup@vs/workbench/contrib/scm/browser/scm.contribution.ts@662",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.focusPreviousInput@vs/workbench/contrib/scm/browser/scm.contribution.ts@624",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.focusPreviousResourceGroup@vs/workbench/contrib/scm/browser/scm.contribution.ts@650",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.graph.addHistoryItemChangeToChat@vs/workbench/contrib/scm/browser/scmHistoryChatContext.ts@309",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.graph.addHistoryItemToChat@vs/workbench/contrib/scm/browser/scmHistoryChatContext.ts@256",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.graph.openFile@vs/workbench/contrib/scm/browser/scmHistoryViewPane.ts@442",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.graph.pickHistoryItemRefs@vs/workbench/contrib/scm/browser/scmHistoryViewPane.ts@262",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.graph.pickRepository@vs/workbench/contrib/scm/browser/scmHistoryViewPane.ts@238",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.graph.refresh@vs/workbench/contrib/scm/browser/scmHistoryViewPane.ts@308",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.graph.revealCurrentHistoryItem@vs/workbench/contrib/scm/browser/scmHistoryViewPane.ts@284",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.graph.setListViewMode@vs/workbench/contrib/scm/browser/scmHistoryViewPane.ts@329",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.graph.setTreeViewMode@vs/workbench/contrib/scm/browser/scmHistoryViewPane.ts@346",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.graph.summarizeHistoryItem@vs/workbench/contrib/scm/browser/scmHistoryChatContext.ts@282",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.graph.viewChanges@vs/workbench/contrib/scm/browser/scmHistoryViewPane.ts@363",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.setListViewModeNavigation@vs/workbench/contrib/scm/browser/scmViewPane.ts@1271",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.setTreeViewModeNavigation@vs/workbench/contrib/scm/browser/scmViewPane.ts@1306",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.scm.action.toggleShowStructuralDiff@vs/workbench/contrib/scm/browser/scmViewPane.ts@1471",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.statusBar.clearFocus@vs/workbench/browser/parts/statusbar/statusbarActions.ts@112",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.statusBar.focusFirst@vs/workbench/browser/parts/statusbar/statusbarActions.ts@88",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.statusBar.focusLast@vs/workbench/browser/parts/statusbar/statusbarActions.ts@100",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.statusBar.focusNext@vs/workbench/browser/parts/statusbar/statusbarActions.ts@76",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.statusBar.focusPrevious@vs/workbench/browser/parts/statusbar/statusbarActions.ts@64",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.testing.action.addTestResultToChat@vs/workbench/contrib/testing/browser/testingChatIntegration.ts@719",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.testing.action.fixTestFailureInChat@vs/workbench/contrib/testing/browser/testingChatIntegration.ts@773",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.trust.configure@vs/workbench/contrib/workspace/browser/workspace.contribution.ts@809",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.trust.manage@vs/workbench/contrib/workspace/browser/workspace.contribution.ts@827",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userData.actions.cancelTurnOn@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@831",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userData.actions.openSyncBackupsFolder@vs/workbench/contrib/userDataSync/electron-browser/userDataSync.contribution.ts@20",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userData.actions.signin@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@855",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userData.actions.turningOn@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@807",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userDataSync.actions.acceptMerges@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@1154",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userDataSync.actions.configure@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@68",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userDataSync.actions.help@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@1128",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userDataSync.actions.manage@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@924",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userDataSync.actions.settings@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@84",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userDataSync.actions.showConflicts@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@894",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userDataSync.actions.showLog@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@1085",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userDataSync.actions.showSyncedData@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@85",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userDataSync.actions.syncNow@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@71",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userDataSync.actions.turnOff@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@67",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workbench.userDataSync.actions.turnOn@vs/workbench/contrib/userDataSync/browser/userDataSync.ts@773",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workspacePicker.sessionWorkspace.edit@vs/workbench/contrib/sessions/browser/chat/sessionWorkspacePicker.ts@4005",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workspacePicker.sessionWorkspace.openInEditor@vs/workbench/contrib/sessions/browser/chat/sessionWorkspacePicker.ts@3999",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "workspacePicker.sessionWorkspace.remove@vs/workbench/contrib/sessions/browser/chat/sessionWorkspacePicker.ts@4011",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "worktreeCleanup.filterMachine@vs/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupEditor.ts@434",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "worktreeCleanup.filterWorkspace@vs/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupEditor.ts@402",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "wsl.openDocs@vs/sessions/contrib/providers/remoteAgentHost/browser/remoteAgentHostActions.ts@1207",
+        Reason: "CommandFact",
+    },
+    Classified {
+        Source: "Command",
+        ID: "zenMode.showTabs@vs/workbench/browser/actions/layoutActions.ts@534",
         Reason: "CommandFact",
     },
     Classified {

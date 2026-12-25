@@ -16,7 +16,6 @@
 //! - `Timestamp` is wall-clock UTC milliseconds truncated to `u64`; no
 //!   monotonic guarantee.
 
-
 pub mod New;
 
 pub mod WithPayload;
@@ -24,7 +23,6 @@ pub mod WithPayload;
 pub mod WithCorrelationID;
 
 pub mod WithPriority;
-
 
 /// A standard IPC message envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -51,6 +49,5 @@ pub struct Struct {
 }
 
 use serde::{Deserialize, Serialize};
-
 
 use crate::IPC::Common::MessageType::MessagePriority;

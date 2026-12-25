@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<PathBuf>`: resolves the Land repo's Element/Sky/Target from
-//!   the executable ancestry when LandDevURL is set and non-empty.
+//! - `Fn() -> Option<PathBuf>`: resolves the Land repo's Element/Sky/Target
+//!   from the executable ancestry when LandDevURL is set and non-empty.
 //!
 //! ## Limits
 //!
@@ -37,4 +37,3 @@ pub(super) fn Fn() -> Option<std::path::PathBuf> {
 
 	None
 }
-

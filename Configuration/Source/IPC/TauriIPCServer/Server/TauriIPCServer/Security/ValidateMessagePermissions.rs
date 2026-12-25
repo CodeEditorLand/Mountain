@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validates the channel's required permissions against a security context;
 	/// an operation with no required permission returns `Ok(())` without
 	/// building a context.

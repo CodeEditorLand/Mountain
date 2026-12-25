@@ -52,18 +52,24 @@ pub struct Struct {
 }
 
 mod MaxViewTypeLength;
+
 mod MaxSidecarIdentifierLength;
+
 mod MaxEditsPerDocument;
+
 pub mod New;
+
 pub mod AddEdit;
+
 pub mod ClearEdits;
+
 pub mod GetEditCount;
 
 #[cfg(test)]
 mod Test;
 
 use std::collections::HashMap;
-use serde::Deserialize;
-use serde::Serialize;
+
+use serde::{Deserialize, Serialize};
 use url::Url;
 use Common::Utility::URLSerializationHelper;

@@ -52,6 +52,9 @@ impl Struct {
 }
 
 use serde::Deserialize;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::MaxLineNumber::Const as MaxLineNumber;
-use crate::ApplicationState::DTO::Document::RPCRangeDTO::MaxColumnNumber::Const as MaxColumnNumber;
+
+use crate::ApplicationState::DTO::Document::RPCRangeDTO::{
+	MaxColumnNumber::Const as MaxColumnNumber,
+	MaxLineNumber::Const as MaxLineNumber,
+	Struct,
+};

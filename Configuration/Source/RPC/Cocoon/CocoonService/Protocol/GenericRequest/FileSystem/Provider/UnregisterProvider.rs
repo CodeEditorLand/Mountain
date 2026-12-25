@@ -9,7 +9,8 @@
 //!   `Environment::FileSystemProvider::Registry` and replies `{ "removed":
 //!   <bool>, "success": true }`.
 //! - `MUST` accept `$unregisterProvider(handle)`'s positional array and named
-//!   object shapes (mechanism: `Registry::Parameters::NumberAt::Fn` + `Parameters::Text::Fn`).
+//!   object shapes (mechanism: `Registry::Parameters::NumberAt::Fn` +
+//!   `Parameters::Text::Fn`).
 //! - An absent handle/scheme is a no-op answered with `"removed": false`; a
 //!   removal of an unknown entry is not an error (mechanism: `match` on
 //!   `Option`).
@@ -24,9 +25,9 @@
 //!   session-controller/session-content/agent-completion/context/debug-log
 //!   providers (and the context items of a removed context provider). It also
 //!   prunes the MainThread search-provider registries through
-//!   `Environment::SearchProvider::Helpers::PruneSearchProviders::Fn`: file/text search rows
-//!   whose entry carries the handle (or whose key is the payload scheme) and
-//!   the AI text-search row keyed by the handle string.
+//!   `Environment::SearchProvider::Helpers::PruneSearchProviders::Fn`:
+//!   file/text search rows whose entry carries the handle (or whose key is the
+//!   payload scheme) and the AI text-search row keyed by the handle string.
 //!
 //! ## Limits
 //!
@@ -55,10 +56,13 @@ pub fn Fn(
 	let Handle = Registry::Parameters::NumberAt::Fn(&Params, "handle", 0);
 
 	let Scheme = {
-		let Primary = super::super::super::Parameters::Text::Fn(&Params, "scheme", 1);
+		let Primary =
+			super::super::super::Parameters::Text::Fn(&Params, "scheme", 1);
 
 		match Primary.is_empty() {
-			true => super::super::super::Parameters::Text::Fn(&Params, "scheme", 0),
+			true => {
+				super::super::super::Parameters::Text::Fn(&Params, "scheme", 0)
+			},
 
 			false => Primary,
 		}
@@ -118,14 +122,14 @@ pub fn Fn(
 		// Search providers are keyed by scheme (file/text, handle in the
 		// entry) or by handle (AI text search); prune the matching rows so a
 		// disposed extension search provider stops being invoked.
-	crate::Environment::SearchProvider::Helpers::PruneSearchProviders::Fn(
+		crate::Environment::SearchProvider::Helpers::PruneSearchProviders::Fn(
 			Environment,
 			Handle,
 			&Scheme,
 		);
 	}
 
-	let Removed = match Handle {
+	match match Handle {
 		Some(Handle) => {
 			Registry::Lookup::UnregisterByHandle::Fn(Handle).or_else(|| {
 				match Scheme.trim().is_empty() {
@@ -143,9 +147,7 @@ pub fn Fn(
 				false => Registry::Lookup::UnregisterByScheme::Fn(&Scheme),
 			}
 		},
-	};
-
-	match Removed {
+	} {
 		Some(Registration) => {
 			super::super::Ok::Fn(
 				RequestID,

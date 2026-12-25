@@ -1,6 +1,5 @@
 //! # Protocol::Delegation::Service::Test::Uniform: Asserts a `self` call consuming `request.into_inner()` is `Uniform`.
 
-
 /// Asserts a `self` call consuming `request.into_inner()` is `Uniform`.
 #[test]
 fn Fn() {

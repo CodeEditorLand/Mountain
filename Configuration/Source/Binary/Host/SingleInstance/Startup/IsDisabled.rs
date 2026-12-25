@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> bool`: true when `MountainSingleInstance` is `0`, `off`,
-//!   `false`, `disabled` or `no` (trimmed, case-insensitive).
+//! - `Fn() -> bool`: true when `MountainSingleInstance` is `0`, `off`, `false`,
+//!   `disabled` or `no` (trimmed, case-insensitive).
 //!
 //! ## Limits
 //!

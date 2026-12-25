@@ -24,18 +24,6 @@ pub fn Fn(
 ) -> Option<Result<MappedEffect, String>> {
 	let (Handle, Selector, ExtensionID, Options) = match Parameters {
 		Value::Object(Object) => {
-			let Handle =
-				Object.get("handle").and_then(Value::as_u64).unwrap_or(0)
-					as u32;
-
-			let Selector = super::Shapes::SelectorOf::Fn(
-				Object
-					.get("language_selector")
-					.or_else(|| Object.get("selector"))
-					.cloned()
-					.unwrap_or(Value::Null),
-			);
-
 			let ExtensionID = Object
 				.get("extension_id")
 				.or_else(|| Object.get("extensionId"))
@@ -44,7 +32,19 @@ pub fn Fn(
 
 			let Options = Object.get("options").cloned();
 
-			(Handle, Selector, ExtensionID, Options)
+			(
+				Object.get("handle").and_then(Value::as_u64).unwrap_or(0)
+					as u32,
+				super::Shapes::SelectorOf::Fn(
+					Object
+						.get("language_selector")
+						.or_else(|| Object.get("selector"))
+						.cloned()
+						.unwrap_or(Value::Null),
+				),
+				ExtensionID,
+				Options,
+			)
 		},
 
 		Value::Array(Items) => {
@@ -71,13 +71,16 @@ pub fn Fn(
 				.map(|Text| json!(Text))
 				.unwrap_or(json!(""));
 
-			let Options = match Items.len() > 2 {
-				true => Some(json!({ "arguments": Items })),
+			(
+				Handle,
+				Selector,
+				ExtensionID,
+				match Items.len() > 2 {
+					true => Some(json!({ "arguments": Items })),
 
-				false => None,
-			};
-
-			(Handle, Selector, ExtensionID, Options)
+					false => None,
+				},
+			)
 		},
 
 		_ => (0, json!("*"), json!(""), None),
@@ -100,9 +103,13 @@ pub fn Fn(
 			.ProviderRegistration
 			.RegisterProvider(Handle, Dto);
 
-		if let Some(LifecycleKind) = Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind)
+		if let Some(LifecycleKind) =
+			Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind)
 		{
-			Lifecycle::Registry::Lifecycle::ProviderRegistered::Fn(Handle, LifecycleKind);
+			Lifecycle::Registry::Lifecycle::ProviderRegistered::Fn(
+				Handle,
+				LifecycleKind,
+			);
 		}
 
 		dev_log!(

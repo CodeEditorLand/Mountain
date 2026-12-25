@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn::Fn() -> Result<Value, String>`: returns Electron-shaped `{freemem,
-//!   loadavg, totalmem}` from `sysinfo::System`, cached for
-//!   `CacheTTL::Const` (10 s) in `OSStatisticsCache::Const`; `loadavg` is the
-//!   Unix triple and `[0, 0, 0]` elsewhere.
+//!   loadavg, totalmem}` from `sysinfo::System`, cached for `CacheTTL::Const`
+//!   (10 s) in `OSStatisticsCache::Const`; `loadavg` is the Unix triple and
+//!   `[0, 0, 0]` elsewhere.
 //! - `MUST` answer zeroed figures with a well-formed `loadavg` array when
 //!   `System::new()` fails (mechanism: early `return json!(...)` in
 //!   `ComputeOSStatistics::Fn::Fn`).

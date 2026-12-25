@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Contract::TILE::Const`: `Mountain/ExtHostRPC/MainThreadCommandsShape/$executeCommand`.
-//! - `Contract::SURFACE::Const`: `ExtHostRPC/MainThreadCommandsShape/$executeCommand`.
+//! - `Contract::TILE::Const`:
+//!   `Mountain/ExtHostRPC/MainThreadCommandsShape/$executeCommand`.
+//! - `Contract::SURFACE::Const`:
+//!   `ExtHostRPC/MainThreadCommandsShape/$executeCommand`.
 //! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
 //!   symbol, line).
 //! - `Resolve::Fn(Args) -> Result<String, String>` (under `Water_Generated`):

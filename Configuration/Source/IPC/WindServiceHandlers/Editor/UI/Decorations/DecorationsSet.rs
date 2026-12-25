@@ -32,7 +32,9 @@ pub async fn Fn(
 		ArgVal(&Arguments, 1),
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("UI:DecorationsSet"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("UI:DecorationsSet"),
+	)
 }
 
 use std::sync::Arc;

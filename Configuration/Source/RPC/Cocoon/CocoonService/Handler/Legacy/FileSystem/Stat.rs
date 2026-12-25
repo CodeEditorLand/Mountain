@@ -55,11 +55,12 @@ pub async fn Fn(
 				Status::invalid_argument(format!("stat: {}", Message))
 			})?;
 
-		let Reply = Bridge::Stat::Fn(&Registration, Registry::Components::Components::Fn(RawUri))
-			.await
-			.map_err(|Message| {
-				Status::internal(format!("stat: {}", Message))
-			})?;
+		let Reply = Bridge::Stat::Fn(
+			&Registration,
+			Registry::Components::Components::Fn(RawUri),
+		)
+		.await
+		.map_err(|Message| Status::internal(format!("stat: {}", Message)))?;
 
 		let Info = Bridge::StatFromIStat::Fn(&Reply).map_err(|Message| {
 			Status::internal(format!("stat: {}", Message))
@@ -75,9 +76,9 @@ pub async fn Fn(
 		}));
 	}
 
-	let Path = Struct::URIToPath(Request.uri.as_ref()).ok_or_else(
-		|| Status::invalid_argument("stat: missing or empty URI"),
-	)?;
+	let Path = Struct::URIToPath(Request.uri.as_ref()).ok_or_else(|| {
+		Status::invalid_argument("stat: missing or empty URI")
+	})?;
 
 	dev_log!("cocoon", "[CocoonService] Stat: {:?}", Path);
 

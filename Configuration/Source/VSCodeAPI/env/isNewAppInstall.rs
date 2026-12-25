@@ -4,16 +4,18 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/env/isNewAppInstall`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/env/isNewAppInstall`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as JSON and
-//!   returns the constant new-install flag false because the seeded
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as
+//!   JSON and returns the constant new-install flag false because the seeded
 //!   `telemetryInfo.firstSessionDate` is older than the 24-hour window. This
 //!   mirrors vanilla `extHost.api.impl.ts`, which computes the extension API
 //!   `env.isNewAppInstall` from `initData.telemetryInfo.firstSessionDate`
 //!   (install age under 24 hours; an unparsable date is false), not from
 //!   `initData.environment.isNewAppInstall`.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -24,7 +26,8 @@
 //!   (2024-01-01T00:00:00.000Z), so the decision is deterministically false; a
 //!   dynamic first-session date would require a live environment read.
 //! - `InitData.environment.isNewAppInstall` is seeded dynamically from the
-//!   global-storage marker (`InitializationData::Identity::IsNewAppInstallAt::Fn`), but the
+//!   global-storage marker
+//!   (`InitializationData::Identity::IsNewAppInstallAt::Fn`), but the
 //!   extension-host `env.isNewAppInstall` API this tile mirrors computes from
 //!   `telemetryInfo.firstSessionDate`, which is the fixed 2024-01-01 seed. The
 //!   two fields are intentionally distinct and do not share a policy helper.
@@ -42,8 +45,9 @@ pub struct Struct;
 
 #[path = "isNewAppInstall/Contract.rs"]
 pub mod Contract;
+
 #[path = "isNewAppInstall/Effect.rs"]
 pub mod Effect;
+
 #[path = "isNewAppInstall/ImplSurface.rs"]
 pub mod ImplSurface;
-

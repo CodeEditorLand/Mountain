@@ -28,6 +28,8 @@ use Common::{
 };
 use serde_json::{Value, json};
 
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
-use crate::ExtensionManagement::Enablement::Persist::SetScoped;
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	ExtensionManagement::Enablement::Persist::SetScoped,
+	dev_log,
+};

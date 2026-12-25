@@ -18,10 +18,15 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
 use serde_json::Value;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Struct;
+
+use crate::{
+	ApplicationState::{
+		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+		State::FeatureState::Surface::Webviews::WebviewState::Struct,
+	},
+	dev_log,
+};

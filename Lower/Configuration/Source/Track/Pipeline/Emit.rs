@@ -5,8 +5,8 @@
 //! - `Struct`: one emission - the generated source and the files it was derived
 //!   from.
 //! - `Fn::Fn(Root) -> Result<Struct, String>`: derives the model with
-//!   `Derive::Fn`, lowers it with `Generate::Fn::Fn`, and returns the text with the
-//!   input list.
+//!   `Derive::Fn`, lowers it with `Generate::Fn::Fn`, and returns the text with
+//!   the input list.
 //! - Refuses a derivation or generation error, including an empty dispatch
 //!   sequence, by returning the messages as `Err` (mechanism: `Result<Struct,
 //!   String>`); nothing is written.

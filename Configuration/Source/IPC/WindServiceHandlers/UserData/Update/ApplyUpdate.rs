@@ -36,11 +36,9 @@
 /// installer is not newer, verification fails, or the platform opener rejects
 /// it.
 pub async fn Fn() -> Result<Value, String> {
-	let Installer = Open_Installer()?;
-
 	Ok(json!({
 		"applied": true,
-		"packagePath": Installer.to_string_lossy(),
+		"packagePath": Open_Installer()?.to_string_lossy(),
 	}))
 }
 

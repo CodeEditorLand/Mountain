@@ -20,5 +20,4 @@ impl Vine::Host::RendererEmitter::Trait for Struct {
 use serde_json::Value;
 
 use super::Struct;
-
 use crate::Transport::RendererAdapter::Operations::EmitOn;

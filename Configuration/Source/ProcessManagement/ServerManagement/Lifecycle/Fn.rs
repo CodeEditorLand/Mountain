@@ -93,9 +93,11 @@ pub(crate) async fn Fn(
 		ServerURL
 	);
 
-	if let Err(Cause) =
-		WaitHealthy::Fn(&ServerURL, Duration::from_secs(HealthTimeoutSeconds::Const))
-			.await
+	if let Err(Cause) = WaitHealthy::Fn(
+		&ServerURL,
+		Duration::from_secs(HealthTimeoutSeconds::Const),
+	)
+	.await
 	{
 		Stop::Fn();
 
@@ -126,11 +128,15 @@ use Common::Error::Common as Error_Common;
 use tauri::AppHandle;
 use tokio::process::Command;
 
-use crate::ProcessManagement::ServerManagement::{
-	Discovery::ResolveServeScript,
-	Endpoint::{Args, DataDir, Port, URL},
-	Health::{HealthTimeoutSeconds, WaitHealthy},
-	Lifecycle::{ForwardIO, SharedState, Stop},
+use crate::{
+	ProcessManagement::{
+		NodeResolver,
+		ServerManagement::{
+			Discovery::ResolveServeScript,
+			Endpoint::{Args, DataDir, Port, URL},
+			Health::{HealthTimeoutSeconds, WaitHealthy},
+			Lifecycle::{ForwardIO, SharedState, Stop},
+		},
+	},
+	dev_log,
 };
-
-use crate::{ProcessManagement::NodeResolver, dev_log};

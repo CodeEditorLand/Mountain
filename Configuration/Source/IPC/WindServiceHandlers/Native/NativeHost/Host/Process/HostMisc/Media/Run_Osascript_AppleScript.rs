@@ -1,11 +1,12 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Media::Run_Osascript_AppleScript::Fn: Run_Osascript_AppleScript
-//!
 
 /// Runs an AppleScript through `osascript -e` and returns its trimmed stdout,
 /// or `None` when `osascript` fails. Used as the ObjC-bridge fallback when a
 /// JXA script cannot run.
 #[cfg(target_os = "macos")]
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(Script:&str) -> Option<String> {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
+	Script:&str,
+) -> Option<String> {
 	let Output = std::process::Command::new("osascript")
 		.args(["-e", Script])
 		.output()

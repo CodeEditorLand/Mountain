@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn() -> Option<&'static str>`: resolves entries under the macOS
-//!   app-support root (`Common::Probe::Root::Root::MacAppSupport::Const`) whose name starts
-//!   with `Common::Probe::Root::Segment::SegmentPrefix::Const` and contains
-//!   `Common::Probe::Root::Segment::MountainSegment::Const`.
+//!   app-support root (`Common::Probe::Root::Root::MacAppSupport::Const`) whose
+//!   name starts with `Common::Probe::Root::Segment::SegmentPrefix::Const` and
+//!   contains `Common::Probe::Root::Segment::MountainSegment::Const`.
 //! - `MUST` prefer an entry ending with the binary signature built from
 //!   `CARGO_PKG_NAME`, else return the first matching entry.
 //! - `MUST` cache the first resolved prefix in `Resolved` and stop retrying
@@ -16,16 +16,13 @@
 //!
 //! ## Limits
 //!
-//! - The base path is macOS-specific (`Common::Probe::Root::Root::MacAppSupport::Const`);
-//!   other platforms return `None` unless that directory exists.
+//! - The base path is macOS-specific
+//!   (`Common::Probe::Root::Root::MacAppSupport::Const`); other platforms
+//!   return `None` unless that directory exists.
 //! - A miss is retried on every call until a prefix resolves; there is no
 //!   backoff or attempt cap.
 //! - `Resolved` is never cleared; a wrong first match is permanent for the
 //!   process.
-
-
-
-
 
 /// Resolve and cache the Mountain app-data directory under the macOS
 /// app-support root, or return `None` when unavailable.

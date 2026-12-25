@@ -28,9 +28,11 @@ pub fn Route(
 		},
 
 		"utilityProcessWorker:disposeWorker" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"UtilityProcessWorker:Disposed",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"UtilityProcessWorker:Disposed",
+				),
+			))
 		},
 
 		_ => None,
@@ -39,7 +41,6 @@ pub fn Route(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn UtilityProcessWorker_Acks() {
 		assert_eq!(

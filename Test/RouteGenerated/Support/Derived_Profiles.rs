@@ -22,7 +22,10 @@ use LibraryMountain::{
 		Resolution::{self, Validate},
 	},
 };
-use crate::Support::Compile_For::Fn as Compile_For;
-use crate::Support::Derived_Overlays::Fn as Derived_Overlays;
-use crate::Support::Same_Dims::Fn as Same_Dims;
-use crate::Support::Struct_Of::Fn as Struct_Of;
+
+use crate::Support::{
+	Compile_For::Fn as Compile_For,
+	Derived_Overlays::Fn as Derived_Overlays,
+	Same_Dims::Fn as Same_Dims,
+	Struct_Of::Fn as Struct_Of,
+};

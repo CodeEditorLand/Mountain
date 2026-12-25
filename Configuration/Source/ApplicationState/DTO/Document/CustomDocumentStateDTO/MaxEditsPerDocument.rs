@@ -4,7 +4,7 @@
 pub(crate) const Const:usize = 1000;
 
 use std::collections::HashMap;
-use serde::Deserialize;
-use serde::Serialize;
+
+use serde::{Deserialize, Serialize};
 use url::Url;
 use Common::Utility::URLSerializationHelper;

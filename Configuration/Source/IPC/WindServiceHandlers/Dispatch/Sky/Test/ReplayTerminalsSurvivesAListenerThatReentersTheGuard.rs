@@ -22,12 +22,11 @@ async fn Fn() {
 	std::thread::spawn(move || {
 		let ListenerTerminals = Terminals.clone();
 
-		let _ =
-			Sender.send(ReplayTerminals(&Terminals, |_Event, _Payload| {
-				let _ = ListenerTerminals.Contains(1);
+		let _ = Sender.send(ReplayTerminals(&Terminals, |_Event, _Payload| {
+			let _ = ListenerTerminals.Contains(1);
 
-				true
-			}));
+			true
+		}));
 	});
 
 	assert_eq!(
@@ -41,8 +40,7 @@ async fn Fn() {
 
 use serde_json::json;
 
-use super::super::ReplayTerminals::Fn as ReplayTerminals;
-use super::Support::Bound;
+use super::{super::ReplayTerminals::Fn as ReplayTerminals, Support::Bound};
 use crate::ApplicationState::{
 	DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
 	State::FeatureState::Surface::Terminals::TerminalState::Struct as TerminalState,

@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(ApplicationHandle, command) -> Result<Value, String>`: logs `command`
-//!   and delegates to `HostProbe::Toggle_Always_On_Top::Fn`, which flips the shared
-//!   `AlwaysOnTop` flag, applies it to the `main` window and returns the new
-//!   value.
+//!   and delegates to `HostProbe::Toggle_Always_On_Top::Fn`, which flips the
+//!   shared `AlwaysOnTop` flag, applies it to the `main` window and returns the
+//!   new value.
 //! - `MUST` flip the flag even when the `main` window is missing and return the
-//!   new boolean (mechanism: `HostProbe::Toggle_Always_On_Top::Fn`'s `match` arm
-//!   and `fetch_xor`).
+//!   new boolean (mechanism: `HostProbe::Toggle_Always_On_Top::Fn`'s `match`
+//!   arm and `fetch_xor`).
 //!
 //! ## Limits
 //!

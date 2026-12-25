@@ -1,5 +1,3 @@
-
-
 /// Sorted `(vanilla channel, Mountain IPC prefix)` mapping.
 pub const Const:[(&str, &str); 76] = [
 	(
@@ -85,10 +83,10 @@ pub const Const:[(&str, &str); 76] = [
 
 use serde_json::Value;
 
-
-use crate::Transport::RendererAdapter::{
-	Operations::DispatchRendererMethod,
-	Contract::RendererTransport::Trait as RendererTransport,
+use crate::{
+	IPC::ChannelServer::StorageChannel,
+	Transport::RendererAdapter::{
+		Contract::RendererTransport::Trait as RendererTransport,
+		Operations::DispatchRendererMethod,
+	},
 };
-
-use crate::IPC::ChannelServer::StorageChannel;

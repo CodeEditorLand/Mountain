@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Targets>)`: appends the targets to the process-wide pending queue;
-//!   an empty batch is ignored.
+//! - `Fn(<Targets>)`: appends the targets to the process-wide pending queue; an
+//!   empty batch is ignored.
 //!
 //! ## Limits
 //!

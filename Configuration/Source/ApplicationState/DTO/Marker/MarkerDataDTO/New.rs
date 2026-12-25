@@ -67,9 +67,13 @@ impl Struct {
 	}
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;
-use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct;
-use crate::ApplicationState::DTO::Marker::MarkerDataDTO::MaxMarkerMessageLength::Const as MaxMarkerMessageLength;
+
+use crate::ApplicationState::DTO::Marker::{
+	MarkerDataDTO::{
+		MaxMarkerMessageLength::Const as MaxMarkerMessageLength,
+		Struct,
+	},
+	MarkerSeverity::Enum as MarkerSeverity,
+};

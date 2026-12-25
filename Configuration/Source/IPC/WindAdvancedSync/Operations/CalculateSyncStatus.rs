@@ -47,8 +47,8 @@ pub(crate) fn Fn(
 
 use std::collections::HashMap;
 
-use crate::IPC::WindAdvancedSync::{
-	Document::SyncState::Enum as SyncState,
-	Document::SyncStatus::Struct as SyncStatus,
-	Document::SynchronizedDocument::Struct as SynchronizedDocument,
+use crate::IPC::WindAdvancedSync::Document::{
+	SyncState::Enum as SyncState,
+	SyncStatus::Struct as SyncStatus,
+	SynchronizedDocument::Struct as SynchronizedDocument,
 };

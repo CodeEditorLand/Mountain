@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Value`: reads every watched definition's value from the
-//!   OS-native policy store and returns the present values as a JSON object.
+//! - `Fn() -> Value`: reads every watched definition's value from the OS-native
+//!   policy store and returns the present values as a JSON object.
 //!
 //! ## Limits
 //!
@@ -31,8 +31,4 @@ pub fn Fn() -> Value {
 
 use serde_json::{Map, Value};
 
-use super::{
-	Definitions,
-	Kind,
-	NativeValue,
-};
+use super::{Definitions, Kind, NativeValue};

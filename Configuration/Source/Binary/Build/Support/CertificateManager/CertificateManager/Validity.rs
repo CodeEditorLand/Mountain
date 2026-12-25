@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ExtractCertInfo::Fn(<Der>, <Hostname>, <IsCa>) -> Result<CertificateInfo>`:
-//!   parses subject, issuer, validity and SANs; `IsCa` is stored as
-//!   `is_self_signed`.
+//! - `ExtractCertInfo::Fn(<Der>, <Hostname>, <IsCa>) ->
+//!   Result<CertificateInfo>`: parses subject, issuer, validity and SANs;
+//!   `IsCa` is stored as `is_self_signed`.
 //! - `CheckCertValidity::Fn(<Pem>) -> Result<CertValidityResult>`: parses
 //!   `not_after` and computes validity and renewal status.
 //! - `ParseNotAfter::Fn(<Asn1Time>) -> Result<DateTime<Utc>>`: converts X.509

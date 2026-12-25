@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: queues a reload respawn after a timeout hard-kill. `HardKillCocoon`
-//!   takes the child handle without recording an exit, so the monitor never
-//!   observes it; this sends the backoff directly to the restart worker
-//!   instead.
+//! - `Fn()`: queues a reload respawn after a timeout hard-kill.
+//!   `HardKillCocoon` takes the child handle without recording an exit, so the
+//!   monitor never observes it; this sends the backoff directly to the restart
+//!   worker instead.
 //!
 //! ## Limits
 //!

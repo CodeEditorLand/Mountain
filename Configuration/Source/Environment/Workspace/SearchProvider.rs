@@ -49,5 +49,7 @@
 //!   atom so a disposed extension search provider stops being invoked.
 
 pub mod Contract;
+
 pub mod Helpers;
+
 pub mod Types;

@@ -91,24 +91,6 @@
 //!   `$acceptEmbeddingModels`; the ext-host disposal path calls the dedicated
 //!   `unregisterEmbeddingProvider` effect, which does notify.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #[async_trait]
 impl LanguageModel::Trait for MountainEnvironment {
 	/// Returns registered chat providers matching `Selector`.
@@ -176,15 +158,15 @@ impl LanguageModel::Trait for MountainEnvironment {
 				let Metadata =
 					Model.get("metadata").cloned().unwrap_or(Value::Null);
 
-				let ModelIDText =
-					Metadata.get("id").and_then(Value::as_str).unwrap_or("");
-
 				let ModelFamily = Metadata
 					.get("family")
 					.and_then(Value::as_str)
 					.unwrap_or("");
 
-				if !ModelID.is_empty() && ModelIDText != ModelID.as_str() {
+				if !ModelID.is_empty()
+					&& Metadata.get("id").and_then(Value::as_str).unwrap_or("")
+						!= ModelID.as_str()
+				{
 					continue;
 				}
 
@@ -263,21 +245,21 @@ impl LanguageModel::Trait for MountainEnvironment {
 			});
 		}
 
-		let State = &self.ApplicationState.Feature.MainThread.LanguageModels;
-
-		State.Tools.Insert(
-			ToolName.clone(),
-			json!({
-				"displayName": ToolName,
-				"handle": ProviderHandle,
-				"id": ToolName,
-				"inputSchema": {},
-				"registeredAt": NowMillis::Fn(),
-				"sidecar": SideCarIdentifier,
-				"source": { "label": "", "type": "extension" },
-				"streaming": false,
-			}),
-		);
+		(&self.ApplicationState.Feature.MainThread.LanguageModels)
+			.Tools
+			.Insert(
+				ToolName.clone(),
+				json!({
+					"displayName": ToolName,
+					"handle": ProviderHandle,
+					"id": ToolName,
+					"inputSchema": {},
+					"registeredAt": NowMillis::Fn(),
+					"sidecar": SideCarIdentifier,
+					"source": { "label": "", "type": "extension" },
+					"streaming": false,
+				}),
+			);
 
 		Ok(())
 	}
@@ -321,21 +303,22 @@ impl LanguageModel::Trait for MountainEnvironment {
 			}),
 		);
 
-		let Answer = ReverseRequest::Fn(
+		match ReverseRequest::Fn(
 			self,
 			"ExtHostLanguageModelTools$invokeTool",
 			json!([Request]),
 			15000,
 		)
-		.await;
-
-		match Answer {
+		.await
+		{
 			Ok(Result) => {
 				State.ToolInvocations.UpdateEntry(&CallID, |Invocation| {
 					Invocation.insert("status".to_string(), json!("completed"));
 
-					Invocation
-						.insert("finishedAt".to_string(), json!(NowMillis::Fn()));
+					Invocation.insert(
+						"finishedAt".to_string(),
+						json!(NowMillis::Fn()),
+					);
 				});
 
 				Ok(Result)
@@ -350,8 +333,10 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 					Invocation.insert("status".to_string(), json!("failed"));
 
-					Invocation
-						.insert("finishedAt".to_string(), json!(NowMillis::Fn()));
+					Invocation.insert(
+						"finishedAt".to_string(),
+						json!(NowMillis::Fn()),
+					);
 				});
 
 				Err(Error)
@@ -524,17 +509,17 @@ impl LanguageModel::Trait for MountainEnvironment {
 			});
 		}
 
-		let State = &self.ApplicationState.Feature.MainThread.LanguageModels;
-
-		State.McpServerDefinitionProviders.Insert(
-			ProviderID.clone(),
-			json!({
-				"handle": ProviderHandle,
-				"providerId": ProviderID,
-				"registeredAt": NowMillis::Fn(),
-				"sidecar": SideCarIdentifier,
-			}),
-		);
+		(&self.ApplicationState.Feature.MainThread.LanguageModels)
+			.McpServerDefinitionProviders
+			.Insert(
+				ProviderID.clone(),
+				json!({
+					"handle": ProviderHandle,
+					"providerId": ProviderID,
+					"registeredAt": NowMillis::Fn(),
+					"sidecar": SideCarIdentifier,
+				}),
+			);
 
 		Ok(())
 	}
@@ -547,16 +532,16 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		let State = &self.ApplicationState.Feature.MainThread.LanguageModels;
-
-		State.ProxyProviders.Insert(
-			ProviderHandle.to_string(),
-			json!({
-				"handle": ProviderHandle,
-				"registeredAt": NowMillis::Fn(),
-				"sidecar": SideCarIdentifier,
-			}),
-		);
+		(&self.ApplicationState.Feature.MainThread.LanguageModels)
+			.ProxyProviders
+			.Insert(
+				ProviderHandle.to_string(),
+				json!({
+					"handle": ProviderHandle,
+					"registeredAt": NowMillis::Fn(),
+					"sidecar": SideCarIdentifier,
+				}),
+			);
 
 		Ok(())
 	}
@@ -611,10 +596,6 @@ impl LanguageModel::Trait for MountainEnvironment {
 			});
 		}
 
-		let State = &self.ApplicationState.Feature.MainThread.LanguageModels;
-
-		let Name = Definition.Name.clone();
-
 		let mut Entry = serde_json::to_value(&Definition)?;
 
 		if let Some(Object) = Entry.as_object_mut() {
@@ -629,7 +610,9 @@ impl LanguageModel::Trait for MountainEnvironment {
 				.or_insert_with(|| json!(false));
 		}
 
-		State.Tools.Insert(Name, Entry);
+		(&self.ApplicationState.Feature.MainThread.LanguageModels)
+			.Tools
+			.Insert(Definition.Name.clone(), Entry);
 
 		Ok(())
 	}
@@ -637,13 +620,16 @@ impl LanguageModel::Trait for MountainEnvironment {
 	/// Returns every registered tool's information.
 	async fn GetTools(
 		&self,
-	) -> Result<Vec<DTO::Tool::LanguageModelToolInformation::Struct>, Error_Common::Enum>
-	{
-		let State = &self.ApplicationState.Feature.MainThread.LanguageModels;
-
+	) -> Result<
+		Vec<DTO::Tool::LanguageModelToolInformation::Struct>,
+		Error_Common::Enum,
+	> {
 		let mut Tools = Vec::new();
 
-		for Entry in State.Tools.Values() {
+		for Entry in (&self.ApplicationState.Feature.MainThread.LanguageModels)
+			.Tools
+			.Values()
+		{
 			let Name = Entry
 				.get("name")
 				.or_else(|| Entry.get("id"))
@@ -656,36 +642,30 @@ impl LanguageModel::Trait for MountainEnvironment {
 				continue;
 			}
 
-			let Description = Entry
-				.get("modelDescription")
-				.or_else(|| Entry.get("description"))
-				.or_else(|| Entry.get("userDescription"))
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
-
-			let InputSchema = Entry
-				.get("inputSchema")
-				.cloned()
-				.filter(|Value| !Value.is_null());
-
-			let Tags = StringEntries::Fn(&Entry, "tags");
-
 			let FullReferenceName = Entry
 				.get("fullReferenceName")
 				.and_then(Value::as_str)
 				.map(str::to_string);
 
 			Tools.push(DTO::Tool::LanguageModelToolInformation::Struct {
-				Description,
+				Description:Entry
+					.get("modelDescription")
+					.or_else(|| Entry.get("description"))
+					.or_else(|| Entry.get("userDescription"))
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
 
 				FullReferenceName,
 
-				InputSchema,
+				InputSchema:Entry
+					.get("inputSchema")
+					.cloned()
+					.filter(|Value| !Value.is_null()),
 
 				Name,
 
-				Tags,
+				Tags:StringEntries::Fn(&Entry, "tags"),
 			});
 		}
 
@@ -702,13 +682,12 @@ impl LanguageModel::Trait for MountainEnvironment {
 		let UriValue = json!({ "external": URI.as_str() });
 
 		for Key in State.FileIgnoreProviders.Keys() {
-			let IsProvider = State
+			if !State
 				.FileIgnoreProviders
 				.Get(&Key)
 				.and_then(|Entry| Entry.get("handle").cloned())
-				.is_some();
-
-			if !IsProvider {
+				.is_some()
+			{
 				continue;
 			}
 
@@ -796,10 +775,15 @@ pub mod SelectorText;
 use std::sync::Arc;
 
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Manager;
+
 use url::Url;
+
 use uuid::Uuid;
+
 use Common::{
 	Error::Common as Error_Common,
 	LanguageModel,
@@ -807,6 +791,7 @@ use Common::{
 };
 
 use super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::Struct as LanguageModelState,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

@@ -55,7 +55,9 @@ pub fn Fn(
 
 	// Skip all built-in extensions when `Skip` is `1` or `true`. User scan
 	// paths still run so VSIX-installed extensions remain visible.
-	let SkipBuiltins = ExtensionScan::Policy::IsEnabled::Fn(ExtensionScan::Environment::SkipEnvKey::Const);
+	let SkipBuiltins = ExtensionScan::Policy::IsEnabled::Fn(
+		ExtensionScan::Environment::SkipEnvKey::Const,
+	);
 
 	if SkipBuiltins {
 		dev_log!(
@@ -169,8 +171,9 @@ pub fn Fn(
 						// bundle.resources maps them to
 						// "Static/Application/extensions" (single source
 						// layout).
-						let StaticAppExtPath =
-							Parent.join(ExtensionScan::Path::StaticApplicationPath::Const);
+						let StaticAppExtPath = Parent.join(
+							ExtensionScan::Path::StaticApplicationPath::Const,
+						);
 
 						if StaticAppExtPath.exists() {
 							let StaticAppExtPath = Normalize(StaticAppExtPath);
@@ -188,8 +191,9 @@ pub fn Fn(
 						// Bundle layout used by the Land Tauri config:
 						// ../Resources/Static/extensions (the page-relative
 						// `/Static/extensions` root on disk).
-						let StaticExtensionsPath =
-							Parent.join(ExtensionScan::Path::StaticExtensionsPath::Const);
+						let StaticExtensionsPath = Parent.join(
+							ExtensionScan::Path::StaticExtensionsPath::Const,
+						);
 
 						if StaticExtensionsPath.exists() {
 							let StaticExtensionsPath =
@@ -208,9 +212,10 @@ pub fn Fn(
 						// backward compat while the tauri.conf.json resources
 						// remap takes effect). Only added when it exists so a
 						// stale path is not scanned or logged as configured.
-						let ResourcesPath = Normalize(
-							Parent.join(ExtensionScan::Path::ResourcesPath::Const),
-						);
+						let ResourcesPath =
+							Normalize(Parent.join(
+								ExtensionScan::Path::ResourcesPath::Const,
+							));
 
 						if ResourcesPath.exists() {
 							dev_log!(
@@ -225,9 +230,9 @@ pub fn Fn(
 
 						// VS Code-style bundle layout:
 						// `.app/Contents/Resources/app/extensions`.
-						let ResourcesAppPath = Normalize(
-							Parent.join(ExtensionScan::Path::ResourcesAppPath::Const),
-						);
+						let ResourcesAppPath = Normalize(Parent.join(
+							ExtensionScan::Path::ResourcesAppPath::Const,
+						));
 
 						dev_log!(
 							"extensions",
@@ -239,8 +244,9 @@ pub fn Fn(
 
 						// Local `extensions` directory beside the executable
 						// (Target/debug/extensions in a debug build).
-						let LocalPath =
-							Parent.join(ExtensionScan::Path::ExtensionsDirectoryName::Const);
+						let LocalPath = Parent.join(
+							ExtensionScan::Path::ExtensionsDirectoryName::Const,
+						);
 
 						dev_log!(
 							"extensions",
@@ -262,8 +268,8 @@ pub fn Fn(
 						//
 						// Sky Target path: where CopyVSCodeAssets copies
 						// built-in extensions during the Sky build.
-						let SkyTargetPath =
-							Parent.join(ExtensionScan::Path::SkyTargetPath::Const);
+						let SkyTargetPath = Parent
+							.join(ExtensionScan::Path::SkyTargetPath::Const);
 
 						if SkyTargetPath.exists() {
 							let SkyTargetPath = Normalize(SkyTargetPath);
@@ -281,8 +287,8 @@ pub fn Fn(
 						// VS Code dependency path: built-in extensions from the
 						// VS Code source checkout - avoids requiring a copy
 						// step.
-						let DependencyPath =
-							Parent.join(ExtensionScan::Path::DependencyPath::Const);
+						let DependencyPath = Parent
+							.join(ExtensionScan::Path::DependencyPath::Const);
 
 						if DependencyPath.exists() {
 							dev_log!(
@@ -348,7 +354,9 @@ pub fn Fn(
 				Some(Home) => {
 					let LandLegacy = Home
 						.join(ExtensionScan::Path::LegacyUserRoot::Const)
-						.join(ExtensionScan::Path::ExtensionsDirectoryName::Const);
+						.join(
+							ExtensionScan::Path::ExtensionsDirectoryName::Const,
+						);
 
 					if LandLegacy.is_dir() {
 						dev_log!(

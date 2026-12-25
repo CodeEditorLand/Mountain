@@ -31,9 +31,13 @@ impl Struct {
 	}
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use crate::dev_log;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Support::MaxConfigurationDepth::Const as MaxConfigurationDepth;
+
+use crate::{
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::{
+		Struct,
+		Support::MaxConfigurationDepth::Const as MaxConfigurationDepth,
+	},
+	dev_log,
+};

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the service core children: `BroadcastToStreams`, `RendererService`
-//!   and `SpawnRendererReadPump`.
+//! - Declares the service core children: `BroadcastToStreams`,
+//!   `RendererService` and `SpawnRendererReadPump`.
 //!
 //! ## Limits
 //!

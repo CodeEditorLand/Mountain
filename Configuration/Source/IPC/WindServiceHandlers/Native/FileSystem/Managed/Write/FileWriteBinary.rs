@@ -8,8 +8,8 @@
 //! - `MUST` create and overwrite: both flags are `true` (mechanism:
 //!   `Writer::WriteFile` arguments).
 //! - `MUST` accept the same content shapes as `file:write` through
-//!   `Utilities::Wire::BufferBytes`: a UTF-8 string, a byte-number array, `{ buffer:
-//!   [u8...] }` or `{ buffer: "<base64>" }`.
+//!   `Utilities::Wire::BufferBytes`: a UTF-8 string, a byte-number array, `{
+//!   buffer: [u8...] }` or `{ buffer: "<base64>" }`.
 //! - Refuses a missing or non-string path, an undecodable content value and
 //!   write failures with `"Failed to write binary file: <error>"` (mechanism:
 //!   `ok_or`/`map_err` on `Result`).
@@ -38,10 +38,10 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("File path must be a string".to_string())?;
 
-	let content = Arguments.get(1).ok_or("Missing file content".to_string())?;
-
-	let content_bytes = decode_content(content)
-		.map_err(|error| format!("Failed to write binary file: {error}"))?;
+	let content_bytes = decode_content(
+		Arguments.get(1).ok_or("Missing file content".to_string())?,
+	)
+	.map_err(|error| format!("Failed to write binary file: {error}"))?;
 
 	let content_len = content_bytes.len();
 
@@ -58,9 +58,11 @@ pub async fn Fn(
 
 	dev_log!("vfs-verbose", "writeBinary: {} ({} bytes)", path, content_len);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"FileSystem:FileWriteBinary",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"FileSystem:FileWriteBinary",
+		),
+	)
 }
 
 use std::{path::PathBuf, sync::Arc};

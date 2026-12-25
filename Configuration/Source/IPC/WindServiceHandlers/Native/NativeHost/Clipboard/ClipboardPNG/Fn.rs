@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardPNG::Fn::Fn: PNG encoder
-//!
 
 /// Encode `Width x Height` RGBA8 pixels as PNG bytes.
 pub fn Fn(Width:usize, Height:usize, Rgba:&[u8]) -> Vec<u8> {

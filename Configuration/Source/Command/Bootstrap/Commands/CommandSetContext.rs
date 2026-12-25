@@ -40,7 +40,11 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			Argument
 		);
 
-		Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Command:Bootstrap"))
+		Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"Command:Bootstrap",
+			),
+		)
 	})
 }
 
@@ -49,4 +53,7 @@ use std::{future::Future, pin::Pin, sync::Arc};
 use serde_json::Value;
 use tauri::{AppHandle, WebviewWindow, Wry};
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

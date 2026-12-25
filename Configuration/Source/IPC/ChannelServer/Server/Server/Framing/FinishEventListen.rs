@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Registers an `EventListen` listener or refuses an unknown channel.
 	pub fn Finish_EventListen(
 		&mut self,

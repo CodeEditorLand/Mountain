@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Cache::Is_Cached::Fn: Is_Cached
-//!
 
 /// Whether `Path` is inside the update cache, so `ApplyUpdate` and
 /// `QuitAndInstall` never open an arbitrary file.
@@ -23,5 +22,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

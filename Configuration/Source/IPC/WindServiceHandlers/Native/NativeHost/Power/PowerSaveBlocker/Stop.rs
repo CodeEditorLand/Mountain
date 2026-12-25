@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::PowerSaveBlocker::Stop::Fn: Stop
-//!
 
 /// `nativeHost:stopPowerSaveBlocker`: kills the blocker child named by
 /// argument 0 and answers whether one was running.

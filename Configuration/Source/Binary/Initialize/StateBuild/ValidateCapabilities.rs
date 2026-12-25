@@ -15,9 +15,7 @@
 /// Checks are best-effort: failures emit warnings but never propagate an
 /// error to the caller, so a restricted sandbox or a permissions issue does
 /// not prevent the application from starting. Always returns `Ok(())`.
-pub(super) fn Fn(
-	Environment:&MountainEnvironment,
-) -> Result<(), String> {
+pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 	// Verify the app data directory is accessible.
 
 	let DataPath = match Environment.ApplicationHandle.path().app_data_dir() {
@@ -83,6 +81,6 @@ pub(super) fn Fn(
 	Ok(())
 }
 
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
 use tauri::Manager;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

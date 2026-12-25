@@ -23,9 +23,9 @@
 /// Returns nvm's active Node binary or the lexicographically largest installed
 /// one.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
-	if let Some(ActiveBin) = ToolInstall::Query::FirstDir::Fn(
-		ToolInstall::Environment::Nvm::Const,
-	) {
+	if let Some(ActiveBin) =
+		ToolInstall::Query::FirstDir::Fn(ToolInstall::Environment::Nvm::Const)
+	{
 		let Candidate = ActiveBin.join(NodeExecutableName::Fn());
 
 		if Candidate.exists() {

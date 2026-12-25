@@ -1,6 +1,5 @@
 //! # Track::Predicate::Enum: the closed grammar a domain's `Matches` can state
 
-//!
 //! ## Contract
 //!
 //! - `Type`: aliases `Hosted::Predicate::Enum` (`Exact`, `Prefix`, `Suffix`,

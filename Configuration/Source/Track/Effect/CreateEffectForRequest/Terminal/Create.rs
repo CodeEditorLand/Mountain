@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - Declares `TerminalCreateArgumentsOf` and `WithExtHostTerminalId`: extract
-//!   `(extHostTerminalId, options)` from a terminal creation payload and
-//!   inject `extHostTerminalId` into the launch-config object passed to the
-//!   provider.
+//!   `(extHostTerminalId, options)` from a terminal creation payload and inject
+//!   `extHostTerminalId` into the launch-config object passed to the provider.
 //!
 //! ## Limits
 //!

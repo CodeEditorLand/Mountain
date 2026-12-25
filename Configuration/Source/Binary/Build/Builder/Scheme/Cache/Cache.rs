@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Static`: process-wide `RwLock<Option<HashMap<String, CacheEntry>>>`; `None`
-//!   until `InitCache::Fn` runs.
+//! - `Static`: process-wide `RwLock<Option<HashMap<String, CacheEntry>>>`;
+//!   `None` until `InitCache::Fn` runs.
 //!
 //! ## Limits
 //!

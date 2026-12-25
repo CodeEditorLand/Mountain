@@ -28,10 +28,8 @@
 //!   reported to the caller.
 //!
 //! Cohesive mechanism: `Struct`, `SessionIdleTimeoutSeconds::Const` and
-//! `PublishActiveSessions::Fn` share the collaboration-session map; the const and
-//! the free helper exist only for `MonitorCollaborationSessions`.
-
-
+//! `PublishActiveSessions::Fn` share the collaboration-session map; the const
+//! and the free helper exist only for `MonitorCollaborationSessions`.
 
 #[path = "Features/Lifecycle.rs"]
 pub mod Lifecycle;
@@ -45,7 +43,6 @@ pub mod Sessions;
 #[path = "Features/Metrics.rs"]
 pub mod Metrics;
 
-
 /// Shared advanced-feature state; clones share the same maps and counters.
 #[derive(Clone)]
 pub struct Struct {
@@ -53,7 +50,8 @@ pub struct Struct {
 	pub(in crate::IPC::AdvancedFeatures) runtime:Arc<ApplicationRunTime>,
 
 	/// Cumulative performance counters behind a mutex.
-	pub(in crate::IPC::AdvancedFeatures) performance_stats:Arc<Mutex<PerformanceStats>>,
+	pub(in crate::IPC::AdvancedFeatures) performance_stats:
+		Arc<Mutex<PerformanceStats>>,
 
 	/// Collaboration sessions keyed by session id.
 	pub(in crate::IPC::AdvancedFeatures) collaboration_sessions:
@@ -78,13 +76,9 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
-
 use bbtree::BBTreeMap;
-
 use tauri::Emitter;
-
 use tokio::time::interval;
-
 
 use crate::{
 	IPC::AdvancedFeatures::{

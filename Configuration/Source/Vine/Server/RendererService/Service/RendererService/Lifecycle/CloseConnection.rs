@@ -15,14 +15,17 @@ impl Struct {
 	/// Removes one stream connection, cancels its in-flight operations and
 	/// releases the renderer transport when no stream remains. Idempotent:
 	/// the read pump and the outbound stream guard both call it.
-	pub(in super::super::super::super) fn Close_Connection(&self, ChannelID:u64) {
+	pub(in super::super::super::super) fn Close_Connection(
+		&self,
+
+		ChannelID:u64,
+	) {
 		if ChannelID == 0 {
 			return;
 		}
 
-		let Removed = self.Connections.write().remove(&ChannelID);
-
-		let Some(Connection) = Removed else {
+		let Some(Connection) = self.Connections.write().remove(&ChannelID)
+		else {
 			return;
 		};
 
@@ -35,7 +38,11 @@ impl Struct {
 
 		self.Detach_Transport();
 
-		crate::dev_log!("grpc", "[RendererService] channel_id={} closed", ChannelID);
+		crate::dev_log!(
+			"grpc",
+			"[RendererService] channel_id={} closed",
+			ChannelID
+		);
 	}
 }
 

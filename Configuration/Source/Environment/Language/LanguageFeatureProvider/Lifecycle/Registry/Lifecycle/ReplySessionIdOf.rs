@@ -4,7 +4,7 @@
 pub(crate) fn Fn(Kind:Kind, Reply:&Value) -> Option<u64> {
 	match Reply {
 		Value::Object(Object) => {
-			let Candidate = match Kind {
+			(match Kind {
 				Kind::InlineCompletion => {
 					Object
 						.get("pid")
@@ -26,9 +26,8 @@ pub(crate) fn Fn(Kind:Kind, Reply:&Value) -> Option<u64> {
 						.or_else(|| Object.get("x"))
 						.or_else(|| Object.get("id"))
 				},
-			};
-
-			Candidate.and_then(SessionIdOf)
+			})
+			.and_then(SessionIdOf)
 		},
 
 		Value::Array(Items) => {
@@ -47,9 +46,12 @@ use std::{
 	collections::BTreeMap,
 	sync::{LazyLock, Mutex},
 };
+
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
-use crate::dev_log;
 
-use super::super::super::Types::Kind::Enum as Kind;
-use super::SessionIdOf::Fn as SessionIdOf;
+use crate::dev_log;
+use super::{
+	super::super::Types::Kind::Enum as Kind,
+	SessionIdOf::Fn as SessionIdOf,
+};

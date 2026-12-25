@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - One module per Common DTO family, each holding `pub type` aliases from
-//!   the Mountain wire types to their Common targets
+//! - One module per Common DTO family, each holding `pub type` aliases from the
+//!   Mountain wire types to their Common targets
 //!   (`Configuration/Generated/DTO/`, written by `Maintain Codegen DTO`).
 //! - `MUST NOT` edit the generated files by hand.
 //!

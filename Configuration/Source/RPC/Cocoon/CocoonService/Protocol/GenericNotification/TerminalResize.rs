@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `RequestFrom::Fn(<Params>) -> ResizeTerminalRequest`: reads the terminal id
-//!   from `terminalId` / `terminal_id` / `id` or `handle` (a number or a
+//! - `RequestFrom::Fn(<Params>) -> ResizeTerminalRequest`: reads the terminal
+//!   id from `terminalId` / `terminal_id` / `id` or `handle` (a number or a
 //!   `terminal:<id>` string), `cols` / `columns` (default `80`) and `rows`
 //!   (default `24`).
 //! - `Fn(<Service>, <Params>)`: delegates to
-//!   `RPC::CocoonService::Handler::Live::Terminal::ResizeTerminal::Fn` with the parsed
-//!   request, so the PTY resizes and `sky://terminal/resize` fires.
+//!   `RPC::CocoonService::Handler::Live::Terminal::ResizeTerminal::Fn` with the
+//!   parsed request, so the PTY resizes and `sky://terminal/resize` fires.
 //!
 //! ## Limits
 //!
@@ -21,16 +21,16 @@ pub mod RequestFrom;
 
 /// Resize a terminal through the existing `ResizeTerminal` handler.
 pub async fn Fn(Service:&Struct, Params:&Value) {
-	let _ = crate::RPC::CocoonService::Handler::Live::Terminal::ResizeTerminal::Fn(
-		Service,
-		RequestFrom::Fn(Params),
-	)
-	.await;
+	let _ =
+		crate::RPC::CocoonService::Handler::Live::Terminal::ResizeTerminal::Fn(
+			Service,
+			RequestFrom::Fn(Params),
+		)
+		.await;
 }
 
 #[cfg(test)]
 mod Test {
-
 	/// Reads the terminal id from the direct aliases first, then from
 	/// `handle` (number or `terminal:<id>`), and defaults dimensions.
 	#[test]
@@ -66,9 +66,7 @@ mod Test {
 
 		assert_eq!(Handled.rows, 24);
 
-		let NumericHandle = RequestFrom(&json!({ "handle": 5 }));
-
-		assert_eq!(NumericHandle.terminal_id, 5);
+		assert_eq!(RequestFrom(&json!({ "handle": 5 })).terminal_id, 5);
 
 		let Empty = RequestFrom(&json!({}));
 
@@ -82,16 +80,19 @@ mod Test {
 	/// A direct id wins over `handle`, and an unparsable handle becomes 0.
 	#[test]
 	fn direct_id_precedence_and_unparsable_handle() {
-		let Direct = RequestFrom(&json!({
-			"handle": "terminal:1",
-			"id": 9
-		}));
+		assert_eq!(
+			RequestFrom(&json!({
+				"handle": "terminal:1",
+				"id": 9
+			}))
+			.terminal_id,
+			9
+		);
 
-		assert_eq!(Direct.terminal_id, 9);
-
-		let Unparsable = RequestFrom(&json!({ "handle": "terminal:abc" }));
-
-		assert_eq!(Unparsable.terminal_id, 0);
+		assert_eq!(
+			RequestFrom(&json!({ "handle": "terminal:abc" })).terminal_id,
+			0
+		);
 	}
 
 	use serde_json::json;

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct<S> { Inner }`: service produced by `GrpcWebLayer::Struct`; rewrites
-//!   binary gRPC-Web requests to gRPC, adapts responses back and adds CORS
-//!   headers.
+//! - `Struct<S> { Inner }`: service produced by `GrpcWebLayer::Struct`;
+//!   rewrites binary gRPC-Web requests to gRPC, adapts responses back and adds
+//!   CORS headers.
 //!
 //! ## Limits
 //!

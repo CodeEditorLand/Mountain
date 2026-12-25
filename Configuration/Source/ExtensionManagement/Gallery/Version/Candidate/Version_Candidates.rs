@@ -2,7 +2,9 @@
 
 /// Every version candidate named by an entry's `allVersions` (object map or
 /// array), falling back to the entry's own `version`.
-pub(in crate::ExtensionManagement::Gallery) fn Fn(Entry:&Value) -> Vec<Version_Candidate::Struct> {
+pub(in crate::ExtensionManagement::Gallery) fn Fn(
+	Entry:&Value,
+) -> Vec<Version_Candidate::Struct> {
 	let mut Out:Vec<Version_Candidate::Struct> = Vec::new();
 
 	match Entry.get("allVersions") {
@@ -36,7 +38,11 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Entry:&Value) -> Vec<Version_C
 					// Open VSX may map a version to its timestamp string (or
 					// another scalar); the key is still the version.
 					_ => {
-						Push_Candidate::Fn(&mut Out, Key.as_str(), &Value::Null);
+						Push_Candidate::Fn(
+							&mut Out,
+							Key.as_str(),
+							&Value::Null,
+						);
 					},
 				}
 			}
@@ -76,5 +82,7 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Version::Candidate::Push_Candidate;
-use crate::ExtensionManagement::Gallery::Version::Candidate::Version_Candidate;
+use crate::ExtensionManagement::Gallery::Version::Candidate::{
+	Push_Candidate,
+	Version_Candidate,
+};

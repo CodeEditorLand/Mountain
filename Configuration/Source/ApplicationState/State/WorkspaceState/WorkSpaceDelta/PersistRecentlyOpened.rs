@@ -75,9 +75,11 @@ pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
 }
 
 use Common::IPC::SkyEvent;
-use serde_json::Value;
-use serde_json::json;
+use serde_json::{Value, json};
 use Vine::Client;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-use crate::IPC::SkyEmit::LogSkyEmit;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	IPC::SkyEmit::LogSkyEmit,
+	dev_log,
+};

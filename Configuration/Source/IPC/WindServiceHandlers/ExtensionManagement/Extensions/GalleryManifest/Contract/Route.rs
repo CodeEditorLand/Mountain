@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Contract::Route::Fn: Route
-//!
 
 /// Dispatches one `extensionGallery:*` / `extensionsGallery:*` command, or
 /// `None` when unknown.
@@ -9,19 +8,27 @@ pub(crate) async fn Fn(
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	match super::Subcommand::Fn(Command) {
-		"getManifest" => Some(super::super::Query::Manifest::Fn(Arguments).await),
+		"getManifest" => {
+			Some(super::super::Query::Manifest::Fn(Arguments).await)
+		},
 
-		"getExtensions" | "query" => Some(super::super::Query::Extensions::Fn(Arguments).await),
+		"getExtensions" | "query" => {
+			Some(super::super::Query::Extensions::Fn(Arguments).await)
+		},
 
 		"search" => Some(super::super::Query::Search::Fn(Arguments).await),
 
 		"download" => Some(super::super::Query::Download::Fn(Arguments).await),
 
 		"getTargetPlatform" => {
-			Some(Ok(json!(Gallery::Platform::Target::Current_TargetPlatform::Fn())))
+			Some(Ok(json!(
+				Gallery::Platform::Target::Current_TargetPlatform::Fn()
+			)))
 		},
 
-		"getExtensionsControlManifest" => Some(Ok(Gallery::Api::Manifest::ControlManifest::Fn())),
+		"getExtensionsControlManifest" => {
+			Some(Ok(Gallery::Api::Manifest::ControlManifest::Fn()))
+		},
 
 		"getGalleryManifest" => {
 			Some(super::Product_Gallery::Fn().ok_or_else(|| {
@@ -33,11 +40,25 @@ pub(crate) async fn Fn(
 		},
 
 		"getReadme" => {
-			Some(super::super::Asset::Asset_Text::Fn(Arguments, "getReadme", "README.md").await)
+			Some(
+				super::super::Asset::Asset_Text::Fn(
+					Arguments,
+					"getReadme",
+					"README.md",
+				)
+				.await,
+			)
 		},
 
 		"getChangelog" => {
-			Some(super::super::Asset::Asset_Text::Fn(Arguments, "getChangelog", "CHANGELOG.md").await)
+			Some(
+				super::super::Asset::Asset_Text::Fn(
+					Arguments,
+					"getChangelog",
+					"CHANGELOG.md",
+				)
+				.await,
+			)
 		},
 
 		"getAsset" => Some(super::super::Asset::Asset_Get::Fn(Arguments).await),

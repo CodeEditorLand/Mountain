@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_Cwd::Fn: Get_Cwd
-//!
 
 /// `localPty:getCwd(id)`: the terminal process's current directory.
 pub fn Fn(
@@ -25,7 +24,11 @@ pub fn Fn(
 		},
 
 		None => {
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:PTYMisc"))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Terminal:PTYMisc",
+				),
+			)
 		},
 	}
 }

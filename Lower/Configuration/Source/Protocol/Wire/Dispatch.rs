@@ -7,8 +7,8 @@
 //!   every `Compositional::Trigger!`/`Compositional::Lookup!` macro token
 //!   group, keeps the `namespace:name` literal arm patterns, resolves every
 //!   `Store::Foundation::Vocabulary::IPC::<Name>` arm pattern through
-//!   `Substrate/Store/Source/Foundation/Vocabulary.rs`, and returns the set from the
-//!   table with the most such patterns.
+//!   `Substrate/Store/Source/Foundation/Vocabulary.rs`, and returns the set
+//!   from the table with the most such patterns.
 //! - `MUST` choose the largest table by extracted channel-pattern count; a tie
 //!   keeps the first table in source order. The caller can compare its size
 //!   with `Protocol::Wire::Channel::Scanned`.

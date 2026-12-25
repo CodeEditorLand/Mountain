@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Appends `callback` to the listeners registered for `channel`.
 	///
 	/// # Errors

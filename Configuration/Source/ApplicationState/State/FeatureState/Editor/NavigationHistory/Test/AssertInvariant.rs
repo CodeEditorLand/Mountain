@@ -13,7 +13,13 @@ pub(crate) fn Fn(State:&NavigationHistoryState) {
 }
 
 use std::sync::Arc;
+
 use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::History::Struct as History;
-use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::Struct as NavigationHistoryState;
+
+use crate::{
+	ApplicationState::State::FeatureState::Editor::NavigationHistory::{
+		History::Struct as History,
+		NavigationHistoryState::Struct as NavigationHistoryState,
+	},
+	dev_log,
+};

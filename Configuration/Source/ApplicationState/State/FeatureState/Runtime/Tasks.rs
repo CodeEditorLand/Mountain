@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds `ActiveExecutions` (run-ID -> full execution
-//!   state JSON with `state`, `pid`, `exitCode` and `taskId`),
-//!   `TaskDefinitions` (run-ID -> fetched/resolved task DTO), `TaskProviders`
-//!   (extHost provider handle -> `{ handle, type }`), `TaskSignatures`
-//!   (canonical task signature -> run-ID, used to keep a custom-execution id
-//!   stable) and the `NextExecutionID` counter behind `Arc`.
+//! - `Struct`: holds `ActiveExecutions` (run-ID -> full execution state JSON
+//!   with `state`, `pid`, `exitCode` and `taskId`), `TaskDefinitions` (run-ID
+//!   -> fetched/resolved task DTO), `TaskProviders` (extHost provider handle ->
+//!   `{ handle, type }`), `TaskSignatures` (canonical task signature -> run-ID,
+//!   used to keep a custom-execution id stable) and the `NextExecutionID`
+//!   counter behind `Arc`.
 //! - `NextID() -> u64`: returns the current counter value and increments it.
 //! - `Insert(<ID>, <Definition>) -> ()`: stores or replaces the definition for
 //!   `<ID>`.
@@ -76,30 +76,53 @@ pub struct Struct {
 }
 
 mod MaxRetainedExecutions;
+
 mod MaxRetainedDefinitions;
+
 mod MaxRetainedSignatures;
+
 pub mod ImplDefault;
+
 pub mod NextID;
+
 pub mod Insert;
+
 pub mod Get;
+
 pub mod Remove;
+
 pub mod Finish;
+
 pub mod PruneEndedExecutions;
+
 pub mod SetState;
+
 pub mod StoreTask;
+
 pub mod PruneTaskDefinitions;
+
 pub mod GetTask;
+
 pub mod RegisterProvider;
+
 pub mod UnregisterProvider;
+
 pub mod Providers;
+
 pub mod HasProviders;
+
 pub mod ProviderHandleForType;
+
 pub mod RememberTaskSignature;
+
 pub mod TaskIDForSignature;
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering as AtomicOrdering;
+use std::sync::{
+	Arc,
+	atomic::{AtomicU64, Ordering as AtomicOrdering},
+};
+
 use bbtree::BBTreeMap;
 use serde_json::Value;
+
 use crate::dev_log;

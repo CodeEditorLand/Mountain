@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Uri::UriStringOf: target URI text
-//!
 
 /// Converts a `targetUri` result (string or URI components object) into a URI
 /// string.
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(Value_:&Value) -> Option<String> {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
+	Value_:&Value,
+) -> Option<String> {
 	match Value_ {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
@@ -16,8 +17,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 				}
 			}
 
-			let Scheme = Object.get("scheme").and_then(Value::as_str)?;
-
 			let Authority =
 				Object.get("authority").and_then(Value::as_str).unwrap_or("");
 
@@ -29,7 +28,8 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 			let Fragment =
 				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
 
-			let mut Text = format!("{}:", Scheme);
+			let mut Text =
+				format!("{}:", Object.get("scheme").and_then(Value::as_str)?);
 
 			if !Authority.is_empty() {
 				Text.push_str("//");

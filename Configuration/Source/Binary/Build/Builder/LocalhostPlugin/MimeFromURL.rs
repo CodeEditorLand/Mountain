@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str) -> Option<&'static str>`: resolves the correct `Content-Type` for
-//!   a request URL by its file extension; `None` for unknown extensions.
+//! - `Fn(&str) -> Option<&'static str>`: resolves the correct `Content-Type`
+//!   for a request URL by its file extension; `None` for unknown extensions.
 //!
 //! ## Limits
 //!

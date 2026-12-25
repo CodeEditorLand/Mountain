@@ -9,7 +9,10 @@ fn Fn() {
 	});
 
 	assert_eq!(
-		Parsed(&Config_Tile::Effect::Resolve::Fn(r#"["editor.fontSize"]"#).expect("array")),
+		Parsed(
+			&Config_Tile::Effect::Resolve::Fn(r#"["editor.fontSize"]"#)
+				.expect("array")
+		),
 		Expected
 	);
 
@@ -30,7 +33,10 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Parsed(&Config_Tile::Effect::Resolve::Fn(r#"[]"#).expect("whole configuration")),
+		Parsed(
+			&Config_Tile::Effect::Resolve::Fn(r#"[]"#)
+				.expect("whole configuration")
+		),
 		json!({
 			"provider":Config_Tile::Contract::PROVIDER::Const,
 			"key":Value::Null,
@@ -39,7 +45,9 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Parsed(&Config_Tile::Effect::Resolve::Fn(r#"{}"#).expect("empty object")),
+		Parsed(
+			&Config_Tile::Effect::Resolve::Fn(r#"{}"#).expect("empty object")
+		),
 		json!({
 			"provider":Config_Tile::Contract::PROVIDER::Const,
 			"key":Value::Null,
@@ -48,7 +56,8 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Config_Tile::Effect::Resolve::Fn(r#"[42]"#).expect_err("non-string key"),
+		Config_Tile::Effect::Resolve::Fn(r#"[42]"#)
+			.expect_err("non-string key"),
 		"Configuration key must be a string"
 	);
 
@@ -71,7 +80,10 @@ use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::{
-		commands::{executeCommand as Command_Tile, getCommands as GetCommands_Tile},
+		commands::{
+			executeCommand as Command_Tile,
+			getCommands as GetCommands_Tile,
+		},
 		env::isNewAppInstall as NewInstall_Tile,
 		window::{
 			showErrorMessage as Error_Tile,
@@ -85,5 +97,5 @@ use LibraryMountain::{
 		},
 	},
 };
-use crate::OverrideSurfaces;
-use crate::Support::Parsed::Fn as Parsed;
+
+use crate::{OverrideSurfaces, Support::Parsed::Fn as Parsed};

@@ -8,18 +8,23 @@ impl Struct {
 
 		let _ =
 			self.ActiveWebviews.scan::<String, ()>(.., |Handle, Webview| {
-				let Cluster = self
-					.Runtime
-					.read(Handle.as_str(), |_, Runtime| Runtime.Cluster.clone())
-					.flatten()
-					.unwrap_or_else(|| {
-						format!(
-							"{}::{}",
-							Webview.ExtensionIdentifier, Webview.ViewType
-						)
-					});
-
-				Clusters.entry(Cluster).or_default().push(Handle.clone());
+				Clusters
+					.entry(
+						self.Runtime
+							.read(Handle.as_str(), |_, Runtime| {
+								Runtime.Cluster.clone()
+							})
+							.flatten()
+							.unwrap_or_else(|| {
+								format!(
+									"{}::{}",
+									Webview.ExtensionIdentifier,
+									Webview.ViewType
+								)
+							}),
+					)
+					.or_default()
+					.push(Handle.clone());
 
 				std::ops::ControlFlow::Continue(())
 			});
@@ -28,10 +33,15 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
 use serde_json::Value;
-use crate::ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Struct;
+
+use crate::{
+	ApplicationState::{
+		DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+		State::FeatureState::Surface::Webviews::WebviewState::Struct,
+	},
+	dev_log,
+};

@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::LoggerMessage: join logger message arguments
-//!
 
 /// Joins `logger:*` message arguments into one string: the first argument is
 /// the logger id, the rest are the message parts; a single string argument is

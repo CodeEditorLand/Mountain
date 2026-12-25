@@ -53,8 +53,12 @@ pub(crate) fn Fn(
 	}
 }
 
-use crate::Track::Declaration::Claims::Table::Type as Table;
-use crate::Track::Syntax::Patterns;
-use super::super::super::Enum::Type as Predicate;
-use super::Body::Fn as Body;
-use super::Render::Fn as Render;
+use crate::Track::{
+	Declaration::Claims::Table::Type as Table,
+	Syntax::Patterns,
+};
+use super::{
+	super::super::Enum::Type as Predicate,
+	Body::Fn as Body,
+	Render::Fn as Render,
+};

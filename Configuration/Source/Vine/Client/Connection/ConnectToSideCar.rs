@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(String, String) -> Result<(), VineError>`: delegates to
-//!   `Vine::Client::Connection::ConnectToSideCar::Fn`, which retries with exponential
-//!   back-off and initializes the per-connection metadata on success.
+//!   `Vine::Client::Connection::ConnectToSideCar::Fn`, which retries with
+//!   exponential back-off and initializes the per-connection metadata on
+//!   success.
 //! - Refuses nothing locally: returns the canonical `VineError` (mechanism:
 //!   `Result`).
 //!

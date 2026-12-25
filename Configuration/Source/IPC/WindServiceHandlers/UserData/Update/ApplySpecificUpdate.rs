@@ -48,14 +48,16 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Package = std::path::PathBuf::from(&PackagePath);
 
-	let Metadata = tokio::fs::metadata(&Package).await.map_err(|Error| {
-		format!(
-			"update:_applySpecificUpdate: {} is not readable: {Error}",
-			Package.display()
-		)
-	})?;
-
-	if !Metadata.is_file() {
+	if !tokio::fs::metadata(&Package)
+		.await
+		.map_err(|Error| {
+			format!(
+				"update:_applySpecificUpdate: {} is not readable: {Error}",
+				Package.display()
+			)
+		})?
+		.is_file()
+	{
 		return Err(format!(
 			"update:_applySpecificUpdate: {} is not a file",
 			Package.display()
@@ -74,14 +76,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			)
 		})?;
 
-		let Name = Package.file_name().ok_or_else(|| {
+		let Target = Directory.join(Package.file_name().ok_or_else(|| {
 			format!(
 				"update:_applySpecificUpdate: {} has no file name",
 				Package.display()
 			)
-		})?;
-
-		let Target = Directory.join(Name);
+		})?);
 
 		tokio::fs::copy(&Package, &Target).await.map_err(|Error| {
 			format!(
@@ -104,7 +104,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 use serde_json::{Value, json};
 
 use crate::IPC::WindServiceHandlers::UserData::Update::Shared::{
-	Cache::Cache_Directory::Fn as Cache_Directory,
-	Cache::Is_Cached::Fn as Is_Cached,
+	Cache::{
+		Cache_Directory::Fn as Cache_Directory,
+		Is_Cached::Fn as Is_Cached,
+	},
 	Installer::Open_Installer_Path::Fn as Open_Installer_Path,
 };

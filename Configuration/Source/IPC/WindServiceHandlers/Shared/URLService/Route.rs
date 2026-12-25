@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::URLService::Route::Fn: Route
-//!
 
 /// Dispatches one `url:*` command, or `None` when unknown.
 pub async fn Fn(
@@ -21,7 +20,13 @@ pub async fn Fn(
 				return Some(Ok(Value::Bool(false)));
 			};
 
-			Some(OpenExternal::Dispatch::Fn::Fn(RunTime, vec![Value::String(URI)]).await)
+			Some(
+				OpenExternal::Dispatch::Fn::Fn(
+					RunTime,
+					vec![Value::String(URI)],
+				)
+				.await,
+			)
 		},
 
 		_ => None,
@@ -33,7 +38,6 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::super::URLHandler::Create_URI::Fn as Create_URI;
-
 use crate::{
 	IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

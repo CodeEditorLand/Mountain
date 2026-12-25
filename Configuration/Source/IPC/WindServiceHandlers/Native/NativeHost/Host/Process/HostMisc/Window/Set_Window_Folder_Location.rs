@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Window::Set_Window_Folder_Location::Fn: Set_Window_Folder_Location
-//!
 
 /// `nativeHost:setWindowFolderLocation(location, options?)`: records the
 /// window's folder location in the process-local map; a null location clears
@@ -9,7 +8,9 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 	let Payload = super::Window_Payload::Fn(Arguments);
 
-	let mut Guard = super::super::State::Lock_Map::Fn(super::super::State::Window_Folder_Locations::Fn());
+	let mut Guard = super::super::State::Lock_Map::Fn(
+		super::super::State::Window_Folder_Locations::Fn(),
+	);
 
 	if Payload.is_null() {
 		Guard.remove(&Key);
@@ -17,7 +18,9 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 		Guard.insert(Key, Payload);
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:HostMisc"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("NativeHost:HostMisc"),
+	)
 }
 
 use std::{

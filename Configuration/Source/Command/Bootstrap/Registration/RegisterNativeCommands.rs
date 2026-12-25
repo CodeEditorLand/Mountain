@@ -57,8 +57,14 @@ pub fn Fn(
 	// `Constructive::Requirement::Requirements_Test::Models::mountain_routes_come_from_store`
 	// test (`#[test] fn Fn()`) refuses it by name.
 	for (Command, Handler) in [
-		("mountain.helloWorld", CommandHandler::Enum::Native(CommandHelloWorld::Fn)),
-		("mountain.openFile", CommandHandler::Enum::Native(CommandOpenFile::Fn)),
+		(
+			"mountain.helloWorld",
+			CommandHandler::Enum::Native(CommandHelloWorld::Fn),
+		),
+		(
+			"mountain.openFile",
+			CommandHandler::Enum::Native(CommandOpenFile::Fn),
+		),
 		(
 			crate::Command::Registry::ID::_workbench_pickWorkspaceFolder,
 			CommandHandler::Enum::Native(CommandPickWorkspaceFolder::Fn),
@@ -77,13 +83,16 @@ pub fn Fn(
 	// compiled only where the relay capability exists and does nothing when
 	// the composition supplies no relay.
 	#[Rail::when("Capability/CommandRelay")]
-	let _ = RegisterWorkbenchRelayCommands::Fn(ApplicationState, Relay.as_ref());
+	let _ =
+		RegisterWorkbenchRelayCommands::Fn(ApplicationState, Relay.as_ref());
 
 	// VS Code commands come from Store::Route (Knowledge.redb): command ->
 	// handler, owner, required capability. A route whose capability this
 	// composition does not provide is not registered - absence stays absence,
 	// never a fake success.
-	for (Command, Handler, Capability, State) in crate::Command::Registry::Routes() {
+	for (Command, Handler, Capability, State) in
+		crate::Command::Registry::Routes()
+	{
 		// `Refused` is the store's decision not to serve this command in any
 		// composition; honour it rather than registering it as if routed.
 		if State == "Refused" {
@@ -113,16 +122,24 @@ pub fn Fn(
 		let Handler_Enum = match Handler {
 			"OpenFile" => CommandHandler::Enum::Native(CommandOpenFile::Fn),
 
-			"SaveDocument" => CommandHandler::Enum::Native(CommandSaveDocument::Fn),
+			"SaveDocument" => {
+				CommandHandler::Enum::Native(CommandSaveDocument::Fn)
+			},
 
-			"FormatDocument" => CommandHandler::Enum::Native(CommandFormatDocument::Fn),
+			"FormatDocument" => {
+				CommandHandler::Enum::Native(CommandFormatDocument::Fn)
+			},
 
-			"ReloadWindow" => CommandHandler::Enum::Native(CommandReloadWindow::Fn),
+			"ReloadWindow" => {
+				CommandHandler::Enum::Native(CommandReloadWindow::Fn)
+			},
 
 			#[Rail::when("Capability/CommandRelay")]
 			"CloseDocument" | "OpenWalkthrough" => {
 				match Relay.as_ref() {
-					Some(Relay) => CommandHandler::Enum::Relay(Arc::clone(Relay)),
+					Some(Relay) => {
+						CommandHandler::Enum::Relay(Arc::clone(Relay))
+					},
 
 					None => continue,
 				}
@@ -187,12 +204,18 @@ use std::sync::Arc;
 use Common::Error::Common as Error_Common;
 use tauri::{AppHandle, Wry};
 
-use super::RegisterWorkbenchRelayCommands;
-use super::super::Commands::PickWorkspaceFolder::CommandPickWorkspaceFolder;
-use super::super::Commands::{
-	CommandFormatDocument, CommandHelloWorld, CommandOpenFile,
-	CommandReloadWindow, CommandSaveDocument,
-	CommandSetContext, VSCodeOpen,
+use super::{
+	super::Commands::{
+		CommandFormatDocument,
+		CommandHelloWorld,
+		CommandOpenFile,
+		CommandReloadWindow,
+		CommandSaveDocument,
+		CommandSetContext,
+		PickWorkspaceFolder::CommandPickWorkspaceFolder,
+		VSCodeOpen,
+	},
+	RegisterWorkbenchRelayCommands,
 };
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,

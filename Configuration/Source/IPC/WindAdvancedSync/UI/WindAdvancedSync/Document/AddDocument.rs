@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Add document for synchronization
 	pub async fn AddDocument(
 		&self,

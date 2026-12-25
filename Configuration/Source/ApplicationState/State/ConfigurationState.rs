@@ -56,33 +56,59 @@ pub struct Struct {
 }
 
 mod ReplaceMemento;
+
 pub mod ImplDefault;
+
 pub mod with_global;
+
 pub mod with_workspace;
+
 pub mod with_memory;
+
 pub mod GetGlobalConfiguration;
+
 pub mod SetGlobalConfiguration;
+
 pub mod GetWorkSpaceConfiguration;
+
 pub mod SetWorkSpaceConfiguration;
+
 pub mod GetMemoryConfiguration;
+
 pub mod SetMemoryConfiguration;
+
 pub mod GetGlobalValue;
+
 pub mod SetGlobalValue;
+
 pub mod GetGlobalMemento;
+
 pub mod SetGlobalMemento;
+
 pub mod GetGlobalMementoValue;
+
 pub mod SetGlobalMementoValue;
+
 pub mod GetWorkSpaceMemento;
+
 pub mod SetWorkSpaceMemento;
+
 pub mod GetWorkSpaceMementoValue;
+
 pub mod SetWorkSpaceMementoValue;
+
 pub mod ClearWorkSpaceMementoValue;
+
 pub mod ClearGlobalMemento;
+
 pub mod ClearWorkSpaceMemento;
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
-use crate::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
+	dev_log,
+};

@@ -26,11 +26,6 @@ pub fn Fn(Value:&Value) -> Option<Url> {
 			{
 				Value_.to_string()
 			} else {
-				let Scheme = Object
-					.get("scheme")
-					.and_then(Value::as_str)
-					.unwrap_or("file");
-
 				let Authority = Object
 					.get("authority")
 					.and_then(Value::as_str)
@@ -39,7 +34,15 @@ pub fn Fn(Value:&Value) -> Option<Url> {
 				let Path =
 					Object.get("path").and_then(Value::as_str).unwrap_or("");
 
-				format!("{}://{}{}", Scheme, Authority, Path)
+				format!(
+					"{}://{}{}",
+					Object
+						.get("scheme")
+						.and_then(Value::as_str)
+						.unwrap_or("file"),
+					Authority,
+					Path
+				)
 			}
 		},
 

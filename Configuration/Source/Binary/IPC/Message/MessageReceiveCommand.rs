@@ -27,13 +27,16 @@ pub async fn MountainIPCReceiveMessage(
 ) -> Result<Value, String> {
 	crate::IPC::TauriIPCServer::Server::MountainIpcReceiveMessage::mountain_ipc_receive_message(
 		app_handle,
+
 		M!(serde_json::from_value(message) |> Text)?,
 	)
 	.await?;
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"BinaryIPC:MessageReceiveCommand",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"BinaryIPC:MessageReceiveCommand",
+		),
+	)
 }
 
 use serde_json::Value;

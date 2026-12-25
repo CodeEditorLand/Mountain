@@ -78,8 +78,13 @@ pub(crate) async fn Fn(
 		// or a plain language string. `MatchesSelector` applies `language`,
 		// `scheme` and `pattern` against the document URI.
 		if Provider.MatchesSelector(document_uri.as_str(), &LanguageID) {
-			if let Some(Kind) = Lifecycle::Types::Kind::Enum::FromProvider(feature_type) {
-				Lifecycle::Registry::Lifecycle::EnsureProvider::Fn(Provider.Handle, Kind);
+			if let Some(Kind) =
+				Lifecycle::Types::Kind::Enum::FromProvider(feature_type)
+			{
+				Lifecycle::Registry::Lifecycle::EnsureProvider::Fn(
+					Provider.Handle,
+					Kind,
+				);
 			}
 
 			return Ok(Some(Provider.clone()));
@@ -118,18 +123,25 @@ pub(crate) async fn Fn(
 }
 
 use std::collections::BTreeSet;
+
 use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
 use url::Url;
+
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
-
-use super::super::Resolution::Resolution::Struct as Resolution;
-use super::super::Resolution::ResolveFeature::Fn as ResolveFeature;
-use super::super::Native::Handle::Fn as Handle;
-use super::ReconcileLifecycle::Fn as ReconcileLifecycle;
+use super::{
+	super::{
+		Native::Handle::Fn as Handle,
+		Resolution::{
+			Resolution::Struct as Resolution,
+			ResolveFeature::Fn as ResolveFeature,
+		},
+	},
+	ReconcileLifecycle::Fn as ReconcileLifecycle,
+};

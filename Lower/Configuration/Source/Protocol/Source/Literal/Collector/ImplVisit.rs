@@ -56,5 +56,4 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 	}
 }
 
-use super::Struct::Struct as Collector;
-use super::super::Struct::Struct;
+use super::{super::Struct::Struct, Struct::Struct as Collector};

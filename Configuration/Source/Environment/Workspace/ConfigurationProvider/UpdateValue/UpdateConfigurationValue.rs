@@ -143,14 +143,16 @@ pub(crate) async fn Fn(
 				}
 			})?;
 
-			super::super::Loading::FolderSettingsPath(&Selected).ok_or_else(|| {
-				Error_Common::Enum::ConfigurationLoad {
-					Description:format!(
-						"Workspace folder URI is not a local path: {}",
-						Selected.URI
-					),
-				}
-			})?
+			super::super::Loading::FolderSettingsPath(&Selected).ok_or_else(
+				|| {
+					Error_Common::Enum::ConfigurationLoad {
+						Description:format!(
+							"Workspace folder URI is not a local path: {}",
+							Selected.URI
+						),
+					}
+				},
+			)?
 		},
 
 		// `Memory` target only updates the persisted in-memory layer for the
@@ -251,11 +253,9 @@ pub(crate) async fn Fn(
 	// file has no existing language override for this key.
 	if scope_to_language.is_none() {
 		if let Some(LangID) = LanguageOverride.as_deref() {
-			let HasOverride = current_config.as_object().is_some_and(|Root| {
+			if !current_config.as_object().is_some_and(|Root| {
 				super::super::Loading::HasLanguageOverride(Root, LangID, &key)
-			});
-
-			if !HasOverride {
+			}) {
 				LanguageOverride = None;
 			}
 		}
@@ -279,9 +279,10 @@ pub(crate) async fn Fn(
 					{
 						Value::Object(LangMap) => {
 							if value.is_null() {
-								let _ = super::super::Loading::RemoveDottedValue(
-									LangMap, &key,
-								);
+								let _ =
+									super::super::Loading::RemoveDottedValue(
+										LangMap, &key,
+									);
 
 								if LangMap.is_empty() {
 									RootMap.remove(&ScopeKey);
@@ -319,8 +320,9 @@ pub(crate) async fn Fn(
 					// Base key - written at its dot path so flat and nested
 					// settings files normalize to the same nested tree.
 					if value.is_null() {
-						let _ =
-							super::super::Loading::RemoveDottedValue(RootMap, &key);
+						let _ = super::super::Loading::RemoveDottedValue(
+							RootMap, &key,
+						);
 
 						dev_log!(
 							"config",
@@ -369,8 +371,10 @@ pub(crate) async fn Fn(
 	// fails, restore the previous file so the failed update does not leave a
 	// value on disk that the live tree never accepted.
 	if let Err(Error) =
-		crate::Environment::ConfigurationProvider::Loading::Load::Fn::Fn(Environment)
-			.await
+		crate::Environment::ConfigurationProvider::Loading::Load::Fn::Fn(
+			Environment,
+		)
+		.await
 	{
 		match &OriginalBytes {
 			Some(Previous) => {
@@ -394,8 +398,10 @@ pub(crate) async fn Fn(
 		// Best-effort: bring the live tree back in line with the restored
 		// file before surfacing the original failure.
 		let _ =
-			crate::Environment::ConfigurationProvider::Loading::Load::Fn::Fn(Environment)
-				.await;
+			crate::Environment::ConfigurationProvider::Loading::Load::Fn::Fn(
+				Environment,
+			)
+			.await;
 
 		return Err(Error);
 	}
@@ -468,20 +474,16 @@ pub(crate) async fn Fn(
 	// `chat.extensionUnification.enabled` setting (vanilla also consults
 	// experiment assignments, which Mountain does not have).
 	if key == "chat.extensionUnification.enabled" {
-		let Enabled = value.as_bool().unwrap_or(false);
-
-		let UnificationState = json!({
-			"codeUnification": false,
-			"expAssignments": [],
-			"extensionUnification": Enabled,
-			"modelUnification": false,
-		});
-
 		if let Err(Error) =
 			crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadServices::SendInlineCompletionsUnificationState::Fn(
 				Environment,
 
-				UnificationState,
+				json!({
+			"codeUnification": false,
+			"expAssignments": [],
+			"extensionUnification": value.as_bool().unwrap_or(false),
+			"modelUnification": false,
+		}),
 			)
 			.await
 		{
@@ -499,6 +501,7 @@ pub(crate) async fn Fn(
 }
 
 use std::{path::PathBuf, sync::Arc};
+
 use Common::{
 	Configuration::DTO::{Overrides, Target},
 	Effect::RunTime::Trait as _,
@@ -511,11 +514,11 @@ use Common::{
 };
 use serde_json::{Map, Value, json};
 use tauri::Manager;
+
 use crate::{
 	Environment::Utility,
 	IPC::SkyEmit::LogSkyEmit,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-use super::EmitSkyConfigurationChanged;
-use super::UpdateMemoryConfiguration;
+use super::{EmitSkyConfigurationChanged, UpdateMemoryConfiguration};

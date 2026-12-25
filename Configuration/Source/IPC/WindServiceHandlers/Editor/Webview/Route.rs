@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Webview::Route::Fn: Route
-//!
 
 /// Dispatches one `webview:*` command, or `None` for an unknown command.
 pub fn Fn(
@@ -15,7 +14,8 @@ pub fn Fn(
 
 	match Command {
 		"webview:findInFrame" | "webview:stopFindInFrame" => {
-			let (Event, Payload) = super::super::Events::Event_Of::Fn(Command, Arguments)?;
+			let (Event, Payload) =
+				super::super::Events::Event_Of::Fn(Command, Arguments)?;
 
 			match ApplicationHandle.emit(Event, &Payload) {
 				Ok(_) => {
@@ -25,9 +25,11 @@ pub fn Fn(
 						Command
 					);
 
-					Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-						"Webview:Forwarded",
-					)))
+					Some(Store::Foundation::Discard::Ack::Fn(
+						Store::Foundation::Discard::Reason::Struct::New(
+							"Webview:Forwarded",
+						),
+					))
 				},
 
 				Err(Error) => {
@@ -37,9 +39,11 @@ pub fn Fn(
 		},
 
 		"webview:onFoundInFrame" => {
-			Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Webview:EventAck",
-			)))
+			Some(Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Webview:EventAck",
+				),
+			))
 		},
 
 		_ => None,
@@ -53,7 +57,6 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;

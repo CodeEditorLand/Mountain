@@ -14,6 +14,7 @@ impl Struct {
 	/// Check certificate validity and renewal status
 	pub(crate) fn CheckCertValidity(
 		&self,
+
 		cert_pem:&[u8],
 	) -> Result<CertValidityResult> {
 		let cert_der = Self::PEMToDER(cert_pem, "CERTIFICATE")?;
@@ -43,6 +44,5 @@ impl Struct {
 
 use anyhow::Result;
 
-use super::super::Struct;
-use super::ParseNotAfter;
+use super::{super::Struct, ParseNotAfter};
 use crate::Binary::Build::Support::CertificateManager::CertValidityResult::Struct as CertValidityResult;

@@ -10,11 +10,10 @@ pub(in super::super) async fn Fn(
 ) -> Option<Vec<u8>> {
 	let Scheme = Components.get("scheme").and_then(Value::as_str).unwrap_or("");
 
-	let IsFile = URI.starts_with("file://")
+	if !(URI.starts_with("file://")
 		|| Scheme == "file"
-		|| (Components.is_string() && URI.starts_with('/'));
-
-	if !IsFile {
+		|| (Components.is_string() && URI.starts_with('/')))
+	{
 		dev_log!(
 			"ipc",
 			"warn: [Notebooks] hydration skipped for non-file notebook URI \
@@ -47,7 +46,9 @@ pub(in super::super) async fn Fn(
 use std::{path::PathBuf, sync::Arc};
 
 use serde_json::Value;
-
 use Common::{Environment::Requires::Trait as _, FileSystem::Reader};
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

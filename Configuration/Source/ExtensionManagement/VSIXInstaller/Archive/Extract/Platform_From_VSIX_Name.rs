@@ -3,7 +3,9 @@
 /// The platform encoded in a VSIX file name: gallery cache
 /// `<publisher>.<name>-<version>@<platform>.vsix` or VS Code's download
 /// `<publisher>.<name>-<version>-<platform>.vsix`.
-pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(VSIXPath:&Path) -> Option<String> {
+pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
+	VSIXPath:&Path,
+) -> Option<String> {
 	let Stem = VSIXPath.file_stem()?.to_str()?;
 
 	if let Some((_, Platform)) = Stem.rsplit_once('@') {
@@ -52,7 +54,6 @@ use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+	ExtensionManagement::VSIXInstaller::Archive::Extract::Normalise_Platform,
 	dev_log,
 };
-
-use crate::ExtensionManagement::VSIXInstaller::Archive::Extract::Normalise_Platform;

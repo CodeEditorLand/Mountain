@@ -31,5 +31,4 @@ pub mod IsLoopback;
 pub mod TunnelForPort;
 
 pub use Address::*;
-
 pub use Provider::*;

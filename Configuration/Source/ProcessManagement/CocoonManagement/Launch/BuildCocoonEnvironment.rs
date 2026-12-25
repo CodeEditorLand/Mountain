@@ -133,11 +133,10 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 		super::super::Contract::MountainGRPCPort::Const.to_string(),
 	);
 
-	Environment
-		.insert(
-			"COCOON_GRPC_PORT".into(),
-			super::super::Contract::CocoonGRPCPort::Const.to_string(),
-		);
+	Environment.insert(
+		"COCOON_GRPC_PORT".into(),
+		super::super::Contract::CocoonGRPCPort::Const.to_string(),
+	);
 
 	// Per-session Vine gRPC shared secret, inherited from Mountain's
 	// SessionToken so sidecar clients can authenticate to the Vine server.

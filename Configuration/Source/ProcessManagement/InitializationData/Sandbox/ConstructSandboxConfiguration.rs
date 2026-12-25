@@ -119,7 +119,8 @@ pub async fn Fn(
 	});
 
 	// Load or generate persistent machine ID
-	let machine_id = super::super::Identity::GetOrGenerateMachineID::Fn(&AppDataDir).await;
+	let machine_id =
+		super::super::Identity::GetOrGenerateMachineID::Fn(&AppDataDir).await;
 
 	// Build the `profiles` section outside the main `json!` call to avoid
 	// exceeding the macro's recursion limit (default 64). Each nested json!
@@ -142,20 +143,16 @@ pub async fn Fn(
 			.insert((*Key).to_string(), FileURI(AppDataDir.join(Path)));
 	}
 
-	DefaultProfileMap.insert(
-		"id".to_string(),
-		json!(Storage::DefaultProfileID::Const),
-	);
+	DefaultProfileMap
+		.insert("id".to_string(), json!(Storage::DefaultProfileID::Const));
 
 	DefaultProfileMap.insert("isDefault".to_string(), json!(true));
 
 	DefaultProfileMap
 		.insert("location".to_string(), FileURI(UserProfile.clone()));
 
-	DefaultProfileMap.insert(
-		"name".to_string(),
-		json!(Storage::DefaultProfileName::Const),
-	);
+	DefaultProfileMap
+		.insert("name".to_string(), json!(Storage::DefaultProfileName::Const));
 
 	let DefaultProfile = Value::Object(DefaultProfileMap);
 
@@ -243,34 +240,6 @@ pub async fn Fn(
 		"version": Product("version", "ProductVersion"),
 	});
 
-	let ProductSection = match crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()
-
-	{
-		Some(Root) => {
-			let ProductPath = std::path::Path::new(&Root).join("product.json");
-
-			match std::fs::read_to_string(&ProductPath)
-				.ok()
-				.and_then(|Text| serde_json::from_str::<Value>(&Text).ok())
-
-			{
-				Some(Value::Object(mut Base)) => {
-					if let Some(Overlay) = IdentitySection.as_object() {
-						for (Key, Entry) in Overlay {
-							Base.insert(Key.clone(), Entry.clone());
-						}
-					}
-
-					Value::Object(Base)
-				},
-
-				_ => IdentitySection.clone(),
-			}
-		},
-
-		None => IdentitySection.clone(),
-	};
-
 	Ok(json!({
 		// During rapid startup/restart the "main" webview window may not
 		// exist yet; fall back to its known label instead of panicking.
@@ -347,7 +316,33 @@ pub async fn Fn(
 
 		// Pre-built above to keep this json! call under the macro recursion
 		// limit.
-		"productConfiguration": ProductSection,
+		"productConfiguration": (match crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()
+
+	{
+		Some(Root) => {
+			let ProductPath = std::path::Path::new(&Root).join("product.json");
+
+			match std::fs::read_to_string(&ProductPath)
+				.ok()
+				.and_then(|Text| serde_json::from_str::<Value>(&Text).ok())
+
+			{
+				Some(Value::Object(mut Base)) => {
+					if let Some(Overlay) = IdentitySection.as_object() {
+						for (Key, Entry) in Overlay {
+							Base.insert(Key.clone(), Entry.clone());
+						}
+					}
+
+					Value::Object(Base)
+				},
+
+				_ => IdentitySection.clone(),
+			}
+		},
+
+		None => IdentitySection.clone(),
+	}),
 
 		"resourcesPath": M!(PathResolver.resource_dir() |> Default).to_string_lossy(),
 

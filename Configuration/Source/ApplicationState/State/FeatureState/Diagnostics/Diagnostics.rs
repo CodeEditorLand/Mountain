@@ -24,17 +24,28 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
 pub mod GetAll;
+
 pub mod GetByOwner;
+
 pub mod GetByOwnerAndResource;
+
 pub mod SetByOwner;
+
 pub mod SetByOwnerAndResource;
+
 pub mod ClearByOwner;
+
 pub mod ClearByOwnerAndResource;
+
 pub mod ClearAll;
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
-use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO,
+	dev_log,
+};

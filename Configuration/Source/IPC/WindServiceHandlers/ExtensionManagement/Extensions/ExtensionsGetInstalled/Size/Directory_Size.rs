@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled::Size::Directory_Size: recursive extension directory size
-//!
 
 /// Recursive byte size of an extension directory, skipping symlinks. A missing
 /// or unreadable path reports `0`.
-pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled) fn Fn(Path:&std::path::Path) -> u64 {
+pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled) fn Fn(
+	Path:&std::path::Path,
+) -> u64 {
 	let Ok(Metadata) = std::fs::metadata(Path) else {
 		return 0;
 	};

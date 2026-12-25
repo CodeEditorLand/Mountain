@@ -23,8 +23,8 @@
 //!   (`ExtHostLanguageFeatures$setWordDefinitions([{ languageId, regexSource,
 //!   regexFlags }])`) so `ExtHostDocuments` uses the real word definition.
 //!   Configurations without a `wordPattern` send nothing.
-//! - Refuses any other method with `Matches::Fn == false` and
-//!   `CreateEffect::Fn == None` (mechanism: `match`).
+//! - Refuses any other method with `Matches::Fn == false` and `CreateEffect::Fn
+//!   == None` (mechanism: `match`).
 //!
 //! ## Limits
 //!

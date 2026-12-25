@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Search::FindInFiles::Fn::Fn: find text in files
-//!
 
 /// Runs a text search described by an object query or positional arguments
 /// and returns the provider's JSON result, or `[]` when cancelled.
@@ -209,6 +208,7 @@ use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
 use serde_json::{Value, json};
 
 use super::NormalizeGlobArgument::Fn as NormalizeGlobArgument;
+
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgBool::Fn as ArgBool,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

@@ -27,7 +27,6 @@ pub mod Route;
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn Defaults_From_Uses_Env_Or_Falls_Back() {
 		let Env = Defaults_From(Some("pwsh.exe"), Some("/usr/bin/kitty"), true);
@@ -49,8 +48,5 @@ mod Test {
 
 	use serde_json::json;
 
-	use super::{
-		Defaults_From::Fn as Defaults_From,
-		Route::Fn as Route,
-	};
+	use super::{Defaults_From::Fn as Defaults_From, Route::Fn as Route};
 }

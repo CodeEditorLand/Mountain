@@ -19,7 +19,10 @@ use LibraryMountain::{
 		Resolution::{self, Validate},
 	},
 };
-use crate::Support::Compile_For::Fn as Compile_For;
-use crate::Support::Derived_Overlays::Fn as Derived_Overlays;
-use crate::Support::Derived_Profiles::Fn as Derived_Profiles;
-use crate::Support::Struct_Of::Fn as Struct_Of;
+
+use crate::Support::{
+	Compile_For::Fn as Compile_For,
+	Derived_Overlays::Fn as Derived_Overlays,
+	Derived_Profiles::Fn as Derived_Profiles,
+	Struct_Of::Fn as Struct_Of,
+};

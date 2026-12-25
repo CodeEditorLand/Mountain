@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Route::Fn: Route
-//!
 
 /// Dispatches one `product:*` command, or `None` when unknown.
 pub(crate) fn Fn(
@@ -8,9 +7,13 @@ pub(crate) fn Fn(
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	match Command {
-		"product:getProductConfiguration" => Some(Ok(super::Product_Configuration::Fn())),
+		"product:getProductConfiguration" => {
+			Some(Ok(super::Product_Configuration::Fn()))
+		},
 
-		"product:getSystemVersion" => Some(Ok(json!(super::System_Version::Fn()))),
+		"product:getSystemVersion" => {
+			Some(Ok(json!(super::System_Version::Fn())))
+		},
 
 		_ => None,
 	}

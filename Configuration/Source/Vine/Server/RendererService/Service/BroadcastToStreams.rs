@@ -49,7 +49,7 @@ pub(in super::super) fn Fn(
 
 		Eligible += 1;
 
-		let Frame = Envelope {
+		match Outbound.try_send(Envelope {
 			channel_id:*ChannelID,
 
 			payload:Some(EnvelopePayload::Notification(GenericNotification {
@@ -57,9 +57,7 @@ pub(in super::super) fn Fn(
 
 				parameter:Parameter.clone(),
 			})),
-		};
-
-		match Outbound.try_send(Frame) {
+		}) {
 			Ok(()) => Delivered += 1,
 
 			Err(Error) => {
@@ -88,10 +86,7 @@ pub(in super::super) fn Fn(
 	Ok(())
 }
 
-use std::{
-	collections::HashMap,
-	sync::Arc,
-};
+use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::RwLock;
 use serde_json::Value;
@@ -101,7 +96,4 @@ use Vine::Generated::{
 	envelope::Payload as EnvelopePayload,
 };
 
-use super::super::{
-	Contract::RendererConnection,
-	Protocol::FilterMatches,
-};
+use super::super::{Contract::RendererConnection, Protocol::FilterMatches};

@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: container holding workspace, configuration, extension,
-//!   feature and UI state, test provider state and global/workspace memento
-//!   paths.
+//! - `Struct`: container holding workspace, configuration, extension, feature
+//!   and UI state, test provider state and global/workspace memento paths.
 //! - `GetWorkSpaceIdentifier() -> Result<String, Error_Common::Enum>`: hashes
 //!   the configuration path or first workspace folder URI to a 16-hex-digit id,
 //!   or returns `"NO_WORKSPACE"` when neither exists.
@@ -49,20 +48,30 @@ pub struct Struct {
 }
 
 pub mod SharedApplicationState;
+
 pub mod ImplDefault;
+
 pub mod GetNextProviderHandle;
+
 pub mod GetNextTerminalIdentifier;
+
 pub mod GetNextSourceControlManagementProviderHandle;
+
 pub mod GetWorkSpaceIdentifier;
 
 use std::sync::Arc;
-use parking_lot::Mutex;
-use parking_lot::RwLock;
+
+use parking_lot::{Mutex, RwLock};
 use Common::Error::Common as Error_Common;
-use crate::ApplicationState::State::ConfigurationState::Struct as ConfigurationState;
-use crate::ApplicationState::State::ExtensionState::State::Struct as ExtensionState;
-use crate::ApplicationState::State::FeatureState::State::Struct as FeatureState;
-use crate::ApplicationState::State::TestProviderState::Struct as TestProviderState;
-use crate::ApplicationState::State::UIState::Struct as UIState;
-use crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct as WorkspaceState;
-use crate::dev_log;
+
+use crate::{
+	ApplicationState::State::{
+		ConfigurationState::Struct as ConfigurationState,
+		ExtensionState::State::Struct as ExtensionState,
+		FeatureState::State::Struct as FeatureState,
+		TestProviderState::Struct as TestProviderState,
+		UIState::Struct as UIState,
+		WorkspaceState::WorkspaceState::Struct as WorkspaceState,
+	},
+	dev_log,
+};

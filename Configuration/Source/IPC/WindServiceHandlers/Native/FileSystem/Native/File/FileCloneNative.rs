@@ -95,9 +95,11 @@ pub async fn Fn(
 		}
 	});
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"FileSystem:FileCloneNative",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"FileSystem:FileCloneNative",
+		),
+	)
 }
 
 use std::sync::Arc;

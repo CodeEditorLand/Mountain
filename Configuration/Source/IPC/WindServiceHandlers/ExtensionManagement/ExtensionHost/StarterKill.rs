@@ -46,9 +46,11 @@ pub async fn Fn(
 	.await
 	{
 		Ok(_) => {
-			Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"ExtensionHost:StarterKill",
-			))
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"ExtensionHost:StarterKill",
+				),
+			)
 		},
 
 		Err(Error) => {

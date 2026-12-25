@@ -59,6 +59,7 @@ pub(crate) fn Fn(
 }
 
 use std::path::PathBuf;
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
@@ -81,7 +82,9 @@ use tauri::Emitter;
 use tauri_plugin_dialog::{DialogExt, FilePath};
 use tokio::time::{Duration, timeout};
 use uuid::Uuid;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::dev_log;
 
-use super::QuickPickLabel::Fn as QuickPickLabel;
+use super::{
+	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
+	QuickPickLabel::Fn as QuickPickLabel,
+};
+use crate::dev_log;

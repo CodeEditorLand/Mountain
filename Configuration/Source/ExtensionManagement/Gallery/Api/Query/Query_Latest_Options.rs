@@ -28,5 +28,7 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Api::Query::Query_Internal;
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
+use crate::ExtensionManagement::Gallery::{
+	Api::Query::Query_Internal,
+	Options::Query_Options,
+};

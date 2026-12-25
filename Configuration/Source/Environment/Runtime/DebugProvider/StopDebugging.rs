@@ -94,21 +94,24 @@ pub(crate) async fn Fn(
 			.map(|Entry| Entry.SideCarIdentifier.clone())
 			.unwrap_or_else(|| "cocoon-main".to_string());
 
-		let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
-
 		let StopMethod = format!(
 			"{}$stopDASession",
 			Target::Enum::ExtHostDebugService.GetTargetPrefix()
 		);
 
-		match IPCProvider
-			.SendRequestToSideCar(
-				TargetSidecar,
-				StopMethod,
-				json!([AdapterHandle]),
-				5000,
-			)
-			.await
+		match {
+			let Eliminated:Arc<dyn IPC::Provider::Trait> =
+				Environment.Require();
+
+			Eliminated
+		}
+		.SendRequestToSideCar(
+			TargetSidecar,
+			StopMethod,
+			json!([AdapterHandle]),
+			5000,
+		)
+		.await
 		{
 			Ok(_) => {},
 

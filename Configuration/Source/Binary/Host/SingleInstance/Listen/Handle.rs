@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(<Stream>, <Token>)`: reads one JSON line with bounded timeouts,
-//!   verifies `token`, converts `args` through `DeepLink::Parse::Forwarded::Fn`,
-//!   queues targets through `Deliver::Submit::Fn`, requests focus through
-//!   `Deliver::RequestFocus::Fn`, and replies `{ "ok": true }`; an invalid
-//!   token or malformed line replies `{ "ok": false }`.
+//!   verifies `token`, converts `args` through
+//!   `DeepLink::Parse::Forwarded::Fn`, queues targets through
+//!   `Deliver::Submit::Fn`, requests focus through `Deliver::RequestFocus::Fn`,
+//!   and replies `{ "ok": true }`; an invalid token or malformed line replies
+//!   `{ "ok": false }`.
 //!
 //! ## Limits
 //!
@@ -32,7 +33,7 @@ pub(super) fn Fn(mut Stream:TcpStream, TokenValue:&str) {
 
 	let Parsed = serde_json::from_str::<serde_json::Value>(Line.trim());
 
-	let Authorized = match &Parsed {
+	if !(match &Parsed {
 		Ok(Value) => {
 			Value
 				.get("token")
@@ -42,9 +43,7 @@ pub(super) fn Fn(mut Stream:TcpStream, TokenValue:&str) {
 		},
 
 		Err(_) => false,
-	};
-
-	if !Authorized {
+	}) {
 		let _ = Stream.write_all(b"{\"ok\":false}\n");
 
 		let _ = Stream.flush();
@@ -88,8 +87,10 @@ pub(super) fn Fn(mut Stream:TcpStream, TokenValue:&str) {
 	);
 }
 
-use std::io::{BufRead, BufReader, Write};
-use std::net::TcpStream;
-use std::time::Duration;
+use std::{
+	io::{BufRead, BufReader, Write},
+	net::TcpStream,
+	time::Duration,
+};
 
 use crate::dev_log;

@@ -8,8 +8,8 @@
 //!   `sky://decorations/changed` with `{handle, resources}`, and replies `{
 //!   "success": true }`.
 //! - `MUST` forward a `null` or absent resource list as JSON `null` so Sky
-//!   refreshes every decoration for the provider (mechanism: `Parameters::At::Fn`
-//!   defaulting to `Value::Null`).
+//!   refreshes every decoration for the provider (mechanism:
+//!   `Parameters::At::Fn` defaulting to `Value::Null`).
 //! - `MUST` emit through `LogSkyEmit` with `SkyEvent::Enum::DecorationsChanged`
 //!   so the channel and payload size reach the `sky-emit` log and the generated
 //!   `SkyChannels.ts` mirror keeps its provenance.
@@ -47,11 +47,9 @@ pub fn Fn(
 		.cloned()
 		.unwrap_or(Value::Null);
 
-	let Resources = super::super::Parameters::At::Fn(&Params, "resources", 1)
+	let Payload = json!({ "handle": &Handle, "resources": &super::super::Parameters::At::Fn(&Params, "resources", 1)
 		.cloned()
-		.unwrap_or(Value::Null);
-
-	let Payload = json!({ "handle": &Handle, "resources": &Resources });
+		.unwrap_or(Value::Null) });
 
 	if let Err(Error) = LogSkyEmit(
 		&Environment.ApplicationHandle,

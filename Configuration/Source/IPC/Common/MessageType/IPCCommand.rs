@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Enum::Enum`: command kind, `Request` (default, skipped on the wire) or `Cancel
-//!   { CorrelationID }` targeting the in-flight request by its existing id.
+//! - `Enum::Enum`: command kind, `Request` (default, skipped on the wire) or
+//!   `Cancel { CorrelationID }` targeting the in-flight request by its existing
+//!   id.
 //! - `Struct`: command request envelope with `Command`, positional `Args`,
 //!   named `Params`, `Priority` and `Kind`.
 //! - `new(<Command>) -> Self`: builds a `Request` with `Normal` priority and
@@ -19,8 +20,6 @@
 //! - Plain data: no transport, routing or execution; `Kind` is omitted from the
 //!   wire when it is `Request`.
 
-
-
 pub mod New;
 
 pub mod WithArg;
@@ -32,7 +31,6 @@ pub mod WithPriority;
 pub mod WithCancel;
 
 pub mod IsCancel;
-
 
 /// An IPC command request envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -60,8 +58,6 @@ pub mod Enum;
 
 use std::collections::HashMap;
 
-
 use serde::{Deserialize, Serialize};
-
 
 use crate::IPC::Common::MessageType::MessagePriority;

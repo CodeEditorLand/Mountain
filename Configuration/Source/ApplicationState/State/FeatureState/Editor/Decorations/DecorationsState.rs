@@ -14,16 +14,23 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
 pub mod GetDecoration;
+
 pub mod SetDecoration;
+
 pub mod ClearDecoration;
+
 pub mod GetAll;
+
 pub mod IsTypeKeyKnown;
+
 pub mod RegisterTypeKey;
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 use serde_json::Value;
+
 use crate::dev_log;

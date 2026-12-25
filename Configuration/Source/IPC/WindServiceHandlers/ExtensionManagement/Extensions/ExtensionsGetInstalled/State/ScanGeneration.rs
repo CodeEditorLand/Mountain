@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled::State::ScanGeneration: scan generation counter
-//!
 
 /// Monotonic generation counter for `ScannedExtensions` content.
 ///

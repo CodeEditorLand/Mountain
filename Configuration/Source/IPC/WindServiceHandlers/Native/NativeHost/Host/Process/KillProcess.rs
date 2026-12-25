@@ -24,9 +24,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			as u32;
 
 	if PID == 0 {
-		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-			"NativeHost:KillProcess",
-		));
+		return Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"NativeHost:KillProcess",
+			),
+		);
 	}
 
 	dev_log!("process", "nativeHost:killProcess pid={}", PID);
@@ -47,7 +49,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		use std::process::Command;
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("NativeHost:KillProcess"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"NativeHost:KillProcess",
+		),
+	)
 }
 
 use serde_json::Value;

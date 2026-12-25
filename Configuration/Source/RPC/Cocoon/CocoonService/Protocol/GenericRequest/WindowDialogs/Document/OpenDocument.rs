@@ -28,24 +28,20 @@ pub fn Fn(
 ) -> Response<GenericResponse> {
 	let Positional = Params.is_array();
 
-	let URI = match Positional {
+	match Environment.ApplicationHandle.emit(
+		"sky://editor/openDocument",
+		json!({ "uri": (match Positional {
 		true => super::super::super::Parameters::Uri_At::Fn(&Params, 0),
 
 		false => M!(Text_Nested(Params, "uri")).to_string(),
-	};
-
-	let ViewColumn = match Positional {
+	}), "viewColumn": (match Positional {
 		true => {
 			super::super::super::Parameters::At::Fn(&Params, "viewColumn", 1)
 				.and_then(Value::as_i64)
 		},
 
 		false => M!(Signed(Params, "viewColumn")),
-	};
-
-	match Environment.ApplicationHandle.emit(
-		"sky://editor/openDocument",
-		json!({ "uri": URI, "viewColumn": ViewColumn }),
+	}) }),
 	) {
 		Ok(()) => {
 			super::super::super::FileSystem::Ok::Fn(

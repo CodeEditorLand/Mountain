@@ -25,6 +25,7 @@
 
 #[path = "Cache/Operations.rs"]
 pub mod Operations;
+
 #[path = "Cache/State.rs"]
 pub mod State;
 
@@ -32,7 +33,9 @@ pub mod State;
 #[path = "Cache/Test.rs"]
 mod Test;
 
-pub(crate) use Operations::Clear::Fn as Clear;
-pub(crate) use Operations::Get::Fn as Get;
-pub(crate) use Operations::KeyOf::Fn as KeyOf;
-pub(crate) use Operations::Put::Fn as Put;
+pub(crate) use Operations::{
+	Clear::Fn as Clear,
+	Get::Fn as Get,
+	KeyOf::Fn as KeyOf,
+	Put::Fn as Put,
+};

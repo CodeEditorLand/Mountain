@@ -4,10 +4,17 @@
 //! own.
 
 pub mod TierTerminal;
+
 pub mod TierSCM;
+
 pub mod TierDebug;
+
 pub mod TierNativeHost;
+
 pub mod TierTasks;
+
 pub mod TierAuth;
+
 pub mod TierEncryption;
+
 pub mod TierWebSocket;

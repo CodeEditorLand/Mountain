@@ -1,5 +1,3 @@
-
-
 /// Mountain IPC method for a vanilla channel command.
 pub fn Fn(Channel:&str, Command:&str) -> Option<String> {
 	Prefix(Channel).map(|Prefix| format!("{}:{}", Prefix, Command))
@@ -7,12 +5,10 @@ pub fn Fn(Channel:&str, Command:&str) -> Option<String> {
 
 use serde_json::Value;
 
-
-use crate::Transport::RendererAdapter::{
-	Operations::DispatchRendererMethod,
-	Contract::RendererTransport::Trait as RendererTransport,
+use crate::{
+	IPC::ChannelServer::{Registry::Prefix::Fn as Prefix, StorageChannel},
+	Transport::RendererAdapter::{
+		Contract::RendererTransport::Trait as RendererTransport,
+		Operations::DispatchRendererMethod,
+	},
 };
-
-use crate::IPC::ChannelServer::StorageChannel;
-
-use crate::IPC::ChannelServer::Registry::Prefix::Fn as Prefix;

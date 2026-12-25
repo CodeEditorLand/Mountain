@@ -16,7 +16,9 @@ fn Fn() {
 	assert_eq!(Applied["payload"]["edits"], json!([{ "newText":"x" }]));
 
 	assert_eq!(
-		Parsed(&ApplyEdit_Tile::Effect::Relay::Fn("[]").expect("empty apply edit"))["payload"],
+		Parsed(
+			&ApplyEdit_Tile::Effect::Relay::Fn("[]").expect("empty apply edit")
+		)["payload"],
 		json!({ "edits":[], "uri":"" })
 	);
 
@@ -31,7 +33,8 @@ fn Fn() {
 	);
 
 	let Saved = Parsed(
-		&SaveAll_Tile::Effect::Relay::Fn(r#"{"includeUntitled":true}"#).expect("save all"),
+		&SaveAll_Tile::Effect::Relay::Fn(r#"{"includeUntitled":true}"#)
+			.expect("save all"),
 	);
 
 	assert_eq!(Saved["event"], json!("sky://editor/saveAll"));
@@ -39,13 +42,17 @@ fn Fn() {
 	assert_eq!(Saved["payload"], json!({ "includeUntitled":true }));
 
 	assert_eq!(
-		Parsed(&SaveAll_Tile::Effect::Relay::Fn("[]").expect("save all default"))["payload"],
+		Parsed(
+			&SaveAll_Tile::Effect::Relay::Fn("[]").expect("save all default")
+		)["payload"],
 		json!({ "includeUntitled":false })
 	);
 
 	assert_eq!(
-		Parsed(&SaveAll_Tile::Effect::Relay::Fn(r#"[true]"#).expect("save all positional"))
-			["payload"],
+		Parsed(
+			&SaveAll_Tile::Effect::Relay::Fn(r#"[true]"#)
+				.expect("save all positional")
+		)["payload"],
 		json!({ "includeUntitled":true })
 	);
 
@@ -61,7 +68,10 @@ fn Fn() {
 			.starts_with("Invalid_Args:")
 	);
 
-	assert_eq!(ApplyEdit_Tile::Struct::SURFACE, "VSCodeAPI/workspace/applyEdit");
+	assert_eq!(
+		ApplyEdit_Tile::Struct::SURFACE,
+		"VSCodeAPI/workspace/applyEdit"
+	);
 
 	assert_eq!(SaveAll_Tile::Struct::SURFACE, "VSCodeAPI/workspace/saveAll");
 }
@@ -71,7 +81,10 @@ use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::{
-		commands::{executeCommand as Command_Tile, getCommands as GetCommands_Tile},
+		commands::{
+			executeCommand as Command_Tile,
+			getCommands as GetCommands_Tile,
+		},
 		env::isNewAppInstall as NewInstall_Tile,
 		window::{
 			showErrorMessage as Error_Tile,
@@ -85,5 +98,5 @@ use LibraryMountain::{
 		},
 	},
 };
-use crate::OverrideSurfaces;
-use crate::Support::Parsed::Fn as Parsed;
+
+use crate::{OverrideSurfaces, Support::Parsed::Fn as Parsed};

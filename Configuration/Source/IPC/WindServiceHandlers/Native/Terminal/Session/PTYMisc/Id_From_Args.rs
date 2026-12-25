@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Id_From_Args::Fn: Id_From_Args
-//!
 
 /// The terminal id named by argument 0.
 pub(super) fn Fn(Arguments:&[Value]) -> u64 {

@@ -66,8 +66,5 @@ use super::super::{
 		List,
 		RegisterFromArguments,
 	},
-	View::{
-		SetVisibilityFromArguments,
-		Visibility,
-	},
+	View::{SetVisibilityFromArguments, Visibility},
 };

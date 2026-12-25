@@ -12,7 +12,7 @@
  *   set in a debug build.
  * - Captures `console.*`, `error`, `unhandledrejection` (ignoring VS Code's
  *   `Canceled` cancellation errors) and `securitypolicyviolation` into
- *   `window.__MOUNTAIN_DEBUG_CONSOLE` (capped at 1000 entries).
+ *   `window.__MOUNTAIN_DEBUG_CONSOLE` (capped at 10000 entries).
  * - Idempotent: returns immediately when `window.__MOUNTAIN_DEBUG_CONSOLE`
  *   exists.
  *
@@ -28,19 +28,17 @@
 	window.__MOUNTAIN_DEBUG_CONSOLE = [];
 
 	function pushLog(level, args) {
-		var argStrings = Array.prototype.map.call(args, function(arg) {
+		window.__MOUNTAIN_DEBUG_CONSOLE.push({ level: level, messages: Array.prototype.map.call(args, function(arg) {
 			if (typeof arg === "object") {
 				try { return JSON.stringify(arg); } catch (e) { return String(arg); }
 			}
 
 			return String(arg);
-		});
+		}), timestamp: Date.now() });
 
-		window.__MOUNTAIN_DEBUG_CONSOLE.push({ level: level, messages: argStrings, timestamp: Date.now() });
-
-		if (window.__MOUNTAIN_DEBUG_CONSOLE.length > 1000) {
-			window.__MOUNTAIN_DEBUG_CONSOLE = window.__MOUNTAIN_DEBUG_CONSOLE.slice(-1000);
-		}
+	if (window.__MOUNTAIN_DEBUG_CONSOLE.length > 10000) {
+		window.__MOUNTAIN_DEBUG_CONSOLE = window.__MOUNTAIN_DEBUG_CONSOLE.slice(-10000);
+	}
 	}
 
 	["log", "error", "warn", "info", "debug"].forEach(function(level) {
@@ -67,12 +65,9 @@
 			return;
 		}
 
-		var Detail =
-			Reason && Reason.stack
+		pushLog("error", ["Unhandled rejection: " + (Reason && Reason.stack
 				? String(Reason) + "\n" + Reason.stack
-				: String(Reason);
-
-		pushLog("error", ["Unhandled rejection: " + Detail]);
+				: String(Reason))]);
 	});
 
 	window.addEventListener("securitypolicyviolation", function(event) {

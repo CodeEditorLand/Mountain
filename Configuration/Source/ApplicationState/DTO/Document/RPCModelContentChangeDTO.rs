@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `New(<Range>, <Text>) -> Result<Struct, String>`:
-//!   constructs a change; `Text` may be empty for a deletion.
+//! - `New(<Range>, <Text>) -> Result<Struct, String>`: constructs a change;
+//!   `Text` may be empty for a deletion.
 //! - `IsDeletion() -> bool`: true when `Text` is empty.
 //! - `IsInsertion() -> bool`: true when `Range` is empty and `Text` is
 //!   non-empty.
@@ -29,9 +29,13 @@ pub struct Struct {
 }
 
 pub mod New;
+
 pub mod IsDeletion;
+
 pub mod IsInsertion;
+
 pub mod IsReplacement;
 
 use serde::Deserialize;
+
 use crate::ApplicationState::DTO::Document::RPCRangeDTO::Struct as RPCRangeDTO;

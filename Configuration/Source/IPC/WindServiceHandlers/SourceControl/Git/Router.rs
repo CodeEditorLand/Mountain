@@ -74,19 +74,17 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::SourceControl::Git::{
-		Handle::{
-			HandleCancel::Fn as HandleCancel,
-			HandleCheckout::Fn as HandleCheckout,
-			HandleClone::Fn as HandleClone,
-			HandleExec::Fn as HandleExec,
-			HandleFetch::Fn as HandleFetch,
-			HandleIsAvailable::Fn as HandleIsAvailable,
-			HandlePull::Fn as HandlePull,
-			HandlePush::Fn as HandlePush,
-			HandleRevListCount::Fn as HandleRevListCount,
-			HandleRevParse::Fn as HandleRevParse,
-		},
+	IPC::WindServiceHandlers::SourceControl::Git::Handle::{
+		HandleCancel::Fn as HandleCancel,
+		HandleCheckout::Fn as HandleCheckout,
+		HandleClone::Fn as HandleClone,
+		HandleExec::Fn as HandleExec,
+		HandleFetch::Fn as HandleFetch,
+		HandleIsAvailable::Fn as HandleIsAvailable,
+		HandlePull::Fn as HandlePull,
+		HandlePush::Fn as HandlePush,
+		HandleRevListCount::Fn as HandleRevListCount,
+		HandleRevParse::Fn as HandleRevParse,
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

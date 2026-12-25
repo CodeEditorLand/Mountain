@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Query::Fn: tree child lookup
-//!
 
 /// Provides tree children for the requested view and item handle.
 ///
@@ -51,9 +50,11 @@ pub async fn Fn(
 	// this wait the first call returns `ClientNotConnected`, the workbench
 	// caches an empty list, and the Explorer never recovers without a manual
 	// refresh. 5000 ms chosen from boot-trace observation.
-	let _ =
-		crate::Vine::Client::Connection::WaitForClientConnection::Fn("cocoon-main", 5000)
-			.await;
+	let _ = crate::Vine::Client::Connection::WaitForClientConnection::Fn(
+		"cocoon-main",
+		5000,
+	)
+	.await;
 
 	match crate::Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",

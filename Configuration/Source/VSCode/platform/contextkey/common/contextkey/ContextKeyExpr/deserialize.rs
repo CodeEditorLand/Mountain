@@ -13,8 +13,8 @@
 //! - `Key::SpecificityOf::Fn(<Expression>) -> u32`: counts leaf terms for
 //!   conflict precedence.
 //! - `Key::NormalizeKeyExpression::Fn(<Expression>) -> String`: lowercases,
-//!   aliases modifiers to `ctrl`/`shift`/`alt`/`cmd`, orders them
-//!   `ctrl shift alt cmd` and joins chord strokes with single spaces.
+//!   aliases modifiers to `ctrl`/`shift`/`alt`/`cmd`, orders them `ctrl shift
+//!   alt cmd` and joins chord strokes with single spaces.
 //! - `Surface::Const`:
 //!   `VSCode/platform/contextkey/common/contextkey/ContextKeyExpr/deserialize`
 //!   (upstream counterpart: `vs/platform/contextkey/common/contextkey.ts`
@@ -36,12 +36,16 @@
 
 #[path = "deserialize/Contract.rs"]
 pub mod Contract;
+
 #[path = "deserialize/Evaluate.rs"]
 pub mod Evaluate;
+
 #[path = "deserialize/Key.rs"]
 pub mod Key;
+
 #[path = "deserialize/Parse.rs"]
 pub mod Parse;
+
 #[path = "deserialize/Surface.rs"]
 pub mod Surface;
 

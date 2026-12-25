@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Installer::Verify_Installer::Fn: Verify_Installer
-//!
 
 /// Verify that `Path` is a non-empty file inside the update cache and, when a
 /// `<name>.sha256` sidecar exists next to it, that its SHA-256 digest matches
@@ -88,5 +87,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

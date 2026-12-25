@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::NotifyCocoonDeltaExtensions::CocoonDeltaTimeoutMilliseconds: delta RPC timeout
-//!
 
 /// Timeout for fire-and-forget `$deltaExtensions` notifications; long
 /// enough to survive a busy Cocoon but short enough that install

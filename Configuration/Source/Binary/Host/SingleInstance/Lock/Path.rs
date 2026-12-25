@@ -16,14 +16,18 @@
 pub fn Fn() -> Option<PathBuf> {
 	let Home = dirs::home_dir()?;
 
-	let DataFolder = crate::LandFixTier::Resolve("ProductDataFolderName")
-		.filter(|Value| !Value.trim().is_empty())
-		.unwrap_or_else(|| ".fiddee".to_string());
-
-	Some(Home.join(DataFolder).join("run").join(format!(
-		"{}.single-instance.json",
-		crate::TauriConfig::Identifier
-	)))
+	Some(
+		Home.join(
+			crate::LandFixTier::Resolve("ProductDataFolderName")
+				.filter(|Value| !Value.trim().is_empty())
+				.unwrap_or_else(|| ".fiddee".to_string()),
+		)
+		.join("run")
+		.join(format!(
+			"{}.single-instance.json",
+			crate::TauriConfig::Identifier
+		)),
+	)
 }
 
 use std::path::PathBuf;

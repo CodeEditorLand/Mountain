@@ -10,11 +10,7 @@
 //! - Only the six Grove Spine commands are recognised.
 
 /// Dispatches one `grove:*` command, or `None` for an unknown command.
-pub fn Fn(
-	Command:&str,
-
-	Arguments:&[Value],
-) -> Option<Result<Value, String>> {
+pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
 	match Command {
 		"grove:registerService" => Some(Register::Fn(Arguments)),
 
@@ -34,9 +30,7 @@ pub fn Fn(
 
 use serde_json::Value;
 
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::GetAllServices;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::GetServiceInfo;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Heartbeat;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Register;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Unregister;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Update;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::{
+	Lifecycle::{Heartbeat, Register, Unregister, Update},
+	Query::{GetAllServices, GetServiceInfo},
+};

@@ -38,10 +38,15 @@ pub struct Struct {
 }
 
 mod MaxLineNumber;
+
 mod MaxColumnNumber;
+
 pub mod New;
+
 pub mod IsEmpty;
+
 pub mod Position;
+
 pub mod LineRange;
 
 use serde::Deserialize;

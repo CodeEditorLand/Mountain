@@ -4,7 +4,9 @@
 /// string.
 pub fn Fn(Tunnel:&Value) -> Option<(String, u16)> {
 	match Tunnel.get("localAddress") {
-		Some(Value::Object(_)) => super::AddressOf::Fn(Tunnel.get("localAddress")?),
+		Some(Value::Object(_)) => {
+			super::AddressOf::Fn(Tunnel.get("localAddress")?)
+		},
 
 		Some(Value::String(Text)) => {
 			let Trimmed = Text.trim();
@@ -21,9 +23,7 @@ pub fn Fn(Tunnel:&Value) -> Option<(String, u16)> {
 
 			let Host = Parsed.host_str()?.to_string();
 
-			let Port = Parsed.port_or_known_default()?;
-
-			Some((Host, Port))
+			Some((Host, Parsed.port_or_known_default()?))
 		},
 
 		_ => None,

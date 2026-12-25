@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Platform::AppleScript_Escape::Fn: AppleScript_Escape
-//!
 
 /// Escape a string for an AppleScript double-quoted literal.
 #[cfg(target_os = "macos")]
-pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(Text:&str) -> String {
+pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
+	Text:&str,
+) -> String {
 	Text.replace('\\', "\\\\").replace('"', "\\\"")
 }
 

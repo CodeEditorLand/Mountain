@@ -4,8 +4,8 @@
 //!
 //! - `Fn<R: Runtime>(&str, Value) -> Option<Result<MappedEffect, String>>`:
 //!   builds the effect for each authentication method and the MainThread
-//!   dynamic-provider methods; the parent router (`super`) documents the
-//!   method list and behavior.
+//!   dynamic-provider methods; the parent router (`super`) documents the method
+//!   list and behavior.
 //! - Refuses a method outside the list with `None` (mechanism: `match`).
 //!
 //! ## Limits
@@ -42,9 +42,11 @@ pub fn Fn<R:Runtime>(
 						error
 					);
 
-					Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-						"Effect:Authentication",
-					))
+					Store::Foundation::Discard::Ack::Fn(
+						Store::Foundation::Discard::Reason::Struct::New(
+							"Effect:Authentication",
+						),
+					)
 				})
 			})
 		},
@@ -80,7 +82,8 @@ pub fn Fn<R:Runtime>(
 		// (Copilot, GitHub PR, etc.) so they can refresh their session cache.
 		"Authentication.OnSessionsChange" => {
 			effect!(run_time, {
-				let provider_id = super::Parameters::ProviderIDOf::Fn(&Parameters);
+				let provider_id =
+					super::Parameters::ProviderIDOf::Fn(&Parameters);
 
 				let added = Parameters
 					.get(1)
@@ -164,9 +167,11 @@ pub fn Fn<R:Runtime>(
 							provider_id
 						);
 
-						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-							"Effect:Authentication",
-						))
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:Authentication",
+							),
+						)
 					},
 
 					Err(error) => {
@@ -178,9 +183,11 @@ pub fn Fn<R:Runtime>(
 						);
 
 						// Non-fatal: return null so the caller is not blocked.
-						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-							"Effect:Authentication",
-						))
+						Store::Foundation::Discard::Ack::Fn(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Effect:Authentication",
+							),
+						)
 					},
 				}
 			})
@@ -192,7 +199,8 @@ pub fn Fn<R:Runtime>(
 		// sessions, else the registered provider's reverse callback).
 		"getSession" => {
 			effect!(run_time, {
-				let ProviderID = super::Parameters::ProviderIDOf::Fn(&Parameters);
+				let ProviderID =
+					super::Parameters::ProviderIDOf::Fn(&Parameters);
 
 				if ProviderID.is_empty() {
 					return Err("getSession: missing provider id".to_string());
@@ -223,7 +231,8 @@ pub fn Fn<R:Runtime>(
 		// MainThreadAuthenticationShape.$getAccounts.
 		"getAccounts" => {
 			effect!(run_time, {
-				let ProviderID = super::Parameters::ProviderIDOf::Fn(&Parameters);
+				let ProviderID =
+					super::Parameters::ProviderIDOf::Fn(&Parameters);
 
 				if ProviderID.is_empty() {
 					return Ok(json!([]));
@@ -260,7 +269,9 @@ pub fn Fn<R:Runtime>(
 					.get("id")
 					.and_then(Value::as_str)
 					.map(str::to_string)
-					.unwrap_or_else(|| super::Parameters::ProviderIDOf::Fn(&Parameters));
+					.unwrap_or_else(|| {
+						super::Parameters::ProviderIDOf::Fn(&Parameters)
+					});
 
 				if ProviderID.is_empty() {
 					return Err(
@@ -300,7 +311,8 @@ pub fn Fn<R:Runtime>(
 		// MainThreadAuthenticationShape.$unregisterAuthenticationProvider.
 		"unregisterAuthenticationProvider" => {
 			effect!(run_time, {
-				let ProviderID = super::Parameters::ProviderIDOf::Fn(&Parameters);
+				let ProviderID =
+					super::Parameters::ProviderIDOf::Fn(&Parameters);
 
 				run_time
 					.Environment
@@ -317,7 +329,8 @@ pub fn Fn<R:Runtime>(
 		// already registered without inventing a registration.
 		"ensureProvider" => {
 			effect!(run_time, {
-				let ProviderID = super::Parameters::ProviderIDOf::Fn(&Parameters);
+				let ProviderID =
+					super::Parameters::ProviderIDOf::Fn(&Parameters);
 
 				let Known = run_time
 					.Environment
@@ -344,7 +357,8 @@ pub fn Fn<R:Runtime>(
 		// MainThreadAuthenticationShape.$removeSession.
 		"removeSession" => {
 			effect!(run_time, {
-				let ProviderID = super::Parameters::ProviderIDOf::Fn(&Parameters);
+				let ProviderID =
+					super::Parameters::ProviderIDOf::Fn(&Parameters);
 
 				let SessionID = Parameters
 					.get("sessionId")
@@ -366,15 +380,24 @@ pub fn Fn<R:Runtime>(
 		// methods.
 		"getSessionsForDynamicAuthProvider" => {
 			effect!(run_time, {
-				let (ProviderID, ClientID) = super::Parameters::DynamicProviderArgs::Fn(&Parameters);
+				let (ProviderID, ClientID) =
+					super::Parameters::DynamicProviderArgs::Fn(&Parameters);
 
 				if ProviderID.is_empty() || ClientID.is_empty() {
 					return Ok(Value::Null);
 				}
 
-				let Key = super::Secrets::DynamicSessionsKey::Fn(&ProviderID, &ClientID);
+				let Key = super::Secrets::DynamicSessionsKey::Fn(
+					&ProviderID,
+					&ClientID,
+				);
 
-				match super::Secrets::ReadSecret::Fn(&run_time.Environment, &Key).await {
+				match super::Secrets::ReadSecret::Fn(
+					&run_time.Environment,
+					&Key,
+				)
+				.await
+				{
 					Some(Text) => {
 						match serde_json::from_str::<Value>(&Text) {
 							Ok(Value::Array(Items)) => Ok(Value::Array(Items)),
@@ -562,7 +585,8 @@ pub fn Fn<R:Runtime>(
 					run_time
 						.Environment
 						.DeleteSecret(
-							super::Secrets::AuthSecretNamespace::Const.to_string(),
+							super::Secrets::AuthSecretNamespace::Const
+								.to_string(),
 							Key.clone(),
 						)
 						.await
@@ -570,7 +594,8 @@ pub fn Fn<R:Runtime>(
 					run_time
 						.Environment
 						.StoreSecret(
-							super::Secrets::AuthSecretNamespace::Const.to_string(),
+							super::Secrets::AuthSecretNamespace::Const
+								.to_string(),
 							Key.clone(),
 							Secret.clone(),
 						)
@@ -657,7 +682,8 @@ pub fn Fn<R:Runtime>(
 					.await
 					.map_err(|Error| Error.to_string())?;
 
-				let Key = super::Secrets::ClientRegistrationKey::Fn(&ProviderID);
+				let Key =
+					super::Secrets::ClientRegistrationKey::Fn(&ProviderID);
 
 				let Registration = json!({
 					"authorizationServer": AuthorizationServer,
@@ -669,7 +695,12 @@ pub fn Fn<R:Runtime>(
 				let Serialized = serde_json::to_string(&Registration)
 					.map_err(|Error| Error.to_string())?;
 
-				super::Secrets::WriteSecret::Fn(&run_time.Environment, &Key, &Serialized).await?;
+				super::Secrets::WriteSecret::Fn(
+					&run_time.Environment,
+					&Key,
+					&Serialized,
+				)
+				.await?;
 
 				Ok(json!(null))
 			})
@@ -689,7 +720,9 @@ pub fn Fn<R:Runtime>(
 					.or_else(|| Details.get("id"))
 					.and_then(Value::as_str)
 					.map(str::to_string)
-					.unwrap_or_else(|| super::Parameters::ProviderIDOf::Fn(&Parameters));
+					.unwrap_or_else(|| {
+						super::Parameters::ProviderIDOf::Fn(&Parameters)
+					});
 
 				if ProviderID.is_empty() {
 					return Err("sendDidChangeDynamicProviderInfo: missing \
@@ -712,17 +745,22 @@ pub fn Fn<R:Runtime>(
 					));
 				}
 
-				let Key = super::Secrets::ClientRegistrationKey::Fn(&ProviderID);
+				let Key =
+					super::Secrets::ClientRegistrationKey::Fn(&ProviderID);
 
-				let Existing =
-					match super::Secrets::ReadSecret::Fn(&run_time.Environment, &Key).await {
-						Some(Text) => {
-							serde_json::from_str::<Value>(&Text)
-								.unwrap_or_else(|_| json!({}))
-						},
+				let Existing = match super::Secrets::ReadSecret::Fn(
+					&run_time.Environment,
+					&Key,
+				)
+				.await
+				{
+					Some(Text) => {
+						serde_json::from_str::<Value>(&Text)
+							.unwrap_or_else(|_| json!({}))
+					},
 
-						None => json!({}),
-					};
+					None => json!({}),
+				};
 
 				let ClientID = Details
 					.get("clientId")
@@ -774,7 +812,12 @@ pub fn Fn<R:Runtime>(
 				let Serialized = serde_json::to_string(&Registration)
 					.map_err(|Error| Error.to_string())?;
 
-				super::Secrets::WriteSecret::Fn(&run_time.Environment, &Key, &Serialized).await?;
+				super::Secrets::WriteSecret::Fn(
+					&run_time.Environment,
+					&Key,
+					&Serialized,
+				)
+				.await?;
 
 				State.AuthenticationProviders.UpdateEntry(
 					&ProviderID,
@@ -803,7 +846,8 @@ pub fn Fn<R:Runtime>(
 		// Cocoon (`$onDidChangeDynamicAuthProviderTokens`).
 		"setSessionsForDynamicAuthProvider" => {
 			effect!(run_time, {
-				let (ProviderID, ClientID) = super::Parameters::DynamicProviderArgs::Fn(&Parameters);
+				let (ProviderID, ClientID) =
+					super::Parameters::DynamicProviderArgs::Fn(&Parameters);
 
 				if ProviderID.is_empty() || ClientID.is_empty() {
 					return Err("setSessionsForDynamicAuthProvider: missing \
@@ -825,24 +869,33 @@ pub fn Fn<R:Runtime>(
 					);
 				};
 
-				let Key = super::Secrets::DynamicSessionsKey::Fn(&ProviderID, &ClientID);
+				let Key = super::Secrets::DynamicSessionsKey::Fn(
+					&ProviderID,
+					&ClientID,
+				);
 
 				let Serialized =
 					serde_json::to_string(&Value::Array(Items.clone()))
 						.map_err(|Error| Error.to_string())?;
 
-				super::Secrets::WriteSecret::Fn(&run_time.Environment, &Key, &Serialized).await?;
-
-				if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$onDidChangeDynamicAuthProviderTokens".to_string(),
-					json!({
-						"authProviderId": ProviderID,
-						"clientId": ClientID,
-						"tokens": Items,
-					}),
+				super::Secrets::WriteSecret::Fn(
+					&run_time.Environment,
+					&Key,
+					&Serialized,
 				)
-				.await
+				.await?;
+
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"$onDidChangeDynamicAuthProviderTokens".to_string(),
+						json!({
+							"authProviderId": ProviderID,
+							"clientId": ClientID,
+							"tokens": Items,
+						}),
+					)
+					.await
 				{
 					dev_log!(
 						"ipc",
@@ -861,7 +914,8 @@ pub fn Fn<R:Runtime>(
 		// channel `Authentication.OnSessionsChange` uses.
 		"sendDidChangeSessions" => {
 			effect!(run_time, {
-				let ProviderID = super::Parameters::ProviderIDOf::Fn(&Parameters);
+				let ProviderID =
+					super::Parameters::ProviderIDOf::Fn(&Parameters);
 
 				let Event = Parameters
 					.get(1)

@@ -57,8 +57,13 @@ fn Fn() {
 	));
 }
 
-use crate::TrackTest::Support::Parse::ClaimTable::Fn as ClaimTable;
-use crate::TrackTest::Support::Parse::Expression::Fn as Expression;
-use crate::Track::Predicate::Enum::Type as Predicate;
-use crate::Track::Predicate::Forms;
-use crate::Track::Declaration::Claims;
+use crate::{
+	Track::{
+		Declaration::Claims,
+		Predicate::{Enum::Type as Predicate, Forms},
+	},
+	TrackTest::Support::Parse::{
+		ClaimTable::Fn as ClaimTable,
+		Expression::Fn as Expression,
+	},
+};

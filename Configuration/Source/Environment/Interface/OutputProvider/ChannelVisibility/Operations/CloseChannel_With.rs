@@ -49,6 +49,7 @@ where
 }
 
 use std::sync::Arc;
+
 use bbtree::BBTreeMap;
 use Common::{
 	Environment::Requires::Trait as _,
@@ -58,10 +59,10 @@ use Common::{
 };
 use serde_json::{Value, json};
 use tauri::Emitter;
+
 use crate::{
 	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,
 	Environment::Utility,
 	dev_log,
 };
-
 use super::super::Types::ChannelsState::Type as ChannelsState;

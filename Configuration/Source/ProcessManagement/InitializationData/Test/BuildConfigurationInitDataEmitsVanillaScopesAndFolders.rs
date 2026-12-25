@@ -46,20 +46,14 @@ fn BuildConfigurationInitDataEmitsVanillaScopesAndFolders() {
 		assert!(Data[Scope]["overrides"].is_array(), "{}", Scope);
 	}
 
-	assert_eq!(
-		Data["defaults"]["contents"]["editor"]["fontSize"],
-		json!(14)
-	);
+	assert_eq!(Data["defaults"]["contents"]["editor"]["fontSize"], json!(14));
 
 	assert_eq!(
 		Data["userLocal"]["contents"]["editor"]["wordWrap"],
 		json!("on")
 	);
 
-	assert_eq!(
-		Data["workspace"]["contents"]["git"]["enabled"],
-		json!(false)
-	);
+	assert_eq!(Data["workspace"]["contents"]["git"]["enabled"], json!(false));
 
 	assert_eq!(Data["policy"]["contents"], json!({}));
 

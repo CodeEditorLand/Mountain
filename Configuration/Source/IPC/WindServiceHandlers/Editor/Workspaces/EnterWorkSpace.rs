@@ -78,31 +78,32 @@ pub async fn Fn(
 			// The object shape's `path` is a URI path (`/C:/...` on Windows),
 			// not a filesystem path; normalize it before reading the file. A
 			// `file://` string that failed URL conversion also lands here.
-			let FilePathBuf:std::path::PathBuf = if FilePath
-				.starts_with("file://")
-			{
-				crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&FilePath)
-			} else {
-				#[cfg(windows)]
-				{
-					let Text = FilePath.as_str();
-
-					if Text.len() >= 3
-						&& Text.starts_with('/')
-						&& Text.as_bytes()[1].is_ascii_alphabetic()
-						&& Text.as_bytes()[2] == b':'
+			let FilePathBuf:std::path::PathBuf =
+				if FilePath.starts_with("file://") {
+					crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
+						&FilePath,
+					)
+				} else {
+					#[cfg(windows)]
 					{
-						std::path::PathBuf::from(&Text[1..])
-					} else {
+						let Text = FilePath.as_str();
+
+						if Text.len() >= 3
+							&& Text.starts_with('/')
+							&& Text.as_bytes()[1].is_ascii_alphabetic()
+							&& Text.as_bytes()[2] == b':'
+						{
+							std::path::PathBuf::from(&Text[1..])
+						} else {
+							std::path::PathBuf::from(&FilePath)
+						}
+					}
+
+					#[cfg(not(windows))]
+					{
 						std::path::PathBuf::from(&FilePath)
 					}
-				}
-
-				#[cfg(not(windows))]
-				{
-					std::path::PathBuf::from(&FilePath)
-				}
-			};
+				};
 
 			let FilePath = FilePathBuf.to_string_lossy().into_owned();
 
@@ -247,14 +248,17 @@ pub async fn Fn(
 		},
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"Workspaces:EnterWorkSpace",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"Workspaces:EnterWorkSpace",
+		),
+	)
 }
 
 use std::sync::Arc;
 
 use serde_json::Value;
+
 use tauri::AppHandle;
 
 use crate::{

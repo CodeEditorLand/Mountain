@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Version::Version_From_Name::Fn: Version_From_Name
-//!
 
 /// The first dotted numeric run in `Name` (at least two segments), if any.
 ///
@@ -51,5 +50,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

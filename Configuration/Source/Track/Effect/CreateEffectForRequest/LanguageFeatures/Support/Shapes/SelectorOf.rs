@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Value) -> Value`: normalises a selector value into the shape
-//!   `ProviderLookup` matches (`null` -> `"*"`, string ->
-//!   `[{ "language": ... }]`).
+//!   `ProviderLookup` matches (`null` -> `"*"`, string -> `[{ "language": ...
+//!   }]`).
 //!
 //! ## Limits
 //!

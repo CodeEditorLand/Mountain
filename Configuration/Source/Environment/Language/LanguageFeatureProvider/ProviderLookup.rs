@@ -19,14 +19,14 @@
 //!   Sky's language-feature IPC route, so RPC-boundary registrations that
 //!   bypass `Registration::RegisterProvider` (and their unregistrations) never
 //!   leave stale lifecycle state. `GetMatchingProvider` also calls
-//!   `Lifecycle::Registry::Lifecycle::EnsureProvider::Fn` for the matched handle so such a registration
-//!   gets a lifecycle entry on first use.
+//!   `Lifecycle::Registry::Lifecycle::EnsureProvider::Fn` for the matched
+//!   handle so such a registration gets a lifecycle entry on first use.
 //! - Under `Water_Generated`, `ResolveFeature` maps a `ProviderType` to its
 //!   generated VS Code surface via `Generated::ILanguageFeaturesService` and
-//!   resolves the row through `TileSet::Query::Find::Fn::<TileSet::Generated::Struct>`
-//!   (or `TileSet::Query::Find::Fn::<TileSet::Override::Struct>` first under
-//!   `Water_Override`).
-//!   `Native` dispatches through
+//!   resolves the row through
+//!   `TileSet::Query::Find::Fn::<TileSet::Generated::Struct>` (or
+//!   `TileSet::Query::Find::Fn::<TileSet::Override::Struct>` first under
+//!   `Water_Override`). `Native` dispatches through
 //!   `Generated::Index::Contract::Registry::Native`; `Handle` composes
 //!   `Tile::Layer::Handle::Fn` with `TileSet::First::Fn` (Override before
 //!   Generated), then `Generated::Index::Contract::Registry::Handle` and the
@@ -54,5 +54,7 @@
 //!   a synthetic `ProviderRegistrationDTO`.
 
 pub mod Lookup;
+
 pub mod Native;
+
 pub mod Resolution;

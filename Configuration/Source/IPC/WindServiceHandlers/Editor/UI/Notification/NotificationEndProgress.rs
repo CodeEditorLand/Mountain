@@ -32,13 +32,17 @@ pub async fn Fn(
 		json!({ "id": ID }),
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"UI:NotificationEndProgress",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"UI:NotificationEndProgress",
+		),
+	)
 }
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter};
+
 use Common::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString;

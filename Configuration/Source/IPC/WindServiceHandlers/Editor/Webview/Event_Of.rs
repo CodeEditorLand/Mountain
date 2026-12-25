@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Webview::Event_Of::Fn: Event_Of
-//!
 
 /// Builds the event name and payload for a forwarded `webview:*` command.
 pub(crate) fn Fn(
@@ -47,7 +46,6 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;

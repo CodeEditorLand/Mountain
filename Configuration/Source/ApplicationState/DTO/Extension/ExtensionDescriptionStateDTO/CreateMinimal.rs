@@ -102,7 +102,7 @@ impl Struct {
 	}
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
 use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct;

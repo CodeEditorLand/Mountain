@@ -5,8 +5,8 @@
 //! - `MountainGetWorkbenchConfiguration(AppHandle,
 //!   State<Arc<ApplicationState>>) -> Result<Value, String>`: builds the
 //!   initial sandbox configuration for Sky via
-//!   `InitializationData::Sandbox::ConstructSandboxConfiguration::Fn` and returns it as
-//!   JSON.
+//!   `InitializationData::Sandbox::ConstructSandboxConfiguration::Fn` and
+//!   returns it as JSON.
 //! - Refuses construction failures with `Err(String)` after logging the error
 //!   (mechanism: `Result` via `map_err`).
 //!

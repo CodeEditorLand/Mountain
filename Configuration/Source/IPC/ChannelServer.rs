@@ -9,8 +9,8 @@
 //! - `Dispatch::Command::MountainChannelFrame(App, Frame: Vec<u8>) ->
 //!   Result<Contract::ChannelReply::Struct, String>`: feeds one raw frame into
 //!   the managed `Server` state machine (`Server/Server.rs`), executes the
-//!   matching handler (`Registry/Call.rs` / `StorageChannel/Call.rs`) through
-//!   a `TauriRendererTransport` and returns the reply frame (`Initialize`,
+//!   matching handler (`Registry/Call.rs` / `StorageChannel/Call.rs`) through a
+//!   `TauriRendererTransport` and returns the reply frame (`Initialize`,
 //!   `PromiseSuccess`, `PromiseError`) when the frame produces one.
 //! - `Dispatch::Publish::Fn(Transport, Channel, Event, Data)`: emits one
 //!   `MountainChannelFrame` event frame per subscribed listener through the
@@ -18,9 +18,8 @@
 //! - `Dispatch::EmitFrame::Fn(Transport, Frame)`: the channel server's single
 //!   push site; it never names `tauri::Emitter`.
 //! - `Contract::NewState::Fn() -> Contract::Shared::Type`: the managed
-//!   `Arc<Mutex<Server>>` state; `Entry`
-//!   manages it at boot when the route uses the channel server
-//!   (`Route::Branch::Predicate::Uses_Channel_Server::Fn`).
+//!   `Arc<Mutex<Server>>` state; `Entry` manages it at boot when the route uses
+//!   the channel server (`Route::Branch::Predicate::Uses_Channel_Server::Fn`).
 //! - `MUST` refuse unknown channels (`Unknown channel: <name>`), unknown
 //!   storage commands (`Method not found: storage.<command>`) and unhandled
 //!   Mountain methods (`Unhandled IPC command: ...`) as `PromiseError` frames -
@@ -38,8 +37,6 @@
 //! - `Publish` fans out to every listener of `(Channel, Event)`; the storage
 //!   scope filter in `onDidChangeStorage`'s listen arg is not applied.
 
-
-
 pub mod Protocol;
 
 pub mod Registry;
@@ -49,7 +46,6 @@ pub mod Server;
 pub mod StorageChannel;
 
 pub mod VQL;
-
 
 pub mod Contract;
 

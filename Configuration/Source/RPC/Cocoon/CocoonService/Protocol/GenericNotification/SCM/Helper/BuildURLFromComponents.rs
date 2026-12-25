@@ -12,9 +12,6 @@ pub(in super::super) fn Fn(
 		return None;
 	}
 
-	let Authority =
-		Components.get("authority").and_then(Value::as_str).unwrap_or("");
-
 	let Path = Components.get("path").and_then(Value::as_str).unwrap_or("");
 
 	let Query = Components.get("query").and_then(Value::as_str).unwrap_or("");
@@ -22,7 +19,12 @@ pub(in super::super) fn Fn(
 	let Fragment =
 		Components.get("fragment").and_then(Value::as_str).unwrap_or("");
 
-	let mut URL = format!("{}://{}{}", Scheme, Authority, Path);
+	let mut URL = format!(
+		"{}://{}{}",
+		Scheme,
+		Components.get("authority").and_then(Value::as_str).unwrap_or(""),
+		Path
+	);
 
 	if !Query.is_empty() {
 		URL.push('?');

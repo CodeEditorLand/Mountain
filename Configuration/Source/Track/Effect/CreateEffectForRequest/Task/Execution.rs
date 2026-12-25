@@ -5,8 +5,8 @@
 //! - `FetchTasks::Fn(&Arc<RunTime>, Value) -> Result<Vec<Value>, String>`:
 //!   fetches tasks from every registered provider through Cocoon and stores a
 //!   stable `task-<id>` for each returned task.
-//! - `ExecuteTask::Fn(&Arc<RunTime>, Value) -> Result<Value, String>`:
-//!   resolves and executes one task: local shell/process tasks spawn directly,
+//! - `ExecuteTask::Fn(&Arc<RunTime>, Value) -> Result<Value, String>`: resolves
+//!   and executes one task: local shell/process tasks spawn directly,
 //!   provider/custom tasks go through Cocoon's reverse `executeTask`.
 //! - `TerminateTask::Fn(&Arc<RunTime>, Value) -> Result<Value, String>`:
 //!   terminates a task: local pid tasks are killed directly, every other

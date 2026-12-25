@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::KnownLanguageIds: leaf
 
 impl MountainEnvironment {
-/// Returns the known language ids: the builtin baseline merged with every
+	/// Returns the known language ids: the builtin baseline merged with every
 	/// scanned extension's `contributes.languages[].id`, sorted and
 	/// deduplicated.
 	pub(crate) fn KnownLanguageIds(&self) -> Vec<String> {
@@ -32,6 +32,6 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 use super::super::super::State::LanguageIdsOf::Fn as LanguageIdsOf;

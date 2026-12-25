@@ -1,13 +1,8 @@
-
-
-
-
 pub mod IsRequest;
 
 pub mod CorrelationID;
 
 pub mod ImplDefault;
-
 
 /// Kind of an IPC command envelope.
 ///
@@ -28,8 +23,6 @@ pub enum Enum {
 
 use std::collections::HashMap;
 
-
 use serde::{Deserialize, Serialize};
-
 
 use crate::IPC::Common::MessageType::MessagePriority;

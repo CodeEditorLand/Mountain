@@ -56,33 +56,50 @@ pub fn Route(
 	match Method {
 		"sign" => {
 			Some(
-				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Text(Arguments, 0, Method)
-					.map(|Value| Value::String(Sign_With::Fn(Key::Fn(), &Value))),
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Text(
+					Arguments, 0, Method,
+				)
+				.map(|Value| Value::String(Sign_With::Fn(Key::Fn(), &Value))),
 			)
 		},
 
 		"createNewMessage" => {
-			Some(crate::IPC::WindServiceHandlers::Dispatch::Arguments::Text(Arguments, 0, Method).map(|Value| {
-				let Nonce = format!("{:016x}", rand::random::<u64>());
+			Some(
+				crate::IPC::WindServiceHandlers::Dispatch::Arguments::Text(
+					Arguments, 0, Method,
+				)
+				.map(|Value| {
+					let Nonce = format!("{:016x}", rand::random::<u64>());
 
-				Value::String(New_Message_With::Fn(&Value, &Nonce))
-			}))
+					Value::String(New_Message_With::Fn(&Value, &Nonce))
+				}),
+			)
 		},
 
 		"validate" => {
-			let Value = match crate::IPC::WindServiceHandlers::Dispatch::Arguments::Text(Arguments, 0, Method) {
-				Ok(Value) => Value,
+			let Value =
+				match crate::IPC::WindServiceHandlers::Dispatch::Arguments::Text(
+					Arguments, 0, Method,
+				) {
+					Ok(Value) => Value,
 
-				Err(Error) => return Some(Err(Error)),
-			};
+					Err(Error) => return Some(Err(Error)),
+				};
 
-			let Signature = match crate::IPC::WindServiceHandlers::Dispatch::Arguments::Text(Arguments, 1, Method) {
-				Ok(Signature) => Signature,
+			let Signature =
+				match crate::IPC::WindServiceHandlers::Dispatch::Arguments::Text(
+					Arguments, 1, Method,
+				) {
+					Ok(Signature) => Signature,
 
-				Err(Error) => return Some(Err(Error)),
-			};
+					Err(Error) => return Some(Err(Error)),
+				};
 
-			Some(Ok(Value::Bool(Validate_With::Fn(Key::Fn(), &Value, &Signature))))
+			Some(Ok(Value::Bool(Validate_With::Fn(
+				Key::Fn(),
+				&Value,
+				&Signature,
+			))))
 		},
 
 		_ => None,
@@ -94,11 +111,7 @@ pub fn Route(
 mod Test;
 
 use serde_json::Value;
-
 pub use Sign_With::Fn as Sign_With;
-
 pub use Validate_With::Fn as Validate_With;
-
 pub use New_Message_With::Fn as New_Message_With;
-
 pub use Key::Fn as Key;

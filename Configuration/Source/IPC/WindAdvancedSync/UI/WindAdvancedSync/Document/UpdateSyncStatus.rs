@@ -1,7 +1,9 @@
 impl Struct {
-
 	/// Update sync status
-	pub(in crate::IPC::WindAdvancedSync) async fn UpdateSyncStatus(&self) { crate::IPC::WindAdvancedSync::Operations::UpdateSyncStatus::Fn(self).await }
+	pub(in crate::IPC::WindAdvancedSync) async fn UpdateSyncStatus(&self) {
+		crate::IPC::WindAdvancedSync::Operations::UpdateSyncStatus::Fn(self)
+			.await
+	}
 }
 
 use super::*;

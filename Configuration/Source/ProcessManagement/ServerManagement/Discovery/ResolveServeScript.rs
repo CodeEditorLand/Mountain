@@ -54,5 +54,4 @@ use Common::Error::Common as Error_Common;
 use tauri::AppHandle;
 
 use super::Candidates;
-
 use crate::dev_log;

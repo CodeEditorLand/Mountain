@@ -1,7 +1,9 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Platform::Version::Parse_Version_Core: Parse_Version_Core
 
 /// Parses the numeric `major.minor.patch` core of one version string.
-pub(in crate::ExtensionManagement::Gallery) fn Fn(Version:&str) -> Option<(u64, u64, u64)> {
+pub(in crate::ExtensionManagement::Gallery) fn Fn(
+	Version:&str,
+) -> Option<(u64, u64, u64)> {
 	let Core = Version.trim().split(['-', '+']).next()?;
 
 	let mut Parts = Core.split('.');
@@ -10,9 +12,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Version:&str) -> Option<(u64, 
 
 	let Minor = Parts.next().unwrap_or("0").parse::<u64>().ok()?;
 
-	let Patch = Parts.next().unwrap_or("0").parse::<u64>().ok()?;
-
-	Some((Major, Minor, Patch))
+	Some((Major, Minor, Parts.next().unwrap_or("0").parse::<u64>().ok()?))
 }
 
 use std::{

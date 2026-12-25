@@ -2,14 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `{cat}` provider modules: `MountainEnvironment`, `ProviderTraitImplMacro`, `Utility`.
-//! - `MUST` keep each provider at its declared module path; the module tree is the provider registry.
+//! - Declares the `{cat}` provider modules: `MountainEnvironment`,
+//!   `ProviderTraitImplMacro`, `Utility`.
+//! - `MUST` keep each provider at its declared module path; the module tree is
+//!   the provider registry.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its provider.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// `MountainEnvironment`: dependency injection container implementing all
 /// provider traits.

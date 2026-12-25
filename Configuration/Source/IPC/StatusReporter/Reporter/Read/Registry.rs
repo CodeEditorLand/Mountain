@@ -23,6 +23,6 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<ServiceRegistry, String> {
 }
 
 use crate::IPC::StatusReporter::{
-	Reporter::Struct,
 	Health::ServiceRegistry::Struct as ServiceRegistry,
+	Reporter::Struct,
 };

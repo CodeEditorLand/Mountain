@@ -5,7 +5,6 @@ impl Struct {
 	pub(in crate::ExtensionManagement::Gallery) fn Active(&self) -> bool {
 		self.Filters_Compatibility() || self.Filters_PreRelease()
 	}
-
 }
 
 use serde_json::{Map, Value};

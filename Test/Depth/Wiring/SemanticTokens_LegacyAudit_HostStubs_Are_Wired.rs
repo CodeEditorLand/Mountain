@@ -2,10 +2,10 @@
 
 #[test]
 fn Fn() {
-	let Full = Read("Configuration/Source/Environment/Language/LanguageFeatureProvider/FeatureMethods/Provide/Completion/ProvideSemanticTokensFull.rs");
-
 	Contains_All(
-		&Full,
+		&Read(
+			"Configuration/Source/Environment/Language/LanguageFeatureProvider/FeatureMethods/Provide/Completion/ProvideSemanticTokensFull.rs",
+		),
 		"ProvideSemanticTokensFull.rs",
 		&[
 			"previous_result_id:Option<String>",
@@ -15,10 +15,10 @@ fn Fn() {
 		],
 	);
 
-	let Range = Read("Configuration/Source/Environment/Language/LanguageFeatureProvider/FeatureMethods/Provide/Completion/ProvideDocumentRangeSemanticTokens.rs");
-
 	Contains_All(
-		&Range,
+		&Read(
+			"Configuration/Source/Environment/Language/LanguageFeatureProvider/FeatureMethods/Provide/Completion/ProvideDocumentRangeSemanticTokens.rs",
+		),
 		"ProvideDocumentRangeSemanticTokens.rs",
 		&[
 			"previous_result_id:Option<String>",
@@ -28,10 +28,10 @@ fn Fn() {
 		],
 	);
 
-	let Ipc = Read_Tree("Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures");
-
 	Contains_All(
-		&Ipc,
+		&Read_Tree(
+			"Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures",
+		),
 		"LanguageFeatures.rs",
 		&[
 			"PreviousResultIdOf::Fn(",
@@ -40,18 +40,18 @@ fn Fn() {
 		],
 	);
 
-	let Provider =
-		Read_Tree("Configuration/Source/Environment/Language/LanguageFeatureProvider");
-
 	assert!(
-		Provider.contains("PreviousResultId:Option<String>"),
+		Read_Tree(
+			"Configuration/Source/Environment/Language/LanguageFeatureProvider"
+		)
+		.contains("PreviousResultId:Option<String>"),
 		"LanguageFeatureProvider trait forwards previous_result_id"
 	);
 
-	let ReverseToken = Read("../Cocoon/Source/Protocol/Reverse/Language/SemanticToken/Function/SemanticTokenPreviousResultOf.ts");
-
 	Contains_All(
-		&ReverseToken,
+		&Read(
+			"../Cocoon/Source/Protocol/Reverse/Language/SemanticToken/Function/SemanticTokenPreviousResultOf.ts",
+		),
 		"Cocoon/Protocol/Reverse/Language/SemanticToken/Function/SemanticTokenPreviousResultOf.ts",
 		&[
 			"SemanticTokenPreviousResultOf",
@@ -59,10 +59,10 @@ fn Fn() {
 		],
 	);
 
-	let ReverseRoutes = Read("../Cocoon/Source/Protocol/Reverse/Language/SemanticToken/Route/SemanticTokenRoutes.ts");
-
 	Contains_All(
-		&ReverseRoutes,
+		&Read(
+			"../Cocoon/Source/Protocol/Reverse/Language/SemanticToken/Route/SemanticTokenRoutes.ts",
+		),
 		"Cocoon/Protocol/Reverse/Language/SemanticToken/Route/SemanticTokenRoutes.ts",
 		&[
 			"const SemanticTokenRoutes: Record<string, ReverseRoute> = {",
@@ -70,11 +70,8 @@ fn Fn() {
 		],
 	);
 
-	let SkyLanguageFeatures =
-		Read("../Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts");
-
 	Contains_All(
-		&SkyLanguageFeatures,
+		&Read("../Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts"),
 		"Sky/InstallLanguageFeatures.ts",
 		&[
 			"previousResultId: Previous.raw",
@@ -83,10 +80,8 @@ fn Fn() {
 		],
 	);
 
-	let CocoonService = Read("Configuration/Source/RPC/Cocoon/CocoonService.rs");
-
 	Contains_All(
-		&CocoonService,
+		&Read("Configuration/Source/RPC/Cocoon/CocoonService.rs"),
 		"RPC/CocoonService.rs",
 		&[
 			"## Legacy typed handler families",
@@ -95,28 +90,23 @@ fn Fn() {
 		],
 	);
 
-	let ExecuteTask =
-		Read("Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/Task/ExecuteTask.rs");
-
 	Contains_All(
-		&ExecuteTask,
+		&Read(
+			"Configuration/Source/RPC/Cocoon/CocoonService/Handler/Legacy/Task/ExecuteTask.rs",
+		),
 		"RPC/CocoonService/Task/ExecuteTask.rs",
 		&["## Legacy", "Unreachable typed gRPC handler"],
 	);
 
-	let TasksProvider =
-		Read_Tree("Configuration/Source/Environment/Runtime/TasksProvider");
-
 	assert!(
-		TasksProvider
+		Read_Tree("Configuration/Source/Environment/Runtime/TasksProvider")
 			.contains("channels were removed from the `SkyEvent` table"),
 		"TasksProvider documents the dead task channels"
 	);
 
-	let Depth = Read("Test/Depth/Track/Hover_And_CodeAction_Contexts_Are_Forwarded.rs");
-
 	assert!(
-		Depth.contains("legacy typed gRPC"),
+		Read("Test/Depth/Track/Hover_And_CodeAction_Contexts_Are_Forwarded.rs")
+			.contains("legacy typed gRPC"),
 		"Depth test documents that ProvideCodeActions is not a typed gRPC handler"
 	);
 
@@ -158,20 +148,16 @@ fn Fn() {
 		);
 	}
 
-	let Relay = Read("../Cocoon/Source/Protocol/Relay.ts");
-
 	Contains_All(
-		&Relay,
+		&Read("../Cocoon/Source/Protocol/Relay.ts"),
 		"Cocoon/Protocol/Relay.ts",
 		&["until their 120 s timeout resolves them as", "cancelled"],
 	);
 
-	let LanguageModels = Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels",
-	);
-
 	Contains_All(
-		&LanguageModels,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels",
+		),
 		"MainThreadLanguageModels.rs",
 		&[
 			"pub mod ReverseRequestCancellable;",
@@ -181,21 +167,18 @@ fn Fn() {
 		],
 	);
 
-	let LanguageModelProvider =
-		Read("Configuration/Source/Environment/Language/LanguageModelProvider.rs");
-
 	Contains_All(
-		&LanguageModelProvider,
+		&Read(
+			"Configuration/Source/Environment/Language/LanguageModelProvider.rs",
+		),
 		"LanguageModelProvider.rs",
 		&["links to the in-flight", "through Vine's cancellable send"],
 	);
 
-	let Notebooks = Read_Tree(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks",
-	);
-
 	Contains_All(
-		&Notebooks,
+		&Read_Tree(
+			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks",
+		),
 		"MainThreadNotebooks.rs",
 		&[
 			"\"editType\"",
@@ -220,10 +203,8 @@ fn Fn() {
 		"Configuration/Source/RPC/Legacy/Debug.rs",
 		"Configuration/Source/RPC/Service/Commands/CommandValidation.rs",
 	] {
-		let Placeholder = Read(File);
-
 		assert!(
-			Placeholder.contains("Legacy/unreachable"),
+			Read(File).contains("Legacy/unreachable"),
 			"{File}: placeholder RPC module is marked legacy"
 		);
 	}
@@ -236,7 +217,10 @@ use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,
 };
-use crate::Support::Read_Tree::Fn as Read_Tree;
-use crate::Support::Contains_All::Fn as Contains_All;
-use crate::Support::Read::Fn as Read;
-use crate::Support::Root::Fn as Root;
+
+use crate::Support::{
+	Contains_All::Fn as Contains_All,
+	Read::Fn as Read,
+	Read_Tree::Fn as Read_Tree,
+	Root::Fn as Root,
+};

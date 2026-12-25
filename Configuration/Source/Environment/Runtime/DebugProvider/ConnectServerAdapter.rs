@@ -206,21 +206,17 @@ pub(crate) async fn Fn(
 			if Parsed.get("event").and_then(Value::as_str) == Some("output") {
 				let OutputBody = Parsed.get("body");
 
-				let Category = OutputBody
-					.and_then(|Body| Body.get("category"))
-					.and_then(Value::as_str)
-					.unwrap_or("console");
-
-				let Output = OutputBody
-					.and_then(|Body| Body.get("output"))
-					.and_then(Value::as_str)
-					.unwrap_or("");
-
 				let _ = ReaderHandle.emit(
 					"sky://debug/consoleAppend",
 					json!({
-						"category": Category,
-						"output": Output,
+						"category": OutputBody
+					.and_then(|Body| Body.get("category"))
+					.and_then(Value::as_str)
+					.unwrap_or("console"),
+						"output": OutputBody
+					.and_then(|Body| Body.get("output"))
+					.and_then(Value::as_str)
+					.unwrap_or(""),
 						"sessionId": ReaderSessionID,
 					}),
 				);

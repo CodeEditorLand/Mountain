@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionZIP::Fn::Fn: zip an extension directory
-//!
 
 /// Zips the extension directory named by `Extension["location"]` and answers
 /// its file URI.

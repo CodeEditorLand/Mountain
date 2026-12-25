@@ -41,13 +41,12 @@ impl HttpBody for Struct {
 
 				Poll::Ready(Some(Ok(Frame))) => {
 					if Frame.is_trailers() {
-						let Trailers =
-							Frame.into_trailers().unwrap_or_default();
-
 						let Initial = This.Initial.take();
 
-						This.Trailer =
-							Some(EncodeTrailerFrame::Fn(&Trailers, Initial));
+						This.Trailer = Some(EncodeTrailerFrame::Fn(
+							&Frame.into_trailers().unwrap_or_default(),
+							Initial,
+						));
 
 						continue;
 					}
@@ -87,9 +86,7 @@ use std::{
 use bytes::Bytes;
 use http_body::{Body as HttpBody, Frame};
 
-use super::Struct;
-
-use super::super::super::Framing::{
-	EncodeStatusTrailer,
-	EncodeTrailerFrame,
+use super::{
+	super::super::Framing::{EncodeStatusTrailer, EncodeTrailerFrame},
+	Struct,
 };

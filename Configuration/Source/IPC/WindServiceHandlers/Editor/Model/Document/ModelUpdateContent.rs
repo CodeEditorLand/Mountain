@@ -5,8 +5,8 @@
 //! - `Fn::Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire
 //!   method `model:updateContent`; replaces an open model's content, increments
 //!   `Version`, recomputes `Lines`, sets `IsDirty = true`, notifies Cocoon
-//!   `$acceptModelChanged` with `ContentReplacedEventData::Fn`, and returns
-//!   `{ uri, content, version, languageId }`.
+//!   `$acceptModelChanged` with `ContentReplacedEventData::Fn`, and returns `{
+//!   uri, content, version, languageId }`.
 //! - `ContentReplacedEventData::Fn(<Content>, <Version>, <IsDirty>) -> Value`:
 //!   builds the `$acceptModelChanged` body for a full-content replace.
 //! - `ContentDeltaEventData::Fn(<Changes>, <Version>, <IsDirty>) -> Value`:

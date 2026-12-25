@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::ExternalTerminal::Defaults_From::Fn: Defaults_From
-//!
 
 /// Builds the `{ windows, linux, osx }` defaults from environment probes.
 pub fn Fn(
@@ -21,5 +20,4 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use Common::Probe::Terminal;

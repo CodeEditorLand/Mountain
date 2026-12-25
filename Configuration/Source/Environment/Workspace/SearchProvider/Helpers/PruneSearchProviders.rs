@@ -11,13 +11,7 @@
 /// InvokeTextSearchProvider}`. File/text registrations are keyed by scheme
 /// with the handle stored in the entry; AI text-search registrations are
 /// keyed by handle.
-pub(crate) fn Fn(
-	Environment:&MountainEnvironment,
-
-	Handle:u64,
-
-	Scheme:&str,
-) {
+pub(crate) fn Fn(Environment:&MountainEnvironment, Handle:u64, Scheme:&str) {
 	let Services = &Environment.ApplicationState.Feature.MainThread.Services;
 
 	let Scheme = Scheme.trim();
@@ -46,6 +40,7 @@ use std::{
 	path::PathBuf,
 	sync::{Arc, Mutex},
 };
+
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
 use async_trait::async_trait;
 use bbtree::unsync::BBTreeMap;
@@ -64,5 +59,9 @@ use ignore::WalkBuilder;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tauri::Emitter;
-use super::super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
+
+use super::super::super::super::{
+	MountainEnvironment::MountainEnvironment,
+	Utility,
+};
 use crate::dev_log;

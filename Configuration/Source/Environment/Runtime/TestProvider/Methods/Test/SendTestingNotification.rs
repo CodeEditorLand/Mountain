@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::SendTestingNotification: leaf
 
 impl MountainEnvironment {
-/// Sends one fire-and-forget `ExtHostTesting$<Method>` notification to the
+	/// Sends one fire-and-forget `ExtHostTesting$<Method>` notification to the
 	/// extension host, returning whether the frame was accepted by the
 	/// transport; failures are logged at warn level and swallowed.
 	pub(crate) async fn SendTestingNotification(
@@ -95,6 +95,7 @@ impl MountainEnvironment {
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -105,5 +106,12 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
-use super::super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+
+use super::super::super::super::super::MountainEnvironment::{
+	MountainEnvironment,
+	SubscriptionProvider,
+};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

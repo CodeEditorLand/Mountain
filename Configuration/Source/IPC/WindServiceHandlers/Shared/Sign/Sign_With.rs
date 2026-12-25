@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Sign::Sign_With: base64 HMAC-SHA256 signature
-//!
 
 /// Signs `Value` with `Key`, returning standard base64.
 pub fn Fn(Key:&[u8], Value:&str) -> String {

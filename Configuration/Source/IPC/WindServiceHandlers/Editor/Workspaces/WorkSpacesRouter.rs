@@ -319,25 +319,30 @@ use serde_json::{Value, json};
 
 use crate::{
 	IPC::WindServiceHandlers::{
-		Workspace::Navigation::Label::LabelGetWorkSpace,
-		Editor::UI::Workspaces::{
-			WorkSpacesAddFolder,
-			WorkSpacesGetFolders,
-			WorkSpacesGetName,
-			WorkSpacesRemoveFolder,
+		Editor::{
+			UI::Workspaces::{
+				WorkSpacesAddFolder,
+				WorkSpacesGetFolders,
+				WorkSpacesGetName,
+				WorkSpacesRemoveFolder,
+			},
+			Workspaces::{
+				CreateUntitledWorkSpace,
+				DeleteUntitledWorkSpace,
+				EnterWorkSpace,
+			},
 		},
 		Shared::Utilities::{
-	Path::RecentlyOpened::{
+			Path::RecentlyOpened::{
 				Mutate::Fn as MutateRecentlyOpened,
 				Read::Fn as ReadRecentlyOpened,
 			},
-	Wire::JSONValueHelpers::{ ArgString::Fn as ArgString, Fn::Fn as v_str },
-},
-		Editor::Workspaces::{
-			CreateUntitledWorkSpace,
-			DeleteUntitledWorkSpace,
-			EnterWorkSpace,
+			Wire::JSONValueHelpers::{
+				ArgString::Fn as ArgString,
+				Fn::Fn as v_str,
+			},
 		},
+		Workspace::Navigation::Label::LabelGetWorkSpace,
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

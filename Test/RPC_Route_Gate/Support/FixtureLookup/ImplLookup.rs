@@ -8,7 +8,9 @@ impl Lookup for Fixture_Lookup {
 	fn Resolves_Gap(&self, _Row:&Gap) -> bool { self.Resolve_Gap }
 }
 
-use LibraryMountain::Generated::RPC::{Dispatch as Dispatch_Row, Gap};
-use LibraryMountain::RPC::Gate::Contract::Lookup::Trait as Lookup;
+use LibraryMountain::{
+	Generated::RPC::{Dispatch as Dispatch_Row, Gap},
+	RPC::Gate::Contract::Lookup::Trait as Lookup,
+};
 
 use crate::Support::FixtureLookup::Struct::Struct as Fixture_Lookup;

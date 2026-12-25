@@ -2,14 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `{cat}` provider modules: `CommandProvider`, `ConfigurationProvider`, `CustomEditorProvider`, `DocumentProvider`, `FileSystemProvider`, `FileWatcherProvider`, `FileWatcherIgnore`, `WorkspaceProvider`, `SearchProvider`, `SynchronizationProvider`.
-//! - `MUST` keep each provider at its declared module path; the module tree is the provider registry.
+//! - Declares the `{cat}` provider modules: `CommandProvider`,
+//!   `ConfigurationProvider`, `CustomEditorProvider`, `DocumentProvider`,
+//!   `FileSystemProvider`, `FileWatcherProvider`, `FileWatcherIgnore`,
+//!   `WorkspaceProvider`, `SearchProvider`, `SynchronizationProvider`.
+//! - `MUST` keep each provider at its declared module path; the module tree is
+//!   the provider registry.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its provider.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// `Command::Executor::Trait` provider: executes and manages the command
 /// registry.

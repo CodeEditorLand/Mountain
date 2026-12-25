@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - MUST declare the children listed below; each child owns one installer step.
+//! - MUST declare the children listed below; each child owns one installer
+//!   step.
 //!
 //! ## Limits
 //!

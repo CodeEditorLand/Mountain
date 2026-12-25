@@ -109,10 +109,14 @@ pub mod EnvironmentProvider;
 pub mod OrphanProvider;
 
 pub mod Contract;
+
 pub mod Helpers;
+
 pub mod ProviderImpl;
+
 pub mod Types;
 
-/// Retained public path for the dependency-injection container type used by
-/// the runtime and provider modules (`Environment::MountainEnvironment::MountainEnvironment`).
+/// Retained public path for the dependency-injection container type used
+/// by the runtime and provider modules
+/// (`Environment::MountainEnvironment::MountainEnvironment`).
 pub use Types::MountainEnvironment::Struct as MountainEnvironment;

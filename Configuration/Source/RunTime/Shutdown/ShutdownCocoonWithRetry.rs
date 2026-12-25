@@ -7,30 +7,28 @@
 //!   attempts, waiting 1 s between failed sends. The notification is
 //!   fire-and-forget: a delivered send only means Cocoon accepted the frame,
 //!   not that the extension host has exited.
-//! - `MUST` mark the current exit deliberate
-//!   (`Lifecycle::SuppressRestart::Fn`) before sending
-//!   so the health monitor records the exit without scheduling a respawn.
+//! - `MUST` mark the current exit deliberate (`Lifecycle::SuppressRestart::Fn`)
+//!   before sending so the health monitor records the exit without scheduling a
+//!   respawn.
 //! - After a delivered send, `MUST` wait up to 8 s for the Cocoon child to exit
 //!   (polling `Lifecycle::PollCocoonExit::Fn` / `State::GetCocoonPID::Fn` /
-//!   `State::Last_Exit::Fn` every 100 ms).
-//!   `Lifecycle::PollCocoonExit::Fn` checks the child directly, so detection
-//!   does not wait for
-//!   the health monitor's 5 s tick; the budget still covers the vanilla
-//!   ext-host termination budget (5 s for extension locks + `_deactivateAll`)
-//!   and the Cocoon exit gate's storage flush (1.5 s).
+//!   `State::Last_Exit::Fn` every 100 ms). `Lifecycle::PollCocoonExit::Fn`
+//!   checks the child directly, so detection does not wait for the health
+//!   monitor's 5 s tick; the budget still covers the vanilla ext-host
+//!   termination budget (5 s for extension locks + `_deactivateAll`) and the
+//!   Cocoon exit gate's storage flush (1.5 s).
 //! - `MUST` mark the Vine client shutting down and call
 //!   `CocoonManagement::Lifecycle::HardKillCocoon::Fn` after the wait, even
 //!   when the graceful notification fails. `HardKillCocoon::Fn` itself only
-//!   sends SIGKILL when the
-//!   child is still alive, so a graceful exit is never hard-killed; the
-//!   hard-kill cleanup runs only when the 8 s budget expires (or the send
-//!   failed and no graceful path exists), and SIGKILLs only a still-alive
-//!   child.
+//!   sends SIGKILL when the child is still alive, so a graceful exit is never
+//!   hard-killed; the hard-kill cleanup runs only when the 8 s budget expires
+//!   (or the send failed and no graceful path exists), and SIGKILLs only a
+//!   still-alive child.
 //! - When the exit was observed before the budget, `MUST` call
-//!   `Lifecycle::HardKillCocoon::Fn`
-//!   again after a 1.25 s settle delay as a defensive reap for a restart that
-//!   was already queued before `SuppressRestart` took effect; the suppression
-//!   flag makes a new respawn unlikely.
+//!   `Lifecycle::HardKillCocoon::Fn` again after a 1.25 s settle delay as a
+//!   defensive reap for a restart that was already queued before
+//!   `SuppressRestart` took effect; the suppression flag makes a new respawn
+//!   unlikely.
 //! - When a Cocoon process was running, `MUST` emit `sky://exthost/debug-close`
 //!   lifecycle phases `ShutdownRequested` before sending and `Exited` after
 //!   cleanup (payload `{ phase, reason, sidecar, forced }`, where `forced`
@@ -47,11 +45,11 @@
 //! - Does not guarantee the `Unknown` fallback error is returned: the loop
 //!   always runs at least once, so `LastError` is `Some` on failure.
 //! - Exit observation is polled at 100 ms through
-//!   `Lifecycle::PollCocoonExit::Fn`, not awaited
-//!   as a future on the child handle. A health-monitor restart that was already
-//!   sent on the restart channel before `SuppressRestart` is dropped by
-//!   `SpawnRestartHandler`'s re-check, but a launch already in progress can
-//!   still complete; the settle reap covers that window.
+//!   `Lifecycle::PollCocoonExit::Fn`, not awaited as a future on the child
+//!   handle. A health-monitor restart that was already sent on the restart
+//!   channel before `SuppressRestart` is dropped by `SpawnRestartHandler`'s
+//!   re-check, but a launch already in progress can still complete; the settle
+//!   reap covers that window.
 
 mod EmitExtHostPhase;
 
@@ -160,11 +158,9 @@ impl ApplicationRunTime {
 				// the next 100 ms poll instead of the monitor's 5 s tick.
 				let _ = PollCocoonExit::Fn().await;
 
-				let CurrentPID = GetCocoonPID::Fn();
-
-				let CurrentExit = Last_Exit::Fn();
-
-				if CurrentPID != InitialPID || CurrentExit != InitialExit {
+				if GetCocoonPID::Fn() != InitialPID
+					|| Last_Exit::Fn() != InitialExit
+				{
 					ExitObserved = true;
 
 					break;

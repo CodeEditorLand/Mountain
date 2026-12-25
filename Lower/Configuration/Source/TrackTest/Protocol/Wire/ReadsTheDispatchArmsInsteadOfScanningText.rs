@@ -4,13 +4,15 @@
 /// main-table channels.
 #[test]
 fn Fn() {
-	let Arms =
-		M!(Take_Ok(crate::Protocol::Wire::Dispatch::Fn::Fn(&Root()), Each, Each, {
-			panic!("the dispatch must be readable:\n{}", Each.join("\n"))
-		}));
+	let Arms = M!(Take_Ok(
+		crate::Protocol::Wire::Dispatch::Fn::Fn(&Root()),
+		Each,
+		Each,
+		{ panic!("the dispatch must be readable:\n{}", Each.join("\n")) }
+	));
 
-	let Lexical =
-		crate::Protocol::Wire::Channel::Scanned::Fn(&Root()).expect("the scan must run");
+	let Lexical = crate::Protocol::Wire::Channel::Scanned::Fn(&Root())
+		.expect("the scan must run");
 
 	println!("arms={} lexical={}", Arms.len(), Lexical.len());
 

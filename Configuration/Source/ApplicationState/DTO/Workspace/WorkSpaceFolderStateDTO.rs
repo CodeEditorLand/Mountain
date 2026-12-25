@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `New(<URI>, <Name>, <Index>) -> Result<Struct, String>`:
-//!   validates URI, name and index.
+//! - `New(<URI>, <Name>, <Index>) -> Result<Struct, String>`: validates URI,
+//!   name and index.
 //! - `UpdateName(<Name>) -> Result<(), String>`: replaces the display name
 //!   within 256 bytes.
 //! - `GetDisplayName() -> String`: returns `Name`, or the last URI path
@@ -41,17 +41,22 @@ pub struct Struct {
 }
 
 mod Support;
+
 pub mod New;
+
 pub mod UpdateName;
+
 pub mod GetDisplayName;
+
 pub mod IsRoot;
+
 pub mod FromPath;
+
 pub mod ExtractFolderName;
 
 #[cfg(test)]
 mod Test;
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use url::Url;
 use Common::Utility::URLSerializationHelper;

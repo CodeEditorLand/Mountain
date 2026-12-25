@@ -94,38 +94,6 @@
 //!   `MainThreadComments` methods (handled by `MainThreadServices`), and
 //!   `$acceptCommentThreads` has no compiled ext-host method.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #[async_trait]
 impl Comments::Trait for MountainEnvironment {
 	/// Creates a comment controller and returns its handle.
@@ -308,15 +276,14 @@ impl Comments::Trait for MountainEnvironment {
 			));
 		};
 
-		let Parsed =
-			serde_json::from_value::<Comments::DTO::Thread::CommentThreadUpdate::Struct>(
-				Update,
-			)
-			.map_err(|Error| {
-				Error_Common::Enum::SerializationError {
-					Description:format!("CommentThreadUpdate: {}", Error),
-				}
-			})?;
+		let Parsed = serde_json::from_value::<
+			Comments::DTO::Thread::CommentThreadUpdate::Struct,
+		>(Update)
+		.map_err(|Error| {
+			Error_Common::Enum::SerializationError {
+				Description:format!("CommentThreadUpdate: {}", Error),
+			}
+		})?;
 
 		let mut Patch:Vec<(&str, Value)> = Vec::new();
 
@@ -325,7 +292,8 @@ impl Comments::Trait for MountainEnvironment {
 		}
 
 		if let Some(CommentList) = Parsed.Comments {
-			let Serialized =
+			Patch.push((
+				"comments",
 				serde_json::to_value(&CommentList).map_err(|Error| {
 					Error_Common::Enum::SerializationError {
 						Description:format!(
@@ -333,13 +301,13 @@ impl Comments::Trait for MountainEnvironment {
 							Error
 						),
 					}
-				})?;
-
-			Patch.push(("comments", Serialized));
+				})?,
+			));
 		}
 
 		if let Some(Collapsible) = Parsed.CollapsibleState {
-			let Serialized =
+			Patch.push((
+				"collapsibleState",
 				serde_json::to_value(&Collapsible).map_err(|Error| {
 					Error_Common::Enum::SerializationError {
 						Description:format!(
@@ -347,13 +315,13 @@ impl Comments::Trait for MountainEnvironment {
 							Error
 						),
 					}
-				})?;
-
-			Patch.push(("collapsibleState", Serialized));
+				})?,
+			));
 		}
 
 		if let Some(State_) = Parsed.State {
-			let Serialized =
+			Patch.push((
+				"state",
 				serde_json::to_value(&State_).map_err(|Error| {
 					Error_Common::Enum::SerializationError {
 						Description:format!(
@@ -361,13 +329,13 @@ impl Comments::Trait for MountainEnvironment {
 							Error
 						),
 					}
-				})?;
-
-			Patch.push(("state", Serialized));
+				})?,
+			));
 		}
 
 		if let Some(Applicability) = Parsed.Applicability {
-			let Serialized =
+			Patch.push((
+				"applicability",
 				serde_json::to_value(&Applicability).map_err(|Error| {
 					Error_Common::Enum::SerializationError {
 						Description:format!(
@@ -375,9 +343,8 @@ impl Comments::Trait for MountainEnvironment {
 							Error
 						),
 					}
-				})?;
-
-			Patch.push(("applicability", Serialized));
+				})?,
+			));
 		}
 
 		if let Some(ContextValue) = Parsed.ContextValue {
@@ -471,7 +438,13 @@ impl Comments::Trait for MountainEnvironment {
 			}),
 		);
 
-		EmitCommentsChanged::Fn(self, "createView", &ControllerText, &ViewID, None);
+		EmitCommentsChanged::Fn(
+			self,
+			"createView",
+			&ControllerText,
+			&ViewID,
+			None,
+		);
 
 		Ok(())
 	}
@@ -481,7 +454,10 @@ impl Comments::Trait for MountainEnvironment {
 		&self,
 
 		ControllerHandle:u32,
-	) -> Result<Vec<Comments::DTO::Thread::CommentThread::Struct>, Error_Common::Enum> {
+	) -> Result<
+		Vec<Comments::DTO::Thread::CommentThread::Struct>,
+		Error_Common::Enum,
+	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let ControllerText = ControllerHandle.to_string();
@@ -495,14 +471,13 @@ impl Comments::Trait for MountainEnvironment {
 				continue;
 			};
 
-			let Belongs = Key.starts_with(&Prefix)
+			if !(Key.starts_with(&Prefix)
 				|| Stored
 					.get("controllerHandle")
 					.and_then(Value::as_str)
 					.map(|Text| Text == ControllerText.as_str())
-					.unwrap_or(false);
-
-			if !Belongs {
+					.unwrap_or(false))
+			{
 				continue;
 			}
 
@@ -588,11 +563,15 @@ pub mod Emit;
 use std::sync::Arc;
 
 use Common::{Comments, Error::Common as Error_Common};
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
+
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

@@ -65,7 +65,9 @@ pub(crate) async fn Fn(
 				Some(URI) => {
 					super::super::super::super::super::ProviderLookup::Lookup::GetMatchingProvider::Fn(
 						Environment,
+
 						&URI,
+
 						Provider,
 					)
 					.await?
@@ -99,6 +101,6 @@ use Common::{
 };
 use serde_json::Value;
 use url::Url;
+
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;
-use super::TextOf::Fn as TextOf;
-use super::UrlOf::Fn as UrlOf;
+use super::{TextOf::Fn as TextOf, UrlOf::Fn as UrlOf};

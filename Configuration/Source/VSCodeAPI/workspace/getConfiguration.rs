@@ -4,15 +4,18 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/workspace/getConfiguration`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/workspace/getConfiguration`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses JSON call arguments
-//!   (`[key]`, `{"key": key}` or `{"0": key}`) and returns the read instruction
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses JSON call
+//!   arguments (`[key]`, `{"key": key}` or `{"0": key}`) and returns the read
+//!   instruction
 //!   `{"provider":"Configuration:GetConfigurationValue","key":key,"overrides":
 //!   {}}`; an absent or `null` key returns the whole-configuration read
 //!   (`"key":null`), matching the recorded observation `[] -> {}` for
 //!   `workspace.getConfiguration()` with no section.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Resolve::Fn`.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   `Effect::Resolve::Fn`.
 //! - Refuses a non-string key with `Configuration key must be a string` and
 //!   non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
@@ -35,8 +38,9 @@ pub struct Struct;
 
 #[path = "getConfiguration/Contract.rs"]
 pub mod Contract;
+
 #[path = "getConfiguration/Effect.rs"]
 pub mod Effect;
+
 #[path = "getConfiguration/ImplSurface.rs"]
 pub mod ImplSurface;
-

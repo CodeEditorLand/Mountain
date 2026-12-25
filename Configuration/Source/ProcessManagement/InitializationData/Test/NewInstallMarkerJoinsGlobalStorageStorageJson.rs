@@ -11,15 +11,12 @@
 /// The marker is the profile's `User/globalStorage/storage.json` path.
 #[test]
 fn NewInstallMarkerJoinsGlobalStorageStorageJson() {
-	let Root = std::env::temp_dir().join(format!(
-		"mountain-new-install-marker-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("mountain-new-install-marker-{}", std::process::id()));
 
 	assert_eq!(
 		NewInstallMarker::Fn(&Root),
-		Root.join(Storage::GlobalStorageDir::Const)
-			.join("storage.json")
+		Root.join(Storage::GlobalStorageDir::Const).join("storage.json")
 	);
 }
 

@@ -4,10 +4,10 @@
 //!
 //! - `Entry::Raw::Fn(<Value>) -> Value`: returns the value unchanged when it is
 //!   a JSON object, otherwise `{}`.
-//! - `Entry::Managed::Fn(<Raw>) -> Value`: normalizes a managed-settings
-//!   object into the canonical dot-key bag; scalar leaves flatten into dot
-//!   keys, structured settings (`permissions.*`, `vscode.allowedHarnesses`,
-//!   sandbox host/path lists, `enabledPlugins`, `strictKnownMarketplaces`, MCP
+//! - `Entry::Managed::Fn(<Raw>) -> Value`: normalizes a managed-settings object
+//!   into the canonical dot-key bag; scalar leaves flatten into dot keys,
+//!   structured settings (`permissions.*`, `vscode.allowedHarnesses`, sandbox
+//!   host/path lists, `enabledPlugins`, `strictKnownMarketplaces`, MCP
 //!   allow/deny lists, `extraKnownMarketplaces`,
 //!   `telemetry.resourceAttributes`/`headers`, `autoTier`, `fusionTier`) are
 //!   carried as JSON strings, and an object-shaped `telemetry`/`communication`

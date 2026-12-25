@@ -2,10 +2,11 @@
 
 /// Builds a tab DTO from a stored tab record.
 pub(crate) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab::Tab::Struct {
-	let Kind =
-		Stored.get("inputKind").and_then(Value::as_u64).unwrap_or(1) as u8;
-
-	let InputKind = match Kind {
+	let InputKind = match Stored
+		.get("inputKind")
+		.and_then(Value::as_u64)
+		.unwrap_or(1) as u8
+	{
 		0 => Window::DTO::Tab::TabInputKind::Enum::UnknownInput,
 
 		1 => Window::DTO::Tab::TabInputKind::Enum::TextInput,
@@ -33,15 +34,13 @@ pub(crate) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab::Tab::Struct {
 		_ => Window::DTO::Tab::TabInputKind::Enum::UnknownInput,
 	};
 
-	let Label =
-		TextField::Fn(Stored, &["label"]).unwrap_or_else(|| Key.to_string());
-
 	let Input = Stored.get("input").cloned().unwrap_or_else(
 		|| json!({ "uri": Stored.get("uri").cloned().unwrap_or(Value::Null) }),
 	);
 
 	Window::DTO::Tab::Tab::Struct {
-		Label,
+		Label:TextField::Fn(Stored, &["label"])
+			.unwrap_or_else(|| Key.to_string()),
 
 		IsActive:Stored
 			.get("active")
@@ -80,6 +79,7 @@ pub(crate) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab::Tab::Struct {
 }
 
 use std::collections::BTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	Error::Common as Error_Common,
@@ -90,5 +90,11 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use url::Url;
-use super::super::super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
-use super::super::TextField;
+
+use super::super::{
+	super::super::MountainEnvironment::{
+		MountainEnvironment,
+		SubscriptionProvider,
+	},
+	TextField,
+};

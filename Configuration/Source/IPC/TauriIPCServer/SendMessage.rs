@@ -66,5 +66,8 @@ pub(crate) async fn Fn(
 
 use std::sync::atomic::Ordering;
 
-use super::super::Server::{TauriIPCMessage::Struct as TauriIPCMessage, TauriIPCServer::Struct as TauriIPCServer};
+use super::super::Server::{
+	TauriIPCMessage::Struct as TauriIPCMessage,
+	TauriIPCServer::Struct as TauriIPCServer,
+};
 use crate::dev_log;

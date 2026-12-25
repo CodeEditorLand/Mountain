@@ -5,8 +5,8 @@
 //! - `All_Dispatch_Rows_Resolve`: asserts the generated `Generated::RPC` tables
 //!   hold 172 handlers, 1037 methods, 565 dispatch rows and 3 gaps, and that
 //!   every dispatch row resolves through `Find_Dispatch`, `Dispatch_Method`,
-//!   `Resolve::Fn` and `Resolve_Method::Fn` to a `Handler` outcome
-//!   carrying the matching dispatch row.
+//!   `Resolve::Fn` and `Resolve_Method::Fn` to a `Handler` outcome carrying the
+//!   matching dispatch row.
 //! - `Explicit_Gaps_Are_Reported`: asserts the 3 gap shapes
 //!   (`MainThreadInteractiveShape`, `MainThreadMeteredConnectionShape`,
 //!   `MainThreadThemingShape`) have `EmptyShapeMethods` gap rows, resolve to
@@ -44,4 +44,3 @@ pub mod Dispatch;
 
 #[path = "RPC_Dispatch/Support.rs"]
 mod Support;
-

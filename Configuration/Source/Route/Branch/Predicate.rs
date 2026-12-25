@@ -13,10 +13,17 @@
 //! - Nothing at this level: declaration file; the children own each predicate.
 
 pub mod Embedded_Branch;
+
 pub mod Opens_Window;
+
 pub mod Server_Branch;
+
 pub mod Spawns_Cocoon;
+
 pub mod Uses_Channel_Server;
+
 pub mod Uses_Grpc_Renderer;
+
 pub mod Uses_Localhost;
+
 pub mod Uses_Shims;

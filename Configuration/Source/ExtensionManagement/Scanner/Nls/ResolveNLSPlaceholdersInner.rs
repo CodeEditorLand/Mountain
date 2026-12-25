@@ -34,7 +34,9 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn(
 
 		serde_json::Value::Array(Items) => {
 			for Item in Items {
-				super::ResolveNLSPlaceholdersInner::Fn(Item, NLS, Replaced, Unresolved);
+				super::ResolveNLSPlaceholdersInner::Fn(
+					Item, NLS, Replaced, Unresolved,
+				);
 			}
 		},
 

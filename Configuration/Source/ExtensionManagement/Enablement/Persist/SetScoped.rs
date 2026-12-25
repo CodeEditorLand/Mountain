@@ -43,16 +43,14 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 		},
 	}
 
-	let Provider:std::sync::Arc<dyn Storage::Provider::Trait> =
-		Environment.Require();
+	if let Err(Error) = {
+		let Eliminated:std::sync::Arc<dyn Storage::Provider::Trait> =
+			Environment.Require();
 
-	if let Err(Error) = Provider
-		.UpdateStorageValue(
-			!Workspace,
-			Key.to_string(),
-			Some(Value::String(Text)),
-		)
-		.await
+		Eliminated
+	}
+	.UpdateStorageValue(!Workspace, Key.to_string(), Some(Value::String(Text)))
+	.await
 	{
 		dev_log!(
 			"extensions",

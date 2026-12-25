@@ -5,8 +5,11 @@ impl Struct {
 	pub fn GetDirtyCount(&self) -> usize { self.DirtyURIs.lock().len() }
 }
 
-use std::collections::HashSet;
-use std::sync::Arc;
+use std::{collections::HashSet, sync::Arc};
+
 use parking_lot::Mutex;
-use crate::dev_log;
-use crate::ApplicationState::State::FeatureState::Editor::WorkingCopy::Struct;
+
+use crate::{
+	ApplicationState::State::FeatureState::Editor::WorkingCopy::Struct,
+	dev_log,
+};

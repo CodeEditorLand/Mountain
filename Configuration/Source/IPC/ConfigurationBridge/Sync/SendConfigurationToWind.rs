@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Send configuration to Wind frontend via IPC
 	pub(in crate::IPC::ConfigurationBridge) async fn SendConfigurationToWind(
 		&self,
@@ -16,8 +15,8 @@ impl Struct {
 			.runtime
 			.Environment
 			.ApplicationHandle
-			.try_state::<crate::IPC::TauriIPCServer::Server::TauriIPCServer::Struct>()
-		{
+			.try_state::<crate::IPC::TauriIPCServer::Server::TauriIPCServer::Struct>(
+		) {
 			Some(ipc_server) => {
 				let config_json = M!(serde_json::to_value(config)
 					|> Context("Failed to serialize configuration"))?;

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str) -> Option<ProviderType::Enum>`: looks up the provider kind for
-//!   a camelCase MainThread registration wire in `MainRegistration::Const`.
+//! - `Fn(&str) -> Option<ProviderType::Enum>`: looks up the provider kind for a
+//!   camelCase MainThread registration wire in `MainRegistration::Const`.
 //!
 //! ## Limits
 //!

@@ -21,23 +21,22 @@ pub fn Fn(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
 					.ok_or_else(|| "entry name is not a string".to_string())?
 					.to_string();
 
-				let FileType = Pair[1].as_u64().unwrap_or(0) as u8;
-
-				Entries.push((Name, FileType));
+				Entries.push((Name, Pair[1].as_u64().unwrap_or(0) as u8));
 			},
 
 			Value::Object(Object) => {
-				let Name = Object
-					.get("name")
-					.and_then(Value::as_str)
-					.ok_or_else(|| "entry object has no name".to_string())?
-					.to_string();
-
 				let FileType =
 					Object.get("type").and_then(Value::as_u64).unwrap_or(0)
 						as u8;
 
-				Entries.push((Name, FileType));
+				Entries.push((
+					Object
+						.get("name")
+						.and_then(Value::as_str)
+						.ok_or_else(|| "entry object has no name".to_string())?
+						.to_string(),
+					FileType,
+				));
 			},
 
 			_ => {
@@ -52,4 +51,8 @@ pub fn Fn(Reply:&Value) -> Result<Vec<(String, u8)>, String> {
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
 use Common::FileSystem::DTO::{Stat, Type};
-use crate::Environment::Workspace::FileSystemProvider::Registry::{self, Registration};
+
+use crate::Environment::Workspace::FileSystemProvider::Registry::{
+	self,
+	Registration,
+};

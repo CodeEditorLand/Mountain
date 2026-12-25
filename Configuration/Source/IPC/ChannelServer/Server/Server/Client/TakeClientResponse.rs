@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Takes the answer to a server-initiated request, once it arrived.
 	pub fn Take_Client_Response(
 		&mut self,

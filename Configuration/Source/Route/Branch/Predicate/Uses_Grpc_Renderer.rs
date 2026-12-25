@@ -8,5 +8,4 @@ pub fn Fn(Route:&Struct) -> bool {
 	)
 }
 
-use crate::Route::Dimension::Transport;
-use crate::Route::Record::Struct;
+use crate::Route::{Dimension::Transport, Record::Struct};

@@ -19,5 +19,7 @@ fn Fn() {
 	);
 }
 
-use crate::TrackTest::Support::Fixture::Tree::Fn as Tree;
-use crate::Track::Pipeline::Derive;
+use crate::{
+	Track::Pipeline::Derive,
+	TrackTest::Support::Fixture::Tree::Fn as Tree,
+};

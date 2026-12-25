@@ -42,12 +42,17 @@ pub struct Struct {
 }
 
 mod Support;
+
 pub mod Create;
+
 pub mod Append;
+
 pub mod Clear;
+
 pub mod GetBufferSize;
+
 pub mod GetFormattedBufferSize;
+
 pub mod SetVisibility;
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};

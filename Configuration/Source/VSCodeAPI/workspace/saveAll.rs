@@ -4,14 +4,15 @@
 //!
 //! - `Contract::TILE::Const`: `Mountain/VSCodeAPI/workspace/saveAll`.
 //! - `Contract::SURFACE::Const`: `VSCodeAPI/workspace/saveAll`.
-//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file, symbol, line).
-//! - `Effect::Relay::Fn(Args) -> Result<String, String>`: parses JSON call arguments
-//!   (`[includeUntitled]`, `{"includeUntitled": bool}` or `{"0": bool}`) and
-//!   returns the relay instruction
+//! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
+//!   symbol, line).
+//! - `Effect::Relay::Fn(Args) -> Result<String, String>`: parses JSON call
+//!   arguments (`[includeUntitled]`, `{"includeUntitled": bool}` or `{"0":
+//!   bool}`) and returns the relay instruction
 //!   `{"event":"sky://editor/saveAll","payload":{"includeUntitled":bool}}`; a
 //!   missing or non-boolean flag becomes `false`.
-//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface` under
-//!   `Water_Generated`: `Handle(Args)` delegates to `Effect::Relay::Fn`.
+//! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
+//!   under `Water_Generated`: `Handle(Args)` delegates to `Effect::Relay::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -26,8 +27,8 @@
 //! (`Fn` emits `sky://editor/saveAll` with `{includeUntitled}` and returns
 //! `success: true`), `Configuration/Source/RPC/CocoonService/GenericRequest/
 //! WindowDialogs/SaveAll.rs:27` (same emit for the generic `saveAll` route)
-//! and `Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace/CreateEffect.rs:
-//! 532` (`saveAll` routes through `sky://workspace/saveAll`).
+//! and `Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace/
+//! CreateEffect.rs: 532` (`saveAll` routes through `sky://workspace/saveAll`).
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Water_Generated")]
@@ -35,7 +36,9 @@ pub struct Struct;
 
 #[path = "saveAll/Contract.rs"]
 pub mod Contract;
+
 #[path = "saveAll/Effect.rs"]
 pub mod Effect;
+
 #[path = "saveAll/ImplSurface.rs"]
 pub mod ImplSurface;

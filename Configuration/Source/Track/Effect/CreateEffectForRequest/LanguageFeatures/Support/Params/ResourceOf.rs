@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&Value) -> Value`: reads the resource argument of a `provide*` call
-//!   from either the positional MainThread array (`[handle, resource, ...]`)
-//!   or a named object.
+//!   from either the positional MainThread array (`[handle, resource, ...]`) or
+//!   a named object.
 //!
 //! ## Limits
 //!

@@ -15,8 +15,8 @@
 //!   with `false` / `true` fallback.
 //! - `Object::ObjStr::Fn`, `Object::ObjBool::Fn`, `Object::ObjF64::Fn`:
 //!   object-field extractors with `""`, `false` or `None` fallback.
-//! - `Object::StrObjOrPos::Fn(&Value, &str, usize) -> &str`: reads an object key
-//!   when the input is an object, otherwise the positional index.
+//! - `Object::StrObjOrPos::Fn(&Value, &str, usize) -> &str`: reads an object
+//!   key when the input is an object, otherwise the positional index.
 //! - `Shape::ArrayUnwrap::Fn`, `Shape::URIFromParams::Fn`,
 //!   `Shape::EnsureArray::Fn`: shape adapters for array-or-bare parameters.
 //! - `Shape::StripFileURI::Fn(&str) -> PathBuf`: converts a `file://` URI (or

@@ -17,11 +17,13 @@
 //! - Does not remove a known type key.
 
 pub mod DecorationData;
+
 pub mod DecorationsState;
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 use serde_json::Value;
+
 use crate::dev_log;

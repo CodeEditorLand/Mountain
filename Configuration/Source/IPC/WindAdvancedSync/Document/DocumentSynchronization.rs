@@ -1,6 +1,3 @@
-
-
-
 /// Document synchronization state
 pub struct Struct {
 	/// Tracked documents keyed by document id.
@@ -22,24 +19,20 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
-
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
-
 use crate::{
-	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+	IPC::{
+		AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
+		WindAdvancedSync::Document::{
+			DocumentChange::Struct as DocumentChange,
+			DocumentSynchronization::Struct as DocumentSynchronization,
+			SyncStatus::Struct as SyncStatus,
+			SynchronizedDocument::Struct as SynchronizedDocument,
+		},
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::IPC::WindAdvancedSync::Document::SyncStatus::Struct as SyncStatus;
-
-use crate::IPC::WindAdvancedSync::Document::SynchronizedDocument::Struct as SynchronizedDocument;
-
-use crate::IPC::WindAdvancedSync::Document::DocumentChange::Struct as DocumentChange;
-
-use crate::IPC::WindAdvancedSync::Document::DocumentSynchronization::Struct as DocumentSynchronization;

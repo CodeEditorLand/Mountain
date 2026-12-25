@@ -17,15 +17,17 @@ pub(crate) fn Fn(Resource:&Value) -> Option<Url> {
 				return Url::parse(Inner).ok();
 			}
 
-			let Scheme =
-				Object.get("scheme").and_then(Value::as_str).unwrap_or("file");
-
 			let Authority =
 				Object.get("authority").and_then(Value::as_str).unwrap_or("");
 
 			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
-			let mut Text = format!("{}://{}{}", Scheme, Authority, Path);
+			let mut Text = format!(
+				"{}://{}{}",
+				Object.get("scheme").and_then(Value::as_str).unwrap_or("file"),
+				Authority,
+				Path
+			);
 
 			if let Some(Query) = Object
 				.get("query")
@@ -65,7 +67,9 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Configuration::{DTO::Overrides, Provider::Trait as _},
 	DTO::Struct,
@@ -75,13 +79,21 @@ use Common::{
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use globset::GlobBuilder;
+
 use ignore::WalkBuilder;
+
 use serde_json::{Value, json};
+
 use tokio::sync::Notify;
+
 use url::Url;
+
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::ComputeLineOffsets,

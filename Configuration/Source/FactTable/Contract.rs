@@ -4,10 +4,9 @@
 //!
 //! - `Trait::Trait`: `const NAME`, `type Row` and `rows() -> &'static
 //!   [Self::Row]`.
-//! - `Rows::Fn::<Table>()`, `Walk::Fn::<Table>(Visit)`,
-//!   `Find::Fn::<Table>(Key, Key_Of)`, `Contains::Fn::<Table>(Key, Key_Of)` and
-//!   `Count::Fn::<Table>()`: generic row slice, iteration, key lookup,
-//!   membership and count.
+//! - `Rows::Fn::<Table>()`, `Walk::Fn::<Table>(Visit)`, `Find::Fn::<Table>(Key,
+//!   Key_Of)`, `Contains::Fn::<Table>(Key, Key_Of)` and `Count::Fn::<Table>()`:
+//!   generic row slice, iteration, key lookup, membership and count.
 //! - `MUST` borrow every row from its generated store; only the adapters for
 //!   the const-only generated files (`Constants`, `TauriConfig`, `Lifecycle`)
 //!   list names, and their values are the generated constants.
@@ -22,8 +21,13 @@
 //!   each query.
 
 pub mod Contains;
+
 pub mod Count;
+
 pub mod Find;
+
 pub mod Rows;
+
 pub mod Trait;
+
 pub mod Walk;

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares ChatState, EditorState, LanguageModelState, NotebookState, ServiceState.
+//! - Declares ChatState, EditorState, LanguageModelState, NotebookState,
+//!   ServiceState.
 //!
 //! ## Limits
 //!
@@ -12,7 +13,11 @@
 //! own.
 
 pub mod ChatState;
+
 pub mod EditorState;
+
 pub mod LanguageModelState;
+
 pub mod NotebookState;
+
 pub mod ServiceState;

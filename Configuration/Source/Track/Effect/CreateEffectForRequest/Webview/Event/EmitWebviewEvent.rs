@@ -1,13 +1,7 @@
 //! # LibraryMountain::Track::Effect::CreateEffectForRequest::Webview::Event::EmitWebviewEvent: webview event emitter
 
 /// Emits one webview Sky event, logging (but not propagating) an emit failure.
-pub fn Fn(
-	run_time:&Arc<ApplicationRunTime>,
-
-	EventName:&str,
-
-	Payload:Value,
-) {
+pub fn Fn(run_time:&Arc<ApplicationRunTime>, EventName:&str, Payload:Value) {
 	if let Err(Error) =
 		LogSkyEmit(&run_time.Environment.ApplicationHandle, EventName, &Payload)
 	{

@@ -9,17 +9,17 @@ fn Fn() {
 	for Preset_Row in Route::Table::Presets::Const {
 		let Mountain = Lookup::Preset::Fn(Preset_Row.0).expect("preset exists");
 
-		let Present = ROUTES.iter().any(|Row| {
-			Row.Shell == Shell::As_Str::Fn(Mountain.Shell)
-				&& Row.Workbench == Workbench::As_Str::Fn(Mountain.Workbench)
-				&& Row.ExtensionHost
-					== ExtensionHost::As_Str::Fn(Mountain.ExtensionHost)
-				&& Row.Transport == Transport::As_Str::Fn(Mountain.Transport)
-				&& Row.Compile == Mountain.Compile.join(",")
-		});
-
 		assert!(
-			Present,
+			ROUTES.iter().any(|Row| {
+				Row.Shell == Shell::As_Str::Fn(Mountain.Shell)
+					&& Row.Workbench
+						== Workbench::As_Str::Fn(Mountain.Workbench)
+					&& Row.ExtensionHost
+						== ExtensionHost::As_Str::Fn(Mountain.ExtensionHost)
+					&& Row.Transport
+						== Transport::As_Str::Fn(Mountain.Transport)
+					&& Row.Compile == Mountain.Compile.join(",")
+			}),
 			"preset {} ({:?}/{:?}/{:?}/{:?}/{:?}) must match a generated ROUTES row",
 			Preset_Row.0,
 			Mountain.Shell,
@@ -32,10 +32,12 @@ fn Fn() {
 		let Combination =
 			ROUTES.iter().filter(|Row| Row.Kind == "Combination").any(|Row| {
 				Row.Shell == Shell::As_Str::Fn(Mountain.Shell)
-					&& Row.Workbench == Workbench::As_Str::Fn(Mountain.Workbench)
+					&& Row.Workbench
+						== Workbench::As_Str::Fn(Mountain.Workbench)
 					&& Row.ExtensionHost
 						== ExtensionHost::As_Str::Fn(Mountain.ExtensionHost)
-					&& Row.Transport == Transport::As_Str::Fn(Mountain.Transport)
+					&& Row.Transport
+						== Transport::As_Str::Fn(Mountain.Transport)
 					&& Row.Compile == Mountain.Compile.join(",")
 			});
 
@@ -82,8 +84,11 @@ use LibraryMountain::{
 		Resolution::{self, Validate},
 	},
 };
-use crate::Support::Compile_For::Fn as Compile_For;
-use crate::Support::Derived_Overlays::Fn as Derived_Overlays;
-use crate::Support::Derived_Profiles::Fn as Derived_Profiles;
-use crate::Support::Same_Dims::Fn as Same_Dims;
-use crate::Support::Struct_Of::Fn as Struct_Of;
+
+use crate::Support::{
+	Compile_For::Fn as Compile_For,
+	Derived_Overlays::Fn as Derived_Overlays,
+	Derived_Profiles::Fn as Derived_Profiles,
+	Same_Dims::Fn as Same_Dims,
+	Struct_Of::Fn as Struct_Of,
+};

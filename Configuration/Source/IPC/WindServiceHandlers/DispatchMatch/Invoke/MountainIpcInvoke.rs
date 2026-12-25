@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::MountainIpcInvoke: Wind IPC dispatcher
-//!
 // Imports for the dispatch arms and helpers; local `use` bindings are scoped
 // to this file.
 
@@ -28,6 +27,7 @@ pub async fn Fn(
 	// dev-logs and span emission for noisy calls.
 	let IsHighFrequencyCommand = matches!(
 		command.as_str(),
+
 		Store::Foundation::Vocabulary::IPC::Logger_Log
 			| Store::Foundation::Vocabulary::IPC::Logger_Info
 			| Store::Foundation::Vocabulary::IPC::Logger_Debug
@@ -129,14 +129,16 @@ pub async fn Fn(
 	// Shim interception pre-check (gated behind TierShim)
 	match crate::Shim::Gate::Enabled::Fn() {
 		true => {
-	match crate::Shim::SwallowMap::ShouldSwallow::Fn(&command) {
+			match crate::Shim::SwallowMap::ShouldSwallow::Fn(&command) {
 				true => {
-		match crate::Shim::SwallowMap::GetRedirectTarget::Fn(&command) {
+					match crate::Shim::SwallowMap::GetRedirectTarget::Fn(&command) {
 			crate::Shim::SwallowMap::RedirectTarget::Enum::Mountain => {
 							// Handle directly in Rust - bypass Cocoon gRPC
 							match crate::Shim::NativeBus::Handle::Fn(
 								&ApplicationHandle,
+
 								&command,
+
 								&Arguments,
 							)
 							.await
@@ -146,8 +148,11 @@ pub async fn Fn(
 								Err(e) => {
 									dev_log!(
 										"shim",
+
 										"NativeBus error for {}: {}",
+
 										command,
+
 										e
 									);
 
@@ -181,230 +186,230 @@ pub async fn Fn(
 	// (logger, file watch, storage events, command registration).
 	if IsHighFrequencyCommand {
 		Compositional::Trigger! {
-			Match: command.as_str(),
+				Match: command.as_str(),
 
-			Rows: {
+				Rows: {
 
-			// Logger: forward error/warn/critical to dev_log; drop the rest.
-			// `logger:log` (info/debug/trace) fires thousands of times per boot
-			// from VS Code console.* calls - we gate those to `vscode-log`
-			// which is opt-in. Errors and warnings are always surfaced.
-			Store::Foundation::Vocabulary::IPC::Logger_Error | Store::Foundation::Vocabulary::IPC::Logger_Critical => {
+				// Logger: forward error/warn/critical to dev_log; drop the rest.
+				// `logger:log` (info/debug/trace) fires thousands of times per boot
+				// from VS Code console.* calls - we gate those to `vscode-log`
+				// which is opt-in. Errors and warnings are always surfaced.
+				Store::Foundation::Vocabulary::IPC::Logger_Error | Store::Foundation::Vocabulary::IPC::Logger_Critical => {
 
-				let Message = Arguments.get(1).and_then(|V| V.as_str()).unwrap_or(
-					Arguments.first().and_then(|V| V.as_str()).unwrap_or(""),
-				);
+					let Message = Arguments.get(1).and_then(|V| V.as_str()).unwrap_or(
+						Arguments.first().and_then(|V| V.as_str()).unwrap_or(""),
+					);
 
-				match Message.is_empty() {
-					false => dev_log!("vscode-log", "[ERROR] {}", Message),
+					match Message.is_empty() {
+						false => dev_log!("vscode-log", "[ERROR] {}", Message),
 
-					true => {},
-				}
+						true => {},
+					}
 
-				return Discard::Ack::Fn(Reason::New("Logger:Forwarded"));
+					return Discard::Ack::Fn(Reason::New("Logger:Forwarded"));
+					},
+
+					Store::Foundation::Vocabulary::IPC::Logger_Warn => {
+
+					let Message = Arguments.get(1).and_then(|V| V.as_str()).unwrap_or(
+						Arguments.first().and_then(|V| V.as_str()).unwrap_or(""),
+					);
+
+					match Message.is_empty() {
+						false => dev_log!("vscode-log", "[WARN] {}", Message),
+
+						true => {},
+					}
+
+					return Discard::Ack::Fn(Reason::New("Logger:Forwarded"));
 				},
 
-				Store::Foundation::Vocabulary::IPC::Logger_Warn => {
+				// Logger message methods (hot path: every console.* becomes one
+				// IPC call): forward to `vscode-log` at the matching level.
+				Store::Foundation::Vocabulary::IPC::Logger_Log | Store::Foundation::Vocabulary::IPC::Logger_Info
+				| Store::Foundation::Vocabulary::IPC::Logger_Debug | Store::Foundation::Vocabulary::IPC::Logger_Trace => {
+					let Level = command.trim_start_matches("logger:");
 
-				let Message = Arguments.get(1).and_then(|V| V.as_str()).unwrap_or(
-					Arguments.first().and_then(|V| V.as_str()).unwrap_or(""),
-				);
+					let Message = LoggerMessage(&Arguments);
 
-				match Message.is_empty() {
-					false => dev_log!("vscode-log", "[WARN] {}", Message),
+					if !Message.is_empty() {
+						match Level {
+							"debug" => dev_log!("vscode-log", "[DEBUG] {}", Message),
 
-					true => {},
-				}
+							"trace" => dev_log!("vscode-log", "[TRACE] {}", Message),
 
-				return Discard::Ack::Fn(Reason::New("Logger:Forwarded"));
-			},
-
-			// Logger message methods (hot path: every console.* becomes one
-			// IPC call): forward to `vscode-log` at the matching level.
-			Store::Foundation::Vocabulary::IPC::Logger_Log | Store::Foundation::Vocabulary::IPC::Logger_Info
-			| Store::Foundation::Vocabulary::IPC::Logger_Debug | Store::Foundation::Vocabulary::IPC::Logger_Trace => {
-				let Level = command.trim_start_matches("logger:");
-
-				let Message = LoggerMessage(&Arguments);
-
-				if !Message.is_empty() {
-					match Level {
-						"debug" => dev_log!("vscode-log", "[DEBUG] {}", Message),
-
-						"trace" => dev_log!("vscode-log", "[TRACE] {}", Message),
-
-						_ => dev_log!("vscode-log", "{}", Message),
+							_ => dev_log!("vscode-log", "{}", Message),
+						}
 					}
-				}
 
-				return Discard::Ack::Fn(Reason::New("Logger:Forwarded"));
-			},
+					return Discard::Ack::Fn(Reason::New("Logger:Forwarded"));
+				},
 
-			Store::Foundation::Vocabulary::IPC::Logger_Flush => {
-				log::logger().flush();
+				Store::Foundation::Vocabulary::IPC::Logger_Flush => {
+					log::logger().flush();
 
-				return Discard::Ack::Fn(Reason::New("Logger:Flushed"));
-			},
+					return Discard::Ack::Fn(Reason::New("Logger:Flushed"));
+				},
 
-			Store::Foundation::Vocabulary::IPC::Logger_Set_Level => {
-				let mut Level =
-					Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(3);
+				Store::Foundation::Vocabulary::IPC::Logger_Set_Level => {
+					let mut Level =
+						Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(3);
 
-				let mut Resource = Value::Null;
+					let mut Resource = Value::Null;
 
-				if Arguments.first().and_then(|Each| Each.as_u64()).is_none() {
-					if let Some(ScopedLevel) =
-						Arguments.get(1).and_then(|Each| Each.as_u64())
+					if Arguments.first().and_then(|Each| Each.as_u64()).is_none() {
+						if let Some(ScopedLevel) =
+							Arguments.get(1).and_then(|Each| Each.as_u64())
 
-					{
-						Level = ScopedLevel;
+						{
+							Level = ScopedLevel;
 
-						Resource = Arguments.first().cloned().unwrap_or(Value::Null);
+							Resource = Arguments.first().cloned().unwrap_or(Value::Null);
+						}
 					}
-				}
 
-				log::set_max_level(match Level {
-					0 => log::LevelFilter::Off,
+					log::set_max_level(match Level {
+						0 => log::LevelFilter::Off,
 
-					1 => log::LevelFilter::Trace,
+						1 => log::LevelFilter::Trace,
 
-					2 => log::LevelFilter::Debug,
+						2 => log::LevelFilter::Debug,
 
-					3 => log::LevelFilter::Info,
+						3 => log::LevelFilter::Info,
 
-					4 => log::LevelFilter::Warn,
+						4 => log::LevelFilter::Warn,
 
-					5 => log::LevelFilter::Error,
+						5 => log::LevelFilter::Error,
 
-					_ => log::LevelFilter::Info,
-				});
+						_ => log::LevelFilter::Info,
+					});
 
-				let Payload = if Resource.is_null() {
-					json!([Level])
-				} else {
-					json!([Level, Resource])
-				};
+					let Payload = if Resource.is_null() {
+						json!([Level])
+					} else {
+						json!([Level, Resource])
+					};
 
-				// Forward the workbench level to the extension host even on
-				// the high-frequency path so `LogOutputChannel.logLevel` /
-				// `onDidChangeLogLevel` track it.
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
+					// Forward the workbench level to the extension host even on
+					// the high-frequency path so `LogOutputChannel.logLevel` /
+					// `onDidChangeLogLevel` track it.
+					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
 
-					"ExtHostLoggerService$setLogLevel".to_string(),
+						"ExtHostLoggerService$setLogLevel".to_string(),
 
-					Payload,
-				)
-				.await;
+						Payload,
+					)
+					.await;
 
-				return Discard::Ack::Fn(Reason::New("Logger:LevelApplied"));
-			},
+					return Discard::Ack::Fn(Reason::New("Logger:LevelApplied"));
+				},
 
-			Store::Foundation::Vocabulary::IPC::Logger_Create_Logger
-			| Store::Foundation::Vocabulary::IPC::Logger_Register_Logger
-			| Store::Foundation::Vocabulary::IPC::Log_Register_Logger
-			| Store::Foundation::Vocabulary::IPC::Log_Create_Logger => {
-	LoggerRegistry::Table::RegisterFromArguments::Fn(&Arguments);
+				Store::Foundation::Vocabulary::IPC::Logger_Create_Logger
+				| Store::Foundation::Vocabulary::IPC::Logger_Register_Logger
+				| Store::Foundation::Vocabulary::IPC::Log_Register_Logger
+				| Store::Foundation::Vocabulary::IPC::Log_Create_Logger => {
+		LoggerRegistry::Table::RegisterFromArguments::Fn(&Arguments);
 
-				return Discard::Ack::Fn(Reason::New("Logger:Registered"));
-			},
+					return Discard::Ack::Fn(Reason::New("Logger:Registered"));
+				},
 
-			Store::Foundation::Vocabulary::IPC::Logger_Deregister_Logger => {
-	LoggerRegistry::Table::DeregisterFromArguments::Fn(&Arguments);
+				Store::Foundation::Vocabulary::IPC::Logger_Deregister_Logger => {
+		LoggerRegistry::Table::DeregisterFromArguments::Fn(&Arguments);
 
-				return Discard::Ack::Fn(Reason::New("Logger:Deregistered"));
-			},
+					return Discard::Ack::Fn(Reason::New("Logger:Deregistered"));
+				},
 
-			Store::Foundation::Vocabulary::IPC::Logger_Get_Registered_Loggers => {
-	return Ok(json!(LoggerRegistry::Table::List::Fn()));
-			},
+				Store::Foundation::Vocabulary::IPC::Logger_Get_Registered_Loggers => {
+		return Ok(json!(LoggerRegistry::Table::List::Fn()));
+				},
 
-			Store::Foundation::Vocabulary::IPC::Logger_Set_Visibility => {
-	LoggerRegistry::View::SetVisibilityFromArguments::Fn(&Arguments);
+				Store::Foundation::Vocabulary::IPC::Logger_Set_Visibility => {
+		LoggerRegistry::View::SetVisibilityFromArguments::Fn(&Arguments);
 
-				return Discard::Ack::Fn(Reason::New("Logger:VisibilityApplied"));
-			},
+					return Discard::Ack::Fn(Reason::New("Logger:VisibilityApplied"));
+				},
 
-			// Command registry notifications from Wind/Sky: the commands
-			// themselves live on the renderer/Cocoon side; Mountain records
-			// the notification and acks it.
-			Store::Foundation::Vocabulary::IPC::Commands_Register_Command
-			| Store::Foundation::Vocabulary::IPC::Commands_Unregister_Command => {
-				dev_log!("commands-verbose", "[Commands] {}", command);
+				// Command registry notifications from Wind/Sky: the commands
+				// themselves live on the renderer/Cocoon side; Mountain records
+				// the notification and acks it.
+				Store::Foundation::Vocabulary::IPC::Commands_Register_Command
+				| Store::Foundation::Vocabulary::IPC::Commands_Unregister_Command => {
+					dev_log!("commands-verbose", "[Commands] {}", command);
 
-				return Discard::Ack::Fn(Reason::New("Commands:RegistryAck"));
-			},
+					return Discard::Ack::Fn(Reason::New("Commands:RegistryAck"));
+				},
 
-			Store::Foundation::Vocabulary::IPC::Commands_On_Did_Register_Command
-			| Store::Foundation::Vocabulary::IPC::Commands_On_Did_Execute_Command => {
-				return Discard::Ack::Fn(Reason::New("Commands:EventAck"));
-			},
+				Store::Foundation::Vocabulary::IPC::Commands_On_Did_Register_Command
+				| Store::Foundation::Vocabulary::IPC::Commands_On_Did_Execute_Command => {
+					return Discard::Ack::Fn(Reason::New("Commands:EventAck"));
+				},
 
-			// Configuration/workspace change notifications inbound from the
-			// renderer: acked explicitly (the renderer already owns the new
-			// value; Mountain emits its own change events when it mutates).
-			Store::Foundation::Vocabulary::IPC::Configuration_On_Did_Change => {
-				dev_log!("config-verbose", "[Configuration] onDidChange");
+				// Configuration/workspace change notifications inbound from the
+				// renderer: acked explicitly (the renderer already owns the new
+				// value; Mountain emits its own change events when it mutates).
+				Store::Foundation::Vocabulary::IPC::Configuration_On_Did_Change => {
+					dev_log!("config-verbose", "[Configuration] onDidChange");
 
-				return Discard::Ack::Fn(Reason::New("Configuration:EventAck"));
-			},
+					return Discard::Ack::Fn(Reason::New("Configuration:EventAck"));
+				},
 
-			Store::Foundation::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Folders
-			| Store::Foundation::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Name => {
-				dev_log!("workspaces-verbose", "[Workspaces] {}", command);
+				Store::Foundation::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Folders
+				| Store::Foundation::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Name => {
+					dev_log!("workspaces-verbose", "[Workspaces] {}", command);
 
-				return Discard::Ack::Fn(Reason::New("Workspaces:EventAck"));
-			},
+					return Discard::Ack::Fn(Reason::New("Workspaces:EventAck"));
+				},
 
-			// Storage event + close Null-acks (storage:optimize and
-			// storage:isUsed excluded - they must flush pending writes and
-			// answer the caller's path query). Tier-guarded: under
-			// `TierStorage=Node` the storage backing lives in Cocoon, and
-			// `close` carries real lifecycle semantics there - fall through
-			// to the Echo path so the family gate forwards it instead of
-			// swallowing the ack.
-			Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Foundation::Vocabulary::IPC::Storage_Log_Storage
-				if !TierRoutesToNode(TierStorage, "TierStorage") => {
+				// Storage event + close Null-acks (storage:optimize and
+				// storage:isUsed excluded - they must flush pending writes and
+				// answer the caller's path query). Tier-guarded: under
+				// `TierStorage=Node` the storage backing lives in Cocoon, and
+				// `close` carries real lifecycle semantics there - fall through
+				// to the Echo path so the family gate forwards it instead of
+				// swallowing the ack.
+				Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Foundation::Vocabulary::IPC::Storage_Log_Storage
+					if !TierRoutesToNode(TierStorage, "TierStorage") => {
 
-				// Emit `sky://storage/changed` so Wind's listen() bridge
-				// receives storage events for reactive consumers.
-				let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
+					// Emit `sky://storage/changed` so Wind's listen() bridge
+					// receives storage events for reactive consumers.
+					let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
-				let _ = ApplicationHandle.emit("sky://storage/changed", &Payload);
+					let _ = ApplicationHandle.emit("sky://storage/changed", &Payload);
 
-				return Discard::Ack::Fn(Reason::New("Storage:EventAck"));
-			},
+					return Discard::Ack::Fn(Reason::New("Storage:EventAck"));
+				},
 
-			// `storage:close` is a client-side dispose: acknowledge without
-			// fabricating a storage-changed event.
-			Store::Foundation::Vocabulary::IPC::Storage_Close
-				if !TierRoutesToNode(TierStorage, "TierStorage") => {
-				return Discard::Ack::Fn(Reason::New("Storage:Closed"));
-			},
+				// `storage:close` is a client-side dispose: acknowledge without
+				// fabricating a storage-changed event.
+				Store::Foundation::Vocabulary::IPC::Storage_Close
+					if !TierRoutesToNode(TierStorage, "TierStorage") => {
+					return Discard::Ack::Fn(Reason::New("Storage:Closed"));
+				},
 
-			// Menubar: acknowledged with atomic counter in the Echo path,
-			// but fast-path here to save scheduler overhead per call.
-			Store::Foundation::Vocabulary::IPC::Menubar_Update_Menubar => {
+				// Menubar: acknowledged with atomic counter in the Echo path,
+				// but fast-path here to save scheduler overhead per call.
+				Store::Foundation::Vocabulary::IPC::Menubar_Update_Menubar => {
 
-				use std::sync::atomic::{AtomicU64, Ordering as AO};
+					use std::sync::atomic::{AtomicU64, Ordering as AO};
 
-				static MenubarCallsFast:AtomicU64 = AtomicU64::new(0);
+					static MenubarCallsFast:AtomicU64 = AtomicU64::new(0);
 
-				let N = MenubarCallsFast.fetch_add(1, AO::Relaxed) + 1;
+					let N = MenubarCallsFast.fetch_add(1, AO::Relaxed) + 1;
 
-				match (N == 1) || (N % 100 == 0) {
-					true => dev_log!("menubar", "menubar:updateMenubar (fast-path call #{})", N),
+					match (N == 1) || (N % 100 == 0) {
+						true => dev_log!("menubar", "menubar:updateMenubar (fast-path call #{})", N),
 
-					false => {},
-				}
+						false => {},
+					}
 
-				return Discard::Ack::Fn(Reason::New("Menubar:Ack"));
-			},
+					return Discard::Ack::Fn(Reason::New("Menubar:Ack"));
+				},
 
-			},
+				},
 
-			Fallback: {}, // fall through to Echo dispatch for real work
-		};
+				Fallback: {}, // fall through to Echo dispatch for real work
+			};
 	}
 
 	// Tag the pending IPC with its priority lane and submit the dispatch
@@ -4450,8 +4455,11 @@ use Common::{
 	LanguageFeature::{DTO::Position, Registry::Trait as _},
 	Storage::Provider::Trait as _,
 };
+
 use Sky::Fn::Fn as SkyReplayEvents;
+
 use TreeView::Query::Fn::Fn as TreeGetChildren;
+
 use Update::{
 	ApplySpecificUpdate::Fn as UpdateApplySpecificUpdate,
 	ApplyUpdate::Fn as UpdateApplyUpdate,
@@ -4461,14 +4469,18 @@ use Update::{
 	IsLatestVersion::Fn as UpdateIsLatestVersion,
 	QuitAndInstall::Fn as UpdateQuitAndInstall,
 };
+
 use Commands::{Execute::Fn as CommandsExecute, GetAll::Fn as CommandsGetAll};
+
 use Encryption::{Decrypt::Fn as Decrypt, Encrypt::Fn as Encrypt};
+
 use Extensions::{
 	ExtensionsGet::Fn as ExtensionsGet,
 	ExtensionsGetAll::Fn as ExtensionsGetAll,
 	ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
 	ExtensionsIsActive::Fn as ExtensionsIsActive,
 };
+
 use FileSystem::{
 	Managed::{
 		Read::{
@@ -4511,6 +4523,7 @@ use FileSystem::{
 		},
 	},
 };
+
 use NativeHost::{
 	Clipboard::{
 		ClipboardHas::Fn as NativeHasClipboard,
@@ -4563,10 +4576,12 @@ use NativeHost::{
 		},
 	},
 };
+
 use Search::{
 	FindFiles::Fn as SearchFindFiles,
 	FindInFiles::Fn::Fn as SearchFindInFiles,
 };
+
 use UI::{
 	Decorations::{
 		DecorationsClear::Fn as DecorationsClear,
@@ -4603,6 +4618,7 @@ use UI::{
 		WorkingCopySetDirty::Fn as WorkingCopySetDirty,
 	},
 };
+
 use Utilities::{
 	Path::{
 		ApplicationRoot::{
@@ -4631,9 +4647,13 @@ use Utilities::{
 		MetadataEncoding::Fn as metadata_to_istat,
 	},
 };
+
 use Echo::Task::Priority::Enum as EchoPriority;
+
 use Store::Foundation::Discard::{self, Reason::Struct as Reason};
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::IPC::WindServiceHandlers::{
@@ -4671,6 +4691,7 @@ use crate::IPC::WindServiceHandlers::{
 	UserData::*,
 	Workspace::*,
 };
+
 use crate::{
 	ApplicationState::{
 		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,

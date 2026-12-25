@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Dispatch::Fn: open a URI
-//!
 
 /// Opens `uri` through a registered extension opener or the platform handler.
 ///
@@ -262,11 +261,10 @@ pub async fn Fn(
 
 	if let Err(Error) =
 		crate::IPC::WindServiceHandlers::Shared::PlatformOpener::Open_And_Wait::Fn(url_str)
-	{
-		let Services =
-			&RunTime.Environment.ApplicationState.Feature.MainThread.Services;
 
-		let _ = Services.UriOpenAttempts.UpdateEntry(url_str, |Object| {
+	{
+
+		let _ = (&RunTime.Environment.ApplicationState.Feature.MainThread.Services).UriOpenAttempts.UpdateEntry(url_str, |Object| {
 			Object.insert("at".to_string(), json!(NowMillis::Fn()));
 
 			Object.insert("error".to_string(), json!(Error.clone()));
@@ -278,16 +276,16 @@ pub async fn Fn(
 	}
 
 	{
-		let Services =
-			&RunTime.Environment.ApplicationState.Feature.MainThread.Services;
+		let _ =
+			(&RunTime.Environment.ApplicationState.Feature.MainThread.Services)
+				.UriOpenAttempts
+				.UpdateEntry(url_str, |Object| {
+					Object.insert("at".to_string(), json!(NowMillis::Fn()));
 
-		let _ = Services.UriOpenAttempts.UpdateEntry(url_str, |Object| {
-			Object.insert("at".to_string(), json!(NowMillis::Fn()));
+					Object.insert("chosen".to_string(), Value::Null);
 
-			Object.insert("chosen".to_string(), Value::Null);
-
-			Object.insert("state".to_string(), json!("Opened"));
-		});
+					Object.insert("state".to_string(), json!("Opened"));
+				});
 	}
 
 	dev_log!("lifecycle", "opened URL: {}", url_str);
@@ -295,12 +293,17 @@ pub async fn Fn(
 	Ok(Value::Bool(true))
 }
 
-use super::super::Contract::{OpenerEvaluation, UriOpenerTimeoutMs};
-use super::super::Uri::{NowMillis, SchemeOf};
-use super::super::Opener::{ChooseOpener, EvaluateOpener, OpenerCandidatesOf};
-use super::super::Attempt::{RecordAttempt};
 use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use super::super::{
+	Attempt::RecordAttempt,
+	Contract::{OpenerEvaluation, UriOpenerTimeoutMs},
+	Opener::{ChooseOpener, EvaluateOpener, OpenerCandidatesOf},
+	Uri::{NowMillis, SchemeOf},
+};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

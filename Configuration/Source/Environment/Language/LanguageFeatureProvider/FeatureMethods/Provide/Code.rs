@@ -2,13 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Code` language-feature provider operations: `ProvideCodeActions`, `ProvideCodeLenses`, `ProvideFileDecoration`, `ProvideNewSymbolNames`, `ProvideOnTypeFormattingEdits`, `ProvidePasteEdits`, `ProvideStructuralDiff`, `ProvideWorkSpaceSymbols`.
+//! - Declares the `Code` language-feature provider operations:
+//!   `ProvideCodeActions`, `ProvideCodeLenses`, `ProvideFileDecoration`,
+//!   `ProvideNewSymbolNames`, `ProvideOnTypeFormattingEdits`,
+//!   `ProvidePasteEdits`, `ProvideStructuralDiff`, `ProvideWorkSpaceSymbols`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns one operation.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// ProvideCodeActions.
 #[path = "Code/ProvideCodeActions.rs"]

@@ -6,14 +6,14 @@
 fn WorkspaceWireCarriesFullWorkspaceShape() {
 	let State = crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct::default();
 
-	let Folder = WorkSpaceFolderStateDTO::New(
-		url::Url::parse("file:///work/a").unwrap(),
-		"a".to_string(),
-		0,
-	)
-	.unwrap();
-
-	State.SetWorkSpaceFolders(vec![Folder]);
+	State.SetWorkSpaceFolders(vec![
+		WorkSpaceFolderStateDTO::New(
+			url::Url::parse("file:///work/a").unwrap(),
+			"a".to_string(),
+			0,
+		)
+		.unwrap(),
+	]);
 
 	let Wire = WorkspaceWire(&State);
 
@@ -39,10 +39,14 @@ fn WorkspaceWireCarriesFullWorkspaceShape() {
 }
 
 use Common::IPC::SkyEvent;
-use serde_json::Value;
-use serde_json::json;
+use serde_json::{Value, json};
 use Vine::Client;
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-use crate::IPC::SkyEmit::LogSkyEmit;
-use crate::dev_log;
-use crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::WorkspaceWire::Fn as WorkspaceWire;
+
+use crate::{
+	ApplicationState::{
+		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+		State::WorkspaceState::WorkSpaceDelta::WorkspaceWire::Fn as WorkspaceWire,
+	},
+	IPC::SkyEmit::LogSkyEmit,
+	dev_log,
+};

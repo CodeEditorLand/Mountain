@@ -21,7 +21,9 @@ pub fn Fn(Relative:&str) -> String {
 		let mut Stack = vec![Root];
 
 		while let Some(Dir) = Stack.pop() {
-			let Ok(Entries) = std::fs::read_dir(&Dir) else { continue };
+			let Ok(Entries) = std::fs::read_dir(&Dir) else {
+				continue;
+			};
 
 			for Entry in Entries.flatten() {
 				let Path = Entry.path();

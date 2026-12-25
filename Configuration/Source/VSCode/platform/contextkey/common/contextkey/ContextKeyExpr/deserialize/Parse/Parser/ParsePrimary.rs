@@ -2,7 +2,9 @@
 
 impl Struct {
 	/// `primary := '(' orExpr ')' | 'true' | 'false' | key (operator operand)?`
-	pub(in super::super) fn ParsePrimary(&mut self) -> Result<WhenExpression, String> {
+	pub(in super::super) fn ParsePrimary(
+		&mut self,
+	) -> Result<WhenExpression, String> {
 		match self.Advance() {
 			Some(Token::OpenParen) => {
 				let Inner = self.ParseOr()?;
@@ -148,7 +150,11 @@ impl Struct {
 	}
 }
 
-use super::Struct;
-use super::super::super::Contract::CompareOperator::Enum as CompareOperator;
-use super::super::super::Contract::Token::Enum as Token;
-use super::super::super::Contract::WhenExpression::Enum as WhenExpression;
+use super::{
+	super::super::Contract::{
+		CompareOperator::Enum as CompareOperator,
+		Token::Enum as Token,
+		WhenExpression::Enum as WhenExpression,
+	},
+	Struct,
+};

@@ -6,8 +6,8 @@
 //!   `call`, `notify`, `cancel`, `open_stream` and `watch`.
 //! - `call` and every `Request` frame on `open_stream` run through
 //!   `Dispatch_Request`; `notify` runs through `Dispatch_Notification`.
-//! - `open_stream` allocates a fresh `ChannelId` with its own `ActiveOperations`
-//!   map and outbound sender; `watch` adds a channel filter.
+//! - `open_stream` allocates a fresh `ChannelId` with its own
+//!   `ActiveOperations` map and outbound sender; `watch` adds a channel filter.
 //! - `MUST` validate each request before dispatch (`ValidateMethod::Fn` /
 //!   `ValidateParameter::Fn`) and keep the 4 MB parameter limit.
 //!
@@ -106,8 +106,9 @@ impl RendererServiceTrait for Struct {
 	) -> Result<Response<Self::OpenStreamStream>, Status> {
 		let ChannelID = self.NextChannelID.fetch_add(1, Ordering::Relaxed);
 
-		let (OutTx, OutRx) =
-			tokio::sync::mpsc::channel::<Envelope>(ServiceConfig::StreamBuffer::Const);
+		let (OutTx, OutRx) = tokio::sync::mpsc::channel::<Envelope>(
+			ServiceConfig::StreamBuffer::Const,
+		);
 
 		let Connection = Arc::new(RendererConnection::Struct {
 			ChannelID,
@@ -153,14 +154,17 @@ impl RendererServiceTrait for Struct {
 	) -> Result<Response<Self::WatchStream>, Status> {
 		let Notification = request.into_inner();
 
-		if Notification.method.len() > ServiceConfig::MaxMethodNameLength::Const {
+		if Notification.method.len() > ServiceConfig::MaxMethodNameLength::Const
+		{
 			return Err(Status::invalid_argument(format!(
 				"Method name exceeds maximum length of {} characters",
 				ServiceConfig::MaxMethodNameLength::Const
 			)));
 		}
 
-		if Notification.parameter.len() > ServiceConfig::MaxParameterBytes::Const {
+		if Notification.parameter.len()
+			> ServiceConfig::MaxParameterBytes::Const
+		{
 			return Err(Status::resource_exhausted(
 				"Request parameter size exceeds limit",
 			));
@@ -174,8 +178,9 @@ impl RendererServiceTrait for Struct {
 
 		let ChannelID = self.NextChannelID.fetch_add(1, Ordering::Relaxed);
 
-		let (OutTx, OutRx) =
-			tokio::sync::mpsc::channel::<Envelope>(ServiceConfig::WatchBuffer::Const);
+		let (OutTx, OutRx) = tokio::sync::mpsc::channel::<Envelope>(
+			ServiceConfig::WatchBuffer::Const,
+		);
 
 		let Connection = Arc::new(RendererConnection::Struct {
 			ChannelID,
@@ -210,10 +215,7 @@ impl RendererServiceTrait for Struct {
 
 use std::{
 	pin::Pin,
-	sync::{
-		Arc,
-		atomic::Ordering,
-	},
+	sync::{Arc, atomic::Ordering},
 };
 
 use bbtree::BBTreeMap;
@@ -229,20 +231,14 @@ use Vine::Generated::{
 	renderer_service_server::RendererService as RendererServiceTrait,
 };
 
-use super::super::Struct;
-
-use super::super::super::SpawnRendererReadPump;
-
-use super::super::super::super::{
-	Contract::{
-		ConnectionStream,
-		RendererConnection,
-		ServiceConfig,
+use super::super::{
+	super::{
+		super::{
+			Contract::{ConnectionStream, RendererConnection, ServiceConfig},
+			Protocol::{ValidateMethod, ValidateParameter},
+		},
+		SpawnRendererReadPump,
 	},
-	Protocol::{
-		ValidateMethod,
-		ValidateParameter,
-	},
+	Struct,
 };
-
 use crate::dev_log;

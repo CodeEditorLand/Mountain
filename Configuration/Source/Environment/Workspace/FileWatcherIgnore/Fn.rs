@@ -23,5 +23,5 @@ pub fn Fn(Path:&str) -> bool {
 }
 
 use std::sync::OnceLock;
-use super::IgnoreSegments;
-use super::Path_ContainsSegment;
+
+use super::{IgnoreSegments, Path_ContainsSegment};

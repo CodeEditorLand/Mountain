@@ -3,7 +3,9 @@
 /// Extracts a URI string from a watch resource (bare string or
 /// `UriComponents`), reconstructing `scheme://authority/path` when the
 /// ext-host object carries no `external` field.
-pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(Resource:&Value) -> String {
+pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(
+	Resource:&Value,
+) -> String {
 	match Resource {
 		Value::String(Text) => Text.clone(),
 
@@ -24,12 +26,15 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher
 			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
 			if !Scheme.is_empty() {
-				let Authority = Object
-					.get("authority")
-					.and_then(Value::as_str)
-					.unwrap_or("");
-
-				return format!("{}://{}{}", Scheme, Authority, Path);
+				return format!(
+					"{}://{}{}",
+					Scheme,
+					Object
+						.get("authority")
+						.and_then(Value::as_str)
+						.unwrap_or(""),
+					Path
+				);
 			}
 
 			Path.to_string()

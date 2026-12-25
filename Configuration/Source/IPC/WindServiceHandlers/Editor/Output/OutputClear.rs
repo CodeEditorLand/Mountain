@@ -27,7 +27,9 @@ pub async fn Fn(
 		json!({ "channel": ChannelName }),
 	);
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Output:OutputClear"))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("Output:OutputClear"),
+	)
 }
 
 use Common::IPC::SkyEvent;

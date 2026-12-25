@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Query::Search_Arguments::Fn: Search_Arguments
-//!
 
 /// The search query, paging and optional options of `extensions:search`.
 /// Accepts the workbench substitute's positional `[text, pageSize, offset]`
@@ -26,19 +25,18 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 
 		let Offset = Options.get("offset").and_then(Value::as_u64).unwrap_or(0);
 
-		let SortBy = Options.get("sortBy").map(super::super::Identity::Text_Of::Fn).unwrap_or_default();
+		let SortBy = Options
+			.get("sortBy")
+			.map(super::super::Identity::Text_Of::Fn)
+			.unwrap_or_default();
 
-		let SortOrder =
-			Options.get("sortOrder").map(super::Sort_Order_Text::Fn).unwrap_or_default();
+		let SortOrder = Options
+			.get("sortOrder")
+			.map(super::Sort_Order_Text::Fn)
+			.unwrap_or_default();
 
 		let Category = Options
 			.get("category")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string();
-
-		let TargetPlatform = Options
-			.get("targetPlatform")
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.to_string();
@@ -58,7 +56,11 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 			SortBy,
 			SortOrder,
 			Category,
-			TargetPlatform,
+			Options
+				.get("targetPlatform")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string(),
 		);
 	}
 
@@ -71,7 +73,10 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 	let (SortBy, SortOrder, Category, TargetPlatform) = match Arguments.get(3) {
 		Some(Value::Object(Options)) => {
 			(
-		Options.get("sortBy").map(super::super::Identity::Text_Of::Fn).unwrap_or_default(),
+				Options
+					.get("sortBy")
+					.map(super::super::Identity::Text_Of::Fn)
+					.unwrap_or_default(),
 				Options
 					.get("sortOrder")
 					.map(super::Sort_Order_Text::Fn)
@@ -92,7 +97,10 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 		Some(Each) => {
 			(
 				super::super::Identity::Text_Of::Fn(Each),
-		Arguments.get(4).map(super::Sort_Order_Text::Fn).unwrap_or_default(),
+				Arguments
+					.get(4)
+					.map(super::Sort_Order_Text::Fn)
+					.unwrap_or_default(),
 				Arguments
 					.get(5)
 					.and_then(Value::as_str)
@@ -111,12 +119,13 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 
 	// A positional caller may omit the category slot and pass the platform
 	// directly after `sortOrder`.
-	let (Category, TargetPlatform) =
-		match Arguments.get(6).is_none() && super::Looks_Like_Platform::Fn(&Category) {
-			true => (String::new(), Category),
+	let (Category, TargetPlatform) = match Arguments.get(6).is_none()
+		&& super::Looks_Like_Platform::Fn(&Category)
+	{
+		true => (String::new(), Category),
 
-			false => (Category, TargetPlatform),
-		};
+		false => (Category, TargetPlatform),
+	};
 
 	let (Query, Extracted_Category) = super::Extract_Category::Fn(&Query);
 
@@ -132,28 +141,28 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
-
 use serde_json::{Value, json};
-
 
 use crate::{
 	ApplicationState::State::FeatureState::ExtensionMetadata,
 	IPC::WindServiceHandlers::{
-		ExtensionManagement::Extension::{
-			ExtensionGetManifest,
-			ExtensionInstall,
-			ExtensionUninstall,
-		},
-		ExtensionManagement::Extensions::{
-			ExtensionsGet::Fn as ExtensionsGet,
-			ExtensionsGetAll::Fn as ExtensionsGetAll,
-			ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
-			ExtensionsIsActive::Fn as ExtensionsIsActive,
+		ExtensionManagement::{
+			Extension::{
+				ExtensionGetManifest,
+				ExtensionInstall,
+				ExtensionUninstall,
+			},
+			Extensions::{
+				ExtensionsGet::Fn as ExtensionsGet,
+				ExtensionsGetAll::Fn as ExtensionsGetAll,
+				ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
+				ExtensionsIsActive::Fn as ExtensionsIsActive,
+			},
 		},
 		Shared::Utilities::{
-	Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	Path::PathExtraction,
-},
+			Path::PathExtraction,
+			Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+		},
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

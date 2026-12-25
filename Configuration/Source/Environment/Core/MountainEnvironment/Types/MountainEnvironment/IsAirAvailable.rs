@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::IsAirAvailable: leaf
 
 impl MountainEnvironment {
-/// Checks whether the Air service is reachable and healthy.
+	/// Checks whether the Air service is reachable and healthy.
 	///
 	/// Calls the Air gRPC `HealthCheck` RPC on a cloned client (tonic
 	/// clients are cheap to clone and their methods take `&mut self`) with a
@@ -68,6 +68,7 @@ impl MountainEnvironment {
 }
 
 use std::sync::Arc;
+
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
 use Air::Vine::Generated::air::{
@@ -131,6 +132,7 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Wry};
+
 use crate::{
 	ApplicationState::{
 		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,

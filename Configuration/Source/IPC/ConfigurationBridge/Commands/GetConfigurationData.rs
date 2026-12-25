@@ -1,5 +1,3 @@
-
-
 /// Tauri command to get configuration data for Wind frontend
 ///
 /// # Errors
@@ -42,7 +40,6 @@ pub async fn get_configuration_data(
 
 use std::sync::Arc;
 
-
 use Common::{
 	Configuration,
 	Configuration::{
@@ -51,21 +48,18 @@ use Common::{
 	},
 	Environment::Requires::Trait as _,
 };
-
 use serde::{Deserialize, Serialize};
-
 use tauri::Manager;
-
 use sha2::Digest;
 
-
 use crate::{
-	IPC::WindServiceAdapters::{
-		WindDesktopConfiguration::Struct as WindDesktopConfiguration,
-		WindServiceAdapter::Struct as WindServiceAdapter,
+	IPC::{
+		ConfigurationBridge::Struct as ConfigurationBridge,
+		WindServiceAdapters::{
+			WindDesktopConfiguration::Struct as WindDesktopConfiguration,
+			WindServiceAdapter::Struct as WindServiceAdapter,
+		},
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use crate::IPC::ConfigurationBridge::Struct as ConfigurationBridge;

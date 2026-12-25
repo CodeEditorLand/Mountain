@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Text) -> (String, String)`: splits a filesystem path (or `file://`
-//!   URL) into `(authority, path)` in decoded URI form; on Windows a drive
-//!   path becomes `/C:/...` and a UNC path carries its host in `authority`.
+//!   URL) into `(authority, path)` in decoded URI form; on Windows a drive path
+//!   becomes `/C:/...` and a UNC path carries its host in `authority`.
 
 /// Splits a filesystem path (or `file://` URL) into `(authority, path)` in
 /// decoded URI form.

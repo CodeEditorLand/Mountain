@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::StarterCreate::Fn::Fn: `extensionHostStarter:createExtensionHost` handler
-//!
 
 /// Allocates and returns the next extension-host id.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {

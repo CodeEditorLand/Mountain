@@ -50,7 +50,9 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 
 		if !matches!(
 			Route.Shell,
-			Shell::Enum::Enum::Tauri | Shell::Enum::Enum::Browser | Shell::Enum::Enum::Node
+			Shell::Enum::Enum::Tauri
+				| Shell::Enum::Enum::Browser
+				| Shell::Enum::Enum::Node
 		) {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench=Server requires Shell=Tauri, Browser or Node",
@@ -104,7 +106,8 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 
 		if !matches!(
 			Route.ExtensionHost,
-			ExtensionHost::Enum::Enum::ServerNode | ExtensionHost::Enum::Enum::None
+			ExtensionHost::Enum::Enum::ServerNode
+				| ExtensionHost::Enum::Enum::None
 		) {
 			return Err(format!(
 				"Invalid_Route: ExtensionHost={}: Workbench=RemoteWeb requires ExtensionHost=ServerNode or None",
@@ -144,7 +147,8 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 
 		if !matches!(
 			Route.Transport,
-			Transport::Enum::Enum::WebSocketDirect | Transport::Enum::Enum::None
+			Transport::Enum::Enum::WebSocketDirect
+				| Transport::Enum::Enum::None
 		) {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Workbench=None requires Transport=WebSocketDirect or None",
@@ -200,7 +204,8 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 		if Route.Shell == Shell::Enum::Enum::Node
 			&& !matches!(
 				Route.Transport,
-				Transport::Enum::Enum::WebSocketDirect | Transport::Enum::Enum::None
+				Transport::Enum::Enum::WebSocketDirect
+					| Transport::Enum::Enum::None
 			) {
 			return Err(format!(
 				"Invalid_Route: Transport={}: Shell=Node requires Transport=WebSocketDirect or None",
@@ -213,8 +218,10 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 			Workbench::Enum::Enum::Static
 				| Workbench::Enum::Enum::Bundled
 				| Workbench::Enum::Enum::Sky
-		) && matches!(Route.Shell, Shell::Enum::Enum::Browser | Shell::Enum::Enum::Node)
-			&& Route.ExtensionHost == ExtensionHost::Enum::Enum::CocoonNode
+		) && matches!(
+			Route.Shell,
+			Shell::Enum::Enum::Browser | Shell::Enum::Enum::Node
+		) && Route.ExtensionHost == ExtensionHost::Enum::Enum::CocoonNode
 			&& Route.Transport == Transport::Enum::Enum::None
 		{
 			return Err(
@@ -294,8 +301,10 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 	}
 
 	if Route.Transport == Transport::Enum::Enum::VineGRPCWeb
-		&& !matches!(Route.Shell, Shell::Enum::Enum::Tauri | Shell::Enum::Enum::Browser)
-	{
+		&& !matches!(
+			Route.Shell,
+			Shell::Enum::Enum::Tauri | Shell::Enum::Enum::Browser
+		) {
 		return Err(format!(
 			"Invalid_Route: Transport={}: requires Shell=Tauri or Browser (got Shell={})",
 			Transport_Text, Shell_Text
@@ -323,5 +332,7 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 	Ok(())
 }
 
-use crate::Route::Dimension::{ExtensionHost, Shell, Transport, Workbench};
-use crate::Route::Record::Struct;
+use crate::Route::{
+	Dimension::{ExtensionHost, Shell, Transport, Workbench},
+	Record::Struct,
+};

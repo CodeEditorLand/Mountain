@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `MountainWorkSpaceOpenFolder::MountainWorkSpaceOpenFolder(AppHandle, State<Arc<ApplicationState>>,
-//!   Vec<String>) -> Result<Vec<WorkSpaceFolderPayload>, String>`: validates
-//!   each path, replaces the folder set, broadcasts the change and returns the
-//!   new list.
+//! - `MountainWorkSpaceOpenFolder::MountainWorkSpaceOpenFolder(AppHandle,
+//!   State<Arc<ApplicationState>>, Vec<String>) ->
+//!   Result<Vec<WorkSpaceFolderPayload>, String>`: validates each path,
+//!   replaces the folder set, broadcasts the change and returns the new list.
 //! - `MountainWorkSpaceListFolders::MountainWorkSpaceListFolders(State<Arc<ApplicationState>>) ->
 //!   Result<Vec<WorkSpaceFolderPayload>, String>`: returns the current folder
 //!   set without mutating state.

@@ -2,7 +2,9 @@
 
 /// Parses `Configuration.Update` from either the MainThreadConfiguration or the
 /// legacy wire shape.
-pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) fn Fn(Parameters:&Value) -> ConfigurationRequest {
+pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) fn Fn(
+	Parameters:&Value,
+) -> ConfigurationRequest {
 	if Parameters.is_object() {
 		return LegacyRequestOf(Parameters);
 	}

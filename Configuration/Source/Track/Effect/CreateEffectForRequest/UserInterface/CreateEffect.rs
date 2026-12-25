@@ -288,35 +288,35 @@ pub fn Fn<R:Runtime>(
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn DialogOptionsOf_Deserializes_And_Falls_Back_To_Default() {
-		let Options =
-			super::super::Parameters::DialogOptionsOf::Fn::<Common::UserInterface::DTO::QuickPick::Struct>(
-				&json!([{ "canPickMany": true, "title": "Pick" }]),
-				"QuickPick::Struct",
-			)
-			.expect("object options");
+		let Options = super::super::Parameters::DialogOptionsOf::Fn::<
+			Common::UserInterface::DTO::QuickPick::Struct,
+		>(
+			&json!([{ "canPickMany": true, "title": "Pick" }]),
+			"QuickPick::Struct",
+		)
+		.expect("object options");
 
 		assert_eq!(Options.CanPickMany, Some(true));
 
 		assert_eq!(Options.Title.as_deref(), Some("Pick"));
 
 		// Malformed field types fall back to the DTO default.
-		let Fallback =
-			super::super::Parameters::DialogOptionsOf::Fn::<Common::UserInterface::DTO::QuickPick::Struct>(
-				&json!([{ "canPickMany": "yes" }]),
-				"QuickPick::Struct",
-			)
-			.expect("malformed object still yields a DTO");
+		let Fallback = super::super::Parameters::DialogOptionsOf::Fn::<
+			Common::UserInterface::DTO::QuickPick::Struct,
+		>(
+			&json!([{ "canPickMany": "yes" }]),
+			"QuickPick::Struct",
+		)
+		.expect("malformed object still yields a DTO");
 
 		assert_eq!(Fallback.CanPickMany, None);
 
 		assert!(
-			super::super::Parameters::DialogOptionsOf::Fn::<Common::UserInterface::DTO::QuickPick::Struct>(
-				&json!(["not-an-object"]),
-				"QuickPick::Struct",
-			)
+			super::super::Parameters::DialogOptionsOf::Fn::<
+				Common::UserInterface::DTO::QuickPick::Struct,
+			>(&json!(["not-an-object"]), "QuickPick::Struct",)
 			.is_none()
 		);
 	}
@@ -324,16 +324,28 @@ mod Test {
 	#[test]
 	fn MessageCommandsOf_Reads_Named_And_Positional_Commands() {
 		assert_eq!(
-			super::super::Parameters::MessageCommandsOf::Fn(&json!({ "commands": ["a", "b"] })),
+			super::super::Parameters::MessageCommandsOf::Fn(
+				&json!({ "commands": ["a", "b"] })
+			),
 			vec![json!("a"), json!("b")]
 		);
 
 		assert_eq!(
-			super::super::Parameters::MessageCommandsOf::Fn(&json!([1, "message", {}, ["x"]])),
+			super::super::Parameters::MessageCommandsOf::Fn(&json!([
+				1,
+				"message",
+				{},
+				["x"]
+			])),
 			vec![json!("x")]
 		);
 
-		assert!(super::super::Parameters::MessageCommandsOf::Fn(&json!({ "message": "m" })).is_empty());
+		assert!(
+			super::super::Parameters::MessageCommandsOf::Fn(
+				&json!({ "message": "m" })
+			)
+			.is_empty()
+		);
 	}
 
 	use serde_json::json;
@@ -347,7 +359,9 @@ use Common::{
 	Environment::Requires::Trait as _,
 	UserInterface::{DTO::Severity, Provider},
 };
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Runtime};
 
 use crate::{

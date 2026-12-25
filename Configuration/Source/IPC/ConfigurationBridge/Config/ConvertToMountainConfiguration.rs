@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Convert Wind configuration to Mountain format
 	pub(in crate::IPC::ConfigurationBridge) async fn ConvertToMountainConfiguration(
 		&self,

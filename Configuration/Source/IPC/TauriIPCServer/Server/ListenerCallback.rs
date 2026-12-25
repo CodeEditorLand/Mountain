@@ -1,6 +1,3 @@
-
-
-
 /// Callback invoked with a message payload for one channel.
 pub(in crate::IPC::TauriIPCServer) type Type =
 	Box<dyn Fn(serde_json::Value) -> Result<(), String> + Send + Sync>;
@@ -16,29 +13,22 @@ use std::{
 	time::Duration,
 };
 
-
 use base64::{Engine, engine::general_purpose};
-
 use bbtree::BBTreeMap;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use ring::{
 	aead::{self, AES_256_GCM, LessSafeKey, UnboundKey},
 	hmac,
 	rand::{SecureRandom, SystemRandom},
 };
-
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Emitter, Manager};
-
 use tokio::{
 	sync::{Mutex as AsyncMutex, RwLock, Semaphore},
 	time::timeout,
 };
 
-
-use crate::dev_log;
-
-use crate::IPC::TauriIPCServer::Server::ListenerCallback::Type as ListenerCallback;
+use crate::{
+	IPC::TauriIPCServer::Server::ListenerCallback::Type as ListenerCallback,
+	dev_log,
+};

@@ -3,7 +3,9 @@
 /// Parses a product date (`2024-01-01T12:30:00Z`, `2024-01-01 12:30`,
 /// `2024-01-01` or compact `YYYYMMDD[HHMM]`) into the same comparison tuple as
 /// `Parse_NotBefore`.
-pub(in crate::ExtensionManagement::Gallery) fn Fn(Text:&str) -> Option<(u16, u8, u8, u8, u8)> {
+pub(in crate::ExtensionManagement::Gallery) fn Fn(
+	Text:&str,
+) -> Option<(u16, u8, u8, u8, u8)> {
 	let Digits:String =
 		Text.chars().filter(|Character| Character.is_ascii_digit()).collect();
 
@@ -20,12 +22,16 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(Text:&str) -> Option<(u16, u8,
 	let Hour =
 		Digits.get(8..10).and_then(|Part| Part.parse::<u8>().ok()).unwrap_or(0);
 
-	let Minute = Digits
-		.get(10..12)
-		.and_then(|Part| Part.parse::<u8>().ok())
-		.unwrap_or(0);
-
-	Some((Year, Month, Day, Hour, Minute))
+	Some((
+		Year,
+		Month,
+		Day,
+		Hour,
+		Digits
+			.get(10..12)
+			.and_then(|Part| Part.parse::<u8>().ok())
+			.unwrap_or(0),
+	))
 }
 
 use std::{

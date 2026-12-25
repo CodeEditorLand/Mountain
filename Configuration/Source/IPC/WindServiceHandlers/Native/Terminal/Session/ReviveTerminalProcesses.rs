@@ -37,22 +37,28 @@ pub async fn Fn(
 				Other
 			);
 
-			return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Terminal:ReviveTerminalProcesses",
-			));
+			return Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Terminal:ReviveTerminalProcesses",
+				),
+			);
 		},
 
 		None => {
-			return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-				"Terminal:ReviveTerminalProcesses",
-			));
+			return Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Terminal:ReviveTerminalProcesses",
+				),
+			);
 		},
 	};
 
 	if States.is_empty() {
-		return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-			"Terminal:ReviveTerminalProcesses",
-		));
+		return Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"Terminal:ReviveTerminalProcesses",
+			),
+		);
 	}
 
 	dev_log!(
@@ -152,9 +158,11 @@ pub async fn Fn(
 		}
 	}
 
-	Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
-		"Terminal:ReviveTerminalProcesses",
-	))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"Terminal:ReviveTerminalProcesses",
+		),
+	)
 }
 
 use std::sync::Arc;
@@ -162,4 +170,7 @@ use std::sync::Arc;
 use Common::{Terminal, Terminal::Provider::Trait as _};
 use serde_json::{Value, json};
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

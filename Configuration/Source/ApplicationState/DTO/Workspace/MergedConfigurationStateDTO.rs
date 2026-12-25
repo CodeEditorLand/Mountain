@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Create(<Data>) -> Struct`: wraps the merged JSON
-//!   value.
+//! - `Create(<Data>) -> Struct`: wraps the merged JSON value.
 //! - `GetValue(<Section>) -> Value`: reads the dot-separated path, returning
 //!   the whole value for `None` and `Value::Null` when absent or too deep.
 //! - `SetValue(<Section>, <Value>) -> Result<(), String>`: writes the
@@ -35,15 +34,22 @@ pub struct Struct {
 }
 
 mod Support;
+
 pub mod Create;
+
 pub mod GetValue;
+
 pub mod SetValue;
+
 pub mod SetValueRecursive;
+
 pub mod GetBool;
+
 pub mod GetNumber;
+
 pub mod GetString;
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
 use crate::dev_log;

@@ -57,40 +57,16 @@ pub(crate) fn Fn(
 		serde_json::from_value::<TaskPresentationOptions>(Raw).ok()
 	});
 
-	let ProblemMatchers = TaskValue
-		.get("problemMatchers")
-		.and_then(Value::as_array)
-		.map(|Items| {
-			Items
-				.iter()
-				.filter_map(|Item| Item.as_str().map(str::to_string))
-				.collect()
-		})
-		.unwrap_or_default();
-
-	let Detail =
-		TaskValue.get("detail").and_then(Value::as_str).map(str::to_string);
-
 	let IsBackground =
 		TaskValue.get("isBackground").and_then(Value::as_bool).unwrap_or(false);
-
-	let Scope =
-		TaskValue.get("scope").and_then(Value::as_u64).and_then(|Raw| {
-			match Raw {
-				1 => Some(TaskScope::Global),
-
-				2 => Some(TaskScope::Workspace),
-
-				3 => Some(TaskScope::Folder),
-
-				_ => None,
-			}
-		});
 
 	TaskDTO {
 		Definition,
 
-		Detail,
+		Detail:TaskValue
+			.get("detail")
+			.and_then(Value::as_str)
+			.map(str::to_string),
 
 		Execution,
 
@@ -100,9 +76,28 @@ pub(crate) fn Fn(
 
 		Presentation,
 
-		ProblemMatchers,
+		ProblemMatchers:TaskValue
+			.get("problemMatchers")
+			.and_then(Value::as_array)
+			.map(|Items| {
+				Items
+					.iter()
+					.filter_map(|Item| Item.as_str().map(str::to_string))
+					.collect()
+			})
+			.unwrap_or_default(),
 
-		Scope,
+		Scope:TaskValue.get("scope").and_then(Value::as_u64).and_then(|Raw| {
+			match Raw {
+				1 => Some(TaskScope::Global),
+
+				2 => Some(TaskScope::Workspace),
+
+				3 => Some(TaskScope::Folder),
+
+				_ => None,
+			}
+		}),
 
 		Source,
 
@@ -111,17 +106,25 @@ pub(crate) fn Fn(
 }
 
 use std::sync::Arc;
+
 use Common::{
 	Error::Common as Error_Common,
 	Tasks,
-	Tasks::DTO::Execution::Task::Struct as TaskDTO,
-	Tasks::DTO::Execution::TaskExecution::Struct as TaskExecution,
-	Tasks::DTO::Option::TaskPresentationOptions::Struct as TaskPresentationOptions,
-	Tasks::DTO::Option::TaskScope::Enum as TaskScope,
+	Tasks::DTO::{
+		Execution::{
+			Task::Struct as TaskDTO,
+			TaskExecution::Struct as TaskExecution,
+		},
+		Option::{
+			TaskPresentationOptions::Struct as TaskPresentationOptions,
+			TaskScope::Enum as TaskScope,
+		},
+	},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::Manager;
+
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

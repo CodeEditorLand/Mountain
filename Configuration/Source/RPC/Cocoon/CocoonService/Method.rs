@@ -4,7 +4,8 @@
 //!
 //! - Declares the service method modules: `New`, `RegisterOperation`,
 //!   `UnregisterOperation`, `RegisterProviderWithOptions`, `URIToPath` and
-//!   `ImplCocoonService`.
+//!   `ImplCocoonService` (the tonic trait implementation, gated on
+//!   `RouteCocoon`).
 //!
 //! ## Limits
 //!
@@ -27,4 +28,5 @@ pub mod RegisterProviderWithOptions;
 pub mod URIToPath;
 
 /// `CocoonService` trait implementation.
+#[cfg(feature = "RouteCocoon")]
 pub mod ImplCocoonService;

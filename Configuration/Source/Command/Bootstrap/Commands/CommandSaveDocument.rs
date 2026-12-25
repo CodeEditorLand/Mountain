@@ -4,12 +4,12 @@
 //!
 //! - `Fn(ApplicationHandle, Window, RunTime, Argument) -> Pin<Box<dyn
 //!   Future<Output = Result<Value, String>> + Send>>`: mirrors the
-//!   `Workspace.Save` Track effect: fires `document.willSave` at Cocoon (bounded
-//!   at 1500 ms), round-trips the save through Sky's `sky://workspace/save`
-//!   request (the editor owns the dirty model), then notifies
-//!   `$acceptModelSaved` so `onDidSaveTextDocument` fires.
-//! - An explicit URI in the argument wins over the active-document state; a
-//!   Sky error falls back to the input URI.
+//!   `Workspace.Save` Track effect: fires `document.willSave` at Cocoon
+//!   (bounded at 1500 ms), round-trips the save through Sky's
+//!   `sky://workspace/save` request (the editor owns the dirty model), then
+//!   notifies `$acceptModelSaved` so `onDidSaveTextDocument` fires.
+//! - An explicit URI in the argument wins over the active-document state; a Sky
+//!   error falls back to the input URI.
 //! - Refuses a missing active document URI with `"No active document URI found
 //!   in state"` (mechanism: `ok_or`).
 //!
@@ -116,4 +116,7 @@ use std::{future::Future, pin::Pin, sync::Arc};
 use serde_json::{Value, json};
 use tauri::{AppHandle, WebviewWindow, Wry};
 
-use crate::{RunTime::ApplicationRunTime::Struct as ApplicationRunTime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	dev_log,
+};

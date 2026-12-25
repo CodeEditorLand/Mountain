@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Storage::Operations::StorageIsUsed::Test: storage:isUsed tests
-//!
 
 /// A path equal to or below a storage directory is in use; a sibling is
 /// not.

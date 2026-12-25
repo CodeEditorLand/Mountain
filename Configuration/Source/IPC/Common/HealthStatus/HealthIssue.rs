@@ -16,11 +16,9 @@
 //! - The description is an opaque string and the severity is fixed per variant;
 //!   a caller cannot pass a severity with a `Custom` issue.
 
-
 pub mod Severity;
 
 pub mod Description;
-
 
 /// A tagged health issue with a human-readable description.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -48,6 +46,5 @@ pub enum Enum {
 }
 
 use serde::{Deserialize, Serialize};
-
 
 use crate::IPC::Common::HealthStatus::SeverityLevel;

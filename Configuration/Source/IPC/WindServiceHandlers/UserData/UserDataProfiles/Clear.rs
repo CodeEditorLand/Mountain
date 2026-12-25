@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles::Clear: reset the profile registry
-//!
 
 /// Drops every non-default profile and workspace association (tests).
 pub fn Fn() {
@@ -8,5 +7,4 @@ pub fn Fn() {
 	}
 }
 
-use super::Registry;
-use super::State;
+use super::{Registry, State};

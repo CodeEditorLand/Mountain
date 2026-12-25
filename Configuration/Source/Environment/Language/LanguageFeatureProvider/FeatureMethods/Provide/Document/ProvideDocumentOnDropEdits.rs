@@ -47,7 +47,8 @@ pub(crate) async fn Fn(
 
 	data_transfer_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-	let RequestIdentifier = super::super::super::super::NextRequestIdentifier::Fn();
+	let RequestIdentifier =
+		super::super::super::super::NextRequestIdentifier::Fn();
 
 	crate::Environment::LanguageFeatureProvider::DataTransfer::Data::Record::Fn(
 		RequestIdentifier,
@@ -59,21 +60,20 @@ pub(crate) async fn Fn(
 			RequestIdentifier,
 		);
 
-	let Outcome = super::super::super::super::Forward::Request_Method_With_Handle::Fn(
-		Environment,
-		ProviderType::Enum::DocumentDropEdit,
-		&document_uri,
-		"$provideDocumentOnDropEdits",
-		vec![
-			json!(RequestIdentifier),
-			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-			super::super::super::super::Wire::Position::Fn(&position_dto),
-			data_transfer_dto,
-		],
-	)
-	.await;
-
-	let (Handle, Response) = Outcome?;
+	let (Handle, Response) =
+		super::super::super::super::Forward::Request_Method_With_Handle::Fn(
+			Environment,
+			ProviderType::Enum::DocumentDropEdit,
+			&document_uri,
+			"$provideDocumentOnDropEdits",
+			vec![
+				json!(RequestIdentifier),
+				json!({ "external": document_uri.to_string(), "$mid": 1 }),
+				super::super::super::super::Wire::Position::Fn(&position_dto),
+				data_transfer_dto,
+			],
+		)
+		.await?;
 
 	Ok(Response.map(|Reply| {
 		super::super::super::super::Resolve::RecordAndAnnotate::Fn(

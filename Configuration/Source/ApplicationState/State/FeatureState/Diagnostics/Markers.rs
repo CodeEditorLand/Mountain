@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds custom documents and status bar items keyed by id,
-//!   SCM providers, groups and resources keyed by handle, and two `AtomicU32`
+//! - `Struct`: holds custom documents and status bar items keyed by id, SCM
+//!   providers, groups and resources keyed by handle, and two `AtomicU32`
 //!   counters for the next SCM provider handle (starts at 1) and the active
 //!   provider (0 = none).
 //! - `GetNextSourceControlManagementProviderHandle() -> u32`: returns the
@@ -15,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not expose helpers for the SCM maps in this module; callers access the
-//!   fields directly.
+//! - Does not expose helpers for the SCM maps in this module; callers access
+//!   the fields directly.
 //! - Removing an absent id is a no-op.
 
 /// Marker-related state containing custom documents, status bar, and SCM state.
@@ -49,22 +49,36 @@ pub struct Struct {
 }
 
 pub mod ImplDefault;
+
 pub mod GetNextSourceControlManagementProviderHandle;
+
 pub mod GetCustomDocuments;
+
 pub mod AddOrUpdateCustomDocument;
+
 pub mod RemoveCustomDocument;
+
 pub mod GetStatusBarItems;
+
 pub mod AddOrUpdateStatusBarItem;
+
 pub mod RemoveStatusBarItem;
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU32;
-use std::sync::atomic::Ordering as AtomicOrdering;
+use std::{
+	collections::HashMap,
+	sync::{
+		Arc,
+		atomic::{AtomicU32, Ordering as AtomicOrdering},
+	},
+};
+
 use bbtree::BBTreeMap;
-use Common::SourceControlManagement::DTO::Group;
-use Common::SourceControlManagement::DTO::Provider;
-use Common::SourceControlManagement::DTO::Resource;
-use Common::StatusBar::DTO::Struct as StatusBarDTO;
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO;
-use crate::dev_log;
+use Common::{
+	SourceControlManagement::DTO::{Group, Provider, Resource},
+	StatusBar::DTO::Struct as StatusBarDTO,
+};
+
+use crate::{
+	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
+	dev_log,
+};

@@ -29,9 +29,12 @@
 
 #[macro_use]
 pub mod DebugLog;
+
 #[macro_use]
 pub mod OtelEvent;
+
 #[macro_use]
 pub mod OtelSpan;
+
 #[macro_use]
 pub mod ResearchPreview;

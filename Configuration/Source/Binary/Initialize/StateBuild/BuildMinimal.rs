@@ -14,9 +14,7 @@
 ///
 /// Ignores `_app_handle` and returns `ApplicationState::default()`; available
 /// only under `cfg(test)` or the `Test` feature.
-pub fn Fn<Handle>(
-	_app_handle:Handle,
-) -> Result<ApplicationState, String> {
+pub fn Fn<Handle>(_app_handle:Handle) -> Result<ApplicationState, String> {
 	dev_log!("lifecycle", "[StateBuild] Creating minimal test state");
 
 	// Create minimal ApplicationState for tests (no environment needed)
@@ -25,5 +23,7 @@ pub fn Fn<Handle>(
 	Ok(ApplicationState::default())
 }
 
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-use crate::dev_log;
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	dev_log,
+};

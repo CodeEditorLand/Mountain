@@ -1,5 +1,4 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Diagnostic::BootMarks::Dispatch::Get: get boot marks
-//!
 
 /// Waits up to 1500 ms for the webview to answer with its performance marks.
 ///
@@ -20,9 +19,10 @@ pub async fn Fn(ApplicationHandle:tauri::AppHandle) -> Result<Value, String> {
 		},
 	}
 
-	match ApplicationHandle
-		.emit::<Value>(super::super::Contract::RequestChannel::Const, json!({ "requestId": RequestID }))
-	{
+	match ApplicationHandle.emit::<Value>(
+		super::super::Contract::RequestChannel::Const,
+		json!({ "requestId": RequestID }),
+	) {
 		Ok(_) => {},
 
 		Err(Error) => {

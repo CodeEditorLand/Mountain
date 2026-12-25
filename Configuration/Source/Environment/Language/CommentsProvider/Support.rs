@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Support` leaves: `NowMillis`, `Invalid`, `URIText`, `RuntimeOf`, `ThreadKeyForHandle`, `ControllerOfKey`, `ThreadFromStored`.
+//! - Declares the `Support` leaves: `NowMillis`, `Invalid`, `URIText`,
+//!   `RuntimeOf`, `ThreadKeyForHandle`, `ControllerOfKey`, `ThreadFromStored`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns one item.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// NowMillis.
 pub mod NowMillis;

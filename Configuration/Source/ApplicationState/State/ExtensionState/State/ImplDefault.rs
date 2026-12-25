@@ -14,16 +14,21 @@ impl Default for Struct {
 
 			ScanReady:Arc::new(Notify::new()),
 
-			ScannedExtensions:
-				ScannedExtensions::Struct::default(),
+			ScannedExtensions:ScannedExtensions::Struct::default(),
 		}
 	}
 }
 
 use std::sync::Arc;
+
 use tokio::sync::Notify;
-use crate::ApplicationState::State::ExtensionState::ExtensionRegistry;
-use crate::ApplicationState::State::ExtensionState::ProviderRegistration;
-use crate::ApplicationState::State::ExtensionState::ScannedExtensions;
-use crate::dev_log;
-use crate::ApplicationState::State::ExtensionState::State::Struct;
+
+use crate::{
+	ApplicationState::State::ExtensionState::{
+		ExtensionRegistry,
+		ProviderRegistration,
+		ScannedExtensions,
+		State::Struct,
+	},
+	dev_log,
+};

@@ -5,11 +5,14 @@ fn Fn() {
 	assert_eq!(
 		LibraryMountain::Tile::Layer::Dispatch::Fn(
 			"VSCodeAPI/workspace/openTextDocument",
+
 			r#"["file:///a.ts"]"#
 		)
 		.expect("dispatch"),
+
 		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
 			"VSCodeAPI/workspace/openTextDocument",
+
 			r#"["file:///a.ts"]"#,
 		)
 		.expect("registry")
@@ -24,15 +27,16 @@ fn Fn() {
 
 	assert_eq!(Relay["surface"], json!("Node/fs"));
 
-	let Applied = Parsed(
-		&LibraryMountain::Tile::Layer::Dispatch::Fn(
-			"VSCodeAPI/workspace/applyEdit",
-			r#"[{"uri":"file:///a.ts","edits":[]}]"#,
-		)
-		.expect("manual tile"),
+	assert_eq!(
+		Parsed(
+			&LibraryMountain::Tile::Layer::Dispatch::Fn(
+				"VSCodeAPI/workspace/applyEdit",
+				r#"[{"uri":"file:///a.ts","edits":[]}]"#,
+			)
+			.expect("manual tile"),
+		)["event"],
+		json!("sky://editor/applyEdits")
 	);
-
-	assert_eq!(Applied["event"], json!("sky://editor/applyEdits"));
 }
 
 use serde_json::{Value, json};
@@ -40,7 +44,10 @@ use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,
 	VSCodeAPI::{
-		commands::{executeCommand as Command_Tile, getCommands as GetCommands_Tile},
+		commands::{
+			executeCommand as Command_Tile,
+			getCommands as GetCommands_Tile,
+		},
 		env::isNewAppInstall as NewInstall_Tile,
 		window::{
 			showErrorMessage as Error_Tile,
@@ -54,5 +61,5 @@ use LibraryMountain::{
 		},
 	},
 };
-use crate::OverrideSurfaces;
-use crate::Support::Parsed::Fn as Parsed;
+
+use crate::{OverrideSurfaces, Support::Parsed::Fn as Parsed};

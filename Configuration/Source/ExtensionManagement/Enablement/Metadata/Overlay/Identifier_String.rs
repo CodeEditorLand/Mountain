@@ -1,7 +1,9 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Metadata::Overlay::Identifier_String: Identifier_String
 
 /// The canonical identifier string of one description.
-pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(Description:&ExtensionDescriptionStateDTO) -> String {
+pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
+	Description:&ExtensionDescriptionStateDTO,
+) -> String {
 	Description
 		.Identifier
 		.get("value")

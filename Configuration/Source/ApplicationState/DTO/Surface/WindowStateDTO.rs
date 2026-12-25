@@ -53,13 +53,19 @@ pub struct Struct {
 }
 
 mod Support;
+
 pub mod ImplDefault;
+
 pub mod New;
+
 pub mod SetZoomLevel;
+
 pub mod ZoomIn;
+
 pub mod ZoomOut;
+
 pub mod ResetZoom;
+
 pub mod GetZoomPercent;
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};

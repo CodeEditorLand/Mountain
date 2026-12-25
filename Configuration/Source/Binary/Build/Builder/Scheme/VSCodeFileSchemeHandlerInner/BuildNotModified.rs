@@ -21,7 +21,9 @@ pub(super) fn Fn(ETag:&str, CacheControl:&str) -> Response<Vec<u8>> {
 		.header("Access-Control-Allow-Origin", "*")
 		.header("Cross-Origin-Resource-Policy", "cross-origin")
 		.body(Vec::new())
-		.unwrap_or_else(|_| BuildErrorResponse::Fn(500, "Failed to build response"))
+		.unwrap_or_else(|_| {
+			BuildErrorResponse::Fn(500, "Failed to build response")
+		})
 }
 
 use tauri::http::response::{Builder, Response};

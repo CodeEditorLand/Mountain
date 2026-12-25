@@ -12,8 +12,11 @@ pub fn Fn(ExtensionID:&str, Description:Option<String>) {
 }
 
 use std::{collections::HashMap, sync::OnceLock};
+
 use bbtree::BBTreeMap;
 use serde_json::{Value, json};
 
-use super::super::Types::ExtensionCollection::Struct as ExtensionCollection;
-use super::super::State::Get::Fn as Get;
+use super::super::{
+	State::Get::Fn as Get,
+	Types::ExtensionCollection::Struct as ExtensionCollection,
+};

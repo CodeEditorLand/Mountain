@@ -1,6 +1,5 @@
 //! # Track::Pipeline::Derive: the model, read from the dispatcher's own source
 
-//!
 //! ## Contract
 //!
 //! - `Fn(Root) -> Result<Record::Struct, Vec<String>>`: reads the dispatcher,
@@ -35,24 +34,28 @@
 
 /// Derive the whole model from one Mountain root.
 pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
-	let Dispatcher = Read::Fn(&Root.join(crate::Track::Path::Dispatcher::Const))?;
+	let Dispatcher =
+		Read::Fn(&Root.join(crate::Track::Path::Dispatcher::Const))?;
 
 	let Steps = Order::Fn::Fn(&Dispatcher)?;
 
-	let mut Input:Vec<String> = vec![crate::Track::Path::Dispatcher::Const.to_string()];
+	let mut Input:Vec<String> =
+		vec![crate::Track::Path::Dispatcher::Const.to_string()];
 
 	// The domains' `Matches` predicates delegate to the generated effect-claim
 	// table, so the derivation reads the same rows the dispatcher will.
 	let ClaimsSource = Read::Fn(&Root.join(crate::Track::Path::Claims::Const))?;
 
-	let ClaimsTable = Claims::Fn::Fn(&ClaimsSource)
-		.map_err(|Each| vec![format!("{}: {Each}", crate::Track::Path::Claims::Const)])?;
+	let ClaimsTable = Claims::Fn::Fn(&ClaimsSource).map_err(|Each| {
+		vec![format!("{}: {Each}", crate::Track::Path::Claims::Const)]
+	})?;
 
 	Input.push(crate::Track::Path::Claims::Const.to_string());
 
 	// The registration leaf declares the provider rows and the operations of
 	// the `LanguageFeatures` domain; its predicate lives in the matches leaf.
-	let Registration = Read::Fn(&Root.join(crate::Track::Path::Registration::Const))?;
+	let Registration =
+		Read::Fn(&Root.join(crate::Track::Path::Registration::Const))?;
 
 	Input.push(crate::Track::Path::Registration::Const.to_string());
 
@@ -68,17 +71,20 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 	for (Index, Step) in Steps.iter().enumerate() {
 		let MatchesRelative = format!(
 			"{}/{}/Matches.rs",
-			crate::Track::Path::DomainRoot::Const, Step.Name
+			crate::Track::Path::DomainRoot::Const,
+			Step.Name
 		);
 
 		let CreateEffectRelative = format!(
 			"{}/{}/CreateEffect.rs",
-			crate::Track::Path::DomainRoot::Const, Step.Name
+			crate::Track::Path::DomainRoot::Const,
+			Step.Name
 		);
 
 		let DecliningRelative = format!(
 			"{}/{}/Declining.rs",
-			crate::Track::Path::DomainRoot::Const, Step.Name
+			crate::Track::Path::DomainRoot::Const,
+			Step.Name
 		);
 
 		let MatchesSource = Read::Fn(&Root.join(&MatchesRelative))?;
@@ -89,20 +95,21 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 
 		Input.push(CreateEffectRelative);
 
-		let Declares = match Root.join(&DecliningRelative).exists() {
-			true => {
-				let DecliningSource =
-					Read::Fn(&Root.join(&DecliningRelative))?;
+		match (
+			Step.Declining,
+			match Root.join(&DecliningRelative).exists() {
+				true => {
+					let DecliningSource =
+						Read::Fn(&Root.join(&DecliningRelative))?;
 
-				Input.push(DecliningRelative);
+					Input.push(DecliningRelative);
 
-				Declines::Fn(&DecliningSource)
+					Declines::Fn(&DecliningSource)
+				},
+
+				false => false,
 			},
-
-			false => false,
-		};
-
-		match (Step.Declining, Declares) {
+		) {
 			(true, false) => {
 				return Err(vec![format!(
 					"`{}` is dispatched with `TryDeclining!` but does not \
@@ -124,14 +131,15 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 		let Form = Matches::Fn(&MatchesSource, &ClaimsTable)
 			.map_err(|Each| vec![format!("{}: {Each}", Step.Name)])?;
 
-		let RegistrationSource = match Step.Name.as_str() == "LanguageFeatures" {
-			true => Some(&Registration),
+		let Operation = Arms::Fn(
+			&CreateEffectSource,
+			match Step.Name.as_str() == "LanguageFeatures" {
+				true => Some(&Registration),
 
-			false => None,
-		};
-
-		let Operation = Arms::Fn(&CreateEffectSource, RegistrationSource)
-			.map_err(|Each| vec![format!("{}: {Each}", Step.Name)])?;
+				false => None,
+			},
+		)
+		.map_err(|Each| vec![format!("{}: {Each}", Step.Name)])?;
 
 		let Extraction = Extraction::Fn(&Form);
 
@@ -245,11 +253,17 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 		});
 	}
 
-	let Provider = Table::Fn::Fn(&Registration)
-		.map_err(|Each| vec![format!("{}: {Each}", crate::Track::Path::Registration::Const)])?;
+	let Provider = Table::Fn::Fn(&Registration).map_err(|Each| {
+		vec![format!("{}: {Each}", crate::Track::Path::Registration::Const)]
+	})?;
 
-	let Form = Matches::Fn(&RegistrationMatches, &ClaimsTable)
-		.map_err(|Each| vec![format!("{}: {Each}", crate::Track::Path::RegistrationMatches::Const)])?;
+	let Form =
+		Matches::Fn(&RegistrationMatches, &ClaimsTable).map_err(|Each| {
+			vec![format!(
+				"{}: {Each}",
+				crate::Track::Path::RegistrationMatches::Const
+			)]
+		})?;
 
 	for Row in &Provider {
 		match Evaluate::Fn(&Form, &Row.Wire) {
@@ -310,8 +324,16 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 
 use std::path::Path;
 
-use crate::Track::Declaration::{Arms, Claims, Declines, Table};
-use crate::Track::Model::{Domain, Finding, Reachability, Record};
-use crate::Track::Predicate::Evaluation::Type as Evaluation;
-use crate::Track::Predicate::{Enumeration, Evaluate, Exact, Extraction, Matches};
-use crate::Track::Syntax::{Order, Read};
+use crate::Track::{
+	Declaration::{Arms, Claims, Declines, Table},
+	Model::{Domain, Finding, Reachability, Record},
+	Predicate::{
+		Enumeration,
+		Evaluate,
+		Evaluation::Type as Evaluation,
+		Exact,
+		Extraction,
+		Matches,
+	},
+	Syntax::{Order, Read},
+};

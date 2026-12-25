@@ -55,6 +55,7 @@ pub struct Struct {
 pub mod ToValue;
 
 use std::sync::{Arc, Mutex, OnceLock};
+
 use bbtree::BBTreeMap;
 use Common::{
 	CustomEditor,
@@ -68,12 +69,14 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use url::Url;
-use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
+use super::{
+	super::super::super::MountainEnvironment::MountainEnvironment,
+	CustomEditorEdit::Struct as CustomEditorEdit,
+	CustomEditorPhase::Enum as CustomEditorPhase,
+};
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
-use super::CustomEditorPhase::Enum as CustomEditorPhase;
-use super::CustomEditorEdit::Struct as CustomEditorEdit;
