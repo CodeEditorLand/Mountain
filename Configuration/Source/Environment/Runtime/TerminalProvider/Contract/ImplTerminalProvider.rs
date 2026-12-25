@@ -29,6 +29,59 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// do not pin their own shell or arguments.
 		let mut StateOptions = OptionsValue.clone();
 
+		// VS Code's `IShellLaunchConfig` (what the workbench's
+		// `localPty:createProcess` forwards) names the shell `executable` and
+		// its arguments `args`; Mountain's `TerminalStateDTO::Create` reads
+		// `shellPath` / `shellArgs`. Accept both spellings so task terminals
+		// (e.g. `powershell -File tests/run-all.ps1 -Only js`) launch their
+		// command instead of the default interactive shell.
+		let MissingShellPath = StateOptions
+			.get("shellPath")
+			.and_then(Value::as_str)
+			.map(str::is_empty)
+			.unwrap_or(true);
+
+		if MissingShellPath {
+			if let Some(Executable) = OptionsValue
+				.get("executable")
+				.and_then(Value::as_str)
+				.filter(|Text| !Text.is_empty())
+			{
+				if let Some(Object) = StateOptions.as_object_mut() {
+					Object.insert("shellPath".to_string(), json!(Executable));
+				}
+			}
+		}
+
+		if StateOptions.get("shellArgs").is_none() {
+			let LaunchArgs = match OptionsValue.get("args") {
+				Some(Value::Array(Items)) => {
+					Items
+						.iter()
+						.filter_map(|Item| {
+							match Item {
+								Value::String(Text) => Some(Text.clone()),
+								Value::Number(Number) => {
+									Some(Number.to_string())
+								},
+								_ => None,
+							}
+						})
+						.collect::<Vec<String>>()
+				},
+
+				Some(Value::String(Text)) => SplitShellCommandLine(Text),
+
+				_ => Vec::new(),
+			};
+
+			if !LaunchArgs.is_empty() {
+				if let Some(Object) = StateOptions.as_object_mut() {
+					Object.insert("shellArgs".to_string(), json!(LaunchArgs));
+				}
+			}
+		}
+
 		if StateOptions.get("shellPath").is_none()
 			&& StateOptions.get("shellArgs").is_none()
 			&& !DefaultProfile.Args.is_empty()
@@ -269,10 +322,25 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// Apply shell integration injection (OSC 633 command tracking).
 		// Mutates args and env vars before the PTY is spawned; no-op when
 		// the shell is unsupported or LAND_SHELL_INTEGRATION=0 is set.
-		match super::super::super::super::Terminal::Computation::Compute::Fn(
-			&self.ApplicationHandle,
-			&TerminalState.ShellPath,
-		) {
+		//
+		// A launch that already carries a non-interactive command switch
+		// (`-File`, `-Command`, `-c`, `/c`, ...) must not have the
+		// integration's `-NoExit -Command . script` appended: PowerShell and
+		// bash treat those trailing switches as script arguments (or the
+		// later `-Command` overrides `-File`), so a task command would never
+		// run. Skip injection for command-bearing launches; interactive
+		// profiles keep OSC 633 integration.
+		let ShellIntegration =
+			if HasCommandArguments(&TerminalState.ShellArguments) {
+				None
+			} else {
+				super::super::super::super::Terminal::Computation::Compute::Fn(
+					&self.ApplicationHandle,
+					&TerminalState.ShellPath,
+				)
+			};
+
+		match ShellIntegration {
 			Some(Injection) => {
 				for (Key, Val) in Injection.EnvironmentVariables {
 					MergedEnvironment.insert(Key, Val);
@@ -430,6 +498,17 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				)
 			});
 
+		// `ReactorTerminal`: seed the replay shard's started flag from the
+		// initial terminal state before the PTY reader task is spawned. The
+		// shard owns the append/start handoff from here on.
+		#[cfg(feature = "ReactorTerminal")]
+		crate::Environment::Runtime::TerminalProvider::Output::ReplayRouter::Register(
+			TerminalIdentifier,
+
+			TerminalState.PTYStarted,
+		)
+		.await;
+
 		if let Some(ExtHostID) = ExtHostTerminalID.as_deref() {
 			RememberExtHostTerminal(ExtHostID, TerminalIdentifier);
 		}
@@ -506,25 +585,35 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 				{
 					{
-						// Buffer the bytes for replay-on-late-listener and, in
-						// the same state lock, read whether the workbench has
-						// announced `localPty:start`. Appending and reading the
-						// flag atomically prevents a chunk from being both
-						// replayed by `Local_PTY_Start` and emitted live.
+						// Default mode: buffer the bytes and read whether the
+						// workbench has announced `localPty:start` under the
+						// same state lock, so a chunk cannot be both replayed
+						// by `Local_PTY_Start` and emitted live.
+						#[cfg(not(feature = "ReactorTerminal"))]
 						let ShouldEmit = TerminalsForOutput
 							.with_active(|Map| {
 								Map.read(&TermIDForOutput, |_, Entry| {
-									let Guard = Entry.lock();
+									let mut Guard = Entry.lock();
 
 									AppendTerminalOutput(
 										TermIDForOutput,
+
 										&Chunk,
 									);
 
-									Guard.PTYStarted
+									if Guard.PTYStarted { true } else { Guard.PendingOutput.extend_from_slice(&Chunk); if Guard.PendingOutput.len() > crate::Environment::Runtime::TerminalProvider::Output::MaxBufferedBytes::Const { let DropCount = Guard.PendingOutput.len() - crate::Environment::Runtime::TerminalProvider::Output::MaxBufferedBytes::Const; Guard.PendingOutput.drain(..DropCount); } false }
 								})
 							})
 							.unwrap_or(true);
+
+						// `ReactorTerminal`: the replay shard owns the handoff.
+						// `Append` stores the chunk and returns the shard's
+						// started bit in the same command; `true` emits live,
+						// `false` leaves the chunk for `Start` to replay. No
+						// state lock is held across the await.
+						#[cfg(feature = "ReactorTerminal")]
+						let ShouldEmit =
+							AppendTerminalOutput(TermIDForOutput, &Chunk).await;
 
 						let DataString =
 							String::from_utf8_lossy(&Chunk).to_string();
@@ -716,7 +805,11 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			// Drop the recent-output replay buffer; nothing left to replay
 			// after the shell has exited.
+			#[cfg(not(feature = "ReactorTerminal"))]
 			RemoveTerminalOutputBuffer(TermIDForExit);
+
+			#[cfg(feature = "ReactorTerminal")]
+			ForgetTerminalOutputBuffer(TermIDForExit).await;
 
 			// Tell Sky the xterm panel should drop - mirrors the `sky://`
 			// create emit above. Without this, the UI keeps a ghost panel
@@ -1322,6 +1415,110 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 	}
 }
 
+/// Whether shell arguments already select a one-shot command (so appending
+/// shell-integration switches such as PowerShell's `-NoExit -Command ...` or
+/// bash's `--init-file` would corrupt the command line).
+fn HasCommandArguments(Arguments:&[String]) -> bool {
+	Arguments.iter().any(|Argument| {
+		let Lower = Argument.to_ascii_lowercase();
+
+		matches!(
+			Lower.as_str(),
+			"-file"
+				| "-command"
+				| "-encodedcommand"
+				| "-c"
+				| "-e"
+				| "/c"
+				| "/k"
+				| "--command"
+				| "-cmd"
+		) || Lower.starts_with("-command:")
+			|| Lower.starts_with("-file:")
+	})
+}
+
+/// Splits a Windows-style command line string into argv tokens, honouring
+/// single/double quotes and backslash escapes. Used when a launch config's
+/// `args` is a string instead of an array.
+fn SplitShellCommandLine(Text:&str) -> Vec<String> {
+	let mut Args = Vec::new();
+
+	let mut Current = String::new();
+
+	let mut Quote:Option<char> = None;
+
+	let mut HasToken = false;
+
+	let mut Characters = Text.chars().peekable();
+
+	while let Some(Character) = Characters.next() {
+		if Character == '\\' {
+			match Characters.peek().copied() {
+				Some('"') | Some('\\') => {
+					if let Some(Next) = Characters.next() {
+						Current.push(Next);
+					}
+
+					HasToken = true;
+				},
+
+				_ => {
+					Current.push('\\');
+
+					HasToken = true;
+				},
+			}
+
+			continue;
+		}
+
+		if Character == '"' || Character == '\'' {
+			match Quote {
+				Some(Open) if Open == Character => {
+					Quote = None;
+
+					HasToken = true;
+				},
+
+				None => {
+					Quote = Some(Character);
+
+					HasToken = true;
+				},
+
+				_ => {
+					Current.push(Character);
+
+					HasToken = true;
+				},
+			}
+
+			continue;
+		}
+
+		if Character.is_whitespace() && Quote.is_none() {
+			if HasToken || !Current.is_empty() {
+				Args.push(std::mem::take(&mut Current));
+
+				HasToken = false;
+			}
+
+			continue;
+		}
+
+		Current.push(Character);
+
+		HasToken = true;
+	}
+
+	if HasToken || !Current.is_empty() {
+		Args.push(Current);
+	}
+
+	Args
+}
+
 use std::{
 	io::Write,
 	sync::{Arc, OnceLock},
@@ -1363,11 +1560,7 @@ use super::super::{
 		RememberExtHostTerminal::Fn as RememberExtHostTerminal,
 		RemoveExtensionTerminal::Fn as RemoveExtensionTerminal,
 	},
-	Output::{
-		AppendTerminalOutput::Fn as AppendTerminalOutput,
-		Fn::Fn,
-		RemoveTerminalOutputBuffer::Fn as RemoveTerminalOutputBuffer,
-	},
+	Output::{AppendTerminalOutput::Fn as AppendTerminalOutput, Fn::Fn},
 	Profiles::{
 		Default::{
 			OpenedPayloadOf::Fn as OpenedPayloadOf,
@@ -1381,6 +1574,10 @@ use super::super::{
 		},
 	},
 };
+#[cfg(feature = "ReactorTerminal")]
+use super::super::Output::ForgetTerminalOutputBuffer::Fn as ForgetTerminalOutputBuffer;
+#[cfg(not(feature = "ReactorTerminal"))]
+use super::super::Output::RemoveTerminalOutputBuffer::Fn as RemoveTerminalOutputBuffer;
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

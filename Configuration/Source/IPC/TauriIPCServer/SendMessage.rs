@@ -7,15 +7,21 @@
 //!   Result<(), String>`: builds a `TauriIPCMessage` with sender `"mountain"`
 //!   and a millisecond Unix timestamp; pushes it onto the queue while the
 //!   server reports disconnected, otherwise emits it immediately.
-//! - `MUST` append to the queue with `Vec::push` so insertion order is kept
-//!   (mechanism: `queue.push(Message)`).
+//! - `MUST` append to the queue so insertion order is kept. By default the
+//!   queue is a `Vec` and `queue.push(Message)` appends without bound. Under
+//!   `ReactorIPC` the queue is a bounded drop-oldest `Reactor::Ring`: `push`
+//!   appends and returns the evicted oldest message when the ring was full,
+//!   which is logged and discarded.
 //! - Refuses a poisoned queue lock with a formatted `Err`, and propagates an
 //!   emit failure (mechanism: `Result` via `M!`). The connection flag is an
 //!   atomic, so reading it cannot fail.
 //!
 //! ## Limits
 //!
-//! - Does not bound the queue: while disconnected every message accumulates.
+//! - Default mode does not bound the queue: while disconnected every message
+//!   accumulates. Under `ReactorIPC` the queue holds at most
+//!   `MaxQueuedMessages::Const` (1024) messages; on overflow the oldest queued
+//!   message is dropped so the newest are kept.
 //! - Does not flush the queue on reconnect; `ProcessMessageQueue` owns that.
 //! - A clock before the Unix epoch stamps `timestamp` as `0`.
 
@@ -48,6 +54,18 @@ pub(crate) async fn Fn(
 		let mut queue = M!(Server.message_queue.lock()
 			|> Context("Failed to access Message queue"))?;
 
+		#[cfg(feature = "ReactorIPC")]
+		if let Some(Evicted) = queue.push(Message) {
+			dev_log!(
+				"ipc",
+				"warn: [TauriIPCServer] Message queue full (capacity: {}), \
+				 dropped oldest queued Message (channel: {})",
+				queue.capacity(),
+				Evicted.channel
+			);
+		}
+
+		#[cfg(not(feature = "ReactorIPC"))]
 		queue.push(Message);
 
 		dev_log!(

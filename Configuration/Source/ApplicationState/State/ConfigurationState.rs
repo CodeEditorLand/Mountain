@@ -4,33 +4,75 @@
 //!
 //! - `Struct`: holds merged global and workspace configuration JSON, the
 //!   in-memory `Memory` target layer, and global and workspace memento maps
-//!   behind `Arc`.
+//!   behind `Arc`. The memento maps are identical in both modes and are not
+//!   part of the reactor migration.
+//! - Two storage modes share the same public read surface:
+//!   - Default (`not(feature = "ReactorConfiguration")`): the three
+//!     configuration trees are `Arc<Mutex<serde_json::Value>>` cells mutated
+//!     under a `parking_lot::Mutex`; every writer is synchronous.
+//!   - `ReactorConfiguration`: each tree is owned by its own independent typed
+//!     reactor (`Reactor::ConfigurationReactor::ConfigurationReactor`) and
+//!     reached through a cheaply cloneable per-scope handle
+//!     (`Reactor::Handle::Handle`). There is no `Arc<Mutex<Value>>` in this
+//!     path. Reads take the latest immutable `Arc<serde_json::Value>` snapshot
+//!     from `Reactor::Latest` with no lock; writes are typed `Replace { value,
+//!     reply }` commands sent to the owning scope's actor, which replaces its
+//!     owned tree, publishes a new snapshot and then replies. The three scopes
+//!     have three actors and never share a tree.
+//! - `Default` never spawns a task: a reactor-mode handle starts with an
+//!   empty-object snapshot and lazily starts its actor on the first async
+//!   write, so `ConfigurationState::default()` is valid outside a Tokio
+//!   runtime. The actor is the sole mutator of its tree after start; its
+//!   initial state is the handle's snapshot at start.
 //! - `SetGlobalValue(<path>, <value>) -> ()`: writes a dot-separated path via
 //!   `MergedConfigurationStateDTO::SetValue`, creating nested objects and
 //!   storing the value under the final segment of its parent.
-//! - `MUST` mutate the locked configuration tree in place: the tree is moved
-//!   into the DTO and put back, never cloned (mechanism: `std::mem::take`).
+//! - Default mode `MUST` mutate the locked configuration tree in place: the
+//!   tree is moved into the DTO and put back, never cloned (mechanism:
+//!   `std::mem::take`). Reactor mode instead reads the latest snapshot, applies
+//!   the same DTO logic to a clone and awaits a `Replace` command through the
+//!   scope handle (write updates through one handle are ordered so concurrent
+//!   read-modify-write updates do not lose keys).
 //! - Refuses an empty path or a path deeper than 50 dots in `SetGlobalValue`:
 //!   logs a warning and leaves the configuration unchanged (mechanism: `match`
 //!   on `Result`).
 //! - `with_memory<R>(<closure>) -> R` / `GetMemoryConfiguration` /
-//!   `SetMemoryConfiguration`: expose the locked in-memory configuration layer
-//!   written by `ConfigurationTarget.Memory`; `Loading::Fn` merges it on top of
-//!   the disk layers so a memory override survives every later disk write or
+//!   `SetMemoryConfiguration`: expose the in-memory configuration layer written
+//!   by `ConfigurationTarget.Memory`; `Loading::Fn` merges it on top of the
+//!   disk layers so a memory override survives every later disk write or
 //!   re-merge.
 //! - `MUST` expose global and workspace configuration, memento get/set/clear
 //!   and whole-map replace helpers.
-//! - `with_global<R>(<closure>) -> R` / `with_workspace<R>(<closure>) -> R`:
-//!   run the closure with the locked configuration tree and no clone;
-//!   `GetGlobalConfiguration`/`GetWorkSpaceConfiguration` clone out through
-//!   them, and hot paths read through the closure instead of cloning the whole
-//!   tree.
+//! - `with_global<R>(<closure>) -> R` / `with_workspace<R>(<closure>) -> R` /
+//!   `with_memory<R>(<closure>) -> R`: synchronous in both modes. Default mode
+//!   runs the closure with the locked tree; reactor mode runs it with the
+//!   latest immutable snapshot. Neither clones the whole tree;
+//!   `GetGlobalConfiguration`/`GetWorkSpaceConfiguration`/
+//!   `GetMemoryConfiguration` clone out through them, and hot paths read
+//!   through the closure instead of cloning the whole tree.
+//! - `GetGlobalValue` is synchronous in both modes and looks up a literal
+//!   top-level key on the current global snapshot.
+//!
+//! ## Reactor-mode signature changes
+//!
+//! - Under `ReactorConfiguration` the writers `SetGlobalConfiguration`,
+//!   `SetWorkSpaceConfiguration`, `SetMemoryConfiguration`, `SetGlobalValue`
+//!   and `ConfigurationProvider::UpdateValue::UpdateMemoryConfiguration::Fn`
+//!   are `async fn`: each awaits its scope actor's replace reply. Their
+//!   default-mode signatures and bodies are unchanged. The async callers
+//!   (`ConfigurationProvider::Loading::Load::Fn` and
+//!   `ConfigurationProvider::UpdateValue::UpdateConfigurationValue::Fn`) are
+//!   updated in both modes.
+//! - All readers and every memento method keep their signatures in both modes.
 //!
 //! ## Limits
 //!
 //! - `GetGlobalValue` looks up a literal top-level key, not a dot path.
 //! - `MemoryConfiguration` is process-local and is not persisted; it is cleared
 //!   only when the process exits.
+//! - Reactor mode starts one Tokio task per scope at most, on the first async
+//!   write through that scope's handle; a scope that is only read never starts
+//!   a task.
 //!
 //! Implementation detail: `ReplaceMemento` is a private helper used only by the
 //! `Struct` memento methods in this module.
@@ -39,14 +81,48 @@
 #[derive(Clone)]
 pub struct Struct {
 	/// Merged global configuration from all sources.
+	///
+	/// Default mode: shared locked tree. `ReactorConfiguration`: handle to
+	/// the global scope's own reactor.
+	#[cfg(not(feature = "ReactorConfiguration"))]
 	pub GlobalConfiguration:Arc<Mutex<serde_json::Value>>,
 
+	/// Merged global configuration from all sources.
+	///
+	/// `ReactorConfiguration` mode: per-scope handle reading the global
+	/// reactor's latest immutable snapshot and sending it replace commands.
+	#[cfg(feature = "ReactorConfiguration")]
+	pub GlobalConfiguration:Reactor::Handle::Handle,
+
 	/// Merged workspace configuration from all sources.
+	///
+	/// Default mode: shared locked tree. `ReactorConfiguration`: handle to
+	/// the workspace scope's own reactor.
+	#[cfg(not(feature = "ReactorConfiguration"))]
 	pub WorkspaceConfiguration:Arc<Mutex<serde_json::Value>>,
+
+	/// Merged workspace configuration from all sources.
+	///
+	/// `ReactorConfiguration` mode: per-scope handle reading the workspace
+	/// reactor's latest immutable snapshot and sending it replace commands.
+	#[cfg(feature = "ReactorConfiguration")]
+	pub WorkspaceConfiguration:Reactor::Handle::Handle,
 
 	/// In-memory configuration overrides written with the `Memory` target.
 	/// Merged on top of the disk layers on every re-merge and read.
+	///
+	/// Default mode: shared locked tree. `ReactorConfiguration`: handle to
+	/// the memory scope's own reactor.
+	#[cfg(not(feature = "ReactorConfiguration"))]
 	pub MemoryConfiguration:Arc<Mutex<serde_json::Value>>,
+
+	/// In-memory configuration overrides written with the `Memory` target.
+	/// Merged on top of the disk layers on every re-merge and read.
+	///
+	/// `ReactorConfiguration` mode: per-scope handle reading the memory
+	/// reactor's latest immutable snapshot and sending it replace commands.
+	#[cfg(feature = "ReactorConfiguration")]
+	pub MemoryConfiguration:Reactor::Handle::Handle,
 
 	/// Global memento storage for crash recovery.
 	pub MementoGlobalStorage:Arc<BBTreeMap<String, serde_json::Value>>,
@@ -103,9 +179,15 @@ pub mod ClearGlobalMemento;
 
 pub mod ClearWorkSpaceMemento;
 
+/// Per-scope typed configuration reactors (only compiled under
+/// `ReactorConfiguration`).
+#[cfg(feature = "ReactorConfiguration")]
+pub mod Reactor;
+
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+#[cfg(not(feature = "ReactorConfiguration"))]
 use parking_lot::Mutex;
 
 use crate::{

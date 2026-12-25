@@ -5,7 +5,8 @@
 //! - Declares the IPC surface: `Common`, `TauriIPCServer`, `ChannelServer`,
 //!   `AdvancedFeatures`, `Cancellation`, `ConfigurationBridge`,
 //!   `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`, `DevLog`,
-//!   `SkyEmit` and `WindServiceHandlers`.
+//!   `SkyEmit`, `WindServiceHandlers` and (behind `ReactorCommands`)
+//!   `ReactorCommands`.
 //! - `Cancellation` owns the correlation-id cooperative cancellation shared by
 //!   the invoke path (`mountain_ipc_invoke`) and the envelope path
 //!   (`mountain_ipc_receive_message`).
@@ -46,3 +47,7 @@ pub mod DevLog;
 pub mod SkyEmit;
 
 pub mod WindServiceHandlers;
+
+/// Opt-in typed command descriptors and completion-driven file proactor.
+#[cfg(feature = "ReactorCommands")]
+pub mod ReactorCommands;

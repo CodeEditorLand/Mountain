@@ -776,13 +776,7 @@ pub fn Predicate(Name: &str) -> Option<crate::Track::Predicate::Enum> {
                 ),
             )
         }
-        "Grove" => {
-            Some(
-                crate::Track::Predicate::Enum::Unsupported(
-                    String::from("EffectClaims::Gate(Grove)"),
-                ),
-            )
-        }
+        "Grove" => Some(crate::Track::Predicate::Enum::Prefix(String::from("grove:"))),
         "Git" => {
             Some(
                 crate::Track::Predicate::Enum::Unsupported(

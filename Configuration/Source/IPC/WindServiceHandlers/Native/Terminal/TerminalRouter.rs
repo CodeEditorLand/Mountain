@@ -300,9 +300,12 @@ pub(crate) async fn route(
 				if StartID > 0 {
 					// Mark the terminal started and snapshot its buffered output
 					// under the same state lock the reader task uses to append
-					// output and read this flag. That makes the handoff atomic:
-					// every chunk is either in this replay snapshot or emitted
-					// live afterwards, never both and never neither.
+					// output and read this flag. In default mode that makes the
+					// handoff atomic: every chunk is either in this replay
+					// snapshot or emitted live afterwards. `ReactorTerminal`
+					// hands that decision to the replay shard; its branch is
+					// below.
+					#[cfg(not(feature = "ReactorTerminal"))]
 					let (StartName, StartPID, Replay) = RunTime
 						.Environment
 						.ApplicationState
@@ -319,7 +322,7 @@ pub(crate) async fn route(
 								let Replay = if WasStarted {
 									Vec::new()
 								} else {
-									crate::Environment::Runtime::TerminalProvider::Output::Fn::ForTerminal(StartID)
+									{ let Pending = std::mem::take(&mut Guard.PendingOutput); if Pending.is_empty() { crate::Environment::Runtime::TerminalProvider::Output::Fn::ForTerminal(StartID) } else { Pending } }
 								};
 
 								(
@@ -332,6 +335,42 @@ pub(crate) async fn route(
 							})
 						})
 						.unwrap_or_else(|| (String::from("terminal"), 0, Vec::new()));
+
+					// `ReactorTerminal`: the replay shard is the single owner
+					// of the append/start handoff. Copy the owned fields under
+					// the state lock, drop the guard, then await `Start`, which
+					// atomically marks the terminal started and returns replay
+					// bytes only if this call performed the transition. Every
+					// concurrent append is either in that replay or was/will be
+					// emitted live by `Append`'s started bit, never both.
+					#[cfg(feature = "ReactorTerminal")]
+					let (StartName, StartPID, Replay) = {
+						let (StartName, StartPID) = RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Terminals
+							.with_active_mut(|Map| {
+								Map.read(&StartID, |_, State| {
+									let mut Guard = State.lock();
+
+									// Mirror the flag for debug/inspection only;
+									// the shard owns the replay decision.
+									Guard.PTYStarted = true;
+
+									(
+										Guard.Name.clone(),
+
+										Guard.OSProcessIdentifier.unwrap_or(0),
+									)
+								})
+							})
+							.unwrap_or_else(|| (String::from("terminal"), 0));
+
+						let Replay = crate::Environment::Runtime::TerminalProvider::Output::ReplayRouter::Start(StartID).await;
+
+						(StartName, StartPID, Replay)
+					};
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&ApplicationHandle,
@@ -935,7 +974,17 @@ pub(crate) async fn route(
 				Some(Terminal::Session::PTYMisc::Get_Initial_Cwd::Fn(RunTime.clone(), &Arguments))
 			},
 
-			"localPty:clearBuffer" => Some(Terminal::Session::PTYMisc::Clear_Buffer::Fn(&Arguments)),
+			"localPty:clearBuffer" => {
+				#[cfg(not(feature = "ReactorTerminal"))]
+				{
+					Some(Terminal::Session::PTYMisc::Clear_Buffer::Fn(&Arguments))
+				}
+
+				#[cfg(feature = "ReactorTerminal")]
+				{
+					Some(Terminal::Session::PTYMisc::Clear_Buffer::Fn(&Arguments).await)
+				}
+			},
 
 			"localPty:sendSignal" => {
 				Some(Terminal::Session::PTYMisc::Send_Signal::Fn(RunTime.clone(), &Arguments))

@@ -273,9 +273,15 @@ pub async fn Fn(
 		|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
 	);
 
-	for (TerminalID, Bytes) in
-		crate::Environment::Runtime::TerminalProvider::Output::Fn::Fn()
-	{
+	#[cfg(not(feature = "ReactorTerminal"))]
+	let BufferedTerminalOutput =
+		crate::Environment::Runtime::TerminalProvider::Output::Fn::Fn();
+
+	#[cfg(feature = "ReactorTerminal")]
+	let BufferedTerminalOutput =
+		crate::Environment::Runtime::TerminalProvider::Output::Fn::Fn().await;
+
+	for (TerminalID, Bytes) in BufferedTerminalOutput {
 		TerminalDataBytes += Bytes.len();
 
 		let _ = ApplicationHandle.emit(

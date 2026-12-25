@@ -1,0 +1,23 @@
+//! # LibraryMountain::IPC::ReactorCommands::FileProactor: completion-driven reply proactor
+//!
+//! ## Contract
+//!
+//! - `Struct` implements `Reactor::Actor::Proactor`; its completion is
+//!   `Completion::Struct { wire, outcome, reply }` and its event is
+//!   `Event::Enum::Completed { wire, ok }`.
+//! - `ImplProactor::completed` MUST send `outcome` through `reply` and push the
+//!   `Completed` event into the outbox.
+//!
+//! ## Limits
+//!
+//! - The proactor holds no state; ordering comes from the bounded FIFO
+//!   completion mailbox and the batched runner.
+
+/// Unit proactor that fulfils caller replies from completed file work.
+pub struct Struct;
+
+pub mod Completion;
+
+pub mod Event;
+
+pub mod ImplProactor;

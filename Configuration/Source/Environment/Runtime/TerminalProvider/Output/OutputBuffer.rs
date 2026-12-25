@@ -1,6 +1,8 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::OutputBuffer: leaf
 
-/// Process-wide replay buffers keyed by terminal id.
+/// Default mode only: process-wide replay buffers keyed by terminal id. With
+/// `ReactorTerminal` enabled this module is not compiled; replay storage lives
+/// in the sharded `ReplayShard` reactors instead.
 pub(crate) static Const:OnceLock<BBTreeMap<u64, Vec<u8>>> = OnceLock::new();
 
 use std::{

@@ -160,6 +160,20 @@ pub(crate) async fn Fn(
 		// separately from the merged tree so `Loading::Fn` (and every later
 		// disk write) re-applies it instead of dropping the override.
 		Target::Enum::Memory => {
+			// Under `ReactorConfiguration` the memory writer is async (it
+			// awaits the memory scope actor's replace reply); default mode
+			// keeps the original synchronous call.
+			#[cfg(feature = "ReactorConfiguration")]
+			UpdateMemoryConfiguration::Fn(
+				Environment,
+				&key,
+				&value,
+				scope_to_language,
+				&mut LanguageOverride,
+			)
+			.await;
+
+			#[cfg(not(feature = "ReactorConfiguration"))]
 			UpdateMemoryConfiguration::Fn(
 				Environment,
 				&key,

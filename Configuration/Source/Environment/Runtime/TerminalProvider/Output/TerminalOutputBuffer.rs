@@ -1,6 +1,8 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::TerminalOutputBuffer: leaf
 
-/// Returns the initialised replay-buffer map.
+/// Default mode only: returns the initialised replay-buffer map. With
+/// `ReactorTerminal` enabled this module is not compiled; replay buffers are
+/// reached through `ReplayRouter`'s shard handles instead.
 pub(crate) fn Fn() -> &'static BBTreeMap<u64, Vec<u8>> {
 	OutputBuffer.get_or_init(BBTreeMap::new)
 }

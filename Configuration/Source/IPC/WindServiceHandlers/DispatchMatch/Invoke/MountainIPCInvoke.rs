@@ -412,6 +412,26 @@ pub async fn Fn(
 			};
 	}
 
+	// Opt-in `ReactorCommands` fast path. The three hot read-only file
+	// commands decode through typed descriptors and complete through the
+	// bounded file proactor. This intentionally bypasses Echo submission,
+	// cooperative cancellation registration and the OTel span for these
+	// commands (the high-frequency classification above already skips
+	// tracing). With the feature off this block is absent and the existing
+	// Echo path below is unchanged. Respect the existing `TierFileSystem`
+	// routing gate so a Node-tier file command still reaches Cocoon.
+	#[cfg(feature = "ReactorCommands")]
+	if !TierRoutesToNode(TierFileSystem, "TierFileSystem") {
+		if let Some(Outcome) = crate::IPC::ReactorCommands::Dispatch::Try::Fn(
+			command.as_str(),
+			&Arguments,
+		)
+		.await
+		{
+			return Outcome;
+		}
+	}
+
 	// Tag the pending IPC with its priority lane and submit the dispatch
 	// future to Echo. Results flow back through a oneshot channel so the
 	// Tauri caller still awaits a plain `Result<Value, String>`.

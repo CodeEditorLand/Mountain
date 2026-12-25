@@ -112,6 +112,7 @@ impl Struct {
 			PTYInputTransmitter:None,
 			PTYMaster:None,
 			PTYStarted:false,
+			PendingOutput:Vec::new(),
 			ProcessKiller:None,
 			ProcessWaitHandle:None,
 			ReaderTaskHandle:None,

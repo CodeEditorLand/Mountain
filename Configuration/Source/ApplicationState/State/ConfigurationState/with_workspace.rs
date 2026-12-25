@@ -1,21 +1,34 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::with_workspace: with_workspace
 
 impl Struct {
-	/// Runs `Access` with the locked workspace configuration tree (no clone).
+	/// Runs `Access` with the current workspace configuration tree (no clone).
+	///
+	/// Synchronous in both modes. Default mode holds the shared tree's lock
+	/// for the duration of `Access`; `ReactorConfiguration` mode borrows the
+	/// latest immutable snapshot without taking a mutex.
 	pub fn with_workspace<R>(
 		&self,
 
 		Access:impl FnOnce(&serde_json::Value) -> R,
 	) -> R {
-		let Guard = self.WorkspaceConfiguration.lock();
+		#[cfg(feature = "ReactorConfiguration")]
+		{
+			self.WorkspaceConfiguration.Read(Access)
+		}
 
-		Access(&Guard)
+		#[cfg(not(feature = "ReactorConfiguration"))]
+		{
+			let Guard = self.WorkspaceConfiguration.lock();
+
+			Access(&Guard)
+		}
 	}
 }
 
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+#[cfg(not(feature = "ReactorConfiguration"))]
 use parking_lot::Mutex;
 
 use crate::{

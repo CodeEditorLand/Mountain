@@ -104,6 +104,12 @@ pub struct Struct {
 	/// query, without which PSReadLine never draws a prompt).
 	#[serde(skip)]
 	pub PTYStarted:bool,
+
+	/// Output chunks produced before `PTYStarted` became true, held here
+	/// (bounded by `MaxBufferedBytes`) so `localPty:start` can take and replay
+	/// them atomically without depending on the shared replay-buffer map.
+	#[serde(skip)]
+	pub PendingOutput:Vec<u8>,
 }
 
 pub mod PTYMasterHandle;

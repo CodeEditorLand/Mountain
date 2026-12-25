@@ -1,7 +1,17 @@
 impl Struct {
-	/// Creates a server with empty registries, queues and default permissions.
+	/// Creates a server with empty registries, default permissions and an
+	/// empty outbound queue: an unbounded `Vec` by default, or a bounded
+	/// drop-oldest `Reactor::Ring` of `MaxQueuedMessages::Const` slots under
+	/// `ReactorIPC`.
 	pub fn new(app_handle:AppHandle) -> Self {
 		dev_log!("ipc", "[TauriIPCServer] Initializing Mountain IPC Server");
+
+		#[cfg(feature = "ReactorIPC")]
+		let message_queue =
+			Arc::new(Mutex::new(Reactor::Ring::new(MaxQueuedMessages::Const)));
+
+		#[cfg(not(feature = "ReactorIPC"))]
+		let message_queue = Arc::new(Mutex::new(Vec::new()));
 
 		Self {
 			app_handle,
@@ -16,7 +26,7 @@ impl Struct {
 
 			listeners:Arc::new(BBTreeMap::new()),
 
-			message_queue:Arc::new(Mutex::new(Vec::new())),
+			message_queue,
 
 			permission_manager:Arc::new(PermissionManager::with_defaults()),
 

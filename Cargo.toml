@@ -133,6 +133,19 @@ DevLog = []
 # hold. `--features trace` compiles the measurement in.
 trace = []
 
+# Opt-in reactor migration gates. The existing implementations remain the
+# default; each gate selects one independently testable slice.
+ReactorIPC = ["dep:Reactor"]
+ReactorTerminal = ["dep:Reactor"]
+ReactorConfiguration = ["dep:Reactor"]
+ReactorCommands = ["dep:Reactor"]
+ReactorBackend = [
+	"ReactorIPC",
+	"ReactorTerminal",
+	"ReactorConfiguration",
+	"ReactorCommands",
+]
+
 # Water's generated tile tree (`Configuration/Generated/Water/`, written by
 # `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): `Module.rs`,
 # `Surfaces.rs` (ProductTile rows), `RPC.rs`, `Contract.rs`, `Matrix.rs` and the
@@ -170,6 +183,7 @@ Store = { workspace = true }
 Air = { workspace = true, optional = true }
 Echo = { workspace = true }
 Mist = { workspace = true, optional = true }
+Reactor = { workspace = true, optional = true }
 Vine = { workspace = true, features = ["multiplexer"] }
 
 # --- External crates ---

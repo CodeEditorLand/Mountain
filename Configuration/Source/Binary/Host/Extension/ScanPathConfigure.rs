@@ -180,8 +180,13 @@ pub fn Fn(
 							let BundledPath = Parent.join(Relative);
 
 							if BundledPath.is_dir() {
-								let BundledPath = Normalize(BundledPath);
-
+								// Keep the plain executable-relative path: no
+								// `canonicalize()`, which on Windows adds the
+								// `\\?\` verbatim prefix. `GetEnvironmentPaths`
+								// hands this path to the renderer, where
+								// `URI.file("\\\\?\\...")` yields a
+								// `file://%3F/...` authority; the joined path
+								// has no `..` segments, so it is already clean.
 								dev_log!(
 									"extensions",
 									"[Extensions] [ScanPaths] + {} ({})",

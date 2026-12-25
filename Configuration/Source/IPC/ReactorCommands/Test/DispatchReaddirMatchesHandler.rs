@@ -1,0 +1,79 @@
+//! # LibraryMountain::IPC::ReactorCommands::Test::DispatchReaddirMatchesHandler: readdir parity
+
+#[test]
+fn Fn() {
+	super::Support::Run(async {
+		use serde_json::{Value, json};
+
+	use crate::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReaddirNative::Fn as FileReaddirNative;
+
+	use super::Support;
+
+	use super::super::Dispatch;
+
+		let Dir = Support::Fn("readdir");
+
+		std::fs::write(Dir.join("b.txt"), b"b").unwrap();
+
+		std::fs::write(Dir.join("a.txt"), b"a").unwrap();
+
+		std::fs::create_dir(Dir.join("child")).unwrap();
+
+		let PathText = Dir.to_string_lossy().into_owned();
+
+		let Arguments = vec![json!(PathText)];
+
+		let Direct = FileReaddirNative(Arguments.clone()).await;
+
+		let Fast = Dispatch::Try::Fn(
+			Store::Foundation::Vocabulary::IPC::File_Readdir,
+			&Arguments,
+		)
+		.await;
+
+		assert_eq!(Fast, Some(Direct.clone()));
+
+		let Value = Fast.unwrap().unwrap();
+
+		let Entries = Value.as_array().expect("readdir array");
+
+		assert_eq!(Entries.len(), 3);
+
+		assert_eq!(Entries[0], json!(["a.txt", 1]));
+
+		assert_eq!(Entries[1], json!(["b.txt", 1]));
+
+		assert_eq!(Entries[2], json!(["child", 2]));
+
+		// Missing directory path error parity.
+		assert_eq!(
+			Dispatch::Try::Fn(
+				Store::Foundation::Vocabulary::IPC::File_Readdir,
+				&[]
+			)
+			.await,
+			Some(Err("Missing directory path".to_string()))
+		);
+
+		// Missing directory error parity with the existing handler.
+		let MissingText = Dir.join("absent").to_string_lossy().into_owned();
+
+		let MissingArgs = vec![json!(MissingText)];
+
+		let DirectMissing = FileReaddirNative(MissingArgs.clone()).await;
+
+		let FastMissing = Dispatch::Try::Fn(
+			Store::Foundation::Vocabulary::IPC::File_Readdir,
+			&MissingArgs,
+		)
+		.await;
+
+		assert_eq!(FastMissing, Some(DirectMissing));
+
+		assert!(
+			FastMissing.unwrap().unwrap_err().contains("resource not found")
+		);
+
+		let _ = std::fs::remove_dir_all(&Dir);
+	});
+}

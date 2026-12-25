@@ -32,9 +32,7 @@ pub async fn Fn(
 	// resolves, so PTY output emitted before `localPty:start` would be dropped
 	// by its `onProcessData` handler (`_ptys.get(id)?.handleData(...)`). Ask
 	// the provider to buffer output until `Local_PTY_Start` replays it.
-	if let Some(Value::Object(Options)) = Arguments.get_mut(0) {
-		Options.insert("waitForStart".to_string(), Value::Bool(true));
-	}
+	NormalizeCreateArguments(&mut Arguments);
 
 	match TerminalCreate(RunTime, Arguments).await {
 		Ok(Response) => {
@@ -68,6 +66,79 @@ pub async fn Fn(
 
 		Err(Error) => Err(Error),
 	}
+}
+
+/// Merges the workbench's positional `localPty:createProcess` arguments into
+/// the options object `TerminalStateDTO::Create` reads.
+///
+/// The workbench sends:
+/// `[shellLaunchConfig, cwd, cols, rows, unicodeVersion, env, executableEnv,
+/// options, shouldPersist, workspaceId, workspaceName]`. `shellLaunchConfig`
+/// carries `executable`/`args` (translated by the provider) and may carry its
+/// own `cwd`/`env`; `cwd` and `env` are otherwise separate positional
+/// arguments. This handler folds them into the options object so task
+/// terminals get their working directory and environment.
+fn NormalizeCreateArguments(Arguments:&mut Vec<Value>) {
+	let CwdArgument = Arguments
+		.get(1)
+		.and_then(Value::as_str)
+		.filter(|Text| !Text.is_empty())
+		.map(str::to_string);
+
+	let EnvironmentArgument =
+		Arguments.get(5).and_then(Value::as_object).cloned();
+
+	let Some(Value::Object(Options)) = Arguments.get_mut(0) else {
+		return;
+	};
+
+	let HasCwd = Options
+		.get("cwd")
+		.and_then(Value::as_str)
+		.map(|Text| !Text.is_empty())
+		.unwrap_or(false);
+
+	if !HasCwd {
+		if let Some(Cwd) = CwdArgument {
+			Options.insert("cwd".to_string(), Value::String(Cwd));
+		}
+	}
+
+	let mut MergedEnvironment = serde_json::Map::new();
+
+	if let Some(Base) = EnvironmentArgument {
+		for (Key, Raw) in Base {
+			let Entry = match Raw {
+				Value::String(Text) => Value::String(Text),
+
+				Value::Null => Value::Null,
+
+				Other => Value::String(Other.to_string()),
+			};
+
+			MergedEnvironment.insert(Key, Entry);
+		}
+	}
+
+	if let Some(Value::Object(Local)) = Options.get("env").cloned() {
+		for (Key, Raw) in Local {
+			let Entry = match Raw {
+				Value::String(Text) => Value::String(Text),
+
+				Value::Null => Value::Null,
+
+				Other => Value::String(Other.to_string()),
+			};
+
+			MergedEnvironment.insert(Key, Entry);
+		}
+	}
+
+	if !MergedEnvironment.is_empty() {
+		Options.insert("env".to_string(), Value::Object(MergedEnvironment));
+	}
+
+	Options.insert("waitForStart".to_string(), Value::Bool(true));
 }
 
 use std::sync::Arc;

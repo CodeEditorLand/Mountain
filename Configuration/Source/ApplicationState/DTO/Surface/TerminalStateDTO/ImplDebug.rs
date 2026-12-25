@@ -35,6 +35,7 @@ impl std::fmt::Debug for Struct {
 				&self.ProcessKiller.as_ref().map(|_| "<process-killer>"),
 			)
 			.field("PTYStarted", &self.PTYStarted)
+			.field("PendingOutput", &self.PendingOutput.len())
 			.finish()
 	}
 }

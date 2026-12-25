@@ -156,6 +156,7 @@ fn OptionsOf(Arguments:&[Value]) -> Value {
 /// the fallback sentence is used, so the dialog body is never empty.
 fn ResolveBody(
 	RawMessage:&str,
+
 	RawDetail:Option<&str>,
 ) -> (String, Option<String>) {
 	let Detail = RawDetail

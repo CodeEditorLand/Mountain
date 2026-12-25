@@ -7,7 +7,8 @@
 //!   flag to `false`.
 //! - `MUST NOT` leave a listener registered or a queued message behind on `Ok`
 //!   (mechanism: every listener key is removed and `queue.clear()` runs before
-//!   the return).
+//!   the return; `clear()` empties both the default `Vec` queue and the
+//!   `ReactorIPC` bounded `Reactor::Ring` queue).
 //! - Refuses a poisoned message-queue lock with `"Failed to access Message
 //!   queue: <cause>"` (mechanism: `Result`).
 //!

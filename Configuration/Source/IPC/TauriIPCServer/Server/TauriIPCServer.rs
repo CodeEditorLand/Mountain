@@ -4,6 +4,30 @@ pub mod Dispatch;
 
 pub mod Security;
 
+#[cfg(feature = "ReactorIPC")]
+pub mod MaxQueuedMessages;
+
+#[cfg(test)]
+mod Test;
+
+/// Queue of outbound messages waiting for the connection to Wind.
+///
+/// Without `ReactorIPC` this is the original unbounded
+/// `Vec<TauriIPCMessage>`: `push` appends and `pop` removes the newest
+/// message (stack order), while `insert(0, ..)` puts a failed message back.
+///
+/// With `ReactorIPC` this is `Reactor::Ring<TauriIPCMessage>`: a bounded FIFO
+/// ring of `MaxQueuedMessages::Const` slots that drops the oldest queued
+/// message on overflow, drains oldest-first with `pop_front`, and restores a
+/// failed message at the front with `push_front`.
+#[cfg(feature = "ReactorIPC")]
+pub(in crate::IPC::TauriIPCServer) type MessageQueue =
+	Reactor::Ring<TauriIPCMessage>;
+
+/// Original unbounded stack-ordered outbound queue (default mode).
+#[cfg(not(feature = "ReactorIPC"))]
+pub(in crate::IPC::TauriIPCServer) type MessageQueue = Vec<TauriIPCMessage>;
+
 /// Mountain-side IPC server stored in Tauri app state.
 #[derive(Clone)]
 pub struct Struct {
@@ -18,9 +42,10 @@ pub struct Struct {
 	/// the per-message status check in `SendMessage` does not take a lock.
 	pub(in crate::IPC::TauriIPCServer) is_connected:Arc<AtomicBool>,
 
-	/// Messages queued while the connection is down.
-	pub(in crate::IPC::TauriIPCServer) message_queue:
-		Arc<Mutex<Vec<TauriIPCMessage>>>,
+	/// Messages queued while the connection is down, in the cfg-selected
+	/// [`MessageQueue`]: an unbounded `Vec` by default, or a bounded
+	/// drop-oldest `Reactor::Ring` under `ReactorIPC`.
+	pub(in crate::IPC::TauriIPCServer) message_queue:Arc<Mutex<MessageQueue>>,
 
 	/// Per-server cancel tombstones, keyed by (channel, correlation id), so a
 	/// caller-supplied id collision in one channel cannot suppress a

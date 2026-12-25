@@ -14,6 +14,8 @@ impl Struct {
 		self.ProcessKiller = None;
 
 		self.PTYStarted = false;
+
+		self.PendingOutput.clear();
 	}
 }
 

@@ -3,20 +3,28 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Server:&TauriIPCServer)`: pops queued messages while the queue is
+//! - `Fn(Server:&TauriIPCServer)`: removes queued messages while the queue is
 //!   non-empty and emits each through `TauriIPCServer::EmitMessage`; on the
-//!   first emit failure it puts that message back at index 0 and stops.
-//! - `MUST` leave a message it failed to emit in the queue (mechanism:
-//!   `queue.insert(0, Message)` before `break`).
+//!   first emit failure it puts that message back at the front and stops.
+//! - `MUST` leave a message it failed to emit in the queue: default mode
+//!   re-inserts with `queue.insert(0, Message)`, `ReactorIPC` mode restores it
+//!   with `queue.push_front(Message)` before `break`.
+//! - `MUST NOT` hold the queue mutex across `.await`: the pop guard is dropped
+//!   at the end of its block before `EmitMessage` is awaited, and the failed
+//!   message is re-locked into the queue only after the emit returns.
 //! - Refuses a poisoned queue lock by logging and returning without draining
 //!   (mechanism: `Take_Ok` on the lock `Result`).
 //!
 //! ## Limits
 //!
-//! - Drains in stack order: `Vec::pop` delivers the most recently queued
-//!   message first, so FIFO order is not preserved.
-//! - On failure the message is re-inserted at index 0, so the next drain emits
-//!   the remaining queued messages before it.
+//! - Default mode drains in stack order: `Vec::pop` delivers the most recently
+//!   queued message first, so FIFO order is not preserved. On failure the
+//!   message is re-inserted at index 0, so the next drain emits the remaining
+//!   queued messages before it.
+//! - `ReactorIPC` mode drains in FIFO order: `Reactor::Ring::pop_front`
+//!   delivers the oldest queued message first. On failure `push_front` returns
+//!   that message to the front, so the next drain retries it first; the pop
+//!   freed one slot, so restoring it evicts nothing.
 //! - Does not retry an emit failure and reports it only through `dev_log!`.
 
 /// Drains queued messages, stopping at the first emit failure.
@@ -35,7 +43,13 @@ pub(crate) async fn Fn(Server:&TauriIPCServer) {
 					return;
 				}));
 
-			queue.pop()
+			#[cfg(feature = "ReactorIPC")]
+			let Message = queue.pop_front();
+
+			#[cfg(not(feature = "ReactorIPC"))]
+			let Message = queue.pop();
+
+			Message
 		};
 
 		let Some(Message) = Message else {
@@ -52,6 +66,10 @@ pub(crate) async fn Fn(Server:&TauriIPCServer) {
 
 				// Put the Message back in the queue
 				if let Ok(mut queue) = Server.message_queue.lock() {
+					#[cfg(feature = "ReactorIPC")]
+					let _ = queue.push_front(Message);
+
+					#[cfg(not(feature = "ReactorIPC"))]
 					queue.insert(0, Message);
 				}
 
