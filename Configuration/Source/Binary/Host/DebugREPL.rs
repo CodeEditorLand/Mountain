@@ -1,36 +1,65 @@
-//! # LibraryMountain::Binary::Host::DebugREPL: in-process debug REPL
+//! # LibraryMountain::Binary::Host::DebugREPL: in-process debug REPL and control plane
 //!
 //! ## Contract
 //!
 //! - `Watch::Fn(<Line>)`: appends one watcher line to the bounded in-memory
 //!   ring (capacity `Capacity::Const` = 256, oldest dropped).
 //! - `Install::Fn()`: when `DebugREPL` is `1`, `on`, `true` or `yes`, binds
-//!   `127.0.0.1:<DebugREPLPort|5051>`, primes the boot clock, records a
-//!   listening line and serves clients line-by-line.
-//! - `MUST` answer only the declared forms `ping`, `state`, `where`, `log [n]`,
-//!   `watch`, `source [model|app|both]` and `live <form>`; unknown forms return
-//!   `refused: unknown form` (mechanism: `match`).
-//! - Refuses a non-local bind (mechanism: `127.0.0.1` literal) and process
-//!   mutation from forms (mechanism: read-only `match` arms).
+//!   `127.0.0.1:<DebugREPLPort|5051>`, primes the boot clock, records the
+//!   bound port and a listening line, and serves clients line-by-line on one
+//!   thread per client.
+//! - `Handles::Attach::Fn(<AppHandle>)`: captures the live Tauri handle once
+//!   (called from `AppLifecycle::Window::Fn`), giving the control forms the
+//!   managed `ApplicationState` and `ApplicationRunTime`.
+//! - `Answer::Fn(<Line>)`: one request line -> exactly one reply line, blank
+//!   lines ignored, pipelined lines answered in order.
+//!   - Legacy plain forms keep their frozen wire shape: `ping` -> `ok pong`;
+//!     `state` -> `ok pid=... uptime_ms=... watches=... debugserver=...
+//!     route=... features=... ready=...`; `where`; `log [n]`; `watch`;
+//!     `source [model|app|both]`; `live <form>`.
+//!   - Structured forms answer `ok <compact JSON>` or `err <compact JSON>`:
+//!     `help [form]`, `call <method> [params-json]`, `alert <message...>`,
+//!     `alerts`, `last-alert`, `eval <js>`, `ui <command>`, `gates` /
+//!     `features`, `app`, `window`, `workspace`, `dto`, `extensions`,
+//!     `icons`, `config` / `configuration`, `commands`. A line starting with
+//!     `{` is a JSON request carrying `form` and form-specific fields.
+//!   - Unknown forms return `refused: unknown form \`<form>\``; unknown
+//!     `source` names return `refused: unknown source \`<name>\``.
+//! - `MUST` never panic on request input: malformed requests become `err`
+//!   replies, watcher locks recover from poisoning, oversized lines are
+//!   discarded with `err {"kind":"limit"}` (mechanism: `Result` throughout
+//!   `Request`/`Reply`, `unwrap_or_else` on locks, bounded `Serve::ReadLine`).
+//! - `MUST` keep the listener on the `127.0.0.1` loopback literal and read
+//!   only the allow-listed environment flags (`gates`); no form is compiled
+//!   outside the `DebugREPL` Cargo feature (mechanism: `#[cfg(feature =
+//!   "DebugREPL")]` on `Binary/Host.rs`'s module declaration).
 //!
 //! ## Limits
 //!
-//! - Compiled only with the `DebugREPL` Cargo feature and started only when the
-//!   environment flag is on; no product build carries it.
-//! - No authentication, persistence or concurrency limit beyond one thread per
-//!   client; watcher lines are lost on process exit.
-//! - `source` only echoes the selected source name; it does not inspect source
-//!   files.
+//! - Compiled only with the `DebugREPL` Cargo feature and started only when
+//!   the environment flag is on; no product/release build carries it.
+//! - No authentication, persistence or concurrency limit beyond one thread
+//!   per client; the alert ledger and watcher ring are lost on process exit.
+//! - `source` only echoes the selected source name; it does not inspect
+//!   source files.
+//! - `eval` relies on Tauri's fire-and-forget `WebviewWindow::eval` plus a
+//!   localhost HTTP callback on the REPL port; a page CSP that blocks
+//!   `http://127.0.0.1:*` in `connect-src` yields `err {"kind":"timeout"}`.
+//! - `ui` (workbench commands) and `icons` (icon registry) answer
+//!   `err {"kind":"unavailable"}` with the exact reason; see their leaves.
 //!
-//! Because: the WebKit debug server evaluates page JavaScript but cannot report
-//! Mountain's own lifecycle state.
+//! Because: the WebKit debug server evaluates page JavaScript but cannot
+//! report Mountain's own lifecycle state, dispatch its IPC methods or open a
+//! native dialog on its own.
 //!
 //! ## Categories
 //!
-//! - `Config` groups the flag, port and boot clock: `Booted`, `Enabled` and
-//!   `Port`.
-//! - `Runtime` groups the watcher ring and REPL server: `Watch`, `Buffer`,
-//!   `Capacity`, `Answer`, `Serve` and `Install`.
+//! - `Config` groups the flag, port, bound-port record and boot clock:
+//!   `Booted`, `BoundPort`, `Enabled` and `Port`.
+//! - `Runtime` groups the watcher ring, protocol, handles, ledger, callbacks
+//!   and REPL server: `Watch`, `Buffer`, `Capacity`, `Reply`, `Request`,
+//!   `Handles`, `Alerts`, `Callbacks`, `Http`, `Forms`, `Answer`, `Serve` and
+//!   `Install`.
 //!
 //! Both categories are public and re-exported at this root, so every original
 //! path (`DebugREPL::<Child>`) remains valid.
@@ -41,6 +70,9 @@
 pub mod Config;
 
 pub mod Runtime;
+
+#[cfg(test)]
+mod Test;
 
 pub use Config::*;
 pub use Runtime::*;

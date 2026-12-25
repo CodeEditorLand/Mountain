@@ -26,7 +26,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 			},
 		};
 
-		std::process::Command::new("osascript")
+		crate::ProcessManagement::HiddenCommand::Std("osascript")
 			.args(["-e", &Script])
 			.output()
 			.is_ok()

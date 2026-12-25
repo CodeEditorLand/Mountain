@@ -34,14 +34,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 			#[cfg(unix)]
 			{
-				let _ = std::process::Command::new("kill")
+				let _ = crate::ProcessManagement::HiddenCommand::Std("kill")
 					.args(["-TERM", &PID.to_string()])
 					.output();
 			}
 
 			#[cfg(windows)]
 			{
-				let _ = std::process::Command::new("taskkill")
+				let _ = crate::ProcessManagement::HiddenCommand::Std("taskkill")
 					.args(["/PID", &PID.to_string(), "/T", "/F"])
 					.output();
 			}

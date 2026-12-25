@@ -95,7 +95,7 @@ pub fn Fn<R:Runtime>(
 
 				let OutputResult = tokio::time::timeout(
 					Duration::from_secs(30),
-					tokio::process::Command::new("git")
+					crate::ProcessManagement::HiddenCommand::Tokio("git")
 						.args(&Args)
 						.current_dir(&Cwd)
 						.output(),

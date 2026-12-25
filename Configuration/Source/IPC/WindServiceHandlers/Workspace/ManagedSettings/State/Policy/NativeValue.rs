@@ -19,7 +19,7 @@
 #[cfg(target_os = "macos")]
 pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 	for Domain in [MacOSBundle::Const, MacOSManagedPlist::Const] {
-		let Ok(Output) = std::process::Command::new("defaults")
+		let Ok(Output) = crate::ProcessManagement::HiddenCommand::Std("defaults")
 			.args(["read", Domain, Key])
 			.output()
 		else {
@@ -43,7 +43,7 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 /// Read one watched definition from the Windows policy registry.
 #[cfg(target_os = "windows")]
 pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
-	let Output = std::process::Command::new("reg")
+	let Output = crate::ProcessManagement::HiddenCommand::Std("reg")
 		.args(["query", WindowsRegistry::Const, "/v", Key])
 		.output()
 		.ok()?;

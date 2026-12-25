@@ -44,7 +44,7 @@ pub(crate) fn Fn(Port:u16) {
 	);
 
 	// `lsof -nP -iTCP:<port> -sTCP:LISTEN -t` → one PID per line.
-	let LsofOutput = std::process::Command::new("lsof")
+	let LsofOutput = crate::ProcessManagement::HiddenCommand::Std("lsof")
 		.args(["-nP", &format!("-iTCP:{}", Port), "-sTCP:LISTEN", "-t"])
 		.output();
 
@@ -113,13 +113,13 @@ pub(crate) fn Fn(Port:u16) {
 		);
 
 		let _ =
-			std::process::Command::new("kill").arg(PID.to_string()).status();
+			crate::ProcessManagement::HiddenCommand::Std("kill").arg(PID.to_string()).status();
 
 		std::thread::sleep(Duration::from_millis(500));
 
 		// Recheck - if still alive, escalate.
 
-		if std::process::Command::new("kill")
+		if crate::ProcessManagement::HiddenCommand::Std("kill")
 			.args(["-0", &PID.to_string()])
 			.status()
 			.map(|S| S.success())
@@ -131,7 +131,7 @@ pub(crate) fn Fn(Port:u16) {
 				PID
 			);
 
-			let _ = std::process::Command::new("kill")
+			let _ = crate::ProcessManagement::HiddenCommand::Std("kill")
 				.args(["-9", &PID.to_string()])
 				.status();
 

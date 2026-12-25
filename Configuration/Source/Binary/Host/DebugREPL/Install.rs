@@ -4,12 +4,18 @@
 //!
 //! - `Fn()`: when `Enabled::Fn` is true, primes the boot clock, binds
 //!   `127.0.0.1:<Port::Fn()>` (logging a research-preview warning on failure),
-//!   records a listening line through `Watch::Fn` and spawns the accept thread
-//!   that serves each client on its own thread.
+//!   records the bound port in `BoundPort`, records a listening line through
+//!   `Watch::Fn` and spawns the accept thread that serves each client on its
+//!   own thread.
+//! - `MUST` bind only the `127.0.0.1` loopback literal (mechanism: literal
+//!   address passed to `TcpListener::bind`).
 //!
 //! ## Limits
 //!
 //! - No authentication; one thread per client; no concurrency limit.
+//! - Does not capture the `AppHandle`: that happens later in
+//!   `AppLifecycle::Window::Fn` via `Handles::Attach::Fn`; control forms
+//!   answer `not_ready` until then.
 
 /// Starts the local debug REPL when the research-preview flag is on.
 pub fn Fn() {
@@ -36,6 +42,8 @@ pub fn Fn() {
 			return;
 		}));
 
+	BoundPort::Set(Port);
+
 	Watch::Fn(format!("debugrepl listening on 127.0.0.1:{Port}"));
 
 	std::thread::spawn(move || {
@@ -48,7 +56,7 @@ pub fn Fn() {
 use std::net::TcpListener;
 
 use super::{
-	super::Config::{Booted, Enabled, Port},
+	super::Config::{Booted, BoundPort, Enabled, Port},
 	Serve,
 	Watch,
 };

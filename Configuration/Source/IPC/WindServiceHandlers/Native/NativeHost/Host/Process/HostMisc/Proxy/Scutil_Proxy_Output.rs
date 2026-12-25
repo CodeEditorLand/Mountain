@@ -4,7 +4,7 @@
 #[cfg(target_os = "macos")]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn()
 -> Result<String, String> {
-	let Output = std::process::Command::new("scutil")
+	let Output = crate::ProcessManagement::HiddenCommand::Std("scutil")
 		.arg("--proxy")
 		.output()
 		.map_err(|Error| {

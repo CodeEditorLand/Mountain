@@ -11,7 +11,7 @@
 
 /// Runs one `reg.exe add` invocation and maps a non-zero exit to an error.
 pub(super) fn Fn(Args:&[&str]) -> Result<(), String> {
-	let Output = std::process::Command::new("reg")
+	let Output = crate::ProcessManagement::HiddenCommand::Std("reg")
 		.args(Args)
 		.output()
 		.map_err(|Error| format!("reg.exe spawn failed: {}", Error))?;

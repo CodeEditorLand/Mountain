@@ -3,11 +3,11 @@
 /// Spawns the platform opener for `URI` without waiting for exit status.
 pub fn Fn(URI:&str) -> Result<(), String> {
 	match if cfg!(target_os = "macos") {
-		std::process::Command::new("open").arg(URI).spawn()
+		crate::ProcessManagement::HiddenCommand::Std("open").arg(URI).spawn()
 	} else if cfg!(target_os = "windows") {
-		std::process::Command::new("cmd").args(["/C", "start", "", URI]).spawn()
+		crate::ProcessManagement::HiddenCommand::Std("cmd").args(["/C", "start", "", URI]).spawn()
 	} else {
-		std::process::Command::new("xdg-open").arg(URI).spawn()
+		crate::ProcessManagement::HiddenCommand::Std("xdg-open").arg(URI).spawn()
 	} {
 		Ok(_) => Ok(()),
 

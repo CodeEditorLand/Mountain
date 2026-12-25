@@ -81,7 +81,7 @@ foreach ($Line in ([LandAppWindows]::List(__OWN__) -split "`n")) {
 ConvertTo-Json -InputObject @($Rows) -Compress -Depth 5"##
 	.replace("__OWN__", &OwnPID.to_string());
 
-	let Output = std::process::Command::new("powershell")
+	let Output = crate::ProcessManagement::HiddenCommand::Std("powershell")
 		.args(["-NoProfile", "-NonInteractive", "-Command", &Script])
 		.output()
 		.ok()?;

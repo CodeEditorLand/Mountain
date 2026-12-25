@@ -20,6 +20,9 @@ pub mod CocoonManagement;
 /// Cocoon stdout-line tag extraction for dev-log dispatch.
 pub mod ExtractDevTag;
 
+/// Console-helper spawners that suppress the console window on Windows.
+pub mod HiddenCommand;
+
 /// Bootstrap payload construction for Sky and Cocoon.
 pub mod InitializationData;
 

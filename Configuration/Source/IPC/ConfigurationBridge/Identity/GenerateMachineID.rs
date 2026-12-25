@@ -8,7 +8,7 @@ impl Struct {
 		#[cfg(target_os = "macos")]
 		{
 			// Get macOS serial number using system_profiler
-			let result = M!(Command::new("system_profiler")
+			let result = M!(crate::ProcessManagement::HiddenCommand::Std("system_profiler")
 				.arg("SPHardwareDataType")
 				.arg("-json")
 				.output()
@@ -40,7 +40,7 @@ impl Struct {
 		#[cfg(target_os = "windows")]
 		{
 			// Get Windows machine ID using wmic
-			let result = M!(Command::new("wmic")
+			let result = M!(crate::ProcessManagement::HiddenCommand::Std("wmic")
 				.arg("csproduct")
 				.arg("get")
 				.arg("UUID")

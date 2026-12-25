@@ -6,7 +6,7 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	Script:&str,
 ) -> Option<String> {
-	let Output = std::process::Command::new("osascript")
+	let Output = crate::ProcessManagement::HiddenCommand::Std("osascript")
 		.args(["-l", "JavaScript", "-e", Script])
 		.output()
 		.ok()?;

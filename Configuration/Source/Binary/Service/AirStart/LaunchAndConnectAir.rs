@@ -89,7 +89,7 @@ pub(super) async fn Fn(
 	// Spawn detached so Air's lifecycle is independent of Mountain's
 	// boot path. Mountain holds no Child handle - Air manages its own
 	// shutdown via SIGTERM from the OS or its own gRPC `Shutdown` RPC.
-	let SpawnResult = tokio::process::Command::new(&BinaryPath)
+	let SpawnResult = crate::ProcessManagement::HiddenCommand::Tokio(&BinaryPath)
 		.env("VINE_AUTH_TOKEN", Vine::Security::Token::SessionToken::Fn())
 		.env("AIR_GRPC_ADDRESS", Vine::Policy::Endpoint::AirAddress::Const)
 		// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix

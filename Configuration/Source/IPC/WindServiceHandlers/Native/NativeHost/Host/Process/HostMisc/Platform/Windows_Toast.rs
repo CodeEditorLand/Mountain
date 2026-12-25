@@ -29,7 +29,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 
 	use base64::{Engine as _, engine::general_purpose::STANDARD};
 
-	std::process::Command::new("powershell")
+	crate::ProcessManagement::HiddenCommand::Std("powershell")
 		.args(["-NoProfile", "-NonInteractive", "-EncodedCommand", &Encoded])
 		.output()
 		.is_ok_and(|Output| Output.status.success())

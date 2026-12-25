@@ -70,7 +70,7 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 		let Target = format!("{Root}\\{Path}");
 
-		let Output = std::process::Command::new("reg")
+		let Output = crate::ProcessManagement::HiddenCommand::Std("reg")
 			.args(["query", &Target, "/v", Name])
 			.output()
 			.map_err(|Error| {

@@ -15,7 +15,7 @@ pub(super) async fn Fn(PID:u32) {
 
 	#[cfg(windows)]
 	{
-		let _ = tokio::process::Command::new("taskkill")
+		let _ = crate::ProcessManagement::HiddenCommand::Tokio("taskkill")
 			.args(["/PID", PidText.as_str(), "/T", "/F"])
 			.status()
 			.await;
@@ -23,7 +23,7 @@ pub(super) async fn Fn(PID:u32) {
 
 	#[cfg(not(windows))]
 	{
-		let _ = tokio::process::Command::new("kill")
+		let _ = crate::ProcessManagement::HiddenCommand::Tokio("kill")
 			.args(["-TERM", PidText.as_str()])
 			.status()
 			.await;

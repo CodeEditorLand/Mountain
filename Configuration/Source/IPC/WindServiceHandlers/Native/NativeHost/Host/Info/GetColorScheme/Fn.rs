@@ -6,7 +6,7 @@ pub async fn Fn() -> Result<Value, String> {
 		json!({ "dark": (*DarkModeCache.get_or_init(DetectDarkMode)), "highContrast": ({
 		#[cfg(target_os = "windows")]
 		{
-			std::process::Command::new("reg")
+			crate::ProcessManagement::HiddenCommand::Std("reg")
 				.args([
 					"query",
 
@@ -30,7 +30,7 @@ pub async fn Fn() -> Result<Value, String> {
 		{
 			#[cfg(target_os = "linux")]
 			{
-				std::process::Command::new("gsettings")
+				crate::ProcessManagement::HiddenCommand::Std("gsettings")
 					.args([
 						"get",
 

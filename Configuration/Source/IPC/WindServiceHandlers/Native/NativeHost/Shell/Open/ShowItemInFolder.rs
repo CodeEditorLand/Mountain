@@ -45,7 +45,7 @@ pub async fn Fn(
 	#[cfg(target_os = "macos")]
 	{
 		let result =
-			Command::new("open").arg("-R").arg(&path).output().map_err(
+			crate::ProcessManagement::HiddenCommand::Std("open").arg("-R").arg(&path).output().map_err(
 				|Error| format!("Failed to execute open command: {}", Error),
 			)?;
 
@@ -62,7 +62,7 @@ pub async fn Fn(
 
 	#[cfg(target_os = "windows")]
 	{
-		let result = Command::new("explorer")
+		let result = crate::ProcessManagement::HiddenCommand::Std("explorer")
 			.arg("/select,")
 			.arg(&path)
 			.output()
@@ -89,7 +89,7 @@ pub async fn Fn(
 		let mut last_error = String::new();
 
 		for manager in file_managers.iter() {
-			match Command::new(manager).arg(&path).output() {
+			match crate::ProcessManagement::HiddenCommand::Std(manager).arg(&path).output() {
 				Ok(output) if output.status.success() => {
 					dev_log!("lifecycle", "opened with {}", manager);
 

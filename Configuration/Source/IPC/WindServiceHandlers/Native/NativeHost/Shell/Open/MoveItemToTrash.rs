@@ -38,7 +38,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			{
 				// Pass path via env var so it is never interpolated into
 				// AppleScript source.
-				tokio::process::Command::new("osascript")
+				crate::ProcessManagement::HiddenCommand::Tokio("osascript")
 					.env("MOVE_TARGET", &Path)
 					.args([
 						"-e",
@@ -53,7 +53,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 			#[cfg(target_os = "linux")]
 			{
-				let Gio = tokio::process::Command::new("gio")
+				let Gio = crate::ProcessManagement::HiddenCommand::Tokio("gio")
 					.args(["trash", &Path])
 					.status()
 					.await
@@ -63,7 +63,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				if Gio {
 					true
 				} else {
-					tokio::process::Command::new("trash")
+					crate::ProcessManagement::HiddenCommand::Tokio("trash")
 						.arg(&Path)
 						.status()
 						.await
@@ -76,7 +76,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			{
 				// Pass path via env var so it is never interpolated into
 				// PowerShell source.
-				tokio::process::Command::new("powershell.exe")
+				crate::ProcessManagement::HiddenCommand::Tokio("powershell.exe")
 					.env("MOVE_TARGET", &Path)
 					.args([
 						"-NoProfile",

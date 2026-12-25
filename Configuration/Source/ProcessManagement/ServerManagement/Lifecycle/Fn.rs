@@ -47,7 +47,7 @@ pub(crate) async fn Fn(
 
 	let ServerArgs = Args::Fn(Port, &DataDir);
 
-	let mut NodeCommand = Command::new(&ResolvedNodeBinary.Path);
+	let mut NodeCommand = crate::ProcessManagement::HiddenCommand::Tokio(&ResolvedNodeBinary.Path);
 
 	NodeCommand
 		.arg(&ScriptPath)

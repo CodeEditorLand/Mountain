@@ -26,7 +26,7 @@ pub async fn Fn(
 		.map(ResolveCwd)
 		|> Or(M!(std::env::current_dir() |> Default)));
 
-	let mut Spawn = Command::new("git");
+	let mut Spawn = crate::ProcessManagement::HiddenCommand::Tokio("git");
 
 	Spawn.args(Args).current_dir(&WorkingDir).kill_on_drop(true);
 

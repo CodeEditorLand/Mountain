@@ -2,84 +2,164 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Line>) -> String`: answers `ping`, `state`, `where`, `log [n]`,
-//!   `watch`, `source [model|app|both]` and `live <form>`; unknown forms and
-//!   sources return `refused: ...`.
+//! - `Fn(<Line>) -> String`: parses one request (`Request::Parse`) and
+//!   answers the legacy plain forms with their frozen wire shape: `ping` ->
+//!   `ok pong`; `state` -> `ok pid=... uptime_ms=... watches=...
+//!   debugserver=... route=... features=... ready=...`; `where` -> `ok
+//!   <last watcher line>`; `log [n]` -> `ok <lines joined by " | ">`; `watch`
+//!   -> `ok <all watcher lines joined by " | ">`; `source [model|app|both]` ->
+//!   `ok source <which>`; `live <form>` -> `ok live <reply of form>`.
+//! - Every other form is routed to `Forms::Fn` (structured `ok <json>` /
+//!   `err <json>` replies); an unknown form returns `refused: unknown form
+//!   \`<form>\`` and an unknown `source` name returns `refused: unknown source
+//!   \`<name>\`` (mechanism: `match` with `Refused` fallbacks).
+//! - `MUST NOT` panic on request input: parsing failures become `err
+//!   {"kind":"parse"|"usage",...}`, watcher locks use `unwrap_or_else`, and
+//!   `log`'s count falls back to 20 on unparseable input (mechanism: `Result`
+//!   and `unwrap_or`).
+//! - `state`'s `route=` is the requested `LandRoute` preset or `default`,
+//!   `features=` is the comma-separated compiled Cargo feature list, and
+//!   `ready=` is `true` only once the handle is attached and the runtime is
+//!   managed.
 //!
 //! ## Limits
 //!
-//! - Read-only; `source` echoes the selected name without inspecting files.
+//! - Legacy forms are plain text, not JSON; use `app` for the JSON overview.
+//! - `source` only echoes the selected name; it does not inspect source
+//!   files.
 
-/// Answers one declared form, returning `refused: ...` for unknown forms.
+/// Answers one request line: legacy forms here, structured forms via `Forms`.
 pub(in super::super) fn Fn(Line:&str) -> String {
-	let mut Words = Line.split_whitespace();
+	let Request = match Request::Parse(Line) {
+		Ok(Each) => Each,
 
-	let Form = Words.next().unwrap_or("");
+		Err(Failure) => return Reply::Err(Failure),
+	};
 
-	match Form {
-		"ping" => String::from("ok pong"),
+	if let Some(Reply) = Legacy(&Request) {
+		return Reply;
+	}
+
+	Forms::Fn(&Request)
+}
+
+/// Answers the legacy plain forms; `None` for any other form.
+fn Legacy(Request:&Request::Struct) -> Option<String> {
+	match Request.Form.as_str() {
+		"ping" => Some(String::from("ok pong")),
 
 		"state" => {
-			format!(
-				"ok pid={} uptime_ms={} watches={} debugserver={}",
+			let Watches = Buffer::Fn()
+				.lock()
+				.unwrap_or_else(|Each| Each.into_inner())
+				.len();
+
+			let Ready = Handles::Get::Fn().is_some() && Handles::Runtime::Fn().is_ok();
+
+			Some(format!(
+				"ok pid={} uptime_ms={} watches={} debugserver={} route={} \
+				 features={} ready={}",
 				std::process::id(),
 				Booted::Fn().elapsed().as_millis(),
-				Buffer::Fn()
-					.lock()
-					.unwrap_or_else(|Each| Each.into_inner())
-					.len(),
+				Watches,
 				std::env::var("DebugServer")
 					.unwrap_or_else(|_| String::from("off")),
-			)
+				Forms::Gates::Route(),
+				Forms::Gates::Names().join(","),
+				Ready,
+			))
 		},
 
 		"where" => {
-			format!(
-				"ok {}",
-				M!(Buffer::Fn().lock().unwrap_or_else(|Each| Each.into_inner()).back().cloned() |> Default)
-			)
+			let Back = Buffer::Fn()
+				.lock()
+				.unwrap_or_else(|Each| Each.into_inner())
+				.back()
+				.cloned()
+				.unwrap_or_default();
+
+			Some(format!("ok {Back}"))
 		},
 
 		"log" => {
-			let Count:usize =
-				Words.next().and_then(|Each| Each.parse().ok()).unwrap_or(20);
+			let Count:usize = match &Request.Json {
+				Some(Json) => Json
+					.get("count")
+					.and_then(Value::as_u64)
+					.map(|Each| Each as usize)
+					.unwrap_or(20),
 
-			let Buf =
-				Buffer::Fn().lock().unwrap_or_else(|Each| Each.into_inner());
+				None => Request
+					.Args
+					.first()
+					.and_then(|Each| Each.parse().ok())
+					.unwrap_or(20),
+			};
+
+			let Buf = Buffer::Fn()
+				.lock()
+				.unwrap_or_else(|Each| Each.into_inner());
 
 			let From = Buf.len().saturating_sub(Count);
 
 			let Lines:Vec<&str> =
 				Buf.iter().skip(From).map(String::as_str).collect();
 
-			format!("ok {}", Lines.join(" | "))
+			Some(format!("ok {}", Lines.join(" | ")))
 		},
 
 		"watch" => {
-			let Buf =
-				Buffer::Fn().lock().unwrap_or_else(|Each| Each.into_inner());
+			let Buf = Buffer::Fn()
+				.lock()
+				.unwrap_or_else(|Each| Each.into_inner());
 
 			let Lines:Vec<&str> = Buf.iter().map(String::as_str).collect();
 
-			format!("ok {}", Lines.join(" | "))
+			Some(format!("ok {}", Lines.join(" | ")))
 		},
 
 		"source" => {
-			let Which = Words.next().unwrap_or("app");
+			let Which = match &Request.Json {
+				Some(Json) => Json
+					.get("which")
+					.and_then(Value::as_str)
+					.unwrap_or("app")
+					.to_string(),
 
-			match Which {
-				"model" | "app" | "both" => format!("ok source {Which}"),
+				None => Request.Args.first().cloned().unwrap_or_else(|| String::from("app")),
+			};
 
-				_ => format!("refused: unknown source `{Which}`"),
+			match Which.as_str() {
+				"model" | "app" | "both" => Some(format!("ok source {Which}")),
+
+				_ => Some(Reply::Refused(format!("unknown source `{Which}`"))),
 			}
 		},
 
 		"live" => {
-			format!("ok live {}", Fn(Words.next().unwrap_or("state")))
+			let Target = match &Request.Json {
+				Some(Json) => Json
+					.get("target")
+					.and_then(Value::as_str)
+					.unwrap_or("state")
+					.to_string(),
+
+				None => Request
+					.Args
+					.first()
+					.cloned()
+					.unwrap_or_else(|| String::from("state")),
+			};
+
+			Some(format!("ok live {}", Fn(&Target)))
 		},
 
-		_ => format!("refused: unknown form `{Form}`"),
+		_ => None,
 	}
 }
 
-use super::{super::Config::Booted, Buffer};
+use serde_json::Value;
+
+use super::{
+	super::Config::Booted, Buffer, Forms, Handles, Reply, Reply::Failure, Request,
+};

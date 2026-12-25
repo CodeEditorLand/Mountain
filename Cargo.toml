@@ -330,6 +330,10 @@ name = "RPC_Route_Gate"
 path = "Test/RPC_Route_Gate.rs"
 
 [[test]]
+name = "ReplSmoke"
+path = "Test/ReplSmoke.rs"
+
+[[test]]
 name = "Route"
 path = "Test/Route.rs"
 

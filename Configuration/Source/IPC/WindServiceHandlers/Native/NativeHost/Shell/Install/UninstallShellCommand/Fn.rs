@@ -32,7 +32,7 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 				// Pass path via env var; use AppleScript's `quoted form of` for
 				// safe shell quoting - no interpolation into script source.
 
-				if tokio::process::Command::new("osascript")
+				if crate::ProcessManagement::HiddenCommand::Tokio("osascript")
 					.env("SH_TARGET", Target.as_os_str())
 					.args([
 						"-e",

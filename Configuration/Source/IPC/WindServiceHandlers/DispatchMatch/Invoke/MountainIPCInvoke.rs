@@ -708,17 +708,6 @@ pub async fn Fn(
 				forward_to_cocoon!("encryption", command, Arguments)
 			},
 
-			// nativeHost:* to Node only makes sense for the few methods a
-			// headless Cocoon can serve (env paths, proxy resolution);
-			// window/clipboard/dialog calls will Null out. The gate exists
-			// for parity with the Wind-side table - default stays Mountain.
-			_ if command.starts_with("nativeHost:")
-
-				&& TierRoutesToNode(TierNativeHost, "TierNativeHost") =>
-			{
-				forward_to_cocoon!("nativeHost", command, Arguments)
-			},
-
 			_ if command.starts_with("storage:")
 
 				&& TierRoutesToNode(TierStorage, "TierStorage") =>

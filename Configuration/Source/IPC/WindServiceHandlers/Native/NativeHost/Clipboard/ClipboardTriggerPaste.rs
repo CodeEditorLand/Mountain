@@ -21,7 +21,7 @@
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		let Output = tokio::process::Command::new("osascript")
+		let Output = crate::ProcessManagement::HiddenCommand::Tokio("osascript")
 			.args([
 				"-e",
 				"tell application \"System Events\" to keystroke \"v\" using \

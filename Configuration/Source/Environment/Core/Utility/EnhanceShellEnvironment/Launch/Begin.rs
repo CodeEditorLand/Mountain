@@ -19,7 +19,7 @@ pub fn Fn() -> Option<Probe> {
 	// `~/.bash_profile` where Homebrew, NVM, and similar set their
 	// roots. `-c env` prints every var the shell knows.
 
-	match std::process::Command::new(&Shell)
+	match crate::ProcessManagement::HiddenCommand::Std(&Shell)
 		.args(["-ilc", "env"])
 		.stdin(std::process::Stdio::null())
 		.stdout(std::process::Stdio::piped())

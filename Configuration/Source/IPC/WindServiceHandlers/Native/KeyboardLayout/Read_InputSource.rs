@@ -3,7 +3,7 @@
 /// Reads the current input source id (macOS) or layout name (other OSes).
 pub fn Fn() -> String {
 	if cfg!(target_os = "macos") {
-		if let Ok(Output) = std::process::Command::new("defaults")
+		if let Ok(Output) = crate::ProcessManagement::HiddenCommand::Std("defaults")
 			.args([
 				"read",
 				"com.apple.HIToolbox",

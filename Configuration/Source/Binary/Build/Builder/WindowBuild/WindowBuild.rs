@@ -40,9 +40,13 @@
 //!   `window.__LAND_GRPC_SHELL__` before any page script runs, so Sky's
 //!   `LoadgRPCRendererClient` can construct `CreategRPCChannelClient({
 //!   Endpoint, Token, Shell })`.
-//! - `FolderQuery::Fn() -> String`: returns `folder=<encoded>` from
-//!   `RecentlyOpened.json` when the path resolves to a directory, else `""`;
-//!   `Route::URL::Initial_URL::Fn` turns it into the route-specific URL.
+//! - `FolderQuery::Fn() -> String`: returns `folder=<encoded>` for the
+//!   boot-resolved initial workspace (CLI `--Folder` / `Open` env / recent list
+//!   / CWD / HOME) when the path resolves to a directory, else `""`;
+//!   `Route::URL::Initial_URL::Fn` turns it into the route-specific URL, and
+//!   the `Embedded` branch appends it to `WebviewUrl::App` as a query-only
+//!   reference (`?folder=...`) so the asset protocol boots straight into the
+//!   restored workspace instead of an empty window.
 //! - Refuses a missing or malformed recent-folder record by falling back to
 //!   plain `index.html` (mechanism: `match`/early return); propagates URL parse
 //!   and window build errors (mechanism: `Result`).
@@ -167,7 +171,20 @@ pub fn Fn(
 		if crate::Route::Branch::Predicate::Embedded_Branch::Fn(Route) {
 			#[cfg(feature = "RouteEmbedded")]
 			{
-				WebviewUrl::App("index.html".into())
+				// Embedded loads the Tauri asset protocol directly. Carry the
+				// `?folder=` query just like the bundled routes: a bare
+				// `index.html` drops the restored workspace, boots the empty
+				// window, and later folder opens have to navigate/reload the
+				// document (losing dirty editors). `Embedded_App_Path` turns a
+				// non-empty query into a query-only relative reference that
+				// resolves against the app origin (`/` on Windows,
+				// `tauri://localhost/` elsewhere, the dev URL in dev builds).
+				WebviewUrl::App(
+					crate::Route::URL::Initial_URL_With_Dev::Embedded_App_Path(
+						&Query,
+					)
+					.into(),
+				)
 			}
 
 			#[cfg(not(feature = "RouteEmbedded"))]

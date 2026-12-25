@@ -7,7 +7,7 @@ pub fn Fn() -> f64 {
 	#[cfg(target_os = "macos")]
 	{
 		return String::from_utf8_lossy(
-			&(match Command::new("ps")
+			&(match crate::ProcessManagement::HiddenCommand::Std("ps")
 				.args(["-o", "%cpu=", "-p", &std::process::id().to_string()])
 				.output()
 			{

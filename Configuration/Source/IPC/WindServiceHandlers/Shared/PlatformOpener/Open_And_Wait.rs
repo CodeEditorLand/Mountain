@@ -5,7 +5,7 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 	#[cfg(target_os = "macos")]
 	{
 		let result =
-			std::process::Command::new("open").arg(URI).output().map_err(
+			crate::ProcessManagement::HiddenCommand::Std("open").arg(URI).output().map_err(
 				|Error| format!("Failed to execute open command: {}", Error),
 			)?;
 
@@ -19,7 +19,7 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 
 	#[cfg(target_os = "windows")]
 	{
-		let result = std::process::Command::new("cmd")
+		let result = crate::ProcessManagement::HiddenCommand::Std("cmd")
 			.args(["/c", "start", URI])
 			.output()
 			.map_err(|Error| {
@@ -43,7 +43,7 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 		let mut opened = false;
 
 		for handler in handlers.iter() {
-			match std::process::Command::new(handler).arg(URI).output() {
+			match crate::ProcessManagement::HiddenCommand::Std(handler).arg(URI).output() {
 				Ok(output) if output.status.success() => {
 					dev_log!("lifecycle", "opened with {}", handler);
 

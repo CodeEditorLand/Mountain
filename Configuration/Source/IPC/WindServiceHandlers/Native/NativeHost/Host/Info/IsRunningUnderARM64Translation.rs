@@ -25,7 +25,7 @@ pub async fn Fn() -> Result<Value, String> {
 
 		Ok(json!(
 			(*Rosetta.get_or_init(|| {
-				std::process::Command::new("sysctl")
+				crate::ProcessManagement::HiddenCommand::Std("sysctl")
 					.args(["-n", "sysctl.proc_translated"])
 					.output()
 					.ok()

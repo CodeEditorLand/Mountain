@@ -55,6 +55,17 @@ pub async fn Fn(
 		let InitialFolderPaths =
 			crate::Binary::Initialize::CLIParse::Fn(InitialFolders);
 
+		// Publish the resolved first folder for `WindowBuild`'s initial URL
+		// (`?folder=`), so every workbench route (including Embedded/Minimal)
+		// boots directly into the same workspace state was seeded with.
+		// `CLIParse` already applies CLI -> `Open` env -> recent -> CWD ->
+		// HOME, so an explicit user-opened folder still wins over the recent
+		// list.
+		#[cfg(feature = "RouteWindow")]
+		crate::Binary::Build::Builder::WindowBuild::FolderQuery::SetInitialFolder(
+			InitialFolderPaths.first().cloned(),
+		);
+
 		if InitialFolderPaths.is_empty() {
 			dev_log!(
 				"lifecycle",

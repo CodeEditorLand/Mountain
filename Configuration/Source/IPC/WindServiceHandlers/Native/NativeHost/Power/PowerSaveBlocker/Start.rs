@@ -9,7 +9,7 @@
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		let Child = std::process::Command::new("caffeinate")
+		let Child = crate::ProcessManagement::HiddenCommand::Std("caffeinate")
 			.args(["-dimsu"])
 			.spawn()
 			.map_err(|Error| {

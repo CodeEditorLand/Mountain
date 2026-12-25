@@ -2,12 +2,71 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> String`: returns `folder=<encoded>` from `RecentlyOpened.json`
-//!   when the path resolves to a directory, else `""`.
+//! - `Fn() -> String`: returns `folder=<encoded>` for the boot-resolved initial
+//!   workspace when `SetInitialFolder` published one (CLI `--Folder`, `Open`
+//!   env, recent list, CWD walk-up or HOME, in that order, as resolved by
+//!   `Binary::Main::Entry::State::Prepare`), else for the first resolvable
+//!   entry of `RecentlyOpened.json`. Returns `""` when the path is not a
+//!   directory or no entry resolves.
+//! - `SetInitialFolder(Option<PathBuf>)`: publishes the resolved initial folder
+//!   once; later calls are ignored (mechanism: `OnceLock`).
 //!
 //! ## Limits
 //!
-//! - Reads only the first resolvable workspace entry.
+//! - Reads only the first workspace folder; multi-root workspaces are not
+//!   encoded into the URL.
+//! - `SetInitialFolder` must run before `Fn` for explicit CLI/env folders to
+//!   win over `RecentlyOpened.json`.
+
+use std::{
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
+
+/// The workspace folder resolved at boot (see `SetInitialFolder`).
+static InitialFolder:OnceLock<Option<PathBuf>> = OnceLock::new();
+
+/// Publishes the boot-resolved initial workspace folder for `Fn`.
+///
+/// Called once by `Binary::Main::Entry::State::Prepare` with the first path
+/// returned by `CLIParse::Fn`, so the window URL agrees with the seeded
+/// workspace state and an explicit CLI `--Folder` / `Open` env entry wins over
+/// `RecentlyOpened.json`.
+pub fn SetInitialFolder(Folder:Option<PathBuf>) {
+	let _ = InitialFolder.set(Folder);
+}
+
+/// Builds `folder=<encoded>` for a native directory path, or `""` when the
+/// path is not a directory.
+fn Encode(NativePath:&Path) -> String {
+	// RecentlyOpened.json stores workspace URIs with a trailing slash
+	// (`file:///Volumes/.../Mountain/`). Drop it before encoding into
+	// the URL so the workbench-side `URI.revive({ scheme: "file",
+	// path: <param> })` produces a folder URI that matches the
+	// workbench's own `URI.from(<file>)` results - which never carry
+	// a trailing slash on the parent directory. The mismatch caused
+	// `IURIIdentityService.extUri.relativePath` to return absolute
+	// paths and breadcrumbs / quick-pick / Problems-panel labels to
+	// render absolute `/Volumes/<vol>/...` paths instead of the
+	// workspace-relative short form. Preserve a filesystem root itself.
+	let NativeText = NativePath.to_string_lossy().into_owned();
+
+	let Trimmed = NativeText.trim_end_matches(|C:char| C == '/' || C == '\\');
+
+	let Normalised = if Trimmed.is_empty() || NativePath.parent().is_none() {
+		NativeText
+	} else {
+		Trimmed.to_string()
+	};
+
+	if !Path::new(&Normalised).is_dir() {
+		return String::new();
+	}
+
+	url::form_urlencoded::Serializer::new(String::new())
+		.append_pair("folder", &Normalised)
+		.finish()
+}
 
 /// Builds the recent-folder query (`folder=<encoded>`), or `""` when
 /// `~/.fiddee/workspaces/RecentlyOpened.json` has no entry for the previous
@@ -17,6 +76,16 @@
 /// The returned string is already URL-encoded and safe to feed to
 /// `Route::URL::Initial_URL::Fn`.
 pub(super) fn Fn() -> String {
+	// Prefer the workspace resolved at boot: it already applies the full
+	// precedence (CLI `--Folder` -> `Open` env -> RecentlyOpened -> CWD
+	// walk-up -> HOME) and matches the folders seeded into ApplicationState.
+	// Reading RecentlyOpened.json here unconditionally would let the recent
+	// list override an explicit user-opened folder and disagree with state.
+	if let Some(Initial) = InitialFolder.get().and_then(|Slot| Slot.as_deref())
+	{
+		return Encode(Initial);
+	}
+
 	let Recent =
 		M!(Take_Ok_Or(ReadRecentlyOpened(), Value, _, return String::new()));
 
@@ -93,33 +162,7 @@ pub(super) fn Fn() -> String {
 		}
 	};
 
-	// RecentlyOpened.json stores workspace URIs with a trailing slash
-	// (`file:///Volumes/.../Mountain/`). Drop it before encoding into
-	// the URL so the workbench-side `URI.revive({ scheme: "file",
-	// path: <param> })` produces a folder URI that matches the
-	// workbench's own `URI.from(<file>)` results - which never carry
-	// a trailing slash on the parent directory. The mismatch caused
-	// `IURIIdentityService.extUri.relativePath` to return absolute
-	// paths and breadcrumbs / quick-pick / Problems-panel labels to
-	// render absolute `/Volumes/<vol>/...` paths instead of the
-	// workspace-relative short form. Preserve a filesystem root itself.
-	let NativeText = NativePath.to_string_lossy().into_owned();
-
-	let Trimmed = NativeText.trim_end_matches(|C:char| C == '/' || C == '\\');
-
-	let Normalised = if Trimmed.is_empty() || NativePath.parent().is_none() {
-		NativeText
-	} else {
-		Trimmed.to_string()
-	};
-
-	if !std::path::Path::new(&Normalised).is_dir() {
-		return String::new();
-	}
-
-	url::form_urlencoded::Serializer::new(String::new())
-		.append_pair("folder", &Normalised)
-		.finish()
+	Encode(&NativePath)
 }
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::RecentlyOpened::Read::Fn as ReadRecentlyOpened;

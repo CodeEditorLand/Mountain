@@ -6,7 +6,7 @@ pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
 		let Output =
-			std::process::Command::new("pmset").args(["-g", "batt"]).output();
+			crate::ProcessManagement::HiddenCommand::Std("pmset").args(["-g", "batt"]).output();
 
 		match Output {
 			Ok(Output) => {

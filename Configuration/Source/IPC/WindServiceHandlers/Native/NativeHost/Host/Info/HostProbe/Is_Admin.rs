@@ -4,7 +4,7 @@
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(unix)]
 	{
-		let Output = std::process::Command::new("id").arg("-u").output();
+		let Output = crate::ProcessManagement::HiddenCommand::Std("id").arg("-u").output();
 
 		match Output {
 			Ok(Output) => {

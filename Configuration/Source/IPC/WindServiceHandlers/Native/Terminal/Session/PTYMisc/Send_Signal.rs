@@ -36,7 +36,7 @@ pub fn Fn(
 	if let Some(PID) = PID {
 		#[cfg(unix)]
 		{
-			let _ = std::process::Command::new("kill")
+			let _ = crate::ProcessManagement::HiddenCommand::Std("kill")
 				.args(["-s", &Signal, &PID.to_string()])
 				.status();
 		}

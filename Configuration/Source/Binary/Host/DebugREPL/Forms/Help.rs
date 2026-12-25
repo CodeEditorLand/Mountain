@@ -1,0 +1,202 @@
+//! # LibraryMountain::Binary::Host::DebugREPL::Forms::Help: command registry and help
+//!
+//! ## Contract
+//!
+//! - `Catalog() -> Vec<(&'static str, &'static str, &'static str)>`: every
+//!   wire form with its usage line and one-line summary; this is the single
+//!   source the `help` form and `rust-repl.md` mirror.
+//! - `Fn(<Request>) -> String`: `help` answers `ok {"count", "forms":
+//!   [{"form","usage","summary"}], "json_requests", "protocol"}`; `help
+//!   <form>` answers `ok {"form","usage","summary"}`; an unknown topic
+//!   answers `err {"kind":"usage",...}`.
+//!
+//! ## Limits
+//!
+//! - The catalog is static text; it never probes whether a form's backend is
+//!   currently ready (`call`/`eval` may still answer `not_ready`).
+//! - Aliases (`features`, `configuration`) resolve to their canonical entry.
+
+/// The static form catalog: `(form, usage, summary)`.
+pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
+	vec![
+		("ping", "ping", "Legacy: liveness probe; replies `ok pong`."),
+		(
+			"state",
+			"state",
+			"Legacy: one-line process summary (`pid`, `uptime_ms`, `watches`, \
+			 `debugserver`, `route`, `features`, `ready`).",
+		),
+		("where", "where", "Legacy: last watcher line."),
+		(
+			"log",
+			"log [n]",
+			"Legacy: last n (default 20) watcher lines joined with ` | `.",
+		),
+		("watch", "watch", "Legacy: the whole watcher ring."),
+		(
+			"source",
+			"source [model|app|both]",
+			"Legacy: echoes the selected source name.",
+		),
+		(
+			"live",
+			"live <form>",
+			"Legacy: answers <form> with an `ok live ` prefix.",
+		),
+		(
+			"help",
+			"help [form]",
+			"List every form, or one form's usage and summary.",
+		),
+		(
+			"call",
+			"call <method> [params-json]",
+			"Dispatch any Mountain renderer IPC method through \
+			 DispatchRendererMethod; replies `ok {\"method\",\"result\"}` or \
+			 `err {\"kind\":\"dispatch|timeout|not_ready\",...}`.",
+		),
+		(
+			"alert",
+			"alert <message...> [--title <t>] [--type info|warning|error] \
+			 [--detail <d>] [--wait] [--timeout <ms>]",
+			"Open a native message dialog through NativeHost ShowMessageBox; \
+			 async by default, returns `ok {alert record}`.",
+		),
+		(
+			"alerts",
+			"alerts",
+			"List the bounded alert ledger (newest last).",
+		),
+		(
+			"last-alert",
+			"last-alert",
+			"Most recent alert record or null.",
+		),
+		(
+			"eval",
+			"eval <js> [--timeout <ms>]",
+			"Evaluate JS in the live WebView (await-aware) and return its JSON \
+			 value: `ok {\"id\",\"value\",\"undefined\"}`.",
+		),
+		(
+			"ui",
+			"ui <command> [args-json]",
+			"Workbench command bridge; unavailable in this build (see `help \
+			 ui`).",
+		),
+		(
+			"gates",
+			"gates | features",
+			"Compiled Cargo features, runtime env flags and build info.",
+		),
+		(
+			"app",
+			"app",
+			"JSON overview: process, readiness, route, lifecycle phase, counts.",
+		),
+		(
+			"window",
+			"window",
+			"Application window DTO plus live Tauri windows (title, url, \
+			 visibility, size).",
+		),
+		(
+			"workspace",
+			"workspace",
+			"Workspace folders, trust, configuration path, active document, \
+			 open documents.",
+		),
+		(
+			"dto",
+			"dto",
+			"DTO/model snapshot: window state, workspace folders, open document \
+			 summaries, configuration counts.",
+		),
+		(
+			"extensions",
+			"extensions",
+			"Scanned extensions, scan paths, registered commands and proposed \
+			 APIs.",
+		),
+		(
+			"icons",
+			"icons",
+			"Icon registry; unavailable in this build (see `help icons`).",
+		),
+		(
+			"config",
+			"config | configuration",
+			"Merged global, workspace and memory configuration JSON.",
+		),
+		(
+			"commands",
+			"commands",
+			"Command names registered in Mountain's ExtensionRegistry.",
+		),
+	]
+}
+
+/// Answers `help [form]`.
+pub fn Fn(Request:&Request::Struct) -> String {
+	let Topic = match &Request.Json {
+		Some(Json) => Json
+			.get("topic")
+			.and_then(Value::as_str)
+			.or_else(|| {
+				Json.get("form")
+					.and_then(Value::as_str)
+					.filter(|Each| !Each.eq_ignore_ascii_case("help"))
+			})
+			.map(str::to_string),
+
+		None => Request.Args.first().cloned(),
+	};
+
+	let Catalog = Catalog();
+
+	match Topic {
+		None => Reply::Ok(json!({
+			"count": Catalog.len(),
+			"forms": Catalog
+				.iter()
+				.map(|(Form, Usage, Summary)| json!({
+					"form": Form,
+					"usage": Usage,
+					"summary": Summary,
+				}))
+				.collect::<Vec<_>>(),
+			"json_requests": "A line starting with `{` is a JSON request: \
+			 {\"form\":\"call\",\"method\":\"...\",\"params\":...}. New forms \
+			 answer `ok <json>` or `err <json>`.",
+			"protocol": "One request per line; one reply per line; blank lines \
+			 ignored; max line 1048576 bytes; localhost only.",
+		})),
+
+		Some(Topic) => {
+			let Key = Topic.trim().to_lowercase();
+
+			let Found = Catalog.iter().find(|(Form, _, _)| {
+				*Form == Key
+					|| (*Form == "gates" && Key == "features")
+					|| (*Form == "config" && Key == "configuration")
+			});
+
+			match Found {
+				Some((Form, Usage, Summary)) => Reply::Ok(json!({
+					"form": Form,
+					"usage": Usage,
+					"summary": Summary,
+				})),
+
+				None => Reply::Err(Failure::New(
+					"usage",
+					format!("unknown help topic `{Topic}`; run `help` for the form list"),
+				)),
+			}
+		},
+	}
+}
+
+use serde_json::{Value, json};
+
+use super::super::{Reply, Reply::Failure, Request};

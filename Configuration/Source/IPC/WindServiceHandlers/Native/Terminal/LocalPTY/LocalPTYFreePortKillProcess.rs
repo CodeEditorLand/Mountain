@@ -24,7 +24,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	if Port > 0 {
 		#[cfg(unix)]
 		{
-			match tokio::process::Command::new("lsof")
+			match crate::ProcessManagement::HiddenCommand::Tokio("lsof")
 				.args(["-t", "-i", &format!(":{}", Port)])
 				.output()
 				.await
@@ -35,7 +35,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 					for PID in Pids.split_whitespace() {
 						match PID.parse::<u32>() {
 							Ok(P) => {
-								let _ = tokio::process::Command::new("kill")
+								let _ = crate::ProcessManagement::HiddenCommand::Tokio("kill")
 									.args(["-9", &P.to_string()])
 									.status()
 									.await;

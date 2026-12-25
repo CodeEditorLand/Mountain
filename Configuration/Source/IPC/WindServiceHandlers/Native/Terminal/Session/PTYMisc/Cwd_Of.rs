@@ -5,7 +5,7 @@
 pub(super) fn Fn(PID:u32, Fallback:&str) -> String {
 	#[cfg(unix)]
 	{
-		let Output = std::process::Command::new("lsof")
+		let Output = crate::ProcessManagement::HiddenCommand::Std("lsof")
 			.args(["-a", "-p", &PID.to_string(), "-d", "cwd", "-Fn"])
 			.output();
 

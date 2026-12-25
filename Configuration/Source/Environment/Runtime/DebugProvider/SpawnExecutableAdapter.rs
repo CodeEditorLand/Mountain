@@ -75,7 +75,7 @@ pub(crate) async fn Fn(
 		})
 		|> Default);
 
-	let mut Builder = tokio::process::Command::new(&Command);
+	let mut Builder = crate::ProcessManagement::HiddenCommand::Tokio(&Command);
 
 	Builder
 		.args(&Args)

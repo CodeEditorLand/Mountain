@@ -7,7 +7,8 @@
 /// - `Workbench=RemoteWeb`: `<RemoteURL>/?<Query>` when `RemoteURL` is set,
 ///   else `<ServerURL>/...` when `ServerURL` is set, else the localhost
 ///   `index.html` fallback.
-/// - `Workbench=Embedded`: empty (the caller uses `WebviewURL::App`).
+/// - `Workbench=Embedded`: empty (the caller uses `WebviewURL::App`; see
+///   `Embedded_App_Path` for the asset-protocol path including `Query`).
 /// - otherwise: `<DevURL>/index.html` (or `<DevURL>/?<Query>`) when `DevURL` is
 ///   non-empty, else `<LocalhostURL>/index.html` (or
 ///   `<LocalhostURL>/?<Query>`).
@@ -62,4 +63,32 @@ pub fn Fn(
 	}
 }
 
+/// Returns the `WebviewUrl::App` path for the Embedded workbench.
+///
+/// A non-empty `Query` becomes a query-only relative reference (`?folder=...`)
+/// so Tauri resolves it against the app origin (`/` on Windows,
+/// `tauri://localhost/` elsewhere, the dev URL in dev builds) and the asset
+/// protocol boots directly into the restored workspace. An empty query keeps
+/// the plain `index.html` root.
+pub fn Embedded_App_Path(Query:&str) -> String {
+	if Query.is_empty() {
+		"index.html".to_string()
+	} else {
+		format!("?{}", Query)
+	}
+}
+
 use crate::Route::{Dimension::Workbench, Record::Struct};
+
+#[cfg(test)]
+mod Tests {
+	#[test]
+	fn Embedded_App_Path_Carries_The_Folder_Query() {
+		assert_eq!(super::Embedded_App_Path(""), "index.html");
+
+		assert_eq!(
+			super::Embedded_App_Path("folder=D%3A%5Cwork"),
+			"?folder=D%3A%5Cwork"
+		);
+	}
+}

@@ -151,6 +151,13 @@ pub fn Fn(
 	#[cfg(feature = "DebugREPL")]
 	{
 		crate::Binary::Host::DebugREPL::Watch::Fn("[lifecycle] window built");
+
+		// Capture the live Tauri handle once the window decision is made so
+		// the REPL control forms (`call`, `eval`, `alert`, snapshots) can
+		// reach the managed ApplicationState/ApplicationRunTime. The REPL
+		// itself was installed earlier in the setup preamble; until this runs
+		// those forms answer `err {"kind":"not_ready",...}`.
+		crate::Binary::Host::DebugREPL::Handles::Attach::Fn(app_handle.clone());
 	}
 
 	dev_log!("lifecycle", "[UI] [Window] Main window ready.");

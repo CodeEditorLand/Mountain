@@ -48,7 +48,7 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 					.join(format!("land-wrapper-{}.sh", std::process::id()));
 
 				if super::super::Write::Write::Fn(&Stage, &Wrapper).is_ok() {
-					let Installed = tokio::process::Command::new("osascript")
+					let Installed = crate::ProcessManagement::HiddenCommand::Tokio("osascript")
 						.env("SH_SRC", Stage.as_os_str())
 						.env("SH_DST", Target.as_os_str())
 						.args([

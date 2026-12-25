@@ -5,7 +5,7 @@ pub(super) fn Fn() -> bool {
 	// runs once then cached via OnceLock
 	#[cfg(target_os = "macos")]
 	{
-		std::process::Command::new("defaults")
+		crate::ProcessManagement::HiddenCommand::Std("defaults")
 			.args(["read", "-g", "AppleInterfaceStyle"])
 			.output()
 			.ok()
@@ -20,7 +20,7 @@ pub(super) fn Fn() -> bool {
 
 	#[cfg(target_os = "windows")]
 	{
-		std::process::Command::new("reg")
+		crate::ProcessManagement::HiddenCommand::Std("reg")
 			.args([
 				"query",
 				"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\\
@@ -40,7 +40,7 @@ pub(super) fn Fn() -> bool {
 
 	#[cfg(target_os = "linux")]
 	{
-		if std::process::Command::new("gsettings")
+		if crate::ProcessManagement::HiddenCommand::Std("gsettings")
 			.args(["get", "org.gnome.desktop.interface", "color-scheme"])
 			.output()
 			.ok()
@@ -50,7 +50,7 @@ pub(super) fn Fn() -> bool {
 			return true;
 		}
 
-		if std::process::Command::new("gsettings")
+		if crate::ProcessManagement::HiddenCommand::Std("gsettings")
 			.args(["get", "org.gnome.desktop.interface", "gtk-theme"])
 			.output()
 			.ok()
@@ -72,7 +72,7 @@ pub(super) fn Fn() -> bool {
 			return true;
 		}
 
-		std::process::Command::new("xfconf-query")
+		crate::ProcessManagement::HiddenCommand::Std("xfconf-query")
 			.args(["-c", "xsettings", "-p", "/Net/ThemeName"])
 			.output()
 			.ok()

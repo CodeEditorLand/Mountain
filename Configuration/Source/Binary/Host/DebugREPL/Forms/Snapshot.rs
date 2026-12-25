@@ -1,0 +1,88 @@
+//! # LibraryMountain::Binary::Host::DebugREPL::Forms::Snapshot: live JSON snapshots
+//!
+//! ## Contract
+//!
+//! - `StateOf() -> Result<Arc<ApplicationState>, Failure>`: the managed
+//!   `ApplicationState` from the captured handle, or `not_ready`.
+//! - `HandleOf() -> Result<AppHandle, Failure>`: the captured handle, or
+//!   `not_ready`.
+//! - `RuntimeReady() -> bool`: true once `ApplicationRunTime` is managed on
+//!   the handle (i.e. `call` can dispatch).
+//! - Leaves `App`, `Window`, `Workspace`, `Dto`, `Extensions`, `Icons`,
+//!   `Configuration`, `Commands`: each answers one JSON snapshot form from
+//!   real `ApplicationState` / Tauri window values.
+//!
+//! ## Limits
+//!
+//! - Snapshots are point-in-time clones; nothing is persisted or mutated.
+//! - A piece with no Rust-side source answers `err {"kind":"unavailable"}`;
+//!   no snapshot is ever synthesised.
+
+/// `app` overview snapshot.
+#[path = "Snapshot/App.rs"]
+pub mod App;
+
+/// `window` snapshot.
+#[path = "Snapshot/Window.rs"]
+pub mod Window;
+
+/// `workspace` snapshot.
+#[path = "Snapshot/Workspace.rs"]
+pub mod Workspace;
+
+/// `dto` DTO/model snapshot.
+#[path = "Snapshot/Dto.rs"]
+pub mod Dto;
+
+/// `extensions` snapshot.
+#[path = "Snapshot/Extensions.rs"]
+pub mod Extensions;
+
+/// `icons` explicit-unavailable leaf.
+#[path = "Snapshot/Icons.rs"]
+pub mod Icons;
+
+/// `config` / `configuration` snapshot.
+#[path = "Snapshot/Configuration.rs"]
+pub mod Configuration;
+
+/// `commands` snapshot.
+#[path = "Snapshot/Commands.rs"]
+pub mod Commands;
+
+/// The managed `ApplicationState`, or `not_ready`.
+pub fn StateOf() -> Result<Arc<ApplicationState>, Failure> {
+	super::super::Handles::State::Fn()
+}
+
+/// The captured `AppHandle`, or `not_ready`.
+pub fn HandleOf() -> Result<tauri::AppHandle, Failure> {
+	super::super::Handles::Get::Fn().ok_or_else(|| {
+		Failure::New(
+			"not_ready",
+			"not ready: AppHandle has not been attached yet (the REPL starts \
+			 in the setup preamble; retry once the main window is built)",
+		)
+	})
+}
+
+/// True once `ApplicationRunTime` is managed on the captured handle.
+pub fn RuntimeReady() -> bool {
+	match super::super::Handles::Get::Fn() {
+		Some(Handle) => {
+			use tauri::Manager;
+
+			Handle.try_state::<Arc<ApplicationRunTime>>().is_some()
+		},
+
+		None => false,
+	}
+}
+
+use std::sync::Arc;
+
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+
+use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+
+use super::super::Reply::Failure;

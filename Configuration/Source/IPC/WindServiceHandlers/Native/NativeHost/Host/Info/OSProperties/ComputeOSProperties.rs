@@ -16,7 +16,7 @@ pub(super) fn Fn() -> Value {
 	let Release = {
 		#[cfg(target_os = "macos")]
 		{
-			std::process::Command::new("sw_vers")
+			crate::ProcessManagement::HiddenCommand::Std("sw_vers")
 				.arg("-productVersion")
 				.output()
 				.ok()
@@ -26,7 +26,7 @@ pub(super) fn Fn() -> Value {
 
 		#[cfg(target_os = "windows")]
 		{
-			std::process::Command::new("cmd")
+			crate::ProcessManagement::HiddenCommand::Std("cmd")
 				.args(["/c", "ver"])
 				.output()
 				.ok()
@@ -44,7 +44,7 @@ pub(super) fn Fn() -> Value {
 
 		#[cfg(target_os = "linux")]
 		{
-			std::process::Command::new("uname")
+			crate::ProcessManagement::HiddenCommand::Std("uname")
 				.arg("-r")
 				.output()
 				.ok()

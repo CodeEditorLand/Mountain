@@ -5,7 +5,7 @@ pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
 -> Option<String> {
 	#[cfg(target_os = "macos")]
 	{
-		match std::process::Command::new("ioreg")
+		match crate::ProcessManagement::HiddenCommand::Std("ioreg")
 			.args(["-rd1", "-c", "IOPlatformExpertDevice"])
 			.output()
 		{
@@ -70,7 +70,7 @@ pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
 	{
 		use std::process::Command;
 
-		match Command::new("reg")
+		match crate::ProcessManagement::HiddenCommand::Std("reg")
 			.args([
 				"query",
 				"HKLM\\SOFTWARE\\Microsoft\\Cryptography",

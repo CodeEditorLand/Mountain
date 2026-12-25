@@ -31,7 +31,7 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		return Ok(json!(true));
 	}
 
-	let Available = Command::new("git")
+	let Available = crate::ProcessManagement::HiddenCommand::Tokio("git")
 		.arg("--version")
 		.output()
 		.await

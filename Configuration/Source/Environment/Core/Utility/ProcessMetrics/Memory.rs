@@ -5,7 +5,7 @@
 pub fn Fn() -> Option<(u64, u64, u64)> {
 	#[cfg(target_os = "macos")]
 	{
-		let Output = Command::new("ps")
+		let Output = crate::ProcessManagement::HiddenCommand::Std("ps")
 			.args(["-o", "rss=", "-p", &std::process::id().to_string()])
 			.output()
 			.ok()?;
@@ -23,7 +23,7 @@ pub fn Fn() -> Option<(u64, u64, u64)> {
 
 	#[cfg(target_os = "windows")]
 	{
-		let Output = Command::new("tasklist")
+		let Output = crate::ProcessManagement::HiddenCommand::Std("tasklist")
 			.args([
 				"/FI",
 				&format!("PID eq {}", std::process::id()),
