@@ -19,9 +19,10 @@
 #[cfg(target_os = "macos")]
 pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 	for Domain in [MacOSBundle::Const, MacOSManagedPlist::Const] {
-		let Ok(Output) = crate::ProcessManagement::HiddenCommand::Std("defaults")
-			.args(["read", Domain, Key])
-			.output()
+		let Ok(Output) =
+			crate::ProcessManagement::HiddenCommand::Std("defaults")
+				.args(["read", Domain, Key])
+				.output()
 		else {
 			continue;
 		};

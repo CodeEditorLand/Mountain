@@ -16,8 +16,11 @@ fn install_scanned_populates_state_without_logging() {
 
 	let Description = crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct::CreateMinimal(
 		serde_json::json!({ "value": "vscode.bat" }),
+
 		"bat".to_string(),
+
 		"10.0.0".to_string(),
+
 		"vscode".to_string(),
 	)
 	.unwrap();
@@ -29,6 +32,8 @@ fn install_scanned_populates_state_without_logging() {
 	let (Installed, StateCount) = super::InstallScanned(&State, Map);
 
 	assert_eq!(Installed, 1);
+
 	assert_eq!(StateCount, 1);
+
 	assert!(State.ScannedExtensions.Contains("vscode.bat"));
 }

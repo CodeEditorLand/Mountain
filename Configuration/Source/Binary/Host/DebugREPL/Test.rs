@@ -20,7 +20,15 @@
 use serde_json::{Value, json};
 
 use super::{
-	Alerts, Answer, Callbacks, Config, Forms, Http, Outcome, Reply, Request,
+	Alerts,
+	Answer,
+	Callbacks,
+	Config,
+	Forms,
+	Http,
+	Outcome,
+	Reply,
+	Request,
 	ResultCommand,
 };
 
@@ -56,10 +64,7 @@ fn Legacy_Ping_And_Unknown_Form_Keep_Their_Wire_Shape() {
 
 	assert_eq!(Answer::Fn("bogus"), "refused: unknown form `bogus`");
 
-	assert_eq!(
-		Answer::Fn("source nope"),
-		"refused: unknown source `nope`"
-	);
+	assert_eq!(Answer::Fn("source nope"), "refused: unknown source `nope`");
 
 	assert_eq!(Answer::Fn("source both"), "ok source both");
 }
@@ -121,7 +126,9 @@ fn Malformed_Json_Request_Becomes_A_Parse_Error_Reply() {
 
 #[test]
 fn Plain_Request_Splits_Form_Rest_And_Quote_Aware_Args() {
-	let Parsed = Request::Parse("ALERT \"hello world\" --title \"Land \\\"App\\\"\"").expect("plain request parses");
+	let Parsed =
+		Request::Parse("ALERT \"hello world\" --title \"Land \\\"App\\\"\"")
+			.expect("plain request parses");
 
 	assert_eq!(Parsed.Form, "alert");
 
@@ -202,9 +209,24 @@ fn Help_Catalog_Lists_Every_Structured_Form() {
 		.collect();
 
 	for Name in [
-		"ping", "state", "help", "call", "alert", "alerts", "last-alert", "eval",
-		"ui", "gates", "app", "window", "workspace", "dto", "extensions", "icons",
-		"config", "commands",
+		"ping",
+		"state",
+		"help",
+		"call",
+		"alert",
+		"alerts",
+		"last-alert",
+		"eval",
+		"ui",
+		"gates",
+		"app",
+		"window",
+		"workspace",
+		"dto",
+		"extensions",
+		"icons",
+		"config",
+		"commands",
 	] {
 		assert!(Forms.iter().any(|Each| Each == Name), "help misses `{Name}`");
 	}
@@ -335,8 +357,11 @@ fn Ui_Parses_Plain_And_Json_Requests_And_Builds_The_Command_Script() {
 
 	assert_eq!(Timeout, 99);
 
-	let Script = Forms::Ui::Script("workbench.action.openSettings", &[json!("@id:editor.fontSize")])
-		.expect("script builds");
+	let Script = Forms::Ui::Script(
+		"workbench.action.openSettings",
+		&[json!("@id:editor.fontSize")],
+	)
+	.expect("script builds");
 
 	assert!(Script.contains("__CEL_WORKBENCH__"));
 
@@ -370,11 +395,11 @@ fn Ui_ReplyOf_Reports_Non_Serializable_Results_As_Ok() {
 	let Line = Forms::Ui::ReplyOf(
 		"workbench.action.openSettings",
 		&json!({
+			"note": "non-serializable result: TypeError: Converting circular structure to JSON",
 			"ok": true,
-			"via": "workbench",
 			"result": null,
 			"serialized": false,
-			"note": "non-serializable result: TypeError: Converting circular structure to JSON",
+			"via": "workbench",
 		}),
 	);
 
@@ -390,19 +415,21 @@ fn Ui_ReplyOf_Reports_Non_Serializable_Results_As_Ok() {
 
 	assert_eq!(Value["serialized"], false);
 
-	assert!(Value["note"]
-		.as_str()
-		.unwrap_or("")
-		.contains("non-serializable result"));
+	assert!(
+		Value["note"]
+			.as_str()
+			.unwrap_or("")
+			.contains("non-serializable result")
+	);
 
 	let Good = Payload(&Forms::Ui::ReplyOf(
 		"workbench.action.openSettings",
 		&json!({
+			"note": null,
 			"ok": true,
-			"via": "services",
 			"result": {"a": 1},
 			"serialized": true,
-			"note": null,
+			"via": "services",
 		}),
 	));
 
@@ -416,8 +443,8 @@ fn Ui_ReplyOf_Reports_Non_Serializable_Results_As_Ok() {
 		"x",
 		&json!({
 			"ok": false,
-			"unavailable": true,
 			"reason": "no workbench command service: ...",
+			"unavailable": true,
 		}),
 	));
 
@@ -425,10 +452,9 @@ fn Ui_ReplyOf_Reports_Non_Serializable_Results_As_Ok() {
 
 	assert_eq!(Missing["command"], "x");
 
-	assert!(Missing["error"]
-		.as_str()
-		.unwrap_or("")
-		.starts_with("unavailable: "));
+	assert!(
+		Missing["error"].as_str().unwrap_or("").starts_with("unavailable: ")
+	);
 }
 
 #[test]
@@ -507,11 +533,16 @@ fn Commands_Script_And_Names_Extraction() {
 	);
 
 	assert_eq!(
-		Forms::Snapshot::Commands::NamesOf(&json!({"available": false, "reason": "none"})),
+		Forms::Snapshot::Commands::NamesOf(
+			&json!({"available": false, "reason": "none"})
+		),
 		None
 	);
 
-	assert_eq!(Forms::Snapshot::Commands::NamesOf(&json!({"available": true})), None);
+	assert_eq!(
+		Forms::Snapshot::Commands::NamesOf(&json!({"available": true})),
+		None
+	);
 
 	assert_eq!(Forms::Snapshot::Commands::NamesOf(&json!(7)), None);
 }
@@ -542,23 +573,23 @@ fn Documents_Script_Reads_Models_Editor_Groups_And_Active_Editor() {
 #[test]
 fn Documents_Live_Uris_Prefer_Models_Then_Editor_Groups() {
 	let FromModels = Forms::Snapshot::Documents::Live {
-		Available: true,
+		Available:true,
 
-		Via: Some("models".to_string()),
+		Via:Some("models".to_string()),
 
-		Models: vec![
+		Models:vec![
 			json!({"uri": "file:///b.ts", "language": "typescript", "line_count": 10, "version": 2}),
 			json!({"uri": "file:///a.ts", "language": "typescript", "line_count": 3, "version": 1}),
 			json!({"uri": "file:///b.ts"}),
 		],
 
-		Editors: vec!["file:///ignored.ts".to_string()],
+		Editors:vec!["file:///ignored.ts".to_string()],
 
-		Active: Some("file:///a.ts".to_string()),
+		Active:Some("file:///a.ts".to_string()),
 
-		Groups: Some(1),
+		Groups:Some(1),
 
-		Reason: None,
+		Reason:None,
 	};
 
 	assert_eq!(
@@ -577,19 +608,19 @@ fn Documents_Live_Uris_Prefer_Models_Then_Editor_Groups() {
 	assert!(FromModels.Model("file:///missing.ts").is_none());
 
 	let FromGroups = Forms::Snapshot::Documents::Live {
-		Available: true,
+		Available:true,
 
-		Via: Some("editor-groups".to_string()),
+		Via:Some("editor-groups".to_string()),
 
-		Models: vec![],
+		Models:vec![],
 
-		Editors: vec!["file:///x.ts".to_string(), "file:///y.ts".to_string()],
+		Editors:vec!["file:///x.ts".to_string(), "file:///y.ts".to_string()],
 
-		Active: None,
+		Active:None,
 
-		Groups: Some(2),
+		Groups:Some(2),
 
-		Reason: None,
+		Reason:None,
 	};
 
 	assert_eq!(
@@ -650,20 +681,20 @@ fn Result_Command_Completes_A_Pending_Callback_Slot() {
 
 	let Reply = ResultCommand::DebugREPLResult(
 		Id,
-		json!({"ok": true, "value": "relayed", "undefined": false}),
+		json!({"ok": true, "undefined": false, "value": "relayed"}),
 	);
 
 	assert_eq!(Reply, Ok(json!({"accepted": true})));
 
-	assert_eq!(
-		Callbacks::Wait(Id, 100),
-		Some(Ok((json!("relayed"), false)))
-	);
+	assert_eq!(Callbacks::Wait(Id, 100), Some(Ok((json!("relayed"), false))));
 
 	let Failed = Callbacks::Register();
 
-	ResultCommand::DebugREPLResult(Failed, json!({"ok": false, "error": "js failed"}))
-		.expect("command accepts the error envelope");
+	ResultCommand::DebugREPLResult(
+		Failed,
+		json!({"error": "js failed", "ok": false}),
+	)
+	.expect("command accepts the error envelope");
 
 	assert_eq!(
 		Callbacks::Wait(Failed, 100),
@@ -672,7 +703,10 @@ fn Result_Command_Completes_A_Pending_Callback_Slot() {
 
 	// An unknown id is accepted and ignored: no panic, no slot created.
 	assert_eq!(
-		ResultCommand::DebugREPLResult(u64::MAX - 7, json!({"ok": true, "value": 1})),
+		ResultCommand::DebugREPLResult(
+			u64::MAX - 7,
+			json!({"ok": true, "value": 1})
+		),
 		Ok(json!({"accepted": true}))
 	);
 }
@@ -719,7 +753,8 @@ fn Alert_Build_Applies_Handler_Fallbacks_And_Json_Buttons() {
 
 	assert_eq!(Fallback.Value["type"], "info");
 
-	let DetailOnly = Request::Parse("alert --detail \"Only detail\"").expect("request parses");
+	let DetailOnly = Request::Parse("alert --detail \"Only detail\"")
+		.expect("request parses");
 
 	let FromDetail = Forms::Alert::Build(&DetailOnly).expect("options build");
 
@@ -745,8 +780,12 @@ fn Alert_Build_Applies_Handler_Fallbacks_And_Json_Buttons() {
 
 #[test]
 fn Eval_Script_Embeds_The_Js_Literal_And_Callback_Url() {
-	let Script = Forms::Eval::Script(42, 5051, "await Promise.resolve(\"hi\\n\"); 1 + 1")
-		.expect("script builds");
+	let Script = Forms::Eval::Script(
+		42,
+		5051,
+		"await Promise.resolve(\"hi\\n\"); 1 + 1",
+	)
+	.expect("script builds");
 
 	assert!(Script.contains("var id=42;"));
 
@@ -796,7 +835,8 @@ fn Alert_Ledger_Records_Pending_Then_Answered_Outcomes() {
 
 	assert_eq!(Alerts::Last().map(|Each| Each.Id), Some(Id));
 
-	let FailedId = Alerts::Begin("ledger failure".into(), "Land".into(), "error".into());
+	let FailedId =
+		Alerts::Begin("ledger failure".into(), "Land".into(), "error".into());
 
 	Alerts::Finish(FailedId, Err("dialog join error".into()));
 

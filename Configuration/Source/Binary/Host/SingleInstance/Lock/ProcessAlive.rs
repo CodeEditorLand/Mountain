@@ -50,6 +50,7 @@ mod Tests {
 	#[test]
 	fn Zero_And_Out_Of_Range_Pids_Are_Not_Alive() {
 		assert!(!Fn(0));
+
 		assert!(!Fn(u32::MAX));
 	}
 }

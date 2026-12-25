@@ -8,8 +8,8 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 		.arg("--proxy")
 		.output()
 		.map_err(|Error| {
-		format!("nativeHost: running scutil --proxy failed: {Error}")
-	})?;
+			format!("nativeHost: running scutil --proxy failed: {Error}")
+		})?;
 
 	if !Output.status.success() {
 		return Err(format!(

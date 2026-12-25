@@ -13,10 +13,7 @@
 /// Whether a missing REPL must fail instead of skip.
 pub fn Fn() -> bool {
 	matches!(
-		std::env::var("LAND_REPL_REQUIRE")
-			.ok()
-			.as_deref()
-			.map(str::trim),
+		std::env::var("LAND_REPL_REQUIRE").ok().as_deref().map(str::trim),
 		Some("1") | Some("on") | Some("true") | Some("yes")
 	)
 }

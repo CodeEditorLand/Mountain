@@ -1601,7 +1601,7 @@ use Vine::Generated::{
 	GenericNotification,
 	GenericRequest,
 	GenericResponse,
-	RpcError as RpcError,
+	RpcError,
 	mountain_service_server::MountainService,
 };
 

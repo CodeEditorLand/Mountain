@@ -26,7 +26,8 @@ pub(super) async fn Fn(
 
 		#[cfg(windows)]
 		let mut Command = {
-			let mut Command = crate::ProcessManagement::HiddenCommand::Tokio("cmd.exe");
+			let mut Command =
+				crate::ProcessManagement::HiddenCommand::Tokio("cmd.exe");
 
 			Command.args(["/D", "/S", "/C", Line.as_str()]);
 
@@ -47,7 +48,8 @@ pub(super) async fn Fn(
 
 		Command
 	} else {
-		let mut Command = crate::ProcessManagement::HiddenCommand::Tokio(&Spec.Command);
+		let mut Command =
+			crate::ProcessManagement::HiddenCommand::Tokio(&Spec.Command);
 
 		Command.args(&Spec.Args);
 

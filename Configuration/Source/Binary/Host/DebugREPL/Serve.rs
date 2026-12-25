@@ -5,14 +5,14 @@
 //! - `Fn(<Stream>)`: reads newline-delimited requests until EOF, skips blank
 //!   lines, routes HTTP callback requests (first word `POST`/`OPTIONS`/`GET`)
 //!   to `Http::Handle` and closes that connection, answers every other
-//!   non-empty line through `Answer::Fn` and writes exactly one reply line
-//!   per request, in order.
+//!   non-empty line through `Answer::Fn` and writes exactly one reply line per
+//!   request, in order.
 //! - `MUST` bound input: a line longer than `MaxLine` (1 MiB) is drained and
 //!   answered with `err {"error":"line exceeds 1048576 bytes; request
 //!   discarded","kind":"limit"}` without buffering the whole line (mechanism:
 //!   `ReadLine` clears the accumulator and discards until the newline).
-//! - Requests are pipelined naturally: each line is answered before the next
-//!   is read, so a client may send several lines before reading replies.
+//! - Requests are pipelined naturally: each line is answered before the next is
+//!   read, so a client may send several lines before reading replies.
 //!
 //! ## Limits
 //!
@@ -95,11 +95,13 @@ fn ReadLine(Reader:&mut BufReader<TcpStream>) -> Option<Result<Vec<u8>, ()>> {
 
 			_ => {
 				return match Any {
-					true => Some(match Overflow {
-						true => Err(()),
+					true => {
+						Some(match Overflow {
+							true => Err(()),
 
-						false => Ok(Line),
-					}),
+							false => Ok(Line),
+						})
+					},
 
 					false => None,
 				};

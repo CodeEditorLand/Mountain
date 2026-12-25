@@ -202,13 +202,12 @@ use serde_json::{Value, json};
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 use uuid::Uuid;
 
-use crate::Binary::Build::Support::WebviewNative;
-
+use crate::{
+	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	Binary::Build::Support::WebviewNative,
+	dev_log,
+};
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
-};
-use crate::{
-	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
-	dev_log,
 };

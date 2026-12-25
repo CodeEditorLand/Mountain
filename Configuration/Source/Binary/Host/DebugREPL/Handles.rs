@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Attach::Fn(<AppHandle>)`: stores the first `AppHandle` in a `OnceLock`
-//!   (later calls are ignored); called from `AppLifecycle::Window::Fn` once
-//!   the window decision is made, so every control form can reach the live
+//!   (later calls are ignored); called from `AppLifecycle::Window::Fn` once the
+//!   window decision is made, so every control form can reach the live
 //!   application.
 //! - `Get::Fn() -> Option<AppHandle>`: clone of the captured handle.
 //! - `State::Fn() -> Result<Arc<ApplicationState>, Failure>`: the managed

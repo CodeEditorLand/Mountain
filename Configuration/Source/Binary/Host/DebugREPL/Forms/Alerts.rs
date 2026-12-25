@@ -15,8 +15,8 @@ pub fn Fn() -> String {
 	let Records = super::super::Alerts::List();
 
 	Reply::Ok(json!({
-		"count": Records.len(),
 		"alerts": Records.iter().map(|Each| Each.Json()).collect::<Vec<_>>(),
+		"count": Records.len(),
 	}))
 }
 

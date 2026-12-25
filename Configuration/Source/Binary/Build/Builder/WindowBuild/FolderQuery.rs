@@ -56,7 +56,8 @@ fn Encode(NativePath:&Path) -> String {
 	// workbench URI parser throw `UriError: path cannot begin with two
 	// slashes`, leaving a blank window. Strip the Win32 prefix while
 	// preserving real UNC paths (`\\?\UNC\server\share` -> `\\server\share`).
-	let NativeText = if let Some(Rest) = RawNative.strip_prefix("\\\\?\\UNC\\") {
+	let NativeText = if let Some(Rest) = RawNative.strip_prefix("\\\\?\\UNC\\")
+	{
 		format!("\\\\{Rest}")
 	} else if let Some(Rest) = RawNative.strip_prefix("\\\\?\\") {
 		Rest.to_string()

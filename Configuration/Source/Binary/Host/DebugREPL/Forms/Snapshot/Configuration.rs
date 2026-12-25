@@ -8,17 +8,16 @@
 //!   holds keys (`source:"state"`); (2) otherwise the workspace settings file:
 //!   `Workspace.GetConfigurationPath()` when set, else the first workspace
 //!   folder's `.vscode/settings.json` (`source:"file"`); (3) when neither is
-//!   readable, `value:{}`, `source:"unavailable"` and an explicit `reason`
-//!   (no folder open, file missing, not plain JSON, not an object).
+//!   readable, `value:{}`, `source:"unavailable"` and an explicit `reason` (no
+//!   folder open, file missing, not plain JSON, not an object).
 //! - `Fn() -> String`: answers `ok {"global":<json>,"workspace":<json>,
 //!   "memory":<json>,"workspace_source","workspace_path","workspace_reason",
-//!   "note"}` where `global` is the effective merged cascade
-//!   (Default -> User -> Workspace -> single-folder `.vscode/settings.json`
-//!   -> Memory, stored by `ConfigurationProvider::Loading::Load::Fn` in
-//!   `GlobalConfiguration`), `workspace` is the workspace layer only and
-//!   `memory` is the process-local override layer.
-//! - Refuses a missing handle or unmanaged `ApplicationState` with
-//!   `not_ready`.
+//!   "note"}` where `global` is the effective merged cascade (Default -> User
+//!   -> Workspace -> single-folder `.vscode/settings.json` -> Memory, stored by
+//!   `ConfigurationProvider::Loading::Load::Fn` in `GlobalConfiguration`),
+//!   `workspace` is the workspace layer only and `memory` is the process-local
+//!   override layer.
+//! - Refuses a missing handle or unmanaged `ApplicationState` with `not_ready`.
 //!
 //! ## Why: Mountain's `ConfigurationState.WorkspaceConfiguration` slot is
 //! only written by `SetWorkSpaceConfiguration`, which nothing in Mountain
@@ -29,15 +28,14 @@
 //!
 //! ## Limits
 //!
-//! - Read-only clones; the reply can be large on a full workbench, bounded
-//!   only by the 1 MiB request-line cap on input (replies have no cap).
+//! - Read-only clones; the reply can be large on a full workbench, bounded only
+//!   by the 1 MiB request-line cap on input (replies have no cap).
 //! - The file fallback reads the first workspace folder's
 //!   `.vscode/settings.json` only; multi-root folder-scoped settings are
 //!   applied per read by Mountain and are not enumerated here.
 //! - Settings files are parsed with `serde_json`, the same parser Mountain's
 //!   loader uses; JSONC comments make the file unreadable for both and are
-//!   reported as an explicit `unavailable` reason rather than an empty
-//!   object.
+//!   reported as an explicit `unavailable` reason rather than an empty object.
 //! - The file is read on each call (no cache), so the snapshot reflects the
 //!   current disk content.
 
@@ -62,19 +60,20 @@ pub fn Resolve(State:&ApplicationState) -> Layer {
 
 	let StateLayer = Configuration.GetWorkSpaceConfiguration();
 
-	let StateHasKeys = StateLayer
-		.as_object()
-		.map(|Each| !Each.is_empty())
-		.unwrap_or(false);
+	let StateHasKeys =
+		StateLayer.as_object().map(|Each| !Each.is_empty()).unwrap_or(false);
 
 	let StatePath = State.Workspace.GetConfigurationPath();
 
 	if StateHasKeys {
 		return Layer {
-			Value: StateLayer,
-			Source: "state",
-			Path: StatePath.map(|Each| Each.display().to_string()),
-			Reason: None,
+			Value:StateLayer,
+
+			Source:"state",
+
+			Path:StatePath.map(|Each| Each.display().to_string()),
+
+			Reason:None,
 		};
 	}
 
@@ -91,10 +90,13 @@ pub fn Resolve(State:&ApplicationState) -> Layer {
 
 	let Some(Path) = Path else {
 		return Layer {
-			Value: json!({}),
-			Source: "unavailable",
-			Path: None,
-			Reason: Some(String::from(
+			Value:json!({}),
+
+			Source:"unavailable",
+
+			Path:None,
+
+			Reason:Some(String::from(
 				"unavailable: no workspace folder is open and ApplicationState \
 				 has no configuration path; the workspace layer is not loaded",
 			)),
@@ -104,31 +106,48 @@ pub fn Resolve(State:&ApplicationState) -> Layer {
 	let PathText = Path.display().to_string();
 
 	match std::fs::read_to_string(&Path) {
-		Ok(Text) => match ParseSettings(&Text) {
-			Ok(Parsed) => Layer {
-				Value: Parsed,
-				Source: "file",
-				Path: Some(PathText),
-				Reason: None,
-			},
+		Ok(Text) => {
+			match ParseSettings(&Text) {
+				Ok(Parsed) => {
+					Layer {
+						Value:Parsed,
 
-			Err(Why) => Layer {
-				Value: json!({}),
-				Source: "unavailable",
-				Path: Some(PathText.clone()),
-				Reason: Some(format!(
-					"unavailable: workspace settings at {PathText} {Why}"
-				)),
-			},
+						Source:"file",
+
+						Path:Some(PathText),
+
+						Reason:None,
+					}
+				},
+
+				Err(Why) => {
+					Layer {
+						Value:json!({}),
+
+						Source:"unavailable",
+
+						Path:Some(PathText.clone()),
+
+						Reason:Some(format!(
+							"unavailable: workspace settings at {PathText} {Why}"
+						)),
+					}
+				},
+			}
 		},
 
-		Err(Error) => Layer {
-			Value: json!({}),
-			Source: "unavailable",
-			Path: Some(PathText.clone()),
-			Reason: Some(format!(
-				"unavailable: cannot read workspace settings at {PathText}: {Error}"
-			)),
+		Err(Error) => {
+			Layer {
+				Value:json!({}),
+
+				Source:"unavailable",
+
+				Path:Some(PathText.clone()),
+
+				Reason:Some(format!(
+					"unavailable: cannot read workspace settings at {PathText}: {Error}"
+				)),
+			}
 		},
 	}
 }
@@ -141,10 +160,12 @@ pub fn ParseSettings(Text:&str) -> Result<Value, String> {
 
 		Ok(_) => Err(String::from("are not a JSON object")),
 
-		Err(Error) => Err(format!(
-			"are not plain JSON ({Error}); Mountain's loader reads the same file \
+		Err(Error) => {
+			Err(format!(
+				"are not plain JSON ({Error}); Mountain's loader reads the same file \
 			 with serde_json and ignores JSONC comments"
-		)),
+			))
+		},
 	}
 }
 
@@ -162,21 +183,20 @@ pub fn Fn() -> String {
 
 	Reply::Ok(json!({
 		"global": Configuration.GetGlobalConfiguration(),
-		"workspace": Layer.Value,
 		"memory": Configuration.GetMemoryConfiguration(),
-		"workspace_source": Layer.Source,
-		"workspace_path": Layer.Path,
-		"workspace_reason": Layer.Reason,
 		"note": "global is the effective merged cascade (Default -> User -> \
 		 Workspace -> single-folder .vscode/settings.json -> Memory); \
 		 workspace is the workspace layer only (ApplicationState slot when \
 		 populated, else the workspace settings file); memory is the \
 		 process-local override layer",
+		"workspace": Layer.Value,
+		"workspace_path": Layer.Path,
+		"workspace_reason": Layer.Reason,
+		"workspace_source": Layer.Source,
 	}))
 }
 
 use serde_json::{Value, json};
 
 use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-
 use super::super::super::Reply;

@@ -12,24 +12,23 @@
 //!   "workspace_configuration_path","workspace_configuration_reason"}`.
 //! - Documents and the active document prefer the live renderer
 //!   (`Snapshot::Documents::Read`) and fall back to
-//!   `ApplicationState.Feature.Documents` / `Workspace.ActiveDocumentURI`
-//!   with `*_source` = `renderer` | `state` (active: also `none`) and the eval
+//!   `ApplicationState.Feature.Documents` / `Workspace.ActiveDocumentURI` with
+//!   `*_source` = `renderer` | `state` (active: also `none`) and the eval
 //!   failure in `live_documents_unavailable`.
 //! - `workspace_configuration` is the real workspace layer from
-//!   `Snapshot::Configuration::Resolve` (ApplicationState slot when
-//!   populated, else the workspace settings file), with its source, path and
-//!   an explicit reason when unavailable; `configuration_path` is the raw
-//!   `Workspace.GetConfigurationPath()` value (Mountain never sets it today,
-//!   so it is usually `null`; `workspace_settings_path` is the resolved one).
-//! - Refuses a missing handle or unmanaged `ApplicationState` with
-//!   `not_ready`.
+//!   `Snapshot::Configuration::Resolve` (ApplicationState slot when populated,
+//!   else the workspace settings file), with its source, path and an explicit
+//!   reason when unavailable; `configuration_path` is the raw
+//!   `Workspace.GetConfigurationPath()` value (Mountain never sets it today, so
+//!   it is usually `null`; `workspace_settings_path` is the resolved one).
+//! - Refuses a missing handle or unmanaged `ApplicationState` with `not_ready`.
 //!
 //! ## Limits
 //!
 //! - Point-in-time clones; `identifier` is `null` when the hash cannot be
 //!   computed and `memento_path` is `null` before a workspace memento path is
-//!   known. The live document read is bounded to
-//!   `Documents::DefaultTimeout` (2000 ms).
+//!   known. The live document read is bounded to `Documents::DefaultTimeout`
+//!   (2000 ms).
 
 /// Answers the `workspace` form.
 pub fn Fn() -> String {
@@ -60,27 +59,29 @@ pub fn Fn() -> String {
 	let (ActiveDocument, ActiveSource) = match Live.Active.clone() {
 		Some(Uri) => (Some(Uri), "renderer"),
 
-		None => match RustActive.clone() {
-			Some(Uri) => (Some(Uri), "state"),
+		None => {
+			match RustActive.clone() {
+				Some(Uri) => (Some(Uri), "state"),
 
-			None => (None, "none"),
+				None => (None, "none"),
+			}
 		},
 	};
 
 	let LiveUnavailable = match Live.Available {
 		true => Value::Null,
 
-		false => json!(Live
-			.Reason
-			.clone()
-			.unwrap_or_else(|| String::from("no renderer document service exposed"))),
+		false => {
+			json!(Live.Reason.clone().unwrap_or_else(|| {
+				String::from("no renderer document service exposed")
+			}))
+		},
 	};
 
 	let Layer = super::Configuration::Resolve(&State);
 
-	let StateConfigPath = Workspace
-		.GetConfigurationPath()
-		.map(|Each| Each.display().to_string());
+	let StateConfigPath =
+		Workspace.GetConfigurationPath().map(|Each| Each.display().to_string());
 
 	let Memento = State
 		.WorkSpaceMementoPath
@@ -89,25 +90,25 @@ pub fn Fn() -> String {
 		.map(|Each| Each.display().to_string());
 
 	Reply::Ok(json!({
-		"identifier": State.GetWorkSpaceIdentifier().ok(),
-		"trusted": Workspace.GetTrustStatus(),
-		"configuration_path": StateConfigPath,
-		"workspace_settings_path": Layer.Path.clone(),
-		"memento_path": Memento,
-		"folder_count": Folders.len(),
-		"folders": serde_json::to_value(&Folders).unwrap_or(Value::Null),
 		"active_document": ActiveDocument,
 		"active_document_source": ActiveSource,
+		"configuration_path": StateConfigPath,
+		"folder_count": Folders.len(),
+		"folders": serde_json::to_value(&Folders).unwrap_or(Value::Null),
+		"identifier": State.GetWorkSpaceIdentifier().ok(),
+		"live_documents_unavailable": LiveUnavailable,
+		"memento_path": Memento,
 		"open_document_count": Documents.len(),
 		"open_documents": Documents,
 		"open_documents_source": DocumentsSource,
-		"rust_open_document_count": RustDocuments.len(),
 		"rust_active_document": RustActive,
-		"live_documents_unavailable": LiveUnavailable,
+		"rust_open_document_count": RustDocuments.len(),
+		"trusted": Workspace.GetTrustStatus(),
 		"workspace_configuration": Layer.Value,
-		"workspace_configuration_source": Layer.Source,
 		"workspace_configuration_path": Layer.Path,
 		"workspace_configuration_reason": Layer.Reason,
+		"workspace_configuration_source": Layer.Source,
+		"workspace_settings_path": Layer.Path.clone(),
 	}))
 }
 

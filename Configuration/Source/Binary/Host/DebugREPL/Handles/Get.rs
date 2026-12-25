@@ -10,6 +10,4 @@
 //! - Clones the handle per call; cheap (an `Arc` bump inside Tauri).
 
 /// Returns a clone of the captured handle, if setup has reached the window.
-pub fn Fn() -> Option<tauri::AppHandle> {
-	super::Attach::Slot().get().cloned()
-}
+pub fn Fn() -> Option<tauri::AppHandle> { super::Attach::Slot().get().cloned() }

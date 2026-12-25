@@ -17,10 +17,7 @@ fn Fn() {
 
 	let Reply = Repl.Ask("state");
 
-	assert!(
-		Is_Ok(&Reply),
-		"`state` must reply `ok ...`, got {Reply:?}"
-	);
+	assert!(Is_Ok(&Reply), "`state` must reply `ok ...`, got {Reply:?}");
 
 	assert!(
 		!Reply.contains('\n') && !Reply.contains('\r'),
@@ -28,8 +25,9 @@ fn Fn() {
 	);
 
 	for Key in ["pid", "uptime_ms", "watches"] {
-		let Value = Field(&Reply, Key)
-			.unwrap_or_else(|| panic!("`state` reply lacks `{Key}=`: {Reply:?}"));
+		let Value = Field(&Reply, Key).unwrap_or_else(|| {
+			panic!("`state` reply lacks `{Key}=`: {Reply:?}")
+		});
 
 		assert!(
 			Value.parse::<u64>().is_ok(),
@@ -41,10 +39,7 @@ fn Fn() {
 		.and_then(|Each| Each.parse::<u32>().ok())
 		.unwrap_or(0);
 
-	assert!(
-		Pid > 0,
-		"`state` pid must be a positive process id: {Reply:?}"
-	);
+	assert!(Pid > 0, "`state` pid must be a positive process id: {Reply:?}");
 }
 
 use crate::Support::{

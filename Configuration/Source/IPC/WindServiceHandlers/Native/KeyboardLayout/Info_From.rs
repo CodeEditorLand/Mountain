@@ -2,27 +2,26 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(InputSource, Lang) -> Value`: maps a macOS input source id or a
-//!   `LANG` value onto `{ keyboardLayoutInfo, keyboardMapping }`.
-//! - `Mapping_For(Target) -> Value`: returns the US-layout `keyboardMapping`
-//!   in the shape VS Code's native keyboard mapper reads for `Target`
+//! - `Fn(InputSource, Lang) -> Value`: maps a macOS input source id or a `LANG`
+//!   value onto `{ keyboardLayoutInfo, keyboardMapping }`.
+//! - `Mapping_For(Target) -> Value`: returns the US-layout `keyboardMapping` in
+//!   the shape VS Code's native keyboard mapper reads for `Target`
 //!   (`"windows"`, `"macos"` or `"linux"`): every layout-dependent key code
-//!   (letters, digits, punctuation, space, numpad operators) maps to
-//!   `{ value, withShift, withAltGr, withShiftAltGr }`, plus `vkey` on
-//!   Windows. Without these entries `WindowsKeyboardMapper._resolveChord`
-//!   drops every chord whose key code is not in `_keyCodeExists`, which
-//!   silently removes Ctrl+S / Ctrl+P / Ctrl+F / undo / redo from the
-//!   workbench keybinding resolver.
+//!   (letters, digits, punctuation, space, numpad operators) maps to `{ value,
+//!   withShift, withAltGr, withShiftAltGr }`, plus `vkey` on Windows. Without
+//!   these entries `WindowsKeyboardMapper._resolveChord` drops every chord
+//!   whose key code is not in `_keyCodeExists`, which silently removes Ctrl+S /
+//!   Ctrl+P / Ctrl+F / undo / redo from the workbench keybinding resolver.
 //!
 //! ## Limits
 //!
-//! - Always reports the US layout for the mapping; non-US layouts get US
-//!   labels and dispatch (the same fallback VS Code uses when the OS layout
-//!   cannot be read). `withAltGr`/`withShiftAltGr` are empty (no AltGr layer
-//!   in the US layout).
+//! - Always reports the US layout for the mapping; non-US layouts get US labels
+//!   and dispatch (the same fallback VS Code uses when the OS layout cannot be
+//!   read). `withAltGr`/`withShiftAltGr` are empty (no AltGr layer in the US
+//!   layout).
 
 /// One US-layout key: (DOM code, value, withShift, Windows vkey name).
-const US_KEYS: &[(&str, &str, &str, &str)] = &[
+const US_KEYS:&[(&str, &str, &str, &str)] = &[
 	("KeyA", "a", "A", "VK_A"),
 	("KeyB", "b", "B", "VK_B"),
 	("KeyC", "c", "C", "VK_C"),

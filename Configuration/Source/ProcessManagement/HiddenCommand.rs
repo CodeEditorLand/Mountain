@@ -4,11 +4,10 @@
 //!
 //! - `Std(Program) -> std::process::Command` and `Tokio(Program) ->
 //!   tokio::process::Command`: create a command for a transient console helper
-//!   (`cmd`, `reg`, `tasklist`, `wmic`, `powershell`, `git`, `node`, ...).
-//!   On Windows the command is created with `CREATE_NO_WINDOW`
-//!   (`0x08000000`) so a GUI Mountain process never opens a visible console or
-//!   Windows Terminal window for it. On other platforms these are plain
-//!   `Command::new` calls.
+//!   (`cmd`, `reg`, `tasklist`, `wmic`, `powershell`, `git`, `node`, ...). On
+//!   Windows the command is created with `CREATE_NO_WINDOW` (`0x08000000`) so a
+//!   GUI Mountain process never opens a visible console or Windows Terminal
+//!   window for it. On other platforms these are plain `Command::new` calls.
 //! - `MUST` leave stdio configuration to the caller (mechanism: returns the
 //!   unspawned command).
 //!

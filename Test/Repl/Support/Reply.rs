@@ -13,15 +13,11 @@
 //!   added to a reply are ignored by `Field`, so tests stay forward-compatible.
 
 /// Whether a reply is an `ok` success line.
-pub fn Is_Ok(Reply: &str) -> bool {
-	Reply == "ok" || Reply.starts_with("ok ")
-}
+pub fn Is_Ok(Reply:&str) -> bool { Reply == "ok" || Reply.starts_with("ok ") }
 
 /// Reads the value of a `key=value` token from a reply line.
-pub fn Field<'a>(Reply: &'a str, Key: &str) -> Option<&'a str> {
+pub fn Field<'a>(Reply:&'a str, Key:&str) -> Option<&'a str> {
 	Reply.split_whitespace().skip(1).find_map(|Token| {
-		Token
-			.strip_prefix(Key)
-			.and_then(|Rest| Rest.strip_prefix('='))
+		Token.strip_prefix(Key).and_then(|Rest| Rest.strip_prefix('='))
 	})
 }

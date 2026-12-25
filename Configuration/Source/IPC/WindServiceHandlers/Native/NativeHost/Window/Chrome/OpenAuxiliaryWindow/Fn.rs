@@ -44,5 +44,4 @@ use serde_json::{Value, json};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, Wry};
 
 use crate::Binary::Build::Support::WebviewNative;
-
 use super::NextAux::Const as NEXT_AUX;

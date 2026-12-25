@@ -21,14 +21,15 @@
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		let Output = crate::ProcessManagement::HiddenCommand::Tokio("osascript")
-			.args([
-				"-e",
-				"tell application \"System Events\" to keystroke \"v\" using \
+		let Output =
+			crate::ProcessManagement::HiddenCommand::Tokio("osascript")
+				.args([
+					"-e",
+					"tell application \"System Events\" to keystroke \"v\" using \
 				 command down",
-			])
-			.output()
-			.await;
+				])
+				.output()
+				.await;
 
 		match Output {
 			Ok(Output) => Ok(json!(Output.status.success())),

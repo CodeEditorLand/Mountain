@@ -11,9 +11,9 @@
 //! - `MUST` swap the scanned map in one `SetAll` and notify `ScanReady` waiters
 //!   after the map is installed.
 //! - `MUST` install the scanned map before any `dev_log!` call: the macro
-//!   evaluates its arguments only when the trace tag is enabled (`Trace`
-//!   unset disables every tag), so a state update nested in a log argument
-//!   would be skipped at runtime.
+//!   evaluates its arguments only when the trace tag is enabled (`Trace` unset
+//!   disables every tag), so a state update nested in a log argument would be
+//!   skipped at runtime.
 //! - `MUST` bump the getInstalled cache generation after the background
 //!   supplement or live scan updates the extension map.
 //! - Refuses a cache as truth: a miss or unreadable manifest falls through to
@@ -508,6 +508,7 @@ pub async fn Fn(
 /// disabled `dev_log!` argument tuple.
 fn InstallScanned(
 	State:&crate::ApplicationState::State::ExtensionState::State::Struct,
+
 	Extensions:HashMap<String, ExtensionDescriptionStateDTO>,
 ) -> (usize, usize) {
 	let Installed = Extensions.len();

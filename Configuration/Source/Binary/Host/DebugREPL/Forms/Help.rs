@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Catalog() -> Vec<(&'static str, &'static str, &'static str)>`: every
-//!   wire form with its usage line and one-line summary; this is the single
-//!   source the `help` form and `rust-repl.md` mirror.
+//! - `Catalog() -> Vec<(&'static str, &'static str, &'static str)>`: every wire
+//!   form with its usage line and one-line summary; this is the single source
+//!   the `help` form and `rust-repl.md` mirror.
 //! - `Fn(<Request>) -> String`: `help` answers `ok {"count", "forms":
-//!   [{"form","usage","summary"}], "json_requests", "protocol"}`; `help
-//!   <form>` answers `ok {"form","usage","summary"}`; an unknown topic
-//!   answers `err {"kind":"usage",...}`.
+//!   [{"form","usage","summary"}], "json_requests", "protocol"}`; `help <form>`
+//!   answers `ok {"form","usage","summary"}`; an unknown topic answers `err
+//!   {"kind":"usage",...}`.
 //!
 //! ## Limits
 //!
@@ -62,16 +62,8 @@ pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 			"Open a native message dialog through NativeHost ShowMessageBox; \
 			 async by default, returns `ok {alert record}`.",
 		),
-		(
-			"alerts",
-			"alerts",
-			"List the bounded alert ledger (newest last).",
-		),
-		(
-			"last-alert",
-			"last-alert",
-			"Most recent alert record or null.",
-		),
+		("alerts", "alerts", "List the bounded alert ledger (newest last)."),
+		("last-alert", "last-alert", "Most recent alert record or null."),
 		(
 			"eval",
 			"eval <js> [--timeout <ms>]",
@@ -154,15 +146,16 @@ pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 /// Answers `help [form]`.
 pub fn Fn(Request:&Request::Struct) -> String {
 	let Topic = match &Request.Json {
-		Some(Json) => Json
-			.get("topic")
-			.and_then(Value::as_str)
-			.or_else(|| {
-				Json.get("form")
-					.and_then(Value::as_str)
-					.filter(|Each| !Each.eq_ignore_ascii_case("help"))
-			})
-			.map(str::to_string),
+		Some(Json) => {
+			Json.get("topic")
+				.and_then(Value::as_str)
+				.or_else(|| {
+					Json.get("form")
+						.and_then(Value::as_str)
+						.filter(|Each| !Each.eq_ignore_ascii_case("help"))
+				})
+				.map(str::to_string)
+		},
 
 		None => Request.Args.first().cloned(),
 	};
@@ -170,43 +163,51 @@ pub fn Fn(Request:&Request::Struct) -> String {
 	let Catalog = Catalog();
 
 	match Topic {
-		None => Reply::Ok(json!({
-			"count": Catalog.len(),
-			"forms": Catalog
-				.iter()
-				.map(|(Form, Usage, Summary)| json!({
-					"form": Form,
-					"usage": Usage,
-					"summary": Summary,
-				}))
-				.collect::<Vec<_>>(),
-			"json_requests": "A line starting with `{` is a JSON request: \
-			 {\"form\":\"call\",\"method\":\"...\",\"params\":...}. New forms \
-			 answer `ok <json>` or `err <json>`.",
-			"protocol": "One request per line; one reply per line; blank lines \
-			 ignored; max line 1048576 bytes; localhost only.",
-		})),
+		None => {
+			Reply::Ok(json!({
+				"count": Catalog.len(),
+				"forms": Catalog
+					.iter()
+					.map(|(Form, Usage, Summary)| json!({
+						"form": Form,
+						"summary": Summary,
+						"usage": Usage,
+					}))
+					.collect::<Vec<_>>(),
+				"json_requests": "A line starting with `{` is a JSON request: \
+				 {\"form\":\"call\",\"method\":\"...\",\"params\":...}. New forms \
+				 answer `ok <json>` or `err <json>`.",
+				"protocol": "One request per line; one reply per line; blank lines \
+				 ignored; max line 1048576 bytes; localhost only.",
+			}))
+		},
 
 		Some(Topic) => {
 			let Key = Topic.trim().to_lowercase();
 
-			let Found = Catalog.iter().find(|(Form, _, _)| {
+			let Found = Catalog.iter().find(|(Form, ..)| {
 				*Form == Key
 					|| (*Form == "gates" && Key == "features")
 					|| (*Form == "config" && Key == "configuration")
 			});
 
 			match Found {
-				Some((Form, Usage, Summary)) => Reply::Ok(json!({
-					"form": Form,
-					"usage": Usage,
-					"summary": Summary,
-				})),
+				Some((Form, Usage, Summary)) => {
+					Reply::Ok(json!({
+						"form": Form,
+						"summary": Summary,
+						"usage": Usage,
+					}))
+				},
 
-				None => Reply::Err(Failure::New(
-					"usage",
-					format!("unknown help topic `{Topic}`; run `help` for the form list"),
-				)),
+				None => {
+					Reply::Err(Failure::New(
+						"usage",
+						format!(
+							"unknown help topic `{Topic}`; run `help` for the form list"
+						),
+					))
+				},
 			}
 		},
 	}

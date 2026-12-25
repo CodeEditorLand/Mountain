@@ -7,13 +7,12 @@
 //!   "registered_commands":[name,...],"proposed_apis":{<identifier>:
 //!   [api,...]}}` from `ApplicationState.Extension` (scanned extensions,
 //!   registry commands, scan paths, enabled proposed APIs).
-//! - Refuses a missing handle or unmanaged `ApplicationState` with
-//!   `not_ready`.
+//! - Refuses a missing handle or unmanaged `ApplicationState` with `not_ready`.
 //!
 //! ## Limits
 //!
-//! - `count` is the number of scanned extensions in memory; an empty map
-//!   before the async extension scan completes is real data, not an error.
+//! - `count` is the number of scanned extensions in memory; an empty map before
+//!   the async extension scan completes is real data, not an error.
 //! - `registered_commands` are Mountain's registry command names, not the
 //!   renderer's VS Code command palette.
 
@@ -41,7 +40,8 @@ pub fn Fn() -> String {
 
 	Sorted.sort_by(|A, B| A.0.cmp(&B.0));
 
-	let Extensions:serde_json::Map<String, Value> = Sorted.into_iter().collect();
+	let Extensions:serde_json::Map<String, Value> =
+		Sorted.into_iter().collect();
 
 	let mut Commands:Vec<String> =
 		State.Extension.Registry.GetCommands().keys().cloned().collect();
@@ -58,10 +58,10 @@ pub fn Fn() -> String {
 
 	Reply::Ok(json!({
 		"count": Count,
-		"scanned": Extensions,
-		"scan_paths": Paths,
-		"registered_commands": Commands,
 		"proposed_apis": State.Extension.Registry.GetEnabledProposedAPIs(),
+		"registered_commands": Commands,
+		"scan_paths": Paths,
+		"scanned": Extensions,
 	}))
 }
 

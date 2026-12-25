@@ -358,9 +358,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// Keep a duplicated killer handle in state so `DisposeTerminal` can
 		// terminate the shell while the exit-watcher task still owns (and is
 		// blocked in `wait()` on) the original `Child`.
-		TerminalState.ProcessKiller = Some(Arc::new(Mutex::new(
-			ChildProcess.clone_killer(),
-		)));
+		TerminalState.ProcessKiller =
+			Some(Arc::new(Mutex::new(ChildProcess.clone_killer())));
 
 		let mut PTYWriter = PtyPair.master.take_writer().map_err(|Error| {
 			Error_Common::Enum::FileSystemIO {
@@ -599,9 +598,10 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 							Ok(_) => {},
 						}
 
-						// Do not emit to Sky until `localPty:start` has replayed
-						// the buffered output: before that the workbench has no
-						// `_ptys` entry and silently drops every chunk.
+						// Do not emit to Sky until `localPty:start` has
+						// replayed the buffered output: before that the
+						// workbench has no `_ptys` entry and silently drops
+						// every chunk.
 						if ShouldEmit {
 							match AppHandleForOutput.emit(
 								SkyEvent::Enum::TerminalData.AsStr(),
@@ -979,10 +979,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				let (ProcessKiller, ProcessID) = {
 					let Guard = TerminalArc.lock();
 
-					(
-						Guard.ProcessKiller.clone(),
-						Guard.OSProcessIdentifier,
-					)
+					(Guard.ProcessKiller.clone(), Guard.OSProcessIdentifier)
 				};
 
 				// On Windows dropping the ConPTY master does not reliably
@@ -991,9 +988,10 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				// killer handle as the fallback for every platform.
 				#[cfg(target_os = "windows")]
 				if let Some(PID) = ProcessID {
-					use std::os::windows::process::CommandExt;
-
-					use std::process::{Command as ProcessCommand, Stdio};
+					use std::{
+						os::windows::process::CommandExt,
+						process::{Command as ProcessCommand, Stdio},
+					};
 
 					let PidText = PID.to_string();
 

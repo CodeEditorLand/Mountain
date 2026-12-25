@@ -112,8 +112,9 @@ pub(crate) fn Fn(Port:u16) {
 			PID
 		);
 
-		let _ =
-			crate::ProcessManagement::HiddenCommand::Std("kill").arg(PID.to_string()).status();
+		let _ = crate::ProcessManagement::HiddenCommand::Std("kill")
+			.arg(PID.to_string())
+			.status();
 
 		std::thread::sleep(Duration::from_millis(500));
 

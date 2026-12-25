@@ -89,23 +89,27 @@ pub(super) async fn Fn(
 	// Spawn detached so Air's lifecycle is independent of Mountain's
 	// boot path. Mountain holds no Child handle - Air manages its own
 	// shutdown via SIGTERM from the OS or its own gRPC `Shutdown` RPC.
-	let SpawnResult = crate::ProcessManagement::HiddenCommand::Tokio(&BinaryPath)
-		.env("VINE_AUTH_TOKEN", Vine::Security::Token::SessionToken::Fn())
-		.env("AIR_GRPC_ADDRESS", Vine::Policy::Endpoint::AirAddress::Const)
-		// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
-		// `AIR_` + `grpc.bind_address`); `AirGRPCAddress` above is kept
-		// for the AirClient-side convention.
-		.env("AIR_GRPC_BIND_ADDRESS", Vine::Policy::Endpoint::AirAddress::Const)
-		.env(
-			"AIR_LOG_DIR",
-			std::env::var("AIR_LOG_DIR").unwrap_or_else(|_| {
-				format!("{}/air-log", Common::Probe::Scratch::Tmp::Const)
-			}),
-		)
-		.stdin(std::process::Stdio::null())
-		.stdout(std::process::Stdio::piped())
-		.stderr(std::process::Stdio::piped())
-		.spawn();
+	let SpawnResult =
+		crate::ProcessManagement::HiddenCommand::Tokio(&BinaryPath)
+			.env("VINE_AUTH_TOKEN", Vine::Security::Token::SessionToken::Fn())
+			.env("AIR_GRPC_ADDRESS", Vine::Policy::Endpoint::AirAddress::Const)
+			// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
+			// `AIR_` + `grpc.bind_address`); `AirGRPCAddress` above is kept
+			// for the AirClient-side convention.
+			.env(
+				"AIR_GRPC_BIND_ADDRESS",
+				Vine::Policy::Endpoint::AirAddress::Const,
+			)
+			.env(
+				"AIR_LOG_DIR",
+				std::env::var("AIR_LOG_DIR").unwrap_or_else(|_| {
+					format!("{}/air-log", Common::Probe::Scratch::Tmp::Const)
+				}),
+			)
+			.stdin(std::process::Stdio::null())
+			.stdout(std::process::Stdio::piped())
+			.stderr(std::process::Stdio::piped())
+			.spawn();
 
 	let mut Child = M!(Take_Ok(SpawnResult, C, Error, {
 		dev_log!(

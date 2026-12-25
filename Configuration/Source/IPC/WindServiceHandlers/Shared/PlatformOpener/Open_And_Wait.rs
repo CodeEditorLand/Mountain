@@ -4,10 +4,12 @@
 pub fn Fn(URI:&str) -> Result<(), String> {
 	#[cfg(target_os = "macos")]
 	{
-		let result =
-			crate::ProcessManagement::HiddenCommand::Std("open").arg(URI).output().map_err(
-				|Error| format!("Failed to execute open command: {}", Error),
-			)?;
+		let result = crate::ProcessManagement::HiddenCommand::Std("open")
+			.arg(URI)
+			.output()
+			.map_err(|Error| {
+				format!("Failed to execute open command: {}", Error)
+			})?;
 
 		if !result.status.success() {
 			return Err(format!(
@@ -43,7 +45,10 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 		let mut opened = false;
 
 		for handler in handlers.iter() {
-			match crate::ProcessManagement::HiddenCommand::Std(handler).arg(URI).output() {
+			match crate::ProcessManagement::HiddenCommand::Std(handler)
+				.arg(URI)
+				.output()
+			{
 				Ok(output) if output.status.success() => {
 					dev_log!("lifecycle", "opened with {}", handler);
 

@@ -4,9 +4,9 @@
 //!
 //! - `Parse(<Line>) -> Result<Struct, Reply::Failure>`: a line whose first
 //!   non-space character is `{` is decoded as a JSON object carrying a string
-//!   `form`; any other line is split into `Form` (first word, lower-cased),
-//!   the raw remainder `Rest` (trimmed, quotes and escapes intact) and
-//!   quote-aware `Args` tokens.
+//!   `form`; any other line is split into `Form` (first word, lower-cased), the
+//!   raw remainder `Rest` (trimmed, quotes and escapes intact) and quote-aware
+//!   `Args` tokens.
 //! - `Words(<Text>) -> Vec<String>`: whitespace split honouring double quotes
 //!   and backslash escapes (`\"`, `\\`, `\n`, `\t`, `\r`); backslashes outside
 //!   quotes are literal so Windows paths and JSON survive.
@@ -39,8 +39,9 @@ pub fn Parse(Line:&str) -> Result<Struct, Failure> {
 	let Trimmed = Line.trim();
 
 	if Trimmed.starts_with('{') {
-		let Parsed: Value = serde_json::from_str(Trimmed)
-			.map_err(|Error| Failure::New("parse", format!("invalid JSON request: {Error}")))?;
+		let Parsed:Value = serde_json::from_str(Trimmed).map_err(|Error| {
+			Failure::New("parse", format!("invalid JSON request: {Error}"))
+		})?;
 
 		let Object = Parsed.as_object().ok_or_else(|| {
 			Failure::New("parse", "JSON request must be an object")
@@ -57,9 +58,9 @@ pub fn Parse(Line:&str) -> Result<Struct, Failure> {
 
 		return Ok(Struct {
 			Form,
-			Rest: String::new(),
-			Args: Vec::new(),
-			Json: Some(Parsed),
+			Rest:String::new(),
+			Args:Vec::new(),
+			Json:Some(Parsed),
 		});
 	}
 
@@ -70,10 +71,10 @@ pub fn Parse(Line:&str) -> Result<Struct, Failure> {
 	};
 
 	Ok(Struct {
-		Form: Form.to_lowercase(),
-		Rest: Rest.to_string(),
-		Args: Words(Rest),
-		Json: None,
+		Form:Form.to_lowercase(),
+		Rest:Rest.to_string(),
+		Args:Words(Rest),
+		Json:None,
 	})
 }
 
@@ -130,5 +131,6 @@ pub fn Words(Text:&str) -> Vec<String> {
 	Words
 }
 
-use super::Reply::Failure;
 use serde_json::Value;
+
+use super::Reply::Failure;

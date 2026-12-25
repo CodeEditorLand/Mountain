@@ -8,8 +8,7 @@
 //!   "outer_position":{"x","y"}?},...]}` where `state` is
 //!   `Workspace.GetWindowState()` and each entry is a live Tauri
 //!   `WebviewWindow` from the captured handle (sorted by label).
-//! - Refuses a missing handle or unmanaged `ApplicationState` with
-//!   `not_ready`.
+//! - Refuses a missing handle or unmanaged `ApplicationState` with `not_ready`.
 //!
 //! ## Limits
 //!
@@ -34,29 +33,29 @@ pub fn Fn() -> String {
 
 	use tauri::Manager;
 
-	let StateWindow =
-		serde_json::to_value(State.Workspace.GetWindowState()).unwrap_or(Value::Null);
+	let StateWindow = serde_json::to_value(State.Workspace.GetWindowState())
+		.unwrap_or(Value::Null);
 
 	let mut Windows:Vec<Value> = Vec::new();
 
 	for (Label, Window) in Handle.webview_windows() {
 		Windows.push(json!({
-			"label": Label,
-			"title": Window.title().unwrap_or_default(),
-			"url": Window.url().map(|Each| Each.to_string()).unwrap_or_default(),
-			"visible": Window.is_visible().unwrap_or(false),
 			"focused": Window.is_focused().unwrap_or(false),
-			"maximized": Window.is_maximized().unwrap_or(false),
-			"minimized": Window.is_minimized().unwrap_or(false),
 			"fullscreen": Window.is_fullscreen().unwrap_or(false),
 			"inner_size": Window.inner_size().ok().map(|Each| json!({
-				"width": Each.width,
 				"height": Each.height,
+				"width": Each.width,
 			})),
+			"label": Label,
+			"maximized": Window.is_maximized().unwrap_or(false),
+			"minimized": Window.is_minimized().unwrap_or(false),
 			"outer_position": Window.outer_position().ok().map(|Each| json!({
 				"x": Each.x,
 				"y": Each.y,
 			})),
+			"title": Window.title().unwrap_or_default(),
+			"url": Window.url().map(|Each| Each.to_string()).unwrap_or_default(),
+			"visible": Window.is_visible().unwrap_or(false),
 		}));
 	}
 
@@ -67,8 +66,8 @@ pub fn Fn() -> String {
 	});
 
 	Reply::Ok(json!({
-		"state": StateWindow,
 		"count": Windows.len(),
+		"state": StateWindow,
 		"windows": Windows,
 	}))
 }

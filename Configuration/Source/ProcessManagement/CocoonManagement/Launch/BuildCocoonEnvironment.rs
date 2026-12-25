@@ -6,11 +6,12 @@
 //!   child environment: pipe/verbose logging, `VSCODE_PARENT_PID`,
 //!   `CocoonSessionID`, gRPC ports, a deterministic `LAND_EXTHOST_SOCKET`
 //!   (named pipe on Windows, temp-dir socket on Unix) with
-//!   `LAND_EXTHOST_TRANSPORT=Pipe`, optional `COCOON_WS_PORT`/`COCOON_WS_SECRET`
-//!   when `TierWebSocket` is not `Disabled`, `PATH`/`HOME`,
-//!   `Product*`/`Tier*`/`Network*` and allowlisted variables (including the
-//!   locale chain `VSCODE_NLS_CONFIG`/`VSLANG`/`LC_ALL`/`LANG` so Cocoon's
-//!   init-data fallback resolves the same language as Mountain), plus
+//!   `LAND_EXTHOST_TRANSPORT=Pipe`, optional
+//!   `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket` is not
+//!   `Disabled`, `PATH`/`HOME`, `Product*`/`Tier*`/`Network*` and allowlisted
+//!   variables (including the locale chain
+//!   `VSCODE_NLS_CONFIG`/`VSLANG`/`LC_ALL`/`LANG` so Cocoon's init-data
+//!   fallback resolves the same language as Mountain), plus
 //!   `NODE_ENV`/`TAURI_ENV_DEBUG`.
 //! - `MUST` set `LAND_VSCODE_OUT` to the first candidate holding
 //!   `vs/workbench/api/node/extensionHostProcess.js`: an explicit
@@ -295,9 +296,8 @@ fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 			Candidates.push(Dir.join("../Resources/Static/Application"));
 
 			// Dev tree: `Element/Mountain/Target/<profile>/Mountain.exe`.
-			Candidates.push(
-				Dir.join("../../../Rest/Target/Microsoft/VSCode/out"),
-			);
+			Candidates
+				.push(Dir.join("../../../Rest/Target/Microsoft/VSCode/out"));
 		}
 	}
 
@@ -313,7 +313,26 @@ fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 		Candidates.push(Cwd.join("Element/Rest/Target/Microsoft/VSCode/out"));
 	}
 
-	Candidates.into_iter().find(|Each| Each.join(Entry).is_file())
+	Candidates
+		.into_iter()
+		.find(|Each| Each.join(Entry).is_file())
+		.map(NativePath)
+}
+
+/// Strips the Windows extended-length prefix (`\\?\D:\...` ->
+/// `D:\...`, `\\?\UNC\server\share` -> `\\server\share`). Node's module
+/// loader misparses `\\?\` entry paths as a drive root and fails with
+/// `EISDIR: lstat 'D:'`; the Cocoon child must receive ordinary paths.
+pub(crate) fn NativePath(Path:PathBuf) -> PathBuf {
+	let Raw = Path.to_string_lossy().into_owned();
+
+	if let Some(Rest) = Raw.strip_prefix("\\\\?\\UNC\\") {
+		PathBuf::from(format!("\\\\{Rest}"))
+	} else if let Some(Rest) = Raw.strip_prefix("\\\\?\\") {
+		PathBuf::from(Rest)
+	} else {
+		Path
+	}
 }
 
 use std::path::PathBuf;

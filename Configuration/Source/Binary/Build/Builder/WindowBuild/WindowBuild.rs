@@ -39,10 +39,9 @@
 //!   `WebviewNative::DevTools_Allowed::Fn`), and after build
 //!   `WebviewNative::Harden::Fn` disables WebView2's default context menus
 //!   (Print/Reload/Save As/Inspect/View Source), status bar and zoom control
-//!   and re-applies the DevTools gate through the live
-//!   `ICoreWebView2Settings`. Debug builds keep DevTools enabled for CDP and
-//!   `Inspect=1`; release builds disable `AreDevToolsEnabled` unless `Inspect`
-//!   is set.
+//!   and re-applies the DevTools gate through the live `ICoreWebView2Settings`.
+//!   Debug builds keep DevTools enabled for CDP and `Inspect=1`; release builds
+//!   disable `AreDevToolsEnabled` unless `Inspect` is set.
 //! - On `Transport=VineGRPC|VineGRPCWeb` routes, installs an
 //!   `initialization_script` that sets `window.__LAND_GRPC_ENDPOINT__`
 //!   (`http(s)://127.0.0.1:<MountainPort>`, `https` when

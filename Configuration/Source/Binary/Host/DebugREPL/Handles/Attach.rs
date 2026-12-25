@@ -10,9 +10,7 @@
 //! - In-memory only; a `OnceLock` that is never cleared.
 
 /// Stores the live Tauri handle for REPL control forms (first call wins).
-pub fn Fn(Handle:tauri::AppHandle) {
-	let _ = Slot().set(Handle);
-}
+pub fn Fn(Handle:tauri::AppHandle) { let _ = Slot().set(Handle); }
 
 /// The process-wide handle slot shared with `Handles::Get`.
 pub(in super::super::super) fn Slot() -> &'static OnceLock<tauri::AppHandle> {

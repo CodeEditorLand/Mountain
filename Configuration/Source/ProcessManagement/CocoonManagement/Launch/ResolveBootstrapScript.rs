@@ -92,6 +92,12 @@ pub(crate) fn Fn(
 			)
 		})?;
 
+	// Tauri's resource resolver returns an extended-length `\\?\D:\...`
+	// path on Windows. Node 22's CommonJS entry resolver treats that as the
+	// drive root and crashes with `EISDIR: lstat 'D:'` before the sidecar
+	// can bind its port.
+	let ScriptPath = super::BuildCocoonEnvironment::NativePath(ScriptPath);
+
 	dev_log!(
 		"cocoon",
 		"[CocoonManagement] Found sidecar entry at: {}",

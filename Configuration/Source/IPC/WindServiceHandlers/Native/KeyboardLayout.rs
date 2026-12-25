@@ -4,10 +4,10 @@
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers
 //!   `keyboardLayout:getKeyboardLayoutData` with `{ keyboardLayoutInfo: {
-//!   model, layout, variant, options, rules }, keyboardMapping }` read from
-//!   the platform's current input source, where `keyboardMapping` is the
-//!   US-layout table in the shape the native keyboard mapper reads for the
-//!   target OS (Windows entries carry `vkey`; macOS/Linux entries do not);
+//!   model, layout, variant, options, rules }, keyboardMapping }` read from the
+//!   platform's current input source, where `keyboardMapping` is the US-layout
+//!   table in the shape the native keyboard mapper reads for the target OS
+//!   (Windows entries carry `vkey`; macOS/Linux entries do not);
 //!   - `keyboardLayout:setWaylandKeymapDefault` acks
 //!     `KeyboardLayout:SetWaylandKeymapDefault` (yielding `null`; a no-op on
 //!     platforms without a Wayland keymap);
@@ -24,10 +24,10 @@
 //! ## Limits
 //!
 //! - `keyboardMapping` is always the US layout: non-US layouts get US labels
-//!   and dispatch, the same fallback VS Code uses when the OS layout cannot
-//!   be read. An empty mapping is NOT safe on Windows: `WindowsKeyboardMapper`
-//!   drops every chord whose key code is absent from the mapping, which
-//!   removes Ctrl+S/Ctrl+P/Ctrl+F/undo/redo from the keybinding resolver.
+//!   and dispatch, the same fallback VS Code uses when the OS layout cannot be
+//!   read. An empty mapping is NOT safe on Windows: `WindowsKeyboardMapper`
+//!   drops every chord whose key code is absent from the mapping, which removes
+//!   Ctrl+S/Ctrl+P/Ctrl+F/undo/redo from the keybinding resolver.
 //! - Reads the macOS preference through the `defaults` command on each call (no
 //!   caching); a failed or timed-out read falls back to `LANG`.
 
@@ -52,7 +52,9 @@ mod Test {
 		assert_eq!(Mac["keyboardMapping"]["KeyS"]["withShift"], json!("S"));
 
 		assert!(Mac["keyboardMapping"].as_object().is_some_and(|Map| {
-			Map.len() >= 53 && Map.contains_key("KeyP") && Map.contains_key("Digit1")
+			Map.len() >= 53
+				&& Map.contains_key("KeyP")
+				&& Map.contains_key("Digit1")
 		}));
 
 		assert_eq!(

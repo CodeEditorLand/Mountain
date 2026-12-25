@@ -207,8 +207,8 @@ mod Test {
 			Overlay_Metadata::Fn as Overlay_Metadata,
 		},
 		Identity::{
-			IDs_From_Args::Fn as IDs_From_Args,
 			ID_From_Value::Fn as ID_From_Value,
+			IDs_From_Args::Fn as IDs_From_Args,
 			Scope_Is_Workspace::Fn as Scope_Is_Workspace,
 			Version_From_Args::Fn as Version_From_Args,
 		},

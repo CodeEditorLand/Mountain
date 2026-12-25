@@ -44,10 +44,13 @@ pub async fn Fn(
 
 	#[cfg(target_os = "macos")]
 	{
-		let result =
-			crate::ProcessManagement::HiddenCommand::Std("open").arg("-R").arg(&path).output().map_err(
-				|Error| format!("Failed to execute open command: {}", Error),
-			)?;
+		let result = crate::ProcessManagement::HiddenCommand::Std("open")
+			.arg("-R")
+			.arg(&path)
+			.output()
+			.map_err(|Error| {
+				format!("Failed to execute open command: {}", Error)
+			})?;
 
 		M!(Guard(
 			result.status.success(),
@@ -89,7 +92,10 @@ pub async fn Fn(
 		let mut last_error = String::new();
 
 		for manager in file_managers.iter() {
-			match crate::ProcessManagement::HiddenCommand::Std(manager).arg(&path).output() {
+			match crate::ProcessManagement::HiddenCommand::Std(manager)
+				.arg(&path)
+				.output()
+			{
 				Ok(output) if output.status.success() => {
 					dev_log!("lifecycle", "opened with {}", manager);
 

@@ -23,8 +23,8 @@
 //! - `localPty:start` marks the terminal started and replays its buffered PTY
 //!   output as `sky://terminal/data` after the re-emitted
 //!   `sky://terminal/create`, so early output (for example PowerShell's
-//!   `ESC[6n` cursor query) is not dropped before the workbench inserts the
-//!   PTY into `_ptys`.
+//!   `ESC[6n` cursor query) is not dropped before the workbench inserts the PTY
+//!   into `_ptys`.
 //! - Refuses unreadable layout storage by logging and returning `null`
 //!   (mechanism: `match`).
 //!
@@ -324,7 +324,9 @@ pub(crate) async fn route(
 
 								(
 									Guard.Name.clone(),
+
 									Guard.OSProcessIdentifier.unwrap_or(0),
+
 									Replay,
 								)
 							})

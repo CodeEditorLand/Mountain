@@ -30,6 +30,6 @@ impl Struct {
 	}
 }
 
-use Vine::Generated::{GenericResponse, RpcError as RpcError};
+use Vine::Generated::{GenericResponse, RpcError};
 
 use super::super::Struct;

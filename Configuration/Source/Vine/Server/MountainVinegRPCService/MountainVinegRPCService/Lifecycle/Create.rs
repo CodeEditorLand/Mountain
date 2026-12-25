@@ -74,7 +74,7 @@ use tonic::{Request, Status};
 use Vine::Generated::{
 	GenericRequest,
 	GenericResponse,
-	RpcError as RpcError,
+	RpcError,
 	mountain_service_server::MountainService as _,
 };
 

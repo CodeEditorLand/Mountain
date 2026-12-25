@@ -22,7 +22,10 @@ fn Fn() {
 		"three pipelined lines must produce three replies, got {Replies:?}"
 	);
 
-	assert_eq!(Replies[0], "ok pong", "first reply must answer the first `ping`");
+	assert_eq!(
+		Replies[0], "ok pong",
+		"first reply must answer the first `ping`"
+	);
 
 	assert!(
 		Is_Ok(&Replies[1]) && Field(&Replies[1], "pid").is_some(),

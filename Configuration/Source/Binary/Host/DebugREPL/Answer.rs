@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Line>) -> String`: parses one request (`Request::Parse`) and
-//!   answers the legacy plain forms with their frozen wire shape: `ping` ->
-//!   `ok pong`; `state` -> `ok pid=... uptime_ms=... watches=...
-//!   debugserver=... route=... features=... ready=...`; `where` -> `ok
-//!   <last watcher line>`; `log [n]` -> `ok <lines joined by " | ">`; `watch`
-//!   -> `ok <all watcher lines joined by " | ">`; `source [model|app|both]` ->
-//!   `ok source <which>`; `live <form>` -> `ok live <reply of form>`.
-//! - Every other form is routed to `Forms::Fn` (structured `ok <json>` /
-//!   `err <json>` replies); an unknown form returns `refused: unknown form
+//! - `Fn(<Line>) -> String`: parses one request (`Request::Parse`) and answers
+//!   the legacy plain forms with their frozen wire shape: `ping` -> `ok pong`;
+//!   `state` -> `ok pid=... uptime_ms=... watches=... debugserver=... route=...
+//!   features=... ready=...`; `where` -> `ok <last watcher line>`; `log [n]` ->
+//!   `ok <lines joined by " | ">`; `watch` -> `ok <all watcher lines joined by
+//!   " | ">`; `source [model|app|both]` -> `ok source <which>`; `live <form>`
+//!   -> `ok live <reply of form>`.
+//! - Every other form is routed to `Forms::Fn` (structured `ok <json>` / `err
+//!   <json>` replies); an unknown form returns `refused: unknown form
 //!   \`<form>\`` and an unknown `source` name returns `refused: unknown source
 //!   \`<name>\`` (mechanism: `match` with `Refused` fallbacks).
 //! - `MUST NOT` panic on request input: parsing failures become `err
@@ -25,8 +25,7 @@
 //! ## Limits
 //!
 //! - Legacy forms are plain text, not JSON; use `app` for the JSON overview.
-//! - `source` only echoes the selected name; it does not inspect source
-//!   files.
+//! - `source` only echoes the selected name; it does not inspect source files.
 
 /// Answers one request line: legacy forms here, structured forms via `Forms`.
 pub(in super::super) fn Fn(Line:&str) -> String {
@@ -54,7 +53,8 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 				.unwrap_or_else(|Each| Each.into_inner())
 				.len();
 
-			let Ready = Handles::Get::Fn().is_some() && Handles::Runtime::Fn().is_ok();
+			let Ready =
+				Handles::Get::Fn().is_some() && Handles::Runtime::Fn().is_ok();
 
 			Some(format!(
 				"ok pid={} uptime_ms={} watches={} debugserver={} route={} \
@@ -83,22 +83,24 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 
 		"log" => {
 			let Count:usize = match &Request.Json {
-				Some(Json) => Json
-					.get("count")
-					.and_then(Value::as_u64)
-					.map(|Each| Each as usize)
-					.unwrap_or(20),
+				Some(Json) => {
+					Json.get("count")
+						.and_then(Value::as_u64)
+						.map(|Each| Each as usize)
+						.unwrap_or(20)
+				},
 
-				None => Request
-					.Args
-					.first()
-					.and_then(|Each| Each.parse().ok())
-					.unwrap_or(20),
+				None => {
+					Request
+						.Args
+						.first()
+						.and_then(|Each| Each.parse().ok())
+						.unwrap_or(20)
+				},
 			};
 
-			let Buf = Buffer::Fn()
-				.lock()
-				.unwrap_or_else(|Each| Each.into_inner());
+			let Buf =
+				Buffer::Fn().lock().unwrap_or_else(|Each| Each.into_inner());
 
 			let From = Buf.len().saturating_sub(Count);
 
@@ -109,9 +111,8 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 		},
 
 		"watch" => {
-			let Buf = Buffer::Fn()
-				.lock()
-				.unwrap_or_else(|Each| Each.into_inner());
+			let Buf =
+				Buffer::Fn().lock().unwrap_or_else(|Each| Each.into_inner());
 
 			let Lines:Vec<&str> = Buf.iter().map(String::as_str).collect();
 
@@ -120,13 +121,20 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 
 		"source" => {
 			let Which = match &Request.Json {
-				Some(Json) => Json
-					.get("which")
-					.and_then(Value::as_str)
-					.unwrap_or("app")
-					.to_string(),
+				Some(Json) => {
+					Json.get("which")
+						.and_then(Value::as_str)
+						.unwrap_or("app")
+						.to_string()
+				},
 
-				None => Request.Args.first().cloned().unwrap_or_else(|| String::from("app")),
+				None => {
+					Request
+						.Args
+						.first()
+						.cloned()
+						.unwrap_or_else(|| String::from("app"))
+				},
 			};
 
 			match Which.as_str() {
@@ -138,17 +146,20 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 
 		"live" => {
 			let Target = match &Request.Json {
-				Some(Json) => Json
-					.get("target")
-					.and_then(Value::as_str)
-					.unwrap_or("state")
-					.to_string(),
+				Some(Json) => {
+					Json.get("target")
+						.and_then(Value::as_str)
+						.unwrap_or("state")
+						.to_string()
+				},
 
-				None => Request
-					.Args
-					.first()
-					.cloned()
-					.unwrap_or_else(|| String::from("state")),
+				None => {
+					Request
+						.Args
+						.first()
+						.cloned()
+						.unwrap_or_else(|| String::from("state"))
+				},
 			};
 
 			Some(format!("ok live {}", Fn(&Target)))
@@ -161,5 +172,11 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 use serde_json::Value;
 
 use super::{
-	super::Config::Booted, Buffer, Forms, Handles, Reply, Reply::Failure, Request,
+	super::Config::Booted,
+	Buffer,
+	Forms,
+	Handles,
+	Reply,
+	Reply::Failure,
+	Request,
 };

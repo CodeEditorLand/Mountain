@@ -9,10 +9,11 @@ pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
 
 		Args.push(Target.to_string_lossy().to_string());
 
-		let Status = crate::ProcessManagement::HiddenCommand::Tokio("screencapture")
-			.args(&Args)
-			.status()
-			.await;
+		let Status =
+			crate::ProcessManagement::HiddenCommand::Tokio("screencapture")
+				.args(&Args)
+				.status()
+				.await;
 
 		match Status {
 			Ok(Status) if Status.success() => {

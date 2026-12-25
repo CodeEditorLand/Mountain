@@ -3,13 +3,14 @@
 /// Reads the current input source id (macOS) or layout name (other OSes).
 pub fn Fn() -> String {
 	if cfg!(target_os = "macos") {
-		if let Ok(Output) = crate::ProcessManagement::HiddenCommand::Std("defaults")
-			.args([
-				"read",
-				"com.apple.HIToolbox",
-				"AppleCurrentKeyboardLayoutInputSourceID",
-			])
-			.output()
+		if let Ok(Output) =
+			crate::ProcessManagement::HiddenCommand::Std("defaults")
+				.args([
+					"read",
+					"com.apple.HIToolbox",
+					"AppleCurrentKeyboardLayoutInputSourceID",
+				])
+				.output()
 		{
 			if Output.status.success() {
 				let Text =

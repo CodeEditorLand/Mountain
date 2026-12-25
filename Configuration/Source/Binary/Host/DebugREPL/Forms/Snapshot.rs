@@ -6,11 +6,11 @@
 //!   `ApplicationState` from the captured handle, or `not_ready`.
 //! - `HandleOf() -> Result<AppHandle, Failure>`: the captured handle, or
 //!   `not_ready`.
-//! - `RuntimeReady() -> bool`: true once `ApplicationRunTime` is managed on
-//!   the handle (i.e. `call` can dispatch).
+//! - `RuntimeReady() -> bool`: true once `ApplicationRunTime` is managed on the
+//!   handle (i.e. `call` can dispatch).
 //! - Leaves `App`, `Window`, `Workspace`, `Dto`, `Extensions`, `Icons`,
-//!   `Configuration`, `Commands`: each answers one JSON snapshot form from
-//!   real `ApplicationState` / Tauri window values.
+//!   `Configuration`, `Commands`: each answers one JSON snapshot form from real
+//!   `ApplicationState` / Tauri window values.
 //!
 //! ## Limits
 //!
@@ -20,11 +20,11 @@
 //!   "unavailable"}` or `null`, and no snapshot is ever synthesised.
 //! - `Documents` reads open documents / the active editor from the live
 //!   renderer (`Models`, `EditorGroups`, `CodeEditorService`) because
-//!   `ApplicationState.Feature.Documents` and `Workspace.ActiveDocumentURI`
-//!   are only fed by `model:open` / `sky:editor:*` events the live workbench
-//!   does not emit for ordinary editor opens; `App`, `Workspace` and `Dto`
-//!   prefer renderer data and fall back to Rust state with explicit
-//!   `*_source` / `*_unavailable` markers.
+//!   `ApplicationState.Feature.Documents` and `Workspace.ActiveDocumentURI` are
+//!   only fed by `model:open` / `sky:editor:*` events the live workbench does
+//!   not emit for ordinary editor opens; `App`, `Workspace` and `Dto` prefer
+//!   renderer data and fall back to Rust state with explicit `*_source` /
+//!   `*_unavailable` markers.
 //! - `Configuration::Resolve` returns the real workspace configuration layer:
 //!   the `ApplicationState` slot when populated, else the workspace settings
 //!   file (the slot is never written today; the loader merges workspace
@@ -97,8 +97,8 @@ pub fn RuntimeReady() -> bool {
 
 use std::sync::Arc;
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-
+use crate::{
+	ApplicationState::State::ApplicationState::Struct as ApplicationState,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};
 use super::super::Reply::Failure;

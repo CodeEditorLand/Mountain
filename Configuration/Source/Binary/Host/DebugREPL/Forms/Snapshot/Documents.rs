@@ -11,12 +11,12 @@
 //!   `listCodeEditors()`) -> `active`, plus `groups`, `available`, `via`
 //!   (`models` | `editor-groups` | `code-editor-service`) and `reason` when
 //!   nothing is exposed. Pure: no handle, no I/O in Rust.
-//! - `Read() -> Live`: runs `Script` through `Forms::Eval::Run` with a
-//!   bounded wait (`DefaultTimeout` = 2000 ms) and maps the payload or the
-//!   eval failure (`<kind>: <message>`) into `Live`.
+//! - `Read() -> Live`: runs `Script` through `Forms::Eval::Run` with a bounded
+//!   wait (`DefaultTimeout` = 2000 ms) and maps the payload or the eval failure
+//!   (`<kind>: <message>`) into `Live`.
 //! - `Live::Uris() -> Vec<String>`: sorted unique open-document URIs (Monaco
-//!   models first, then editor-group resources); `Live::Model(<uri>)` looks
-//!   up one model summary.
+//!   models first, then editor-group resources); `Live::Model(<uri>)` looks up
+//!   one model summary.
 //!
 //! ## Why: `ApplicationState.Feature.Documents` is only filled by `model:open`
 //! and `sky:model:contentChanged`, and `Workspace.ActiveDocumentURI` only by
@@ -27,9 +27,8 @@
 //! ## Limits
 //!
 //! - The result is a point-in-time snapshot of the main window's document
-//!   services; a workbench that has not booted yet reports
-//!   `available:false` with a reason (callers fall back to Rust state and
-//!   surface that reason).
+//!   services; a workbench that has not booted yet reports `available:false`
+//!   with a reason (callers fall back to Rust state and surface that reason).
 //! - `dirty` is only present when the model exposes `isDirty()`; `editors`
 //!   carries resources only (untitled inputs without a URI are skipped).
 //! - `Models.getModels()` also lists models kept alive for diff/peek editors;
@@ -170,62 +169,68 @@ impl Live {
 /// Reads the live renderer's open documents and active editor via eval.
 pub fn Read() -> Live {
 	match super::super::Eval::Run(Script(), DefaultTimeout) {
-		Ok((_, Payload, _)) => Live {
-			Available: Payload
-				.get("available")
-				.and_then(Value::as_bool)
-				.unwrap_or(false),
+		Ok((_, Payload, _)) => {
+			Live {
+				Available:Payload
+					.get("available")
+					.and_then(Value::as_bool)
+					.unwrap_or(false),
 
-			Via: Payload
-				.get("via")
-				.and_then(Value::as_str)
-				.map(str::to_string),
+				Via:Payload
+					.get("via")
+					.and_then(Value::as_str)
+					.map(str::to_string),
 
-			Models: Payload
-				.get("models")
-				.and_then(Value::as_array)
-				.cloned()
-				.unwrap_or_default(),
+				Models:Payload
+					.get("models")
+					.and_then(Value::as_array)
+					.cloned()
+					.unwrap_or_default(),
 
-			Editors: Payload
-				.get("editors")
-				.and_then(Value::as_array)
-				.map(|Items| {
-					Items
-						.iter()
-						.filter_map(|Each| Each.as_str().map(str::to_string))
-						.collect()
-				})
-				.unwrap_or_default(),
+				Editors:Payload
+					.get("editors")
+					.and_then(Value::as_array)
+					.map(|Items| {
+						Items
+							.iter()
+							.filter_map(|Each| {
+								Each.as_str().map(str::to_string)
+							})
+							.collect()
+					})
+					.unwrap_or_default(),
 
-			Active: Payload
-				.get("active")
-				.and_then(Value::as_str)
-				.filter(|Each| !Each.is_empty())
-				.map(str::to_string),
+				Active:Payload
+					.get("active")
+					.and_then(Value::as_str)
+					.filter(|Each| !Each.is_empty())
+					.map(str::to_string),
 
-			Groups: Payload.get("groups").and_then(Value::as_u64),
+				Groups:Payload.get("groups").and_then(Value::as_u64),
 
-			Reason: Payload
-				.get("reason")
-				.and_then(Value::as_str)
-				.map(str::to_string),
+				Reason:Payload
+					.get("reason")
+					.and_then(Value::as_str)
+					.map(str::to_string),
+			}
 		},
 
-		Err(Problem) => Live {
-			Available: false,
+		Err(Problem) => {
+			Live {
+				Available:false,
 
-			Via: None,
+				Via:None,
 
-			Models: Vec::new(),
+				Models:Vec::new(),
 
-			Editors: Vec::new(),
+				Editors:Vec::new(),
 
-			Active: None,
+				Active:None,
 
-			Groups: None,
+				Groups:None,
 
-			Reason: Some(format!("{}: {}", Problem.kind, Problem.message)),
+				Reason:Some(format!("{}: {}", Problem.kind, Problem.message)),
+			}
 		},
 	}
 }

@@ -15,8 +15,10 @@
 
 /// Returns the version reported by `NodePath --version`, or `None` on failure.
 pub fn Fn(NodePath:&Path) -> Option<String> {
-	let Output =
-		crate::ProcessManagement::HiddenCommand::Std(NodePath).arg("--version").output().ok()?;
+	let Output = crate::ProcessManagement::HiddenCommand::Std(NodePath)
+		.arg("--version")
+		.output()
+		.ok()?;
 
 	if !Output.status.success() {
 		return None;

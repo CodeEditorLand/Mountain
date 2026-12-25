@@ -27,8 +27,8 @@
 //!   top-level navigation.
 //! - Callers must not rely on the closure having run when `Harden` returns on a
 //!   non-UI thread; failures are logged from whichever thread runs the closure.
-//! - Only Windows WebView2 exposes these settings through `with_webview`;
-//!   macOS WKWebView and Linux WebKitGTK get no post-build hardening here.
+//! - Only Windows WebView2 exposes these settings through `with_webview`; macOS
+//!   WKWebView and Linux WebKitGTK get no post-build hardening here.
 
 use tauri::{WebviewWindow, Wry};
 
@@ -46,7 +46,8 @@ pub fn Fn(Window:&WebviewWindow<Wry>) {
 				// with a live WebView2 controller; `CoreWebView2`, `Settings`
 				// and the setters are valid for the duration of the call.
 				unsafe {
-					let Settings = Webview.controller().CoreWebView2()?.Settings()?;
+					let Settings =
+						Webview.controller().CoreWebView2()?.Settings()?;
 
 					Settings.SetAreDefaultContextMenusEnabled(false)?;
 

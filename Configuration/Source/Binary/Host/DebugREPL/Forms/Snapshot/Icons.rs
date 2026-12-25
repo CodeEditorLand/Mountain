@@ -13,9 +13,9 @@
 //!   no I/O in Rust.
 //! - `Fn() -> String`: runs `Script` through `Forms::Eval::Run` (bounded wait
 //!   `DefaultTimeout` = 5000 ms) and answers `ok {"source":"webview","font":
-//!   {...}|null,"dom":{...}|null,"assets":[...],"extension_icons":[{"identifier",
-//!   "icon"},...]|null}`. `extension_icons` is the real Rust-side list of
-//!   scanned extensions that declare an `icon` path (from
+//!   {...}|null,"dom":{...}|null,"assets":[...],"extension_icons":[{"
+//!   identifier", "icon"},...]|null}`. `extension_icons` is the real Rust-side
+//!   list of scanned extensions that declare an `icon` path (from
 //!   `ApplicationState.Extension.ScannedExtensions`), or `null` when state is
 //!   not readable.
 //! - Refuses with the eval failure unchanged when the WebView cannot be
@@ -26,11 +26,11 @@
 //!
 //! ## Limits
 //!
-//! - Every section is collected in the page inside its own `try`/`catch`;
-//!   a missing `document.fonts` or a blocked fetch yields `null`/an `error`
-//!   entry for that section, never invented values.
-//! - DOM data reflects the main window's document at the moment of the call;
-//!   an empty `.codicon` count before the workbench renders is real data.
+//! - Every section is collected in the page inside its own `try`/`catch`; a
+//!   missing `document.fonts` or a blocked fetch yields `null`/an `error` entry
+//!   for that section, never invented values.
+//! - DOM data reflects the main window's document at the moment of the call; an
+//!   empty `.codicon` count before the workbench renders is real data.
 //! - Extension icons are manifest paths, not file contents; the renderer
 //!   resolves them.
 
@@ -118,10 +118,9 @@ fn ExtensionIcons() -> Value {
 				.GetAll()
 				.into_iter()
 				.filter_map(|(Identifier, Description)| {
-					Description
-						.Icon
-						.filter(|Icon| !Icon.trim().is_empty())
-						.map(|Icon| json!({ "identifier": Identifier, "icon": Icon }))
+					Description.Icon.filter(|Icon| !Icon.trim().is_empty()).map(
+						|Icon| json!({ "icon": Icon, "identifier": Identifier }),
+					)
 				})
 				.collect();
 
@@ -145,7 +144,10 @@ pub fn Fn() -> String {
 			if let Some(Object) = Payload.as_object() {
 				let mut Out = Object.clone();
 
-				Out.insert(String::from("source"), Value::String(String::from("webview")));
+				Out.insert(
+					String::from("source"),
+					Value::String(String::from("webview")),
+				);
 
 				Out.insert(String::from("extension_icons"), ExtensionIcons());
 

@@ -359,12 +359,12 @@ pub async fn Fn(
 
 	let mut EventPayload = json!({
 		"identifier": Outcome.Identifier,
+		"local": Envelope.clone(),
 		"location": crate::VSCode::base::common::uri::URI::file::URL::Fn(
 			&Outcome.InstalledAt,
 		),
-		"version": Outcome.Version,
-		"local": Envelope.clone(),
 		"operation": 2,
+		"version": Outcome.Version,
 	});
 
 	if let Some(Location) = ProfileLocation {

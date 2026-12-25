@@ -11,11 +11,11 @@
 //! - `Fn(<Request>) -> String`: records a `pending` alert in `Alerts`, spawns
 //!   the real `NativeHost::Shell::Dialog::ShowMessageBox::Fn` handler on
 //!   `tauri::async_runtime` with `[options]`, and answers at once with the
-//!   alert record. With `wait`/`--wait` it blocks until the dialog is
-//!   dismissed (`ok <record>`) or `timeout_ms` (default 30000) elapses
-//!   (`err {"kind":"timeout","id":N}`).
-//! - `MUST` delegate to the real handler so the dialog type, button labels
-//!   and response index match Electron's `showMessageBox` (mechanism:
+//!   alert record. With `wait`/`--wait` it blocks until the dialog is dismissed
+//!   (`ok <record>`) or `timeout_ms` (default 30000) elapses (`err
+//!   {"kind":"timeout","id":N}`).
+//! - `MUST` delegate to the real handler so the dialog type, button labels and
+//!   response index match Electron's `showMessageBox` (mechanism:
 //!   `ShowMessageBox::Fn`).
 //! - Refuses a missing handle with `not_ready` (mechanism: `match` on
 //!   `Handles::Get::Fn`).
@@ -24,10 +24,10 @@
 //!
 //! - The dialog is modal to the app window; a test that does not dismiss it
 //!   leaves it pending in the ledger (`alerts` shows `status: pending`).
-//! - Effective message/title mirror the handler's fallbacks (`FIDDEE needs
-//!   your attention.` / `FIDDEE`) so the ledger matches what is shown.
-//! - JS `alert()`/`confirm()`/`prompt()` dialogs are WebView-native and are
-//!   not raised here; use `eval` (for example `window.alert("x")`) or CDP
+//! - Effective message/title mirror the handler's fallbacks (`FIDDEE needs your
+//!   attention.` / `FIDDEE`) so the ledger matches what is shown.
+//! - JS `alert()`/`confirm()`/`prompt()` dialogs are WebView-native and are not
+//!   raised here; use `eval` (for example `window.alert("x")`) or CDP
 //!   `Page.javascriptDialogOpening` to observe them.
 
 /// Default bounded wait for `--wait`, in milliseconds.
@@ -97,7 +97,8 @@ pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
 
 				let CancelId = Json.get("cancelId").and_then(Value::as_i64);
 
-				let Wait = Json.get("wait").and_then(Value::as_bool).unwrap_or(false);
+				let Wait =
+					Json.get("wait").and_then(Value::as_bool).unwrap_or(false);
 
 				let Timeout = Json
 					.get("timeout_ms")
@@ -127,7 +128,11 @@ pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
 						"--title" => {
 							Index += 1;
 
-							Title = Request.Args.get(Index).cloned().unwrap_or_default();
+							Title = Request
+								.Args
+								.get(Index)
+								.cloned()
+								.unwrap_or_default();
 						},
 
 						"--type" => {
@@ -190,10 +195,12 @@ pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
 	let CleanDetail = Detail.filter(|Each| !Each.trim().is_empty());
 
 	let EffectiveMessage = match Message.trim().is_empty() {
-		true => match CleanDetail.as_deref() {
-			Some(Text) => Text.to_string(),
+		true => {
+			match CleanDetail.as_deref() {
+				Some(Text) => Text.to_string(),
 
-			None => FallbackMessage.to_string(),
+				None => FallbackMessage.to_string(),
+			}
 		},
 
 		false => Message.clone(),
@@ -230,9 +237,9 @@ pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
 	}
 
 	Ok(Options {
-		Value: Value::Object(Object),
-		Message: EffectiveMessage,
-		Title: EffectiveTitle,
+		Value:Value::Object(Object),
+		Message:EffectiveMessage,
+		Title:EffectiveTitle,
 		Kind,
 		Wait,
 		Timeout,
@@ -250,11 +257,13 @@ pub fn Fn(Request:&Request::Struct) -> String {
 	let Handle = match super::super::Handles::Get::Fn() {
 		Some(Each) => Each,
 
-		None => return Reply::Err(Failure::New(
-			"not_ready",
-			"not ready: AppHandle has not been attached yet (the REPL starts \
+		None => {
+			return Reply::Err(Failure::New(
+				"not_ready",
+				"not ready: AppHandle has not been attached yet (the REPL starts \
 			 in the setup preamble; retry once the main window is built)",
-		)),
+			));
+		},
 	};
 
 	let Id = super::super::Alerts::Begin(
@@ -268,6 +277,7 @@ pub fn Fn(Request:&Request::Struct) -> String {
 	tauri::async_runtime::spawn(async move {
 		let Outcome = crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Dialog::ShowMessageBox::Fn(
 			Handle,
+
 			vec![DialogOptions],
 		)
 		.await;
@@ -277,7 +287,7 @@ pub fn Fn(Request:&Request::Struct) -> String {
 
 	if Options.Wait {
 		match super::super::Alerts::Wait(Id, Options.Timeout) {
-			Some(Entry) if Entry.Status == "pending" =>
+			Some(Entry) if Entry.Status == "pending" => {
 				return Reply::Err(Failure::With(
 					"timeout",
 					format!(
@@ -286,28 +296,35 @@ pub fn Fn(Request:&Request::Struct) -> String {
 					),
 					"id",
 					json!(Id),
-				)),
+				));
+			},
 
 			Some(Entry) => return Reply::Ok(Entry.Json()),
 
-			None => return Reply::Err(Failure::With(
-				"dispatch",
-				format!("alert {Id} vanished from the ledger before it was answered"),
-				"id",
-				json!(Id),
-			)),
+			None => {
+				return Reply::Err(Failure::With(
+					"dispatch",
+					format!(
+						"alert {Id} vanished from the ledger before it was answered"
+					),
+					"id",
+					json!(Id),
+				));
+			},
 		}
 	}
 
 	match super::super::Alerts::Find(Id) {
 		Some(Entry) => Reply::Ok(Entry.Json()),
 
-		None => Reply::Err(Failure::With(
-			"dispatch",
-			format!("alert {Id} vanished from the ledger"),
-			"id",
-			json!(Id),
-		)),
+		None => {
+			Reply::Err(Failure::With(
+				"dispatch",
+				format!("alert {Id} vanished from the ledger"),
+				"id",
+				json!(Id),
+			))
+		},
 	}
 }
 

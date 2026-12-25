@@ -5,8 +5,9 @@
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		let Output =
-			crate::ProcessManagement::HiddenCommand::Std("pmset").args(["-g", "therm"]).output();
+		let Output = crate::ProcessManagement::HiddenCommand::Std("pmset")
+			.args(["-g", "therm"])
+			.output();
 
 		match Output {
 			Ok(Output) => {

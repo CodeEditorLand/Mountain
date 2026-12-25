@@ -51,6 +51,6 @@ use serde_json::Value;
 
 use super::super::{super::BroadcastToStreams, Struct};
 use crate::Transport::RendererAdapter::{
-	Contract::{gRPCEmitter, RendererTransport::Trait as RendererTransport},
+	Contract::{RendererTransport::Trait as RendererTransport, gRPCEmitter},
 	Operations::Install,
 };

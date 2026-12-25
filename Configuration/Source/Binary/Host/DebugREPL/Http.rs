@@ -4,21 +4,21 @@
 //!
 //! - `Is::Fn(<Line>) -> bool`: true when the first request line is an HTTP
 //!   `POST`, `OPTIONS` or `GET` (the WebView callback), not a REPL form.
-//! - `Handle::Fn(<Stream>, <Reader>, <FirstLine>)`: answers the callback:
-//!   reads headers and the `Content-Length` body (cap `MaxBody` = 8 MiB),
-//!   decodes `{ok, value?, undefined?, error?}` and calls
-//!   `Callbacks::Complete` for `/__repl__/result/<id>`, then writes a
-//!   CORS-enabled HTTP response and closes the connection.
+//! - `Handle::Fn(<Stream>, <Reader>, <FirstLine>)`: answers the callback: reads
+//!   headers and the `Content-Length` body (cap `MaxBody` = 8 MiB), decodes
+//!   `{ok, value?, undefined?, error?}` and calls `Callbacks::Complete` for
+//!   `/__repl__/result/<id>`, then writes a CORS-enabled HTTP response and
+//!   closes the connection.
 //! - `GET` answers 405, an unknown path answers 404, an over-cap body answers
 //!   413 (mechanism: explicit status strings in `Respond`).
 //!
 //! ## Limits
 //!
-//! - Binds no extra port: the callback shares the REPL listener, so only
-//!   local processes can reach it (same trust boundary as the REPL itself).
-//! - CORS is `Access-Control-Allow-Origin: *` because the workbench origin is
-//!   a random `http://localhost:<port>`; the body is never trusted beyond
-//!   JSON decoding for a pending id.
+//! - Binds no extra port: the callback shares the REPL listener, so only local
+//!   processes can reach it (same trust boundary as the REPL itself).
+//! - CORS is `Access-Control-Allow-Origin: *` because the workbench origin is a
+//!   random `http://localhost:<port>`; the body is never trusted beyond JSON
+//!   decoding for a pending id.
 
 /// How large a callback body may be.
 const MaxBody:usize = 8 * 1024 * 1024;
@@ -33,7 +33,9 @@ pub fn Is(Line:&str) -> bool {
 /// Handles one HTTP callback request on the REPL listener.
 pub fn Handle(
 	mut Stream:TcpStream,
+
 	Reader:&mut BufReader<TcpStream>,
+
 	FirstLine:&str,
 ) -> std::io::Result<()> {
 	let mut Parts = FirstLine.split_whitespace();

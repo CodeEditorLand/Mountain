@@ -11,15 +11,15 @@
 //!   index>}`. `warning`/`warn` -> warning, `error` -> error, else info; a
 //!   `detail` is appended to the message body.
 //! - A message dialog MUST never render blank: an empty `message` uses the
-//!   `detail` when present, otherwise a fallback sentence, and an empty
-//!   `title` falls back to the product name.
-//! - Up to three Electron buttons are presented with their labels (mnemonic
-//!   `&` markers stripped); a single button uses `OkCustom`, two use
+//!   `detail` when present, otherwise a fallback sentence, and an empty `title`
+//!   falls back to the product name.
+//! - Up to three Electron buttons are presented with their labels (mnemonic `&`
+//!   markers stripped); a single button uses `OkCustom`, two use
 //!   `OkCancelCustom`, three use `YesNoCancelCustom`. The returned `response`
 //!   is the zero-based button index, or `cancelId` when the dialog is
 //!   dismissed, matching Electron's `showMessageBox` contract. Non-string
-//!   entries in `buttons` keep their position and receive the default label
-//!   for that slot instead of shifting later indices.
+//!   entries in `buttons` keep their position and receive the default label for
+//!   that slot instead of shifting later indices.
 //! - Refuses a worker join failure when `Err` carries `"showMessageBox join
 //!   error: ..."` (mechanism: `Result` and `match`).
 //!
@@ -56,15 +56,16 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	// The Wind IPC proxy (`ProxyChannel.toService`) prepends the window context,
-	// so Electron's `nativeHostService.showMessageBox(options)` arrives as
-	// `[windowId, options]`. Direct NativeBus calls pass `[options]`. Take the
-	// last object argument so both shapes work.
+	// The Wind IPC proxy (`ProxyChannel.toService`) prepends the window
+	// context, so Electron's `nativeHostService.showMessageBox(options)`
+	// arrives as `[windowId, options]`. Direct NativeBus calls pass
+	// `[options]`. Take the last object argument so both shapes work.
 	let Options = OptionsOf(&Arguments);
 
 	let RawMessage = M!(Options |> Key("message") |> Texted |> Or("") |> Genic);
 
-	let RawDetail = M!(Options |> Key("detail") |> Texted |> Map(str::to_string));
+	let RawDetail =
+		M!(Options |> Key("detail") |> Texted |> Map(str::to_string));
 
 	let (Message, Detail) = ResolveBody(&RawMessage, RawDetail.as_deref());
 
@@ -92,26 +93,28 @@ pub async fn Fn(
 
 	let Labels = ParseLabels(&Options);
 
-	let CancelId = Options
-		.get("cancelId")
-		.and_then(|Each| Each.as_i64())
-		.unwrap_or(-1);
+	let CancelId =
+		Options.get("cancelId").and_then(|Each| Each.as_i64()).unwrap_or(-1);
 
 	let Buttons = match Labels.len() {
 		0 => MessageDialogButtons::Ok,
 
 		1 => MessageDialogButtons::OkCustom(Labels[0].clone()),
 
-		2 => MessageDialogButtons::OkCancelCustom(
-			Labels[0].clone(),
-			Labels[1].clone(),
-		),
+		2 => {
+			MessageDialogButtons::OkCancelCustom(
+				Labels[0].clone(),
+				Labels[1].clone(),
+			)
+		},
 
-		_ => MessageDialogButtons::YesNoCancelCustom(
-			Labels[0].clone(),
-			Labels[1].clone(),
-			Labels[2].clone(),
-		),
+		_ => {
+			MessageDialogButtons::YesNoCancelCustom(
+				Labels[0].clone(),
+				Labels[1].clone(),
+				Labels[2].clone(),
+			)
+		},
 	};
 
 	let Handle = ApplicationHandle.clone();
@@ -151,17 +154,22 @@ fn OptionsOf(Arguments:&[Value]) -> Value {
 /// Resolve the dialog body and optional secondary detail. A blank message
 /// promotes a non-blank detail to the body (shown once); when both are blank
 /// the fallback sentence is used, so the dialog body is never empty.
-fn ResolveBody(RawMessage:&str, RawDetail:Option<&str>) -> (String, Option<String>) {
+fn ResolveBody(
+	RawMessage:&str,
+	RawDetail:Option<&str>,
+) -> (String, Option<String>) {
 	let Detail = RawDetail
 		.map(str::trim)
 		.filter(|Each| !Each.is_empty())
 		.map(str::to_string);
 
 	match RawMessage.trim().is_empty() {
-		true => match Detail {
-			Some(DetailText) => (DetailText, None),
+		true => {
+			match Detail {
+				Some(DetailText) => (DetailText, None),
 
-			None => (FALLBACK_MESSAGE.to_string(), None),
+				None => (FALLBACK_MESSAGE.to_string(), None),
+			}
 		},
 
 		false => (RawMessage.to_string(), Detail),
@@ -221,10 +229,12 @@ fn ParseLabels(Options:&Value) -> Vec<String> {
 	Raw.into_iter()
 		.take(Count)
 		.enumerate()
-		.map(|(Index, Label)| match Label.is_empty() {
-			true => Defaults[Index].to_string(),
+		.map(|(Index, Label)| {
+			match Label.is_empty() {
+				true => Defaults[Index].to_string(),
 
-			false => Label,
+				false => Label,
+			}
 		})
 		.collect()
 }
@@ -253,29 +263,35 @@ fn ResponseFor(
 	let Dismissed = match CancelId >= 0 {
 		true => CancelId,
 
-		false => match Labels.is_empty() {
-			// Preserve the historical `blocking_show()` answer for callers
-			// that did not pass buttons: OK -> 0, dismissed -> 1.
-			true => 1,
+		false => {
+			match Labels.is_empty() {
+				// Preserve the historical `blocking_show()` answer for callers
+				// that did not pass buttons: OK -> 0, dismissed -> 1.
+				true => 1,
 
-			false => Last,
+				false => Last,
+			}
 		},
 	};
 
 	match Result {
 		MessageDialogResult::Ok | MessageDialogResult::Yes => 0,
 
-		MessageDialogResult::No => match Labels.len() >= 3 {
-			true => 1,
+		MessageDialogResult::No => {
+			match Labels.len() >= 3 {
+				true => 1,
 
-			false => Dismissed,
+				false => Dismissed,
+			}
 		},
 
-		MessageDialogResult::Custom(Label) => Labels
-			.iter()
-			.position(|Each| Each == Label)
-			.map(|Index| Index as i64)
-			.unwrap_or(Dismissed),
+		MessageDialogResult::Custom(Label) => {
+			Labels
+				.iter()
+				.position(|Each| Each == Label)
+				.map(|Index| Index as i64)
+				.unwrap_or(Dismissed)
+		},
 
 		MessageDialogResult::Cancel => Dismissed,
 
@@ -286,17 +302,28 @@ fn ResponseFor(
 use serde_json::{Value, json};
 use tauri::AppHandle;
 use tauri_plugin_dialog::{
-	DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult,
+	DialogExt,
+	MessageDialogButtons,
+	MessageDialogKind,
+	MessageDialogResult,
 };
 
 #[cfg(test)]
 mod Tests {
-	use super::{
-		ComposeBody, FALLBACK_MESSAGE, FALLBACK_TITLE, NormalizeLabel, OptionsOf,
-		ParseLabels, ResolveBody, ResolveTitle, ResponseFor,
-	};
 	use serde_json::json;
 	use tauri_plugin_dialog::MessageDialogResult;
+
+	use super::{
+		ComposeBody,
+		FALLBACK_MESSAGE,
+		FALLBACK_TITLE,
+		NormalizeLabel,
+		OptionsOf,
+		ParseLabels,
+		ResolveBody,
+		ResolveTitle,
+		ResponseFor,
+	};
 
 	#[test]
 	fn Options_Are_Taken_From_The_Object_Argument() {
@@ -323,11 +350,15 @@ mod Tests {
 	#[test]
 	fn Mnemonics_And_Empty_Labels_Are_Normalized() {
 		assert_eq!(NormalizeLabel("&&Save"), "Save");
+
 		assert_eq!(NormalizeLabel("Do&&n't Save"), "Don't Save");
+
 		assert_eq!(NormalizeLabel("  Cancel  "), "Cancel");
 
 		assert_eq!(
-			ParseLabels(&json!({ "buttons": ["&&Save", "Do&&n't Save", "Cancel"] })),
+			ParseLabels(
+				&json!({ "buttons": ["&&Save", "Do&&n't Save", "Cancel"] })
+			),
 			vec!["Save", "Don't Save", "Cancel"]
 		);
 
@@ -337,7 +368,9 @@ mod Tests {
 		);
 
 		assert_eq!(
-			ParseLabels(&json!({ "buttons": ["Yes", "No", "Cancel", "Extra"] })),
+			ParseLabels(
+				&json!({ "buttons": ["Yes", "No", "Cancel", "Extra"] })
+			),
 			vec!["Yes", "No", "Cancel"]
 		);
 
@@ -359,10 +392,7 @@ mod Tests {
 	#[test]
 	fn Body_Is_Never_Empty_And_Detail_Is_Used_Once() {
 		// Neither message nor detail: fallback sentence.
-		assert_eq!(
-			ResolveBody("", None),
-			(FALLBACK_MESSAGE.to_string(), None)
-		);
+		assert_eq!(ResolveBody("", None), (FALLBACK_MESSAGE.to_string(), None));
 
 		assert_eq!(
 			ResolveBody("   ", Some("   ")),
@@ -384,7 +414,8 @@ mod Tests {
 		assert_eq!(Body.matches("Disk is full").count(), 1);
 
 		// Non-empty message + detail: both are kept and joined once.
-		let (Message, Detail) = ResolveBody("Save failed", Some("Disk is full"));
+		let (Message, Detail) =
+			ResolveBody("Save failed", Some("Disk is full"));
 
 		assert_eq!(Message, "Save failed");
 
@@ -423,20 +454,29 @@ mod Tests {
 		];
 
 		assert_eq!(ResponseFor(&MessageDialogResult::Yes, &Three, 2), 0);
+
 		assert_eq!(ResponseFor(&MessageDialogResult::No, &Three, 2), 1);
+
 		assert_eq!(
-			ResponseFor(&MessageDialogResult::Custom("Don't Save".into()), &Three, 2),
+			ResponseFor(
+				&MessageDialogResult::Custom("Don't Save".into()),
+				&Three,
+				2
+			),
 			1
 		);
+
 		assert_eq!(ResponseFor(&MessageDialogResult::Cancel, &Three, 2), 2);
 
 		let Two = vec!["OK".to_string(), "Cancel".to_string()];
 
 		assert_eq!(ResponseFor(&MessageDialogResult::Ok, &Two, 1), 0);
+
 		assert_eq!(ResponseFor(&MessageDialogResult::Cancel, &Two, 1), 1);
 
 		// Historical single-OK behaviour for callers with no buttons.
 		assert_eq!(ResponseFor(&MessageDialogResult::Ok, &[], -1), 0);
+
 		assert_eq!(ResponseFor(&MessageDialogResult::Cancel, &[], -1), 1);
 	}
 }

@@ -37,5 +37,4 @@ pub fn Fn() -> Result<Arc<ApplicationState>, Failure> {
 use std::sync::Arc;
 
 use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-
 use super::super::super::Reply::Failure;

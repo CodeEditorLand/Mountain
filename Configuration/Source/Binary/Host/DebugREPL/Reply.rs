@@ -4,14 +4,15 @@
 //!
 //! - `Ok(<Value>) -> String`: renders `ok <compact JSON>` for one structured
 //!   form result.
-//! - `Err(<Failure>) -> String`: renders `err <compact JSON>` carrying
-//!   `error`, `kind` and any extra fields of the failure.
+//! - `Err(<Failure>) -> String`: renders `err <compact JSON>` carrying `error`,
+//!   `kind` and any extra fields of the failure.
 //! - `Refused(<Message>) -> String`: renders the legacy `refused: <message>`
 //!   line used for unknown forms and unknown `source` names.
 //! - `Failure::New(<Kind>, <Message>)` / `Failure::With(<Kind>, <Message>,
 //!   <Key>, <Value>)`: build a structured failure without panicking.
 //! - `MUST` keep every reply on one line: JSON is compact and any newline in a
-//!   message is escaped by the JSON encoder (mechanism: `serde_json::to_string`).
+//!   message is escaped by the JSON encoder (mechanism:
+//!   `serde_json::to_string`).
 //!
 //! ## Limits
 //!
@@ -38,39 +39,44 @@ pub struct Failure {
 impl Failure {
 	/// Builds a failure with no extra fields.
 	pub fn New(kind:&'static str, message:impl Into<String>) -> Self {
-		Self { kind, message: message.into(), fields: Vec::new() }
+		Self { kind, message:message.into(), fields:Vec::new() }
 	}
 
 	/// Builds a failure carrying one extra JSON field.
 	pub fn With(
 		kind:&'static str,
+
 		message:impl Into<String>,
+
 		key:&'static str,
+
 		value:Value,
 	) -> Self {
-		Self { kind, message: message.into(), fields: vec![(key, value)] }
+		Self { kind, message:message.into(), fields:vec![(key, value)] }
 	}
 }
 
 /// Renders a success reply: `ok <compact JSON>`.
-pub fn Ok(Value: Value) -> String {
+pub fn Ok(Value:Value) -> String {
 	match serde_json::to_string(&Value) {
 		std::result::Result::Ok(Text) => format!("ok {Text}"),
 
-		std::result::Result::Err(_) =>
+		std::result::Result::Err(_) => {
 			String::from(
 				"err {\"error\":\"reply value is not JSON-serializable\",\"kind\":\"serialize\"}",
-			),
+			)
+		},
 	}
 }
 
 /// Renders an error reply: `err <compact JSON>`.
-pub fn Err(Failure: Failure) -> String {
+pub fn Err(Failure:Failure) -> String {
 	let mut Object = serde_json::Map::new();
 
 	Object.insert(String::from("error"), Value::String(Failure.message));
 
-	Object.insert(String::from("kind"), Value::String(Failure.kind.to_string()));
+	Object
+		.insert(String::from("kind"), Value::String(Failure.kind.to_string()));
 
 	for (Key, Value) in Failure.fields {
 		Object.insert(Key.to_string(), Value);
@@ -79,15 +85,16 @@ pub fn Err(Failure: Failure) -> String {
 	match serde_json::to_string(&Value::Object(Object)) {
 		std::result::Result::Ok(Text) => format!("err {Text}"),
 
-		std::result::Result::Err(_) =>
+		std::result::Result::Err(_) => {
 			String::from(
 				"err {\"error\":\"reply value is not JSON-serializable\",\"kind\":\"serialize\"}",
-			),
+			)
+		},
 	}
 }
 
 /// Renders the legacy refusal line for unknown forms and sources.
-pub fn Refused(Message: impl Into<String>) -> String {
+pub fn Refused(Message:impl Into<String>) -> String {
 	format!("refused: {}", Message.into())
 }
 

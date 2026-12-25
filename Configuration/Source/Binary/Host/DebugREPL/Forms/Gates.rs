@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Names() -> Vec<&'static str>`: compiled Cargo features among the
-//!   declared list, in declaration order; the single source for `state`'s
-//!   `features=` field and the `gates.compiled` object.
+//! - `Names() -> Vec<&'static str>`: compiled Cargo features among the declared
+//!   list, in declaration order; the single source for `state`'s `features=`
+//!   field and the `gates.compiled` object.
 //! - `Route() -> String`: the route preset named by `LandRoute` (trimmed,
 //!   whitespace replaced by `_`), or `default` when unset/empty.
 //! - `Fn() -> String`: answers `ok {"compiled":{...},"runtime":{...},
@@ -15,11 +15,11 @@
 //!
 //! - `runtime` reads only the fixed allow-list `EnvFlags`; unrelated
 //!   environment variables (secrets, tokens) are never read or echoed.
-//! - Compiled values come from `cfg!(feature = "...")`; the list must name
-//!   only features declared in `Element/Mountain/Cargo.toml` (all do) so
+//! - Compiled values come from `cfg!(feature = "...")`; the list must name only
+//!   features declared in `Element/Mountain/Cargo.toml` (all do) so
 //!   `unexpected_cfgs` stays quiet.
-//! - `Route` reports the requested preset, not the resolved route record;
-//!   the resolved route is logged by `Prelude` at setup.
+//! - `Route` reports the requested preset, not the resolved route record; the
+//!   resolved route is logged by `Prelude` at setup.
 
 /// Every Cargo feature this build reports on.
 const Features:&[&str] = &[
@@ -115,11 +115,7 @@ fn Compiled(Name:&str) -> bool {
 
 /// The compiled Cargo features among the declared list.
 pub fn Names() -> Vec<&'static str> {
-	Features
-		.iter()
-		.copied()
-		.filter(|Name| Compiled(Name))
-		.collect()
+	Features.iter().copied().filter(|Name| Compiled(Name)).collect()
 }
 
 /// The requested route preset (`LandRoute`), sanitised for the `state` line.
@@ -133,7 +129,12 @@ pub fn Route() -> String {
 	} else {
 		Trimmed
 			.chars()
-			.map(|Each| match Each.is_whitespace() { true => '_', false => Each })
+			.map(|Each| {
+				match Each.is_whitespace() {
+					true => '_',
+					false => Each,
+				}
+			})
 			.collect()
 	}
 }
@@ -160,20 +161,20 @@ pub fn Fn() -> String {
 		.collect();
 
 	Reply::Ok(json!({
-		"compiled": CompiledMap,
-		"runtime": RuntimeMap,
 		"build": {
 			"debug_assertions": cfg!(debug_assertions),
-			"profile": if cfg!(debug_assertions) { "debug" } else { "release" },
-			"target_os": std::env::consts::OS,
-			"target_arch": std::env::consts::ARCH,
 			"pid": std::process::id(),
+			"profile": if cfg!(debug_assertions) { "debug" } else { "release" },
+			"target_arch": std::env::consts::ARCH,
+			"target_os": std::env::consts::OS,
 		},
+		"compiled": CompiledMap,
 		"repl": {
+			"bound_port": super::super::super::Config::BoundPort::Get(),
 			"enabled": super::super::super::Config::Enabled::Fn(),
 			"port": super::super::super::Config::Port::Fn(),
-			"bound_port": super::super::super::Config::BoundPort::Get(),
 		},
+		"runtime": RuntimeMap,
 	}))
 }
 

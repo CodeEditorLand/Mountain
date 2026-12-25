@@ -126,7 +126,7 @@ pub async fn Fn(
 use tonic::Request;
 use Vine::Generated::{
 	GenericResponse,
-	RpcError as RpcError,
+	RpcError,
 	mountain_service_server::MountainService as _,
 };
 

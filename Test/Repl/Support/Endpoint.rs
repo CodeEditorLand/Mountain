@@ -14,7 +14,7 @@
 
 /// The loopback endpoint a REPL client dials.
 pub struct Endpoint {
-	pub Port: u16,
+	pub Port:u16,
 }
 
 impl Endpoint {

@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Reads every `.rs` file under
-//!   `Configuration/Source/Binary/Host/DebugREPL` plus `DebugREPL.rs`, and
-//!   asserts the tree contains the `127.0.0.1` loopback literal and a
-//!   `TcpListener::bind` call. A bind on any other address would contradict
-//!   the loopback-only contract the live tests dial (`127.0.0.1`).
+//! - Reads every `.rs` file under `Configuration/Source/Binary/Host/DebugREPL`
+//!   plus `DebugREPL.rs`, and asserts the tree contains the `127.0.0.1`
+//!   loopback literal and a `TcpListener::bind` call. A bind on any other
+//!   address would contradict the loopback-only contract the live tests dial
+//!   (`127.0.0.1`).
 //! - Static: always runs, with or without a live REPL.
 //! - `MUST` fail when the listener stops binding the loopback literal
 //!   (mechanism: `assert!`).
@@ -52,7 +52,7 @@ fn Fn() {
 }
 
 /// Appends every `.rs` file under `Dir` to `Out`, recursively.
-fn Collect(Dir: &std::path::Path, Out: &mut String) {
+fn Collect(Dir:&std::path::Path, Out:&mut String) {
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};

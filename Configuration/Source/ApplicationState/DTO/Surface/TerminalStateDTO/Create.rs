@@ -84,7 +84,9 @@ impl Struct {
 				for (Key, Raw) in Map {
 					let Entry = match Raw {
 						Value::String(Text) => Some(Text.to_string()),
+
 						Value::Null => None,
+
 						Other => Some(Other.to_string()),
 					};
 

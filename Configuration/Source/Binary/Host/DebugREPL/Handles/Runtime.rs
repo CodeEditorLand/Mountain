@@ -41,5 +41,4 @@ pub fn Fn() -> Result<Arc<ApplicationRunTime>, Failure> {
 use std::sync::Arc;
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 use super::super::super::Reply::Failure;

@@ -4161,10 +4161,10 @@ use super::{
 		URI::{
 			MirrorExternalURIOpener::Fn as MirrorExternalURIOpener,
 			URIAt::Fn as URIAt,
-			URIText::Fn as URIText,
 			URIOpenerExtensionIDOf::Fn as URIOpenerExtensionIDOf,
 			URIOpenerPriorityOf::Fn as URIOpenerPriorityOf,
 			URIOpenerSchemesOf::Fn as URIOpenerSchemesOf,
+			URIText::Fn as URIText,
 		},
 	},
 };

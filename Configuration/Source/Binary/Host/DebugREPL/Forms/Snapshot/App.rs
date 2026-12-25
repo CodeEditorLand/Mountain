@@ -14,10 +14,10 @@
 //!   `CodeEditorService` via eval) and fall back to
 //!   `ApplicationState.Feature.Documents` / `Workspace.ActiveDocumentURI`;
 //!   `source` is `renderer`, `state` or (for the active document) `none`, and
-//!   `live_unavailable` carries the eval failure when the renderer could not
-//!   be read.
-//! - Refuses a missing handle or unmanaged `ApplicationState` with
-//!   `not_ready` (mechanism: `match` on `Snapshot::StateOf`).
+//!   `live_unavailable` carries the eval failure when the renderer could not be
+//!   read.
+//! - Refuses a missing handle or unmanaged `ApplicationState` with `not_ready`
+//!   (mechanism: `match` on `Snapshot::StateOf`).
 //!
 //! ## Limits
 //!
@@ -27,8 +27,8 @@
 //!   point-in-time clones. The live document read is bounded to
 //!   `Documents::DefaultTimeout` (2000 ms); on timeout the Rust state is
 //!   reported with `source:"state"` and the reason in `live_unavailable`.
-//! - `commands.count` is Mountain's registry count, not the workbench
-//!   command list (use the `commands` form for that).
+//! - `commands.count` is Mountain's registry count, not the workbench command
+//!   list (use the `commands` form for that).
 
 /// Answers the `app` form.
 pub fn Fn() -> String {
@@ -63,20 +63,23 @@ pub fn Fn() -> String {
 	let (ActiveDocument, ActiveSource) = match Live.Active.clone() {
 		Some(Uri) => (Some(Uri), "renderer"),
 
-		None => match RustActive.clone() {
-			Some(Uri) => (Some(Uri), "state"),
+		None => {
+			match RustActive.clone() {
+				Some(Uri) => (Some(Uri), "state"),
 
-			None => (None, "none"),
+				None => (None, "none"),
+			}
 		},
 	};
 
 	let LiveUnavailable = match Live.Available {
 		true => Value::Null,
 
-		false => json!(Live
-			.Reason
-			.clone()
-			.unwrap_or_else(|| String::from("no renderer document service exposed"))),
+		false => {
+			json!(Live.Reason.clone().unwrap_or_else(|| {
+				String::from("no renderer document service exposed")
+			}))
+		},
 	};
 
 	let Windows = match super::HandleOf() {
@@ -95,38 +98,38 @@ pub fn Fn() -> String {
 		.len();
 
 	Reply::Ok(json!({
-		"pid": std::process::id(),
-		"uptime_ms": super::super::super::super::Config::Booted::Fn().elapsed().as_millis() as u64,
-		"watches": Watches,
+		"commands": { "count": Commands.len() },
 		"debugserver": std::env::var("DebugServer").unwrap_or_else(|_| String::from("off")),
-		"route": super::super::Gates::Route(),
+		"documents": {
+			"count": DocumentCount,
+			"live_unavailable": LiveUnavailable,
+			"rust_count": RustDocuments.len(),
+			"source": DocumentSource,
+		},
+		"extensions": { "count": Extensions.len() },
+		"lifecycle_phase": State.Feature.Lifecycle.GetPhase(),
+		"pid": std::process::id(),
 		"ready": {
 			"handle": super::super::super::Handles::Get::Fn().is_some(),
 			"runtime": super::RuntimeReady(),
 		},
-		"lifecycle_phase": State.Feature.Lifecycle.GetPhase(),
+		"route": super::super::Gates::Route(),
+		"uptime_ms": super::super::super::super::Config::Booted::Fn().elapsed().as_millis() as u64,
+		"watches": Watches,
+		"windows": { "count": Windows },
 		"workspace": {
-			"identifier": State.GetWorkSpaceIdentifier().ok(),
-			"trusted": Workspace.GetTrustStatus(),
-			"folder_count": Folders.len(),
-			"folders": Folders.iter().map(|Each| Each.GetDisplayName()).collect::<Vec<_>>(),
 			"active_document": ActiveDocument,
 			"active_document_source": ActiveSource,
+			"folder_count": Folders.len(),
+			"folders": Folders.iter().map(|Each| Each.GetDisplayName()).collect::<Vec<_>>(),
+			"identifier": State.GetWorkSpaceIdentifier().ok(),
 			"open_document_count": DocumentCount,
-			"open_documents_source": DocumentSource,
 			"open_documents": DocumentUris,
-			"rust_open_document_count": RustDocuments.len(),
+			"open_documents_source": DocumentSource,
 			"rust_active_document": RustActive,
+			"rust_open_document_count": RustDocuments.len(),
+			"trusted": Workspace.GetTrustStatus(),
 		},
-		"extensions": { "count": Extensions.len() },
-		"commands": { "count": Commands.len() },
-		"documents": {
-			"count": DocumentCount,
-			"source": DocumentSource,
-			"rust_count": RustDocuments.len(),
-			"live_unavailable": LiveUnavailable,
-		},
-		"windows": { "count": Windows },
 	}))
 }
 

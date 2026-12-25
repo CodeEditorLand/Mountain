@@ -11,8 +11,8 @@
 //!   `TauriRendererTransport::Struct::New` + `DispatchRendererMethod::Fn`).
 //! - Runs the async dispatch on `tauri::async_runtime::spawn` off the REPL
 //!   client thread and waits on a channel for at most `timeout_ms` (default
-//!   30000). Success is `ok {"method","result"}`; a handler error is
-//!   `err {"kind":"dispatch","error","method"}`; a timeout is `err
+//!   30000). Success is `ok {"method","result"}`; a handler error is `err
+//!   {"kind":"dispatch","error","method"}`; a timeout is `err
 //!   {"kind":"timeout","error","method"}`.
 //! - Refuses missing `method` (`usage`), invalid params JSON (`parse`) and a
 //!   missing handle or unmanaged runtime (`not_ready`) before dispatching
@@ -22,10 +22,10 @@
 //!
 //! - Does not validate the method name; unknown methods come back as the
 //!   dispatcher's own error string (`kind` `dispatch`).
-//! - Array params pass through as positional arguments; a non-array value
-//!   wraps as one argument (the `DispatchRendererMethod` contract).
-//! - A method that blocks (for example `nativeHost:showMessageBox`) holds
-//!   this reply until it returns or the timeout fires; use `alert` for a
+//! - Array params pass through as positional arguments; a non-array value wraps
+//!   as one argument (the `DispatchRendererMethod` contract).
+//! - A method that blocks (for example `nativeHost:showMessageBox`) holds this
+//!   reply until it returns or the timeout fires; use `alert` for a
 //!   non-blocking dialog.
 
 /// Default bounded wait for one dispatch, in milliseconds.
@@ -36,16 +36,21 @@ pub fn Fn(Request:&Request::Struct) -> String {
 	let (Method, Params, Timeout, Correlation) = match &Request.Json {
 		Some(Json) => {
 			let Method = match Json.get("method").and_then(Value::as_str) {
-				Some(Each) if !Each.trim().is_empty() => Each.trim().to_string(),
+				Some(Each) if !Each.trim().is_empty() => {
+					Each.trim().to_string()
+				},
 
-				_ => return Reply::Err(Failure::New(
-					"usage",
-					"usage: {\"form\":\"call\",\"method\":\"<ipc-method>\",\
+				_ => {
+					return Reply::Err(Failure::New(
+						"usage",
+						"usage: {\"form\":\"call\",\"method\":\"<ipc-method>\",\
 					 \"params\":<json>}",
-				)),
+					));
+				},
 			};
 
-			let Params = Json.get("params").cloned().unwrap_or_else(|| json!([]));
+			let Params =
+				Json.get("params").cloned().unwrap_or_else(|| json!([]));
 
 			let Timeout = Json
 				.get("timeout_ms")
@@ -61,7 +66,10 @@ pub fn Fn(Request:&Request::Struct) -> String {
 		},
 
 		None => {
-			let (Method, Remainder) = match Request.Rest.split_once(char::is_whitespace) {
+			let (Method, Remainder) = match Request
+				.Rest
+				.split_once(char::is_whitespace)
+			{
 				Some((Method, Remainder)) => (Method.trim(), Remainder.trim()),
 
 				None => (Request.Rest.trim(), ""),
@@ -80,10 +88,12 @@ pub fn Fn(Request:&Request::Struct) -> String {
 				match serde_json::from_str::<Value>(Remainder) {
 					Ok(Each) => Each,
 
-					Err(Error) => return Reply::Err(Failure::New(
-						"parse",
-						format!("invalid params JSON: {Error}"),
-					)),
+					Err(Error) => {
+						return Reply::Err(Failure::New(
+							"parse",
+							format!("invalid params JSON: {Error}"),
+						));
+					},
 				}
 			};
 
@@ -94,11 +104,13 @@ pub fn Fn(Request:&Request::Struct) -> String {
 	let Handle = match super::super::Handles::Get::Fn() {
 		Some(Each) => Each,
 
-		None => return Reply::Err(Failure::New(
-			"not_ready",
-			"not ready: AppHandle has not been attached yet (the REPL starts \
+		None => {
+			return Reply::Err(Failure::New(
+				"not_ready",
+				"not ready: AppHandle has not been attached yet (the REPL starts \
 			 in the setup preamble; retry once the main window is built)",
-		)),
+			));
+		},
 	};
 
 	{
@@ -133,20 +145,31 @@ pub fn Fn(Request:&Request::Struct) -> String {
 	});
 
 	match Receiver.recv_timeout(std::time::Duration::from_millis(Timeout)) {
-		Ok(Ok(Answer)) => Reply::Ok(json!({ "method": Method, "result": Answer })),
+		Ok(Ok(Answer)) => {
+			Reply::Ok(json!({ "method": Method, "result": Answer }))
+		},
 
-		Ok(Err(Error)) =>
-			Reply::Err(Failure::With("dispatch", Error, "method", json!(Method))),
-
-		Err(std::sync::mpsc::RecvTimeoutError::Timeout) =>
+		Ok(Err(Error)) => {
 			Reply::Err(Failure::With(
-				"timeout",
-				format!("timeout after {Timeout}ms waiting for `{Method}` to return"),
+				"dispatch",
+				Error,
 				"method",
 				json!(Method),
-			)),
+			))
+		},
 
-		Err(std::sync::mpsc::RecvTimeoutError::Disconnected) =>
+		Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
+			Reply::Err(Failure::With(
+				"timeout",
+				format!(
+					"timeout after {Timeout}ms waiting for `{Method}` to return"
+				),
+				"method",
+				json!(Method),
+			))
+		},
+
+		Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
 			Reply::Err(Failure::With(
 				"dispatch",
 				format!(
@@ -155,7 +178,8 @@ pub fn Fn(Request:&Request::Struct) -> String {
 				),
 				"method",
 				json!(Method),
-			)),
+			))
+		},
 	}
 }
 
@@ -170,5 +194,4 @@ use crate::{
 		Transport::TauriRendererTransport,
 	},
 };
-
 use super::super::{Reply, Reply::Failure, Request};

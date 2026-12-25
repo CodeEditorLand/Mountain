@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Create(<Identifier>, <Name>, <OptionsValue>, <DefaultShellPath>) ->
-//!   Result<TerminalStateDTO, String>`: parses `shellPath`, `shellArgs`,
-//!   `cwd` and `env` from the options JSON with validation.
+//!   Result<TerminalStateDTO, String>`: parses `shellPath`, `shellArgs`, `cwd`
+//!   and `env` from the options JSON with validation.
 //! - `IsRunning() -> bool`, `HasInputChannel() -> bool`, `GetWorkingDirectory()
 //!   -> String`, `ClearHandles()`: report and clear runtime state.
 //! - `PTYMasterHandle`: `Arc<Mutex<Box<dyn MasterPty + Send>>>` kept alive for

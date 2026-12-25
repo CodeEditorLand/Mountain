@@ -16,8 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - In-memory only; bounded to 64 records; a record whose dialog outlives
-//!   the ring is dropped without error.
+//! - In-memory only; bounded to 64 records; a record whose dialog outlives the
+//!   ring is dropped without error.
 //! - No persistence: lost on process exit.
 
 /// One recorded alert and its dialog outcome.
@@ -52,14 +52,14 @@ impl Record {
 	/// Renders the record as the JSON object used by every alert reply.
 	pub fn Json(&self) -> Value {
 		json!({
+			"error": self.Error,
 			"id": self.Id,
 			"message": self.Message,
+			"opened_at_ms": self.OpenedAt,
+			"response": self.Response,
+			"status": self.Status,
 			"title": self.Title,
 			"type": self.Kind,
-			"status": self.Status,
-			"response": self.Response,
-			"error": self.Error,
-			"opened_at_ms": self.OpenedAt,
 		})
 	}
 }
@@ -86,10 +86,11 @@ pub fn Begin(Message:String, Title:String, Kind:String) -> u64 {
 		Message,
 		Title,
 		Kind,
-		Status: "pending",
-		Response: None,
-		Error: None,
-		OpenedAt: super::super::Config::Booted::Fn().elapsed().as_millis() as u64,
+		Status:"pending",
+		Response:None,
+		Error:None,
+		OpenedAt:super::super::Config::Booted::Fn().elapsed().as_millis()
+			as u64,
 	});
 
 	Id
@@ -106,8 +107,12 @@ pub fn Finish(Id:u64, Outcome:Result<Value, String>) {
 			Ok(Answer) => {
 				Entry.Status = "answered";
 
-				Entry.Response =
-					Some(Answer.get("response").and_then(Value::as_i64).unwrap_or(-1));
+				Entry.Response = Some(
+					Answer
+						.get("response")
+						.and_then(Value::as_i64)
+						.unwrap_or(-1),
+				);
 			},
 
 			Err(Message) => {
@@ -125,7 +130,8 @@ pub fn Finish(Id:u64, Outcome:Result<Value, String>) {
 pub fn Wait(Id:u64, Millis:u64) -> Option<Record> {
 	let (Lock, Signal) = Store();
 
-	let Deadline = std::time::Instant::now() + std::time::Duration::from_millis(Millis);
+	let Deadline =
+		std::time::Instant::now() + std::time::Duration::from_millis(Millis);
 
 	let mut Guard = Lock.lock().unwrap_or_else(|Each| Each.into_inner());
 
@@ -180,10 +186,7 @@ pub fn List() -> Vec<Record> {
 pub fn Last() -> Option<Record> {
 	let (Lock, _) = Store();
 
-	Lock.lock()
-		.unwrap_or_else(|Each| Each.into_inner())
-		.back()
-		.cloned()
+	Lock.lock().unwrap_or_else(|Each| Each.into_inner()).back().cloned()
 }
 
 /// The ledger storage and its completion signal.
@@ -196,10 +199,11 @@ fn Store() -> &'static (Mutex<VecDeque<Record>>, Condvar) {
 use std::{
 	collections::VecDeque,
 	sync::{
+		Condvar,
+		Mutex,
 		OnceLock,
 		atomic::{AtomicU64, Ordering},
 	},
 };
 
-use std::sync::{Condvar, Mutex};
 use serde_json::{Value, json};

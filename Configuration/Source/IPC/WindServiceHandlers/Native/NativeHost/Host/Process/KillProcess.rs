@@ -35,7 +35,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	#[cfg(unix)]
 	{
-		let _ = crate::ProcessManagement::HiddenCommand::Std("kill").args(["-9", &PID.to_string()]).status();
+		let _ = crate::ProcessManagement::HiddenCommand::Std("kill")
+			.args(["-9", &PID.to_string()])
+			.status();
 
 		use std::process::Command;
 	}

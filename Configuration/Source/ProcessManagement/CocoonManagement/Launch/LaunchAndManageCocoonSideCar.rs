@@ -165,7 +165,9 @@ pub(crate) async fn Fn(
 		},
 	}
 
-	let mut NodeCommand = crate::ProcessManagement::HiddenCommand::Tokio(&ResolvedNodeBinary.Path);
+	let mut NodeCommand = crate::ProcessManagement::HiddenCommand::Tokio(
+		&ResolvedNodeBinary.Path,
+	);
 
 	NodeCommand
 		.arg(&ScriptPath)

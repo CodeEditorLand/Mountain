@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Request>) -> String`: dispatches the structured forms `help`,
-//!   `call`, `alert`, `alerts`, `last-alert`, `eval`, `ui`, `gates` /
-//!   `features`, `app`, `window`, `workspace`, `dto`, `extensions`, `icons`,
-//!   `config` / `configuration` and `commands`; an unknown form returns
-//!   `refused: unknown form \`<form>\``.
-//! - Every structured form answers `ok <compact JSON>` or `err <compact
-//!   JSON>` (see `Reply`), never a panic.
+//! - `Fn(<Request>) -> String`: dispatches the structured forms `help`, `call`,
+//!   `alert`, `alerts`, `last-alert`, `eval`, `ui`, `gates` / `features`,
+//!   `app`, `window`, `workspace`, `dto`, `extensions`, `icons`, `config` /
+//!   `configuration` and `commands`; an unknown form returns `refused: unknown
+//!   form \`<form>\``.
+//! - Every structured form answers `ok <compact JSON>` or `err <compact JSON>`
+//!   (see `Reply`), never a panic.
 //!
 //! ## Limits
 //!

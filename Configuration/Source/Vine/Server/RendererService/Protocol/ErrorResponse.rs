@@ -32,4 +32,4 @@ pub(in super::super) fn Fn(
 	}
 }
 
-use Vine::Generated::{GenericResponse, RpcError as RpcError};
+use Vine::Generated::{GenericResponse, RpcError};

@@ -14,8 +14,8 @@
 //!
 //! - No authentication; one thread per client; no concurrency limit.
 //! - Does not capture the `AppHandle`: that happens later in
-//!   `AppLifecycle::Window::Fn` via `Handles::Attach::Fn`; control forms
-//!   answer `not_ready` until then.
+//!   `AppLifecycle::Window::Fn` via `Handles::Attach::Fn`; control forms answer
+//!   `not_ready` until then.
 
 /// Starts the local debug REPL when the research-preview flag is on.
 pub fn Fn() {

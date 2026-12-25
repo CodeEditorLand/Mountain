@@ -4,19 +4,19 @@
 //!
 //! - `Script() -> &'static str`: JS expression evaluated in the live WebView
 //!   that enumerates the real workbench commands, in order: (1)
-//!   `globalThis.__CEL_SERVICES__.CommandRegistry.getCommands()` (the
-//!   workbench `CommandsRegistry`; returns a `Map<id, ICommand>`, awaited so a
-//!   promise is fine too) -> `via:"command-registry"`; (2) the registry's
-//!   `_commands` map -> `via:"command-registry"`; (3) `__CEL_WORKBENCH__.
+//!   `globalThis.__CEL_SERVICES__.CommandRegistry.getCommands()` (the workbench
+//!   `CommandsRegistry`; returns a `Map<id, ICommand>`, awaited so a promise is
+//!   fine too) -> `via:"command-registry"`; (2) the registry's `_commands` map
+//!   -> `via:"command-registry"`; (3) `__CEL_WORKBENCH__.
 //!   commands.getCommands(false)` -> `via:"workbench"`; (4) `__CEL_SERVICES__.
 //!   Commands.getCommands(false)` -> `via:"services"`. `idsFrom` accepts a
-//!   `Map`/iterable/object and entries that are strings, `[id, value]` pairs
-//!   or `{id}` objects. Returns `{available, via, count, commands}` or
+//!   `Map`/iterable/object and entries that are strings, `[id, value]` pairs or
+//!   `{id}` objects. Returns `{available, via, count, commands}` or
 //!   `{available:false, reason}`. Pure: no handle, no I/O in Rust.
 //! - `NamesOf(<Value>) -> Option<Vec<String>>`: extracts the command ids from
-//!   that result (strings, `[id, ...]` pairs or `{id|key}` objects), sorted
-//!   and de-duplicated; `None` when the service was unavailable or the shape
-//!   is wrong. Pure.
+//!   that result (strings, `[id, ...]` pairs or `{id|key}` objects), sorted and
+//!   de-duplicated; `None` when the service was unavailable or the shape is
+//!   wrong. Pure.
 //! - `Fn(<Request>) -> String`: default `auto` mode asks the workbench first:
 //!   `ok {"source":"workbench","via":"command-registry"|"workbench"|
 //!   "services","count":N,"commands":[id,...]}`. When no command registry /
@@ -25,9 +25,9 @@
 //!   Registry.GetCommands()`: `ok {"source":"registry","count":N,"commands":
 //!   [name,...],"fallback_reason":"..."}`. JSON `{"form":"commands","source":
 //!   "registry"}` skips eval; `"source":"workbench"` disables the fallback;
-//!   `"timeout_ms":N` bounds the eval (default `DefaultTimeout` = 5000 ms).
-//!   A plain first word (`commands registry`, `commands workbench`) sets the
-//!   same mode.
+//!   `"timeout_ms":N` bounds the eval (default `DefaultTimeout` = 5000 ms). A
+//!   plain first word (`commands registry`, `commands workbench`) sets the same
+//!   mode.
 //! - Refuses with `err` when the requested source is unavailable and no
 //!   fallback applies (mechanism: explicit `match` arms).
 //!
@@ -123,23 +123,33 @@ pub fn NamesOf(Value:&Value) -> Option<Vec<String>> {
 
 	let mut Names:Vec<String> = Items
 		.iter()
-		.filter_map(|Each| match Each {
-			Value::String(Text) => Some(Text.clone()),
-
-			Value::Array(Pair) => Pair.first().and_then(|First| match First {
+		.filter_map(|Each| {
+			match Each {
 				Value::String(Text) => Some(Text.clone()),
 
-				Other => Other
-					.get("id")
-					.and_then(Value::as_str)
-					.map(str::to_string),
-			}),
+				Value::Array(Pair) => {
+					Pair.first().and_then(|First| {
+						match First {
+							Value::String(Text) => Some(Text.clone()),
 
-			Other => Other
-				.get("id")
-				.or_else(|| Other.get("key"))
-				.and_then(Value::as_str)
-				.map(str::to_string),
+							Other => {
+								Other
+									.get("id")
+									.and_then(Value::as_str)
+									.map(str::to_string)
+							},
+						}
+					})
+				},
+
+				Other => {
+					Other
+						.get("id")
+						.or_else(|| Other.get("key"))
+						.and_then(Value::as_str)
+						.map(str::to_string)
+				},
+			}
 		})
 		.collect();
 
@@ -166,17 +176,20 @@ fn Registry() -> Result<Vec<String>, Failure> {
 /// Mountain registry.
 pub fn Fn(Request:&Request::Struct) -> String {
 	let Mode = match &Request.Json {
-		Some(Json) => Json
-			.get("source")
-			.and_then(Value::as_str)
-			.unwrap_or("auto")
-			.to_string(),
+		Some(Json) => {
+			Json.get("source")
+				.and_then(Value::as_str)
+				.unwrap_or("auto")
+				.to_string()
+		},
 
-		None => Request
-			.Args
-			.first()
-			.cloned()
-			.unwrap_or_else(|| String::from("auto")),
+		None => {
+			Request
+				.Args
+				.first()
+				.cloned()
+				.unwrap_or_else(|| String::from("auto"))
+		},
 	}
 	.to_lowercase();
 
@@ -188,11 +201,13 @@ pub fn Fn(Request:&Request::Struct) -> String {
 
 	if Mode == "registry" {
 		return match Registry() {
-			Ok(Names) => Reply::Ok(json!({
-				"source": "registry",
-				"count": Names.len(),
-				"commands": Names,
-			})),
+			Ok(Names) => {
+				Reply::Ok(json!({
+					"commands": Names,
+					"count": Names.len(),
+					"source": "registry",
+				}))
+			},
 
 			Err(Problem) => Reply::Err(Problem),
 		};
@@ -202,17 +217,19 @@ pub fn Fn(Request:&Request::Struct) -> String {
 		Ok((_, Payload, _)) => {
 			if let Some(Names) = NamesOf(&Payload) {
 				return Reply::Ok(json!({
+					"commands": Names,
+					"count": Names.len(),
 					"source": "workbench",
 					"via": Payload.get("via").cloned().unwrap_or(Value::Null),
-					"count": Names.len(),
-					"commands": Names,
 				}));
 			}
 
 			let Reason = Payload
 				.get("reason")
 				.and_then(Value::as_str)
-				.unwrap_or("workbench command registry did not expose any commands")
+				.unwrap_or(
+					"workbench command registry did not expose any commands",
+				)
 				.to_string();
 
 			if Mode == "workbench" {
@@ -223,12 +240,14 @@ pub fn Fn(Request:&Request::Struct) -> String {
 			}
 
 			match Registry() {
-				Ok(Names) => Reply::Ok(json!({
-					"source": "registry",
-					"count": Names.len(),
-					"commands": Names,
-					"fallback_reason": Reason,
-				})),
+				Ok(Names) => {
+					Reply::Ok(json!({
+						"commands": Names,
+						"count": Names.len(),
+						"fallback_reason": Reason,
+						"source": "registry",
+					}))
+				},
 
 				Err(Problem) => Reply::Err(Problem),
 			}
@@ -240,12 +259,14 @@ pub fn Fn(Request:&Request::Struct) -> String {
 			}
 
 			match Registry() {
-				Ok(Names) => Reply::Ok(json!({
-					"source": "registry",
-					"count": Names.len(),
-					"commands": Names,
-					"fallback_reason": format!("{}: {}", Problem.kind, Problem.message),
-				})),
+				Ok(Names) => {
+					Reply::Ok(json!({
+						"commands": Names,
+						"count": Names.len(),
+						"fallback_reason": format!("{}: {}", Problem.kind, Problem.message),
+						"source": "registry",
+					}))
+				},
 
 				Err(Fallback) => Reply::Err(Fallback),
 			}
@@ -255,6 +276,7 @@ pub fn Fn(Request:&Request::Struct) -> String {
 
 use serde_json::{Value, json};
 
-use super::super::super::Reply::{self, Failure};
-
-use super::super::super::Request;
+use super::super::super::{
+	Reply::{self, Failure},
+	Request,
+};

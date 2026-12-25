@@ -41,9 +41,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 			#[cfg(windows)]
 			{
-				let _ = crate::ProcessManagement::HiddenCommand::Std("taskkill")
-					.args(["/PID", &PID.to_string(), "/T", "/F"])
-					.output();
+				let _ =
+					crate::ProcessManagement::HiddenCommand::Std("taskkill")
+						.args(["/PID", &PID.to_string(), "/T", "/F"])
+						.output();
 			}
 		},
 

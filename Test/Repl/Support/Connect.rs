@@ -4,10 +4,10 @@
 //!
 //! - `Fn() -> Option<Connection>`: resolves `Endpoint::Fn()`, connects with a
 //!   bounded timeout and applies the read/write timeout from `Timeout::Fn`.
-//!   Returns `None` and prints a one-line skip notice when nothing is
-//!   listening on the loopback port — unless `LAND_REPL_REQUIRE` is truthy, in
-//!   which case it panics with launch instructions so a CI job that expects a
-//!   live app fails loudly.
+//!   Returns `None` and prints a one-line skip notice when nothing is listening
+//!   on the loopback port — unless `LAND_REPL_REQUIRE` is truthy, in which case
+//!   it panics with launch instructions so a CI job that expects a live app
+//!   fails loudly.
 //!
 //! ## Limits
 //!
@@ -24,13 +24,13 @@ use super::{Connection::Connection, Endpoint, Require, Timeout};
 
 /// How long to wait for the loopback TCP handshake before treating the port
 /// as having no listener.
-const HANDSHAKE: Duration = Duration::from_millis(750);
+const HANDSHAKE:Duration = Duration::from_millis(750);
 
 /// Connects to the loopback REPL, or returns `None` with a skip notice.
 pub fn Fn() -> Option<Connection> {
 	let Endpoint = Endpoint::Fn();
 
-	let Address: SocketAddr = Endpoint.Address();
+	let Address:SocketAddr = Endpoint.Address();
 
 	match TcpStream::connect_timeout(&Address, HANDSHAKE) {
 		Ok(Stream) => {
@@ -41,7 +41,7 @@ pub fn Fn() -> Option<Connection> {
 			let _ = Stream.set_write_timeout(Some(Limit));
 
 			Some(Connection::New(Stream).expect("clone DebugREPL stream"))
-		}
+		},
 
 		Err(Cause) => {
 			if Require::Fn() {
@@ -62,6 +62,6 @@ pub fn Fn() -> Option<Connection> {
 			);
 
 			None
-		}
+		},
 	}
 }

@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - Reads `Element/Mountain/Cargo.toml` and
-//!   `Configuration/Source/Binary/Host.rs` and asserts: the `DebugREPL`
-//!   feature is declared in `[features]`, is not a member of the `default`
-//!   feature list, and the `DebugREPL` host module is declared behind
-//!   `#[cfg(feature = "DebugREPL")]`.
+//!   `Configuration/Source/Binary/Host.rs` and asserts: the `DebugREPL` feature
+//!   is declared in `[features]`, is not a member of the `default` feature
+//!   list, and the `DebugREPL` host module is declared behind `#[cfg(feature =
+//!   "DebugREPL")]`.
 //! - Static: always runs, with or without a live REPL.
 //! - `MUST` fail when the REPL is compiled into default builds or the host
 //!   module loses its cfg gate (mechanism: `assert!`).
@@ -45,7 +45,7 @@ fn Fn() {
 
 /// Returns (`default` members, declared feature keys) from the `[features]`
 /// table of a Cargo manifest.
-fn Features(Manifest: &str) -> (Vec<String>, Vec<String>) {
+fn Features(Manifest:&str) -> (Vec<String>, Vec<String>) {
 	let mut In_Features = false;
 
 	let mut In_Default = false;
@@ -118,7 +118,7 @@ fn Features(Manifest: &str) -> (Vec<String>, Vec<String>) {
 }
 
 /// Extracts every double-quoted name from a manifest fragment.
-fn Quoted(Text: &str) -> Vec<String> {
+fn Quoted(Text:&str) -> Vec<String> {
 	Text.split('"')
 		.enumerate()
 		.filter(|(Index, _)| Index % 2 == 1)

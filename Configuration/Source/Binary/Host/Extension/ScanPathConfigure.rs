@@ -8,9 +8,9 @@
 //! - Appends `Ship` (when it exists), executable-relative probes (bundled
 //!   `Static/extensions` then `Static/Application/extensions`, canonical
 //!   `Resources/Static/Application/extensions`, `Resources/Static/extensions`,
-//!   legacy resources, app layout, local `extensions`, monorepo Sky Target,
-//!   VS Code dependency), the user path (`Lodge` or the Fiddee root
-//!   `extensions` plus legacy `~/.land/extensions` when it is a directory),
+//!   legacy resources, app layout, local `extensions`, monorepo Sky Target, VS
+//!   Code dependency), the user path (`Lodge` or the Fiddee root `extensions`
+//!   plus legacy `~/.land/extensions` when it is a directory),
 //!   platform-separated `Extend` entries and the `Probe` development path.
 //! - `MUST` read the built-in relative paths, the `extensions`/`.land` path
 //!   segments and the `Skip`/`Ship`/`Lodge`/`Extend`/`Probe` env keys from

@@ -17,18 +17,17 @@
 //!   `Snapshot::Configuration::Resolve` (slot when populated, else the
 //!   workspace settings file), with `workspace_source`/`workspace_path`/
 //!   `workspace_reason` for provenance.
-//! - Refuses a missing handle or unmanaged `ApplicationState` with
-//!   `not_ready`.
+//! - Refuses a missing handle or unmanaged `ApplicationState` with `not_ready`.
 //!
 //! ## Limits
 //!
-//! - Open-document entries are summaries, not the full `DocumentStateDTO`
-//!   text: lines are counted, never echoed. Live model entries carry
-//!   `language`, `version`, `line_count` and (when the model exposes it)
-//!   `dirty`; `readonly` is only present on Rust-state entries. Full
-//!   extension descriptions are returned by `extensions`; full configuration
-//!   trees by `config`. The live document read is bounded to
-//!   `Documents::DefaultTimeout` (2000 ms).
+//! - Open-document entries are summaries, not the full `DocumentStateDTO` text:
+//!   lines are counted, never echoed. Live model entries carry `language`,
+//!   `version`, `line_count` and (when the model exposes it) `dirty`;
+//!   `readonly` is only present on Rust-state entries. Full extension
+//!   descriptions are returned by `extensions`; full configuration trees by
+//!   `config`. The live document read is bounded to `Documents::DefaultTimeout`
+//!   (2000 ms).
 
 /// Answers the `dto` form.
 pub fn Fn() -> String {
@@ -53,13 +52,13 @@ pub fn Fn() -> String {
 			(
 				Uri,
 				json!({
-					"uri": Document.URI.to_string(),
-					"language": Document.LanguageIdentifier,
-					"version": Document.Version,
 					"dirty": Document.IsDirty,
-					"readonly": Document.IsReadonly,
+					"language": Document.LanguageIdentifier,
 					"line_count": Document.Lines.len(),
+					"readonly": Document.IsReadonly,
 					"source": "state",
+					"uri": Document.URI.to_string(),
+					"version": Document.Version,
 				}),
 			)
 		})
@@ -76,12 +75,12 @@ pub fn Fn() -> String {
 					Map.insert(
 						Uri.to_string(),
 						json!({
-							"uri": Uri,
-							"language": Model.get("language").cloned().unwrap_or(Value::Null),
-							"version": Model.get("version").cloned().unwrap_or(Value::Null),
-							"line_count": Model.get("line_count").cloned().unwrap_or(Value::Null),
 							"dirty": Model.get("dirty").cloned().unwrap_or(Value::Null),
+							"language": Model.get("language").cloned().unwrap_or(Value::Null),
+							"line_count": Model.get("line_count").cloned().unwrap_or(Value::Null),
 							"source": "renderer",
+							"uri": Uri,
+							"version": Model.get("version").cloned().unwrap_or(Value::Null),
 						}),
 					);
 				}
@@ -91,7 +90,7 @@ pub fn Fn() -> String {
 				for Uri in Live.Uris() {
 					Map.insert(
 						Uri.clone(),
-						json!({ "uri": Uri, "source": "renderer-editor-group" }),
+						json!({ "source": "renderer-editor-group", "uri": Uri }),
 					);
 				}
 			}
@@ -105,10 +104,11 @@ pub fn Fn() -> String {
 	let LiveUnavailable = match Live.Available {
 		true => Value::Null,
 
-		false => json!(Live
-			.Reason
-			.clone()
-			.unwrap_or_else(|| String::from("no renderer document service exposed"))),
+		false => {
+			json!(Live.Reason.clone().unwrap_or_else(|| {
+				String::from("no renderer document service exposed")
+			}))
+		},
 	};
 
 	let Layer = super::Configuration::Resolve(&State);
@@ -120,20 +120,20 @@ pub fn Fn() -> String {
 	};
 
 	Reply::Ok(json!({
-		"window_state": serde_json::to_value(&Window).unwrap_or(Value::Null),
-		"workspace_folders": serde_json::to_value(&Folders).unwrap_or(Value::Null),
-		"open_documents": OpenDocuments,
-		"open_documents_source": OpenDocumentsSource,
-		"open_documents_live_unavailable": LiveUnavailable,
-		"extension_descriptions": Extensions.len(),
 		"configuration": {
 			"global_keys": Keys(Configuration.GetGlobalConfiguration()),
-			"workspace_keys": Keys(Layer.Value),
 			"memory_keys": Keys(Configuration.GetMemoryConfiguration()),
-			"workspace_source": Layer.Source,
+			"workspace_keys": Keys(Layer.Value),
 			"workspace_path": Layer.Path,
 			"workspace_reason": Layer.Reason,
+			"workspace_source": Layer.Source,
 		},
+		"extension_descriptions": Extensions.len(),
+		"open_documents": OpenDocuments,
+		"open_documents_live_unavailable": LiveUnavailable,
+		"open_documents_source": OpenDocumentsSource,
+		"window_state": serde_json::to_value(&Window).unwrap_or(Value::Null),
+		"workspace_folders": serde_json::to_value(&Folders).unwrap_or(Value::Null),
 	}))
 }
 

@@ -8,10 +8,10 @@
 //!   telemetry ids and version/quality/commit), including `landConfiguration`
 //!   and `loggers` (the empty logger-resource list the vanilla
 //!   `ExtHostLoggerService` maps over at construction; omitting it crashes the
-//!   extension host with "Cannot read properties of undefined (reading
-//!   'map')") and `logLevel` mapped from Rust's `log::LevelFilter` to the
-//!   vanilla `LogLevel` enum (a direct cast would report Debug as Warning);
-//!   resolves language/URI scheme before return.
+//!   extension host with "Cannot read properties of undefined (reading 'map')")
+//!   and `logLevel` mapped from Rust's `log::LevelFilter` to the vanilla
+//!   `LogLevel` enum (a direct cast would report Debug as Warning); resolves
+//!   language/URI scheme before return.
 //! - The `environment` block seeds `shell` (the `env.shell` terminal-profile
 //!   resolution with `SHELL`/`COMSPEC` fallback), `isNewAppInstall` (through
 //!   the local `IsNewAppInstallAt` storage-marker helper: `true` until the
