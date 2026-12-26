@@ -1,9 +1,9 @@
-//! # LibraryMountain::IPC::ReactorDomainCommands::Remaining: typed decode for the remaining native command, keybinding, decoration, localPty, git and task wires
+//! # LibraryMountain::IPC::ReactorDomainCommands::Remaining: typed decode for the remaining native command, keybinding, decoration, localPty, git, task and workspace wires
 //!
 //! ## Contract
 //!
 //! - `Decode(Wire, Arguments) -> Result<Option<Command::Enum>, String>` decodes
-//!   the 43 descriptor rows that are not mapped by the original `Decode::Fn`
+//!   the 59 descriptor rows that are not mapped by the original `Decode::Fn`
 //!   match; every other wire returns `Ok(None)` unchanged.
 //! - `commands:execute` and `commands:executeCommand` read the required string
 //!   `command_id` at position 0 (a missing or non-string value reproduces the
@@ -60,6 +60,39 @@
 //!   representable as `u64`); the ignored workspace id at position 0 stays a
 //!   descriptor-only slot.
 //! - `localPty:uninstallAllAutoReplies` takes no arguments and ignores extras.
+//! - The wave-9 `localPty` relay rows decode with the terminal router's own
+//!   coercers so the router receives the values it would have read from the
+//!   original arguments:
+//!   - `localPty:start` reads the optional unsigned `terminal_id` at position 0
+//!     (`ArgU64` default `0`), as does `localPty:freePortKillProcess` for its
+//!     `port`;
+//!   - `localPty:setActive` reads `Option<i64>` from position 0 (`First |>
+//!     Signed`; absent or non-integer -> `None`, which reports `{ id: null }`);
+//!   - `localPty:setShellIntegrationActive` reads the signed `terminal_id` at
+//!     position 0 (`Signed |> Default` -> `0`), and `localPty:setCwd` reads the
+//!     signed `terminal_id` at position 0 (default `0`) plus the string `cwd`
+//!     at position 1 (default `""`); the signed value is carried so the
+//!     router's own `as u64` cast still happens there;
+//!   - `localPty:setInteracted`, `localPty:shellExecutionStart` and
+//!     `localPty:shellExecutionEnd` carry the raw first positional argument
+//!     (`ArgVal(0)`; `Value::Null` when absent);
+//!   - `localPty:updateProperty` reads the unsigned `terminal_id` and
+//!     `property_id` at positions 0 and 1 (`ArgU64` default `0`) and the string
+//!     `value` at position 2 (default `""`);
+//!   - `localPty:reviveTerminalProcesses` carries the full positional argument
+//!     vector verbatim because its handler accepts the snapshot array plus an
+//!     optional locale and owns its shape validation.
+//! - The wave-9 workspace rows decode with the workspace router's own coercers:
+//!   - `workspaces:enterWorkspace` and `workspaces:deleteUntitledWorkspace`
+//!     carry the raw first positional argument (`First |> Clone |> Default`;
+//!     `Value::Null` when absent) because the router accepts a path string, a
+//!     serialized URI object or `{ configPath }`;
+//!   - `workspaces:addRecentlyOpened` carries the array elements of the first
+//!     argument (`[]` when absent or not an array);
+//!   - `workspaces:removeRecentlyOpened` carries the string at position 0
+//!     (`ArgString` default `""`);
+//!   - `workspaces:createUntitledWorkspace` and
+//!     `workspaces:clearRecentlyOpened` take no arguments and ignore extras.
 //! - `decorations:getMany` reads the string elements of the optional URI array
 //!   at position 0 (absent, non-array and non-string elements are ignored like
 //!   the handler); `decorations:set` reads the required string URI at position
@@ -83,7 +116,7 @@
 //!
 //! ## Limits
 //!
-//! - Only the 43 wires in this slice are mapped; any other wire returns
+//! - Only the 59 wires in this slice are mapped; any other wire returns
 //!   `Ok(None)`.
 //! - The decode rules above deliberately follow the existing handlers' coercers
 //!   (`Texted`, `Numbered`, `ArgVal`, `Flagged`) rather than the stricter
@@ -313,6 +346,12 @@ pub fn Decode(
 			})
 		},
 
+		Ipc::Local_PTY_Free_Port_Kill_Process => {
+			Some(Command::Enum::LocalPtyFreePortKillProcess {
+				port:U64At(Arguments, 0),
+			})
+		},
+
 		Ipc::Local_PTY_Get_Cwd => {
 			Some(Command::Enum::LocalPtyGetCwd {
 				terminal_id:U64At(Arguments, 0),
@@ -351,11 +390,37 @@ pub fn Decode(
 			Some(Command::Enum::LocalPtyRequestDetachInstance)
 		},
 
+		Ipc::Local_PTY_Revive_Terminal_Processes => {
+			Some(Command::Enum::LocalPtyReviveTerminalProcesses {
+				arguments:Arguments.to_vec(),
+			})
+		},
+
 		Ipc::Local_PTY_Send_Signal => {
 			Some(Command::Enum::LocalPtySendSignal {
 				terminal_id:U64At(Arguments, 0),
 
 				signal:SignalAt(Arguments, 1),
+			})
+		},
+
+		Ipc::Local_PTY_Set_Active => {
+			Some(Command::Enum::LocalPtySetActive {
+				terminal_id:SignedAt(Arguments, 0),
+			})
+		},
+
+		Ipc::Local_PTY_Set_Cwd => {
+			Some(Command::Enum::LocalPtySetCwd {
+				terminal_id:SignedOrZero(Arguments, 0),
+
+				cwd:TextAt(Arguments, 1),
+			})
+		},
+
+		Ipc::Local_PTY_Set_Interacted => {
+			Some(Command::Enum::LocalPtySetInteracted {
+				payload:FirstOrNull(Arguments),
 			})
 		},
 
@@ -367,14 +432,48 @@ pub fn Decode(
 			Some(Command::Enum::LocalPtySetParentWindow)
 		},
 
+		Ipc::Local_PTY_Set_Shell_Integration_Active => {
+			Some(Command::Enum::LocalPtySetShellIntegrationActive {
+				terminal_id:SignedOrZero(Arguments, 0),
+			})
+		},
+
 		Ipc::Local_PTY_Set_Unicode_Version => {
 			Some(Command::Enum::LocalPtySetUnicodeVersion)
 		},
 
+		Ipc::Local_PTY_Shell_Execution_End => {
+			Some(Command::Enum::LocalPtyShellExecutionEnd {
+				payload:FirstOrNull(Arguments),
+			})
+		},
+
+		Ipc::Local_PTY_Shell_Execution_Start => {
+			Some(Command::Enum::LocalPtyShellExecutionStart {
+				payload:FirstOrNull(Arguments),
+			})
+		},
+
 		Ipc::Local_PTY_Shutdown_All => Some(Command::Enum::LocalPtyShutdownAll),
+
+		Ipc::Local_PTY_Start => {
+			Some(Command::Enum::LocalPtyStart {
+				terminal_id:U64At(Arguments, 0),
+			})
+		},
 
 		Ipc::Local_PTY_Uninstall_All_Auto_Replies => {
 			Some(Command::Enum::LocalPtyUninstallAllAutoReplies)
+		},
+
+		Ipc::Local_PTY_Update_Property => {
+			Some(Command::Enum::LocalPtyUpdateProperty {
+				terminal_id:U64At(Arguments, 0),
+
+				property_id:U64At(Arguments, 1),
+
+				value:TextAt(Arguments, 2),
+			})
 		},
 
 		Ipc::Tasks_Execute_Task => {
@@ -402,6 +501,38 @@ pub fn Decode(
 					0,
 					"themes:set requires themeId as first argument",
 				)?,
+			})
+		},
+
+		Ipc::Workspaces_Add_Recently_Opened => {
+			Some(Command::Enum::WorkspacesAddRecentlyOpened {
+				entries:EntriesAt(Arguments),
+			})
+		},
+
+		Ipc::Workspaces_Clear_Recently_Opened => {
+			Some(Command::Enum::WorkspacesClearRecentlyOpened)
+		},
+
+		Ipc::Workspaces_Create_Untitled_Workspace => {
+			Some(Command::Enum::WorkspacesCreateUntitledWorkspace)
+		},
+
+		Ipc::Workspaces_Delete_Untitled_Workspace => {
+			Some(Command::Enum::WorkspacesDeleteUntitledWorkspace {
+				target:FirstOrNull(Arguments),
+			})
+		},
+
+		Ipc::Workspaces_Enter_Workspace => {
+			Some(Command::Enum::WorkspacesEnterWorkspace {
+				target:FirstOrNull(Arguments),
+			})
+		},
+
+		Ipc::Workspaces_Remove_Recently_Opened => {
+			Some(Command::Enum::WorkspacesRemoveRecentlyOpened {
+				uri:TextAt(Arguments, 0),
 			})
 		},
 
@@ -434,6 +565,35 @@ fn Rest(Arguments:&[Value]) -> Vec<Value> {
 /// The unsigned integer at `Index`, or `0` when absent or not a `u64`.
 fn U64At(Arguments:&[Value], Index:usize) -> u64 {
 	Arguments.get(Index).and_then(Value::as_u64).unwrap_or(0)
+}
+
+/// The signed integer at `Index`, or `None` when absent or not an `i64`.
+fn SignedAt(Arguments:&[Value], Index:usize) -> Option<i64> {
+	Arguments.get(Index).and_then(Value::as_i64)
+}
+
+/// The signed integer at `Index`, or `0` when absent or not an `i64`,
+/// matching `Signed |> Default`.
+fn SignedOrZero(Arguments:&[Value], Index:usize) -> i64 {
+	SignedAt(Arguments, Index).unwrap_or_default()
+}
+
+/// The string at `Index`, or the empty string when absent or not a string,
+/// matching `Texted |> Default`.
+fn TextAt(Arguments:&[Value], Index:usize) -> String {
+	Arguments.get(Index).and_then(Value::as_str).unwrap_or_default().to_owned()
+}
+
+/// The first positional argument, or `Value::Null` when absent, matching
+/// `ArgVal(0)` and `First |> Clone |> Default`.
+fn FirstOrNull(Arguments:&[Value]) -> Value {
+	Arguments.first().cloned().unwrap_or(Value::Null)
+}
+
+/// The elements of the array at position 0, or an empty vector when absent or
+/// not an array, matching `First |> Listed |> Default`.
+fn EntriesAt(Arguments:&[Value]) -> Vec<Value> {
+	Arguments.first().and_then(Value::as_array).cloned().unwrap_or_default()
 }
 
 /// The signal text at `Index`: a string verbatim, an unsigned number as its

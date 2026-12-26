@@ -8,4 +8,6 @@ pub mod LineRange;
 
 pub mod TextDiffChanges;
 
+pub mod TextDiffInnerChanges;
+
 pub mod WorkspaceDocumentText;

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static [CommandDescriptor::Struct]` returns the 145 descriptors
+//! - `Fn() -> &'static [CommandDescriptor::Struct]` returns the 161 descriptors
 //!   in strict ascending wire order so `Find::Fn` can binary-search the table.
 //!   The rows cover:
 //!   - commands: `commands:execute`, `commands:executeCommand`,
@@ -24,16 +24,19 @@
 //!     `keybinding:resolve`;
 //!   - localPty: `localPty:acceptDetachInstanceReply`, `:acknowledgeDataEvent`,
 //!     `:attachToProcess`, `:clearBuffer`, `:createProcess`,
-//!     `:detachFromProcess`, `:dispose`, `:getBackendOS`, `:getCwd`,
-//!     `:getDefaultSystemShell`, `:getEnvironment`, `:getInitialCwd`,
-//!     `:getLatency`, `:getPerformanceMarks`, `:getProfiles`,
+//!     `:detachFromProcess`, `:dispose`, `:freePortKillProcess`,
+//!     `:getBackendOS`, `:getCwd`, `:getDefaultSystemShell`, `:getEnvironment`,
+//!     `:getInitialCwd`, `:getLatency`, `:getPerformanceMarks`, `:getProfiles`,
 //!     `:getRevivedPtyNewId`, `:getTerminalLayoutInfo`, `:getWslPath`,
 //!     `:input`, `:installAutoReply`, `:listProcesses`, `:orphanQuestionReply`,
 //!     `:processBinary`, `:reduceConnectionGraceTime`, `:refreshProperty`,
-//!     `:requestDetachInstance`, `:resize`, `:sendSignal`,
-//!     `:serializeTerminalState`, `:setNextCommandId`, `:setParentWindow`,
-//!     `:setTerminalLayoutInfo`, `:setUnicodeVersion`, `:shutdown`,
-//!     `:shutdownAll`, `:spawn`, `:uninstallAllAutoReplies`, `:updateIcon`,
+//!     `:requestDetachInstance`, `:resize`, `:reviveTerminalProcesses`,
+//!     `:sendSignal`, `:serializeTerminalState`, `:setActive`, `:setCwd`,
+//!     `:setInteracted`, `:setNextCommandId`, `:setParentWindow`,
+//!     `:setShellIntegrationActive`, `:setTerminalLayoutInfo`,
+//!     `:setUnicodeVersion`, `:shellExecutionEnd`, `:shellExecutionStart`,
+//!     `:shutdown`, `:shutdownAll`, `:spawn`, `:start`,
+//!     `:uninstallAllAutoReplies`, `:updateIcon`, `:updateProperty`,
 //!     `:updateTitle`, `:write`;
 //!   - notification: `notification:endProgress`, `notification:show`,
 //!     `notification:showProgress`, `notification:updateProgress`;
@@ -57,12 +60,16 @@
 //!   - window: `window:getActiveWindowCount`, `window:setTitle`;
 //!   - workingCopy: `workingCopy:getAllDirty`, `workingCopy:getDirtyCount`,
 //!     `workingCopy:isDirty`, `workingCopy:setDirty`;
-//!   - workspaces: `workspaces:addFolder`, `workspaces:addWorkSpaceFolders`,
+//!   - workspaces: `workspaces:addFolder`, `workspaces:addRecentlyOpened`,
+//!     `workspaces:addWorkSpaceFolders`, `workspaces:clearRecentlyOpened`,
+//!     `workspaces:createUntitledWorkspace`,
+//!     `workspaces:deleteUntitledWorkspace`, `workspaces:enterWorkspace`,
 //!     `workspaces:getDirtyWorkspaces`, `workspaces:getFolders`,
 //!     `workspaces:getName`, `workspaces:getRecentlyOpened`,
 //!     `workspaces:getWorkSpaceName`, `workspaces:getWorkspace`,
 //!     `workspaces:getWorkspaceFolders`, `workspaces:getWorkspaceIdentifier`,
-//!     `workspaces:removeFolder`, `workspaces:removeWorkSpaceFolders`.
+//!     `workspaces:removeFolder`, `workspaces:removeRecentlyOpened`,
+//!     `workspaces:removeWorkSpaceFolders`.
 //! - Each row's `wire` is the existing `Store::Foundation::Vocabulary::IPC`
 //!   constant, its `channel` is the matching `Common::IPC::Channel::Enum`
 //!   variant, its `lane` is derived from `channel.Priority()` and its `target`
@@ -86,12 +93,14 @@
 //!   `:getInitialCwd`, `:sendSignal` and `:shutdownAll`), `ApplicationHandle`
 //!   for the 13 handle-only rows (six output, four notification, two progress
 //!   and `window:setTitle`) whose handler or inline arm takes only a Tauri
-//!   `AppHandle`, and `RuntimeAndHandle` for the eighteen router rows whose
-//!   signature takes both a runtime and an `AppHandle` (the original four plus
+//!   `AppHandle`, and `RuntimeAndHandle` for the 34 router rows whose signature
+//!   takes both a runtime and an `AppHandle` (the original four plus
 //!   `localPty:getRevivedPtyNewId`, `localPty:installAutoReply`,
-//!   `localPty:refreshProperty` and `localPty:uninstallAllAutoReplies`, which
-//!   call `TerminalRouter::route` verbatim, and the ten `git:*` rows that call
-//!   `Git::Router::route` verbatim).
+//!   `localPty:refreshProperty` and `localPty:uninstallAllAutoReplies`, the ten
+//!   `git:*` rows that call `Git::Router::route` verbatim, the ten wave-9
+//!   `localPty` relay rows that call `TerminalRouter::route` verbatim and the
+//!   six workspace lifecycle/recently-opened rows that call
+//!   `WorkSpacesRouter::route` verbatim).
 //! - Each row's `contract` is the routing contract of the wire:
 //!   `ReadOnlyRequest` for configuration reads, storage reads, workspace reads,
 //!   search queries, command/theme/working-copy reads, `debug:getBreakpoints`,
@@ -103,11 +112,16 @@
 //!   `search:cancel`, the `terminal:*` lifecycle rows and the localPty
 //!   input/dispose/spawn/createProcess/resize/layout writes, the
 //!   `commands:execute*` and `themes:set` rows, `localPty:clearBuffer`,
-//!   `:sendSignal` and `:shutdownAll`, `keybinding:add` / `:remove`,
-//!   `localPty:getRevivedPtyNewId` / `:installAutoReply` /
-//!   `:uninstallAllAutoReplies`, `decorations:set` / `:clear`, `output:create`,
-//!   `notification:show`, `notification:showProgress`, `progress:begin`,
-//!   `window:setTitle`, `debug:addBreakpoints`, `debug:removeBreakpoints`,
+//!   `:sendSignal`, `:shutdownAll`, `:start`, `:setCwd`, `:updateProperty`,
+//!   `:freePortKillProcess`, `:reviveTerminalProcesses` and the workspace
+//!   lifecycle/recently-opened mutations (`workspaces:enterWorkspace`,
+//!   `:createUntitledWorkspace`, `:deleteUntitledWorkspace`,
+//!   `:addRecentlyOpened`, `:removeRecentlyOpened`, `:clearRecentlyOpened`),
+//!   `keybinding:add` / `:remove`, `localPty:getRevivedPtyNewId` /
+//!   `:installAutoReply` / `:uninstallAllAutoReplies`, `decorations:set` /
+//!   `:clear`, `output:create`, `notification:show`,
+//!   `notification:showProgress`, `progress:begin`, `window:setTitle`,
+//!   `debug:addBreakpoints`, `debug:removeBreakpoints`,
 //!   `scm:setActiveProvider`, `workingCopy:setDirty`, `tasks:executeTask` and
 //!   the mutating `git:*` rows (`git:cancel`, `:checkout`, `:clone`, `:exec`,
 //!   `:fetch`, `:pull`, `:push`); `Event` for the `onDidChange*`
@@ -115,6 +129,8 @@
 //!   localPty acknowledge/update rows, `localPty:detachFromProcess`,
 //!   `localPty:acceptDetachInstanceReply`, `:requestDetachInstance`,
 //!   `:setNextCommandId`, `:setParentWindow`, `:setUnicodeVersion`,
+//!   `:setActive`, `:setShellIntegrationActive`, `:setInteracted`,
+//!   `:shellExecutionStart`, `:shellExecutionEnd`,
 //!   `output:appendLine`/`:clear`/`:dispose`/`:replace`/ `:show`,
 //!   `notification:updateProgress`/`:endProgress` and `progress:end`.
 //!
@@ -125,24 +141,27 @@
 //!   ascending order and a duplicate wire would break lookup.
 //! - `terminal:layoutInfo` is only the storage key read and written by
 //!   `localPty:getTerminalLayoutInfo` / `localPty:setTerminalLayoutInfo`; it is
-//!   not a wire and has no row. The remaining uncovered `localPty:*` wires
-//!   (`:start`, `:setActive`, `:setShellIntegrationActive`, `:setInteracted`,
-//!   `:setCwd`, `:updateProperty`, `:shellExecutionStart`,
-//!   `:shellExecutionEnd`, `:freePortKillProcess`, `:reviveTerminalProcesses`)
-//!   stay on `TerminalRouter` because they notify Cocoon or drive external
-//!   processes. The literal `localPty:*` atoms (`:getCwd`, `:getInitialCwd`,
+//!   not a wire and has no row. Every `localPty:*` Vocabulary/Channel wire now
+//!   has a descriptor row: the literal atoms (`:getCwd`, `:getInitialCwd`,
 //!   `:clearBuffer`, `:sendSignal`, `:shutdownAll`, `:setParentWindow`,
 //!   `:setNextCommandId`, `:setUnicodeVersion`, `:requestDetachInstance`,
-//!   `:acceptDetachInstanceReply`, `:getWslPath`) have Vocabulary/Channel
-//!   constants and descriptor rows that call their `Session::PTYMisc` handlers
-//!   verbatim; `debug:asDebugSourceUri` has a row that replicates the pure
+//!   `:acceptDetachInstanceReply`, `:getWslPath`) call their `Session::PTYMisc`
+//!   handlers verbatim, and the wave-9 relay rows (`:start`, `:setActive`,
+//!   `:setShellIntegrationActive`, `:setInteracted`, `:setCwd`,
+//!   `:updateProperty`, `:shellExecutionStart`, `:shellExecutionEnd`,
+//!   `:freePortKillProcess`, `:reviveTerminalProcesses`) call
+//!   `TerminalRouter::route` verbatim, so their Cocoon notifications, Tauri
+//!   emits, state updates and external process handling stay in the router.
+//!   `debug:asDebugSourceUri` has a row that replicates the pure
 //!   `SourceControl::Debug::SourceURI::Fn` helper verbatim. `decorations:get`
 //!   stays on the default dispatcher because a cache miss queries a Cocoon
 //!   provider. The workspace lifecycle wires (`workspaces:enterWorkspace`,
 //!   `:createUntitledWorkspace`, `:deleteUntitledWorkspace`) and the
 //!   recently-opened mutations (`workspaces:addRecentlyOpened`,
-//!   `:removeRecentlyOpened`, `:clearRecentlyOpened`) are not listed; see the
-//!   module contract for the uncovered list and reasons.
+//!   `:removeRecentlyOpened`, `:clearRecentlyOpened`) have rows that call
+//!   `WorkSpacesRouter::route` verbatim; the high-frequency
+//!   `workspaces:onDidChangeWorkspaceFolders` / `:onDidChangeWorkspaceName`
+//!   notifications stay on the short-circuit ack.
 //! - Provider-relay wires that cannot be served purely natively stay on the
 //!   default dispatcher: `auth:*` (`auth:getSessions`, `:createSession`,
 //!   `:removeSession`, `:validateToken`) forwards to Cocoon unconditionally;
@@ -150,10 +169,12 @@
 //!   and `debug:stopDebugging` run their native effect and then always relay to
 //!   Cocoon; `debug:getSessions` relays to Cocoon whenever the native provider
 //!   tracks no sessions; `decorations:get` queries a Cocoon provider on a cache
-//!   miss. `tasks:fetchTasks` and `tasks:taskExecutions` are claimed natively
-//!   by the Task router but have no Vocabulary/Channel constant yet, so they
-//!   have no row here. The high-frequency short-circuited wires
-//!   (`output:append`, `progress:report`, `themes:getColorTheme`,
+//!   miss; `quickInput:showInputBox` and `quickInput:showQuickPick` await the
+//!   user-interface provider roundtrip. `tasks:fetchTasks` and
+//!   `tasks:taskExecutions` are claimed natively by the Task router but have no
+//!   Vocabulary/Channel constant yet, so they have no row here. The
+//!   high-frequency short-circuited wires (`output:append`, `progress:report`,
+//!   `themes:getColorTheme`,
 //!   `commands:registerCommand`/`unregisterCommand`/`onDidRegisterCommand`/
 //!   `onDidExecuteCommand`, `logger:*`, `log:*`) have no row; they stay on the
 //!   default dispatcher.
@@ -1872,6 +1893,40 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					contract:Contract::Request(),
 				},
 				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Free_Port_Kill_Process,
+
+					channel:Common::IPC::Channel::Enum::LocalPTYFreePortKillProcess,
+
+					args:&[ArgSpec::Struct {
+						name:"port",
+						source:ArgSource::Enum::Positional(0),
+						kind:ArgKind::Enum::Json,
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::LocalPTYFreePortKillProcess
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("localPty.freePortKillProcess"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
 					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Backend_OS,
 
 					channel:Common::IPC::Channel::Enum::LocalPTYGetBackendOS,
@@ -2556,6 +2611,48 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					contract:Contract::Request(),
 				},
 				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Revive_Terminal_Processes,
+
+					channel:Common::IPC::Channel::Enum::LocalPTYReviveTerminalProcesses,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"states",
+							source:ArgSource::Enum::Positional(0),
+							kind:ArgKind::Enum::Json,
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"dateTimeFormatLocale",
+							source:ArgSource::Enum::Positional(1),
+							kind:ArgKind::Enum::Json,
+							required:false,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::LocalPTYReviveTerminalProcesses
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("localPty.reviveTerminalProcesses"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
 					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Send_Signal,
 
 					channel:Common::IPC::Channel::Enum::LocalPTYSendSignal,
@@ -2627,6 +2724,116 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					contract:Contract::ReadOnlyRequest(),
 				},
 				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Active,
+
+					channel:Common::IPC::Channel::Enum::LocalPTYSetActive,
+
+					args:&[ArgSpec::Struct {
+						name:"terminal_id",
+						source:ArgSource::Enum::Positional(0),
+						kind:ArgKind::Enum::Json,
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::LocalPTYSetActive
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("localPty.setActive"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Notification(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Cwd,
+
+					channel:Common::IPC::Channel::Enum::LocalPTYSetCwd,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"terminal_id",
+							source:ArgSource::Enum::Positional(0),
+							kind:ArgKind::Enum::Json,
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"cwd",
+							source:ArgSource::Enum::Positional(1),
+							kind:ArgKind::Enum::Json,
+							required:false,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::LocalPTYSetCwd
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("localPty.setCwd"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Interacted,
+
+					channel:Common::IPC::Channel::Enum::LocalPTYSetInteracted,
+
+					args:&[ArgSpec::Struct {
+						name:"payload",
+						source:ArgSource::Enum::Positional(0),
+						kind:ArgKind::Enum::Json,
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::LocalPTYSetInteracted
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("localPty.setInteracted"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Notification(),
+				},
+				CommandDescriptor::Struct {
 					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Next_Command_ID,
 
 					channel:Common::IPC::Channel::Enum::LocalPTYSetNextCommandID,
@@ -2681,6 +2888,40 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					fallback:Fallback::Legacy,
 
 					context:Context::Enum::Detached,
+
+					contract:Contract::Notification(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Shell_Integration_Active,
+
+					channel:Common::IPC::Channel::Enum::LocalPTYSetShellIntegrationActive,
+
+					args:&[ArgSpec::Struct {
+						name:"terminal_id",
+						source:ArgSource::Enum::Positional(0),
+						kind:ArgKind::Enum::Json,
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::LocalPTYSetShellIntegrationActive
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("localPty.setShellIntegrationActive"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
 
 					contract:Contract::Notification(),
 				},
@@ -2746,6 +2987,74 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					fallback:Fallback::Legacy,
 
 					context:Context::Enum::Detached,
+
+					contract:Contract::Notification(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Shell_Execution_End,
+
+					channel:Common::IPC::Channel::Enum::LocalPTYShellExecutionEnd,
+
+					args:&[ArgSpec::Struct {
+						name:"payload",
+						source:ArgSource::Enum::Positional(0),
+						kind:ArgKind::Enum::Json,
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::LocalPTYShellExecutionEnd
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("localPty.shellExecutionEnd"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Notification(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Shell_Execution_Start,
+
+					channel:Common::IPC::Channel::Enum::LocalPTYShellExecutionStart,
+
+					args:&[ArgSpec::Struct {
+						name:"payload",
+						source:ArgSource::Enum::Positional(0),
+						kind:ArgKind::Enum::Json,
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::LocalPTYShellExecutionStart
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("localPty.shellExecutionStart"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
 
 					contract:Contract::Notification(),
 				},
@@ -2851,6 +3160,40 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					contract:Contract::Request(),
 				},
 				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Start,
+
+					channel:Common::IPC::Channel::Enum::LocalPTYStart,
+
+					args:&[ArgSpec::Struct {
+						name:"terminal_id",
+						source:ArgSource::Enum::Positional(0),
+						kind:ArgKind::Enum::Json,
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::LocalPTYStart
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("localPty.start"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
 					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Uninstall_All_Auto_Replies,
 
 					channel:Common::IPC::Channel::Enum::LocalPTYUninstallAllAutoReplies,
@@ -2907,6 +3250,54 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					context:Context::Enum::Detached,
 
 					contract:Contract::Notification(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Property,
+
+					channel:Common::IPC::Channel::Enum::LocalPTYUpdateProperty,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"terminal_id",
+							source:ArgSource::Enum::Positional(0),
+							kind:ArgKind::Enum::Json,
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"property_id",
+							source:ArgSource::Enum::Positional(1),
+							kind:ArgKind::Enum::Json,
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"value",
+							source:ArgSource::Enum::Positional(2),
+							kind:ArgKind::Enum::Json,
+							required:false,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::LocalPTYUpdateProperty
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("localPty.updateProperty"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
 				},
 				CommandDescriptor::Struct {
 					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Title,
@@ -5170,6 +5561,40 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					contract:Contract::Request(),
 				},
 				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Workspaces_Add_Recently_Opened,
+
+					channel:Common::IPC::Channel::Enum::WorkSpacesAddRecentlyOpened,
+
+					args:&[ArgSpec::Struct {
+						name:"entries",
+						source:ArgSource::Enum::Positional(0),
+						kind:ArgKind::Enum::Json,
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::WorkSpacesAddRecentlyOpened
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("workspaces.addRecentlyOpened"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
 					wire:Store::Foundation::Vocabulary::IPC::Workspaces_Add_Work_Space_Folders,
 
 					channel:Common::IPC::Channel::Enum::WorkSpacesAddWorkSpaceFolders,
@@ -5214,6 +5639,132 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					fallback:Fallback::Legacy,
 
 					context:Context::Enum::Runtime,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Workspaces_Clear_Recently_Opened,
+
+					channel:Common::IPC::Channel::Enum::WorkSpacesClearRecentlyOpened,
+
+					args:&[],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::WorkSpacesClearRecentlyOpened
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("workspaces.clearRecentlyOpened"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Workspaces_Create_Untitled_Workspace,
+
+					channel:Common::IPC::Channel::Enum::WorkSpacesCreateUntitledWorkSpace,
+
+					args:&[],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"{ configPath, id }",
+
+					lane:Common::IPC::Channel::Enum::WorkSpacesCreateUntitledWorkSpace
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("workspaces.createUntitledWorkspace"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Workspaces_Delete_Untitled_Workspace,
+
+					channel:Common::IPC::Channel::Enum::WorkSpacesDeleteUntitledWorkSpace,
+
+					args:&[ArgSpec::Struct {
+						name:"target",
+						source:ArgSource::Enum::Positional(0),
+						kind:ArgKind::Enum::Json,
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::WorkSpacesDeleteUntitledWorkSpace
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("workspaces.deleteUntitledWorkspace"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Workspaces_Enter_Workspace,
+
+					channel:Common::IPC::Channel::Enum::WorkSpacesEnterWorkSpace,
+
+					args:&[ArgSpec::Struct {
+						name:"target",
+						source:ArgSource::Enum::Positional(0),
+						kind:ArgKind::Enum::Json,
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::WorkSpacesEnterWorkSpace
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("workspaces.enterWorkspace"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
 
 					contract:Contract::Request(),
 				},
@@ -5483,6 +6034,40 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					fallback:Fallback::Legacy,
 
 					context:Context::Enum::Runtime,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Workspaces_Remove_Recently_Opened,
+
+					channel:Common::IPC::Channel::Enum::WorkSpacesRemoveRecentlyOpened,
+
+					args:&[ArgSpec::Struct {
+						name:"uri",
+						source:ArgSource::Enum::Positional(0),
+						kind:ArgKind::Enum::Json,
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::WorkSpacesRemoveRecentlyOpened
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("workspaces.removeRecentlyOpened"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
 
 					contract:Contract::Request(),
 				},

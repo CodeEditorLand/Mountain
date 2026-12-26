@@ -183,11 +183,17 @@
 //!   4,000,000 cells); a larger document, or one whose computation passes
 //!   `maxComputationTimeMs` (default 5000; 0 disables the deadline), falls back
 //!   to one coarse prefix/suffix change block with `quitEarly: true`.
-//!   `computeMoves` is ignored: `moves` is always `[]`. Inner changes are
-//!   character ranges for the paired lines of each hunk (common prefix/suffix
-//!   removed, UTF-16 columns); a line inserted without a paired original line
+//!   `computeMoves: true` additionally reports exact contiguous line blocks
+//!   deleted from one hunk and inserted into a different hunk as `{
+//!   originalRange, modifiedRange, changes: [] }` rows, bounded by the same
+//!   cell/deadline budget; exhausting that budget also sets `quitEarly: true`.
+//!   `computeMoves: false` keeps `moves` as `[]`, and the coarse fallback has
+//!   no moves. Inner changes are character ranges for the paired lines of each
+//!   hunk (common prefix/suffix removed, UTF-16 columns; identical paired lines
+//!   carry no inner change); a line inserted without a paired original line
 //!   carries no inner change. When `ignoreTrimWhitespace` is true the lines are
-//!   trimmed before diffing, so inner-change columns refer to the trimmed text.
+//!   trimmed before diffing, so inner-change columns and move matching refer to
+//!   the trimmed text.
 //! - `getTokenForProviderId`/`getTokenFromServerMetadata` return a stored
 //!   server token when present and `null` otherwise; Mountain performs no OAuth
 //!   exchange.

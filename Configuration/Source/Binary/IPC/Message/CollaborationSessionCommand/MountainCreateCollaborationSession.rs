@@ -15,8 +15,8 @@
 //! - A non-object `permissions` value is ignored and all four flags default to
 //!   `true`; unknown permission keys are ignored.
 
-/// Creates a collaboration session with full default permissions and returns
-/// `{ "sessionId": <id> }`.
+/// Creates a collaboration session with the requested (or default) permissions
+/// and returns `{ "sessionId": <id> }`.
 ///
 /// # Errors
 ///
@@ -47,8 +47,11 @@ pub async fn MountainCreateCollaborationSession(
 
 			crate::IPC::AdvancedFeatures::CollaborationPermissions::Struct {
 				can_comment:Flag("can_comment", "canComment"),
+
 				can_edit:Flag("can_edit", "canEdit"),
+
 				can_share:Flag("can_share", "canShare"),
+
 				can_view:Flag("can_view", "canView"),
 			}
 		},
@@ -56,8 +59,11 @@ pub async fn MountainCreateCollaborationSession(
 		_ => {
 			crate::IPC::AdvancedFeatures::CollaborationPermissions::Struct {
 				can_comment:true,
+
 				can_edit:true,
+
 				can_share:true,
+
 				can_view:true,
 			}
 		},

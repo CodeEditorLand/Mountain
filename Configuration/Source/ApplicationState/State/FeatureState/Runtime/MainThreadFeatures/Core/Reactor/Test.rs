@@ -25,5 +25,8 @@ mod DetachedWrites;
 #[cfg(feature = "ReactorMainThread")]
 mod SnapshotReadsReflectWrites;
 
+#[cfg(feature = "ReactorMainThread")]
+mod TakeOperation;
+
 #[cfg(not(feature = "ReactorMainThread"))]
 mod DefaultModeCrudParity;

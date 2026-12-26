@@ -21,9 +21,20 @@
 //!   when no embeddings provider matches the model it falls back to a
 //!   registered AI embedding-vector provider through
 //!   `ExtHostAiEmbeddingVector$provideAiEmbeddingVector(handle, inputs,
-//!   token)`; `RegisterEmbeddingsProvider` stores the provider keyed by handle
+//!   token)`; both the `{ values: number[] }[]` embeddings reply and the
+//!   `number[][]` AI embedding-vector reply decode into the same float-vector
+//!   result; `RegisterEmbeddingsProvider` stores the provider keyed by handle
 //!   and announces the new embedding-model set through
 //!   `MainThread::Families::MainThreadLanguageModels::RefreshEmbeddingModelSetForEnvironment::Fn`.
+//!   The trait registrations mirror their Track effects: registering a chat
+//!   provider calls
+//!   `MainThread::Families::MainThreadLanguageModels::RefreshChatModelSetForEnvironment::Fn`
+//!   (`ExtHostChatProvider$onChatModelsChange`), registering a tool through
+//!   either method sends `ExtHostLanguageModelTools$onDidChangeTools` with the
+//!   current DTO list, and `SelectChatModels` records every requesting
+//!   extension in `SelectedModels["accessRequesters"]` and pushes the same
+//!   `ExtHostChatProvider$updateModelAccesslist` entries as the
+//!   `selectChatModels` Track effect.
 //! - `RegisterLanguageModelProxyProvider`, `RegisterIgnoredFileProvider`,
 //!   `RegisterMCPServerDefinitionProvider` store handle/sidecar registrations;
 //!   `IsFileIgnored` asks each registered ext-host ignored-file provider
@@ -127,7 +138,46 @@ impl LanguageModel::Trait for MountainEnvironment {
 			)
 		);
 
+		let Requester = Selector
+			.get("extension")
+			.map(
+				crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::KeyText::Fn,
+			)
+			.unwrap_or_default();
+
+		// Remember every extension that resolved chat models so an
+		// authentication session change can push the revoked/restored access
+		// list back to the ext host (`$updateModelAccesslist`), matching the
+		// `selectChatModels` Track effect.
+		if !Requester.is_empty() {
+			let mut Requesters:Vec<String> = State
+				.SelectedModels
+				.Get("accessRequesters")
+				.and_then(|Value_| Value_.as_array().cloned())
+				.map(|Items| {
+					Items
+						.iter()
+						.filter_map(Value::as_str)
+						.map(str::to_string)
+						.collect()
+				})
+				.unwrap_or_default();
+
+			if !Requesters.contains(&Requester) {
+				Requesters.push(Requester.clone());
+
+				crate::MainThreadWrite!(
+					State.SelectedModels,
+					Insert("accessRequesters".to_string(), json!(Requesters),)
+				);
+			}
+		}
+
 		let mut Models = Vec::new();
+
+		let mut AccessEntries:Vec<Value> = Vec::new();
+
+		let mut AccessSeen:Vec<String> = Vec::new();
 
 		for VendorKey in State.Providers.Keys() {
 			let EntryVendor = State
@@ -192,9 +242,54 @@ impl LanguageModel::Trait for MountainEnvironment {
 					);
 				}
 
+				// Mirror vanilla MainThreadLanguageModels'
+				// `_registerAuthenticationProvider`: an extension with a
+				// stored internal auth session may use the provider
+				// extension's models.
+				if !Requester.is_empty() {
+					let ProviderExtension = Metadata
+						.get("extension")
+						.map(
+							crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::KeyText::Fn,
+						)
+						.unwrap_or_default();
+
+					let HasAuth = Metadata
+						.get("auth")
+						.map(|Auth| !Auth.is_null())
+						.unwrap_or(false);
+
+					if HasAuth
+						&& !ProviderExtension.is_empty()
+						&& ProviderExtension != Requester
+						&& !AccessSeen.contains(&ProviderExtension)
+					{
+						if let Some(RunTime) = RuntimeOf::Fn(self) {
+							if crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::ChatModels::HasAuthSession::Fn(
+								&RunTime,
+
+								&ProviderExtension,
+							) {
+								AccessSeen.push(ProviderExtension.clone());
+
+								AccessEntries.push(json!({
+									"enabled": true,
+									"from": crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::ChatModels::IdentifierRecord::Fn(&Requester),
+									"to": crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::ChatModels::IdentifierRecord::Fn(&ProviderExtension),
+								}));
+							}
+						}
+					}
+				}
+
 				Models.push(Model.clone());
 			}
 		}
+
+		crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::ChatModels::NotifyModelAccessChanged::Fn(
+			AccessEntries,
+		)
+		.await;
 
 		Ok(Models)
 	}
@@ -234,6 +329,14 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(State.Providers, Insert(Vendor, Entry));
 
+		// ProviderRegistered -> ModelsChanged -> Notified: announce the new
+		// chat-model set to the extension host just like the
+		// `registerLanguageModelProvider` Track effect.
+		crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::RefreshChatModelSetForEnvironment::Fn(
+			self,
+		)
+		.await;
+
 		Ok(())
 	}
 
@@ -271,6 +374,13 @@ impl LanguageModel::Trait for MountainEnvironment {
 				}),
 			)
 		);
+
+		crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::Tools::NotifyToolsChanged::Fn(
+			crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::Tools::ToolDTOs::Fn(
+				&self.ApplicationState.Feature.MainThread.LanguageModels,
+			),
+		)
+		.await;
 
 		Ok(())
 	}
@@ -648,6 +758,13 @@ impl LanguageModel::Trait for MountainEnvironment {
 			(&self.ApplicationState.Feature.MainThread.LanguageModels).Tools,
 			Insert(Definition.Name.clone(), Entry)
 		);
+
+		crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::Tools::NotifyToolsChanged::Fn(
+			crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::Tools::ToolDTOs::Fn(
+				&self.ApplicationState.Feature.MainThread.LanguageModels,
+			),
+		)
+		.await;
 
 		Ok(())
 	}

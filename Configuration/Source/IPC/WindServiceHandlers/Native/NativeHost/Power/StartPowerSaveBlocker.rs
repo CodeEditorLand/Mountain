@@ -20,3 +20,5 @@
 ///
 /// Returns the delegate's error when the platform backend cannot start.
 pub fn Fn() -> Result<Value, String> { super::PowerSaveBlocker::Start::Fn() }
+
+use serde_json::Value;

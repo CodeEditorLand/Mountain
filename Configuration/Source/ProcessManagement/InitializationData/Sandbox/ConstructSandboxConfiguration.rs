@@ -14,7 +14,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not guarantee `logsPath` exists; directory creation is best-effort.
+//! - Does not guarantee `logsPath` exists; directory creation is best-effort
+//!   and a failure is logged as a warning.
 //! - Does not guarantee the generated machine ID was persisted; write and
 //!   directory failures are logged and the ID is still returned.
 
@@ -75,7 +76,14 @@ pub async fn Fn(
 		.join("logs")
 		.join(crate::IPC::DevLog::SessionTimestamp::Fn());
 
-	let _ = std::fs::create_dir_all(&LogsPath);
+	if let Err(Error) = std::fs::create_dir_all(&LogsPath) {
+		dev_log!(
+			"cocoon",
+			"warn: [InitializationData] Failed to create logs directory {}: {}",
+			LogsPath.display(),
+			Error
+		);
+	}
 
 	let Platform = match env::consts::OS {
 		"windows" => "win32",

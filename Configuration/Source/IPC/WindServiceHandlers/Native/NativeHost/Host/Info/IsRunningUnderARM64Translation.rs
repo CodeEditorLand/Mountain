@@ -21,7 +21,8 @@
 //!   systems the call fails and the answer stays `false`.
 //! - Always `Ok`, never `Err`.
 
-/// Reports whether the macOS process runs under Rosetta 2 translation.
+/// Reports whether the process runs under Rosetta 2 (macOS) or ARM64
+/// translation (Windows).
 pub async fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
@@ -56,7 +57,9 @@ pub async fn Fn() -> Result<Value, String> {
 
 					fn IsWow64Process2(
 						hProcess:*mut core::ffi::c_void,
+
 						pProcessMachine:*mut u16,
+
 						pNativeMachine:*mut u16,
 					) -> i32;
 				}
@@ -65,7 +68,7 @@ pub async fn Fn() -> Result<Value, String> {
 
 				let mut NativeMachine:u16 = 0;
 
-				let Ok = unsafe {
+				let Succeeded = unsafe {
 					IsWow64Process2(
 						GetCurrentProcess(),
 						&mut ProcessMachine,
@@ -73,7 +76,7 @@ pub async fn Fn() -> Result<Value, String> {
 					)
 				};
 
-				Ok != 0
+				Succeeded != 0
 					&& NativeMachine == IMAGE_FILE_MACHINE_ARM64
 					&& ProcessMachine != 0
 			}))

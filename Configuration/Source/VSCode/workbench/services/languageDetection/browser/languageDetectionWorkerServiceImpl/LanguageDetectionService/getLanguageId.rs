@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Path>) -> String`: maps the file extension case-sensitively:
-//!   `js`/`mjs`/`cjs` to `javascript`, `ts`/`mts`/`cts` to `typescript`, `jsx`
-//!   to `javascriptreact`, `tsx` to `typescriptreact`, `rs` to `rust`, `md` to
-//!   `markdown`, `json` to `json`, `html` to `html`, `css` to `css`.
+//! - `Fn(<Path>) -> String`: maps the file extension case-insensitively (like
+//!   VS Code's language registry, which lowercases the filename before
+//!   extension matching): `js`/`mjs`/`cjs` to `javascript`, `ts`/`mts`/`cts` to
+//!   `typescript`, `jsx` to `javascriptreact`, `tsx` to `typescriptreact`, `rs`
+//!   to `rust`, `md` to `markdown`, `json` to `json`, `html` to `html`, `css`
+//!   to `css`.
 //! - Refuses an unknown or missing extension with `"plaintext"` (mechanism:
 //!   `Compositional::Lookup!` fallback).
 //! - `Surface::Const`: `VSCode/workbench/services/languageDetection/browser/
@@ -17,13 +19,17 @@
 //! ## Limits
 //!
 //! - Does not inspect file contents or shebang lines.
-//! - Matching is lowercase-only; uppercase extensions fall back to
-//!   `"plaintext"`.
+//! - Recognises only the fixed extension table below, not the full built-in
+//!   language registry, and does not echo an already-registered language id
+//!   passed as the argument.
 
 /// Infers a language identifier string from the extension of a file path.
 pub fn Fn(Path:&Path) -> String {
+	let Extension =
+		Path.extension().and_then(OsStr::to_str).map(str::to_ascii_lowercase);
+
 	Compositional::Lookup! {
-		Match: Path.extension().and_then(OsStr::to_str),
+		Match: Extension.as_deref(),
 
 		Rows: {
 			Some("js") | Some("mjs") | Some("cjs") => "javascript",
@@ -53,5 +59,9 @@ pub fn Fn(Path:&Path) -> String {
 /// Surface id constant.
 #[path = "getLanguageId/Surface.rs"]
 pub mod Surface;
+
+#[cfg(test)]
+#[path = "getLanguageId/Test.rs"]
+mod Test;
 
 use std::{ffi::OsStr, path::Path};

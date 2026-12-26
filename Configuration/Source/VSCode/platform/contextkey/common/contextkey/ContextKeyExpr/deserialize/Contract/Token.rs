@@ -6,14 +6,15 @@ pub(in super::super) enum Enum {
 	/// Bare word or context key.
 	Identifier(String),
 
-	/// Quoted string literal.
+	/// Single-quoted string literal (lexeme without the quotes).
 	StringLiteral(String),
 
-	/// Regex literal with its case-insensitive flag.
-	Regex(String, bool),
+	/// Regex literal with its normalized flags (subset of `i`, `m`, `s`).
+	Regex(String, String),
 
-	/// Numeric literal.
-	Number(f64),
+	/// Numeric literal with its raw source text (VS Code keeps values as
+	/// strings and coerces only when needed).
+	Number(String),
 
 	/// `!`.
 	Bang,
@@ -24,10 +25,10 @@ pub(in super::super) enum Enum {
 	/// `||`.
 	OrOr,
 
-	/// `==`.
+	/// `==` or `===`.
 	EqualsEquals,
 
-	/// `!=`.
+	/// `!=` or `!==`.
 	NotEquals,
 
 	/// `=~`.

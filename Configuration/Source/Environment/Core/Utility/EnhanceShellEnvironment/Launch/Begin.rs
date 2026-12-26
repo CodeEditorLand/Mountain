@@ -11,8 +11,14 @@ pub fn Fn() -> Option<Probe> {
 		return None;
 	}
 
-	let Shell =
-		std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".to_string());
+	let Shell = std::env::var("SHELL")
+		.ok()
+		.filter(|Value| !Value.trim().is_empty())
+		.or_else(DefaultShell);
+
+	let Some(Shell) = Shell else {
+		return None;
+	};
 
 	// `-i` (interactive) loads `~/.zshrc` / `~/.bashrc` where users
 	// typically extend PATH. `-l` (login) loads `~/.zprofile` /
@@ -44,7 +50,7 @@ pub fn Fn() -> Option<Probe> {
 
 use std::time::Duration;
 
-use super::super::{
-	Environment::IsTTY::Fn as IsTTY,
-	State::Probe::Struct as Probe,
+use super::{
+	super::{Environment::IsTTY::Fn as IsTTY, State::Probe::Struct as Probe},
+	DefaultShell::Fn as DefaultShell,
 };

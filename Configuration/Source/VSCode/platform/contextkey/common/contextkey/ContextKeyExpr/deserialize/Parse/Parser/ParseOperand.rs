@@ -1,28 +1,27 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseOperand: comparison operand
 
 impl Struct {
-	/// Comparison operands are string-coerced: quoted strings, bare words,
-	/// numbers, and booleans all compare via their string form.
+	/// Reads one value like VS Code's `Parser._value`: a bare word, a
+	/// single-quoted string, a numeric token or `in`; any other next token
+	/// yields the empty string without being consumed (this allows
+	/// `foo == ` used by existing extensions).
 	pub(in super::super) fn ParseOperand(&mut self) -> Result<String, String> {
-		match self.Advance() {
-			Some(Token::StringLiteral(Text)) => Ok(Text),
+		match self.Peek().cloned() {
+			Some(Token::StringLiteral(Text))
+			| Some(Token::Identifier(Text))
+			| Some(Token::Number(Text)) => {
+				self.Advance();
 
-			Some(Token::Identifier(Word)) => Ok(Word),
-
-			Some(Token::Number(Number)) => {
-				if Number.fract() == 0.0 {
-					Ok(format!("{}", Number as i64))
-				} else {
-					Ok(format!("{}", Number))
-				}
+				Ok(Text)
 			},
 
-			Other => {
-				Err(format!(
-					"Expected literal after comparison, found {:?}",
-					Other
-				))
+			Some(Token::In) => {
+				self.Advance();
+
+				Ok("in".to_string())
 			},
+
+			_ => Ok(String::new()),
 		}
 	}
 }

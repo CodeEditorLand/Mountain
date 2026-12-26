@@ -86,6 +86,14 @@ fn Fn() {
 
 	assert_eq!(State.Remove("a"), None);
 
+	State.Insert("take-me", json!({ "taken":true }));
+
+	assert_eq!(State.Take("take-me"), Some(json!({ "taken":true })));
+
+	assert_eq!(State.Take("take-me"), None);
+
+	assert!(!State.Contains("take-me"));
+
 	State.Clear();
 
 	assert!(State.IsEmpty());

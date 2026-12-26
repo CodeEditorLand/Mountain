@@ -4,7 +4,9 @@
 //!
 //! - `Fn(ApplicationHandle, Window, RunTime, Argument) -> Pin<Box<dyn
 //!   Future<Output = Result<Value, String>> + Send>>`: reads the active
-//!   document URI, asks the language-feature registry for formatting edits and
+//!   document URI, reads `editor.tabSize` (positive integer) and
+//!   `editor.insertSpaces` (boolean) from the merged configuration, asks the
+//!   language-feature registry for formatting edits with those options and
 //!   applies them through `Workspace::ApplyEdit`.
 //! - Refuses a missing active document URI with `"No active document URI found
 //!   in state"` and an invalid URI with `"Invalid URI in window state"`
@@ -12,7 +14,11 @@
 //!
 //! ## Limits
 //!
-//! - Uses fixed formatting options (`insertSpaces: true`, `tabSize: 4`).
+//! - A configuration lookup failure or an unusable value (non-positive
+//!   `tabSize`, non-boolean `insertSpaces`) falls back to the VS Code defaults
+//!   `tabSize: 4`, `insertSpaces: true`.
+//! - Does not read language-scoped `[language]` overrides; the base merged
+//!   configuration value is used.
 //! - Returns an acknowledgement when there is no provider or no edit.
 
 /// A native command that orchestrates the "Format Document" action.
@@ -37,8 +43,36 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		let URI = Url::parse(&URIString)
 			.map_err(|_| "Invalid URI in window state".to_string())?;
 
-		// Example formatting options
-		let Options = json!({ "insertSpaces": true, "tabSize": 4 });
+		// Editor formatting options come from the merged configuration
+		// (`editor.tabSize` / `editor.insertSpaces`), falling back to the
+		// VS Code defaults when a lookup fails or the value is unusable.
+		let mut Options = json!({ "insertSpaces": true, "tabSize": 4 });
+
+		if let Ok(TabSize) = RunTime
+			.Environment
+			.GetConfigurationValue(
+				Some("editor.tabSize".to_string()),
+				Overrides::Struct::default(),
+			)
+			.await
+		{
+			if let Some(TabSize) = TabSize.as_u64().filter(|Size| *Size > 0) {
+				Options["tabSize"] = json!(TabSize);
+			}
+		}
+
+		if let Ok(InsertSpaces) = RunTime
+			.Environment
+			.GetConfigurationValue(
+				Some("editor.insertSpaces".to_string()),
+				Overrides::Struct::default(),
+			)
+			.await
+		{
+			if let Some(InsertSpaces) = InsertSpaces.as_bool() {
+				Options["insertSpaces"] = json!(InsertSpaces);
+			}
+		}
 
 		// 1. Get the formatting edits from the language feature provider.
 
@@ -110,6 +144,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use Common::{
+	Configuration::{DTO::Overrides, Provider::Trait as _},
 	DTO::Struct,
 	Effect::RunTime::Trait as _,
 	Environment::Requires::Trait as _,

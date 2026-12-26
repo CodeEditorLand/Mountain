@@ -10,7 +10,7 @@ fn Fn() {
 
 	assert_eq!(Available.len(), All::Fn().len());
 
-	assert_eq!(Available.len(), 145);
+	assert_eq!(Available.len(), 161);
 
 	let Current = CommandPlan::Current::Fn();
 
@@ -18,9 +18,9 @@ fn Fn() {
 
 	let Coverage = Current.coverage();
 
-	assert_eq!(Coverage.total, 145);
+	assert_eq!(Coverage.total, 161);
 
-	assert_eq!(Coverage.available, 145);
+	assert_eq!(Coverage.available, 161);
 
 	assert_eq!(Coverage.missing, 0);
 
@@ -73,14 +73,20 @@ fn Fn() {
 
 	assert_eq!(Current.resolve(Capability::new("terminal.layoutInfo")), None);
 
-	assert_eq!(Current.resolve(Capability::new("localPty.start")), None);
+	assert_eq!(
+		Current.resolve(Capability::new("localPty.start")),
+		Some(Route::Native)
+	);
 
 	assert_eq!(
 		Current.resolve(Capability::new("localPty.getCwd")),
 		Some(Route::Native)
 	);
 
-	assert_eq!(Current.resolve(Capability::new("localPty.setCwd")), None);
+	assert_eq!(
+		Current.resolve(Capability::new("localPty.setCwd")),
+		Some(Route::Native)
+	);
 
 	assert_eq!(Current.resolve(Capability::new("decorations.get")), None);
 
@@ -131,6 +137,22 @@ fn Fn() {
 		"localPty.setUnicodeVersion",
 		"localPty.shutdownAll",
 		"localPty.uninstallAllAutoReplies",
+		"localPty.freePortKillProcess",
+		"localPty.reviveTerminalProcesses",
+		"localPty.setActive",
+		"localPty.setCwd",
+		"localPty.setInteracted",
+		"localPty.setShellIntegrationActive",
+		"localPty.shellExecutionEnd",
+		"localPty.shellExecutionStart",
+		"localPty.start",
+		"localPty.updateProperty",
+		"workspaces.addRecentlyOpened",
+		"workspaces.clearRecentlyOpened",
+		"workspaces.createUntitledWorkspace",
+		"workspaces.deleteUntitledWorkspace",
+		"workspaces.enterWorkspace",
+		"workspaces.removeRecentlyOpened",
 		"themes.set",
 		"debug.addBreakpoints",
 		"debug.getBreakpoints",
@@ -186,6 +208,8 @@ fn Fn() {
 		"git.status",
 		"auth.getSessions",
 		"auth.createSession",
+		"quickInput.showInputBox",
+		"quickInput.showQuickPick",
 	] {
 		assert_eq!(
 			Current.resolve(Capability::new(Uncovered)),
@@ -194,17 +218,12 @@ fn Fn() {
 		);
 	}
 
-	assert_eq!(
-		Current.resolve(Capability::new("workspaces.addRecentlyOpened")),
-		None
-	);
-
 	assert_eq!(Current.resolve(Capability::new("nonexistent")), None);
 
 	// Every compiled capability id is listed once, sorted by the set.
 	let Ids:Vec<Capability> = Available.iter().collect();
 
-	assert_eq!(Ids.len(), 145);
+	assert_eq!(Ids.len(), 161);
 
 	for Pair in Ids.windows(2) {
 		assert!(

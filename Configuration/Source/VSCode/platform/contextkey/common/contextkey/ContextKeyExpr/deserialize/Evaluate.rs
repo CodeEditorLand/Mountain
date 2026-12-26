@@ -2,32 +2,51 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Expression>, <Context>) -> bool`: evaluates a parsed expression
-//!   against a JSON context snapshot; missing keys behave as `undefined`.
+//! - `Fn(<Expression>, <Context>) -> bool`: evaluates a parsed (normalized)
+//!   expression against a JSON context snapshot with VS Code's semantics
+//!   (`contextkey.ts`):
+//!   - bare keys use JavaScript truthiness; a missing key is `undefined`;
+//!   - `==`/`!=` use JavaScript loose equality against the string literal
+//!     (numbers/booleans coerce the literal with `Number()`, strings compare
+//!     directly, `null`/`undefined` equal no string, arrays/objects compare
+//!     their `String()` form);
+//!   - `=~` tests `RegExp.test(value)` (`String(value)`, so a missing key tests
+//!     `"undefined"` and `null` tests `"null"`) with `i`/`m`/`s` flags;
+//!   - `<`/`<=`/`>`/`>=` compare `parseFloat(value)` with the numeric operand
+//!     and are always `false` for a non-numeric operand;
+//!   - `in`/`not in` test strict membership: arrays use `includes` (strict
+//!     equality), objects use own-property lookup on a string item, strings
+//!     and other sources are `false`; on Windows `file:///` items compare
+//!     case-insensitively.
 //! - `EvaluateClause::Fn(<Clause>, <Context>) -> bool`: an absent clause is
 //!   `true`; an unparseable clause is `false`.
 //! - `ValueToComparableString::Fn(<Value>) -> String` and
-//!   `IsTruthy::Fn(<Option<&Value>>) -> bool`: comparison and truthiness
-//!   helpers.
-//! - `CompiledRegex::Fn(<Pattern>, <CaseInsensitive>) -> Option<Regex>`:
-//!   process-wide compiled-regex cache.
+//!   `IsTruthy::Fn(<Option<&Value>>) -> bool`: JavaScript `String()` and
+//!   truthiness helpers.
+//! - `CompiledRegex::Fn(<Pattern>, <Flags>) -> Option<Regex>`: process-wide
+//!   compiled-regex cache.
+//! - `JsNumber::{ParseFloat, ToNumber, NumberToString}`: JavaScript number
+//!   coercion helpers.
 //!
 //! ## Limits
 //!
 //! - The compiled-regex cache is unbounded and process-wide; compile failures
 //!   are not cached.
+//! - Rust `regex` has no backreferences or look-around, so patterns using those
+//!   JavaScript features compile to `None` and evaluate `false`; the
+//!   `u`/`g`/`y` flags have no Rust-regex equivalent and are dropped.
+//! - JSON has no `undefined` or `NaN`; only explicit `null` and numbers are
+//!   representable.
 
 /// Evaluate a parsed expression against a context-key snapshot
 /// (a JSON object mapping key → value). Missing keys are `undefined`.
 pub(crate) fn Fn(Expression:&WhenExpression, Context:&Value) -> bool {
-	let Lookup = |Key:&str| -> Option<&Value> { Context.get(Key) };
-
 	match Expression {
 		WhenExpression::True => true,
 
 		WhenExpression::False => false,
 
-		WhenExpression::Defined(Key) => IsTruthy::Fn(Lookup(Key)),
+		WhenExpression::Defined(Key) => IsTruthy::Fn(Context.get(Key)),
 
 		WhenExpression::Not(Inner) => !self::Fn(Inner, Context),
 
@@ -40,41 +59,21 @@ pub(crate) fn Fn(Expression:&WhenExpression, Context:&Value) -> bool {
 		},
 
 		WhenExpression::Equals(Key, Literal) => {
-			match Lookup(Key) {
-				None => {
-					Literal == "undefined"
-						|| Literal == "false"
-						|| Literal.is_empty()
-				},
-
-				Some(ContextValue) => {
-					ValueToComparableString::Fn(ContextValue) == *Literal
-				},
-			}
+			LooseEquals(Context.get(Key), Literal)
 		},
 
 		WhenExpression::NotEquals(Key, Literal) => {
-			match Lookup(Key) {
-				None => {
-					!(Literal == "undefined"
-						|| Literal == "false"
-						|| Literal.is_empty())
-				},
-
-				Some(ContextValue) => {
-					ValueToComparableString::Fn(ContextValue) != *Literal
-				},
-			}
+			!LooseEquals(Context.get(Key), Literal)
 		},
 
-		WhenExpression::Matches(Key, Pattern, CaseInsensitive) => {
-			let ContextValue = M!(Let_Some(Lookup(Key), ContextValue, {
-				return false;
-			}));
+		WhenExpression::Matches(Key, Pattern, Flags) => {
+			let Subject = match Context.get(Key) {
+				Some(ContextValue) => ValueToComparableString::Fn(ContextValue),
 
-			let Subject = ValueToComparableString::Fn(ContextValue);
+				None => "undefined".to_string(),
+			};
 
-			match CompiledRegex::Fn(Pattern, *CaseInsensitive) {
+			match CompiledRegex::Fn(Pattern, Flags) {
 				Some(Expression) => Expression.is_match(&Subject),
 
 				None => false,
@@ -82,50 +81,158 @@ pub(crate) fn Fn(Expression:&WhenExpression, Context:&Value) -> bool {
 		},
 
 		WhenExpression::Compare(Key, Operator, Operand) => {
-			let Number = match Lookup(Key) {
-				Some(Value::Number(N)) => N.as_f64(),
+			let Right = match Operand {
+				CompareOperand::Number(Number) => *Number,
 
-				Some(Value::String(Text)) => Text.parse::<f64>().ok(),
-
-				_ => None,
+				CompareOperand::Text(_) => return false,
 			};
 
-			let Left = M!(Let_Some(Number, Left, {
-				return false;
-			}));
+			let Left = match ParseFloatValue(Context.get(Key)) {
+				Some(Number) => Number,
+
+				None => return false,
+			};
 
 			match Operator {
-				CompareOperator::Less => Left < *Operand,
+				CompareOperator::Less => Left < Right,
 
-				CompareOperator::LessOrEqual => Left <= *Operand,
+				CompareOperator::LessOrEqual => Left <= Right,
 
-				CompareOperator::Greater => Left > *Operand,
+				CompareOperator::Greater => Left > Right,
 
-				CompareOperator::GreaterOrEqual => Left >= *Operand,
+				CompareOperator::GreaterOrEqual => Left >= Right,
 			}
 		},
 
 		WhenExpression::In(Key, ListKey, Negated) => {
-			let Needle = Lookup(Key)
-				.map(ValueToComparableString::Fn)
-				.unwrap_or_else(|| Key.clone());
-
-			let Contained = match Lookup(ListKey) {
-				Some(Value::Array(Items)) => {
-					Items
-						.iter()
-						.any(|Item| ValueToComparableString::Fn(Item) == Needle)
-				},
-
-				Some(Value::Object(Map)) => Map.contains_key(&Needle),
-
-				Some(Value::String(Text)) => Text.contains(&Needle),
-
-				_ => false,
-			};
+			let Contained = InList(Context.get(Key), Context.get(ListKey));
 
 			if *Negated { !Contained } else { Contained }
 		},
+	}
+}
+
+/// JavaScript loose equality between a context value and a string literal.
+fn LooseEquals(Value_:Option<&Value>, Literal:&str) -> bool {
+	match Value_ {
+		// `undefined == 'x'` and `null == 'x'` are both false.
+		None | Some(Value::Null) => false,
+
+		Some(Value::String(Text)) => Text.as_str() == Literal,
+
+		Some(Value::Number(Number)) => {
+			match (Number.as_f64(), JsNumber::ToNumber(Literal)) {
+				(Some(Left), Some(Right)) => Left == Right,
+
+				_ => false,
+			}
+		},
+
+		Some(Value::Bool(Flag)) => {
+			match JsNumber::ToNumber(Literal) {
+				Some(Right) => (if *Flag { 1.0 } else { 0.0 }) == Right,
+
+				None => false,
+			}
+		},
+
+		Some(Other) => ValueToComparableString::Fn(Other) == Literal,
+	}
+}
+
+/// JavaScript `parseFloat(value)` for a context value.
+fn ParseFloatValue(Value_:Option<&Value>) -> Option<f64> {
+	match Value_ {
+		Some(Value::Number(Number)) => Number.as_f64(),
+
+		Some(Value::String(Text)) => JsNumber::ParseFloat(Text),
+
+		Some(Value::Array(_)) | Some(Value::Object(_)) => {
+			JsNumber::ParseFloat(&ValueToComparableString::Fn(Value_.unwrap()))
+		},
+
+		_ => None,
+	}
+}
+
+/// `ContextKeyInExpr.evaluate`: strict membership over arrays/objects.
+fn InList(Item:Option<&Value>, Source:Option<&Value>) -> bool {
+	match Source {
+		Some(Value::Array(Items)) => {
+			if let Some(Item) = Item {
+				if Items.iter().any(|Each| StrictEquals(Each, Item)) {
+					return true;
+				}
+
+				#[cfg(windows)]
+				{
+					if let Value::String(Text) = Item {
+						if Text.starts_with("file:///") {
+							let Lower = Text.to_lowercase();
+
+							return Items.iter().any(|Each| {
+								match Each {
+									Value::String(Candidate) => {
+										Candidate.to_lowercase() == Lower
+									},
+
+									_ => false,
+								}
+							});
+						}
+					}
+				}
+			}
+
+			false
+		},
+
+		Some(Value::Object(Map)) => {
+			if let Some(Value::String(Text)) = Item {
+				if Map.contains_key(Text.as_str()) {
+					return true;
+				}
+
+				#[cfg(windows)]
+				{
+					if Text.starts_with("file:///") {
+						let Lower = Text.to_lowercase();
+
+						return Map
+							.keys()
+							.any(|Key| Key.to_lowercase() == Lower);
+					}
+				}
+			}
+
+			false
+		},
+
+		// VS Code only handles arrays and non-null objects; a string or
+		// missing source is never a match.
+		_ => false,
+	}
+}
+
+/// JavaScript strict equality for JSON values (arrays/objects are never
+/// reference-equal across distinct JSON nodes).
+fn StrictEquals(Left:&Value, Right:&Value) -> bool {
+	match (Left, Right) {
+		(Value::Null, Value::Null) => true,
+
+		(Value::Bool(A), Value::Bool(B)) => A == B,
+
+		(Value::String(A), Value::String(B)) => A == B,
+
+		(Value::Number(A), Value::Number(B)) => {
+			match (A.as_f64(), B.as_f64()) {
+				(Some(A), Some(B)) => A == B,
+
+				_ => false,
+			}
+		},
+
+		_ => false,
 	}
 }
 
@@ -145,9 +252,14 @@ pub mod CompiledRegex;
 #[path = "Evaluate/EvaluateClause.rs"]
 pub mod EvaluateClause;
 
+/// JavaScript number coercion helpers.
+#[path = "Evaluate/JsNumber.rs"]
+pub(crate) mod JsNumber;
+
 use serde_json::Value;
 
 use super::Contract::{
+	CompareOperand::Enum as CompareOperand,
 	CompareOperator::Enum as CompareOperator,
 	WhenExpression::Enum as WhenExpression,
 };

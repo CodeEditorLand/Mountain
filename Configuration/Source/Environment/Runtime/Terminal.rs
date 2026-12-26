@@ -24,6 +24,12 @@
 //! - `FindExecutable(<Name>) -> Option<String>`: resolves an executable on
 //!   `PATH` (Windows probes `PATHEXT`) or an existing absolute/relative path
 //!   without spawning a process.
+//! - `ResolveNamedShell(<Name>) -> Option<String>`: resolves a profile name to
+//!   an executable on `PATH`; on Windows the `Git Bash` profile also probes the
+//!   common Git for Windows install locations (`%ProgramFiles%`,
+//!   `%ProgramW6432%`, `%ProgramFiles(x86)%` and `%LOCALAPPDATA%\Programs`
+//!   under `Git/bin/bash.exe` and `Git/usr/bin/bash.exe`) before falling back
+//!   to `PATH`.
 //! - `ResolveDefaultProfile(<Platform>, <LegacyShell>, <LegacyShellArgs>,
 //!   <DefaultProfileName>, <Profiles>) -> ResolvedProfile`: applies
 //!   `terminal.integrated.shell.<platform>`, then

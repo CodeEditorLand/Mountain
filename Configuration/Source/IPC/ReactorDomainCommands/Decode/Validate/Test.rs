@@ -5,7 +5,7 @@
 //! - Compiled only with `ReactorCodecs` and `ReactorDomainCommands` (the
 //!   adapter module exists only under `ReactorCodecs`).
 //! - `Validate::Fn` validates every compiled domain wire (the 102
-//!   descriptor-match rows plus the 43 `Remaining::Decode` rows) through the
+//!   descriptor-match rows plus the 59 `Remaining::Decode` rows) through the
 //!   central `ReactorCodecs::DescriptorCodec` table: `Codec_For(wire)` is
 //!   exactly `DescriptorCodec::For(wire)`, which derives every domain row from
 //!   `ReactorDomainCommands::Descriptor::All::Fn()` with no local fallback.
@@ -295,7 +295,7 @@ fn Adapter_Validates_All_Domain_Wires_With_Structured_Errors() {
 	let Commands = All::Fn();
 
 	assert!(
-		Commands.len() >= 145,
+		Commands.len() >= 161,
 		"domain descriptor table unexpectedly shrank: {}",
 		Commands.len()
 	);
@@ -512,7 +512,7 @@ fn Central_Descriptor_Table_Covers_Every_Domain_Wire() {
 	let Commands = All::Fn();
 
 	assert!(
-		Commands.len() >= 145,
+		Commands.len() >= 161,
 		"domain descriptor table unexpectedly shrank: {}",
 		Commands.len()
 	);
@@ -1211,6 +1211,113 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 			session_id:"s1".to_string(),
 		}
 	);
+
+	// Wave-9 localPty relay rows and workspace lifecycle/recently-opened rows
+	// declare only optional Json slots, so every handler-lenient argument form
+	// passes validation while the manual decode owns the defaults.
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Start, &[json!("7"), json!("ignored")]),
+		Command::Enum::LocalPtyStart { terminal_id:0 }
+	);
+
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Free_Port_Kill_Process, &[json!(-1)]),
+		Command::Enum::LocalPtyFreePortKillProcess { port:0 }
+	);
+
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Revive_Terminal_Processes, &[json!("states")]),
+		Command::Enum::LocalPtyReviveTerminalProcesses {
+			arguments:vec![json!("states")],
+		}
+	);
+
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Set_Active, &[json!("not-an-integer")]),
+		Command::Enum::LocalPtySetActive { terminal_id:None }
+	);
+
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Set_Cwd, &[json!(-1), json!(7)]),
+		Command::Enum::LocalPtySetCwd { terminal_id:-1, cwd:String::new() }
+	);
+
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Set_Interacted, &[json!({ "id":7 })]),
+		Command::Enum::LocalPtySetInteracted { payload:json!({ "id":7 }) }
+	);
+
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Set_Shell_Integration_Active, &[]),
+		Command::Enum::LocalPtySetShellIntegrationActive { terminal_id:0 }
+	);
+
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Shell_Execution_Start, &[json!([1, 2])]),
+		Command::Enum::LocalPtyShellExecutionStart { payload:json!([1, 2]) }
+	);
+
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Shell_Execution_End, &[json!(null)]),
+		Command::Enum::LocalPtyShellExecutionEnd { payload:Value::Null }
+	);
+
+	assert_eq!(
+		Accepts(
+			Wire::Local_PTY_Update_Property,
+			&[json!(7), json!(2), json!("build")]
+		),
+		Command::Enum::LocalPtyUpdateProperty {
+			terminal_id:7,
+			property_id:2,
+			value:"build".to_string(),
+		}
+	);
+
+	assert_eq!(
+		Accepts(Wire::Workspaces_Enter_Workspace, &[json!("file:///tmp/a")]),
+		Command::Enum::WorkspacesEnterWorkspace {
+			target:json!("file:///tmp/a")
+		}
+	);
+
+	assert_eq!(
+		Accepts(
+			Wire::Workspaces_Create_Untitled_Workspace,
+			&[json!("ignored")]
+		),
+		Command::Enum::WorkspacesCreateUntitledWorkspace
+	);
+
+	assert_eq!(
+		Accepts(
+			Wire::Workspaces_Delete_Untitled_Workspace,
+			&[json!({ "configPath":"/tmp/a" })]
+		),
+		Command::Enum::WorkspacesDeleteUntitledWorkspace {
+			target:json!({ "configPath":"/tmp/a" }),
+		}
+	);
+
+	assert_eq!(
+		Accepts(
+			Wire::Workspaces_Add_Recently_Opened,
+			&[json!([{ "folderUri":"file:///tmp/a" }])]
+		),
+		Command::Enum::WorkspacesAddRecentlyOpened {
+			entries:vec![json!({ "folderUri":"file:///tmp/a" })],
+		}
+	);
+
+	assert_eq!(
+		Accepts(Wire::Workspaces_Remove_Recently_Opened, &[json!(7)]),
+		Command::Enum::WorkspacesRemoveRecentlyOpened { uri:String::new() }
+	);
+
+	assert_eq!(
+		Accepts(Wire::Workspaces_Clear_Recently_Opened, &[json!("ignored")]),
+		Command::Enum::WorkspacesClearRecentlyOpened
+	);
 }
 
 #[test]
@@ -1243,7 +1350,7 @@ fn All_Domain_Arguments_Are_Shape_Compatible_Positional_Slots() {
 		}
 	}
 
-	assert!(Total >= 106, "domain argument count shrank: {Total}");
+	assert!(Total >= 157, "domain argument count shrank: {Total}");
 }
 
 #[test]
@@ -1290,7 +1397,7 @@ fn Codec_Accepted_Is_A_Superset_Of_Manual_Decode_For_Every_Domain_Wire() {
 	let Commands = All::Fn();
 
 	assert!(
-		Commands.len() >= 145,
+		Commands.len() >= 161,
 		"domain descriptor table unexpectedly shrank: {}",
 		Commands.len()
 	);

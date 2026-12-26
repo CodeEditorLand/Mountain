@@ -8,6 +8,8 @@ mod CrudParity;
 
 mod DefaultOutsideRuntime;
 
+mod DocumentSelectorQuery;
+
 mod ReadFacadeParity;
 
 mod SnapshotReadsReflectWrites;

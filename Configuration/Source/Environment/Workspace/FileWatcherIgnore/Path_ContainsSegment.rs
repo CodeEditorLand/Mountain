@@ -1,12 +1,17 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherIgnore::Path_ContainsSegment: fn
+//! # LibraryMountain::Environment::Workspace::FileWatcherIgnore::Path_ContainsSegment: leaf
 
 /// Match a `/seg1/seg2` substring as a complete path segment so
 /// `target` matches `/target/...` but not `/get-target-info/...`.
 /// Slashes are platform-agnostic - matches both `/` and `\`. A
 /// needle that itself contains a slash (`".git/objects"`) is
 /// matched as a literal substring with leading-slash gating.
+///
+/// On Windows matching is ASCII case-insensitive, mirroring the
+/// case-insensitive filesystem the watcher observes.
 pub(crate) fn Fn(Path:&str, Needle:&str) -> bool {
-	if Needle.contains('/') || Needle.contains('\\') {
+	let IgnoreCase = cfg!(windows);
+
+	let Composite = |Path:&str, Needle:&str| -> bool {
 		// Composite needle - look for it as a substring with at
 		// least one path-separator immediately before it (or at
 		// the start of the path).
@@ -31,10 +36,22 @@ pub(crate) fn Fn(Path:&str, Needle:&str) -> bool {
 			Start = Index + 1;
 		}
 
-		return false;
+		false
+	};
+
+	if Needle.contains('/') || Needle.contains('\\') {
+		if IgnoreCase {
+			Composite(&Path.to_ascii_lowercase(), &Needle.to_ascii_lowercase())
+		} else {
+			Composite(Path, Needle)
+		}
+	} else {
+		Path.split(|C| C == '/' || C == '\\').any(|Segment| {
+			if IgnoreCase {
+				Segment.eq_ignore_ascii_case(Needle)
+			} else {
+				Segment == Needle
+			}
+		})
 	}
-
-	Path.split(|C| C == '/' || C == '\\').any(|Segment| Segment == Needle)
 }
-
-use std::sync::OnceLock;

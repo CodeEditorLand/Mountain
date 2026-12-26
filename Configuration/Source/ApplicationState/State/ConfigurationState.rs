@@ -82,7 +82,11 @@
 //!   Same-value writes emit no value event, clearing a missing key emits no
 //!   event, whole-map replacement emits per-key `Set`/`Clear` events for keys
 //!   whose presence or value changed, and clear-all emits one event with `Key:
-//!   None` when the scope had entries (VS Code storageService semantics).
+//!   None` when the scope had entries (VS Code storageService semantics). The
+//!   old value/map recorded in every event is captured atomically with the
+//!   write: in default mode under the registry's mutation gate, and under
+//!   `ReactorMementos` inside the owning actor's typed write command. A write
+//!   rejected by a closed reactor actor publishes no event.
 //! - Storage-target metadata (`MementoChange::Target::Enum::{Machine, User}`)
 //!   lives in a sidecar in the same registry, keyed by scope and memento key,
 //!   so the `BBTreeMap<String, Value>` snapshot shape is unchanged.

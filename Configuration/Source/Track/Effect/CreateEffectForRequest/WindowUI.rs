@@ -36,7 +36,9 @@
 //!   argument or the `{uri}` object, parses it and resolves it through
 //!   `Providers::AsExternalURI::ResolveWithTunnel`, returning the shared
 //!   `Components` object `{scheme, authority, path, query, fragment, uri}`
-//!   (the resolved `uri` string is included). A non-empty unparseable URI
+//!   (the resolved `uri` string is included). When the options carry
+//!   `allowTunneling: false`, the parsed URI is returned unchanged and no
+//!   tunnel is consulted or opened. A non-empty unparseable URI
 //!   falls back to `file:///` like the provider/IPC paths; an absent or empty
 //!   URI echoes the raw argument unchanged; a tunnel refusal returns
 //!   `Err("asExternalUri: <reason>")`.
@@ -89,9 +91,10 @@
 //! - `Window.AsExternalURI` resolves loopback URIs through the shared
 //!   tunnel/remote state only: it opens a tunnel on demand when the tunnel
 //!   provider is active, otherwise it leaves a loopback URI unchanged (the same
-//!   limit as `ResolveWithTunnel`). The pure `VSCodeAPI/env/asExternalUri` tile
-//!   remains a non-tunnel echo compatibility path. The `options.allowTunneling`
-//!   flag is not honored.
+//!   limit as `ResolveWithTunnel`). `allowTunneling: false` returns the parsed
+//!   URI unchanged without consulting or opening a tunnel. The pure
+//!   `VSCodeAPI/env/asExternalUri` tile remains a non-tunnel echo compatibility
+//!   path.
 //! - This router holds no logic; the child routers and one-item leaves own the
 //!   predicate, the effect constructor and the helpers.
 //!

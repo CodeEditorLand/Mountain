@@ -1,11 +1,11 @@
-//! # LibraryMountain::IPC::ReactorCodecs::Test::DomainDescriptorCodecs: the 145 domain command wires
+//! # LibraryMountain::IPC::ReactorCodecs::Test::DomainDescriptorCodecs: the 161 domain command wires
 //!
 //! ## Contract
 //!
 //! - `DescriptorCodec::All()` includes one codec per row of
 //!   `ReactorDomainCommands::Descriptor::All::Fn()` in ascending wire order,
 //!   merged with the `ReactorCommands` file rows when that feature is also
-//!   enabled (145 domain rows alone, 157 rows with both).
+//!   enabled (161 domain rows alone, 173 rows with both).
 //! - `DescriptorCodec::For(wire)` returns the same codec for every domain wire
 //!   and `None` for unknown wires.
 //! - Argument names, required flags, sources and shapes match the declared
@@ -146,7 +146,7 @@ fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
 	let Commands = Domain_All::Fn();
 
 	assert!(
-		Commands.len() >= 145,
+		Commands.len() >= 161,
 		"domain descriptor table unexpectedly shrank: {}",
 		Commands.len()
 	);

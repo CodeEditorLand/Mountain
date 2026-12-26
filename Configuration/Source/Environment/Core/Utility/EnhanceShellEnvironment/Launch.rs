@@ -2,4 +2,6 @@
 
 pub mod Begin;
 
+pub mod DefaultShell;
+
 pub mod Fn;

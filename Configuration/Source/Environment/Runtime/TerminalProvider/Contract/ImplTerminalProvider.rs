@@ -1,14 +1,16 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider: leaf
 
-// Still pending: terminal profile resolution + env var management beyond the
-// EnvironmentVariableCollection pass, colour schemes, bell / visual
-// notifications, in-pane search, reconnect for crashed processes, tab +
-// split-view, process tree, font config. Implemented below: PTY spawn with
-// shell integration (OSC 633), env inheritance + collection application,
+// Terminal profile resolution lives in `Environment::Terminal::Profiles` and
+// environment-variable management in `TerminalEnvironmentCollection`; this
+// provider consumes both at launch. Implemented below: PTY spawn with shell
+// integration (OSC 633), env inheritance + collection application,
 // per-terminal launch `env` overrides (set/remove), input/output/exit tasks,
 // replay buffer, output gating until `localPty:start` for `createProcess`
 // terminals, resize (PtySize), explicit child termination on dispose and exit
-// notification.
+// notification. Renderer-owned concerns (colour schemes, bell / visual
+// notifications, in-pane search, tab + split-view, font config) and OS-process
+// concerns not modelled here (crash reconnect, process tree) stay outside this
+// provider.
 #[async_trait]
 impl Terminal::Provider::Trait for MountainEnvironment {
 	/// Creates a new terminal instance, spawns a PTY, and manages its I/O.

@@ -1427,19 +1427,39 @@ pub fn Fn<R:Runtime>(
 								);
 							};
 
+							// The AI embedding-vector reverse route answers
+							// plain `number[][]`, while the caller expects the
+							// `vscode.Embedding[]` shape `{ values }[]`. Wrap
+							// plain rows and pass wrapped rows through.
+							let Wrapped:Vec<Value> = Vectors
+								.into_iter()
+								.map(|Vector| {
+									match Vector {
+										Value::Object(Object)
+											if Object
+												.contains_key("values") =>
+										{
+											Value::Object(Object)
+										},
+
+										Other => json!({ "values": Other }),
+									}
+								})
+								.collect();
+
 							crate::MainThreadWrite!(
 								State.Embeddings,
 								Insert(
 									Model,
 									json!({
-										"count": Vectors.len(),
+										"count": Wrapped.len(),
 										"computedAt": NowMillis(),
 										"route": "aiEmbeddingVector",
 									}),
 								)
 							);
 
-							return Ok(Value::Array(Vectors));
+							return Ok(Value::Array(Wrapped));
 						}
 					}
 				}

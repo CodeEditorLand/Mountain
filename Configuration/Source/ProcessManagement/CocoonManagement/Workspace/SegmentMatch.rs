@@ -10,7 +10,8 @@
 //! ## Limits
 //!
 //! - Does not bound recursion; patterns and entries are expected to be short.
-//! - Does not implement wildcards beyond `*` within a single segment.
+//! - Single-segment wildcards (`*`, `?`, `\` escapes) are owned by
+//!   `SingleSegmentMatch`; `**` is the only multi-segment wildcard.
 
 /// Matches path segments against a `workspaceContains:` pattern.
 pub(crate) fn Fn(Pattern:&[&str], Entry:&[&str]) -> bool {

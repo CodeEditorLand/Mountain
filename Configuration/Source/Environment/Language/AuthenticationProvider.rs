@@ -36,7 +36,11 @@
 //!   session (`fake-session` / `fake-access-token`, account id = provider id,
 //!   label `Language Models`, requested scopes), stores it, notifies Cocoon and
 //!   re-evaluates the chat model access list. `CreateSession` synthesizes the
-//!   same session instead of rejecting the unknown provider.
+//!   same session instead of rejecting the unknown provider. `GetSessions`
+//!   returns the stored internal session when present; when none is stored it
+//!   synthesizes and stores one for non-empty requested scopes, while an empty
+//!   scope list returns an empty list (the account-menu probe upstream does not
+//!   create a session).
 //! - `RemoveSession` reverse-calls `ExtHostAuthentication$removeSession`
 //!   (`[ProviderID, SessionID]`) for a registered non-internal provider, then
 //!   removes the stored session `ProviderID/SessionID` and notifies Cocoon with
@@ -574,6 +578,24 @@ impl Authentication::Trait for MountainEnvironment {
 	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
+		if IsInternalProvider::Fn(&ProviderID) {
+			if let Some(Session) =
+				SessionsFor::Fn(State, &ProviderID)?.into_iter().next()
+			{
+				return Ok(vec![Session]);
+			}
+
+			if Scopes.is_empty() {
+				return Ok(Vec::new());
+			}
+
+			let Session = InternalSession::Fn(&ProviderID, &Scopes);
+
+			StoreInternalSession::Fn(self, &ProviderID, &Session).await?;
+
+			return Ok(vec![Session]);
+		}
+
 		let Stored:Vec<
 			Authentication::DTO::Session::AuthenticationSession::Struct,
 		> = SessionsFor::Fn(State, &ProviderID)?
@@ -582,7 +604,6 @@ impl Authentication::Trait for MountainEnvironment {
 			.collect();
 
 		if !Stored.is_empty()
-			|| IsInternalProvider::Fn(&ProviderID)
 			|| !State.AuthenticationProviders.Contains(&ProviderID)
 		{
 			return Ok(Stored);

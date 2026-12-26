@@ -1,26 +1,26 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseNumber: numeric comparison operand
 
 impl Struct {
-	/// Parses a numeric comparison operand.
-	pub(in super::super) fn ParseNumber(&mut self) -> Result<f64, String> {
-		match self.Advance() {
-			Some(Token::Number(Number)) => Ok(Number),
+	/// Parses a comparison operand like VS Code's `withFloatOrStr`: the value
+	/// is read with `ParseOperand`, then a string whose `parseFloat` prefix is
+	/// numeric becomes a number; any other string stays text (and evaluates
+	/// to `false`).
+	pub(in super::super) fn ParseNumber(
+		&mut self,
+	) -> Result<CompareOperand, String> {
+		let Text = self.ParseOperand()?;
 
-			Some(Token::StringLiteral(Text))
-			| Some(Token::Identifier(Text)) => {
-				Text.parse::<f64>().map_err(|_| {
-					format!("Expected number, found '{}' in when clause", Text)
-				})
-			},
+		match crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Evaluate::JsNumber::ParseFloat(
+			&Text,
+		) {
+			Some(Number) => Ok(CompareOperand::Number(Number)),
 
-			Other => {
-				Err(format!(
-					"Expected number after comparison, found {:?}",
-					Other
-				))
-			},
+			None => Ok(CompareOperand::Text(Text)),
 		}
 	}
 }
 
-use super::{super::super::Contract::Token::Enum as Token, Struct};
+use super::{
+	super::super::Contract::CompareOperand::Enum as CompareOperand,
+	Struct,
+};

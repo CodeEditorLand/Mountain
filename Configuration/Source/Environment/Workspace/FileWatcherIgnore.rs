@@ -16,9 +16,10 @@
 //!
 //! ## Limits
 //!
-//! - The override is resolved once per process and cached; later environment
-//!   changes are not observed.
-//! - Matching is case-sensitive.
+//! - `WatchIgnore` is read on every event (the resolved list is cached per raw
+//!   value), so the environment lookup itself is still paid per event.
+//! - Matching is ASCII case-insensitive on Windows and case-sensitive
+//!   elsewhere; non-ASCII case folding is not applied.
 //!
 //! Cohesive mechanism: DefaultIgnoreSegments, IgnoreSegments, Fn and
 //! Path_ContainsSegment form one ignore matcher.
@@ -67,6 +68,37 @@ mod Test {
 	#[test]
 	fn UserSourceFileNotIgnored() {
 		assert!(!Fn::Fn("/repo/Source/Application/Foo.ts"));
+	}
+
+	/// On Windows the default segments match regardless of path casing.
+	#[cfg(windows)]
+	#[test]
+	fn WindowsCaseInsensitiveSegmentsMatch() {
+		assert!(Fn::Fn("C:\\Repo\\NODE_MODULES\\pkg\\index.js"));
+
+		assert!(Fn::Fn("C:\\Repo\\.GIT\\OBJECTS\\ab\\cdef"));
+
+		assert!(Fn::Fn("C:\\Repo\\TARGET\\debug\\app.exe"));
+
+		assert!(!Fn::Fn("C:\\Repo\\.git\\index"));
+	}
+
+	/// `WatchIgnore` overrides resolve from the raw value, with an empty
+	/// string disabling filtering.
+	#[test]
+	fn WatchIgnoreOverrideSegmentsResolve() {
+		assert!(IgnoreSegments::SegmentsOf(Some("")).is_empty());
+
+		assert_eq!(
+			IgnoreSegments::SegmentsOf(Some(" build : tmp ")),
+			vec!["build".to_string(), "tmp".to_string()]
+		);
+
+		assert!(
+			IgnoreSegments::SegmentsOf(None)
+				.iter()
+				.any(|Segment| Segment == "node_modules")
+		);
 	}
 
 	use super::*;

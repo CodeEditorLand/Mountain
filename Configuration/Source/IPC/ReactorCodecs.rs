@@ -30,9 +30,9 @@
 //!   shape at the root path.
 //! - `DescriptorCodec::For(wire)` / `All()` derive argument codecs from every
 //!   compiled command descriptor table: the twelve `ReactorCommands` file wires
-//!   when `ReactorCommands` is enabled and all 145 `ReactorDomainCommands`
+//!   when `ReactorCommands` is enabled and all 161 `ReactorDomainCommands`
 //!   wires when `ReactorDomainCommands` is enabled (`All()` merges both tables
-//!   in ascending wire order, so 157 rows with both features). `path`/`string`
+//!   in ascending wire order, so 173 rows with both features). `path`/`string`
 //!   -> `String`, `path` accepts a path string or URI-like object, `json` ->
 //!   `Any`, `bool` -> `Boolean`, `number` -> `Number`, `content` -> every
 //!   `BufferBytes` payload (`string | any[] | { buffer?: string | any[] }`).
@@ -82,8 +82,8 @@
 //!   `ReactorCommands` and `ReactorDomainCommands` the descriptor codec set is
 //!   empty (`For` returns `None`, `All` returns an empty vector). Only rows
 //!   compiled under the matching feature are visible: `ReactorCommands` alone
-//!   yields the twelve file wires, `ReactorDomainCommands` alone yields the 145
-//!   domain wires, and both together yield 157. `ReactorCodecs`,
+//!   yields the twelve file wires, `ReactorDomainCommands` alone yields the 161
+//!   domain wires, and both together yield 173. `ReactorCodecs`,
 //!   `ReactorCommands` and `ReactorDomainCommands` are all enabled by
 //!   `ReactorBackend`.
 //! - Named/opaque shapes (`Uri`, `TextDocument`, `Partial<T>`, `Thenable<T>`,

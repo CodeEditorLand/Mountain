@@ -21,7 +21,17 @@ pub(crate) fn Fn(Name:&str) -> Option<String> {
 
 		"windows powershell" | "powershell.exe" => &["powershell"],
 
-		"git bash" | "bash" | "bash.exe" => &["bash"],
+		"git bash" => {
+			if cfg!(windows) {
+				if let Some(Found) = GitBashPath() {
+					return Some(Found);
+				}
+			}
+
+			&["bash"]
+		},
+
+		"bash" | "bash.exe" => &["bash"],
 
 		"zsh" | "zsh.exe" => &["zsh"],
 
@@ -47,4 +57,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
-use super::FindExecutable::Fn as FindExecutable;
+use super::{
+	FindExecutable::Fn as FindExecutable,
+	GitBashPath::Fn as GitBashPath,
+};

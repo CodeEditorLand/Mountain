@@ -3,16 +3,22 @@
 //! ## Contract
 //!
 //! - `Fn::Fn(<ApplicationHandle>) -> ResolvedNode::Struct`: returns the cached
-//!   resolution, otherwise runs `ResolveUncached::Fn`, queries the version,
-//!   logs path/source/version, runs `CheckMinMajor`, and caches the result.
+//!   resolution while `CachedIsUsable::Fn` holds (the binary still exists, or
+//!   the resolution is the bare `node` PATH fallback), otherwise runs
+//!   `ResolveUncached::Fn` again, queries the version, logs
+//!   path/source/version, runs `CheckMinMajor`, and caches the first result in
+//!   `Resolved::Const`.
 //! - `MUST` store the first resolution in `Resolved::Const` for the process
-//!   lifetime.
+//!   lifetime and never return a cached filesystem path whose binary has
+//!   disappeared (mechanism: `CachedIsUsable::Fn` before the cache hit).
 //! - Refuses nothing locally: an unresolved chain falls back to bare `node`
 //!   with `NodeSource::Path` from `ResolveUncached::Fn`.
 //!
 //! ## Limits
 //!
-//! - Does not revalidate a cached path if the binary later disappears.
+//! - Does not overwrite the first cache entry: after a vanished cached binary
+//!   is re-resolved, later calls re-resolve again instead of returning the
+//!   stale path.
 //! - Does not fail when the binary is missing or its version is unknown; it
 //!   logs `version=unknown`.
 //!
@@ -20,5 +26,7 @@
 //! own.
 
 pub mod Fn;
+
+pub mod CachedIsUsable;
 
 pub mod Resolved;

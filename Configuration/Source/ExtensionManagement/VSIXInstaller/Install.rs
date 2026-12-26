@@ -9,6 +9,8 @@
 //!   install.
 //! - `BuildDescription::Fn`: parses an installed manifest into a description.
 //! - `CreateParent::Fn`: creates the install path's parent directory.
+//! - `SweepStaleSiblings::Fn`: removes stale hidden staging/backup leftovers
+//!   for one installed base name.
 //!
 //! ## Limits
 //!
@@ -31,3 +33,6 @@ pub mod BuildDescription;
 
 /// Creates the parent directory of the install path.
 pub mod CreateParent;
+
+/// Removes stale hidden staging/backup siblings.
+pub mod SweepStaleSiblings;

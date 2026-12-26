@@ -22,7 +22,7 @@
 //!   no error return, so `true` means the four input events were dispatched,
 //!   not that the target accepted them.
 
-/// Sends the native paste shortcut and reports whether `osascript` succeeded.
+/// Sends the native paste shortcut and reports whether it was dispatched.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
@@ -58,8 +58,11 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 
 		unsafe {
 			keybd_event(VK_CONTROL, 0, 0, 0);
+
 			keybd_event(VK_V, 0, 0, 0);
+
 			keybd_event(VK_V, 0, KEYEVENTF_KEYUP, 0);
+
 			keybd_event(VK_CONTROL, 0, KEYEVENTF_KEYUP, 0);
 		}
 

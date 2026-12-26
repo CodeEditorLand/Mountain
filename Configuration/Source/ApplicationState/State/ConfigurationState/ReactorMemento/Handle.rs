@@ -149,26 +149,67 @@ impl Handle {
 	/// Inserts or overwrites `Value` under `Key` through the owning actor and
 	/// awaits the reply sent after the new snapshot is published.
 	pub async fn SetValue(&self, Key:String, Value:Value) {
-		self.Dispatch(|reply| {
-			Command::SetValue { key:Key, value:Value, reply }
-		})
-		.await;
+		let _ = self.SwapValue(Key, Value).await;
+	}
+
+	/// Inserts or overwrites `Value` under `Key` and returns the replaced
+	/// value, captured atomically by the owning actor.
+	///
+	/// The outer `Option` is `None` when the actor is not accepting commands
+	/// (closed); the inner `Option` is the previous value, `None` when the key
+	/// was absent. Change-event publishers use this so their `OldValue` matches
+	/// the serialized write order.
+	pub async fn SwapValue(
+		&self,
+
+		Key:String,
+
+		Value:Value,
+	) -> Option<Option<Value>> {
+		self.Dispatch(|reply| Command::SetValue { key:Key, value:Value, reply })
+			.await
 	}
 
 	/// Removes `Key` through the owning actor and awaits the reply sent after
 	/// the new snapshot is published.
 	pub async fn ClearValue(&self, Key:&str) {
+		let _ = self.TakeValue(Key).await;
+	}
+
+	/// Removes `Key` and returns the removed value, captured atomically by the
+	/// owning actor.
+	///
+	/// The outer `Option` is `None` when the actor is not accepting commands
+	/// (closed); the inner `Option` is the removed value, `None` when the key
+	/// was absent. Change-event publishers use this so a clear of a missing key
+	/// emits no event and a concurrent clear reports the value it actually
+	/// removed.
+	pub async fn TakeValue(&self, Key:&str) -> Option<Option<Value>> {
 		self.Dispatch(|reply| {
 			Command::ClearValue { key:Key.to_string(), reply }
 		})
-		.await;
+		.await
 	}
 
 	/// Replaces every entry with `Storage` through the owning actor and awaits
 	/// the reply sent after the new snapshot is published.
 	pub async fn ReplaceAll(&self, Storage:HashMap<String, Value>) {
+		let _ = self.ReplaceAllReturningOld(Storage).await;
+	}
+
+	/// Replaces every entry with `Storage` and returns a detached copy of the
+	/// map that was replaced, captured atomically by the owning actor.
+	///
+	/// Returns `None` only when the actor is not accepting commands (closed).
+	/// Change-event publishers use the returned old map to compute the per-key
+	/// `Set`/`Clear` diff without racing concurrent writers.
+	pub async fn ReplaceAllReturningOld(
+		&self,
+
+		Storage:HashMap<String, Value>,
+	) -> Option<HashMap<String, Value>> {
 		self.Dispatch(|reply| Command::ReplaceAll { storage:Storage, reply })
-			.await;
+			.await
 	}
 
 	/// Replaces every entry with the entries of `Storage` through the owning
@@ -182,8 +223,16 @@ impl Handle {
 
 	/// Removes every entry through the owning actor and awaits the reply sent
 	/// after the empty snapshot is published.
-	pub async fn ClearAll(&self) {
-		self.Dispatch(|reply| Command::ClearAll { reply }).await;
+	pub async fn ClearAll(&self) { let _ = self.ClearAllReturningOld().await; }
+
+	/// Removes every entry and returns a detached copy of the map that was
+	/// removed, captured atomically by the owning actor.
+	///
+	/// Returns `None` only when the actor is not accepting commands (closed).
+	/// Change-event publishers use the returned map to decide whether the
+	/// scope had entries and therefore whether a clear-all event is due.
+	pub async fn ClearAllReturningOld(&self) -> Option<HashMap<String, Value>> {
+		self.Dispatch(|reply| Command::ClearAll { reply }).await
 	}
 
 	/// Reads one value through the owning actor (typed `GetValue` command),

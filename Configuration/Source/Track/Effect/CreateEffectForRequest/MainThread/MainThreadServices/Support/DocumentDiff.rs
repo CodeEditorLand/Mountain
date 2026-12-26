@@ -12,6 +12,10 @@
 //!   Vec<Value>`: turns matched line pairs into one change per hunk.
 //! - `DocumentDiffCoarse::Fn(&[String], &[String]) -> Vec<Value>`: coarse
 //!   fallback with one change block and the common prefix/suffix removed.
+//! - `DocumentDiffMoves::Fn(&[String], &[String], &[(usize, usize)], usize,
+//!   Option<Instant>) -> (Vec<Value>, bool)`: exact moved-block detection for
+//!   `computeMoves: true`, bounded by the same cell/time budget and returning
+//!   `IDocumentDiffMoveDTO` rows plus whether the budget ran out.
 //!
 //! ## Limits
 //!
@@ -35,3 +39,7 @@ pub mod DocumentDiffChanges;
 /// Coarse prefix/suffix diff.
 #[path = "DocumentDiff/DocumentDiffCoarse.rs"]
 pub mod DocumentDiffCoarse;
+
+/// Exact moved-block detection.
+#[path = "DocumentDiff/DocumentDiffMoves.rs"]
+pub mod DocumentDiffMoves;

@@ -23,3 +23,7 @@ mod NumericComparisons;
 #[cfg(test)]
 #[path = "Expression/RegexMatching.rs"]
 mod RegexMatching;
+
+#[cfg(test)]
+#[path = "Expression/ComparisonAndMembershipSemantics.rs"]
+mod ComparisonAndMembershipSemantics;

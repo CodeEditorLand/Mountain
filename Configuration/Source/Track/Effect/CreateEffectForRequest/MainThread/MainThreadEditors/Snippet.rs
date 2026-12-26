@@ -11,11 +11,15 @@
 //!   variable is not known or its context is unavailable.
 //! - `ExpandSnippetBraced::Fn(&[char], usize, &SnippetContext::Struct) ->
 //!   (String, usize)`: expands the braced body of `${...}` starting after the
-//!   opening brace.
+//!   opening brace. Choices honor backslash-escaped commas/pipes; transforms
+//!   `${name/regex/format/options}` run through `ReadTransform::Fn` and
+//!   `TransformSnippet::Fn` on the variable's value.
 //! - `ExpandSnippet::Fn(&str, &SnippetContext::Struct) -> String`: expands a
 //!   snippet string into plain text. Placeholders become their default text,
-//!   choices their first option, known variables their value and unknown braced
-//!   variables empty text. Escaped characters are emitted literally.
+//!   choices their first option (with escaped `,`/`|`/`\` honored), known
+//!   variables their value, variable transforms applied to that value, and
+//!   unknown braced variables empty text. Escaped characters are emitted
+//!   literally.
 //! - `SnippetPositionOf::Fn(&Value, &str, &str) -> Option<i64>`: reads one
 //!   line/column field: a 1-based `Name` on the range or a 0-based `Pointer`
 //!   path that is converted to 1-based.
@@ -25,7 +29,11 @@
 //! ## Limits
 //!
 //! - Expansion is textual, not a snippet session: no tabstop navigation or
-//!   final-cursor placement, and transformations expand to empty text.
+//!   final-cursor placement. Transforms support capture references, case
+//!   modifiers and conditionals; placeholder transforms (a numeric name with no
+//!   default value) run against empty text because placeholders have no session
+//!   value. Transforms with an invalid regex leave the variable value
+//!   unchanged.
 //! - Selection/clipboard and language comment variables expand to empty text
 //!   because the request carries no selection/clipboard or language context.
 //!
@@ -47,6 +55,14 @@ pub mod ExpandSnippetBraced;
 /// Snippet text expansion.
 #[path = "Snippet/ExpandSnippet.rs"]
 pub mod ExpandSnippet;
+
+/// Snippet transform syntax reader.
+#[path = "Snippet/ReadTransform.rs"]
+pub mod ReadTransform;
+
+/// Snippet variable transform application.
+#[path = "Snippet/TransformSnippet.rs"]
+pub mod TransformSnippet;
 
 /// Snippet position reader.
 #[path = "Snippet/SnippetPositionOf.rs"]

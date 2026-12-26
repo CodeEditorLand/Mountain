@@ -18,7 +18,7 @@
 //! ## Limits
 //!
 //! - Does not restart the process itself; it only sends a backoff duration on
-//!   `RestartTx` when present.
+//!   `RestartTx` when present; a failed queue attempt is logged as a warning.
 //! - Does not verify health beyond `try_wait` (no RPC ping).
 
 /// Checks the stored child once. Returns `true` while it is still running and
@@ -143,7 +143,14 @@ pub(crate) async fn Fn(
 
 					match state_guard.RestartTx {
 						Some(ref Tx) => {
-							let _ = Tx.try_send(BackoffSecs);
+							if let Err(Error) = Tx.try_send(BackoffSecs) {
+								dev_log!(
+									"cocoon",
+									"warn: [CocoonHealth] Failed to schedule \
+									 restart: {:?}",
+									Error
+								);
+							}
 						},
 
 						None => {},

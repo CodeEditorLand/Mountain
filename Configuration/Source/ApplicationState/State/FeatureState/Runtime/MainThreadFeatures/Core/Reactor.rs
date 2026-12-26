@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Command::Command`: typed writes accepted by one JSON registry actor
-//!   (`Insert`, `Remove`, `Update`, `UpdateEntry`, `Merge`, `Append`,
+//!   (`Insert`, `Remove`, `Take`, `Update`, `UpdateEntry`, `Merge`, `Append`,
 //!   `AppendField`, `SetField`, `Increment`, `Clear`). Every command carries a
 //!   one-shot reply completed after the new snapshot has been published.
 //! - `RegistryReactor::RegistryReactor`: `Reactor::Actor::Reactor` that solely
@@ -13,10 +13,11 @@
 //!   (`Get`, `Contains`, `Keys`, `Values`, `Len`, `IsEmpty`) borrow the latest
 //!   immutable `Arc<Snapshot>` from `Reactor::Latest` with no mutex. Async
 //!   writers keep the original registry method names (`Insert`, `Remove`,
-//!   `Update`, `UpdateEntry`, `Merge`, `Append`, `AppendField`, `SetField`,
-//!   `Increment`, `Clear`) and await the actor reply. `*Detached` methods are
-//!   the documented synchronous write bridge for sync boundaries: they enqueue
-//!   the same typed command without waiting and return a neutral value.
+//!   `Take`, `Update`, `UpdateEntry`, `Merge`, `Append`, `AppendField`,
+//!   `SetField`, `Increment`, `Clear`) and await the actor reply. `*Detached`
+//!   methods are the documented synchronous write bridge for sync boundaries:
+//!   they enqueue the same typed command without waiting and return a neutral
+//!   value.
 //! - `IDCounterCommand::Command`, `IDCounterReactor::IDCounterReactor` and
 //!   `IDCounterHandle::Handle`: the same mechanism for one monotonic `u64`
 //!   counter. `Peek` reads the latest snapshot synchronously; `Next` is the

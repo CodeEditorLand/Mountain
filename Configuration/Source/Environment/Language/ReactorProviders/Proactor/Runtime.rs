@@ -397,7 +397,7 @@ impl Runtime {
 			));
 		};
 
-		if !descriptor.has_method(&method) {
+		let Some(entry) = descriptor.method(&method) else {
 			return Err(self.Gap(
 				target,
 				&method,
@@ -405,6 +405,24 @@ impl Runtime {
 					kind:protocol.clone(),
 
 					method:method.clone(),
+				},
+			));
+		};
+
+		// Notifications are never admitted as request/response protocol
+		// invocations: only manifest-declared request methods enter the
+		// proactor. `InvalidRequest` is deliberately not eligible for the
+		// structural-gap fallback, so a notification can never reach the
+		// request invoker through delegation either.
+		if !entry.request {
+			return Err(self.Gap(
+				target,
+				&method,
+				ProviderGap::InvalidRequest {
+					reason:format!(
+						"protocol method {method} is a notification, not a \
+						 request"
+					),
 				},
 			));
 		}

@@ -172,6 +172,10 @@ impl super::Enum {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Dispose
 			},
 
+			Self::LocalPtyFreePortKillProcess { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Free_Port_Kill_Process
+			},
+
 			Self::LocalPtyGetBackendOS => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Backend_OS
 			},
@@ -244,6 +248,10 @@ impl super::Enum {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Request_Detach_Instance
 			},
 
+			Self::LocalPtyReviveTerminalProcesses { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Revive_Terminal_Processes
+			},
+
 			Self::LocalPtyReduceConnectionGraceTime => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Reduce_Connection_Grace_Time
 			},
@@ -260,6 +268,18 @@ impl super::Enum {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Serialize_Terminal_State
 			},
 
+			Self::LocalPtySetActive { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Active
+			},
+
+			Self::LocalPtySetCwd { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Cwd
+			},
+
+			Self::LocalPtySetInteracted { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Interacted
+			},
+
 			Self::LocalPtySetNextCommandId => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Next_Command_ID
 			},
@@ -268,12 +288,24 @@ impl super::Enum {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Parent_Window
 			},
 
+			Self::LocalPtySetShellIntegrationActive { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Shell_Integration_Active
+			},
+
 			Self::LocalPtySetTerminalLayoutInfo { .. } => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Terminal_Layout_Info
 			},
 
 			Self::LocalPtySetUnicodeVersion => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Unicode_Version
+			},
+
+			Self::LocalPtyShellExecutionEnd { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Shell_Execution_End
+			},
+
+			Self::LocalPtyShellExecutionStart { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Shell_Execution_Start
 			},
 
 			Self::LocalPtyShutdown { .. } => {
@@ -288,12 +320,20 @@ impl super::Enum {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Spawn
 			},
 
+			Self::LocalPtyStart { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Start
+			},
+
 			Self::LocalPtyUninstallAllAutoReplies => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Uninstall_All_Auto_Replies
 			},
 
 			Self::LocalPtyUpdateIcon => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Icon
+			},
+
+			Self::LocalPtyUpdateProperty { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Property
 			},
 
 			Self::LocalPtyUpdateTitle => {
@@ -540,8 +580,28 @@ impl super::Enum {
 				Store::Foundation::Vocabulary::IPC::Workspaces_Add_Folder
 			},
 
+			Self::WorkspacesAddRecentlyOpened { .. } => {
+				Store::Foundation::Vocabulary::IPC::Workspaces_Add_Recently_Opened
+			},
+
 			Self::WorkspacesAddWorkSpaceFolders { .. } => {
 				Store::Foundation::Vocabulary::IPC::Workspaces_Add_Work_Space_Folders
+			},
+
+			Self::WorkspacesClearRecentlyOpened => {
+				Store::Foundation::Vocabulary::IPC::Workspaces_Clear_Recently_Opened
+			},
+
+			Self::WorkspacesCreateUntitledWorkspace => {
+				Store::Foundation::Vocabulary::IPC::Workspaces_Create_Untitled_Workspace
+			},
+
+			Self::WorkspacesDeleteUntitledWorkspace { .. } => {
+				Store::Foundation::Vocabulary::IPC::Workspaces_Delete_Untitled_Workspace
+			},
+
+			Self::WorkspacesEnterWorkspace { .. } => {
+				Store::Foundation::Vocabulary::IPC::Workspaces_Enter_Workspace
 			},
 
 			Self::WorkspacesGetDirtyWorkspaces => {
@@ -578,6 +638,10 @@ impl super::Enum {
 
 			Self::WorkspacesRemoveFolder { .. } => {
 				Store::Foundation::Vocabulary::IPC::Workspaces_Remove_Folder
+			},
+
+			Self::WorkspacesRemoveRecentlyOpened { .. } => {
+				Store::Foundation::Vocabulary::IPC::Workspaces_Remove_Recently_Opened
 			},
 
 			Self::WorkspacesRemoveWorkSpaceFolders { .. } => {

@@ -12,7 +12,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not guarantee the listener dies; the `kill` status is ignored.
+//! - Does not guarantee the listener dies: a non-zero `kill` exit or command
+//!   failure is logged as a warning, and a failed liveness probe escalates to
+//!   SIGKILL rather than assuming the process is gone.
 //! - Does not verify a resolved PID belongs to Cocoon beyond excluding
 //!   Mountain's own PID.
 
@@ -112,29 +114,92 @@ pub(crate) fn Fn(Port:u16) {
 			PID
 		);
 
-		let _ = crate::ProcessManagement::HiddenCommand::Std("kill")
+		let TermStatus = crate::ProcessManagement::HiddenCommand::Std("kill")
 			.arg(PID.to_string())
 			.status();
 
+		match TermStatus {
+			Ok(Status) if Status.success() => {},
+
+			Ok(Status) => {
+				dev_log!(
+					"cocoon",
+					"warn: [CocoonSweep] SIGTERM to PID {} exited with {}.",
+					PID,
+					Status
+				);
+			},
+
+			Err(Error) => {
+				dev_log!(
+					"cocoon",
+					"warn: [CocoonSweep] Failed to send SIGTERM to PID {}: {}.",
+					PID,
+					Error
+				);
+			},
+		}
+
 		std::thread::sleep(Duration::from_millis(500));
 
-		// Recheck - if still alive, escalate.
+		// Recheck - if still alive, escalate. A liveness probe that cannot run
+		// is treated as alive so the SIGKILL attempt still happens.
 
-		if crate::ProcessManagement::HiddenCommand::Std("kill")
-			.args(["-0", &PID.to_string()])
-			.status()
-			.map(|S| S.success())
-			.unwrap_or(false)
-		{
+		let StillAlive =
+			match crate::ProcessManagement::HiddenCommand::Std("kill")
+				.args(["-0", &PID.to_string()])
+				.status()
+			{
+				Ok(Status) => Status.success(),
+
+				Err(Error) => {
+					dev_log!(
+						"cocoon",
+						"warn: [CocoonSweep] Liveness probe for PID {} failed \
+					 ({}); attempting SIGKILL anyway.",
+						PID,
+						Error
+					);
+
+					true
+				},
+			};
+
+		if StillAlive {
 			dev_log!(
 				"cocoon",
 				"warn: [CocoonSweep] PID {} survived SIGTERM; sending SIGKILL.",
 				PID
 			);
 
-			let _ = crate::ProcessManagement::HiddenCommand::Std("kill")
-				.args(["-9", &PID.to_string()])
-				.status();
+			let KillStatus =
+				crate::ProcessManagement::HiddenCommand::Std("kill")
+					.args(["-9", &PID.to_string()])
+					.status();
+
+			match KillStatus {
+				Ok(Status) if Status.success() => {},
+
+				Ok(Status) => {
+					dev_log!(
+						"cocoon",
+						"warn: [CocoonSweep] SIGKILL to PID {} exited with \
+						 {}.",
+						PID,
+						Status
+					);
+				},
+
+				Err(Error) => {
+					dev_log!(
+						"cocoon",
+						"warn: [CocoonSweep] Failed to send SIGKILL to PID \
+						 {}: {}.",
+						PID,
+						Error
+					);
+				},
+			}
 
 			std::thread::sleep(Duration::from_millis(200));
 		}

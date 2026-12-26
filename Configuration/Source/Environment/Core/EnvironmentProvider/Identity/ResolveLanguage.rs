@@ -2,8 +2,9 @@
 
 /// Resolves the UI language: an explicit configured `locale` wins, then
 /// `VSCODE_NLS_CONFIG` (`resolvedLanguage`, `userLocale`, `locale`), then
-/// `VSLANG`, `LC_ALL` and `LANG`; every candidate is normalized through
-/// `NormalizeLanguage`, and the fallback is `en`.
+/// `VSLANG`, `LC_ALL`, `LC_MESSAGES` and `LANG` (POSIX precedence); every
+/// candidate is normalized through `NormalizeLanguage`, and the fallback is
+/// `en`.
 pub fn Fn(Configured:Option<&str>) -> String {
 	if let Some(Locale) = Configured {
 		if !Locale.trim().is_empty() {
@@ -23,7 +24,7 @@ pub fn Fn(Configured:Option<&str>) -> String {
 		}
 	}
 
-	for Key in ["VSLANG", "LC_ALL", "LANG"] {
+	for Key in ["VSLANG", "LC_ALL", "LC_MESSAGES", "LANG"] {
 		if let Ok(Raw) = std::env::var(Key) {
 			if !Raw.trim().is_empty() {
 				return NormalizeLanguage::Fn(&Raw);

@@ -118,10 +118,10 @@ fn Fn() {
 	}
 
 	// Gap suites are diagnostics only: they never appear in the certifying set.
-	let Certifying:Vec<&str> = crate::IPC::ReactorConformance::VSCode::Suites()
-		.iter()
-		.map(|Suite| Suite.name.as_str())
-		.collect();
+	let Suites = crate::IPC::ReactorConformance::VSCode::Suites();
+
+	let Certifying:Vec<&str> =
+		Suites.iter().map(|Suite| Suite.name.as_str()).collect();
 
 	for Name in &Names {
 		assert!(

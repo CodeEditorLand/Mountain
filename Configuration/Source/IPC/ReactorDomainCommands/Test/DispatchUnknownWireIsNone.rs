@@ -8,18 +8,13 @@ fn Fn() {
 		use super::super::{Decode, Descriptor::Find, Dispatch};
 
 		for Unsupported in [
-			"workspaces:enterWorkspace",
-			"workspaces:createUntitledWorkspace",
-			"workspaces:deleteUntitledWorkspace",
-			"workspaces:addRecentlyOpened",
-			"workspaces:removeRecentlyOpened",
-			"workspaces:clearRecentlyOpened",
 			"storage:getFallbackApplicationStorageItems",
 			"terminal:layoutInfo",
-			"localPty:start",
-			"localPty:setActive",
-			"localPty:freePortKillProcess",
-			"localPty:reviveTerminalProcesses",
+			"decorations:get",
+			"quickInput:showInputBox",
+			"quickInput:showQuickPick",
+			"workspaces:onDidChangeWorkspaceFolders",
+			"workspaces:onDidChangeWorkspaceName",
 			"output:append",
 			"progress:report",
 			"themes:getColorTheme",

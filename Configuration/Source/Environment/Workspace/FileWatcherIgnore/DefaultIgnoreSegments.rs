@@ -1,7 +1,8 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherIgnore::DefaultIgnoreSegments: const
 
 /// Default ignore segments. A match anywhere in the path's
-/// component list (case-sensitive) suppresses the event. Tuned
+/// component list (ASCII case-insensitive on Windows, case-sensitive
+/// elsewhere) suppresses the event. Tuned
 /// against the segments most likely to host high-frequency build
 /// churn without containing user-edited source.
 pub(crate) const Const:&[&str] = &[

@@ -4,7 +4,11 @@
 //!
 //! - `WhenExpression::Enum`: parsed form of a when clause.
 //! - `CompareOperator::Enum`: relational comparison operator.
+//! - `CompareOperand::Enum`: numeric or textual comparison operand.
 //! - `Token::Enum`: lexical token produced by `Parse::Tokenize::Fn`.
+
+#[path = "Contract/CompareOperand.rs"]
+pub mod CompareOperand;
 
 #[path = "Contract/CompareOperator.rs"]
 pub mod CompareOperator;

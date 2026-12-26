@@ -75,6 +75,12 @@ pub fn Fn(
 					InstalledAt.display()
 				);
 
+				SweepStaleSiblings::Fn(
+					InstallRoot,
+					&Base,
+					std::time::Duration::from_secs(3600),
+				);
+
 				return Ok(InstallOutcome::Struct {
 					Description,
 					Identifier,
@@ -172,6 +178,16 @@ pub fn Fn(
 		}
 	}
 
+	// A crash between the staging rename and the backup cleanup can leave a
+	// hidden `.{Base}.backup-*` or `.{Base}.staging-*` sibling behind. Sweep
+	// leftovers older than one hour so concurrent installs keep their rollback
+	// window while stale directories do not accumulate forever.
+	SweepStaleSiblings::Fn(
+		InstallRoot,
+		&Base,
+		std::time::Duration::from_secs(3600),
+	);
+
 	dev_log!(
 		"extensions",
 		"[VSIXInstaller] Installed '{}' v{} at {}",
@@ -214,7 +230,12 @@ use crate::{
 			Read::ReadManifestFacts,
 		},
 		Contract::{InstallError, InstallOutcome},
-		Install::{BuildDescription, CreateParent, HealExecutableBits},
+		Install::{
+			BuildDescription,
+			CreateParent,
+			HealExecutableBits,
+			SweepStaleSiblings,
+		},
 	},
 	dev_log,
 };

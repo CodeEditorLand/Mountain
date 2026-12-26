@@ -2,6 +2,8 @@
 
 mod ExistingWriterEvents;
 
+mod ConcurrentWriteEvents;
+
 mod ScopedChangeEvents;
 
 mod StoreImmediatelyFlush;

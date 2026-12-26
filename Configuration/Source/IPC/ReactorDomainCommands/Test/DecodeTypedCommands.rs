@@ -325,18 +325,51 @@ fn Fn() {
 		Some(Command::Enum::WindowSetTitle { title:"Land".to_string() })
 	);
 
+	// Wave-9 localPty relay rows and workspace lifecycle/recently-opened rows
+	// decode through `Remaining::Decode` into their typed commands.
+	assert_eq!(
+		Decode::Fn::Fn(Wire::Local_PTY_Start, &[json!(7)]).unwrap(),
+		Some(Command::Enum::LocalPtyStart { terminal_id:7 })
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(
+			Wire::Local_PTY_Update_Property,
+			&[json!(7), json!(2), json!("build")]
+		)
+		.unwrap(),
+		Some(Command::Enum::LocalPtyUpdateProperty {
+			terminal_id:7,
+			property_id:2,
+			value:"build".to_string(),
+		})
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(Wire::Workspaces_Create_Untitled_Workspace, &[])
+			.unwrap(),
+		Some(Command::Enum::WorkspacesCreateUntitledWorkspace)
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(
+			Wire::Workspaces_Add_Recently_Opened,
+			&[json!([{ "folderUri":"file:///tmp/a" }])]
+		)
+		.unwrap(),
+		Some(Command::Enum::WorkspacesAddRecentlyOpened {
+			entries:vec![json!({ "folderUri":"file:///tmp/a" })],
+		})
+	);
+
 	// Unknown wires decode to None and never error.
 	for Unsupported in [
-		"workspaces:enterWorkspace",
-		"workspaces:createUntitledWorkspace",
-		"workspaces:deleteUntitledWorkspace",
-		"workspaces:addRecentlyOpened",
-		"workspaces:removeRecentlyOpened",
-		"workspaces:clearRecentlyOpened",
+		"decorations:get",
+		"tasks:fetchTasks",
+		"tasks:taskExecutions",
+		"quickInput:showInputBox",
+		"quickInput:showQuickPick",
 		"terminal:layoutInfo",
-		"localPty:start",
-		"localPty:freePortKillProcess",
-		"localPty:reviveTerminalProcesses",
 		"output:append",
 		"progress:report",
 		"themes:getColorTheme",

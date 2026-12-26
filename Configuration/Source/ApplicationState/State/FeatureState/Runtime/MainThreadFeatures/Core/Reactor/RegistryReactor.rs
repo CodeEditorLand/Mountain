@@ -67,6 +67,15 @@ impl Reactor for RegistryReactor {
 				let _ = reply.send(Removed);
 			},
 
+			Command::Take { key, reply } => {
+				let Taken =
+					self.Entries.remove(&key).map(|Entry| (*Entry).clone());
+
+				self.Publish();
+
+				let _ = reply.send(Taken);
+			},
+
 			Command::Update { key, change, reply } => {
 				let Applied = match self.Entries.get_mut(&key) {
 					Some(Entry) => {

@@ -15,7 +15,9 @@
 //!
 //! ## Limits
 //!
-//! - Ignores notification and save errors after logging (best effort).
+//! - Ignores notification and save errors after logging (best effort); the 1500
+//!   ms `document.willSave` timeout and `$acceptModelSaved` send failures are
+//!   logged as warnings.
 
 /// A native command for saving the current document.
 ///
@@ -67,7 +69,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 		// Give extensions their onWillSaveTextDocument window, bounded so a
 		// hung extension host can't block the user's save gesture.
-		let _ = tokio::time::timeout(
+		match tokio::time::timeout(
 			std::time::Duration::from_millis(1500),
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
@@ -75,7 +77,26 @@ pub(in crate::Command::Bootstrap) fn Fn(
 				json!({ "reason": 1, "uri": URIVal }),
 			),
 		)
-		.await;
+		.await
+		{
+			Err(_) => {
+				dev_log!(
+					"commands",
+					"warn: [Save Document] document.willSave timed out after \
+					 1500 ms"
+				);
+			},
+
+			Ok(Err(Error)) => {
+				dev_log!(
+					"commands",
+					"warn: [Save Document] document.willSave failed: {}",
+					Error
+				);
+			},
+
+			Ok(Ok(())) => {},
+		}
 
 		let SaveResult = match crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
 			&RunTime.Environment,
@@ -100,12 +121,19 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			},
 		};
 
-		let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptModelSaved".to_string(),
 			json!({ "uri": URIVal }),
 		)
-		.await;
+		.await
+		{
+			dev_log!(
+				"commands",
+				"warn: [Save Document] $acceptModelSaved notify failed: {}",
+				Error
+			);
+		}
 
 		Ok(SaveResult)
 	})

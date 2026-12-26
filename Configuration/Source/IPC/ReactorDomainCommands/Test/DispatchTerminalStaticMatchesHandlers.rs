@@ -173,6 +173,19 @@ fn Fn() {
 			(Wire::Local_PTY_Serialize_Terminal_State, vec![]),
 			(Wire::Local_PTY_Set_Terminal_Layout_Info, vec![]),
 			(Wire::Local_PTY_Resize, vec![]),
+			(Wire::Local_PTY_Free_Port_Kill_Process, vec![json!(3000)]),
+			(Wire::Local_PTY_Revive_Terminal_Processes, vec![]),
+			(Wire::Local_PTY_Set_Active, vec![json!(1)]),
+			(Wire::Local_PTY_Set_Cwd, vec![json!(1), json!("/tmp")]),
+			(Wire::Local_PTY_Set_Interacted, vec![json!({ "id":1 })]),
+			(Wire::Local_PTY_Set_Shell_Integration_Active, vec![json!(1)]),
+			(Wire::Local_PTY_Shell_Execution_End, vec![json!({ "id":1 })]),
+			(Wire::Local_PTY_Shell_Execution_Start, vec![json!({ "id":1 })]),
+			(Wire::Local_PTY_Start, vec![json!(1)]),
+			(
+				Wire::Local_PTY_Update_Property,
+				vec![json!(1), json!(2), json!("build")],
+			),
 		] {
 			assert_eq!(
 				Dispatch::Try::Fn(WireName, &Arguments).await,

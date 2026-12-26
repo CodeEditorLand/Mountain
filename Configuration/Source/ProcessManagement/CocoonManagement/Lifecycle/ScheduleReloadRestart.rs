@@ -9,7 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Best-effort send on `RestartTx`; does not wait for the respawn.
+//! - Best-effort send on `RestartTx`: a full or closed restart channel is
+//!   logged as a warning; does not wait for the respawn.
 
 /// Queues a reload respawn after a timeout hard-kill. `HardKillCocoon` takes
 /// the child handle without recording an exit, so the monitor never observes
@@ -26,6 +27,14 @@ pub async fn Fn() {
 	state.LastRestartTime = Some(tokio::time::Instant::now());
 
 	if let Some(Tx) = state.RestartTx.as_ref() {
-		let _ = Tx.try_send(1);
+		if let Err(Error) = Tx.try_send(1) {
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonManagement] failed to queue reload restart: {:?}",
+				Error
+			);
+		}
 	}
 }
+
+use crate::dev_log;

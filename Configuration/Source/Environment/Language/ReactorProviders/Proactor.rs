@@ -36,8 +36,10 @@
 //!   `ProtocolInvocation` into the same bounded `Operations`, validating the
 //!   protocol key and exact method against `Providers::Catalog::protocols()`
 //!   and applying the same timeout, cancellation, retry, fallback, ledger and
-//!   completion-event routing. `CompletionEvent::protocol` carries the protocol
-//!   key for those operations.
+//!   completion-event routing. Only manifest-declared request methods are
+//!   admitted: a catalogued notification is rejected as an `InvalidRequest` gap
+//!   before the invoker runs and is never delegated through fallback.
+//!   `CompletionEvent::protocol` carries the protocol key for those operations.
 //!
 //! ## Limits
 //!

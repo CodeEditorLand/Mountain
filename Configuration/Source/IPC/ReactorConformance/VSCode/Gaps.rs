@@ -39,9 +39,13 @@ use super::Check::{Fn as Verify, Windows_Only};
 /// Re-emit the verdict of one real oracle check under a gap-inventory name.
 fn From_Real(
 	Real:&Suite,
+
 	Real_Name:&str,
+
 	Name:&str,
+
 	Surface:&str,
+
 	Family:&str,
 ) -> Check {
 	match Real.checks().iter().find(|Check| Check.name == Real_Name) {

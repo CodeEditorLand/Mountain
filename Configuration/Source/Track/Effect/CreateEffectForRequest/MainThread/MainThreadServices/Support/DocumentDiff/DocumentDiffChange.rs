@@ -26,6 +26,12 @@ pub(crate) fn Fn(
 
 		let ModifiedLine = &ModifiedLines[ModifiedStart + Offset];
 
+		// A paired line that is unchanged carries no character-level inner
+		// change; emitting one would produce a zero-width range.
+		if OriginalLine == ModifiedLine {
+			continue;
+		}
+
 		let OriginalChars:Vec<char> = OriginalLine.chars().collect();
 
 		let ModifiedChars:Vec<char> = ModifiedLine.chars().collect();
@@ -109,3 +115,33 @@ pub(crate) fn Fn(
 }
 
 use serde_json::{Value, json};
+
+#[cfg(test)]
+mod Test {
+	/// An identical paired line produces no zero-width inner change; differing
+	/// paired lines keep their UTF-16 columns.
+	#[test]
+	fn Skips_Inner_Change_For_Unchanged_Paired_Line() {
+		let Original:Vec<String> =
+			["same", "old"].iter().map(|Line| Line.to_string()).collect();
+
+		let Modified:Vec<String> =
+			["same", "new"].iter().map(|Line| Line.to_string()).collect();
+
+		let Change = super::Fn(&Original, &Modified, 0, 2, 0, 2);
+
+		let Inner = Change["innerChanges"].as_array().expect("inner changes");
+
+		assert_eq!(Inner.len(), 1);
+
+		assert_eq!(Inner[0]["originalRange"]["startLineNumber"], 2);
+
+		assert_eq!(Inner[0]["originalRange"]["startColumn"], 1);
+
+		assert_eq!(Inner[0]["originalRange"]["endColumn"], 4);
+
+		assert_eq!(Inner[0]["modifiedRange"]["startLineNumber"], 2);
+
+		assert_eq!(Inner[0]["modifiedRange"]["endColumn"], 4);
+	}
+}

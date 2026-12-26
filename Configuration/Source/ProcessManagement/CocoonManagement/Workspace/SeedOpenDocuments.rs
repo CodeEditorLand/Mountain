@@ -6,8 +6,9 @@
 //!   `$acceptModelAdded` notification for each open document with `languageId`,
 //!   `lines`, `uri` and `version`.
 //! - Refuses no open documents by sending nothing (mechanism: empty guard).
-//! - With `ReactorBestEffort` off per-document send failures are ignored
-//!   (mechanism: `let _ =`, the original path).
+//! - With `ReactorBestEffort` off per-document send failures are logged as
+//!   warnings and skipped (mechanism: `if let Err`, the original best-effort
+//!   path).
 //! - With `ReactorBestEffort` on each document notification is submitted
 //!   through `ReactorBestEffort::Submit::Fn`; non-accepted outcomes are logged
 //!   with their detail and kind instead of being discarded.
@@ -61,12 +62,21 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 			#[cfg(not(feature = "ReactorBestEffort"))]
 			{
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					SideCarID.to_string(),
-					"$acceptModelAdded".to_string(),
-					Parameters,
-				)
-				.await;
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						SideCarID.to_string(),
+						"$acceptModelAdded".to_string(),
+						Parameters,
+					)
+					.await
+				{
+					dev_log!(
+						"exthost",
+						"warn: [CocoonManagement] $acceptModelAdded seed \
+						 failed: {}",
+						Error
+					);
+				}
 			}
 		}
 	}

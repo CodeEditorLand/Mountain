@@ -32,6 +32,10 @@ pub fn Fn(Input:Value) -> Value {
 #[path = "toJSON/Surface.rs"]
 pub mod Surface;
 
+#[cfg(test)]
+#[path = "toJSON/Test.rs"]
+mod Test;
+
 use serde_json::{Value, json};
 
 use crate::VSCode::base::common::marshallingIDs::MarshalledID::URI;

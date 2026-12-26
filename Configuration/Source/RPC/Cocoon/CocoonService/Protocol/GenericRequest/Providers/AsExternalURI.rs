@@ -10,7 +10,12 @@
 //!   `file` components), parses it as a URL, resolves it through
 //!   `Resolution::ResolveWithTunnel::Fn`, and returns a `URIComponents`-shaped
 //!   object `{scheme, authority, path, query, fragment, uri}`
-//!   (`Resolution::Components::Fn`).
+//!   (`Resolution::Components::Fn`). When the options carry `allowTunneling:
+//!   false` (`AllowTunneling::Fn`) the parsed URI is returned unchanged without
+//!   consulting or opening a tunnel.
+//! - `AllowTunneling::Fn(&Params) -> bool`: reads the ext-host `$asExternalUri`
+//!   option from positional, wrapped `options`, or top-level object shapes;
+//!   defaults to `true` and only a literal `false` disables tunneling.
 //! - `Resolution::Components::Fn(&URL) -> Value`: the shared reply shape
 //!   `{scheme, authority, path, query, fragment, uri}` where `uri` is the
 //!   resolved URI string; `Resolution::Fn::Fn`, `Window.AsExternalURI`
@@ -61,15 +66,18 @@
 //! - The `VSCodeAPI/env/asExternalUri` manual tile is a pure echo decision with
 //!   no `MountainEnvironment`/tunnel state; it is a non-tunnel compatibility
 //!   path and does not call `Resolution::ResolveWithTunnel::Fn`.
-//! - The `$asExternalUri` options are not read: `allowTunneling: false` is not
-//!   honored, so a loopback URI is still rewritten when a tunnel matches (or
-//!   refused when one is needed and the tunnel provider is inactive).
+//! - Only `allowTunneling` is read from the options; other option fields are
+//!   ignored. With `allowTunneling: false` an existing tunnel is not applied
+//!   and no tunnel is opened, so a loopback URI is returned as requested.
 
 /// Tunnel-state helpers for loopback URIs.
 pub mod Tunnel;
 
 /// URI resolution and reply shaping.
 pub mod Resolution;
+
+/// Reads the request's `allowTunneling` option.
+pub mod AllowTunneling;
 
 pub use Tunnel::*;
 pub use Resolution::*;

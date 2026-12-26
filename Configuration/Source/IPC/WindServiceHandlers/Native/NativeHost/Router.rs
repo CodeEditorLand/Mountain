@@ -663,6 +663,7 @@ fn CursorScreenPoint(ApplicationHandle:&tauri::AppHandle) -> Value {
 	#[repr(C)]
 	struct Point {
 		x:i32,
+
 		y:i32,
 	}
 

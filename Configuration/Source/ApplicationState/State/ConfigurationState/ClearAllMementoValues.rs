@@ -13,9 +13,13 @@ impl Struct {
 	) {
 		let Map = self.MementoMap(Scope);
 
-		let HadEntries = !Map.is_empty();
+		let HadEntries = self.MementoChangeRegistry.Serialize(|| {
+			let HadEntries = !Map.is_empty();
 
-		ReplaceMemento::Fn(Map, HashMap::new());
+			ReplaceMemento::Fn(Map, HashMap::new());
+
+			HadEntries
+		});
 
 		self.MementoChangeRegistry.RecordClearAll(Scope, External, HadEntries);
 	}
@@ -41,12 +45,15 @@ impl Struct {
 		{
 			let Handle = self.MementoHandle(Scope);
 
-			let HadEntries = !Handle.IsEmpty();
+			// The actor captures the cleared map in the same serialized command
+			// as the clear. `None` means the actor rejected the write, so no
+			// change event is published.
+			if let Some(Old) = Handle.ClearAllReturningOld().await {
+				let HadEntries = !Old.is_empty();
 
-			Handle.ClearAll().await;
-
-			self.MementoChangeRegistry
-				.RecordClearAll(Scope, External, HadEntries);
+				self.MementoChangeRegistry
+					.RecordClearAll(Scope, External, HadEntries);
+			}
 		}
 	}
 }

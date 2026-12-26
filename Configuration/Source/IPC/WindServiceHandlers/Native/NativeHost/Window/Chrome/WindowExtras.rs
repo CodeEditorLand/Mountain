@@ -22,10 +22,13 @@
 //!   available bytes of the longest matching mount point for slot 0.
 //! - `Open_Window(AppHandle<Wry>) -> Result<Value, String>`: delegates to
 //!   `OpenAuxiliaryWindow::Fn::Fn`.
-//! - `Is_GPU_Compositing_Enabled() -> Result<Value, String>`,
-//!   `Request_Screen_Capture_Access() -> Result<Value, String>` and
+//! - `Is_GPU_Compositing_Enabled() -> Result<Value, String>` and
 //!   `Get_Native_Window_Handle() -> Result<Value, String>`: constant probes
-//!   returning `true`, `true` and `null`.
+//!   returning `true` and `null`.
+//! - `Request_Screen_Capture_Access() -> Result<Value, String>`: on macOS asks
+//!   CoreGraphics (`CGRequestScreenCaptureAccess`, showing the TCC prompt when
+//!   undetermined) and answers whether access is granted; on Windows/Linux
+//!   there is no per-app capture gate and it answers `true`.
 //! - Refuses `Hide_Window`, `Show_Window`, `Set_Application_Badge` and
 //!   `Get_Active_Window_Position` when no `main` window exists: `null` is
 //!   returned and no window call is made (mechanism: `match` on
@@ -52,7 +55,9 @@
 //!   when none matches, and treats an empty path as matching every disk.
 //! - `Open_Window` creates no window itself; `OpenAuxiliaryWindow::Fn::Fn` owns
 //!   the window and its errors.
-//! - The three constant probes query no platform state.
+//! - `Is_GPU_Compositing_Enabled` and `Get_Native_Window_Handle` query no
+//!   platform state; `Request_Screen_Capture_Access` is a platform query only
+//!   on macOS.
 //!
 //! ## Categories
 //!

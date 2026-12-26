@@ -31,7 +31,8 @@
 //!   `TerminalProvider::Profiles::Launch::SendDefaultProfileAtInit::Fn`
 //!   (`$acceptDefaultProfile`) and repeats the idempotent push across the same
 //!   handshake window, so the ext host starts with the real default shell
-//!   before the first terminal create.
+//!   before the first terminal create; an unaccepted announcement is logged as
+//!   a warning.
 //! - Refuses a missing bundle with `FileSystemNotFound` and spawn failures with
 //!   `IPCError` naming the resolved Node path and source (mechanism:
 //!   `Result`/`map_err`).
@@ -114,7 +115,17 @@ pub(crate) async fn Fn(
 				.app_data_dir()
 				.unwrap_or_else(|_| std::env::temp_dir());
 
-			let _ = std::fs::create_dir_all(&Directory);
+			if let Err(Error) = std::fs::create_dir_all(&Directory) {
+				dev_log!(
+					"cocoon",
+
+					"warn: [CocoonManagement] failed to create init data \
+					 directory {}: {}",
+					Directory.display(),
+
+					Error
+				);
+			}
 
 			let File = Directory.join("CocoonInitData.json");
 
@@ -327,15 +338,22 @@ pub(crate) async fn Fn(
 						))
 						.await;
 
-						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-							"cocoon-main".to_string(),
-
-							"ExtHostTelemetry$initializeTelemetryLevel"
-								.to_string(),
-
-							RetryTelemetry.clone(),
-						)
-						.await;
+						if let Err(Error) =
+							crate::Vine::Client::Dispatch::SendNotification::Fn(
+								"cocoon-main".to_string(),
+								"ExtHostTelemetry$initializeTelemetryLevel"
+									.to_string(),
+								RetryTelemetry.clone(),
+							)
+							.await
+						{
+							dev_log!(
+								"cocoon",
+								"warn: [CocoonManagement] telemetry level \
+								 init retry failed: {:?}",
+								Error
+							);
+						}
 					}
 				});
 
@@ -368,10 +386,18 @@ pub(crate) async fn Fn(
 				// changes).
 				let ProfileEnvironment = Arc::clone(&LanguageEnvironment);
 
-				let _ = crate::Environment::TerminalProvider::Profiles::Launch::SendDefaultProfileAtInit::Fn(
+				if !crate::Environment::TerminalProvider::Profiles::Launch::SendDefaultProfileAtInit::Fn(
 					&ProfileEnvironment,
 				)
-				.await;
+				.await
+				{
+					dev_log!(
+						"cocoon",
+
+						"warn: [CocoonManagement] default terminal profile \
+						 was not accepted at init"
+					);
+				}
 
 				let RetryProfileEnvironment = Arc::clone(&ProfileEnvironment);
 
@@ -382,10 +408,19 @@ pub(crate) async fn Fn(
 						))
 						.await;
 
-						let _ = crate::Environment::TerminalProvider::Profiles::Launch::SendDefaultProfileAtInit::Fn(
+						if !crate::Environment::TerminalProvider::Profiles::Launch::SendDefaultProfileAtInit::Fn(
 							&RetryProfileEnvironment,
 						)
-						.await;
+						.await
+						{
+							dev_log!(
+								"cocoon",
+
+								"warn: [CocoonManagement] default terminal \
+								 profile retry after {}ms was not accepted",
+								Delay
+							);
+						}
 					}
 				});
 

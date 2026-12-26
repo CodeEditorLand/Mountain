@@ -53,7 +53,10 @@
 //!   comparing VSIX contents.
 //! - A crash between the staging rename and the backup cleanup can leave a
 //!   hidden `.<publisher>.<name>-<version>.backup-*` directory under the
-//!   install root; the next install does not sweep it.
+//!   install root. Successful and idempotent installs sweep hidden
+//!   `.{base}.backup-*` / `.{base}.staging-*` siblings older than one hour
+//!   through `Install::SweepStaleSiblings::Fn`; younger leftovers are kept so a
+//!   concurrent install can still restore its backup.
 //! - `HealExecutableBits::Fn` is Unix-only and best-effort.
 
 /// Install outcome, manifest facts and install error types.

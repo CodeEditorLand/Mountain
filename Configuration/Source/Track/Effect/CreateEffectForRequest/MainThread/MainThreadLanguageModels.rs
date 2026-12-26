@@ -42,11 +42,12 @@
 //! - `MUST` run extension-owned callbacks through Cocoon reverse routes:
 //!   `computeEmbeddings` resolves the embedding provider handle for the model
 //!   and calls `ExtHostEmbeddings$provideEmbeddings(handle, input, token)`,
-//!   returning the ext host's `number[][]` reply (an unknown model or a failed
-//!   reverse call is an explicit `Err`); `invokeTool` rejects an unknown tool
-//!   and otherwise calls `ExtHostLanguageModelTools$invokeTool(dto, token)` and
-//!   returns its `LanguageModelToolResult` DTO (a failed reverse call is an
-//!   explicit `Err`); `getAiRelatedInformation` calls
+//!   returning the ext host's `{ values: number[] }[]` reply unchanged (an
+//!   unknown model or a failed reverse call is an explicit `Err`); `invokeTool`
+//!   rejects an unknown tool and otherwise calls
+//!   `ExtHostLanguageModelTools$invokeTool(dto, token)` and returns its
+//!   `LanguageModelToolResult` DTO (a failed reverse call is an explicit
+//!   `Err`); `getAiRelatedInformation` calls
 //!   `ExtHostAiRelatedInformation$provideAiRelatedInformation(handle, query,
 //!   token)` for every registered provider whose `type` is in `types`, filters
 //!   each reply by `type` and concatenates the results (no matching provider is
@@ -92,7 +93,13 @@
 //!   `vscode.lm.onDidChangeEmbeddingModels` fires and
 //!   `vscode.lm.embeddingModels` reflects the set. State machine:
 //!   ProviderRegistered -> ModelsChanged -> Notified; every model-set change
-//!   produces exactly one event.
+//!   produces exactly one event. The
+//!   `LanguageModel::RegisterLanguageModelChatProvider`, `RegisterTool` and
+//!   `RegisterToolDefinition` trait paths likewise announce their changes
+//!   through the same `$onChatModelsChange` / `$onDidChangeTools`
+//!   notifications, and `LanguageModel::SelectChatModels` records
+//!   `accessRequesters` and pushes the access list exactly like the
+//!   `selectChatModels` effect.
 //! - Refuses an empty id by dropping the update (mechanism: `if` guards).
 //!
 //! ## Limits
@@ -109,7 +116,9 @@
 //!   registered embeddings provider and falls back to
 //!   `ExtHostAiEmbeddingVector$provideAiEmbeddingVector(handle, strings)` for a
 //!   registered AI embedding-vector provider when no embeddings provider
-//!   matches the model; `countTokens` is the only caller of
+//!   matches the model, wrapping that route's `number[][]` rows into `{ values:
+//!   number[] }[]` so `ExtHostEmbeddings.computeEmbeddings` receives the
+//!   `vscode.Embedding[]` shape it expects; `countTokens` is the only caller of
 //!   `ExtHostChatProvider$provideTokenLength`.
 //! - AI settings search is started by the `startAiSettingsSearch` Track effect
 //!   (`{ query, option }` or `[query, option]`), which sends

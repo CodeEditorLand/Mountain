@@ -7,10 +7,8 @@
 /// Normalizing here lets `bash.exe`, `PowerShell.EXE` and other case or
 /// extension variants match the same shell family as their bare names.
 pub(crate) fn Fn(ShellPath:&str) -> String {
-	let Name = Path::new(ShellPath)
-		.file_name()
-		.and_then(|N| N.to_str())
-		.unwrap_or("");
+	let Name =
+		Path::new(ShellPath).file_name().and_then(|N| N.to_str()).unwrap_or("");
 
 	let Stem = match Name.len().checked_sub(4) {
 		Some(Cut)

@@ -16,6 +16,10 @@
 //!   removals carry `Target: None`, and clear-all carries `Key: None`. Writing
 //!   `TARGET_KEY` raw replaces the scope's target metadata from the JSON marker
 //!   map and publishes only a target-change event.
+//! - Default-mode writers wrap their map read-modify-write in `Serialize`, the
+//!   registry's mutation gate, so the old value passed to `Record*` is the
+//!   value the write actually replaced even when writers race. The gate is
+//!   released before any event is published, so callbacks may re-enter state.
 //!
 //! ## Limits
 //!
@@ -31,7 +35,7 @@ use std::{
 	},
 };
 
-use parking_lot::RwLock;
+use parking_lot::{Mutex, RwLock};
 use serde_json::Value;
 
 use super::{
@@ -87,6 +91,11 @@ pub struct Struct {
 
 	/// Persistence flush hooks keyed by registration identifier.
 	FlushHooks:RwLock<HashMap<u64, FlushHook::Type>>,
+
+	/// Serializes read-modify-write mutations of the default-mode memento maps
+	/// so the old value recorded in a change event is the value the write
+	/// actually replaced. Never held while callbacks run.
+	MutationGate:Mutex<()>,
 }
 
 impl Struct {
@@ -102,11 +111,28 @@ impl Struct {
 			Targets:RwLock::new(HashMap::new()),
 
 			FlushHooks:RwLock::new(HashMap::new()),
+
+			MutationGate:Mutex::new(()),
 		}
 	}
 
 	/// Allocates the next registry identifier.
 	fn Next(&self) -> u64 { self.NextId.fetch_add(1, Ordering::Relaxed) }
+
+	/// Runs `Work` while holding the memento mutation gate and returns its
+	/// result.
+	///
+	/// Default-mode writers wrap their map read-modify-write in this gate so a
+	/// concurrent writer cannot interleave between reading the old value and
+	/// applying the new one. Event publication happens after the gate is
+	/// released, so listener callbacks may safely re-enter the state.
+	pub(crate) fn Serialize<F, R>(&self, Work:F) -> R
+	where
+		F: FnOnce() -> R, {
+		let _Gate = self.MutationGate.lock();
+
+		Work()
+	}
 
 	/// Registers a value-change listener for `Scope` and optional `Key`.
 	pub fn SubscribeValue(

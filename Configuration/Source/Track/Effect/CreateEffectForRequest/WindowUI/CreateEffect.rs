@@ -33,9 +33,10 @@
 //! - `Window.AsExternalURI` resolves loopback URIs through the shared
 //!   tunnel/remote state only: it opens a tunnel on demand when the tunnel
 //!   provider is active, otherwise it leaves a loopback URI unchanged (the same
-//!   limit as `ResolveWithTunnel`). The pure `VSCodeAPI/env/asExternalUri` tile
-//!   remains a non-tunnel echo compatibility path. The `options.allowTunneling`
-//!   flag is not honored.
+//!   limit as `ResolveWithTunnel`). When the ext-host options carry
+//!   `allowTunneling: false`, the parsed URI is returned unchanged without
+//!   consulting or opening a tunnel. The pure `VSCodeAPI/env/asExternalUri`
+//!   tile remains a non-tunnel echo compatibility path.
 
 /// Builds the effect for a window method, or returns `None` when `MethodName`
 /// is not matched.
@@ -158,6 +159,11 @@ pub fn Fn<R:Runtime>(
 		// env:asExternalUri IPC handler.
 		"Window.AsExternalUri" => {
 			effect!(run_time, {
+				let AllowTunneling =
+					crate::RPC::CocoonService::Protocol::GenericRequest::Providers::AsExternalURI::AllowTunneling::Fn(
+						&Parameters,
+					);
+
 				let Raw = match &Parameters {
 					Value::Array(Items) => {
 						Items.first().cloned().unwrap_or(Value::Null)
@@ -185,6 +191,14 @@ pub fn Fn<R:Runtime>(
 
 				match Parsed {
 					Ok(URI) => {
+						if !AllowTunneling {
+							return Ok(
+								crate::RPC::CocoonService::Protocol::GenericRequest::Providers::AsExternalURI::Resolution::Components::Fn(
+									&URI,
+								),
+							);
+						}
+
 						match crate::RPC::CocoonService::Protocol::GenericRequest::Providers::AsExternalURI::Resolution::ResolveWithTunnel::Fn(
 							&URI,
 
@@ -204,11 +218,12 @@ pub fn Fn<R:Runtime>(
 						}
 					},
 
-					Err(Why) => Err(format!(
-						"asExternalUri: invalid URI '{}' ({})",
-
-						Text, Why
-					)),
+					Err(Why) => {
+						Err(format!(
+							"asExternalUri: invalid URI '{}' ({})",
+							Text, Why
+						))
+					},
 				}
 			})
 		},

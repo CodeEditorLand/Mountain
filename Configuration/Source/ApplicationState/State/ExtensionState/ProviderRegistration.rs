@@ -11,6 +11,10 @@
 //!   and logs under the `provider-register` tag.
 //! - `GetProvidersForLanguage(<language>) -> Vec<ProviderRegistrationDTO>`:
 //!   returns providers whose selector language list contains `<language>`.
+//! - `GetProvidersForDocument(<DocumentURI>, <language>) ->
+//!   Vec<ProviderRegistrationDTO>`: returns providers whose selector accepts
+//!   `<DocumentURI>` for `<language>`, applying every present `language`,
+//!   `scheme` and `pattern` constraint in ascending handle order.
 //!
 //! ## Storage modes
 //!
@@ -50,7 +54,9 @@
 //!
 //! - A missing handle yields `None`; unregistering an absent handle is a no-op
 //!   that reports `false` in reactor mode.
-//! - `GetProvidersForLanguage` ignores the document URI selector argument.
+//! - `GetProvidersForLanguage` is the language-only convenience query and
+//!   therefore skips the URI-based `scheme` and `pattern` constraints; use
+//!   `GetProvidersForDocument` when a document URI is available.
 //! - Reactor-mode snapshots are copy-on-write maps of
 //!   `Arc<ProviderRegistrationDTO>`: each write clones the key index and shares
 //!   every unchanged provider DTO with earlier snapshots.
@@ -92,6 +98,8 @@ pub mod UnregisterProvider;
 
 pub mod GetProvidersForLanguage;
 
+pub mod GetProvidersForDocument;
+
 /// Detached (spawned) write bridge for synchronous callers (only compiled
 /// under `ReactorExtensionState`).
 #[cfg(feature = "ReactorExtensionState")]
@@ -101,6 +109,9 @@ pub mod Detached;
 /// `ReactorExtensionState`).
 #[cfg(feature = "ReactorExtensionState")]
 pub mod Reactor;
+
+#[cfg(all(test, not(feature = "ReactorExtensionState")))]
+mod Test;
 
 use std::collections::HashMap;
 #[cfg(not(feature = "ReactorExtensionState"))]

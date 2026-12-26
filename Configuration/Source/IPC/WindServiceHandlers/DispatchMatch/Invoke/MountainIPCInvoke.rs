@@ -5656,6 +5656,16 @@ mod DomainFastPathTest {
 			Wire::Local_PTY_Acknowledge_Data_Event,
 			Wire::Local_PTY_Get_Profiles,
 			Wire::Local_PTY_Get_Terminal_Layout_Info,
+			Wire::Local_PTY_Start,
+			Wire::Local_PTY_Set_Active,
+			Wire::Local_PTY_Set_Cwd,
+			Wire::Local_PTY_Set_Interacted,
+			Wire::Local_PTY_Set_Shell_Integration_Active,
+			Wire::Local_PTY_Update_Property,
+			Wire::Local_PTY_Shell_Execution_Start,
+			Wire::Local_PTY_Shell_Execution_End,
+			Wire::Local_PTY_Free_Port_Kill_Process,
+			Wire::Local_PTY_Revive_Terminal_Processes,
 		] {
 			assert!(
 				DomainFastPathApplies(TerminalWire, Native),
@@ -6029,6 +6039,12 @@ mod DomainFastPathTest {
 			"environment:get",
 			"workbench:getConfiguration",
 			"workspaces:getRecentlyOpened",
+			"workspaces:enterWorkspace",
+			"workspaces:createUntitledWorkspace",
+			"workspaces:deleteUntitledWorkspace",
+			"workspaces:addRecentlyOpened",
+			"workspaces:removeRecentlyOpened",
+			"workspaces:clearRecentlyOpened",
 			"commands:getAll",
 			"commands:getCommands",
 			"process:getPlatform",
@@ -6079,10 +6095,6 @@ mod DomainFastPathTest {
 		// `localPty:get/setTerminalLayoutInfo`; it has no descriptor row and
 		// must never be intercepted.
 		assert!(!DomainFastPathApplies("terminal:layoutInfo", Native));
-
-		// `localPty:start` is an uncovered provider-dependent wire with no
-		// descriptor row, so the family prefix alone does not admit it.
-		assert!(!DomainFastPathApplies("localPty:start", Native));
 
 		// Admitted prefixes still only intercept descriptor-backed wires:
 		// `keybinding:set` is not a descriptor row.

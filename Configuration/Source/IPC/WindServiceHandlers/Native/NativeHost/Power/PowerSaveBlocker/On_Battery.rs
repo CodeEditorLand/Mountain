@@ -27,10 +27,15 @@ pub fn Fn() -> Result<Value, String> {
 		#[repr(C)]
 		struct SystemPowerStatus {
 			ac_line_status:u8,
+
 			battery_flag:u8,
+
 			battery_life_percent:u8,
+
 			system_status_flag:u8,
+
 			battery_life_time:u32,
+
 			battery_full_life_time:u32,
 		}
 
@@ -43,10 +48,15 @@ pub fn Fn() -> Result<Value, String> {
 
 		let mut Status = SystemPowerStatus {
 			ac_line_status:255,
+
 			battery_flag:255,
+
 			battery_life_percent:255,
+
 			system_status_flag:0,
+
 			battery_life_time:u32::MAX,
+
 			battery_full_life_time:u32::MAX,
 		};
 

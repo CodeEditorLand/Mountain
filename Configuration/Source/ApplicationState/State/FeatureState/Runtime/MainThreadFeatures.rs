@@ -132,6 +132,18 @@ macro_rules! MainThreadWriteSync {
 		}
 	}};
 
+	($Registry:expr, Take ( $($Arguments:tt)* )) => {{
+		#[cfg(not(feature = "ReactorMainThread"))]
+		{
+			$Registry.Take($($Arguments)*)
+		}
+
+		#[cfg(feature = "ReactorMainThread")]
+		{
+			$Registry.TakeDetached($($Arguments)*)
+		}
+	}};
+
 	($Registry:expr, Update ( $($Arguments:tt)* )) => {{
 		#[cfg(not(feature = "ReactorMainThread"))]
 		{

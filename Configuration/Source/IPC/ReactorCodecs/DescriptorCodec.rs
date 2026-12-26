@@ -8,8 +8,8 @@
 //!   enabled and the `ReactorDomainCommands::Descriptor::All::Fn()` table when
 //!   `ReactorDomainCommands` is enabled. `All()` derives one codec per row of
 //!   every enabled table and returns them in ascending wire order: 12 file rows
-//!   with `ReactorCommands` alone, 145 domain rows with `ReactorDomainCommands`
-//!   alone, 157 rows with both, and an empty vector when neither feature is
+//!   with `ReactorCommands` alone, 161 domain rows with `ReactorDomainCommands`
+//!   alone, 173 rows with both, and an empty vector when neither feature is
 //!   enabled.
 //! - Each argument keeps the declared name, required flag and `ArgSource`
 //!   (`From_ArgSource` for file rows, `From_Domain_ArgSource` for domain rows),

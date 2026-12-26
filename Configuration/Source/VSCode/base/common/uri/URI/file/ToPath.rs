@@ -2,32 +2,33 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text) -> PathBuf`: converts a `file://` URI string to a native path
-//!   through `url::Url::to_file_path` (percent escapes and the Windows
-//!   `/C:/...` drive form decoded), and on Windows converts a bare URI path
-//!   (`/C:/...`, `//server/share`) to its native form; other values pass
-//!   through verbatim.
-//! - On Windows the drive letter of the result is lowercased, matching VS
-//!   Code's `uriToFsPath(uri, false)` (`uri.ts:643-668`): `file:///C:/win/path`
-//!   and the bare URI path `/C:/win/path` both yield `c:\win\path`.
+//! - `Fn(Text) -> PathBuf`: converts a `file://` URI string to its native
+//!   filesystem path with VS Code's own pipeline: `URI.parse(Text)` followed
+//!   by `fsPath::Fn` (`uri.ts:271-284`, `643-668`). Percent escapes are
+//!   decoded once, `..`/`.` path segments are preserved (not normalized), a
+//!   UNC authority becomes `//server/share` (native `\\server\share` on
+//!   Windows) and a drive-letter path has its drive letter lowercased on every
+//!   platform (`file:///C:/win/path` -> `c:/win/path`, `c:\win\path` on
+//!   Windows).
+//! - On Windows a bare URI path (`/C:/...`, `//server/share`) is also converted
+//!   to its native form; other text is returned verbatim.
+//! - `Surface::Const`: `VSCode/base/common/uri/URI/file/ToPath`.
+//!
+//! ## Limits
+//!
+//! - Text without a `file://` prefix is treated as an already-decoded path or bare
+//!   URI path; on non-Windows a bare `/C:/...` URI path is not rewritten (only `file://`
+//!   strings and `fsPath::Fn` apply the drive rules there).
+//! - Does not check that the path exists.
 
 /// Converts a `file://` URI string (or a bare path) to a native path.
-///
-/// `url::Url::to_file_path` decodes percent escapes and turns the URI drive
-/// form `/C:/...` into `C:\...` on Windows; the drive letter is then lowercased
-/// like VS Code's `fsPath`. Text without a `file://` scheme is already a path
-/// and is returned verbatim, except a bare `/C:/...` URI path which is handled
-/// by `DriveForm::Fn`; a `file://` string that does not parse loses only its
-/// literal prefix.
 pub fn Fn(Text:&str) -> std::path::PathBuf {
 	if Text.starts_with("file://") {
-		if let Ok(URL) = url::Url::parse(Text) {
-			if let Ok(Path) = URL.to_file_path() {
-				return LowerDriveLetter(Path);
-			}
-		}
+		let Components = crate::VSCode::base::common::uri::URI::parse::Fn(Text);
 
-		return std::path::PathBuf::from(Text.trim_start_matches("file://"));
+		return std::path::PathBuf::from(
+			crate::VSCode::base::common::uri::URI::fsPath::Fn(&Components),
+		);
 	}
 
 	// A VS Code URI `path` is `/C:/...` for a Windows drive and
@@ -44,35 +45,4 @@ pub fn Fn(Text:&str) -> std::path::PathBuf {
 	}
 
 	std::path::PathBuf::from(Text)
-}
-
-/// Lowercases a Windows drive letter (`C:\...` -> `c:\...`) like
-/// `uriToFsPath`; leaves non-drive paths (UNC, relative) unchanged.
-fn LowerDriveLetter(Path:std::path::PathBuf) -> std::path::PathBuf {
-	#[cfg(windows)]
-	{
-		let Text = Path.to_string_lossy();
-
-		let Bytes = Text.as_bytes();
-
-		if Bytes.len() >= 2
-			&& Bytes[0].is_ascii_alphabetic()
-			&& Bytes[1] == b':'
-		{
-			let mut Lowered = String::with_capacity(Text.len());
-
-			Lowered.push((Bytes[0] as char).to_ascii_lowercase());
-
-			Lowered.push_str(&Text[1..]);
-
-			return std::path::PathBuf::from(Lowered);
-		}
-
-		return Path;
-	}
-
-	#[cfg(not(windows))]
-	{
-		Path
-	}
 }

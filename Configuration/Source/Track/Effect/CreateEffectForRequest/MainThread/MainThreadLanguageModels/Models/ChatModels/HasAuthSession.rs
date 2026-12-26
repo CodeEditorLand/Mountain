@@ -2,7 +2,7 @@
 
 /// Returns whether Mountain stores an authentication session for the internal
 /// language-model auth provider (`__<provider-extension>/...`).
-pub(in super::super::super) fn Fn(
+pub(crate) fn Fn(
 	run_time:&Arc<ApplicationRunTime>,
 
 	ProviderExtension:&str,

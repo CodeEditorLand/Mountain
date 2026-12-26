@@ -4451,9 +4451,9 @@ pub fn Fn<R:Runtime>(
 				let MaxComputationTimeMs =
 					ValueAt(&Parameters, 3).as_u64().unwrap_or(5000);
 
-				// `computeMoves` is accepted but not evaluated: `moves` stays
-				// empty (see the Limits section of the module contract).
-				let _ComputeMoves =
+				// `computeMoves: true` detects exact moved line blocks between
+				// different hunks; `false` keeps `moves` empty.
+				let ComputeMoves =
 					ValueAt(&Parameters, 4).as_bool().unwrap_or(false);
 
 				let Documents =
@@ -4493,27 +4493,39 @@ pub fn Fn<R:Runtime>(
 					},
 				};
 
-				let (Changes, QuitEarly) = match DocumentDiffLcs(
+				let (Changes, QuitEarly, Moves) = match DocumentDiffLcs(
 					&OriginalLines,
 					&ModifiedLines,
 					4_000_000,
 					Deadline,
 				) {
 					Some(Pairs) => {
-						(
-							DocumentDiffChanges(
+						let Changes = DocumentDiffChanges(
+							&OriginalLines,
+							&ModifiedLines,
+							&Pairs,
+						);
+
+						let (Moves, MovesExhausted) = if ComputeMoves {
+							DocumentDiffMoves(
 								&OriginalLines,
 								&ModifiedLines,
 								&Pairs,
-							),
-							false,
-						)
+								4_000_000,
+								Deadline,
+							)
+						} else {
+							(Vec::new(), false)
+						};
+
+						(Changes, MovesExhausted, Moves)
 					},
 
 					None => {
 						(
 							DocumentDiffCoarse(&OriginalLines, &ModifiedLines),
 							true,
+							Vec::new(),
 						)
 					},
 				};
@@ -4523,7 +4535,7 @@ pub fn Fn<R:Runtime>(
 				Ok(json!({
 					"changes": Changes,
 					"identical": Identical,
-					"moves": [],
+					"moves": Moves,
 					"quitEarly": QuitEarly,
 				}))
 			})
@@ -4591,6 +4603,7 @@ use super::{
 			DocumentDiffChanges::Fn as DocumentDiffChanges,
 			DocumentDiffCoarse::Fn as DocumentDiffCoarse,
 			DocumentDiffLcs::Fn as DocumentDiffLcs,
+			DocumentDiffMoves::Fn as DocumentDiffMoves,
 		},
 		LinkPresentation::{
 			LinkPresentationProviderHandleOf::Fn as LinkPresentationProviderHandleOf,

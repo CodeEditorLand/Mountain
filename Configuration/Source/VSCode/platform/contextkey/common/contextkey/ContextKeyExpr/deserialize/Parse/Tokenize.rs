@@ -3,32 +3,45 @@
 //! ## Contract
 //!
 //! - `Fn(Source) -> Result<Vec<Token::Enum>, String>`: tokenizes a when-clause
-//!   source string; the regex literal form is only valid immediately after
-//!   `=~`, tracked with a small mode flag (mirrors VS Code's contextkey
-//!   scanner).
-//! - Refuses unexpected characters, unterminated strings/regexes and invalid
-//!   numbers with `Err(String)`.
+//!   source string following VS Code's context-key scanner (`scanner.ts`):
+//!   - whitespace includes `\u{00A0}` (NoBreakSpace);
+//!   - `==`/`===` and `!=`/`!==` are the same operators;
+//!   - single-quoted strings are delimited by `'`; double quotes are ordinary
+//!     word characters (VS Code keeps `"value"` as part of the string);
+//!   - a regex literal `/pattern/flags` is scanned after `=~`; `/` inside a
+//!     character class `[...]` does not close it, `\` escapes the next
+//!     character, and only `i`, `g`, `s`, `m`, `y`, `u` are consumed as flags.
+//!     `g`/`y` are dropped and `i`/`m`/`s` are kept in canonical order;
+//!   - words accept VS Code's string character set (`<`, `>`, `*`, `?`, `+`,
+//!     `[`, `]`, `^`, `,`, `#`, `@`, `;`, `"`, `%`, `$`, `\`, `:`, `/` after
+//!     the first character) so keys such as `vim.use<C-r>` tokenize whole.
+//! - Refuses unexpected characters, unterminated strings/regexes and a stray
+//!   `=`/`&`/`|` with `Err(String)`.
 
-/// Tokenize a when-clause source string. The regex literal form is only
-/// valid immediately after `=~`, which the tokenizer tracks with a small
-/// mode flag (mirrors the scanner in VS Code's contextkey parser).
+/// Tokenize a when-clause source string.
 pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 	let mut Tokens = Vec::new();
 
-	let Bytes:Vec<char> = Source.chars().collect();
+	let Characters:Vec<char> = Source.chars().collect();
 
 	let mut Index = 0usize;
 
 	let mut ExpectRegex = false;
 
-	while Index < Bytes.len() {
-		let Character = Bytes[Index];
+	while Index < Characters.len() {
+		let Character = Characters[Index];
+
+		if matches!(Character, ' ' | '\t' | '\r' | '\n' | '\u{00A0}') {
+			Index += 1;
+
+			continue;
+		}
+
+		let RegexExpected = ExpectRegex;
+
+		ExpectRegex = false;
 
 		match Character {
-			' ' | '\t' | '\r' | '\n' => {
-				Index += 1;
-			},
-
 			'(' => {
 				Tokens.push(Token::OpenParen);
 
@@ -42,10 +55,14 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 			},
 
 			'!' => {
-				if Bytes.get(Index + 1) == Some(&'=') {
+				if Characters.get(Index + 1) == Some(&'=') {
 					Tokens.push(Token::NotEquals);
 
-					Index += 2;
+					Index += if Characters.get(Index + 2) == Some(&'=') {
+						3
+					} else {
+						2
+					};
 				} else {
 					Tokens.push(Token::Bang);
 
@@ -54,7 +71,7 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 			},
 
 			'&' => {
-				if Bytes.get(Index + 1) == Some(&'&') {
+				if Characters.get(Index + 1) == Some(&'&') {
 					Tokens.push(Token::AndAnd);
 
 					Index += 2;
@@ -67,7 +84,7 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 			},
 
 			'|' => {
-				if Bytes.get(Index + 1) == Some(&'|') {
+				if Characters.get(Index + 1) == Some(&'|') {
 					Tokens.push(Token::OrOr);
 
 					Index += 2;
@@ -80,11 +97,15 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 			},
 
 			'=' => {
-				if Bytes.get(Index + 1) == Some(&'=') {
+				if Characters.get(Index + 1) == Some(&'=') {
 					Tokens.push(Token::EqualsEquals);
 
-					Index += 2;
-				} else if Bytes.get(Index + 1) == Some(&'~') {
+					Index += if Characters.get(Index + 2) == Some(&'=') {
+						3
+					} else {
+						2
+					};
+				} else if Characters.get(Index + 1) == Some(&'~') {
 					Tokens.push(Token::MatchesOperator);
 
 					ExpectRegex = true;
@@ -99,7 +120,7 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 			},
 
 			'<' => {
-				if Bytes.get(Index + 1) == Some(&'=') {
+				if Characters.get(Index + 1) == Some(&'=') {
 					Tokens.push(Token::LessOrEqual);
 
 					Index += 2;
@@ -111,7 +132,7 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 			},
 
 			'>' => {
-				if Bytes.get(Index + 1) == Some(&'=') {
+				if Characters.get(Index + 1) == Some(&'=') {
 					Tokens.push(Token::GreaterOrEqual);
 
 					Index += 2;
@@ -122,16 +143,16 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 				}
 			},
 
-			'\'' | '"' => {
+			'\'' => {
 				let Start = Index + 1;
 
 				let mut End = Start;
 
-				while End < Bytes.len() && Bytes[End] != Character {
+				while End < Characters.len() && Characters[End] != '\'' {
 					End += 1;
 				}
 
-				if End >= Bytes.len() {
+				if End >= Characters.len() {
 					return Err(format!(
 						"Unterminated string literal at offset {} in when \
 						 clause",
@@ -140,26 +161,44 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 				}
 
 				Tokens.push(Token::StringLiteral(
-					Bytes[Start..End].iter().collect(),
+					Characters[Start..End].iter().collect(),
 				));
 
 				Index = End + 1;
 			},
 
-			'/' if ExpectRegex => {
+			'/' if RegexExpected => {
 				let Start = Index + 1;
 
 				let mut End = Start;
 
-				while End < Bytes.len() && Bytes[End] != '/' {
-					if Bytes[End] == '\\' {
-						End += 1;
+				let mut InClass = false;
+
+				let mut Closed = false;
+
+				while End < Characters.len() {
+					let Current = Characters[End];
+
+					if Current == '\\' {
+						End += 2;
+
+						continue;
+					}
+
+					if Current == '[' {
+						InClass = true;
+					} else if Current == ']' {
+						InClass = false;
+					} else if Current == '/' && !InClass {
+						Closed = true;
+
+						break;
 					}
 
 					End += 1;
 				}
 
-				if End >= Bytes.len() {
+				if !Closed {
 					return Err(format!(
 						"Unterminated regex literal at offset {} in when \
 						 clause",
@@ -167,25 +206,35 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 					));
 				}
 
-				let Pattern:String = Bytes[Start..End].iter().collect();
+				let Pattern:String = Characters[Start..End].iter().collect();
 
 				let mut FlagEnd = End + 1;
 
-				let mut CaseInsensitive = false;
+				let mut Seen = String::new();
 
-				while FlagEnd < Bytes.len()
-					&& Bytes[FlagEnd].is_ascii_alphabetic()
-				{
-					if Bytes[FlagEnd] == 'i' {
-						CaseInsensitive = true;
+				while FlagEnd < Characters.len()
+					&& matches!(
+						Characters[FlagEnd],
+						'i' | 'g' | 's' | 'm' | 'y' | 'u'
+					) {
+					let Flag = Characters[FlagEnd];
+
+					if matches!(Flag, 'i' | 'm' | 's') && !Seen.contains(Flag) {
+						Seen.push(Flag);
 					}
 
 					FlagEnd += 1;
 				}
 
-				Tokens.push(Token::Regex(Pattern, CaseInsensitive));
+				let mut Flags = String::new();
 
-				ExpectRegex = false;
+				for Flag in ['i', 'm', 's'] {
+					if Seen.contains(Flag) {
+						Flags.push(Flag);
+					}
+				}
+
+				Tokens.push(Token::Regex(Pattern, Flags));
 
 				Index = FlagEnd;
 			},
@@ -193,7 +242,7 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 			_ => {
 				if Character.is_ascii_digit()
 					|| (Character == '-'
-						&& Bytes
+						&& Characters
 							.get(Index + 1)
 							.is_some_and(|C| C.is_ascii_digit()))
 				{
@@ -201,40 +250,30 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 
 					let mut End = Index + 1;
 
-					while End < Bytes.len()
-						&& (Bytes[End].is_ascii_digit() || Bytes[End] == '.')
+					while End < Characters.len()
+						&& (Characters[End].is_ascii_digit()
+							|| Characters[End] == '.')
 					{
 						End += 1;
 					}
 
-					let Text:String = Bytes[Start..End].iter().collect();
+					let Text:String = Characters[Start..End].iter().collect();
 
-					Tokens.push(Token::Number(Text.parse::<f64>().map_err(
-						|_| format!("Invalid number '{}' in when clause", Text),
-					)?));
+					Tokens.push(Token::Number(Text));
 
 					Index = End;
-				} else if Character.is_alphanumeric()
-					|| Character == '_'
-					|| Character == '.'
-					|| Character == '-'
-				{
+				} else if IsWordStart(Character) {
 					let Start = Index;
 
 					let mut End = Index;
 
-					while End < Bytes.len()
-						&& (Bytes[End].is_alphanumeric()
-							|| Bytes[End] == '_'
-							|| Bytes[End] == '.'
-							|| Bytes[End] == '-'
-							|| Bytes[End] == ':'
-							|| Bytes[End] == '/')
+					while End < Characters.len()
+						&& IsWordCharacter(Characters[End])
 					{
 						End += 1;
 					}
 
-					let Word:String = Bytes[Start..End].iter().collect();
+					let Word:String = Characters[Start..End].iter().collect();
 
 					match Word.as_str() {
 						"in" => Tokens.push(Token::In),
@@ -247,7 +286,8 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 					Index = End;
 				} else {
 					return Err(format!(
-						"Unexpected character '{}' at offset {} in when clause",
+						"Unexpected character '{}' at offset {} in when \
+						 clause",
 						Character, Index
 					));
 				}
@@ -256,6 +296,40 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 	}
 
 	Ok(Tokens)
+}
+
+/// VS Code scanner `stringRe` characters (a word may not start with `/`,
+/// which is always a regex delimiter there).
+fn IsWordStart(Character:char) -> bool {
+	Character != '/' && IsWordCharacter(Character)
+}
+
+/// VS Code scanner `stringRe` character class.
+fn IsWordCharacter(Character:char) -> bool {
+	Character.is_alphanumeric()
+		|| matches!(
+			Character,
+			'_' | '.'
+				| '-'
+				| ':'
+				| '/'
+				| '\\'
+				| '<'
+				| '>'
+				| '*'
+				| '?'
+				| '+'
+				| '['
+				| ']'
+				| '^'
+				| ','
+				| '#'
+				| '@'
+				| ';'
+				| '%'
+				| '$'
+				| '"'
+		)
 }
 
 use super::super::Contract::Token::Enum as Token;

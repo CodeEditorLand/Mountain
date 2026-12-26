@@ -46,6 +46,8 @@ pub(crate) async fn Fn(
 	{
 		if crate::Environment::Language::ReactorProviders::Protocols::Is_Protocol_Wire(
 			Method,
+		) && !crate::Environment::Language::ReactorProviders::Protocols::Is_Protocol_Notification(
+			Method,
 		) {
 			return crate::Environment::Language::ReactorProviders::Protocols::Reverse_Request(
 				Environment,

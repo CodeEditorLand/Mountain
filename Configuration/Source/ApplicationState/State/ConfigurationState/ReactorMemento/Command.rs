@@ -30,8 +30,10 @@ pub enum Command {
 		/// Value to store under `key`.
 		value:Value,
 
-		/// Completes after the new snapshot has been published.
-		reply:oneshot::Sender<()>,
+		/// Completes after the new snapshot has been published with the value
+		/// that was replaced, if any. Capturing the old value inside the actor
+		/// keeps change events accurate when writers race.
+		reply:oneshot::Sender<Option<Value>>,
 	},
 
 	/// Removes the value stored under `key`, if any.
@@ -39,8 +41,9 @@ pub enum Command {
 		/// Memento key to remove.
 		key:String,
 
-		/// Completes after the new snapshot has been published.
-		reply:oneshot::Sender<()>,
+		/// Completes after the new snapshot has been published with the value
+		/// that was removed, if any.
+		reply:oneshot::Sender<Option<Value>>,
 	},
 
 	/// Replaces every entry of the map with `storage`.
@@ -48,13 +51,15 @@ pub enum Command {
 		/// Complete replacement map for the scope.
 		storage:HashMap<String, Value>,
 
-		/// Completes after the new snapshot has been published.
-		reply:oneshot::Sender<()>,
+		/// Completes after the new snapshot has been published with a
+		/// detached copy of the map that was replaced.
+		reply:oneshot::Sender<HashMap<String, Value>>,
 	},
 
 	/// Removes every entry from the map.
 	ClearAll {
-		/// Completes after the empty snapshot has been published.
-		reply:oneshot::Sender<()>,
+		/// Completes after the empty snapshot has been published with a
+		/// detached copy of the map that was removed.
+		reply:oneshot::Sender<HashMap<String, Value>>,
 	},
 }

@@ -78,7 +78,11 @@ pub(crate) async fn Fn(
 	let ServerURL = URL::Fn(Port);
 
 	{
-		let mut State = SharedState::Const.lock().expect("server state lock");
+		let mut State = match SharedState::Const.lock() {
+			Ok(Guard) => Guard,
+
+			Err(Poisoned) => Poisoned.into_inner(),
+		};
 
 		State.Child = Some(ChildProcess);
 

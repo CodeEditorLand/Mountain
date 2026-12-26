@@ -4,7 +4,10 @@
 //!
 //! - `Fn(<Source>) -> Result<Contract::WhenExpression::Enum, String>`: parses a
 //!   when-clause string with the precedence and operators in the parent module
-//!   contract.
+//!   contract, then returns it normalized by `Normalize::Fn` exactly like VS
+//!   Code's `ContextKeyExpr.deserialize` (constants folded, `And`/`Or`
+//!   flattened/sorted/deduplicated, `Or` distributed out of `And`, `Not` pushed
+//!   to leaves).
 //! - `Tokenize::Fn(<Source>) -> Result<Vec<Contract::Token::Enum>, String>`:
 //!   tokenizes the clause; regex literals are only valid after `=~`.
 //! - `Parser::Struct`: recursive-descent parser over the token stream; its
@@ -36,7 +39,7 @@ pub(crate) fn Fn(Source:&str) -> Result<WhenExpression, String> {
 		));
 	}
 
-	Ok(Expression)
+	Ok(super::Normalize::Fn(Expression))
 }
 
 /// Recursive-descent parser.

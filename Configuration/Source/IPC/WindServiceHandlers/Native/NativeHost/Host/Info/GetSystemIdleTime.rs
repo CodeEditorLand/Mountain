@@ -24,7 +24,7 @@
 //!   immediate input.
 //! - Always `Ok`, never `Err`.
 
-/// Returns the platform idle time in milliseconds, or `0` off macOS.
+/// Returns the platform idle time in milliseconds, or `0` where unsupported.
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
@@ -70,6 +70,7 @@ pub fn Fn() -> Result<Value, String> {
 			#[repr(C)]
 			struct LastInputInfo {
 				cb_size:u32,
+
 				dw_time:u32,
 			}
 
@@ -85,6 +86,7 @@ pub fn Fn() -> Result<Value, String> {
 
 			let mut Info = LastInputInfo {
 				cb_size:std::mem::size_of::<LastInputInfo>() as u32,
+
 				dw_time:0,
 			};
 

@@ -786,6 +786,80 @@ fn protocol_proactor_validates_admits_and_preserves_invocation() {
 	});
 }
 
+/// Catalogued notification methods are never admitted as protocol requests:
+/// the proactor returns a non-delegable `InvalidRequest` gap and the invoker
+/// never runs, even under the default `Legacy` fallback policy.
+#[test]
+fn protocol_proactor_rejects_notification_methods() {
+	Shared::Get().block_on(async {
+		let runtime = Runtime::New(Config::default());
+
+		let calls = Arc::new(AtomicUsize::new(0));
+
+		let invoker:ProtocolInvoker = {
+			let calls = calls.clone();
+
+			Arc::new(move |_invocation:ProtocolInvocation| -> InvokerFuture {
+				let calls = calls.clone();
+
+				Box::pin(async move {
+					calls.fetch_add(1, Ordering::SeqCst);
+
+					Ok(json!(null))
+				})
+			})
+		};
+
+		let invocation = ProtocolInvocation {
+			protocol:"ExtHostComments".to_string(),
+
+			method:"$deleteCommentThread".to_string(),
+
+			sidecar:"cocoon-main".to_string(),
+
+			arguments:json!([7]),
+
+			request_id:None,
+		};
+
+		let outcome =
+			runtime.Invoke_Protocol(invocation, invoker.clone()).await;
+
+		assert_eq!(
+			outcome,
+			Outcome::Gap(ProviderGap::InvalidRequest {
+				reason:
+					"protocol method $deleteCommentThread is a notification, \
+				        not a request"
+						.to_string(),
+			})
+		);
+
+		assert_eq!(calls.load(Ordering::SeqCst), 0);
+
+		let invocation = ProtocolInvocation {
+			protocol:"ExtHostChatProvider".to_string(),
+
+			method:"$onChatModelsChange".to_string(),
+
+			sidecar:"cocoon-main".to_string(),
+
+			arguments:Value::Null,
+
+			request_id:None,
+		};
+
+		let outcome = runtime.Invoke_Protocol(invocation, invoker).await;
+
+		assert!(matches!(
+			outcome,
+			Outcome::Gap(ProviderGap::InvalidRequest { .. })
+		));
+
+		assert_eq!(calls.load(Ordering::SeqCst), 0);
+	});
+}
+
 /// Cancelling a protocol operation by key settles `Cancelled`, drops the
 /// invoker future and routes a completion carrying the protocol key.
 #[test]

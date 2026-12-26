@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Opt-in slice behind the `ReactorDomainCommands` feature: runtime
-//!   descriptors for 145 non-file wires, a typed `Command`, descriptor-driven
+//!   descriptors for 161 non-file wires, a typed `Command`, descriptor-driven
 //!   `Decode`, a typed `ExecutionContext`, and a completion-driven
 //!   `DomainProactor`.
 //! - Covered families:
@@ -23,16 +23,19 @@
 //!     `keybinding:resolve`;
 //!   - localPty: `localPty:acceptDetachInstanceReply`, `:acknowledgeDataEvent`,
 //!     `:attachToProcess`, `:clearBuffer`, `:createProcess`,
-//!     `:detachFromProcess`, `:dispose`, `:getBackendOS`, `:getCwd`,
-//!     `:getDefaultSystemShell`, `:getEnvironment`, `:getInitialCwd`,
-//!     `:getLatency`, `:getPerformanceMarks`, `:getProfiles`,
+//!     `:detachFromProcess`, `:dispose`, `:freePortKillProcess`,
+//!     `:getBackendOS`, `:getCwd`, `:getDefaultSystemShell`, `:getEnvironment`,
+//!     `:getInitialCwd`, `:getLatency`, `:getPerformanceMarks`, `:getProfiles`,
 //!     `:getRevivedPtyNewId`, `:getTerminalLayoutInfo`, `:getWslPath`,
 //!     `:input`, `:installAutoReply`, `:listProcesses`, `:orphanQuestionReply`,
 //!     `:processBinary`, `:reduceConnectionGraceTime`, `:refreshProperty`,
-//!     `:requestDetachInstance`, `:resize`, `:sendSignal`,
-//!     `:serializeTerminalState`, `:setNextCommandId`, `:setParentWindow`,
-//!     `:setTerminalLayoutInfo`, `:setUnicodeVersion`, `:shutdown`,
-//!     `:shutdownAll`, `:spawn`, `:uninstallAllAutoReplies`, `:updateIcon`,
+//!     `:requestDetachInstance`, `:resize`, `:reviveTerminalProcesses`,
+//!     `:sendSignal`, `:serializeTerminalState`, `:setActive`, `:setCwd`,
+//!     `:setInteracted`, `:setNextCommandId`, `:setParentWindow`,
+//!     `:setShellIntegrationActive`, `:setTerminalLayoutInfo`,
+//!     `:setUnicodeVersion`, `:shellExecutionEnd`, `:shellExecutionStart`,
+//!     `:shutdown`, `:shutdownAll`, `:spawn`, `:start`,
+//!     `:uninstallAllAutoReplies`, `:updateIcon`, `:updateProperty`,
 //!     `:updateTitle`, `:write`;
 //!   - notification: `notification:endProgress`, `notification:show`,
 //!     `notification:showProgress`, `notification:updateProgress`;
@@ -55,12 +58,16 @@
 //!   - window: `window:getActiveWindowCount`, `window:setTitle`;
 //!   - workingCopy: `workingCopy:getAllDirty`, `workingCopy:getDirtyCount`,
 //!     `workingCopy:isDirty`, `workingCopy:setDirty`;
-//!   - workspaces: `workspaces:addFolder`, `workspaces:addWorkSpaceFolders`,
+//!   - workspaces: `workspaces:addFolder`, `workspaces:addRecentlyOpened`,
+//!     `workspaces:addWorkSpaceFolders`, `workspaces:clearRecentlyOpened`,
+//!     `workspaces:createUntitledWorkspace`,
+//!     `workspaces:deleteUntitledWorkspace`, `workspaces:enterWorkspace`,
 //!     `workspaces:getDirtyWorkspaces`, `workspaces:getFolders`,
 //!     `workspaces:getName`, `workspaces:getRecentlyOpened`,
 //!     `workspaces:getWorkSpaceName`, `workspaces:getWorkspace`,
 //!     `workspaces:getWorkspaceFolders`, `workspaces:getWorkspaceIdentifier`,
-//!     `workspaces:removeFolder`, `workspaces:removeWorkSpaceFolders`.
+//!     `workspaces:removeFolder`, `workspaces:removeRecentlyOpened`,
+//!     `workspaces:removeWorkSpaceFolders`.
 //! - Every descriptor row declares its wire constant, Common channel, typed
 //!   arguments, result layout, scheduling lane derived from
 //!   `Common::IPC::Channel::Priority`, executing handler target, feature gate,
@@ -107,7 +114,12 @@
 //!   runtime, or mirror the `TerminalRouter` inline storage/process-scan logic
 //!   verbatim; the remaining native `localPty:*` rows call the existing
 //!   `AttachToProcess` / `DetachFromProcess` handlers or
-//!   `TerminalRouter::route` verbatim; `commands:execute` / `:executeCommand`
+//!   `TerminalRouter::route` verbatim, including the wave-9 relay rows
+//!   (`:start`, `:setActive`, `:setShellIntegrationActive`, `:setInteracted`,
+//!   `:setCwd`, `:updateProperty`, `:shellExecutionStart`,
+//!   `:shellExecutionEnd`, `:freePortKillProcess`, `:reviveTerminalProcesses`);
+//!   the workspace lifecycle and recently-opened mutation rows call
+//!   `WorkSpacesRouter::route` verbatim; `commands:execute` / `:executeCommand`
 //!   and `themes:set` call their existing handlers verbatim; the six
 //!   `keybinding:*` rows call their existing handlers; the cache-only
 //!   `decorations:*` rows call their existing handlers. The handle-only
@@ -130,42 +142,44 @@
 //!
 //! ## Limits
 //!
-//! - Uncovered non-file wires stay on the existing dispatcher: the remaining
-//!   `localPty:*` wires (`:start`, `:setActive`, `:setShellIntegrationActive`,
-//!   `:setInteracted`, `:setCwd`, `:updateProperty`, `:shellExecutionStart`,
-//!   `:shellExecutionEnd`, `:freePortKillProcess`, `:reviveTerminalProcesses`)
-//!   emit Tauri events, notify Cocoon or drive external processes, and stay on
-//!   `TerminalRouter`; `decorations:get` (a cache miss queries a Cocoon
-//!   provider); `terminal:layoutInfo` is only a storage key, not a wire;
-//!   `workspaces:enterWorkspace`, `workspaces:createUntitledWorkspace` and
-//!   `workspaces:deleteUntitledWorkspace` (workspace lifecycle with window
-//!   events and on-disk `.code-workspace` mutations); and
-//!   `workspaces:addRecentlyOpened`, `:removeRecentlyOpened`,
-//!   `:clearRecentlyOpened` (runtime-free router rows that mutate
-//!   `<home>/.fcd/workspaces/RecentlyOpened.json` through a home-directory path
-//!   that cannot be redirected for tests, so they are excluded to keep
-//!   verification from writing user data).
+//! - Uncovered non-file wires stay on the existing dispatcher:
+//!   `decorations:get` (a cache miss queries a Cocoon provider);
+//!   `quickInput:showInputBox` and `quickInput:showQuickPick` (the native
+//!   handler awaits the user-interface provider roundtrip);
+//!   `terminal:layoutInfo` is only a storage key, not a wire;
 //!   `storage:getFallbackApplicationStorageItems` is not a
 //!   `Store::Foundation::Vocabulary::IPC` / `Common::IPC::Channel` wire and
-//!   stays inline in the storage router. Provider-relay wires (`tasks:*`,
-//!   `auth:*`, `git:*`, `scm:createSourceControl`, `debug:startDebugging`,
-//!   `debug:stopDebugging`, `debug:getSessions`), `decorations:get` and the
-//!   high-frequency short-circuited wires (`output:append`, `progress:report`,
-//!   `themes:getColorTheme`,
+//!   stays inline in the storage router. `tasks:fetchTasks` and
+//!   `tasks:taskExecutions` are claimed natively by the Task router but have no
+//!   Vocabulary/Channel constant, so they have no descriptor row.
+//!   Provider-relay wires (`auth:*`, `scm:createSourceControl`,
+//!   `debug:startDebugging`, `debug:stopDebugging`, `debug:getSessions`) and
+//!   the high-frequency short-circuited wires (`output:append`,
+//!   `progress:report`, `themes:getColorTheme`,
 //!   `commands:registerCommand`/`unregisterCommand`/`onDidRegisterCommand`/
-//!   `onDidExecuteCommand`, `logger:*`, `log:*`) have no descriptor row and
-//!   stay on the default dispatcher.
+//!   `onDidExecuteCommand`, `logger:*`, `log:*`,
+//!   `workspaces:onDidChangeWorkspaceFolders`/`:onDidChangeWorkspaceName`) have
+//!   no descriptor row and stay on the default dispatcher.
+//! - Every `localPty:*` Vocabulary/Channel wire and every workspace
+//!   lifecycle/recently-opened mutation now has a descriptor row: the wave-9
+//!   relay rows call `TerminalRouter::route` verbatim (preserving Cocoon
+//!   notifications, Tauri emits, state updates and external-process handling),
+//!   and the workspace rows call `WorkSpacesRouter::route` verbatim (preserving
+//!   its app-data and home-directory file writes). Unit tests never invoke the
+//!   mutating workspace `Runtime::Execute` arms with a satisfying context so
+//!   verification does not write user data; they verify decode, descriptors and
+//!   detached fall-through.
 //! - The 34 `Detached` rows (the original eight, 18 runtime-free `process:*`,
 //!   `window:*` and `localPty:*` rows, and eight runtime-free rows
 //!   `debug:asDebugSourceUri`, `localPty:acceptDetachInstanceReply`,
 //!   `:clearBuffer`, `:getWslPath`, `:requestDetachInstance`,
 //!   `:setNextCommandId`, `:setParentWindow` and `:setUnicodeVersion`) run from
-//!   `Dispatch::Try::Fn`; the other 111 rows require an
+//!   `Dispatch::Try::Fn`; the other 127 rows require an
 //!   `ExecutionContext::Struct::Create(runtime, application_handle)` passed to
 //!   `Dispatch::TryWithContext::Fn` and return `None` from the detached
 //!   entries: 80 need only the runtime, 13 need only an application handle (the
 //!   six output rows, four notification rows, two progress rows and
-//!   `window:setTitle`) and 18 need both handles.
+//!   `window:setTitle`) and 34 need both handles.
 //!   `Configuration::Router::route::Fn` (inspect), `Storage::Router::route`
 //!   (optimize) and `Workspaces::WorkSpacesRouter::route` (identifier, dirty
 //!   workspaces) take an `AppHandle` in their signatures even where the arm
@@ -178,20 +192,18 @@
 //!   `IPC::Cancellation` on this opt-in path.
 //! - `DomainProactor::Event::Enum` has no observers yet; the runner's sink is a
 //!   no-op and completions fulfil their oneshot replies.
-//! - This slice adds descriptor rows only and does not edit the
-//!   `MountainIPCInvoke` hook. That hook consults
-//!   `Dispatch::TryWithContext::Fn` only for wires admitted by its
-//!   `DomainFastPathApplies` prefix/tier gate (currently `configuration:`,
-//!   `environment:`, `search:`, `storage:` and `workspaces:`). The new
-//!   `process:*`, `window:*`, `localPty:*`, `terminal:*`, `commands:*`,
-//!   `debug:*`, `scm:*`, `themes:*`, `workingCopy:*`, `output:*`,
-//!   `notification:*` and `progress:*` rows are reachable through
-//!   `Dispatch::Try::Fn`, `Dispatch::TryWithPlan::Fn` and
-//!   `Dispatch::TryWithContext::Fn` directly; they are intercepted by
-//!   `MountainIPCInvoke` only once that gate admits their prefixes and mirrors
-//!   the matching tier gates (`TierTerminal`, `TierOutputChannel`,
-//!   `TierDebug`).
-//! - `Remaining::Decode` holds the decode rules for the 43 rows not mapped by
+//! - The `MountainIPCInvoke` hook consults `Dispatch::TryWithContext::Fn` for
+//!   every wire admitted by its `DomainFastPathApplies` prefix/tier gate, which
+//!   mirrors the Echo dispatcher's per-family `Tier*` gates (`TierStorage`,
+//!   `TierSearch`, `TierTerminal`, `TierOutputChannel`, `TierDebug`,
+//!   `TierTasks` and `TierSCM`); every one of the 161 descriptor rows is
+//!   classified into its domain family and follows only its own tier gate.
+//!   Provider-relay wires that forward to Cocoon (`auth:*`,
+//!   `scm:createSourceControl`, `debug:startDebugging`/`:stopDebugging`/
+//!   `:getSessions`, `decorations:get`) and uncovered wires without a
+//!   Vocabulary/Channel constant (`tasks:fetchTasks`, `tasks:taskExecutions`,
+//!   `git:status`, `progress:report`) stay on the Echo dispatcher.
+//! - `Remaining::Decode` holds the decode rules for the 59 rows not mapped by
 //!   the original `Decode::Fn` match (`commands:execute*`, `themes:set`,
 //!   `keybinding:*`, `localPty:attachToProcess` / `:detachFromProcess` /
 //!   `:getRevivedPtyNewId` / `:installAutoReply` / `:refreshProperty` /
@@ -200,10 +212,17 @@
 //!   `:setParentWindow` / `:setNextCommandId` / `:setUnicodeVersion` /
 //!   `:requestDetachInstance` / `:acceptDetachInstanceReply` / `:getWslPath`,
 //!   `decorations:clear` / `:getMany` / `:set`, `debug:asDebugSourceUri`, the
-//!   ten `git:*` rows and the three `tasks:*` rows). `Decode::Fn::Fn` calls
-//!   `Remaining::Decode` as its first statement, before its descriptor lookup
-//!   and generic argument validation, so those wires decode through the fast
-//!   path with the handlers' own defaults and errors.
+//!   ten `git:*` rows, the three `tasks:*` rows, the ten wave-9 `localPty`
+//!   relay rows (`:freePortKillProcess`, `:reviveTerminalProcesses`,
+//!   `:setActive`, `:setCwd`, `:setInteracted`, `:setShellIntegrationActive`,
+//!   `:shellExecutionEnd`, `:shellExecutionStart`, `:start` and
+//!   `:updateProperty`) and the six workspace lifecycle/recently-opened rows
+//!   (`:addRecentlyOpened`, `:clearRecentlyOpened`, `:createUntitledWorkspace`,
+//!   `:deleteUntitledWorkspace`, `:enterWorkspace` and
+//!   `:removeRecentlyOpened`)). `Decode::Fn::Fn` calls `Remaining::Decode` as
+//!   its first statement, before its descriptor lookup and generic argument
+//!   validation, so those wires decode through the fast path with the handlers'
+//!   own defaults and errors.
 //! - No degraded alternate handler is registered for `Fallback::Degraded`;
 //!   every row in this slice declares `Fallback::Legacy`.
 //!

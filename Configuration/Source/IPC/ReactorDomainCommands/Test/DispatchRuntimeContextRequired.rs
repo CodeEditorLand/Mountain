@@ -234,18 +234,21 @@ fn Fn() {
 			);
 		}
 
-		// 98 rows need the runtime: 80 need only the runtime (the original 46
+		// 114 rows need the runtime: 80 need only the runtime (the original 46
 		// plus 13 native commands/debug/SCM/theme/working-copy rows, the two
 		// execute rows, themes:set, six keybinding rows, two localPty handlers
 		// and three cache-only decoration rows, plus the three tasks:* rows
 		// that call the Task router, plus the four wave-8 literal localPty
-		// rows getCwd/getInitialCwd/sendSignal/shutdownAll) and 18 call a
+		// rows getCwd/getInitialCwd/sendSignal/shutdownAll) and 34 call a
 		// router function whose signature also needs an application handle
 		// (configuration:inspect, storage:optimize,
 		// workspaces:getWorkspaceIdentifier, workspaces:getDirtyWorkspaces,
 		// localPty:getRevivedPtyNewId, localPty:installAutoReply,
 		// localPty:refreshProperty, localPty:uninstallAllAutoReplies and the
-		// ten git:* rows that call Git::Router::route).
+		// ten git:* rows that call Git::Router::route, plus the ten wave-9
+		// localPty relay rows that call TerminalRouter::route and the six
+		// workspace lifecycle/recently-opened rows that call
+		// WorkSpacesRouter::route).
 		// 13 rows need only an application handle (six output, four
 		// notification, two progress and window:setTitle). The other 34 rows
 		// are detached: the original eight runtime-free rows, 18 process,
@@ -253,9 +256,9 @@ fn Fn() {
 		// (debug:asDebugSourceUri, localPty:acceptDetachInstanceReply,
 		// :clearBuffer, :getWslPath, :requestDetachInstance,
 		// :setNextCommandId, :setParentWindow and :setUnicodeVersion).
-		assert_eq!(RuntimeRows, 98);
+		assert_eq!(RuntimeRows, 114);
 
-		assert_eq!(HandleRows, 18);
+		assert_eq!(HandleRows, 34);
 
 		assert_eq!(ApplicationHandleRows, 13);
 

@@ -438,6 +438,7 @@ impl Keybinding::Trait for MountainEnvironment {
 		let Command = Rule
 			.get("command")
 			.or_else(|| Rule.get("CommandId"))
+			.or_else(|| Rule.get("CommandID"))
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.to_string();
@@ -445,6 +446,7 @@ impl Keybinding::Trait for MountainEnvironment {
 		let Key = Rule
 			.get("key")
 			.or_else(|| Rule.get("keybinding"))
+			.or_else(|| Rule.get("Keybinding"))
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.to_string();
@@ -519,6 +521,7 @@ impl Keybinding::Trait for MountainEnvironment {
 		let Command = Rule
 			.get("command")
 			.or_else(|| Rule.get("CommandId"))
+			.or_else(|| Rule.get("CommandID"))
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.to_string();

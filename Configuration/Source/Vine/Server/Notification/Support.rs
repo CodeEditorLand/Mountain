@@ -1,13 +1,20 @@
-//! # LibraryMountain::Vine::Server::Notification::Support: placeholder
+//! # LibraryMountain::Vine::Server::Notification::Support: canonical support re-exports
 //!
 //! ## Contract
 //!
-//! - Declares no items and performs no work.
+//! - Re-exports the canonical Vine notification support helpers at the Mountain
+//!   path: `RelayToSky` (emit to the renderer and conditionally dev log) and
+//!   `UnregisterByHandle` (provider unregister by numeric handle).
+//! - Each re-exported module keeps its canonical contract and signature from
+//!   `Vine::Server::Notification::Support`.
 //!
 //! ## Limits
 //!
-//! - Holds no definitions: the canonical support helpers (`UnregisterByHandle`,
-//!   `RelayToSky`) live in the `Vine` crate and the dispatcher calls those
-//!   paths directly.
-//! - Nothing at this level: placeholder module declared by `Notification.rs` to
-//!   preserve the Mountain module path.
+//! - Holds no definitions of its own: this is a path-preserving facade, not a
+//!   second implementation. Behaviour and limits are the canonical Vine
+//!   crate's.
+
+/// Emit to the renderer and conditionally dev log.
+pub use Vine::Server::Notification::Support::RelayToSky;
+/// Unregister a provider by numeric handle.
+pub use Vine::Server::Notification::Support::UnregisterByHandle;

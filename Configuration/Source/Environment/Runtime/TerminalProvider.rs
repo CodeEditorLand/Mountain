@@ -148,9 +148,8 @@
 //!   plus the PowerShell script) and pass the generated `VSCODE_NONCE` to the
 //!   shell; the scripts must emit that nonce on OSC 633 env sequences for Sky
 //!   to mark them trusted. `ShellName` strips a trailing `.exe` and folds case,
-//!   so `bash.exe`, `PowerShell.EXE` and the other family spellings all get
-//!   the same injection; versioned names and unsupported shells still get
-//!   none.
+//!   so `bash.exe`, `PowerShell.EXE` and the other family spellings all get the
+//!   same injection; versioned names and unsupported shells still get none.
 //! - `SendDefaultProfileAtInit`/`SendDefaultProfileChanged` only know about
 //!   changes made through `ConfigurationProvider::UpdateConfigurationValue`; a
 //!   settings file edited externally is picked up on the next terminal create

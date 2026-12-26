@@ -20,7 +20,7 @@ fn Fn() {
 
 	let Descriptors = All::Fn();
 
-	assert_eq!(Descriptors.len(), 145);
+	assert_eq!(Descriptors.len(), 161);
 
 	// The table MUST be strictly sorted by wire so `Find::Fn` can
 	// binary-search.
@@ -791,6 +791,24 @@ fn Fn() {
 		),
 
 		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Free_Port_Kill_Process,
+
+			Channel::LocalPTYFreePortKillProcess,
+
+			"localPty:freePortKillProcess",
+
+			"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+			Lane::Enum::Normal,
+
+			"localPty.freePortKillProcess",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Backend_OS,
 
 			Channel::LocalPTYGetBackendOS,
@@ -1151,6 +1169,24 @@ fn Fn() {
 		),
 
 		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Revive_Terminal_Processes,
+
+			Channel::LocalPTYReviveTerminalProcesses,
+
+			"localPty:reviveTerminalProcesses",
+
+			"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+			Lane::Enum::Normal,
+
+			"localPty.reviveTerminalProcesses",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Send_Signal,
 
 			Channel::LocalPTYSendSignal,
@@ -1184,6 +1220,60 @@ fn Fn() {
 			Contract::ReadOnlyRequest(),
 
 			Context::Enum::Runtime,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Active,
+
+			Channel::LocalPTYSetActive,
+
+			"localPty:setActive",
+
+			"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+			Lane::Enum::Normal,
+
+			"localPty.setActive",
+
+			Contract::Notification(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Cwd,
+
+			Channel::LocalPTYSetCwd,
+
+			"localPty:setCwd",
+
+			"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+			Lane::Enum::Normal,
+
+			"localPty.setCwd",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Interacted,
+
+			Channel::LocalPTYSetInteracted,
+
+			"localPty:setInteracted",
+
+			"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+			Lane::Enum::Normal,
+
+			"localPty.setInteracted",
+
+			Contract::Notification(),
+
+			Context::Enum::RuntimeAndHandle,
 		),
 
 		(
@@ -1223,6 +1313,24 @@ fn Fn() {
 		),
 
 		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Shell_Integration_Active,
+
+			Channel::LocalPTYSetShellIntegrationActive,
+
+			"localPty:setShellIntegrationActive",
+
+			"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+			Lane::Enum::Normal,
+
+			"localPty.setShellIntegrationActive",
+
+			Contract::Notification(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Terminal_Layout_Info,
 
 			Channel::LocalPTYSetTerminalLayoutInfo,
@@ -1256,6 +1364,42 @@ fn Fn() {
 			Contract::Notification(),
 
 			Context::Enum::Detached,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Shell_Execution_End,
+
+			Channel::LocalPTYShellExecutionEnd,
+
+			"localPty:shellExecutionEnd",
+
+			"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+			Lane::Enum::Normal,
+
+			"localPty.shellExecutionEnd",
+
+			Contract::Notification(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Shell_Execution_Start,
+
+			Channel::LocalPTYShellExecutionStart,
+
+			"localPty:shellExecutionStart",
+
+			"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+			Lane::Enum::Normal,
+
+			"localPty.shellExecutionStart",
+
+			Contract::Notification(),
+
+			Context::Enum::RuntimeAndHandle,
 		),
 
 		(
@@ -1313,6 +1457,24 @@ fn Fn() {
 		),
 
 		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Start,
+
+			Channel::LocalPTYStart,
+
+			"localPty:start",
+
+			"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+			Lane::Enum::Normal,
+
+			"localPty.start",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Uninstall_All_Auto_Replies,
 
 			Channel::LocalPTYUninstallAllAutoReplies,
@@ -1346,6 +1508,24 @@ fn Fn() {
 			Contract::Notification(),
 
 			Context::Enum::Detached,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Property,
+
+			Channel::LocalPTYUpdateProperty,
+
+			"localPty:updateProperty",
+
+			"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+			Lane::Enum::Normal,
+
+			"localPty.updateProperty",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
 		),
 
 		(
@@ -2447,6 +2627,24 @@ fn Fn() {
 		),
 
 		(
+			Store::Foundation::Vocabulary::IPC::Workspaces_Add_Recently_Opened,
+
+			Channel::WorkSpacesAddRecentlyOpened,
+
+			"workspaces:addRecentlyOpened",
+
+			"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+
+			Lane::Enum::Normal,
+
+			"workspaces.addRecentlyOpened",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
 			Store::Foundation::Vocabulary::IPC::Workspaces_Add_Work_Space_Folders,
 
 			Channel::WorkSpacesAddWorkSpaceFolders,
@@ -2462,6 +2660,78 @@ fn Fn() {
 			Contract::Request(),
 
 			Context::Enum::Runtime,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Workspaces_Clear_Recently_Opened,
+
+			Channel::WorkSpacesClearRecentlyOpened,
+
+			"workspaces:clearRecentlyOpened",
+
+			"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+
+			Lane::Enum::Normal,
+
+			"workspaces.clearRecentlyOpened",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Workspaces_Create_Untitled_Workspace,
+
+			Channel::WorkSpacesCreateUntitledWorkSpace,
+
+			"workspaces:createUntitledWorkspace",
+
+			"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+
+			Lane::Enum::High,
+
+			"workspaces.createUntitledWorkspace",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Workspaces_Delete_Untitled_Workspace,
+
+			Channel::WorkSpacesDeleteUntitledWorkSpace,
+
+			"workspaces:deleteUntitledWorkspace",
+
+			"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+
+			Lane::Enum::High,
+
+			"workspaces.deleteUntitledWorkspace",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Workspaces_Enter_Workspace,
+
+			Channel::WorkSpacesEnterWorkSpace,
+
+			"workspaces:enterWorkspace",
+
+			"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+
+			Lane::Enum::High,
+
+			"workspaces.enterWorkspace",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
 		),
 
 		(
@@ -2624,6 +2894,24 @@ fn Fn() {
 			Contract::Request(),
 
 			Context::Enum::Runtime,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Workspaces_Remove_Recently_Opened,
+
+			Channel::WorkSpacesRemoveRecentlyOpened,
+
+			"workspaces:removeRecentlyOpened",
+
+			"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+
+			Lane::Enum::Normal,
+
+			"workspaces.removeRecentlyOpened",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
 		),
 
 		(
@@ -3456,24 +3744,8 @@ fn Fn() {
 
 	// Wires still served by the default dispatcher are not registered here.
 	for Unsupported in [
-		"workspaces:enterWorkspace",
-		"workspaces:createUntitledWorkspace",
-		"workspaces:deleteUntitledWorkspace",
-		"workspaces:addRecentlyOpened",
-		"workspaces:removeRecentlyOpened",
-		"workspaces:clearRecentlyOpened",
 		"storage:getFallbackApplicationStorageItems",
 		"terminal:layoutInfo",
-		"localPty:start",
-		"localPty:setActive",
-		"localPty:setShellIntegrationActive",
-		"localPty:setInteracted",
-		"localPty:setCwd",
-		"localPty:updateProperty",
-		"localPty:shellExecutionStart",
-		"localPty:shellExecutionEnd",
-		"localPty:freePortKillProcess",
-		"localPty:reviveTerminalProcesses",
 		"decorations:get",
 		"output:append",
 		"progress:report",

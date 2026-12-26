@@ -2,22 +2,16 @@
 
 impl Struct {
 	/// Gets all providers for a specific language.
+	///
+	/// Language-only convenience query: delegates to
+	/// `GetProvidersForDocument("", language)`, whose empty document URI skips
+	/// the selector's `scheme` and `pattern` constraints.
 	pub fn GetProvidersForLanguage(
 		&self,
 
 		language:&str,
 	) -> Vec<ProviderRegistrationDTO> {
-		let mut Providers = Vec::new();
-
-		let _ = self.LanguageProviders.scan::<u64, ()>(.., |_, Provider| {
-			if Provider.MatchesSelector("", language) {
-				Providers.push(Provider.clone());
-			}
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		Providers
+		self.GetProvidersForDocument("", language)
 	}
 }
 

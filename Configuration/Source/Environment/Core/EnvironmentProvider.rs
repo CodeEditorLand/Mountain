@@ -8,8 +8,9 @@
 //!   value from the effective configuration for a resource-less read (defaults
 //!   < user < workspace < workspaceFolder layers < memory), then
 //!   `VSCODE_NLS_CONFIG` (`resolvedLanguage`/`userLocale`/`locale`), `VSLANG`,
-//!   `LC_ALL` and `LANG`, normalized to the VS Code language-pack spelling
-//!   (`de_DE.UTF-8` -> `de`, `zh_CN.UTF-8` -> `zh-cn`), defaulting to `en`.
+//!   `LC_ALL`, `LC_MESSAGES` and `LANG`, normalized to the VS Code
+//!   language-pack spelling (`de_DE.UTF-8` -> `de`, `zh_CN.UTF-8` -> `zh-cn`),
+//!   defaulting to `en`.
 //! - `GetAppName`/`GetAppRoot`/`GetAppHost`: package name, Tauri resource
 //!   directory (or the executable directory) and `"desktop"`.
 //! - `GetURIScheme`: resolves `ProductURLProtocol` (runtime env over the
@@ -90,8 +91,7 @@
 //!   candidates are probed on the filesystem (`PATH`/`PATHEXT`) without being
 //!   executed, and a configured profile `path` is not checked for existence.
 //! - `NormalizeLanguage` collapses non-Chinese regional variants to the
-//!   language subtag and does not check installed language packs;
-//!   `ResolveLanguage` does not consult `LC_MESSAGES`.
+//!   language subtag and does not check installed language packs.
 
 #[async_trait]
 impl Common::Environment::Values::Trait for MountainEnvironment {

@@ -37,6 +37,18 @@ pub enum Command {
 		reply:oneshot::Sender<Option<Value>>,
 	},
 
+	/// Removes `key` and replies with the value that was stored under it.
+	///
+	/// `Take` is the remove-and-return operation documented on the registry
+	/// contract; an absent key replies with `None`.
+	Take {
+		/// Registry key.
+		key:String,
+
+		/// Reports the taken value, if any.
+		reply:oneshot::Sender<Option<Value>>,
+	},
+
 	/// Applies `change` to the value stored under `key` when present.
 	Update {
 		/// Registry key.

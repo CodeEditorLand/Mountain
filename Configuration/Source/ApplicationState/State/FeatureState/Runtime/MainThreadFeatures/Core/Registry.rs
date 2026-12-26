@@ -5,10 +5,10 @@
 //! - `Struct` is the reactor handle `Core::Reactor::Handle::Handle`: sync
 //!   readers (`Get`, `Contains`, `Keys`, `Values`, `Len`, `IsEmpty`) borrow the
 //!   latest immutable snapshot; the original-named writers (`Insert`, `Remove`,
-//!   `Update`, `UpdateEntry`, `Merge`, `Append`, `AppendField`, `SetField`,
-//!   `Increment`, `Clear`) are `async fn` typed commands awaited through the
-//!   owning actor. `*Detached` variants are the synchronous fire-and-forget
-//!   bridge for sync boundaries.
+//!   `Take`, `Update`, `UpdateEntry`, `Merge`, `Append`, `AppendField`,
+//!   `SetField`, `Increment`, `Clear`) are `async fn` typed commands awaited
+//!   through the owning actor. `*Detached` variants are the synchronous
+//!   fire-and-forget bridge for sync boundaries.
 //! - `Legacy` is the unchanged mutex-backed registry. All six MainThread
 //!   families use the reactor handle under `ReactorMainThread`; `Legacy`
 //!   remains available through `Core::SharedRegistry` as an explicit opt-in
@@ -45,6 +45,8 @@ pub mod Insert;
 pub mod Get;
 
 pub mod Remove;
+
+pub mod Take;
 
 pub mod Contains;
 

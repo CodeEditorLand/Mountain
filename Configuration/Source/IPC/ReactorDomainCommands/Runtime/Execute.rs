@@ -185,6 +185,23 @@
 //!     `kill -s <signal> <pid>` on Unix for a live terminal pid);
 //!   - `LocalPtyShutdownAll` calls `Session::PTYMisc::Shutdown_All::Fn(
 //!     RunTime)` verbatim with the carried runtime;
+//!   - the wave-9 `localPty` relay rows call `TerminalRouter::route(RunTime,
+//!     handle, wire, arguments)` verbatim with the reconstructed positional
+//!     arguments (`[terminal_id]` for `:start` / `:freePortKillProcess` /
+//!     `:setActive` / `:setShellIntegrationActive`, `[terminal_id, cwd]` for
+//!     `:setCwd`, `[terminal_id, property_id, value]` for `:updateProperty`,
+//!     `[payload]` for `:setInteracted` / `:shellExecutionStart` /
+//!     `:shellExecutionEnd`, and the verbatim positional vector for
+//!     `:reviveTerminalProcesses`), so the router's own inline `cfg` branches,
+//!     state updates, Tauri emits, Cocoon notifications and external-process
+//!     handling stay in one place;
+//!   - the wave-9 workspace rows call `WorkSpacesRouter::route(handle, RunTime,
+//!     wire, arguments)` verbatim with the reconstructed positional arguments
+//!     (`[target]` for `:enterWorkspace` / `:deleteUntitledWorkspace`,
+//!     `[entries]` for `:addRecentlyOpened`, `[uri]` for
+//!     `:removeRecentlyOpened`, and `[]` for `:createUntitledWorkspace` /
+//!     `:clearRecentlyOpened`), so the router's file writes, emits and
+//!     recently-opened mutations stay in one place;
 //!   - `ScmGetSourceControls` resolves the runtime's
 //!     `Common::SourceControlManagement::Provider::Trait`, returns
 //!     `json!(providers)` and maps failures with `Error.to_string()`;
@@ -227,24 +244,26 @@
 //!   the missing handle instead of panicking. `Dispatch::TryWithContext` never
 //!   reaches this path: it returns `None` for a row whose `context` need the
 //!   carried context does not satisfy.
-//! - The remaining `localPty:*` wires (`:start`, `:setActive`,
-//!   `:setShellIntegrationActive`, `:setInteracted`, `:setCwd`,
-//!   `:updateProperty`, `:shellExecutionStart`, `:shellExecutionEnd`,
-//!   `:freePortKillProcess`, `:reviveTerminalProcesses`), the workspace
-//!   lifecycle wires and the recently-opened mutations are not
-//!   descriptor-backed in this slice; they stay on the default dispatcher.
-//! - Provider-relay wires that cannot be served purely natively stay on the
-//!   default dispatcher: `auth:*` forwards to Cocoon unconditionally;
-//!   `scm:createSourceControl` forwards unconditionally; `debug:startDebugging`
-//!   and `debug:stopDebugging` run their native effect and then always relay to
-//!   Cocoon; `debug:getSessions` relays to Cocoon whenever the native provider
-//!   tracks no sessions; `decorations:get` queries a Cocoon provider on a cache
-//!   miss. `tasks:fetchTasks` and `tasks:taskExecutions` are claimed by the
-//!   Task router but have no Vocabulary/Channel constant, so they have no
-//!   descriptor row. The high-frequency short-circuited wires (`output:append`,
-//!   `progress:report`, `themes:getColorTheme`,
+//! - Provider-relay wires whose Echo arms forward to Cocoon or that await a
+//!   provider roundtrip stay on the default dispatcher: `auth:*` forwards to
+//!   Cocoon unconditionally; `scm:createSourceControl` forwards
+//!   unconditionally; `debug:startDebugging` and `debug:stopDebugging` run
+//!   their native effect and then always relay to Cocoon; `debug:getSessions`
+//!   relays to Cocoon whenever the native provider tracks no sessions;
+//!   `decorations:get` queries a Cocoon decoration provider on a cache miss;
+//!   `quickInput:showInputBox` and `quickInput:showQuickPick` await the
+//!   user-interface provider roundtrip. `tasks:fetchTasks` and
+//!   `tasks:taskExecutions` are claimed by the Task router but have no
+//!   Vocabulary/Channel constant, so they have no descriptor row. The
+//!   high-frequency short-circuited wires (`output:append`, `progress:report`,
+//!   `themes:getColorTheme`,
 //!   `commands:registerCommand`/`unregisterCommand`/`onDid*`, `logger:*`,
 //!   `log:*`) are not descriptor-backed; they stay on the default dispatcher.
+//! - The workspace lifecycle and recently-opened rows run their existing router
+//!   verbatim, including its app-data and home-directory file writes; unit
+//!   tests therefore never invoke their `Runtime::Execute` arms with a
+//!   satisfying context (they verify decode, descriptors and detached
+//!   fall-through only).
 
 /// Executes one typed domain command through its existing handler or its
 /// runtime-free equivalent.
@@ -616,6 +635,121 @@ pub async fn Fn(
 			let RunTime = RequireRuntime(&Context, CommandWire)?;
 
 			TerminalDispose(RunTime, vec![json!(terminal_id)]).await
+		},
+
+		Command::Enum::LocalPtyFreePortKillProcess { port } => {
+			TerminalCommand(
+				&Context,
+
+				Wire::Local_PTY_Free_Port_Kill_Process,
+
+				vec![json!(port)],
+			)
+			.await
+		},
+
+		Command::Enum::LocalPtyReviveTerminalProcesses { arguments } => {
+			TerminalCommand(
+				&Context,
+
+				Wire::Local_PTY_Revive_Terminal_Processes,
+
+				arguments,
+			)
+			.await
+		},
+
+		Command::Enum::LocalPtySetActive { terminal_id } => {
+			let Arguments = match terminal_id {
+				Some(ID) => vec![json!(ID)],
+
+				None => Vec::new(),
+			};
+
+			TerminalCommand(&Context, Wire::Local_PTY_Set_Active, Arguments).await
+		},
+
+		Command::Enum::LocalPtySetCwd { terminal_id, cwd } => {
+			TerminalCommand(
+				&Context,
+
+				Wire::Local_PTY_Set_Cwd,
+
+				vec![json!(terminal_id), Value::String(cwd)],
+			)
+			.await
+		},
+
+		Command::Enum::LocalPtySetInteracted { payload } => {
+			TerminalCommand(
+				&Context,
+
+				Wire::Local_PTY_Set_Interacted,
+
+				vec![payload],
+			)
+			.await
+		},
+
+		Command::Enum::LocalPtySetShellIntegrationActive { terminal_id } => {
+			TerminalCommand(
+				&Context,
+
+				Wire::Local_PTY_Set_Shell_Integration_Active,
+
+				vec![json!(terminal_id)],
+			)
+			.await
+		},
+
+		Command::Enum::LocalPtyShellExecutionEnd { payload } => {
+			TerminalCommand(
+				&Context,
+
+				Wire::Local_PTY_Shell_Execution_End,
+
+				vec![payload],
+			)
+			.await
+		},
+
+		Command::Enum::LocalPtyShellExecutionStart { payload } => {
+			TerminalCommand(
+				&Context,
+
+				Wire::Local_PTY_Shell_Execution_Start,
+
+				vec![payload],
+			)
+			.await
+		},
+
+		Command::Enum::LocalPtyStart { terminal_id } => {
+			TerminalCommand(
+				&Context,
+
+				Wire::Local_PTY_Start,
+
+				vec![json!(terminal_id)],
+			)
+			.await
+		},
+
+		Command::Enum::LocalPtyUpdateProperty { terminal_id, property_id, value } => {
+			TerminalCommand(
+				&Context,
+
+				Wire::Local_PTY_Update_Property,
+
+				vec![
+					json!(terminal_id),
+
+					json!(property_id),
+
+					Value::String(value),
+				],
+			)
+			.await
 		},
 
 		Command::Enum::LocalPtyGetBackendOS => {
@@ -1425,6 +1559,61 @@ pub async fn Fn(
 			WorkSpacesAddFolder(RunTime, vec![Value::String(uri), name]).await
 		},
 
+		Command::Enum::WorkspacesAddRecentlyOpened { entries } => {
+			WorkspacesCommand(
+				&Context,
+
+				Wire::Workspaces_Add_Recently_Opened,
+
+				vec![Value::Array(entries)],
+			)
+			.await
+		},
+
+		Command::Enum::WorkspacesClearRecentlyOpened => {
+			WorkspacesCommand(
+				&Context,
+
+				Wire::Workspaces_Clear_Recently_Opened,
+
+				Vec::new(),
+			)
+			.await
+		},
+
+		Command::Enum::WorkspacesCreateUntitledWorkspace => {
+			WorkspacesCommand(
+				&Context,
+
+				Wire::Workspaces_Create_Untitled_Workspace,
+
+				Vec::new(),
+			)
+			.await
+		},
+
+		Command::Enum::WorkspacesDeleteUntitledWorkspace { target } => {
+			WorkspacesCommand(
+				&Context,
+
+				Wire::Workspaces_Delete_Untitled_Workspace,
+
+				vec![target],
+			)
+			.await
+		},
+
+		Command::Enum::WorkspacesEnterWorkspace { target } => {
+			WorkspacesCommand(
+				&Context,
+
+				Wire::Workspaces_Enter_Workspace,
+
+				vec![target],
+			)
+			.await
+		},
+
 		Command::Enum::WorkspacesAddWorkSpaceFolders { uri, name } => {
 			let RunTime =
 				RequireRuntime(&Context, Wire::Workspaces_Add_Work_Space_Folders)?;
@@ -1544,6 +1733,17 @@ pub async fn Fn(
 			WorkSpacesRemoveFolder(RunTime, vec![Value::String(uri)]).await
 		},
 
+		Command::Enum::WorkspacesRemoveRecentlyOpened { uri } => {
+			WorkspacesCommand(
+				&Context,
+
+				Wire::Workspaces_Remove_Recently_Opened,
+
+				vec![Value::String(uri)],
+			)
+			.await
+		},
+
 		Command::Enum::WorkspacesRemoveWorkSpaceFolders { uri } => {
 			let RunTime = RequireRuntime(
 				&Context,
@@ -1599,6 +1799,58 @@ fn DebugSourceURI(Source:&Value, SessionID:&str) -> Value {
 		Ok(URL) => json!(URL.as_str()),
 
 		Err(_) => json!(format!("file://{}", Path.replace('\\', "/"))),
+	}
+}
+
+/// Routes one `localPty:*` command through the existing terminal router
+/// verbatim.
+///
+/// Every wave-9 `localPty` descriptor row is a wire `TerminalRouter::route`
+/// claims, so the router's `None` outcome is unreachable here; it still maps
+/// to a documented error naming the wire.
+async fn TerminalCommand(
+	Context:&ExecutionContext::Struct,
+
+	Wire:&str,
+
+	arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let RunTime = RequireRuntime(Context, Wire)?;
+
+	let Handle = RequireHandle(Context, Wire)?;
+
+	match TerminalRoute(RunTime, Handle, Wire, arguments).await {
+		Some(Outcome) => Outcome,
+
+		None => {
+			Err(format!("{}: terminal router did not handle the wire", Wire))
+		},
+	}
+}
+
+/// Routes one `workspaces:*` command through the existing workspace router
+/// verbatim.
+///
+/// Every wave-9 workspace descriptor row is a wire
+/// `WorkSpacesRouter::route` claims, so the router's `None` outcome is
+/// unreachable here; it still maps to a documented error naming the wire.
+async fn WorkspacesCommand(
+	Context:&ExecutionContext::Struct,
+
+	Wire:&str,
+
+	arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let RunTime = RequireRuntime(Context, Wire)?;
+
+	let Handle = RequireHandle(Context, Wire)?;
+
+	match WorkspacesRoute(Handle, RunTime, Wire, arguments).await {
+		Some(Outcome) => Outcome,
+
+		None => {
+			Err(format!("{}: workspaces router did not handle the wire", Wire))
+		},
 	}
 }
 

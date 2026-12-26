@@ -7,7 +7,8 @@
 //!   (Windows) or `/proc/self/statm` (Linux); `None` when the probe fails.
 //! - `ResidentMegabytes() -> f64`: resident bytes in MiB, `0.0` on failure.
 //! - `CPUPercent() -> f64`: average CPU percentage since process start (`ps -o
-//!   %cpu=` on macOS, `/proc/self/stat` over `/proc/uptime` on Linux), `0.0` on
+//!   %cpu=` on macOS, `/proc/self/stat` over `/proc/uptime` on Linux,
+//!   `GetProcessTimes` over `GetSystemTimeAsFileTime` on Windows), `0.0` on
 //!   failure or unsupported platforms.
 //! - Refuses a failed probe or unsupported platform with `None` or `0.0`
 //!   (mechanism: `Option`/`match`), never a fabricated figure.
@@ -17,8 +18,10 @@
 //! - On macOS and Windows `private` is reported as `resident` and `shared` as
 //!   `0`.
 //! - CPU is an average since process start, not an instantaneous sample; Linux
-//!   assumes 100 clock ticks per second and 4096-byte pages.
-//! - `CPUPercent` returns `0.0` on Windows.
+//!   assumes 100 clock ticks per second and 4096-byte pages. Windows derives
+//!   the average from kernel plus user time over the process creation-to-now
+//!   interval in 100 ns FILETIME units, so a multi-threaded process can report
+//!   more than 100 percent.
 //! - Shells out to `ps`/`tasklist` on macOS and Windows.
 //!
 //! Because: one probe feeds both process memory queries and status metrics.

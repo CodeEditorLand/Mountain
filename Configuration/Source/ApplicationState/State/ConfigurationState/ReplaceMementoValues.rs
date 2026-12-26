@@ -16,9 +16,14 @@ impl Struct {
 		let Map = self.MementoMap(Scope);
 
 		let Old:HashMap<String, Value> =
-			Map.range_cloned::<String, _>(..).collect();
+			self.MementoChangeRegistry.Serialize(|| {
+				let Old:HashMap<String, Value> =
+					Map.range_cloned::<String, _>(..).collect();
 
-		ReplaceMemento::Fn(Map, Storage.clone());
+				ReplaceMemento::Fn(Map, Storage.clone());
+
+				Old
+			});
 
 		self.MementoChangeRegistry
 			.RecordReplaceAll(Scope, &Old, &Storage, External);
@@ -48,12 +53,15 @@ impl Struct {
 		{
 			let Handle = self.MementoHandle(Scope);
 
-			let Old = Handle.GetAll();
-
-			Handle.ReplaceAll(Storage.clone()).await;
-
-			self.MementoChangeRegistry
-				.RecordReplaceAll(Scope, &Old, &Storage, External);
+			// The actor captures the replaced map in the same serialized
+			// command as the replacement. `None` means the actor rejected the
+			// write, so no change event is published.
+			if let Some(Old) =
+				Handle.ReplaceAllReturningOld(Storage.clone()).await
+			{
+				self.MementoChangeRegistry
+					.RecordReplaceAll(Scope, &Old, &Storage, External);
+			}
 		}
 	}
 }

@@ -16,3 +16,6 @@ mod ValidatesManifestFields;
 
 #[cfg(test)]
 mod SignatureVerificationIsExplicitlyUnsupported;
+
+#[cfg(test)]
+mod SweepsStaleSiblings;

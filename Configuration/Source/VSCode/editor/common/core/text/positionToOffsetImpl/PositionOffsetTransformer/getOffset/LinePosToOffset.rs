@@ -19,8 +19,19 @@ pub(crate) fn Fn(
 
 	let LineStart = LineOffsets[Line];
 
+	// VS Code's `_computeLineOffsets` ends a CRLF line before its `\r`
+	// (`positionToOffsetImpl.ts:83-94`): the line text excludes both line
+	// terminators, while a lone `\r` on the last line is ordinary text.
 	let LineEnd = if Line + 1 < LineOffsets.len() {
-		LineOffsets[Line + 1].saturating_sub(1)
+		let Newline = LineOffsets[Line + 1].saturating_sub(1);
+
+		if Newline > LineStart
+			&& Source.as_bytes().get(Newline - 1) == Some(&b'\r')
+		{
+			Newline - 1
+		} else {
+			Newline
+		}
 	} else {
 		Source.len()
 	};

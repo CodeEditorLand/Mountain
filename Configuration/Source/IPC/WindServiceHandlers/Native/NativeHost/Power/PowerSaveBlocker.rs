@@ -62,6 +62,7 @@ pub(super) enum Blocker {
 	Thread {
 		/// Signals the thread to clear the execution state and exit.
 		Stop:std::sync::mpsc::Sender<()>,
+
 		/// The thread running `SetThreadExecutionState`.
 		Thread:std::thread::JoinHandle<()>,
 	},

@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - Under `ReactorDomainCommands` all 145 descriptor rows are registered, so
+//! - Under `ReactorDomainCommands` all 161 descriptor rows are registered, so
 //!   the set holds the 34 runtime-free capability ids
 //!   (`configuration.onDidChange`, `environment.get`, `search.clearCache`,
 //!   `search.onDidChangeResult`, `storage.close`, `storage.logStorage`,
@@ -19,9 +19,10 @@
 //!   `localPty.getWslPath`, `localPty.requestDetachInstance`,
 //!   `localPty.setNextCommandId`, `localPty.setParentWindow` and
 //!   `localPty.setUnicodeVersion`) plus the runtime-dependent configuration,
-//!   storage, workspace, search, `localPty.*`, `terminal.*`, `commands.*`,
-//!   `debug.*`, `decorations.*`, `keybinding.*`, `scm.*`, `themes.*`,
-//!   `workingCopy.*`, `git.*` and `tasks.*` capability ids and the
+//!   storage, workspace (including the lifecycle/recently-opened mutations),
+//!   search, `localPty.*` (including the wave-9 relay rows), `terminal.*`,
+//!   `commands.*`, `debug.*`, `decorations.*`, `keybinding.*`, `scm.*`,
+//!   `themes.*`, `workingCopy.*`, `git.*` and `tasks.*` capability ids and the
 //!   application-handle-only `output.*`, `notification.*`, `progress.*` and
 //!   `window.setTitle` capability ids. Tests remove ids from a clone of this
 //!   set to simulate a missing implementation.

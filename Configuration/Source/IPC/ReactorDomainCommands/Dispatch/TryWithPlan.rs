@@ -32,13 +32,15 @@
 //! - The plan only gates descriptor-backed wires; every uncovered non-file wire
 //!   is not in the table and stays on the default dispatcher.
 //! - Runtime-dependent rows (`configuration:get` family, `storage:get` family,
-//!   workspace folder/identifier/dirty reads and writes, search queries,
-//!   `search:cancel`, the `localPty:*` create/input/dispose/resize/layout/
-//!   process-scan/serialize rows, the `terminal:*` lifecycle rows, the native
-//!   commands/debug/SCM/theme/working-copy rows and the handle-only output,
-//!   notification, progress and `window:setTitle` rows) always return `None`
-//!   from this detached entry; use `Dispatch::TryWithContext::Fn` with an
-//!   `ExecutionContext::Struct::Create` context to run them natively.
+//!   workspace folder/identifier/dirty reads and writes and the workspace
+//!   lifecycle/recently-opened mutations, search queries, `search:cancel`, the
+//!   `localPty:*` create/input/dispose/resize/layout/process-scan/serialize
+//!   rows and the wave-9 `localPty` relay rows, the `terminal:*` lifecycle
+//!   rows, the native commands/debug/SCM/theme/working-copy rows and the
+//!   handle-only output, notification, progress and `window:setTitle` rows)
+//!   always return `None` from this detached entry; use
+//!   `Dispatch::TryWithContext::Fn` with an `ExecutionContext::Struct::Create`
+//!   context to run them natively.
 
 /// Attempts descriptor-backed dispatch for `Wire` under `Plan` in detached
 /// mode.

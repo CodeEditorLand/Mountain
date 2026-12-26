@@ -11,3 +11,7 @@ mod Expression;
 #[cfg(test)]
 #[path = "Test/Key.rs"]
 mod Key;
+
+#[cfg(test)]
+#[path = "Test/Normalize.rs"]
+mod Normalize;

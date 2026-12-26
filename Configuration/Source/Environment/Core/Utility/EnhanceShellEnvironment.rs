@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Begin() -> Option<Probe>`: spawns `$SHELL -ilc env` (default `/bin/zsh`)
-//!   with an 800 ms deadline anchored at spawn; returns `None` on a TTY launch
-//!   or spawn failure.
+//! - `Begin() -> Option<Probe>`: spawns `$SHELL -ilc env` (when `SHELL` is
+//!   unset or empty, the first existing of `/bin/zsh`, `/bin/bash` and
+//!   `/bin/sh`) with an 800 ms deadline anchored at spawn; returns `None` on a
+//!   TTY launch, when no fallback shell exists, or on spawn failure.
 //! - `Probe::Finish(self)`: waits for the shell to exit; on deadline expiry it
 //!   kills the child and returns without merging, otherwise it parses
 //!   `Key=Value` lines and writes novel keys into `std::env`.
@@ -22,7 +23,9 @@
 //! - Does not merge partial output when the deadline expires; it kills the
 //!   child and returns.
 //! - Splits each line on the first `=` and does not unquote values.
-//! - Only probes `$SHELL`, falling back to `/bin/zsh` when unset.
+//! - Only probes `$SHELL`, falling back to the first existing POSIX shell among
+//!   `/bin/zsh`, `/bin/bash` and `/bin/sh` when unset or empty; on Windows none
+//!   of those exists, so `Begin` returns `None` without spawning.
 
 pub mod Environment;
 

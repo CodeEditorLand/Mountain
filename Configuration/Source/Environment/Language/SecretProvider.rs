@@ -46,11 +46,11 @@
 //! - The notification is fire-and-forget: when Cocoon is not connected the
 //!   change event is dropped, while the keyring write/delete still succeeds.
 //! - The persisted key index stores only extension ids and key names, never
-//!   values; a delete removes the key name, a failed keyring write still
-//!   records the attempted key name, and the index write is best-effort (a
-//!   write failure is swallowed). A key created outside this host (another
-//!   client writing the same keyring entry) is not in the index until this host
-//!   reads or writes it.
+//!   values; a delete removes the key name, a failed keyring write records
+//!   nothing because `RecordSecretKey` runs only after `set_password` succeeds,
+//!   and the index write is best-effort (a write failure is swallowed). A key
+//!   created outside this host (another client writing the same keyring entry)
+//!   is not in the index until this host reads or writes it.
 
 #[async_trait]
 impl Secret::Provider::Trait for MountainEnvironment {

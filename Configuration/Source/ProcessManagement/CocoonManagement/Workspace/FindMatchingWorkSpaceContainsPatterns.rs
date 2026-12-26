@@ -20,9 +20,9 @@
 ///
 /// Patterns follow VS Code's `workspaceContains:<pattern>` activation-event
 /// interpretation: a bare filename matches a root entry, a slash-separated
-/// path matches that relative path, and `*`/`**` globs are matched
-/// segment-by-segment. Matching is bounded to depth 3 and 4096 entries per
-/// workspace root; `?` is not treated as a single-character wildcard.
+/// path matches that relative path, and `*`/`**`/`?` globs are matched
+/// segment-by-segment (`\` escapes a glob character within a segment).
+/// Matching is bounded to depth 3 and 4096 entries per workspace root.
 pub(crate) fn Fn(
 	Folders:&[std::path::PathBuf],
 

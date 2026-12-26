@@ -28,10 +28,10 @@ pub(super) const CommandCapacity:usize = 256;
 /// Synchronous readers (`Get`, `Contains`, `Keys`, `Values`, `Len`, `IsEmpty`)
 /// keep the default `Core::Registry::Struct` signatures. The original-named
 /// writers (`Insert`, `Remove`, `Update`, `UpdateEntry`, `Merge`, `Append`,
-/// `AppendField`, `SetField`, `Increment`, `Clear`) are `async fn`: each awaits
-/// the actor's reply after the new snapshot has been published. Synchronous
-/// boundaries use the `*Detached` bridge variants, which enqueue the same
-/// typed command without waiting and return a neutral value.
+/// `Take`, `AppendField`, `SetField`, `Increment`, `Clear`) are `async fn`:
+/// each awaits the actor's reply after the new snapshot has been published.
+/// Synchronous boundaries use the `*Detached` bridge variants, which enqueue
+/// the same typed command without waiting and return a neutral value.
 #[derive(Clone)]
 pub struct Handle {
 	/// Latest immutable snapshot of the registry entries.
@@ -138,6 +138,19 @@ impl Handle {
 		let Key = Key.to_string();
 
 		self.Dispatch(move |reply| Command::Remove { key:Key, reply })
+			.await
+			.flatten()
+	}
+
+	/// Removes and returns the value stored under `Key`.
+	///
+	/// `Take` is an alias of `Remove` on the reactor handle, kept so callers
+	/// using the documented registry `Take` operation work in both storage
+	/// modes.
+	pub async fn Take(&self, Key:&str) -> Option<Value> {
+		let Key = Key.to_string();
+
+		self.Dispatch(move |reply| Command::Take { key:Key, reply })
 			.await
 			.flatten()
 	}
@@ -278,6 +291,18 @@ impl Handle {
 		let (Reply, _Applied) = oneshot::channel();
 
 		self.EnqueueDetached(Command::Remove {
+			key:Key.to_string(),
+			reply:Reply,
+		});
+	}
+
+	/// Synchronous detached bridge for `Take`: enqueues the typed command
+	/// without waiting and returns `()`. Prefer `Take(...).await` from async
+	/// callers that need the taken value or read-your-writes.
+	pub fn TakeDetached(&self, Key:&str) {
+		let (Reply, _Applied) = oneshot::channel();
+
+		self.EnqueueDetached(Command::Take {
 			key:Key.to_string(),
 			reply:Reply,
 		});

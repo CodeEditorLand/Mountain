@@ -87,8 +87,10 @@
 //! - The typed and proposed workspace surface is backed by state:
 //!   `GetWorkSpaceFolders`/`ResolveWorkSpaceFolder` return typed
 //!   `DTO::WorkspaceFolder` values; `GetTextDiff` computes a line-level LCS
-//!   diff over the open-document mirror or the on-disk file; `Decode`/`Encode`
-//!   support utf8, utf16le and latin1; `FindFiles2` fans out over
+//!   diff over the open-document mirror or the on-disk file and fills
+//!   character-level `InnerChanges` for every hunk's paired lines (UTF-16
+//!   columns, zero-based `{ start, end }` positions); `Decode`/`Encode` support
+//!   utf8, utf16le and latin1; `FindFiles2` fans out over
 //!   `FindFilesInWorkSpace`; `ApplyEditSequence` applies each step through
 //!   `ApplyWorkSpaceEdit`; `GetRemoteExecServer` answers `None` for a local
 //!   authority and an unavailable descriptor otherwise;
@@ -138,9 +140,11 @@
 //!   workspace trait has no cancel or `clearCache` call.
 //! - `GetRemoteExecServer` never reports an available exec server; the local
 //!   host has none and remote authorities answer `Available: false`.
-//! - `GetTextDiff` computes line-level changes only (no inner character changes
-//!   or moves) and falls back to one coarse change block with `MayBeIncomplete`
-//!   when either changed remainder exceeds 2000 lines.
+//! - `GetTextDiff` pairs lines positionally inside each hunk for its
+//!   character-level `InnerChanges` (a pure insertion/deletion hunk has none)
+//!   and does not detect moves (`Moves` stays empty even when `computeMoves` is
+//!   requested); it falls back to one coarse change block with
+//!   `MayBeIncomplete` when either changed remainder exceeds 2000 lines.
 //! - `CreateFileSystemWatcher` always registers a recursive watcher; its
 //!   numeric handle is allocated from the provider-handle counter and the
 //!   per-kind ignore flags are carried in the `WatchFilter`.

@@ -15,9 +15,13 @@ impl Struct {
 	) {
 		let Map = self.MementoMap(Scope);
 
-		let Old = Map.read(Key, |_, Stored| Stored.clone());
+		let Old = self.MementoChangeRegistry.Serialize(|| {
+			let Old = Map.read(Key, |_, Stored| Stored.clone());
 
-		Map.remove(Key);
+			Map.remove(Key);
+
+			Old
+		});
 
 		self.MementoChangeRegistry.RecordClear(Scope, Key, Old, External);
 	}
@@ -45,11 +49,13 @@ impl Struct {
 		{
 			let Handle = self.MementoHandle(Scope);
 
-			let Old = Handle.GetValue(Key);
-
-			Handle.ClearValue(Key).await;
-
-			self.MementoChangeRegistry.RecordClear(Scope, Key, Old, External);
+			// The actor captures the removed value in the same serialized
+			// command as the removal. `None` means the actor rejected the
+			// write, so no change event is published.
+			if let Some(Old) = Handle.TakeValue(Key).await {
+				self.MementoChangeRegistry
+					.RecordClear(Scope, Key, Old, External);
+			}
 		}
 	}
 }

@@ -19,9 +19,13 @@ impl Struct {
 	) {
 		let Map = self.MementoMap(Scope);
 
-		let Old = Map.read(Key.as_str(), |_, Stored| Stored.clone());
+		let Old = self.MementoChangeRegistry.Serialize(|| {
+			let Old = Map.read(Key.as_str(), |_, Stored| Stored.clone());
 
-		let _ = Map.insert(Key.clone(), Value.clone());
+			let _ = Map.insert(Key.clone(), Value.clone());
+
+			Old
+		});
 
 		self.MementoChangeRegistry
 			.RecordSet(Scope, &Key, Old, Value, Target, External);
@@ -56,12 +60,15 @@ impl Struct {
 		{
 			let Handle = self.MementoHandle(Scope);
 
-			let Old = Handle.GetValue(&Key);
-
-			Handle.SetValue(Key.clone(), Value.clone()).await;
-
-			self.MementoChangeRegistry
-				.RecordSet(Scope, &Key, Old, Value, Target, External);
+			// The actor captures the replaced value in the same serialized
+			// command as the write. `None` means the actor rejected the write,
+			// so no change event is published.
+			if let Some(Old) =
+				Handle.SwapValue(Key.clone(), Value.clone()).await
+			{
+				self.MementoChangeRegistry
+					.RecordSet(Scope, &Key, Old, Value, Target, External);
+			}
 		}
 	}
 }

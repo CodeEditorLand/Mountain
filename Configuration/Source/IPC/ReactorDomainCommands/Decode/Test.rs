@@ -111,6 +111,73 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 		Ok(Some(Command::Enum::LocalPtySetUnicodeVersion))
 	);
 
+	// Wave-9 localPty relay rows and workspace lifecycle/recently-opened rows
+	// keep their handler defaults in both feature configurations.
+	assert_eq!(
+		Decode::Fn::Fn(Wire::Local_PTY_Start, &[json!(7)]),
+		Ok(Some(Command::Enum::LocalPtyStart { terminal_id:7 }))
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(Wire::Local_PTY_Set_Active, &[]),
+		Ok(Some(Command::Enum::LocalPtySetActive { terminal_id:None }))
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(
+			Wire::Local_PTY_Set_Cwd,
+			&[json!(7), json!("/tmp/land")]
+		),
+		Ok(Some(Command::Enum::LocalPtySetCwd {
+			terminal_id:7,
+			cwd:"/tmp/land".to_string(),
+		}))
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(
+			Wire::Local_PTY_Update_Property,
+			&[json!(7), json!(2), json!("build")]
+		),
+		Ok(Some(Command::Enum::LocalPtyUpdateProperty {
+			terminal_id:7,
+			property_id:2,
+			value:"build".to_string(),
+		}))
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(Wire::Local_PTY_Shell_Execution_Start, &[]),
+		Ok(Some(Command::Enum::LocalPtyShellExecutionStart {
+			payload:serde_json::Value::Null,
+		}))
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(
+			Wire::Workspaces_Enter_Workspace,
+			&[json!({ "path":"/tmp/land" })]
+		),
+		Ok(Some(Command::Enum::WorkspacesEnterWorkspace {
+			target:json!({ "path":"/tmp/land" }),
+		}))
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(
+			Wire::Workspaces_Add_Recently_Opened,
+			&[json!([{ "folderUri":"file:///tmp/a" }])]
+		),
+		Ok(Some(Command::Enum::WorkspacesAddRecentlyOpened {
+			entries:vec![json!({ "folderUri":"file:///tmp/a" })],
+		}))
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(Wire::Workspaces_Clear_Recently_Opened, &[]),
+		Ok(Some(Command::Enum::WorkspacesClearRecentlyOpened))
+	);
+
 	assert_eq!(
 		Decode::Fn::Fn(
 			Wire::Debug_As_Debug_Source_URI,

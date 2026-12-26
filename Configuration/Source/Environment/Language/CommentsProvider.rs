@@ -9,8 +9,8 @@
 //! - `CreateCommentController` mints a handle from `ServiceState.NextThreadID`
 //!   and stores `{ handle, id, label, extensionId, registeredAt }` keyed by the
 //!   handle string; `DisposeCommentController` removes the controller, its
-//!   commenting ranges and every thread whose key or `controllerHandle` belongs
-//!   to it.
+//!   commenting ranges, its registered comment-thread views and every thread
+//!   whose key or `controllerHandle` belongs to it.
 //! - `CreateCommentThread` requires a registered controller, mints a thread
 //!   handle from the same counter and stores the thread under
 //!   `controllerHandle:threadHandle` with `{ controllerHandle, threadHandle,
@@ -161,6 +161,25 @@ impl Comments::Trait for MountainEnvironment {
 		crate::MainThreadWrite!(State.CommentControllers, Remove(&HandleText));
 
 		crate::MainThreadWrite!(State.CommentingRanges, Remove(&HandleText));
+
+		for ViewKey in State.CommentThreadsViews.Keys() {
+			let Belongs = State
+				.CommentThreadsViews
+				.Get(&ViewKey)
+				.and_then(|View| {
+					View.get("controllerHandle")
+						.and_then(Value::as_str)
+						.map(|Text| Text == HandleText.as_str())
+				})
+				.unwrap_or(false);
+
+			if Belongs {
+				crate::MainThreadWrite!(
+					State.CommentThreadsViews,
+					Remove(&ViewKey)
+				);
+			}
+		}
 
 		let Prefix = format!("{}:", Handle);
 

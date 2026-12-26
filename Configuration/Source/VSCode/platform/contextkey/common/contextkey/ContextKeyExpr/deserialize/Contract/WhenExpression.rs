@@ -1,6 +1,11 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Contract::WhenExpression: parsed form of a when clause
 
 /// Parsed form of a when clause.
+///
+/// `Parse::Fn` returns this tree already normalized in the same shape as VS
+/// Code's `ContextKeyExpr.deserialize`: `And`/`Or` are flattened, sorted and
+/// deduplicated, `Or` is distributed out of `And`, constants are folded and
+/// `Not` only wraps a leaf (`Defined` or `Matches`).
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Enum {
 	/// Constant true.
@@ -12,10 +17,10 @@ pub(crate) enum Enum {
 	/// Bare context key: truthy test.
 	Defined(String),
 
-	/// Logical negation.
+	/// Logical negation of a leaf (`!key` or `!(key =~ /pattern/flags)`).
 	Not(Box<Enum>),
 
-	/// Conjunction of sub-expressions.
+	/// Conjunction of sub-expressions (never contains an `Or`).
 	And(Vec<Enum>),
 
 	/// Disjunction of sub-expressions.
@@ -27,14 +32,18 @@ pub(crate) enum Enum {
 	/// `key != literal`.
 	NotEquals(String, String),
 
-	/// `key =~ /pattern/flags`.
-	Matches(String, String, bool),
+	/// `key =~ /pattern/flags` with normalized flags (subset of `i`, `m`, `s`
+	/// in canonical order).
+	Matches(String, String, String),
 
 	/// `key < n`, `key <= n`, `key > n`, `key >= n`.
-	Compare(String, CompareOperator, f64),
+	Compare(String, CompareOperator, CompareOperand),
 
 	/// `key in otherKey` / `key not in otherKey`.
 	In(String, String, bool),
 }
 
-use super::CompareOperator::Enum as CompareOperator;
+use super::{
+	CompareOperand::Enum as CompareOperand,
+	CompareOperator::Enum as CompareOperator,
+};

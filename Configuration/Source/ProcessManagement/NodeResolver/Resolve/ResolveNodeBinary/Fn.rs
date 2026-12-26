@@ -3,24 +3,32 @@
 //! ## Contract
 //!
 //! - `Fn(<ApplicationHandle>) -> ResolvedNode::Struct`: returns the cached
-//!   resolution, otherwise runs `ResolveUncached::Fn`, queries the version,
-//!   logs path/source/version, runs `CheckMinMajor`, and caches the result in
-//!   `Resolved::Const`.
+//!   resolution while `CachedIsUsable::Fn` holds (its binary still exists, or
+//!   it is the bare `node` PATH fallback), otherwise runs `ResolveUncached::Fn`
+//!   again, queries the version, logs path/source/version, runs
+//!   `CheckMinMajor`, and stores the first result in `Resolved::Const`.
 //!
 //! ## Limits
 //!
-//! - Does not revalidate a cached path if the binary later disappears.
+//! - Does not overwrite the first cache entry: when a vanished cached binary is
+//!   re-resolved, later calls re-resolve again rather than returning the stale
+//!   path.
 //! - Does not fail when the binary is missing or its version is unknown; it
 //!   logs `version=unknown`.
 
 /// Returns the cached Node resolution, resolving and caching it on first call.
 pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
-	match Resolved::Const.get() {
-		Some(Cached) => {
+	if let Some(Cached) = Resolved::Const.get() {
+		if CachedIsUsable::Fn(Cached) {
 			return Cached.clone();
-		},
+		}
 
-		None => {},
+		dev_log!(
+			"cocoon",
+			"warn: [NodeResolver] Cached Node binary {} no longer exists; \
+			 re-resolving",
+			Cached.Path.display()
+		);
 	}
 
 	let Found = ResolveUncached::Fn(ApplicationHandle);
@@ -57,7 +65,7 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 
 use tauri::{AppHandle, Runtime};
 
-use super::Resolved;
+use super::{CachedIsUsable, Resolved};
 use crate::{
 	ProcessManagement::NodeResolver::{
 		Contract::ResolvedNode,

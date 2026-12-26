@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum` has one variant per descriptor row (145): the runtime-free
+//! - `Enum` has one variant per descriptor row (161): the runtime-free
 //!   acknowledgements/reads (`ConfigurationOnDidChange`, `EnvironmentGet`,
 //!   `StorageClose`, `StorageLogStorage`, `StorageOnDidChangeItems`,
 //!   `SearchClearCache`, `SearchOnDidChangeResult`,
@@ -28,7 +28,16 @@
 //!   `GitRevListCount`, `GitRevParse`, `TasksExecuteTask`,
 //!   `TasksGetTaskExecution` and `TasksGetTasks`) and the four wave-8
 //!   runtime-dependent literal `localPty` rows (`LocalPtyGetCwd`,
-//!   `LocalPtyGetInitialCwd`, `LocalPtySendSignal` and `LocalPtyShutdownAll`)).
+//!   `LocalPtyGetInitialCwd`, `LocalPtySendSignal` and `LocalPtyShutdownAll`),
+//!   plus the wave-9 runtime-dependent native `localPty` relay rows
+//!   (`LocalPtyFreePortKillProcess`, `LocalPtyReviveTerminalProcesses`,
+//!   `LocalPtySetActive`, `LocalPtySetCwd`, `LocalPtySetInteracted`,
+//!   `LocalPtySetShellIntegrationActive`, `LocalPtyShellExecutionStart`,
+//!   `LocalPtyShellExecutionEnd`, `LocalPtyStart` and `LocalPtyUpdateProperty`)
+//!   and the workspace lifecycle/recently-opened rows
+//!   (`WorkspacesAddRecentlyOpened`, `WorkspacesClearRecentlyOpened`,
+//!   `WorkspacesCreateUntitledWorkspace`, `WorkspacesDeleteUntitledWorkspace`,
+//!   `WorkspacesEnterWorkspace` and `WorkspacesRemoveRecentlyOpened`)).
 //! - `wire()` returns the matching `Store::Foundation::Vocabulary::IPC`
 //!   constant and `descriptor()` returns the static descriptor for that wire.
 //!
@@ -155,6 +164,29 @@
 //!   `LocalPtySetUnicodeVersion`, `LocalPtyRequestDetachInstance`,
 //!   `LocalPtyAcceptDetachInstanceReply` and `LocalPtyGetWslPath` take no
 //!   arguments.
+//! - The wave-9 `localPty` relay rows decode with the terminal router's own
+//!   coercers: `LocalPtyStart { terminal_id }`, `LocalPtyFreePortKillProcess {
+//!   port }` and `LocalPtyUpdateProperty { terminal_id, property_id, value }`
+//!   use the `ArgU64`/`Texted` defaults (`0`, `0`, `""`); `LocalPtySetActive {
+//!   terminal_id }` carries `Option<i64>` from `First |> Signed` (`None` when
+//!   absent or not an integer); `LocalPtySetShellIntegrationActive {
+//!   terminal_id }` and `LocalPtySetCwd { terminal_id, cwd }` carry the signed
+//!   `i64` (`0` default) and `cwd` string (`""` default) exactly as the router
+//!   reads them before its `as u64` cast; `LocalPtySetInteracted { payload }`,
+//!   `LocalPtyShellExecutionStart { payload }` and `LocalPtyShellExecutionEnd {
+//!   payload }` carry `ArgVal(0)` (`Value::Null` when absent);
+//!   `LocalPtyReviveTerminalProcesses { arguments }` carries the full
+//!   positional argument vector verbatim because the handler accepts the
+//!   snapshot array plus optional locale and owns its shape validation.
+//! - The wave-9 workspace rows decode with the workspace router's own coercers:
+//!   `WorkspacesEnterWorkspace { target }` and
+//!   `WorkspacesDeleteUntitledWorkspace { target }` carry the raw first
+//!   positional argument (`Value::Null` when absent, matching `First |> Clone
+//!   |> Default`); `WorkspacesAddRecentlyOpened { entries }` carries the array
+//!   elements of the first argument (`[]` when absent or not an array);
+//!   `WorkspacesRemoveRecentlyOpened { uri }` carries the string at position 0
+//!   (`""` when absent or not a string); `WorkspacesCreateUntitledWorkspace`
+//!   and `WorkspacesClearRecentlyOpened` take no arguments.
 //! - `GitCancel`, `GitCheckout`, `GitClone`, `GitExec`, `GitFetch`,
 //!   `GitIsAvailable`, `GitPull`, `GitPush`, `GitRevListCount` and
 //!   `GitRevParse` carry the full positional argument vector verbatim
@@ -338,6 +370,10 @@ pub enum Enum {
 	/// `localPty:dispose` - dispose the terminal id and return `null`.
 	LocalPtyDispose { terminal_id:u64 },
 
+	/// `localPty:freePortKillProcess` - kill the process listening on the port
+	/// on Unix (no-op elsewhere) and acknowledge with `null`.
+	LocalPtyFreePortKillProcess { port:u64 },
+
 	/// `localPty:getBackendOS` - backend operating-system enum (`1` = macOS,
 	/// `2` = Linux, `3` = Windows).
 	LocalPtyGetBackendOS,
@@ -407,6 +443,10 @@ pub enum Enum {
 	/// acknowledged with `null`.
 	LocalPtyRequestDetachInstance,
 
+	/// `localPty:reviveTerminalProcesses` - respawn serialized terminals from
+	/// the verbatim positional argument vector and acknowledge with `null`.
+	LocalPtyReviveTerminalProcesses { arguments:Vec<serde_json::Value> },
+
 	/// `localPty:reduceConnectionGraceTime` - grace-time hint acknowledged
 	/// with `null`.
 	LocalPtyReduceConnectionGraceTime,
@@ -423,6 +463,18 @@ pub enum Enum {
 	/// `ISerializedTerminalState` JSON objects.
 	LocalPtySerializeTerminalState,
 
+	/// `localPty:setActive` - report the active terminal id (or `None` when no
+	/// terminal is active) to Cocoon and acknowledge with `null`.
+	LocalPtySetActive { terminal_id:Option<i64> },
+
+	/// `localPty:setCwd` - record the terminal's reported working directory and
+	/// notify Cocoon; empty directories are ignored. Acknowledges with `null`.
+	LocalPtySetCwd { terminal_id:i64, cwd:String },
+
+	/// `localPty:setInteracted` - report the terminal interaction state payload
+	/// to Cocoon and acknowledge with `null`.
+	LocalPtySetInteracted { payload:serde_json::Value },
+
 	/// `localPty:setNextCommandId` - next-command id hint acknowledged with
 	/// `null`.
 	LocalPtySetNextCommandId,
@@ -431,6 +483,10 @@ pub enum Enum {
 	/// `null`.
 	LocalPtySetParentWindow,
 
+	/// `localPty:setShellIntegrationActive` - report shell-integration
+	/// activation for the terminal id to Cocoon and acknowledge with `null`.
+	LocalPtySetShellIntegrationActive { terminal_id:i64 },
+
 	/// `localPty:setTerminalLayoutInfo` - persist the optional terminal layout
 	/// payload and return `null`.
 	LocalPtySetTerminalLayoutInfo { payload:serde_json::Value },
@@ -438,6 +494,14 @@ pub enum Enum {
 	/// `localPty:setUnicodeVersion` - Unicode version hint acknowledged with
 	/// `null`.
 	LocalPtySetUnicodeVersion,
+
+	/// `localPty:shellExecutionEnd` - report a finished shell execution payload
+	/// to Cocoon and acknowledge with `null`.
+	LocalPtyShellExecutionEnd { payload:serde_json::Value },
+
+	/// `localPty:shellExecutionStart` - report a started shell execution
+	/// payload to Cocoon and acknowledge with `null`.
+	LocalPtyShellExecutionStart { payload:serde_json::Value },
 
 	/// `localPty:shutdown` - dispose the terminal id and return `null`.
 	LocalPtyShutdown { terminal_id:u64 },
@@ -450,12 +514,20 @@ pub enum Enum {
 	/// and return the provider response.
 	LocalPtySpawn { options:serde_json::Value },
 
+	/// `localPty:start` - mark the terminal started, replay its buffered output
+	/// as terminal data and acknowledge with `null`.
+	LocalPtyStart { terminal_id:u64 },
+
 	/// `localPty:uninstallAllAutoReplies` - clear every session auto-reply rule
 	/// and return `null`.
 	LocalPtyUninstallAllAutoReplies,
 
 	/// `localPty:updateIcon` - terminal icon update acknowledged with `null`.
 	LocalPtyUpdateIcon,
+
+	/// `localPty:updateProperty` - store a PTY property (title/override name or
+	/// shell type), emit the property change and acknowledge with `null`.
+	LocalPtyUpdateProperty { terminal_id:u64, property_id:u64, value:String },
 
 	/// `localPty:updateTitle` - terminal title update acknowledged with
 	/// `null`.
@@ -678,8 +750,31 @@ pub enum Enum {
 	/// `workspaces:addFolder` - append one workspace folder and notify.
 	WorkspacesAddFolder { uri:String, name:serde_json::Value },
 
+	/// `workspaces:addRecentlyOpened` - prepend and dedupe recently-opened
+	/// workspace/file entries (capped at 50 each) in `RecentlyOpened.json` and
+	/// acknowledge with `null`.
+	WorkspacesAddRecentlyOpened { entries:Vec<serde_json::Value> },
+
 	/// `workspaces:addWorkSpaceFolders` - alias of `workspaces:addFolder`.
 	WorkspacesAddWorkSpaceFolders { uri:String, name:serde_json::Value },
+
+	/// `workspaces:clearRecentlyOpened` - empty the recently-opened workspace
+	/// and file lists in `RecentlyOpened.json` and acknowledge with `null`.
+	WorkspacesClearRecentlyOpened,
+
+	/// `workspaces:createUntitledWorkspace` - write a fresh empty untitled
+	/// `.code-workspace` file and return `{ configPath, id }`.
+	WorkspacesCreateUntitledWorkspace,
+
+	/// `workspaces:deleteUntitledWorkspace` - remove the untitled
+	/// `.code-workspace` file named by the raw first positional argument and
+	/// acknowledge with `null`.
+	WorkspacesDeleteUntitledWorkspace { target:serde_json::Value },
+
+	/// `workspaces:enterWorkspace` - load the `.code-workspace` file named by
+	/// the raw first positional argument, replace the folders, emit the
+	/// workspace enter event and acknowledge with `null`.
+	WorkspacesEnterWorkspace { target:serde_json::Value },
 
 	/// `workspaces:getDirtyWorkspaces` - list the URIs of dirty working
 	/// copies.
@@ -712,6 +807,11 @@ pub enum Enum {
 	/// `workspaces:removeFolder` - remove workspace folders by URI and
 	/// re-index the rest.
 	WorkspacesRemoveFolder { uri:String },
+
+	/// `workspaces:removeRecentlyOpened` - remove one URI from the
+	/// recently-opened workspace and file lists in `RecentlyOpened.json` and
+	/// acknowledge with `null`.
+	WorkspacesRemoveRecentlyOpened { uri:String },
 
 	/// `workspaces:removeWorkSpaceFolders` - alias of
 	/// `workspaces:removeFolder`.

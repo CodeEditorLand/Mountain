@@ -13,7 +13,7 @@ pub fn Fn(Path:&str) -> bool {
 		return false;
 	}
 
-	for Needle in Segments {
+	for Needle in Segments.iter() {
 		if Path_ContainsSegment::Fn(Path, Needle) {
 			return true;
 		}

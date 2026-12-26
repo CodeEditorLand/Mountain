@@ -81,22 +81,31 @@ impl Reactor for MementoReactor {
 			},
 
 			Command::SetValue { key, value, reply } => {
+				let Old =
+					self.Map.read(key.as_str(), |_, Stored| Stored.clone());
+
 				let _ = self.Map.insert(key, value);
 
 				self.Publish();
 
-				let _ = reply.send(());
+				let _ = reply.send(Old);
 			},
 
 			Command::ClearValue { key, reply } => {
+				let Old =
+					self.Map.read(key.as_str(), |_, Stored| Stored.clone());
+
 				let _ = self.Map.remove(key.as_str());
 
 				self.Publish();
 
-				let _ = reply.send(());
+				let _ = reply.send(Old);
 			},
 
 			Command::ReplaceAll { storage, reply } => {
+				let Old:HashMap<String, Value> =
+					self.Map.range_cloned::<String, _>(..).collect();
+
 				let mut Next:SnapshotMap = BBTreeMap::new();
 
 				for (Key, Value) in storage {
@@ -107,15 +116,18 @@ impl Reactor for MementoReactor {
 
 				self.Publish();
 
-				let _ = reply.send(());
+				let _ = reply.send(Old);
 			},
 
 			Command::ClearAll { reply } => {
+				let Old:HashMap<String, Value> =
+					self.Map.range_cloned::<String, _>(..).collect();
+
 				self.Map = BBTreeMap::new();
 
 				self.Publish();
 
-				let _ = reply.send(());
+				let _ = reply.send(Old);
 			},
 		}
 	}
