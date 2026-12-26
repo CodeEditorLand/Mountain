@@ -320,7 +320,7 @@ fn javascript_highlights_regex_templates_and_classes() {
 
 	Dense(Source, &Result);
 
-	AssertColor(Source, &Result, "class Point", 2);
+	AssertColor(Source, &Result, "class", 2);
 
 	AssertColor(Source, &Result, "Greeter", 5);
 
@@ -426,7 +426,7 @@ class Point:
 
 	AssertColor(Source, &Result, "dataclass", 6);
 
-	AssertColor(Source, &Result, "class", 2);
+	AssertColor(Source, &Result, "class Point", 2);
 
 	AssertColor(Source, &Result, "Point", 5);
 
