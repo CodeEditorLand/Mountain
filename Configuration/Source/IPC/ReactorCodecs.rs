@@ -74,6 +74,10 @@
 //! - Named/opaque shapes (`Uri`, `TextDocument`, `Partial<T>`, `Thenable<T>`,
 //!   functions, ...) accept any JSON value; the codecs validate structure, not
 //!   TypeScript assignability, and never execute anything.
+//! - Build-time codec table generation (wave 5 item P2-4) is deferred:
+//!   `DescriptorCodec::For`/`All` derive from the static command descriptor
+//!   table at runtime and `Codecs::Current()` builds the method set once per
+//!   process behind `OnceLock`.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
