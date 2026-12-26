@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl Struct {
-
 	/// Remove every dynamic keybinding registered by a source. Returns the
 	/// number of entries removed so callers can report it.
 	pub fn RemoveKeybindingsBySource(&self, Source:&str) -> usize {
@@ -20,11 +19,8 @@ impl Struct {
 
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] {} keybinding(s) removed for source: {}",
-
 			Removed,
-
 			Source
 		);
 
@@ -34,7 +30,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl Struct {
-
 	/// Remove every dynamic keybinding registered by a source. Returns the
 	/// number of entries removed so callers can report it.
 	///
@@ -50,11 +45,8 @@ impl Struct {
 
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] {} keybinding(s) removed for source: {}",
-
 			Removed,
-
 			Source
 		);
 

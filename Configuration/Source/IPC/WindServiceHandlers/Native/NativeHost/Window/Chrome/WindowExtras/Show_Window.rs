@@ -3,7 +3,6 @@
 /// `nativeHost:showWindow`: shows and focuses the main window and returns
 /// `null`; no-op when no `main` window exists.
 pub fn Fn(ApplicationHandle:&AppHandle) -> Result<Value, String> {
-
 	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
 		let _ = Window.show();
 

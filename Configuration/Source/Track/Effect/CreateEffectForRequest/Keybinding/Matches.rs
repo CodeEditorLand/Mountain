@@ -10,6 +10,5 @@
 
 /// Returns `true` when `MethodName` is `Keybinding.GetResolved`.
 pub fn Fn(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Keybinding").contains(&MethodName)
 }

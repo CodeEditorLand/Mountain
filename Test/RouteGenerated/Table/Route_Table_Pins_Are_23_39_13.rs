@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(Route::Table::Presets::Const.len(), 23, "23 presets");
 
 	assert_eq!(Route::Table::Profiles::Const.len(), 39, "39 profiles");

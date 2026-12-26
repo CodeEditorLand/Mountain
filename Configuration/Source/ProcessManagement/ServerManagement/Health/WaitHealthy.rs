@@ -18,7 +18,6 @@
 /// Returns the last request error or `health timeout after <n>s` when the
 /// server never answers.
 pub async fn Fn(URL:&str, Timeout:Duration) -> Result<(), String> {
-
 	let Client = reqwest::Client::builder()
 		.timeout(Duration::from_millis(1000))
 		.build()
@@ -53,11 +52,8 @@ pub async fn Fn(URL:&str, Timeout:Duration) -> Result<(), String> {
 
 	Err(format!(
 		"server health timeout after {}s at {} ({})",
-
 		Timeout.as_secs(),
-
 		URL,
-
 		LastError
 	))
 }

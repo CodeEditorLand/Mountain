@@ -11,7 +11,6 @@
 
 /// The port to listen on.
 pub(in super::super) fn Fn() -> u16 {
-
 	std::env::var("DebugREPLPort")
 		.ok()
 		.and_then(|Each| Each.parse().ok())

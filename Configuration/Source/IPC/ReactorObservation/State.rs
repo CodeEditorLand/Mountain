@@ -40,7 +40,6 @@ use std::sync::{
 };
 
 use Reactor::Coverage::{Decision, GapRing};
-
 #[cfg(not(feature = "ReactorParity"))]
 use Reactor::Routing::{Fidelity, Ledger, Observation, ResultKind, Route};
 
@@ -75,7 +74,6 @@ static LOCAL_LEDGER:OnceLock<Mutex<Ledger>> = OnceLock::new();
 
 /// Lock the failure gap ring, initializing it once and recovering poisoning.
 fn FailureGaps() -> MutexGuard<'static, GapRing> {
-
 	FAILURE_GAPS
 		.get_or_init(|| Mutex::new(GapRing::new(FAILURE_CAPACITY)))
 		.lock()
@@ -84,7 +82,6 @@ fn FailureGaps() -> MutexGuard<'static, GapRing> {
 
 /// Lock the failure ring, initializing it once and recovering poisoning.
 fn Failures() -> MutexGuard<'static, FailureRing> {
-
 	FAILURES
 		.get_or_init(|| Mutex::new(FailureRing::new(FAILURE_CAPACITY)))
 		.lock()
@@ -94,7 +91,6 @@ fn Failures() -> MutexGuard<'static, FailureRing> {
 /// Lock the local ledger, initializing it once and recovering poisoning.
 #[cfg(not(feature = "ReactorParity"))]
 fn LocalLedger() -> MutexGuard<'static, Ledger> {
-
 	LOCAL_LEDGER
 		.get_or_init(|| Mutex::new(Ledger::new(LEDGER_CAPACITY)))
 		.lock()
@@ -112,15 +108,11 @@ pub(super) fn Observe(
 
 	error:Option<&str>,
 ) {
-
 	#[cfg(feature = "ReactorParity")]
 	crate::IPC::ReactorParity::Runtime::Observe(
 		command,
-
 		Decision::Native,
-
 		notification,
-
 		succeeded,
 	);
 
@@ -131,13 +123,9 @@ pub(super) fn Observe(
 
 		LocalLedger().record(&Observation::new(
 			command,
-
 			Route::Native,
-
 			NATIVE_IMPLEMENTATION,
-
 			Fidelity::Unverified,
-
 			result,
 		));
 	}
@@ -151,9 +139,7 @@ pub(super) fn Observe(
 
 		Failures().push(Failure::New(
 			command.to_string(),
-
 			FAILURE_REASON,
-
 			error.map(str::len).unwrap_or(0),
 		));
 	}
@@ -161,7 +147,6 @@ pub(super) fn Observe(
 
 /// Aggregate the routing ledger with native notifications and failures.
 pub(super) fn Snapshot() -> Report {
-
 	#[cfg(feature = "ReactorParity")]
 	let Base:Reactor::Routing::ObservationReport =
 		crate::IPC::ReactorParity::Runtime::Snapshot();
@@ -208,7 +193,6 @@ pub(super) fn Snapshot() -> Report {
 
 /// Clear module-local observation state and native health.
 pub(super) fn Reset() {
-
 	let _ = NOTIFICATIONS.swap(0, Ordering::Relaxed);
 
 	*FailureGaps() = GapRing::new(FAILURE_CAPACITY);

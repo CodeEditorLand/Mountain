@@ -7,7 +7,6 @@ use super::Gap::Gap;
 /// One `register*Provider` row from the Rest facts.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ApiDescriptor {
-
 	/// Dotted key, for example `languages.registerHoverProvider`.
 	pub key:String,
 

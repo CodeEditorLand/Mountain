@@ -3,14 +3,10 @@
 /// Asserts 12 lanes: 8 High, 4 Low, and no Normal row.
 #[test]
 fn Fn() {
-
 	let Rows = M!(Take_Ok(
 		crate::Protocol::Source::Priority::Fn::Fn(&Root()),
-
 		Each,
-
 		Each,
-
 		{ panic!("the lane table must be readable:\n{}", Each.join("\n")) }
 	));
 

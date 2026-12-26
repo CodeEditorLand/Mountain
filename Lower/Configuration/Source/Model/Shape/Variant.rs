@@ -3,7 +3,6 @@
 /// One enum variant.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
-
 	/// The variant name, in upstream spelling.
 	pub(crate) Name:String,
 

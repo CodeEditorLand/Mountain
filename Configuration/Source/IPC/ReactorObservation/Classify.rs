@@ -28,29 +28,19 @@ const NOTIFICATION_NAMESPACES:&[&str] =
 #[cfg(not(feature = "ReactorCoverage"))]
 const LOGGER_EVENT_METHODS:&[&str] = &[
 	"log",
-
 	"info",
-
 	"debug",
-
 	"trace",
-
 	"warn",
-
 	"error",
-
 	"critical",
-
 	"flush",
-
 	"onDidChangeLogLevel",
-
 	"logLevelChanged",
 ];
 
 /// Whether `command` is an event/notification rather than a request.
 pub fn Fn(command:&str) -> bool {
-
 	#[cfg(feature = "ReactorCoverage")]
 	{
 		crate::IPC::ReactorCoverage::Shape::IsNotification::Fn(command)
@@ -66,7 +56,6 @@ pub fn Fn(command:&str) -> bool {
 /// the coverage feature.
 #[cfg(not(feature = "ReactorCoverage"))]
 fn Conservative(command:&str) -> bool {
-
 	let namespace =
 		match command.find(|character| character == ':' || character == '.') {
 			Some(index) => &command[..index],
@@ -86,26 +75,17 @@ fn Conservative(command:&str) -> bool {
 	}
 
 	if (namespace == "logger" || namespace == "log")
-
 		&& LOGGER_EVENT_METHODS.contains(&method)
-
 	{
 		return true;
 	}
 
 	method.starts_with("onDid")
-
 		|| method.starts_with("$on")
-
 		|| method.starts_with("notify")
-
 		|| method.starts_with("emit")
-
 		|| method.starts_with("fire")
-
 		|| method.ends_with("Changed")
-
 		|| method.ends_with("Event")
-
 		|| method.ends_with("Notification")
 }

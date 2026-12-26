@@ -3,7 +3,6 @@
 /// The extension control manifest: the registry publishes no blocked or
 /// deprecated list through this API, so the workbench reads the empty shape.
 pub fn Fn() -> Value {
-
 	json!({
 		"autoUpdate": {},
 		"deprecated": {},

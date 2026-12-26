@@ -24,7 +24,6 @@ use super::{Catalog::Catalog, Source::Source};
 /// Count of catalog surfaces contributed by one fact table.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SourceCount {
-
 	/// Provenance flag counted.
 	pub flag:Source,
 
@@ -38,7 +37,6 @@ pub struct SourceCount {
 /// Runtime parity summary of the whole catalog.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Summary {
-
 	/// Surfaces in the catalog.
 	pub total:usize,
 
@@ -56,7 +54,6 @@ pub struct Summary {
 }
 
 impl Summary {
-
 	/// Build the summary of `Catalog` against `Catalog::available()`.
 	pub fn Build(Catalog:&Catalog) -> Self {
 		let Entries = Catalog.entries();

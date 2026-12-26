@@ -3,7 +3,6 @@
 /// Serialises one folder URI as VS Code's `URIComponents` with the `$mid: 1`
 /// marker so `ExtHostSearch.reviveQuery` revives it into a real `URI`.
 pub(crate) fn Fn(Folder:&Url) -> Value {
-
 	json!({
 		"$mid": 1,
 		"authority": Folder.authority(),

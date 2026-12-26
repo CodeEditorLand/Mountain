@@ -2,7 +2,6 @@
 
 /// The persisted metadata file path.
 pub fn Fn() -> PathBuf {
-
 	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn()
 		.join("extensions.metadata.json")
 }
@@ -10,7 +9,6 @@ pub fn Fn() -> PathBuf {
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

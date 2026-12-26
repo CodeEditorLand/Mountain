@@ -8,7 +8,6 @@ pub async fn Fn(
 
 	Data:&serde_json::Value,
 ) {
-
 	let Some(ApplicationHandle) = Transport.Application_Handle() else {
 		return;
 	};
@@ -29,9 +28,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Manager};
-
 use tokio::sync::Mutex;
 
 use crate::{

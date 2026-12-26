@@ -3,7 +3,6 @@
 /// Asserts table rows keep their source order.
 #[test]
 fn Fn() {
-
 	let File = syn::parse_file(
 		"pub const Const:&[(&str, ProviderType::Enum)] = &[(\"b\", \
 		 ProviderType::Enum::Rename), (\"a\", ProviderType::Enum::Hover)];",
@@ -12,11 +11,8 @@ fn Fn() {
 
 	let Rows:Vec<Provider::Struct> = M!(Take_Ok(
 		Table::Fn::Fn(&File),
-
 		Each,
-
 		Each,
-
 		panic!("the table must read: {Each}")
 	));
 

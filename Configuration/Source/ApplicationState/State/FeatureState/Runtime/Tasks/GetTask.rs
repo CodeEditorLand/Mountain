@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
-
 	/// Returns the stored task DTO for a run-ID.
 	pub fn GetTask(&self, id:u64) -> Option<Value> {
 		self.TaskDefinitions.read(&id, |_, Definition| Definition.clone())
@@ -11,7 +10,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorTasks")]
 impl Struct {
-
 	/// Returns the stored task DTO for a run-ID.
 	///
 	/// # Reactor mode
@@ -32,7 +30,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

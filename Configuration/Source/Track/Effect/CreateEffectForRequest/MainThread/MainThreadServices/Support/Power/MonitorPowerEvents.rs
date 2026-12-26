@@ -8,7 +8,6 @@
 pub(crate) async fn Fn(
 	State:Arc<crate::ApplicationState::State::ApplicationState::Struct>,
 ) {
-
 	Register();
 
 	let mut LastWall = std::time::SystemTime::now();
@@ -42,7 +41,6 @@ pub(crate) async fn Fn(
 		// advances while the wall clock jumps. A merely slow tick advances both
 		// clocks together and is not reported as suspend/resume.
 		let Inferred = WallGap > std::time::Duration::from_secs(45)
-
 			&& MonoGap + std::time::Duration::from_secs(10) < WallGap;
 
 		let Suspend = OSSuspend || Inferred;
@@ -52,9 +50,7 @@ pub(crate) async fn Fn(
 		if Suspend {
 			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"ExtHostPower$onDidSuspend".to_string(),
-
 				json!([]),
 			)
 			.await;
@@ -63,9 +59,7 @@ pub(crate) async fn Fn(
 		if Resume {
 			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"ExtHostPower$onDidResume".to_string(),
-
 				json!([]),
 			)
 			.await;

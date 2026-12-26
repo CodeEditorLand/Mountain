@@ -7,7 +7,6 @@
 /// Returns the error from `Track::Syntax::Read` when the file cannot be read or
 /// parsed, or a message when no key is found.
 pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
-
 	let Parsed = crate::Track::Syntax::Read::Fn(&Root.join(SOURCE))?;
 
 	let mut Keys:Vec<String> = Vec::new();

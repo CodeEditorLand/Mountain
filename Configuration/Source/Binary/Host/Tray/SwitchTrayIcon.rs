@@ -24,12 +24,9 @@
 /// logged and does not panic.
 #[tauri::command]
 pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
-
 	dev_log!(
 		"window",
-
 		"[UI] [Tray] Switching icon. IsDarkMode: {}",
-
 		IsDarkMode
 	);
 
@@ -39,7 +36,6 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 		None => {
 			dev_log!(
 				"window",
-
 				"warn: [UI] [Tray] No embedded app icon to restore"
 			);
 
@@ -57,9 +53,7 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 				Err(e) => {
 					dev_log!(
 						"window",
-
 						"error: [UI] [Tray] Failed to set icon: {}",
-
 						e
 					)
 				},
@@ -69,7 +63,6 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 		None => {
 			dev_log!(
 				"window",
-
 				"warn: [UI] [Tray] Tray with ID 'tray' not found."
 			)
 		},

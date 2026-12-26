@@ -3,7 +3,6 @@
 /// Resolves an editor id to a URI through the notebook and text editor
 /// registries, falling back to the id itself when it already looks like a URI.
 pub fn Fn(RunTime:&ApplicationRunTime, ID:&str) -> String {
-
 	if ID.is_empty() {
 		return String::new();
 	}
@@ -12,7 +11,6 @@ pub fn Fn(RunTime:&ApplicationRunTime, ID:&str) -> String {
 
 	for Registry in [
 		&Feature.MainThread.Notebooks.Editors,
-
 		&Feature.MainThread.Editors.TextEditors,
 	] {
 		if let Some(Editor) = Registry.Get(ID) {
@@ -27,7 +25,6 @@ pub fn Fn(RunTime:&ApplicationRunTime, ID:&str) -> String {
 	}
 
 	if ID.contains("://") || ID.starts_with('/') || ID.starts_with("untitled:")
-
 	{
 		return ID.to_string();
 	}

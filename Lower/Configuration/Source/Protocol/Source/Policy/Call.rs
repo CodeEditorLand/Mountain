@@ -6,18 +6,11 @@
 /// runtime policy.
 pub const Const:&[&str] = &[
 	"from_millis",
-
 	"from_secs",
-
 	"from_micros",
-
 	"from_nanos",
-
 	"with_capacity",
-
 	"reserve",
-
 	"sleep",
-
 	"timeout",
 ];

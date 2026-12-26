@@ -36,7 +36,6 @@ use super::DevTools_Allowed;
 
 /// Applies the WebView2 settings that Tauri's window builder does not expose.
 pub fn Fn(Window:&WebviewWindow<Wry>) {
-
 	#[cfg(target_os = "windows")]
 	{
 		let DevTools = DevTools_Allowed::Fn();

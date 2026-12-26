@@ -37,7 +37,6 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"userDataSync:_getInitialData" => Some(Ok(json!([0, [], null]))),
 
@@ -228,7 +227,6 @@ mod Test {
 			Route("userDataSync:_getInitialData", &[])
 				.expect("initial arm")
 				.unwrap(),
-
 			json!([0, [], null])
 		);
 
@@ -236,7 +234,6 @@ mod Test {
 			Route("userDataSync:hasPreviouslySynced", &[])
 				.expect("synced arm")
 				.unwrap(),
-
 			json!(false)
 		);
 
@@ -250,7 +247,6 @@ mod Test {
 			Route("userDataSync:resolveContent", &[])
 				.expect("resolve arm")
 				.unwrap(),
-
 			Value::Null
 		);
 
@@ -258,7 +254,6 @@ mod Test {
 			Route("userDataSyncAccount:_getInitialData", &[])
 				.expect("account initial arm")
 				.unwrap(),
-
 			Value::Null
 		);
 
@@ -266,7 +261,6 @@ mod Test {
 			Route("userDataSyncAccount:getAccount", &[])
 				.expect("account arm")
 				.unwrap(),
-
 			Value::Null
 		);
 
@@ -274,7 +268,6 @@ mod Test {
 			Route("userDataSyncStoreManagement:_getInitialData", &[])
 				.expect("store arm")
 				.unwrap(),
-
 			Value::Null
 		);
 
@@ -288,19 +281,16 @@ mod Test {
 			Route("userDataSyncMachines:getMachines", &[])
 				.expect("machines arm")
 				.unwrap(),
-
 			json!([])
 		);
 
 		assert_eq!(
 			Route(
 				"IUserDataSyncResourceProviderService:getLocalSyncedProfiles",
-
 				&[]
 			)
 			.expect("provider arm")
 			.unwrap(),
-
 			json!([])
 		);
 
@@ -308,7 +298,6 @@ mod Test {
 			Route("IUserDataSyncResourceProviderService:getMachineId", &[])
 				.expect("machine id arm")
 				.unwrap(),
-
 			Value::Null
 		);
 
@@ -316,7 +305,6 @@ mod Test {
 			Route("IUserDataSyncResourceProviderService:resolveContent", &[])
 				.expect("provider resolve arm")
 				.unwrap(),
-
 			Value::Null
 		);
 

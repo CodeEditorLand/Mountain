@@ -3,7 +3,6 @@
 /// The decoded shape of one command argument.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Enum {
-
 	/// Filesystem path, decoded through `PathExtraction::Fn::Fn`.
 	Path,
 

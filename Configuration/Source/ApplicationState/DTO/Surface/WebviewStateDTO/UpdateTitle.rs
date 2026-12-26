@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WebviewStateDTO::UpdateTitle: UpdateTitle
 
 impl Struct {
-
 	/// Updates the Webview title with validation.
 	///
 	/// # Errors
@@ -11,7 +10,6 @@ impl Struct {
 		if Title.len() > MaxTitleLength {
 			return Err(format!(
 				"Title exceeds maximum length of {} bytes",
-
 				MaxTitleLength
 			));
 		}
@@ -23,9 +21,7 @@ impl Struct {
 }
 
 use Common::Webview::DTO;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Surface::WebviewStateDTO::{

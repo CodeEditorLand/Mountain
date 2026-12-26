@@ -19,7 +19,6 @@
 
 /// Returns the staged-installer state or the idle state.
 pub async fn Fn() -> Result<Value, String> {
-
 	dev_log!("update", "update:_getInitialState");
 
 	let Idle = json!({ "type": "idle", "updateType": 1 });
@@ -29,7 +28,6 @@ pub async fn Fn() -> Result<Value, String> {
 	};
 
 	let Some(Name) = Installer.file_name().and_then(|Name| Name.to_str())
-
 	else {
 		return Ok(Idle);
 	};
@@ -61,13 +59,11 @@ mod Test {
 	fn version_from_name_reads_dotted_number() {
 		assert_eq!(
 			Version_From_Name("Land_1.2.3_x64-setup.exe"),
-
 			Some("1.2.3".to_string())
 		);
 
 		assert_eq!(
 			Version_From_Name("land_0.4.0_amd64.deb"),
-
 			Some("0.4.0".to_string())
 		);
 

@@ -97,7 +97,6 @@ pub mod Method;
 /// to the appropriate Mountain services.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Environment - Mountain environment providing access to all services.
 	Environment:Arc<MountainEnvironment>,
 
@@ -109,11 +108,8 @@ pub struct Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use tokio_util::sync::CancellationToken;
-
 pub use Protocol::*;
-
 pub use Handler::*;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

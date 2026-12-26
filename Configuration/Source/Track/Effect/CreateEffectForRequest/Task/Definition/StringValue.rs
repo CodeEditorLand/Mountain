@@ -11,7 +11,6 @@
 
 /// Reads a string or `{ value }` quoting DTO into a non-empty string.
 pub(super) fn Fn(Value:Option<&Value>) -> Option<String> {
-
 	match Value {
 		Some(Value::String(Text)) if !Text.trim().is_empty() => {
 			Some(Text.clone())

@@ -2,7 +2,6 @@
 
 /// Looks `Key` up as a dot path in `Root`; `Null` counts as absent.
 pub(crate) fn Fn(Root:&Value, Key:&str) -> Option<Value> {
-
 	let mut Current = Root;
 
 	for Segment in Key.split('.') {
@@ -25,13 +24,9 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::Manager;
-
 use url::Url;
 
 use crate::Environment::{

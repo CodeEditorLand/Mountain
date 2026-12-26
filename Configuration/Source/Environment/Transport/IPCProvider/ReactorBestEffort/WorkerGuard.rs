@@ -16,7 +16,6 @@ use super::{Proactor, Transport};
 
 /// RAII guard that releases a sidecar lane when its worker task ends.
 pub(super) struct WorkerGuard<T:Transport> {
-
 	/// The proactor that owns the lane.
 	proactor:Arc<Proactor<T>>,
 
@@ -25,7 +24,6 @@ pub(super) struct WorkerGuard<T:Transport> {
 }
 
 impl<T:Transport> WorkerGuard<T> {
-
 	/// Build a guard for the worker draining `sidecar`.
 	pub(super) fn new(proactor:Arc<Proactor<T>>, sidecar:String) -> Self {
 		Self { proactor, sidecar }
@@ -33,6 +31,5 @@ impl<T:Transport> WorkerGuard<T> {
 }
 
 impl<T:Transport> Drop for WorkerGuard<T> {
-
 	fn drop(&mut self) { self.proactor.release_worker(&self.sidecar); }
 }

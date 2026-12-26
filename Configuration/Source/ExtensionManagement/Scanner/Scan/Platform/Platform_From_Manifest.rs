@@ -5,7 +5,6 @@
 pub(in crate::ExtensionManagement::Scanner) fn Fn(
 	Manifest:&Value,
 ) -> Option<String> {
-
 	Manifest
 		.get("__metadata")
 		.and_then(|Metadata| Metadata.get("targetPlatform"))
@@ -25,11 +24,8 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
-
 use futures::future::join_all;
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

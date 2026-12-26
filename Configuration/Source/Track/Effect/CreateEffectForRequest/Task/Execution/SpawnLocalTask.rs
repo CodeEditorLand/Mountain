@@ -19,7 +19,6 @@ pub(super) async fn Fn(
 
 	Spec:super::super::Definition::TaskSpec::Struct,
 ) -> Result<Value, String> {
-
 	let TaskID = Spec.RunID;
 
 	let mut Builder = if Spec.Shell {
@@ -86,7 +85,6 @@ pub(super) async fn Fn(
 	let ChannelID = match OutputManager
 		.RegisterChannel(
 			format!("Task - {}", Spec.Name),
-
 			Some("shell".to_string()),
 		)
 		.await
@@ -96,11 +94,9 @@ pub(super) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"task",
-
 				"warn: [Task.Execute] output channel registration failed for \
 				 '{}': {}",
 				Spec.Name,
-
 				Error
 			);
 
@@ -199,12 +195,9 @@ pub(super) async fn Fn(
 	match IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
-
 			format!("{}$onWillStartTask", TaskPrefix),
-
 			json!([
 				super::super::Commands::TaskEventID::Fn(TaskID),
-
 				super::super::Commands::TaskEventID::Fn(TaskID)
 			]),
 		)
@@ -213,11 +206,9 @@ pub(super) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"task",
-
 				"warn: [Task.Execute] $onWillStartTask notification failed for \
 				 id={}: {:?}",
 				TaskID,
-
 				Error
 			);
 		},
@@ -228,16 +219,11 @@ pub(super) async fn Fn(
 	match IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
-
 			format!("{}$onDidStartTask", TaskPrefix),
-
 			json!([
 				ExecutionDTO.clone(),
-
 				0,
-
 				Spec.Definition.clone(),
-
 				super::super::Commands::TaskEventID::Fn(TaskID)
 			]),
 		)
@@ -246,11 +232,9 @@ pub(super) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"task",
-
 				"warn: [Task.Execute] $onDidStartTask notification failed for \
 				 id={}: {:?}",
 				TaskID,
-
 				Error
 			);
 		},
@@ -287,9 +271,7 @@ pub(super) async fn Fn(
 		let _ = IPCProvider
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
-
 				format!("{}$onDidStartTaskProblemMatchers", TaskPrefix),
-
 				json!([{ "execution": ExecutionDTO.clone() }]),
 			)
 			.await;
@@ -312,11 +294,8 @@ pub(super) async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"task",
-
 					"warn: [Task.Execute] wait failed for id={}: {}",
-
 					TaskID,
-
 					Error
 				);
 
@@ -345,7 +324,6 @@ pub(super) async fn Fn(
 
 		let _ = MonitorHandle.emit(
 			"sky://task/completed",
-
 			json!({
 				"exitCode": ExitCode,
 				"id": TaskID,
@@ -360,9 +338,7 @@ pub(super) async fn Fn(
 		let _ = MonitorIPC
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
-
 				format!("{}$onDidEndTaskProcess", EndPrefix),
-
 				json!([{
 					"exitCode": ExitCode,
 					"id": super::super::Commands::TaskEventID::Fn(TaskID),
@@ -373,9 +349,7 @@ pub(super) async fn Fn(
 		let _ = MonitorIPC
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
-
 				format!("{}$onDidEndTask", EndPrefix),
-
 				json!([{ "id": super::super::Commands::TaskEventID::Fn(TaskID) }]),
 			)
 			.await;
@@ -384,9 +358,7 @@ pub(super) async fn Fn(
 			let _ = MonitorIPC
 				.SendNotificationToSideCar(
 					"cocoon-main".to_string(),
-
 					format!("{}$onDidEndTaskProblemMatchers", EndPrefix),
-
 					json!([{
 						"execution": MonitorExecution,
 						"hasErrors": ExitCode != 0,
@@ -398,15 +370,10 @@ pub(super) async fn Fn(
 
 	dev_log!(
 		"task",
-
 		"[Task.Execute] started local task id={} name={} pid={} shell={}",
-
 		TaskID,
-
 		Spec.Name,
-
 		PID,
-
 		Spec.Shell
 	);
 
@@ -427,11 +394,8 @@ use Common::{
 	Output,
 	Output::Manager::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::io::{AsyncBufReadExt, BufReader};
 
 use crate::dev_log;

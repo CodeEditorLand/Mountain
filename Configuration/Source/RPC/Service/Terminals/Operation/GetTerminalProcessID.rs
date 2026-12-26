@@ -1,7 +1,6 @@
 //! # LibraryMountain::RPC::Service::Terminals::GetTerminalProcessID: read a terminal process id
 
 impl Struct {
-
 	/// Reads a terminal's process id through the attached provider.
 	///
 	/// # Errors

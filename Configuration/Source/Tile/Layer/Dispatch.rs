@@ -8,7 +8,6 @@
 /// Without the generated tree it falls back to `Handle` (manual tiles) and
 /// `Relay::Relay`.
 pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
-
 	#[cfg(feature = "Telemetry")]
 	let DispatchStart = crate::Diagnostics::NowNano::Fn();
 
@@ -32,12 +31,9 @@ pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
 
 	crate::otel_span!(
 		"mountain:tile:dispatch",
-
 		DispatchStart,
-
 		&[
 			("tile.surface", Surface),
-
 			("tile.outcome", if Outcome.is_ok() { "ok" } else { "err" }),
 		]
 	);

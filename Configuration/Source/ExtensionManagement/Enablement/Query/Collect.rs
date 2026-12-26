@@ -6,7 +6,6 @@ pub(in crate::ExtensionManagement::Enablement) fn Fn(
 
 	Out:&mut Vec<String>,
 ) {
-
 	match Value {
 		Value::String(Text) => {
 			match serde_json::from_str::<Value>(Text) {
@@ -43,7 +42,6 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

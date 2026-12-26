@@ -3,7 +3,6 @@
 /// Parsed form of a when clause.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Enum {
-
 	/// Constant true.
 	True,
 

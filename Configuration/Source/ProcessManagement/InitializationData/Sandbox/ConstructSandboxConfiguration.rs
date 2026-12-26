@@ -29,10 +29,8 @@ pub async fn Fn(
 
 	ApplicationState:&Arc<ApplicationState>,
 ) -> Result<Value, Error_Common::Enum> {
-
 	dev_log!(
 		"cocoon",
-
 		"[InitializationData] Constructing ISandboxConfiguration for Sky."
 	);
 
@@ -42,7 +40,6 @@ pub async fn Fn(
 		Error_Common::Enum::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve resource directory (app root): {}",
-
 				Error
 			),
 		}
@@ -52,7 +49,6 @@ pub async fn Fn(
 		Error_Common::Enum::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve app data directory: {}",
-
 				Error
 			),
 		}
@@ -182,11 +178,8 @@ pub async fn Fn(
 	fn Unquote(Raw:&str) -> String {
 		M!(Take_Ok_Or(
 			serde_json::from_str::<String>(Raw),
-
 			Each,
-
 			_,
-
 			Raw.to_string()
 		))
 	}
@@ -218,9 +211,7 @@ pub async fn Fn(
 	let Product = |Field:&str, Env_Key:&str| {
 		M!(Take_Some_Or(
 			Frozen(Field),
-
 			Each,
-
 			M!(crate::LandFixTier::Resolve(Env_Key) |> Default)
 		))
 	};
@@ -377,9 +368,7 @@ use Common::{
 	Error::Common as Error_Common,
 	Profile::Layout::{Storage, Table},
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::{

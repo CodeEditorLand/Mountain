@@ -11,7 +11,6 @@ use ::Reactor::{
 };
 
 use super::Command::Command;
-
 use crate::IPC::WindAdvancedSync::UI::RealTimeUpdateManager::Struct as RealTimeUpdateManager;
 
 /// Typed reactor that solely owns the real-time updates manager aggregate.
@@ -22,7 +21,6 @@ use crate::IPC::WindAdvancedSync::UI::RealTimeUpdateManager::Struct as RealTimeU
 /// `Arc<RealTimeUpdateManager>` and publishes it to the shared `Latest` before
 /// replying.
 pub struct RealtimeUpdatesReactor {
-
 	/// The real-time updates aggregate owned by this actor.
 	State:Arc<RealTimeUpdateManager>,
 
@@ -31,7 +29,6 @@ pub struct RealtimeUpdatesReactor {
 }
 
 impl RealtimeUpdatesReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(
@@ -54,7 +51,6 @@ impl RealtimeUpdatesReactor {
 }
 
 impl Reactor for RealtimeUpdatesReactor {
-
 	type Command = Command;
 
 	type Event = ();

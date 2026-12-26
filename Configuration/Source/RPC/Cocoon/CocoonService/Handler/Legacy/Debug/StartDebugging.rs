@@ -42,12 +42,9 @@ pub async fn Fn(
 
 	Request:StartDebuggingRequest,
 ) -> Result<Response<StartDebuggingResponse>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] start_debugging: type={}",
-
 		Request.debug_type
 	);
 
@@ -78,9 +75,7 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] start_debugging failed: {}",
-
 				Error
 			);
 
@@ -90,7 +85,6 @@ pub async fn Fn(
 
 	match Service.Environment.ApplicationHandle.emit(
 		"sky://debug/start",
-
 		json!({
 			"configuration": Configuration,
 			"debugType": Request.debug_type,
@@ -106,13 +100,9 @@ pub async fn Fn(
 }
 
 use Common::Debug::Trait as _;
-
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{StartDebuggingRequest, StartDebuggingResponse};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

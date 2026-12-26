@@ -6,7 +6,6 @@
 /// `targetPlatform`). Returns `None` for a local path, a `file:` URI or a
 /// `.vsix`.
 pub(super) fn Fn(Args:&[Value]) -> Option<(String, String, String)> {
-
 	let (Identifier, Version, TargetPlatform) = match Args.first()? {
 		Value::String(Text) => {
 			(Text.trim().to_string(), String::new(), String::new())
@@ -36,31 +35,23 @@ pub(super) fn Fn(Args:&[Value]) -> Option<(String, String, String)> {
 
 			(
 				Identifier,
-
 				Other
 					.get("version")
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.trim()
 					.to_string(),
-
 				TargetPlatform,
 			)
 		},
 	};
 
 	if Identifier.is_empty()
-
 		|| !Identifier.contains('.')
-
 		|| Identifier.contains('/')
-
 		|| Identifier.contains('\\')
-
 		|| Identifier.ends_with(".vsix")
-
 		|| std::path::Path::new(&Identifier).exists()
-
 	{
 		return None;
 	}

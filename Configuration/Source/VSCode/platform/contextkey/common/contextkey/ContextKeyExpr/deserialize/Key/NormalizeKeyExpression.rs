@@ -7,7 +7,6 @@
 /// `"CMD+Shift+p"` and `"meta+shift+P"` both normalise to
 /// `"shift+cmd+p"`.
 pub(crate) fn Fn(Expression:&str) -> String {
-
 	Expression
 		.split_whitespace()
 		.map(|Stroke| {

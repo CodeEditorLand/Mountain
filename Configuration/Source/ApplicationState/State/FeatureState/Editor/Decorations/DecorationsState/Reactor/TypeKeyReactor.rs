@@ -16,7 +16,6 @@ use super::{TypeKeyCommand::Command, TypeKeySnapshot::Type as SnapshotSet};
 /// new immutable snapshot through `Reactor::Latest`, then replies so a writer
 /// that awaits the reply can immediately observe it.
 pub struct TypeKeyReactor {
-
 	/// The known type keys owned by this actor.
 	KnownTypeKeys:HashSet<String>,
 
@@ -25,7 +24,6 @@ pub struct TypeKeyReactor {
 }
 
 impl TypeKeyReactor {
-
 	/// Creates a reactor owning the keys of `Initial` and publishing snapshots
 	/// to `Snapshot`.
 	pub fn new(
@@ -43,7 +41,6 @@ impl TypeKeyReactor {
 }
 
 impl Reactor for TypeKeyReactor {
-
 	type Command = Command;
 
 	type Event = ();

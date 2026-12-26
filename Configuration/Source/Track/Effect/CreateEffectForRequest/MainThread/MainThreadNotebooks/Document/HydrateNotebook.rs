@@ -36,6 +36,7 @@ pub(in super::super) async fn Fn(
 
 	let Metadata =
 		Normalized.get("metadata").cloned().unwrap_or_else(|| json!({}));
+
 	crate::MainThreadWrite!(
 		State.Documents,
 		UpdateEntry(Key, move |Document| {

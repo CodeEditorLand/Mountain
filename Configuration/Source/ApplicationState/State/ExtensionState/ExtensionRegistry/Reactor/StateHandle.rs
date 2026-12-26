@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -26,7 +25,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// readers borrow the latest immutable `Arc<RegistrySnapshot>` snapshot.
 #[derive(Clone)]
 pub struct StateHandle {
-
 	/// Latest immutable snapshot of the actor-owned read state.
 	Snapshot:Latest<Arc<RegistrySnapshot>>,
 
@@ -36,7 +34,6 @@ pub struct StateHandle {
 }
 
 impl StateHandle {
-
 	/// Creates a handle whose snapshot has empty scan paths and no enabled
 	/// proposed APIs.
 	///
@@ -144,9 +141,7 @@ impl StateHandle {
 
 					let (Actor, _Task) = spawn(
 						StateReactor::new(Initial, ActorSnapshot),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 
@@ -171,7 +166,6 @@ impl StateHandle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionRegistry] Registry state reactor is not \
 				 accepting commands; write skipped"
 			);

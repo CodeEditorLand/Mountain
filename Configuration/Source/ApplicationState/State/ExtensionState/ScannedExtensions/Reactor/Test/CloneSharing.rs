@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Clones are valid outside a runtime and share the same empty snapshot.
 	let State = ScannedExtensions::default();
 
@@ -10,7 +9,6 @@ fn Fn() {
 
 	assert!(std::sync::Arc::ptr_eq(
 		&State.ScannedExtensions.Snapshot(),
-
 		&Clone.ScannedExtensions.Snapshot()
 	));
 
@@ -30,19 +28,16 @@ fn Fn() {
 
 		assert_eq!(
 			Clone.Get("acme.one").map(|Extension| Extension.Name),
-
 			Some("One".to_string())
 		);
 
 		assert_eq!(
 			Handle.read("acme.one", |_, Extension| Extension.Name.clone()),
-
 			Some("One".to_string())
 		);
 
 		assert!(std::sync::Arc::ptr_eq(
 			&State.ScannedExtensions.Snapshot(),
-
 			&Clone.ScannedExtensions.Snapshot()
 		));
 
@@ -55,7 +50,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("acme.two").map(|Extension| Extension.Name),
-
 			Some("Two".to_string())
 		);
 
@@ -63,7 +57,6 @@ fn Fn() {
 		Handle
 			.AddOrUpdate(
 				"acme.three".to_string(),
-
 				Extension("acme.three", "Three"),
 			)
 			.await;
@@ -100,7 +93,6 @@ fn Fn() {
 		Clone
 			.AddOrUpdate(
 				"acme.four".to_string(),
-
 				Extension("acme.four", "Four"),
 			)
 			.await;
@@ -109,7 +101,6 @@ fn Fn() {
 
 		assert_eq!(
 			Handle.read("acme.four", |_, Extension| Extension.Name.clone()),
-
 			Some("Four".to_string())
 		);
 	});
@@ -123,14 +114,10 @@ use crate::ApplicationState::{
 };
 
 fn Extension(Identifier:&str, Name:&str) -> ExtensionDescriptionStateDTO {
-
 	ExtensionDescriptionStateDTO::CreateMinimal(
 		json!({ "value": Identifier }),
-
 		Name.to_string(),
-
 		"1.0.0".to_string(),
-
 		"acme".to_string(),
 	)
 	.expect("minimal extension")

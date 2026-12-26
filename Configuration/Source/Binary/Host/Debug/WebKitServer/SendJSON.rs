@@ -18,7 +18,6 @@ pub(super) fn Fn(
 
 	value:&Value,
 ) -> io::Result<()> {
-
 	let body = serde_json::to_string(value).map_err(|_| {
 		io::Error::new(io::ErrorKind::InvalidInput, "serialization error")
 	})?;
@@ -45,9 +44,7 @@ pub(super) fn Fn(
 			 application/json\r\nContent-Length: {}\r\nConnection: \
 			 close\r\n\r\n",
 			status,
-
 			status_text,
-
 			body.len()
 		)
 		.as_bytes(),

@@ -37,17 +37,13 @@ pub async fn Fn(
 
 	Parameters:Value,
 ) -> Result<(), VineError> {
-
 	Vine::Client::Dispatch::SendNotification::Fn(
 		SideCarIdentifier,
-
 		Method,
-
 		Parameters,
 	)
 	.await
 }
 
 use serde_json::Value;
-
 use Vine::Error::VineError::Enum as VineError;

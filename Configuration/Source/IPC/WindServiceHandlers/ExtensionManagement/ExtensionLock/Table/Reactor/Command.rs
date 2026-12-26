@@ -5,14 +5,12 @@ use tokio::sync::oneshot;
 /// Outcome delivered to an acquire handler when the extension lock is granted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Grant {
-
 	/// The requesting `(window, request)` now holds the extension lock.
 	Granted,
 }
 
 /// Typed commands accepted by one extension's lock reactor.
 pub enum Command {
-
 	/// Grants the lock immediately when free, otherwise queues the request in
 	/// arrival order.
 	Acquire {

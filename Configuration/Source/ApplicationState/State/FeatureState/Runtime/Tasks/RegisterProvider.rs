@@ -2,12 +2,10 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
-
 	/// Registers an extHost task provider handle and its task type.
 	pub fn RegisterProvider(&self, handle:u32, task_type:&str) {
 		let _ = self.TaskProviders.insert(
 			u64::from(handle),
-
 			serde_json::json!({
 				"handle": handle,
 				"type": task_type,
@@ -16,11 +14,8 @@ impl Struct {
 
 		dev_log!(
 			"task",
-
 			"[TaskExecutionState] Task provider registered handle={} type={}",
-
 			handle,
-
 			task_type
 		);
 	}
@@ -28,7 +23,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorTasks")]
 impl Struct {
-
 	/// Registers an extHost task provider handle and its task type.
 	///
 	/// # Reactor mode
@@ -41,11 +35,8 @@ impl Struct {
 
 		dev_log!(
 			"task",
-
 			"[TaskExecutionState] Task provider registered handle={} type={}",
-
 			handle,
-
 			task_type
 		);
 	}
@@ -57,7 +48,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

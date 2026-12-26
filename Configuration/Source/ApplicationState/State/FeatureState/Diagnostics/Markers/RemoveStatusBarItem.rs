@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
-
 	/// Removes a status bar item by its ID.
 	pub fn RemoveStatusBarItem(&self, id:&str) {
 		self.ActiveStatusBarItems.remove(id);
@@ -13,7 +12,6 @@ impl MarkerState {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl MarkerState {
-
 	/// Removes a status bar item by its ID.
 	///
 	/// # Reactor mode

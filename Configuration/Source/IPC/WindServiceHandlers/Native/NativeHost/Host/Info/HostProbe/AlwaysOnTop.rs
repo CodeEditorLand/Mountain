@@ -6,5 +6,4 @@ pub(super) static Const:AtomicBool = AtomicBool::new(false);
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager};

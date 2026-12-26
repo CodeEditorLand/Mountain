@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Caches the last resolved configuration for `DebugType`.
 	pub fn SetResolvedConfiguration(
 		&self,
@@ -19,7 +18,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Caches the last resolved configuration for `DebugType`.
 	pub async fn SetResolvedConfiguration(
 		&self,
@@ -41,7 +39,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Returns the raw JSON values for all stored breakpoints, suitable for
 	/// returning directly from `debug:getBreakpoints`.
 	pub fn GetBreakpoints(&self) -> Vec<serde_json::Value> {
@@ -20,7 +19,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Returns the raw JSON values for all stored breakpoints, suitable for
 	/// returning directly from `debug:getBreakpoints`.
 	pub fn GetBreakpoints(&self) -> Vec<serde_json::Value> {
@@ -43,7 +41,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

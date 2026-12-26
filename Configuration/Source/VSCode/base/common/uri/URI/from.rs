@@ -40,7 +40,6 @@
 /// Returns `Error_Common::Enum::InvalidArgument` when no shape matches or the
 /// URI fails to parse.
 pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
-
 	// 1. Plain string: parse directly.
 	match M!(URIDTO |> Str) {
 		Some(URIString) => {
@@ -49,7 +48,6 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
 					ArgumentName:"URIDTO".to_string(),
 					Reason:format!(
 						"Failed to parse URI string '{}': {}",
-
 						URIString, Error
 					),
 				}
@@ -67,7 +65,6 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
 					ArgumentName:"URIDTO.external".to_string(),
 					Reason:format!(
 						"Failed to parse URI string '{}': {}",
-
 						URIString, Error
 					),
 				}
@@ -99,7 +96,6 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
 					ArgumentName:"URIDTO".to_string(),
 					Reason:format!(
 						"Failed to parse reconstructed URI '{}': {}",
-
 						Reconstructed, Error
 					),
 				}
@@ -122,5 +118,4 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
 pub mod Surface;
 
 use url::Url;
-
 use Common::Error::Common as Error_Common;

@@ -735,6 +735,7 @@ pub fn Fn<R:Runtime>(
 						&ProviderID,
 					),
 				);
+
 				crate::MainThreadWrite!(
 					run_time
 						.Environment
@@ -838,6 +839,7 @@ pub fn Fn<R:Runtime>(
 						&ProviderID,
 					),
 				);
+
 				crate::MainThreadWrite!(
 					run_time
 						.Environment

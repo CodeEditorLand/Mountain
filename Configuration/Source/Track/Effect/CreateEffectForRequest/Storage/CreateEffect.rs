@@ -38,7 +38,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Storage.Get" => {
 			effect!(run_time, {
@@ -169,18 +168,14 @@ pub fn Fn<R:Runtime>(
 				if let Err(Error) =
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
-
 						"ExtHostStorage$acceptValue".to_string(),
-
 						Payload,
 					)
 					.await
 				{
 					crate::dev_log!(
 						"storage",
-
 						"warn: [Storage] ExtHostStorage$acceptValue failed: {:?}",
-
 						Error
 					);
 				}
@@ -238,9 +233,7 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::Track::Effect::{

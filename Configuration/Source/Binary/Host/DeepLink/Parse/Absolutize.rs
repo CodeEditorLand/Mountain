@@ -13,7 +13,6 @@
 
 /// Converts relative path arguments to absolute paths before forwarding.
 pub fn Fn(Args:&[OsString]) -> Vec<String> {
-
 	let Cwd = std::env::current_dir().ok();
 
 	let mut Out:Vec<String> = Vec::new();
@@ -58,7 +57,6 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 		if let Some(Rest) = Text.strip_prefix("--Folder=") {
 			Out.push(format!(
 				"--Folder={}",
-
 				AbsolutizeValue::Fn(Rest, Cwd.as_deref())
 			));
 
@@ -68,7 +66,6 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 		if let Some(Rest) = Text.strip_prefix("--Workspace=") {
 			Out.push(format!(
 				"--Workspace={}",
-
 				AbsolutizeValue::Fn(Rest, Cwd.as_deref())
 			));
 
@@ -79,7 +76,6 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 			if let Some(Rest) = Text.strip_prefix("-F") {
 				Out.push(format!(
 					"-F{}",
-
 					AbsolutizeValue::Fn(Rest, Cwd.as_deref())
 				));
 

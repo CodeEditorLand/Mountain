@@ -38,16 +38,12 @@ pub async fn Fn(
 
 	Request:ApplyEditRequest,
 ) -> Result<Response<ApplyEditResponse>, Status> {
-
 	let URI = M!(Request.uri.as_ref().map(|U| U.value.clone()) |> Default);
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] apply_edit: uri={} edits={}",
-
 		URI,
-
 		Request.edits.len()
 	);
 
@@ -71,7 +67,6 @@ pub async fn Fn(
 
 	match Service.Environment.ApplicationHandle.emit(
 		"sky://editor/applyEdits",
-
 		json!({ "edits": EditsJSON, "uri": URI }),
 	) {
 		Ok(()) => Ok(Response::new(ApplyEditResponse { success:true })),
@@ -79,7 +74,6 @@ pub async fn Fn(
 		Err(Error) => {
 			Err(tonic::Status::internal(format!(
 				"editor.applyEdits: {}",
-
 				Error
 			)))
 		},
@@ -87,11 +81,8 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{ApplyEditRequest, ApplyEditResponse};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

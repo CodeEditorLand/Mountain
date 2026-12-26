@@ -17,7 +17,6 @@
 //!   module-local discard ring and counters.
 
 use super::Serial;
-
 use crate::IPC::ReactorObservation::{
 	Diagnostics,
 	Discard,
@@ -28,7 +27,6 @@ use crate::IPC::ReactorObservation::{
 
 #[test]
 fn explicit_discards_are_counted_with_command_and_rule_reason() {
-
 	let _Guard = Serial();
 
 	Reset::Fn();
@@ -77,7 +75,6 @@ fn explicit_discards_are_counted_with_command_and_rule_reason() {
 
 #[test]
 fn discard_ring_is_bounded_and_clips_commands() {
-
 	let _Guard = Serial();
 
 	Reset::Fn();
@@ -87,7 +84,6 @@ fn discard_ring_is_bounded_and_clips_commands() {
 	for Index in 0..Recorded {
 		Record::Discard(
 			&format!("telemetry:discard-{Index}"),
-
 			Discard::SHIM_SWALLOWED_REASON,
 		);
 	}
@@ -104,7 +100,6 @@ fn discard_ring_is_bounded_and_clips_commands() {
 
 	assert_eq!(
 		After.discard_gaps[Discard::CAPACITY - 1].method,
-
 		format!("telemetry:discard-{}", Recorded - 1)
 	);
 
@@ -121,9 +116,7 @@ fn discard_ring_is_bounded_and_clips_commands() {
 
 	assert!(
 		Newest.method.len() <= Discard::COMMAND_LIMIT + '…'.len_utf8(),
-
 		"clipped command length {}",
-
 		Newest.method.len()
 	);
 
@@ -138,7 +131,6 @@ fn discard_ring_is_bounded_and_clips_commands() {
 
 #[test]
 fn reset_clears_discard_accounting() {
-
 	let _Guard = Serial();
 
 	Record::Discard("telemetry:log", Discard::SHIM_SWALLOWED_REASON);

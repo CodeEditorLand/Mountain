@@ -15,7 +15,6 @@
 
 /// Whether `command` resolves to a generated MainThread dispatch row.
 pub fn Fn(command:&str) -> bool {
-
 	#[cfg(feature = "Water_Generated")]
 	{
 		match super::Match::Method(command) {

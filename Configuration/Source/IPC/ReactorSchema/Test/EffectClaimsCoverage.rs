@@ -25,7 +25,6 @@ use super::{
 
 #[test]
 fn Generated_Rows_Match_Embedded_Fact() {
-
 	let Document = Facts::Rows(Facts::EFFECT_CLAIMS);
 
 	assert!(!Document.is_empty());
@@ -34,7 +33,6 @@ fn Generated_Rows_Match_Embedded_Fact() {
 
 	for (Row, &(Domain, Method, Kind)) in
 		Document.iter().zip(crate::EffectClaims::Rows.iter())
-
 	{
 		assert_eq!(Facts::Text(Row, "Domain"), Domain);
 
@@ -46,7 +44,6 @@ fn Generated_Rows_Match_Embedded_Fact() {
 
 #[test]
 fn Fn() {
-
 	let Current = Canonical::Current();
 
 	let mut First_Domain:BTreeMap<String, String> = BTreeMap::new();

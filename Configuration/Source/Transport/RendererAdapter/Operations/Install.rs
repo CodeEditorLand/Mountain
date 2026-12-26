@@ -11,7 +11,6 @@
 
 /// Installs `Transport` as the active renderer transport.
 pub fn Fn(Transport:Arc<dyn RendererTransport::Trait>) {
-
 	*PortSlot::Fn().write() = Some(Transport);
 }
 

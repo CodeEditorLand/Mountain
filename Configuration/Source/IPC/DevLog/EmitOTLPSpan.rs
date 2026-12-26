@@ -20,7 +20,6 @@
 
 /// Emit one completed span if capture, OTLP and debug assertions allow it.
 pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
-
 	if !cfg!(debug_assertions) {
 		return;
 	}

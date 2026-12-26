@@ -20,12 +20,10 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ChannelName = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::OutputDispose.AsStr(),
-
 		json!({ "channel": ChannelName }),
 	);
 
@@ -35,7 +33,5 @@ pub async fn Fn(
 }
 
 use Common::IPC::SkyEvent;
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter};

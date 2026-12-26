@@ -3,14 +3,12 @@
 /// Asserts a match whose `_` arm returns `true` is `Unsupported`.
 #[test]
 fn Fn() {
-
 	// `_ => true` makes the predicate accept every method; recording only the
 	// literal would understate the claim.
 	assert!(matches!(
 		Forms::Fn::Fn(&Expression(
 			r#"match MethodName { "known" => true, _ => true }"#
 		)),
-
 		Predicate::Unsupported(_)
 	));
 }

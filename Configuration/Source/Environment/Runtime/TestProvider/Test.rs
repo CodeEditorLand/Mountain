@@ -4,7 +4,6 @@
 /// encoding.
 #[test]
 fn numeric_run_keys_and_state_numbers() {
-
 	assert_eq!(TestRunKey(7), "test-run-7");
 
 	assert_eq!(TestRunStatusNumber(&TestRunStatus::Enum::Queued), 1);
@@ -33,11 +32,8 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::{
@@ -53,7 +49,6 @@ use super::{
 	TestRunStatus,
 	*,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

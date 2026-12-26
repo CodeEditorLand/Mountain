@@ -1,6 +1,5 @@
 /// Lazily open the session log and return the shared writer slot.
 pub(in crate::IPC::DevLog) fn Fn() -> &'static Mutex<Option<BufWriter<File>>> {
-
 	LogFile.get_or_init(|| {
 		if !FileSinkEnabled() {
 			return Mutex::new(None);
@@ -11,7 +10,6 @@ pub(in crate::IPC::DevLog) fn Fn() -> &'static Mutex<Option<BufWriter<File>>> {
 		if create_dir_all(&Directory).is_err() {
 			eprintln!(
 				"[DEV:LOG] Failed to create log directory {}",
-
 				Directory.display()
 			);
 
@@ -28,11 +26,8 @@ pub(in crate::IPC::DevLog) fn Fn() -> &'static Mutex<Option<BufWriter<File>>> {
 					"# Land dev log - started {}, pid {}, short={}, \
 					 ipc-enabled={}\n",
 					SessionTimestamp::Fn(),
-
 					std::process::id(),
-
 					IsShort::Fn(),
-
 					IsEnabled::Fn("ipc"),
 				);
 
@@ -47,9 +42,7 @@ pub(in crate::IPC::DevLog) fn Fn() -> &'static Mutex<Option<BufWriter<File>>> {
 			Err(Error) => {
 				eprintln!(
 					"[DEV:LOG] Failed to open {}: {}",
-
 					Path.display(),
-
 					Error
 				);
 

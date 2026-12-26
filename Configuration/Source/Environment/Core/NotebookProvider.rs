@@ -111,6 +111,7 @@ impl Notebook::Trait for MountainEnvironment {
 				.and_then(Value::as_str)
 				.unwrap_or("")
 				.to_string();
+
 			crate::MainThreadWrite!(
 				State.Documents,
 				Insert(
@@ -275,6 +276,7 @@ impl Notebook::Trait for MountainEnvironment {
 				)
 			);
 		}
+
 		crate::MainThreadWrite!(
 			State.Documents,
 			Update(&Key, move |Document| {
@@ -441,6 +443,7 @@ impl Notebook::Trait for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Notebooks;
 
 		let Handle = crate::MainThreadNext!(State.NextMessagingID) as u32;
+
 		crate::MainThreadWrite!(
 			State.RendererMessages,
 			Insert(

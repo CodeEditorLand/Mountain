@@ -2,13 +2,10 @@
 
 /// Returns the platform default shell profile.
 pub fn Fn(Platform:&str) -> Option<ResolvedProfile> {
-
 	if Platform == "windows" {
 		for (Executable, Name) in [
 			("pwsh", "PowerShell"),
-
 			("powershell", "Windows PowerShell"),
-
 			("cmd", "Command Prompt"),
 		] {
 			if let Some(Path) = FindExecutable(Executable) {
@@ -61,11 +58,8 @@ pub fn Fn(Platform:&str) -> Option<ResolvedProfile> {
 
 	for (Candidate, Name) in [
 		("/bin/bash", "bash"),
-
 		("/bin/zsh", "zsh"),
-
 		("/usr/bin/fish", "fish"),
-
 		("/bin/sh", "sh"),
 	] {
 		if Path::new(Candidate).is_file() {
@@ -83,11 +77,9 @@ pub fn Fn(Platform:&str) -> Option<ResolvedProfile> {
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
-
 use super::super::{
 	Discovery::{
 		FindExecutable::Fn as FindExecutable,

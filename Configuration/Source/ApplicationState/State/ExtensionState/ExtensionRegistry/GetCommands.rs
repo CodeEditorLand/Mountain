@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::GetCommands: GetCommands
 
 impl Struct {
-
 	/// Gets all registered commands.
 	pub fn GetCommands(&self) -> HashMap<String, CommandHandler<Wry>> {
 		self.WithCommands(|commands| {
@@ -20,9 +19,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
-
 use tauri::Wry;
 
 use crate::{

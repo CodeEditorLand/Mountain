@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Builds the Wind file service from the runtime's reader and writer
 	/// providers.
 	///
@@ -14,7 +13,6 @@ impl Struct {
 
 				Eliminated
 			},
-
 			{
 				let Eliminated:Arc<dyn Writer::Trait> =
 					self.runtime.Environment.Require();

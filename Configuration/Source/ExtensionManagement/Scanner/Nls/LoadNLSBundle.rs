@@ -14,7 +14,6 @@ pub(in crate::ExtensionManagement::Scanner) async fn Fn(
 
 	PlaceholdersNeeded:bool,
 ) -> Option<Map<String, Value>> {
-
 	let mut Resolved = Map::new();
 
 	let mut Loaded_Any = false;
@@ -54,17 +53,13 @@ pub(in crate::ExtensionManagement::Scanner) async fn Fn(
 		if PlaceholdersNeeded {
 			dev_log!(
 				"nls",
-
 				"[LandFix:NLS] no bundle for {}",
-
 				ExtensionPath.display()
 			);
 		} else {
 			dev_log!(
 				"nls",
-
 				"[LandFix:NLS] {} has no placeholders, no bundle needed",
-
 				ExtensionPath.display()
 			);
 		}
@@ -74,11 +69,8 @@ pub(in crate::ExtensionManagement::Scanner) async fn Fn(
 
 	dev_log!(
 		"nls",
-
 		"[LandFix:NLS] loaded {} keys for {}",
-
 		Resolved.len(),
-
 		ExtensionPath.display()
 	);
 
@@ -97,11 +89,8 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
-
 use futures::future::join_all;
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

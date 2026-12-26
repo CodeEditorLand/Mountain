@@ -15,7 +15,6 @@ pub(in super::super) async fn Fn(
 
 	URI:Url,
 ) -> Result<Value, String> {
-
 	let document_provider:Arc<dyn Document::Provider::Trait> =
 		run_time.Environment.Require();
 
@@ -33,7 +32,5 @@ use Common::{
 	Document::Provider::Trait as _,
 	Environment::Requires::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;

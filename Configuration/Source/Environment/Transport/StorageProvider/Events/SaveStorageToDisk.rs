@@ -5,15 +5,12 @@
 /// Writes `Data` as pretty JSON to `Path` via a sibling `.tmp` file and a
 /// rename; serialisation and filesystem failures are logged and return.
 pub(crate) async fn Fn(Path:PathBuf, Data:HashMap<String, Value>) {
-
 	// Fires on every `storage:updateItems` that mutates the global map
 	// (~50 per session during workbench boot alone). The failure path
 	// below logs unconditionally; the success path is per-call noise.
 	dev_log!(
 		"storage-verbose",
-
 		"[StorageProvider] Persisting storage to disk: {}",
-
 		Path.display()
 	);
 
@@ -25,11 +22,9 @@ pub(crate) async fn Fn(Path:PathBuf, Data:HashMap<String, Value>) {
 						Err(Error) => {
 							dev_log!(
 								"storage",
-
 								"error: [StorageProvider] Failed to create \
 								 parent directory for '{}': {}",
 								Path.display(),
-
 								Error
 							);
 
@@ -59,11 +54,9 @@ pub(crate) async fn Fn(Path:PathBuf, Data:HashMap<String, Value>) {
 				Err(Error) => {
 					dev_log!(
 						"storage",
-
 						"error: [StorageProvider] Failed to write temp \
 						 storage file '{}': {}",
 						TempPath.display(),
-
 						Error
 					);
 
@@ -77,13 +70,10 @@ pub(crate) async fn Fn(Path:PathBuf, Data:HashMap<String, Value>) {
 				Err(Error) => {
 					dev_log!(
 						"storage",
-
 						"error: [StorageProvider] Failed to rename temp \
 						 storage file '{}' over '{}': {}",
 						TempPath.display(),
-
 						Path.display(),
-
 						Error
 					);
 
@@ -97,11 +87,9 @@ pub(crate) async fn Fn(Path:PathBuf, Data:HashMap<String, Value>) {
 		Err(Error) => {
 			dev_log!(
 				"storage",
-
 				"error: [StorageProvider] Failed to serialize storage data \
 				 for '{}': {}",
 				Path.display(),
-
 				Error
 			);
 		},
@@ -122,29 +110,21 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use bbtree::BBTreeMap;
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

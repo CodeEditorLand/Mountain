@@ -2,7 +2,6 @@
 
 /// Returns an owned copy of the string at `n`, or `""`.
 pub fn Fn(args:&[Value], n:usize) -> String {
-
 	M!(args |> Key(n) |> Texted |> Or("") |> Genic)
 }
 

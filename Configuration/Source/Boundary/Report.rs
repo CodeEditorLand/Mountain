@@ -9,7 +9,6 @@
 /// route partition or a source file is unreadable.
 #[cfg(feature = "Water_Generated")]
 pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
-
 	let Configuration = MountainRoot.join("Configuration");
 
 	let mut Summary = Struct::default();
@@ -36,7 +35,6 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 		if std::fs::canonicalize(Path)
 			.ok()
 			.is_some_and(|Item| Some(&Item) == Own.as_ref())
-
 		{
 			continue;
 		}
@@ -50,14 +48,11 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 		for (Line, Token) in super::Scan::Scan_Text::Fn(&Text) {
 			Summary.Forbidden_Refs.push(format!(
 				"{}:{}: {}",
-
 				Path.strip_prefix(MountainRoot)
 					.unwrap_or(Path)
 					.display()
 					.to_string(),
-
 				Line,
-
 				Token
 			));
 		}
@@ -67,7 +62,6 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 			.ok()
 			.and_then(|Rest| Rest.to_str())
 			.is_some_and(|Rest| Rest.starts_with("Source"))
-
 		{
 			let Relative = Path
 				.strip_prefix(MountainRoot)
@@ -88,9 +82,7 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 	for Dir in [Configuration.clone(), MountainRoot.join("Source")] {
 		super::Scan::Named_Files::Fn(
 			&Dir,
-
 			&["Keys.json", "Keys.rs"],
-
 			&mut Research,
 		);
 	}
@@ -147,9 +139,7 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 			Other => {
 				return Err(format!(
 					"boundary: {}: unsupported schema {:?}",
-
 					RouteState_Path.display(),
-
 					Other
 				));
 			},
@@ -157,15 +147,12 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 
 		for (Key, Set) in [
 			("ProductTile", &mut Product_Tiles),
-
 			("Corroborated", &mut Corroborated),
-
 			("Classified", &mut Classified_States),
 		] {
 			if let Some(Items) = Value
 				.pointer(&format!("/states/{}", Key))
 				.and_then(serde_json::Value::as_array)
-
 			{
 				for Item in Items {
 					if let Some(Name) = Item.as_str() {
@@ -180,7 +167,6 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 		// "ProductTile"` is the switch's only legal promotion.
 		if let Some(Items) =
 			Value.get("promotions").and_then(serde_json::Value::as_array)
-
 		{
 			for Item in Items {
 				let Surface = Item
@@ -189,22 +175,18 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 					.unwrap_or("");
 
 				if !Surface.is_empty()
-
 					&& Item
 						.get("Corroborated")
 						.and_then(serde_json::Value::as_bool)
 						.unwrap_or(false)
-
 					&& Item
 						.get("Gate")
 						.and_then(serde_json::Value::as_bool)
 						.unwrap_or(false)
-
 					&& Item
 						.get("To")
 						.and_then(serde_json::Value::as_str)
 						.unwrap_or("")
-
 						== "ProductTile"
 				{
 					Promoted.insert(Surface.to_string());
@@ -233,7 +215,6 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 		.iter()
 		.filter(|Row| {
 			!Product_Tiles.contains(Row.Surface)
-
 				&& !Classified_States.contains(Row.Surface)
 		})
 		.count();

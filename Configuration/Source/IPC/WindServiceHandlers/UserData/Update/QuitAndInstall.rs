@@ -30,7 +30,6 @@
 /// installer is not newer, verification fails, or the platform opener rejects
 /// it; in those cases the process keeps running.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
-
 	let Installer = Open_Installer()?;
 
 	ApplicationHandle.exit(0);
@@ -43,7 +42,6 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
 
 use super::Shared::Installer::Open_Installer::Fn as Open_Installer;

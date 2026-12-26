@@ -10,13 +10,10 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use serde_json::Value;
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{Command::Command, DocumentSyncReactor::DocumentSyncReactor};
-
 use crate::{
 	IPC::WindAdvancedSync::Document::{
 		DocumentChange::Struct as DocumentChange,
@@ -38,7 +35,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<DocumentSynchronization>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the document-sync aggregate.
 	Snapshot:Latest<Arc<DocumentSynchronization>>,
 
@@ -48,7 +44,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is the empty document-sync aggregate:
 	/// no documents, no pending changes, zeroed status and `last_sync_time`.
 	///
@@ -147,9 +142,7 @@ impl Handle {
 					if current_time - document.last_modified < 10 {
 						return Err(format!(
 							"Document {} was modified recently ({}s ago)",
-
 							document.document_id,
-
 							current_time - document.last_modified
 						));
 					}
@@ -158,7 +151,6 @@ impl Handle {
 					if matches!(document.sync_state, SyncState::Conflicted) {
 						return Err(format!(
 							"Document {} is in conflicted state",
-
 							document.document_id
 						));
 					}
@@ -244,7 +236,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"ipc",
-
 				"warn: [WindAdvancedSync] Document sync reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -270,9 +261,7 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						DocumentSyncReactor::new(Initial, ActorSnapshot),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

@@ -12,7 +12,6 @@ pub fn Fn(
 
 	Active:i64,
 ) -> Option<CustomEditorDocumentState> {
-
 	let State =
 		WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
 			let Entries:Vec<(String, CustomEditorDocumentState)> =
@@ -39,9 +38,7 @@ pub fn Fn(
 
 	EmitSky(
 		ApplicationHandle,
-
 		"sky://editor/apply-text-edits",
-
 		json!({
 			"dirty": State.Dirty,
 			"edits": [],
@@ -58,7 +55,6 @@ pub fn Fn(
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -67,13 +63,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::{
@@ -82,7 +74,6 @@ use super::super::{
 	State::WithDocuments::Fn as WithDocuments,
 	Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

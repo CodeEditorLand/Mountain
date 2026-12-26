@@ -1,7 +1,6 @@
 //! # LibraryMountain::RPC::Service::Terminals::ShowTerminal: show a terminal
 
 impl Struct {
-
 	/// Shows a terminal through the attached provider.
 	///
 	/// # Errors

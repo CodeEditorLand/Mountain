@@ -2,7 +2,6 @@
 
 /// Content-script event evaluated when a hidden panel is paused.
 pub(crate) fn Fn() -> &'static str {
-
 	"window.__LAND_WEBVIEW_PAUSED__ = true; window.dispatchEvent(new \
 	 CustomEvent('land:webview-pause')); true"
 }
@@ -10,7 +9,6 @@ pub(crate) fn Fn() -> &'static str {
 use serde_json::{Value, json};
 
 use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::{
 	ApplicationState::State::FeatureState::Surface::Webviews::{
 		WebviewRuntime::Struct as WebviewRuntime,

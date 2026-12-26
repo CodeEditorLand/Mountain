@@ -2,9 +2,7 @@
 
 /// Reads the metadata map; a missing or malformed file is empty.
 pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn()
-
 -> Map<String, Value> {
-
 	match fs::read_to_string(Path::Fn()) {
 		Ok(Text) => {
 			match serde_json::from_str::<Value>(&Text) {
@@ -21,7 +19,6 @@ pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn()
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

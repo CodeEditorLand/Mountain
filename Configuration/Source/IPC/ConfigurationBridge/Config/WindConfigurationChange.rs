@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Handle configuration changes from Wind
 	///
 	/// # Errors
@@ -12,7 +11,6 @@ impl Struct {
 	) -> Result<(), String> {
 		dev_log!(
 			"config",
-
 			"[ConfigurationBridge] Handling Wind configuration change"
 		);
 
@@ -25,7 +23,6 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationBridge] Wind configuration change handled"
 		);
 

@@ -36,7 +36,6 @@
 ///
 /// Returns `Err` when the URI lacks the `land://` prefix.
 pub fn Fn(uri:&str) -> Result<(String, String), String> {
-
 	// Remove the land:// prefix
 	let without_scheme = uri
 		.strip_prefix("land://")
@@ -58,13 +57,9 @@ pub fn Fn(uri:&str) -> Result<(String, String), String> {
 
 	dev_log!(
 		"lifecycle",
-
 		"[Scheme] Parsed URI: {} -> domain={}, path={}",
-
 		uri,
-
 		domain,
-
 		path
 	);
 

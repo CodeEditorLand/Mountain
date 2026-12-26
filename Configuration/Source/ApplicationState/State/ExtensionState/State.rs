@@ -27,7 +27,6 @@
 
 /// Extension state combining all extension-related components.
 pub struct Struct {
-
 	/// Extension registry containing command registry and provider state.
 	pub Registry:ExtensionRegistry::Struct,
 

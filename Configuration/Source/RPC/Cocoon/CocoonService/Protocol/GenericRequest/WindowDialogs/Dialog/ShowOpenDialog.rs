@@ -63,7 +63,6 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Options = Options_Of::Fn(&Params);
 
 	let Properties = Properties_Of::Fn(Options);
@@ -145,9 +144,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},
@@ -155,15 +152,12 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Common::UserInterface::{
 	DTO::{Dialog, OpenDialog},
 	Provider,
 	Provider::Trait as _,
 };
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

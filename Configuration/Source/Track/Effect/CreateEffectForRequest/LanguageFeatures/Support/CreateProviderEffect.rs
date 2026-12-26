@@ -22,7 +22,6 @@ pub fn Fn(
 
 	ProviderKind:ProviderType::Enum,
 ) -> Option<Result<MappedEffect, String>> {
-
 	let (Handle, Selector, ExtensionID, Options) = match Parameters {
 		Value::Object(Object) => {
 			let ExtensionID = Object
@@ -36,7 +35,6 @@ pub fn Fn(
 			(
 				Object.get("handle").and_then(Value::as_u64).unwrap_or(0)
 					as u32,
-
 				super::Shapes::SelectorOf::Fn(
 					Object
 						.get("language_selector")
@@ -44,9 +42,7 @@ pub fn Fn(
 						.cloned()
 						.unwrap_or(Value::Null),
 				),
-
 				ExtensionID,
-
 				Options,
 			)
 		},
@@ -68,11 +64,8 @@ pub fn Fn(
 				.filter_map(Value::as_str)
 				.find(|Text| {
 					Text.contains('.')
-
 						&& !Text.contains(' ')
-
 						&& !Text.contains('/')
-
 						&& !Text.contains('\\')
 				})
 				.map(|Text| json!(Text))
@@ -80,11 +73,8 @@ pub fn Fn(
 
 			(
 				Handle,
-
 				Selector,
-
 				ExtensionID,
-
 				match Items.len() > 2 {
 					true => Some(json!({ "arguments": Items })),
 
@@ -125,22 +115,17 @@ pub fn Fn(
 
 		if let Some(LifecycleKind) =
 			Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind)
-
 		{
 			Lifecycle::Registry::Lifecycle::ProviderRegistered::Fn(
 				Handle,
-
 				LifecycleKind,
 			);
 		}
 
 		dev_log!(
 			"extensions",
-
 			"[LanguageFeatures] registered {:?} provider handle={}",
-
 			ProviderKind,
-
 			Handle
 		);
 
@@ -149,7 +134,6 @@ pub fn Fn(
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::{Value, json};
 
 use crate::{

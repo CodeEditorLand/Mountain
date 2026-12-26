@@ -2,7 +2,6 @@
 
 /// Extracts the URI argument from JSON call arguments.
 pub(super) fn Fn(Args:&Value) -> Option<String> {
-
 	let Text = match Args {
 		Value::Array(Items) => Items.first().and_then(Value::as_str),
 

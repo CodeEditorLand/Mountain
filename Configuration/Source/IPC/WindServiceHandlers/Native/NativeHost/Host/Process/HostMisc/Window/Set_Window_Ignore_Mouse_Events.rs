@@ -7,7 +7,6 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	let Ignore = ArgBool(Arguments, 0);
 
 	if let Some(Window) = ApplicationHandle.get_webview_window("main") {

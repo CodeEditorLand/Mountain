@@ -6,7 +6,6 @@ use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewS
 
 /// Typed commands accepted by the tree views reactor.
 pub enum Command {
-
 	/// Inserts or replaces a tree view and publishes a new snapshot.
 	AddOrUpdate {
 		/// Tree view id.

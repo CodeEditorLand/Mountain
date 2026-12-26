@@ -11,7 +11,6 @@ mod Remove;
 
 /// In-memory MCP registry: installed servers plus the gallery manifest.
 pub(super) struct Struct {
-
 	pub(super) Installed:BBTreeMap<String, Value>,
 
 	/// Installed server ids in insertion order (lists `Installed`).
@@ -21,5 +20,4 @@ pub(super) struct Struct {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::Value;

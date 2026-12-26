@@ -32,7 +32,6 @@ pub fn Fn(
 	Route:&crate::Route::Record::Struct,
 ) -> Result<Option<tauri::WebviewWindow<tauri::Wry>>, Box<dyn std::error::Error>>
 {
-
 	// -------------------------------------------------------------------------
 	// [UI] [Window] Build main window
 	// -------------------------------------------------------------------------
@@ -45,7 +44,6 @@ pub fn Fn(
 	// of an empty URL. Every other route leaves `ServerURL` empty.
 	let Needs_Server =
 		crate::Route::Branch::Predicate::Server_Branch::Fn(Route)
-
 			|| (crate::Route::Dimension::Workbench::As_Str::Fn(
 				Route.Workbench,
 			) == "RemoteWeb"
@@ -56,7 +54,6 @@ pub fn Fn(
 		{
 			dev_log!(
 				"lifecycle",
-
 				"[Route] [Server] Workbench=Server: launching vanilla Node \
 				 server..."
 			);
@@ -89,9 +86,7 @@ pub fn Fn(
 
 			dev_log!(
 				"lifecycle",
-
 				"[Route] [Server] Vanilla server URL={}",
-
 				Started
 			);
 
@@ -102,7 +97,6 @@ pub fn Fn(
 		{
 			dev_log!(
 				"lifecycle",
-
 				"error: [Route] [Server] Workbench=Server requires the \
 				 RouteServer feature; build with RouteServer or pick another \
 				 LandWorkbench"
@@ -134,15 +128,11 @@ pub fn Fn(
 
 			dev_log!(
 				"lifecycle",
-
 				"[Route] path={} (Shell={}, Workbench={}): main window \
 				 SKIPPED{}",
 				Path,
-
 				crate::Route::Dimension::Shell::As_Str::Fn(Route.Shell),
-
 				crate::Route::Dimension::Workbench::As_Str::Fn(Route.Workbench),
-
 				match Path {
 					"electron-service" =>
 						" (Electron host owns the renderer and ElectronIPC \
@@ -196,7 +186,6 @@ pub fn Fn(
 				Ok(false) => {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [Lifecycle] [Fallback] main window hidden at \
 						 +{}ms; force-revealing",
 						Delay
@@ -241,11 +230,9 @@ pub fn Fn(
 		)
 		.map(|Value| !Value.is_empty() && Value != "0")
 		.unwrap_or(false)
-
 		{
 			dev_log!(
 				"lifecycle",
-
 				"[UI] [Window] Inspect=1 set: opening DevTools."
 			);
 
@@ -255,7 +242,6 @@ pub fn Fn(
 		} else {
 			dev_log!(
 				"lifecycle",
-
 				"[UI] [Window] Debug build: DevTools auto-open suppressed \
 				 (export Inspect=1 to override)."
 			);
@@ -269,13 +255,10 @@ pub fn Fn(
 			// ports) lives in `Common::Probe::DebugServer`.
 			dev_log!(
 				"lifecycle",
-
 				"[Debug] [Webkit] DebugServer mode={:?} Mountain-port={} \
 				 Cocoon-port={}",
 				Common::Probe::DebugServer::Mode::Parse::Fn(),
-
 				Common::Probe::DebugServer::Query::MountainPort::Fn(),
-
 				Common::Probe::DebugServer::Query::CocoonPort::Fn()
 			);
 
@@ -285,7 +268,6 @@ pub fn Fn(
 				None => {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [Debug] [Webkit] DebugServer active but this \
 						 route has no main window; skipping WebKitServer"
 					);
@@ -298,9 +280,7 @@ pub fn Fn(
 }
 
 use crate::{Binary::Build::Support::AppMenu::SetAppMenu, dev_log};
-
 #[cfg(debug_assertions)]
 use crate::Binary::Host::Debug::WebKitServer;
-
 #[cfg(feature = "RouteWindow")]
 use crate::Binary::Build::Builder::WindowBuild::WindowBuild::Fn as WindowBuild;

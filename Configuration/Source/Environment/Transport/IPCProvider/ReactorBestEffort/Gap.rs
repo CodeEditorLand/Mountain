@@ -15,7 +15,6 @@
 /// One bounded gap-registry entry describing a lost notification.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Gap {
-
 	/// Whether the notification was dropped by overflow or failed delivery.
 	pub kind:super::GapKind,
 
@@ -36,7 +35,6 @@ pub struct Gap {
 }
 
 impl Gap {
-
 	/// Build a gap entry.
 	pub fn new(
 		kind:super::GapKind,

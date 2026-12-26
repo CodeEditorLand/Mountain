@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Registration = json!({
 		"capabilities": ["wasm-runtime"],
 		"endpoint": "127.0.0.1:50050",
@@ -34,7 +33,6 @@ fn Fn() {
 	// updateService replaces the registration.
 	let Updated = Call(
 		"grove:updateService",
-
 		&[json!({
 			"registration": {
 				"capabilities": ["wasm-runtime", "native-rust"],
@@ -57,14 +55,12 @@ fn Fn() {
 
 	assert_eq!(
 		Info_After["capabilities"],
-
 		json!(["wasm-runtime", "native-rust"])
 	);
 
 	// heartbeat succeeds for a registered service.
 	let Beat = Call(
 		"grove:heartbeat",
-
 		&[json!({ "serviceId": Service_ID, "timestamp": 1 })],
 	);
 
@@ -78,7 +74,6 @@ fn Fn() {
 			.expect("getAllServices must answer an array")
 			.iter()
 			.any(|Entry| Entry["name"] == json!("grove-wasm-lifecycle-test")),
-
 		"{All}"
 	);
 
@@ -110,7 +105,6 @@ fn Fn() {
 	// updateService on an unknown id refuses.
 	let Unknown_Update = Call(
 		"grove:updateService",
-
 		&[
 			json!({ "registration": Registration, "serviceId": "grove-missing" }),
 		],

@@ -13,7 +13,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
 	let ViewID = Payload
@@ -52,7 +51,6 @@ pub async fn Fn(
 				if !Handle.is_empty() {
 					let _ = View.CheckboxStates.insert(
 						Handle.to_string(),
-
 						Update
 							.get("newState")
 							.and_then(Value::as_bool)
@@ -82,7 +80,6 @@ pub async fn Fn(
 					if !Handle.is_empty() {
 						let _ = View.CheckboxStates.insert(
 							Handle.to_string(),
-
 							Update
 								.get("newState")
 								.and_then(Value::as_bool)
@@ -96,9 +93,7 @@ pub async fn Fn(
 
 	match crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"$treeView:checkboxChanged".to_string(),
-
 		json!({
 			"checkboxUpdates": Updates,
 			"viewId": ViewID,
@@ -111,12 +106,9 @@ pub async fn Fn(
 		Err(Error) => {
 			crate::IPC::DevLog::DebugOnce::Fn(
 				"tree-view",
-
 				&format!("checkbox-changed-error:{}", ViewID),
-
 				&format!(
 					"[TreeView] checkboxChanged error view={} err={:?}",
-
 					ViewID, Error
 				),
 			);
@@ -129,7 +121,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

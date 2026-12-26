@@ -2,9 +2,7 @@
 
 /// Records every file-data item carried by `DataTransfer` under `RequestID`.
 pub(crate) fn Fn(RequestID:u64, DataTransfer:&Value) {
-
 	let Some(Items) = DataTransfer.get("items").and_then(Value::as_array)
-
 	else {
 		return;
 	};
@@ -42,7 +40,6 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::Value;
 
 use super::{

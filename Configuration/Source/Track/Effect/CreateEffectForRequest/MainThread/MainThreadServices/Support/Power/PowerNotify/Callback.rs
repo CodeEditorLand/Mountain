@@ -8,7 +8,6 @@ pub(super) unsafe extern "system" fn Fn(
 
 	_Setting:*mut c_void,
 ) -> u32 {
-
 	match Type {
 		// PBT_APMSUSPEND
 		0x0004 => PendingSuspend.store(true, Ordering::SeqCst),

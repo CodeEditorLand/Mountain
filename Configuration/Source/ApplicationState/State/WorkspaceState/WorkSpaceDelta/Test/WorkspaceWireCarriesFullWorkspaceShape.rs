@@ -4,15 +4,12 @@
 /// the same stable identifier hash as `ApplicationState`.
 #[test]
 fn WorkspaceWireCarriesFullWorkspaceShape() {
-
 	let State = crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct::default();
 
 	let Folders = vec![
 		WorkSpaceFolderStateDTO::New(
 			url::Url::parse("file:///work/a").unwrap(),
-
 			"a".to_string(),
-
 			0,
 		)
 		.unwrap(),
@@ -57,9 +54,7 @@ fn WorkspaceWireCarriesFullWorkspaceShape() {
 }
 
 use Common::IPC::SkyEvent;
-
 use serde_json::{Value, json};
-
 use Vine::Client;
 
 use crate::{

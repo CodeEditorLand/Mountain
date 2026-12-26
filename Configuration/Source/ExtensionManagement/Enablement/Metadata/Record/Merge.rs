@@ -3,7 +3,6 @@
 /// Merges `Fields` into the persisted object for `ID` and returns the merged
 /// object.
 pub fn Fn(ID:&str, Fields:&Map<String, Value>) -> Value {
-
 	let _Guard = Guard::Fn().lock();
 
 	let mut Entries = Load::Fn();
@@ -20,7 +19,6 @@ pub fn Fn(ID:&str, Fields:&Map<String, Value>) -> Value {
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

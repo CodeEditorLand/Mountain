@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Remove: Remove
 
 impl Struct {
-
 	/// Removes a tree view by its ID.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Remove(&self, id:&str) {

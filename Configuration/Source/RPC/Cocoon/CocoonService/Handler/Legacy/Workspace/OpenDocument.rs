@@ -37,14 +37,12 @@ pub async fn Fn(
 
 	Request:OpenDocumentRequest,
 ) -> Result<Response<OpenDocumentResponse>, Status> {
-
 	let URI = M!(Request.uri.as_ref().map(|U| U.value.clone()) |> Default);
 
 	dev_log!("cocoon", "[CocoonService] open_document: {}", URI);
 
 	match Service.Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
-
 		json!({ "uri": URI, "viewColumn": Request.view_column }),
 	) {
 		Ok(()) => Ok(Response::new(OpenDocumentResponse { success:true })),
@@ -52,7 +50,6 @@ pub async fn Fn(
 		Err(Error) => {
 			Err(tonic::Status::internal(format!(
 				"editor.openDocument: {}",
-
 				Error
 			)))
 		},
@@ -60,11 +57,8 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{OpenDocumentRequest, OpenDocumentResponse};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

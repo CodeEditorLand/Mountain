@@ -24,7 +24,6 @@
 /// through `ApplyWindowFocused`, which runs the write on Tauri's async runtime
 /// and waits for its typed transition so events stay ordered.
 pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
-
 	// -------------------------------------------------------------------------
 	// [UI] [Window] Intercept CloseRequested so Cmd+W (and the macOS app
 	// menu's Window > Close item) routes through the workbench instead of
@@ -63,11 +62,8 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 
 			dev_log!(
 				"window",
-
 				"[UI] [Window] Initial focus state: focused={} active={}",
-
 				InitialFocused,
-
 				InitialFocused
 			);
 		}
@@ -79,7 +75,6 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 		if !Intercept {
 			dev_log!(
 				"window",
-
 				"[UI] [Window] Disable=true: CloseRequested intercept SKIPPED \
 				 (Cmd+W will close window natively)"
 			);
@@ -96,7 +91,6 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 
 						dev_log!(
 							"window",
-
 							"[UI] [Window] CloseRequested intercepted; \
 							 forwarded to webview"
 						);
@@ -120,7 +114,6 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 					// workspace window state and derive active from focus.
 					let (FocusValue, ActiveValue, FocusChanged, ActiveChanged) =
 						match CloseEmitter.try_state::<SharedApplicationState>()
-
 						{
 							Some(State) => {
 								#[cfg(not(feature = "ReactorWorkspaceState"))]
@@ -132,17 +125,13 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 								#[cfg(feature = "ReactorWorkspaceState")]
 								let Transition = ApplyWindowFocused(
 									State.inner(),
-
 									NowFocused,
 								);
 
 								(
 									Transition.State.IsFocused,
-
 									Transition.State.IsActive,
-
 									Transition.FocusedChanged,
-
 									Transition.ActiveChanged,
 								)
 							},
@@ -200,7 +189,6 @@ use crate::ApplicationState::State::ApplicationState::SharedApplicationState::Ty
 }
 
 use crate::dev_log;
-
 use super::super::super::Support::Gate;
 
 /// `ReactorWorkspaceState` mode: runs one focus write on Tauri's async runtime
@@ -213,7 +201,6 @@ fn ApplyWindowFocused(
 	Focused:bool,
 ) -> crate::ApplicationState::State::WorkspaceState::WorkspaceState::WindowFocusTransition::Struct
 {
-
 	let (Sender, Receiver) = std::sync::mpsc::channel();
 
 	let Workspace = State.Workspace.clone();

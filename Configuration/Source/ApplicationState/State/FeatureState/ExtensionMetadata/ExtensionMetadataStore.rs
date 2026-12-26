@@ -14,14 +14,12 @@ pub(crate) static Const:OnceLock<Mutex<BBTreeMap<String, Value>>> =
 /// a Tokio runtime. The actor starts lazily on the first async command.
 #[cfg(feature = "ReactorExtensionMetadata")]
 pub(crate) static Const:OnceLock<
-	crate::ApplicationState::State::FeatureState::ExtensionMetadata::Reactor::Handle,
+	crate::ApplicationState::State::FeatureState::ExtensionMetadata::Reactor::Handle::Handle,
 
 > = OnceLock::new();
 
 use std::sync::OnceLock;
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};

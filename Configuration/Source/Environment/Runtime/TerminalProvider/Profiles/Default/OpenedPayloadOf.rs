@@ -12,7 +12,6 @@ pub(crate) fn Fn(
 
 	OptionsValue:&Value,
 ) -> Value {
-
 	let mut Payload:serde_json::Map<String, Value> = serde_json::Map::new();
 
 	Payload.insert("id".to_string(), json!(TerminalID));
@@ -29,7 +28,6 @@ pub(crate) fn Fn(
 		if !ExtHostTerminalID.is_empty() {
 			Payload.insert(
 				"extHostTerminalId".to_string(),
-
 				json!(ExtHostTerminalID),
 			);
 		}
@@ -37,25 +35,20 @@ pub(crate) fn Fn(
 
 	if let Some(Value) =
 		OptionsValue.get("shellPath").or_else(|| OptionsValue.get("executable"))
-
 	{
 		Payload.insert("executable".to_string(), Value.clone());
 	}
 
 	if let Some(Value) =
 		OptionsValue.get("shellArgs").or_else(|| OptionsValue.get("args"))
-
 	{
 		Payload.insert("args".to_string(), Value.clone());
 	}
 
 	for (Target, Source) in [
 		("cwd", "cwd"),
-
 		("env", "env"),
-
 		("hideFromUser", "hideFromUser"),
-
 		("titleTemplate", "titleTemplate"),
 	] {
 		if let Some(Value) = OptionsValue.get(Source) {
@@ -72,7 +65,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -82,11 +74,8 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -94,18 +83,14 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

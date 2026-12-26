@@ -17,7 +17,6 @@
 //!   invoked.
 
 impl Struct {
-
 	/// Runs one validated request through the shared renderer dispatch seam
 	/// and maps its outcome to a `GenericResponse`.
 	pub(in super::super::super::super) async fn Dispatch_Request(
@@ -34,11 +33,8 @@ impl Struct {
 		if let Err(Message) = ValidateMethod::Fn(&MethodName) {
 			dev_log!(
 				"grpc",
-
 				"warn: [RendererService] Request [ID: {}] validation failed: {}",
-
 				RequestIdentifier,
-
 				Message
 			);
 
@@ -49,11 +45,8 @@ impl Struct {
 
 			return ErrorResponse::Fn(
 				RequestIdentifier,
-
 				-32602,
-
 				Message,
-
 				ErrorData,
 			);
 		}
@@ -61,11 +54,8 @@ impl Struct {
 		if let Err(Message) = ValidateParameter::Fn(&RequestData.parameter) {
 			dev_log!(
 				"grpc",
-
 				"warn: [RendererService] Request [ID: {}] validation failed: {}",
-
 				RequestIdentifier,
-
 				Message
 			);
 
@@ -76,28 +66,22 @@ impl Struct {
 
 			return ErrorResponse::Fn(
 				RequestIdentifier,
-
 				-32602,
-
 				Message,
-
 				ErrorData,
 			);
 		}
 
 		let ParametersValue = match ParseParameters::Fn(&RequestData.parameter)
-
 		{
 			Ok(Parsed) => Parsed,
 
 			Err(Message) => {
 				dev_log!(
 					"grpc",
-
 					"error: [RendererService] Failed to deserialize parameters \
 					 for method '{}': {}",
 					MethodName,
-
 					Message
 				);
 
@@ -108,15 +92,11 @@ impl Struct {
 
 				return ErrorResponse::Fn(
 					RequestIdentifier,
-
 					-32700,
-
 					format!(
 						"Failed to deserialize parameters for method '{}': {}",
-
 						MethodName, Message
 					),
-
 					ErrorData,
 				);
 			},
@@ -130,11 +110,8 @@ impl Struct {
 
 				Eliminated
 			},
-
 			MethodName.clone(),
-
 			ParametersValue,
-
 			None,
 		);
 
@@ -181,11 +158,8 @@ impl Struct {
 			Err(ErrorString) => {
 				dev_log!(
 					"grpc",
-
 					"error: [RendererService] Request [ID: {}] failed: {}",
-
 					RequestIdentifier,
-
 					ErrorString
 				);
 
@@ -196,11 +170,8 @@ impl Struct {
 
 				ErrorResponse::Fn(
 					RequestIdentifier,
-
 					-32000,
-
 					ErrorString,
-
 					ErrorData,
 				)
 			},
@@ -211,7 +182,6 @@ impl Struct {
 use std::sync::Arc;
 
 use serde_json::json;
-
 use Vine::Generated::{GenericRequest, GenericResponse};
 
 use super::super::{
@@ -227,7 +197,6 @@ use super::super::{
 	},
 	Struct,
 };
-
 use crate::{
 	Transport::RendererAdapter::{
 		Contract::RendererTransport::Trait as RendererTransport,

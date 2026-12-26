@@ -2,7 +2,6 @@
 
 /// Returns true when an extension directory name is a test-only extension.
 pub(in crate::ExtensionManagement::Scanner) fn Fn(Name:&str) -> bool {
-
 	ExtensionScan::Deny::TestOnlyExtensions::Const
 		.iter()
 		.any(|TestOnly| *TestOnly == Name)
@@ -20,11 +19,8 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
-
 use futures::future::join_all;
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

@@ -1,7 +1,6 @@
 //! # LibraryMountain::RPC::Service::Windows::Struct::Upsert: insert or replace a window
 
 impl Struct {
-
 	/// Inserts or replaces one window record.
 	pub fn Upsert(&self, Record:WindowRecord::Struct) {
 		let mut Guard = self

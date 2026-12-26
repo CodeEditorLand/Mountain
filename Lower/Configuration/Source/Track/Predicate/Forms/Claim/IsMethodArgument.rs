@@ -2,7 +2,6 @@
 
 /// Whether one call argument is `MethodName`, optionally behind a reference.
 pub(crate) fn Fn(Argument:Option<&syn::Expr>) -> bool {
-
 	let Some(Argument) = Argument else {
 		return false;
 	};

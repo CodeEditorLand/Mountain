@@ -4,7 +4,6 @@
 /// are refused.
 #[test]
 fn Fn() {
-
 	assert!(
 		ClaimError(
 			"pub const Rows:&[(&str, &str, &str)] = &[(\"A\", \"m\", \

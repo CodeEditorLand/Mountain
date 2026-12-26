@@ -13,7 +13,6 @@
 /// One failed native invocation, retained without raw error text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Failure {
-
 	/// IPC command that failed.
 	pub command:String,
 
@@ -25,7 +24,6 @@ pub struct Failure {
 }
 
 impl Failure {
-
 	/// Build a failure record from a command, static reason and error length.
 	pub fn New(command:String, reason:&'static str, error_bytes:usize) -> Self {
 		Self { command, reason, error_bytes }

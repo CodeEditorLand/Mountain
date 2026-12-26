@@ -1,7 +1,6 @@
 /// Maps a VQL value to JSON (`Undefined` becomes `null`, buffers become a
 /// number array, `Object` returns the decoded JSON).
 pub fn Fn(Vql:&Value) -> serde_json::Value {
-
 	match Vql {
 		Value::Undefined => serde_json::Value::Null,
 

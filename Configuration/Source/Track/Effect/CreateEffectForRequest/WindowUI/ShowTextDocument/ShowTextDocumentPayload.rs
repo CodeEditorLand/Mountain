@@ -12,7 +12,6 @@
 /// pinned, position, options}`) into the `sky://window/showTextDocument`
 /// payload.
 pub fn Fn(Parameters:&Value) -> Value {
-
 	let Positional = Parameters.is_array();
 
 	let URI = match Positional {

@@ -28,22 +28,18 @@
 //!   for methods classified `Unknown` or `Gap`.
 
 use serde_json::Value;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::GenericResponse;
 
 use super::{
 	Classify::{Classification, Kind},
 	Observe::Outcome,
 };
-
 use crate::RPC::CocoonService::Protocol::GenericRequest::FileSystem::Err as ErrResponse;
 
 /// Classify one inbound request for callers that want the facts before
 /// dispatch.
 pub fn Classify(method:&str, explicit_route:bool) -> Classification {
-
 	super::Classify::Request(method, explicit_route)
 }
 
@@ -56,7 +52,6 @@ pub fn Finish(
 
 	response:Response<GenericResponse>,
 ) -> Response<GenericResponse> {
-
 	let classification = super::Classify::Request(method, explicit_route);
 
 	let inner = response.get_ref();
@@ -82,17 +77,13 @@ pub fn Finish(
 	if inner.result.is_empty() {
 		super::Observe::Shared().RecordRequest(
 			method,
-
 			classification,
-
 			Outcome::Failed,
 		);
 
 		return ErrResponse::Fn(
 			request_id,
-
 			-32000,
-
 			format!("Method '{}' produced an empty response", method),
 		);
 	}
@@ -112,18 +103,14 @@ pub fn Finish(
 
 		return ErrResponse::Fn(
 			request_id,
-
 			-32601,
-
 			format!("Method '{}' not found", method),
 		);
 	}
 
 	super::Observe::Shared().RecordRequest(
 		method,
-
 		classification,
-
 		Outcome::Delivered,
 	);
 
@@ -138,7 +125,6 @@ pub fn FinishResult(
 
 	result:Result<Response<GenericResponse>, Status>,
 ) -> Result<Response<GenericResponse>, Status> {
-
 	match result {
 		Ok(response) => Ok(Finish(method, explicit_route, response)),
 
@@ -148,9 +134,7 @@ pub fn FinishResult(
 
 			super::Observe::Shared().RecordRequest(
 				method,
-
 				classification,
-
 				Outcome::Failed,
 			);
 
@@ -161,6 +145,5 @@ pub fn FinishResult(
 
 /// Build the crate's existing structured `-32000` error frame.
 pub fn Failure(request_id:u64, message:String) -> Response<GenericResponse> {
-
 	ErrResponse::Fn(request_id, -32000, message)
 }

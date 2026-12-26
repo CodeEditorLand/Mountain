@@ -2,11 +2,9 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[ExtensionRegistry] Initializing default extension registry..."
 		);
 
@@ -28,11 +26,9 @@ impl Default for Struct {
 /// through its handle.
 #[cfg(feature = "ReactorRegistry")]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[ExtensionRegistry] Initializing default extension registry..."
 		);
 
@@ -56,10 +52,8 @@ use std::{
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -67,6 +61,5 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
 	dev_log,
 };
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;

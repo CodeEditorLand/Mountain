@@ -11,6 +11,5 @@
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const Const:[&str; 2] = [
 	"Configuration/Source/RPC/Dispatch.rs:75 Resolve_Method(Shape, Method) -> Outcome",
-
 	"Configuration/Generated/Water/RPC.rs:4965 Dispatch row ExtHostRPC/MainThreadCommandsShape/$executeCommand",
 ];

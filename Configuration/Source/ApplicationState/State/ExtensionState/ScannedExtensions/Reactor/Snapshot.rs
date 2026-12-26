@@ -12,9 +12,7 @@
 /// Immutable scanned extensions snapshot keyed by identifier.
 pub type Type = std::collections::BTreeMap<
 	String,
-
 	std::sync::Arc<ExtensionDescriptionStateDTO>,
-
 >;
 
 use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;

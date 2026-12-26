@@ -20,12 +20,10 @@
 
 /// Forward a `webview.*` lifecycle notification to its Sky channel.
 pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
-
 	let Suffix = Method.strip_prefix("webview.").unwrap_or(Method);
 
 	let EventName = format!(
 		"sky://webview/{}",
-
 		(match Suffix {
 			"setTitle"
 			| "setIconPath"
@@ -46,9 +44,7 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 			Other => {
 				dev_log!(
 					"grpc",
-
 					"warn: [SkyEmit::WebviewLifecycle] unknown webview suffix '{}'",
-
 					Other
 				);
 
@@ -61,7 +57,6 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 }
 
 use serde_json::Value;
-
 use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

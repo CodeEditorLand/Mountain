@@ -32,19 +32,16 @@
 /// A shared registry of the three bounded execution lanes.
 #[derive(Clone)]
 pub struct Handle {
-
 	State:Arc<State>,
 }
 
 struct State {
-
 	Lanes:[LaneState; 3],
 
 	InFlight:Mutex<Reactor::RequestSlab<Lane>>,
 }
 
 struct LaneState {
-
 	Semaphore:Arc<Semaphore>,
 
 	Capacity:usize,
@@ -61,7 +58,6 @@ struct LaneState {
 }
 
 impl Handle {
-
 	/// Builds a handle with explicit `[Interactive, Normal, Background]`
 	/// capacities.
 	///
@@ -71,7 +67,6 @@ impl Handle {
 	pub fn New(Capacities:[usize; 3]) -> Self {
 		assert!(
 			Capacities.iter().all(|Each| *Each > 0),
-
 			"ReactorLanes capacities must be positive"
 		);
 
@@ -115,7 +110,6 @@ impl Handle {
 	) -> JoinHandle<F::Output>
 	where
 		F: Future + Send + 'static,
-
 		F::Output: Send + 'static, {
 		let State = Arc::clone(&self.State);
 
@@ -197,12 +191,10 @@ impl Handle {
 struct WaitingGuard<'a>(&'a AtomicU64);
 
 impl Drop for WaitingGuard<'_> {
-
 	fn drop(&mut self) { self.0.fetch_sub(1, Ordering::Relaxed); }
 }
 
 struct SettleGuard {
-
 	State:Arc<State>,
 
 	Lane:Lane,
@@ -213,7 +205,6 @@ struct SettleGuard {
 }
 
 impl Drop for SettleGuard {
-
 	fn drop(&mut self) {
 		let LaneState = &self.State.Lanes[self.Lane.Index()];
 
@@ -238,7 +229,6 @@ use std::{
 };
 
 use parking_lot::Mutex;
-
 use tokio::{sync::Semaphore, task::JoinHandle};
 
 use super::{Lane::Enum as Lane, Metrics};

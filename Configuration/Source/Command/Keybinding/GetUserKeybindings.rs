@@ -30,7 +30,6 @@
 pub async fn GetUserKeybindings(
 	ApplicationHandle:AppHandle<Wry>,
 ) -> Result<Value, String> {
-
 	dev_log!("keybinding", "getting user keybindings for UI");
 
 	Ok(
@@ -80,9 +79,7 @@ use Common::{
 	Effect::RunTime::Trait as _,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, Wry, command};
 
 use crate::{RunTime::ApplicationRunTime::Struct as Runtime, dev_log};

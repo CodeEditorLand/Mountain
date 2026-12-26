@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Removes breakpoints by id. IDs not present are silently skipped.
 	pub fn RemoveBreakpoints(&self, IDs:&[String]) {
 		for ID in IDs {
@@ -13,7 +12,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Removes breakpoints by id. IDs not present are silently skipped.
 	pub async fn RemoveBreakpoints(&self, IDs:&[String]) {
 		self.Sessions.RemoveBreakpoints(IDs.to_vec()).await;
@@ -29,7 +27,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

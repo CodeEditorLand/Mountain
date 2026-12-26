@@ -9,7 +9,6 @@
 use std::sync::OnceLock;
 
 use ::Reactor::Actor::{ReactorHandle, spawn};
-
 use tokio::sync::oneshot;
 
 use super::{
@@ -24,12 +23,10 @@ const MailboxCapacity:usize = 1024;
 type ShardHandle = ReactorHandle<ReplayCommand>;
 
 struct ReplayRouter {
-
 	shards:Vec<ShardHandle>,
 }
 
 impl ReplayRouter {
-
 	fn new(shards:Vec<ShardHandle>) -> Self { Self { shards } }
 
 	fn shard_of(&self, TerminalID:u64) -> &ShardHandle {
@@ -39,7 +36,6 @@ impl ReplayRouter {
 
 /// Number of replay shards: available parallelism, clamped to `1..=8`.
 fn ShardCount() -> usize {
-
 	std::thread::available_parallelism()
 		.map(|Count| Count.get())
 		.unwrap_or(4)
@@ -49,7 +45,6 @@ fn ShardCount() -> usize {
 /// Stable routing from a terminal id to a shard index. Modulo (rather than a
 /// randomised hasher) keeps a terminal pinned to the same shard for its life.
 pub(crate) fn ShardIndex(TerminalID:u64, ShardCount:usize) -> usize {
-
 	(TerminalID % ShardCount.max(1) as u64) as usize
 }
 
@@ -59,7 +54,6 @@ static Router:OnceLock<ReplayRouter> = OnceLock::new();
 /// functions running under a Tokio runtime, because `spawn` uses
 /// `tokio::spawn`.
 fn ActiveRouter() -> &'static ReplayRouter {
-
 	Router.get_or_init(|| {
 		let Count = ShardCount();
 
@@ -67,9 +61,7 @@ fn ActiveRouter() -> &'static ReplayRouter {
 			.map(|_| {
 				let (Handle, _Runner) = spawn(
 					ReplayShard::new(MaxBufferedBytes),
-
 					MailboxCapacity,
-
 					|_Event:ReplayEvent| {},
 				);
 
@@ -84,7 +76,6 @@ fn ActiveRouter() -> &'static ReplayRouter {
 /// Registers a terminal's initial started flag on its shard. Called after the
 /// terminal state is registered and before the PTY reader task can append.
 pub(crate) async fn Register(TerminalID:u64, Started:bool) {
-
 	let _ = ActiveRouter()
 		.shard_of(TerminalID)
 		.send(ReplayCommand::Register { terminal:TerminalID, started:Started })
@@ -98,7 +89,6 @@ pub(crate) async fn Register(TerminalID:u64, Started:bool) {
 /// append-versus-start decision atomic. On a closed shard, fail open to live
 /// emit rather than dropping the chunk.
 pub(crate) async fn Append(TerminalID:u64, Bytes:&[u8]) -> bool {
-
 	let (Reply, Response) = oneshot::channel();
 
 	if ActiveRouter()
@@ -110,7 +100,6 @@ pub(crate) async fn Append(TerminalID:u64, Bytes:&[u8]) -> bool {
 		})
 		.await
 		.is_err()
-
 	{
 		return true;
 	}
@@ -123,7 +112,6 @@ pub(crate) async fn Append(TerminalID:u64, Bytes:&[u8]) -> bool {
 /// yields an empty replay. Appends after this return `true` from `Append` and
 /// are emitted live.
 pub(crate) async fn Start(TerminalID:u64) -> Vec<u8> {
-
 	let (Reply, Response) = oneshot::channel();
 
 	if ActiveRouter()
@@ -131,7 +119,6 @@ pub(crate) async fn Start(TerminalID:u64) -> Vec<u8> {
 		.send(ReplayCommand::Start { terminal:TerminalID, reply:Reply })
 		.await
 		.is_err()
-
 	{
 		return Vec::new();
 	}
@@ -145,7 +132,6 @@ pub(crate) async fn Start(TerminalID:u64) -> Vec<u8> {
 /// the terminal is unregistered. FIFO mailbox order means a later snapshot
 /// cannot observe the cleared bytes.
 pub(crate) async fn Clear(TerminalID:u64) {
-
 	let _ = ActiveRouter()
 		.shard_of(TerminalID)
 		.send(ReplayCommand::Clear { terminal:TerminalID })
@@ -155,7 +141,6 @@ pub(crate) async fn Clear(TerminalID:u64) {
 /// Drops the terminal's whole replay entry (ring and started flag) on process
 /// exit, so a reused id would start fresh.
 pub(crate) async fn Forget(TerminalID:u64) {
-
 	let _ = ActiveRouter()
 		.shard_of(TerminalID)
 		.send(ReplayCommand::Forget { terminal:TerminalID })
@@ -164,7 +149,6 @@ pub(crate) async fn Forget(TerminalID:u64) {
 
 /// Asks the terminal's shard for its current replay bytes (oldest first).
 pub(crate) async fn Snapshot(TerminalID:u64) -> Vec<u8> {
-
 	let (Reply, Response) = oneshot::channel();
 
 	if ActiveRouter()
@@ -172,7 +156,6 @@ pub(crate) async fn Snapshot(TerminalID:u64) -> Vec<u8> {
 		.send(ReplayCommand::Snapshot { terminal:TerminalID, reply:Reply })
 		.await
 		.is_err()
-
 	{
 		return Vec::new();
 	}
@@ -183,7 +166,6 @@ pub(crate) async fn Snapshot(TerminalID:u64) -> Vec<u8> {
 /// Asks every shard for its terminal buffers and merges them in terminal-id
 /// order, matching the default `BBTreeMap` replay order.
 pub(crate) async fn ReplayAll() -> Vec<(u64, Vec<u8>)> {
-
 	let Active = ActiveRouter();
 
 	let mut Responses = Vec::with_capacity(Active.shards.len());
@@ -235,7 +217,6 @@ mod Tests {
 
 		assert_eq!(
 			Indices,
-
 			(1..=8).map(|Terminal| (Terminal % 8) as usize).collect::<Vec<_>>()
 		);
 	}
@@ -352,7 +333,6 @@ mod Tests {
 
 			assert!(
 				Live ^ InReplay,
-
 				"chunk {Index} live={Live} replay={InReplay}"
 			);
 		}

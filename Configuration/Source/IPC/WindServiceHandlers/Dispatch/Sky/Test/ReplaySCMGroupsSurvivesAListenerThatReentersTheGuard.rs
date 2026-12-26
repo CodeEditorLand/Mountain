@@ -6,15 +6,12 @@
 /// `emit`; if the replay still holds that guard, both wait forever.
 #[tokio::test]
 async fn Fn() {
-
 	let Groups:GroupsState::Type = Arc::new(BBTreeMap::new());
 
 	let _ = Groups.insert(
 		7,
-
 		HashMap::from([(
 			"changes".to_string(),
-
 			Group::Struct {
 				Identifier:"changes".to_string(),
 				Label:"Changes".to_string(),
@@ -32,9 +29,7 @@ async fn Fn() {
 
 		let _ = Sender.send(ReplaySCMGroups(
 			&Groups,
-
 			&IdentifierByHandle,
-
 			|_Event, _Payload| {
 				let _ = ListenerGroups.contains_key(&7);
 
@@ -48,7 +43,6 @@ async fn Fn() {
 			.await
 			.expect("replay held SourceControlManagementGroups across emit")
 			.expect("replay thread panicked"),
-
 		1
 	);
 }
@@ -56,7 +50,6 @@ async fn Fn() {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use Common::SourceControlManagement::DTO::Group;
 
 use super::{

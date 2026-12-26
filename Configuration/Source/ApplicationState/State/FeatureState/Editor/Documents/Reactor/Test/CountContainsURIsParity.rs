@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let State = Documents::default();
 
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -16,9 +15,7 @@ fn Fn() {
 		for &URI in &URIs {
 			let Document = DocumentStateDTO::Create(
 				Url::parse(URI).expect("uri"),
-
 				Some("rust".to_string()),
-
 				format!("content of {URI}"),
 			)
 			.expect("document");
@@ -31,12 +28,9 @@ fn Fn() {
 		// `GetURIs` preserves the map's key ordering.
 		assert_eq!(
 			State.GetURIs(),
-
 			vec![
 				"file:///a.rs".to_string(),
-
 				"file:///m.rs".to_string(),
-
 				"file:///z.rs".to_string(),
 			]
 		);
@@ -52,7 +46,6 @@ fn Fn() {
 
 			assert_eq!(
 				State.Get(URI).expect("document").GetText(),
-
 				format!("content of {URI}")
 			);
 		}
@@ -62,9 +55,7 @@ fn Fn() {
 		// Replacing an existing key preserves count and URI order.
 		let Replacement = DocumentStateDTO::Create(
 			Url::parse("file:///m.rs").expect("uri"),
-
 			Some("rust".to_string()),
-
 			"replaced".to_string(),
 		)
 		.expect("document");
@@ -75,19 +66,15 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetURIs(),
-
 			vec![
 				"file:///a.rs".to_string(),
-
 				"file:///m.rs".to_string(),
-
 				"file:///z.rs".to_string(),
 			]
 		);
 
 		assert_eq!(
 			State.Get("file:///m.rs").expect("document").GetText(),
-
 			"replaced"
 		);
 
@@ -97,7 +84,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetURIs(),
-
 			vec!["file:///a.rs".to_string(), "file:///z.rs".to_string()]
 		);
 

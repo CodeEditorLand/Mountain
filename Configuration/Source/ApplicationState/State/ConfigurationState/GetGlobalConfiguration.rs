@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetGlobalConfiguration: GetGlobalConfiguration
 
 impl Struct {
-
 	/// Gets the global configuration.
 	pub fn GetGlobalConfiguration(&self) -> serde_json::Value {
 		self.with_global(|Value| Value.clone())
@@ -11,7 +10,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

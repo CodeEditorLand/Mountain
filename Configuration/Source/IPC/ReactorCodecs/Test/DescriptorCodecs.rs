@@ -27,7 +27,6 @@
 use std::collections::BTreeSet;
 
 use Reactor::Codec::Shape;
-
 use serde_json::{Map, Value, json};
 
 use crate::IPC::ReactorCommands::Descriptor::{
@@ -36,7 +35,6 @@ use crate::IPC::ReactorCommands::Descriptor::{
 	ArgSource,
 	CommandDescriptor,
 };
-
 use super::super::{
 	DescriptorArgSource,
 	DescriptorCodec,
@@ -46,7 +44,6 @@ use super::super::{
 
 /// A valid JSON value for one declared argument kind.
 fn Valid_Value(Kind:ArgKind::Enum) -> Value {
-
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => json!("/tmp/example"),
 
@@ -62,7 +59,6 @@ fn Valid_Value(Kind:ArgKind::Enum) -> Value {
 
 /// A wrong-typed JSON value for one declared argument kind, when one exists.
 fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
-
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => Some(json!(42)),
 
@@ -78,7 +74,6 @@ fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
 
 /// The error path expected for a value read from `Source`.
 fn Expected_Path(Source:ArgSource::Enum) -> Vec<String> {
-
 	match Source {
 		ArgSource::Enum::Positional(Index) => {
 			vec!["args".to_string(), format!("[{Index}]")]
@@ -96,7 +91,6 @@ fn Expected_Path(Source:ArgSource::Enum) -> Vec<String> {
 
 /// Ensure a JSON value is an object and return it mutably.
 fn Ensure_Object(Value:&mut Value) -> &mut Map<String, Value> {
-
 	if !Value.is_object() {
 		*Value = json!({});
 	}
@@ -106,7 +100,6 @@ fn Ensure_Object(Value:&mut Value) -> &mut Map<String, Value> {
 
 /// Place one argument value at the position named by `Source`.
 fn Place(Args:&mut Vec<Value>, Source:ArgSource::Enum, Value:Value) {
-
 	match Source {
 		ArgSource::Enum::Positional(Index) => {
 			while Args.len() <= Index {
@@ -136,7 +129,6 @@ fn Place(Args:&mut Vec<Value>, Source:ArgSource::Enum, Value:Value) {
 
 /// Build valid arguments for every declared argument of `Command`.
 fn Args_For(Command:&'static CommandDescriptor::Struct) -> Vec<Value> {
-
 	let mut Args:Vec<Value> = Vec::new();
 
 	for Spec in Command.args {
@@ -148,7 +140,6 @@ fn Args_For(Command:&'static CommandDescriptor::Struct) -> Vec<Value> {
 
 #[test]
 fn All_Twelve_Wires_Have_Descriptor_Codecs() {
-
 	let Commands = All::Fn();
 
 	assert_eq!(Commands.len(), 12);
@@ -183,22 +174,15 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 		// Results are `Any`: every JSON value validates.
 		for Value in [
 			json!(null),
-
 			json!(true),
-
 			json!(1),
-
 			json!("x"),
-
 			json!([]),
-
 			json!({"any": [1]}),
 		] {
 			assert!(
 				Codec.Validate_Result(&Value).is_ok(),
-
 				"wire {}",
-
 				Command.wire
 			);
 		}
@@ -210,11 +194,8 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 
 			assert_eq!(
 				Arg.source,
-
 				DescriptorArgSource::From_ArgSource(Spec.source),
-
 				"wire {}",
-
 				Command.wire
 			);
 
@@ -222,11 +203,8 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 				ArgKind::Enum::Path => {
 					assert_eq!(
 						Arg.shape,
-
 						Shape_For_ArgKind(ArgKind::Enum::Path),
-
 						"wire {}",
-
 						Command.wire
 					);
 
@@ -234,40 +212,28 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 					// `PathExtraction` reads validate structurally.
 					for Good in [
 						json!("/tmp/example"),
-
 						json!({"fsPath":"C:\\example"}),
-
 						json!({"path":"/tmp/example","scheme":"file"}),
-
 						json!({"external":"file:///tmp/example"}),
-
 						json!({"fsPath":"/tmp/a","path":"/tmp/a","scheme":"file"}),
 					] {
 						assert!(
 							Arg.shape.Validate(&Good).is_ok(),
-
 							"path {Good} rejected for {}",
-
 							Command.wire
 						);
 					}
 
 					for Bad in [
 						json!(42),
-
 						json!({}),
-
 						json!({"path":42}),
-
 						json!({"fsPath":true}),
-
 						json!({"external":[]}),
 					] {
 						assert!(
 							Arg.shape.Validate(&Bad).is_err(),
-
 							"path {Bad} accepted for {}",
-
 							Command.wire
 						);
 					}
@@ -276,11 +242,8 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 				ArgKind::Enum::String => {
 					assert_eq!(
 						Arg.shape,
-
 						Shape::String,
-
 						"wire {}",
-
 						Command.wire
 					);
 				},
@@ -292,11 +255,8 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 				ArgKind::Enum::Bool => {
 					assert_eq!(
 						Arg.shape,
-
 						Shape::Boolean,
-
 						"wire {}",
-
 						Command.wire
 					);
 				},
@@ -304,11 +264,8 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 				ArgKind::Enum::Number => {
 					assert_eq!(
 						Arg.shape,
-
 						Shape::Number,
-
 						"wire {}",
-
 						Command.wire
 					);
 				},
@@ -316,11 +273,8 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 				ArgKind::Enum::Content => {
 					assert_eq!(
 						Arg.shape,
-
 						Shape_For_ArgKind(ArgKind::Enum::Content),
-
 						"wire {}",
-
 						Command.wire
 					);
 
@@ -329,46 +283,31 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 					// without `buffer`.
 					for Good in [
 						json!("hello"),
-
 						json!([104, 105]),
-
 						json!([0, 1, 255, 256, -1, "dropped"]),
-
 						json!({"buffer": "aGk="}),
-
 						json!({"buffer": "%%% not base64 %%%"}),
-
 						json!({"buffer": [104, 105]}),
-
 						json!({"buffer": [true, "dropped", 256]}),
-
 						json!({"key": "value"}),
-
 						json!(""),
 					] {
 						assert!(
 							Arg.shape.Validate(&Good).is_ok(),
-
 							"content {Good} rejected"
 						);
 					}
 
 					for Bad in [
 						json!(true),
-
 						json!(42),
-
 						json!({"buffer": true}),
-
 						json!({"buffer": 42}),
-
 						json!({"buffer": null}),
-
 						json!(null),
 					] {
 						assert!(
 							Arg.shape.Validate(&Bad).is_err(),
-
 							"content {Bad} accepted"
 						);
 					}
@@ -386,7 +325,6 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 
 #[test]
 fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
-
 	for Command in All::Fn() {
 		let Codec = DescriptorCodec::For(Command.wire).expect("codec for wire");
 
@@ -395,7 +333,6 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
 		if let Err(Error) = Codec.Validate_Args(&Args) {
 			panic!(
 				"valid args rejected for {}: {} (args: {:?})",
-
 				Command.wire, Error, Args
 			);
 		}
@@ -409,9 +346,7 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
 
 		assert!(
 			Codec.Validate_Args(&Extra).is_ok(),
-
 			"extra args rejected for {}",
-
 			Command.wire
 		);
 
@@ -429,7 +364,6 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
 				Ok(()) => {
 					panic!(
 						"invalid arg accepted for {} ({})",
-
 						Command.wire, Spec.name
 					)
 				},
@@ -439,25 +373,17 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
 
 			assert_eq!(
 				Error.path,
-
 				Expected_Path(Spec.source),
-
 				"wire {} arg {}",
-
 				Command.wire,
-
 				Spec.name
 			);
 
 			assert_eq!(
 				Error.expected,
-
 				Codec.args[Index].shape.Describe(),
-
 				"wire {} arg {}",
-
 				Command.wire,
-
 				Spec.name
 			);
 
@@ -465,11 +391,8 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
 
 			assert_eq!(
 				Error,
-
 				Codec.Validate_Args(&Bad_Args).unwrap_err(),
-
 				"non-deterministic error for {}",
-
 				Command.wire
 			);
 		}
@@ -492,7 +415,6 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
 				ArgSource::Enum::Field { index, key } => {
 					if let Some(Object) =
 						Missing.get_mut(index).and_then(Value::as_object_mut)
-
 					{
 						Object.remove(key);
 					}
@@ -501,7 +423,6 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
 				ArgSource::Enum::Named(Key) => {
 					if let Some(Object) =
 						Missing.first_mut().and_then(Value::as_object_mut)
-
 					{
 						Object.remove(Key);
 					}
@@ -518,13 +439,9 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
 
 			assert_eq!(
 				Error.path,
-
 				Expected_Path(Spec.source),
-
 				"wire {} missing {}",
-
 				Command.wire,
-
 				Spec.name
 			);
 
@@ -533,14 +450,10 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
 			assert!(
 				Error.message.contains(&format!(
 					"missing required argument \"{}\"",
-
 					Spec.name
 				)),
-
 				"wire {}: {}",
-
 				Command.wire,
-
 				Error.message
 			);
 		}
@@ -549,7 +462,6 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Wire() {
 
 #[test]
 fn Specific_Wire_Validation_Examples() {
-
 	// file:readFile takes one required path (modeled as a string).
 	let Read =
 		DescriptorCodec::For("file:readFile").expect("file:readFile codec");
@@ -566,37 +478,29 @@ fn Specific_Wire_Validation_Examples() {
 
 	assert_eq!(
 		Error.expected,
-
 		"string | { fsPath: string } | { path: string } | { external: string }"
 	);
 
 	// URI-like path objects accepted by `PathExtraction` pass validation.
 	for Path_Object in [
 		json!({"fsPath":"/tmp/a"}),
-
 		json!({"path":"/tmp/a","scheme":"file"}),
-
 		json!({"external":"file:///tmp/a"}),
 	] {
 		assert!(
 			Read.Validate_Args(&[Path_Object.clone()]).is_ok(),
-
 			"path object {Path_Object} rejected"
 		);
 	}
 
 	for Not_A_Path in [
 		json!({}),
-
 		json!({"path":42}),
-
 		json!({"scheme":"file"}),
-
 		json!({"external":true}),
 	] {
 		assert!(
 			Read.Validate_Args(&[Not_A_Path.clone()]).is_err(),
-
 			"non-path object {Not_A_Path} accepted"
 		);
 	}
@@ -624,7 +528,6 @@ fn Specific_Wire_Validation_Examples() {
 
 	assert_eq!(
 		Delete.args[1].source,
-
 		DescriptorArgSource::Field { index:1, key:"recursive" }
 	);
 
@@ -642,7 +545,6 @@ fn Specific_Wire_Validation_Examples() {
 		Delete
 			.Validate_Args(&[
 				json!("/tmp/a"),
-
 				json!({"recursive": false, "extra": 1})
 			])
 			.is_ok()
@@ -654,7 +556,6 @@ fn Specific_Wire_Validation_Examples() {
 
 	assert_eq!(
 		Error.path,
-
 		vec!["args".to_string(), "[1]".to_string(), "recursive".to_string(),]
 	);
 
@@ -678,37 +579,25 @@ fn Specific_Wire_Validation_Examples() {
 
 	for Content in [
 		json!("hello"),
-
 		json!([104, 105]),
-
 		json!([0, 1, 255, 256, -1, "dropped"]),
-
 		json!({"buffer": "aGk="}),
-
 		json!({"buffer": "%%% not base64 %%%"}),
-
 		json!({"buffer": [104, 105]}),
-
 		json!({"key": "value"}),
-
 		json!(""),
 	] {
 		assert!(
 			Write.Validate_Args(&[json!("/tmp/a"), Content.clone()]).is_ok(),
-
 			"content {Content} rejected"
 		);
 	}
 
 	for Bad in [
 		json!(true),
-
 		json!(42),
-
 		json!({"buffer": true}),
-
 		json!({"buffer": 42}),
-
 		json!(null),
 	] {
 		let Error =
@@ -718,9 +607,7 @@ fn Specific_Wire_Validation_Examples() {
 
 		assert!(
 			Error.expected.contains("buffer"),
-
 			"expected: {}",
-
 			Error.expected
 		);
 
@@ -749,7 +636,6 @@ fn Specific_Wire_Validation_Examples() {
 
 #[test]
 fn Decode_Mode_Validation_Matches_Runtime_Coercion() {
-
 	// Strict validation rejects a non-boolean optional `recursive` field.
 	let Delete =
 		DescriptorCodec::For("file:delete").expect("file:delete codec");
@@ -760,7 +646,6 @@ fn Decode_Mode_Validation_Matches_Runtime_Coercion() {
 
 	assert_eq!(
 		Error.path,
-
 		vec!["args".to_string(), "[1]".to_string(), "recursive".to_string()]
 	);
 
@@ -770,38 +655,28 @@ fn Decode_Mode_Validation_Matches_Runtime_Coercion() {
 	// boolean, matching `DecodeArg`'s coercion to `false`.
 	for Value in [
 		json!(true),
-
 		json!(false),
-
 		json!("yes"),
-
 		json!(42),
-
 		json!(null),
-
 		json!([]),
-
 		json!({"nested": true}),
 	] {
 		let Args = vec![json!("/tmp/a"), json!({"recursive": Value.clone()})];
 
 		assert!(
 			Delete.Validate_Args_For_Decode(&Args).is_ok(),
-
 			"decode mode rejected recursive {Value}"
 		);
 
 		assert!(
 			Delete.Validate_Args_With(&Args, Validation::Decode).is_ok(),
-
 			"Validation::Decode rejected recursive {Value}"
 		);
 
 		assert_eq!(
 			Delete.Validate_Args_With(&Args, Validation::Strict).is_ok(),
-
 			Value.is_boolean(),
-
 			"strict mode disagreed for recursive {Value}"
 		);
 	}
@@ -838,26 +713,19 @@ fn Decode_Mode_Validation_Matches_Runtime_Coercion() {
 	// Decode mode accepts every BufferBytes content form and URI path.
 	for Content in [
 		json!("hello"),
-
 		json!([0, 1, 255, 256, -1, "dropped"]),
-
 		json!({"buffer":"aGk="}),
-
 		json!({"buffer":"%%% not base64 %%%"}),
-
 		json!({"buffer":[104, 105]}),
-
 		json!({"key":"value"}),
 	] {
 		assert!(
 			Write
 				.Validate_Args_For_Decode(&[
 					json!({"fsPath":"/tmp/a","scheme":"file"}),
-
 					Content.clone(),
 				])
 				.is_ok(),
-
 			"decode mode rejected content {Content}"
 		);
 	}
@@ -866,7 +734,6 @@ fn Decode_Mode_Validation_Matches_Runtime_Coercion() {
 #[cfg(feature = "ReactorSchema")]
 #[test]
 fn Canonical_Command_Methods_Share_Descriptor_Shapes() {
-
 	use Reactor::Schema::Mechanism;
 
 	use crate::IPC::{
@@ -900,25 +767,19 @@ fn Canonical_Command_Methods_Share_Descriptor_Shapes() {
 
 		assert_eq!(
 			Method.params.len(),
-
 			Descriptor_Codec.args.len(),
-
 			"wire {}",
-
 			Command.wire
 		);
 
 		for (Param, Arg) in
 			Method.params.iter().zip(Descriptor_Codec.args.iter())
-
 		{
 			assert_eq!(Param.name, Arg.name, "wire {}", Command.wire);
 
 			assert_eq!(
 				Param.shape, Arg.shape,
-
 				"shape mismatch for {} arg {}",
-
 				Command.wire, Arg.name
 			);
 
@@ -946,16 +807,13 @@ fn Canonical_Command_Methods_Share_Descriptor_Shapes() {
 
 		assert!(
 			Descriptor_Codec.Validate_Args(&Args).is_ok(),
-
 			"descriptor codec rejected valid args for {}",
-
 			Command.wire
 		);
 
 		if let Err(Error) = Method.Validate_Args(&Args) {
 			panic!(
 				"method codec rejected valid args for {}: {} (args: {:?})",
-
 				Command.wire, Error, Args
 			);
 		}
@@ -970,17 +828,13 @@ fn Canonical_Command_Methods_Share_Descriptor_Shapes() {
 
 			assert!(
 				Descriptor_Codec.Validate_Args(&Bad).is_err(),
-
 				"descriptor codec accepted invalid args for {}",
-
 				Command.wire
 			);
 
 			assert!(
 				Method.Validate_Args(&Bad).is_err(),
-
 				"method codec accepted invalid args for {}",
-
 				Command.wire
 			);
 		}

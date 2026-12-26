@@ -2,7 +2,6 @@
 
 /// Writes the persisted key index atomically, best-effort.
 pub(crate) fn Fn(Entries:&serde_json::Map<String, Value>) {
-
 	let Target = Keys_Path::Fn();
 
 	if let Some(Parent) = Target.parent() {
@@ -36,16 +35,12 @@ use Common::{
 	Secret,
 	Secret::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use keyring_core::{Entry, Error as KeyringError};
-
 use serde_json::{Value, json};
 
 use super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Keys_Path,
 };
-
 use crate::dev_log;

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::GetValue: GetValue
 
 impl Struct {
-
 	/// Gets a specific value from the configuration using a dot-separated path.
 	/// If the section is `None`, returns the entire configuration object.
 	pub fn GetValue(&self, Section:Option<&str>) -> Value {
@@ -12,11 +11,9 @@ impl Struct {
 				if Depth > MaxConfigurationDepth {
 					dev_log!(
 						"config",
-
 						"warn: configuration path depth {} exceeds maximum of \
 						 {}",
 						Depth,
-
 						MaxConfigurationDepth
 					);
 
@@ -35,7 +32,6 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::{

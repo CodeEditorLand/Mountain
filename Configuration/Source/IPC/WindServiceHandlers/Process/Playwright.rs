@@ -24,7 +24,6 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"playwright:__initialize" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
@@ -116,19 +115,16 @@ mod Test {
 			Route("playwright:screenshot", &[])
 				.expect("screenshot arm")
 				.unwrap(),
-
 			Value::Null
 		);
 
 		assert_eq!(
 			Route("playwright:snapshot", &[]).expect("snapshot arm").unwrap(),
-
 			Value::Null
 		);
 
 		assert_eq!(
 			Route("playwright:evaluate", &[]).expect("evaluate arm").unwrap(),
-
 			Value::Null
 		);
 

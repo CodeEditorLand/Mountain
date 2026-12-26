@@ -17,7 +17,6 @@
 //!   read-only cases and for error-only write cases).
 
 use Reactor::Conformance::Check;
-
 use serde_json::Value;
 
 /// Compares one native handler outcome with the fast-path outcome.
@@ -32,9 +31,7 @@ pub async fn Fn<F, Fut>(
 ) -> Check
 where
 	F: FnOnce(Vec<Value>) -> Fut,
-
 	Fut: std::future::Future<Output = Result<Value, String>>, {
-
 	let Name = format!("{Wire}/{Name}");
 
 	let Native = Direct(Arguments.to_vec()).await;
@@ -47,11 +44,8 @@ where
 	} else {
 		Check::Failed(
 			Name,
-
 			Wire,
-
 			"FileSystem",
-
 			format!("expected native {Native:?}, got fast-path {Fast:?}"),
 		)
 	}

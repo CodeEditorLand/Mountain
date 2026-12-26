@@ -77,14 +77,17 @@ pub fn Fn(
 
 		let Services =
 			&Environment.ApplicationState.Feature.MainThread.Services;
+
 		crate::MainThreadWriteSync!(
 			Services.SpeechProviders,
 			Remove(&HandleText)
 		);
+
 		crate::MainThreadWriteSync!(
 			Services.VoiceLiveProviders,
 			Remove(&HandleText)
 		);
+
 		crate::MainThreadWriteSync!(
 			Services.AutomationProviders,
 			Remove(&HandleText)
@@ -92,55 +95,70 @@ pub fn Fn(
 
 		let Models =
 			&Environment.ApplicationState.Feature.MainThread.LanguageModels;
+
 		crate::MainThreadWriteSync!(Models.ProxyProviders, Remove(&HandleText));
+
 		crate::MainThreadWriteSync!(
 			Models.FileIgnoreProviders,
 			Remove(&HandleText)
 		);
+
 		crate::MainThreadWriteSync!(
 			Models.EmbeddingProviders,
 			Remove(&HandleText)
 		);
+
 		crate::MainThreadWriteSync!(
 			Models.RelatedInformationProviders,
 			Remove(&HandleText)
 		);
+
 		crate::MainThreadWriteSync!(
 			Models.SettingsSearchProviders,
 			Remove(&HandleText)
 		);
+
 		crate::MainThreadWriteSync!(
 			Models.AiEmbeddingVectorProviders,
 			Remove(&HandleText)
 		);
 
 		let Chat = &Environment.ApplicationState.Feature.MainThread.Chat;
+
 		crate::MainThreadWriteSync!(
 			Chat.PromptFileProviders,
 			Remove(&HandleText)
 		);
+
 		crate::MainThreadWriteSync!(
 			Chat.ParticipantDetectionProviders,
 			Remove(&HandleText)
 		);
+
 		crate::MainThreadWriteSync!(
 			Chat.SessionCustomizationProviders,
 			Remove(&HandleText)
 		);
+
 		crate::MainThreadWriteSync!(
 			Chat.SessionItemControllers,
 			Remove(&HandleText)
 		);
+
 		crate::MainThreadWriteSync!(
 			Chat.SessionContentProviders,
 			Remove(&HandleText)
 		);
+
 		crate::MainThreadWriteSync!(
 			Chat.AgentCompletionsProviders,
 			Remove(&HandleText)
 		);
+
 		crate::MainThreadWriteSync!(Chat.ContextProviders, Remove(&HandleText));
+
 		crate::MainThreadWriteSync!(Chat.ContextItems, Remove(&HandleText));
+
 		crate::MainThreadWriteSync!(
 			Chat.DebugLogProviders,
 			Remove(&HandleText)

@@ -12,7 +12,6 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(
 	Task:&Value,
 ) -> String {
-
 	let Inner =
 		Task.get("task").filter(|Inner| Inner.is_object()).unwrap_or(Task);
 

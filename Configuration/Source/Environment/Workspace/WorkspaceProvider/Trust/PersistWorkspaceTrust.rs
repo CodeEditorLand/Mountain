@@ -3,7 +3,6 @@
 /// Persists an explicit trust decision for the current workspace. Storage
 /// failures are logged and never fail the caller.
 pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
-
 	let Some(Key) = WorkspaceTrustStorageKey(Environment) else {
 		return;
 	};
@@ -15,11 +14,8 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
 		Ok(()) => {
 			dev_log!(
 				"workspaces",
-
 				"[WorkspaceProvider] Persisted trust={} for '{}'",
-
 				Trusted,
-
 				Key
 			);
 		},
@@ -27,11 +23,8 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
-
 				"warn: [WorkspaceProvider] Failed to persist trust for '{}': {}",
-
 				Key,
-
 				Error
 			);
 		},

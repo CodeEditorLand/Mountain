@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetGlobalMementoValue: SetGlobalMementoValue
 
 impl Struct {
-
 	/// Sets a value in global memento storage.
 	///
 	/// Default mode inserts into the shared concurrent map. `ReactorMementos`
@@ -13,9 +12,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Global memento value updated for key: {}",
-
 			key
 		);
 	}
@@ -34,9 +31,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Global memento value updated for key: {}",
-
 			key
 		);
 	}

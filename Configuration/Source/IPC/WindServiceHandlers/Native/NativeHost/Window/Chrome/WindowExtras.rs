@@ -77,5 +77,4 @@ pub mod Visibility;
 pub mod State;
 
 pub use Visibility::*;
-
 pub use State::*;

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Consumes one raw frame and returns the next action.
 	///
 	/// # Errors
@@ -69,7 +68,6 @@ impl Struct {
 
 						self.Client_Responses.insert(
 							ID,
-
 							Err(Error
 								.get("message")
 								.and_then(Value::as_str)
@@ -81,7 +79,6 @@ impl Struct {
 					ResponseType::PromiseErrorObj::Const => {
 						self.Client_Responses.insert(
 							ID,
-
 							Err(VQL::Convert::ToJSON::Fn(&Data).to_string()),
 						);
 					},
@@ -100,5 +97,4 @@ impl Struct {
 }
 
 use super::*;
-
 use crate::IPC::ChannelServer::Server::Begin::Enum as BeginAction;

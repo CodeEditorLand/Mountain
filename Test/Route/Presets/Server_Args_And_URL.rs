@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		LibraryMountain::ProcessManagement::ServerManagement::Endpoint::Args::Fn(
 			8129,
@@ -35,7 +34,6 @@ fn Fn() {
 		LibraryMountain::ProcessManagement::ServerManagement::Endpoint::URL::Fn(
 			8129
 		),
-
 		"http://127.0.0.1:8129/"
 	);
 }

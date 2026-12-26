@@ -9,11 +9,9 @@
 /// unreachable, answers a non-success status, or returns a body without
 /// `tag_name`.
 pub async fn Fn() -> Result<Value, String> {
-
 	let Response = reqwest::Client::builder()
 		.user_agent(format!(
 			"Land/{}",
-
 			super::super::Contract::Current_Version::Fn()
 		))
 		.build()
@@ -28,7 +26,6 @@ pub async fn Fn() -> Result<Value, String> {
 	if !Response.status().is_success() {
 		return Err(format!(
 			"update: release feed answered {}",
-
 			Response.status()
 		));
 	}
@@ -82,5 +79,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

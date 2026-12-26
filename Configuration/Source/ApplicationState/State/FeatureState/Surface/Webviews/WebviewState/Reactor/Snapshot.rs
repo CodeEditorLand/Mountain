@@ -30,7 +30,6 @@ use crate::ApplicationState::{
 /// Immutable webviews snapshot holding all four tables.
 #[derive(Clone, Default)]
 pub struct Struct {
-
 	/// Active webviews organized by id.
 	pub ActiveWebviews:BTreeMap<String, Arc<WebviewStateDTO>>,
 
@@ -45,7 +44,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Creates an empty snapshot with all four tables empty.
 	pub fn new() -> Self { Self::default() }
 }

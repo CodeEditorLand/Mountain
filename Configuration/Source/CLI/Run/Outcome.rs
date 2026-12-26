@@ -17,7 +17,6 @@
 /// What one parsed verb asks the editor to open.
 #[derive(Debug, Clone)]
 pub enum Enum {
-
 	/// Launch the editor with these folders and workspace file.
 	Launch {
 		/// Folders passed with `--Folder`; empty when none were given.

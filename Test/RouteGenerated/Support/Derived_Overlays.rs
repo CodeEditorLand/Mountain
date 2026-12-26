@@ -4,14 +4,12 @@
 /// `Kind: "Overlay"` rows (the same source `Route::Lookup::Overlay_Route::Fn`
 /// consumes).
 pub fn Fn() -> Vec<(&'static str, Option<&'static str>)> {
-
 	ROUTES
 		.iter()
 		.filter(|Row| Row.Kind == "Overlay")
 		.map(|Row| {
 			(
 				Row.ID.strip_prefix("Overlay/").unwrap_or(Row.ID),
-
 				if Row.Route == "Unchanged" { None } else { Some(Row.Route) },
 			)
 		})

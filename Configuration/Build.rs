@@ -72,7 +72,6 @@ mod Walk;
 
 /// Run the Maintain-owned Mountain composition, then Tauri's build hook.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let IsDev = tauri_build::is_dev();
@@ -115,11 +114,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// data tables for added or removed files.
 	for Each in [
 		"Configuration/Source/VSCodeAPI",
-
 		"Configuration/Source/ExtHostRPC",
-
 		"Configuration/Source/VSCode",
-
 		"Configuration/Generated/Water/Surfaces.rs",
 	] {
 		println!("cargo:rerun-if-changed={}", Root.join(Each).display());
@@ -140,7 +136,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 		println!(
 			"cargo:rustc-env=MOUNTAIN_TAURI_CONFIG_HASH={:016x}",
-
 			Hasher.finish()
 		);
 	}

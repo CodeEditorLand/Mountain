@@ -10,7 +10,6 @@
 
 #[test]
 fn Fn() {
-
 	let Some(mut Repl) = Connect() else {
 		return;
 	};
@@ -19,7 +18,6 @@ fn Fn() {
 
 	assert!(
 		Reply.starts_with("refused: "),
-
 		"an unknown form must reply `refused: ...`, got {Reply:?}"
 	);
 
@@ -27,7 +25,6 @@ fn Fn() {
 
 	assert_eq!(
 		Follow_Up, "ok pong",
-
 		"the connection must stay usable after a refusal, got {Follow_Up:?}"
 	);
 }

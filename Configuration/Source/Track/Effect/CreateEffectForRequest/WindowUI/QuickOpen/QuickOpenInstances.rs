@@ -17,5 +17,4 @@ pub static Static:Lazy<Mutex<HashMap<u64, Value>>> =
 use std::{collections::HashMap, sync::Mutex};
 
 use once_cell::sync::Lazy;
-
 use serde_json::Value;

@@ -32,19 +32,13 @@ pub(crate) async fn Fn(
 
 	new_name:String,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	super::super::super::super::Forward::Request::Fn(
 		Environment,
-
 		ProviderType::Enum::Rename,
-
 		&document_uri,
-
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 			super::super::super::super::Wire::Position::Fn(&position_dto),
-
 			json!(new_name),
 		],
 	)
@@ -55,7 +49,5 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
-
 use serde_json::{Value, json};
-
 use url::Url;

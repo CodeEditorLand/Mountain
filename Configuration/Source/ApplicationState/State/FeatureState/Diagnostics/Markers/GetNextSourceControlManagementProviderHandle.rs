@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
-
 	/// Gets the next available unique identifier for an SCM provider.
 	pub fn GetNextSourceControlManagementProviderHandle(&self) -> u32 {
 		self.NextSourceControlManagementProviderHandle
@@ -12,7 +11,6 @@ impl MarkerState {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl MarkerState {
-
 	/// Gets the next available unique identifier for an SCM provider.
 	///
 	/// # Reactor mode

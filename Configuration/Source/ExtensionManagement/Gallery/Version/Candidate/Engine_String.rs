@@ -4,7 +4,6 @@
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Engines:&Option<Value>,
 ) -> String {
-
 	Engines
 		.as_ref()
 		.and_then(|Each| Each.get("vscode"))

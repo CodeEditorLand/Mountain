@@ -503,6 +503,7 @@ impl Window::Trait for MountainEnvironment {
 
 			MergeSessionOptions::Fn(Target, Source);
 		}
+
 		crate::MainThreadWrite!(
 			State.QuickPickSessions,
 			Insert(ID.to_string(), Stored)
@@ -562,6 +563,7 @@ impl Window::Trait for MountainEnvironment {
 
 			MergeSessionOptions::Fn(Target, Source);
 		}
+
 		crate::MainThreadWrite!(
 			State.InputBoxSessions,
 			Insert(ID.to_string(), Stored)
@@ -593,6 +595,7 @@ impl Window::Trait for MountainEnvironment {
 		{
 			MergeSessionOptions::Fn(Target, Source);
 		}
+
 		crate::MainThreadWrite!(
 			State.QuickPickSessions,
 			Insert(SessionID.to_string(), Updated.clone())
@@ -628,6 +631,7 @@ impl Window::Trait for MountainEnvironment {
 		{
 			MergeSessionOptions::Fn(Target, Source);
 		}
+
 		crate::MainThreadWrite!(
 			State.InputBoxSessions,
 			Insert(SessionID.to_string(), Updated.clone())
@@ -660,6 +664,7 @@ impl Window::Trait for MountainEnvironment {
 		if let Some(Object) = Updated.as_object_mut() {
 			Object.insert("items".to_string(), json!(Items));
 		}
+
 		crate::MainThreadWrite!(
 			State.QuickPickSessions,
 			Insert(SessionID.to_string(), Updated.clone())
@@ -693,6 +698,7 @@ impl Window::Trait for MountainEnvironment {
 		if let Some(Object) = Updated.as_object_mut() {
 			Object.insert("activeItems".to_string(), json!(ActiveItems));
 		}
+
 		crate::MainThreadWrite!(
 			State.QuickPickSessions,
 			Insert(SessionID.to_string(), Updated.clone())
@@ -735,6 +741,7 @@ impl Window::Trait for MountainEnvironment {
 				Severity.map(|Each| json!(Each)).unwrap_or(Value::Null),
 			);
 		}
+
 		crate::MainThreadWrite!(
 			State.QuickPickSessions,
 			Insert(SessionID.to_string(), Updated.clone())
@@ -790,6 +797,7 @@ impl Window::Trait for MountainEnvironment {
 				},
 			}
 		}
+
 		crate::MainThreadWrite!(
 			State.InputBoxSessions,
 			Insert(SessionID.to_string(), Updated.clone())
@@ -820,6 +828,7 @@ impl Window::Trait for MountainEnvironment {
 			if let Some(Object) = Updated.as_object_mut() {
 				Object.insert("visible".to_string(), json!(true));
 			}
+
 			crate::MainThreadWrite!(
 				State.QuickPickSessions,
 				Insert(SessionID.to_string(), Updated.clone())
@@ -838,6 +847,7 @@ impl Window::Trait for MountainEnvironment {
 			if let Some(Object) = Updated.as_object_mut() {
 				Object.insert("visible".to_string(), json!(true));
 			}
+
 			crate::MainThreadWrite!(
 				State.InputBoxSessions,
 				Insert(SessionID.to_string(), Updated.clone())
@@ -867,6 +877,7 @@ impl Window::Trait for MountainEnvironment {
 			if let Some(Object) = Updated.as_object_mut() {
 				Object.insert("visible".to_string(), json!(false));
 			}
+
 			crate::MainThreadWrite!(
 				State.QuickPickSessions,
 				Insert(SessionID.to_string(), Updated.clone())
@@ -885,6 +896,7 @@ impl Window::Trait for MountainEnvironment {
 			if let Some(Object) = Updated.as_object_mut() {
 				Object.insert("visible".to_string(), json!(false));
 			}
+
 			crate::MainThreadWrite!(
 				State.InputBoxSessions,
 				Insert(SessionID.to_string(), Updated.clone())
@@ -1053,6 +1065,7 @@ impl Window::Trait for MountainEnvironment {
 
 			"viewColumn": ViewColumn.map(|Column| json!(Column)).unwrap_or(Value::Null),
 		});
+
 		crate::MainThreadWrite!(State.BrowserTabs, Insert(ID.clone(), Stored));
 
 		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -1526,6 +1539,7 @@ impl Window::Trait for MountainEnvironment {
 		}
 
 		let WatcherID = crate::MainThreadNext!(State.NextWatcherID) as u32;
+
 		crate::MainThreadWrite!(
 			State.LinkPresentationWatchers,
 			Insert(
@@ -1565,6 +1579,7 @@ impl Window::Trait for MountainEnvironment {
 					.to_string(),
 			});
 		}
+
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.Services)
 				.LinkPresentationProviders,
@@ -1635,6 +1650,7 @@ impl Window::Trait for MountainEnvironment {
 					.to_string(),
 			});
 		}
+
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.Services)
 				.ProfileContentHandlers,
@@ -1683,6 +1699,7 @@ impl Window::Trait for MountainEnvironment {
 			.and_then(Value::as_str)
 			.map(str::to_string)
 			.unwrap_or_else(|| ID.clone());
+
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.Services).ShareProviders,
 			Insert(

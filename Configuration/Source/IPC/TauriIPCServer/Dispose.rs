@@ -23,7 +23,6 @@
 /// # Errors
 /// Returns a string error when the queue lock is poisoned.
 pub(crate) fn Fn(Server:&TauriIPCServer) -> Result<(), String> {
-
 	{
 		let mut Keys = Vec::new();
 
@@ -55,5 +54,4 @@ pub(crate) fn Fn(Server:&TauriIPCServer) -> Result<(), String> {
 use std::sync::atomic::Ordering;
 
 use super::super::Server::TauriIPCServer::Struct as TauriIPCServer;
-
 use crate::dev_log;

@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::ComputeFullSyntaxHighlightingImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Computes full-document syntax highlighting for `Source`.
 	///
 	/// Without a TextMate grammar engine in this host, the source is returned
@@ -56,13 +55,9 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

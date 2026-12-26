@@ -3,21 +3,16 @@
 /// Sends `ExtHostTelemetry$onDidChangeTelemetryLevel` after the telemetry
 /// setting changed. Send failures are logged and swallowed.
 pub async fn Fn(Environment:&MountainEnvironment) {
-
 	if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostTelemetry$onDidChangeTelemetryLevel".to_string(),
-
 		TelemetryLevelPayload::Fn(Environment),
 	)
 	.await
 	{
 		crate::dev_log!(
 			"config",
-
 			"warn: [EnvironmentProvider] telemetry level notify failed: {:?}",
-
 			Error
 		);
 	}
@@ -36,18 +31,13 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::Manager;
-
 use url::Url;
 
 use crate::Environment::{
 	MountainEnvironment::{MountainEnvironment, SubscriptionProvider},
 	Terminal,
 };
-
 use super::TelemetryLevelPayload;

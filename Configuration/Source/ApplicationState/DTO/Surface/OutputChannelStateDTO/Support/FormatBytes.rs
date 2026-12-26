@@ -2,7 +2,6 @@
 
 /// Formats a byte count into a human-readable string.
 pub(crate) fn Fn(Bytes:usize) -> String {
-
 	const Units:&[&str] = &["B", "KB", "MB", "GB"];
 
 	if Bytes == 0 {

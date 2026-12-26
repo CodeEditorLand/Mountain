@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl Struct {
-
 	/// Gets the currently active document URI.
 	pub fn GetActiveDocumentURI(&self) -> Option<String> {
 		self.Inner.lock().ActiveDocumentURI.clone()
@@ -11,7 +10,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl Struct {
-
 	/// Gets the currently active document URI from the latest immutable
 	/// workspace snapshot.
 	pub fn GetActiveDocumentURI(&self) -> Option<String> {

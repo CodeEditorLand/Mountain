@@ -12,6 +12,5 @@
 
 /// Returns whether `MethodName` is a user-interface method.
 pub fn Fn(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Matches("UserInterface", MethodName)
 }

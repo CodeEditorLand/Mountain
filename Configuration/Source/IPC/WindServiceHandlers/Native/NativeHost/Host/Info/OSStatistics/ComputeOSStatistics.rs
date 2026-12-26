@@ -2,7 +2,6 @@
 
 /// Computes total/free memory and load averages from `sysinfo`.
 pub(super) fn Fn() -> Value {
-
 	let mut Sys = M!(Take_Ok_Or(System::new(), Sys, _, {
 		return json!({
 			"totalmem": 0u64,

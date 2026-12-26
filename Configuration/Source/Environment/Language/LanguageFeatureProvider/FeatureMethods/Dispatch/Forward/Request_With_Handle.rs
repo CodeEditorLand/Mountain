@@ -11,7 +11,6 @@ pub(crate) async fn Fn(
 
 	Parameters:Vec<Value>,
 ) -> Result<(Option<u32>, Option<Value>), Error_Common::Enum> {
-
 	let provider = super::super::super::super::super::ProviderLookup::Lookup::GetMatchingProvider::Fn(
 		Environment,
 
@@ -33,16 +32,13 @@ pub(crate) async fn Fn(
 
 			let response = super::super::InvokeProvider::Dispatch::Fn::Fn(
 				Environment,
-
 				&registration,
-
 				Args,
 			)
 			.await?;
 
 			Ok((
 				Some(Handle),
-
 				match response.is_null() {
 					true => None,
 
@@ -65,9 +61,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;

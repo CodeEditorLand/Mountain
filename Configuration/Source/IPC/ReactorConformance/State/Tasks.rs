@@ -20,7 +20,6 @@ use super::Unsupported;
 
 /// Builds the `Tasks` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorTasks")]
 	{
 		use serde_json::json;
@@ -32,7 +31,6 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Family = "Tasks";
@@ -51,9 +49,7 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::Tasks",
-
 			Family,
-
 			vec![
 				Verify("stores-running-execution", Insert, Family, || {
 					let State = Tasks::default();
@@ -63,14 +59,12 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.Get(1),
-
 							Some(json!({ "state": "running" }))
 						);
 
 						assert_eq!(State.Get(2), None);
 					});
 				}),
-
 				Verify("stores-task-definition", StoreTask, Family, || {
 					let State = Tasks::default();
 
@@ -79,21 +73,16 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.GetTask(1),
-
 							Some(json!({ "name": "active" }))
 						);
 
 						assert_eq!(State.GetTask(2), None);
 					});
 				}),
-
 				Verify(
 					"finish-records-ended-and-exit-code",
-
 					Finish,
-
 					Family,
-
 					|| {
 						let State = Tasks::default();
 
@@ -115,14 +104,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"finish-evicts-oldest-ended-beyond-retention",
-
 					Finish,
-
 					Family,
-
 					|| {
 						let State = Tasks::default();
 
@@ -146,7 +131,6 @@ pub fn Fn() -> Suite {
 								State
 									.StoreTask(
 										ID,
-
 										json!({ "name": format!("task-{ID}") }),
 									)
 									.await;
@@ -178,13 +162,11 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Get(1),
-
 								Some(json!({ "state": "running" }))
 							);
 
 							assert_eq!(
 								State.GetTask(1),
-
 								Some(json!({ "name": "active" }))
 							);
 
@@ -198,19 +180,16 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Get(1),
-
 								Some(json!({ "state": "running" }))
 							);
 
 							assert_eq!(
 								State.GetTask(1),
-
 								Some(json!({ "name": "active" }))
 							);
 						});
 					},
 				),
-
 				Verify("next-id-starts-at-one", NextID, Family, || {
 					let State = Tasks::default();
 
@@ -222,14 +201,10 @@ pub fn Fn() -> Suite {
 						assert_eq!(State.NextID().await, 3);
 					});
 				}),
-
 				Verify(
 					"providers-list-in-handle-order-and-unregister",
-
 					RegisterProvider,
-
 					Family,
-
 					|| {
 						let State = Tasks::default();
 
@@ -248,12 +223,9 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Providers(),
-
 								vec![
 									json!({ "handle": 2, "type": "shell" }),
-
 									json!({ "handle": 5, "type": "npm" }),
-
 									json!({ "handle": 9, "type": "npm" }),
 								]
 							);
@@ -262,19 +234,16 @@ pub fn Fn() -> Suite {
 							// order wins.
 							assert_eq!(
 								State.ProviderHandleForType("npm"),
-
 								Some(5)
 							);
 
 							assert_eq!(
 								State.ProviderHandleForType("shell"),
-
 								Some(2)
 							);
 
 							assert_eq!(
 								State.ProviderHandleForType("missing"),
-
 								None
 							);
 
@@ -283,13 +252,11 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.ProviderHandleForType("shell"),
-
 								None
 							);
 
 							assert_eq!(
 								State.ProviderHandleForType("process"),
-
 								Some(2)
 							);
 
@@ -297,7 +264,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.ProviderHandleForType("npm"),
-
 								Some(9)
 							);
 
@@ -315,21 +281,16 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"signatures-resolve-and-overwrite",
-
 					RememberSignature,
-
 					Family,
-
 					|| {
 						let State = Tasks::default();
 
 						Run(async {
 							assert_eq!(
 								State.TaskIDForSignature("missing"),
-
 								None
 							);
 
@@ -343,13 +304,11 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.TaskIDForSignature("alpha"),
-
 								Some(10)
 							);
 
 							assert_eq!(
 								State.TaskIDForSignature("beta"),
-
 								Some(11)
 							);
 
@@ -359,19 +318,16 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.TaskIDForSignature("alpha"),
-
 								Some(12)
 							);
 
 							assert_eq!(
 								State.TaskIDForSignature("beta"),
-
 								Some(11)
 							);
 
 							assert_eq!(
 								State.TaskIDForSignature("missing"),
-
 								None
 							);
 						});

@@ -8,7 +8,6 @@ use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO
 
 /// Typed commands accepted by the diagnostics reactor.
 pub enum Command {
-
 	/// Replaces every resource entry for one owner.
 	SetByOwner {
 		/// Owner whose resource map is replaced.

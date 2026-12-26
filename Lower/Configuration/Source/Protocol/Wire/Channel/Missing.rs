@@ -9,7 +9,6 @@
 pub fn Fn(
 	Root:&Path,
 ) -> Result<(usize, Vec<String>, Vec<String>), Vec<String>> {
-
 	let Declared = Declared(Root)?;
 
 	let Dispatch = crate::Protocol::Wire::Dispatch::Fn::Fn(Root)?;

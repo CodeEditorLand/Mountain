@@ -1,7 +1,6 @@
 /// Change type for document modifications
 #[derive(Clone, Copy, Debug)]
 pub enum Enum {
-
 	/// Replace existing content.
 	Update,
 
@@ -25,9 +24,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
 use crate::{

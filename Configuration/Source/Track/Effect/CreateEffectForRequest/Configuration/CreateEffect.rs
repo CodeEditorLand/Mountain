@@ -26,7 +26,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"config.get" => {
 			effect!(run_time, {
@@ -42,9 +41,7 @@ pub fn Fn<R:Runtime>(
 
 				UpdateConfigurationValueAndNotify(
 					run_time,
-
 					Request,
-
 					"config.update",
 				)
 				.await
@@ -68,9 +65,7 @@ pub fn Fn<R:Runtime>(
 
 				UpdateConfigurationValueAndNotify(
 					run_time,
-
 					Request,
-
 					"Configuration.Update",
 				)
 				.await
@@ -87,9 +82,7 @@ pub fn Fn<R:Runtime>(
 
 				UpdateConfigurationValueAndNotify(
 					run_time,
-
 					Request,
-
 					"updateConfigurationOption",
 				)
 				.await
@@ -104,9 +97,7 @@ pub fn Fn<R:Runtime>(
 
 				UpdateConfigurationValueAndNotify(
 					run_time,
-
 					Request,
-
 					"removeConfigurationOption",
 				)
 				.await
@@ -171,11 +162,8 @@ mod Test {
 		// Four positional args ending in a boolean: remove.
 		let Remove = ConfigurationUpdateRequestOf(&json!([
 			5,
-
 			"editor.tabSize",
-
 			{},
-
 			false
 		]));
 
@@ -206,18 +194,15 @@ mod Test {
 	}
 
 	use serde_json::json;
-
 	use Common::Configuration::DTO::Target;
 
 	use super::*;
 }
 
 use serde_json::Value;
-
 use tauri::Runtime;
 
 use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
-
 use super::{
 	Operation::{
 		InspectValue::Fn as InspectValue,

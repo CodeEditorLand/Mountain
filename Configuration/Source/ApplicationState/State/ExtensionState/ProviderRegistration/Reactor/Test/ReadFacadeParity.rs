@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -67,14 +66,12 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetProvider(5).map(|P| P.Selector),
-
 			Some(json!([{ "language": "go" }]))
 		);
 
 		// `read` and `contains_key` behave like `BBTreeMap`.
 		assert_eq!(
 			Handle.read(&5u64, |Stored, Provider| (*Stored, Provider.Handle)),
-
 			Some((5, 5))
 		);
 
@@ -96,14 +93,12 @@ fn Fn() {
 
 		assert!(std::sync::Arc::ptr_eq(
 			&Handle.Snapshot(),
-
 			&State.LanguageProviders.Snapshot()
 		));
 	});
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::json;
 
 use crate::ApplicationState::{
@@ -112,7 +107,6 @@ use crate::ApplicationState::{
 };
 
 fn Provider(Handle:u32, Language:&str) -> ProviderRegistrationDTO {
-
 	ProviderRegistrationDTO {
 		ExtensionIdentifier:json!("ext.one"),
 

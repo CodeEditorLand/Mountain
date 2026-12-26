@@ -12,23 +12,18 @@ pub async fn Fn(
 
 	mut Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let (QueryValue, mut OptionsValue, ClientID, Offset) = if Arguments
 		.first()
 		.map(|V| V.is_object())
 		.unwrap_or(false)
-
 	{
 		let ClientID =
 			Arguments.get(1).and_then(Value::as_str).map(str::to_owned);
 
 		(
 			Arguments.remove(0),
-
 			Arguments.first().cloned().unwrap_or(Value::Null),
-
 			ClientID,
-
 			Arguments.get(2).and_then(Value::as_u64),
 		)
 	} else {
@@ -56,7 +51,6 @@ pub async fn Fn(
 					Some(Include) => {
 						Options.insert(
 							"include".to_string(),
-
 							Value::Array(Include),
 						);
 					},
@@ -68,7 +62,6 @@ pub async fn Fn(
 					Some(Exclude) => {
 						Options.insert(
 							"exclude".to_string(),
-
 							Value::Array(Exclude),
 						);
 					},
@@ -80,7 +73,6 @@ pub async fn Fn(
 					Some(MaxResults) => {
 						Options.insert(
 							"maxResults".to_string(),
-
 							json!(MaxResults),
 						);
 					},
@@ -95,11 +87,8 @@ pub async fn Fn(
 						"isWordMatch": IsWord,
 						"pattern": Pattern,
 					}),
-
 					Value::Object(Options),
-
 					ClientID,
-
 					Offset,
 				)
 			},
@@ -173,9 +162,7 @@ pub async fn Fn(
 
 	dev_log!(
 		"search",
-
 		"search:textSearch id={} delegating to SearchProvider::TextSearch",
-
 		SearchID
 	);
 

@@ -2,7 +2,6 @@
 
 /// Extracts the key argument from JSON call arguments.
 pub(super) fn Fn(Args:&Value) -> Option<&Value> {
-
 	match Args {
 		Value::Array(Items) => Items.first(),
 

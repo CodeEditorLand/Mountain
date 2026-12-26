@@ -25,7 +25,6 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	// Cocoon's Relay normalizes `$registerCommand(id)` to `{ id }`, while the
 	// legacy object shape carries `commandId`. Accept both (and the first
 	// positional element for the MainThread array shape).
@@ -52,7 +51,6 @@ pub async fn Fn(
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "success": true }),
 			)
 		},
@@ -60,9 +58,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},
@@ -70,11 +66,8 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Common::Command::{Executor, Executor::Trait as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

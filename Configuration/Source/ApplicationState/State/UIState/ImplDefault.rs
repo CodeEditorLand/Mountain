@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorUIState"))]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!("window", "[UIState] Initializing default UI state...");
 
@@ -17,7 +16,6 @@ impl Default for Struct {
 /// the actor starts lazily on the first async write.
 #[cfg(feature = "ReactorUIState")]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!("window", "[UIState] Initializing default UI state...");
 
@@ -32,7 +30,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorUIState"))]
 use parking_lot::Mutex;
-
 #[cfg(not(feature = "ReactorUIState"))]
 use Common::Error::Common as Error_Common;
 

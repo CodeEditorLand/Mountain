@@ -84,7 +84,9 @@ pub fn Fn<R:Runtime>(
 					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(State.Agents, Remove(&Handle));
+
 				crate::MainThreadWrite!(
 					State.AgentCompletionsProviders,
 					Remove(&Handle)
@@ -131,6 +133,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Chat;
+
 				crate::MainThreadWrite!(
 					State.AgentCompletionsProviders,
 					Remove(&KeyAt(&Parameters, 0))
@@ -170,6 +173,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Chat;
+
 				crate::MainThreadWrite!(
 					State.ParticipantDetectionProviders,
 					Remove(&KeyAt(&Parameters, 0))
@@ -219,10 +223,12 @@ pub fn Fn<R:Runtime>(
 					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.SessionCustomizationProviders,
 					Remove(&Handle)
 				);
+
 				crate::MainThreadWrite!(State.Customizations, Remove(&Handle));
 
 				Ok(json!(null))
@@ -328,11 +334,14 @@ pub fn Fn<R:Runtime>(
 						}
 					}
 				}
+
 				crate::MainThreadWrite!(
 					State.PromptFileProviders,
 					Remove(&Handle)
 				);
+
 				crate::MainThreadWrite!(State.PromptFiles, Remove(&Handle));
+
 				crate::MainThreadWrite!(
 					State.PromptFiles,
 					Remove(&format!("{}:resources", Handle))
@@ -439,10 +448,12 @@ pub fn Fn<R:Runtime>(
 					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.ContextProviders,
 					Remove(&Handle)
 				);
+
 				crate::MainThreadWrite!(State.ContextItems, Remove(&Handle));
 
 				Ok(json!(null))
@@ -538,6 +549,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Chat;
+
 				crate::MainThreadWrite!(
 					State.SessionContentProviders,
 					Remove(&KeyAt(&Parameters, 0))
@@ -572,6 +584,7 @@ pub fn Fn<R:Runtime>(
 							)
 						);
 					}
+
 					crate::MainThreadWrite!(
 						State.Sessions,
 						UpdateEntry(&Resource, move |Session| {
@@ -682,6 +695,7 @@ pub fn Fn<R:Runtime>(
 					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.SessionItemControllers,
 					Remove(&Handle)
@@ -733,6 +747,7 @@ pub fn Fn<R:Runtime>(
 
 							if !Resource.is_empty() {
 								let Key = format!("{}/{}", Handle, Resource);
+
 								crate::MainThreadWrite!(
 									State.Sessions,
 									Insert(Key, Item.clone())
@@ -747,6 +762,7 @@ pub fn Fn<R:Runtime>(
 						for Resource in Array {
 							let Key =
 								format!("{}/{}", Handle, KeyText(Resource));
+
 							crate::MainThreadWrite!(
 								State.Sessions,
 								Remove(&Key)
@@ -863,6 +879,7 @@ pub fn Fn<R:Runtime>(
 					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.SessionItemControllers,
 					UpdateEntry(&Handle, move |Controller| {
@@ -916,6 +933,7 @@ pub fn Fn<R:Runtime>(
 					.Chat;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.DebugLogProviders,
 					Remove(&Handle)
@@ -976,6 +994,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Chat;
+
 				crate::MainThreadWrite!(
 					State.CoreDebugSubscriptions,
 					Insert("active".to_string(), json!(true))
@@ -993,6 +1012,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Chat;
+
 				crate::MainThreadWrite!(
 					State.CoreDebugSubscriptions,
 					Insert("active".to_string(), json!(false))
@@ -1039,6 +1059,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Chat;
+
 				crate::MainThreadWrite!(
 					State.OutputRenderers,
 					Remove(&KeyAt(&Parameters, 0))
@@ -1081,6 +1102,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Chat;
+
 				crate::MainThreadWrite!(
 					State.StatusEntries,
 					Remove(&KeyAt(&Parameters, 0))
@@ -1155,6 +1177,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Chat;
+
 				crate::MainThreadWrite!(
 					State.Notifications,
 					Remove(&KeyAt(&Parameters, 0))
@@ -1253,6 +1276,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Chat;
+
 				crate::MainThreadWrite!(
 					State.ActiveChatSession,
 					Insert(

@@ -27,7 +27,6 @@
 
 /// Whether `Path` contains any substring listed as an optional probe.
 pub fn Fn(Path:&str) -> bool {
-
 	// Both tables use `/` separators; normalize a Windows path before the
 	// substring match so `\` never hides a listed probe.
 	let Normalized;
@@ -41,6 +40,5 @@ pub fn Fn(Path:&str) -> bool {
 	};
 
 	Common::Probe::Benign::Fn::Fn(Path)
-
 		|| crate::AgentDirectories::Benign().any(|Needle| Path.contains(Needle))
 }

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -23,7 +22,6 @@ fn Fn() {
 				State
 					.AddOrUpdate(
 						format!("panel{Index}"),
-
 						Panel(&format!("panel{Index}")),
 					)
 					.await;
@@ -53,7 +51,6 @@ fn Fn() {
 				State
 					.RegisterViewProvider(
 						format!("view{Index}"),
-
 						WebviewProviderRegistration {
 							Handle:Index,
 							Sidecar:"cocoon-main".to_string(),
@@ -70,9 +67,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.ViewProviderCount(),
-
 			32,
-
 			"every concurrent registration must survive"
 		);
 
@@ -111,9 +106,7 @@ fn Fn() {
 			State
 				.GetRuntime("shared")
 				.map(|Runtime| Runtime.Performance.MessagesReceived),
-
 			Some(32),
-
 			"every concurrent update must survive"
 		);
 
@@ -127,14 +120,10 @@ fn Fn() {
 }
 
 fn Panel(Handle:&str) -> WebviewStateDTO {
-
 	WebviewStateDTO::New(
 		Handle.to_string(),
-
 		"land.webview".to_string(),
-
 		format!("Panel {Handle}"),
-
 		Common::Webview::DTO::Struct {
 			EnableCommandURIs:None,
 			EnableScripts:None,
@@ -142,18 +131,14 @@ fn Panel(Handle:&str) -> WebviewStateDTO {
 			PortMapping:None,
 			LocalResourceRoots:None,
 		},
-
 		serde_json::json!({}),
-
 		"cocoon-main".to_string(),
-
 		"publisher.extension".to_string(),
 	)
 	.expect("webview DTO")
 }
 
 fn RuntimeEntry(Handle:&str) -> WebviewRuntime {
-
 	WebviewRuntime { Handle:Handle.to_string(), ..Default::default() }
 }
 

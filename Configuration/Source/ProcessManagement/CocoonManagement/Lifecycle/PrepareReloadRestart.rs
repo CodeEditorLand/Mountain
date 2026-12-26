@@ -13,7 +13,6 @@
 /// Prepares a user-initiated reload: clears the shutdown suppression and
 /// requests one restart even when the crash-loop budget is exhausted.
 pub async fn Fn() {
-
 	let mut state = super::super::super::State::CocoonState::Const.lock().await;
 
 	state.RestartSuppressed = false;

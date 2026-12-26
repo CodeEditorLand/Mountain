@@ -23,7 +23,6 @@ pub(super) fn Fn(
 
 	params:&Value,
 ) -> Result<Value, String> {
-
 	match method {
 		"statusbar:set" => {
 			dev_log!("nativebus", "statusbar:set emitting to sky");
@@ -44,7 +43,6 @@ pub(super) fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Emitter};
 
 use crate::dev_log;

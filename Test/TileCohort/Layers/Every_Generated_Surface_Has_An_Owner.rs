@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let mut Count = 0usize;
 
 	for Row in LibraryMountain::Generated::Index::Surfaces::SURFACES {
@@ -14,11 +13,8 @@ fn Fn() {
 				|| LibraryMountain::Relay::Handle::Fn(Row.Surface, "[]")
 					.is_some())
 				|| Row.Provider == "Native",
-
 			"{} ({}) has no tile owner",
-
 			Row.Surface,
-
 			Row.Provider
 		);
 
@@ -43,7 +39,6 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,

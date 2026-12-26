@@ -22,7 +22,6 @@
 pub fn Fn(
 	Prepared:super::super::State::Prepared::Struct,
 ) -> Option<tauri::App> {
-
 	// ---------------------------------------------------------------------
 	// [Boot] [Logging] Log level resolution (using LogLevel module)
 	// ---------------------------------------------------------------------
@@ -38,11 +37,8 @@ pub fn Fn(
 	} else {
 		dev_log!(
 			"lifecycle",
-
 			"[Boot] [Route] LocalhostPlugin SKIPPED for {} (Workbench={})",
-
 			Prepared.Route.Route,
-
 			crate::Route::Dimension::Workbench::As_Str::Fn(
 				Prepared.Route.Workbench
 			)
@@ -461,9 +457,7 @@ pub fn Fn(
 	Some(M!(Take_Ok(Built, App, Error, {
 		dev_log!(
 			"lifecycle",
-
 			"error: [Boot] [Tauri] Failed to build application: {}",
-
 			Error
 		);
 

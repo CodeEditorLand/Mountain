@@ -29,7 +29,6 @@ use super::{Facts, Merge::Merge};
 
 /// Register every `vscode-api.json` row into `Into` (first id wins).
 pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
-
 	for Row in Facts::Rows(Facts::VSCODE_API) {
 		let Key = Facts::Text(&Row, "Key");
 
@@ -43,7 +42,6 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 
 		let Contract = if Signature.return_kind == ReturnKind::Event
 			|| Name.starts_with("onDid")
-
 		{
 			Contract::Event()
 		} else {
@@ -52,13 +50,11 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 
 		Merge(
 			Into,
-
 			Descriptor {
 				id:Key,
 				plane:Plane::From_Label(&Facts::Text(&Row, "Plane")),
 				mechanism:Mechanism::From_Label(&Facts::Text(
 					&Row,
-
 					"Mechanism",
 				)),
 				namespace:Namespace,
@@ -77,7 +73,6 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 /// Split a dotted key at the first `.` for the namespace and the last `.` for
 /// the name.
 pub fn Split_Key(Key:&str) -> (String, String) {
-
 	let Namespace = match Key.find('.') {
 		Some(Dot) => Key[..Dot].to_string(),
 

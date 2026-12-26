@@ -7,7 +7,6 @@
 
 /// Reads a URI-shaped value into its string form.
 pub fn Fn(Value:&Value) -> Option<String> {
-
 	match Value {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 

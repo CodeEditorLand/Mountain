@@ -10,7 +10,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 	Version:i64,
 ) -> Option<Vec<(i64, Vec<Value>)>> {
-
 	if let Some(Batches) = Payload.get("batches").and_then(Value::as_array) {
 		let mut Parsed = Vec::new();
 
@@ -23,7 +22,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 			Parsed.push((
 				Batch.get("version").and_then(Value::as_i64).unwrap_or(Version),
-
 				Changes,
 			));
 		}

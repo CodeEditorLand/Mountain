@@ -9,7 +9,6 @@ pub(crate) fn Fn(
 
 	Reply:Value,
 ) -> Value {
-
 	let Legend = Handle
 		.and_then(|Handle| {
 			Environment
@@ -29,7 +28,6 @@ pub(crate) fn Fn(
 			if let Some(Data) = Object.get("data").and_then(Value::as_array) {
 				Object.insert(
 					"data".to_string(),
-
 					Value::Array(RemapTokenData::Fn(Data, Legend, &Global)),
 				);
 			}
@@ -43,11 +41,9 @@ pub(crate) fn Fn(
 					if let Some(DeltaObject) = Delta.as_object_mut() {
 						if let Some(Data) =
 							DeltaObject.get("data").and_then(Value::as_array)
-
 						{
 							DeltaObject.insert(
 								"data".to_string(),
-
 								Value::Array(RemapTokenData::Fn(
 									Data, Legend, &Global,
 								)),
@@ -71,14 +67,12 @@ pub(crate) fn Fn(
 use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
-
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
-
 use super::super::{
 	GlobalExtendedLegend,
 	Legend::LegendOf::Fn as LegendOf,

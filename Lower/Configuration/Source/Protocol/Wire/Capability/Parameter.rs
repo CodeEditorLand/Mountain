@@ -12,7 +12,6 @@
 /// Returns a message naming the surface path when it cannot be read, or when
 /// `Method` is not found on the surface.
 pub fn Fn(Editor:&Path, Method:&str) -> Result<Vec<String>, Vec<String>> {
-
 	let Path = Editor.join(SURFACE);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {

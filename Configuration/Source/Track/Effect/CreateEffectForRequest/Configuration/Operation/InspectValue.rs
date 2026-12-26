@@ -8,7 +8,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 
 	Overrides:Overrides::Struct,
 ) -> Result<Value, String> {
-
 	let provider:Arc<dyn Configuration::Inspector::Trait> =
 		run_time.Environment.Require();
 
@@ -32,7 +31,6 @@ use Common::{
 	Configuration::{DTO::Overrides, Inspector::Trait as _},
 	Environment::Requires::Trait as _,
 };
-
 use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

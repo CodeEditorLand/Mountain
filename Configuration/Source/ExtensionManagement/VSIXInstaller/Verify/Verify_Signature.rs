@@ -9,7 +9,6 @@
 /// carries no CMS/PKCS#7 verifier, so a caller that requires a verified
 /// signature is refused by name rather than given a silent pass.
 pub fn Fn(Path:&Path) -> Result<(), InstallError::Enum> {
-
 	if !Path.exists() {
 		return Err(InstallError::Enum::SourceMissing(Path.to_path_buf()));
 	}
@@ -26,11 +25,8 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::{Digest as _, Sha256};
-
 use zip::ZipArchive;
-
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

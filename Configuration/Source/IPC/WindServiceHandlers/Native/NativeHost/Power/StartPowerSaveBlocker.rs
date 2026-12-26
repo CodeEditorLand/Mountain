@@ -16,7 +16,6 @@
 ///
 /// Always returns `Ok`.
 pub fn Fn() -> Result<Value, String> {
-
 	static NextBlockerID:AtomicU64 = AtomicU64::new(1);
 
 	Ok(json!(NextBlockerID.fetch_add(1, Ordering::Relaxed)))

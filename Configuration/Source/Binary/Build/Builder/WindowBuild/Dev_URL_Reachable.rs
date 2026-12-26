@@ -15,7 +15,6 @@
 
 /// Returns `true` when `URL`'s host accepts a TCP connection within 250 ms.
 pub(super) fn Fn(URL:&str) -> bool {
-
 	let Ok(Parsed) = URL.parse::<tauri::Url>() else {
 		return false;
 	};

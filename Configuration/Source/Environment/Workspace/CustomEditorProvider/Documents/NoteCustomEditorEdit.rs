@@ -12,7 +12,6 @@ pub fn Fn(
 
 	Label:&str,
 ) -> Option<CustomEditorDocumentState> {
-
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
 	let State =
@@ -20,11 +19,8 @@ pub fn Fn(
 			let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
 				NewDocumentState(
 					ViewType,
-
 					Resource,
-
 					&LookupSidecarForViewType(ViewType),
-
 					true,
 				)
 			});
@@ -50,9 +46,7 @@ pub fn Fn(
 
 	EmitSky(
 		ApplicationHandle,
-
 		"sky://editor/apply-text-edits",
-
 		json!({
 			"dirty": State.Dirty,
 			"editId": EditID,
@@ -70,7 +64,6 @@ pub fn Fn(
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -79,13 +72,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::{
@@ -106,7 +95,6 @@ use super::super::{
 		CustomEditorPhase::Enum as CustomEditorPhase,
 	},
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

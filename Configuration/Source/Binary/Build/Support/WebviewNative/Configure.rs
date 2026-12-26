@@ -20,7 +20,6 @@ use super::DevTools_Allowed;
 pub fn Fn<'a, R:Runtime, M:Manager<R>>(
 	Builder:WebviewWindowBuilder<'a, R, M>,
 ) -> WebviewWindowBuilder<'a, R, M> {
-
 	Builder
 		.browser_accelerator_keys(false)
 		.zoom_hotkeys_enabled(false)

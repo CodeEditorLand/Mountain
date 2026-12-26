@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Methods::RegisterFilteredWatcher: leaf
 
 impl MountainEnvironment {
-
 	/// Registers a watcher and records its per-handle ignore flags before the
 	/// first event can be delivered.
 	///
@@ -34,13 +33,9 @@ impl MountainEnvironment {
 		let RegistrationResult =
 			<Self as Common::FileSystem::Watcher::Trait>::RegisterWatcher(
 				self,
-
 				Handle.clone(),
-
 				Root,
-
 				IsRecursive,
-
 				Pattern,
 			)
 			.await;
@@ -61,7 +56,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -69,13 +63,9 @@ use Common::{
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::{
@@ -91,5 +81,4 @@ use super::super::{
 		},
 	},
 };
-
 use crate::dev_log;

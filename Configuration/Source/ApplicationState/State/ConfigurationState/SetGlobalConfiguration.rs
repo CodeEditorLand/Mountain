@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorConfiguration"))]
 impl Struct {
-
 	/// Sets the global configuration.
 	///
 	/// Default mode only: synchronous locked write. Under
@@ -21,7 +20,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorConfiguration")]
 impl Struct {
-
 	/// Sets the global configuration.
 	///
 	/// # Reactor mode
@@ -40,7 +38,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorConfiguration"))]
 use parking_lot::Mutex;
 

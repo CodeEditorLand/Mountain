@@ -5,7 +5,6 @@
 /// boundary.
 #[derive(Debug, thiserror::Error)]
 pub enum Enum {
-
 	/// The VSIX path does not exist.
 	#[error("VSIX path '{0}' does not exist")]
 	SourceMissing(PathBuf),

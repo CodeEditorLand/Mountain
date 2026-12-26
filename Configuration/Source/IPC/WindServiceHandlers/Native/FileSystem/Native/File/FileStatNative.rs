@@ -22,7 +22,6 @@
 ///
 /// Returns `Err(String)` when the path argument is missing or the stat fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let Path =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;
 
@@ -38,9 +37,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		if DevLog::IsBenignEnoent::Fn(&Path) {
 			DevLog::DebugOnce::Fn(
 				"vfs",
-
 				&format!("stat-enoent:{}", Path),
-
 				&format!("stat ENOENT (benign): {}", Path),
 			);
 		} else {
@@ -60,11 +57,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	if !DevLog::IsBenignEnoent::Fn(&Path) {
 		dev_log!(
 			"vfs-verbose",
-
 			"stat OK: {} (dir={})",
-
 			Path,
-
 			Metadata.is_dir()
 		);
 	}

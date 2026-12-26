@@ -10,7 +10,6 @@
 //! - Compile-time feature selection only; no runtime override.
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			enable_snapshots:false,

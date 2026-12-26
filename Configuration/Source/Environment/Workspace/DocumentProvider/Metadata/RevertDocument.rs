@@ -13,7 +13,6 @@ pub(crate) async fn Fn(
 
 	uri:&Url,
 ) -> Result<bool, Error_Common::Enum> {
-
 	dev_log!("model", "[DocumentProvider] Reverting document: {}", uri);
 
 	if uri.scheme() != "file" {
@@ -95,13 +94,9 @@ pub(crate) async fn Fn(
 
 	super::Notifications::NotifyModelContentReplaced::Fn(
 		Environment,
-
 		uri,
-
 		NewVersion,
-
 		&NewContent,
-
 		false,
 	)
 	.await;
@@ -113,7 +108,6 @@ pub(crate) async fn Fn(
 }
 
 use Common::Error::Common as Error_Common;
-
 use url::Url;
 
 use crate::{

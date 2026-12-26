@@ -31,7 +31,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let RequestedPhase = ArgU64Or(&Arguments, 0, 1) as u8;
 
 	let Lifecycle = &RunTime.Environment.ApplicationState.Feature.Lifecycle;

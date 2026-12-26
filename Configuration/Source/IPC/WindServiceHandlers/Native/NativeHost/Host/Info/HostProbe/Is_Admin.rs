@@ -2,7 +2,6 @@
 
 /// `nativeHost:isAdmin`: whether the process runs as root (`id -u` == 0).
 pub fn Fn() -> Result<Value, String> {
-
 	#[cfg(unix)]
 	{
 		let Output = crate::ProcessManagement::HiddenCommand::Std("id")
@@ -27,5 +26,4 @@ pub fn Fn() -> Result<Value, String> {
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager};

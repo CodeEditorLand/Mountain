@@ -13,14 +13,12 @@
 //!   change its timestamps between the two calls.
 
 use Reactor::Conformance::Check;
-
 use serde_json::json;
 
 use super::{super::Runtime::TempDir, Compare};
 
 /// Builds every `file:stat` differential check.
 pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
-
 	use crate::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileStatNative::Fn as FileStatNative;
 
 	let mut Checks = Vec::new();
@@ -32,11 +30,8 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 	Checks.push(
 		Compare::Fn(
 			Wire,
-
 			"file-metadata",
-
 			&[json!(File.to_string_lossy().into_owned())],
-
 			FileStatNative,
 		)
 		.await,
@@ -49,11 +44,8 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 	Checks.push(
 		Compare::Fn(
 			Wire,
-
 			"directory-metadata",
-
 			&[json!(Sub.to_string_lossy().into_owned())],
-
 			FileStatNative,
 		)
 		.await,
@@ -66,11 +58,8 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 	Checks.push(
 		Compare::Fn(
 			Wire,
-
 			"missing-file",
-
 			&[json!(Dir.join_text("absent-stat.txt"))],
-
 			FileStatNative,
 		)
 		.await,

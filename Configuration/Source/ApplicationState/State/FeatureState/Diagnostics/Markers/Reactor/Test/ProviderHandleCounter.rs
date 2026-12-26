@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -14,19 +13,16 @@ fn Fn() {
 		// The counter starts at 1 and returns the value before incrementing.
 		assert_eq!(
 			State.GetNextSourceControlManagementProviderHandle().await,
-
 			1
 		);
 
 		assert_eq!(
 			State.GetNextSourceControlManagementProviderHandle().await,
-
 			2
 		);
 
 		assert_eq!(
 			State.GetNextSourceControlManagementProviderHandle().await,
-
 			3
 		);
 
@@ -34,7 +30,6 @@ fn Fn() {
 			State.Handle.Read(|Snapshot| {
 				Snapshot.NextSourceControlManagementProviderHandle
 			}),
-
 			4
 		);
 

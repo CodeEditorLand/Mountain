@@ -3,7 +3,6 @@
 /// The borrowed `file:line` evidence rows for `Surface`.
 #[cfg(feature = "Water_Generated")]
 pub fn Fn(Surface:&str) -> &'static [&'static str] {
-
 	if Surface
 		== crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::Contract::SURFACE::Const
 	{

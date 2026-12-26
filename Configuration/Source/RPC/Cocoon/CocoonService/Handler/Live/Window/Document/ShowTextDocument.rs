@@ -49,7 +49,6 @@ pub async fn Fn(
 
 	Request:ShowTextDocumentRequest,
 ) -> Result<Response<ShowTextDocumentResponse>, Status> {
-
 	let URI = M!(Request.uri.as_ref().map(|U| U.value.clone()) |> Default);
 
 	let ViewColumn = ViewColumnOf::Fn(Request.view_column);
@@ -58,7 +57,6 @@ pub async fn Fn(
 
 	match Service.Environment.ApplicationHandle.emit(
 		"sky://window/showTextDocument",
-
 		json!({
 			"preserveFocus": Request.preserve_focus,
 			"uri": URI,
@@ -70,7 +68,6 @@ pub async fn Fn(
 		Err(Error) => {
 			Err(tonic::Status::internal(format!(
 				"editor.openDocument: {}",
-
 				Error
 			)))
 		},
@@ -78,11 +75,8 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{ShowTextDocumentRequest, ShowTextDocumentResponse};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Clones are valid outside a runtime and share the same snapshot cell.
 	let State = Handle::new();
 
@@ -86,4 +85,4 @@ use std::sync::Arc;
 
 use serde_json::json;
 
-use super::{super::Handle, Support::Fields};
+use super::{super::Handle::Handle, Support::Fields};

@@ -18,9 +18,7 @@ pub(in crate::IPC::SkyEmit) fn Fn<P, E>(
 ) -> Result<(), String>
 where
 	P: Serialize,
-
 	E: FnOnce(&str, P) -> Result<(), String>, {
-
 	let Bytes = PayloadBytes(&Payload);
 
 	match Emit(Channel, Payload) {
@@ -30,11 +28,8 @@ where
 
 			dev_log!(
 				"sky-emit",
-
 				"[SkyEmit] ok channel={} bytes={}",
-
 				Channel,
-
 				Bytes
 			);
 
@@ -47,13 +42,9 @@ where
 
 			dev_log!(
 				"sky-emit",
-
 				"[SkyEmit] fail channel={} bytes={} error={}",
-
 				Channel,
-
 				Bytes,
-
 				Error
 			);
 

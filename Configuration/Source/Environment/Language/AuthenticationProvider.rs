@@ -297,6 +297,7 @@ impl Authentication::Trait for MountainEnvironment {
 					.to_string(),
 			));
 		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -333,6 +334,7 @@ impl Authentication::Trait for MountainEnvironment {
 		ProviderID:String,
 	) -> Result<(), Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
+
 		crate::MainThreadWrite!(
 			State.AuthenticationProviders,
 			Remove(&ProviderID)
@@ -449,6 +451,7 @@ impl Authentication::Trait for MountainEnvironment {
 				Description:format!("AuthenticationSession: {}", Error),
 			}
 		})?;
+
 		crate::MainThreadWrite!(
 			State.AuthenticationSessions,
 			Insert(SessionKey::Fn(&ProviderID, &Session.ID), Serialized)
@@ -820,6 +823,7 @@ impl Authentication::Trait for MountainEnvironment {
 				Description:format!("AuthenticationSession: {}", Error),
 			}
 		})?;
+
 		crate::MainThreadWrite!(
 			State.AuthenticationSessions,
 			Insert(SessionKey::Fn(&ProviderID, &Session.ID), Serialized)

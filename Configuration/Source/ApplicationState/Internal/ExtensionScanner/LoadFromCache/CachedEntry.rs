@@ -3,7 +3,6 @@
 /// One entry in the pre-baked cache file.
 #[derive(Debug, Deserialize)]
 pub(crate) struct Struct {
-
 	/// Extension identifier used as the map key.
 	pub(crate) id:String,
 
@@ -22,9 +21,7 @@ pub(crate) struct Struct {
 use std::{collections::HashMap, path::PathBuf, time::Duration};
 
 use Common::Error::Common as Error_Common;
-
 use serde::Deserialize;
-
 use serde_json::Value;
 
 use crate::{

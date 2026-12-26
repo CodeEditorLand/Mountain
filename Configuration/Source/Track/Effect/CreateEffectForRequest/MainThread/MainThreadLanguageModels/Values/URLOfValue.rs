@@ -2,7 +2,6 @@
 
 /// Parses a URI string or component record into a `URL`.
 pub(in super::super) fn Fn(Raw:&Value) -> Option<Url> {
-
 	match Raw {
 		Value::String(Text) => Url::parse(Text).ok(),
 
@@ -20,7 +19,6 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Url> {
 
 			let mut Text = format!(
 				"{}://",
-
 				Object.get("scheme").and_then(Value::as_str).unwrap_or("file")
 			);
 
@@ -44,7 +42,6 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Url> {
 
 			if let Some(Fragment) =
 				Object.get("fragment").and_then(Value::as_str)
-
 			{
 				if !Fragment.is_empty() {
 					Text.push('#');
@@ -61,5 +58,4 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Url> {
 }
 
 use serde_json::Value;
-
 use url::Url;

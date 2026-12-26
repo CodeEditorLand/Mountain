@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let State = ExtensionRegistry::default();
 
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -20,7 +19,6 @@ fn Fn() {
 		State
 			.RegisterCommand(
 				"dup".to_string(),
-
 				CommandHandler::<Wry>::Proxied {
 					SideCarIdentifier:"one".to_string(),
 					CommandIdentifier:"dup".to_string(),
@@ -31,7 +29,6 @@ fn Fn() {
 		State
 			.RegisterCommand(
 				"dup".to_string(),
-
 				CommandHandler::<Wry>::Proxied {
 					SideCarIdentifier:"two".to_string(),
 					CommandIdentifier:"dup".to_string(),

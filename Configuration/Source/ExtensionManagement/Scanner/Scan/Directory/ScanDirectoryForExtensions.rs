@@ -16,7 +16,6 @@ pub async fn Fn(
 
 	DirectoryPath:PathBuf,
 ) -> Result<Vec<ExtensionDescriptionStateDTO>, Error_Common::Enum> {
-
 	// Decide up-front whether this scan path contributes built-ins or user
 	// extensions. Built-ins are ones shipped inside the Mountain/Sky/VS Code
 	// bundle; the `~/.fcd/extensions` root is user-space.
@@ -34,7 +33,6 @@ pub async fn Fn(
 		Ok(false) => {
 			dev_log!(
 				"extensions",
-
 				"[ExtensionScanner] Extension path '{}' does not exist, \
 				 skipping (no extensions installed here)",
 				DirectoryPath.display()
@@ -46,11 +44,9 @@ pub async fn Fn(
 		Err(error) => {
 			dev_log!(
 				"extensions",
-
 				"[ExtensionScanner] Could not stat extension path '{}': {} - \
 				 skipping",
 				DirectoryPath.display(),
-
 				error
 			);
 
@@ -62,21 +58,15 @@ pub async fn Fn(
 
 	let TopLevelEntries = M!(Take_Ok_Or(
 		RunTime.Run(ReadDirectory(DirectoryPath.clone())).await,
-
 		entries,
-
 		_,
-
 		return Ok(Vec::new())
 	));
 
 	dev_log!(
 		"extensions",
-
 		"[ExtensionScanner] Directory '{}' contains {} top-level entries",
-
 		DirectoryPath.display(),
-
 		TopLevelEntries.len()
 	);
 
@@ -125,9 +115,7 @@ pub async fn Fn(
 			// `ext-scan` tag below.
 			dev_log!(
 				"ext-scan-verbose",
-
 				"[ExtensionScanner] Checking for package.json in: {}",
-
 				PotentialExtensionPath.display()
 			);
 
@@ -149,11 +137,9 @@ pub async fn Fn(
 
 								dev_log!(
 									"extensions",
-
 									"warn: [ExtensionScanner] Failed to parse \
 									 package.json at '{}': {}",
 									PotentialExtensionPath.display(),
-
 									error
 								);
 
@@ -171,9 +157,7 @@ pub async fn Fn(
 
 					match LoadNLSBundle::Fn(
 						&RunTime,
-
 						&PotentialExtensionPath,
-
 						ManifestContainsNLSPlaceholders::Fn(&ManifestValue),
 					)
 					.await
@@ -185,23 +169,17 @@ pub async fn Fn(
 
 							ResolveNLSPlaceholdersInner::Fn(
 								&mut ManifestValue,
-
 								&NLSMap,
-
 								&mut Replaced,
-
 								&mut Unresolved,
 							);
 
 							dev_log!(
 								"nls",
-
 								"[LandFix:NLS] {} → {} replaced, {} \
 								 unresolved placeholders",
 								PotentialExtensionPath.display(),
-
 								Replaced,
-
 								Unresolved
 							);
 						},
@@ -235,14 +213,12 @@ pub async fn Fn(
 							if Description.Identifier == Value::Null
 								|| Description.Identifier
 									== Value::Object(Default::default())
-
 							{
 								let ID = if Description.Publisher.is_empty() {
 									Description.Name.clone()
 								} else {
 									format!(
 										"{}.{}",
-
 										Description.Publisher, Description.Name
 									)
 								};
@@ -273,7 +249,6 @@ pub async fn Fn(
 							// that do not carry the stamped metadata.
 							let Folder_Platform = Platform_From_Folder::Fn(
 								&EntryName,
-
 								&Description,
 							);
 
@@ -302,15 +277,11 @@ pub async fn Fn(
 
 							dev_log!(
 								"ext-scan",
-
 								"[ExtScan] accept path={} is_user={} \
 								 is_builtin={} id={}",
 								PotentialExtensionPath.display(),
-
 								IsUserPath,
-
 								Description.IsBuiltin,
-
 								M!(Description.Identifier
 									|> Key("value")
 									|> Texted
@@ -325,21 +296,17 @@ pub async fn Fn(
 
 							dev_log!(
 								"extensions",
-
 								"warn: [ExtensionScanner] Failed to parse \
 								 package.json for extension at '{}': {}",
 								PotentialExtensionPath.display(),
-
 								error
 							);
 
 							dev_log!(
 								"ext-scan",
-
 								"[ExtScan] skip path={} reason=parse-failure \
 								 err={}",
 								PotentialExtensionPath.display(),
-
 								error
 							);
 						},
@@ -351,21 +318,16 @@ pub async fn Fn(
 
 					dev_log!(
 						"extensions",
-
 						"warn: [ExtensionScanner] Could not read package.json \
 						 at '{}': {}",
 						PackageJSONPath.display(),
-
 						error
 					);
 
 					dev_log!(
 						"ext-scan",
-
 						"[ExtScan] skip path={} reason=no-package-json err={}",
-
 						PotentialExtensionPath.display(),
-
 						error
 					);
 				},
@@ -393,9 +355,7 @@ pub async fn Fn(
 	// otherwise overwrite each other in an arbitrary order.
 	let mut By_Identifier:std::collections::BTreeMap<
 		String,
-
 		ExtensionDescriptionStateDTO,
-
 	> = std::collections::BTreeMap::new();
 
 	let mut duplicate_versions = 0usize;
@@ -427,24 +387,16 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
-
 		"[ExtensionScanner] Directory '{}' scan done: {} kept, {} \
 		 duplicate-version(s) dropped, {} parse-failures, {} missing \
 		 package.json, {} denied-dirs, {} test-extensions-skipped (Test={})",
 		DirectoryPath.display(),
-
 		FoundExtensions.len(),
-
 		duplicate_versions,
-
 		parse_failures,
-
 		missing_package_json,
-
 		denied_directory_count,
-
 		test_extension_skips,
-
 		AllowTestExtensions,
 	);
 
@@ -463,11 +415,8 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
-
 use futures::future::join_all;
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

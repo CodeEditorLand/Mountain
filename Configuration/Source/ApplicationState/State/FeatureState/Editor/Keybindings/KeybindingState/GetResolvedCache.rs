@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl Struct {
-
 	/// Return the cached resolved rule list when its stamp still matches.
 	pub fn GetResolvedCache(
 		&self,
@@ -21,7 +20,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl Struct {
-
 	/// Return the cached resolved rule list when its stamp still matches.
 	///
 	/// Reactor mode: synchronous read of the cache from the latest immutable
@@ -51,7 +49,6 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

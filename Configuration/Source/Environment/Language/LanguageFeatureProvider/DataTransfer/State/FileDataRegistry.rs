@@ -10,7 +10,6 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::Value;
 
 use super::FileKey::Type as FileKey;

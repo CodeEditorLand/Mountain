@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -25,7 +24,6 @@ fn Fn() {
 				let Merged = State
 					.Merge(
 						&Identifier,
-
 						&Fields(
 							json!({"index": Index, "pinned": Index % 2 == 0}),
 						),
@@ -81,9 +79,7 @@ fn Fn() {
 		for Index in 0..32u32 {
 			assert_eq!(
 				SharedFields.get(&format!("field{Index}")),
-
 				Some(&json!(Index)),
-
 				"missing field{Index}"
 			);
 		}
@@ -115,9 +111,7 @@ fn Fn() {
 		for Index in 0..32u32 {
 			assert_eq!(
 				State.Contains(&format!("publisher.ext-{Index}")),
-
 				Index % 2 == 1,
-
 				"unexpected presence for publisher.ext-{Index}"
 			);
 		}
@@ -168,6 +162,6 @@ fn Fn() {
 use serde_json::json;
 
 use super::{
-	super::Handle,
+	super::Handle::Handle,
 	Support::{Field, Fields},
 };

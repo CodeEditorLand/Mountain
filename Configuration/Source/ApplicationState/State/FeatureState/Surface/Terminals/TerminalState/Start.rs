@@ -2,7 +2,6 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl Struct {
-
 	/// Marks the terminal started and returns its identity plus replay bytes
 	/// under the registry actor's atomic started/pending handoff.
 	///
@@ -17,7 +16,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

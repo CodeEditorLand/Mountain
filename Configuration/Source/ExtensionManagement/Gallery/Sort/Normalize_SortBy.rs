@@ -5,7 +5,6 @@
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	SortBy:&str,
 ) -> Option<&'static str> {
-
 	match SortBy.trim() {
 		"LastUpdatedDate" | "PublishedDate" | "timestamp" | "updateDate" => {
 			Some("timestamp")

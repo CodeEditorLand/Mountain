@@ -30,14 +30,10 @@ pub async fn Fn(
 
 	Request:SetWebviewHtmlRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] set_webview_html: handle={} ({} bytes)",
-
 		Request.handle,
-
 		Request.html.len()
 	);
 
@@ -51,15 +47,12 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] set_webview_html trait failed: {}",
-
 				Error
 			);
 
 			let _ = Service.Environment.ApplicationHandle.emit(
 				"sky://webview/set-html",
-
 				json!({ "handle": Request.handle, "html": Request.html }),
 			);
 		},
@@ -69,13 +62,9 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Common::{Webview, Webview::Provider::Trait as _};
-
 use Vine::Generated::{Empty, SetWebviewHtmlRequest};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

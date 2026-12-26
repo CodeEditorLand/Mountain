@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::Create: Create
 
 impl Struct {
-
 	/// Creates a new `Struct` from its initial content with
 	/// validation.
 	///
@@ -34,7 +33,6 @@ impl Struct {
 				ArgumentName:"LanguageIdentifier".into(),
 				Reason:format!(
 					"Language identifier exceeds maximum length of {} bytes",
-
 					MaxLanguageIDLength
 				),
 			});
@@ -48,7 +46,6 @@ impl Struct {
 				ArgumentName:"Content".into(),
 				Reason:format!(
 					"Document exceeds maximum line count of {}",
-
 					MaxDocumentLines
 				),
 			});
@@ -61,9 +58,7 @@ impl Struct {
 					ArgumentName:"Content".into(),
 					Reason:format!(
 						"Line {} exceeds maximum length of {} bytes",
-
 						Index + 1,
-
 						MaxLineLength
 					),
 				});
@@ -93,13 +88,9 @@ impl Struct {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use url::Url;
 
 use crate::{

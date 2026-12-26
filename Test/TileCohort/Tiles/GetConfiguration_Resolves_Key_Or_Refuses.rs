@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Expected = json!({
 		"key":"editor.fontSize",
 		"overrides":{},
@@ -14,7 +13,6 @@ fn Fn() {
 			&Config_Tile::Effect::Resolve::Fn(r#"["editor.fontSize"]"#)
 				.expect("array")
 		),
-
 		Expected
 	);
 
@@ -23,7 +21,6 @@ fn Fn() {
 			&Config_Tile::Effect::Resolve::Fn(r#"{"key":"editor.fontSize"}"#)
 				.expect("object key")
 		),
-
 		Expected
 	);
 
@@ -32,7 +29,6 @@ fn Fn() {
 			&Config_Tile::Effect::Resolve::Fn(r#"{"0":"editor.fontSize"}"#)
 				.expect("object index")
 		),
-
 		Expected
 	);
 
@@ -41,7 +37,6 @@ fn Fn() {
 			&Config_Tile::Effect::Resolve::Fn(r#"[]"#)
 				.expect("whole configuration")
 		),
-
 		json!({
 			"provider":Config_Tile::Contract::PROVIDER::Const,
 			"key":Value::Null,
@@ -53,7 +48,6 @@ fn Fn() {
 		Parsed(
 			&Config_Tile::Effect::Resolve::Fn(r#"{}"#).expect("empty object")
 		),
-
 		json!({
 			"provider":Config_Tile::Contract::PROVIDER::Const,
 			"key":Value::Null,
@@ -64,7 +58,6 @@ fn Fn() {
 	assert_eq!(
 		Config_Tile::Effect::Resolve::Fn(r#"[42]"#)
 			.expect_err("non-string key"),
-
 		"Configuration key must be a string"
 	);
 
@@ -76,7 +69,6 @@ fn Fn() {
 
 	assert_eq!(
 		Config_Tile::Struct::SURFACE,
-
 		"VSCodeAPI/workspace/getConfiguration"
 	);
 
@@ -84,7 +76,6 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,

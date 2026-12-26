@@ -17,7 +17,6 @@ use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 /// `RegistryHandle::Snapshot`.
 #[derive(Clone)]
 pub struct RegistrySnapshot {
-
 	/// Latest debug configuration provider per debug type.
 	pub DebugConfigurationProviders:
 		BTreeMap<String, DebugConfigurationProviderRegistration>,

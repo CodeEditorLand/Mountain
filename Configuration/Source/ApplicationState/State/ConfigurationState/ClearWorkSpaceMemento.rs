@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ClearWorkSpaceMemento: ClearWorkSpaceMemento
 
 impl Struct {
-
 	/// Clears workspace memento storage.
 	///
 	/// Default mode empties the shared concurrent map in place.
@@ -14,7 +13,6 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento storage cleared"
 		);
 	}
@@ -26,7 +24,6 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento storage cleared"
 		);
 	}
@@ -37,5 +34,4 @@ use std::collections::HashMap;
 
 #[cfg(not(feature = "ReactorMementos"))]
 use crate::ApplicationState::State::ConfigurationState::ReplaceMemento::Fn as ReplaceMemento;
-
 use crate::{ApplicationState::State::ConfigurationState::Struct, dev_log};

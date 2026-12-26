@@ -11,7 +11,6 @@
 
 /// The argv split consumed by `Entry::Parse::Run::Fn`.
 pub struct Struct {
-
 	/// Arguments kept for the clap parser (program name included).
 	pub CLIArgs:Vec<OsString>,
 

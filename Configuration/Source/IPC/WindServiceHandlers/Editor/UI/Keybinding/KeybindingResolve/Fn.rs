@@ -13,7 +13,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let KeyExpression = M!(Arguments
 		|> First
 		|> Texted
@@ -99,11 +98,9 @@ use Common::{
 	Keybinding,
 	Keybinding::Trait as _,
 };
-
 use serde_json::{Value, json};
 
 use super::SourceWeight::Fn as SourceWeight;
-
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,

@@ -3,7 +3,6 @@
 /// An arithmetic operation the consumer has a lowering for.
 #[derive(Deserialize)]
 pub(crate) enum Enum {
-
 	/// `a + b` over signed operands.
 	Add,
 

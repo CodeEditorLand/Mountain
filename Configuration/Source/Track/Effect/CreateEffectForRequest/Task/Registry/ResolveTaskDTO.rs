@@ -17,7 +17,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 
 	Raw:&Value,
 ) -> Option<Value> {
-
 	let State = &RunTime.Environment.ApplicationState.Feature.Tasks;
 
 	let mut Task = Raw.clone();
@@ -27,13 +26,10 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 	}
 
 	let HasExecution = Task.get("execution").is_some()
-
 		|| Task.get("command").is_some()
-
 		|| Task.get("commandLine").is_some();
 
 	if !Task.get("definition").filter(|Inner| Inner.is_object()).is_some()
-
 		&& !HasExecution
 	{
 		let ID = super::super::Commands::ExecutionID::Fn(&Task)?;

@@ -13,7 +13,6 @@ pub async fn Fn(
 
 	Arg:&Value,
 ) -> Result<Reply, String> {
-
 	if Channel == "storage" {
 		let Outcome = StorageChannel::Call::Fn(Transport, Command, Arg).await?;
 
@@ -58,12 +57,9 @@ pub async fn Fn(
 	Ok(Reply::Plain(
 		DispatchRendererMethod::Fn(
 			Transport,
-
 			Method(Channel, Command)
 				.ok_or_else(|| format!("Unknown channel: {}", Channel))?,
-
 			Value::Array(Arguments_Of(Arg)),
-
 			None,
 		)
 		.await?,

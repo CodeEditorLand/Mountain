@@ -3,7 +3,6 @@
 /// Pops the next queued notification; clears the flusher flag when the queue
 /// runs empty (same lock, so a concurrent `Enqueue` cannot be lost).
 pub(crate) fn Fn(SideCarIdentifier:&str) -> Option<(String, Value)> {
-
 	let mut Guard = match State().lock() {
 		Ok(Guard) => Guard,
 
@@ -31,9 +30,7 @@ use std::{
 };
 
 use serde_json::Value;
-
 use Vine::Client;
 
 use crate::dev_log;
-
 use super::super::State::{Entry::Struct as Entry, State::Fn as State};

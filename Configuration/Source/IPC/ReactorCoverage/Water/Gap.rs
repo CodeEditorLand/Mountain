@@ -13,7 +13,6 @@
 
 /// The `(Shape, Reason)` of the generated gap row for `command`, if any.
 pub fn Fn(command:&str) -> Option<(&'static str, &'static str)> {
-
 	#[cfg(feature = "Water_Generated")]
 	{
 		super::Match::GapRow(command).map(|gap| (gap.Shape, gap.Reason))

@@ -13,7 +13,6 @@ pub(crate) fn Fn(
 
 	Language:Option<&str>,
 ) {
-
 	match Language {
 		Some(LangID) => {
 			let ScopeKey = format!("[{}]", LangID);
@@ -21,7 +20,6 @@ pub(crate) fn Fn(
 			if Value_.is_null() {
 				if let Some(Block) =
 					Root.get_mut(&ScopeKey).and_then(Value::as_object_mut)
-
 				{
 					let _ = RemoveDottedValue(Block, Key);
 
@@ -34,7 +32,6 @@ pub(crate) fn Fn(
 					.entry(ScopeKey)
 					.or_insert_with(|| Value::Object(Map::new()))
 					.as_object_mut()
-
 				{
 					SetDottedValue(Block, Key, Value_);
 				}
@@ -59,15 +56,12 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -79,7 +73,6 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use super::{
 	RemoveDottedValue::Fn as RemoveDottedValue,
 	SetDottedValue::Fn as SetDottedValue,

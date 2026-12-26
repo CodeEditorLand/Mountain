@@ -26,12 +26,10 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Positional = Params.is_array();
 
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
-
 		json!({ "uri": (match Positional {
 		true => super::super::super::Parameters::URI_At::Fn(&Params, 0),
 
@@ -48,7 +46,6 @@ pub fn Fn(
 		Ok(()) => {
 			super::super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "success": true }),
 			)
 		},
@@ -56,9 +53,7 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("editor.openDocument: {}", Error),
 			)
 		},
@@ -66,11 +61,8 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

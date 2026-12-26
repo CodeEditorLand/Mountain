@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Clear: Clear
 
 impl Struct {
-
 	/// Clears all active tree views.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Clear(&self) {

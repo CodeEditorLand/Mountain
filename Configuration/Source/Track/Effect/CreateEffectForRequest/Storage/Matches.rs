@@ -13,6 +13,5 @@
 
 /// Returns whether `MethodName` is one of the extension-storage methods.
 pub fn Fn(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Storage").contains(&MethodName)
 }

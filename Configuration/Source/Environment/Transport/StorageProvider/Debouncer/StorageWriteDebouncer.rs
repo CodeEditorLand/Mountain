@@ -5,7 +5,6 @@
 /// disk write 100 ms after the first queued mutation in a burst. The
 /// snapshot is taken when the timer fires, not on every key update.
 pub(crate) struct Struct {
-
 	/// Latest map handle and path queued for the next flush.
 	pub(crate) Pending:Mutex<Option<(PathBuf, Arc<BBTreeMap<String, Value>>)>>,
 
@@ -33,29 +32,21 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use bbtree::BBTreeMap;
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

@@ -2,7 +2,6 @@
 
 /// Returns whether `Scheme` is a valid, non-reserved custom protocol scheme.
 pub(crate) fn Fn(Scheme:&str) -> bool {
-
 	if Scheme.is_empty() || Scheme.len() > 32 {
 		return false;
 	}
@@ -17,9 +16,7 @@ pub(crate) fn Fn(Scheme:&str) -> bool {
 
 	if !Characters.all(|Character| {
 		Character.is_ascii_lowercase()
-
 			|| Character.is_ascii_digit()
-
 			|| Character == '+'
 			|| Character == '-'
 			|| Character == '.'
@@ -29,7 +26,6 @@ pub(crate) fn Fn(Scheme:&str) -> bool {
 
 	!matches!(
 		Scheme,
-
 		"http"
 			| "https"
 			| "tauri"
@@ -45,7 +41,6 @@ pub(crate) fn Fn(Scheme:&str) -> bool {
 use serde_json::{Value, json};
 
 use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::{
 	ApplicationState::State::FeatureState::Surface::Webviews::{
 		WebviewRuntime::Struct as WebviewRuntime,

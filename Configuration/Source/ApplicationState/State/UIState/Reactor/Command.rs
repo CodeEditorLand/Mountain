@@ -1,14 +1,11 @@
 //! # LibraryMountain::ApplicationState::State::UIState::Reactor::Command: Command
 
 use serde_json::Value;
-
 use tokio::sync::oneshot;
-
 use Common::Error::Common as Error_Common;
 
 /// Typed commands accepted by the UIState pending-request reactor.
 pub enum Command {
-
 	/// Stores `sender` under `id`, replacing and dropping any previous sender.
 	Add {
 		/// Request id the sender is registered under.
@@ -29,7 +26,6 @@ pub enum Command {
 		/// Carries the removed sender back to the caller.
 		reply: oneshot::Sender<
 			Option<oneshot::Sender<Result<Value, Error_Common::Enum>>>,
-
 		>,
 	},
 

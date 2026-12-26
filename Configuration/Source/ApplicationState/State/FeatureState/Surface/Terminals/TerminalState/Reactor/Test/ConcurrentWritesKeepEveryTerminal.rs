@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -19,11 +18,8 @@ fn Fn() {
 			Tasks.push(tokio::spawn(async move {
 				let Terminal = TerminalStateDTO::Create(
 					Index,
-
 					format!("terminal-{Index}"),
-
 					&json!({}),
-
 					"/bin/sh".to_string(),
 				)
 				.expect("terminal DTO");
@@ -47,7 +43,6 @@ fn Fn() {
 
 			assert_eq!(
 				State.Get(Index).map(|Terminal| Terminal.Name),
-
 				Some(format!("terminal-{Index}"))
 			);
 		}

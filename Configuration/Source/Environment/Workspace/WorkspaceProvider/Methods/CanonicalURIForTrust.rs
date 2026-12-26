@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::CanonicalURIForTrust: leaf
 
 impl MountainEnvironment {
-
 	/// Resolves `URI` through the canonical-URI provider registered for its
 	/// scheme; returns `URI` unchanged when no provider exists or the reverse
 	/// call fails. Plain `file` URIs are never resolved.
@@ -10,11 +9,9 @@ impl MountainEnvironment {
 			|| ProviderRegistration(
 				&(&self.ApplicationState.Feature.MainThread.Services)
 					.CanonicalURIProviders,
-
 				URI.scheme(),
 			)
 			.is_none()
-
 		{
 			return URI.clone();
 		}

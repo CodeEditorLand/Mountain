@@ -66,11 +66,8 @@ use Common::{
 	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
 	StatusBar::DTO::Struct,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::super::super::{MountainEnvironment::MountainEnvironment, Utility};
-
 use crate::dev_log;

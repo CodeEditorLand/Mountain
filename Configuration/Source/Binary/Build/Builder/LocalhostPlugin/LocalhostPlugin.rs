@@ -30,7 +30,6 @@
 /// - Access-Control-Allow-Methods: GET, POST, OPTIONS, HEAD
 /// - Access-Control-Allow-Headers: Content-Type, Authorization, Origin, Accept
 pub fn Fn<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
-
 	let Builder = tauri_plugin_localhost::Builder::new(ServerPort);
 
 	Builder
@@ -40,13 +39,11 @@ pub fn Fn<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 
 			Response.add_header(
 				"Access-Control-Allow-Methods",
-
 				"GET, POST, OPTIONS, HEAD",
 			);
 
 			Response.add_header(
 				"Access-Control-Allow-Headers",
-
 				"Content-Type, Authorization, Origin, Accept",
 			);
 

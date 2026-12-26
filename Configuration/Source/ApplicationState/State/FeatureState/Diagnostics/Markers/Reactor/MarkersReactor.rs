@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use Common::SourceControlManagement::DTO::Group;
 
 use super::{Command::Command, Snapshot::Snapshot};
@@ -18,7 +17,6 @@ use super::{Command::Command, Snapshot::Snapshot};
 /// publishes a new immutable `Arc<Snapshot>` through `Reactor::Latest`, then
 /// replies so a writer that awaits the reply can immediately observe it.
 pub struct MarkersReactor {
-
 	/// The marker state owned by this actor.
 	State:Snapshot,
 
@@ -27,7 +25,6 @@ pub struct MarkersReactor {
 }
 
 impl MarkersReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
@@ -39,7 +36,6 @@ impl MarkersReactor {
 }
 
 impl Reactor for MarkersReactor {
-
 	type Command = Command;
 
 	type Event = ();
@@ -149,7 +145,6 @@ impl Reactor for MarkersReactor {
 					.State
 					.SourceControlManagementGroups
 					.get_mut(&handle)
-
 				{
 					Some(Groups) => {
 						let Groups = Arc::make_mut(Groups);

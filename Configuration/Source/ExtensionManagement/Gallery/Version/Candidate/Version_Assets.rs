@@ -5,7 +5,6 @@
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Row:&Value,
 ) -> (String, Vec<(String, String)>) {
-
 	let mut Signature = String::new();
 
 	let mut Translations:Vec<(String, String)> = Vec::new();
@@ -32,7 +31,6 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 				Signature = URL;
 			} else if let Some(Locale) =
 				Key.strip_prefix("Microsoft.VisualStudio.Code.Translation.")
-
 			{
 				Translations.push((Locale.to_uppercase(), URL));
 			}

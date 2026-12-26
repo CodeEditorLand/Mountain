@@ -22,17 +22,13 @@
 
 #[tonic::async_trait]
 impl MountainService for Struct {
-
 	type OpenChannelFromCocoonStream = std::pin::Pin<
 		Box<
 			dyn tonic::codegen::tokio_stream::Stream<
 					Item = Result<Vine::Generated::Envelope, tonic::Status>,
-
 				> + Send
 				+ 'static,
-
 		>,
-
 	>;
 
 	/// Opens a bidirectional streaming channel from Cocoon.
@@ -61,19 +57,14 @@ impl MountainService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[MountainVinegRPCService] open_channel_from_cocoon channel_id={}",
-
 			ChannelID
 		);
 
 		SpawnCocoonChannelReadPump::Fn(
 			self.clone(),
-
 			ChannelID,
-
 			request.into_inner(),
-
 			OutTx,
 		);
 
@@ -108,19 +99,14 @@ impl MountainService for Struct {
 
 		dev_log!(
 			"grpc-verbose",
-
 			"[MountainVinegRPCService] recv id={} method={} size={}B",
-
 			RequestIdentifier,
-
 			MethodName,
-
 			RequestData.parameter.len()
 		);
 
 		let IsHotRPC = matches!(
 			MethodName.as_str(),
-
 			"$tree:register"
 				| "tree.register"
 				| "Configuration.Inspect"
@@ -130,15 +116,10 @@ impl MountainService for Struct {
 		if IsHotRPC {
 			dev_log!(
 				"rpc-latency",
-
 				"[LandFix:RPC] grpc-recv method={} id={} size={} t_ns={}",
-
 				MethodName,
-
 				RequestIdentifier,
-
 				RequestData.parameter.len(),
-
 				std::time::SystemTime::now()
 					.duration_since(std::time::UNIX_EPOCH)
 					.map(|D| D.as_nanos())
@@ -150,7 +131,6 @@ impl MountainService for Struct {
 			Err(status) => {
 				dev_log!(
 					"grpc",
-
 					"warn: [MountainVinegRPCService] Request validation \
 					 failed: {}",
 					status
@@ -163,11 +143,8 @@ impl MountainService for Struct {
 
 				return Ok(Response::new(Self::CreateErrorResponse(
 					RequestIdentifier,
-
 					-32602,
-
 					status.message().to_string(),
-
 					ErrorData,
 				)));
 			},
@@ -188,11 +165,8 @@ impl MountainService for Struct {
 			_ => {
 				M!(Take_Ok(
 					serde_json::from_slice(&RequestData.parameter),
-
 					v,
-
 					e,
-
 					{
 						let msg = format!(
 							"Failed to deserialize parameters for method \
@@ -209,11 +183,8 @@ impl MountainService for Struct {
 
 						return Ok(Response::new(Self::CreateErrorResponse(
 							RequestIdentifier,
-
 							-32700,
-
 							msg,
-
 							ErrorData,
 						)));
 					}
@@ -229,13 +200,9 @@ impl MountainService for Struct {
 
 		let DispatchFuture = Track::SideCarRequest::Fn(
 			self.ApplicationHandle.clone(),
-
 			self.RunTime.clone(),
-
 			"cocoon-main",
-
 			MethodName.clone(),
-
 			ParametersValue,
 		);
 
@@ -279,20 +246,15 @@ impl MountainService for Struct {
 				if IsHotRPC {
 					dev_log!(
 						"rpc-latency",
-
 						"[LandFix:RPC] dispatched method={} id={} elapsed={}ms",
-
 						MethodName,
-
 						RequestIdentifier,
-
 						ReceiveInstant.elapsed().as_millis()
 					);
 				}
 
 				dev_log!(
 					"grpc-verbose",
-
 					"[MountainVinegRPCService] Request [ID: {}] completed \
 					 successfully",
 					RequestIdentifier
@@ -300,7 +262,6 @@ impl MountainService for Struct {
 
 				Ok(Response::new(Self::CreateSuccessResponse(
 					RequestIdentifier,
-
 					&SuccessfulResult,
 				)))
 			},
@@ -311,7 +272,6 @@ impl MountainService for Struct {
 				let LooksLike404 = (MethodName == "FileSystem.ReadFile"
 					|| MethodName == "FileSystem.Stat"
 					|| MethodName == "FileSystem.ReadDirectory")
-
 					&& (LowerError.contains("resource not found")
 						|| LowerError.contains("not found")
 						|| LowerError.contains("enoent")
@@ -328,23 +288,18 @@ impl MountainService for Struct {
 				if LooksLike404 {
 					dev_log!(
 						"grpc-verbose",
-
 						"[LandFix:MountainVinegRPC] Request [ID: {}] {} 404 \
 						 (benign): {}",
 						RequestIdentifier,
-
 						MethodName,
-
 						ErrorString
 					);
 				} else {
 					dev_log!(
 						"grpc",
-
 						"error: [MountainVinegRPCService] Request [ID: {}] \
 						 failed: {}",
 						RequestIdentifier,
-
 						ErrorString
 					);
 				}
@@ -358,11 +313,8 @@ impl MountainService for Struct {
 
 				Ok(Response::new(Self::CreateErrorResponse(
 					RequestIdentifier,
-
 					ErrorCode,
-
 					ErrorString,
-
 					ErrorData,
 				)))
 			},
@@ -381,16 +333,13 @@ impl MountainService for Struct {
 
 		dev_log!(
 			"grpc-verbose",
-
 			"[MountainVinegRPCService] Received gRPC Notification: Method='{}'",
-
 			MethodName
 		);
 
 		if MethodName.is_empty() {
 			dev_log!(
 				"grpc",
-
 				"warn: [MountainVinegRPCService] Received notification with \
 				 empty method name"
 			);
@@ -1669,7 +1618,6 @@ impl MountainService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[MountainVinegRPCService] Received CancelOperation request for \
 			 RequestID: {}",
 			RequestIdentifierToCancel
@@ -1683,7 +1631,6 @@ impl MountainService for Struct {
 
 				dev_log!(
 					"grpc",
-
 					"[MountainVinegRPCService] Successfully initiated \
 					 cancellation for operation {}",
 					RequestIdentifierToCancel
@@ -1695,7 +1642,6 @@ impl MountainService for Struct {
 			None => {
 				dev_log!(
 					"grpc",
-
 					"warn: [MountainVinegRPCService] Cannot cancel operation \
 					 {}: operation not found (may have already completed)",
 					RequestIdentifierToCancel
@@ -1708,9 +1654,7 @@ impl MountainService for Struct {
 }
 
 use serde_json::{Value, json};
-
 use tonic::{Request, Response, Status};
-
 use Vine::Generated::{
 	CancelOperationRequest,
 	Empty,
@@ -1722,5 +1666,4 @@ use Vine::Generated::{
 };
 
 use super::super::{super::SpawnCocoonChannelReadPump, Struct};
-
 use crate::{Track, dev_log};

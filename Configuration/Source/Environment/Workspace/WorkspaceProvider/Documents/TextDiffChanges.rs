@@ -12,7 +12,6 @@ pub(crate) fn Fn(
 
 	IgnoreWhitespace:bool,
 ) -> (Vec<Common::Workspace::DTO::TextDiff::TextDiffChange::Struct>, bool) {
-
 	let Normalize = |Line:&String| {
 		if IgnoreWhitespace { Line.trim().to_string() } else { Line.clone() }
 	};
@@ -32,9 +31,7 @@ pub(crate) fn Fn(
 	let mut Suffix = 0usize;
 
 	while Suffix < N.saturating_sub(Prefix)
-
 		&& Suffix < M.saturating_sub(Prefix)
-
 		&& A[N - 1 - Suffix] == B[M - 1 - Suffix]
 	{
 		Suffix += 1;

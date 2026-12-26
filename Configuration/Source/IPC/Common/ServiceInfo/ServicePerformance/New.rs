@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Build a zeroed performance snapshot.
 	pub fn new() -> Self {
 		Self {

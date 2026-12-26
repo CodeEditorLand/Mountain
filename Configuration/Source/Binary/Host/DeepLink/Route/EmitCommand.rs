@@ -18,18 +18,14 @@ pub(super) fn Fn(
 
 	Args:Value,
 ) -> Result<(), String> {
-
 	EmitEvent::Fn(
 		AppHandle,
-
 		"sky://command/execute",
-
 		json!({ "args": Args, "id": ID }),
 	)
 }
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
 
 use super::EmitEvent;

@@ -18,7 +18,6 @@
 
 /// Emit `sky://statusbar/<suffix>` for `statusBar.update`/`statusBar.dispose`.
 pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
-
 	let ChannelSuffix =
 		match Method.strip_prefix("statusBar.").unwrap_or(Method) {
 			"update" => "update",
@@ -38,7 +37,6 @@ pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
 			Other => {
 				dev_log!(
 					"grpc",
-
 					"warn: [SkyEmit::StatusBarLifecycle] unknown statusBar suffix \
 				 '{}'",
 					Other
@@ -68,7 +66,6 @@ pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
 }
 
 use serde_json::Value;
-
 use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

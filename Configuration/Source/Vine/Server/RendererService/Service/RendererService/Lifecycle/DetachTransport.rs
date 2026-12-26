@@ -10,7 +10,6 @@
 //! - Subsequent detaches only decrement the stream counter.
 
 impl Struct {
-
 	/// Detaches the emitter and restores the Tauri transport when the last
 	/// stream closes.
 	pub(in super::super) fn Detach_Transport(&self) {
@@ -33,7 +32,6 @@ impl Struct {
 
 		crate::dev_log!(
 			"grpc",
-
 			"[RendererService] last renderer stream closed; Tauri transport \
 			 restored"
 		);
@@ -43,7 +41,6 @@ impl Struct {
 use std::sync::Arc;
 
 use super::super::Struct;
-
 use crate::Transport::RendererAdapter::{
 	Contract::RendererTransport::Trait as RendererTransport,
 	Operations::Install,

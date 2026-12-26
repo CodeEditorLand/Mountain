@@ -1,7 +1,6 @@
 //! # Protocol::Wire::Codec::Found::ImplVisit: the syn visitor for one handler.
 
 impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
-
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
 		let Receiver = match &*Node.receiver {
 			syn::Expr::Path(Each) => Each.path.is_ident("Parameters"),

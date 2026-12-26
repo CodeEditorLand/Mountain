@@ -6,14 +6,12 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	match RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Terminals
 		.Get(super::ID_From_Args::Fn(Arguments))
-
 	{
 		Some(State) => {
 			let Fallback = State.GetWorkingDirectory();

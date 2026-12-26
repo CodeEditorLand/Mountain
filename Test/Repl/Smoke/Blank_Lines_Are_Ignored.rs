@@ -12,7 +12,6 @@
 
 #[test]
 fn Fn() {
-
 	let Some(mut Repl) = Connect() else {
 		return;
 	};
@@ -21,9 +20,7 @@ fn Fn() {
 
 	assert_eq!(
 		Replies.len(),
-
 		2,
-
 		"blank lines must not produce replies, got {Replies:?}"
 	);
 
@@ -31,9 +28,7 @@ fn Fn() {
 
 	assert!(
 		Is_Ok(&Replies[1]) && Field(&Replies[1], "pid").is_some(),
-
 		"second reply must be the `state` reply, got {:?}",
-
 		Replies[1]
 	);
 
@@ -41,7 +36,6 @@ fn Fn() {
 
 	assert_eq!(
 		Follow_Up, "ok pong",
-
 		"the stream must stay in sync after blank lines, got {Follow_Up:?}"
 	);
 }

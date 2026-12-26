@@ -15,7 +15,6 @@
 /// matches the mmap-cache `W/"<a>-<b>"` shape. Memoization is keyed only by
 /// path and does not invalidate when the bytes change.
 pub(super) fn Fn(CleanPath:&str, Bytes:&[u8]) -> String {
-
 	static Tags:OnceLock<BBTreeMap<String, String>> = OnceLock::new();
 
 	let Map = Tags.get_or_init(|| BBTreeMap::new());

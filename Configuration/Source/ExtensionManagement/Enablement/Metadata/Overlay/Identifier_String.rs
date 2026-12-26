@@ -4,7 +4,6 @@
 pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
 	Description:&ExtensionDescriptionStateDTO,
 ) -> String {
-
 	Description
 		.Identifier
 		.get("value")
@@ -23,7 +22,6 @@ pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

@@ -4,7 +4,6 @@
 /// replay.
 #[test]
 fn Fn() {
-
 	let Surface = ProviderLookup::Resolution::ResolveSurface::Fn(
 		ProviderType::Enum::Definition,
 	)
@@ -21,14 +20,12 @@ fn Fn() {
 
 	assert_eq!(
 		Resolution.Tile,
-
 		"Mountain/VSCodeAPI/languages/registerDefinitionProvider"
 	);
 
 	#[cfg(feature = "Water_Override")]
 	assert_eq!(
 		Resolution.Provider, "Discard",
-
 		"registration override classifies the surface as Discard"
 	);
 
@@ -38,14 +35,12 @@ fn Fn() {
 	#[cfg(feature = "Water_Override")]
 	assert_eq!(
 		Resolution.State, "Override",
-
 		"override wins under Water_Override"
 	);
 
 	#[cfg(not(feature = "Water_Override"))]
 	assert_eq!(
 		Resolution.State, "ProductTile",
-
 		"generated row without override"
 	);
 
@@ -53,7 +48,6 @@ fn Fn() {
 		ProviderLookup::Resolution::ResolveFeature::Fn(
 			ProviderType::Enum::WorkspaceSymbol
 		),
-
 		None
 	);
 
@@ -61,9 +55,7 @@ fn Fn() {
 	assert_eq!(
 		ProviderLookup::Native::Handle::Fn(Surface, "[]")
 			.expect("discard override"),
-
 		"",
-
 		"Discard override acknowledges without relaying"
 	);
 
@@ -83,32 +75,27 @@ fn Fn() {
 
 	assert_eq!(
 		Generated::Index::Contract::Registry::Native(NativeSurface, NativeArgs),
-
 		Ok(NativeResult.to_string())
 	);
 
 	assert_eq!(
 		ProviderLookup::Native::Native::Fn(NativeSurface, NativeArgs),
-
 		Ok(NativeResult.to_string())
 	);
 
 	assert_eq!(
 		Generated::Index::Contract::Registry::Handle(NativeSurface, NativeArgs),
-
 		Ok(NativeResult.to_string())
 	);
 
 	assert_eq!(
 		ProviderLookup::Native::Handle::Fn(NativeSurface, NativeArgs),
-
 		Ok(NativeResult.to_string())
 	);
 
 	assert_eq!(
 		ProviderLookup::Resolution::ResolveRow::Fn(NativeSurface)
 			.map(|Row| Row.Provider),
-
 		Some("Native")
 	);
 
@@ -117,10 +104,8 @@ fn Fn() {
 	assert_eq!(
 		ProviderLookup::Native::ResolveNative::Fn(
 			ProviderType::Enum::Hover,
-
 			"[]"
 		),
-
 		None
 	);
 }
@@ -131,11 +116,8 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Common::LanguageFeature::Contract::DTO::ProviderType;
-
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	Environment::Language::LanguageFeatureProvider::ProviderLookup,
 	Generated,

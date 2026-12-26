@@ -22,7 +22,6 @@ use super::{Case::Case, Source::Source};
 
 /// Build every generated case from the compiled fact tables.
 pub fn Fn() -> Vec<Case> {
-
 	let mut Cases = Vec::new();
 
 	for &(_, Method, _) in crate::EffectClaims::Rows {

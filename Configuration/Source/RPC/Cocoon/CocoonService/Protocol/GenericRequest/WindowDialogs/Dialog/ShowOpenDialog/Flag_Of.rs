@@ -2,7 +2,6 @@
 
 /// Reads a boolean field from `<Options>`.
 pub(crate) fn Fn(Options:&Value, Key:&str) -> Option<bool> {
-
 	Options.get(Key).and_then(Value::as_bool)
 }
 

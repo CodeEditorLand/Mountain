@@ -11,7 +11,6 @@ pub fn Fn(
 
 	Operation:&[String],
 ) -> Result<(usize, Vec<String>), Vec<String>> {
-
 	let Declared = Declared(Root)?;
 
 	let Shared:Vec<String> = Operation

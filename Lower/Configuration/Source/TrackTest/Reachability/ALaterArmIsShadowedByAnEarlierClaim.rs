@@ -4,10 +4,8 @@
 /// by that domain.
 #[test]
 fn Fn() {
-
 	let Domains = vec![
 		Fixture("First", 0, false, "shared", "shared"),
-
 		Fixture("Second", 1, false, "other", "shared"),
 	];
 

@@ -29,7 +29,6 @@ use super::{
 
 #[test]
 fn Fn() {
-
 	let Current = Canonical::Current();
 
 	let Pairs = Support::Dts_Pairs();
@@ -85,7 +84,6 @@ fn Fn() {
 
 	assert_eq!(
 		Dts_Only,
-
 		Unique.iter().filter(|Id| !Api.contains(*Id)).cloned().collect()
 	);
 
@@ -94,7 +92,6 @@ fn Fn() {
 
 	assert_eq!(
 		Current.by_mechanism(Mechanism::VscodeApi).count(),
-
 		Expected_Vscode
 	);
 
@@ -104,7 +101,6 @@ fn Fn() {
 			.by_mechanism(Mechanism::VscodeApi)
 			.filter(|Descriptor| Descriptor.signature.is_none())
 			.count(),
-
 		Dts_Only.len()
 	);
 

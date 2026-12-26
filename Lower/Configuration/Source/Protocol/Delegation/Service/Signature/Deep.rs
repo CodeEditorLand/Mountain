@@ -2,7 +2,6 @@
 
 /// The name of the type one wrapper carries, or of the wrapper itself.
 pub(crate) fn Fn(Type:&syn::Type) -> Option<String> {
-
 	match Argument(Type) {
 		Some(Inner) => Some(Text(Inner)),
 

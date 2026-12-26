@@ -21,7 +21,6 @@
 
 /// The twelve descriptor-backed file command rows, sorted by wire.
 pub fn Fn() -> &'static [CommandDescriptor::Struct] {
-
 	static DESCRIPTORS:LazyLock<Vec<CommandDescriptor::Struct>> = LazyLock::new(
 		|| {
 			vec![

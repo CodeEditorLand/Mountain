@@ -25,7 +25,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	Ok(json!(
 		RunTime.Environment.ApplicationState.Feature.WorkingCopy.IsDirty(
 			Arguments

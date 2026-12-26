@@ -30,6 +30,7 @@ pub async fn Fn(
 	)
 	.await
 	.map_err(|Error| format!("{:?}", Error))?;
+
 	crate::MainThreadWrite!(
 		Environment.ApplicationState.Feature.MainThread.Services.ProfileContent,
 		Insert(

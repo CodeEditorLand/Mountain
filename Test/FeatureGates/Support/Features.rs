@@ -2,7 +2,6 @@
 
 /// Reads `Cargo.toml` `[features]` keys plus `default` members.
 pub fn Fn() -> (BTreeSet<String>, BTreeSet<String>) {
-
 	let Text = fs::read_to_string(
 		Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"),
 	)

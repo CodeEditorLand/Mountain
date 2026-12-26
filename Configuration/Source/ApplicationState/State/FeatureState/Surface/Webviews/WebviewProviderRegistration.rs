@@ -3,7 +3,6 @@
 /// One registered webview view provider or panel serializer.
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// Provider handle minted by Mountain or supplied by the extension host.
 	pub Handle:u32,
 
@@ -17,7 +16,6 @@ pub struct Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

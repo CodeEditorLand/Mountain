@@ -12,7 +12,6 @@ pub(in super::super) fn Fn(
 
 	ResourceStates:&Value,
 ) {
-
 	let mut DTOList:Vec<Resource::Struct> = Vec::new();
 
 	if let Some(Array) = ResourceStates.as_array() {
@@ -50,9 +49,7 @@ pub(in super::super) fn Fn(
 		.SourceControlManagementResources
 		.update_or_insert(
 			u64::from(SCMHandle),
-
 			HashMap::new(),
-
 			|_, GroupsForProvider, _| {
 				GroupsForProvider.insert(GroupID.to_string(), DTOList);
 			},
@@ -80,7 +77,6 @@ pub(in super::super) async fn Fn(
 
 	ResourceStates:&Value,
 ) {
-
 	let mut DTOList:Vec<Resource::Struct> = Vec::new();
 
 	if let Some(Array) = ResourceStates.as_array() {
@@ -122,7 +118,6 @@ pub(in super::super) async fn Fn(
 
 #[cfg(feature = "ReactorDiagnostics")]
 use Common::SourceControlManagement::DTO::Resource;
-
 use serde_json::Value;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

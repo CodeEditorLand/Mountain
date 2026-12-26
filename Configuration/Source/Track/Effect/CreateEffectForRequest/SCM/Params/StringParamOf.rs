@@ -2,7 +2,6 @@
 
 /// Reads a string value from an object field or a positional slot.
 pub(in super::super) fn Fn(Parameters:&Value, Key:&str, Index:usize) -> String {
-
 	Parameters
 		.get(Key)
 		.and_then(Value::as_str)

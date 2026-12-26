@@ -4,20 +4,15 @@
 /// Returns negative if a comes before b, zero if equal, positive if a comes
 /// after b.
 pub(crate) fn Fn(A:&RPCRangeDTO, B:&RPCRangeDTO) -> std::cmp::Ordering {
-
 	A.StartLineNumber
 		.cmp(&B.StartLineNumber)
 		.then_with(|| A.StartColumn.cmp(&B.StartColumn))
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use url::Url;
 
 use crate::{

@@ -4,7 +4,6 @@
 pub(crate) const Const:usize = 256;
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;

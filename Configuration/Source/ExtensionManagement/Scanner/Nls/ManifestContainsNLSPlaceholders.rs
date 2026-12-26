@@ -4,14 +4,11 @@
 /// is encountered. Used to decide whether a missing `package.nls.json` bundle
 /// is a real problem or a shipped-as-English extension.
 pub(in crate::ExtensionManagement::Scanner) fn Fn(Value:&Value) -> bool {
-
 	match Value {
 		serde_json::Value::String(Text) => {
 			Text.len() >= 2
 				&& Text.starts_with('%')
-
 				&& Text.ends_with('%')
-
 				&& !Text[1..Text.len() - 1].contains('%')
 		},
 
@@ -39,11 +36,8 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
-
 use futures::future::join_all;
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

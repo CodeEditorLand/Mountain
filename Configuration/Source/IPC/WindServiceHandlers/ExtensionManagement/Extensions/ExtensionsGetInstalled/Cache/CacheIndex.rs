@@ -4,7 +4,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsGetInstalled) fn Fn(
 	TypeFilter:Option<u8>,
 ) -> usize {
-
 	match TypeFilter {
 		None => 0,
 

@@ -2,7 +2,6 @@
 
 /// Removes every document registered for `ViewType` and returns them.
 pub fn Fn(ViewType:&str) -> Vec<CustomEditorDocumentState> {
-
 	WithDocuments(|Documents| -> Vec<CustomEditorDocumentState> {
 		let Entries:Vec<(String, CustomEditorDocumentState)> =
 			Documents.range_cloned::<String, _>(..).collect();
@@ -32,7 +31,6 @@ pub fn Fn(ViewType:&str) -> Vec<CustomEditorDocumentState> {
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -41,13 +39,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::{
@@ -58,7 +52,6 @@ use super::super::super::{
 		CustomEditorPhase::Enum as CustomEditorPhase,
 	},
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

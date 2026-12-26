@@ -11,7 +11,6 @@ pub async fn Fn(
 
 	Arg:&Value,
 ) -> Result<Outcome, String> {
-
 	match Command {
 		"getValue" => {
 			let Key = Key_Of(Arg)?;
@@ -82,9 +81,7 @@ pub async fn Fn(
 					Provider
 						.UpdateStorageValue(
 							Is_Global,
-
 							Key.clone(),
-
 							Some(Value.clone()),
 						)
 						.await
@@ -137,7 +134,6 @@ pub async fn Fn(
 
 			if Current
 				!= Arg.get("expectedValue").cloned().unwrap_or(Value::Null)
-
 			{
 				return Ok(Outcome {
 					Value:json!({ "currentValue": Current, "swapped": false }),
@@ -151,9 +147,7 @@ pub async fn Fn(
 			Provider
 				.UpdateStorageValue(
 					Is_Global,
-
 					Key.clone(),
-
 					match New_Value.clone() {
 						Value::Null => None,
 
@@ -181,12 +175,9 @@ pub async fn Fn(
 		"optimize" => {
 			DispatchRendererMethod::Fn(
 				Transport,
-
 				Store::Foundation::Vocabulary::IPC::Storage_Optimize
 					.to_string(),
-
 				Value::Array(Vec::new()),
-
 				None,
 			)
 			.await?;
@@ -209,9 +200,7 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Manager;
 
 use crate::{

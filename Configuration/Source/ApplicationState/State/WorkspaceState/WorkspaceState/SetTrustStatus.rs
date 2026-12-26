@@ -2,16 +2,13 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl Struct {
-
 	/// Sets the workspace trust status.
 	pub fn SetTrustStatus(&self, trusted:bool) {
 		self.IsTrusted.store(trusted, AtomicOrdering::Relaxed);
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Trust status set to: {}",
-
 			trusted
 		);
 	}
@@ -19,7 +16,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl Struct {
-
 	/// Sets the workspace trust status.
 	///
 	/// # Reactor mode
@@ -33,9 +29,7 @@ impl Struct {
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Trust status set to: {}",
-
 			trusted
 		);
 	}

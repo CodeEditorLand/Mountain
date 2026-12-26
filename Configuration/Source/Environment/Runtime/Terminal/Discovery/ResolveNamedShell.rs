@@ -2,7 +2,6 @@
 
 /// Resolves a profile name to its executable.
 pub(crate) fn Fn(Name:&str) -> Option<String> {
-
 	let Key = Name.trim().to_lowercase();
 
 	if matches!(Key.as_str(), "command prompt" | "cmd" | "cmd.exe") {
@@ -45,9 +44,7 @@ pub(crate) fn Fn(Name:&str) -> Option<String> {
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
-
 use super::FindExecutable::Fn as FindExecutable;

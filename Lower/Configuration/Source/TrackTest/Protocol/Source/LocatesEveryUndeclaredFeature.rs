@@ -4,14 +4,10 @@
 /// occurrence is located with its source and a positive line.
 #[test]
 fn Fn() {
-
 	let Rows = M!(Take_Ok(
 		crate::Protocol::Source::Feature::Report::UndeclaredAt::Fn(&Root()),
-
 		Each,
-
 		Each,
-
 		{ panic!("the feature sites must be readable:\n{}", Each.join("\n")) }
 	));
 
@@ -26,21 +22,16 @@ fn Fn() {
 
 	Write(
 		&Fixture.join("Configuration/Source/Probe.rs"),
-
 		"#[cfg(feature = \"Missing\")]\nfn Probe() {}\n",
 	);
 
 	let Found = M!(Take_Ok(
 		crate::Protocol::Source::Feature::Report::UndeclaredAt::Fn(&Fixture),
-
 		Each,
-
 		Each,
-
 		{
 			panic!(
 				"the fixture feature sites must be readable:\n{}",
-
 				Each.join("\n")
 			)
 		}
@@ -52,9 +43,7 @@ fn Fn() {
 
 	assert!(
 		Found[0].Source.ends_with("Configuration/Source/Probe.rs"),
-
 		"{}",
-
 		Found[0].Source
 	);
 

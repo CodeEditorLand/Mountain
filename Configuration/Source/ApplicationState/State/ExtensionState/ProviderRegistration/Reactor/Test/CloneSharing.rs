@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Clones are valid outside a runtime and share the same empty snapshot.
 	let State = ProviderRegistration::default();
 
@@ -10,7 +9,6 @@ fn Fn() {
 
 	assert!(std::sync::Arc::ptr_eq(
 		&State.LanguageProviders.Snapshot(),
-
 		&Clone.LanguageProviders.Snapshot()
 	));
 
@@ -32,7 +30,6 @@ fn Fn() {
 
 		assert!(std::sync::Arc::ptr_eq(
 			&State.LanguageProviders.Snapshot(),
-
 			&Clone.LanguageProviders.Snapshot()
 		));
 
@@ -72,7 +69,6 @@ fn Fn() {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::json;
 
 use crate::ApplicationState::{
@@ -81,7 +77,6 @@ use crate::ApplicationState::{
 };
 
 fn Provider(Handle:u32, Language:&str) -> ProviderRegistrationDTO {
-
 	ProviderRegistrationDTO {
 		ExtensionIdentifier:json!("ext.one"),
 

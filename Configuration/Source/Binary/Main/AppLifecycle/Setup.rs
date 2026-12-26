@@ -42,7 +42,6 @@ pub fn Fn(
 
 	app_state:Arc<ApplicationState>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	super::Prelude::Fn(&localhost_url, &Route);
 
 	// Opt-in OS protocol registration (`RegisterProtocol`); a no-op unless the
@@ -65,7 +64,6 @@ pub fn Fn(
 	// emits them once the workbench reaches Restored (phase 3).
 	crate::Binary::Host::SingleInstance::Deliver::Start::Fn(
 		app_handle_for_setup.clone(),
-
 		app_state.clone(),
 	);
 
@@ -73,11 +71,8 @@ pub fn Fn(
 
 	let Environment = super::Services::Fn(
 		&app_handle_for_setup,
-
 		&scheduler,
-
 		&app_state,
-
 		&Route,
 	);
 

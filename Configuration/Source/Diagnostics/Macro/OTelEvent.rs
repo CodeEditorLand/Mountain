@@ -4,7 +4,6 @@
 /// `feature = "Telemetry"`.
 #[macro_export]
 macro_rules! otel_event {
-
 	($Name:expr, $Attrs:expr) => {{
 		#[cfg(feature = "Telemetry")]
 		{

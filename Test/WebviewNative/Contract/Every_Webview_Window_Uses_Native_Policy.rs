@@ -13,7 +13,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Source = Root.join("Configuration/Source");
@@ -36,7 +35,6 @@ fn Fn() {
 
 	assert!(
 		Sites.len() >= 3,
-
 		"expected at least the main, auxiliary and webview-panel builders; \
 		 found {} site(s)",
 		Sites.len()
@@ -47,13 +45,11 @@ fn Fn() {
 
 		assert!(
 			Code.contains("WebviewNative::Configure::Fn("),
-
 			"{Name} creates a webview window without WebviewNative::Configure::Fn"
 		);
 
 		assert!(
 			Code.contains("WebviewNative::Harden::Fn("),
-
 			"{Name} creates a webview window without WebviewNative::Harden::Fn"
 		);
 	}
@@ -61,7 +57,6 @@ fn Fn() {
 
 /// Appends every `.rs` file under `Directory` to `Files`.
 fn Collect(Directory:&std::path::Path, Files:&mut Vec<std::path::PathBuf>) {
-
 	for Entry in std::fs::read_dir(Directory).expect("read source directory") {
 		let Entry = Entry.expect("read source entry");
 

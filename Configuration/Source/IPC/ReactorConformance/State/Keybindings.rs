@@ -18,7 +18,6 @@ use super::Unsupported;
 
 /// Builds the `Keybindings` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorKeybindings")]
 	{
 		use crate::{
@@ -42,17 +41,12 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::Keybindings",
-
 			Family,
-
 			vec![
 				Verify(
 					"appends-and-bumps-revision",
-
 					AddKeybinding,
-
 					Family,
-
 					|| {
 						let State = KeybindingState::default();
 
@@ -66,9 +60,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddKeybinding(
 									"cmd.a".to_string(),
-
 									"ctrl+a".to_string(),
-
 									None,
 								)
 								.await;
@@ -77,16 +69,13 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.LookupKeybinding("cmd.a"),
-
 								Some("ctrl+a".to_string())
 							);
 
 							State
 								.AddKeybinding(
 									"cmd.b".to_string(),
-
 									"ctrl+b".to_string(),
-
 									Some("editorFocus".to_string()),
 								)
 								.await;
@@ -105,20 +94,15 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Entries[1].When.as_deref(),
-
 								Some("editorFocus")
 							);
 						});
 					},
 				),
-
 				Verify(
 					"sourced-replacement-keeps-lookup-precedence",
-
 					AddFromSource,
-
 					Family,
-
 					|| {
 						let State = KeybindingState::default();
 
@@ -126,9 +110,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddKeybinding(
 									"cmd.a".to_string(),
-
 									"ctrl+a".to_string(),
-
 									None,
 								)
 								.await;
@@ -136,11 +118,8 @@ pub fn Fn() -> Suite {
 							State
 								.AddKeybindingFromSource(
 									"cmd.a".to_string(),
-
 									"ctrl+shift+a".to_string(),
-
 									None,
-
 									"ext.one".to_string(),
 								)
 								.await;
@@ -152,7 +131,6 @@ pub fn Fn() -> Suite {
 							// The earlier user entry still wins lookup.
 							assert_eq!(
 								State.LookupKeybinding("cmd.a"),
-
 								Some("ctrl+a".to_string())
 							);
 
@@ -160,7 +138,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Entries[1].Source.as_deref(),
-
 								Some("ext.one")
 							);
 
@@ -170,11 +147,8 @@ pub fn Fn() -> Suite {
 							State
 								.AddKeybindingFromSource(
 									"cmd.a".to_string(),
-
 									"ctrl+shift+b".to_string(),
-
 									None,
-
 									"ext.one".to_string(),
 								)
 								.await;
@@ -189,7 +163,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Entries[1].Source.as_deref(),
-
 								Some("ext.one")
 							);
 
@@ -197,14 +170,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"removes-every-entry-for-command",
-
 					RemoveKeybinding,
-
 					Family,
-
 					|| {
 						let State = KeybindingState::default();
 
@@ -212,9 +181,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddKeybinding(
 									"cmd.user".to_string(),
-
 									"ctrl+u".to_string(),
-
 									None,
 								)
 								.await;
@@ -222,11 +189,8 @@ pub fn Fn() -> Suite {
 							State
 								.AddKeybindingFromSource(
 									"cmd.ext".to_string(),
-
 									"ctrl+e".to_string(),
-
 									None,
-
 									"ext.one".to_string(),
 								)
 								.await;
@@ -234,11 +198,8 @@ pub fn Fn() -> Suite {
 							State
 								.AddKeybindingFromSource(
 									"cmd.ext".to_string(),
-
 									"ctrl+alt+e".to_string(),
-
 									Some("editorFocus".to_string()),
-
 									"ext.two".to_string(),
 								)
 								.await;
@@ -246,11 +207,8 @@ pub fn Fn() -> Suite {
 							State
 								.AddKeybindingFromSource(
 									"cmd.only".to_string(),
-
 									"ctrl+o".to_string(),
-
 									None,
-
 									"ext.one".to_string(),
 								)
 								.await;
@@ -283,14 +241,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"removes-only-entries-from-source",
-
 					RemoveBySource,
-
 					Family,
-
 					|| {
 						let State = KeybindingState::default();
 
@@ -298,9 +252,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddKeybinding(
 									"cmd.user".to_string(),
-
 									"ctrl+u".to_string(),
-
 									None,
 								)
 								.await;
@@ -308,11 +260,8 @@ pub fn Fn() -> Suite {
 							State
 								.AddKeybindingFromSource(
 									"cmd.a".to_string(),
-
 									"ctrl+a".to_string(),
-
 									None,
-
 									"ext.one".to_string(),
 								)
 								.await;
@@ -320,11 +269,8 @@ pub fn Fn() -> Suite {
 							State
 								.AddKeybindingFromSource(
 									"cmd.b".to_string(),
-
 									"ctrl+b".to_string(),
-
 									None,
-
 									"ext.one".to_string(),
 								)
 								.await;
@@ -332,11 +278,8 @@ pub fn Fn() -> Suite {
 							State
 								.AddKeybindingFromSource(
 									"cmd.c".to_string(),
-
 									"ctrl+c".to_string(),
-
 									None,
-
 									"ext.two".to_string(),
 								)
 								.await;
@@ -347,7 +290,6 @@ pub fn Fn() -> Suite {
 								State
 									.RemoveKeybindingsBySource("ext.one")
 									.await,
-
 								2
 							);
 
@@ -367,7 +309,6 @@ pub fn Fn() -> Suite {
 								State
 									.RemoveKeybindingsBySource("ext.one")
 									.await,
-
 								0
 							);
 
@@ -375,7 +316,6 @@ pub fn Fn() -> Suite {
 								State
 									.RemoveKeybindingsBySource("missing")
 									.await,
-
 								0
 							);
 
@@ -383,7 +323,6 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify("first-matching-entry-wins", Lookup, Family, || {
 					let State = KeybindingState::default();
 
@@ -391,9 +330,7 @@ pub fn Fn() -> Suite {
 						State
 							.AddKeybinding(
 								"cmd.a".to_string(),
-
 								"ctrl+a".to_string(),
-
 								None,
 							)
 							.await;
@@ -401,18 +338,14 @@ pub fn Fn() -> Suite {
 						State
 							.AddKeybindingFromSource(
 								"cmd.a".to_string(),
-
 								"ctrl+alt+a".to_string(),
-
 								Some("editorFocus".to_string()),
-
 								"ext.one".to_string(),
 							)
 							.await;
 
 						assert_eq!(
 							State.LookupKeybinding("cmd.a"),
-
 							Some("ctrl+a".to_string())
 						);
 

@@ -12,14 +12,11 @@ pub async fn Fn(
 
 	Message:Value,
 ) -> Result<Value, String> {
-
 	let _ = run_time;
 
 	let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostNotebookRenderers$postRendererMessage".to_string(),
-
 		json!([EditorID, RendererID, Message]),
 	)
 	.await;

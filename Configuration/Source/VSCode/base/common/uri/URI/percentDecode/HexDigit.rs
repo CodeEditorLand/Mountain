@@ -2,7 +2,6 @@
 
 /// Maps one ASCII hex digit to its nibble, or `None` for a non-hex byte.
 pub(super) fn Fn(Byte:u8) -> Option<u8> {
-
 	match Byte {
 		b'0'..=b'9' => Some(Byte - b'0'),
 

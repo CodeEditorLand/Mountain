@@ -6,11 +6,9 @@
 /// the shell is unsupported, its script is missing, or the zsh temp directory
 /// or `.zshrc` cannot be written.
 pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
-
 	if std::env::var("LAND_SHELL_INTEGRATION").as_deref() == Ok("0") {
 		dev_log!(
 			"terminal",
-
 			"[ShellIntegration] disabled via LAND_SHELL_INTEGRATION=0"
 		);
 
@@ -21,11 +19,8 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 	dev_log!(
 		"terminal",
-
 		"[ShellIntegration] shell={} path={}",
-
 		Shell,
-
 		ShellPath
 	);
 
@@ -35,9 +30,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 			dev_log!(
 				"terminal",
-
 				"[ShellIntegration] bash: --init-file {}",
-
 				Script.display()
 			);
 
@@ -48,7 +41,6 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 				],
 				EnvironmentVariables:vec![(
 					"VSCODE_SHELL_INTEGRATION".into(),
-
 					"1".into(),
 				)],
 				PrependArgs:Vec::new(),
@@ -60,9 +52,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 			dev_log!(
 				"terminal",
-
 				"[ShellIntegration] zsh: ZDOTDIR injection script={}",
-
 				Script.display()
 			);
 
@@ -110,9 +100,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 			dev_log!(
 				"terminal",
-
 				"[ShellIntegration] fish: --init-command source {}",
-
 				Script.display()
 			);
 
@@ -121,13 +109,11 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 					"--init-command".into(),
 					format!(
 						"source \"{}\"",
-
 						Script.to_string_lossy().replace('"', "\\\"")
 					),
 				],
 				EnvironmentVariables:vec![(
 					"VSCODE_SHELL_INTEGRATION".into(),
-
 					"1".into(),
 				)],
 				PrependArgs:Vec::new(),
@@ -139,11 +125,8 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 			dev_log!(
 				"terminal",
-
 				"[ShellIntegration] {}: -NoExit -Command . \"{}\"",
-
 				Shell,
-
 				Script.display()
 			);
 
@@ -153,13 +136,11 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 					"-Command".into(),
 					format!(
 						". \"{}\"",
-
 						Script.to_string_lossy().replace('"', "\\\"")
 					),
 				],
 				EnvironmentVariables:vec![(
 					"VSCODE_SHELL_INTEGRATION".into(),
-
 					"1".into(),
 				)],
 				PrependArgs:Vec::new(),
@@ -169,9 +150,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 		Other => {
 			dev_log!(
 				"terminal",
-
 				"[ShellIntegration] unsupported shell '{}' - no injection",
-
 				Other
 			);
 
@@ -183,11 +162,9 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
-
 use super::super::{
 	Discovery::{ScriptPath::Fn as ScriptPath, ShellName::Fn as ShellName},
 	Types::Injection::Struct as Injection,

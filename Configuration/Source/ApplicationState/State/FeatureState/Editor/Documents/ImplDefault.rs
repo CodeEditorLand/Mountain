@@ -2,11 +2,9 @@
 
 #[cfg(not(feature = "ReactorDocuments"))]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"model",
-
 			"[DocumentState] Initializing default document state..."
 		);
 
@@ -19,11 +17,9 @@ impl Default for Struct {
 /// the actor starts lazily on the first async write.
 #[cfg(feature = "ReactorDocuments")]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"model",
-
 			"[DocumentState] Initializing default document state..."
 		);
 

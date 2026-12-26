@@ -4,7 +4,6 @@
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Entry:&Value,
 ) -> Option<Version_Candidate::Struct> {
-
 	let Version = Entry.get("version").and_then(Value::as_str)?;
 
 	if Version.is_empty() || !Is_Safe_Segment::Fn(Version) {

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Build a message with a fresh UUID, `null` payload, no correlation id
 	/// and `Normal` priority.
 	pub fn new(Command:impl Into<String>) -> Self {

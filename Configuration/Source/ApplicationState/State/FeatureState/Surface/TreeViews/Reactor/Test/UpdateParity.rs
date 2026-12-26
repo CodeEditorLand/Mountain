@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -33,19 +32,16 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("explorer").and_then(|View| View.Title),
-
 			Some("Explorer".to_string())
 		);
 
 		assert_eq!(
 			State.Get("explorer").and_then(|View| View.Description),
-
 			Some("Files".to_string())
 		);
 
 		assert_eq!(
 			BeforeUpdate.get("explorer").and_then(|View| View.Title.clone()),
-
 			None
 		);
 
@@ -86,25 +82,18 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("explorer").and_then(|View| View.Badge),
-
 			Some("ok".to_string())
 		);
 	});
 }
 
 fn View(Identifier:&str) -> TreeViewStateDTO {
-
 	TreeViewStateDTO::New(
 		Identifier.to_string(),
-
 		None,
-
 		Some("cocoon-main".to_string()),
-
 		false,
-
 		false,
-
 		false,
 	)
 	.expect("tree view DTO")

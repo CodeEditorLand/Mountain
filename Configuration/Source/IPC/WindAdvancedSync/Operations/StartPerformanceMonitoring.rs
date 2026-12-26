@@ -32,7 +32,6 @@ pub mod RefreshPerformance;
 /// Spawns the 10 s performance-monitor task for `Sync`.
 #[cfg(not(feature = "ReactorWindSync"))]
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
-
 	let performance_stats = Sync.performance_stats.clone();
 
 	let runtime = Sync.runtime.clone();
@@ -67,7 +66,6 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 /// and the Tauri emit runs after the actor reply.
 #[cfg(feature = "ReactorWindSync")]
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
-
 	let performance_stats = Sync.performance_stats.clone();
 
 	let runtime = Sync.runtime.clone();
@@ -153,7 +151,6 @@ mod Test {
 
 		assert_eq!(
 			Observer.lock().expect("performance stats").connection_uptime,
-
 			10
 		);
 	}
@@ -166,7 +163,6 @@ mod Test {
 	use serde_json::Value;
 
 	use super::RefreshPerformance::Fn as RefreshPerformance;
-
 	use crate::IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats;
 }
 
@@ -176,9 +172,7 @@ use std::{
 };
 
 use serde_json::Value;
-
 use tauri::Emitter;
-
 use tokio::time::interval;
 
 use crate::IPC::{

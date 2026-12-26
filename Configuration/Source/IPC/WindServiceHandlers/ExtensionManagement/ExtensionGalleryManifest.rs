@@ -33,7 +33,6 @@ mod Test {
 		assert!(
 			Route(
 				"extensionGalleryManifest:setExtensionGalleryManifest",
-
 				&[json!({ "gallery": "https://example.invalid" })]
 			)
 			.expect("set arm")
@@ -42,7 +41,6 @@ mod Test {
 
 		assert_eq!(
 			Manifest().lock().unwrap().as_ref().unwrap()["gallery"],
-
 			"https://example.invalid"
 		);
 

@@ -54,6 +54,7 @@ impl MountainEnvironment {
 			.Feature
 			.Debug
 			.SetActiveDebugSession(Some(SessionID.to_string()));
+
 		crate::MainThreadWriteSync!(
 			self.ApplicationState.Feature.MainThread.Services.DebugSessions,
 			Merge(
@@ -138,6 +139,7 @@ impl MountainEnvironment {
 			.Debug
 			.SetActiveDebugSession(Some(SessionID.to_string()))
 			.await;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.DebugSessions,
 			Merge(

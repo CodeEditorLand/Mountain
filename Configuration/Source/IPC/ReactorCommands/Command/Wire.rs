@@ -1,7 +1,6 @@
 //! # LibraryMountain::IPC::ReactorCommands::Command::Wire: command to wire constant
 
 impl super::Enum {
-
 	/// The `Store::Foundation::Vocabulary::IPC` wire constant for this command.
 	pub fn wire(&self) -> &'static str {
 		match self {

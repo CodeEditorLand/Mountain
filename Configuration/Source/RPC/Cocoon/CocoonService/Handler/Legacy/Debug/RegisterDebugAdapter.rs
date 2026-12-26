@@ -42,12 +42,9 @@ pub async fn Fn(
 
 	Request:RegisterDebugAdapterRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Registering debug adapter: {}",
-
 		Request.debug_type
 	);
 
@@ -95,9 +92,7 @@ pub async fn Fn(
 		.Environment
 		.RegisterDebugAdapterDescriptorFactory(
 			Request.debug_type.clone(),
-
 			Handle,
-
 			"cocoon-main".to_string(),
 		)
 		.await
@@ -105,11 +100,9 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] debug adapter descriptor factory \
 				 registration failed for {}: {}",
 				Request.debug_type,
-
 				Error
 			);
 		},
@@ -127,13 +120,9 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Common::{Debug::Trait as _, LanguageFeature::DTO::ProviderType};
-
 use Vine::Generated::{Empty, RegisterDebugAdapterRequest};
 
 use crate::{

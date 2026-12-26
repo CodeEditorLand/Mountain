@@ -16,21 +16,14 @@ pub async fn Fn(
 
 	Start:u64,
 ) -> Result<Value, String> {
-
 	Ok(json!(
 		super::PullKernelVariables::Fn(
 			run_time,
-
 			Handle,
-
 			RequestID,
-
 			&NotebookURI,
-
 			ParentID,
-
 			Kind,
-
 			Start,
 		)
 		.await

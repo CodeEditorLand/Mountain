@@ -16,13 +16,11 @@ pub(crate) fn Fn(
 
 	Pattern:Option<String>,
 ) {
-
 	if !(match State.Deferred.lock() {
 		Ok(mut Guard) => {
 			Guard
 				.insert(
 					Handle.clone(),
-
 					DeferredWatcher {
 						IsRecursive,
 						Pattern:Pattern.clone(),
@@ -50,7 +48,6 @@ pub(crate) fn Fn(
 				.lock()
 				.map(|Guard| Guard.contains_key(&Handle))
 				.unwrap_or(false)
-
 			{
 				return;
 			}
@@ -67,27 +64,21 @@ pub(crate) fn Fn(
 
 			dev_log!(
 				"filewatcher",
-
 				"[FileWatcherProvider] deferred watch path appeared; \
 				 re-arming handle={} root={}",
 				Handle,
-
 				Root.display()
 			);
 
 			if Environment
 				.RegisterWatcher(
 					Handle.clone(),
-
 					Root.clone(),
-
 					IsRecursive,
-
 					Pattern.clone(),
 				)
 				.await
 				.is_err()
-
 			{
 				RemoveFilter(&State, &Handle);
 			}
@@ -105,7 +96,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -113,13 +103,9 @@ use Common::{
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::{
@@ -133,5 +119,4 @@ use super::super::{
 		Watchers::WatcherState::Struct as WatcherState,
 	},
 };
-
 use crate::dev_log;

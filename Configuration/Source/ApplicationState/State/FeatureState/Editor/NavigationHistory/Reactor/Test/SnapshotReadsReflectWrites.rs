@@ -2,7 +2,6 @@
 
 #[test]
 fn test_snapshot_reads_reflect_writes() {
-
 	// `default()` must be valid outside a Tokio runtime: the handle starts
 	// with an empty-history snapshot and spawns nothing.
 	let State = NavigationHistoryState::default();

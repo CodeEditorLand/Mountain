@@ -34,21 +34,14 @@ pub(crate) async fn Fn(
 
 	data_transfer_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	super::super::Forward::Request_Method::Fn(
 		Environment,
-
 		ProviderType::Enum::DocumentPasteEdit,
-
 		&document_uri,
-
 		"$prepareDocumentPaste",
-
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 			super::super::Wire::Ranges::Fn(&ranges_dto),
-
 			data_transfer_dto,
 		],
 	)
@@ -59,7 +52,5 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;

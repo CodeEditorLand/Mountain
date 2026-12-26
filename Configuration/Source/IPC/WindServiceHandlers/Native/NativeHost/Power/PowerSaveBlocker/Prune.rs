@@ -2,7 +2,6 @@
 
 /// Drop children that have already exited.
 pub(super) fn Fn(Guard:&mut Vec<(u64, std::process::Child)>) {
-
 	Guard.retain_mut(|(_, Child)| !matches!(Child.try_wait(), Ok(Some(_))));
 }
 

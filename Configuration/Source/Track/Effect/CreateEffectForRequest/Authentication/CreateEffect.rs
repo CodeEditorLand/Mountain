@@ -841,6 +841,7 @@ pub fn Fn<R:Runtime>(
 					&Serialized,
 				)
 				.await?;
+
 				crate::MainThreadWrite!(
 					State.AuthenticationProviders,
 					UpdateEntry(&ProviderID, move |Entry| {

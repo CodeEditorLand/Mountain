@@ -3,7 +3,6 @@
 /// Whether `Value` is a valid RFC 3986 URI scheme name: an ASCII letter
 /// followed by letters, digits, `+`, `-` or `.`.
 pub(crate) fn Fn(Value:&str) -> bool {
-
 	let mut Chars = Value.chars();
 
 	match Chars.next() {
@@ -30,15 +29,10 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::Manager;
-
 use url::Url;
 
 use super::super::super::{MountainEnvironment, SubscriptionProvider};
-
 use crate::Environment::Terminal;

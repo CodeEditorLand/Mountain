@@ -31,6 +31,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment, Handle:u64, Scheme:&str) {
 			}
 		}
 	}
+
 	crate::MainThreadWriteSync!(
 		Services.AITextSearchProviders,
 		Remove(&Handle.to_string())

@@ -12,7 +12,6 @@
 /// Reads a quick-fix match result from the `matchResult` field or positional
 /// index `1`.
 pub(crate) fn Fn(Parameters:&Value) -> Value {
-
 	Parameters
 		.get("matchResult")
 		.cloned()

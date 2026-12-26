@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherState::Get: leaf
 
 impl WatcherState {
-
 	/// Obtain (or create) the global WatcherState. The forwarder task is
 	/// spawned on first access. Must be called from within a tokio runtime.
 	pub fn Get(env:&MountainEnvironment) -> Arc<WatcherState> {
@@ -67,13 +66,10 @@ impl WatcherState {
 								None => {
 									dev_log!(
 										"filewatcher",
-
 										"warn: [FileWatcherProvider] dropping event \
 									 for unknown handle={} kind={} path={:?}",
 										Handle,
-
 										Kind.AsString(),
-
 										Path
 									);
 
@@ -84,14 +80,11 @@ impl WatcherState {
 						if !PathWithinRoot(&Root, &Path) {
 							dev_log!(
 								"filewatcher",
-
 								"warn: [FileWatcherProvider] dropping event \
 								 outside watcher root handle={} root={} \
 								 path={:?}",
 								Handle,
-
 								Root.display(),
-
 								Path
 							);
 
@@ -142,12 +135,10 @@ impl WatcherState {
 						for RecipientHandle in Recipients {
 							if !WatcherHandleKnown(
 								&state_clone,
-
 								&RecipientHandle,
 							) {
 								dev_log!(
 									"filewatcher",
-
 									"warn: [FileWatcherProvider] dropping \
 									 event for unknown recipient handle={}",
 									RecipientHandle
@@ -183,13 +174,11 @@ impl WatcherState {
 
 							match (&env_clone.ApplicationHandle).emit(
 								SkyEvent::Enum::VFSFileChange.AsStr(),
-
 								&SkyPayload,
 							) {
 								Err(Error) => {
 									dev_log!(
 										"filewatcher",
-
 										"warn: [FileWatcherProvider] \
 										 sky://vfs/fileChange emit failed: {}",
 										Error
@@ -205,7 +194,6 @@ impl WatcherState {
 							// it.
 							if FilterOf(&state_clone, &RecipientHandle)
 								.Ignores(&Kind)
-
 							{
 								continue;
 							}
@@ -216,7 +204,6 @@ impl WatcherState {
 								if SentSessions
 									.iter()
 									.any(|Existing| *Existing == Session)
-
 								{
 									continue;
 								}
@@ -232,11 +219,8 @@ impl WatcherState {
 
 							let CocoonPayload = CocoonFileEventPayload(
 								&RecipientHandle,
-
 								&Kind,
-
 								&Path,
-
 								Session.is_some(),
 							);
 
@@ -251,9 +235,7 @@ impl WatcherState {
 								match IPCProvider
 									.SendNotificationToSideCar(
 										"cocoon-main".to_string(),
-
 										"$fileWatcher:event".to_string(),
-
 										CocoonPayload,
 									)
 									.await
@@ -261,16 +243,12 @@ impl WatcherState {
 									Err(error) => {
 										dev_log!(
 											"filewatcher",
-
 											"warn: [FileWatcherProvider] Failed \
 											 to forward event handle={} kind={} \
 											 path={:?}: {:?}",
 											RecipientForLog,
-
 											KindRef,
-
 											PathRef,
-
 											error
 										);
 									},
@@ -298,7 +276,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -306,13 +283,9 @@ use Common::{
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -332,5 +305,4 @@ use super::{
 	},
 	Struct as WatcherState,
 };
-
 use crate::dev_log;

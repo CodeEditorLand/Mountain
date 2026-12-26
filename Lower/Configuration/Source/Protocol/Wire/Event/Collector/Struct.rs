@@ -2,7 +2,6 @@
 
 /// The emitted names a walk collects.
 pub(crate) struct Struct<'a> {
-
 	/// Emitted event names collected from literal `.emit` calls.
 	pub(crate) Names:&'a mut BBTreeSet<String>,
 }

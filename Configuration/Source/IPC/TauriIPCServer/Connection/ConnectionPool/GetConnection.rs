@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Acquires a permit within the timeout, records a new handle and starts
 	/// its health monitor.
 	///

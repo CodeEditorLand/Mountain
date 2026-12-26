@@ -10,7 +10,6 @@
 //! - `data` defaults to an empty byte vector; result is empty.
 
 impl Struct {
-
 	/// Creates a JSON-RPC compliant error response.
 	pub(in super::super) fn CreateErrorResponse(
 		RequestIdentifier:u64,

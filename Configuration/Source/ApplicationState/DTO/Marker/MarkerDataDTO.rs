@@ -31,7 +31,6 @@
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
-
 	/// Severity level of the marker
 	pub Severity:u32,
 
@@ -97,7 +96,6 @@ pub mod Error;
 pub mod Warning;
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Marker::MarkerSeverity::Enum as MarkerSeverity;

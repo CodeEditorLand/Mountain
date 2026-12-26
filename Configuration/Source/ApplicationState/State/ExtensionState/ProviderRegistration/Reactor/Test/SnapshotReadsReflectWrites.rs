@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -37,7 +36,6 @@ fn Fn() {
 				.into_iter()
 				.map(|P| P.Handle)
 				.collect::<Vec<_>>(),
-
 			vec![10]
 		);
 
@@ -73,7 +71,6 @@ fn Fn() {
 				.into_iter()
 				.map(|P| P.Handle)
 				.collect::<Vec<_>>(),
-
 			vec![10]
 		);
 
@@ -83,7 +80,6 @@ fn Fn() {
 				.into_iter()
 				.map(|P| P.Handle)
 				.collect::<Vec<_>>(),
-
 			vec![20]
 		);
 
@@ -105,7 +101,6 @@ fn Fn() {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::json;
 
 use crate::ApplicationState::{
@@ -114,7 +109,6 @@ use crate::ApplicationState::{
 };
 
 fn Provider(Handle:u32, Language:&str) -> ProviderRegistrationDTO {
-
 	ProviderRegistrationDTO {
 		ExtensionIdentifier:json!("ext.one"),
 

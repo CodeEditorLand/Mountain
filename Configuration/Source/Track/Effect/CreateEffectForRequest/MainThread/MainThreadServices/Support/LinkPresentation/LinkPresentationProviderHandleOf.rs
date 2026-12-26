@@ -7,7 +7,6 @@ pub(crate) fn Fn(
 
 	ProviderID:&str,
 ) -> Option<u32> {
-
 	if ProviderID.is_empty() {
 		return None;
 	}

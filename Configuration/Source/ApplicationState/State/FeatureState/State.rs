@@ -21,7 +21,6 @@
 
 /// Feature state combining all feature-related components.
 pub struct Struct {
-
 	/// Debug provider state.
 	pub Debug:DebugState,
 
@@ -122,7 +121,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::watch;
 
 use crate::{

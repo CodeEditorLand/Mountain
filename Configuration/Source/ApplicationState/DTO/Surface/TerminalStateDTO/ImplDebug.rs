@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TerminalStateDTO::ImplDebug: ImplDebug
 
 impl std::fmt::Debug for Struct {
-
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("TerminalStateDTO")
@@ -17,27 +16,22 @@ impl std::fmt::Debug for Struct {
 			.field("ShellType", &self.ShellType)
 			.field(
 				"PTYInputTransmitter",
-
 				&self.PTYInputTransmitter.as_ref().map(|_| "<channel>"),
 			)
 			.field(
 				"ReaderTaskHandle",
-
 				&self.ReaderTaskHandle.as_ref().map(|_| "<task>"),
 			)
 			.field(
 				"ProcessWaitHandle",
-
 				&self.ProcessWaitHandle.as_ref().map(|_| "<task>"),
 			)
 			.field(
 				"PTYMaster",
-
 				&self.PTYMaster.as_ref().map(|_| "<master-pty>"),
 			)
 			.field(
 				"ProcessKiller",
-
 				&self.ProcessKiller.as_ref().map(|_| "<process-killer>"),
 			)
 			.field("PTYStarted", &self.PTYStarted)
@@ -49,13 +43,9 @@ impl std::fmt::Debug for Struct {
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use parking_lot::Mutex;
-
 use portable_pty::MasterPty;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use tokio::{
 	sync::{Mutex as TokioMutex, mpsc as TokioMPSC},
 	task::JoinHandle,

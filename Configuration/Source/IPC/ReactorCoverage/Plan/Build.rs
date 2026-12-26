@@ -18,12 +18,10 @@ use crate::IPC::ReactorCoverage::{Plan, Rules};
 
 /// Build a fresh coverage plan for the current build.
 pub fn Fn() -> CoveragePlan {
-
 	CoveragePlan::new(
 		Policy::new(Rules::Build::Fn(), Decision::Unavailable)
 			.with_fallback_reason("no coverage rule matched")
 			.with_fallback_confidence(Confidence::Speculative),
-
 		&Plan::Available::Fn(),
 	)
 }

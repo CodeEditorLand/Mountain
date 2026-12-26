@@ -12,7 +12,6 @@ use super::{
 	Snapshot::Struct as Snapshot,
 	StartOutcome::Struct as StartOutcome,
 };
-
 use crate::ApplicationState::{
 	DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
 	State::FeatureState::Surface::Terminals::AutoReplyRule::Struct as AutoReplyRule,
@@ -26,7 +25,6 @@ use crate::ApplicationState::{
 /// replying, so writers that await the reply can immediately observe it and
 /// synchronous readers never block on a mutex.
 pub struct TerminalRegistryReactor {
-
 	/// Active terminals owned by this actor.
 	ActiveTerminals:BTreeMap<u64, Arc<TerminalStateDTO>>,
 
@@ -44,7 +42,6 @@ pub struct TerminalRegistryReactor {
 }
 
 impl TerminalRegistryReactor {
-
 	/// Creates a reactor owning the registry described by `Initial` and
 	/// publishing snapshots to `Snapshot`.
 	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
@@ -76,7 +73,6 @@ impl TerminalRegistryReactor {
 }
 
 impl Reactor for TerminalRegistryReactor {
-
 	type Command = Command;
 
 	type Event = ();
@@ -144,7 +140,6 @@ impl Reactor for TerminalRegistryReactor {
 				match Existing {
 					// A default answer never replaces a custom one.
 					Some(Index)
-
 						if self.AutoReplies[Index].UseCustomAnswer
 							&& !rule.UseCustomAnswer => {},
 
@@ -293,7 +288,6 @@ impl Reactor for TerminalRegistryReactor {
 
 							if State.PendingOutput.len() > MaxBufferedBytes {
 								let DropCount = State.PendingOutput.len()
-
 									- MaxBufferedBytes;
 
 								State.PendingOutput.drain(..DropCount);

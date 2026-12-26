@@ -3,7 +3,6 @@
 /// Lazily-resolved active ignore list. `WatchIgnore` overrides
 /// the default; an empty string disables filtering entirely.
 pub(crate) fn Fn() -> &'static Vec<String> {
-
 	static Cache:OnceLock<Vec<String>> = OnceLock::new();
 
 	Cache.get_or_init(|| {

@@ -5,7 +5,6 @@
 /// Returns `Err` for a truncated buffer, an unknown DataType tag, invalid
 /// UTF-8 or invalid JSON text.
 pub fn Fn(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
-
 	let Tag = *Bytes
 		.get(*Pos)
 		.ok_or_else(|| "vql: truncated value tag".to_string())?;

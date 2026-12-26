@@ -28,7 +28,6 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	// Handles are opaque values: stock VS Code mints UUID strings for webview
 	// panels, while older callers send a numeric timestamp. Coercing a string
 	// through `Numbered` would collapse every UUID panel to handle `0` and the
@@ -68,11 +67,8 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

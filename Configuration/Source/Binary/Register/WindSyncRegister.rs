@@ -25,12 +25,10 @@ pub fn WindSyncRegister(
 
 	RunTime:Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
-
 	match InitializeWindAdvancedSync(ApplicationHandle, RunTime) {
 		Ok(()) => {
 			dev_log!(
 				"lifecycle",
-
 				"[IPC] [WindSync] Wind advanced sync initialized successfully."
 			);
 
@@ -40,9 +38,7 @@ pub fn WindSyncRegister(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [IPC] [WindSync] Failed to initialize: {}",
-
 				e
 			);
 

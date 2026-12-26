@@ -2,7 +2,6 @@
 
 /// The process-local profiling start instant.
 pub(super) fn Fn() -> &'static Mutex<Option<Instant>> {
-
 	static Store:OnceLock<Mutex<Option<Instant>>> = OnceLock::new();
 
 	Store.get_or_init(|| Mutex::new(None))

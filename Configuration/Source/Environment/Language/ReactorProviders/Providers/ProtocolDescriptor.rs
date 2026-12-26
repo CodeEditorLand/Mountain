@@ -21,7 +21,6 @@
 /// One reverse-RPC method of a non-`ProviderType` ExtHost protocol.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProtocolMethod {
-
 	/// Exact protocol method name with its leading `$`, for example
 	/// `$getSession`.
 	pub name:String,
@@ -38,7 +37,6 @@ pub struct ProtocolMethod {
 /// protocol.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProtocolDescriptor {
-
 	/// Proxy target key, for example `ExtHostAuthentication`.
 	pub key:String,
 
@@ -54,7 +52,6 @@ pub struct ProtocolDescriptor {
 }
 
 impl ProtocolDescriptor {
-
 	/// Whether any derived method is a provider-style callback.
 	pub fn has_provider_callback(&self) -> bool {
 		!self.provider_callbacks.is_empty()

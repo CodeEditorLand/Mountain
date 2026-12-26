@@ -6,5 +6,4 @@ pub(crate) const Const:usize = 2048;
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::{TreeView, TreeView::Provider::Trait as _};

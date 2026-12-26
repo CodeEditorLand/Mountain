@@ -5,7 +5,6 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	Text:&str,
 ) -> String {
-
 	Text.replace('\\', "\\\\").replace('"', "\\\"")
 }
 

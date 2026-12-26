@@ -25,7 +25,6 @@ pub(in super::super) fn Fn(
 
 	Payload:Value,
 ) -> Result<(), String> {
-
 	let Parameter =
 		serde_json::to_vec(&Payload).map_err(|Error| Error.to_string())?;
 
@@ -80,7 +79,6 @@ pub(in super::super) fn Fn(
 			"GrpcRendererTransport: renderer stream is not accepting frames \
 			 for '{}': {}",
 			Channel,
-
 			LastError.unwrap_or_else(|| "no receiver".to_string())
 		));
 	}
@@ -91,9 +89,7 @@ pub(in super::super) fn Fn(
 use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::RwLock;
-
 use serde_json::Value;
-
 use Vine::Generated::{
 	Envelope,
 	GenericNotification,

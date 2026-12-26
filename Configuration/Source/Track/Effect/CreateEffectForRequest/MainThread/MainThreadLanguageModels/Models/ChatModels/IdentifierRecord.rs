@@ -3,7 +3,6 @@
 /// Serializes one extension identifier the way the ext host's
 /// `ExtensionIdentifier` arrives over RPC (`{ value, _lower }`).
 pub(in super::super::super) fn Fn(ID:&str) -> Value {
-
 	json!({ "_lower": ID.to_lowercase(), "value": ID })
 }
 

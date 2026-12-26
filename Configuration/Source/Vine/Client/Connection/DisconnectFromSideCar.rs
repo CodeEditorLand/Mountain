@@ -21,7 +21,6 @@
 /// Returns `VineError` from
 /// `Vine::Client::Connection::DisconnectFromSideCar::Fn`.
 pub fn Fn(SideCarIdentifier:String) -> Result<(), VineError> {
-
 	Vine::Client::Connection::DisconnectFromSideCar::Fn(SideCarIdentifier)
 }
 

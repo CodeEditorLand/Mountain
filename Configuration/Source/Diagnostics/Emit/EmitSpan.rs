@@ -3,28 +3,19 @@
 /// Emit one completed OTLP span through the host-neutral Console pipe.
 #[cfg(feature = "Telemetry")]
 pub fn Fn(Name:&str, StartNano:u64, Attributes:&[(&str, &str)]) {
-
 	if !crate::Diagnostics::Gate::TelemetryEnabled::Fn(Name)
-
 		|| !super::EmissionAllowed::Fn()
-
 	{
 		return;
 	}
 
 	Console::Telemetry::Span_Gated(
 		Name,
-
 		"mountain",
-
 		StartNano,
-
 		DevLogNowNano::Fn(),
-
 		Attributes,
-
 		None,
-
 		true,
 	);
 }

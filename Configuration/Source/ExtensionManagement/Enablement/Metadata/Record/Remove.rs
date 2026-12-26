@@ -2,7 +2,6 @@
 
 /// Removes the persisted metadata for one extension id.
 pub fn Fn(ID:&str) {
-
 	let _Guard = Guard::Fn().lock();
 
 	let mut Entries = Load::Fn();
@@ -33,7 +32,6 @@ pub fn Fn(ID:&str) {
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

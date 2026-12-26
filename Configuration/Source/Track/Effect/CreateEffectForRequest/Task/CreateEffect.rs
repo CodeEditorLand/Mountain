@@ -267,6 +267,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.TaskSupportedExecutions,
 					Insert(

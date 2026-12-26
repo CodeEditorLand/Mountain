@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Updates the provider capability flags recorded at registration time.
 	pub fn SetDebugConfigurationProviderCapabilities(
 		&self,
@@ -41,7 +40,6 @@ impl Struct {
 		if let Some(mut Providers) = self
 			.DebugConfigurationProviderLists
 			.read(debug_type, |_, Providers| Providers.clone())
-
 		{
 			let mut Updated = false;
 
@@ -78,7 +76,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Updates the provider capability flags recorded at registration time.
 	pub async fn SetDebugConfigurationProviderCapabilities(
 		&self,
@@ -94,11 +91,8 @@ impl Struct {
 		self.Registry
 			.SetConfigurationProviderCapabilities(
 				debug_type,
-
 				has_provide,
-
 				has_resolve,
-
 				has_resolve2,
 			)
 			.await
@@ -114,7 +108,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

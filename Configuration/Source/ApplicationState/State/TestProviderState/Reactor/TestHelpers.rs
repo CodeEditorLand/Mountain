@@ -20,7 +20,6 @@ pub fn Controller(
 
 	SideCar:Option<&str>,
 ) -> TestControllerState::Struct {
-
 	TestControllerState::Struct {
 		ControllerIdentifier:ControllerID.to_string(),
 
@@ -36,7 +35,6 @@ pub fn Controller(
 
 /// Builds a queued active-run record with no results.
 pub fn Run(RunID:&str, ControllerID:&str) -> TestRun::Struct {
-
 	TestRun::Struct {
 		RunIdentifier:RunID.to_string(),
 
@@ -56,7 +54,6 @@ pub fn ResultRecord(
 
 	Status:TestRunStatus::Enum,
 ) -> TestResult::Struct {
-
 	TestResult::Struct {
 		TestIdentifier:TestID.to_string(),
 

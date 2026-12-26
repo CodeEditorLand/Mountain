@@ -10,7 +10,6 @@ pub(crate) fn Fn(
 
 	Window:tauri::WebviewWindow<tauri::Wry>,
 ) {
-
 	EnsureRuntime::Fn(env, &Handle);
 
 	let Webviews = env.ApplicationState.Feature.Webviews.clone();
@@ -67,11 +66,9 @@ pub(crate) fn Fn(
 			}) {
 				dev_log!(
 					"extensions",
-
 					"warn: [WebviewProvider] pause/resume eval failed for {}: \
 					 {}",
 					HandleForTask,
-
 					Error
 				);
 			}
@@ -82,7 +79,6 @@ pub(crate) fn Fn(
 
 	let _ = env.ApplicationState.Feature.Webviews.UpdateRuntime(
 		&Handle,
-
 		|Runtime| {
 			Runtime.Monitor = Some(Abort);
 		},
@@ -99,7 +95,6 @@ pub(crate) async fn Fn(
 
 	Window:tauri::WebviewWindow<tauri::Wry>,
 ) {
-
 	EnsureRuntime::Fn(env, &Handle).await;
 
 	let Webviews = env.ApplicationState.Feature.Webviews.clone();
@@ -158,11 +153,9 @@ pub(crate) async fn Fn(
 			}) {
 				dev_log!(
 					"extensions",
-
 					"warn: [WebviewProvider] pause/resume eval failed for {}: \
 					 {}",
 					HandleForTask,
-
 					Error
 				);
 			}
@@ -190,7 +183,6 @@ use super::{
 	PauseScript,
 	ResumeScript,
 };
-
 use crate::{
 	ApplicationState::State::FeatureState::Surface::Webviews::{
 		WebviewRuntime::Struct as WebviewRuntime,

@@ -44,27 +44,19 @@ use crate::IPC::ReactorCommands::Descriptor::ArgKind;
 
 /// Structural shape for one declared argument kind.
 pub fn Shape_For_ArgKind(Kind:ArgKind::Enum) -> Shape {
-
 	match Kind {
 		ArgKind::Enum::Path => {
 			Shape::Union(vec![
 				Shape::String,
-
 				Shape::Object(vec![(
 					"fsPath".to_string(),
-
 					Shape::String,
-
 					false,
 				)]),
-
 				Shape::Object(vec![("path".to_string(), Shape::String, false)]),
-
 				Shape::Object(vec![(
 					"external".to_string(),
-
 					Shape::String,
-
 					false,
 				)]),
 			])
@@ -81,18 +73,13 @@ pub fn Shape_For_ArgKind(Kind:ArgKind::Enum) -> Shape {
 		ArgKind::Enum::Content => {
 			Shape::Union(vec![
 				Shape::String,
-
 				Shape::Array(Box::new(Shape::Any)),
-
 				Shape::Object(vec![(
 					"buffer".to_string(),
-
 					Shape::Union(vec![
 						Shape::String,
-
 						Shape::Array(Box::new(Shape::Any)),
 					]),
-
 					true,
 				)]),
 			])

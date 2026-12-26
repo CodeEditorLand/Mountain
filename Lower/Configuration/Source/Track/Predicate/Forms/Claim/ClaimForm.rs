@@ -5,7 +5,6 @@
 /// `ExactOnly` is the `Claims` lookup, which the generated table defines as the
 /// exact methods only; `Matches` reads every row kind.
 pub(crate) fn Fn(Domain:&str, Table:&Table, ExactOnly:bool) -> Predicate {
-
 	let Some(Rows) = Table.get(Domain) else {
 		return Predicate::Any(Vec::new());
 	};
@@ -42,5 +41,4 @@ pub(crate) fn Fn(Domain:&str, Table:&Table, ExactOnly:bool) -> Predicate {
 }
 
 use crate::Track::Declaration::Claims::Table::Type as Table;
-
 use super::super::super::Enum::Type as Predicate;

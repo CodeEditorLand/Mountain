@@ -21,7 +21,6 @@ use super::Unsupported;
 
 /// Builds the `Debug` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorDebug")]
 	{
 		use serde_json::json;
@@ -34,7 +33,6 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Family = "Debug";
@@ -67,17 +65,12 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::Debug",
-
 			Family,
-
 			vec![
 				Verify(
 					"breakpoints-replace-by-id-and-sort",
-
 					AddBreakpoints,
-
 					Family,
-
 					|| {
 						let State = DebugState::default();
 
@@ -120,7 +113,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetBreakpoints(),
-
 								vec![Bp1.raw.clone(), Bp2.raw.clone()]
 							);
 
@@ -135,10 +127,8 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetBreakpoints(),
-
 								vec![
 									Bp1Replacement.raw.clone(),
-
 									Bp2.raw.clone()
 								]
 							);
@@ -155,20 +145,15 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetBreakpoints(),
-
 								vec![Bp2.raw.clone()]
 							);
 						});
 					},
 				),
-
 				Verify(
 					"session-focus-promotion-and-unregister",
-
 					RegisterSession,
-
 					Family,
-
 					|| {
 						let State = DebugState::default();
 
@@ -184,7 +169,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetActiveDebugSessionID().as_deref(),
-
 								Some("session-a")
 							);
 
@@ -192,7 +176,6 @@ pub fn Fn() -> Suite {
 								State
 									.GetDebugSession("session-a")
 									.map(|Session| Session.SessionID),
-
 								Some("session-a".to_string())
 							);
 
@@ -209,7 +192,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetActiveStackItem(),
-
 								Some(StackA.clone())
 							);
 
@@ -222,7 +204,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetActiveDebugSessionID().as_deref(),
-
 								Some("session-b")
 							);
 
@@ -235,13 +216,11 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								RemovedB.map(|Session| Session.SessionID),
-
 								Some("session-b".to_string())
 							);
 
 							assert_eq!(
 								State.GetActiveDebugSessionID().as_deref(),
-
 								Some("session-a")
 							);
 
@@ -265,14 +244,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"dap-sequence-starts-at-one",
-
 					NextSequence,
-
 					Family,
-
 					|| {
 						let State = DebugState::default();
 
@@ -285,20 +260,15 @@ pub fn Fn() -> Suite {
 								State
 									.Pending
 									.Read(|Snapshot| Snapshot.NextDapSeq),
-
 								3
 							);
 						});
 					},
 				),
-
 				Verify(
 					"pending-resolve-delivers-and-removes",
-
 					RegisterPending,
-
 					Family,
-
 					|| {
 						let State = DebugState::default();
 
@@ -325,7 +295,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Receiver.await.expect("response delivered"),
-
 								Message
 							);
 
@@ -347,14 +316,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"cancel-closes-waiter-and-replace-drops-old",
-
 					CancelPending,
-
 					Family,
-
 					|| {
 						let State = DebugState::default();
 
@@ -378,7 +343,6 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								First.await.is_err(),
-
 								"the replaced sender must be dropped"
 							);
 
@@ -386,7 +350,6 @@ pub fn Fn() -> Suite {
 								State
 									.ResolvePendingDapRequest(
 										7,
-
 										&json!({ "ok": true })
 									)
 									.await
@@ -394,7 +357,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Second.await.expect("replacement delivered"),
-
 								json!({ "ok": true })
 							);
 
@@ -409,7 +371,6 @@ pub fn Fn() -> Suite {
 								!State
 									.ResolvePendingDapRequest(
 										8,
-
 										&json!({ "type": "response" })
 									)
 									.await
@@ -417,14 +378,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"console-appends-per-session",
-
 					AppendConsole,
-
 					Family,
-
 					|| {
 						let State = DebugState::default();
 
@@ -435,7 +392,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								One,
-
 								json!({
 									"lines": [
 										{ "category": "console", "output": "one" }
@@ -450,7 +406,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Two,
-
 								json!({
 									"lines": [
 										{ "category": "console", "output": "one" },
@@ -462,7 +417,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetDebugConsole("s1"),
-
 								Some(Two.clone())
 							);
 

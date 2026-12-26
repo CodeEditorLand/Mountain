@@ -2,7 +2,6 @@
 
 /// Returns the operations an earlier domain shadows or may shadow.
 pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Struct> {
-
 	let mut Out:Vec<Struct> = Vec::new();
 
 	for (Index, Each) in Domains.iter().enumerate() {
@@ -32,5 +31,4 @@ use crate::Track::{
 	Model::Domain,
 	Predicate::{Evaluate, Evaluation::Type as Evaluation},
 };
-
 use super::{Earlier::Fn as Earlier, Struct::Struct};

@@ -2,7 +2,6 @@
 
 /// One predicate as a Rust value.
 pub(crate) fn Fn(Value:&Predicate) -> Token {
-
 	let Path = quote! { crate::Track::Predicate::Enum };
 
 	match Value {
@@ -43,7 +42,6 @@ pub(crate) fn Fn(Value:&Predicate) -> Token {
 }
 
 use proc_macro2::TokenStream as Token;
-
 use quote::quote;
 
 use crate::Track::Predicate::Enum::Type as Predicate;

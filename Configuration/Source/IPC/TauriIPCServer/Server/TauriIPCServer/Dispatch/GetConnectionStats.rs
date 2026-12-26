@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Returns statistics from a freshly constructed `ConnectionPool`.
 	///
 	/// # Errors

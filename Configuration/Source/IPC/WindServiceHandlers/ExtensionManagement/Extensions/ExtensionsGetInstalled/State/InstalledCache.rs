@@ -17,5 +17,4 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 	[Mutex::new(None), Mutex::new(None), Mutex::new(None)];
 
 use parking_lot::Mutex;
-
 use serde_json::Value;

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Marker::MarkerDataDTO::SetSource: SetSource
 
 impl Struct {
-
 	/// Sets the source with length validation.
 	///
 	/// # Errors
@@ -11,7 +10,6 @@ impl Struct {
 		if Source.len() > MaxSourceLength {
 			return Err(format!(
 				"Source exceeds maximum length of {} bytes",
-
 				MaxSourceLength
 			));
 		}
@@ -23,7 +21,6 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Marker::{

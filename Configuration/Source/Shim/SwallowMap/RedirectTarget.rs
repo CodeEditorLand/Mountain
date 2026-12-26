@@ -12,7 +12,6 @@
 /// Where to route a swallowed method.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Enum {
-
 	/// Route to the Wind frontend.
 	Wind,
 

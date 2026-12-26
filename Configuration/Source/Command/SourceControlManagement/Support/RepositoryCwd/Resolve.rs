@@ -30,7 +30,6 @@ pub fn Fn(
 
 	RootURI:Option<&url::Url>,
 ) -> Result<String, String> {
-
 	let Folders = State.Workspace.GetWorkSpaceFolders();
 
 	let Chosen = RootURI
@@ -43,7 +42,6 @@ pub fn Fn(
 					.zip(Wanted.to_file_path().ok())
 					.map(|(FolderPath, WantedPath)| {
 						FolderPath.starts_with(&WantedPath)
-
 							|| WantedPath.starts_with(&FolderPath)
 					})
 					.unwrap_or(false)

@@ -4,7 +4,6 @@
 /// and authored override resolves to the same surface identity.
 #[test]
 fn Fn() {
-
 	let Schema = JSON("Schema.json");
 
 	let Dictionary = JSON("Dictionary.json");
@@ -26,9 +25,7 @@ fn Fn() {
 
 	assert_eq!(
 		Interface.get("name").and_then(Value::as_str),
-
 		Some("ILanguageFeaturesService"),
-
 		"schema interface name"
 	);
 
@@ -88,7 +85,6 @@ fn Fn() {
 
 			assert_eq!(
 				Namespace, "languages",
-
 				"schema method namespace {Name}"
 			);
 
@@ -100,9 +96,7 @@ fn Fn() {
 
 	assert_eq!(
 		Schema.get("api").and_then(Value::as_array).expect("schema api").len(),
-
 		156,
-
 		"schema api count"
 	);
 
@@ -127,9 +121,7 @@ fn Fn() {
 
 	assert_eq!(
 		Map.get("route").and_then(Value::as_str),
-
 		Some("Mountain"),
-
 		"map route"
 	);
 
@@ -144,17 +136,13 @@ fn Fn() {
 
 		assert_eq!(
 			File.get("candidate").and_then(Value::as_str).unwrap(),
-
 			Surface,
-
 			"map candidate for {Surface}"
 		);
 
 		assert_eq!(
 			File.get("score").and_then(Value::as_u64).unwrap(),
-
 			1,
-
 			"map score for {Surface}"
 		);
 
@@ -162,9 +150,7 @@ fn Fn() {
 
 		assert_eq!(
 			Tile,
-
 			format!("Mountain/{Surface}"),
-
 			"map tile for {Surface}"
 		);
 
@@ -172,11 +158,9 @@ fn Fn() {
 			MapRows
 				.insert(
 					Surface.to_string(),
-
 					(Tile.to_string(), Match.to_string())
 				)
 				.is_none(),
-
 			"duplicate map surface {Surface}"
 		);
 	}
@@ -198,9 +182,7 @@ fn Fn() {
 	for Row in GeneratedRows {
 		assert!(
 			Previous.map_or(true, |Prev| Prev < Row.Surface),
-
 			"generated rows sorted at {}",
-
 			Row.Surface
 		);
 
@@ -208,9 +190,7 @@ fn Fn() {
 
 		assert!(
 			GeneratedSurfaces.insert(Row.Surface.to_string()),
-
 			"duplicate generated surface {}",
-
 			Row.Surface
 		);
 
@@ -220,11 +200,8 @@ fn Fn() {
 
 		assert_eq!(
 			Row.Tile,
-
 			format!("Mountain/{}", Row.Surface),
-
 			"tile for {}",
-
 			Row.Surface
 		);
 
@@ -238,18 +215,14 @@ fn Fn() {
 
 		assert!(
 			matches!(Row.Provider, "Native" | "Passthrough"),
-
 			"provider for {} is {}",
-
 			Row.Surface,
-
 			Row.Provider
 		);
 
 		assert_eq!(
 			Generated::Index::Contract::Registry::Find(Row.Surface)
 				.map(|Item| Item.Surface),
-
 			Some(Row.Surface)
 		);
 
@@ -267,11 +240,8 @@ fn Fn() {
 
 		assert_eq!(
 			Resolution.Provider,
-
 			Expected_Provider(Row.Surface, Row.Provider),
-
 			"provider for {}",
-
 			Row.Surface
 		);
 
@@ -281,7 +251,6 @@ fn Fn() {
 		let ExpectedState = if OverrideSurfaces::SURFACES
 			.iter()
 			.any(|Override| Override.Surface == Row.Surface)
-
 		{
 			"Override"
 		} else {
@@ -293,16 +262,13 @@ fn Fn() {
 
 		assert_eq!(
 			Resolution.State, ExpectedState,
-
 			"state for {}",
-
 			Row.Surface
 		);
 	}
 
 	assert!(
 		GeneratedSurfaces.iter().all(|Surface| MapSurfaces.contains(Surface)),
-
 		"generated equals map product subset"
 	);
 
@@ -310,15 +276,12 @@ fn Fn() {
 		GeneratedSurfaces
 			.iter()
 			.all(|Surface| DictionarySurfaces.contains(Surface)),
-
 		"generated equals dictionary product subset"
 	);
 
 	assert_eq!(
 		GeneratedRows.iter().filter(|Row| Row.Provider == "Native").count(),
-
 		28,
-
 		"Native row count"
 	);
 
@@ -327,9 +290,7 @@ fn Fn() {
 			.iter()
 			.filter(|Row| Row.Provider == "Passthrough")
 			.count(),
-
 		374,
-
 		"Passthrough row count"
 	);
 
@@ -340,19 +301,16 @@ fn Fn() {
 
 		assert!(
 			DictionarySurfaces.contains(Surface),
-
 			"dictionary missing schema surface {Surface}"
 		);
 
 		assert!(
 			MapRows.contains_key(Surface),
-
 			"map missing schema surface {Surface}"
 		);
 
 		assert!(
 			GeneratedSurfaces.contains(Surface),
-
 			"generated missing schema surface {Surface}"
 		);
 
@@ -374,9 +332,7 @@ fn Fn() {
 
 		assert_eq!(
 			Resolution.Provider,
-
 			Expected_Provider(Surface, Row.Provider),
-
 			"provider for {Surface}"
 		);
 	}
@@ -401,32 +357,27 @@ fn Fn() {
 
 	assert!(
 		FeatureFields.is_subset(&Fields),
-
 		"feature map keys are schema fields"
 	);
 
 	assert!(
 		FeatureSurfaces.is_subset(&MethodSurfaces),
-
 		"feature map values are schema language surfaces"
 	);
 
 	for Surface in &FeatureSurfaces {
 		assert!(
 			DictionarySurfaces.contains(Surface),
-
 			"dictionary missing feature surface {Surface}"
 		);
 
 		assert!(
 			MapRows.contains_key(Surface),
-
 			"map missing feature surface {Surface}"
 		);
 
 		assert!(
 			GeneratedSurfaces.contains(Surface),
-
 			"generated missing feature surface {Surface}"
 		);
 	}
@@ -442,113 +393,59 @@ fn Fn() {
 	// surface or returns None; no variant invents a surface.
 	let Variants = [
 		ProviderType::Enum::Completion,
-
 		ProviderType::Enum::Hover,
-
 		ProviderType::Enum::SignatureHelp,
-
 		ProviderType::Enum::Definition,
-
 		ProviderType::Enum::TypeDefinition,
-
 		ProviderType::Enum::Implementation,
-
 		ProviderType::Enum::References,
-
 		ProviderType::Enum::DocumentHighlight,
-
 		ProviderType::Enum::DocumentSymbol,
-
 		ProviderType::Enum::WorkspaceSymbol,
-
 		ProviderType::Enum::CodeAction,
-
 		ProviderType::Enum::CodeLens,
-
 		ProviderType::Enum::DocumentFormatting,
-
 		ProviderType::Enum::DocumentRangeFormatting,
-
 		ProviderType::Enum::OnTypeFormatting,
-
 		ProviderType::Enum::Rename,
-
 		ProviderType::Enum::DocumentLink,
-
 		ProviderType::Enum::Color,
-
 		ProviderType::Enum::FoldingRange,
-
 		ProviderType::Enum::Declaration,
-
 		ProviderType::Enum::SelectionRange,
-
 		ProviderType::Enum::InlayHint,
-
 		ProviderType::Enum::CallHierarchy,
-
 		ProviderType::Enum::SemanticTokens,
-
 		ProviderType::Enum::LinkedEditingRange,
-
 		ProviderType::Enum::TypeHierarchy,
-
 		ProviderType::Enum::EvaluatableExpression,
-
 		ProviderType::Enum::InlineValues,
-
 		ProviderType::Enum::Task,
-
 		ProviderType::Enum::Authentication,
-
 		ProviderType::Enum::TreeView,
-
 		ProviderType::Enum::SourceControl,
-
 		ProviderType::Enum::DebugAdapter,
-
 		ProviderType::Enum::DebugConfiguration,
-
 		ProviderType::Enum::TextDocumentContent,
-
 		ProviderType::Enum::FileSystem,
-
 		ProviderType::Enum::URIHandler,
-
 		ProviderType::Enum::DocumentPasteEdit,
-
 		ProviderType::Enum::DocumentDropEdit,
-
 		ProviderType::Enum::NotebookSerializer,
-
 		ProviderType::Enum::TerminalProfile,
-
 		ProviderType::Enum::TerminalLink,
-
 		ProviderType::Enum::InlineCompletion,
-
 		ProviderType::Enum::FileDecoration,
-
 		ProviderType::Enum::ExternalURIOpener,
-
 		ProviderType::Enum::InlineEdit,
-
 		ProviderType::Enum::MappedEdits,
-
 		ProviderType::Enum::MultiDocumentHighlight,
-
 		ProviderType::Enum::NotebookContent,
-
 		ProviderType::Enum::RemoteAuthorityResolver,
-
 		ProviderType::Enum::ResourceLabelFormatter,
-
 		ProviderType::Enum::SCMResourceGroup,
-
 		ProviderType::Enum::DocumentRangeSemanticTokens,
-
 		ProviderType::Enum::NewSymbolNames,
-
 		ProviderType::Enum::StructuralDiff,
 	];
 
@@ -563,19 +460,16 @@ fn Fn() {
 			Some(Surface) => {
 				assert!(
 					MethodSurfaces.contains(Surface),
-
 					"variant {Variant:?} maps to non-schema surface {Surface}"
 				);
 
 				assert!(
 					FeatureSurfaces.contains(Surface),
-
 					"variant {Variant:?} surface {Surface} missing from feature JSON"
 				);
 
 				assert_eq!(
 					ProviderLookup::Resolution::ResolveSurface::Fn(Variant),
-
 					Some(Surface)
 				);
 
@@ -598,9 +492,7 @@ fn Fn() {
 
 				assert_eq!(
 					Resolution.Provider,
-
 					Expected_Provider(Surface, Row.Provider),
-
 					"provider for {Surface}"
 				);
 
@@ -612,13 +504,11 @@ fn Fn() {
 
 				assert_eq!(
 					ProviderLookup::Resolution::ResolveSurface::Fn(Variant),
-
 					None
 				);
 
 				assert_eq!(
 					ProviderLookup::Resolution::ResolveFeature::Fn(Variant),
-
 					None
 				);
 			},
@@ -629,7 +519,6 @@ fn Fn() {
 
 	assert_eq!(
 		MappedVariants, FeatureSurfaces,
-
 		"generated function equals feature JSON"
 	);
 
@@ -653,9 +542,7 @@ fn Fn() {
 			.get("counts")
 			.and_then(|Counts| Counts.get("entries"))
 			.and_then(Value::as_u64),
-
 		Some(28),
-
 		"shortcut entry count"
 	);
 
@@ -666,44 +553,35 @@ fn Fn() {
 					panic!("Native handler surface missing {}", Handler.Surface)
 				})
 				.Provider,
-
 			"Native",
-
 			"Native handler provider for {}",
-
 			Handler.Surface
 		);
 
 		assert_eq!(
 			Generated::Index::Contract::Registry::Native(
 				Handler.Surface,
-
 				Handler.Args
 			),
-
 			Ok(Handler.Result.to_string())
 		);
 
 		assert_eq!(
 			ProviderLookup::Native::Native::Fn(Handler.Surface, Handler.Args),
-
 			Ok(Handler.Result.to_string())
 		);
 
 		assert_eq!(
 			Generated::Index::Contract::Registry::Handle(
 				Handler.Surface,
-
 				Handler.Args
 			),
-
 			Ok(Handler.Result.to_string())
 		);
 
 		if LibraryMountain::Tile::Registry::Known::Fn(Handler.Surface) {
 			let Tile = LibraryMountain::Tile::Layer::Handle::Fn(
 				Handler.Surface,
-
 				Handler.Args,
 			)
 			.expect("manual tile")
@@ -712,14 +590,10 @@ fn Fn() {
 			assert_eq!(
 				ProviderLookup::Native::Handle::Fn(
 					Handler.Surface,
-
 					Handler.Args
 				),
-
 				Ok(Tile),
-
 				"manual tile owns {}",
-
 				Handler.Surface
 			);
 
@@ -728,7 +602,6 @@ fn Fn() {
 
 		assert_eq!(
 			ProviderLookup::Native::Handle::Fn(Handler.Surface, Handler.Args),
-
 			Ok(Handler.Result.to_string())
 		);
 	}
@@ -748,7 +621,6 @@ fn Fn() {
 
 	assert_eq!(
 		NativeSurfaces, NativeRowsSurfaces,
-
 		"Native handlers equal Native rows"
 	);
 
@@ -805,9 +677,7 @@ fn Fn() {
 	for Override in OverrideRows {
 		assert!(
 			Previous.map_or(true, |Prev| Prev < Override.Surface),
-
 			"override rows sorted at {}",
-
 			Override.Surface
 		);
 
@@ -817,66 +687,50 @@ fn Fn() {
 			.unwrap_or_else(|| {
 				panic!(
 					"override surface missing from generated table: {}",
-
 					Override.Surface
 				)
 			});
 
 		assert!(
 			DictionarySurfaces.contains(Override.Surface),
-
 			"override surface missing from dictionary: {}",
-
 			Override.Surface
 		);
 
 		assert!(
 			MapRows.contains_key(Override.Surface),
-
 			"override surface missing from map: {}",
-
 			Override.Surface
 		);
 
 		assert_eq!(
 			Override.State, "Override",
-
 			"override state for {}",
-
 			Override.Surface
 		);
 
 		assert_eq!(
 			Override.Tile, Row.Tile,
-
 			"override tile for {}",
-
 			Override.Surface
 		);
 
 		assert_eq!(
 			Override.Match, Row.Match,
-
 			"override match for {}",
-
 			Override.Surface
 		);
 
 		assert_eq!(
 			Row.Provider, "Passthrough",
-
 			"override reclassifies a generated Passthrough row for {}",
-
 			Override.Surface
 		);
 
 		assert!(
 			matches!(Override.Provider, "Native" | "Relay" | "Discard"),
-
 			"override provider for {} is {}",
-
 			Override.Surface,
-
 			Override.Provider
 		);
 
@@ -885,7 +739,6 @@ fn Fn() {
 				.unwrap_or_else(|| {
 					panic!(
 						"ResolveRow missing override surface {}",
-
 						Override.Surface
 					)
 				});
@@ -901,18 +754,14 @@ fn Fn() {
 		#[cfg(feature = "Water_Override")]
 		assert_eq!(
 			Resolution.State, "Override",
-
 			"override wins for {}",
-
 			Override.Surface
 		);
 
 		#[cfg(not(feature = "Water_Override"))]
 		assert_eq!(
 			Resolution.State, "ProductTile",
-
 			"generated row without override for {}",
-
 			Override.Surface
 		);
 	}
@@ -933,7 +782,6 @@ fn Fn() {
 
 		assert_eq!(
 			Override.Match, *Match,
-
 			"override matrix match for {Surface}"
 		);
 	}
@@ -948,13 +796,11 @@ fn Fn() {
 
 		assert_eq!(
 			Resolution.State, "Override",
-
 			"override ResolveFeature state for {Variant:?}"
 		);
 
 		assert_eq!(
 			Resolution.Provider, "Discard",
-
 			"override ResolveFeature provider for {Variant:?}"
 		);
 
@@ -963,17 +809,13 @@ fn Fn() {
 				.unwrap_or_else(|Error| {
 					panic!("override Handle for {Variant:?}: {Error}")
 				}),
-
 			"",
-
 			"Discard override Handle for {Variant:?}"
 		);
 
 		assert_eq!(
 			ProviderLookup::Native::ResolveNative::Fn(Variant, "[]"),
-
 			None,
-
 			"Discard override ResolveNative for {Variant:?}"
 		);
 	}
@@ -985,11 +827,8 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Common::LanguageFeature::Contract::DTO::ProviderType;
-
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	Environment::Language::LanguageFeatureProvider::ProviderLookup,
 	Generated,

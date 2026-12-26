@@ -1,11 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::State::ImplDefault: ImplDefault
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[ExtensionState::State] Initializing default extension state..."
 		);
 

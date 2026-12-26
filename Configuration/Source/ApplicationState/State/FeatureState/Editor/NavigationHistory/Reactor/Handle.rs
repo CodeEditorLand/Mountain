@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -14,7 +13,6 @@ use super::{
 	NavigationHistoryReactor::NavigationHistoryReactor,
 	Snapshot::Struct as Snapshot,
 };
-
 use crate::dev_log;
 
 /// Bounded capacity of the navigation-history reactor's command mailbox.
@@ -28,7 +26,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<Snapshot>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the navigation-history aggregate.
 	Snapshot:Latest<Arc<Snapshot>>,
 
@@ -38,7 +35,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is the empty navigation history.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -115,7 +111,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"history",
-
 				"warn: [NavigationHistoryState] Navigation history reactor is \
 				 not accepting commands; write skipped"
 			);
@@ -141,9 +136,7 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						NavigationHistoryReactor::new(Initial, ActorSnapshot),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

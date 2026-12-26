@@ -21,22 +21,17 @@ pub async fn MountainWorkSpaceCloseAllFolders(
 
 	state:State<'_, Arc<ApplicationState>>,
 ) -> Result<Value, String> {
-
 	#[cfg(not(feature = "ReactorWorkspaceState"))]
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		&app_handle,
-
 		&state.Workspace,
-
 		Vec::new(),
 	);
 
 	#[cfg(feature = "ReactorWorkspaceState")]
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		&app_handle,
-
 		&state.Workspace,
-
 		Vec::new(),
 	)
 	.await;
@@ -53,7 +48,6 @@ pub async fn MountainWorkSpaceCloseAllFolders(
 use std::sync::Arc;
 
 use serde_json::Value;
-
 use tauri::{AppHandle, State};
 
 use crate::{

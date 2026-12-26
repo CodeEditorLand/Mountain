@@ -16,7 +16,6 @@
 //!   error.
 
 impl ApplicationRunTime {
-
 	/// Runs every shutdown step, collecting errors into one summary.
 	///
 	/// # Errors
@@ -26,7 +25,6 @@ impl ApplicationRunTime {
 	pub async fn ShutdownWithRecovery(&self) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationRunTime] Initiating robust shutdown with recovery..."
 		);
 
@@ -36,7 +34,6 @@ impl ApplicationRunTime {
 			Ok(()) => {
 				dev_log!(
 					"lifecycle",
-
 					"[ApplicationRunTime] Cocoon shutdown successful"
 				)
 			},
@@ -47,7 +44,6 @@ impl ApplicationRunTime {
 
 				dev_log!(
 					"lifecycle",
-
 					"warn: [ApplicationRunTime] Cocoon shutdown failed, \
 					 continuing..."
 				);
@@ -58,7 +54,6 @@ impl ApplicationRunTime {
 			Ok(()) => {
 				dev_log!(
 					"lifecycle",
-
 					"[ApplicationRunTime] Terminal disposal successful"
 				)
 			},
@@ -69,7 +64,6 @@ impl ApplicationRunTime {
 
 				dev_log!(
 					"lifecycle",
-
 					"warn: [ApplicationRunTime] Terminal disposal failed, \
 					 continuing..."
 				);
@@ -80,7 +74,6 @@ impl ApplicationRunTime {
 			Ok(()) => {
 				dev_log!(
 					"lifecycle",
-
 					"[ApplicationRunTime] Application state saved"
 				)
 			},
@@ -90,7 +83,6 @@ impl ApplicationRunTime {
 
 				dev_log!(
 					"lifecycle",
-
 					"warn: [ApplicationRunTime] Failed to save application \
 					 state, continuing..."
 				);
@@ -103,9 +95,7 @@ impl ApplicationRunTime {
 			Err(Error_Common::Enum::Unknown {
 				Description:format!(
 					"Shutdown completed with {} errors: {:?}",
-
 					ShutdownErrors.len(),
-
 					ShutdownErrors
 				),
 			})

@@ -2,14 +2,11 @@
 
 /// A dispatch row must resolve to a handler with the same dispatch row.
 pub fn Fn(Outcome:Outcome, Shape:&str, Method:Option<&str>) {
-
 	match Outcome {
 		Outcome::Handler { Handler, Dispatch: Row } => {
 			assert_eq!(
 				Handler.Surface.strip_prefix("ExtHostRPC/"),
-
 				Some(Shape),
-
 				"handler surface for {Shape}"
 			);
 

@@ -6,9 +6,7 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use serde_json::Value;
-
 use tokio::sync::oneshot;
 
 use super::{PendingCommand::PendingCommand, PendingSnapshot::PendingSnapshot};
@@ -19,7 +17,6 @@ use super::{PendingCommand::PendingCommand, PendingSnapshot::PendingSnapshot};
 /// Senders never leave the actor except by being resolved or dropped; the
 /// published snapshot carries only pending ids and the next sequence.
 pub struct PendingReactor {
-
 	/// Pending awaited DAP responses keyed by request `seq`.
 	Pending:HashMap<u64, oneshot::Sender<Value>>,
 
@@ -31,7 +28,6 @@ pub struct PendingReactor {
 }
 
 impl PendingReactor {
-
 	/// Creates a reactor owning the pending map and next sequence from
 	/// `Initial`, publishing snapshots to `Snapshot`.
 	///
@@ -60,7 +56,6 @@ impl PendingReactor {
 }
 
 impl Reactor for PendingReactor {
-
 	type Command = PendingCommand;
 
 	type Event = ();

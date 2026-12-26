@@ -21,7 +21,6 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	let Width = ArgU64Or(Arguments, 0, 400) as u32;
 
 	let Height = ArgU64Or(Arguments, 1, 300) as u32;

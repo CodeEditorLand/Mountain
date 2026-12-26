@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Threads race the default locked state: each add is a unique command, so
 	// no add may be lost or clobber another writer's entry.
 	let State = KeybindingState::default();
@@ -15,11 +14,8 @@ fn Fn() {
 		Threads.push(std::thread::spawn(move || {
 			State.AddKeybindingFromSource(
 				format!("cmd.{Index}"),
-
 				format!("ctrl+{Index}"),
-
 				Some(format!("when{Index}")),
-
 				"ext.shared".to_string(),
 			);
 		}));
@@ -38,7 +34,6 @@ fn Fn() {
 	for Index in 0..32 {
 		assert_eq!(
 			State.LookupKeybinding(&format!("cmd.{Index}")),
-
 			Some(format!("ctrl+{Index}"))
 		);
 	}
@@ -78,9 +73,7 @@ fn Fn() {
 		Threads.push(std::thread::spawn(move || {
 			State.AddKeybinding(
 				"cmd.shared".to_string(),
-
 				format!("ctrl+{Index}"),
-
 				None,
 			);
 		}));
@@ -94,7 +87,6 @@ fn Fn() {
 		Threads.push(std::thread::spawn(move || {
 			State.SetResolvedCache(
 				Stamp,
-
 				serde_json::json!([{ "key":"ctrl+0" }]),
 			);
 		}));

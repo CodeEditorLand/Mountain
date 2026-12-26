@@ -29,7 +29,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"NativeHost.OpenExternal" => {
 			effect!(_run_time, {
@@ -44,11 +43,9 @@ pub fn Fn<R:Runtime>(
 					if lower.starts_with(scheme) {
 						dev_log!(
 							"ipc",
-
 							"warn: [NativeHost.OpenExternal] rejected scheme \
 							 '{}': {}",
 							scheme,
-
 							uri
 						);
 
@@ -78,9 +75,7 @@ pub fn Fn<R:Runtime>(
 					Ok(()) => {
 						dev_log!(
 							"ipc",
-
 							"[NativeHost.OpenExternal] opened {}",
-
 							uri
 						);
 
@@ -89,11 +84,9 @@ pub fn Fn<R:Runtime>(
 					Err(e) => {
 						dev_log!(
 							"ipc",
-
 							"warn: [NativeHost.OpenExternal] failed uri={} \
 							 error={}",
 							uri,
-
 							e
 						);
 
@@ -108,7 +101,6 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{

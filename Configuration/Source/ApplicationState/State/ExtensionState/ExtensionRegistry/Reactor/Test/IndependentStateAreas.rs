@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let First = ExtensionRegistry::default();
 
 	let Second = ExtensionRegistry::default();
@@ -20,7 +19,6 @@ fn Fn() {
 
 		assert_eq!(
 			First.GetExtensionScanPaths(),
-
 			vec![PathBuf::from("/first")]
 		);
 
@@ -36,7 +34,6 @@ fn Fn() {
 
 		assert_eq!(
 			First.GetExtensionScanPaths(),
-
 			vec![PathBuf::from("/first")]
 		);
 
@@ -47,7 +44,6 @@ fn Fn() {
 		First
 			.RegisterCommand(
 				"alpha".to_string(),
-
 				CommandHandler::<Wry>::Proxied {
 					SideCarIdentifier:"cocoon-main".to_string(),
 					CommandIdentifier:"alpha".to_string(),
@@ -57,13 +53,11 @@ fn Fn() {
 
 		assert_eq!(
 			First.GetExtensionScanPaths(),
-
 			vec![PathBuf::from("/first")]
 		);
 
 		assert_eq!(
 			First.GetEnabledProposedAPIs().get("ext.a").cloned(),
-
 			Some(vec!["api.one".to_string()])
 		);
 

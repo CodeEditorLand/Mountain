@@ -4,7 +4,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	let Identifier = Arguments
 		.first()
 		.and_then(super::super::Parse::Identifier_From_Value::Fn)
@@ -25,11 +24,8 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Gallery::API::Download::Download_With_Options::Fn(
 		&Identifier,
-
 		&Version,
-
 		&TargetPlatform,
-
 		&Options,
 	)
 	.await

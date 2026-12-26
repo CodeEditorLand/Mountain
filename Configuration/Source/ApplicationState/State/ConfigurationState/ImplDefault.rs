@@ -2,11 +2,9 @@
 
 #[cfg(not(feature = "ReactorConfiguration"))]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Initializing default configuration state..."
 		);
 
@@ -45,11 +43,9 @@ impl Default for Struct {
 /// scope's first async write.
 #[cfg(feature = "ReactorConfiguration")]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Initializing default configuration state..."
 		);
 
@@ -80,7 +76,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorMementos"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorConfiguration"))]
 use parking_lot::Mutex;
 

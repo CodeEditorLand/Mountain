@@ -26,14 +26,12 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let States:Vec<Value> = match Arguments.first() {
 		Some(Value::Array(Array)) => Array.clone(),
 
 		Some(Other) => {
 			dev_log!(
 				"terminal",
-
 				"warn: [ReviveTerminalProcesses] unexpected argument shape: \
 				 {:?}",
 				Other
@@ -65,9 +63,7 @@ pub async fn Fn(
 
 	dev_log!(
 		"terminal",
-
 		"[ReviveTerminalProcesses] reviving {} terminals",
-
 		States.len()
 	);
 
@@ -80,7 +76,6 @@ pub async fn Fn(
 		if Executable.is_empty() {
 			dev_log!(
 				"terminal",
-
 				"warn: [ReviveTerminalProcesses] skipping entry with empty \
 				 executable"
 			);
@@ -135,11 +130,9 @@ pub async fn Fn(
 
 				dev_log!(
 					"terminal",
-
 					"[ReviveTerminalProcesses] revived terminal old_id={} \
 					 new_id={}",
 					OldID,
-
 					NewID
 				);
 
@@ -170,11 +163,9 @@ pub async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"terminal",
-
 					"warn: [ReviveTerminalProcesses] failed to revive \
 					 terminal old_id={}: {}",
 					OldID,
-
 					Error
 				);
 			},
@@ -191,7 +182,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::{Terminal, Terminal::Provider::Trait as _};
-
 use serde_json::{Value, json};
 
 use crate::{

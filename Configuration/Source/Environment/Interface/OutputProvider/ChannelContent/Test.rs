@@ -7,12 +7,10 @@ const Bound:Duration = Duration::from_secs(2);
 /// Builds a one-entry channel map whose `"build"` channel holds `Buffer`.
 #[cfg(not(feature = "ReactorOutput"))]
 fn ChannelState(Buffer:&str) -> ChannelsState {
-
 	let Channels = std::sync::Arc::new(BBTreeMap::new());
 
 	let _ = Channels.insert(
 		"build".to_string(),
-
 		OutputChannelStateDTO {
 			Buffer:Buffer.to_string(),
 			..Default::default()
@@ -29,7 +27,6 @@ fn ChannelState(Buffer:&str) -> ChannelsState {
 #[cfg(not(feature = "ReactorOutput"))]
 #[tokio::test]
 async fn append_channel_survives_a_listener_that_reenters_the_guard() {
-
 	let Channels = ChannelState("");
 
 	let Observer = std::sync::Arc::clone(&Channels);
@@ -41,11 +38,8 @@ async fn append_channel_survives_a_listener_that_reenters_the_guard() {
 
 		let Result = AppendToChannel_With(
 			&Channels,
-
 			"build",
-
 			"hello",
-
 			|_Event, _Payload:Value| {
 				let _ = ListenerChannels.contains_key("build");
 
@@ -65,7 +59,6 @@ async fn append_channel_survives_a_listener_that_reenters_the_guard() {
 
 	assert_eq!(
 		Observer.read("build", |_, State| State.Buffer.clone()),
-
 		Some("hello".to_string())
 	);
 }
@@ -74,7 +67,6 @@ async fn append_channel_survives_a_listener_that_reenters_the_guard() {
 #[cfg(not(feature = "ReactorOutput"))]
 #[tokio::test]
 async fn replace_channel_survives_a_listener_that_reenters_the_guard() {
-
 	let Channels = ChannelState("old");
 
 	let Observer = std::sync::Arc::clone(&Channels);
@@ -86,11 +78,8 @@ async fn replace_channel_survives_a_listener_that_reenters_the_guard() {
 
 		let Result = ReplaceChannel(
 			&Channels,
-
 			"build",
-
 			"fresh",
-
 			|_Event, _Payload:Value| {
 				let _ = ListenerChannels.contains_key("build");
 
@@ -110,7 +99,6 @@ async fn replace_channel_survives_a_listener_that_reenters_the_guard() {
 
 	assert_eq!(
 		Observer.read("build", |_, State| State.Buffer.clone()),
-
 		Some("fresh".to_string())
 	);
 }
@@ -119,7 +107,6 @@ async fn replace_channel_survives_a_listener_that_reenters_the_guard() {
 #[cfg(not(feature = "ReactorOutput"))]
 #[tokio::test]
 async fn clear_channel_survives_a_listener_that_reenters_the_guard() {
-
 	let Channels = ChannelState("stale");
 
 	let Observer = std::sync::Arc::clone(&Channels);
@@ -156,13 +143,11 @@ async fn clear_channel_survives_a_listener_that_reenters_the_guard() {
 /// `ReactorOutput` mode: builds a handle holding one `"build"` channel.
 #[cfg(feature = "ReactorOutput")]
 async fn ChannelState(Buffer:&str) -> ChannelsState {
-
 	let Channels = ChannelsState::new();
 
 	Channels
 		.AddOrUpdate(
 			"build".to_string(),
-
 			OutputChannelStateDTO {
 				Buffer:Buffer.to_string(),
 				..Default::default()
@@ -178,7 +163,6 @@ async fn ChannelState(Buffer:&str) -> ChannelsState {
 #[cfg(feature = "ReactorOutput")]
 #[tokio::test]
 async fn append_channel_survives_a_listener_that_reenters_the_snapshot() {
-
 	let Channels = ChannelState("").await;
 
 	let Observer = Channels.clone();
@@ -188,11 +172,8 @@ async fn append_channel_survives_a_listener_that_reenters_the_snapshot() {
 	let Task = tokio::spawn(async move {
 		AppendToChannel_With(
 			&Channels,
-
 			"build",
-
 			"hello",
-
 			|_Event, _Payload:Value| {
 				let _ = Listener.Read(|Stored| Stored.contains_key("build"));
 
@@ -213,7 +194,6 @@ async fn append_channel_survives_a_listener_that_reenters_the_snapshot() {
 		Observer.Read(|Stored| {
 			Stored.get("build").map(|State| State.Buffer.clone())
 		}),
-
 		Some("hello".to_string())
 	);
 }
@@ -222,7 +202,6 @@ async fn append_channel_survives_a_listener_that_reenters_the_snapshot() {
 #[cfg(feature = "ReactorOutput")]
 #[tokio::test]
 async fn replace_channel_survives_a_listener_that_reenters_the_snapshot() {
-
 	let Channels = ChannelState("old").await;
 
 	let Observer = Channels.clone();
@@ -249,7 +228,6 @@ async fn replace_channel_survives_a_listener_that_reenters_the_snapshot() {
 		Observer.Read(|Stored| {
 			Stored.get("build").map(|State| State.Buffer.clone())
 		}),
-
 		Some("fresh".to_string())
 	);
 }
@@ -258,7 +236,6 @@ async fn replace_channel_survives_a_listener_that_reenters_the_snapshot() {
 #[cfg(feature = "ReactorOutput")]
 #[tokio::test]
 async fn clear_channel_survives_a_listener_that_reenters_the_snapshot() {
-
 	let Channels = ChannelState("stale").await;
 
 	let Observer = Channels.clone();
@@ -293,11 +270,8 @@ async fn clear_channel_survives_a_listener_that_reenters_the_snapshot() {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -305,7 +279,6 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
-
 use super::{
 	Operations::{
 		AppendToChannel_With::Fn as AppendToChannel_With,

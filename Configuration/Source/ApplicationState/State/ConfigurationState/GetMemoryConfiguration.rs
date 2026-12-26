@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetMemoryConfiguration: GetMemoryConfiguration
 
 impl Struct {
-
 	/// Gets the in-memory configuration layer.
 	pub fn GetMemoryConfiguration(&self) -> serde_json::Value {
 		self.with_memory(|Value| Value.clone())
@@ -11,7 +10,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

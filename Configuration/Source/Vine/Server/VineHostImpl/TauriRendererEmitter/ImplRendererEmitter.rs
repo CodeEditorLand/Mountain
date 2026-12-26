@@ -11,7 +11,6 @@
 //!   returns `()`.
 
 impl Vine::Host::RendererEmitter::Trait for Struct {
-
 	/// Emits an event on the given Tauri channel with the provided payload.
 	fn Emit(&self, Channel:&str, Payload:Value) {
 		let _ = EmitOn::Fn(&self.Handle, Channel, Payload);
@@ -21,5 +20,4 @@ impl Vine::Host::RendererEmitter::Trait for Struct {
 use serde_json::Value;
 
 use super::Struct;
-
 use crate::Transport::RendererAdapter::Operations::EmitOn;

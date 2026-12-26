@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(Relay(r#"[""]"#).expect("empty uri"), "null");
 
 	assert_eq!(Relay(r#"[]"#).expect("empty array"), "null");

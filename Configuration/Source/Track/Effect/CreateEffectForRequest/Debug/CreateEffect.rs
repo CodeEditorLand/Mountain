@@ -1034,6 +1034,7 @@ pub fn Fn<R:Runtime>(
 							SessionID
 						));
 					};
+
 					crate::MainThreadWrite!(
 						State.DebugSessions,
 						Merge(
@@ -1117,6 +1118,7 @@ pub fn Fn<R:Runtime>(
 
 				let Types =
 					Parameters.get(0).cloned().unwrap_or_else(|| json!([]));
+
 				crate::MainThreadWrite!(
 					State.DebugTypes,
 					Insert("types".to_string(), Types)
@@ -1171,6 +1173,7 @@ pub fn Fn<R:Runtime>(
 				let ExtensionID = StringAt(&Parameters, 0);
 
 				let ID = StringAt(&Parameters, 1);
+
 				crate::MainThreadWrite!(
 					State.DebugVisualizers,
 					Remove(&format!("{}/{}", ExtensionID, ID))
@@ -1222,6 +1225,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.DebugVisualizerTrees,
 					Remove(&StringAt(&Parameters, 0))

@@ -1,7 +1,6 @@
 /// Document synchronization state
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Enum {
-
 	/// Changed locally and not yet synchronized.
 	Modified,
 
@@ -22,9 +21,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
 use crate::{

@@ -6,7 +6,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Install::Inst
 
 	Text:&str,
 ) -> std::io::Result<()> {
-
 	let mut File = std::fs::File::create(Target)?;
 
 	File.write_all(Text.as_bytes())?;
@@ -17,7 +16,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Install::Inst
 	{
 		std::fs::set_permissions(
 			Target,
-
 			std::fs::Permissions::from_mode(0o755),
 		)?;
 

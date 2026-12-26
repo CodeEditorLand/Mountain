@@ -9,7 +9,6 @@ pub(crate) static Const:OnceLock<BBTreeMap<String, String>> = OnceLock::new();
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -18,17 +17,12 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

@@ -8,7 +8,6 @@ pub fn Fn(
 
 	ProductDate:Option<&str>,
 ) -> bool {
-
 	let Product = ProductVersion.trim();
 
 	if Product.is_empty() {

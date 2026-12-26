@@ -8,7 +8,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
 	Arguments:&[Value],
 ) -> (String, u64, u64, String, String, String, String) {
-
 	if let Some(Value::Object(Options)) = Arguments.first() {
 		let Size = Options
 			.get("pageSize")
@@ -45,17 +44,11 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 				.and_then(Value::as_str)
 				.unwrap_or("")
 				.to_string(),
-
 			Size,
-
 			Offset,
-
 			SortBy,
-
 			SortOrder,
-
 			Category,
-
 			TargetPlatform,
 		);
 	}
@@ -73,18 +66,15 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 					.get("sortBy")
 					.map(super::Text_Of::Fn)
 					.unwrap_or_default(),
-
 				Options
 					.get("sortOrder")
 					.map(super::Sort_Order_Text::Fn)
 					.unwrap_or_default(),
-
 				Options
 					.get("category")
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string(),
-
 				Options
 					.get("targetPlatform")
 					.and_then(Value::as_str)
@@ -96,18 +86,15 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		Some(Each) => {
 			(
 				super::Text_Of::Fn(Each),
-
 				Arguments
 					.get(4)
 					.map(super::Sort_Order_Text::Fn)
 					.unwrap_or_default(),
-
 				Arguments
 					.get(5)
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string(),
-
 				Arguments
 					.get(6)
 					.and_then(Value::as_str)
@@ -122,9 +109,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	// A positional caller may omit the category slot and pass the platform
 	// directly after `sortOrder`.
 	let (Category, TargetPlatform) = match Arguments.get(6).is_none()
-
 		&& super::Looks_Like_Platform::Fn(&Category)
-
 	{
 		true => (String::new(), Category),
 

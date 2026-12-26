@@ -22,7 +22,6 @@ pub mod Operations;
 /// Generic renderer gRPC service mounted on Mountain's Vine server.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Host handle used for the shared dispatch path and Tauri fallback.
 	ApplicationHandle:AppHandle,
 
@@ -54,9 +53,7 @@ use std::{
 };
 
 use parking_lot::{Mutex, RwLock};
-
 use tauri::AppHandle;
 
 use super::super::Contract::RendererConnection;
-
 use crate::Transport::RendererAdapter::Transport::gRPCRendererTransport;

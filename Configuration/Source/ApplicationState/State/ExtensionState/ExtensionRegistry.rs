@@ -58,7 +58,6 @@
 #[cfg(not(feature = "ReactorRegistry"))]
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Registered commands keyed by name.
 	pub CommandRegistry:Arc<BBTreeMap<String, CommandHandler<Wry>>>,
 
@@ -83,7 +82,6 @@ pub struct Struct {
 #[cfg(feature = "ReactorRegistry")]
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Handle to the command registry reactor; reads borrow the latest
 	/// immutable command-map snapshot and writes are typed commands.
 	pub CommandRegistry:Reactor::CommandRegistryHandle::CommandRegistryHandle,
@@ -134,10 +132,8 @@ use std::{
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 

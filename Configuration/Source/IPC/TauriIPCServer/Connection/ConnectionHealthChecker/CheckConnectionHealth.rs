@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Returns `Handle.IsAlive()`; no network probe and no artificial sleep,
 	/// because the caller is an idle background task.
 	pub(in crate::IPC::TauriIPCServer) async fn CheckConnectionHealth(

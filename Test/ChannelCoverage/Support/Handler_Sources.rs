@@ -2,7 +2,6 @@
 
 /// Concatenates every `.rs` file under `Dir` (recursive).
 pub fn Fn(Dir:&Path) -> String {
-
 	let mut Out = String::new();
 
 	let Ok(Entries) = std::fs::read_dir(Dir) else {

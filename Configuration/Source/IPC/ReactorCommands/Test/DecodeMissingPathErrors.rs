@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use serde_json::json;
 
@@ -11,73 +10,60 @@ fn Fn() {
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 				&[]
 			)
 			.unwrap_err(),
-
 			"Missing file path"
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(Store::Foundation::Vocabulary::IPC::File_Stat, &[])
 				.unwrap_err(),
-
 			"Missing file path"
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Readdir,
-
 				&[]
 			)
 			.unwrap_err(),
-
 			"Missing directory path"
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Exists,
-
 				&[]
 			)
 			.unwrap_err(),
-
 			"Missing file path"
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Realpath,
-
 				&[]
 			)
 			.unwrap_err(),
-
 			"Missing path"
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Write_File,
-
 				&[]
 			)
 			.unwrap_err(),
-
 			"Missing file path"
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Write_File,
-
 				&[json!("/tmp/land-write-missing-content.txt")]
 			)
 			.unwrap_err(),
-
 			"Missing file content"
 		);
 
@@ -87,98 +73,80 @@ fn Fn() {
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 				&[json!(42)]
 			)
 			.unwrap_err(),
-
 			Invalid
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Stat,
-
 				&[json!({})]
 			)
 			.unwrap_err(),
-
 			Invalid
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Readdir,
-
 				&[json!(null)]
 			)
 			.unwrap_err(),
-
 			Invalid
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Exists,
-
 				&[json!(42)]
 			)
 			.unwrap_err(),
-
 			Invalid
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Realpath,
-
 				&[json!({})]
 			)
 			.unwrap_err(),
-
 			Invalid
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Write_File,
-
 				&[json!(42), json!("body")]
 			)
 			.unwrap_err(),
-
 			Invalid
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Write_File,
-
 				&[json!("/tmp/land-write-bad-content.txt"), json!(42)]
 			)
 			.unwrap_err(),
-
 			"File content must be a string or VSBuffer"
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Write_File,
-
 				&[
 					json!("/tmp/land-write-bad-buffer.txt"),
-
 					json!({ "buffer":42 })
 				]
 			)
 			.unwrap_err(),
-
 			"Unsupported buffer format"
 		);
 
 		let Outcome = Dispatch::Try::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 			&[],
 		)
 		.await;
@@ -188,33 +156,27 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Exists,
-
 				&[]
 			)
 			.await,
-
 			Some(Err("Missing file path".to_string()))
 		);
 
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Realpath,
-
 				&[]
 			)
 			.await,
-
 			Some(Err("Missing path".to_string()))
 		);
 
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Write_File,
-
 				&[json!("/tmp/land-write-never-touched.txt"), json!(42)]
 			)
 			.await,
-
 			Some(Err("File content must be a string or VSBuffer".to_string()))
 		);
 	});

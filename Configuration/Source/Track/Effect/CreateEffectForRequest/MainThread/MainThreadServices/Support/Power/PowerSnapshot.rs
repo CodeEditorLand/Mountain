@@ -3,7 +3,6 @@
 /// Last observed power state used to detect changes for the ext-host events.
 #[derive(Clone)]
 pub(super) struct Struct {
-
 	pub(super) Battery:bool,
 
 	pub(super) Locked:bool,

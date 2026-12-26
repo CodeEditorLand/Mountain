@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Entry:Value,
 ) {
-
 	let Parts:Vec<&str> = Key.split('.').collect();
 
 	let (Last, Parents) = match Parts.split_last() {

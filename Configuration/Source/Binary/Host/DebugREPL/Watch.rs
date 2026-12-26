@@ -11,7 +11,6 @@
 
 /// Records one watcher line in the bounded ring, dropping the oldest when full.
 pub fn Fn(Line:impl Into<String>) {
-
 	let mut Guard =
 		Buffer::Fn().lock().unwrap_or_else(|Each| Each.into_inner());
 

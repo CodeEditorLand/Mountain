@@ -114,6 +114,7 @@ impl Comments::Trait for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Handle = crate::MainThreadNext!(State.NextThreadID) as u32;
+
 		crate::MainThreadWrite!(
 			State.CommentControllers,
 			Insert(
@@ -156,7 +157,9 @@ impl Comments::Trait for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let HandleText = Handle.to_string();
+
 		crate::MainThreadWrite!(State.CommentControllers, Remove(&HandleText));
+
 		crate::MainThreadWrite!(State.CommentingRanges, Remove(&HandleText));
 
 		let Prefix = format!("{}:", Handle);
@@ -216,6 +219,7 @@ impl Comments::Trait for MountainEnvironment {
 		let ThreadHandle = crate::MainThreadNext!(State.NextThreadID) as u32;
 
 		let Key = format!("{}:{}", ControllerHandle, ThreadHandle);
+
 		crate::MainThreadWrite!(
 			State.CommentThreads,
 			Insert(
@@ -356,6 +360,7 @@ impl Comments::Trait for MountainEnvironment {
 		if let Some(Label) = Parsed.Label {
 			Patch.push(("label", json!(Label)));
 		}
+
 		crate::MainThreadWrite!(
 			State.CommentThreads,
 			UpdateEntry(&Key, move |Thread| {
@@ -388,6 +393,7 @@ impl Comments::Trait for MountainEnvironment {
 
 		if let Some(Key) = ThreadKeyForHandle::Fn(State, ThreadHandle) {
 			let ControllerHandle = ControllerOfKey::Fn(&Key);
+
 			crate::MainThreadWrite!(State.CommentThreads, Remove(&Key));
 
 			EmitCommentsChanged::Fn(
@@ -427,6 +433,7 @@ impl Comments::Trait for MountainEnvironment {
 				format!("Unknown comment controller {}", ControllerHandle),
 			));
 		}
+
 		crate::MainThreadWrite!(
 			State.CommentThreadsViews,
 			Insert(
@@ -514,6 +521,7 @@ impl Comments::Trait for MountainEnvironment {
 				Description:format!("CommentThreadCollapsibleState: {}", Error),
 			}
 		})?;
+
 		crate::MainThreadWrite!(
 			State.CommentThreads,
 			UpdateEntry(&Key, move |Thread| {

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Land = Root.join("../..");
@@ -20,7 +19,6 @@ fn Fn() {
 
 	let Sources = format!(
 		"{Dispatch}\n{}",
-
 		Handler_Sources(
 			&Root.join("Configuration/Source/IPC/WindServiceHandlers")
 		)
@@ -86,7 +84,6 @@ fn Fn() {
 			|| Sources.contains(&format!("\"{Method}\""))
 			|| By_Constant
 			|| (Event_Only && Prefix == "profileStorageListener"))
-
 		{
 			Unhandled.push(Command);
 		}
@@ -94,15 +91,12 @@ fn Fn() {
 
 	assert!(
 		Checked >= 280,
-
 		"only {Checked} Wind commands matched served prefixes; expected >= 280"
 	);
 
 	assert!(
 		Unhandled.is_empty(),
-
 		"Wind commands on served prefixes without a Mountain handler: {:?}",
-
 		Unhandled
 	);
 }

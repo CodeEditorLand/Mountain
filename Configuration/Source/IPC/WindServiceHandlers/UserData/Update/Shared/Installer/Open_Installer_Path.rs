@@ -11,7 +11,6 @@
 /// Returns `Err(String)` when verification fails or the platform opener
 /// rejects the path.
 pub fn Fn(Path:&Path) -> Result<(), String> {
-
 	super::Verify_Installer::Fn(Path)?;
 
 	open::that_detached(Path).map_err(|Error| {
@@ -27,5 +26,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

@@ -1,7 +1,6 @@
 /// `{ frame?: number[] }` reply for one invoked frame.
 #[derive(Clone, Debug, Serialize)]
 pub struct Struct {
-
 	/// Reply frame bytes; omitted when the frame needs no immediate answer.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub frame:Option<Vec<u8>>,
@@ -10,9 +9,7 @@ pub struct Struct {
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Manager};
-
 use tokio::sync::Mutex;
 
 use crate::{

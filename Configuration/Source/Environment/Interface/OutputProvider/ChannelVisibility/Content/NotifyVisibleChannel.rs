@@ -6,7 +6,6 @@ pub(crate) async fn Fn(
 
 	channel_identifier:Option<&str>,
 ) {
-
 	let IPCProvider:Arc<dyn IPC::Provider::Trait> = env.Require();
 
 	let Channel:Value = match channel_identifier {
@@ -18,20 +17,16 @@ pub(crate) async fn Fn(
 	if let Err(Error) = IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
-
 			format!(
 				"{}$setVisibleChannel",
-
 				Target::Enum::ExtHostOutputService.GetTargetPrefix()
 			),
-
 			json!([Channel]),
 		)
 		.await
 	{
 		dev_log!(
 			"output",
-
 			"warn: [OutputProvider] $setVisibleChannel notification failed: \
 			 {:?}",
 			Error
@@ -42,16 +37,13 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{

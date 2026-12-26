@@ -94,6 +94,7 @@ impl Chat::Trait for MountainEnvironment {
 				"A chat participant requires a non-empty id".to_string(),
 			));
 		}
+
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.Chat).Agents,
 			Insert(
@@ -305,6 +306,7 @@ impl Chat::Trait for MountainEnvironment {
 				"A custom-agent provider requires a non-empty id".to_string(),
 			));
 		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -344,6 +346,7 @@ impl Chat::Trait for MountainEnvironment {
 				"An instructions provider requires a non-empty id".to_string(),
 			));
 		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -414,6 +417,7 @@ impl Chat::Trait for MountainEnvironment {
 				"A skill provider requires a non-empty id".to_string(),
 			));
 		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -453,6 +457,7 @@ impl Chat::Trait for MountainEnvironment {
 				"A hook provider requires a non-empty id".to_string(),
 			));
 		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.ChatHookProviders,
 			Insert(
@@ -690,6 +695,7 @@ impl Chat::Trait for MountainEnvironment {
 
 			if Matches {
 				crate::MainThreadWrite!(State.ContextProviders, Remove(&Key));
+
 				crate::MainThreadWrite!(State.ContextItems, Remove(&Key));
 			}
 		}
@@ -788,6 +794,7 @@ impl Chat::Trait for MountainEnvironment {
 				"A remote agent host requires a non-empty address".to_string(),
 			));
 		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.RemoteAgentHosts,
 			Insert(
@@ -820,6 +827,7 @@ impl Chat::Trait for MountainEnvironment {
 		let Handle = crate::MainThreadNext!(
 			self.ApplicationState.Feature.MainThread.Services.NextChatStatusID
 		) as u32;
+
 		crate::MainThreadWrite!(
 			State.StatusEntries,
 			Insert(
@@ -873,6 +881,7 @@ impl Chat::Trait for MountainEnvironment {
 				Description:format!("ChatStatusItem: {}", Error),
 			}
 		})?;
+
 		crate::MainThreadWrite!(
 			State.StatusEntries,
 			UpdateEntry(&Key, move |Entry| {
@@ -918,6 +927,7 @@ impl Chat::Trait for MountainEnvironment {
 				Description:format!("ChatQuotaSnapshots: {}", Error),
 			}
 		})?;
+
 		crate::MainThreadWrite!(
 			State.Quotas,
 			Insert("current".to_string(), Serialized.clone())

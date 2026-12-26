@@ -37,7 +37,6 @@
 #[cfg(not(feature = "ReactorNavigation"))]
 #[derive(Clone)]
 pub struct Struct {
-
 	/// The stack and its cursor under one lock.
 	Inner:Arc<Mutex<History>>,
 }
@@ -49,7 +48,6 @@ pub struct Struct {
 #[cfg(feature = "ReactorNavigation")]
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Handle to the navigation-history reactor.
 	Handle:super::Reactor::Handle::Handle,
 }
@@ -72,7 +70,6 @@ pub mod GetStack;
 
 #[cfg(all(test, not(feature = "ReactorNavigation")))]
 impl Struct {
-
 	/// Test-only access to the shared history guard for invariant checks.
 	pub(crate) fn Test_Inner(&self) -> &Arc<Mutex<History>> { &self.Inner }
 }

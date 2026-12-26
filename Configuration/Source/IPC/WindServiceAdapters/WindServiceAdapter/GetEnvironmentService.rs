@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Builds the Wind environment service.
 	///
 	/// Returns `Ok` unconditionally.
@@ -8,7 +7,6 @@ impl Struct {
 	) -> Result<WindEnvironmentService, String> {
 		dev_log!(
 			"ipc",
-
 			"[WindServiceAdapters] Getting Wind environment service"
 		);
 

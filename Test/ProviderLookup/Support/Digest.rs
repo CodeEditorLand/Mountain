@@ -2,7 +2,6 @@
 
 /// Lowercase SHA-256 of a file's bytes.
 pub fn Fn(Path:&Path) -> String {
-
 	Hosted::Digest::File::Fn(Path)
 		.unwrap_or_else(|Error| panic!("digest {}: {Error}", Path.display()))
 }
@@ -13,11 +12,8 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Common::LanguageFeature::Contract::DTO::ProviderType;
-
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	Environment::Language::LanguageFeatureProvider::ProviderLookup,
 	Generated,

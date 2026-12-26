@@ -6,7 +6,6 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Right:&str,
 ) -> Ordering {
-
 	let mut LeftParts = Left.split('.');
 
 	let mut RightParts = Right.split('.');
@@ -21,7 +20,6 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 			(Some(Left), Some(Right)) => {
 				let Compared = match (Left.parse::<u64>(), Right.parse::<u64>())
-
 				{
 					(Ok(Left), Ok(Right)) => Left.cmp(&Right),
 

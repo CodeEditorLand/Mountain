@@ -45,14 +45,12 @@ pub mod RunReg;
 
 /// Registers the OS URI schemes when `RegisterProtocol` is explicitly enabled.
 pub fn Fn() {
-
 	if !matches!(
 		crate::LandFixTier::Resolve("RegisterProtocol")
 			.unwrap_or_default()
 			.trim()
 			.to_ascii_lowercase()
 			.as_str(),
-
 		"1" | "true" | "on" | "enabled" | "yes"
 	) {
 		return;
@@ -68,7 +66,6 @@ pub fn Fn() {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [DeepLink] [RegisterProtocol] current_exe \
 					 unavailable: {}",
 					Error
@@ -83,11 +80,8 @@ pub fn Fn() {
 				Ok(()) => {
 					dev_log!(
 						"lifecycle",
-
 						"[DeepLink] [RegisterProtocol] Registered {}:// -> {}",
-
 						Scheme,
-
 						Exe.display()
 					);
 				},
@@ -95,11 +89,9 @@ pub fn Fn() {
 				Err(Error) => {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [DeepLink] [RegisterProtocol] Failed to register \
 						 {}://: {}",
 						Scheme,
-
 						Error
 					);
 				},
@@ -113,7 +105,6 @@ pub fn Fn() {
 
 		dev_log!(
 			"lifecycle",
-
 			"warn: [DeepLink] [RegisterProtocol] OS protocol registration is \
 			 not implemented on this platform (schemes: {})",
 			Schemes.join(", ")

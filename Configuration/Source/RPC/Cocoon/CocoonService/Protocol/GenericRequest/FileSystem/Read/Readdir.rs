@@ -25,7 +25,6 @@
 
 /// List a directory as `{name, type}` records.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-
 	let Raw = super::super::ProviderForward::Text::Fn(&Params, false);
 
 	if let Some(Scheme) = Registry::Lookup::SchemeOf::Fn(&Raw) {
@@ -35,9 +34,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			Err(Message) => {
 				return super::super::ProviderForward::ForwardError::Fn(
 					RequestID,
-
 					"fs.listDir",
-
 					Message,
 				);
 			},
@@ -45,7 +42,6 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 		return match Bridge::ReadDirectory::Fn(
 			&Registration,
-
 			super::super::ProviderForward::Resource::Fn(&Params, &Raw),
 		)
 		.await
@@ -62,9 +58,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			Err(Message) => {
 				super::super::ProviderForward::ForwardError::Fn(
 					RequestID,
-
 					"fs.listDir",
-
 					Message,
 				)
 			},
@@ -82,7 +76,6 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 					Some(Name) => {
 						Item.push((
 							Name.to_string(),
-
 							match Entry
 								.file_type()
 								.await
@@ -116,9 +109,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		Err(Error) => {
 			super::super::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("fs.listDir: {}", Error),
 			)
 		},
@@ -126,9 +117,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::FileSystemProvider::{Bridge, Registry};

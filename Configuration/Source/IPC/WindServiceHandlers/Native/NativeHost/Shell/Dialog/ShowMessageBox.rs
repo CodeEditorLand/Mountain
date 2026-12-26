@@ -56,7 +56,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	// The Wind IPC proxy (`ProxyChannel.toService`) prepends the window
 	// context, so Electron's `nativeHostService.showMessageBox(options)`
 	// arrives as `[windowId, options]`. Direct NativeBus calls pass
@@ -105,7 +104,6 @@ pub async fn Fn(
 		2 => {
 			MessageDialogButtons::OkCancelCustom(
 				Labels[0].clone(),
-
 				Labels[1].clone(),
 			)
 		},
@@ -113,9 +111,7 @@ pub async fn Fn(
 		_ => {
 			MessageDialogButtons::YesNoCancelCustom(
 				Labels[0].clone(),
-
 				Labels[1].clone(),
-
 				Labels[2].clone(),
 			)
 		},
@@ -147,7 +143,6 @@ pub async fn Fn(
 /// `nativeHostService.showMessageBox(options)` is proxied as
 /// `[windowId, options]`; NativeBus direct calls use `[options]`.
 fn OptionsOf(Arguments:&[Value]) -> Value {
-
 	Arguments
 		.iter()
 		.rev()
@@ -164,7 +159,6 @@ fn ResolveBody(
 
 	RawDetail:Option<&str>,
 ) -> (String, Option<String>) {
-
 	let Detail = RawDetail
 		.map(str::trim)
 		.filter(|Each| !Each.is_empty())
@@ -185,7 +179,6 @@ fn ResolveBody(
 
 /// Join the resolved message and optional secondary detail with a blank line.
 fn ComposeBody(Message:&str, Detail:Option<&str>) -> String {
-
 	match Detail {
 		Some(DetailText) if !DetailText.is_empty() => {
 			format!("{}\n\n{}", Message, DetailText)
@@ -197,7 +190,6 @@ fn ComposeBody(Message:&str, Detail:Option<&str>) -> String {
 
 /// Resolve the dialog title, falling back to the product name.
 fn ResolveTitle(RawTitle:&str) -> String {
-
 	match RawTitle.trim().is_empty() {
 		true => FALLBACK_TITLE.to_string(),
 
@@ -207,14 +199,12 @@ fn ResolveTitle(RawTitle:&str) -> String {
 
 /// Extract, normalize and default the Electron button labels.
 fn ParseLabels(Options:&Value) -> Vec<String> {
-
 	let Raw:Vec<String> = Options
 		.get("buttons")
 		.and_then(|Each| Each.as_array())
 		.map(|Items| {
 			Items
 				.iter()
-
 				// Keep one label slot per Electron button so a non-string
 				// entry receives that slot's default instead of shifting the
 				// response indices of later buttons.
@@ -253,7 +243,6 @@ fn ParseLabels(Options:&Value) -> Vec<String> {
 /// Strip Electron/VS Code mnemonic markers (`&&Save` -> `Save`,
 /// `Do&&n't Save` -> `Don't Save`) and collapse whitespace.
 fn NormalizeLabel(Text:&str) -> String {
-
 	Text.chars()
 		.filter(|Each| *Each != '&')
 		.collect::<String>()
@@ -270,7 +259,6 @@ fn ResponseFor(
 
 	CancelId:i64,
 ) -> i64 {
-
 	let Last = Labels.len().saturating_sub(1) as i64;
 
 	let Dismissed = match CancelId >= 0 {
@@ -313,9 +301,7 @@ fn ResponseFor(
 }
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
-
 use tauri_plugin_dialog::{
 	DialogExt,
 	MessageDialogButtons,
@@ -326,7 +312,6 @@ use tauri_plugin_dialog::{
 #[cfg(test)]
 mod Tests {
 	use serde_json::json;
-
 	use tauri_plugin_dialog::MessageDialogResult;
 
 	use super::{
@@ -345,13 +330,11 @@ mod Tests {
 	fn Options_Are_Taken_From_The_Object_Argument() {
 		let Proxied = vec![
 			json!(7),
-
 			json!({ "message": "Save changes?", "title": "FIDDEE" }),
 		];
 
 		assert_eq!(
 			OptionsOf(&Proxied).get("message").and_then(|Each| Each.as_str()),
-
 			Some("Save changes?")
 		);
 
@@ -359,7 +342,6 @@ mod Tests {
 
 		assert_eq!(
 			OptionsOf(&Direct).get("message").and_then(|Each| Each.as_str()),
-
 			Some("Direct")
 		);
 
@@ -378,13 +360,11 @@ mod Tests {
 			ParseLabels(
 				&json!({ "buttons": ["&&Save", "Do&&n't Save", "Cancel"] })
 			),
-
 			vec!["Save", "Don't Save", "Cancel"]
 		);
 
 		assert_eq!(
 			ParseLabels(&json!({ "buttons": ["", "Cancel", ""] })),
-
 			vec!["OK", "Cancel", "Cancel"]
 		);
 
@@ -392,7 +372,6 @@ mod Tests {
 			ParseLabels(
 				&json!({ "buttons": ["Yes", "No", "Cancel", "Extra"] })
 			),
-
 			vec!["Yes", "No", "Cancel"]
 		);
 
@@ -400,13 +379,11 @@ mod Tests {
 		// being dropped from the label vector.
 		assert_eq!(
 			ParseLabels(&json!({ "buttons": ["Save", null, "Cancel"] })),
-
 			vec!["Save", "No", "Cancel"]
 		);
 
 		assert_eq!(
 			ParseLabels(&json!({ "buttons": [7, "Keep", "Cancel"] })),
-
 			vec!["Yes", "Keep", "Cancel"]
 		);
 
@@ -420,7 +397,6 @@ mod Tests {
 
 		assert_eq!(
 			ResolveBody("   ", Some("   ")),
-
 			(FALLBACK_MESSAGE.to_string(), None)
 		);
 
@@ -448,7 +424,6 @@ mod Tests {
 
 		assert_eq!(
 			ComposeBody(&Message, Detail.as_deref()),
-
 			"Save failed\n\nDisk is full"
 		);
 
@@ -475,9 +450,7 @@ mod Tests {
 	fn Dialog_Results_Map_To_Electron_Button_Indices() {
 		let Three = vec![
 			"Save".to_string(),
-
 			"Don't Save".to_string(),
-
 			"Cancel".to_string(),
 		];
 
@@ -488,12 +461,9 @@ mod Tests {
 		assert_eq!(
 			ResponseFor(
 				&MessageDialogResult::Custom("Don't Save".into()),
-
 				&Three,
-
 				2
 			),
-
 			1
 		);
 

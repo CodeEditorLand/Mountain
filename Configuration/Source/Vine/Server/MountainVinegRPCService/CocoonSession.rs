@@ -53,7 +53,6 @@ const MaxPendingNotifications:usize = 64;
 
 /// Per-connection concurrent Cocoon stream session controller.
 struct Struct {
-
 	/// Registry channel id carried on every outbound `Envelope`.
 	ChannelID:u64,
 
@@ -78,32 +77,27 @@ struct Struct {
 
 /// Removes a request id from the tracked in-flight set when its task exits.
 struct RequestGuard {
-
 	InFlight:Arc<parking_lot::Mutex<HashSet<u64>>>,
 
 	RequestID:u64,
 }
 
 impl Drop for RequestGuard {
-
 	fn drop(&mut self) { self.InFlight.lock().remove(&self.RequestID); }
 }
 
 /// Decrements the pending-notification count when a notification task exits.
 struct NotificationGuard {
-
 	Pending:Arc<std::sync::atomic::AtomicUsize>,
 }
 
 impl Drop for NotificationGuard {
-
 	fn drop(&mut self) {
 		self.Pending.fetch_sub(1, std::sync::atomic::Ordering::AcqRel);
 	}
 }
 
 impl Struct {
-
 	/// Builds a session controller for one Cocoon stream channel.
 	fn New(ChannelID:u64, OutTx:tokio::sync::mpsc::Sender<Envelope>) -> Self {
 		Self {
@@ -137,11 +131,9 @@ impl Struct {
 
 				dev_log!(
 					"grpc",
-
 					"warn: [MountainVinegRPCService] channel_id={} session \
 					 task ended abnormally: {}",
 					self.ChannelID,
-
 					Error
 				);
 			}
@@ -165,7 +157,6 @@ impl Struct {
 
 				dev_log!(
 					"grpc",
-
 					"warn: [MountainVinegRPCService] channel_id={} outbound \
 					 response dropped: channel closed",
 					self.ChannelID
@@ -201,13 +192,10 @@ impl Struct {
 
 			dev_log!(
 				"grpc",
-
 				"warn: [MountainVinegRPCService] channel_id={} rejecting \
 				 request id {}: {}",
 				self.ChannelID,
-
 				RequestIdentifier,
-
 				if AlreadyInFlight {
 					"duplicate in-flight identifier"
 				} else {
@@ -218,7 +206,6 @@ impl Struct {
 			#[cfg(feature = "ReactorRpc")]
 			super::SpawnCocoonChannelReadPump::Boundary::Request_Rejected(
 				super::SpawnCocoonChannelReadPump::Boundary::Shared(),
-
 				&Method,
 			);
 
@@ -231,7 +218,6 @@ impl Struct {
 					message:if AlreadyInFlight {
 						format!(
 							"Request identifier {} is already in flight",
-
 							RequestIdentifier
 						)
 					} else {
@@ -301,13 +287,9 @@ impl Struct {
 				Err(Status) => {
 					super::SpawnCocoonChannelReadPump::Boundary::Request_Failed(
 						super::SpawnCocoonChannelReadPump::Boundary::Shared(),
-
 						ChannelID,
-
 						&Method,
-
 						RequestIdentifier,
-
 						Status,
 					);
 				},
@@ -348,13 +330,10 @@ impl Struct {
 
 					dev_log!(
 						"grpc",
-
 						"warn: [MountainVinegRPCService] channel_id={} \
 						 request id={} '{}': outbound response channel closed",
 						ChannelID,
-
 						RequestIdentifier,
-
 						Method
 					);
 				}
@@ -383,18 +362,15 @@ impl Struct {
 
 			dev_log!(
 				"grpc",
-
 				"warn: [MountainVinegRPCService] channel_id={} dropping \
 				 notification '{}': too many pending notifications",
 				self.ChannelID,
-
 				Notification.method
 			);
 
 			#[cfg(feature = "ReactorRpc")]
 			super::SpawnCocoonChannelReadPump::Boundary::Notification_Dropped(
 				super::SpawnCocoonChannelReadPump::Boundary::Shared(),
-
 				&Notification.method,
 			);
 
@@ -495,7 +471,6 @@ pub(super) async fn Run(
 
 	OutTx:tokio::sync::mpsc::Sender<Envelope>,
 ) {
-
 	let mut Session = Struct::New(ChannelID, OutTx);
 
 	loop {
@@ -517,11 +492,8 @@ pub(super) async fn Run(
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"[MountainVinegRPCService] channel_id={} inbound error: {}",
-
 					ChannelID,
-
 					Status
 				);
 
@@ -545,7 +517,6 @@ pub(super) async fn Run(
 			Payload::Response(_) => {
 				dev_log!(
 					"grpc",
-
 					"[MountainVinegRPCService] channel_id={} unexpected \
 					 Response frame; ignored",
 					ChannelID
@@ -567,7 +538,6 @@ pub(super) async fn Run(
 
 	dev_log!(
 		"grpc",
-
 		"[MountainVinegRPCService] open_channel_from_cocoon channel_id={} \
 		 closed",
 		ChannelID
@@ -577,9 +547,7 @@ pub(super) async fn Run(
 use std::{collections::HashSet, sync::Arc};
 
 use futures_util::StreamExt;
-
 use tonic::Request;
-
 use Vine::Generated::{
 	CancelOperationRequest,
 	Envelope,
@@ -592,5 +560,4 @@ use Vine::Generated::{
 };
 
 use super::MountainVinegRPCService::Struct as MountainVinegRPCService;
-
 use crate::dev_log;

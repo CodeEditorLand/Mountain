@@ -9,7 +9,6 @@ use super::{
 
 #[test]
 fn Fn() {
-
 	let Catalog = Catalog::Current();
 
 	let Available = Catalog::available();
@@ -29,7 +28,6 @@ fn Fn() {
 			+ Report.degraded
 			+ Report.unverified
 			+ Report.gaps,
-
 		Report.total
 	);
 
@@ -47,7 +45,6 @@ fn Fn() {
 
 	assert!(
 		!Report.is_complete(),
-
 		"generated Unverified routes keep strict parity incomplete"
 	);
 
@@ -66,42 +63,31 @@ fn Fn() {
 	for Entry in Catalog.entries() {
 		let Decision = Catalog.plan().resolve(
 			Entry.surface,
-
 			&Available,
-
 			&Policy::Parity(),
 		);
 
 		assert_eq!(
 			Decision,
-
 			Catalog.plan().resolve(
 				Entry.surface,
-
 				&Available,
-
 				&Policy::Parity()
 			),
-
 			"strict resolution for {} is not deterministic",
-
 			Entry.surface
 		);
 
 		if Entry.sources.contains(Source::Descriptor) {
 			assert_eq!(
 				Decision.route,
-
 				Some(Route::Native),
-
 				"{}",
-
 				Entry.surface
 			);
 
 			assert_eq!(
 				Decision.implementation,
-
 				Some("reactor-commands:native")
 			);
 
@@ -112,11 +98,8 @@ fn Fn() {
 			for Candidate in &Entry.candidates {
 				assert_eq!(
 					Candidate.fidelity,
-
 					Fidelity::Unverified,
-
 					"generated surface {} declares a non-Unverified candidate",
-
 					Entry.surface
 				);
 
@@ -125,9 +108,7 @@ fn Fn() {
 
 			assert!(
 				Decision.is_gap(),
-
 				"strict parity must not accept generated surface {}",
-
 				Entry.surface
 			);
 
@@ -143,17 +124,13 @@ fn Fn() {
 	for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
 		assert!(
 			Available.contains(Descriptor.capability),
-
 			"descriptor capability {} must be available",
-
 			Descriptor.capability
 		);
 
 		let Decision = Catalog.plan().resolve(
 			Descriptor.wire,
-
 			&Available,
-
 			&Policy::Parity(),
 		);
 
@@ -178,7 +155,6 @@ fn Fn() {
 
 	assert_eq!(
 		Compatible_Report.unverified,
-
 		Compatible_Report.total - Compatible_Report.gaps - Descriptor_Count
 	);
 

@@ -13,7 +13,6 @@ pub(crate) fn Fn<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-
 	match Channels.update(ChannelIdentifier, |_, ChannelState| {
 		// Enforce total buffer size limit of 10MB per channel to
 		// prevent unbounded memory growth from excessive output
@@ -32,7 +31,6 @@ where
 
 			while TrimSize > 0
 				&& !ChannelState.Buffer.is_char_boundary(TrimSize)
-
 			{
 				TrimSize -= 1;
 			}
@@ -70,9 +68,7 @@ where
 
 	dev_log!(
 		"output",
-
 		"warn: [OutputProvider] Channel '{}' not found for append.",
-
 		ChannelIdentifier
 	);
 
@@ -93,7 +89,6 @@ pub(crate) async fn Fn<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-
 	match Channels.AppendContent(ChannelIdentifier, Value).await {
 		Some(()) => {
 			// Build the payload after the actor's reply: no snapshot guard or
@@ -114,9 +109,7 @@ where
 
 	dev_log!(
 		"output",
-
 		"warn: [OutputProvider] Channel '{}' not found for append.",
-
 		ChannelIdentifier
 	);
 
@@ -126,11 +119,8 @@ where
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -138,5 +128,4 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
-
 use super::super::Types::ChannelsState::Type as ChannelsState;

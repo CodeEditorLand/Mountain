@@ -9,7 +9,6 @@ use Reactor::{
 
 #[test]
 fn Fn() {
-
 	let Routing:Suite = crate::IPC::ReactorConformance::Routing::Fn();
 
 	assert_eq!(Routing.name, "Routing::Policy");
@@ -39,7 +38,6 @@ fn Fn() {
 
 		assert!(
 			Failures.is_empty(),
-
 			"routing structural failures: {Failures:#?}"
 		);
 
@@ -64,9 +62,7 @@ fn Fn() {
 
 		assert_eq!(
 			Names.len(),
-
 			Routing.len(),
-
 			"routing check names must be unique"
 		);
 
@@ -85,9 +81,7 @@ fn Fn() {
 
 			for Suffix in [
 				"strict-parity-native-exact",
-
 				"removed-capability-strict-gap",
-
 				"removed-capability-compatible-legacy",
 			] {
 				let Check = Find(&format!("{Wire}/{Suffix}"));
@@ -120,7 +114,6 @@ fn Fn() {
 
 			assert!(
 				Check.is_passed(),
-
 				"{Surface} explicit-gap check must pass"
 			);
 
@@ -160,11 +153,8 @@ fn Fn() {
 
 			assert_eq!(
 				Structural_Only.fidelity_for(&Certificate.surface),
-
 				Fidelity::Unverified,
-
 				"structural-only surface {} must stay Unverified",
-
 				Certificate.surface
 			);
 		}
@@ -186,17 +176,13 @@ fn Fn() {
 				if Descriptor_Surfaces.contains(Certificate.surface.as_str()) {
 					assert_eq!(
 						Behavioural_Only.fidelity_for(&Certificate.surface),
-
 						Fidelity::Exact
 					);
 				} else {
 					assert_eq!(
 						Behavioural_Only.fidelity_for(&Certificate.surface),
-
 						Fidelity::Unverified,
-
 						"non-descriptor surface {} must stay Unverified without a behavioural suite",
-
 						Certificate.surface
 					);
 				}

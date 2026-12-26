@@ -2,7 +2,6 @@
 
 #[async_trait]
 impl Writer::Trait for MountainEnvironment {
-
 	/// Writes content to a file, optionally creating or overwriting it.
 	async fn WriteFile(
 		&self,
@@ -18,11 +17,8 @@ impl Writer::Trait for MountainEnvironment {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			return Bridge::WriteFile::Fn(
 				&RequireRegistration(&Scheme, "Path")?,
-
 				ResourceOfPath(path),
-
 				content,
-
 				json!({ "create": create, "overwrite": overwrite }),
 			)
 			.await
@@ -47,9 +43,7 @@ impl Writer::Trait for MountainEnvironment {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			return Bridge::CreateDirectory::Fn(
 				&RequireRegistration(&Scheme, "Path")?,
-
 				ResourceOfPath(path),
-
 				recursive,
 			)
 			.await
@@ -73,9 +67,7 @@ impl Writer::Trait for MountainEnvironment {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			return Bridge::Delete::Fn(
 				&RequireRegistration(&Scheme, "Path")?,
-
 				ResourceOfPath(path),
-
 				json!({ "recursive": recursive, "useTrash": use_trash }),
 			)
 			.await
@@ -98,9 +90,7 @@ impl Writer::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		let Scheme = ResolveSchemePair(
 			"rename",
-
 			SchemeOfPath(source),
-
 			SchemeOfPath(Target),
 		)?;
 
@@ -113,11 +103,8 @@ impl Writer::Trait for MountainEnvironment {
 			Some(Scheme) => {
 				Bridge::Rename::Fn(
 					&RequireRegistration(&Scheme, "Source")?,
-
 					ResourceOfPath(source),
-
 					ResourceOfPath(Target),
-
 					json!({ "overwrite": overwrite }),
 				)
 				.await
@@ -139,9 +126,7 @@ impl Writer::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		let Scheme = ResolveSchemePair(
 			"copy",
-
 			SchemeOfPath(source),
-
 			SchemeOfPath(Target),
 		)?;
 
@@ -154,11 +139,8 @@ impl Writer::Trait for MountainEnvironment {
 			Some(Scheme) => {
 				Bridge::Copy::Fn(
 					&RequireRegistration(&Scheme, "Source")?,
-
 					ResourceOfPath(source),
-
 					ResourceOfPath(Target),
-
 					json!({ "overwrite": overwrite }),
 				)
 				.await
@@ -190,11 +172,8 @@ use Common::{
 		Writer,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use super::super::{

@@ -56,11 +56,9 @@ pub const DefaultTimeout:u64 = 5000;
 
 /// Builds the WebView script for one eval request.
 pub fn Script(Id:u64, Port:u16, Js:&str) -> Result<String, Failure> {
-
 	let Literal = serde_json::to_string(Js).map_err(|Error| {
 		Failure::New(
 			"serialize",
-
 			format!("could not encode JS source: {Error}"),
 		)
 	})?;
@@ -108,11 +106,9 @@ pub fn Script(Id:u64, Port:u16, Js:&str) -> Result<String, Failure> {
 /// Registers a callback slot, injects the relay script into the live WebView
 /// and returns the slot id; cancels the slot on any failure.
 fn Prepare(Js:&str) -> Result<u64, Failure> {
-
 	let Handle = super::super::Handles::Get::Fn().ok_or_else(|| {
 		Failure::New(
 			"not_ready",
-
 			"not ready: AppHandle has not been attached yet (the REPL starts \
 			 in the setup preamble; retry once the main window is built)",
 		)
@@ -129,7 +125,6 @@ fn Prepare(Js:&str) -> Result<u64, Failure> {
 	let Window = Window.ok_or_else(|| {
 		Failure::New(
 			"unavailable",
-
 			"unavailable: this route has no WebView window to evaluate JS in \
 			 (headless/service route, or the window is not built yet)",
 		)
@@ -155,11 +150,8 @@ fn Prepare(Js:&str) -> Result<u64, Failure> {
 
 		return Err(Failure::With(
 			"dispatch",
-
 			format!("could not dispatch eval to the WebView: {Error}"),
-
 			"id",
-
 			json!(Id),
 		));
 	}
@@ -169,7 +161,6 @@ fn Prepare(Js:&str) -> Result<u64, Failure> {
 
 /// Evaluates JS in the live WebView and waits for the page's result.
 pub fn Run(Js:&str, Timeout:u64) -> Result<(u64, Value, bool), Failure> {
-
 	let Id = Prepare(Js)?;
 
 	match super::super::Callbacks::Wait(Id, Timeout) {
@@ -182,16 +173,13 @@ pub fn Run(Js:&str, Timeout:u64) -> Result<(u64, Value, bool), Failure> {
 		None => {
 			Err(Failure::With(
 				"timeout",
-
 				format!(
 					"timeout after {Timeout}ms waiting for the WebView eval result \
 				 (page blocked, script did not run, or neither the \
 				 DebugREPLResult Tauri relay nor the http://127.0.0.1 fetch \
 				 callback reached the REPL)"
 				),
-
 				"id",
-
 				json!(Id),
 			))
 		},
@@ -200,7 +188,6 @@ pub fn Run(Js:&str, Timeout:u64) -> Result<(u64, Value, bool), Failure> {
 
 /// Evaluates JS in the live WebView and returns its JSON value.
 pub fn Fn(Request:&Request::Struct) -> String {
-
 	let (Js, Timeout, Wait) = match &Request.Json {
 		Some(Json) => {
 			let Js = match Json.get("js").and_then(Value::as_str) {
@@ -209,7 +196,6 @@ pub fn Fn(Request:&Request::Struct) -> String {
 				_ => {
 					return Reply::Err(Failure::New(
 						"usage",
-
 						"usage: eval <js>  |  {\"form\":\"eval\",\"js\":\"<js>\",\
 					 \"timeout_ms\":5000}",
 					));
@@ -243,7 +229,6 @@ pub fn Fn(Request:&Request::Struct) -> String {
 			if Js.is_empty() {
 				return Reply::Err(Failure::New(
 					"usage",
-
 					"usage: eval <js> [--timeout <ms>]",
 				));
 			}

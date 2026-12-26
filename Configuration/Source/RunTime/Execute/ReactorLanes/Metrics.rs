@@ -20,7 +20,6 @@
 /// Admission and settlement metrics for one lane.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct LaneSnapshot {
-
 	/// Permits configured for this lane.
 	pub Capacity:usize,
 
@@ -46,7 +45,6 @@ pub struct LaneSnapshot {
 /// Metrics snapshot across all three lanes.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Snapshot {
-
 	/// `Interactive` lane metrics.
 	pub Interactive:LaneSnapshot,
 
@@ -61,7 +59,6 @@ pub struct Snapshot {
 }
 
 impl Snapshot {
-
 	/// Returns the snapshot for `Lane`.
 	pub fn Of(&self, Lane:Lane) -> LaneSnapshot {
 		match Lane {

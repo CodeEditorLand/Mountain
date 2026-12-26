@@ -21,6 +21,7 @@ pub(in super::super) async fn Fn(
 ) -> Vec<Value> {
 	let State =
 		&run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
+
 	crate::MainThreadWrite!(
 		State.Variables,
 		Insert(RequestID.to_string(), json!([]))

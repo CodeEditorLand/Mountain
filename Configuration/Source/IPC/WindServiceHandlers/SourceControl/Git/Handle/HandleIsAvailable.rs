@@ -21,7 +21,6 @@
 ///
 /// Never returns `Err`; a failed probe yields `false`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-
 	// Cache only a `true` result - once git is confirmed available it stays
 	// available for the process lifetime.  A `false` result is NOT cached:
 	// the first probe may run before EnhanceShellEnvironment has extended
@@ -51,7 +50,6 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 use std::sync::OnceLock;
 
 use serde_json::{Value, json};
-
 use tokio::process::Command;
 
 use crate::dev_log;

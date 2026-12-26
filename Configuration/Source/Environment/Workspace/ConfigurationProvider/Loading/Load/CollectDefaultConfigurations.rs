@@ -28,7 +28,6 @@
 pub(crate) fn Fn(
 	application_state:&crate::ApplicationState::State::ApplicationState::Struct,
 ) -> Result<Value, Error_Common::Enum> {
-
 	let mut default_config = Map::new();
 
 	let Extensions:std::collections::HashMap<String, crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct> = application_state
@@ -45,9 +44,7 @@ pub(crate) fn Fn(
 
 		let configuration = M!(Let_Some(
 			M!(contributes |> Key("configuration")),
-
 			configuration,
-
 			{
 				continue;
 			}
@@ -65,9 +62,7 @@ pub(crate) fn Fn(
 		for block in blocks {
 			let properties = M!(Let_Some(
 				M!(block |> Key("properties") |> Objected),
-
 				properties,
-
 				{
 					continue;
 				}
@@ -76,9 +71,7 @@ pub(crate) fn Fn(
 			for (DottedKey, Schema) in properties {
 				InsertDottedDefault(
 					&mut default_config,
-
 					DottedKey,
-
 					M!(Let_Some(M!(Schema |> Key("default")), default, {
 						continue;
 					}))
@@ -99,15 +92,12 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -119,5 +109,4 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use super::InsertDottedDefault::Fn as InsertDottedDefault;

@@ -4,7 +4,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	let Identifiers = super::super::Parse::Identifiers_From_Args::Fn(Arguments);
 
 	if Identifiers.is_empty() {
@@ -20,9 +19,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		true => {
 			Gallery::API::Query::Query_Latest_Options::Fn(
 				&Identifiers,
-
 				&TargetPlatform,
-
 				&Options,
 			)
 			.await
@@ -31,11 +28,8 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		false => {
 			Gallery::API::Query::Query_With_Options::Fn(
 				&Identifiers,
-
 				"",
-
 				&TargetPlatform,
-
 				&Options,
 			)
 			.await

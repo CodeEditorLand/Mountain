@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Removes the configuration provider whose handle matches.
 	pub fn UnregisterDebugConfigurationProviderByHandle(
 		&self,
@@ -13,7 +12,6 @@ impl Struct {
 
 		let _ = self.DebugConfigurationProviders.scan::<String, ()>(
 			..,
-
 			|DebugType, Provider| {
 				if Provider.ProviderHandle == handle {
 					Keys.push(DebugType.clone());
@@ -31,7 +29,6 @@ impl Struct {
 			if let Some(mut Providers) = self
 				.DebugConfigurationProviderLists
 				.read(&Key, |_, Providers| Providers.clone())
-
 			{
 				Providers.retain(|Provider| Provider.ProviderHandle != handle);
 
@@ -51,7 +48,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Removes the configuration provider whose handle matches.
 	pub async fn UnregisterDebugConfigurationProviderByHandle(
 		&self,
@@ -71,7 +67,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

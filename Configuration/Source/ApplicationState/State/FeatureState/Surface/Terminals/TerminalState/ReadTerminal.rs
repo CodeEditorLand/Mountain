@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::ReadTerminal: ReadTerminal
 
 impl Struct {
-
 	/// Runs `Access` with the stored terminal for `id`, returning `None` when
 	/// the id is absent.
 	///
@@ -49,7 +48,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

@@ -27,7 +27,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let TerminalID =
 		Arguments.first().and_then(|V| V.as_u64()).ok_or_else(|| {
 			"terminal:dispose requires terminal_id as first argument"
@@ -45,7 +44,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::{Terminal, Terminal::Provider::Trait as _};
-
 use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

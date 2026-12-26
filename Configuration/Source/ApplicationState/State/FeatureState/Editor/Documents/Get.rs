@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Get: Get
 
 impl Struct {
-
 	/// Gets a document by its URI.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn Get(&self, uri:&str) -> Option<DocumentStateDTO> {

@@ -17,6 +17,7 @@ impl URIHandler::Trait for MountainEnvironment {
 
 		#[cfg(feature = "ReactorRegistry")]
 		let Handle = self.ApplicationState.GetNextProviderHandle().await;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
 			Insert(

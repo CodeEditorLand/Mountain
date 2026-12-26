@@ -2,7 +2,6 @@
 
 #[test]
 fn Settings_File_Cache_Accepts_Heap_Keys() {
-
 	ClearSettingsFileCache();
 
 	let Key = PathBuf::from("/tmp/land-settings-cache-test.json");
@@ -12,7 +11,6 @@ fn Settings_File_Cache_Accepts_Heap_Keys() {
 
 		let _ = Cache.insert(
 			Key.clone(),
-
 			CachedSettingsValue {
 				Parsed:Value::String("value".to_string()),
 				StoredAt:Instant::now(),
@@ -21,7 +19,6 @@ fn Settings_File_Cache_Accepts_Heap_Keys() {
 
 		assert_eq!(
 			Cache.get(&Key).map(|Entry| Entry.Parsed.clone()),
-
 			Some(Value::String("value".to_string()))
 		);
 	}
@@ -30,14 +27,12 @@ fn Settings_File_Cache_Accepts_Heap_Keys() {
 
 	assert!(
 		SettingsFileCache().lock().expect("cache lock").is_empty(),
-
 		"ClearSettingsFileCache must empty the heap-keyed map"
 	);
 }
 
 #[test]
 fn Normalize_Splits_Dotted_Keys_Into_Nested_Tree() {
-
 	let Raw = serde_json::json!({
 		"[rust]": { "editor.fontSize": 16 },
 		"editor": { "wordWrap": "on" },
@@ -50,27 +45,22 @@ fn Normalize_Splits_Dotted_Keys_Into_Nested_Tree() {
 
 	assert_eq!(
 		Tree.get("editor").and_then(|Entry| Entry.get("fontSize")),
-
 		Some(&Value::from(14))
 	);
 
 	assert_eq!(
 		Tree.get("editor").and_then(|Entry| Entry.get("tabSize")),
-
 		Some(&Value::from(4))
 	);
 
 	assert_eq!(
 		Tree.get("editor").and_then(|Entry| Entry.get("wordWrap")),
-
 		Some(&Value::from("on")),
-
 		"nested input and flat dotted input merge into one node"
 	);
 
 	assert!(
 		Tree.get("editor.fontSize").is_none(),
-
 		"flat dotted key must not survive normalization"
 	);
 
@@ -78,9 +68,7 @@ fn Normalize_Splits_Dotted_Keys_Into_Nested_Tree() {
 		Tree.get("files")
 			.and_then(|Entry| Entry.get("exclude"))
 			.and_then(|Entry| Entry.get("**/*.js")),
-
 		Some(&Value::from(true)),
-
 		"map-valued setting keys stay literal"
 	);
 
@@ -88,16 +76,13 @@ fn Normalize_Splits_Dotted_Keys_Into_Nested_Tree() {
 		Tree.get("[rust]")
 			.and_then(|Entry| Entry.get("editor"))
 			.and_then(|Entry| Entry.get("fontSize")),
-
 		Some(&Value::from(16)),
-
 		"dotted keys inside [<language>] blocks normalize too"
 	);
 }
 
 #[test]
 fn Merge_Merges_Nested_Objects_And_Overrides_Scalars() {
-
 	let mut Base = NormalizeSettingsTree(
 		serde_json::json!({
 			"editor.fontSize": 12,
@@ -110,7 +95,6 @@ fn Merge_Merges_Nested_Objects_And_Overrides_Scalars() {
 
 	MergeSettingsTrees(
 		&mut Base,
-
 		&NormalizeSettingsTree(
 			serde_json::json!({
 				"editor.fontSize": 16,
@@ -124,39 +108,33 @@ fn Merge_Merges_Nested_Objects_And_Overrides_Scalars() {
 
 	assert_eq!(
 		Base.get("editor").and_then(|Entry| Entry.get("fontSize")),
-
 		Some(&Value::from(16))
 	);
 
 	assert_eq!(
 		Base.get("editor").and_then(|Entry| Entry.get("tabSize")),
-
 		Some(&Value::from(4))
 	);
 
 	assert_eq!(
 		Base.get("editor").and_then(|Entry| Entry.get("wordWrap")),
-
 		Some(&Value::from("on"))
 	);
 
 	assert_eq!(
 		Base.get("workbench").and_then(|Entry| Entry.get("colorTheme")),
-
 		Some(&Value::from("Dark"))
 	);
 }
 
 #[test]
 fn Set_And_Remove_Dotted_Value_Round_Trip() {
-
 	let mut Tree = Map::new();
 
 	SetDottedValue(&mut Tree, "workbench.colorTheme", Value::from("Dark+"));
 
 	assert_eq!(
 		Tree.get("workbench").and_then(|Entry| Entry.get("colorTheme")),
-
 		Some(&Value::from("Dark+"))
 	);
 
@@ -164,7 +142,6 @@ fn Set_And_Remove_Dotted_Value_Round_Trip() {
 
 	assert_eq!(
 		Tree.get("editor").and_then(|Entry| Entry.get("fontSize")),
-
 		Some(&Value::from(15))
 	);
 
@@ -172,7 +149,6 @@ fn Set_And_Remove_Dotted_Value_Round_Trip() {
 
 	assert!(
 		Tree.get("workbench").is_none(),
-
 		"empty intermediate objects are pruned"
 	);
 
@@ -180,29 +156,22 @@ fn Set_And_Remove_Dotted_Value_Round_Trip() {
 
 	assert_eq!(
 		Tree.get("editor").and_then(|Entry| Entry.get("fontSize")),
-
 		Some(&Value::from(15))
 	);
 }
 
 #[test]
 fn Folder_Selection_Prefers_Most_Specific_Containing_Folder() {
-
 	let Folders = vec![
 		WorkSpaceFolderStateDTO::New(
 			url::Url::parse("file:///work").unwrap(),
-
 			"work".to_string(),
-
 			0,
 		)
 		.unwrap(),
-
 		WorkSpaceFolderStateDTO::New(
 			url::Url::parse("file:///work/pkg").unwrap(),
-
 			"pkg".to_string(),
-
 			1,
 		)
 		.unwrap(),
@@ -211,7 +180,6 @@ fn Folder_Selection_Prefers_Most_Specific_Containing_Folder() {
 	assert_eq!(
 		FolderContainingResource(
 			&Folders,
-
 			Some(&serde_json::json!({
 				"authority": "",
 				"path": "/work/pkg/src/main.rs",
@@ -220,14 +188,12 @@ fn Folder_Selection_Prefers_Most_Specific_Containing_Folder() {
 		)
 		.expect("matching folder")
 		.Index,
-
 		1
 	);
 
 	assert!(
 		FolderContainingResource(
 			&Folders,
-
 			Some(&serde_json::json!({
 				"scheme": "file",
 				"authority": "",
@@ -235,7 +201,6 @@ fn Folder_Selection_Prefers_Most_Specific_Containing_Folder() {
 			})),
 		)
 		.is_none(),
-
 		"resource outside every folder has no folder scope"
 	);
 
@@ -244,7 +209,6 @@ fn Folder_Selection_Prefers_Most_Specific_Containing_Folder() {
 
 #[test]
 fn Language_Block_Keys_Split_Multi_Identifiers() {
-
 	assert!(IsLanguageOverrideKey("[rust]"));
 
 	assert!(IsLanguageOverrideKey("[typescript][javascript]"));
@@ -255,7 +219,6 @@ fn Language_Block_Keys_Split_Multi_Identifiers() {
 
 	assert_eq!(
 		LanguageIdentifiersOfKey("[typescript][javascript]"),
-
 		vec!["typescript", "javascript"]
 	);
 
@@ -264,7 +227,6 @@ fn Language_Block_Keys_Split_Multi_Identifiers() {
 
 #[test]
 fn Language_Values_Resolve_Multi_Identifier_Blocks() {
-
 	let Layer = serde_json::json!({
 		"[javascript]": { "editor": { "fontSize": 20 } },
 		"[rust]": { "editor": { "fontSize": 14 } },
@@ -275,27 +237,22 @@ fn Language_Values_Resolve_Multi_Identifier_Blocks() {
 
 	assert_eq!(
 		LanguageValueFor(&Layer, "rust", "editor.fontSize"),
-
 		Some(Value::from(14))
 	);
 
 	assert_eq!(
 		LanguageValueFor(&Layer, "typescript", "editor.fontSize"),
-
 		Some(Value::from(16))
 	);
 
 	assert_eq!(
 		LanguageValueFor(&Layer, "javascript", "editor.tabSize"),
-
 		Some(Value::from(2))
 	);
 
 	assert_eq!(
 		LanguageValueFor(&Layer, "javascript", "editor.fontSize"),
-
 		Some(Value::from(20)),
-
 		"the single [javascript] block wins over [typescript][javascript]"
 	);
 
@@ -313,7 +270,6 @@ fn Language_Values_Resolve_Multi_Identifier_Blocks() {
 		LanguageLayerFor(&Layer, "javascript")
 			.get("editor")
 			.and_then(|Entry| Entry.get("fontSize")),
-
 		Some(&Value::from(20))
 	);
 
@@ -328,24 +284,19 @@ fn Language_Values_Resolve_Multi_Identifier_Blocks() {
 
 #[test]
 fn Apply_Settings_Write_Base_And_Language_Round_Trip() {
-
 	let mut Root = Map::new();
 
 	ApplySettingsWrite(&mut Root, "editor.fontSize", Value::from(15), None);
 
 	assert_eq!(
 		Root.get("editor").and_then(|Entry| Entry.get("fontSize")),
-
 		Some(&Value::from(15))
 	);
 
 	ApplySettingsWrite(
 		&mut Root,
-
 		"editor.fontSize",
-
 		Value::from(18),
-
 		Some("rust"),
 	);
 
@@ -353,7 +304,6 @@ fn Apply_Settings_Write_Base_And_Language_Round_Trip() {
 		Root.get("[rust]")
 			.and_then(|Entry| Entry.get("editor"))
 			.and_then(|Entry| Entry.get("fontSize")),
-
 		Some(&Value::from(18))
 	);
 
@@ -365,7 +315,6 @@ fn Apply_Settings_Write_Base_And_Language_Round_Trip() {
 	// The base value is untouched by the language removal.
 	assert_eq!(
 		Root.get("editor").and_then(|Entry| Entry.get("fontSize")),
-
 		Some(&Value::from(15))
 	);
 
@@ -382,15 +331,12 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -402,7 +348,6 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use super::{
 	Language::{
 		HasLanguageOverride::Fn as HasLanguageOverride,

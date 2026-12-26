@@ -24,7 +24,6 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	match Arguments.first() {
 		Some(Rect) => {
 			let X = M!(Rect |> Key("x") |> Signed |> Default) as i32;
@@ -63,5 +62,4 @@ pub fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};

@@ -3,9 +3,7 @@
 /// Normalizes a serializer `NotebookData` (cells/output items) to the
 /// canonical JSON shape: every output item's `valueBytes` is base64 text.
 pub(in super::super) fn Fn(Raw:&Value) -> Value {
-
 	let Source = if Raw.get("cells").is_some() || Raw.get("metadata").is_some()
-
 	{
 		Raw
 	} else {

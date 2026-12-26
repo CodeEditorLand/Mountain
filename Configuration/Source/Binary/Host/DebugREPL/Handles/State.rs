@@ -13,11 +13,9 @@
 
 /// Returns the managed `ApplicationState` shared by the live app.
 pub fn Fn() -> Result<Arc<ApplicationState>, Failure> {
-
 	let Handle = super::Get::Fn().ok_or_else(|| {
 		Failure::New(
 			"not_ready",
-
 			"not ready: AppHandle has not been attached yet (the REPL starts \
 			 in the setup preamble; retry once the main window is built)",
 		)
@@ -31,7 +29,6 @@ pub fn Fn() -> Result<Arc<ApplicationState>, Failure> {
 		.ok_or_else(|| {
 			Failure::New(
 				"not_ready",
-
 				"not ready: ApplicationState is not managed on the AppHandle",
 			)
 		})
@@ -40,5 +37,4 @@ pub fn Fn() -> Result<Arc<ApplicationState>, Failure> {
 use std::sync::Arc;
 
 use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-
 use super::super::super::Reply::Failure;

@@ -5,7 +5,6 @@
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Suffix:&str,
 ) -> Option<(u16, u8, u8, u8, u8)> {
-
 	let Digits = Suffix.trim();
 
 	if !Digits.chars().all(|Character| Character.is_ascii_digit()) {
@@ -27,13 +26,9 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Some((
 		Year,
-
 		Month,
-
 		Day,
-
 		Hour,
-
 		Digits
 			.get(10..12)
 			.and_then(|Text| Text.parse::<u8>().ok())

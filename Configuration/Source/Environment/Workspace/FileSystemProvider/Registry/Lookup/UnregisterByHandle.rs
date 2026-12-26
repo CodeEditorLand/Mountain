@@ -2,7 +2,6 @@
 
 /// Removes the provider registered under `Handle`.
 pub fn Fn(Handle:u64) -> Option<Registration> {
-
 	let Removed = {
 		let mut Guard = Registry.write();
 
@@ -16,11 +15,8 @@ pub fn Fn(Handle:u64) -> Option<Registration> {
 	if let Some(Registration) = &Removed {
 		dev_log!(
 			"provider-register",
-
 			"[FileSystemProvider] unregistered scheme='{}' handle={}",
-
 			Registration.Scheme,
-
 			Handle
 		);
 	}
@@ -31,9 +27,7 @@ pub fn Fn(Handle:u64) -> Option<Registration> {
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
-
 use parking_lot::RwLock;
-
 use serde_json::{Value, json};
 
 use crate::{

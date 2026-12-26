@@ -15,7 +15,6 @@
 /// Monitors the Cocoon child until it exits or the handle is absent, recording
 /// crashes and scheduling restarts.
 pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
-
 	loop {
 		tokio::time::sleep(Duration::from_secs(
 			HealthCheckIntervalSeconds::Const,
@@ -36,5 +35,4 @@ use crate::ProcessManagement::CocoonManagement::{
 	Contract::HealthCheckIntervalSeconds,
 	State::CocoonProcessState::Struct as CocoonProcessState,
 };
-
 use super::CheckOnce;

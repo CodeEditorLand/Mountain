@@ -4,7 +4,6 @@
 /// wire. Returns `None` when the value is not one of those shapes or an index
 /// map is malformed.
 pub(super) fn Fn(Data:&Value) -> Option<Vec<u8>> {
-
 	match Data.as_array() {
 		Some(Array) => {
 			return Some(
@@ -39,9 +38,7 @@ pub(super) fn Fn(Data:&Value) -> Option<Vec<u8>> {
 
 			// Uint8Array stringified as an index map: keys "0".."N-1".
 			if !Object.is_empty()
-
 				&& Object.keys().all(|K| K.bytes().all(|B| B.is_ascii_digit()))
-
 			{
 				let mut Bytes = vec![0u8; Object.len()];
 

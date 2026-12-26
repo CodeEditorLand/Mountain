@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::RemoveRuntime: RemoveRuntime
 
 impl Struct {
-
 	/// Removes the runtime entry for `ID` and returns it.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn RemoveRuntime(&self, ID:&str) -> Option<WebviewRuntime> {
@@ -22,7 +21,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

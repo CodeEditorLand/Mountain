@@ -9,7 +9,6 @@ pub(crate) fn Fn(
 
 	Encoding:Option<&str>,
 ) -> Vec<Value> {
-
 	let Folders:Vec<Url> = match Options.Folder.trim() {
 		"" => {
 			Environment
@@ -50,7 +49,6 @@ pub(crate) fn Fn(
 					.as_object()
 					.map(|Map| Map.is_empty())
 					.unwrap_or(true)
-
 				{
 					Object
 						.insert("includePattern".to_string(), Includes.clone());
@@ -60,17 +58,14 @@ pub(crate) fn Fn(
 					.as_object()
 					.map(|Map| Map.is_empty())
 					.unwrap_or(true)
-
 				{
 					Object.insert(
 						"excludePattern".to_string(),
-
 						json!([{ "pattern": Excludes }]),
 					);
 				}
 
 				if let Some(Encoding) = Encoding.filter(|Text| !Text.is_empty())
-
 				{
 					Object.insert("fileEncoding".to_string(), json!(Encoding));
 				}

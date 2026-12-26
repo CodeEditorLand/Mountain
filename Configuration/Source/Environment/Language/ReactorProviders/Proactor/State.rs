@@ -28,16 +28,13 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use Reactor::{
 	Actor::{Outbox, Proactor},
 	Operation::{Completion, Outcome as OperationOutcome},
 	RequestKey,
 	Routing::{Fidelity, Ledger, Observation, ResultKind, Route},
 };
-
 use serde_json::Value;
-
 use tokio::sync::broadcast;
 
 use super::{
@@ -51,7 +48,6 @@ use super::{
 /// completion proactor.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ProviderReply {
-
 	/// Delivered provider value.
 	pub value:Value,
 
@@ -65,7 +61,6 @@ pub(crate) struct ProviderReply {
 /// Failed/degraded operation payload carrying the surface metadata.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ProviderFailure {
-
 	/// Final provider error.
 	pub error:ProviderError,
 
@@ -78,7 +73,6 @@ pub(crate) struct ProviderFailure {
 
 /// Shared counters, ledger, completion channel and surface map.
 pub(crate) struct State {
-
 	/// Settlements with `Outcome::Delivered`.
 	pub delivered:AtomicU64,
 
@@ -117,7 +111,6 @@ pub(crate) struct State {
 }
 
 impl State {
-
 	/// Build zeroed state with bounded ledger and completion channel.
 	pub(crate) fn New(config:&Config) -> Self {
 		let (completions, _) =
@@ -211,13 +204,9 @@ impl State {
 
 		self.ledger.record(&Observation::new(
 			surface,
-
 			Route::Native,
-
 			"reactor-providers:proactor",
-
 			Fidelity::Unverified,
-
 			result,
 		));
 
@@ -254,13 +243,11 @@ impl State {
 
 /// Completion-driven provider proactor state machine.
 pub(crate) struct ProviderProactor {
-
 	/// Shared state used to resolve cancelled/timed-out surfaces.
 	pub state:std::sync::Arc<State>,
 }
 
 impl Proactor for ProviderProactor {
-
 	type Completion = Completion<ProviderReply, ProviderFailure>;
 
 	type Event = CompletionEvent;
@@ -386,7 +373,6 @@ impl Proactor for ProviderProactor {
 fn Event_Target(
 	target:&Target,
 ) -> (Option<ProviderType::Enum>, Option<String>) {
-
 	match target {
 		Target::Kind(kind) => (Some(*kind), None),
 

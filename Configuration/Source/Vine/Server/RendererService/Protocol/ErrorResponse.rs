@@ -19,7 +19,6 @@ pub(in super::super) fn Fn(
 
 	Data:Option<Vec<u8>>,
 ) -> GenericResponse {
-
 	GenericResponse {
 		error:Some(RpcError {
 			code:Code,

@@ -21,14 +21,10 @@ pub(crate) async fn Fn(
 
 	Parameters:Vec<serde_json::Value>,
 ) -> Result<Option<serde_json::Value>, Error_Common::Enum> {
-
 	super::super::super::Support::FeatureMethods::Forward::Request::Fn(
 		Environment,
-
 		Provider,
-
 		DocumentURI,
-
 		Parameters,
 	)
 	.await
@@ -40,7 +36,6 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use url::Url;
 
 use crate::{

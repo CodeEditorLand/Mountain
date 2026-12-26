@@ -16,7 +16,6 @@
 //!   monotonic or bounded assertions.
 
 use super::Serial;
-
 use crate::IPC::ReactorObservation::{
 	Failure::Failure,
 	FailureRing::FailureRing,
@@ -26,7 +25,6 @@ use crate::IPC::ReactorObservation::{
 
 #[test]
 fn FailureRingEvictsOldest() {
-
 	let Ring = FailureRing::new(64);
 
 	assert_eq!(Ring.capacity(), 64);
@@ -36,9 +34,7 @@ fn FailureRingEvictsOldest() {
 	for Index in 0..100usize {
 		Ring.push(Failure::New(
 			format!("ReactorObservationTest:ring-{Index}"),
-
 			"NativeIpcFailed",
-
 			Index,
 		));
 	}
@@ -55,13 +51,11 @@ fn FailureRingEvictsOldest() {
 
 	assert_eq!(
 		Entries.first().expect("oldest retained").command,
-
 		"ReactorObservationTest:ring-36"
 	);
 
 	assert_eq!(
 		Entries.last().expect("newest retained").command,
-
 		"ReactorObservationTest:ring-99"
 	);
 
@@ -83,7 +77,6 @@ fn FailureRingEvictsOldest() {
 
 #[test]
 fn LedgerSurfacesAreBounded() {
-
 	let _Guard = Serial();
 
 	let Before = Snapshot::Fn();
@@ -91,9 +84,7 @@ fn LedgerSurfacesAreBounded() {
 	for Index in 0..300usize {
 		Record::Invoke(
 			&format!("ReactorObservationTest:bounded-{Index}"),
-
 			true,
-
 			None,
 		);
 	}
@@ -102,19 +93,14 @@ fn LedgerSurfacesAreBounded() {
 
 	assert!(
 		After.surfaces.len() <= 256,
-
 		"retained {} surfaces",
-
 		After.surfaces.len()
 	);
 
 	assert!(
 		After.evicted >= Before.evicted + 44,
-
 		"evicted before={} after={}",
-
 		Before.evicted,
-
 		After.evicted
 	);
 
@@ -135,7 +121,6 @@ fn LedgerSurfacesAreBounded() {
 
 #[test]
 fn FailureGapRingIsBounded() {
-
 	let _Guard = Serial();
 
 	let Before = Snapshot::Fn();
@@ -143,9 +128,7 @@ fn FailureGapRingIsBounded() {
 	for Index in 0..100usize {
 		Record::Invoke(
 			&format!("ReactorObservationTest:gap-failure-{Index}"),
-
 			false,
-
 			Some("boom"),
 		);
 	}
@@ -156,11 +139,8 @@ fn FailureGapRingIsBounded() {
 
 	assert!(
 		After.failure_evicted >= Before.failure_evicted + 36,
-
 		"failure evicted before={} after={}",
-
 		Before.failure_evicted,
-
 		After.failure_evicted
 	);
 
@@ -168,7 +148,6 @@ fn FailureGapRingIsBounded() {
 
 	assert_eq!(
 		After.failures.last().expect("newest failure retained").command,
-
 		"ReactorObservationTest:gap-failure-99"
 	);
 

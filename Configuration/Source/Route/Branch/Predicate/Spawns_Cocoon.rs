@@ -2,10 +2,8 @@
 
 /// Whether the route spawns the Cocoon extension-host sidecar.
 pub fn Fn(Route:&Struct) -> bool {
-
 	matches!(
 		Route.ExtensionHost,
-
 		ExtensionHost::Enum::Enum::CocoonNode
 			| ExtensionHost::Enum::Enum::CocoonInProcess
 	)

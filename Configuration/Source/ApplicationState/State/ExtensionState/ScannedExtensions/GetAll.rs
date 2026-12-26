@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::GetAll: GetAll
 
 impl Struct {
-
 	/// Gets all scanned extensions.
 	pub fn GetAll(&self) -> HashMap<String, ExtensionDescriptionStateDTO> {
 		self.ScannedExtensions.range_cloned::<String, _>(..).collect()

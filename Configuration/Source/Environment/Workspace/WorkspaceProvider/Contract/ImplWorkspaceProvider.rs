@@ -1163,6 +1163,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 			Object.insert("options".to_string(), Options);
 		}
+
 		crate::MainThreadWrite!(State.Tunnels, Insert(ID, Descriptor.clone()));
 
 		Ok(Descriptor)

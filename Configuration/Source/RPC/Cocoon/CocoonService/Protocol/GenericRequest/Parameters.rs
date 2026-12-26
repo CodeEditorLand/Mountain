@@ -50,9 +50,6 @@ pub mod Location;
 pub mod Buffer;
 
 pub use Field::*;
-
 pub use Resource::*;
-
 pub use Location::*;
-
 pub use Buffer::*;

@@ -2,7 +2,6 @@
 
 /// Whether every part of the form was read.
 pub fn Fn(Form:&Predicate) -> bool {
-
 	match Form {
 		Predicate::Exact(_) => true,
 

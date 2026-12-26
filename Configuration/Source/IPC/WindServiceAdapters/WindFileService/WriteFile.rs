@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Writes `content` to `path`, creating or overwriting the file.
 	///
 	/// # Errors

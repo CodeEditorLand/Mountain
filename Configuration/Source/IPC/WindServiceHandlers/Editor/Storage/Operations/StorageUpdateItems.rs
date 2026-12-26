@@ -27,7 +27,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let provider:Arc<dyn Storage::Provider::Trait> =
 		RunTime.Environment.Require();
 
@@ -44,16 +43,13 @@ pub async fn Fn(
 									Some(Pair) => {
 										match (
 											M!(Pair |> First |> Texted),
-
 											M!(Pair |> Key(1)),
 										) {
 											(Some(Key), Some(Val)) => {
 												let _ = provider
 													.UpdateStorageValue(
 														IsGlobalScope,
-
 														Key.to_string(),
-
 														Some(Val.clone()),
 													)
 													.await;
@@ -75,9 +71,7 @@ pub async fn Fn(
 										let _ = provider
 											.UpdateStorageValue(
 												IsGlobalScope,
-
 												Key.clone(),
-
 												Some(Val.clone()),
 											)
 											.await;
@@ -101,9 +95,7 @@ pub async fn Fn(
 								let _ = provider
 									.UpdateStorageValue(
 										IsGlobalScope,
-
 										K.to_string(),
-
 										None,
 									)
 									.await;
@@ -135,7 +127,6 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use serde_json::Value;
 
 use crate::{

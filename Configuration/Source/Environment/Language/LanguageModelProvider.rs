@@ -115,6 +115,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 		let ModelID = SelectorText::Fn(&Selector, "id");
 
 		let Family = SelectorText::Fn(&Selector, "family");
+
 		crate::MainThreadWrite!(
 			State.SelectedModels,
 			Insert(
@@ -230,6 +231,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 			Object.insert("vendor".to_string(), json!(Vendor));
 		}
+
 		crate::MainThreadWrite!(State.Providers, Insert(Vendor, Entry));
 
 		Ok(())
@@ -252,6 +254,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 				Reason:"Language model tool name cannot be empty.".into(),
 			});
 		}
+
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.LanguageModels).Tools,
 			Insert(
@@ -297,6 +300,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 			"parameters": Input.clone(),
 			"toolId": ToolName,
 		});
+
 		crate::MainThreadWrite!(
 			State.ToolInvocations,
 			Insert(
@@ -420,6 +424,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 					.await?;
 
 					let Vectors = VectorsOf::Fn(&Answer, "computeEmbeddings")?;
+
 					crate::MainThreadWrite!(
 						State.Embeddings,
 						Insert(
@@ -456,6 +461,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 		.await?;
 
 		let Vectors = VectorsOf::Fn(&Answer, "computeEmbeddings")?;
+
 		crate::MainThreadWrite!(
 			State.Embeddings,
 			Insert(
@@ -501,6 +507,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 			Object.insert("sidecar".to_string(), json!(SideCarIdentifier));
 		}
+
 		crate::MainThreadWrite!(State.EmbeddingProviders, Insert(Key, Entry));
 
 		// ProviderRegistered -> ModelsChanged -> Notified: announce the new
@@ -531,6 +538,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 					.into(),
 			});
 		}
+
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.LanguageModels)
 				.MCPServerDefinitionProviders,
@@ -598,6 +606,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 			Object.entry("uris".to_string()).or_insert_with(|| json!([]));
 		}
+
 		crate::MainThreadWrite!(State.FileIgnoreProviders, Insert(Key, Entry));
 
 		Ok(())
@@ -634,6 +643,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 				.entry("streaming".to_string())
 				.or_insert_with(|| json!(false));
 		}
+
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.LanguageModels).Tools,
 			Insert(Definition.Name.clone(), Entry)

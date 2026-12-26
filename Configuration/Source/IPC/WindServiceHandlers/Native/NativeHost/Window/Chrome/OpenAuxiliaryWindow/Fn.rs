@@ -9,7 +9,6 @@
 pub async fn Fn(
 	ApplicationHandle:tauri::AppHandle<Wry>,
 ) -> Result<Value, String> {
-
 	let Main = ApplicationHandle
 		.get_webview_window("main")
 		.ok_or_else(|| String::from("openAuxiliaryWindow: no main window"))?;
@@ -19,9 +18,7 @@ pub async fn Fn(
 	let Window = WebviewNative::Configure::Fn(
 		WebviewWindowBuilder::new(
 			&ApplicationHandle,
-
 			&Label,
-
 			WebviewUrl::External(Main.url().map_err(|Error| {
 				format!("openAuxiliaryWindow: main URL unavailable: {Error}")
 			})?),
@@ -44,9 +41,7 @@ pub async fn Fn(
 use std::sync::atomic::Ordering;
 
 use serde_json::{Value, json};
-
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, Wry};
 
 use crate::Binary::Build::Support::WebviewNative;
-
 use super::NextAux::Const as NEXT_AUX;

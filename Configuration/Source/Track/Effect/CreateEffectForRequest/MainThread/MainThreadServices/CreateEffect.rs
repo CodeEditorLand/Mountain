@@ -74,6 +74,7 @@ pub fn Fn<R:Runtime>(
 				let BlockerType = ValueAt(&Parameters, 0);
 
 				let ID = crate::MainThreadNext!(State.NextBlockerID);
+
 				crate::MainThreadWrite!(
 					State.PowerSaveBlockers,
 					Insert(
@@ -169,6 +170,7 @@ pub fn Fn<R:Runtime>(
 				let Features = ValueAt(&Parameters, 0);
 
 				let Active = ValueAt(&Parameters, 1).as_bool().unwrap_or(false);
+
 				crate::MainThreadWrite!(
 					State.TunnelProvider,
 					Insert("active".to_string(), json!(Active))
@@ -215,6 +217,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.TunnelProvider,
 					Insert("remote".to_string(), ValueAt(&Parameters, 0))
@@ -283,6 +286,7 @@ pub fn Fn<R:Runtime>(
 					"public": Forward.get("public").cloned().unwrap_or(json!(false)),
 					"remoteAddress": Remote,
 				});
+
 				crate::MainThreadWrite!(
 					State.Tunnels,
 					Insert(Key, Tunnel.clone())
@@ -330,25 +334,24 @@ pub fn Fn<R:Runtime>(
 
 				let Key = format!("{}:{}", Host, Port);
 
-				ifcrate::MainThreadWrite!( State.Tunnels, Remove(&Key)).is_none() {
-					let Text = KeyText(&Remote);crate::MainThreadWrite!(
+				if crate::MainThreadWrite!(State.Tunnels, Remove(&Key))
+					.is_none()
+				{
+					let Text = KeyText(&Remote);
 
-					State.Tunnels, Remove(&Text));
+					crate::MainThreadWrite!(State.Tunnels, Remove(&Text));
 				}
 
 				if let Err(Error) =
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
-
 						"ExtHostTunnelService$closeTunnel".to_string(),
-
 						json!({ "remote": Remote, "silent": false }),
 					)
 					.await
 				{
 					dev_log!(
 						"cocoon",
-
 						"warn: [MainThreadServices] closeTunnel callback \
 						 failed: {:?}",
 						Error
@@ -358,16 +361,13 @@ pub fn Fn<R:Runtime>(
 				if let Err(Error) =
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
-
 						"ExtHostTunnelService$onDidTunnelsChange".to_string(),
-
 						json!({}),
 					)
 					.await
 				{
 					dev_log!(
 						"cocoon",
-
 						"warn: [MainThreadServices] onDidTunnelsChange \
 						 failed: {:?}",
 						Error
@@ -386,6 +386,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.CandidateFilter,
 					Insert("enabled".to_string(), json!(true))
@@ -403,6 +404,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.CandidatePortSource,
 					Insert("source".to_string(), ValueAt(&Parameters, 0))
@@ -451,6 +453,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.PortsAttributesProviders,
 					Remove(&KeyAt(&Parameters, 0))
@@ -498,6 +501,7 @@ pub fn Fn<R:Runtime>(
 				} else {
 					Candidates
 				};
+
 				crate::MainThreadWrite!(
 					State.CandidatePortSource,
 					Insert("candidates".to_string(), Filtered)
@@ -542,6 +546,7 @@ pub fn Fn<R:Runtime>(
 
 							if !ServerID.is_empty() {
 								NewServerIDs.push(ServerID.clone());
+
 								crate::MainThreadWrite!(
 									State.MCPServers,
 									Insert(ServerID, Server.clone())
@@ -572,14 +577,17 @@ pub fn Fn<R:Runtime>(
 										State.MCPServers,
 										Remove(OldID)
 									);
+
 									crate::MainThreadWrite!(
 										State.MCPState,
 										Remove(OldID)
 									);
+
 									crate::MainThreadWrite!(
 										State.MCPMessages,
 										Remove(OldID)
 									);
+
 									crate::MainThreadWrite!(
 										State.MCPLogs,
 										Remove(OldID)
@@ -588,6 +596,7 @@ pub fn Fn<R:Runtime>(
 							}
 						}
 					}
+
 					crate::MainThreadWrite!(
 						State.MCPCollections,
 						Insert(
@@ -648,14 +657,17 @@ pub fn Fn<R:Runtime>(
 									State.MCPServers,
 									Remove(ServerID)
 								);
+
 								crate::MainThreadWrite!(
 									State.MCPState,
 									Remove(ServerID)
 								);
+
 								crate::MainThreadWrite!(
 									State.MCPMessages,
 									Remove(ServerID)
 								);
+
 								crate::MainThreadWrite!(
 									State.MCPLogs,
 									Remove(ServerID)
@@ -686,6 +698,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.MCPLogs,
 					Append(
@@ -713,6 +726,7 @@ pub fn Fn<R:Runtime>(
 				let ServerID = KeyAt(&Parameters, 0);
 
 				let URL = KeyAt(&Parameters, 1);
+
 				crate::MainThreadWrite!(
 					State.MCPLogs,
 					Append(
@@ -1032,7 +1046,9 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(State.TimelineProviders, Remove(&ID));
+
 				crate::MainThreadWrite!(State.TimelineEvents, Remove(&ID));
 
 				Ok(json!(null))
@@ -1049,10 +1065,12 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.WorkspaceTimelineProviders,
 					Remove(&ID)
 				);
+
 				crate::MainThreadWrite!(State.TimelineEvents, Remove(&ID));
 
 				Ok(json!(null))
@@ -1262,7 +1280,9 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Resource = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(State.Loggers, Remove(&Resource));
+
 				crate::MainThreadWrite!(State.LogEntries, Remove(&Resource));
 
 				Ok(json!(null))
@@ -1323,6 +1343,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let File = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.Loggers,
 					UpdateEntry(&File, |Logger| {
@@ -1384,6 +1405,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Message = ValueAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.LogEntries,
 					Append(
@@ -1414,6 +1436,7 @@ pub fn Fn<R:Runtime>(
 				let EventName = KeyAt(&Parameters, 0);
 
 				let Data = ValueAt(&Parameters, 1);
+
 				crate::MainThreadWrite!(
 					State.LogEntries,
 					Append(
@@ -1455,6 +1478,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Error = ValueAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.LogEntries,
 					Append(
@@ -1507,6 +1531,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.ManagedSocketFactories,
 					Remove(&KeyAt(&Parameters, 0))
@@ -1611,10 +1636,12 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.CommentControllers,
 					Remove(&Handle)
 				);
+
 				crate::MainThreadWrite!(
 					State.CommentingRanges,
 					Remove(&Handle)
@@ -1677,6 +1704,7 @@ pub fn Fn<R:Runtime>(
 
 				if !ControllerHandle.is_empty() && !ThreadHandle.is_empty() {
 					let Key = format!("{}:{}", ControllerHandle, ThreadHandle);
+
 					crate::MainThreadWrite!(
 						State.CommentThreads,
 						Insert(
@@ -1879,6 +1907,7 @@ pub fn Fn<R:Runtime>(
 				let ControllerHandle = KeyAt(&Parameters, 0);
 
 				let ThreadHandle = KeyAt(&Parameters, 1);
+
 				crate::MainThreadWrite!(
 					State.CommentThreads,
 					Remove(&format!("{}:{}", ControllerHandle, ThreadHandle))
@@ -1938,6 +1967,7 @@ pub fn Fn<R:Runtime>(
 				let Key = format!("{}:{}", ControllerHandle, ThreadHandle);
 
 				let Visible = MethodNameOwned == "revealCommentThread";
+
 				crate::MainThreadWrite!(
 					State.CommentThreads,
 					UpdateEntry(&Key, move |Thread| {
@@ -2008,6 +2038,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.CommentControllers,
 					UpdateEntry(&Handle, move |Controller| {
@@ -2118,6 +2149,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.CommentThreadsViews,
 					Remove(&KeyAt(&Parameters, 0))
@@ -2215,6 +2247,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.LinkPresentationProviders,
 					Remove(&Handle)
@@ -2413,6 +2446,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.LinkPresentationWatchers,
 					Remove(&KeyAt(&Parameters, 0))
@@ -2448,23 +2482,20 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
-				crate::MainThreadWrite!(
 
 				// The reactor command closure owns its captures; keep
 				// `Parameters` for the acceptance reply below.
 				let PresentationForUpdate = ValueAt(&Parameters, 1);
 
-				State.LinkPresentationWatchers, UpdateEntry(
-					&Handle,
-
-					move |Watcher| {
+				crate::MainThreadWrite!(
+					State.LinkPresentationWatchers,
+					UpdateEntry(&Handle, move |Watcher| {
 						Watcher.insert(
 							"presentation".to_string(),
-
 							PresentationForUpdate,
 						);
-					},
-				));
+					},)
+				);
 
 				if let Ok(Handle) = Handle.parse::<u32>() {
 					if let Err(Error) = SendLinkPresentationAccept(
@@ -2529,10 +2560,12 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.ProfileContentHandlers,
 					Remove(&ID)
 				);
+
 				crate::MainThreadWrite!(State.ProfileContent, Remove(&ID));
 
 				Ok(json!(null))
@@ -2576,6 +2609,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.RemoteAgentHosts,
 					Remove(&KeyAt(&Parameters, 0))
@@ -2625,6 +2659,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.ShareProviders,
 					Remove(&KeyAt(&Parameters, 0))
@@ -2697,6 +2732,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(State.URIOpeners, Remove(&ID));
 
 				{
@@ -2768,6 +2804,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.ResourceLabelFormatters,
 					Remove(&KeyAt(&Parameters, 0))
@@ -2838,6 +2875,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.CodeMapperProviders,
 					Remove(&KeyAt(&Parameters, 0))
@@ -2873,6 +2911,7 @@ pub fn Fn<R:Runtime>(
 					"url": URL,
 					"viewColumn": ValueAt(&Parameters, 1),
 				});
+
 				crate::MainThreadWrite!(
 					State.BrowserTabs,
 					Insert(ID.clone(), Tab.clone())
@@ -2925,6 +2964,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let BrowserID = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(State.BrowserTabs, Remove(&BrowserID));
 
 				if let Err(Error) =
@@ -2987,6 +3027,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let SessionID = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(State.CDPSessions, Remove(&SessionID));
 
 				if let Err(Error) =
@@ -3052,6 +3093,7 @@ pub fn Fn<R:Runtime>(
 					"network-{}",
 					crate::MainThreadNext!(State.NextConnectionID)
 				);
+
 				crate::MainThreadWrite!(
 					State.NetworkConnections,
 					Insert(
@@ -3077,6 +3119,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.NetworkConnections,
 					Remove(&KeyAt(&Parameters, 0))
@@ -3186,6 +3229,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.ExtensionLocks,
 					Remove(&KeyAt(&Parameters, 0))
@@ -3216,6 +3260,7 @@ pub fn Fn<R:Runtime>(
 							)
 						);
 					}
+
 					crate::MainThreadWrite!(
 						State.Extensions,
 						UpdateEntry(&ExtensionID, move |Extension| {
@@ -3271,6 +3316,7 @@ pub fn Fn<R:Runtime>(
 							)
 						);
 					}
+
 					crate::MainThreadWrite!(
 						State.Extensions,
 						UpdateEntry(&ExtensionID, |Extension| {
@@ -3321,6 +3367,7 @@ pub fn Fn<R:Runtime>(
 							)
 						);
 					}
+
 					crate::MainThreadWrite!(
 						State.Extensions,
 						UpdateEntry(&ExtensionID, move |Extension| {
@@ -3384,6 +3431,7 @@ pub fn Fn<R:Runtime>(
 							)
 						);
 					}
+
 					crate::MainThreadWrite!(
 						State.Extensions,
 						UpdateEntry(&ExtensionID, move |Extension| {
@@ -3436,6 +3484,7 @@ pub fn Fn<R:Runtime>(
 							)
 						);
 					}
+
 					crate::MainThreadWrite!(
 						State.Extensions,
 						UpdateEntry(&ExtensionID, move |Extension| {
@@ -3465,6 +3514,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.PerformanceMarks,
 					Insert("marks".to_string(), ValueAt(&Parameters, 0))
@@ -3488,6 +3538,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.DocumentEvents,
 					Append(
@@ -3696,6 +3747,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
+
 				crate::MainThreadWrite!(
 					State.DocumentEvents,
 					Append(
@@ -3986,6 +4038,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.AutomationProviders,
 					UpdateEntry(&Handle, move |Provider| {
@@ -4015,6 +4068,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.AutomationProviders,
 					UpdateEntry(&Handle, |Provider| {
@@ -4058,6 +4112,7 @@ pub fn Fn<R:Runtime>(
 
 					Object.insert("state".to_string(), json!("running"));
 				}
+
 				crate::MainThreadWrite!(
 					State.AutomationRuns,
 					Insert(RunID, Run.clone())
@@ -4079,6 +4134,7 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				let RunID = KeyAt(&Parameters, 1);
+
 				crate::MainThreadWrite!(
 					State.AutomationRuns,
 					UpdateEntry(&RunID, move |Run| {
@@ -4124,6 +4180,7 @@ pub fn Fn<R:Runtime>(
 				} else {
 					Current
 				};
+
 				crate::MainThreadWrite!(
 					State.AutomationStates,
 					Insert(
@@ -4159,6 +4216,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.AutomationStates,
 					UpdateEntry(&Handle, move |Entry| {

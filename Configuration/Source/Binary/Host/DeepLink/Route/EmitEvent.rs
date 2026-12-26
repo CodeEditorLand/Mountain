@@ -19,7 +19,6 @@ pub(super) fn Fn(
 
 	Payload:Value,
 ) -> Result<(), String> {
-
 	if let Some(MainWindow) = AppHandle.get_webview_window("main") {
 		MainWindow
 			.emit(Channel, Payload)
@@ -32,5 +31,4 @@ pub(super) fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Emitter, Manager};

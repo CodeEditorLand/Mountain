@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl Struct {
-
 	/// Gets all workspace folders.
 	pub fn GetWorkSpaceFolders(&self) -> Vec<WorkSpaceFolderStateDTO> {
 		self.Inner.lock().WorkSpaceFolders.clone()
@@ -11,7 +10,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl Struct {
-
 	/// Gets all workspace folders from the latest immutable workspace
 	/// snapshot.
 	pub fn GetWorkSpaceFolders(&self) -> Vec<WorkSpaceFolderStateDTO> {

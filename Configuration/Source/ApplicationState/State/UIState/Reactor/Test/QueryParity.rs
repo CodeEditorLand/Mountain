@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let State = UIState::default();
 
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -39,7 +38,6 @@ fn Fn() {
 
 		assert_eq!(
 			Ids,
-
 			vec!["a".to_string(), "b".to_string(), "c".to_string()]
 		);
 
@@ -60,7 +58,6 @@ fn Fn() {
 
 		assert_eq!(
 			Ids,
-
 			vec!["a".to_string(), "b".to_string(), "c".to_string()]
 		);
 

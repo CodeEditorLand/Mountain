@@ -7,7 +7,6 @@ pub(in super::super::super) fn Fn(
 
 	ProviderExtension:&str,
 ) -> bool {
-
 	let Prefix = format!("__{}/", ProviderExtension);
 
 	run_time

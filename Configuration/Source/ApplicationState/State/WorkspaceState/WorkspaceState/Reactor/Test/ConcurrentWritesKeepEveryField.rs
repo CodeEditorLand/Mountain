@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -114,12 +113,9 @@ use crate::ApplicationState::{
 };
 
 fn Folder(Name:&str, Index:usize) -> WorkSpaceFolderStateDTO {
-
 	WorkSpaceFolderStateDTO::New(
 		Url::parse(&format!("file:///work/{Name}")).expect("folder URI"),
-
 		Name.to_string(),
-
 		Index,
 	)
 	.expect("folder DTO")

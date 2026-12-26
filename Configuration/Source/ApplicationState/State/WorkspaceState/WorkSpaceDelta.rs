@@ -52,9 +52,7 @@ mod PersistRecentlyOpened;
 mod Test;
 
 use Common::IPC::SkyEvent;
-
 use serde_json::{Value, json};
-
 use Vine::Client;
 
 use crate::{

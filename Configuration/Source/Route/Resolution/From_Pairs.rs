@@ -7,7 +7,6 @@
 /// Returns `Invalid_Route: <Field>=<value>: ...` for an unknown preset,
 /// profile or dimension value.
 pub fn Fn(Values:&[(&str, &str)]) -> Result<Struct, String> {
-
 	let Lookup = |Key:&str| -> Option<&str> {
 		Values.iter().find(|Row| Row.0 == Key).map(|Row| Row.1)
 	};
@@ -17,9 +16,7 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<Struct, String> {
 			Preset::Fn(Name).ok_or_else(|| {
 				format!(
 					"Invalid_Route: LandRoute={}: unknown route preset (known: {})",
-
 					Name,
-
 					Presets::Const
 						.iter()
 						.map(|Row| Row.0)
@@ -35,9 +32,7 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<Struct, String> {
 					Profile_Route::Fn(Profile).ok_or_else(|| {
 						format!(
 							"Invalid_Route: LandProfile={}: unknown profile (known: {})",
-
 							Profile,
-
 							Profiles::Const
 								.iter()
 								.map(|Row| Row.0)

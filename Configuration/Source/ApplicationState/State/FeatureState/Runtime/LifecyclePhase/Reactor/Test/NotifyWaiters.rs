@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -31,7 +30,6 @@ fn Fn() {
 		assert!(
 			tokio::time::timeout(
 				std::time::Duration::from_millis(50),
-
 				&mut Waiter
 			)
 			.await
@@ -44,7 +42,6 @@ fn Fn() {
 
 		let Seen = tokio::time::timeout(
 			std::time::Duration::from_secs(1),
-
 			&mut Waiter,
 		)
 		.await
@@ -75,7 +72,6 @@ fn Fn() {
 
 		let Seen = tokio::time::timeout(
 			std::time::Duration::from_secs(1),
-
 			&mut Second,
 		)
 		.await

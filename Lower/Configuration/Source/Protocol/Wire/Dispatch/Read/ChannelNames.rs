@@ -9,7 +9,6 @@ pub(crate) fn Fn(
 
 	Vocabulary:&BTreeMap<String, String>,
 ) {
-
 	for Each in crate::Track::Syntax::Patterns::Fn(Pattern) {
 		match Each.contains(':') && !Each.contains(' ') {
 			true => {

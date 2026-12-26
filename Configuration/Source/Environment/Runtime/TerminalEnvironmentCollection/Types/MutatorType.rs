@@ -7,7 +7,6 @@
 /// `Prepend` prefixes the inherited value.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Enum {
-
 	/// Replaces the variable value entirely, discarding the inherited value.
 	Replace = 1,
 
@@ -21,7 +20,6 @@ pub enum Enum {
 use std::{collections::HashMap, sync::OnceLock};
 
 use bbtree::BBTreeMap;
-
 use serde_json::{Value, json};
 
 use super::super::Mutations::{

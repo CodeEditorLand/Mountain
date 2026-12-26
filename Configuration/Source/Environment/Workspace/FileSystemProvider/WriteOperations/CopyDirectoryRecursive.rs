@@ -17,15 +17,12 @@ pub(crate) async fn Fn(
 
 	overwrite:bool,
 ) -> Result<(), Error_Common::Enum> {
-
 	// Pre-create the top-level target dir.
 	if !fs::try_exists(Target).await.unwrap_or(false) {
 		fs::create_dir(Target).await.map_err(|error| {
 			Error_Common::Enum::FromStandardIOError(
 				error,
-
 				Target.clone(),
-
 				"Copy.CreateTargetRoot",
 			)
 		})?;
@@ -38,9 +35,7 @@ pub(crate) async fn Fn(
 		let mut Entries = fs::read_dir(&SrcDir).await.map_err(|error| {
 			Error_Common::Enum::FromStandardIOError(
 				error,
-
 				SrcDir.clone(),
-
 				"Copy.ReadDir",
 			)
 		})?;
@@ -48,9 +43,7 @@ pub(crate) async fn Fn(
 		while let Some(Entry) = Entries.next_entry().await.map_err(|error| {
 			Error_Common::Enum::FromStandardIOError(
 				error,
-
 				SrcDir.clone(),
-
 				"Copy.NextEntry",
 			)
 		})? {
@@ -63,9 +56,7 @@ pub(crate) async fn Fn(
 			let FileType = Entry.file_type().await.map_err(|error| {
 				Error_Common::Enum::FromStandardIOError(
 					error,
-
 					SrcPath.clone(),
-
 					"Copy.FileType",
 				)
 			})?;
@@ -75,9 +66,7 @@ pub(crate) async fn Fn(
 					fs::create_dir(&DstPath).await.map_err(|error| {
 						Error_Common::Enum::FromStandardIOError(
 							error,
-
 							DstPath.clone(),
-
 							"Copy.CreateSubDir",
 						)
 					})?;
@@ -86,7 +75,6 @@ pub(crate) async fn Fn(
 				Stack.push((SrcPath, DstPath));
 			} else {
 				if !overwrite && fs::try_exists(&DstPath).await.unwrap_or(false)
-
 				{
 					return Err(Error_Common::Enum::FileSystemFileExists(
 						DstPath,
@@ -96,9 +84,7 @@ pub(crate) async fn Fn(
 				fs::copy(&SrcPath, &DstPath).await.map_err(|error| {
 					Error_Common::Enum::FromStandardIOError(
 						error,
-
 						SrcPath.clone(),
-
 						"Copy.CopyFile",
 					)
 				})?;
@@ -115,14 +101,11 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, FileSystem::DTO::Type};
-
 use serde_json::Value;
-
 use tokio::fs;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

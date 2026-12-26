@@ -6,7 +6,6 @@ pub(crate) async fn Fn(
 
 	Priority:u8,
 ) -> Result<OwnedSemaphorePermit, Error_Common::Enum> {
-
 	let (Sender, Receiver) = oneshot::channel();
 
 	let Sequence = PrioritySequence.fetch_add(1, Ordering::Relaxed);
@@ -48,7 +47,6 @@ pub(crate) async fn Fn(
 		Error_Common::Enum::IPCError {
 			Description:format!(
 				"priority dispatcher for '{}' stopped before granting a slot",
-
 				SideCarIdentifier
 			),
 		}
@@ -66,13 +64,9 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
-
 use Vine::Client;
 
 use super::{
@@ -91,5 +85,4 @@ use super::{
 	},
 	RunPriorityDispatcher::Fn as RunPriorityDispatcher,
 };
-
 use crate::dev_log;

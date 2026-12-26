@@ -22,7 +22,6 @@
 
 /// Update an SCM group's resource states from legacy notification parameters.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let DirectHandle =
 		OptionalNumberField(&Params, &["scmHandle", "scm_handle"])
 			.map(|Handle| Handle as u32);
@@ -59,13 +58,10 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if SCMHandle.is_none() && ProviderID.is_empty() {
 		dev_log!(
 			"grpc",
-
 			"[SCMGroup] skip: Missing_Handle (scm_handle={:?} \
 			 group_handle={:?} group={:?})",
 			SCMHandle,
-
 			GroupHandle,
-
 			GroupID
 		);
 
@@ -75,13 +71,10 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if GroupID.is_empty() {
 		dev_log!(
 			"grpc",
-
 			"[SCMGroup] skip: Missing_Group (scm_handle={:?} \
 			 group_handle={:?} group={:?})",
 			SCMHandle,
-
 			GroupHandle,
-
 			GroupID
 		);
 
@@ -99,7 +92,6 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit(
 		"sky://scm/updateGroup",
-
 		json!({
 			"groupHandle": &GroupHandle,
 			"groupId": &GroupID,
@@ -111,19 +103,14 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	dev_log!(
 		"grpc",
-
 		"[SCMGroup] scm_handle={:?} group={} resources={}",
-
 		SCMHandle,
-
 		GroupID,
-
 		ResourceStates.as_array().map(|States| States.len()).unwrap_or(0)
 	);
 }
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::Helper::{
@@ -131,5 +118,4 @@ use super::Helper::{
 	PersistGroupMarkers::Fn as PersistGroupMarkers,
 	TextField::Fn as TextField,
 };
-
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

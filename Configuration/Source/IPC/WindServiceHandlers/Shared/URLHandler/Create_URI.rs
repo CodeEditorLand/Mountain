@@ -3,7 +3,6 @@
 /// Builds a URI string from a URI string or `{ scheme, authority, path,
 /// query, fragment }` options.
 pub fn Fn(Options:&Value) -> Option<String> {
-
 	match Options {
 		Value::String(URI) if !URI.is_empty() => Some(URI.clone()),
 
@@ -24,11 +23,8 @@ pub fn Fn(Options:&Value) -> Option<String> {
 
 			let mut URI = format!(
 				"{}://{}{}",
-
 				Scheme,
-
 				Object.get("authority").and_then(Value::as_str).unwrap_or(""),
-
 				Path
 			);
 

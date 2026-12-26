@@ -33,18 +33,13 @@ pub(crate) async fn Fn(
 
 	range_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	let (Handle, Response) =
 		super::super::super::super::Forward::Request_With_Handle::Fn(
 			Environment,
-
 			ProviderType::Enum::InlayHint,
-
 			&document_uri,
-
 			vec![
 				json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 				super::super::super::super::Wire::Range::Fn(&range_dto),
 			],
 		)
@@ -53,9 +48,7 @@ pub(crate) async fn Fn(
 	Ok(Response.map(|Reply| {
 		super::super::super::super::Resolve::RecordAndAnnotate::Fn(
 			ProviderType::Enum::InlayHint,
-
 			Handle,
-
 			Reply,
 		)
 	}))
@@ -65,7 +58,5 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;

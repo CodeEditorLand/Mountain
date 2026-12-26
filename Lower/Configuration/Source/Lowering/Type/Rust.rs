@@ -2,7 +2,6 @@
 
 /// The Rust type one projected type names.
 pub(crate) fn Fn(Type:&str) -> Result<Token, String> {
-
 	match Type.strip_prefix("Option:") {
 		Some(Inner) => {
 			let Inner = Fn(Inner)?;
@@ -78,5 +77,4 @@ pub(crate) fn Fn(Type:&str) -> Result<Token, String> {
 }
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
-
 use quote::quote;

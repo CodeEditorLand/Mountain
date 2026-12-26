@@ -15,7 +15,6 @@
 
 /// Returns the loopback CDP port WebView2 should expose, or `None`.
 pub(super) fn Fn() -> Option<u16> {
-
 	match std::env::var("CdpPort") {
 		Ok(Value) => {
 			let Value = Value.trim();
@@ -28,7 +27,6 @@ pub(super) fn Fn() -> Option<u16> {
 
 			if matches!(
 				Lower.as_str(),
-
 				"0" | "off" | "false" | "disabled" | "no"
 			) {
 				return None;
@@ -44,7 +42,6 @@ pub(super) fn Fn() -> Option<u16> {
 				_ => {
 					log::warn!(
 						"[WindowBuild] Ignoring invalid CdpPort '{}'; CDP disabled",
-
 						Value
 					);
 
@@ -59,7 +56,6 @@ pub(super) fn Fn() -> Option<u16> {
 
 /// Debug builds expose CDP on the conventional 9222 port by default.
 fn Default_Port() -> Option<u16> {
-
 	if cfg!(debug_assertions) { Some(DefaultPort) } else { None }
 }
 

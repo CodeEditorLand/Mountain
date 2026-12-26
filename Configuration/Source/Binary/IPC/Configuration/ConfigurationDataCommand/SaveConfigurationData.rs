@@ -20,11 +20,9 @@ pub async fn SaveConfigurationData(
 
 	config_data:Value,
 ) -> Result<(), String> {
-
 	crate::IPC::ConfigurationBridge::Commands::SaveConfigurationData::save_configuration_data(app, config_data)
 		.await
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

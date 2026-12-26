@@ -13,7 +13,6 @@ pub(crate) fn Fn(
 
 	OpenerID:&str,
 ) {
-
 	use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
 
 	for Scheme in Schemes {
@@ -21,7 +20,6 @@ pub(crate) fn Fn(
 			(&RunTime.Environment.ApplicationState.Feature.ExternalURIOpeners)
 				.insert(
 					Scheme.to_string(),
-
 					ExternalURIOpenerRegistration {
 						Scheme:Scheme.to_string(),
 

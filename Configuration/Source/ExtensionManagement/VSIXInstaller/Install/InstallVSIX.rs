@@ -13,7 +13,6 @@ pub fn Fn(
 
 	InstallRoot:&Path,
 ) -> Result<InstallOutcome::Struct, InstallError::Enum> {
-
 	InstallVSIX_WithPlatform::Fn(VSIXPath, InstallRoot, None)
 }
 
@@ -26,11 +25,8 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::{Digest as _, Sha256};
-
 use zip::ZipArchive;
-
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

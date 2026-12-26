@@ -11,14 +11,11 @@ pub(crate) async fn Fn(
 
 	overrides:Overrides::Struct,
 ) -> Result<Value, Error_Common::Enum> {
-
 	dev_log!(
 		"config",
-
 		"[ConfigurationProvider] Getting configuration for section: {:?} \
 		 (language: {:?})",
 		section,
-
 		overrides.OverrideIdentifier
 	);
 
@@ -26,7 +23,6 @@ pub(crate) async fn Fn(
 	// resource + the in-memory `Memory` layer (which wins over disk scopes).
 	let effective_root = super::super::Loading::EffectiveConfigurationForRead(
 		Environment,
-
 		overrides.Resource.as_ref(),
 	)
 	.await?;
@@ -52,7 +48,6 @@ pub(crate) async fn Fn(
 		Some(ref lang_id) => {
 			let language_layer = super::super::Loading::LanguageLayerFor(
 				&effective_root,
-
 				lang_id.as_str(),
 			);
 
@@ -65,7 +60,6 @@ pub(crate) async fn Fn(
 					if let Some(base_map) = merged.as_object_mut() {
 						super::super::Loading::MergeSettingsTrees(
 							base_map,
-
 							&language_layer,
 						);
 					}
@@ -82,7 +76,6 @@ pub(crate) async fn Fn(
 
 							super::super::Loading::MergeValues(
 								&mut merged,
-
 								lang_value.clone(),
 							);
 
@@ -102,7 +95,6 @@ pub(crate) async fn Fn(
 	if configuration_value.is_null() {
 		dev_log!(
 			"config",
-
 			"warn: [ConfigurationProvider] Configuration section not found: \
 			 {:?}",
 			section
@@ -116,9 +108,7 @@ use Common::{
 	Configuration::DTO::{Overrides, Overrides::Struct},
 	Error::Common as Error_Common,
 };
-
 use serde_json::Value;
 
 use crate::dev_log;
-
 use super::LookupDotted;

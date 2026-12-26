@@ -2,7 +2,6 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl Struct {
-
 	/// Buffers a pre-start PTY output chunk through the registry reactor, or
 	/// reports the terminal's started bit.
 	///
@@ -19,7 +18,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

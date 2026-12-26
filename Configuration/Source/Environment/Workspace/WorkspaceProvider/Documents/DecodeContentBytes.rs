@@ -3,7 +3,6 @@
 /// Extracts raw bytes from a decoded content DTO (`Uint8Array` array, text or
 /// `{ value }` carrier).
 pub(crate) fn Fn(Content:&Value) -> Vec<u8> {
-
 	match Content {
 		Value::Array(Items) => {
 			Items

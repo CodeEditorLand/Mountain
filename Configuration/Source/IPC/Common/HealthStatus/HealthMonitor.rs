@@ -46,7 +46,6 @@ pub mod ImplDefault;
 /// Aggregate health state for one component.
 #[derive(Debug, Clone, Serialize)]
 pub struct Struct {
-
 	/// Current health score, clamped to 0-100.
 	pub HealthScore:u8,
 

@@ -2,7 +2,6 @@
 
 /// Sends one `$acceptStaticEntries` batch to Cocoon; best-effort.
 pub(crate) async fn Fn(env:&MountainEnvironment, Items:Vec<Value>) {
-
 	if Items.is_empty() {
 		return;
 	}
@@ -12,13 +11,10 @@ pub(crate) async fn Fn(env:&MountainEnvironment, Items:Vec<Value>) {
 	let _ = IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
-
 			format!(
 				"{}$acceptStaticEntries",
-
 				Target::Enum::ExtHostStatusBar.GetTargetPrefix()
 			),
-
 			json!([Items]),
 		)
 		.await;
@@ -33,14 +29,11 @@ use Common::{
 	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
 	StatusBar::DTO::Struct,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

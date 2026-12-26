@@ -8,7 +8,6 @@
 /// `otel_span!("mountain:tile:dispatch", Start, &[("tile.surface", Surface)]);`
 #[macro_export]
 macro_rules! otel_span {
-
 	($Name:expr, $Start:expr, $Attrs:expr) => {{
 		#[cfg(feature = "Telemetry")]
 		{

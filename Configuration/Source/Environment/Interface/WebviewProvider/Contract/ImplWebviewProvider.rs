@@ -2,7 +2,6 @@
 
 #[async_trait]
 impl Webview::Provider::Trait for MountainEnvironment {
-
 	/// Creates a new Webview panel with proper security isolation.
 	async fn CreateWebviewPanel(
 		&self,
@@ -21,17 +20,11 @@ impl Webview::Provider::Trait for MountainEnvironment {
 	) -> Result<String, Error_Common::Enum> {
 		Lifecycle::CreateWebviewPanelImpl::Fn(
 			self,
-
 			extension_data_value,
-
 			view_type,
-
 			title,
-
 			_show_options_value,
-
 			panel_options_value,
-
 			content_options_value,
 		)
 		.await
@@ -136,7 +129,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		self.ApplicationState.Feature.Webviews.RegisterSerializer(
 			ViewType.clone(),
-
 			WebviewProviderRegistration {
 				Handle:EffectiveHandle,
 				Options:Options.clone(),
@@ -150,7 +142,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			.Webviews
 			.RegisterSerializer(
 				ViewType.clone(),
-
 				WebviewProviderRegistration {
 					Handle:EffectiveHandle,
 					Options:Options.clone(),
@@ -162,7 +153,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit::<Value>(
 				SkyEvent::Enum::WebviewRegisterSerializer.AsStr(),
-
 				serde_json::json!({
 					"known": PreviousHandle.is_some(),
 					"options": Options,
@@ -176,7 +166,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to emit webview serializer registration: {}",
-
 						Error
 					),
 				}
@@ -224,7 +213,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		self.ApplicationState.Feature.Webviews.RegisterViewProvider(
 			ViewID.clone(),
-
 			WebviewProviderRegistration {
 				Handle:EffectiveHandle,
 				Options:Options.clone(),
@@ -238,7 +226,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			.Webviews
 			.RegisterViewProvider(
 				ViewID.clone(),
-
 				WebviewProviderRegistration {
 					Handle:EffectiveHandle,
 					Options:Options.clone(),
@@ -250,7 +237,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit::<Value>(
 				SkyEvent::Enum::WebviewRegisterView.AsStr(),
-
 				serde_json::json!({
 					"handle": EffectiveHandle,
 					"known": PreviousHandle.is_some(),
@@ -266,7 +252,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to emit webview view registration: {}",
-
 						Error
 					),
 				}
@@ -311,7 +296,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit::<Value>(
 				SkyEvent::Enum::WebviewUnregisterView.AsStr(),
-
 				serde_json::json!({
 					"handle": ProviderHandle,
 					"known": Known,
@@ -323,7 +307,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to emit webview view unregistration: {}",
-
 						Error
 					),
 				}
@@ -369,7 +352,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit::<Value>(
 				SkyEvent::Enum::WebviewUnregisterSerializer.AsStr(),
-
 				serde_json::json!({
 					"known": Known,
 					"providerHandle": ProviderHandle,
@@ -380,7 +362,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to emit webview serializer unregistration: {}",
-
 						Error
 					),
 				}
@@ -404,7 +385,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
-
 			|State| {
 				State.Paused = Paused;
 
@@ -451,7 +431,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			.await;
 
 		if let Some(Window) = self.ApplicationHandle.get_webview_window(&Handle)
-
 		{
 			Window
 				.eval(if Paused {
@@ -463,7 +442,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 					Error_Common::Enum::UserInterfaceInteraction {
 						Reason:format!(
 							"Failed to evaluate pause/resume script: {}",
-
 							Error
 						),
 					}
@@ -490,7 +468,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
-
 			|State| {
 				State.Offline = Offline;
 
@@ -511,14 +488,12 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			.await;
 
 		if let Some(Window) = self.ApplicationHandle.get_webview_window(&Handle)
-
 		{
 			Window.eval(Runtime::OfflineScript::Fn(Offline)).map_err(
 				|Error| {
 					Error_Common::Enum::UserInterfaceInteraction {
 						Reason:format!(
 							"Failed to evaluate offline script: {}",
-
 							Error
 						),
 					}
@@ -554,7 +529,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
-
 			|State| {
 				State.Cluster = Cluster;
 			},
@@ -603,7 +577,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
-
 			|State| {
 				if !State.CustomProtocols.iter().any(|Each| Each == &Scheme) {
 					State.CustomProtocols.push(Scheme);
@@ -641,7 +614,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
-
 			|State| {
 				State.CustomProtocols.retain(|Each| Each != &Scheme);
 			},
@@ -682,7 +654,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		for (Cluster, Handles) in Clusters {
 			Object.insert(
 				Cluster,
-
 				Value::Array(Handles.into_iter().map(Value::String).collect()),
 			);
 		}
@@ -712,7 +683,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		if let Some(HTML) =
 			self.ApplicationState.Feature.Webviews.GetHTML(&FromHandle)
-
 		{
 			#[cfg(not(feature = "ReactorSurfaceState"))]
 			let _ =
@@ -745,7 +715,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		if Migrated {
 			if let Some(Window) =
 				self.ApplicationHandle.get_webview_window(&ToHandle)
-
 			{
 				let _ = Window.eval(Runtime::ResumeScript::Fn());
 			}

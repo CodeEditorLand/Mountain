@@ -37,7 +37,6 @@ pub async fn Fn(
 
 	RunTime:std::sync::Arc<crate::RunTime::ApplicationRunTime::Struct>,
 ) -> Result<Value, String> {
-
 	let PathResolver = ApplicationHandle.path();
 
 	// The built-in extensions root is whatever the scan-path configuration
@@ -90,13 +89,9 @@ pub async fn Fn(
 
 	dev_log!(
 		"config",
-
 		"getEnvironmentPaths: userDataDir={} logsPath={} homeDir={}",
-
 		AppDataDir.display(),
-
 		SessionLogRoot.display(),
-
 		HomeDir.display()
 	);
 
@@ -114,7 +109,5 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager};
-
 use Common::Probe::Diagnostics;

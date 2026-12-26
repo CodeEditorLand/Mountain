@@ -4,7 +4,6 @@
 /// `Entry` into the leaf. Non-dotted keys merge object values recursively;
 /// scalars and arrays replace the existing value.
 pub(crate) fn Fn(Tree:&mut Map<String, Value>, Key:&str, Entry:Value) {
-
 	let Parts:Vec<&str> = Key.split('.').collect();
 
 	let Some((Last, Parents)) = Parts.split_last() else {
@@ -46,15 +45,12 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -66,5 +62,4 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use super::MergeValues::Fn as MergeValues;

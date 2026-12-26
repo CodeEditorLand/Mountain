@@ -13,7 +13,6 @@
 
 /// Sends forwarded arguments to the primary and waits for its acknowledgement.
 pub fn Fn(Port:u16, Token:&str, Args:&[String]) -> Result<(), SendFailure> {
-
 	let Addr = SocketAddr::from(([127, 0, 0, 1], Port));
 
 	let mut Stream =
@@ -50,9 +49,7 @@ pub fn Fn(Port:u16, Token:&str, Args:&[String]) -> Result<(), SendFailure> {
 		Ok(_) => {
 			match serde_json::from_str::<serde_json::Value>(Response.trim()) {
 				Ok(Value)
-
 					if Value.get("ok").and_then(serde_json::Value::as_bool)
-
 						== Some(true) =>
 				{
 					Ok(())

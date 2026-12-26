@@ -19,12 +19,10 @@
 //!   statistics are asserted for unique synthetic commands.
 
 use super::Serial;
-
 use crate::IPC::ReactorObservation::{Record, Snapshot};
 
 #[test]
 fn Fn() {
-
 	let _Guard = Serial();
 
 	let Before = Snapshot::Fn();
@@ -157,13 +155,11 @@ fn Fn() {
 
 	assert_eq!(
 		AfterFailedNotification.notifications,
-
 		AfterNotification.notifications + 1
 	);
 
 	assert_eq!(
 		AfterFailedNotification.failure_gaps,
-
 		AfterNotification.failure_gaps + 1
 	);
 

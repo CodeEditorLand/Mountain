@@ -37,18 +37,13 @@ pub fn Fn(
 
 	_Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] provider method '{}' handle={} second='{}'",
-
 		Method,
-
 		super::super::Parameters::At::Fn(&Params, "handle", 0)
 			.cloned()
 			.unwrap_or(Value::Null),
-
 		super::super::Parameters::Text::Fn(&Params, "scheme", 1)
 	);
 
@@ -56,9 +51,7 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

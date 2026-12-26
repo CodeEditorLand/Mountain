@@ -2,7 +2,6 @@
 
 /// Returns whether `Scheme` has valid URI-scheme syntax.
 pub(crate) fn Fn(Scheme:&str) -> bool {
-
 	let mut Characters = Scheme.chars();
 
 	let Some(First) = Characters.next() else {
@@ -15,7 +14,6 @@ pub(crate) fn Fn(Scheme:&str) -> bool {
 
 	Characters.all(|Character| {
 		Character.is_ascii_alphanumeric()
-
 			|| matches!(Character, '+' | '-' | '.')
 	})
 }
@@ -23,9 +21,7 @@ pub(crate) fn Fn(Scheme:&str) -> bool {
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
-
 use parking_lot::RwLock;
-
 use serde_json::{Value, json};
 
 use crate::{

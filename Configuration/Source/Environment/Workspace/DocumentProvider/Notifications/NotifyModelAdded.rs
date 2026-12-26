@@ -6,15 +6,12 @@ pub(crate) async fn Fn(
 
 	document_state_dto:&serde_json::Value,
 ) {
-
 	let uri_string =
 		M!(document_state_dto |> Key("URI") |> Texted |> Or("unknown"));
 
 	dev_log!(
 		"model",
-
 		"[DocumentProvider] Notifying ModelAdded for: {}",
-
 		uri_string
 	);
 
@@ -27,9 +24,7 @@ pub(crate) async fn Fn(
 	}
 	.SendNotificationToSideCar(
 		"cocoon-main".to_string(),
-
 		"$acceptModelAdded".to_string(),
-
 		payload,
 	)
 	.await
@@ -37,11 +32,9 @@ pub(crate) async fn Fn(
 		Err(error) => {
 			dev_log!(
 				"model",
-
 				"error: [DocumentProvider] Failed to send $acceptModelAdded \
 				 for {}: {}",
 				uri_string,
-
 				error
 			);
 		},
@@ -57,9 +50,7 @@ use Common::{
 	IPC,
 	IPC::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::dev_log;

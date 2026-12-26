@@ -21,7 +21,6 @@
 pub async fn GetAllSourceControlManagementState(
 	State:State<'_, Arc<ApplicationState>>,
 ) -> Result<Value, String> {
-
 	dev_log!("commands", "getting all SCM state for UI");
 
 	#[cfg(not(feature = "ReactorDiagnostics"))]
@@ -82,7 +81,6 @@ pub async fn GetAllSourceControlManagementState(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

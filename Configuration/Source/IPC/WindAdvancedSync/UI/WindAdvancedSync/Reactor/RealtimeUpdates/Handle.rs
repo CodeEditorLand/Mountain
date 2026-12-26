@@ -6,11 +6,9 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{Command::Command, RealtimeUpdatesReactor::RealtimeUpdatesReactor};
-
 use crate::{
 	IPC::WindAdvancedSync::UI::{
 		RealTimeUpdate::Struct as RealTimeUpdate,
@@ -30,7 +28,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<RealTimeUpdateManager>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the real-time updates aggregate.
 	Snapshot:Latest<Arc<RealTimeUpdateManager>>,
 
@@ -40,7 +37,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is the empty manager: no updates, no
 	/// subscribers, an empty queue and `LastBroadcast` zero.
 	///
@@ -142,7 +138,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"ipc",
-
 				"warn: [WindAdvancedSync] Real-time updates reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -168,9 +163,7 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						RealtimeUpdatesReactor::new(Initial, ActorSnapshot),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

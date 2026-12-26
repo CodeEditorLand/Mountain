@@ -11,7 +11,6 @@
 
 /// Looks up the provider kind for a camelCase MainThread registration wire.
 pub fn Fn(MethodName:&str) -> Option<ProviderType::Enum> {
-
 	for (Wire, Kind) in super::MainRegistration::Const {
 		if *Wire == MethodName {
 			return Some(*Kind);

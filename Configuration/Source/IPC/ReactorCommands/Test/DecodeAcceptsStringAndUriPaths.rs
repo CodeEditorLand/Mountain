@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	use serde_json::json;
 
 	use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as ExtractPath;
@@ -11,15 +10,10 @@ fn Fn() {
 
 	let Wires = [
 		Store::Foundation::Vocabulary::IPC::File_Exists,
-
 		Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 		Store::Foundation::Vocabulary::IPC::File_Readdir,
-
 		Store::Foundation::Vocabulary::IPC::File_Realpath,
-
 		Store::Foundation::Vocabulary::IPC::File_Stat,
-
 		Store::Foundation::Vocabulary::IPC::File_Write_File,
 	];
 
@@ -75,7 +69,6 @@ fn Fn() {
 
 	let Exists = Decode::Fn::Fn(
 		Store::Foundation::Vocabulary::IPC::File_Exists,
-
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
@@ -83,7 +76,6 @@ fn Fn() {
 
 	let Read = Decode::Fn::Fn(
 		Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
@@ -91,7 +83,6 @@ fn Fn() {
 
 	let Stat = Decode::Fn::Fn(
 		Store::Foundation::Vocabulary::IPC::File_Stat,
-
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
@@ -99,7 +90,6 @@ fn Fn() {
 
 	let ReadDir = Decode::Fn::Fn(
 		Store::Foundation::Vocabulary::IPC::File_Readdir,
-
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
@@ -107,7 +97,6 @@ fn Fn() {
 
 	let Realpath = Decode::Fn::Fn(
 		Store::Foundation::Vocabulary::IPC::File_Realpath,
-
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
@@ -115,7 +104,6 @@ fn Fn() {
 
 	let WriteFile = Decode::Fn::Fn(
 		Store::Foundation::Vocabulary::IPC::File_Write_File,
-
 		&[json!("/tmp/a"), json!("body")],
 	)
 	.unwrap()
@@ -141,31 +129,26 @@ fn Fn() {
 
 	assert_eq!(
 		ReadDir.descriptor().channel,
-
 		Common::IPC::Channel::Enum::FileReaddir
 	);
 
 	assert_eq!(
 		Realpath.wire(),
-
 		Store::Foundation::Vocabulary::IPC::File_Realpath
 	);
 
 	assert_eq!(
 		Realpath.descriptor().channel,
-
 		Common::IPC::Channel::Enum::FileRealpath
 	);
 
 	assert_eq!(
 		WriteFile.wire(),
-
 		Store::Foundation::Vocabulary::IPC::File_Write_File
 	);
 
 	assert_eq!(
 		WriteFile.descriptor().channel,
-
 		Common::IPC::Channel::Enum::FileWriteFile
 	);
 }

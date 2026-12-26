@@ -5,7 +5,6 @@
 /// expected to invoke this exactly once during boot, before any child process
 /// is spawned.
 pub fn Fn() {
-
 	match Begin() {
 		Some(Pending) => {
 			Pending.Finish();

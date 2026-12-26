@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let R34 = Resolution::From_Pairs::Fn(&[("LandRoute", "HeadlessWorker")])
 		.expect("headless worker route");
 
@@ -18,13 +17,11 @@ fn Fn() {
 
 	assert_eq!(
 		R34.Compile,
-
 		vec!["Static".to_string(), "ExtensionHostWorker".to_string()]
 	);
 
 	assert!(
 		!Route::Branch::Predicate::Spawns_Cocoon::Fn(&R34),
-
 		"R34 runs the WebWorker extension host, not Cocoon"
 	);
 

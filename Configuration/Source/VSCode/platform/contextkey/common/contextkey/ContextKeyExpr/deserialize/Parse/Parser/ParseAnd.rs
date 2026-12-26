@@ -1,7 +1,6 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseAnd: conjunction
 
 impl Struct {
-
 	/// `andExpr := unary ('&&' unary)*`
 	pub(in super::super) fn ParseAnd(
 		&mut self,

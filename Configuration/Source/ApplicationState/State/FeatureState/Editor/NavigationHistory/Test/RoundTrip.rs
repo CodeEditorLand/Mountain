@@ -3,7 +3,6 @@
 /// Push three entries, walk back and forward, and hit both ends.
 #[test]
 fn test_round_trip() {
-
 	let State = NavigationHistoryState::default();
 
 	assert!(!State.CanGoBack());
@@ -26,7 +25,6 @@ fn test_round_trip() {
 
 	assert_eq!(
 		State.GetStack(),
-
 		vec!["a".to_string(), "b".to_string(), "c".to_string()]
 	);
 

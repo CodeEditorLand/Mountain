@@ -15,6 +15,5 @@
 /// Reports whether the named sidecar is connected by delegating to the
 /// canonical Vine client.
 pub fn Fn(SideCarIdentifier:&str) -> bool {
-
 	Vine::Client::Connection::IsClientConnected::Fn(SideCarIdentifier)
 }

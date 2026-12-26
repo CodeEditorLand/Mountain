@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::Append: Append
 
 impl Struct {
-
 	/// Appends content to the buffer with size validation.
 	///
 	/// # Errors
@@ -11,7 +10,6 @@ impl Struct {
 		if (self.Buffer.len() + Content.len()) > MaxBufferSize {
 			return Err(format!(
 				"Buffer would exceed maximum size of {} bytes",
-
 				MaxBufferSize
 			));
 		}

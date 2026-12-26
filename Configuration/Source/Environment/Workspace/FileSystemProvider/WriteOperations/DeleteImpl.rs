@@ -18,7 +18,6 @@ pub(crate) async fn Fn(
 
 	use_trash:bool,
 ) -> Result<(), Error_Common::Enum> {
-
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	if use_trash {
@@ -59,9 +58,7 @@ pub(crate) async fn Fn(
 			.map_err(|error| {
 				Error_Common::Enum::FromStandardIOError(
 					error,
-
 					path.clone(),
-
 					"Delete",
 				)
 			})
@@ -73,9 +70,7 @@ pub(crate) async fn Fn(
 		Err(error) => {
 			Err(Error_Common::Enum::FromStandardIOError(
 				error,
-
 				path.clone(),
-
 				"Delete.Stat",
 			))
 		},
@@ -88,14 +83,11 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, FileSystem::DTO::Type};
-
 use serde_json::Value;
-
 use tokio::fs;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

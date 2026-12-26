@@ -3,7 +3,6 @@
 /// One manifest row: the unit digest that produced `Output`.
 #[derive(Clone)]
 pub(super) struct Entry {
-
 	pub(super) Unit:String,
 
 	pub(super) Output:String,
@@ -11,14 +10,12 @@ pub(super) struct Entry {
 
 /// The manifest file inside the reactor's cache directory.
 pub(super) fn Path(Target:&Path) -> PathBuf {
-
 	Target.join("land-build-reactor").join("manifest.tsv")
 }
 
 /// Read the manifest, treating a missing or malformed file as empty (every
 /// unit re-transpiles and the manifest is rewritten).
 pub(super) fn Read(At:&Path, Target:&Path) -> BTreeMap<String, Entry> {
-
 	let Ok(Text) = std::fs::read_to_string(At) else {
 		return BTreeMap::new();
 	};
@@ -34,7 +31,6 @@ pub(super) fn Read(At:&Path, Target:&Path) -> BTreeMap<String, Entry> {
 
 		let (Some(Unit), Some(Output), Some(Rel)) =
 			(Parts.next(), Parts.next(), Parts.next())
-
 		else {
 			continue;
 		};
@@ -49,7 +45,6 @@ pub(super) fn Read(At:&Path, Target:&Path) -> BTreeMap<String, Entry> {
 
 		Entries.insert(
 			Rel.to_string(),
-
 			Entry { Unit:Unit.to_string(), Output:Output.to_string() },
 		);
 	}
@@ -64,7 +59,6 @@ pub(super) fn Write(
 
 	Entries:&BTreeMap<String, Entry>,
 ) -> std::io::Result<()> {
-
 	let mut Text = String::from("# land-script-reactor manifest v1\n");
 
 	for (Rel, Entry) in Entries {
@@ -91,7 +85,6 @@ pub(super) fn Write(
 
 	let Temp = At.with_file_name(format!(
 		".manifest.tsv.land-build-tmp-{}",
-
 		std::process::id()
 	));
 
@@ -111,15 +104,10 @@ pub(super) fn Write(
 /// Map a manifest-relative source path to its output under `Target`, refusing
 /// anything that could escape `Target`.
 pub(super) fn Output_Path(Rel:&str, Target:&Path) -> Option<PathBuf> {
-
 	if Rel.is_empty()
-
 		|| Rel.starts_with('/')
-
 		|| Rel.contains('\\')
-
 		|| Rel.contains(':')
-
 	{
 		return None;
 	}
@@ -148,7 +136,6 @@ pub(super) fn Output_Path(Rel:&str, Target:&Path) -> Option<PathBuf> {
 
 /// A 64-character lower-case hex SHA-256.
 fn Is_Digest(Value:&str) -> bool {
-
 	Value.len() == 64
 		&& Value
 			.bytes()

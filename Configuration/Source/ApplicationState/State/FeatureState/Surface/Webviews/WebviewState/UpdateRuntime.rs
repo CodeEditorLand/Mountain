@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::UpdateRuntime: UpdateRuntime
 
 impl Struct {
-
 	/// Applies `Update` to the runtime entry for `ID`; answers whether the
 	/// entry existed.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
@@ -36,7 +35,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

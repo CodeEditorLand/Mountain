@@ -1,7 +1,6 @@
 /// One decoded frame from a `MountainChannelFrame` payload.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Enum {
-
 	/// First frame of a connection: the serialized client `ctx`.
 	Context(Value),
 

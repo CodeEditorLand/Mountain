@@ -11,28 +11,23 @@ pub(crate) async fn Fn(
 
 	path:&PathBuf,
 ) -> Result<Vec<(String, Type::Enum)>, Error_Common::Enum> {
-
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	// Validate that the path exists and is a directory
 	let metadata = fs::metadata(path).await.map_err(|error| {
 		Error_Common::Enum::FromStandardIOError(
 			error,
-
 			path.clone(),
-
 			"ReadDirectory.Stat",
 		)
 	})?;
 
 	M!(Guard(
 		metadata.is_dir(),
-
 		Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Path".to_string(),
 			Reason:format!(
 				"Cannot read directory: path is not a directory: {}",
-
 				path.display()
 			),
 		}
@@ -43,9 +38,7 @@ pub(crate) async fn Fn(
 	let mut read_dir = fs::read_dir(path).await.map_err(|error| {
 		Error_Common::Enum::FromStandardIOError(
 			error,
-
 			path.clone(),
-
 			"ReadDirectory",
 		)
 	})?;
@@ -54,9 +47,7 @@ pub(crate) async fn Fn(
 		read_dir.next_entry().await.map_err(|error| {
 			Error_Common::Enum::FromStandardIOError(
 				error,
-
 				path.clone(),
-
 				"ReadDirectory.NextEntry",
 			)
 		})? {
@@ -64,7 +55,6 @@ pub(crate) async fn Fn(
 
 		entries.push((
 			entry_result.file_name().to_string_lossy().into_owned(),
-
 			match entry_result.file_type().await {
 				Ok(ft) => {
 					if ft.is_symlink() {
@@ -96,7 +86,6 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::DTO::{Stat, Type},
 };
-
 use tokio::fs;
 
 use super::super::super::super::{

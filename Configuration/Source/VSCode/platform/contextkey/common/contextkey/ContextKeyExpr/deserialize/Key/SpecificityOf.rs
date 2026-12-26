@@ -5,7 +5,6 @@
 /// by `editorTextFocus && !inQuickOpen` beats one guarded by
 /// `editorTextFocus` which beats one with no clause).
 pub(crate) fn Fn(Expression:&WhenExpression) -> u32 {
-
 	match Expression {
 		WhenExpression::True | WhenExpression::False => 0,
 

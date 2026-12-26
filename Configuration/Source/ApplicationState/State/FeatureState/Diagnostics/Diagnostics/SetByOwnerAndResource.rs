@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
-
 	/// Sets diagnostics for a specific owner and resource.
 	pub fn SetByOwnerAndResource(
 		&self,
@@ -15,9 +14,7 @@ impl Struct {
 	) {
 		let _ = self.DiagnosticsMap.update_or_insert(
 			owner,
-
 			HashMap::new(),
-
 			|_, Resources, _| {
 				Resources.insert(resource, markers);
 			},
@@ -25,7 +22,6 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Diagnostics updated for owner and resource"
 		);
 	}
@@ -33,7 +29,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl Struct {
-
 	/// Sets diagnostics for a specific owner and resource.
 	///
 	/// # Reactor mode
@@ -56,7 +51,6 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Diagnostics updated for owner and resource"
 		);
 	}

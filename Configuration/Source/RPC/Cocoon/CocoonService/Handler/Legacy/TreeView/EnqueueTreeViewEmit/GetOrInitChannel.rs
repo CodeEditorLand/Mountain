@@ -2,7 +2,6 @@
 
 /// Returns the batched sender, spawning the flusher task on first call.
 pub(super) fn Fn(Handle:&AppHandle) -> &'static TreeViewChannel::Struct {
-
 	Channel::Const.get_or_init(|| {
 		let (Tx, mut Rx) = unbounded_channel::<(AppHandle, Value)>();
 
@@ -39,24 +38,17 @@ pub(super) fn Fn(Handle:&AppHandle) -> &'static TreeViewChannel::Struct {
 					Ok(()) => {
 						dev_log!(
 							"sky-emit",
-
 							"[SkyEmit] ok channel={} batch={}",
-
 							Event_Name,
-
 							Count
 						)
 					},
 					Err(E) => {
 						dev_log!(
 							"sky-emit",
-
 							"[SkyEmit] fail channel={} batch={} error={}",
-
 							Event_Name,
-
 							Count,
-
 							E
 						)
 					},
@@ -69,13 +61,9 @@ pub(super) fn Fn(Handle:&AppHandle) -> &'static TreeViewChannel::Struct {
 }
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter};
-
 use tokio::sync::mpsc::unbounded_channel;
-
 use Common::IPC::SkyEvent;
 
 use crate::dev_log;
-
 use super::{Channel, TreeViewChannel};

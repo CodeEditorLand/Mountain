@@ -3,7 +3,6 @@
 /// One parsed `engines.vscode` range (the subset VS Code's validator accepts:
 /// `*`, `^x.y.z`, `>=x.y.z`, `x.y.z` with `x` wildcards).
 pub(in crate::ExtensionManagement::Gallery) struct Struct {
-
 	/// Whether the range is caret-scoped.
 	pub(in crate::ExtensionManagement::Gallery) Caret:bool,
 

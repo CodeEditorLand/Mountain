@@ -3,7 +3,6 @@
 /// Parses `pub const Name:&str = "value";` rows from `Text` (allowing line
 /// breaks between `=` and the string literal).
 pub fn Fn(Text:&str) -> Vec<(String, String)> {
-
 	let mut Out = Vec::new();
 
 	let Marker = "pub const ";

@@ -6,7 +6,6 @@ use crate::ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedK
 
 /// Typed commands accepted by the keybinding-state reactor.
 pub enum Command {
-
 	/// Registers a dynamic keybinding with no source, displacing every existing
 	/// entry for the same command id and appending the new entry.
 	AddKeybinding {

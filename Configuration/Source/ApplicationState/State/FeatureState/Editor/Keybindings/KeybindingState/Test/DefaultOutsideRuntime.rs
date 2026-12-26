@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Default mode is synchronous and needs no Tokio runtime.
 	assert!(tokio::runtime::Handle::try_current().is_err());
 
@@ -21,9 +20,7 @@ fn Fn() {
 	// Every reader and writer works synchronously outside a runtime.
 	State.AddKeybinding(
 		"cmd.a".to_string(),
-
 		"ctrl+a".to_string(),
-
 		Some("editorFocus".to_string()),
 	);
 

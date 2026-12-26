@@ -65,6 +65,7 @@ pub(in super::super) async fn Fn(
 	if !State.Documents.Contains(&NotebookKey) {
 		let URI =
 			Execution.get("uri").cloned().unwrap_or_else(|| json!(NotebookKey));
+
 		crate::MainThreadWrite!(
 			State.Documents,
 			Insert(

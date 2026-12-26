@@ -11,7 +11,6 @@ use Air::Vine::Generated::air::{
 	HealthCheckRequest,
 	air_service_client::AirServiceClient,
 };
-
 use Common::{
 	Authentication,
 	Chat,
@@ -66,11 +65,8 @@ use Common::{
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::{
@@ -83,11 +79,9 @@ use crate::{
 	},
 	dev_log,
 };
-
 // Import the macro for generating trait implementations
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
-
 use super::super::super::{
 	Helpers::ActivationNowMillis::Fn as ActivationNowMillis,
 	Types::MountainEnvironment::Struct as MountainEnvironment,

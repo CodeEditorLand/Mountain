@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Rows = OverrideSurfaces::SURFACES;
 
 	assert_eq!(Rows.len(), 195, "override row count");
@@ -12,9 +11,7 @@ fn Fn() {
 	for Row in Rows {
 		assert!(
 			Previous.map_or(true, |Prev| Prev < Row.Surface),
-
 			"override rows sorted at {}",
-
 			Row.Surface
 		);
 
@@ -24,11 +21,8 @@ fn Fn() {
 
 		assert_eq!(
 			Row.Tile,
-
 			format!("Mountain/{}", Row.Surface),
-
 			"tile for {}",
-
 			Row.Surface
 		);
 
@@ -36,28 +30,19 @@ fn Fn() {
 
 		assert!(
 			matches!(Row.Provider, "Discard" | "Native" | "Relay"),
-
 			"provider for {} is {}",
-
 			Row.Surface,
-
 			Row.Provider
 		);
 	}
 
 	for Surface in [
 		"VSCodeAPI/authentication/onDidChangeSessions",
-
 		"VSCodeAPI/commands/registerCommand",
-
 		"VSCodeAPI/languages/registerDefinitionProvider",
-
 		"VSCodeAPI/languages/registerHoverProvider",
-
 		"VSCodeAPI/tasks/onDidStartTask",
-
 		"VSCodeAPI/window/onDidChangeActiveTextEditor",
-
 		"VSCodeAPI/workspace/onWillSaveTextDocument",
 	] {
 		assert_eq!(
@@ -65,24 +50,17 @@ fn Fn() {
 				.find(|Row| Row.Surface == Surface)
 				.unwrap_or_else(|| panic!("missing override row for {Surface}"))
 				.Provider,
-
 			"Discard",
-
 			"provider for {Surface}"
 		);
 	}
 
 	for Surface in [
 		"VSCodeAPI/commands/executeCommand",
-
 		"VSCodeAPI/commands/getCommands",
-
 		"VSCodeAPI/env/isNewAppInstall",
-
 		"VSCodeAPI/window/showErrorMessage",
-
 		"VSCodeAPI/window/showInformationMessage",
-
 		"VSCodeAPI/window/showWarningMessage",
 	] {
 		assert_eq!(
@@ -90,24 +68,19 @@ fn Fn() {
 				.find(|Row| Row.Surface == Surface)
 				.unwrap_or_else(|| panic!("missing override row for {Surface}"))
 				.Provider,
-
 			"Native",
-
 			"provider for {Surface}"
 		);
 
 		assert!(
 			LibraryMountain::Tile::Registry::Known::Fn(Surface),
-
 			"manual tile for {Surface}"
 		);
 	}
 
 	for Surface in [
 		"VSCodeAPI/workspace/applyEdit",
-
 		"VSCodeAPI/workspace/openTextDocument",
-
 		"VSCodeAPI/workspace/saveAll",
 	] {
 		assert_eq!(
@@ -115,22 +88,18 @@ fn Fn() {
 				.find(|Row| Row.Surface == Surface)
 				.unwrap_or_else(|| panic!("missing override row for {Surface}"))
 				.Provider,
-
 			"Relay",
-
 			"provider for {Surface}"
 		);
 
 		assert!(
 			LibraryMountain::Tile::Registry::Known::Fn(Surface),
-
 			"manual tile for {Surface}"
 		);
 	}
 
 	assert_eq!(
 		Rows.iter().filter(|Row| Row.Provider == "Discard").count(),
-
 		108
 	);
 
@@ -140,7 +109,6 @@ fn Fn() {
 
 	assert_eq!(
 		Rows.iter().filter(|Row| Row.Provider == "Passthrough").count(),
-
 		0
 	);
 
@@ -173,7 +141,6 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,

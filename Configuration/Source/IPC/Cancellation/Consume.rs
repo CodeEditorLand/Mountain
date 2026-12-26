@@ -23,12 +23,9 @@
 /// already settled or never started, when the server is not managed, or when
 /// the channel does not match.
 pub async fn Fn(ApplicationHandle:&AppHandle, Channel:&str, ID:&str) -> bool {
-
 	let Server = M!(Let_Some(
 		ApplicationHandle.try_state::<TauriIPCServer>(),
-
 		Server,
-
 		{
 			return false;
 		}
@@ -43,13 +40,10 @@ pub async fn Fn(ApplicationHandle:&AppHandle, Channel:&str, ID:&str) -> bool {
 			.inflight_registry
 			.read(ID, |_, Entry| {
 				!Channel.is_empty()
-
 					&& !Entry.Channel.is_empty()
-
 					&& Entry.Channel != Channel
 			})
 			.unwrap_or(false)
-
 		{
 			return false;
 		}
@@ -63,9 +57,7 @@ pub async fn Fn(ApplicationHandle:&AppHandle, Channel:&str, ID:&str) -> bool {
 
 	let _ = Server.inflight_count.try_update(
 		Ordering::AcqRel,
-
 		Ordering::Acquire,
-
 		|N| Some(N.saturating_sub(1)),
 	);
 
@@ -98,13 +90,9 @@ pub async fn Fn(ApplicationHandle:&AppHandle, Channel:&str, ID:&str) -> bool {
 
 					dev_log!(
 						"search",
-
 						"[Cancellation] {} → search:cancel id={} ({})",
-
 						ID,
-
 						SearchID,
-
 						Entry.Command
 					);
 				},
@@ -122,13 +110,9 @@ pub async fn Fn(ApplicationHandle:&AppHandle, Channel:&str, ID:&str) -> bool {
 
 			dev_log!(
 				"git",
-
 				"[Cancellation] {} → git:cancel op={} ({})",
-
 				ID,
-
 				OperationID,
-
 				Entry.Command
 			);
 		},
@@ -136,11 +120,9 @@ pub async fn Fn(ApplicationHandle:&AppHandle, Channel:&str, ID:&str) -> bool {
 		Target::Enum::Unbound => {
 			dev_log!(
 				"ipc",
-
 				"[Cancellation] {} flagged; {} has no cooperative stop - it \
 				 will finish, its result is discarded",
 				ID,
-
 				Entry.Command
 			);
 		},
@@ -152,11 +134,9 @@ pub async fn Fn(ApplicationHandle:&AppHandle, Channel:&str, ID:&str) -> bool {
 use std::sync::{Arc, atomic::Ordering};
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use super::State::Target;
-
 use crate::{
 	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

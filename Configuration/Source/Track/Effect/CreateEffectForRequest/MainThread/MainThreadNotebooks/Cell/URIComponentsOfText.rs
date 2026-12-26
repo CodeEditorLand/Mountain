@@ -2,7 +2,6 @@
 
 /// Converts a URI string into `URIComponents` for the ext host.
 pub(in super::super) fn Fn(Text:&str) -> Value {
-
 	if let Some(Rest) = Text.strip_prefix("file://") {
 		return json!({ "path": Rest, "scheme": "file" });
 	}

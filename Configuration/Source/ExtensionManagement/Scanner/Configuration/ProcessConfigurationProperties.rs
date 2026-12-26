@@ -10,7 +10,6 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn(
 
 	visited_keys:&mut Vec<String>,
 ) -> Result<(), Error_Common::Enum> {
-
 	for (key, value) in properties {
 		// Build the full path for this property
 		let full_path = if current_path.is_empty() {
@@ -40,11 +39,8 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn(
 						// Recursively process nested properties
 						super::ProcessConfigurationProperties::Fn(
 							merged_defaults,
-
 							&full_path,
-
 							nested_properties,
-
 							visited_keys,
 						)?;
 					},
@@ -55,7 +51,6 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn(
 								// Handle regular property with default value
 								merged_defaults.insert(
 									full_path.clone(),
-
 									default_value.clone(),
 								);
 							},
@@ -88,11 +83,8 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
-
 use futures::future::join_all;
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

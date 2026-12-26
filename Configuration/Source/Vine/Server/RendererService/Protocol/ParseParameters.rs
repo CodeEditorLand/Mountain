@@ -15,7 +15,6 @@
 /// `MountainService`: `""` and `"null"` are `Value::Null`, `"{}"` is an empty
 /// object, everything else is JSON.
 pub(in super::super) fn Fn(Parameter:&[u8]) -> Result<Value, String> {
-
 	match Parameter {
 		b"" | b"null" => Ok(Value::Null),
 

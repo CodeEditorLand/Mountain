@@ -23,7 +23,6 @@
 /// paths, and `[<language>]` blocks also produce an `overrides` entry with
 /// `identifiers`, `keys` and `contents`.
 pub(crate) fn Fn(Raw:&Value) -> Value {
-
 	let mut Contents = serde_json::Map::new();
 
 	let mut Keys:Vec<String> = Vec::new();
@@ -50,9 +49,7 @@ pub(crate) fn Fn(Raw:&Value) -> Value {
 						for (InnerKey, InnerValue) in Inner {
 							super::InsertSetting::Fn(
 								&mut Block,
-
 								InnerKey,
-
 								InnerValue.clone(),
 							);
 						}
@@ -62,9 +59,7 @@ pub(crate) fn Fn(Raw:&Value) -> Value {
 						for (InnerKey, InnerValue) in &Block {
 							super::FlattenSettingKeys::Fn(
 								InnerKey,
-
 								InnerValue,
-
 								&mut OverrideKeys,
 							);
 						}

@@ -15,7 +15,6 @@
 pub(in crate::Command::Bootstrap::Commands::VSCodeOpen) fn Fn(
 	Position:i64,
 ) -> Option<i64> {
-
 	if Position >= 0 {
 		Some(Position + 1)
 	} else if Position == -2 {

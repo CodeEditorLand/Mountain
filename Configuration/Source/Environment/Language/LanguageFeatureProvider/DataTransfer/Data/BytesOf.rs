@@ -2,7 +2,6 @@
 
 /// Decodes a `data`/`bytes` field into raw bytes.
 pub(crate) fn Fn(Value:&Value) -> Option<Vec<u8>> {
-
 	match Value {
 		Value::String(Text) => Some(STANDARD.decode(Text).ok()?),
 
@@ -34,7 +33,6 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::Value;
 
 use self::Fn as BytesOf;

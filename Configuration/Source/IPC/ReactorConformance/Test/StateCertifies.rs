@@ -9,7 +9,6 @@ use Reactor::{
 
 #[test]
 fn Fn() {
-
 	let Families = crate::IPC::ReactorConformance::State::Families();
 
 	let Suites:Vec<Suite> = crate::IPC::ReactorConformance::State::Suites();
@@ -39,11 +38,8 @@ fn Fn() {
 
 		assert_eq!(
 			Suite.failed(),
-
 			0,
-
 			"{Family} has failing checks: {:#?}",
-
 			Suite
 				.checks()
 				.iter()
@@ -53,11 +49,8 @@ fn Fn() {
 
 		assert_eq!(
 			Suite.gaps(),
-
 			0,
-
 			"{Family} has gap checks: {:#?}",
-
 			Suite
 				.checks()
 				.iter()
@@ -74,9 +67,7 @@ fn Fn() {
 
 			assert!(
 				Suite.len() >= 4,
-
 				"{Family} has only {} behavioural checks",
-
 				Suite.len()
 			);
 
@@ -88,22 +79,18 @@ fn Fn() {
 
 			assert!(
 				Surfaces.len() >= 2,
-
 				"{Family} covers only {} surfaces",
-
 				Surfaces.len()
 			);
 
 			for Surface in &Surfaces {
 				assert!(
 					Surface.starts_with(&format!("{Family}::")),
-
 					"{Family} surface {Surface} is not namespaced by family"
 				);
 
 				assert!(
 					All_Surfaces.insert((*Surface).to_string()),
-
 					"surface {Surface} is shared between state suites"
 				);
 			}
@@ -111,9 +98,7 @@ fn Fn() {
 			for Check in Suite.checks() {
 				assert!(
 					Check.name.starts_with(&format!("{}/", Check.surface)),
-
 					"{Family} check {} is not namespaced by surface",
-
 					Check.name
 				);
 			}
@@ -126,17 +111,13 @@ fn Fn() {
 
 			assert_eq!(
 				Names.len(),
-
 				Suite.len(),
-
 				"{Family} has duplicate check names"
 			);
 		} else {
 			assert_eq!(
 				Suite.len(),
-
 				1,
-
 				"{Family} must report exactly one Unsupported check when its reactor feature is off"
 			);
 
@@ -144,9 +125,7 @@ fn Fn() {
 
 			assert_eq!(
 				Suite.checks()[0].surface,
-
 				format!("reactor:{Family}"),
-
 				"{Family} Unsupported check must use the reactor fallback surface"
 			);
 		}
@@ -158,43 +137,51 @@ fn Fn() {
 		// dynamic loop above.
 		for Required in [
 			"LifecyclePhase",
-
 			"TestProviderState",
-
 			"TreeViews",
-
 			"Webviews",
-
 			"ScannedExtensions",
-
 			"ProviderRegistration",
 		] {
 			assert!(
 				Families.contains(&Required),
-
 				"missing wave-5 state family {Required}"
+			);
+		}
+
+		// Wave-6 families are registered, behavioural and certified by the
+		// dynamic loop above.
+		for Required in [
+			"MainThreadCore",
+			"EditorState",
+			"TestingState",
+			"ChatState",
+			"LanguageModelState",
+			"NotebookState",
+			"ServiceState",
+			"Mementos",
+			"ExtensionMetadata",
+		] {
+			assert!(
+				Families.contains(&Required),
+				"missing wave-6 state family {Required}"
 			);
 		}
 
 		assert_eq!(
 			Certifying,
-
 			Families.len(),
-
 			"every state family must certify under ReactorBackend"
 		);
 
 		assert!(
-			Total_Checks >= 80,
-
-			"expected at least 80 state behavioural checks, got {Total_Checks}"
+			Total_Checks >= 200,
+			"expected at least 200 state behavioural checks, got {Total_Checks}"
 		);
 
 		assert!(
-			All_Surfaces.len() >= 60,
-
-			"expected at least 60 state surfaces, got {}",
-
+			All_Surfaces.len() >= 100,
+			"expected at least 100 state surfaces, got {}",
 			All_Surfaces.len()
 		);
 	}
@@ -205,9 +192,7 @@ fn Fn() {
 		for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
 			assert!(
 				!All_Surfaces.contains(Descriptor.wire),
-
 				"state surface collides with descriptor wire {}",
-
 				Descriptor.wire
 			);
 		}
@@ -222,13 +207,9 @@ fn Fn() {
 			for Check in Suite.checks() {
 				assert_eq!(
 					Report.fidelity_for(&Check.surface),
-
 					Fidelity::Exact,
-
 					"surface {} from passing suite {} must be Exact",
-
 					Check.surface,
-
 					Suite.name
 				);
 			}
@@ -236,13 +217,9 @@ fn Fn() {
 			for Check in Suite.checks() {
 				assert_eq!(
 					Report.fidelity_for(&Check.surface),
-
 					Fidelity::Unverified,
-
 					"surface {} from unsupported suite {} must stay Unverified",
-
 					Check.surface,
-
 					Suite.name
 				);
 			}

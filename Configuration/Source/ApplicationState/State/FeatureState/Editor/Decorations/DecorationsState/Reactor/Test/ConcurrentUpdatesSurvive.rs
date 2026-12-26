@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -23,7 +22,6 @@ fn Fn() {
 				State
 					.SetDecoration(
 						&format!("file:///file{Index}.rs"),
-
 						json!({ "badge":format!("{Index}") }),
 					)
 					.await;
@@ -36,16 +34,13 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetAll().len(),
-
 			32,
-
 			"every concurrent set must survive"
 		);
 
 		for Index in 0..32 {
 			assert_eq!(
 				State.GetDecoration(&format!("file:///file{Index}.rs")),
-
 				Some(json!({ "badge":format!("{Index}") }))
 			);
 		}
@@ -72,7 +67,6 @@ fn Fn() {
 
 		assert_eq!(
 			Registered, 32,
-
 			"every distinct concurrent key registration must report new"
 		);
 
@@ -94,7 +88,6 @@ fn Fn() {
 		for Task in RepeatTasks {
 			assert!(
 				!Task.await.expect("repeat key task"),
-
 				"a known key must not register twice"
 			);
 		}
@@ -135,9 +128,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.KnownTypeKeys.Snapshot().len(),
-
 			32,
-
 			"decoration clears must not forget type keys"
 		);
 	});

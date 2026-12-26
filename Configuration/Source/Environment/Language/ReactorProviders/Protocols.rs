@@ -81,9 +81,7 @@
 use std::{sync::Arc, time::Duration};
 
 use Common::Error::Common as Error_Common;
-
 use serde_json::Value;
-
 use tokio::sync::watch;
 
 use super::Proactor::{
@@ -91,7 +89,6 @@ use super::Proactor::{
 	Outcome::{Outcome, ProviderError},
 	Runtime::Runtime,
 };
-
 use crate::Environment::{
 	Language::ReactorProviders::Providers::Catalog::Catalog,
 	LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::ForwardCancellable,
@@ -101,7 +98,6 @@ use crate::Environment::{
 /// Whether `wire` is a `<protocol>$<method>` pair listed by the derived
 /// protocol catalog.
 pub fn Is_Protocol_Wire(wire:&str) -> bool {
-
 	let Some((protocol, method)) = wire.split_once('$') else {
 		return false;
 	};
@@ -121,7 +117,6 @@ pub fn Is_Protocol_Wire(wire:&str) -> bool {
 /// a non-request method (a manifest `Notification` route, or a Water-only
 /// method that has no manifest request route and therefore `request == false`).
 pub fn Is_Protocol_Notification(wire:&str) -> bool {
-
 	let Some((protocol, method)) = wire.split_once('$') else {
 		return false;
 	};
@@ -146,7 +141,6 @@ pub fn Is_Protocol_Notification(wire:&str) -> bool {
 /// `CancelOperation` on its own timeout path. `0` means the Vine default
 /// client limit, so the proactor's configured backstop is used.
 fn Transport_Backstop(Timeout:u64) -> Duration {
-
 	if Timeout == 0 {
 		Runtime::Shared().Config().timeout
 	} else {
@@ -156,7 +150,6 @@ fn Transport_Backstop(Timeout:u64) -> Duration {
 
 /// Text of a non-delivered outcome for string-error callers.
 fn Error_Text(outcome:&Outcome) -> String {
-
 	match outcome {
 		Outcome::Delivered(_) => String::new(),
 
@@ -179,7 +172,6 @@ fn Invocation(
 
 	arguments:Value,
 ) -> ProtocolInvocation {
-
 	let method = if method.starts_with('$') {
 		method.to_string()
 	} else {
@@ -212,7 +204,6 @@ pub async fn Authentication_Request(
 
 	Arguments:Value,
 ) -> Result<Value, String> {
-
 	let Invocation = Invocation("ExtHostAuthentication", Method, Arguments);
 
 	let OwnedEnvironment = Environment.clone();
@@ -240,13 +231,9 @@ pub async fn Authentication_Request(
 			Box::pin(async move {
 				ForwardCancellable(
 					SideCar,
-
 					Wire,
-
 					Arguments,
-
 					Cancellations,
-
 					RequestID,
 				)
 				.await
@@ -273,11 +260,11 @@ mod Test {
 	use serde_json::json;
 
 	use super::{
+		super::Providers::Protocols::Provider_Reverse_Request_Wires,
 		Catalog,
 		Invocation,
 		Is_Protocol_Notification,
 		Is_Protocol_Wire,
-		Provider_Reverse_Request_Wires,
 	};
 
 	/// Every `ExtHostComments$*` request sender in `CommentsProvider::Emit`
@@ -293,15 +280,10 @@ mod Test {
 
 		for wire in [
 			"ExtHostComments$provideCommentingRanges",
-
 			"ExtHostComments$createCommentThreadTemplate",
-
 			"ExtHostComments$updateCommentThreadTemplate",
-
 			"ExtHostComments$updateCommentThread",
-
 			"ExtHostComments$setActiveComment",
-
 			"ExtHostComments$toggleReaction",
 		] {
 			let (_, method) = wire.split_once('$').expect("protocol wire");
@@ -327,7 +309,6 @@ mod Test {
 
 		assert!(
 			!delete.request,
-
 			"deleteCommentThread is a manifest notification"
 		);
 	}
@@ -345,21 +326,13 @@ mod Test {
 
 		for wire in [
 			"ExtHostAuthentication$getSession",
-
 			"ExtHostAuthentication$getAccounts",
-
 			"ExtHostAuthentication$getSessions",
-
 			"ExtHostAuthentication$createSession",
-
 			"ExtHostAuthentication$removeSession",
-
 			"ExtHostAuthentication$getSessionsFromChallenges",
-
 			"ExtHostAuthentication$createSessionFromChallenges",
-
 			"ExtHostAuthentication$registerDynamicAuthProvider",
-
 			"ExtHostAuthentication$registerXaaAuthProvider",
 		] {
 			let (_, method) = wire.split_once('$').expect("protocol wire");
@@ -379,7 +352,6 @@ mod Test {
 
 		for wire in [
 			"ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens",
-
 			"ExtHostAuthentication$onDidUnregisterAuthenticationProvider",
 		] {
 			let (_, method) = wire.split_once('$').expect("protocol wire");
@@ -400,13 +372,9 @@ mod Test {
 
 		for wire in [
 			"ExtHostChatProvider$provideLanguageModelChatInfo",
-
 			"ExtHostChatProvider$isFileIgnored",
-
 			"ExtHostLanguageModelTools$invokeTool",
-
 			"ExtHostEmbeddings$provideEmbeddings",
-
 			"ExtHostAiEmbeddingVector$provideAiEmbeddingVector",
 		] {
 			let (protocol, method) =
@@ -455,7 +423,6 @@ mod Test {
 
 			assert!(
 				!Is_Protocol_Notification(wire),
-
 				"{wire} must not classify as a notification"
 			);
 		}
@@ -485,19 +452,12 @@ mod Test {
 
 		for wire in [
 			"ExtHostComments$deleteCommentThread",
-
 			"ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens",
-
 			"ExtHostAuthentication$onDidUnregisterAuthenticationProvider",
-
 			"ExtHostChatProvider$onChatModelsChange",
-
 			"ExtHostChatProvider$updateModelAccesslist",
-
 			"ExtHostChatProvider$cancelLanguageModelChatRequest",
-
 			"ExtHostEmbeddings$acceptEmbeddingModels",
-
 			"ExtHostLanguageModelTools$onDidChangeTools",
 		] {
 			let (protocol, method) =
@@ -517,7 +477,6 @@ mod Test {
 
 			assert!(
 				Is_Protocol_Notification(wire),
-
 				"{wire} must classify as a notification"
 			);
 
@@ -550,7 +509,6 @@ mod Test {
 
 		let failed = super::Notify_Detail(&BestEffortOutcome::<()>::failed(
 			"transport down",
-
 			2,
 		))
 		.expect("failed detail");
@@ -576,19 +534,16 @@ mod Test {
 	fn transport_backstop_is_above_the_transport_deadline() {
 		assert_eq!(
 			super::Transport_Backstop(15000),
-
 			std::time::Duration::from_millis(16000)
 		);
 
 		assert_eq!(
 			super::Transport_Backstop(5000),
-
 			std::time::Duration::from_millis(6000)
 		);
 
 		assert_eq!(
 			super::Transport_Backstop(0),
-
 			super::Runtime::Shared().Config().timeout
 		);
 	}
@@ -629,7 +584,6 @@ pub async fn Reverse_Request(
 
 	Timeout:u64,
 ) -> Result<Value, Error_Common::Enum> {
-
 	let Some((protocol, method)) = Wire.split_once('$') else {
 		return Direct_Reverse(Wire, Parameters, Timeout).await;
 	};
@@ -647,11 +601,8 @@ pub async fn Reverse_Request(
 			Box::pin(async move {
 				crate::Vine::Client::Dispatch::SendRequest::Fn(
 					"cocoon-main",
-
 					Wire.clone(),
-
 					Arguments,
-
 					Timeout,
 				)
 				.await
@@ -666,9 +617,7 @@ pub async fn Reverse_Request(
 	match Runtime::Shared()
 		.Invoke_Protocol_Within(
 			Invocation,
-
 			Invoker,
-
 			Transport_Backstop(Timeout),
 		)
 		.await
@@ -691,14 +640,10 @@ async fn Direct_Reverse(
 
 	Timeout:u64,
 ) -> Result<Value, Error_Common::Enum> {
-
 	crate::Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
-
 		Wire.to_string(),
-
 		Parameters,
-
 		Timeout,
 	)
 	.await
@@ -720,15 +665,11 @@ pub async fn Comments_Request(
 
 	Timeout:u64,
 ) -> Result<Value, String> {
-
 	let Some((protocol, method)) = Wire.split_once('$') else {
 		return crate::Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
-
 			Wire.to_string(),
-
 			Parameters,
-
 			Timeout,
 		)
 		.await
@@ -748,11 +689,8 @@ pub async fn Comments_Request(
 			Box::pin(async move {
 				crate::Vine::Client::Dispatch::SendRequest::Fn(
 					"cocoon-main",
-
 					Wire.clone(),
-
 					Arguments,
-
 					Timeout,
 				)
 				.await
@@ -767,9 +705,7 @@ pub async fn Comments_Request(
 	match Runtime::Shared()
 		.Invoke_Protocol_Within(
 			Invocation,
-
 			Invoker,
-
 			Transport_Backstop(Timeout),
 		)
 		.await
@@ -806,19 +742,14 @@ pub async fn Settings_Search_Request(
 
 	CancelSignal:Option<watch::Receiver<bool>>,
 ) -> Result<Value, String> {
-
 	let Some((protocol, method)) = Wire.split_once('$') else {
 		return match CancelSignal {
 			Some(Signal) => {
-				crate::Vine::Client::Dispatch::SendRequest::Cancellable::Fn(
+				Vine::Client::Dispatch::SendRequest::Cancellable::Fn(
 					"cocoon-main",
-
 					Wire.to_string(),
-
 					Parameters,
-
 					Timeout,
-
 					Signal,
 				)
 				.await
@@ -827,11 +758,8 @@ pub async fn Settings_Search_Request(
 			None => {
 				crate::Vine::Client::Dispatch::SendRequest::Fn(
 					"cocoon-main",
-
 					Wire.to_string(),
-
 					Parameters,
-
 					Timeout,
 				)
 				.await
@@ -855,15 +783,11 @@ pub async fn Settings_Search_Request(
 			Box::pin(async move {
 				let Result_ = match CancelSignal {
 					Some(Signal) => {
-						crate::Vine::Client::Dispatch::SendRequest::Cancellable::Fn(
+						Vine::Client::Dispatch::SendRequest::Cancellable::Fn(
 							"cocoon-main",
-
 							Wire.clone(),
-
 							Arguments,
-
 							Timeout,
-
 							Signal,
 						)
 						.await
@@ -872,11 +796,8 @@ pub async fn Settings_Search_Request(
 					None => {
 						crate::Vine::Client::Dispatch::SendRequest::Fn(
 							"cocoon-main",
-
 							Wire.clone(),
-
 							Arguments,
-
 							Timeout,
 						)
 						.await
@@ -894,9 +815,7 @@ pub async fn Settings_Search_Request(
 	match Runtime::Shared()
 		.Invoke_Protocol_Within(
 			Invocation,
-
 			Invoker,
-
 			Transport_Backstop(Timeout),
 		)
 		.await
@@ -926,12 +845,9 @@ pub fn Notify_Best_Effort(
 
 	Parameters:Value,
 ) -> Reactor::BestEffort::Outcome<()> {
-
 	crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
 		"cocoon-main".to_string(),
-
 		Wire.to_string(),
-
 		Parameters,
 	)
 }
@@ -942,12 +858,10 @@ pub fn Notify_Best_Effort(
 pub fn Notify_Detail(
 	Submitted:&Reactor::BestEffort::Outcome<()>,
 ) -> Option<String> {
-
 	use Reactor::BestEffort::Outcome as BestEffortOutcome;
 
 	match Submitted {
 		BestEffortOutcome::Delivered { .. }
-
 		| BestEffortOutcome::Queued { .. } => None,
 
 		Other => {

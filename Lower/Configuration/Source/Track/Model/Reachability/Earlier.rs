@@ -9,7 +9,6 @@ pub(crate) fn Fn(
 
 	Operation:&str,
 ) -> Option<(String, String)> {
-
 	for Each in Domains.iter().take(Index) {
 		match Evaluate::Fn(&Each.Predicate, Operation) {
 			// A declining domain can always hand the method on.
@@ -20,7 +19,6 @@ pub(crate) fn Fn(
 					false => {
 						return Some((
 							Each.Name.clone(),
-
 							String::from("Shadowed"),
 						));
 					},
@@ -34,7 +32,6 @@ pub(crate) fn Fn(
 					false => {
 						return Some((
 							Each.Name.clone(),
-
 							String::from("Unresolved"),
 						));
 					},

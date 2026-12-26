@@ -18,7 +18,6 @@ pub(crate) async fn Fn(
 
 	overwrite:bool,
 ) -> Result<(), Error_Common::Enum> {
-
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	// Validate that Content is not excessively large to prevent memory issues
@@ -38,7 +37,6 @@ pub(crate) async fn Fn(
 
 	M!(Guard(
 		path_exists || create,
-
 		Error_Common::Enum::FileSystemNotFound(path.clone())
 	));
 
@@ -50,9 +48,7 @@ pub(crate) async fn Fn(
 					|error| {
 						Error_Common::Enum::FromStandardIOError(
 							error,
-
 							parent_directory.to_path_buf(),
-
 							"WriteFile.CreateParent",
 						)
 					},
@@ -74,9 +70,7 @@ pub(crate) async fn Fn(
 
 			TempName.push(format!(
 				".tmp-{}-{}",
-
 				std::process::id(),
-
 				TempCounter.fetch_add(1, Ordering::Relaxed)
 			));
 
@@ -92,9 +86,7 @@ pub(crate) async fn Fn(
 
 		return Err(Error_Common::Enum::FromStandardIOError(
 			Error,
-
 			path.clone(),
-
 			"WriteFile",
 		));
 	}
@@ -105,9 +97,7 @@ pub(crate) async fn Fn(
 
 			return Err(Error_Common::Enum::FromStandardIOError(
 				Error,
-
 				path.clone(),
-
 				"WriteFile.Rename",
 			));
 		}
@@ -122,14 +112,11 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, FileSystem::DTO::Type};
-
 use serde_json::Value;
-
 use tokio::fs;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

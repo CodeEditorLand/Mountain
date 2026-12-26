@@ -13,7 +13,6 @@
 
 /// Returns `<FiddeeRoot>/workspaces/RecentlyOpened.json`.
 pub fn Fn() -> std::path::PathBuf {
-
 	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn()
 		.join("workspaces")
 		.join("RecentlyOpened.json")

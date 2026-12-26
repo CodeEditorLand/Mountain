@@ -49,12 +49,10 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	let RequestIdentifier = super::super::super::NextRequestIdentifier::Fn();
 
 	crate::Environment::LanguageFeatureProvider::DataTransfer::Data::Record::Fn(
 		RequestIdentifier,
-
 		&data_transfer_dto,
 	);
 
@@ -66,22 +64,14 @@ pub(crate) async fn Fn(
 	let (Handle, Response) =
 		super::super::super::Forward::Request_Method_With_Handle::Fn(
 			Environment,
-
 			ProviderType::Enum::DocumentPasteEdit,
-
 			&document_uri,
-
 			"$providePasteEdits",
-
 			vec![
 				json!(RequestIdentifier),
-
 				json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 				super::super::super::Wire::Ranges::Fn(&ranges_dto),
-
 				data_transfer_dto,
-
 				context_dto,
 			],
 		)
@@ -90,9 +80,7 @@ pub(crate) async fn Fn(
 	Ok(Response.map(|Reply| {
 		super::super::super::Resolve::RecordAndAnnotate::Fn(
 			ProviderType::Enum::DocumentPasteEdit,
-
 			Handle,
-
 			Reply,
 		)
 	}))
@@ -102,7 +90,5 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;

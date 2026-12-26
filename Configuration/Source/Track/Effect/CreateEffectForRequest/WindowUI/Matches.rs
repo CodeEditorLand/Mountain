@@ -16,7 +16,6 @@
 
 /// Returns whether `MethodName` is a window method.
 pub fn Fn(MethodName:&str) -> bool {
-
 	// Matches every Window.* method; only the arms in CreateEffect handle it.
 	crate::EffectClaims::Matches("WindowUI", MethodName)
 }

@@ -95,7 +95,6 @@
 
 #[async_trait]
 impl Common::Environment::Values::Trait for MountainEnvironment {
-
 	/// Returns a stable digest of the host machine name.
 	async fn GetMachineID(&self) -> Result<String, Error_Common::Enum> {
 		let Host = std::env::var("COMPUTERNAME")
@@ -134,7 +133,6 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	async fn GetAppRoot(&self) -> Result<String, Error_Common::Enum> {
 		if let Ok(ResourceDirectory) =
 			self.ApplicationHandle.path().resource_dir()
-
 		{
 			return Ok(ResourceDirectory.to_string_lossy().to_string());
 		}
@@ -277,7 +275,6 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"env.onDidChangeShell",
-
 			ListenerHandle,
 		);
 
@@ -292,7 +289,6 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"env.onDidChangeTelemetryEnabled",
-
 			ListenerHandle,
 		);
 
@@ -307,7 +303,6 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"env.onDidChangeLogLevel",
-
 			ListenerHandle,
 		);
 
@@ -322,7 +317,6 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"env.onDidChangeRemoteName",
-
 			ListenerHandle,
 		);
 
@@ -349,19 +343,12 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::Manager;
-
 use url::Url;
-
 pub use Configuration::*;
-
 pub use Identity::*;
 
 use super::{MountainEnvironment, SubscriptionProvider};
-
 use crate::Environment::Terminal;

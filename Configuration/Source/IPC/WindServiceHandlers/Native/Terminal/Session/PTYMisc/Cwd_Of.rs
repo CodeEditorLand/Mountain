@@ -3,7 +3,6 @@
 /// The live working directory of `PID` via `lsof`, falling back to `Fallback`
 /// when `lsof` cannot answer.
 pub(super) fn Fn(PID:u32, Fallback:&str) -> String {
-
 	#[cfg(unix)]
 	{
 		let Output = crate::ProcessManagement::HiddenCommand::Std("lsof")

@@ -2,7 +2,6 @@
 
 /// Returns whether the settings search named `SearchID` was cancelled.
 pub(in super::super::super) fn Fn(SearchID:&str) -> bool {
-
 	if SearchID.is_empty() {
 		return false;
 	}

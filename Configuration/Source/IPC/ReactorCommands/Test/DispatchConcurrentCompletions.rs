@@ -2,10 +2,8 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 		use serde_json::{Value, json};
 
 		use super::{super::Dispatch, Support};
@@ -26,7 +24,6 @@ fn Fn() {
 			Tasks.push(tokio::spawn(async move {
 				let Outcome = Dispatch::Try::Fn(
 					Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 					&[json!(PathText)],
 				)
 				.await;
@@ -48,9 +45,7 @@ fn Fn() {
 
 			assert_eq!(
 				B64.decode(Buffer).unwrap(),
-
 				Payload.as_bytes(),
-
 				"file {Index}"
 			);
 		}

@@ -4,5 +4,4 @@
 pub(crate) const Const:usize = 100;
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;

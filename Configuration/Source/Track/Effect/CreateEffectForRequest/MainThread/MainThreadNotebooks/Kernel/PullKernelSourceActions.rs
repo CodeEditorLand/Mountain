@@ -25,6 +25,7 @@ pub(in super::super) async fn Fn(
 		.cloned()
 		.or_else(|| Answer.get("value").and_then(Value::as_array).cloned())
 		.unwrap_or_default();
+
 	crate::MainThreadWrite!(
 		State.KernelSourceActions,
 		Insert(

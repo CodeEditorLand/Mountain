@@ -89,6 +89,7 @@ pub(in super::super) async fn Fn(
 				Keys.push(json!(Key));
 			}
 		}
+
 		crate::MainThreadWrite!(
 			State.PromptFileProviders,
 			UpdateEntry(Handle, move |Entry| {

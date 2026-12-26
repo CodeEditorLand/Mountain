@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetWorkSpaceMementoValue: SetWorkSpaceMementoValue
 
 impl Struct {
-
 	/// Sets a value in workspace memento storage.
 	///
 	/// Default mode inserts into the shared concurrent map. `ReactorMementos`
@@ -20,9 +19,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento value updated for key: {}",
-
 			key
 		);
 	}
@@ -41,9 +38,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento value updated for key: {}",
-
 			key
 		);
 	}

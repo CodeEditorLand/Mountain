@@ -12,7 +12,6 @@
 /// What to do with an intercepted method.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Enum {
-
 	/// Let the shim handle the method and return its own response.
 	Swallow,
 

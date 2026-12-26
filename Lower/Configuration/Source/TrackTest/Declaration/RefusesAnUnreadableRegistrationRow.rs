@@ -4,7 +4,6 @@
 /// refused.
 #[test]
 fn Fn() {
-
 	assert!(
 		TableError(
 			"pub const Const:&[(&str, ProviderType::Enum)] = &[(\"a\", \

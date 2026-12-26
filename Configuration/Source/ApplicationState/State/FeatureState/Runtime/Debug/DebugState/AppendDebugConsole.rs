@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Appends one line to `SessionID`'s debug console buffer and returns the
 	/// updated `{ sessionId, lines }` snapshot.
 	pub fn AppendDebugConsole(
@@ -45,7 +44,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Appends one line to `SessionID`'s debug console buffer and returns the
 	/// updated `{ sessionId, lines }` snapshot.
 	pub async fn AppendDebugConsole(
@@ -70,7 +68,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

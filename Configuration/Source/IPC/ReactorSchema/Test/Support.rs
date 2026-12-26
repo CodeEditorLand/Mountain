@@ -26,7 +26,6 @@ pub fn Api_Rows() -> Vec<serde_json::Value> { Facts::Rows(Facts::VSCODE_API) }
 
 /// The non-empty `Key` values of `vscode-api.json`.
 pub fn Api_Keys() -> BTreeSet<String> {
-
 	Api_Rows()
 		.iter()
 		.map(|Row| Facts::Text(Row, "Key"))
@@ -39,7 +38,6 @@ pub fn Api_Name(Key:&str) -> &str { Key.rsplit('.').next().unwrap_or(Key) }
 
 /// API keys whose descriptor contract must be `Event`.
 pub fn Api_Event_Ids() -> BTreeSet<String> {
-
 	Api_Rows()
 		.iter()
 		.filter_map(|Row| {
@@ -53,7 +51,6 @@ pub fn Api_Event_Ids() -> BTreeSet<String> {
 
 			if Parsed.return_kind == ReturnKind::Event
 				|| Api_Name(&Key).starts_with("onDid")
-
 			{
 				Some(Key)
 			} else {
@@ -65,17 +62,14 @@ pub fn Api_Event_Ids() -> BTreeSet<String> {
 
 /// The `[namespace, name]` pairs of the `vscode-dts.json` `surface` array.
 pub fn Dts_Pairs() -> Vec<(String, String)> {
-
 	let Ok(Document) =
 		serde_json::from_str::<serde_json::Value>(Facts::VSCODE_DTS)
-
 	else {
 		return Vec::new();
 	};
 
 	let Some(Surface) =
 		Document.get("surface").and_then(serde_json::Value::as_array)
-
 	else {
 		return Vec::new();
 	};
@@ -96,7 +90,6 @@ pub fn Dts_Pairs() -> Vec<(String, String)> {
 
 /// Unique ids of the `vscode-dts.json` surface pairs.
 pub fn Dts_Ids() -> BTreeSet<String> {
-
 	Dts_Pairs()
 		.iter()
 		.map(|(Namespace, Name)| format!("{Namespace}.{Name}"))
@@ -105,7 +98,6 @@ pub fn Dts_Ids() -> BTreeSet<String> {
 
 /// `vscode-dts.json` ids not already declared by `vscode-api.json`.
 pub fn Dts_Only_Ids() -> BTreeSet<String> {
-
 	let Api = Api_Keys();
 
 	Dts_Ids().into_iter().filter(|Id| !Api.contains(Id)).collect()
@@ -113,7 +105,6 @@ pub fn Dts_Only_Ids() -> BTreeSet<String> {
 
 /// Unique method ids of the generated effect claim table.
 pub fn Effect_Methods() -> BTreeSet<String> {
-
 	crate::EffectClaims::Rows
 		.iter()
 		.map(|&(_, Method, _)| Method.to_string())
@@ -122,7 +113,6 @@ pub fn Effect_Methods() -> BTreeSet<String> {
 
 /// Ids registered before the effect claim source: API rows and dts pairs.
 pub fn Earlier_Than_Effect() -> BTreeSet<String> {
-
 	let mut Ids = Api_Keys();
 
 	Ids.extend(Dts_Ids());
@@ -132,7 +122,6 @@ pub fn Earlier_Than_Effect() -> BTreeSet<String> {
 
 /// Ids registered before the Water RPC source.
 pub fn Earlier_Than_Rpc() -> BTreeSet<String> {
-
 	let mut Ids = Earlier_Than_Effect();
 
 	Ids.extend(Effect_Methods());
@@ -143,7 +132,6 @@ pub fn Earlier_Than_Rpc() -> BTreeSet<String> {
 /// Every `Surface` of the generated Water RPC tables.
 #[cfg(feature = "Water_Generated")]
 pub fn Rpc_Surfaces() -> BTreeSet<String> {
-
 	use crate::Generated::RPC;
 
 	let mut Surfaces:BTreeSet<String> = BTreeSet::new();
@@ -170,7 +158,6 @@ pub fn Rpc_Surfaces() -> BTreeSet<String> {
 /// Every compiled command descriptor wire.
 #[cfg(feature = "ReactorCommands")]
 pub fn Descriptor_Wires() -> BTreeSet<String> {
-
 	crate::IPC::ReactorCommands::Descriptor::All::Fn()
 		.iter()
 		.map(|Command| Command.wire.to_string())
@@ -179,7 +166,6 @@ pub fn Descriptor_Wires() -> BTreeSet<String> {
 
 /// Ids registered before the descriptor source.
 pub fn Earlier_Than_Descriptors() -> BTreeSet<String> {
-
 	let mut Ids = Earlier_Than_Rpc();
 
 	#[cfg(feature = "Water_Generated")]
@@ -190,7 +176,6 @@ pub fn Earlier_Than_Descriptors() -> BTreeSet<String> {
 
 /// Expected canonical descriptor count: the union of every source id.
 pub fn Expected_Total() -> usize {
-
 	let mut Ids = Earlier_Than_Rpc();
 
 	#[cfg(feature = "Water_Generated")]
@@ -204,7 +189,6 @@ pub fn Expected_Total() -> usize {
 
 /// Expected count of descriptors whose contract kind is `Event`.
 pub fn Expected_Events() -> usize {
-
 	let mut Events = Api_Event_Ids().len();
 
 	for Id in Dts_Only_Ids() {
@@ -218,7 +202,6 @@ pub fn Expected_Events() -> usize {
 
 /// Expected count of descriptors carrying a capability (new descriptor wires).
 pub fn Expected_Capability_Count() -> usize {
-
 	#[cfg(feature = "ReactorCommands")]
 	{
 		let Earlier = Earlier_Than_Descriptors();
@@ -237,7 +220,6 @@ pub fn Expected_Capability_Count() -> usize {
 
 /// The conservative unknown contract, restated independently of the builder.
 pub fn Expected_Unknown_Contract() -> Reactor::Routing::Contract {
-
 	Reactor::Routing::Contract {
 		kind:Reactor::Routing::Kind::Unknown,
 
@@ -254,7 +236,6 @@ pub fn Expected_Unknown_Contract() -> Reactor::Routing::Contract {
 /// Assert the builder's conservative contract equals the independent
 /// expectation.
 pub fn Assert_Unknown_Contract(Contract:Reactor::Routing::Contract) {
-
 	assert_eq!(Contract, Expected_Unknown_Contract());
 
 	assert_eq!(Contract, Unknown_Contract());

@@ -2,7 +2,6 @@
 
 /// The process-wide MCP registry.
 pub(super) fn Fn() -> &'static Mutex<Registry::Struct> {
-
 	static Registry:OnceLock<Mutex<Registry::Struct>> = OnceLock::new();
 
 	Registry.get_or_init(|| Mutex::new(Registry::Struct::New()))

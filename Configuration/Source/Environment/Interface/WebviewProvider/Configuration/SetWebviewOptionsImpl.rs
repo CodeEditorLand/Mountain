@@ -9,7 +9,6 @@ pub(crate) async fn Fn(
 
 	options_value:Value,
 ) -> Result<(), Error_Common::Enum> {
-
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome =
@@ -23,9 +22,7 @@ pub(crate) async fn Fn(
 
 	crate::otel_span!(
 		"webview.setOptions",
-
 		Start,
-
 		&[("handle", handle.as_str()), ("outcome", Kind)]
 	);
 
@@ -40,9 +37,7 @@ use Common::{
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::{
@@ -52,5 +47,4 @@ use super::{
 	},
 	SetWebviewOptionsInner,
 };
-
 use crate::dev_log;

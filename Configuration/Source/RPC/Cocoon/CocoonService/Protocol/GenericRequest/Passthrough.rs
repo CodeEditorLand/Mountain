@@ -42,18 +42,15 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let RunTime:Arc<ApplicationRunTime> = match Environment
 		.ApplicationHandle
 		.try_state::<Arc<ApplicationRunTime>>()
-
 	{
 		Some(State) => State.inner().clone(),
 
 		None => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] Passthrough unavailable for '{}': \
 				 ApplicationRunTime is not managed",
 				Method
@@ -61,9 +58,7 @@ pub async fn Fn(
 
 			return super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!(
 					"Passthrough: ApplicationRunTime not available for method \
 					 '{}'",
@@ -77,23 +72,16 @@ pub async fn Fn(
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Passthrough '{}' -> Track '{}'",
-
 		Method,
-
 		Track_MethodName
 	);
 
 	match crate::Track::SideCarRequest::Fn(
 		Environment.ApplicationHandle.clone(),
-
 		RunTime,
-
 		"cocoon-main",
-
 		Track_MethodName,
-
 		Params,
 	)
 	.await
@@ -105,9 +93,7 @@ pub async fn Fn(
 				true => {
 					super::FileSystem::Err::Fn(
 						RequestID,
-
 						-32601,
-
 						format!("Method '{}' not found", Method),
 					)
 				},
@@ -121,11 +107,8 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::Value;
-
 use tauri::Manager;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::{

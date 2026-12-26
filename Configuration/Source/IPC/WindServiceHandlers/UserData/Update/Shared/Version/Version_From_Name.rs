@@ -6,7 +6,6 @@
 /// `Cached_Installer`; a name such as `Land_1.2.3_x64-setup.exe` yields
 /// `1.2.3`, while `land_amd64.deb` yields `None`.
 pub fn Fn(Name:&str) -> Option<String> {
-
 	let Bytes = Name.as_bytes();
 
 	let mut Index = 0usize;
@@ -23,9 +22,7 @@ pub fn Fn(Name:&str) -> Option<String> {
 		let mut Dots = 0usize;
 
 		while Index < Bytes.len()
-
 			&& (Bytes[Index].is_ascii_digit() || Bytes[Index] == b'.')
-
 		{
 			if Bytes[Index] == b'.' {
 				Dots += 1;
@@ -53,5 +50,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

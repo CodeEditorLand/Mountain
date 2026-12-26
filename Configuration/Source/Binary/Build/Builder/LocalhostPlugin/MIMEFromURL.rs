@@ -31,7 +31,6 @@
 /// Returns `None` for unknown extensions so the plugin's `asset.mime_type`
 /// fallback still applies (images, WASM, etc.).
 pub(super) fn Fn(URL:&str) -> Option<&'static str> {
-
 	// Strip query string / fragment before extension match.
 	let Path = URL.split(['?', '#']).next().unwrap_or(URL);
 

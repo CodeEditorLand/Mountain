@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Attach a correlation id.
 	pub fn WithCorrelationID(
 		mut self,

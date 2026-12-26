@@ -2,7 +2,6 @@
 
 /// Content-script event evaluated when offline mode changes.
 pub(crate) fn Fn(Offline:bool) -> String {
-
 	format!(
 		"window.__LAND_WEBVIEW_OFFLINE__ = {}; window.dispatchEvent(new \
 		 CustomEvent('land:webview-offline', {{ detail: {{ offline: {} }} }})); \
@@ -14,7 +13,6 @@ pub(crate) fn Fn(Offline:bool) -> String {
 use serde_json::{Value, json};
 
 use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::{
 	ApplicationState::State::FeatureState::Surface::Webviews::{
 		WebviewRuntime::Struct as WebviewRuntime,

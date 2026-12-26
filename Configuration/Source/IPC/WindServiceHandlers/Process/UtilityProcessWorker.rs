@@ -22,7 +22,6 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"utilityProcessWorker:createWorker" => {
 			Some(Ok(json!({ "reason": { "code": 0 } })))
@@ -48,7 +47,6 @@ mod Test {
 			Route("utilityProcessWorker:createWorker", &[])
 				.expect("create arm")
 				.unwrap(),
-
 			json!({ "reason": { "code": 0 } })
 		);
 

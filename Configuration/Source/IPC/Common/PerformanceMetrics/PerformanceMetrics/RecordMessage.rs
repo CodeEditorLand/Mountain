@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Fold one latency sample into the running mean and peak, increment
 	/// `TotalMessages` and stamp `LastUpdated`.
 	pub fn RecordMessage(&mut self, Latency:Duration) {
@@ -8,7 +7,6 @@ impl Struct {
 		if self.TotalMessages > 0 {
 			self.AverageLatencyMs =
 				(self.AverageLatencyMs * self.TotalMessages as f64 + LatencyMs)
-
 					/ (self.TotalMessages + 1) as f64;
 		} else {
 			self.AverageLatencyMs = LatencyMs;

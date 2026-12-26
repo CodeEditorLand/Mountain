@@ -53,40 +53,24 @@ pub mod Registry;
 pub mod Types;
 
 pub(crate) use Registry::{
-
 	Lifecycle::{
 		EnsureProvider::Fn as EnsureProvider,
-
 		LifecycleRegistry::Const as LifecycleRegistry,
-
 		ProviderRegistered::Fn as ProviderRegistered,
-
 		ProviderUnregistered::Fn as ProviderUnregistered,
-
 		Reconcile::Fn as Reconcile,
-
 		ReplySessionIDOf::Fn as ReplySessionIDOf,
-
 		SessionIDOf::Fn as SessionIDOf,
 	},
-
 	Sessions::{
 		InlineListAlive::Fn as InlineListAlive,
-
 		InlineRequestOf::Fn as InlineRequestOf,
-
 		RecordInlineList::Fn as RecordInlineList,
-
 		RecordItem::Fn as RecordItem,
-
 		ReleaseInlineList::Fn as ReleaseInlineList,
-
 		Released::Fn as Released,
-
 		ResolveRequested::Fn as ResolveRequested,
-
 		Resolved::Fn as Resolved,
 	},
 };
-
 pub(crate) use Types::Kind::Enum as Kind;

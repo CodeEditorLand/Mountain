@@ -10,13 +10,11 @@ use super::super::{Handle::Handle, InLane, Lane::Enum as Lane};
 
 #[test]
 fn OutsideALaneTaskTheMarkerIsFalse() {
-
 	assert!(!InLane::Fn());
 }
 
 #[tokio::test]
 async fn MarkerIsSetInsideAdmittedTaskAndClearedAfterwards() {
-
 	let Lanes = Handle::New([1, 1, 1]);
 
 	let Seen = Lanes

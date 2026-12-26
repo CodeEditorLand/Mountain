@@ -9,11 +9,9 @@
 /// Returns `Err(String)` when the path is outside the cache, unreadable, not a
 /// file, empty, or fails the optional sidecar digest check.
 pub fn Fn(Path:&Path) -> Result<(), String> {
-
 	if !super::super::Cache::Is_Cached::Fn(Path) {
 		return Err(format!(
 			"update: {} is outside the update cache",
-
 			Path.display()
 		));
 	}
@@ -23,11 +21,9 @@ pub fn Fn(Path:&Path) -> Result<(), String> {
 		.and_then(|Extension| Extension.to_str())
 		.map(|Extension| Extension.eq_ignore_ascii_case("sha256"))
 		.unwrap_or(false)
-
 	{
 		return Err(format!(
 			"update: {} is a checksum sidecar, not an installer",
-
 			Path.display()
 		));
 	}
@@ -55,7 +51,6 @@ pub fn Fn(Path:&Path) -> Result<(), String> {
 		let Text = std::fs::read_to_string(&Sidecar).map_err(|Error| {
 			format!(
 				"update: checksum sidecar {} is unreadable: {Error}",
-
 				Sidecar.display()
 			)
 		})?;
@@ -66,7 +61,6 @@ pub fn Fn(Path:&Path) -> Result<(), String> {
 		let Bytes = std::fs::read(Path).map_err(|Error| {
 			format!(
 				"update: installer {} is unreadable: {Error}",
-
 				Path.display()
 			)
 		})?;
@@ -78,9 +72,7 @@ pub fn Fn(Path:&Path) -> Result<(), String> {
 				"update: installer {} failed SHA-256 verification \
 				 (expected {}, got {})",
 				Path.display(),
-
 				Expected,
-
 				Actual
 			));
 		}
@@ -95,5 +87,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

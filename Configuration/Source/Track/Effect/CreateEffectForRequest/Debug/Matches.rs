@@ -16,6 +16,5 @@
 
 /// Returns `true` when `MethodName` is one of the four debug methods.
 pub fn Fn(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Debug").contains(&MethodName)
 }

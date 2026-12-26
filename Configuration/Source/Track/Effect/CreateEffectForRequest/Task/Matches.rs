@@ -16,6 +16,5 @@
 
 /// Returns whether `MethodName` is one of the task methods.
 pub fn Fn(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Task").contains(&MethodName)
 }

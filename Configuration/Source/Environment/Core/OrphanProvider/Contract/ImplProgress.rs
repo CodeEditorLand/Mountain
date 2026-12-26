@@ -13,6 +13,7 @@ impl Progress::Trait for MountainEnvironment {
 		let Services = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Handle = crate::MainThreadNext!(Services.NextProgressID) as u32;
+
 		crate::MainThreadWrite!(
 			Services.ProgressReports,
 			Insert(

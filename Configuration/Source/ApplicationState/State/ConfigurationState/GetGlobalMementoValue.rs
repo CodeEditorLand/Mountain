@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetGlobalMementoValue: GetGlobalMementoValue
 
 impl Struct {
-
 	/// Gets a value from global memento storage.
 	///
 	/// Default mode reads the shared concurrent map; `ReactorMementos` reads

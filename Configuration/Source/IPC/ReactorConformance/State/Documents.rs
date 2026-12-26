@@ -17,7 +17,6 @@ use super::Unsupported;
 
 /// Builds the `Documents` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorDocuments")]
 	{
 		use url::Url;
@@ -29,7 +28,6 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Family = "Documents";
@@ -45,9 +43,7 @@ pub fn Fn() -> Suite {
 		let Document = |Name:&str, Text:&str| {
 			DocumentStateDTO::Create(
 				Url::parse(&format!("file:///{Name}")).expect("document URI"),
-
 				Some("rust".to_string()),
-
 				Text.to_string(),
 			)
 			.expect("document DTO")
@@ -55,9 +51,7 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::Documents",
-
 			Family,
-
 			vec![
 				Verify("insert-and-upsert", AddOrUpdate, Family, || {
 					let State = Documents::default();
@@ -93,7 +87,6 @@ pub fn Fn() -> Suite {
 								.Get("file:///b.rs")
 								.expect("stored document")
 								.LanguageIdentifier,
-
 							"rust"
 						);
 
@@ -101,7 +94,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"file:///b.rs".to_string(),
-
 								Document("b.rs", "fn b() { 1 }"),
 							)
 							.await;
@@ -113,12 +105,10 @@ pub fn Fn() -> Suite {
 								.Get("file:///b.rs")
 								.expect("upserted document")
 								.GetText(),
-
 							"fn b() { 1 }"
 						);
 					});
 				}),
-
 				Verify("removes-only-target-uri", Remove, Family, || {
 					let State = Documents::default();
 
@@ -127,7 +117,6 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									format!("file:///{Name}"),
-
 									Document(Name, "text"),
 								)
 								.await;
@@ -139,10 +128,8 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.GetURIs(),
-
 							vec![
 								"file:///a.rs".to_string(),
-
 								"file:///z.rs".to_string()
 							]
 						);
@@ -156,7 +143,6 @@ pub fn Fn() -> Suite {
 						assert_eq!(State.Count(), 2);
 					});
 				}),
-
 				Verify("clear-empties-registry", Clear, Family, || {
 					let State = Documents::default();
 
@@ -164,7 +150,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"file:///a.rs".to_string(),
-
 								Document("a.rs", "a"),
 							)
 							.await;
@@ -172,7 +157,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"file:///b.rs".to_string(),
-
 								Document("b.rs", "b"),
 							)
 							.await;
@@ -188,7 +172,6 @@ pub fn Fn() -> Suite {
 						assert!(!State.Contains("file:///a.rs"));
 					});
 				}),
-
 				Verify("lists-uris-in-sorted-order", GetURIs, Family, || {
 					let State = Documents::default();
 
@@ -196,7 +179,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"file:///z.rs".to_string(),
-
 								Document("z.rs", "z"),
 							)
 							.await;
@@ -204,17 +186,14 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"file:///a.rs".to_string(),
-
 								Document("a.rs", "a"),
 							)
 							.await;
 
 						assert_eq!(
 							State.GetURIs(),
-
 							vec![
 								"file:///a.rs".to_string(),
-
 								"file:///z.rs".to_string()
 							]
 						);

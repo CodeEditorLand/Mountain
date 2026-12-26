@@ -2,7 +2,6 @@
 
 /// Reads a boolean flag from an object field or a positional slot.
 pub(in super::super) fn Fn(Parameters:&Value, Key:&str, Index:usize) -> bool {
-
 	Parameters
 		.get(Key)
 		.and_then(Value::as_bool)

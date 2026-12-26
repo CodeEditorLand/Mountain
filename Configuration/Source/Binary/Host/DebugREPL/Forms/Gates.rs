@@ -54,175 +54,98 @@ macro_rules! Reported {
 
 Reported!(
 	"DebugREPL",
-
 	"ResearchPreview",
-
 	"Debug",
-
 	"DevLog",
-
 	"Telemetry",
-
 	"trace",
-
 	"Test",
-
 	"terminals",
-
 	"ExtensionHostCocoon",
-
 	"AirIntegration",
-
 	"RouteServer",
-
 	"RouteWindow",
-
 	"RouteEmbedded",
-
 	"RouteIPC",
-
 	"RouteCocoon",
-
 	"Water_Generated",
-
 	"Water_Override",
-
 	"MistDNS",
-
 	"MistWebSocket",
-
 	"cocoon",
-
 	"grove",
-
 	// Reactor migration gates, in `Element/Mountain/Cargo.toml` declaration
 	// order. `ReactorBackend` is the umbrella; `ReactorBuild` is the
 	// build-script-only gate.
 	"ReactorIPC",
-
 	"ReactorTerminal",
-
 	"ReactorConfiguration",
-
 	"ReactorCommands",
-
 	"ReactorRegistry",
-
 	"ReactorWorkspaceState",
-
 	"ReactorOutput",
-
 	"ReactorExtensionLock",
-
 	"ReactorDocuments",
-
 	"ReactorUIState",
-
 	"ReactorDiagnostics",
-
 	"ReactorKeybindings",
-
 	"ReactorDecorations",
-
 	"ReactorRuntime",
-
 	"ReactorSessions",
-
 	"ReactorLanes",
-
 	"ReactorSearch",
-
 	"ReactorTerminalFanout",
-
 	"ReactorTauriFanout",
-
 	"ReactorTasks",
-
 	"ReactorNavigation",
-
 	"ReactorDebug",
-
 	"ReactorTerminalState",
-
 	"ReactorWindSync",
-
 	"ReactorCapabilities",
-
 	"ReactorCoverage",
-
 	"ReactorBestEffort",
-
 	"ReactorParity",
-
 	"ReactorSchema",
-
 	"ReactorConformance",
-
 	"ReactorRpc",
-
 	"ReactorProviders",
-
 	"ReactorLifecycle",
-
 	"ReactorTestProvider",
-
 	"ReactorSurfaceState",
-
 	"ReactorCodecs",
-
 	"ReactorObservation",
-
 	"ReactorExtensionState",
-
 	"ReactorMainThread",
-
 	"ReactorExtensionMetadata",
-
 	"ReactorBuild",
-
 	"ReactorBackend",
 );
 
 /// Runtime environment flags reported by `gates` (fixed allow-list).
 const EnvFlags:&[&str] = &[
 	"DebugREPL",
-
 	"DebugREPLPort",
-
 	"CdpPort",
-
 	"ResearchPreview",
-
 	"Trace",
-
 	"LandRoute",
-
 	"LandProfile",
-
 	"LandShell",
-
 	"LandWorkbench",
-
 	"DebugServer",
-
 	"Inspect",
-
 	"Disable",
-
 	"TierShim",
-
 	"LandTrustAllPermissions",
 ];
 
 /// The compiled Cargo features among the declared list.
 pub fn Names() -> Vec<&'static str> {
-
 	Features.iter().copied().filter(|Name| Compiled(Name)).collect()
 }
 
 /// The requested route preset (`LandRoute`), sanitised for the `state` line.
 pub fn Route() -> String {
-
 	let Raw = std::env::var("LandRoute").unwrap_or_default();
 
 	let Trimmed = Raw.trim();
@@ -244,7 +167,6 @@ pub fn Route() -> String {
 
 /// Answers the `gates` / `features` form.
 pub fn Fn() -> String {
-
 	let CompiledMap:serde_json::Map<String, Value> = Features
 		.iter()
 		.map(|Name| (Name.to_string(), Value::Bool(Compiled(Name))))
@@ -255,7 +177,6 @@ pub fn Fn() -> String {
 		.map(|Name| {
 			(
 				Name.to_string(),
-
 				match std::env::var(Name) {
 					Ok(Value) => Value::String(Value),
 

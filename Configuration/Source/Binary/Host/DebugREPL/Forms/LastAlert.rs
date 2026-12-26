@@ -11,7 +11,6 @@
 
 /// Answers the `last-alert` form.
 pub fn Fn() -> String {
-
 	Reply::Ok(json!({
 		"alert": super::super::Alerts::Last().map(|Each| Each.Json()),
 	}))

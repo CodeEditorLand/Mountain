@@ -15,7 +15,6 @@
 /// Resolves the log level from the `RUST_LOG` environment variable, falling
 /// back to the build-type default (`Debug` in debug, `Info` in release).
 pub fn Fn() -> LevelFilter {
-
 	std::env::var(Diagnostics::Preview::Variable_RUST_LOG::Const)
 		.ok()
 		.and_then(|s| s.parse::<LevelFilter>().ok())
@@ -27,5 +26,4 @@ pub fn Fn() -> LevelFilter {
 }
 
 use log::LevelFilter;
-
 use Common::Probe::Diagnostics;

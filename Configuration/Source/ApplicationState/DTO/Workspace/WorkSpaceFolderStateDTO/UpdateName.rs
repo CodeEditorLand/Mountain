@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::UpdateName: UpdateName
 
 impl Struct {
-
 	/// Updates the name with validation.
 	///
 	/// # Errors
@@ -11,7 +10,6 @@ impl Struct {
 		if Name.len() > MaxFolderNameLength {
 			return Err(format!(
 				"Folder name exceeds maximum length of {} bytes",
-
 				MaxFolderNameLength
 			));
 		}
@@ -23,9 +21,7 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
-
 use url::Url;
-
 use Common::Utility::URLSerializationHelper;
 
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::{

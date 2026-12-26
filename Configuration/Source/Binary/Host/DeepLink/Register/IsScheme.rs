@@ -11,7 +11,6 @@
 
 /// Whether `Value` is a valid URI scheme name.
 pub(super) fn Fn(Value:&str) -> bool {
-
 	let mut Chars = Value.chars();
 
 	match Chars.next() {

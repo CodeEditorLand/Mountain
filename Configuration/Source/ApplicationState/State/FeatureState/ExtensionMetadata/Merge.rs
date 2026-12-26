@@ -7,7 +7,6 @@
 /// mutex.
 #[cfg(not(feature = "ReactorExtensionMetadata"))]
 pub fn Fn(ID:&str, Metadata:&Map<String, Value>) -> Value {
-
 	let mut Guard = Store().lock();
 
 	let mut Merged =
@@ -41,14 +40,12 @@ pub fn Fn(ID:&str, Metadata:&Map<String, Value>) -> Value {
 /// merged object. The default mode signature is synchronous.
 #[cfg(feature = "ReactorExtensionMetadata")]
 pub async fn Fn(ID:&str, Metadata:&Map<String, Value>) -> Value {
-
 	match Store().Merge(ID, Metadata).await {
 		Some(Merged) => Merged,
 
 		None => {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionMetadata] metadata reactor is not accepting \
 				 commands; merge skipped"
 			);
@@ -61,12 +58,9 @@ pub async fn Fn(ID:&str, Metadata:&Map<String, Value>) -> Value {
 use std::sync::OnceLock;
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::ApplicationState::State::FeatureState::ExtensionMetadata::Store::Fn as Store;
-
 #[cfg(feature = "ReactorExtensionMetadata")]
 use crate::dev_log;

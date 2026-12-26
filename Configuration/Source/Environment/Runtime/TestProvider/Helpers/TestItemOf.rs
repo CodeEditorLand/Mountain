@@ -2,7 +2,6 @@
 
 /// Converts a stored item record into the Common `TestItem` DTO.
 pub(crate) fn Fn(Record:&Value) -> Testing::DTO::Item::TestItem::Struct {
-
 	let ID = TestIDOf(Record, "");
 
 	let Label = Record
@@ -62,11 +61,8 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use crate::{
@@ -77,7 +73,5 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use super::{TestIDOf::Fn as TestIDOf, URITextOf::Fn as URITextOf};
-
 use self::Fn as TestItemOf;

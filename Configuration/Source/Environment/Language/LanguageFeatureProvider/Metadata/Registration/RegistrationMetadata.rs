@@ -2,7 +2,6 @@
 
 /// Builds the aggregated registration metadata exposed to Sky.
 pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
-
 	let Providers = Environment
 		.ApplicationState
 		.Extension
@@ -66,7 +65,6 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 					if let Some(Object) = Entry.as_object_mut() {
 						Object.insert(
 							"triggerCharacters".to_string(),
-
 							Value::Array(Triggers),
 						);
 					}
@@ -91,13 +89,11 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 					if let Some(Object) = Entry.as_object_mut() {
 						Object.insert(
 							"triggerCharacters".to_string(),
-
 							Value::Array(Triggers),
 						);
 
 						Object.insert(
 							"retriggerCharacters".to_string(),
-
 							Value::Array(Retriggers),
 						);
 					}
@@ -115,7 +111,6 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 					if let Some(Object) = Entry.as_object_mut() {
 						Object.insert(
 							"triggerCharacters".to_string(),
-
 							Value::Array(Triggers),
 						);
 					}
@@ -147,13 +142,11 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 						if let Some(Object) = Entry.as_object_mut() {
 							Object.insert(
 								"dropMimeTypes".to_string(),
-
 								Value::Array(MIMEs),
 							);
 
 							Object.insert(
 								"providedDropKinds".to_string(),
-
 								Value::Array(Kinds),
 							);
 						}
@@ -193,19 +186,16 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 						if let Some(Object) = Entry.as_object_mut() {
 							Object.insert(
 								"pasteMimeTypes".to_string(),
-
 								Value::Array(PasteMIMEs),
 							);
 
 							Object.insert(
 								"copyMimeTypes".to_string(),
-
 								Value::Array(CopyMIMEs),
 							);
 
 							Object.insert(
 								"providedPasteEditKinds".to_string(),
-
 								Value::Array(Kinds),
 							);
 						}
@@ -229,7 +219,6 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 						if let Some(Object) = Entry.as_object_mut() {
 							Object.insert(
 								"providedCodeActionKinds".to_string(),
-
 								Value::Array(Kinds),
 							);
 						}
@@ -274,14 +263,12 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
-
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
-
 use super::{
 	super::{
 		super::{GlobalExtendedLegend, LegendOf},

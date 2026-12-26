@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorLifecycle"))]
 impl Struct {
-
 	/// Advance the phase and emit a `sky://lifecycle/phaseChanged` Tauri
 	/// event so the workbench (subscribed via
 	/// `TauriChannel("lifecycle").listen("onDidChangePhase")`) can gate
@@ -29,9 +28,7 @@ impl Struct {
 
 		match LogSkyEmit(
 			ApplicationHandle,
-
 			SkyEvent::Enum::LifecyclePhaseChanged.AsStr(),
-
 			serde_json::json!({
 				"label": Label,
 				"phase": NewPhase,
@@ -43,7 +40,6 @@ impl Struct {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [LifecyclePhaseState] sky://lifecycle/phaseChanged \
 					 emit failed: {}",
 					Error
@@ -55,7 +51,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorLifecycle")]
 impl Struct {
-
 	/// Advance the phase and emit a `sky://lifecycle/phaseChanged` Tauri
 	/// event so the workbench (subscribed via
 	/// `TauriChannel("lifecycle").listen("onDidChangePhase")`) can gate
@@ -87,9 +82,7 @@ impl Struct {
 
 		match LogSkyEmit(
 			ApplicationHandle,
-
 			SkyEvent::Enum::LifecyclePhaseChanged.AsStr(),
-
 			serde_json::json!({
 				"label": Label,
 				"phase": NewPhase,
@@ -101,7 +94,6 @@ impl Struct {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [LifecyclePhaseState] sky://lifecycle/phaseChanged \
 					 emit failed: {}",
 					Error
@@ -114,9 +106,7 @@ impl Struct {
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-
 use tokio::sync::Notify;
-
 use Common::IPC::SkyEvent;
 
 use crate::{

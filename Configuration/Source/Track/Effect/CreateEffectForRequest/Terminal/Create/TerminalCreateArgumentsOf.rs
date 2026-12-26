@@ -18,7 +18,6 @@
 /// single options array `[launchConfig]`, an object carrying
 /// `extHostTerminalId` plus `config`/`launchConfig`, or a bare options object.
 pub(crate) fn Fn(Parameters:&Value) -> (Option<String>, Value) {
-
 	if let Some(Items) = Parameters.as_array() {
 		let Second = Items.get(1);
 
@@ -37,7 +36,6 @@ pub(crate) fn Fn(Parameters:&Value) -> (Option<String>, Value) {
 						.get("extHostTerminalId")
 						.and_then(Value::as_str)
 						.map(str::to_string),
-
 					Options.clone(),
 				);
 			},

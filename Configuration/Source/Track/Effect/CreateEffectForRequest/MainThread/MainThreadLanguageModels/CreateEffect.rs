@@ -51,6 +51,7 @@ pub fn Fn<R:Runtime>(
 					.LanguageModels;
 
 				let Vendor = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.Providers,
 					UpdateEntry(&Vendor, |Provider| {
@@ -197,6 +198,7 @@ pub fn Fn<R:Runtime>(
 							Append(RequestID.clone(), Part.clone())
 						);
 					}
+
 					crate::MainThreadWrite!(
 						State.ChatRequests,
 						UpdateEntry(&RequestID, |Request| {
@@ -277,6 +279,7 @@ pub fn Fn<R:Runtime>(
 					// The reactor command closure owns its captures; keep the
 					// error for the `$acceptResponseDone` reply below.
 					let ErrorForUpdate = Error.clone();
+
 					crate::MainThreadWrite!(
 						State.ChatRequests,
 						UpdateEntry(&RequestID, move |Request| {
@@ -878,6 +881,7 @@ pub fn Fn<R:Runtime>(
 							}
 						}
 					}
+
 					crate::MainThreadWrite!(
 						State.FileIgnoreProviders,
 						Insert(Handle, Entry)
@@ -896,6 +900,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.LanguageModels;
+
 				crate::MainThreadWrite!(
 					State.FileIgnoreProviders,
 					Remove(&KeyAt(&Parameters, 0))
@@ -981,6 +986,7 @@ pub fn Fn<R:Runtime>(
 							json!(NowMillis()),
 						);
 					}
+
 					crate::MainThreadWrite!(State.Tools, Insert(ID, Entry));
 
 					super::Models::Tools::NotifyToolsChanged::Fn(
@@ -1001,6 +1007,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.LanguageModels;
+
 				crate::MainThreadWrite!(
 					State.Tools,
 					Remove(&KeyAt(&Parameters, 0))
@@ -1220,6 +1227,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.LanguageModels;
+
 				crate::MainThreadWrite!(
 					State.EmbeddingProviders,
 					Remove(&KeyAt(&Parameters, 0))
@@ -1305,6 +1313,7 @@ pub fn Fn<R:Runtime>(
 										.to_string(),
 								);
 							};
+
 							crate::MainThreadWrite!(
 								State.Embeddings,
 								Insert(
@@ -1350,6 +1359,7 @@ pub fn Fn<R:Runtime>(
 						 a non-array reply"
 						.to_string());
 				};
+
 				crate::MainThreadWrite!(
 					State.Embeddings,
 					Insert(
@@ -1406,6 +1416,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.LanguageModels;
+
 				crate::MainThreadWrite!(
 					State.AiEmbeddingVectorProviders,
 					Remove(&KeyAt(&Parameters, 0))
@@ -1452,6 +1463,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.LanguageModels;
+
 				crate::MainThreadWrite!(
 					State.RelatedInformationProviders,
 					Remove(&KeyAt(&Parameters, 0))
@@ -1478,6 +1490,7 @@ pub fn Fn<R:Runtime>(
 					.as_array()
 					.map(|Items| Items.iter().map(KeyText).collect())
 					.unwrap_or_default();
+
 				crate::MainThreadWrite!(
 					State.RelatedInformation,
 					Append(
@@ -1610,10 +1623,12 @@ pub fn Fn<R:Runtime>(
 					.LanguageModels;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.SettingsSearchProviders,
 					Remove(&Handle)
 				);
+
 				crate::MainThreadWrite!(
 					State.SettingsSearchResults,
 					Remove(&Handle)

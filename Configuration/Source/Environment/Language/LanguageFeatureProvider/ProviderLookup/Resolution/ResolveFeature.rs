@@ -3,7 +3,6 @@
 /// Resolves the generated row for a `ProviderType` through the feature map.
 #[cfg(feature = "Water_Generated")]
 pub fn Fn(feature_type:ProviderType::Enum) -> Option<Resolution> {
-
 	ResolveRow(ResolveSurface(feature_type)?)
 }
 
@@ -13,7 +12,6 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use url::Url;
 
 use crate::{
@@ -21,7 +19,6 @@ use crate::{
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
-
 use super::{
 	Resolution::Struct as Resolution,
 	ResolveRow::Fn as ResolveRow,

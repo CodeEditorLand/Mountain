@@ -3,7 +3,6 @@
 /// Debug configuration provider registration info
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// The provider handle
 	pub ProviderHandle:u32,
 
@@ -30,7 +29,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::dev_log;

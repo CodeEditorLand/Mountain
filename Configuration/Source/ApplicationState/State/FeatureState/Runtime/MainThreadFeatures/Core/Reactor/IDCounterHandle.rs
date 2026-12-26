@@ -86,7 +86,11 @@ impl Handle {
 			return;
 		}
 
-		let Initial = self.Snapshot();
+		let Initial = {
+			let Snapshot = self.Snapshot.borrow();
+
+			Arc::clone(&*Snapshot)
+		};
 
 		let ActorSnapshot = self.Snapshot.clone();
 
@@ -138,7 +142,11 @@ impl Handle {
 					// The actor's initial state is this handle's snapshot at
 					// start time. The task is detached: it ends when every
 					// `ReactorHandle` clone is dropped and the mailbox closes.
-					let Initial = self.Snapshot();
+					let Initial = {
+						let Snapshot = self.Snapshot.borrow();
+
+						Arc::clone(&*Snapshot)
+					};
 
 					let ActorSnapshot = self.Snapshot.clone();
 

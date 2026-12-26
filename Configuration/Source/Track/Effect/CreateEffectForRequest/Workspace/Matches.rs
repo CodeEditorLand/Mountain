@@ -11,6 +11,5 @@
 
 /// Returns whether `MethodName` is a workspace method.
 pub fn Fn(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("Workspace").contains(&MethodName)
 }

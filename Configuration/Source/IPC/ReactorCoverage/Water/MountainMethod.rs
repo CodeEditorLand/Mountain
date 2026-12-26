@@ -13,7 +13,6 @@
 
 /// Whether `command` resolves to a MainThread-side Water method row.
 pub fn Fn(command:&str) -> bool {
-
 	#[cfg(feature = "Water_Generated")]
 	{
 		super::Match::Method(command)

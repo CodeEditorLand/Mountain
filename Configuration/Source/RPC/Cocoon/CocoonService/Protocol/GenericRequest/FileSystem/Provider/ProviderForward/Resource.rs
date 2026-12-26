@@ -2,7 +2,6 @@
 
 /// Builds URI components for the first URI argument in `Params`.
 pub fn Fn(Params:&Value, Raw:&str) -> Value {
-
 	Registry::Components::ResourceFrom::Fn(Some(Params), Raw)
 }
 

@@ -33,9 +33,7 @@
 /// Returns the structured `CodecError` when a declared argument is missing or
 /// does not match its derived shape under decode-compatible rules.
 pub fn Fn(Wire:&str, Arguments:&[Value]) -> Result<(), CodecError> {
-
 	let Some(Codec) = crate::IPC::ReactorCodecs::DescriptorCodec::For(Wire)
-
 	else {
 		return Ok(());
 	};
@@ -44,5 +42,4 @@ pub fn Fn(Wire:&str, Arguments:&[Value]) -> Result<(), CodecError> {
 }
 
 use serde_json::Value;
-
 use Reactor::Codec::CodecError;

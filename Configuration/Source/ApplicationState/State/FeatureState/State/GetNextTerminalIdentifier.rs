@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::GetNextTerminalIdentifier: GetNextTerminalIdentifier
 
 impl Struct {
-
 	/// Gets the next available unique identifier for a terminal instance.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn GetNextTerminalIdentifier(&self) -> u64 {
@@ -27,7 +26,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::watch;
 
 use crate::{

@@ -7,13 +7,11 @@
 
 /// Finds the index of a selected quick-pick item in `Items` by label.
 pub fn Fn(Items:&[Value], Selected:&Value) -> Option<usize> {
-
 	let Label = Selected.get("label").and_then(Value::as_str);
 
 	Items.iter().position(|Item| {
 		match (
 			Item.get("label").and_then(Value::as_str).or_else(|| Item.as_str()),
-
 			Label,
 		) {
 			(Some(A), Some(B)) => A == B,

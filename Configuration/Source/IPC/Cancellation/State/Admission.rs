@@ -11,7 +11,6 @@
 
 /// What the gate decided for one invoke.
 pub struct Struct {
-
 	/// The id that arrived on the wire, normalised (blank ids become `None`).
 	pub CorrelationID:Option<String>,
 

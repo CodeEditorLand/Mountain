@@ -3,7 +3,6 @@
 /// Percent-decodes, remaps userdata/static prefixes and normalises Windows
 /// drive paths.
 pub(super) fn Fn(Path:&str) -> String {
-
 	let Decoded = PercentDecode(Path);
 
 	let Resolved = ResolveUserdataPath(&Decoded);
@@ -14,9 +13,7 @@ pub(super) fn Fn(Path:&str) -> String {
 	{
 		let Trimmed = if Resolved.len() >= 3
 			&& Resolved.starts_with('/')
-
 			&& Resolved.as_bytes().get(2) == Some(&b':')
-
 		{
 			Resolved[1..].to_string()
 		} else {

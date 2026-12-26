@@ -1,12 +1,10 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::DocumentSync::Command: Command
 
 use serde_json::Value;
-
 use tokio::sync::oneshot;
 
 /// Typed commands accepted by the document-sync reactor.
 pub enum Command {
-
 	/// Inserts or replaces a tracked document as `Synced`, version 1, with an
 	/// empty content hash and the current timestamp.
 	AddDocument {

@@ -7,7 +7,6 @@
 ///
 /// Returns `Err` when `caffeinate` cannot be spawned on macOS.
 pub fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		let Child = crate::ProcessManagement::HiddenCommand::Std("caffeinate")

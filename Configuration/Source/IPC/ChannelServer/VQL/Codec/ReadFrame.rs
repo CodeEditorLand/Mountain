@@ -4,14 +4,12 @@
 ///
 /// Returns the `Deserialize` error for a malformed header or body.
 pub fn Fn(Bytes:&[u8]) -> Result<(Value, Value), String> {
-
 	let mut Pos = 0usize;
 
 	let Header = Deserialize(Bytes, &mut Pos)?;
 
 	Ok((
 		Header,
-
 		if Pos >= Bytes.len() {
 			Value::Undefined
 		} else {

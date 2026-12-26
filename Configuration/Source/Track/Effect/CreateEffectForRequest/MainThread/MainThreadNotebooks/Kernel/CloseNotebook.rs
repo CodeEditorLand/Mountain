@@ -71,6 +71,7 @@ pub async fn Fn(
 					.unwrap_or(false)
 			})
 			.collect();
+
 		crate::MainThreadWrite!(
 			// Evict the closed document and every execution bound to it; the
 			// ext host and Sky are told about the close.

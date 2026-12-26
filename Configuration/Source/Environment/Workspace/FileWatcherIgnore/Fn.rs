@@ -7,7 +7,6 @@
 /// `node_modules/.bin/...`. Worst case is on every event so we
 /// keep this allocation-free.
 pub fn Fn(Path:&str) -> bool {
-
 	let Segments = IgnoreSegments::Fn();
 
 	if Segments.is_empty() {

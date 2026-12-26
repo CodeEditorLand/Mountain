@@ -4,7 +4,6 @@
 /// signature field.
 #[test]
 fn recognises_signature_verification_requests() {
-
 	assert!(!Requests_Signature_Verification(&[]));
 
 	assert!(!Requests_Signature_Verification(&[json!({})]));

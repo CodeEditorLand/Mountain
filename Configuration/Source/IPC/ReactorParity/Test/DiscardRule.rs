@@ -14,7 +14,6 @@ use super::super::Catalog::Catalog;
 
 #[test]
 fn Fn() {
-
 	let Available = Catalog::available();
 
 	let Compatible = Policy::Compatible();
@@ -23,16 +22,11 @@ fn Fn() {
 
 	let Request = Surface::new(
 		"ReactorParity::Test/request",
-
 		"ReactorParity::Test",
-
 		Contract::Request(),
-
 		vec![Candidate::new(
 			Route::DiscardAck,
-
 			"test:discard",
-
 			Fidelity::Exact,
 		)],
 	)
@@ -40,16 +34,11 @@ fn Fn() {
 
 	let Notification = Surface::new(
 		"ReactorParity::Test/notification",
-
 		"ReactorParity::Test",
-
 		Contract::Notification(),
-
 		vec![Candidate::new(
 			Route::DiscardAck,
-
 			"test:discard",
-
 			Fidelity::Unverified,
 		)],
 	)
@@ -57,16 +46,11 @@ fn Fn() {
 
 	let Event = Surface::new(
 		"ReactorParity::Test/event",
-
 		"ReactorParity::Test",
-
 		Contract::Event(),
-
 		vec![Candidate::new(
 			Route::DiscardAck,
-
 			"test:discard",
-
 			Fidelity::Unverified,
 		)],
 	)
@@ -89,7 +73,6 @@ fn Fn() {
 
 	assert_eq!(
 		Plan.resolve("ReactorParity::Test/request", &Available, &Strict),
-
 		Request_Decision
 	);
 
@@ -97,9 +80,7 @@ fn Fn() {
 	// but an Unverified discard does not count as parity.
 	let Notification_Decision = Plan.resolve(
 		"ReactorParity::Test/notification",
-
 		&Available,
-
 		&Compatible,
 	);
 
@@ -157,7 +138,6 @@ fn Fn() {
 			+ Report.degraded
 			+ Report.unverified
 			+ Report.gaps,
-
 		Report.total
 	);
 
@@ -167,9 +147,7 @@ fn Fn() {
 		for Candidate in &Entry.candidates {
 			assert!(
 				!Candidate.route.is_discard(),
-
 				"catalog surface {} declares a discard candidate",
-
 				Entry.surface
 			);
 		}

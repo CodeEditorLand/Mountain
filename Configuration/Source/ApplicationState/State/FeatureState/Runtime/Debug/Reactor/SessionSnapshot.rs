@@ -15,7 +15,6 @@ use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 /// it synchronously through `SessionHandle::Read` / `SessionHandle::Snapshot`.
 #[derive(Clone)]
 pub struct SessionSnapshot {
-
 	/// Active debug sessions indexed by session id.
 	pub DebugSessions:BTreeMap<String, DebugSessionEntry>,
 

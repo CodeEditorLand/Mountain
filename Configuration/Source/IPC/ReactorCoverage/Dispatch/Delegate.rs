@@ -23,7 +23,6 @@
 //!   `Dispatch::Notification`); requests never silently return `null`.
 
 use serde_json::Value;
-
 use Reactor::Coverage::{Decision, Flags};
 
 use crate::IPC::ReactorCoverage::Gap;
@@ -36,7 +35,6 @@ pub async fn Fn(
 
 	flags:Flags,
 ) -> Result<Value, String> {
-
 	let Payload = crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::CocoonPayload::Fn(
 		Arguments.to_vec(),
 	);
@@ -48,7 +46,6 @@ pub async fn Fn(
 	if !crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
 		let _ = crate::Vine::Client::Connection::WaitForClientConnection::Fn(
 			"cocoon-main",
-
 			3_000,
 		)
 		.await;
@@ -56,11 +53,8 @@ pub async fn Fn(
 
 	match crate::Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
-
 		command.to_string(),
-
 		Payload,
-
 		15_000,
 	)
 	.await
@@ -76,9 +70,7 @@ pub async fn Fn(
 				"IPC coverage delegate: request '{}' delegated to ext-host \
 				 'cocoon-main' failed: {:?} (route=Delegate, gap_total={})",
 				command,
-
 				Error,
-
 				gaps.total()
 			))
 		},

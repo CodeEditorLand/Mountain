@@ -6,7 +6,6 @@
 ///
 /// The returned name is lowercased; matching is a substring test.
 pub fn Fn(Assets:&[Value]) -> Option<(String, String)> {
-
 	let OS = match std::env::consts::OS {
 		"macos" => ["macos", "darwin", "osx", "apple"],
 
@@ -53,5 +52,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::Digest;

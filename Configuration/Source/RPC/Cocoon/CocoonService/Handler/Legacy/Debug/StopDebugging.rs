@@ -39,12 +39,9 @@ pub async fn Fn(
 
 	Request:StopDebuggingRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] stop_debugging: session={}",
-
 		Request.session_id
 	);
 
@@ -52,11 +49,8 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] stop_debugging failed for {}: {}",
-
 				Request.session_id,
-
 				Error
 			);
 
@@ -64,7 +58,6 @@ pub async fn Fn(
 			// notification so Sky still clears its debug view.
 			let _ = Service.Environment.ApplicationHandle.emit(
 				"sky://debug/sessionEnd",
-
 				json!({ "sessionId": Request.session_id }),
 			);
 		},
@@ -76,13 +69,9 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Common::Debug::Trait as _;
-
 use Vine::Generated::{Empty, StopDebuggingRequest};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

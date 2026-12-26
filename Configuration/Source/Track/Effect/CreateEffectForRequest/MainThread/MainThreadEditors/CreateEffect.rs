@@ -170,13 +170,15 @@ pub fn Fn<R:Runtime>(
 						.Editors
 						.Get(&ID)
 					{
-						if let Some(Selections) = Editor.get("selections") {
+						if let Some(Selections) =
+							Editor.get("selections").cloned()
+						{
 							crate::MainThreadWrite!(
 								State.TextEditors,
 								UpdateEntry(&ID, move |Record| {
 									Record.insert(
 										"selections".to_string(),
-										Selections.clone(),
+										Selections,
 									);
 								})
 							);

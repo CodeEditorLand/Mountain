@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Count one sent or received message and update the running mean
 	/// processing time.
 	pub async fn RecordMessageStatistics(
@@ -23,7 +22,6 @@ impl Struct {
 		stats.average_processing_time_ms = (stats.average_processing_time_ms
 			* (total_messages - 1) as f64
 			+ processing_time_ms as f64)
-
 			/ total_messages as f64;
 	}
 }

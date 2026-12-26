@@ -2,10 +2,8 @@
 
 /// One normalized configuration update/remove request.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration)
-
 struct Struct
 {
-
 	/// Dotted configuration key.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) Key:
 		String,
@@ -28,5 +26,4 @@ struct Struct
 }
 
 use Common::Configuration::DTO::{Overrides, Target};
-
 use serde_json::Value;

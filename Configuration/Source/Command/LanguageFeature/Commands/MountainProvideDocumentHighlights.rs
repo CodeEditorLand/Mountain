@@ -28,14 +28,10 @@ pub async fn MountainProvideDocumentHighlights(
 
 	position:Value,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"[Language Feature] Providing document highlights for: {} at {:?}",
-
 		uri,
-
 		position
 	);
 
@@ -44,7 +40,6 @@ pub async fn MountainProvideDocumentHighlights(
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Wry, command};
 
 use crate::{Command::LanguageFeature::Providers::Highlights, dev_log};

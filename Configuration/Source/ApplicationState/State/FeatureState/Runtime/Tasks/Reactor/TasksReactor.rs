@@ -6,13 +6,10 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use super::{Command::Command, TasksSnapshot::TasksSnapshot};
-
 use crate::ApplicationState::State::FeatureState::Runtime::Tasks::{
 	MaxRetainedDefinitions::Const as MaxRetainedDefinitions,
 	MaxRetainedExecutions::Const as MaxRetainedExecutions,
@@ -28,7 +25,6 @@ use crate::ApplicationState::State::FeatureState::Runtime::Tasks::{
 /// `Arc<TasksSnapshot>` and only then replies. Readers borrow that snapshot and
 /// never observe a mutation in progress.
 pub struct TasksReactor {
-
 	/// Executions owned by this actor.
 	ActiveExecutions:Arc<BBTreeMap<u64, Value>>,
 
@@ -49,7 +45,6 @@ pub struct TasksReactor {
 }
 
 impl TasksReactor {
-
 	/// Creates a reactor seeded from `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	///
@@ -175,7 +170,6 @@ impl TasksReactor {
 }
 
 impl Reactor for TasksReactor {
-
 	type Command = Command;
 
 	type Event = ();
@@ -235,20 +229,17 @@ impl Reactor for TasksReactor {
 						if let Some(Object) = Entry.as_object_mut() {
 							Object.insert(
 								"state".to_string(),
-
 								serde_json::json!("ended"),
 							);
 
 							Object.insert(
 								"endedAt".to_string(),
-
 								serde_json::json!(EndedAt),
 							);
 
 							if let Some(Code) = exit_code {
 								Object.insert(
 									"exitCode".to_string(),
-
 									serde_json::json!(Code),
 								);
 							}
@@ -259,7 +250,6 @@ impl Reactor for TasksReactor {
 				if !Changed {
 					let _ = NextActive.insert(
 						id,
-
 						serde_json::json!({
 							"endedAt": EndedAt,
 							"exitCode": exit_code,
@@ -273,7 +263,6 @@ impl Reactor for TasksReactor {
 					.range_cloned::<u64, _>(..)
 					.filter(|(_, Entry)| {
 						Entry.get("state").and_then(Value::as_str)
-
 							== Some("ended")
 					})
 					.map(|(ID, _)| ID)
@@ -309,7 +298,6 @@ impl Reactor for TasksReactor {
 					if let Some(Object) = Entry.as_object_mut() {
 						Object.insert(
 							"state".to_string(),
-
 							serde_json::json!(state),
 						);
 					}
@@ -343,7 +331,6 @@ impl Reactor for TasksReactor {
 
 				let _ = NextProviders.insert(
 					u64::from(handle),
-
 					serde_json::json!({
 						"handle": handle,
 						"type": task_type,
@@ -402,7 +389,6 @@ impl Reactor for TasksReactor {
 					.range_cloned::<u64, _>(..)
 					.filter(|(_, Entry)| {
 						Entry.get("state").and_then(Value::as_str)
-
 							== Some("ended")
 					})
 					.map(|(ID, _)| ID)

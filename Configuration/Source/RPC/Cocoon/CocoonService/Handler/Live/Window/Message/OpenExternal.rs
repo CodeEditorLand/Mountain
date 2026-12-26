@@ -26,7 +26,6 @@ pub async fn Fn(
 
 	Request:OpenExternalRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!("cocoon", "[CocoonService] open_external: {}", Request.uri);
 
 	let _ = Service
@@ -38,11 +37,8 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{Empty, OpenExternalRequest};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

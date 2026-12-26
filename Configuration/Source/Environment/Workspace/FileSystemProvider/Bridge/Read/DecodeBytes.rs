@@ -7,7 +7,6 @@
 /// Returns `Err` when the reply is not a base64 string, a byte array, a
 /// `{buffer}` / `{data}` wrapper, or a numeric-keyed byte object.
 pub fn Fn(Reply:&Value) -> Result<Vec<u8>, String> {
-
 	match Reply {
 		Value::String(Text) => {
 			STANDARD
@@ -75,9 +74,7 @@ pub fn Fn(Reply:&Value) -> Result<Vec<u8>, String> {
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::{Value, json};
-
 use Common::FileSystem::DTO::{Stat, Type};
 
 use crate::Environment::Workspace::FileSystemProvider::Registry::{

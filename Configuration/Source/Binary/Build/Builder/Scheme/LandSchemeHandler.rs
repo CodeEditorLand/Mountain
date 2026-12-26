@@ -23,7 +23,6 @@
 /// response headers; returns an error status response for malformed URIs,
 /// missing registry/service entries and forwarding failures.
 pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
-
 	// Initialize cache on first request
 	InitCache::Fn();
 
@@ -63,13 +62,11 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	let registry = M!(Take_Some_Or(GetServiceRegistry::Fn(), r, {
 		dev_log!(
 			"lifecycle",
-
 			"error: [Scheme] Service registry not initialized"
 		);
 
 		return BuildErrorResponse::Fn(
 			503,
-
 			"Service Unavailable: Registry not initialized",
 		);
 	}));
@@ -77,43 +74,33 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	// Build local service URL
 	let local_url = format!(
 		"http://127.0.0.1:{}{}",
-
 		M!(Take_Some_Or(registry.lookup(&domain), s, {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Scheme] Service not found: {}",
-
 				domain
 			);
 
 			return BuildErrorResponse::Fn(
 				404,
-
 				&format!("Not Found: Service {} not registered", domain),
 			);
 		}))
 		.port,
-
 		path
 	);
 
 	dev_log!(
 		"lifecycle",
-
 		"[Scheme] Routing {} {} to local service at {}",
-
 		request.method(),
-
 		uri,
-
 		local_url
 	);
 
 	// Forward request to local service
 
 	match ForwardHTTPRequest::Fn(&local_url, request, request.method().clone())
-
 	{
 		Ok((status, body, headers)) => {
 			// Clone body before using it
@@ -140,7 +127,6 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 				|| LowerPath.ends_with(".woff2")
 				|| LowerPath.ends_with(".ttf")
 				|| LowerPath.ends_with(".otf"))
-
 				&& (status == 404
 					|| (status >= 400
 						&& headers
@@ -149,15 +135,12 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 								V.to_ascii_lowercase().contains("text/html")
 							})
 							.unwrap_or(false)))
-
 			{
 				dev_log!(
 					"scheme-assets",
-
 					"[LandFix:Mime] swap HTML 404 → text/plain empty for \
 					 asset path={} status={}",
 					path,
-
 					status
 				);
 
@@ -166,14 +149,12 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 					.header("Content-Type", "text/plain; charset=utf-8")
 					.header(
 						"Access-Control-Allow-Origin",
-
 						"land://code.editor.land",
 					)
 					.body(Vec::<u8>::new())
 					.unwrap_or_else(|_| {
 						BuildErrorResponse::Fn(
 							500,
-
 							"Failed to build 404 response",
 						)
 					});
@@ -184,38 +165,27 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 				.status(status)
 				.header(
 					"Access-Control-Allow-Origin",
-
 					"land://code.editor.land",
 				)
 				.header(
 					"Access-Control-Allow-Methods",
-
 					"GET, POST, PUT, DELETE, PATCH, OPTIONS",
 				)
 				.header(
 					"Access-Control-Allow-Headers",
-
 					"Content-Type, Authorization, X-Requested-With",
 				);
 
 			// Add important headers from local service
 			let important_headers = [
 				"content-type",
-
 				"content-length",
-
 				"etag",
-
 				"last-modified",
-
 				"cache-control",
-
 				"expires",
-
 				"content-encoding",
-
 				"content-disposition",
-
 				"location",
 			];
 
@@ -236,7 +206,6 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 			if status == 200 && ShouldCache::Fn(&path) {
 				SetCached::Fn(
 					&path,
-
 					CacheEntry {
 						body,
 
@@ -269,9 +238,7 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Scheme] Failed to forward request: {}",
-
 				e
 			);
 
@@ -305,5 +272,4 @@ use super::{
 	Entry::ParseLandURI,
 	ForwardHTTPRequest,
 };
-
 use crate::dev_log;

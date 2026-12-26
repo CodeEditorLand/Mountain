@@ -17,7 +17,6 @@ pub mod ImplDefault;
 /// state.
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Run `ValidateCapabilities` before building state.
 	pub strict_validation:bool,
 

@@ -2,6 +2,5 @@
 
 /// Returns the row count of `Table`.
 pub fn Fn<Table:crate::FactTable::Contract::Trait::Trait>() -> usize {
-
 	Table::rows().len()
 }

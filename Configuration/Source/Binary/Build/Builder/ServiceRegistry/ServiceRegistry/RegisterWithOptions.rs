@@ -12,7 +12,6 @@
 //! - Never returns an error; a failed insert is ignored.
 
 impl Struct {
-
 	/// Registers a service with optional TLS settings.
 	///
 	/// An existing registration with the same `name` is overwritten.
@@ -46,15 +45,11 @@ impl Struct {
 	) {
 		dev_log!(
 			"lifecycle",
-
 			"[ServiceRegistry] Registering service: {} -> HTTP:{}, TLS:{}, \
 			 use_tls:{}",
 			name,
-
 			port,
-
 			tls_port.unwrap_or(port + 1000),
-
 			use_tls
 		);
 
@@ -77,7 +72,6 @@ impl Struct {
 					// NOTE: TLS certificate is generated on-demand when needed
 					dev_log!(
 						"lifecycle",
-
 						"[ServiceRegistry] TLS will be provisioned on-demand \
 						 for {}",
 						name
@@ -87,7 +81,6 @@ impl Struct {
 				None => {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [ServiceRegistry] Service {} requested TLS but \
 						 no certificate manager available",
 						name
@@ -100,7 +93,6 @@ impl Struct {
 		if self.services.contains_key(&name) {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [ServiceRegistry] Service {} already registered, \
 				 overwriting",
 				name
@@ -111,16 +103,13 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
-
 			"[ServiceRegistry] Service {} registered successfully",
-
 			name
 		);
 	}
 }
 
 use super::Struct;
-
 use crate::{
 	Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService,
 	dev_log,

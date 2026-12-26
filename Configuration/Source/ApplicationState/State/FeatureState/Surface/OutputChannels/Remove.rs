@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::Remove: Remove
 
 impl Struct {
-
 	/// Removes an output channel by its ID.
 	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn Remove(&self, id:&str) {
@@ -9,9 +8,7 @@ impl Struct {
 
 		dev_log!(
 			"output",
-
 			"[OutputChannelState] Output channel removed: {}",
-
 			id
 		);
 	}
@@ -29,9 +26,7 @@ impl Struct {
 
 		dev_log!(
 			"output",
-
 			"[OutputChannelState] Output channel removed: {}",
-
 			id
 		);
 	}

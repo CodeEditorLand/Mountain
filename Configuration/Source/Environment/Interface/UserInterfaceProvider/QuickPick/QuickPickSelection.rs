@@ -9,12 +9,10 @@
 pub(crate) fn Fn(
 	Response:Value,
 ) -> Result<Option<Vec<String>>, Error_Common::Enum> {
-
 	let Malformed = |Detail:String| {
 		Error_Common::Enum::SerializationError {
 			Description:format!(
 				"Failed to deserialize quick pick response: {}",
-
 				Detail
 			),
 		}
@@ -47,7 +45,6 @@ pub(crate) fn Fn(
 					None => {
 						return Err(Malformed(format!(
 							"selected item {} has no string label",
-
 							Item
 						)));
 					},
@@ -78,24 +75,16 @@ use Common::{
 		Provider,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tauri_plugin_dialog::{DialogExt, FilePath};
-
 use tokio::time::{Duration, timeout};
-
 use uuid::Uuid;
 
 use super::{
 	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	QuickPickLabel::Fn as QuickPickLabel,
 };
-
 use crate::dev_log;

@@ -16,7 +16,6 @@
 /// One discovered service and its last measured state.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Service name, for example `EditorService`.
 	pub name:String,
 

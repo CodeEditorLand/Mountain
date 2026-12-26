@@ -6,13 +6,10 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
-
 use tauri::Wry;
 
 use super::CommandRegistryCommand::CommandRegistryCommand;
-
 use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
 
 /// Typed reactor that solely owns the command map.
@@ -22,7 +19,6 @@ use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandH
 /// publishes it as an immutable `Arc` snapshot before replying. Readers borrow
 /// that snapshot and never observe a mutation in progress.
 pub struct CommandRegistryReactor {
-
 	/// The command map owned by this actor.
 	Commands:Arc<BBTreeMap<String, CommandHandler<Wry>>>,
 
@@ -31,7 +27,6 @@ pub struct CommandRegistryReactor {
 }
 
 impl CommandRegistryReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(
@@ -60,7 +55,6 @@ impl CommandRegistryReactor {
 }
 
 impl Reactor for CommandRegistryReactor {
-
 	type Command = CommandRegistryCommand;
 
 	type Event = ();

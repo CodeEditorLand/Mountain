@@ -19,12 +19,9 @@
 ///
 /// Returns `true` when queued, `false` when the caller must flush inline.
 pub fn Fn(Handle:&AppHandle, Channel:String, Value:String) -> bool {
-
 	Vine::Server::Notification::Output::OutputChannelCoalesce::Fn(
 		Arc::new(Struct::New(Handle.clone())),
-
 		Channel,
-
 		Value,
 	)
 }

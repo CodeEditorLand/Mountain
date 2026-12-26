@@ -6,7 +6,6 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) fn Fn(
 	Parameters:&Value,
 ) -> (String, Overrides::Struct) {
-
 	if let Some(Object) = Parameters.as_object() {
 		return (
 			Object
@@ -15,7 +14,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 				.and_then(Value::as_str)
 				.unwrap_or("")
 				.to_string(),
-
 			Object
 				.get("overrides")
 				.or_else(|| Object.get("scope"))

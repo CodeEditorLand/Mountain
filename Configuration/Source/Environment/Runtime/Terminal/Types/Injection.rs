@@ -2,7 +2,6 @@
 
 /// Describes how a shell integration script should be injected.
 pub struct Struct {
-
 	/// Additional environment variables to set before spawning the shell.
 	pub EnvironmentVariables:Vec<(String, String)>,
 
@@ -16,7 +15,6 @@ pub struct Struct {
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;

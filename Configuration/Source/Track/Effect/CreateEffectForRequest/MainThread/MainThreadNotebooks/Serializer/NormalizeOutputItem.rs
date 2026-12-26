@@ -2,7 +2,6 @@
 
 /// Normalizes one notebook output item to `{ mime, valueBytes: "<base64>" }`.
 pub(in super::super) fn Fn(Item:&Value) -> Value {
-
 	let mut Out = Item.clone();
 
 	let Source = Item

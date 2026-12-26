@@ -10,7 +10,6 @@
 /// Returns `Err` on a non-Windows host, an unknown hive, or an empty path or
 /// value name.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
-
 	#[cfg(windows)]
 	{
 		let HiveIndex = Arguments
@@ -18,7 +17,6 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 			.position(|Arg| {
 				matches!(
 					Arg.as_str().map(str::to_ascii_uppercase).as_deref(),
-
 					Some(
 						"HKEY_CURRENT_USER"
 							| "HKCU"

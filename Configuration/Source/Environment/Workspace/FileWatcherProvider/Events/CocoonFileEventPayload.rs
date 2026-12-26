@@ -15,7 +15,6 @@ pub(crate) fn Fn(
 
 	IncludeSession:bool,
 ) -> serde_json::Value {
-
 	let URI = FileURIOf(Path);
 
 	let (Created, Changed, Deleted) = match Kind {
@@ -58,7 +57,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -66,13 +64,9 @@ use Common::{
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -82,5 +76,4 @@ use super::{
 	},
 	FileURIOf::Fn as FileURIOf,
 };
-
 use crate::dev_log;

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Decompresses gzip data back into IPC messages.
 	///
 	/// # Errors

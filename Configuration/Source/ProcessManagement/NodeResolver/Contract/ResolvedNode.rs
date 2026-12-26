@@ -15,7 +15,6 @@
 #[derive(Debug, Clone)]
 /// Resolved Node binary and the probe that produced it.
 pub struct Struct {
-
 	/// Filesystem path to the Node executable, or bare `node` for PATH lookup.
 	pub Path:PathBuf,
 

@@ -2,10 +2,8 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use Reactor::Capability::{Capability, Plan, Route};
-
 		use serde_json::{Value, json};
 
 		use super::{
@@ -59,7 +57,6 @@ fn Fn() {
 
 		assert_eq!(
 			WithoutDelete.resolve(DeleteCapability),
-
 			Some(Route::Legacy)
 		);
 
@@ -72,15 +69,11 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::TryWithContext::Fn(
 				DeleteWire,
-
 				&VictimArgs,
-
 				&WithoutDelete,
-
 				&Detached
 			)
 			.await,
-
 			None
 		);
 
@@ -91,15 +84,11 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::TryWithContext::Fn(
 				"logger:log",
-
 				&Arguments,
-
 				&WithoutDelete,
-
 				&Detached
 			)
 			.await,
-
 			None
 		);
 

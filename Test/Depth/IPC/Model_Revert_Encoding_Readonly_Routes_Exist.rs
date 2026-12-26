@@ -2,41 +2,29 @@
 
 #[test]
 fn Fn() {
-
 	Contains_All(
 		&Read(
 			"Configuration/Source/IPC/WindServiceHandlers/Editor/Model/ModelRouter.rs",
 		),
-
 		"ModelRouter.rs",
-
 		&["Model_Revert", "Model_Set_Encoding", "Model_Set_Readonly"],
 	);
 
 	Contains_All(
 		&Read("../Wind/Source/IPC/Channel.ts"),
-
 		"Wind Channel.ts",
-
 		&["model:revert", "model:setEncoding", "model:setReadonly"],
 	);
 
 	Contains_All(
 		&Read("../Common/Configuration/Source/Workbench/IPC/Channel.rs"),
-
 		"Common Channel.rs",
-
 		&[
 			"ModelRevert",
-
 			"ModelSetEncoding",
-
 			"ModelSetReadonly",
-
 			"model:revert",
-
 			"model:setEncoding",
-
 			"model:setReadonly",
 		],
 	);
@@ -45,9 +33,7 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch",
 		),
-
 		"DispatchMatch.rs",
-
 		&["starts_with(\"model:\")", "Model::ModelRouter::route"],
 	);
 }
@@ -55,7 +41,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
-
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,

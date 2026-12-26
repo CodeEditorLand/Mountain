@@ -13,7 +13,6 @@
 /// when no accepted string, `fsPath`, `path` or `file://` `external` is
 /// present.
 pub fn Fn(Argument:&Value) -> Result<String, String> {
-
 	match M!(Argument |> Str) {
 		Some(Path) => {
 			return Ok(NormalizeURIPath(Path));

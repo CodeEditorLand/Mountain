@@ -11,11 +11,9 @@
 /// `package.json`, the cache directory or archive cannot be created, or a file
 /// cannot be added.
 pub fn Fn(Source:&Path) -> Result<Value, String> {
-
 	if !Source.is_dir() {
 		return Err(format!(
 			"extensions:installFromLocation: {} is not a directory",
-
 			Source.display()
 		));
 	}
@@ -23,7 +21,6 @@ pub fn Fn(Source:&Path) -> Result<Value, String> {
 	if !Source.join("package.json").is_file() {
 		return Err(format!(
 			"extensions:installFromLocation: {} has no package.json",
-
 			Source.display()
 		));
 	}
@@ -53,7 +50,6 @@ pub fn Fn(Source:&Path) -> Result<Value, String> {
 		std::fs::File::create(&Target).map_err(|Error| {
 			format!(
 				"extensions:installFromLocation: creating {} failed: {Error}",
-
 				Target.display()
 			)
 		})?,
@@ -61,11 +57,8 @@ pub fn Fn(Source:&Path) -> Result<Value, String> {
 
 	Add_Directory(
 		&mut Writer,
-
 		Source,
-
 		Source,
-
 		Common::Probe::VSIX::PayloadPrefix::Const,
 	)?;
 

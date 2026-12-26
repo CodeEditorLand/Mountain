@@ -13,16 +13,13 @@
 /// `OVERRIDE_PROPERTY_REGEX` + `overrideIdentifiersFromKey`.
 #[test]
 fn OverrideIdentifiersMatchesVanillaPattern() {
-
 	assert_eq!(
 		OverrideIdentifiers::Fn("[typescript]"),
-
 		Some(vec!["typescript".to_string()])
 	);
 
 	assert_eq!(
 		OverrideIdentifiers::Fn("[javascript][typescript]"),
-
 		Some(vec!["javascript".to_string(), "typescript".to_string()])
 	);
 

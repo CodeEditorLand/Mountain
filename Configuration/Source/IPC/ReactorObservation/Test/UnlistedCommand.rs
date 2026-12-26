@@ -13,12 +13,10 @@
 use Reactor::Routing::Fidelity;
 
 use super::Serial;
-
 use crate::IPC::ReactorObservation::{Record, Snapshot};
 
 #[test]
 fn Fn() {
-
 	let _Guard = Serial();
 
 	let Command = "ReactorObservationTest:unlisted-command";

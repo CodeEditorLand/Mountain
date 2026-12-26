@@ -10,7 +10,6 @@ pub fn Fn(
 
 	ProfileLocation:Option<&str>,
 ) {
-
 	let ID = Identifier_String::Fn(Description);
 
 	let Base = ID.to_lowercase();
@@ -23,7 +22,6 @@ pub fn Fn(
 		.as_ref()
 		.and_then(|Key| Persisted.get(Key))
 		.or_else(|| Persisted.get(&Base))
-
 	else {
 		return;
 	};
@@ -38,7 +36,6 @@ pub fn Fn(
 
 	if let Some(Flag) =
 		Fields.get("isApplicationScoped").and_then(Value::as_bool)
-
 	{
 		Description.IsApplicationScoped = Flag;
 	}
@@ -48,14 +45,12 @@ pub fn Fn(
 	}
 
 	if let Some(Flag) = Fields.get("isWorkspaceScoped").and_then(Value::as_bool)
-
 	{
 		Description.IsWorkspaceScoped = Flag;
 	}
 
 	if let Some(Flag) =
 		Fields.get("hasPreReleaseVersion").and_then(Value::as_bool)
-
 	{
 		Description.HasPreReleaseVersion = Flag;
 	}
@@ -70,7 +65,6 @@ pub fn Fn(
 
 	if let Some(Number) =
 		Fields.get("installedTimestamp").and_then(Value::as_u64)
-
 	{
 		Description.InstalledTimestamp = Some(Number);
 	}
@@ -89,7 +83,6 @@ pub fn Fn(
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

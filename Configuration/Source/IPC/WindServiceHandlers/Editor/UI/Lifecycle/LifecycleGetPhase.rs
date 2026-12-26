@@ -18,7 +18,6 @@
 ///
 /// Never returns `Err`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
 	Ok(json!(RunTime.Environment.ApplicationState.Feature.Lifecycle.GetPhase()))
 }
 

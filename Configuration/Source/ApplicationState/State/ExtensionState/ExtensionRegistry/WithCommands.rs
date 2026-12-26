@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::WithCommands: WithCommands
 
 impl Struct {
-
 	/// Executes a closure with access to the command registry.
 	///
 	/// Synchronous in both modes. Default mode passes the shared map; reactor
@@ -32,9 +31,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
-
 use tauri::Wry;
 
 use crate::{

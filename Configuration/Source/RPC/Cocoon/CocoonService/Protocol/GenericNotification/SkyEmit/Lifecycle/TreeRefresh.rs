@@ -15,18 +15,14 @@
 
 /// Refresh a tree view through `sky://tree-view/refresh`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://tree-view/refresh",
-
 		&Params,
 	);
 }
 
 use serde_json::Value;
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

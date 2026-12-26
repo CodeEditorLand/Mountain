@@ -3,7 +3,6 @@
 /// Shell values.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
-
 	/// Mountain's wry webview (never Electron).
 	Tauri,
 

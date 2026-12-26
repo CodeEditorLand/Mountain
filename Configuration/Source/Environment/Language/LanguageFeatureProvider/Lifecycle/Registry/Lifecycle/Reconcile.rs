@@ -3,7 +3,6 @@
 /// Removes every provider, session and inline list whose handle is no longer
 /// present in the live provider registration map.
 pub(crate) fn Fn(IsRegistered:impl Fn(u32) -> bool) {
-
 	let mut Registry = LifecycleRegistry
 		.lock()
 		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
@@ -21,11 +20,9 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::Value;
 
 use crate::dev_log;
-
 use super::{
 	super::super::Types::Registry::Struct as Registry,
 	LifecycleRegistry::Const as LifecycleRegistry,

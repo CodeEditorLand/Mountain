@@ -2,7 +2,6 @@
 
 /// Returns whether an inline-completion list is still alive.
 pub(crate) fn Fn(Handle:u32, Pid:u64) -> bool {
-
 	let Registry = LifecycleRegistry
 		.lock()
 		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
@@ -16,11 +15,9 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::Value;
 
 use crate::dev_log;
-
 use super::super::{
 	super::Types::Registry::Struct as Registry,
 	Lifecycle::LifecycleRegistry::Const as LifecycleRegistry,

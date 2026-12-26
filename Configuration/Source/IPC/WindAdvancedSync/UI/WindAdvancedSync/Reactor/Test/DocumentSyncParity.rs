@@ -23,7 +23,6 @@ use crate::IPC::WindAdvancedSync::{
 
 #[test]
 fn test_document_sync_parity() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -143,14 +142,11 @@ fn test_document_sync_parity() {
 			pending_changes:HashMap::from([
 				(
 					"old".to_string(),
-
 					vec![
 						DocumentChange { applied:false, ..Change("old", "c1") },
-
 						DocumentChange { applied:true, ..Change("old", "c2") },
 					],
 				),
-
 				("other".to_string(), vec![Change("other", "c3")]),
 			]),
 
@@ -159,60 +155,41 @@ fn test_document_sync_parity() {
 			synchronized_documents:HashMap::from([
 				(
 					"recent".to_string(),
-
 					Tracked(
 						"recent",
-
 						SyncState::Modified,
-
 						NowSecs.saturating_sub(5),
 					),
 				),
-
 				(
 					"old".to_string(),
-
 					Tracked(
 						"old",
-
 						SyncState::Synced,
-
 						NowSecs.saturating_sub(100),
 					),
 				),
-
 				(
 					"conflicted".to_string(),
-
 					Tracked(
 						"conflicted",
-
 						SyncState::Conflicted,
-
 						NowSecs.saturating_sub(100),
 					),
 				),
-
 				(
 					"offline".to_string(),
-
 					Tracked(
 						"offline",
-
 						SyncState::Offline,
-
 						NowSecs.saturating_sub(100),
 					),
 				),
-
 				(
 					"modified".to_string(),
-
 					Tracked(
 						"modified",
-
 						SyncState::Modified,
-
 						NowSecs.saturating_sub(100),
 					),
 				),
@@ -225,7 +202,6 @@ fn test_document_sync_parity() {
 
 		assert!(
 			Recent.starts_with("Document recent was modified recently ("),
-
 			"{Recent}"
 		);
 
@@ -233,7 +209,6 @@ fn test_document_sync_parity() {
 
 		assert_eq!(
 			Seeded.CheckForConflicts(&Change("conflicted", "x")),
-
 			Err("Document conflicted is in conflicted state".to_string())
 		);
 
@@ -278,9 +253,7 @@ fn test_document_sync_parity() {
 		Seeded
 			.RecordAppliedChange(
 				"old".to_string(),
-
 				"c1".to_string(),
-
 				Some("new-hash".to_string()),
 			)
 			.await;
@@ -309,9 +282,7 @@ fn test_document_sync_parity() {
 		Seeded
 			.RecordAppliedChange(
 				"modified".to_string(),
-
 				"missing".to_string(),
-
 				None,
 			)
 			.await;
@@ -333,9 +304,7 @@ fn test_document_sync_parity() {
 		Seeded
 			.RecordAppliedChange(
 				"unknown".to_string(),
-
 				"x".to_string(),
-
 				Some("hash".to_string()),
 			)
 			.await;
@@ -348,9 +317,7 @@ fn test_document_sync_parity() {
 		Seeded
 			.RecordAppliedChange(
 				"conflicted".to_string(),
-
 				"none".to_string(),
-
 				Some("fixed".to_string()),
 			)
 			.await;
@@ -381,9 +348,7 @@ fn test_document_sync_parity() {
 
 				synchronized_documents:HashMap::from([
 					("m".to_string(), Tracked("m", SyncState::Modified, 1)),
-
 					("s".to_string(), Tracked("s", SyncState::Synced, 1)),
-
 					("c".to_string(), Tracked("c", SyncState::Conflicted, 1)),
 				]),
 			});
@@ -432,7 +397,6 @@ fn test_document_sync_parity() {
 		// The tick does not change any document's sync state.
 		assert_eq!(
 			TickSnapshot.synchronized_documents.get("m").expect("m").sync_state,
-
 			SyncState::Modified
 		);
 

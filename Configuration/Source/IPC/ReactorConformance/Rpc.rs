@@ -37,7 +37,6 @@ use Reactor::Conformance::Suite;
 
 /// Builds the `Rpc` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorRpc")]
 	{
 		Active::Fn()
@@ -57,11 +56,8 @@ mod Active {
 		Conformance::Suite,
 		Routing::{Fidelity, ObservationReport, SurfaceStats},
 	};
-
 	use serde_json::{Value, json};
-
 	use tonic::{Code, Response, Status};
-
 	use Vine::Generated::{Empty, GenericResponse, RpcError};
 
 	use crate::{
@@ -95,7 +91,6 @@ mod Active {
 
 		format!(
 			"reactor-conformance-rpc.{Tag}.{}",
-
 			NEXT.fetch_add(1, Ordering::Relaxed)
 		)
 	}
@@ -174,17 +169,12 @@ mod Active {
 	pub fn Fn() -> Suite {
 		Suite::new(
 			"Rpc::InboundSafety",
-
 			Family,
-
 			vec![
 				Verify(
 					"explicit-route-and-handler-win",
-
 					Classification_Surface,
-
 					Family,
-
 					|| {
 						let Routed = Classify::Request("fs.readFile", true);
 
@@ -209,30 +199,24 @@ mod Active {
 
 						assert_eq!(
 							Classify::Request(&Unknown_Name, true),
-
 							Classification::new(
 								Kind::Dispatched,
-
 								"explicit-route"
 							)
 						);
 
 						assert_eq!(
 							Classify::Notification(&Unknown_Name, true),
-
 							Classification::new(
 								Kind::Dispatched,
-
 								"explicit-handler"
 							)
 						);
 
 						assert_eq!(
 							Request::Classify(&Unknown_Name, true),
-
 							Classification::new(
 								Kind::Dispatched,
-
 								"explicit-route"
 							)
 						);
@@ -241,31 +225,24 @@ mod Active {
 						// back to pure fact classification.
 						assert_eq!(
 							Request::Classify(&Unknown_Name, false),
-
 							Classify::Fact(&Unknown_Name)
 						);
 
 						assert_eq!(
 							Classify::Request(&Unknown_Name, false),
-
 							Classify::Fact(&Unknown_Name)
 						);
 
 						assert_eq!(
 							Classify::Notification(&Unknown_Name, false),
-
 							Classify::Fact(&Unknown_Name)
 						);
 					},
 				),
-
 				Verify(
 					"facts-classify-by-precedence",
-
 					Classification_Surface,
-
 					Family,
-
 					|| {
 						let Unknown_Name = Unique("unknown");
 
@@ -296,9 +273,7 @@ mod Active {
 
 							assert_eq!(
 								Normalized.kind,
-
 								Kind::Handler,
-
 								"normalised claim {Spelling}"
 							);
 
@@ -315,10 +290,8 @@ mod Active {
 
 							assert_eq!(
 								Classify::Fact(Dispatch.Surface),
-
 								Classification::new(
 									Kind::Handler,
-
 									"water:dispatch"
 								)
 							);
@@ -330,10 +303,8 @@ mod Active {
 
 							assert_eq!(
 								Classify::Fact(Bare),
-
 								Classification::new(
 									Kind::Handler,
-
 									"water:dispatch"
 								)
 							);
@@ -343,13 +314,11 @@ mod Active {
 
 							assert_eq!(
 								Classify::Fact(Gap_Row.Surface),
-
 								Classification::new(Kind::Gap, "water:gaps")
 							);
 
 							assert_eq!(
 								Classify::Fact(Gap_Row.Shape),
-
 								Classification::new(Kind::Gap, "water:gaps")
 							);
 
@@ -368,10 +337,8 @@ mod Active {
 
 							assert_eq!(
 								Classify::Fact(Method_Row.Surface),
-
 								Classification::new(
 									Kind::Known,
-
 									"water:methods"
 								)
 							);
@@ -382,10 +349,8 @@ mod Active {
 
 							assert_eq!(
 								Classify::Fact(Handler.Surface),
-
 								Classification::new(
 									Kind::Known,
-
 									"water:handlers"
 								)
 							);
@@ -395,7 +360,6 @@ mod Active {
 									"ExtHostRPC/MainThreadCommandsShape/\
 									 $reactorConformanceRpcMissing"
 								),
-
 								Classification::new(Kind::Unknown, "unknown")
 							);
 						}
@@ -415,24 +379,18 @@ mod Active {
 
 							assert_eq!(
 								Classify::Fact(&Descriptor.id),
-
 								Classification::new(
 									Kind::Known,
-
 									"canonical-schema"
 								)
 							);
 						}
 					},
 				),
-
 				Verify(
 					"request-finish-rewrites-silent-success",
-
 					Request_Surface,
-
 					Family,
-
 					|| {
 						// Unknown null success becomes a structured -32601 and
 						// records one gap in the request ledger and gap ring.
@@ -440,9 +398,7 @@ mod Active {
 
 						let Response = Request::Finish(
 							&Null_Method,
-
 							false,
-
 							Null_Response(77),
 						);
 
@@ -457,7 +413,6 @@ mod Active {
 
 						assert_eq!(
 							Error.message,
-
 							format!("Method '{Null_Method}' not found")
 						);
 
@@ -488,7 +443,6 @@ mod Active {
 
 						assert_eq!(
 							Entry.route,
-
 							Reactor::Coverage::Decision::Unavailable
 						);
 
@@ -500,9 +454,7 @@ mod Active {
 
 						let Response = Request::Finish(
 							&Empty_Method,
-
 							false,
-
 							Empty_Response(88),
 						);
 
@@ -544,7 +496,6 @@ mod Active {
 
 						assert_eq!(
 							Snapshot.notification_capacity,
-
 							Capacity::LEDGER
 						);
 
@@ -556,14 +507,10 @@ mod Active {
 						);
 					},
 				),
-
 				Verify(
 					"request-preserves-existing-errors-and-successes",
-
 					Request_Surface,
-
 					Family,
-
 					|| {
 						// Existing -32601 error frames are preserved exactly
 						// and recorded as Unknown/gap.
@@ -574,9 +521,7 @@ mod Active {
 
 						let Response = Request::Finish(
 							&Unknown_Method,
-
 							false,
-
 							Error_Response(11, -32601, &Message),
 						);
 
@@ -597,7 +542,6 @@ mod Active {
 
 						assert_eq!(
 							Stats(&Snapshot.requests, &Unknown_Method).gaps,
-
 							1
 						);
 
@@ -613,7 +557,6 @@ mod Active {
 
 						assert_eq!(
 							Entry.route,
-
 							Reactor::Coverage::Decision::Unavailable
 						);
 
@@ -623,9 +566,7 @@ mod Active {
 
 						let Response = Request::Finish(
 							&Failed_Method,
-
 							true,
-
 							Error_Response(12, -32000, "downstream failure"),
 						);
 
@@ -661,9 +602,7 @@ mod Active {
 
 						let Response = Request::Finish(
 							&Success_Method,
-
 							false,
-
 							Value_Response(21, &json!({ "ok":true })),
 						);
 
@@ -676,7 +615,6 @@ mod Active {
 						assert_eq!(
 							serde_json::from_slice::<Value>(&Inner.result)
 								.expect("json result"),
-
 							json!({ "ok":true })
 						);
 
@@ -700,9 +638,7 @@ mod Active {
 
 						let Response = Request::Finish(
 							&Dispatched_Method,
-
 							true,
-
 							Null_Response(22),
 						);
 
@@ -715,7 +651,6 @@ mod Active {
 						assert_eq!(
 							serde_json::from_slice::<Value>(&Inner.result)
 								.expect("json result"),
-
 							Value::Null
 						);
 
@@ -735,16 +670,13 @@ mod Active {
 						// on the shared method surface.
 						let Before = Stats(
 							&Snapshot::Fn().requests,
-
 							"FileSystem.ReadFile",
 						)
 						.delivered;
 
 						let Response = Request::Finish(
 							"FileSystem.ReadFile",
-
 							false,
-
 							Null_Response(23),
 						);
 
@@ -755,47 +687,37 @@ mod Active {
 								&Response.get_ref().result
 							)
 							.expect("json result"),
-
 							Value::Null
 						);
 
 						let After = Stats(
 							&Snapshot::Fn().requests,
-
 							"FileSystem.ReadFile",
 						)
 						.delivered;
 
 						assert!(
 							After >= Before + 1,
-
 							"known null success must be recorded delivered"
 						);
 
 						assert_eq!(
 							Snapshot::Fn().gap_count("FileSystem.ReadFile"),
-
 							0
 						);
 					},
 				),
-
 				Verify(
 					"request-finish-result-and-failure-frame",
-
 					Request_Surface,
-
 					Family,
-
 					|| {
 						// `FinishResult` applies `Finish` to an `Ok` response.
 						let Ok_Method = Unique("request.finish-result.ok");
 
 						let Response = Request::FinishResult(
 							&Ok_Method,
-
 							false,
-
 							Ok(Null_Response(31)),
 						)
 						.expect("ok response");
@@ -810,7 +732,6 @@ mod Active {
 
 						assert_eq!(
 							Error.message,
-
 							format!("Method '{Ok_Method}' not found")
 						);
 
@@ -820,7 +741,6 @@ mod Active {
 
 						assert_eq!(
 							Stats(&Snapshot.requests, &Ok_Method).gaps,
-
 							1
 						);
 
@@ -832,9 +752,7 @@ mod Active {
 
 						let Returned = match Request::FinishResult(
 							&Status_Method,
-
 							false,
-
 							Err(Status::unavailable("downstream unavailable")),
 						) {
 							Err(Status) => Status,
@@ -846,7 +764,6 @@ mod Active {
 
 						assert_eq!(
 							Returned.message(),
-
 							"downstream unavailable"
 						);
 
@@ -867,7 +784,6 @@ mod Active {
 						// frame.
 						let Frame = Request::Failure(
 							41,
-
 							"explicit failure".to_string(),
 						);
 
@@ -885,14 +801,10 @@ mod Active {
 						assert!(Inner.result.is_empty());
 					},
 				),
-
 				Verify(
 					"notification-outcomes-and-state-changing",
-
 					Notification_Surface,
-
 					Family,
-
 					|| {
 						// Handled delivery records Delivered and no gap.
 						let Delivered_Method = Unique("notification.delivered");
@@ -969,7 +881,6 @@ mod Active {
 
 						assert_eq!(
 							Entry.route,
-
 							Reactor::Coverage::Decision::DiscardAck
 						);
 
@@ -982,7 +893,6 @@ mod Active {
 
 						let Status = match Notification::StateChanging(
 							&State_Method,
-
 							Err("keyring unavailable"),
 						) {
 							Err(Status) => Status,
@@ -1000,7 +910,6 @@ mod Active {
 
 						assert_eq!(
 							Status.message(),
-
 							format!(
 								"Notification '{State_Method}' failed: keyring \
 								 unavailable"
@@ -1023,7 +932,6 @@ mod Active {
 						// A later success records Delivered and acknowledges.
 						let Response = Notification::StateChanging(
 							&State_Method,
-
 							Ok::<(), &str>(()),
 						)
 						.expect("success acknowledged");
@@ -1057,7 +965,6 @@ mod Active {
 						] {
 							assert!(
 								Notification::IsStateChanging(Name),
-
 								"{Name} must be state-changing"
 							);
 
@@ -1081,7 +988,6 @@ mod Active {
 
 							let Before_Stats = Stats(
 								&Snapshot::Fn().notifications,
-
 								Gap_Row.Surface,
 							);
 
@@ -1097,19 +1003,16 @@ mod Active {
 
 							let After_Stats = Stats(
 								&After_Snapshot.notifications,
-
 								Gap_Row.Surface,
 							);
 
 							assert!(
 								After_Stats.gaps >= Before_Stats.gaps + 1,
-
 								"generated gap notification must record a gap"
 							);
 
 							assert_eq!(
 								After_Stats.degraded,
-
 								Before_Stats.degraded
 							);
 
@@ -1121,39 +1024,31 @@ mod Active {
 								.gaps
 								.iter()
 								.find(|Entry| Entry.method == Gap_Row.Surface)
-
 							{
 								assert_eq!(Entry.reason, "generated-gap");
 
 								assert_eq!(
 									Entry.route,
-
 									Reactor::Coverage::Decision::Unavailable
 								);
 							}
 						}
 					},
 				),
-
 				Verify(
 					"observe-local-registry-routes-and-gaps",
-
 					Observe_Surface,
-
 					Family,
-
 					|| {
 						let Registry = Registry::New(8, 8);
 
 						let Dispatched = Classification::new(
 							Kind::Dispatched,
-
 							"explicit-route",
 						);
 
 						let Notification_Dispatched = Classification::new(
 							Kind::Dispatched,
-
 							"explicit-handler",
 						);
 
@@ -1170,57 +1065,43 @@ mod Active {
 						// Request outcomes.
 						Registry.RecordRequest(
 							"local.request.dispatched.delivered",
-
 							Dispatched,
-
 							Outcome::Delivered,
 						);
 
 						Registry.RecordRequest(
 							"local.request.dispatched.failed",
-
 							Dispatched,
-
 							Outcome::Failed,
 						);
 
 						Registry.RecordRequest(
 							"local.request.known.delivered",
-
 							Known,
-
 							Outcome::Delivered,
 						);
 
 						Registry.RecordRequest(
 							"local.request.known.failed",
-
 							Known,
-
 							Outcome::Failed,
 						);
 
 						Registry.RecordRequest(
 							"local.request.unknown",
-
 							Unknown,
-
 							Outcome::Unknown,
 						);
 
 						Registry.RecordRequest(
 							"local.request.gap",
-
 							Gap_Class,
-
 							Outcome::Gap,
 						);
 
 						Registry.RecordRequest(
 							"local.request.degraded-notification",
-
 							Known,
-
 							Outcome::DegradedNotification,
 						);
 
@@ -1252,55 +1133,47 @@ mod Active {
 						assert_eq!(
 							Request_Stats("local.request.dispatched.delivered")
 								.best_fidelity,
-
 							Fidelity::Exact
 						);
 
 						assert_eq!(
 							Request_Stats("local.request.dispatched.delivered")
 								.delivered,
-
 							1
 						);
 
 						assert_eq!(
 							Request_Stats("local.request.dispatched.failed")
 								.best_fidelity,
-
 							Fidelity::Exact
 						);
 
 						assert_eq!(
 							Request_Stats("local.request.dispatched.failed")
 								.failed,
-
 							1
 						);
 
 						assert_eq!(
 							Request_Stats("local.request.known.delivered")
 								.best_fidelity,
-
 							Fidelity::Unverified
 						);
 
 						assert_eq!(
 							Request_Stats("local.request.known.delivered")
 								.delivered,
-
 							1
 						);
 
 						assert_eq!(
 							Request_Stats("local.request.known.failed")
 								.best_fidelity,
-
 							Fidelity::Unverified
 						);
 
 						assert_eq!(
 							Request_Stats("local.request.known.failed").failed,
-
 							1
 						);
 
@@ -1319,9 +1192,7 @@ mod Active {
 
 							assert_eq!(
 								Outcome_Stats.best_fidelity,
-
 								Fidelity::Incompatible,
-
 								"{Name}"
 							);
 						}
@@ -1334,7 +1205,6 @@ mod Active {
 
 						assert_eq!(
 							Snapshot.gap_count("local.request.unknown"),
-
 							1
 						);
 
@@ -1344,7 +1214,6 @@ mod Active {
 							Snapshot.gap_count(
 								"local.request.degraded-notification"
 							),
-
 							0
 						);
 
@@ -1360,7 +1229,6 @@ mod Active {
 
 						assert_eq!(
 							Unknown_Entry.route,
-
 							Reactor::Coverage::Decision::Unavailable
 						);
 
@@ -1374,64 +1242,49 @@ mod Active {
 
 						assert_eq!(
 							Gap_Entry.route,
-
 							Reactor::Coverage::Decision::Unavailable
 						);
 
 						// Notification outcomes.
 						Registry.RecordNotification(
 							"local.notification.dispatched.delivered",
-
 							Notification_Dispatched,
-
 							Outcome::Delivered,
 						);
 
 						Registry.RecordNotification(
 							"local.notification.ack.delivered",
-
 							Known,
-
 							Outcome::Delivered,
 						);
 
 						Registry.RecordNotification(
 							"local.notification.dispatched.degraded",
-
 							Notification_Dispatched,
-
 							Outcome::DegradedNotification,
 						);
 
 						Registry.RecordNotification(
 							"local.notification.ack.degraded",
-
 							Known,
-
 							Outcome::DegradedNotification,
 						);
 
 						Registry.RecordNotification(
 							"local.notification.dispatched.failed",
-
 							Notification_Dispatched,
-
 							Outcome::Failed,
 						);
 
 						Registry.RecordNotification(
 							"local.notification.unknown",
-
 							Unknown,
-
 							Outcome::Unknown,
 						);
 
 						Registry.RecordNotification(
 							"local.notification.gap",
-
 							Gap_Class,
-
 							Outcome::Gap,
 						);
 
@@ -1459,7 +1312,6 @@ mod Active {
 								"local.notification.dispatched.delivered"
 							)
 							.delivered,
-
 							1
 						);
 
@@ -1468,7 +1320,6 @@ mod Active {
 								"local.notification.dispatched.delivered"
 							)
 							.best_fidelity,
-
 							Fidelity::Exact
 						);
 
@@ -1477,7 +1328,6 @@ mod Active {
 								"local.notification.ack.delivered"
 							)
 							.delivered,
-
 							1
 						);
 
@@ -1486,7 +1336,6 @@ mod Active {
 								"local.notification.ack.delivered"
 							)
 							.best_fidelity,
-
 							Fidelity::Exact
 						);
 
@@ -1502,9 +1351,7 @@ mod Active {
 
 							assert_eq!(
 								Degraded_Stats.best_fidelity,
-
 								Fidelity::Degraded,
-
 								"{Name}"
 							);
 						}
@@ -1514,7 +1361,6 @@ mod Active {
 								"local.notification.dispatched.failed"
 							)
 							.failed,
-
 							1
 						);
 
@@ -1523,7 +1369,6 @@ mod Active {
 								"local.notification.dispatched.failed"
 							)
 							.best_fidelity,
-
 							Fidelity::Exact
 						);
 
@@ -1536,7 +1381,6 @@ mod Active {
 
 						assert_eq!(
 							Unknown_Notification_Stats.best_fidelity,
-
 							Fidelity::Degraded
 						);
 
@@ -1549,7 +1393,6 @@ mod Active {
 
 						assert_eq!(
 							Gap_Notification_Stats.best_fidelity,
-
 							Fidelity::Incompatible
 						);
 
@@ -1563,13 +1406,11 @@ mod Active {
 
 						assert_eq!(
 							Snapshot.gap_count("local.notification.unknown"),
-
 							1
 						);
 
 						assert_eq!(
 							Snapshot.gap_count("local.notification.gap"),
-
 							1
 						);
 
@@ -1577,14 +1418,12 @@ mod Active {
 							Snapshot.gap_count(
 								"local.notification.dispatched.degraded"
 							),
-
 							0
 						);
 
 						assert_eq!(
 							Snapshot
 								.gap_count("local.notification.ack.degraded"),
-
 							0
 						);
 
@@ -1598,13 +1437,11 @@ mod Active {
 
 						assert_eq!(
 							Unknown_Entry.reason,
-
 							"unknown-notification"
 						);
 
 						assert_eq!(
 							Unknown_Entry.route,
-
 							Reactor::Coverage::Decision::DiscardAck
 						);
 
@@ -1620,7 +1457,6 @@ mod Active {
 
 						assert_eq!(
 							Gap_Entry.route,
-
 							Reactor::Coverage::Decision::Unavailable
 						);
 
@@ -1634,14 +1470,10 @@ mod Active {
 						assert_eq!(Registry.gaps().total(), 4);
 					},
 				),
-
 				Verify(
 					"observe-bounded-gap-ring-and-caps",
-
 					GapRing_Surface,
-
 					Family,
-
 					|| {
 						let Registry = Registry::New(4, 3);
 
@@ -1657,9 +1489,7 @@ mod Active {
 
 							Registry.RecordRequest(
 								&Method,
-
 								Unknown,
-
 								Outcome::Unknown,
 							);
 						}
@@ -1690,9 +1520,7 @@ mod Active {
 							Snapshot.gap_count(
 								"reactor-conformance-rpc.bounded.request.0"
 							),
-
 							0,
-
 							"evicted gap method must lose its count"
 						);
 
@@ -1700,7 +1528,6 @@ mod Active {
 							Snapshot.gap_count(
 								"reactor-conformance-rpc.bounded.request.9"
 							),
-
 							1
 						);
 
@@ -1710,15 +1537,11 @@ mod Active {
 								.iter()
 								.map(|Entry| Entry.method.as_str())
 								.collect::<Vec<_>>(),
-
 							vec![
 								"reactor-conformance-rpc.bounded.request.7",
-
 								"reactor-conformance-rpc.bounded.request.8",
-
 								"reactor-conformance-rpc.bounded.request.9"
 							],
-
 							"gap ring must retain the newest methods oldest-first"
 						);
 
@@ -1736,9 +1559,7 @@ mod Active {
 
 							Registry.RecordNotification(
 								&Method,
-
 								Unknown,
-
 								Outcome::Unknown,
 							);
 						}
@@ -1765,9 +1586,7 @@ mod Active {
 							Snapshot.gap_count(
 								"reactor-conformance-rpc.bounded.request.9"
 							),
-
 							0,
-
 							"notification gaps must evict older request gaps"
 						);
 
@@ -1777,12 +1596,9 @@ mod Active {
 								.iter()
 								.map(|Entry| Entry.method.as_str())
 								.collect::<Vec<_>>(),
-
 							vec![
 								"reactor-conformance-rpc.bounded.notification.2",
-
 								"reactor-conformance-rpc.bounded.notification.3",
-
 								"reactor-conformance-rpc.bounded.notification.4"
 							]
 						);
@@ -1801,7 +1617,6 @@ mod Active {
 
 						assert!(std::ptr::eq(
 							Observe::Shared(),
-
 							Observe::Shared()
 						));
 
@@ -1813,7 +1628,6 @@ mod Active {
 
 						assert_eq!(
 							Before.notification_capacity,
-
 							Capacity::LEDGER
 						);
 
@@ -1856,7 +1670,6 @@ mod Active {
 						assert_eq!(
 							Stats(&After.notifications, &Shared_Method)
 								.degraded,
-
 							1
 						);
 
@@ -1866,18 +1679,13 @@ mod Active {
 						assert_eq!(Snapshot.notifications.total, 5);
 					},
 				),
-
 				Verify(
 					"shared-registry-tracks-unique-methods",
-
 					Observe_Surface,
-
 					Family,
-
 					|| {
 						assert!(std::ptr::eq(
 							Observe::Shared(),
-
 							Observe::Shared()
 						));
 
@@ -1887,9 +1695,7 @@ mod Active {
 
 						let Response = Request::Finish(
 							&Request_Method,
-
 							false,
-
 							Null_Response(51),
 						);
 
@@ -1900,7 +1706,6 @@ mod Active {
 								.as_ref()
 								.expect("error frame")
 								.code,
-
 							-32601
 						);
 
@@ -1958,13 +1763,11 @@ mod Active {
 
 						assert_eq!(
 							After_Notification.gap_count(&Notification_Method),
-
 							1
 						);
 
 						let Notification_Stats = Stats(
 							&After_Notification.notifications,
-
 							&Notification_Method,
 						);
 
@@ -1976,19 +1779,16 @@ mod Active {
 
 						assert_eq!(
 							After_Notification.gap_capacity,
-
 							Capacity::GAP
 						);
 
 						assert_eq!(
 							After_Notification.request_capacity,
-
 							Capacity::LEDGER
 						);
 
 						assert_eq!(
 							After_Notification.notification_capacity,
-
 							Capacity::LEDGER
 						);
 					},

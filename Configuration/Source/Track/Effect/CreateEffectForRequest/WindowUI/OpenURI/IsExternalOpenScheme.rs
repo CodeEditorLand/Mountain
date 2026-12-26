@@ -10,10 +10,8 @@
 /// Keep in sync with `EditorOpenExternalSchemes` in
 /// `Element/Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts`.
 pub fn Fn(Scheme:&str) -> bool {
-
 	matches!(
 		Scheme,
-
 		"http"
 			| "https"
 			| "mailto"

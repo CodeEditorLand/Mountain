@@ -2,10 +2,8 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		First::Fn(Tile::Registry::Tiles::Const[0]),
-
 		Some(Layer::Enum::Manual)
 	);
 
@@ -17,7 +15,6 @@ fn Fn() {
 				.expect("rpc-only surface")
 				.Surface
 		),
-
 		Some(Layer::Enum::RPC)
 	);
 
@@ -29,7 +26,6 @@ fn Fn() {
 					.iter()
 					.find(|Row| {
 						!Tile::Registry::Known::Fn(Row.Surface)
-
 							&& !Row.Surface.starts_with(
 								LibraryMountain::RPC::Family::PREFIX::Const,
 							)
@@ -37,7 +33,6 @@ fn Fn() {
 					.expect("override-only surface")
 					.Surface
 			),
-
 			Some(Layer::Enum::Override)
 		);
 
@@ -50,7 +45,6 @@ fn Fn() {
 				.iter()
 				.find(|Row| {
 					if Tile::Registry::Known::Fn(Row.Surface)
-
 						|| Row.Surface.starts_with(
 							LibraryMountain::RPC::Family::PREFIX::Const,
 						) {
@@ -61,7 +55,6 @@ fn Fn() {
 					if LibraryMountain::Override::Surfaces::SURFACES
 						.iter()
 						.any(|Override_Row| Override_Row.Surface == Row.Surface)
-
 					{
 						return false;
 					}
@@ -71,7 +64,6 @@ fn Fn() {
 				.expect("generated-only surface")
 				.Surface
 		),
-
 		Some(Layer::Enum::Generated)
 	);
 

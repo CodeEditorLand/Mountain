@@ -4,7 +4,6 @@
 /// `4` (`MainThreadAuthenticationShape.$getSession(providerId, scopes,
 /// extensionId, extensionName, options)`) or a named `options` field.
 pub(in super::super) fn Fn(Parameters:&Value) -> Option<Value> {
-
 	Parameters
 		.get(4)
 		.or_else(|| Parameters.get("options"))

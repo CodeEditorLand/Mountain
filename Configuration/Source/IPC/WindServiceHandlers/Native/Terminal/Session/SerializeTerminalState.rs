@@ -17,7 +17,6 @@
 
 /// Serializes all active terminals into `ISerializedTerminalState` objects.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
 	let NowMs = std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|D| D.as_millis() as u64)

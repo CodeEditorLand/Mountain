@@ -1,7 +1,6 @@
 //! # LibraryMountain::RPC::Service::Terminals::CreateTerminal: create a terminal
 
 impl Struct {
-
 	/// Creates a terminal through the attached provider.
 	///
 	/// # Errors
@@ -21,7 +20,6 @@ impl Struct {
 }
 
 use serde_json::Value;
-
 use Common::{Error::Common as Error_Common, Terminal::Provider::Trait as _};
 
 use super::super::Struct;

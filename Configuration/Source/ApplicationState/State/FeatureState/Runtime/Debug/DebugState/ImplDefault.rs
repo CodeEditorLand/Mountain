@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!("exthost", "[DebugState] Initializing default debug state...");
 
@@ -41,7 +40,6 @@ impl Default for Struct {
 /// runtime; each actor starts lazily on its first async write.
 #[cfg(feature = "ReactorDebug")]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!("exthost", "[DebugState] Initializing default debug state...");
 
@@ -64,7 +62,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

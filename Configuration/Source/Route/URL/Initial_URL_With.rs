@@ -13,18 +13,12 @@ pub fn Fn(
 
 	Query:&str,
 ) -> String {
-
 	super::Initial_URL_With_Dev::Fn(
 		Route,
-
 		LocalhostURL,
-
 		ServerURL,
-
 		RemoteURL,
-
 		&super::Dev_URL::Fn(),
-
 		Query,
 	)
 }

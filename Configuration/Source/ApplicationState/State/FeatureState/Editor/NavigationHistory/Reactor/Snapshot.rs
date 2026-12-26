@@ -6,7 +6,6 @@
 /// latest published `Arc<Struct>` and clone only the stack they return.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// The ordered list of visited URIs (oldest first).
 	pub(crate) Stack:Vec<String>,
 
@@ -15,7 +14,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Empty navigation history: no entries and cursor zero.
 	pub fn new() -> Self { Self { Stack:Vec::new(), Index:0 } }
 }

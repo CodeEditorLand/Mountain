@@ -2,12 +2,9 @@
 
 /// A process-unique token for the atomic download temp file.
 pub(in crate::ExtensionManagement::Gallery) fn Fn() -> String {
-
 	format!(
 		"{}-{}",
-
 		std::process::id(),
-
 		Unique_Counter::Const.fetch_add(1, AtomicOrdering::Relaxed)
 	)
 }

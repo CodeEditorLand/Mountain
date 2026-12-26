@@ -4,7 +4,6 @@
 /// oldest bytes when the buffer exceeds `MaxBufferedBytes`.
 #[cfg(not(feature = "ReactorTerminal"))]
 pub(crate) fn Fn(TerminalID:u64, Bytes:&[u8]) {
-
 	let Map = TerminalOutputBuffer();
 
 	let _ = Map.update_or_insert(TerminalID, Vec::new(), |_, Entry, _| {
@@ -28,7 +27,6 @@ pub(crate) fn Fn(TerminalID:u64, Bytes:&[u8]) {
 /// The shard's `ByteRing` keeps the newest `MaxBufferedBytes`.
 #[cfg(feature = "ReactorTerminal")]
 pub(crate) async fn Fn(TerminalID:u64, Bytes:&[u8]) -> bool {
-
 	super::ReplayRouter::Append(TerminalID, Bytes).await
 }
 
@@ -38,7 +36,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -48,11 +45,8 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -60,11 +54,8 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 #[cfg(not(feature = "ReactorTerminal"))]
@@ -73,7 +64,6 @@ use super::{
 	MaxBufferedBytes::Const as MaxBufferedBytes,
 	TerminalOutputBuffer::Fn as TerminalOutputBuffer,
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

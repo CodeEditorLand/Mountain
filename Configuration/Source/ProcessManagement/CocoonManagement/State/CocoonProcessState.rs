@@ -15,7 +15,6 @@
 
 /// Mutable lifecycle state for the Cocoon child process.
 pub(crate) struct Struct {
-
 	/// Handle to the spawned Cocoon child process, when one is owned.
 	pub(crate) ChildProcess:Option<Child>,
 

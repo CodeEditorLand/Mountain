@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -16,7 +15,6 @@ fn Fn() {
 		State
 			.AddOrUpdate(
 				"build".to_string(),
-
 				OutputChannelStateDTO {
 					Name:"Build".to_string(),
 					..Default::default()
@@ -29,7 +27,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("build").map(|Channel| Channel.Buffer),
-
 			Some("hello".to_string())
 		);
 
@@ -41,7 +38,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("build").map(|Channel| Channel.Buffer),
-
 			Some("fresh".to_string())
 		);
 
@@ -51,7 +47,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("build").map(|Channel| Channel.Buffer),
-
 			Some(String::new())
 		);
 
@@ -62,7 +57,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("build").map(|Channel| Channel.IsVisible),
-
 			Some(true)
 		);
 
@@ -71,7 +65,6 @@ fn Fn() {
 		State
 			.AddOrUpdate(
 				"other".to_string(),
-
 				OutputChannelStateDTO {
 					Name:"Other".to_string(),
 					IsVisible:true,
@@ -84,13 +77,11 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("other").map(|Channel| Channel.IsVisible),
-
 			Some(false)
 		);
 
 		assert_eq!(
 			State.Get("build").map(|Channel| Channel.IsVisible),
-
 			Some(true)
 		);
 
@@ -100,13 +91,11 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("build").map(|Channel| Channel.IsVisible),
-
 			Some(false)
 		);
 
 		assert_eq!(
 			State.Get("other").map(|Channel| Channel.IsVisible),
-
 			Some(false)
 		);
 
@@ -115,7 +104,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("rpc").map(|Channel| Channel.Name),
-
 			Some("RPC Channel".to_string())
 		);
 
@@ -123,7 +111,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("rpc").map(|Channel| Channel.Name),
-
 			Some("RPC Channel".to_string())
 		);
 
@@ -133,7 +120,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("log").map(|Channel| Channel.Buffer),
-
 			Some("hello world".to_string())
 		);
 
@@ -145,7 +131,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("log").map(|Channel| Channel.Buffer),
-
 			Some("hello world".to_string())
 		);
 
@@ -154,7 +139,6 @@ fn Fn() {
 			!Handle
 				.AddIfAbsent(
 					"build".to_string(),
-
 					OutputChannelStateDTO {
 						Buffer:"overwrite".to_string(),
 						..Default::default()
@@ -165,7 +149,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("build").map(|Channel| Channel.Buffer),
-
 			Some(String::new())
 		);
 
@@ -173,7 +156,6 @@ fn Fn() {
 			Handle
 				.AddIfAbsent(
 					"fresh".to_string(),
-
 					OutputChannelStateDTO {
 						Buffer:"fresh".to_string(),
 						..Default::default()
@@ -184,7 +166,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("fresh").map(|Channel| Channel.Buffer),
-
 			Some("fresh".to_string())
 		);
 	});

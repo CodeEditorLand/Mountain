@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let R7 = Resolution::From_Pairs::Fn(&[("LandRoute", "Electron")])
 		.expect("electron route");
 
@@ -26,7 +25,6 @@ fn Fn() {
 
 	assert!(
 		!Route::Branch::Predicate::Opens_Window::Fn(&R7),
-
 		"legacy Electron shell is not a Tauri window"
 	);
 

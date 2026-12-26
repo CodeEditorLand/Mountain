@@ -33,6 +33,7 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 	if Previous == IDs {
 		return;
 	}
+
 	crate::MainThreadWrite!(
 		State.SelectedModels,
 		Insert("embeddingModelIds".to_string(), json!(IDs.clone()))

@@ -10,12 +10,9 @@ pub(crate) async fn Fn(
 
 	include_untitled:bool,
 ) -> Result<Vec<bool>, Error_Common::Enum> {
-
 	dev_log!(
 		"model",
-
 		"[DocumentProvider] SaveAllDocuments called (IncludeUntitled: {})",
-
 		include_untitled
 	);
 
@@ -51,9 +48,7 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"model",
-
 		"[DocumentProvider] Saving {} dirty document(s)",
-
 		uris_to_save.len()
 	);
 
@@ -64,9 +59,7 @@ pub(crate) async fn Fn(
 			Ok(_) => {
 				dev_log!(
 					"model",
-
 					"[DocumentProvider] Successfully saved {}",
-
 					uri
 				);
 			},
@@ -74,11 +67,8 @@ pub(crate) async fn Fn(
 			Err(error) => {
 				dev_log!(
 					"model",
-
 					"error: [DocumentProvider] Failed to save {}: {}",
-
 					uri,
-
 					error
 				);
 			},
@@ -99,11 +89,8 @@ use Common::{
 	IPC::SkyEvent,
 	UserInterface::{DTO::SaveDialog, ShowSaveDialog::Fn as ShowSaveDialog},
 };
-
 use serde_json::json;
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use crate::{
@@ -111,5 +98,4 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use super::SaveDocument;

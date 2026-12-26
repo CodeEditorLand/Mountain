@@ -18,7 +18,6 @@ use super::{RegistrySnapshot::RegistrySnapshot, StateCommand::StateCommand};
 /// writer that awaits the reply can immediately observe the change and readers
 /// never block on a mutex.
 pub struct StateReactor {
-
 	/// Paths owned by this actor.
 	ExtensionScanPaths:Vec<PathBuf>,
 
@@ -33,7 +32,6 @@ pub struct StateReactor {
 }
 
 impl StateReactor {
-
 	/// Creates a reactor seeded from `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	///
@@ -65,7 +63,6 @@ impl StateReactor {
 }
 
 impl Reactor for StateReactor {
-
 	type Command = StateCommand;
 
 	type Event = ();

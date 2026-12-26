@@ -2,7 +2,6 @@
 
 /// Maps an extHost `TextEdit` DTO array to typed edits.
 pub(crate) fn Fn(Value:&Value) -> Option<Vec<TextEditDTO::Struct>> {
-
 	Value
 		.as_array()?
 		.iter()
@@ -36,9 +35,7 @@ use Common::LanguageFeature::DTO::{
 	Range as RangeDTO,
 	TextEdit as TextEditDTO,
 };
-
 use serde_json::{Map, Value, json};
-
 use url::Url;
 
 use super::FlatRange;

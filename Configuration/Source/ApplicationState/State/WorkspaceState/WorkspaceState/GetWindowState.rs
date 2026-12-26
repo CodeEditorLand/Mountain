@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl Struct {
-
 	/// Gets the window state.
 	pub fn GetWindowState(&self) -> WindowStateDTO {
 		self.Inner.lock().WindowState.clone()
@@ -11,7 +10,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl Struct {
-
 	/// Gets the window state from the latest immutable workspace snapshot.
 	pub fn GetWindowState(&self) -> WindowStateDTO {
 		self.Handle.Read(|Snapshot| Snapshot.WindowState.clone())

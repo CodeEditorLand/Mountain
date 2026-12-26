@@ -532,6 +532,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				.Services
 				.NextDiagnosticCollectionID
 		) as u32;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature

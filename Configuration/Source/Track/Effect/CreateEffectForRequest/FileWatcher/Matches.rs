@@ -12,6 +12,5 @@
 
 /// Returns `true` when `MethodName` is one of the file-watcher methods.
 pub fn Fn(MethodName:&str) -> bool {
-
 	crate::EffectClaims::Claims("FileWatcher").contains(&MethodName)
 }

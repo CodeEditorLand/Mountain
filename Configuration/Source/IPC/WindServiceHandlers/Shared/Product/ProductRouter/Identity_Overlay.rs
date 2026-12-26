@@ -3,7 +3,6 @@
 /// Resolves every identity field through the frozen descriptor, then the
 /// generated tier table.
 pub(super) fn Fn() -> Map<String, Value> {
-
 	let mut Fields = Map::new();
 
 	for (Field, Tier_Key) in super::Identity_Fields::Const {

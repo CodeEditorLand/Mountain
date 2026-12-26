@@ -2,15 +2,12 @@
 
 /// Reads one 1-based range from a snippet range or a stored selection.
 pub fn Fn(Range:&Value) -> Option<Value> {
-
 	let StartLine =
 		super::SnippetPositionOf::Fn(Range, "startLineNumber", "/start/line")
 			.or_else(|| {
 				super::SnippetPositionOf::Fn(
 					Range,
-
 					"startLineNumber",
-
 					"/start/_line",
 				)
 			});
@@ -20,9 +17,7 @@ pub fn Fn(Range:&Value) -> Option<Value> {
 			.or_else(|| {
 				super::SnippetPositionOf::Fn(
 					Range,
-
 					"startColumn",
-
 					"/start/_character",
 				)
 			});
@@ -32,27 +27,20 @@ pub fn Fn(Range:&Value) -> Option<Value> {
 			.or_else(|| {
 				super::SnippetPositionOf::Fn(
 					Range,
-
 					"endLineNumber",
-
 					"/end/_line",
 				)
 			});
 
 	match (
 		StartLine,
-
 		StartColumn,
-
 		EndLine,
-
 		super::SnippetPositionOf::Fn(Range, "endColumn", "/end/character")
 			.or_else(|| {
 				super::SnippetPositionOf::Fn(
 					Range,
-
 					"endColumn",
-
 					"/end/_character",
 				)
 			}),

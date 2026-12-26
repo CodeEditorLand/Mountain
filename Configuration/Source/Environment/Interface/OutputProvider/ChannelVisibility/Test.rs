@@ -8,12 +8,10 @@ const Bound:Duration = Duration::from_secs(2);
 /// `Visible`.
 #[cfg(not(feature = "ReactorOutput"))]
 fn ChannelState(Visible:bool) -> ChannelsState {
-
 	let Channels = std::sync::Arc::new(BBTreeMap::new());
 
 	let _ = Channels.insert(
 		"build".to_string(),
-
 		OutputChannelStateDTO { IsVisible:Visible, ..Default::default() },
 	);
 
@@ -27,7 +25,6 @@ fn ChannelState(Visible:bool) -> ChannelsState {
 #[cfg(not(feature = "ReactorOutput"))]
 #[tokio::test]
 async fn reveal_channel_survives_a_listener_that_reenters_the_guard() {
-
 	let Channels = ChannelState(false);
 
 	let Observer = std::sync::Arc::clone(&Channels);
@@ -39,11 +36,8 @@ async fn reveal_channel_survives_a_listener_that_reenters_the_guard() {
 
 		let Result = RevealChannel_With(
 			&Channels,
-
 			"build",
-
 			true,
-
 			|_Event, _Payload:Value| {
 				let _ = ListenerChannels.contains_key("build");
 
@@ -70,7 +64,6 @@ async fn reveal_channel_survives_a_listener_that_reenters_the_guard() {
 #[cfg(not(feature = "ReactorOutput"))]
 #[tokio::test]
 async fn close_channel_survives_a_listener_that_reenters_the_guard() {
-
 	let Channels = ChannelState(true);
 
 	let Observer = std::sync::Arc::clone(&Channels);
@@ -105,13 +98,11 @@ async fn close_channel_survives_a_listener_that_reenters_the_guard() {
 /// `ReactorOutput` mode: builds a handle holding one `"build"` channel.
 #[cfg(feature = "ReactorOutput")]
 async fn ChannelState(Visible:bool) -> ChannelsState {
-
 	let Channels = ChannelsState::new();
 
 	Channels
 		.AddOrUpdate(
 			"build".to_string(),
-
 			OutputChannelStateDTO { IsVisible:Visible, ..Default::default() },
 		)
 		.await;
@@ -124,7 +115,6 @@ async fn ChannelState(Visible:bool) -> ChannelsState {
 #[cfg(feature = "ReactorOutput")]
 #[tokio::test]
 async fn reveal_channel_survives_a_listener_that_reenters_the_snapshot() {
-
 	let Channels = ChannelState(false).await;
 
 	let Observer = Channels.clone();
@@ -134,11 +124,8 @@ async fn reveal_channel_survives_a_listener_that_reenters_the_snapshot() {
 	let Task = tokio::spawn(async move {
 		RevealChannel_With(
 			&Channels,
-
 			"build",
-
 			true,
-
 			|_Event, _Payload:Value| {
 				let _ = Listener.Read(|Stored| Stored.contains_key("build"));
 
@@ -166,7 +153,6 @@ async fn reveal_channel_survives_a_listener_that_reenters_the_snapshot() {
 #[cfg(feature = "ReactorOutput")]
 #[tokio::test]
 async fn close_channel_survives_a_listener_that_reenters_the_snapshot() {
-
 	let Channels = ChannelState(true).await;
 
 	let Observer = Channels.clone();
@@ -199,16 +185,13 @@ async fn close_channel_survives_a_listener_that_reenters_the_snapshot() {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -216,7 +199,6 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
-
 use super::{
 	Operations::{
 		CloseChannel_With::Fn as CloseChannel_With,

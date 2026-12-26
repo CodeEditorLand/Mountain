@@ -1,7 +1,6 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Options::Query_Options::From_Object: From_Object
 
 impl Struct {
-
 	/// Reads `productVersion`, `preRelease`/`includePreRelease` and
 	/// `compatible` from one options object (or an extension envelope's
 	/// `properties`).
@@ -47,7 +46,6 @@ impl Struct {
 
 		if let Some(Compatible) =
 			Object.get("compatible").and_then(Value::as_bool)
-
 		{
 			Out.Compatible = Compatible;
 		}

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Checks `change` for a recent-modification or conflicted-state conflict.
 	pub(in crate::IPC::WindAdvancedSync) async fn CheckForConflicts(
 		&self,

@@ -3,7 +3,6 @@
 /// `nativeHost:getCurrentThermalState`: `nominal`, `fair` or `serious` from
 /// `pmset -g therm` on macOS; `nominal` elsewhere.
 pub fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		let Output = crate::ProcessManagement::HiddenCommand::Std("pmset")
@@ -47,5 +46,4 @@ pub fn Fn() -> Result<Value, String> {
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager};

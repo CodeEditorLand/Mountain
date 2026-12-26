@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Clear: Clear
 
 impl Struct {
-
 	/// Clears all scanned extensions.
 	///
 	/// Default mode only: removes every key from the shared map one at a time.

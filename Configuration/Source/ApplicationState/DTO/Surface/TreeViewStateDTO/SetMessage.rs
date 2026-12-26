@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::SetMessage: SetMessage
 
 impl Struct {
-
 	/// Sets the UI message with validation.
 	///
 	/// # Errors
@@ -11,7 +10,6 @@ impl Struct {
 		if Message.len() > MaxMessageLength {
 			return Err(format!(
 				"Message exceeds maximum length of {} bytes",
-
 				MaxMessageLength
 			));
 		}
@@ -25,7 +23,6 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::{TreeView, TreeView::Provider::Trait as _};
 
 use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::{

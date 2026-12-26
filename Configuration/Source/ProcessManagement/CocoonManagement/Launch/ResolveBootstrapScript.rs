@@ -24,7 +24,6 @@
 pub(crate) fn Fn(
 	ApplicationHandle:&AppHandle,
 ) -> Result<PathBuf, Error_Common::Enum> {
-
 	let path_resolver:PathResolver<Wry> = ApplicationHandle.path().clone();
 
 	let mut Candidates:Vec<PathBuf> = Vec::new();
@@ -34,7 +33,6 @@ pub(crate) fn Fn(
 	if let Ok(P) = path_resolver.resolve(
 		super::super::Contract::CocoonBundleProbe::Const
 			.trim_start_matches("../"),
-
 		BaseDirectory::Resource,
 	) {
 		Candidates.push(P);
@@ -102,9 +100,7 @@ pub(crate) fn Fn(
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonManagement] Found sidecar entry at: {}",
-
 		ScriptPath.display()
 	);
 
@@ -114,7 +110,6 @@ pub(crate) fn Fn(
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-
 use tauri::{
 	AppHandle,
 	Manager,

@@ -32,7 +32,6 @@ pub fn Fn<R:tauri::Runtime>(
 
 	responder:tauri::UriSchemeResponder,
 ) {
-
 	// Spawn a new thread to handle the request asynchronously
 	std::thread::spawn(move || {
 		responder.respond(super::LandSchemeHandler::Fn(&request));

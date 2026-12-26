@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::RegisterProvider: RegisterProvider
 
 impl Struct {
-
 	/// Registers a language provider.
 	///
 	/// Default mode only: synchronous in-place insert under the handle.
@@ -19,9 +18,7 @@ impl Struct {
 		// `extensions` tag stays signal-only.
 		dev_log!(
 			"provider-register",
-
 			"[ProviderRegistration] Provider registered with handle: {}",
-
 			handle
 		);
 	}
@@ -48,9 +45,7 @@ impl Struct {
 		// `extensions` tag stays signal-only.
 		dev_log!(
 			"provider-register",
-
 			"[ProviderRegistration] Provider registered with handle: {}",
-
 			handle
 		);
 	}

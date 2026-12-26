@@ -10,7 +10,6 @@
 //! - Does not probe whether the port is listening.
 
 impl Struct {
-
 	/// Returns the TLS port when `use_tls` is set, otherwise the HTTP port.
 	///
 	/// A missing TLS port falls back to `port + 1000`.

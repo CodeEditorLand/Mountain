@@ -6,7 +6,6 @@ pub(crate) async fn Fn(
 
 	Key:&str,
 ) -> Option<String> {
-
 	ConfigurationLookup::Fn(Environment, Key)
 		.await
 		.and_then(|Each| Each.as_str().map(str::to_string))
@@ -26,18 +25,13 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::Manager;
-
 use url::Url;
 
 use crate::Environment::{
 	MountainEnvironment::{MountainEnvironment, SubscriptionProvider},
 	Terminal,
 };
-
 use super::ConfigurationLookup;

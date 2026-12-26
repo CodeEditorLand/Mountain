@@ -2,7 +2,6 @@
 
 #[async_trait]
 impl Provider::Trait for MountainEnvironment {
-
 	/// Shows a message to the user with a given severity and optional action
 	/// buttons.
 	///
@@ -21,9 +20,7 @@ impl Provider::Trait for MountainEnvironment {
 	) -> Result<Option<String>, Error_Common::Enum> {
 		dev_log!(
 			"window",
-
 			"[UserInterfaceProvider] Showing interactive message: {}",
-
 			Message
 		);
 
@@ -33,9 +30,7 @@ impl Provider::Trait for MountainEnvironment {
 
 		let ResponseValue = SendUserInterfaceRequest(
 			self,
-
 			SkyEvent::Enum::UIShowMessageRequest.AsStr(),
-
 			Payload,
 		)
 		.await?;
@@ -65,9 +60,7 @@ impl Provider::Trait for MountainEnvironment {
 
 		match SendUserInterfaceRequest(
 			self,
-
 			SkyEvent::Enum::DialogOpen.AsStr(),
-
 			json!({ "args": [OptionsValue] }),
 		)
 		.await
@@ -86,7 +79,6 @@ impl Provider::Trait for MountainEnvironment {
 								Error_Common::Enum::SerializationError {
 									Description:format!(
 										"Failed to deserialize open dialog response: unexpected item {}",
-
 										Item
 									),
 								},
@@ -106,7 +98,6 @@ impl Provider::Trait for MountainEnvironment {
 				Err(Error_Common::Enum::SerializationError {
 					Description:format!(
 						"Failed to deserialize open dialog response: {}",
-
 						Other
 					),
 				})
@@ -115,9 +106,7 @@ impl Provider::Trait for MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"window",
-
 					"warn: [UserInterfaceProvider] open dialog via Sky failed: {}; using native dialog",
-
 					Error
 				);
 
@@ -148,9 +137,7 @@ impl Provider::Trait for MountainEnvironment {
 
 		match SendUserInterfaceRequest(
 			self,
-
 			SkyEvent::Enum::DialogSave.AsStr(),
-
 			json!({ "args": [OptionsValue] }),
 		)
 		.await
@@ -165,7 +152,6 @@ impl Provider::Trait for MountainEnvironment {
 						Err(Error_Common::Enum::SerializationError {
 							Description:format!(
 								"Failed to deserialize save dialog response: {}",
-
 								Other
 							),
 						})
@@ -176,9 +162,7 @@ impl Provider::Trait for MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"window",
-
 					"warn: [UserInterfaceProvider] save dialog via Sky failed: {}; using native dialog",
-
 					Error
 				);
 
@@ -204,9 +188,7 @@ impl Provider::Trait for MountainEnvironment {
 	) -> Result<Option<Vec<String>>, Error_Common::Enum> {
 		dev_log!(
 			"window",
-
 			"[UserInterfaceProvider] Showing quick pick with {} items.",
-
 			Item.len()
 		);
 
@@ -221,9 +203,7 @@ impl Provider::Trait for MountainEnvironment {
 		QuickPickSelection(
 			SendUserInterfaceRequest(
 				self,
-
 				SkyEvent::Enum::QuickPickShow.AsStr(),
-
 				Payload,
 			)
 			.await?,
@@ -251,9 +231,7 @@ impl Provider::Trait for MountainEnvironment {
 		serde_json::from_value(
 			SendUserInterfaceRequest(
 				self,
-
 				SkyEvent::Enum::InputBoxShow.AsStr(),
-
 				Options,
 			)
 			.await?,
@@ -262,7 +240,6 @@ impl Provider::Trait for MountainEnvironment {
 			Error_Common::Enum::SerializationError {
 				Description:format!(
 					"Failed to deserialize input box response: {}",
-
 					Error
 				),
 			}
@@ -287,19 +264,12 @@ use Common::{
 		Provider,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tauri_plugin_dialog::{DialogExt, FilePath};
-
 use tokio::time::{Duration, timeout};
-
 use uuid::Uuid;
 
 use super::super::{
@@ -314,5 +284,4 @@ use super::super::{
 		SendUserInterfaceRequest::Fn as SendUserInterfaceRequest,
 	},
 };
-
 use crate::dev_log;

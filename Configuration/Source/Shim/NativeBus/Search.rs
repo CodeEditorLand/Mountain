@@ -15,7 +15,6 @@
 ///
 /// Never returns `Err`; the signature matches the other handlers.
 pub(super) async fn Fn(params:&Value) -> Result<Value, String> {
-
 	// Search operations are not handled here; this returns an empty result
 	// set.
 	let _ = params; // Parameters are accepted but not read.

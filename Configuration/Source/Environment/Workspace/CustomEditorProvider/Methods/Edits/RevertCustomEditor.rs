@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Edits::RevertCustomEditor: leaf
 
 impl MountainEnvironment {
-
 	/// Sends `$revert` and resets the document state.
 	pub async fn RevertCustomEditor(
 		&self,
@@ -18,13 +17,9 @@ impl MountainEnvironment {
 
 		ProxyCustomEditor(
 			&self.CustomEditorRunTime(),
-
 			&Sidecar,
-
 			"revert",
-
 			json!([json!({ "external": Resource }), ViewType.clone(), 0]),
-
 			30_000,
 		)
 		.await
@@ -32,9 +27,7 @@ impl MountainEnvironment {
 
 		if let Some(State) = NoteCustomEditorReverted(
 			&self.ApplicationHandle,
-
 			&ViewType,
-
 			&Resource,
 		) {
 			#[cfg(not(feature = "ReactorDiagnostics"))]
@@ -51,7 +44,6 @@ impl MountainEnvironment {
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -60,13 +52,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::{
@@ -78,7 +66,6 @@ use super::super::super::{
 	},
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

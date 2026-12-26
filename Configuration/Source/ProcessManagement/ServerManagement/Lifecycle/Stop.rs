@@ -10,7 +10,6 @@
 
 /// Kills the stored vanilla server child, if any.
 pub fn Fn() {
-
 	let Ok(mut State) = SharedState::Const.lock() else {
 		return;
 	};
@@ -19,9 +18,7 @@ pub fn Fn() {
 		if let Err(Error) = Child.start_kill() {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [ServerManagement] Failed to kill vanilla server: {}",
-
 				Error
 			);
 		}
@@ -35,5 +32,4 @@ pub fn Fn() {
 }
 
 use super::SharedState;
-
 use crate::dev_log;

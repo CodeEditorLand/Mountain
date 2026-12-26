@@ -4,7 +4,6 @@
 /// `None` last error.
 #[test]
 fn Fn() {
-
 	let health = DNSHealthStatus {
 		forward_status:"active".to_string(),
 

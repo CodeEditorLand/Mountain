@@ -34,12 +34,8 @@ pub mod State;
 mod Test;
 
 pub(crate) use Operations::{
-
 	Clear::Fn as Clear,
-
 	Get::Fn as Get,
-
 	KeyOf::Fn as KeyOf,
-
 	Put::Fn as Put,
 };

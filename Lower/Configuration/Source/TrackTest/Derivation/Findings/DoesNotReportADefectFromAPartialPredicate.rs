@@ -4,7 +4,6 @@
 /// unclaimed handler.
 #[test]
 fn Fn() {
-
 	let Model = Model();
 
 	for Each in &Model.Domain {
@@ -14,7 +13,6 @@ fn Fn() {
 			false => {
 				assert!(
 					Each.Unclaimed.is_empty(),
-
 					"{} was not fully read and must not report an unclaimed \
 					 handler",
 					Each.Name

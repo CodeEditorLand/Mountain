@@ -2,7 +2,6 @@
 
 /// Converts a raw value to bytes.
 pub(super) fn Fn(Raw:Option<&Value>) -> Vec<u8> {
-
 	match Raw {
 		Some(Value::Array(Items)) => {
 			Items
@@ -37,5 +36,4 @@ pub(super) fn Fn(Raw:Option<&Value>) -> Vec<u8> {
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::Value;

@@ -15,7 +15,6 @@
 /// already a path and is returned verbatim; a `file://` string that does not
 /// parse loses only its literal prefix.
 pub fn Fn(Text:&str) -> std::path::PathBuf {
-
 	if Text.starts_with("file://") {
 		if let Ok(URL) = url::Url::parse(Text) {
 			if let Ok(Path) = URL.to_file_path() {

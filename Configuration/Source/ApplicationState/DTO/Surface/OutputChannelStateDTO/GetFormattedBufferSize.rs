@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::GetFormattedBufferSize: GetFormattedBufferSize
 
 impl Struct {
-
 	/// Returns the current buffer size as a human-readable string.
 	pub fn GetFormattedBufferSize(&self) -> String {
 		FormatBytes(self.Buffer.len())

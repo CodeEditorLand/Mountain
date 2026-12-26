@@ -10,7 +10,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Path:&str,
 ) -> Result<String, String> {
-
 	let (Publisher, Name) = Identifier.split_once('.').ok_or_else(|| {
 		format!(
 			"extensionGallery: `{Identifier}` is not a `publisher.name` \
@@ -25,9 +24,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	};
 
 	if !super::Safe_Asset_Segment::Fn(Publisher, false)
-
 		|| !super::Safe_Asset_Segment::Fn(Name, false)
-
 	{
 		return Err(format!(
 			"extensionGallery: unsafe extension identifier `{Identifier}`"
@@ -52,7 +49,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		.unwrap_or_else(|| {
 			format!(
 				"{}/{{publisher}}/{{name}}/{{version}}/file/{{path}}",
-
 				Common::Probe::Gallery::Service
 			)
 		});

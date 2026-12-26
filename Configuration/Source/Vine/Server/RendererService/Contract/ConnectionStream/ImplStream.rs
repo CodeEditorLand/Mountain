@@ -10,7 +10,6 @@
 //! - Adds no buffering or filtering of its own.
 
 impl Stream for Struct {
-
 	type Item = Result<Envelope, Status>;
 
 	fn poll_next(
@@ -28,9 +27,7 @@ use std::{
 };
 
 use futures_util::Stream;
-
 use tonic::Status;
-
 use Vine::Generated::Envelope;
 
 use super::Struct;

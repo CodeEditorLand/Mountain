@@ -52,7 +52,6 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	let (Channel, Method) = Command.split_once(':')?;
 
 	let Ok(mut Guard) = State::Fn().lock() else {
@@ -61,15 +60,12 @@ pub fn Route(
 
 	match (Channel, Method) {
 		("mcpManagement", "getInstalled")
-
 		| ("mcpWorkbenchManagement", "getInstalled")
-
 		| ("mcpWorkbenchManagement", "getLocalServers") => {
 			Some(Ok(Value::Array(Guard.List())))
 		},
 
 		("mcpManagement", "install")
-
 		| ("mcpWorkbenchManagement", "install") => {
 			let Some(Server) = Arguments.first().cloned() else {
 				return Some(Err(
@@ -101,7 +97,6 @@ pub fn Route(
 		},
 
 		("mcpManagement", "uninstall")
-
 		| ("mcpWorkbenchManagement", "uninstall") => {
 			let Some(ID) = Arguments.first().and_then(
 				crate::IPC::WindServiceHandlers::Dispatch::Arguments::ID_Of,
@@ -132,7 +127,6 @@ pub fn Route(
 			let Some(Stored) = Guard.Installed.get(&ID).cloned() else {
 				return Some(Err(format!(
 					"updateMetadata: server '{}' not installed",
-
 					ID
 				)));
 			};
@@ -180,7 +174,6 @@ pub fn Route(
 										.get("name")
 										.or_else(|| Server.get("id"))
 										.and_then(Value::as_str)
-
 										== Some(Name.as_str())
 								})
 								.cloned()
@@ -217,5 +210,4 @@ pub fn Route(
 mod Test;
 
 use serde_json::{Value, json};
-
 pub use Clear::Fn as Clear;

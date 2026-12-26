@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::AddOrUpdate: AddOrUpdate
 
 impl Struct {
-
 	/// Adds or updates a terminal.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn AddOrUpdate(&self, id:u64, terminal:TerminalStateDTO) {
@@ -14,9 +13,7 @@ impl Struct {
 
 		dev_log!(
 			"terminal",
-
 			"[TerminalState] Terminal added/updated with ID: {}",
-
 			id
 		);
 	}
@@ -34,9 +31,7 @@ impl Struct {
 
 		dev_log!(
 			"terminal",
-
 			"[TerminalState] Terminal added/updated with ID: {}",
-
 			id
 		);
 	}
@@ -46,7 +41,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

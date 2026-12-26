@@ -2,7 +2,6 @@
 
 /// Detects the platform dark-mode preference; runs once per process.
 pub(super) fn Fn() -> bool {
-
 	// runs once then cached via OnceLock
 	#[cfg(target_os = "macos")]
 	{
@@ -24,11 +23,9 @@ pub(super) fn Fn() -> bool {
 		crate::ProcessManagement::HiddenCommand::Std("reg")
 			.args([
 				"query",
-
 				"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\\
 				 Personalize",
 				"/v",
-
 				"AppsUseLightTheme",
 			])
 			.output()
@@ -49,7 +46,6 @@ pub(super) fn Fn() -> bool {
 			.ok()
 			.map(|O| String::from_utf8_lossy(&O.stdout).contains("dark"))
 			.unwrap_or(false)
-
 		{
 			return true;
 		}
@@ -64,7 +60,6 @@ pub(super) fn Fn() -> bool {
 					.contains("dark")
 			})
 			.unwrap_or(false)
-
 		{
 			return true;
 		}
@@ -73,7 +68,6 @@ pub(super) fn Fn() -> bool {
 			.ok()
 			.map(|V| V.to_lowercase().contains("dark"))
 			.unwrap_or(false)
-
 		{
 			return true;
 		}

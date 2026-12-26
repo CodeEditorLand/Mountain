@@ -23,13 +23,11 @@ pub async fn Fn(
 
 	Options:&Query_Options::Struct,
 ) -> Result<Value, String> {
-
 	// A blank query is the workbench's default Marketplace view, not a
 	// "nothing to search" sentinel: ask the registry for the most-installed
 	// extensions unless the caller named a sort.
 	let (Effective_SortBy, mut Effective_SortOrder) = match (
 		Query.trim().is_empty() && SortBy.trim().is_empty(),
-
 		SortOrder.trim().is_empty(),
 	) {
 		(true, true) => ("downloadCount", "desc"),
@@ -42,10 +40,8 @@ pub async fn Fn(
 	// Count/rating/date sorts are most useful newest/highest first when the
 	// caller did not name an order.
 	if Effective_SortOrder.trim().is_empty()
-
 		&& matches!(
 			Normalize_SortBy::Fn(Effective_SortBy),
-
 			Some("downloadCount" | "averageRating" | "timestamp")
 		) {
 		Effective_SortOrder = "desc";
@@ -53,16 +49,13 @@ pub async fn Fn(
 
 	// Text sorts read naturally A→Z when the caller did not name an order.
 	if Effective_SortOrder.trim().is_empty()
-
 		&& Client_Sort_Key::Fn(Effective_SortBy).is_some()
-
 	{
 		Effective_SortOrder = "asc";
 	}
 
 	let mut Endpoint = url::Url::parse(&format!(
 		"{}/-/search",
-
 		Common::Probe::Gallery::Service
 	))
 	.map_err(|Error| format!("gallery: invalid search URL: {Error}"))?;
@@ -119,7 +112,6 @@ pub async fn Fn(
 	if let Some(Key) = Client_Sort_Key::Fn(Effective_SortBy) {
 		let Descending = !matches!(
 			Normalize_SortOrder::Fn(Effective_SortOrder),
-
 			Some("asc")
 		);
 

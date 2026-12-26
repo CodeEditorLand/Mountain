@@ -3,7 +3,6 @@
 /// Cached resolved rule list paired with the stamp it was built from.
 #[derive(Clone)]
 pub(crate) struct Struct {
-
 	pub(crate) Stamp:ResolvedKeybindingStamp,
 
 	pub(crate) Rules:serde_json::Value,

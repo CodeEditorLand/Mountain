@@ -32,12 +32,9 @@ pub async fn GetSCMBranches(
 
 	ProviderIdentifier:String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"getting branches for provider: {}",
-
 		ProviderIdentifier
 	);
 
@@ -45,9 +42,7 @@ pub async fn GetSCMBranches(
 
 	let Args:Vec<String> = vec![
 		"branch".into(),
-
 		"-a".into(),
-
 		"--format=%(refname:short)%09%(HEAD)%09%(upstream:short)%09%(refname)\
 		 %09%(symref)"
 			.into(),
@@ -108,7 +103,6 @@ pub async fn GetSCMBranches(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

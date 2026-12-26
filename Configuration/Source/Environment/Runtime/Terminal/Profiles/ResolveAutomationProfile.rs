@@ -6,13 +6,11 @@ pub fn Fn(
 
 	Default:&ResolvedProfile,
 ) -> ResolvedProfile {
-
 	if let Some(Value::Object(Object)) = Automation {
 		if let Some(Path) = Object
 			.get("path")
 			.and_then(Value::as_str)
 			.filter(|Each| !Each.is_empty())
-
 		{
 			return ResolvedProfile {
 				Args:StringArrayOf(Object.get("args")),
@@ -34,11 +32,9 @@ pub fn Fn(
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
-
 use super::{
 	super::Types::ResolvedProfile::Struct as ResolvedProfile,
 	StringArrayOf::Fn as StringArrayOf,

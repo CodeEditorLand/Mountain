@@ -17,22 +17,15 @@ pub(crate) async fn Fn(
 
 	content_options_value:Value,
 ) -> Result<String, Error_Common::Enum> {
-
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = CreateWebviewPanelInner::Fn(
 		env,
-
 		extension_data_value,
-
 		view_type.clone(),
-
 		title,
-
 		show_options_value,
-
 		panel_options_value,
-
 		content_options_value,
 	)
 	.await;
@@ -45,9 +38,7 @@ pub(crate) async fn Fn(
 
 	crate::otel_span!(
 		"webview.create",
-
 		Start,
-
 		&[("viewType", view_type.as_str()), ("outcome", Kind)]
 	);
 
@@ -55,11 +46,8 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
-
 use uuid::Uuid;
 
 use super::{
@@ -69,7 +57,6 @@ use super::{
 	},
 	CreateWebviewPanelInner,
 };
-
 use crate::{
 	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
 	dev_log,

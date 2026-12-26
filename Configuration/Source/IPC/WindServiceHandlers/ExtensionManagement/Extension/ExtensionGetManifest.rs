@@ -21,7 +21,6 @@
 /// Returns an error string when the path argument is missing or the manifest
 /// cannot be read.
 pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
-
 	let VSIXPath = Args
 		.first()
 		.and_then(|Each| {

@@ -2,19 +2,16 @@
 
 /// Reads a URI string or `URIComponents` object into a URL.
 pub(crate) fn Fn(Value:&Value) -> Option<Url> {
-
 	let Text = match Value {
 		Value::String(Text) => Text.clone(),
 
 		Value::Object(Object) => {
 			if let Some(External) =
 				Object.get("external").and_then(Value::as_str)
-
 			{
 				External.to_string()
 			} else if let Some(Value_) =
 				Object.get("value").and_then(Value::as_str)
-
 			{
 				Value_.to_string()
 			} else {
@@ -36,14 +33,11 @@ pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 
 				let mut Text = format!(
 					"{}://{}{}",
-
 					Object
 						.get("scheme")
 						.and_then(Value::as_str)
 						.unwrap_or("file"),
-
 					Authority,
-
 					Path
 				);
 
@@ -79,7 +73,5 @@ use Common::LanguageFeature::DTO::{
 	Range as RangeDTO,
 	TextEdit as TextEditDTO,
 };
-
 use serde_json::{Map, Value, json};
-
 use url::Url;

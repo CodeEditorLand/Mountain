@@ -9,7 +9,6 @@
 /// `PEMToDER` recovers the original bytes.
 #[test]
 fn Fn() {
-
 	let test_data = b"test private key data";
 
 	let pem = CertificateManager::PrivateKeyDERToPEM(test_data).unwrap();
@@ -24,7 +23,6 @@ fn Fn() {
 
 	assert_eq!(
 		CertificateManager::PEMToDER(&pem, "PRIVATE KEY").unwrap(),
-
 		test_data
 	);
 }

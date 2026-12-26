@@ -32,25 +32,21 @@ pub async fn Fn(
 
 	MementoData:&HashMap<String, Value>,
 ) -> Result<(), Error_Common::Enum> {
-
 	match StorageFilePath.parent() {
 		Some(parent) => {
 			if !parent.exists() {
 				fs::create_dir_all(parent).map_err(|e| {
 					dev_log!(
 						"storage",
-
 						"error: [MementoSaver] Failed to create directory \
 						 '{}': {}",
 						parent.display(),
-
 						e
 					);
 
 					Error_Common::Enum::FileSystemIO {
 						Description:format!(
 							"Failed to create directory: {}",
-
 							e
 						),
 						Path:parent.to_path_buf(),
@@ -59,9 +55,7 @@ pub async fn Fn(
 
 				dev_log!(
 					"storage",
-
 					"[MementoSaver] Created directory: {}",
-
 					parent.display()
 				);
 			}
@@ -74,9 +68,7 @@ pub async fn Fn(
 		serde_json::to_string_pretty(MementoData).map_err(|e| {
 			dev_log!(
 				"storage",
-
 				"error: [MementoSaver] Failed to serialize memento data: {}",
-
 				e
 			);
 
@@ -90,11 +82,9 @@ pub async fn Fn(
 	fs::write(&temp_path, json_content).map_err(|e| {
 		dev_log!(
 			"storage",
-
 			"error: [MementoSaver] Failed to write memento to temp file '{}': \
 			 {}",
 			temp_path.display(),
-
 			e
 		);
 
@@ -107,11 +97,8 @@ pub async fn Fn(
 	fs::rename(&temp_path, StorageFilePath).map_err(|e| {
 		dev_log!(
 			"storage",
-
 			"error: [MementoSaver] Failed to rename temp file to '{}': {}",
-
 			StorageFilePath.display(),
-
 			e
 		);
 
@@ -125,9 +112,7 @@ pub async fn Fn(
 
 	dev_log!(
 		"storage",
-
 		"[MementoSaver] Successfully saved memento to: {}",
-
 		StorageFilePath.display()
 	);
 
@@ -137,7 +122,6 @@ pub async fn Fn(
 use std::{collections::HashMap, fs, path::Path};
 
 use serde_json::Value;
-
 use Common::Error::Common as Error_Common;
 
 use crate::dev_log;

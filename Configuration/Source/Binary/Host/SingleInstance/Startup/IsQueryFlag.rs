@@ -11,6 +11,5 @@
 
 /// Whether a token is a CLI query that must run locally, not be forwarded.
 pub(super) fn Fn(Token:&str) -> bool {
-
 	matches!(Token, "--help" | "-h" | "--version" | "-V" | "help")
 }

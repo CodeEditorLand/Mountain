@@ -39,7 +39,5 @@ pub mod Timings;
 pub mod Restart;
 
 pub use Ports::*;
-
 pub use Timings::*;
-
 pub use Restart::*;

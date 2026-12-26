@@ -17,7 +17,6 @@
 /// # Errors
 /// Returns a string error when the health-monitor lock is poisoned.
 pub(crate) fn Fn(Reporter:&Struct) -> Result<HealthMonitor, String> {
-
 	let Monitor = Reporter.health_monitor.lock().map_err(|Error| {
 		format!("Failed to access health monitor: {}", Error)
 	})?;

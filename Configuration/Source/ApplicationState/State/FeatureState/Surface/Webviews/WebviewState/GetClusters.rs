@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::GetClusters: GetClusters
 
 impl Struct {
-
 	/// Groups active panels by explicit cluster name or by
 	/// `ExtensionIdentifier::ViewType` when no cluster is assigned.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
@@ -20,9 +19,7 @@ impl Struct {
 							.unwrap_or_else(|| {
 								format!(
 									"{}::{}",
-
 									Webview.ExtensionIdentifier,
-
 									Webview.ViewType
 								)
 							}),
@@ -54,9 +51,7 @@ impl Struct {
 							.unwrap_or_else(|| {
 								format!(
 									"{}::{}",
-
 									Webview.ExtensionIdentifier,
-
 									Webview.ViewType
 								)
 							}),
@@ -73,7 +68,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

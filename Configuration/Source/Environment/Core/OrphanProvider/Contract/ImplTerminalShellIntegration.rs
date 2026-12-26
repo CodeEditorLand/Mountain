@@ -20,6 +20,7 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 				),
 			});
 		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.ShellIntegrations,
 			Insert(

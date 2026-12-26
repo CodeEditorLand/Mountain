@@ -17,7 +17,6 @@ pub async fn Fn(
 
 	Options:&Query_Options::Struct,
 ) -> Result<Value, String> {
-
 	let Trimmed = Identifier.trim();
 
 	let (Publisher, Name) = match Trimmed.split_once('.') {
@@ -40,7 +39,6 @@ pub async fn Fn(
 	let Requested_Version = Version.trim();
 
 	if !Requested_Version.is_empty() && !Is_Safe_Segment::Fn(Requested_Version)
-
 	{
 		return Err(format!(
 			"gallery: unsafe version `{Requested_Version}` for `{Identifier}`"
@@ -51,7 +49,6 @@ pub async fn Fn(
 		true => {
 			format!(
 				"{}/{Publisher}/{Name}/latest",
-
 				Common::Probe::Gallery::Service
 			)
 		},
@@ -59,7 +56,6 @@ pub async fn Fn(
 		false => {
 			format!(
 				"{}/{Publisher}/{Name}/{Requested_Version}",
-
 				Common::Probe::Gallery::Service
 			)
 		},
@@ -77,7 +73,6 @@ pub async fn Fn(
 			true => {
 				format!(
 					"{}/{Publisher}/{Name}/{Requested_Platform}/latest",
-
 					Common::Probe::Gallery::Service
 				)
 			},
@@ -85,7 +80,6 @@ pub async fn Fn(
 			false => {
 				format!(
 					"{}/{Publisher}/{Name}/{Requested_Platform}/{Requested_Version}",
-
 					Common::Probe::Gallery::Service
 				)
 			},
@@ -101,7 +95,6 @@ pub async fn Fn(
 	if !Response.status().is_success() {
 		return Err(format!(
 			"gallery: metadata answered {} for `{Identifier}`",
-
 			Response.status()
 		));
 	}
@@ -113,13 +106,9 @@ pub async fn Fn(
 
 	let Meta = match Select_Compatible_Body::Fn(
 		Meta,
-
 		Publisher,
-
 		Name,
-
 		&Requested_Platform,
-
 		Options,
 	)
 	.await
@@ -207,7 +196,6 @@ pub async fn Fn(
 
 			return Err(format!(
 				"gallery: writing {} failed: {First}; retry: {Second}",
-
 				Target.display()
 			));
 		}

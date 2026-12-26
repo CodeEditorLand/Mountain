@@ -41,7 +41,6 @@
 
 /// One resolved workspace configuration layer plus its provenance.
 pub struct Layer {
-
 	/// Workspace-layer settings (object), or `{}` when unavailable.
 	pub Value:Value,
 
@@ -57,7 +56,6 @@ pub struct Layer {
 
 /// Resolves the workspace configuration layer from state or the settings file.
 pub fn Resolve(State:&ApplicationState) -> Layer {
-
 	let Configuration = &State.Configuration;
 
 	let StateLayer = Configuration.GetWorkSpaceConfiguration();
@@ -157,7 +155,6 @@ pub fn Resolve(State:&ApplicationState) -> Layer {
 /// Parses workspace settings text with the same JSON parser Mountain's loader
 /// uses; returns the settings object or an explicit reason why it is unusable.
 pub fn ParseSettings(Text:&str) -> Result<Value, String> {
-
 	match serde_json::from_str::<Value>(Text) {
 		Ok(Value::Object(Map)) => Ok(Value::Object(Map)),
 
@@ -174,7 +171,6 @@ pub fn ParseSettings(Text:&str) -> Result<Value, String> {
 
 /// Answers the `config` / `configuration` form.
 pub fn Fn() -> String {
-
 	let State = match super::StateOf() {
 		Ok(Each) => Each,
 
@@ -203,5 +199,4 @@ pub fn Fn() -> String {
 use serde_json::{Value, json};
 
 use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
-
 use super::super::super::Reply;

@@ -3,7 +3,6 @@
 /// Reads a task id (string, number or `{ external/value/path/id }` object)
 /// into its string form; empty for `null` or an unsupported shape.
 pub(crate) fn Fn(Value:&Value) -> String {
-
 	match Value {
 		Value::String(Text) => Text.clone(),
 
@@ -33,11 +32,8 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use crate::{

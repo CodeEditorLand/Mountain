@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::SendTestingNotification: leaf
 
 impl MountainEnvironment {
-
 	/// Sends one fire-and-forget `ExtHostTesting$<Method>` notification to the
 	/// extension host, returning whether the frame was accepted by the
 	/// transport; failures are logged at warn level and swallowed.
@@ -21,9 +20,7 @@ impl MountainEnvironment {
 				IPCProvider
 					.SendNotificationToSideCar(
 						SideCar.clone(),
-
 						"ExtHostTesting$publishTestResults".to_string(),
-
 						Parameters,
 					)
 					.await
@@ -34,9 +31,7 @@ impl MountainEnvironment {
 				IPCProvider
 					.SendNotificationToSideCar(
 						SideCar.clone(),
-
 						"ExtHostTesting$disposeRun".to_string(),
-
 						Parameters,
 					)
 					.await
@@ -47,9 +42,7 @@ impl MountainEnvironment {
 				IPCProvider
 					.SendNotificationToSideCar(
 						SideCar.clone(),
-
 						"ExtHostTesting$setDefaultRunProfiles".to_string(),
-
 						Parameters,
 					)
 					.await
@@ -60,9 +53,7 @@ impl MountainEnvironment {
 				IPCProvider
 					.SendNotificationToSideCar(
 						SideCar.clone(),
-
 						"ExtHostTesting$acceptDiff".to_string(),
-
 						Parameters,
 					)
 					.await
@@ -73,9 +64,7 @@ impl MountainEnvironment {
 				IPCProvider
 					.SendNotificationToSideCar(
 						SideCar.clone(),
-
 						"ExtHostTesting$cancelExtensionTestRun".to_string(),
-
 						Parameters,
 					)
 					.await
@@ -85,9 +74,7 @@ impl MountainEnvironment {
 			Other => {
 				dev_log!(
 					"extensions",
-
 					"warn: [TestProvider] unknown ExtHostTesting callback '{}'",
-
 					Other
 				);
 
@@ -98,9 +85,7 @@ impl MountainEnvironment {
 		if !Sent {
 			dev_log!(
 				"extensions",
-
 				"warn: [TestProvider] ExtHostTesting callback '{}' failed to send",
-
 				Method
 			);
 		}
@@ -118,18 +103,14 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::super::MountainEnvironment::{
 	MountainEnvironment,
 	SubscriptionProvider,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

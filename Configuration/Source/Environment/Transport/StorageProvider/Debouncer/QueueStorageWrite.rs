@@ -9,7 +9,6 @@ pub(crate) fn Fn(
 
 	Map:Arc<BBTreeMap<String, Value>>,
 ) {
-
 	let PathOption = if IsGlobalScope {
 		Some(env.ApplicationState.GlobalMementoPath.lock().clone())
 	} else {
@@ -41,24 +40,17 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use bbtree::BBTreeMap;
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::super::{
@@ -68,5 +60,4 @@ use super::super::{
 		GetWorkSpaceDebouncer::Fn as GetWorkSpaceDebouncer,
 	},
 };
-
 use crate::dev_log;

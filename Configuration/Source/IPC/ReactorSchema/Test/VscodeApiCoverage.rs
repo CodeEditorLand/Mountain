@@ -24,7 +24,6 @@ use super::{
 
 #[test]
 fn Fn() {
-
 	let Current = Canonical::Current();
 
 	let Rows = Support::Api_Rows();
@@ -46,7 +45,6 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.plane,
-
 			Plane::From_Label(&Facts::Text(Row, "Plane"))
 		);
 
@@ -54,7 +52,6 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.mechanism,
-
 			Mechanism::From_Label(&Facts::Text(Row, "Mechanism"))
 		);
 
@@ -87,7 +84,6 @@ fn Fn() {
 
 		let Expected_Contract = if Parsed.return_kind == ReturnKind::Event
 			|| Name.starts_with("onDid")
-
 		{
 			Contract::Event()
 		} else {
@@ -108,7 +104,6 @@ fn Fn() {
 	// Every API row carries a non-empty signature.
 	assert_eq!(
 		Signatures,
-
 		Rows.iter()
 			.filter(|Row| !Facts::Text(Row, "Signature").is_empty())
 			.count()
@@ -143,7 +138,6 @@ fn Fn() {
 
 	assert_eq!(
 		Summary.without_signature,
-
 		Summary.total - Summary.with_signature
 	);
 }

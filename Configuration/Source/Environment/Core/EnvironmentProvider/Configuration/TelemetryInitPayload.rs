@@ -2,7 +2,6 @@
 
 /// Builds the `ExtHostTelemetry$initializeTelemetryLevel` payload.
 pub fn Fn(Environment:&MountainEnvironment) -> Value {
-
 	serde_json::json!({
 		"level": TelemetryLevelOf::Fn(Environment),
 		"productConfig": { "error": true, "usage": true },
@@ -23,18 +22,13 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::Manager;
-
 use url::Url;
 
 use crate::Environment::{
 	MountainEnvironment::{MountainEnvironment, SubscriptionProvider},
 	Terminal,
 };
-
 use super::TelemetryLevelOf;

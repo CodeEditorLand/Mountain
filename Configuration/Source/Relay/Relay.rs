@@ -6,7 +6,6 @@
 ///
 /// Returns `Invalid_Args:` for non-JSON `Args`.
 pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
-
 	let Parsed:serde_json::Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Count: Count
 
 impl Struct {
-
 	/// Gets the count of open documents.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn Count(&self) -> usize {

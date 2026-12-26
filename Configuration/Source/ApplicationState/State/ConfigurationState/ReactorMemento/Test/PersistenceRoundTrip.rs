@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -11,9 +10,7 @@ fn Fn() {
 	Runtime.block_on(async {
 		let Unique = format!(
 			"land-memento-roundtrip-{}-{}",
-
 			std::process::id(),
-
 			std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.expect("clock")
@@ -26,11 +23,8 @@ fn Fn() {
 
 		let Original = HashMap::from([
 			("alpha".to_string(), json!({"n": 1})),
-
 			("beta".to_string(), json!([1, 2, 3])),
-
 			("gamma".to_string(), json!("text")),
-
 			("null".to_string(), Value::Null),
 		]);
 
@@ -70,7 +64,7 @@ fn Fn() {
 		// whole-map command) and read the snapshot back.
 		let Restored = Handle::new();
 
-		Restored.ReplaceAll(Loaded).await;
+		Restored.ReplaceAll(Loaded.clone()).await;
 
 		assert_eq!(Restored.GetAll(), Original);
 
@@ -89,7 +83,6 @@ fn Fn() {
 
 		assert_eq!(
 			MementoLoader::LoadInitialMementoFromDisk::Fn(&SecondPath),
-
 			Original
 		);
 
@@ -117,9 +110,9 @@ use std::collections::HashMap;
 use serde_json::{Value, json};
 
 use super::super::Handle::Handle;
-
 use crate::ApplicationState::{
 	Internal::Persistence::{
+		MementoLoader,
 		MementoLoader::{LoadInitialMementoFromDisk, LoadMementoWithRecovery},
 		MementoSaver,
 	},

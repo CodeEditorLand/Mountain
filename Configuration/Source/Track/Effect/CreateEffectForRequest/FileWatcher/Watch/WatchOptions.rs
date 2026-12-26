@@ -4,7 +4,6 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(
 	Parameters:&Value,
 ) -> (bool, Option<String>) {
-
 	match Parameters.get(1) {
 		Some(Value::Bool(Flag)) => (*Flag, None),
 

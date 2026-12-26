@@ -24,7 +24,6 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 	_Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Open File...");
 
@@ -42,9 +41,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 							.Run(Open::Fn(
 								json!({ "external": Url::from_file_path(Path)
 							.map_err(|_| "Invalid file path".to_string())?.to_string() }),
-
 								None,
-
 								None,
 							))
 							.await
@@ -74,11 +71,8 @@ use Common::{
 	Environment::Requires::Trait as _,
 	UserInterface::ShowOpenDialog,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, WebviewWindow, Wry};
-
 use url::Url;
 
 use crate::{

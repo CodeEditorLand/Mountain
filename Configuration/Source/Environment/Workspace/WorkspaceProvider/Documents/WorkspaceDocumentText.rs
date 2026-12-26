@@ -7,12 +7,10 @@ pub(crate) async fn Fn(
 
 	URI:&Url,
 ) -> Result<String, Error_Common::Enum> {
-
 	let Key = URI.to_string();
 
 	if let Some(Document) =
 		Environment.ApplicationState.Feature.Documents.Get(&Key)
-
 	{
 		return Ok(Document.GetText());
 	}

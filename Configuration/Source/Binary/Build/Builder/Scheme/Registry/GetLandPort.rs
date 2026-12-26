@@ -20,7 +20,6 @@
 /// - `Some(port)` if service is registered
 /// - `None` if service not found
 pub fn Fn(name:&str) -> Option<u16> {
-
 	GetServiceRegistry::Fn()?.lookup(name).map(|s| s.port)
 }
 

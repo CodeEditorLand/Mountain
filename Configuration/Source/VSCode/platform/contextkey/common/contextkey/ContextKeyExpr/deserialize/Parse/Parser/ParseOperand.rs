@@ -1,7 +1,6 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseOperand: comparison operand
 
 impl Struct {
-
 	/// Comparison operands are string-coerced: quoted strings, bare words,
 	/// numbers, and booleans all compare via their string form.
 	pub(in super::super) fn ParseOperand(&mut self) -> Result<String, String> {
@@ -21,7 +20,6 @@ impl Struct {
 			Other => {
 				Err(format!(
 					"Expected literal after comparison, found {:?}",
-
 					Other
 				))
 			},

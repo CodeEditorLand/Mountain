@@ -15,7 +15,6 @@
 
 /// Outcome of the registry's `Start` command.
 pub struct Struct {
-
 	/// Terminal display name copied from the stored DTO.
 	pub Name:String,
 

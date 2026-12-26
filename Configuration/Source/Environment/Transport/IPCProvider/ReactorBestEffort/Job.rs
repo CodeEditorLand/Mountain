@@ -16,7 +16,6 @@ use serde_json::Value;
 /// One typed fire-and-forget notification job.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Job {
-
 	/// Destination sidecar identifier.
 	pub sidecar:String,
 
@@ -28,7 +27,6 @@ pub struct Job {
 }
 
 impl Job {
-
 	/// Build a job from its destination, method and parameters.
 	pub fn new(
 		sidecar:impl Into<String>,

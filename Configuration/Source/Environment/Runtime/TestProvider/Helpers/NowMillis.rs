@@ -2,7 +2,6 @@
 
 /// Current wall-clock time in milliseconds since the Unix epoch.
 pub(crate) fn Fn() -> u64 {
-
 	std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|Duration| Duration.as_millis() as u64)
@@ -18,11 +17,8 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use crate::{

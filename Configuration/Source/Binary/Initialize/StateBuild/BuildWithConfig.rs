@@ -27,7 +27,6 @@ pub fn Fn(
 
 	config:StateBuildConfig,
 ) -> Result<ApplicationState, String> {
-
 	#[cfg(feature = "Telemetry")]
 	let BuildStart = crate::Diagnostics::NowNano::Fn();
 
@@ -51,18 +50,14 @@ pub fn Fn(
 			Err(err) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [StateBuild] Capability validation failed: {}",
-
 					err
 				);
 
 				crate::otel_event!(
 					"lifecycle:state:build:error",
-
 					&[
 						("lifecycle.phase", "state_build"),
-
 						("error", err.as_str())
 					]
 				);
@@ -75,7 +70,6 @@ pub fn Fn(
 
 		dev_log!(
 			"lifecycle",
-
 			"[StateBuild] All required capabilities validated"
 		);
 	}
@@ -85,21 +79,17 @@ pub fn Fn(
 
 	crate::otel_event!(
 		"lifecycle:state:initialized",
-
 		&[("lifecycle.phase", "state_build")]
 	);
 
 	crate::otel_span!(
 		"lifecycle:state:build",
-
 		BuildStart,
-
 		&[("lifecycle.phase", "state_build"), ("validation", Validation)]
 	);
 
 	dev_log!(
 		"lifecycle",
-
 		"[StateBuild] Application state initialized successfully"
 	);
 
@@ -110,7 +100,6 @@ use super::{
 	StateBuildConfig::Struct as StateBuildConfig,
 	ValidateCapabilities,
 };
-
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	Environment::MountainEnvironment::MountainEnvironment,

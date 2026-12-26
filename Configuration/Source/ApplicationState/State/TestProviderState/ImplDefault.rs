@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::TestProviderState::ImplDefault: ImplDefault
 
 impl Default for Struct {
-
 	fn default() -> Self { Self::new() }
 }
 

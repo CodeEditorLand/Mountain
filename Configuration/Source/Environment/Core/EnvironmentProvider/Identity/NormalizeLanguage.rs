@@ -7,7 +7,6 @@
 /// Chinese variants to `zh-cn`/`zh-tw`, keeps `pt-br`, and otherwise keeps
 /// only the language subtag (`de-de` -> `de`).
 pub fn Fn(Raw:&str) -> String {
-
 	let Trimmed = Raw.trim();
 
 	let WithoutEncoding = Trimmed.split('.').next().unwrap_or(Trimmed);
@@ -27,13 +26,9 @@ pub fn Fn(Raw:&str) -> String {
 
 	if Normalized == "zh" || Normalized.starts_with("zh-") {
 		if Normalized.contains("hant")
-
 			|| Normalized.ends_with("-tw")
-
 			|| Normalized.ends_with("-hk")
-
 			|| Normalized.ends_with("-mo")
-
 		{
 			return "zh-tw".to_string();
 		}
@@ -61,15 +56,10 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::Manager;
-
 use url::Url;
 
 use super::super::super::{MountainEnvironment, SubscriptionProvider};
-
 use crate::Environment::Terminal;

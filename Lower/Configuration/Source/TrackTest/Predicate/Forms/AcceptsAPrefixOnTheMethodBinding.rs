@@ -3,10 +3,8 @@
 /// Asserts `MethodName.starts_with` becomes `Prefix`.
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		Forms::Fn::Fn(&Expression(r#"MethodName.starts_with("register_")"#)),
-
 		Predicate::Prefix("register_".to_string())
 	);
 }

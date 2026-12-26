@@ -4,7 +4,6 @@
 pub fn Fn<Table:crate::FactTable::Contract::Trait::Trait>(
 	mut Visit:impl FnMut(&'static Table::Row),
 ) {
-
 	for Row in Table::rows() {
 		Visit(Row);
 	}

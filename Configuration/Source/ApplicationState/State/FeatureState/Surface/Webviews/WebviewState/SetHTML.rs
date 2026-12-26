@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::SetHTML: SetHTML
 
 impl Struct {
-
 	/// Stores the webview `id`'s last HTML content; answers whether the id
 	/// was present.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
@@ -27,7 +26,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

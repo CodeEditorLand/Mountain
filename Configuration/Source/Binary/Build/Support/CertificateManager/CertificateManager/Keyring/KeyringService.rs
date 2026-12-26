@@ -9,7 +9,6 @@
 //! - Constant only.
 
 impl Struct {
-
 	/// Keyring service name for certificate storage
 	pub(crate) const KeyringService:&'static str = "CodeEditorLand-TLS";
 }

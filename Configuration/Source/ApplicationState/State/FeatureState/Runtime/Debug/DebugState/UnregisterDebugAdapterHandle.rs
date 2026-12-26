@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Removes the ext-host debug adapter handle for `SessionID`.
 	pub fn UnregisterDebugAdapterHandle(&self, SessionID:&str) -> Option<u32> {
 		self.DebugAdapterHandles.remove(SessionID)
@@ -11,7 +10,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Removes the ext-host debug adapter handle for `SessionID`.
 	pub async fn UnregisterDebugAdapterHandle(
 		&self,
@@ -31,7 +29,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

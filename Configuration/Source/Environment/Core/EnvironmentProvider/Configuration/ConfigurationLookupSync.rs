@@ -5,7 +5,6 @@
 /// layers are not applied because this projection cannot await folder reads;
 /// used only by the synchronous telemetry-level helpers.
 pub(crate) fn Fn(Environment:&MountainEnvironment, Key:&str) -> Option<Value> {
-
 	let Global =
 		Environment.ApplicationState.Configuration.GetGlobalConfiguration();
 
@@ -25,18 +24,13 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::Manager;
-
 use url::Url;
 
 use crate::Environment::{
 	MountainEnvironment::{MountainEnvironment, SubscriptionProvider},
 	Terminal,
 };
-
 use super::LookupDottedValue;

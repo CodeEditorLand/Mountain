@@ -3,7 +3,6 @@
 /// Creating a folder DTO with a valid URI, short name and index 0 succeeds.
 #[test]
 fn test_creation_success() {
-
 	let URI = Url::parse("file:///workspace/project").unwrap();
 
 	let dto =
@@ -15,9 +14,7 @@ fn test_creation_success() {
 }
 
 use serde::{Deserialize, Serialize};
-
 use url::Url;
-
 use Common::Utility::URLSerializationHelper;
 
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;

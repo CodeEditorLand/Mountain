@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::with_active: with_active
 
 impl Struct {
-
 	/// Runs `f` with the active-terminals map while `Inner` is locked.
 	pub fn with_active<R>(
 		&self,
@@ -17,7 +16,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

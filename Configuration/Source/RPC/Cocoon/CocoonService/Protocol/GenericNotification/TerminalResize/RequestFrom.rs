@@ -2,7 +2,6 @@
 
 /// Builds a `ResizeTerminalRequest` from legacy `terminal.resize` parameters.
 pub fn Fn(Params:&Value) -> ResizeTerminalRequest {
-
 	let Cols = Params
 		.get("cols")
 		.or_else(|| Params.get("columns"))
@@ -17,7 +16,6 @@ pub fn Fn(Params:&Value) -> ResizeTerminalRequest {
 			.or_else(|| Params.get("terminal_id"))
 			.or_else(|| Params.get("id"))
 			.and_then(Value::as_u64)
-
 		{
 			Some(Number) => Number as u32,
 
@@ -45,5 +43,4 @@ pub fn Fn(Params:&Value) -> ResizeTerminalRequest {
 }
 
 use serde_json::Value;
-
 use Vine::Generated::ResizeTerminalRequest;

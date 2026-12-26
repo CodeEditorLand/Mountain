@@ -14,7 +14,6 @@
 /// Returns a message when the projection fails to lower or the generated
 /// tokens are not valid Rust.
 pub fn Fn(JSON:&str) -> Result<String, String> {
-
 	let Tokens = Lower(JSON)?;
 
 	// Formatting is not cosmetic here: the generated file is the artefact a

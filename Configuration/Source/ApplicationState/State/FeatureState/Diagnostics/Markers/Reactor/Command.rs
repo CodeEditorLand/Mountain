@@ -6,14 +6,12 @@ use Common::{
 	SourceControlManagement::DTO::{Group, Provider, Resource},
 	StatusBar::DTO::Struct as StatusBarDTO,
 };
-
 use tokio::sync::oneshot;
 
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO;
 
 /// Typed commands accepted by the markers reactor.
 pub enum Command {
-
 	/// Inserts or replaces a custom document.
 	AddOrUpdateCustomDocument {
 		/// Custom document ID.

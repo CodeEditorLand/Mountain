@@ -28,14 +28,10 @@ pub async fn Fn(
 
 	Request:TerminalDataNotification,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Terminal data for {}: {} bytes",
-
 		Request.terminal_id,
-
 		Request.data.len()
 	);
 
@@ -49,11 +45,8 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{Empty, TerminalDataNotification};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

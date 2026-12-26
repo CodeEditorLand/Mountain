@@ -6,7 +6,6 @@
 pub(in super::super) fn Fn(
 	Components:&serde_json::Map<String, Value>,
 ) -> Option<String> {
-
 	let Scheme = Components.get("scheme").and_then(Value::as_str)?;
 
 	if Scheme.is_empty() {
@@ -22,11 +21,8 @@ pub(in super::super) fn Fn(
 
 	let mut URL = format!(
 		"{}://{}{}",
-
 		Scheme,
-
 		Components.get("authority").and_then(Value::as_str).unwrap_or(""),
-
 		Path
 	);
 

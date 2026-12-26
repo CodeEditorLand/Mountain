@@ -18,18 +18,14 @@
 
 /// Show a fire-and-forget notification through `sky://notification/show`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://notification/show",
-
 		&Params,
 	);
 }
 
 use serde_json::Value;
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

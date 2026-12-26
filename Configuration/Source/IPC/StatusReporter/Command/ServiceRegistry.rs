@@ -23,7 +23,6 @@
 pub async fn mountain_get_service_registry(
 	app_handle:tauri::AppHandle,
 ) -> Result<ServiceRegistry, String> {
-
 	dev_log!("lifecycle", "Tauri command: get_service_registry");
 
 	match app_handle.try_state::<Reporter>() {

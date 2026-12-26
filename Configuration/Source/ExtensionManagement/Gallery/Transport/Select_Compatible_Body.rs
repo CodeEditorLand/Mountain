@@ -14,7 +14,6 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Options:&Query_Options::Struct,
 ) -> Option<Value> {
-
 	if !Options.Active() {
 		return Some(Body);
 	}
@@ -44,11 +43,8 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 		if let Some(Next) = Fetch_Version_Body::Fn(
 			Publisher,
-
 			Name,
-
 			&Candidate.Version,
-
 			Preferred,
 		)
 		.await

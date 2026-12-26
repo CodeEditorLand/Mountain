@@ -11,7 +11,6 @@
 /// an output chunk only custom rules are sent.
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// Text fragment to match against PTY output lines.
 	pub Match:String,
 
@@ -25,7 +24,6 @@ pub struct Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

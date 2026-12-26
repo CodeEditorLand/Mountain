@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::GetAll: GetAll
 
 impl Struct {
-
 	/// Gets all active webviews.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn GetAll(&self) -> HashMap<String, WebviewStateDTO> {
@@ -26,7 +25,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

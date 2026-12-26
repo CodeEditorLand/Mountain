@@ -12,7 +12,6 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn(
 
 	Unresolved:&mut u32,
 ) {
-
 	match Value {
 		serde_json::Value::String(Text) => {
 			if Text.len() >= 2 && Text.starts_with('%') && Text.ends_with('%') {
@@ -65,11 +64,8 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
-
 use futures::future::join_all;
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

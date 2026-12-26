@@ -6,7 +6,6 @@ pub(crate) fn Fn(
 
 	Steps:&mut Vec<Step::Struct>,
 ) -> Result<(), Vec<String>> {
-
 	match Expression {
 		syn::Expr::If(Value) => {
 			Collect(&Value.then_branch.stmts, Steps)?;
@@ -27,5 +26,4 @@ pub(crate) fn Fn(
 }
 
 use crate::Track::Model::Step;
-
 use super::Collect::Fn as Collect;

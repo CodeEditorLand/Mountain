@@ -46,7 +46,6 @@ pub fn Fn<R:tauri::Runtime>(
 
 	Request:&tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
-
 	// The scheme handler runs inside the wkwebview URL loading code
 	// (Objective-C FFI). A panic here crosses an `extern "C"` boundary
 	// that cannot unwind - the process aborts immediately. Catch the
@@ -71,15 +70,12 @@ pub fn Fn<R:tauri::Runtime>(
 
 		dev_log!(
 			"lifecycle",
-
 			"error: [LandFix:VSCodeFile] caught panic in scheme handler: {}",
-
 			Info
 		);
 
 		super::super::super::State::Response::BuildErrorResponse::Fn(
 			500,
-
 			&format!("Internal Server Error (caught panic: {})", Info),
 		)
 	}))

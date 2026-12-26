@@ -3,7 +3,6 @@
 /// Compile one TypeScript script to JavaScript with the OXC pipeline.
 #[cfg_attr(feature = "ReactorBuild", allow(dead_code))]
 pub(super) fn Fn(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
-
 	let Text = std::fs::read_to_string(File)?;
 
 	Source(&Text, File)
@@ -17,7 +16,6 @@ pub(super) fn Source(
 
 	File:&Path,
 ) -> Result<String, Box<dyn std::error::Error>> {
-
 	let FilePath = File.display().to_string();
 
 	let Allocator = Allocator::default();
@@ -33,9 +31,7 @@ pub(super) fn Source(
 
 		return Err(format!(
 			"Cannot compile {}: parse errors: {}",
-
 			FilePath,
-
 			Messages.join("; ")
 		)
 		.into());
@@ -53,9 +49,7 @@ pub(super) fn Source(
 
 		return Err(format!(
 			"Cannot compile {}: semantic errors: {}",
-
 			FilePath,
-
 			Messages.join("; ")
 		)
 		.into());
@@ -67,7 +61,6 @@ pub(super) fn Source(
 		EnvOptions::from_target("esnext").map_err(|Cause| {
 			format!(
 				"Cannot compile {}: unknown target esnext: {Cause}",
-
 				FilePath
 			)
 		})?;
@@ -95,22 +88,16 @@ pub(super) fn Source(
 
 		return Err(format!(
 			"Cannot compile {}: transform errors: {}",
-
 			FilePath,
-
 			Messages.join("; ")
 		)
 		.into());
 	}
 
 	use oxc_allocator::Allocator;
-
 	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
-
 	use oxc_semantic::SemanticBuilder;
-
 	use oxc_span::SourceType;
-
 	use oxc_transformer::{
 		EnvOptions,
 		Module as OxcModule,

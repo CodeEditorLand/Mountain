@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -37,19 +36,16 @@ fn Fn() {
 
 		assert_eq!(
 			First.read("acme.a", |_, Stored| Stored.clone()),
-
 			Some(json!({"preRelease": true}))
 		);
 
 		assert_eq!(
 			First.read("acme.b", |_, Stored| Stored.clone()),
-
 			Some(json!({"pinned": true}))
 		);
 
 		assert_eq!(
 			Keys(&First),
-
 			vec!["acme.a".to_string(), "acme.b".to_string()]
 		);
 
@@ -58,7 +54,6 @@ fn Fn() {
 		let Merged = State
 			.Merge(
 				"acme.a",
-
 				&Fields(json!({"pinned": true, "preRelease": false})),
 			)
 			.await
@@ -72,13 +67,11 @@ fn Fn() {
 
 		assert_eq!(
 			First.read("acme.a", |_, Stored| Stored.clone()),
-
 			Some(json!({"preRelease": true}))
 		);
 
 		assert_eq!(
 			Second.read("acme.a", |_, Stored| Stored.clone()),
-
 			Some(json!({"preRelease": false, "pinned": true}))
 		);
 
@@ -93,7 +86,6 @@ fn Fn() {
 
 		assert_eq!(
 			Second.read("acme.b", |_, Stored| Stored.clone()),
-
 			Some(json!({"pinned": true}))
 		);
 
@@ -116,7 +108,6 @@ fn Fn() {
 
 		assert_eq!(
 			Fourth.read("acme.a", |_, Stored| Stored.clone()),
-
 			Some(json!({"preRelease": false, "pinned": true}))
 		);
 
@@ -133,6 +124,6 @@ use std::sync::Arc;
 use serde_json::json;
 
 use super::{
-	super::Handle,
+	super::Handle::Handle,
 	Support::{Fields, Keys},
 };

@@ -9,7 +9,6 @@
 /// Otherwise the direct `SendNotification` route is kept and a failure is
 /// logged instead of being discarded.
 pub(in super::super::super) async fn Fn(Entries:Vec<Value>) {
-
 	if Entries.is_empty() {
 		return;
 	}

@@ -3,7 +3,6 @@
 /// Normalize a path for comparison: Windows paths are lowercased and use `/`.
 #[cfg(windows)]
 pub(super) fn Fn(Path:&Path) -> String {
-
 	Path.to_string_lossy().replace('\\', "/").to_lowercase()
 }
 

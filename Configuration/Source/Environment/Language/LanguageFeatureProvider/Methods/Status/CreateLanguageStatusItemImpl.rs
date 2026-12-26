@@ -12,6 +12,7 @@ impl MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let Handle = crate::MainThreadNext!(State.NextLanguageStatusID) as u32;
+
 		crate::MainThreadWrite!(
 
 		State

@@ -19,7 +19,6 @@ use crate::IPC::ReactorCoverage::{Dispatch, Gap, Plan, Shape};
 
 #[tokio::test]
 async fn Fn() {
-
 	let command = "localFilesystem:stat";
 
 	let flags = Shape::Flags::Fn(command);

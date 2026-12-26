@@ -13,7 +13,6 @@
 /// manifest under `OUT_DIR/land-build-reactor`, bounded parallel transpile,
 /// atomic write-if-changed); without it the original `Walk` path is unchanged.
 pub(super) fn Fn() -> Result<(), Box<dyn std::error::Error>> {
-
 	let Source = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("Configuration")
 		.join("Source");

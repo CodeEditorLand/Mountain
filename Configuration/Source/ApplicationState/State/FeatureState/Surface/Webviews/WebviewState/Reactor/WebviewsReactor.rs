@@ -16,7 +16,6 @@ use super::{Command::Command, Snapshot::Struct as Snapshot};
 /// a new immutable snapshot through `Reactor::Latest`, then replies so a
 /// writer that awaits the reply can immediately observe it.
 pub struct WebviewsReactor {
-
 	/// The webview tables owned by this actor.
 	Tables:Snapshot,
 
@@ -25,7 +24,6 @@ pub struct WebviewsReactor {
 }
 
 impl WebviewsReactor {
-
 	/// Creates a reactor owning the tables of `Initial` and publishing
 	/// snapshots to `Snapshot`.
 	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
@@ -37,7 +35,6 @@ impl WebviewsReactor {
 }
 
 impl Reactor for WebviewsReactor {
-
 	type Command = Command;
 
 	type Event = ();

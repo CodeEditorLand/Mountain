@@ -31,7 +31,6 @@ pub(crate) async fn Fn(
 
 	query:String,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	// Workspace symbols have no document URI; pick the first registered
 	// WorkspaceSymbol provider from the global registry.
 	let MatchingRegistration = {
@@ -61,9 +60,7 @@ pub(crate) async fn Fn(
 			let response =
 				super::super::super::InvokeProvider::Dispatch::Fn::Fn(
 					Environment,
-
 					&registration,
-
 					vec![json!(registration.Handle), json!(query)],
 				)
 				.await?;
@@ -73,9 +70,7 @@ pub(crate) async fn Fn(
 			} else {
 				Ok(Some(super::super::super::Resolve::RecordAndAnnotate::Fn(
 					ProviderType::Enum::WorkspaceSymbol,
-
 					Some(registration.Handle),
-
 					response,
 				)))
 			}
@@ -89,5 +84,4 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};

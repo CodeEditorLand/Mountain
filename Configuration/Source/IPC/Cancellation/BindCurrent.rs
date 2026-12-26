@@ -20,10 +20,8 @@
 /// paths, the WebSocket tier, direct router tests) - there is no envelope that
 /// could name it.
 pub fn Fn(Target:Target::Enum) {
-
 	let Ok((ID, Registry)) = CurrentRequest::Const
 		.try_with(|(ID, Registry)| (ID.clone(), Registry.clone()))
-
 	else {
 		return;
 	};
@@ -36,7 +34,6 @@ pub fn Fn(Target:Target::Enum) {
 		return;
 	}))
 	.lock()
-
 	{
 		Ok(mut Guard) => {
 			*Guard = Target;

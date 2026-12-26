@@ -3,18 +3,15 @@
 /// Asserts `in` and `not in` over arrays, maps and strings.
 #[test]
 fn ListMembership() {
-
 	let Context = json!({ "resourceExtname": ".rs", "supportedExtensions": [".rs", ".toml"], "viewMap": { "a": 1 } });
 
 	assert!(EvaluateClause(
 		Some("resourceExtname in supportedExtensions"),
-
 		&Context
 	));
 
 	assert!(!EvaluateClause(
 		Some("resourceExtname not in supportedExtensions"),
-
 		&Context
 	));
 

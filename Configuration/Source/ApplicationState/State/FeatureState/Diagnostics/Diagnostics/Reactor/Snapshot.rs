@@ -11,12 +11,9 @@
 /// Immutable diagnostics snapshot keyed by owner then resource URI.
 pub type Type = std::collections::BTreeMap<
 	String,
-
 	std::sync::Arc<
 		std::collections::HashMap<String, std::sync::Arc<Vec<MarkerDataDTO>>>,
-
 	>,
-
 >;
 
 use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;

@@ -2,7 +2,6 @@
 
 /// Root of Mountain's checked-in generated/override trees.
 pub fn Fn() -> PathBuf {
-
 	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Configuration")
 }
 
@@ -12,11 +11,8 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Common::LanguageFeature::Contract::DTO::ProviderType;
-
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	Environment::Language::LanguageFeatureProvider::ProviderLookup,
 	Generated,

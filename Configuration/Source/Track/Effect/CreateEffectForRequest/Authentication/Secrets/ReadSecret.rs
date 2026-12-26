@@ -7,11 +7,9 @@ pub(in super::super) async fn Fn(
 
 	Key:&str,
 ) -> Option<String> {
-
 	match Environment
 		.GetSecret(
 			super::AuthSecretNamespace::Const.to_string(),
-
 			Key.to_string(),
 		)
 		.await
@@ -21,11 +19,8 @@ pub(in super::super) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"ipc",
-
 				"warn: [Authentication] secret read failed for '{}': {}",
-
 				Key,
-
 				Error
 			);
 

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -39,14 +38,12 @@ fn Fn() {
 
 		assert_eq!(
 			State.Handle.ReadProvider(7, |Provider| Provider.Label.clone()),
-
 			Some("Git".to_string())
 		);
 
 		// Unknown provider reads yield `None`.
 		assert_eq!(
 			State.Handle.ReadProvider(99, |Provider| Provider.Handle),
-
 			None
 		);
 
@@ -77,7 +74,6 @@ fn Fn() {
 				.Handle
 				.ReadGroupMap(7, |Groups| Groups.len())
 				.unwrap_or_default(),
-
 			1
 		);
 
@@ -94,9 +90,7 @@ fn Fn() {
 			.Handle
 			.SetGroupResources(
 				7,
-
 				"changes".to_string(),
-
 				vec![MakeResource(7, "changes", "file:///a.rs")],
 			)
 			.await;
@@ -105,7 +99,6 @@ fn Fn() {
 			State.Handle.ReadResourceMap(7, |Resources| {
 				Resources.get("changes").map(|Resources| Resources.len())
 			}),
-
 			Some(Some(1))
 		);
 
@@ -116,7 +109,6 @@ fn Fn() {
 			State.Handle.ReadResourceMap(8, |Resources| {
 				Resources.contains_key("staged")
 			}),
-
 			Some(true)
 		);
 
@@ -137,7 +129,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Handle.ReadProvider(7, |Provider| Provider.Count),
-
 			Some(Some(3))
 		);
 
@@ -154,7 +145,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Handle.ReadProvider(99, |Provider| Provider.Handle),
-
 			None
 		);
 
@@ -180,7 +170,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Handle.ReadProvider(7, |Provider| Provider.Handle),
-
 			None
 		);
 
@@ -191,7 +180,6 @@ fn Fn() {
 			State.Handle.ReadResourceMap(7, |Resources| {
 				Resources.contains_key("changes")
 			}),
-
 			Some(true)
 		);
 	});

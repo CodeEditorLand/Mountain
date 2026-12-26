@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Marker::MarkerDataDTO::ValidatePosition: ValidatePosition
 
 impl Struct {
-
 	/// Validates the marker's position data.
 	///
 	/// # Errors
@@ -28,7 +27,6 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Marker::{

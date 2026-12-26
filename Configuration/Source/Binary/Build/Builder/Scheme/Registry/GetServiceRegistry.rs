@@ -14,5 +14,4 @@
 pub(crate) fn Fn() -> Option<ServiceRegistry> { Registry.read().ok()?.clone() }
 
 use super::Registry::Static as Registry;
-
 use crate::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::Struct as ServiceRegistry;

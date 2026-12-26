@@ -100,6 +100,7 @@ pub async fn Fn(
 
 		return Ok(false);
 	}
+
 	crate::MainThreadWrite!(
 		State.Documents,
 		UpdateEntry(&Key, move |Document| {

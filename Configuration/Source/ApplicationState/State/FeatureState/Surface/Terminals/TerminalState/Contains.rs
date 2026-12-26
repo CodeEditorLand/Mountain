@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Contains: Contains
 
 impl Struct {
-
 	/// Checks if a terminal exists.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn Contains(&self, id:u64) -> bool {
@@ -21,7 +20,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

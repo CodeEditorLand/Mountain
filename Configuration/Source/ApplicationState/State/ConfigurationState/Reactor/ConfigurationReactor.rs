@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use serde_json::Value;
 
 use super::Command::Command;
@@ -18,7 +17,6 @@ use super::Command::Command;
 /// publishes it to the shared `Latest` before replying, so readers observe
 /// immutable snapshots and never block on a mutex.
 pub struct ConfigurationReactor {
-
 	/// The scope tree owned by this actor.
 	Tree:Arc<Value>,
 
@@ -27,7 +25,6 @@ pub struct ConfigurationReactor {
 }
 
 impl ConfigurationReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(Initial:Arc<Value>, Snapshot:Latest<Arc<Value>>) -> Self {
@@ -36,7 +33,6 @@ impl ConfigurationReactor {
 }
 
 impl Reactor for ConfigurationReactor {
-
 	type Command = Command;
 
 	type Event = ();

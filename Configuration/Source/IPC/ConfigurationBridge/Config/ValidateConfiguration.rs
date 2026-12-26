@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate configuration data
 	///
 	/// Returns `false` unless `config` is a JSON object with non-empty keys and
@@ -30,14 +29,12 @@ impl Struct {
 								Some(num) => {
 									if key == "zoom_level"
 										&& (num < -8.0 || num > 9.0)
-
 									{
 										return false;
 									}
 
 									if key == "font_size"
 										&& (num < 6.0 || num > 100.0)
-
 									{
 										return false;
 									}
@@ -60,7 +57,6 @@ impl Struct {
 								.as_str()
 								.map(|Text| Text.trim().is_empty())
 								.unwrap_or(true)
-
 							{
 								return false;
 							}

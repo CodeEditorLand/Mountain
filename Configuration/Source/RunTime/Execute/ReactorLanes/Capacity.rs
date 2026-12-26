@@ -29,7 +29,6 @@ pub const Background:usize = 32;
 
 /// Returns the compiled default permit count for `Lane`.
 pub fn Base(Lane:Lane) -> usize {
-
 	match Lane {
 		Lane::Interactive => Interactive,
 
@@ -41,7 +40,6 @@ pub fn Base(Lane:Lane) -> usize {
 
 /// Returns the configured permit count for `Lane`.
 pub fn Fn(Lane:Lane) -> usize {
-
 	let (Name, Fallback) = match Lane {
 		Lane::Interactive => {
 			("LAND_REACTOR_LANES_INTERACTIVE_CAPACITY", Interactive)

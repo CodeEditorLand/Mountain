@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorConfiguration"))]
 impl Struct {
-
 	/// Sets the in-memory configuration layer.
 	///
 	/// Default mode only: synchronous locked write. Under
@@ -17,7 +16,6 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] In-memory configuration updated"
 		);
 	}
@@ -25,7 +23,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorConfiguration")]
 impl Struct {
-
 	/// Sets the in-memory configuration layer.
 	///
 	/// # Reactor mode
@@ -39,7 +36,6 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] In-memory configuration updated"
 		);
 	}
@@ -48,7 +44,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorConfiguration"))]
 use parking_lot::Mutex;
 

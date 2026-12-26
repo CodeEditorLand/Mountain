@@ -12,12 +12,10 @@ pub async fn Fn(
 
 	AuthProviderID:&str,
 ) {
-
 	let Some(ProviderExtension) = AuthProviderID
 		.strip_prefix("__")
 		.and_then(|Rest| Rest.split('/').next())
 		.filter(|Text| !Text.is_empty())
-
 	else {
 		return;
 	};
@@ -58,7 +56,6 @@ pub async fn Fn(
 					.map(KeyText)
 			})
 			.filter(|Text| !Text.is_empty())
-
 		{
 			Requesters.push(Requester);
 		}

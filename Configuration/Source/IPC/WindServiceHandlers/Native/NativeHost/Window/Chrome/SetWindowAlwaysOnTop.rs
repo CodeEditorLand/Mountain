@@ -25,7 +25,6 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	dev_log!("window", "{}", command);
 
 	let OnTop = (Arguments)
@@ -49,7 +48,6 @@ pub fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;

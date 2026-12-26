@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::GetNextSourceControlManagementProviderHandle: GetNextSourceControlManagementProviderHandle
 
 impl Struct {
-
 	/// Gets the next available unique identifier for an SCM provider.
 	pub fn GetNextSourceControlManagementProviderHandle(&self) -> u32 {
 		self.SCMHandleCounter.fetch_add(1, AtomicOrdering::Relaxed)
@@ -14,7 +13,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::watch;
 
 use crate::{

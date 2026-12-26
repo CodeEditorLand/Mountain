@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::RevealCustomEditorOutlineSymbol: leaf
 
 impl MountainEnvironment {
-
 	/// Reveals a custom-editor outline symbol through
 	/// `$revealCustomEditorOutlineSymbol`.
 	pub async fn RevealCustomEditorOutlineSymbol(
@@ -24,13 +23,9 @@ impl MountainEnvironment {
 
 		ProxyCustomEditor(
 			&self.CustomEditorRunTime(),
-
 			&LookupSidecarForHandle(&Handle),
-
 			"revealCustomEditorOutlineSymbol",
-
 			json!([Handle, Version, Symbol, PreserveFocus]),
-
 			30_000,
 		)
 		.await
@@ -42,7 +37,6 @@ impl MountainEnvironment {
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -51,13 +45,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::super::{
@@ -65,7 +55,6 @@ use super::super::super::super::{
 	Operations::ProxyCustomEditor::Fn as ProxyCustomEditor,
 	State::LookupSidecarForHandle::Fn as LookupSidecarForHandle,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

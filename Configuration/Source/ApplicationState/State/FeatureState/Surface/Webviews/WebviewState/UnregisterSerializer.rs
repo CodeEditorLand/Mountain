@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::UnregisterSerializer: UnregisterSerializer
 
 impl Struct {
-
 	/// Removes and returns the panel serializer registered for `ViewType`.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn UnregisterSerializer(
@@ -14,9 +13,7 @@ impl Struct {
 		if Removed.is_some() {
 			dev_log!(
 				"extensions",
-
 				"[WebviewState] Panel serializer removed: {}",
-
 				ViewType
 			);
 		}
@@ -40,9 +37,7 @@ impl Struct {
 		if Removed.is_some() {
 			dev_log!(
 				"extensions",
-
 				"[WebviewState] Panel serializer removed: {}",
-
 				ViewType
 			);
 		}
@@ -54,7 +49,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

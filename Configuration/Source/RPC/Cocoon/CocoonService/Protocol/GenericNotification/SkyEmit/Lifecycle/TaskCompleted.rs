@@ -17,7 +17,6 @@
 /// Remove a finished task execution and tell the renderer.
 #[cfg(not(feature = "ReactorTasks"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	Environment
 		.ApplicationState
 		.Feature
@@ -26,9 +25,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://task/completed",
-
 		&Params,
 	);
 }
@@ -41,7 +38,6 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 /// registry `Remove` command before emitting `sky://task/completed`.
 #[cfg(feature = "ReactorTasks")]
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	Environment
 		.ApplicationState
 		.Feature
@@ -51,15 +47,12 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://task/completed",
-
 		&Params,
 	);
 }
 
 use serde_json::Value;
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create the state with empty counters, an empty cache and an empty
 	/// session map.
 	pub fn new(runtime:Arc<ApplicationRunTime>) -> Self {

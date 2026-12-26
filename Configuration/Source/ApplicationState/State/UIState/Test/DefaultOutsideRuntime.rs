@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Default mode is synchronous and needs no Tokio runtime.
 	let State = UIState::default();
 

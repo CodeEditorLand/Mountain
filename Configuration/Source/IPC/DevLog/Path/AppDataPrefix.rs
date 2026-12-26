@@ -27,7 +27,6 @@
 /// Resolve and cache the Mountain app-data directory under the macOS
 /// app-support root, or return `None` when unavailable.
 pub fn Fn() -> Option<&'static str> {
-
 	match Resolved::Static.get() {
 		Some(S) => {
 			return Some(S.as_str());

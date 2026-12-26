@@ -16,7 +16,6 @@ use std::sync::OnceLock;
 
 /// The shared multi-thread Tokio runtime for provider proactors and tests.
 pub fn Get() -> &'static tokio::runtime::Runtime {
-
 	static SHARED:OnceLock<tokio::runtime::Runtime> = OnceLock::new();
 
 	SHARED.get_or_init(|| {

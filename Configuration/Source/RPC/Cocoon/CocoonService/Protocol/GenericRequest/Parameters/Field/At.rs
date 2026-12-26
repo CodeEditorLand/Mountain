@@ -2,7 +2,6 @@
 
 /// Returns the value at object field `Key` or positional array index `Index`.
 pub fn Fn<'a>(Params:&'a Value, Key:&str, Index:usize) -> Option<&'a Value> {
-
 	match Params {
 		Value::Object(Map) => Map.get(Key),
 

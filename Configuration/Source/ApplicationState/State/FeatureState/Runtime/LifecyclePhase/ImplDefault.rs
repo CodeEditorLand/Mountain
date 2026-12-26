@@ -2,11 +2,9 @@
 
 #[cfg(not(feature = "ReactorLifecycle"))]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
-
 			"[LifecyclePhaseState] Initializing default lifecycle state \
 			 (phase Starting)..."
 		);
@@ -25,11 +23,9 @@ impl Default for Struct {
 /// write.
 #[cfg(feature = "ReactorLifecycle")]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
-
 			"[LifecyclePhaseState] Initializing default lifecycle state \
 			 (phase Starting)..."
 		);
@@ -45,9 +41,7 @@ impl Default for Struct {
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-
 use tokio::sync::Notify;
-
 use Common::IPC::SkyEvent;
 
 use crate::{

@@ -2,7 +2,6 @@
 
 /// The application's product document with the frozen identity overlay.
 pub(super) fn Fn() -> Value {
-
 	let Overlay = super::Identity_Overlay::Fn();
 
 	let mut Fields = match crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()

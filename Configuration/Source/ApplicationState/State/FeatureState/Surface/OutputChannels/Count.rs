@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::Count: Count
 
 impl Struct {
-
 	/// Gets the count of output channels.
 	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn Count(&self) -> usize {

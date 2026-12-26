@@ -75,14 +75,11 @@ pub async fn Fn(
 
 	request:Request<GenericNotificationMsg>,
 ) -> Result<Response<Empty>, Status> {
-
 	let notification = request.into_inner();
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Notification router: method='{}'",
-
 		notification.method
 	);
 
@@ -170,9 +167,7 @@ pub async fn Fn(
 		if !Handled {
 			dev_log!(
 				"cocoon",
-
 				"[CocoonService] Unknown notification method: '{}'",
-
 				notification.method
 			);
 
@@ -220,9 +215,7 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorOutput")]
 	if SkyEmitHandlers::DispatchOutputAsync(
 		Method,
-
 		&Params,
-
 		&Service.Environment,
 	)
 	.await
@@ -374,9 +367,7 @@ pub async fn Fn(
 		_ => {
 			dev_log!(
 				"cocoon",
-
 				"[CocoonService] Unknown notification method: '{}'",
-
 				notification.method
 			);
 
@@ -391,11 +382,8 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
-
 use tonic::{Request, Response, Status};
-
 use Vine::Generated::{Empty, GenericNotification as GenericNotificationMsg};
 
 use super::{Commands, LanguageProviders, SCM, SkyEmit, TerminalResize};
-
 use crate::{RPC::CocoonService::Struct, dev_log};

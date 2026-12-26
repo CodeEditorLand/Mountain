@@ -143,6 +143,7 @@ impl Debug::Trait for MountainEnvironment {
 				State.SetActiveDebugSession(Some(Next.clone())).await;
 			}
 		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.DebugSessions,
 			UpdateEntry(&SessionID, |Session| {

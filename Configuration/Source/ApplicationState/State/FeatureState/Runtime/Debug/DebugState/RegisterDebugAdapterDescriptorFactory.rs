@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Registers a debug adapter descriptor factory.
 	pub fn RegisterDebugAdapterDescriptorFactory(
 		&self,
@@ -15,7 +14,6 @@ impl Struct {
 	) -> Result<(), String> {
 		let _ = self.DebugAdapterDescriptorFactories.insert(
 			debug_type,
-
 			DebugAdapterDescriptorFactoryRegistration {
 				FactoryHandle:factory_handle,
 				SideCarIdentifier:sidecar_identifier,
@@ -28,7 +26,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Registers a debug adapter descriptor factory.
 	pub async fn RegisterDebugAdapterDescriptorFactory(
 		&self,
@@ -42,9 +39,7 @@ impl Struct {
 		self.Registry
 			.RegisterAdapterDescriptorFactory(
 				debug_type,
-
 				factory_handle,
-
 				sidecar_identifier,
 			)
 			.await;
@@ -62,7 +57,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

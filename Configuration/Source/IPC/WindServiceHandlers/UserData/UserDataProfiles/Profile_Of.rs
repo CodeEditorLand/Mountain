@@ -2,7 +2,6 @@
 
 /// Builds a profile object for `ID`.
 pub(super) fn Fn(ID:&str, Name:&str, Transient:bool) -> Value {
-
 	json!({
 		"id": ID,
 		"isDefault": false,

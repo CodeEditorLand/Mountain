@@ -4,18 +4,15 @@
 /// VSIX and a missing-source error otherwise.
 #[test]
 fn signature_verification_is_explicitly_unsupported() {
-
 	let Existing = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	assert!(matches!(
 		Verify_Signature::Fn(Existing),
-
 		Err(InstallError::Enum::SignatureUnsupported(_))
 	));
 
 	assert!(matches!(
 		Verify_Signature::Fn(&Existing.join("land-test-missing.vsix")),
-
 		Err(InstallError::Enum::SourceMissing(_))
 	));
 }

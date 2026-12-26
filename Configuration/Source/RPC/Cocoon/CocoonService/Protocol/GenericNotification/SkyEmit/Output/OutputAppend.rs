@@ -20,7 +20,6 @@
 /// Append text to an output channel, coalescing renderer events per channel.
 #[cfg(not(feature = "ReactorOutput"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	// Cocoon's `outputChannel.append` uses `handle`/`name` and `value`.
@@ -57,9 +56,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	{
 		match crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
 			&Environment.ApplicationHandle,
-
 			Channel.clone(),
-
 			Text.clone(),
 		) {
 			true => return,
@@ -70,9 +67,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/append",
-
 		json!({ "channel": Channel, "text": Text }),
 	);
 }
@@ -81,7 +76,6 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 /// the text to the coalescer or emitting it.
 #[cfg(feature = "ReactorOutput")]
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	// Cocoon's `outputChannel.append` uses `handle`/`name` and `value`.
@@ -115,9 +109,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	{
 		match crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
 			&Environment.ApplicationHandle,
-
 			Channel.clone(),
-
 			Text.clone(),
 		) {
 			true => return,
@@ -128,9 +120,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/append",
-
 		json!({ "channel": Channel, "text": Text }),
 	);
 }
@@ -138,7 +128,6 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 pub(super) mod RecordAppend;
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

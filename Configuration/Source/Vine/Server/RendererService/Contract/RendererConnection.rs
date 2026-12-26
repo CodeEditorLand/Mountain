@@ -13,7 +13,6 @@
 /// One renderer connection: its channel id, cancellation table and outbound
 /// frame sink. Connection `0` has no sink (unary calls).
 pub(in super::super) struct Struct {
-
 	/// Registry-assigned channel id, carried on every outbound `Envelope`.
 	pub(in super::super) ChannelID:u64,
 
@@ -35,5 +34,4 @@ pub(in super::super) struct Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Vine::Generated::Envelope;

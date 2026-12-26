@@ -2,7 +2,6 @@
 
 /// Recursive worker for `RemoveDottedValue`.
 pub(crate) fn Fn(Tree:&mut Map<String, Value>, Parts:&[&str]) -> bool {
-
 	let Some((Head, Rest)) = Parts.split_first() else {
 		return false;
 	};
@@ -22,7 +21,6 @@ pub(crate) fn Fn(Tree:&mut Map<String, Value>, Parts:&[&str]) -> bool {
 			.get(*Head)
 			.and_then(Value::as_object)
 			.is_some_and(|Child| Child.is_empty())
-
 	{
 		Tree.remove(*Head);
 	}
@@ -38,15 +36,12 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -58,5 +53,4 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use self::Fn as RemoveDottedRecursive;

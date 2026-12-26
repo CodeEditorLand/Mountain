@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::State::GetNextProviderHandle: GetNextProviderHandle
 
 impl Struct {
-
 	/// Gets the next available unique identifier for a provider registration.
 	///
 	/// Default mode only: delegates to the synchronous registry atomic. Under

@@ -30,7 +30,6 @@ use crate::IPC::ReactorCoverage::{Shape, Water};
 
 /// Build the ext-host delegation rules.
 pub fn Fn() -> Vec<Rule> {
-
 	let mut rules = Vec::new();
 
 	let mut namespaces:Vec<&'static str> = Vec::new();
@@ -84,9 +83,7 @@ pub fn Fn() -> Vec<Rule> {
 	rules.push(
 		Rule::predicate(
 			|method, _flags| Shape::Claim::IsExtHostOwned(method),
-
 			Decision::Delegate,
-
 			"EffectClaims: method claimed by an ext-host-owned domain",
 		)
 		.with_confidence(Confidence::Probable),
@@ -95,9 +92,7 @@ pub fn Fn() -> Vec<Rule> {
 	rules.push(
 		Rule::predicate(
 			|method, _flags| Water::ExtHostMethod::Fn(method),
-
 			Decision::Delegate,
-
 			"Water RPC: ExtHost-side method row",
 		)
 		.with_confidence(Confidence::Probable),

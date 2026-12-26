@@ -21,7 +21,6 @@ use super::Unsupported;
 
 /// Builds the `ExtensionLock` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorExtensionLock")]
 	{
 		use std::{
@@ -38,7 +37,6 @@ pub fn Fn() -> Suite {
 				Release::Fn::Fn as Release,
 			},
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Family = "ExtensionLock";
@@ -52,9 +50,7 @@ pub fn Fn() -> Suite {
 
 			format!(
 				"conformance.ext.{}.{}",
-
 				std::process::id(),
-
 				NEXT.fetch_add(1, Ordering::Relaxed)
 			)
 		};
@@ -65,17 +61,12 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::ExtensionLock",
-
 			Family,
-
 			vec![
 				Verify(
 					"first-acquire-succeeds-and-release-frees",
-
 					AcquireSurface,
-
 					Family,
-
 					|| {
 						let Extension = Unique();
 
@@ -96,7 +87,6 @@ pub fn Fn() -> Suite {
 							assert!(
 								tokio::time::timeout(
 									Duration::from_secs(1),
-
 									Acquire(Request(&Extension, &Next)),
 								)
 								.await
@@ -108,14 +98,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"second-acquire-waits-until-release",
-
 					AcquireSurface,
-
 					Family,
-
 					|| {
 						let Extension = Unique();
 
@@ -136,14 +122,12 @@ pub fn Fn() -> Suite {
 							// held.
 							let Waited = tokio::time::timeout(
 								Duration::from_millis(100),
-
 								Acquire(Request(&Extension, &Waiter)),
 							)
 							.await;
 
 							assert!(
 								Waited.is_err(),
-
 								"second acquire must wait while the lock is held"
 							);
 
@@ -153,7 +137,6 @@ pub fn Fn() -> Suite {
 							assert!(
 								tokio::time::timeout(
 									Duration::from_secs(1),
-
 									Acquire(Request(&Extension, &Fresh)),
 								)
 								.await
@@ -165,14 +148,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"unknown-release-is-a-noop",
-
 					ReleaseSurface,
-
 					Family,
-
 					|| {
 						let Extension = Unique();
 
@@ -197,14 +176,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"missing-arguments-return-parameter-errors",
-
 					AcquireSurface,
-
 					Family,
-
 					|| {
 						Run(async {
 							assert!(Acquire(Vec::new()).await.is_err());
@@ -227,9 +202,7 @@ pub fn Fn() -> Suite {
 	{
 		Unsupported(
 			"State::ExtensionLock",
-
 			"ExtensionLock",
-
 			"ReactorExtensionLock",
 		)
 	}

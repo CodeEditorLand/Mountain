@@ -13,7 +13,6 @@
 
 /// Whether `Token` carries a `scheme://` prefix with a valid scheme name.
 pub(in super::super) fn Fn(Token:&str) -> bool {
-
 	let Some(Pos) = Token.find("://") else {
 		return false;
 	};

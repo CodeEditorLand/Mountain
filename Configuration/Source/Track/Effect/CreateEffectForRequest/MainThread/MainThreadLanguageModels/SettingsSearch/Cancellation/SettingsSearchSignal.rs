@@ -3,7 +3,6 @@
 /// Returns a fresh cancel receiver for `SearchID`, creating the search's watch
 /// sender when the fan-out starts.
 pub(in super::super::super) fn Fn(SearchID:&str) -> watch::Receiver<bool> {
-
 	let Ok(mut State) = super::SettingsSearchStates::Fn().lock() else {
 		let (_, Receiver) = watch::channel(false);
 

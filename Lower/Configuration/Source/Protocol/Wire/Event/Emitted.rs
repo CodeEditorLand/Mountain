@@ -7,7 +7,6 @@
 /// Returns a message when no emitted event name is found under
 /// `Configuration/Source`.
 pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
-
 	let Files = crate::Protocol::Source::Feature::Read::Files::Fn(
 		&Root.join("Configuration/Source"),
 	);
@@ -22,7 +21,6 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 
 		syn::visit::Visit::visit_file(
 			&mut Found,
-
 			&M!(Take_Ok_Or(syn::parse_file(&Text), Each, _, continue)),
 		);
 	}

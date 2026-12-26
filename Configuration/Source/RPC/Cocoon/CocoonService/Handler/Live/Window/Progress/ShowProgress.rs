@@ -34,12 +34,9 @@ pub async fn Fn(
 
 	Request:ShowProgressRequest,
 ) -> Result<Response<ShowProgressResponse>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] show_progress: title={}",
-
 		Request.title
 	);
 
@@ -50,7 +47,6 @@ pub async fn Fn(
 
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://progress/start",
-
 		json!({
 			"cancellable": Request.cancellable,
 			"handle": Handle,
@@ -65,11 +61,8 @@ pub async fn Fn(
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
-
 use tauri::Emitter;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{ShowProgressRequest, ShowProgressResponse};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

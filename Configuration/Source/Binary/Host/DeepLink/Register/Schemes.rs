@@ -12,7 +12,6 @@
 
 /// Returns the schemes to register: `land` plus the product URL protocol.
 pub(super) fn Fn() -> Vec<String> {
-
 	let mut Schemes = vec!["land".to_string()];
 
 	let Product = crate::LandFixTier::Resolve("ProductUrlProtocol")

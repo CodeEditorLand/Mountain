@@ -1,7 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Process::MCP::Registry::List: list installed servers in insertion order
 
 impl Struct {
-
 	/// Returns every installed server in insertion order.
 	pub(in crate::IPC::WindServiceHandlers::Process::MCP) fn List(
 		&self,

@@ -19,7 +19,6 @@ pub(super) fn Fn<R:tauri::Runtime>(
 
 	Forced:bool,
 ) {
-
 	let Payload = serde_json::json!({
 		"forced": Forced,
 		"phase": Phase,
@@ -29,22 +28,17 @@ pub(super) fn Fn<R:tauri::Runtime>(
 
 	if let Err(Error) = ApplicationHandle
 		.emit(SkyEvent::Enum::ExtHostDebugClose.AsStr(), Payload)
-
 	{
 		dev_log!(
 			"lifecycle",
-
 			"warn: [ApplicationRunTime] ext-host lifecycle emit failed: {}",
-
 			Error
 		);
 	}
 }
 
 use Common::IPC::SkyEvent;
-
 use tauri::Emitter;
 
 use super::SideCarIdentifier;
-
 use crate::dev_log;

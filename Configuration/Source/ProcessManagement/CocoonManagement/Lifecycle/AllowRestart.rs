@@ -11,7 +11,6 @@
 
 /// Re-enables automatic restarts after a close whose notification failed.
 pub async fn Fn() {
-
 	let mut state = super::super::super::State::CocoonState::Const.lock().await;
 
 	state.RestartCount = 0;

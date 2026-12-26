@@ -14,7 +14,6 @@ pub async fn Fn(
 
 	Args:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Options =
@@ -39,14 +38,12 @@ pub async fn Fn(
 							None => {
 								dev_log!(
 									"extensions",
-
 									"extensions:install no-op: Arguments[0] missing or \
 								 non-file URI"
 								);
 
 								otel_span!(
 									"extensions:install:noop-missing-arg",
-
 									OTELStart
 								);
 							},
@@ -54,15 +51,12 @@ pub async fn Fn(
 							Some(Path) => {
 								dev_log!(
 									"extensions",
-
 									"extensions:install no-op: {} is not a .vsix",
-
 									Path.display()
 								);
 
 								otel_span!(
 									"extensions:install:noop-not-vsix",
-
 									OTELStart
 								);
 							},
@@ -78,17 +72,13 @@ pub async fn Fn(
 
 			dev_log!(
 				"extensions",
-
 				"extensions:install gallery: {} @ {} (targetPlatform={})",
-
 				Identifier,
-
 				match Version.is_empty() {
 					true => "latest",
 
 					false => Version.as_str(),
 				},
-
 				match TargetPlatform.is_empty() {
 					true => "host",
 
@@ -114,7 +104,6 @@ pub async fn Fn(
 						"extensions:install: gallery download returned no VSIX path",
 					)
 				})?,
-
 				match TargetPlatform.trim().to_lowercase().as_str() {
 					"" | "universal" | "undefined" | "unknown" => None,
 
@@ -179,7 +168,6 @@ pub async fn Fn(
 		.Extension
 		.ScannedExtensions
 		.Get(&Outcome.Identifier)
-
 	{
 		Some(Previous) => Some((Outcome.Identifier.clone(), Previous)),
 
@@ -284,32 +272,23 @@ pub async fn Fn(
 
 	NotifyCocoonDeltaExtensions(
 		vec![Descriptor.clone()],
-
 		Vec::new(),
-
 		Runtime.Environment.KnownLanguageIDs(),
 	);
 
 	dev_log!(
 		"extensions",
-
 		"extensions:install succeeded: {} v{} at {}",
-
 		Outcome.Identifier,
-
 		Outcome.Version,
-
 		Outcome.InstalledAt.display()
 	);
 
 	otel_span!(
 		"extensions:install:ok",
-
 		OTELStart,
-
 		&[
 			("extension.identifier", Outcome.Identifier.as_str()),
-
 			("extension.version", Outcome.Version.as_str()),
 		]
 	);
@@ -416,9 +395,7 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: failed to emit sky://extensions/installed: {}",
-
 				Error
 			);
 		},
@@ -432,7 +409,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter};
 
 use super::{
@@ -440,7 +416,6 @@ use super::{
 	Gallery_Target::Fn as Gallery_Target,
 	Requests_Signature_Verification::Fn as Requests_Signature_Verification,
 };
-
 use crate::{
 	ExtensionManagement::VSIXInstaller,
 	IPC::WindServiceHandlers::ExtensionManagement::Extension::{

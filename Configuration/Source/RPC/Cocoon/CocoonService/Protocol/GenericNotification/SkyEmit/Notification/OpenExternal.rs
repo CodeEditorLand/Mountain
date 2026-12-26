@@ -16,16 +16,13 @@
 
 /// Ask the renderer to open `url` in the system browser.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let _ = Environment.ApplicationHandle.emit(
 		"sky://native/openExternal",
-
 		json!({ "url": M!(Params |> Key("url") |> Texted |> Or("") |> Genic) }),
 	);
 }
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

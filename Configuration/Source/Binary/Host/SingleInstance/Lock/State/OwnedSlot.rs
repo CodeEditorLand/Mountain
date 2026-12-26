@@ -11,7 +11,6 @@
 
 /// Returns the owned-lockfile slot, initializing it on first use.
 pub(crate) fn Fn() -> &'static Mutex<Option<Owned>> {
-
 	OwnedCell.get_or_init(|| Mutex::new(None))
 }
 

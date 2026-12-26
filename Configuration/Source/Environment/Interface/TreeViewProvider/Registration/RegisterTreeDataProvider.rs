@@ -31,12 +31,9 @@ pub(crate) async fn Fn(
 
 	options:serde_json::Value,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Registering data provider for view: {}",
-
 		view_identifier
 	);
 
@@ -100,7 +97,6 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewCreate.AsStr(),
-
 			json!({ "options": options, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
@@ -117,9 +113,7 @@ use Common::{
 	IPC::SkyEvent,
 	TreeView::DTO::Options::Struct,
 };
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::{

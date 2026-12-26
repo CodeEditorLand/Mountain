@@ -2,7 +2,6 @@
 
 /// Returns the last-notified-shell slot.
 pub(crate) fn Fn() -> &'static Mutex<Option<String>> {
-
 	LastNotifiedShell.get_or_init(|| Mutex::new(None))
 }
 
@@ -12,7 +11,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -22,11 +20,8 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -34,11 +29,8 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -48,7 +40,6 @@ use super::{
 	},
 	LastNotifiedShell::Const as LastNotifiedShell,
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

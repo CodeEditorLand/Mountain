@@ -15,7 +15,6 @@
 /// Retains only the entries of `<StateData>` whose value satisfies
 /// `<Validator>`.
 pub fn Fn<T>(StateData:&mut HashMap<String, T>, Validator:impl Fn(&T) -> bool) {
-
 	let OriginalLen = StateData.len();
 
 	StateData.retain(|_, Value| Validator(Value));
@@ -25,11 +24,9 @@ pub fn Fn<T>(StateData:&mut HashMap<String, T>, Validator:impl Fn(&T) -> bool) {
 	if RemovedCount > 0 {
 		dev_log!(
 			"lifecycle",
-
 			"warn: [RecoverState] Removed {} invalid state entries ({} \
 			 remaining)",
 			RemovedCount,
-
 			StateData.len()
 		);
 	}

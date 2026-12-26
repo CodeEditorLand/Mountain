@@ -7,7 +7,6 @@
 /// Returns a parameter error when `requestId` or `extensionId` is missing or
 /// not a string, or when the waiter's channel is closed.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let (WindowID, RequestID, ExtensionID) =
 		match super::super::Lookup::Request_Triple::Fn(&Arguments) {
 			Some((WindowID, RequestID, ExtensionID)) => {
@@ -96,7 +95,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			})
 			.await
 			.is_err()
-
 		{
 			return Err(
 				"extension lock reactor is not accepting commands".to_string()

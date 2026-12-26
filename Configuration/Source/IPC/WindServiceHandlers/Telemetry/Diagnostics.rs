@@ -53,7 +53,6 @@ mod Test {
 			Route("diagnostics:getDiagnostics", &[])
 				.expect("diagnostics arm")
 				.unwrap(),
-
 			json!([])
 		);
 

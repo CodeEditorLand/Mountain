@@ -16,7 +16,6 @@
 /// configuration change.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Configuration setting key.
 	pub key:String,
 

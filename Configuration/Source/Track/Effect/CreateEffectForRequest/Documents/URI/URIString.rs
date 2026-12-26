@@ -13,7 +13,6 @@
 /// Converts a URI-shaped JSON value (a string, `{ external }`, `{ value }` or
 /// a serialized URIComponents object) into a URI string.
 pub(in super::super) fn Fn(Value_:&Value) -> String {
-
 	match Value_ {
 		Value::String(Text) => Text.clone(),
 

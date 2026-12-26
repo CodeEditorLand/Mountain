@@ -20,7 +20,6 @@
 
 /// Unregister an SCM provider from legacy notification parameters.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let SCMID = TextField(&Params, &["scmId", "scm_id"]);
 
 	let DirectHandle =
@@ -29,7 +28,6 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if SCMID.is_empty() && DirectHandle.is_none() {
 		dev_log!(
 			"provider-register",
-
 			"[ProviderUnregister] scm skip: missing handle / scmId"
 		);
 
@@ -61,19 +59,14 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	dev_log!(
 		"provider-register",
-
 		"[ProviderUnregister] scm scm_id={} handle={}",
-
 		SCMID,
-
 		Handle
 	);
 }
 
 use Common::SourceControlManagement::Provider::Trait as _;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::Helper::{
@@ -81,5 +74,4 @@ use super::Helper::{
 	OptionalNumberField::Fn as OptionalNumberField,
 	TextField::Fn as TextField,
 };
-
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

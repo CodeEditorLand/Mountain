@@ -46,7 +46,6 @@ pub fn Collect(
 
 	Provenance:&mut ProvenanceMap,
 ) {
-
 	for Command in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
 		let (Namespace, Name) = Split_Wire(Command.wire);
 
@@ -54,21 +53,15 @@ pub fn Collect(
 
 		Provenance.record(
 			Command.wire,
-
 			Sources::Descriptor,
-
 			"ReactorCommands",
-
 			None,
-
 			Some(Command.capability),
-
 			Some(Contract),
 		);
 
 		Merge(
 			Into,
-
 			Descriptor {
 				id:Command.wire.to_string(),
 				plane:Plane::Wind,
@@ -88,7 +81,6 @@ pub fn Collect(
 
 /// Split a wire string into namespace and name at the first `:`, else last `.`.
 pub fn Split_Wire(Wire:&str) -> (String, String) {
-
 	if let Some(Colon) = Wire.find(':') {
 		return (Wire[..Colon].to_string(), Wire[Colon + 1..].to_string());
 	}
@@ -102,7 +94,6 @@ pub fn Split_Wire(Wire:&str) -> (String, String) {
 
 /// Descriptor contract inferred from the wire verb.
 pub fn Contract_Of(Wire:&str) -> Contract {
-
 	let Verb = Wire.rsplit(':').next().unwrap_or(Wire);
 
 	let Read_Only = ["read", "stat", "exists", "realpath"]
@@ -116,7 +107,6 @@ pub fn Contract_Of(Wire:&str) -> Contract {
 pub fn Arg_Type(
 	Kind:crate::IPC::ReactorCommands::Descriptor::ArgKind::Enum,
 ) -> &'static str {
-
 	use crate::IPC::ReactorCommands::Descriptor::ArgKind::Enum;
 
 	match Kind {
@@ -138,7 +128,6 @@ pub fn Arg_Type(
 pub fn Signature_Of(
 	Command:&crate::IPC::ReactorCommands::Descriptor::CommandDescriptor::Struct,
 ) -> Signature {
-
 	let Params:Vec<Param> = Command
 		.args
 		.iter()

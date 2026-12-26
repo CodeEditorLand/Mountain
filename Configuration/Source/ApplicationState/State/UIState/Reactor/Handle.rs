@@ -6,11 +6,8 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use serde_json::Value;
-
 use tokio::sync::{OnceCell, oneshot};
-
 use Common::Error::Common as Error_Common;
 
 use super::{Command::Command, UIStateReactor::UIStateReactor};
@@ -26,7 +23,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<HashSet<String>>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the pending request ids.
 	Snapshot:Latest<Arc<HashSet<String>>>,
 
@@ -36,7 +32,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty id set.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -85,7 +80,6 @@ impl Handle {
 		if Actor.send(Command::Add { id, sender, reply:Reply }).await.is_err() {
 			dev_log!(
 				"window",
-
 				"warn: [UIState] Pending request reactor is not accepting \
 				 commands; add skipped"
 			);
@@ -111,11 +105,9 @@ impl Handle {
 			.send(Command::Remove { id:id.to_string(), reply:Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"window",
-
 				"warn: [UIState] Pending request reactor is not accepting \
 				 commands; remove skipped"
 			);
@@ -136,7 +128,6 @@ impl Handle {
 		if Actor.send(Command::ClearAll { reply:Reply }).await.is_err() {
 			dev_log!(
 				"window",
-
 				"warn: [UIState] Pending request reactor is not accepting \
 				 commands; clear skipped"
 			);
@@ -158,9 +149,7 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						UIStateReactor::new(ActorSnapshot),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

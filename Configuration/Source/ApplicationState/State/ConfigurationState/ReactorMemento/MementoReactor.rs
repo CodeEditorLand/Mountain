@@ -6,9 +6,7 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use super::{Command::Command, Snapshot::Type as SnapshotMap};
@@ -21,7 +19,6 @@ use super::{Command::Command, Snapshot::Type as SnapshotMap};
 /// and then replies, so readers observe immutable snapshots and never block on
 /// a mutex.
 pub struct MementoReactor {
-
 	/// The scope map owned by this actor.
 	Map:SnapshotMap,
 
@@ -30,7 +27,6 @@ pub struct MementoReactor {
 }
 
 impl MementoReactor {
-
 	/// Creates a reactor owning a copy of `Initial` and publishing snapshots
 	/// to `Snapshot`.
 	pub fn new(
@@ -64,7 +60,6 @@ impl MementoReactor {
 }
 
 impl Reactor for MementoReactor {
-
 	type Command = Command;
 
 	type Event = ();

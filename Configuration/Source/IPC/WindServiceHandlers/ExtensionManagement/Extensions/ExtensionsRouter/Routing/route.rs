@@ -178,7 +178,11 @@ pub(crate) async fn Fn(
 								));
 							}
 
-							crate::MainThreadWrite!(Registry, UpdateEntry(&ExtensionID, move |Extension| {
+							// The reactor command closure owns its captures, so
+							// the key borrow must not alias the moved identifier.
+							let Key = ExtensionID.clone();
+
+							crate::MainThreadWrite!(Registry, UpdateEntry(&Key, move |Extension| {
 								Extension.insert(
 									"active".to_string(),
 

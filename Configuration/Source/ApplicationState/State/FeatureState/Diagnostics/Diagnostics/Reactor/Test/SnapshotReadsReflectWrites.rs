@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -27,7 +26,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetByOwnerAndResource("rustc", "file:///a.rs").len(),
-
 			1
 		);
 
@@ -38,9 +36,7 @@ fn Fn() {
 		State
 			.SetByOwnerAndResource(
 				"rustc".to_string(),
-
 				"file:///b.rs".to_string(),
-
 				vec![Marker("b1"), Marker("b2")],
 			)
 			.await;
@@ -49,13 +45,11 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetByOwnerAndResource("rustc", "file:///b.rs").len(),
-
 			2
 		);
 
 		assert_eq!(
 			State.GetByOwnerAndResource("rustc", "file:///a.rs")[0].Message,
-
 			"a"
 		);
 
@@ -63,16 +57,13 @@ fn Fn() {
 		State
 			.SetByOwnerAndResource(
 				"rustc".to_string(),
-
 				"file:///a.rs".to_string(),
-
 				vec![Marker("a2")],
 			)
 			.await;
 
 		assert_eq!(
 			State.GetByOwnerAndResource("rustc", "file:///a.rs")[0].Message,
-
 			"a2"
 		);
 
@@ -95,9 +86,7 @@ fn Fn() {
 		State
 			.SetByOwnerAndResource(
 				"one".to_string(),
-
 				"file:///x".to_string(),
-
 				vec![Marker("x")],
 			)
 			.await;
@@ -105,9 +94,7 @@ fn Fn() {
 		State
 			.SetByOwnerAndResource(
 				"two".to_string(),
-
 				"file:///y".to_string(),
-
 				vec![Marker("y")],
 			)
 			.await;

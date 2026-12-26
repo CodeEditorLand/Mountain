@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Generate a session ID from a SHA-256 hash of timestamp, random sample
 	/// and process id, truncated to 16 hex characters.
 	pub(in crate::IPC::ConfigurationBridge) async fn GenerateSessionID(
@@ -13,14 +12,11 @@ impl Struct {
 		// Create a hash-based session ID
 		let session_data = format!(
 			"{}:{}:{}",
-
 			M!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis())
 			|> Default),
-
 			random_part,
-
 			std::process::id()
 		);
 
@@ -38,9 +34,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationBridge] Generated session ID: {}",
-
 			session_id
 		);
 

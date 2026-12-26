@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Emit `ipc-performance-stats` every 10 seconds; an emit failure is
 	/// logged and the loop continues.
 	pub(in crate::IPC::AdvancedFeatures::Model::Features) async fn MonitorPerformance(
@@ -17,12 +16,10 @@ impl Struct {
 				.Environment
 				.ApplicationHandle
 				.emit("ipc-performance-stats", &stats)
-
 			{
 				Err(e) => {
 					dev_log!(
 						"ipc",
-
 						"error: [AdvancedFeatures] Failed to emit performance \
 						 stats: {}",
 						e

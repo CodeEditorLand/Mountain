@@ -23,14 +23,12 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ChannelName = ArgString(&Arguments, 0);
 
 	let Text = ArgString(&Arguments, 1);
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::OutputAppend.AsStr(),
-
 		json!({ "channel": ChannelName, "text": Text }),
 	);
 

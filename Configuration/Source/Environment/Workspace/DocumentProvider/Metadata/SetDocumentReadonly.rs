@@ -13,14 +13,10 @@ pub(crate) async fn Fn(
 
 	is_readonly:bool,
 ) -> Result<bool, Error_Common::Enum> {
-
 	dev_log!(
 		"model",
-
 		"[DocumentProvider] Setting readonly={} for: {}",
-
 		is_readonly,
-
 		uri
 	);
 
@@ -63,9 +59,7 @@ pub(crate) async fn Fn(
 	if Changed {
 		super::Notifications::NotifyReadonlyStateChanged::Fn(
 			Environment,
-
 			uri,
-
 			is_readonly,
 		)
 		.await;
@@ -75,7 +69,6 @@ pub(crate) async fn Fn(
 }
 
 use Common::Error::Common as Error_Common;
-
 use url::Url;
 
 use crate::{

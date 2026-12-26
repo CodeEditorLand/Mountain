@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	use serde_json::json;
 
 	use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as ExtractPath;
@@ -30,15 +29,10 @@ fn Fn() {
 
 	for (Arguments, Expected) in [
 		(vec![json!(Dir)], false),
-
 		(vec![json!(Dir), json!({ "recursive":true })], true),
-
 		(vec![json!(Dir), json!({ "recursive":false })], false),
-
 		(vec![json!(Dir), json!({ "recursive":"yes" })], false),
-
 		(vec![json!(Dir), json!("not-an-object")], false),
-
 		(vec![json!(Dir), json!(42)], false),
 	] {
 		let Decoded = Decode::Fn::Fn(DeleteWire, &Arguments).unwrap().unwrap();
@@ -62,11 +56,8 @@ fn Fn() {
 	// order.
 	let Two_Path = [
 		(Store::Foundation::Vocabulary::IPC::File_Rename, "rename"),
-
 		(Store::Foundation::Vocabulary::IPC::File_Move, "move"),
-
 		(Store::Foundation::Vocabulary::IPC::File_Copy, "copy"),
-
 		(Store::Foundation::Vocabulary::IPC::File_Clone_File, "cloneFile"),
 	];
 
@@ -121,7 +112,6 @@ fn Fn() {
 		// normalisation pass.
 		let UriArguments = vec![
 			json!({ "scheme":"file", "fsPath":Source }),
-
 			json!({ "scheme":"file", "fsPath":Target }),
 		];
 
@@ -148,46 +138,36 @@ fn Fn() {
 	// Missing-argument error strings match the native handlers.
 	assert_eq!(
 		Decode::Fn::Fn(DeleteWire, &[]).unwrap_err(),
-
 		"Missing file path"
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn(MkdirWire, &[]).unwrap_err(),
-
 		"Missing directory path"
 	);
 
 	for (Wire, Label) in Two_Path {
 		assert_eq!(
 			Decode::Fn::Fn(Wire, &[]).unwrap_err(),
-
 			"Missing source path",
-
 			"{Label}"
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(Wire, &[json!(Source)]).unwrap_err(),
-
 			"Missing target path",
-
 			"{Label}"
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(Wire, &[json!(42), json!(Target)]).unwrap_err(),
-
 			Invalid,
-
 			"{Label} source"
 		);
 
 		assert_eq!(
 			Decode::Fn::Fn(Wire, &[json!(Source), json!(42)]).unwrap_err(),
-
 			Invalid,
-
 			"{Label} target"
 		);
 	}

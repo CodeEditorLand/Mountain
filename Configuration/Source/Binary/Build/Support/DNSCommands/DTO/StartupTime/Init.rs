@@ -15,7 +15,6 @@
 
 /// Records the current UTC wall clock as the DNS bind instant once.
 pub fn Fn() {
-
 	let _ = Const.set(
 		SystemTime::now()
 			.duration_since(UNIX_EPOCH)
@@ -24,11 +23,8 @@ pub fn Fn() {
 
 				format!(
 					"T{:02}:{:02}:{:02}Z",
-
 					((secs % 86400) / 3600),
-
 					((secs % 3600) / 60),
-
 					(secs % 60)
 				)
 			})

@@ -24,7 +24,6 @@ use ::Reactor::BestEffort::RetryPolicy;
 /// Bounds and retry policy for the best-effort notification proactor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Config {
-
 	/// Maximum jobs retained per sidecar lane before the oldest is evicted.
 	pub per_sidecar_capacity:usize,
 
@@ -36,7 +35,6 @@ pub struct Config {
 }
 
 impl Config {
-
 	/// Default jobs retained per sidecar lane.
 	pub const DEFAULT_PER_SIDECAR_CAPACITY:usize = 256;
 
@@ -69,7 +67,6 @@ impl Config {
 		Self {
 			per_sidecar_capacity:clamp(
 				per_sidecar_capacity,
-
 				Self::MAX_PER_SIDECAR_CAPACITY,
 			),
 
@@ -94,16 +91,12 @@ impl Config {
 }
 
 impl Default for Config {
-
 	fn default() -> Self {
 		Self::new(
 			Self::DEFAULT_PER_SIDECAR_CAPACITY,
-
 			Self::DEFAULT_GAP_CAPACITY,
-
 			RetryPolicy::with_backoff(
 				Self::DEFAULT_MAX_ATTEMPTS,
-
 				Duration::from_millis(Self::DEFAULT_BACKOFF_MILLISECONDS),
 			),
 		)
@@ -112,7 +105,6 @@ impl Default for Config {
 
 /// Clamp a capacity into `1..=max`.
 const fn clamp(capacity:usize, max:usize) -> usize {
-
 	if capacity < 1 {
 		1
 	} else if capacity > max {

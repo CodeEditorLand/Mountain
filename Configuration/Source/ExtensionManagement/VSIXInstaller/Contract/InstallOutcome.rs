@@ -3,7 +3,6 @@
 /// Everything an IPC handler needs after a successful install.
 #[derive(Debug)]
 pub struct Struct {
-
 	/// `<publisher>.<name>` - the canonical identifier string.
 	pub Identifier:String,
 
@@ -26,11 +25,8 @@ use std::{
 };
 
 use serde_json::Value;
-
 use sha2::{Digest as _, Sha256};
-
 use zip::ZipArchive;
-
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

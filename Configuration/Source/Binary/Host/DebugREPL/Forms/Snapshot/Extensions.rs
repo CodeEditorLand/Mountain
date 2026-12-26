@@ -18,7 +18,6 @@
 
 /// Answers the `extensions` form.
 pub fn Fn() -> String {
-
 	let State = match super::StateOf() {
 		Ok(Each) => Each,
 
@@ -34,7 +33,6 @@ pub fn Fn() -> String {
 		.map(|(Identifier, Description)| {
 			(
 				Identifier,
-
 				serde_json::to_value(&Description).unwrap_or(Value::Null),
 			)
 		})

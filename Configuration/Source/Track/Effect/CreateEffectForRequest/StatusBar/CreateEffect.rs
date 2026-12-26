@@ -28,7 +28,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"$statusBar:set" => {
 			effect!(run_time, {
@@ -243,7 +242,6 @@ mod Test {
 
 		let Positional = EntryFromParameters::Fn(&json!([
 			"entry-2", "item-2", "ext", "name", "text", null, false, "cmd.run",
-
 			null, null, false, 1.5
 		]))
 		.expect("positional entry");
@@ -265,7 +263,6 @@ mod Test {
 	fn IDOf_Reads_Named_Aliases_And_Positional() {
 		assert_eq!(
 			IDOf::Fn(&json!({ "messageId": "m-1" }), &["id", "messageId"]),
-
 			"m-1"
 		);
 
@@ -287,14 +284,11 @@ mod Test {
 use std::sync::Arc;
 
 use Common::{Environment::Requires::Trait as _, StatusBar::Provider::Trait};
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
 	MappedEffectType::MappedEffect::Type as MappedEffect,
 };
-
 use super::Parameters::{EntryFromParameters, IDOf};

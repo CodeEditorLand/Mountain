@@ -14,7 +14,6 @@
 /// Lifecycle state of a discovered service.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// Service is running normally.
 	Running,
 

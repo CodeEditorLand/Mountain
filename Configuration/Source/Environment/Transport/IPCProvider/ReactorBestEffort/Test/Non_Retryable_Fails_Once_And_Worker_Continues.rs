@@ -20,7 +20,6 @@ use super::{
 
 #[tokio::test]
 async fn Permanent_Failure_Is_Not_Retried_And_Next_Job_Runs() {
-
 	let transport = Arc::new(FakeTransport::new());
 
 	transport.fail_next([FakeError::Permanent("bad method")]);

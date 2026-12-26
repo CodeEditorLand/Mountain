@@ -2,7 +2,6 @@
 
 /// Replays every active status bar entry to the extension host.
 pub(crate) async fn Fn(env:&MountainEnvironment) {
-
 	let Items:Vec<Value> = env
 		.ApplicationState
 		.Feature
@@ -24,9 +23,7 @@ use Common::{
 	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
 	StatusBar::DTO::Struct,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::{
@@ -34,5 +31,4 @@ use super::{
 	SendStaticEntries,
 	StaticEntryDTOOf::Fn as StaticEntryDTOOf,
 };
-
 use crate::dev_log;

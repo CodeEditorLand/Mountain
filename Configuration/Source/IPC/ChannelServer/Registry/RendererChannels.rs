@@ -3,7 +3,6 @@
 /// requested-channel gate accepts them as renderer-owned.
 pub const Const:&[(&str, &str)] = &[(
 	"extensionRecommendationNotification",
-
 	"renderer registers it on the shared-process service (extension \
 		 recommendation notifications)",
 )];

@@ -10,7 +10,6 @@
 //! - Convenience wrapper only.
 
 impl Struct {
-
 	/// Build a ServerConfig for a specific hostname
 	///
 	/// This is a convenience wrapper around GetServerCert().
@@ -47,7 +46,6 @@ impl Struct {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use rustls::ServerConfig;
 
 use super::super::Struct;

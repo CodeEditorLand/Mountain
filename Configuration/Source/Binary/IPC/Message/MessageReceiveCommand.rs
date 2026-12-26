@@ -29,7 +29,6 @@ pub async fn MountainIPCReceiveMessage(
 
 	message:Value,
 ) -> Result<Value, String> {
-
 	#[cfg(not(feature = "ReactorObservation"))]
 	{
 		crate::IPC::TauriIPCServer::Server::MountainIPCReceiveMessage::mountain_ipc_receive_message(
@@ -66,7 +65,6 @@ pub async fn MountainIPCReceiveMessage(
 
 		crate::IPC::ReactorObservation::Record::Notification(
 			"BinaryIPC:MessageReceiveCommand",
-
 			Outcome.is_ok(),
 		);
 
@@ -75,5 +73,4 @@ pub async fn MountainIPCReceiveMessage(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

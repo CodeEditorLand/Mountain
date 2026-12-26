@@ -2,7 +2,6 @@
 
 /// Returns whether `URL` may navigate the panel `Handle`.
 pub(crate) fn Fn(Webviews:&WebviewState, Handle:&str, URL:&url::Url) -> bool {
-
 	match URL.scheme() {
 		"tauri" | "asset" | "ipc" | "data" | "blob" | "about" => true,
 
@@ -31,7 +30,6 @@ pub(crate) fn Fn(Webviews:&WebviewState, Handle:&str, URL:&url::Url) -> bool {
 use serde_json::{Value, json};
 
 use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::{
 	ApplicationState::State::FeatureState::Surface::Webviews::{
 		WebviewRuntime::Struct as WebviewRuntime,

@@ -16,7 +16,6 @@ pub fn Fn(
 
 	Raw:Value,
 ) -> Option<Value> {
-
 	let mut TaskValue =
 		super::super::Registry::ResolveTaskDTO::Fn(RunTime, &Raw)?;
 
@@ -38,7 +37,6 @@ pub async fn Fn(
 
 	Raw:Value,
 ) -> Option<Value> {
-
 	let mut TaskValue =
 		super::super::Registry::ResolveTaskDTO::Fn(RunTime, &Raw)?;
 

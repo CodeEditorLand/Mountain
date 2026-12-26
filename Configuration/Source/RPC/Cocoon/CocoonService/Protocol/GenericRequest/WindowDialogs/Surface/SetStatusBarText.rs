@@ -24,7 +24,6 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	match Environment
 		.ApplicationHandle
 		.emit("sky://statusbar/update", json!({ "id": super::super::super::Parameters::Text::Fn(&Params, "itemId", 0), "text": super::super::super::Parameters::Text::Fn(&Params, "text", 1) }))
@@ -51,11 +50,8 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

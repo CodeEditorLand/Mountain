@@ -6,7 +6,6 @@
 /// Cache holds for at most `FindFilesCacheTTL` anyway, so missing
 /// an invalidation point here is bounded latency, not correctness.
 pub fn Fn() {
-
 	if let Ok(mut Cache) = FindFilesCache().lock() {
 		Cache.clear();
 	}

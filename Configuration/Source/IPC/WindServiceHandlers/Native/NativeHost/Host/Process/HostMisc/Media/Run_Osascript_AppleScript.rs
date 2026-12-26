@@ -7,7 +7,6 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	Script:&str,
 ) -> Option<String> {
-
 	let Output = crate::ProcessManagement::HiddenCommand::Std("osascript")
 		.args(["-e", Script])
 		.output()

@@ -23,7 +23,6 @@
 ///
 /// Never returns `Err`; every read or parse failure yields `{}`.
 pub async fn Fn() -> Result<Value, String> {
-
 	let At = Paths::ManagedFile::Fn();
 
 	let Metadata = match std::fs::metadata(&At) {
@@ -39,11 +38,8 @@ pub async fn Fn() -> Result<Value, String> {
 	if Metadata.len() > Paths::MaxSize::Const {
 		dev_log!(
 			"managedSettings",
-
 			"warn: [FileManagedSettings] {} exceeds {} bytes - ignored",
-
 			At.display(),
-
 			Paths::MaxSize::Const
 		);
 
@@ -56,11 +52,8 @@ pub async fn Fn() -> Result<Value, String> {
 		Err(Error) => {
 			dev_log!(
 				"managedSettings",
-
 				"warn: [FileManagedSettings] read {} failed: {}",
-
 				At.display(),
-
 				Error
 			);
 
@@ -74,11 +67,8 @@ pub async fn Fn() -> Result<Value, String> {
 		Err(Error) => {
 			dev_log!(
 				"managedSettings",
-
 				"warn: [FileManagedSettings] {} is not JSON: {}",
-
 				At.display(),
-
 				Error
 			);
 
@@ -90,5 +80,4 @@ pub async fn Fn() -> Result<Value, String> {
 use serde_json::{Value, json};
 
 use super::{Normalize, Paths};
-
 use crate::dev_log;

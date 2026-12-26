@@ -7,7 +7,6 @@ pub(crate) async fn Fn(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match super::Subcommand::Fn(Command) {
 		"getManifest" => {
 			Some(super::super::Query::Manifest::Fn(Arguments).await)
@@ -44,9 +43,7 @@ pub(crate) async fn Fn(
 			Some(
 				super::super::Asset::Asset_Text::Fn(
 					Arguments,
-
 					"getReadme",
-
 					"README.md",
 				)
 				.await,
@@ -57,9 +54,7 @@ pub(crate) async fn Fn(
 			Some(
 				super::super::Asset::Asset_Text::Fn(
 					Arguments,
-
 					"getChangelog",
-
 					"CHANGELOG.md",
 				)
 				.await,

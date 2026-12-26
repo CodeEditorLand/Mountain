@@ -4,7 +4,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	let (Identifier, Version, Path) =
 		super::Asset_Request::Fn(Arguments, "getAssetUri")?;
 

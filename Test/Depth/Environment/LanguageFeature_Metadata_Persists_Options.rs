@@ -2,21 +2,15 @@
 
 #[test]
 fn Fn() {
-
 	Contains_All(
 		&Read_Tree(
 			"Configuration/Source/Environment/Language/LanguageFeatureProvider/Metadata",
 		),
-
 		"Metadata.rs",
-
 		&[
 			"CanonicalLegend",
-
 			"NormalizeSemanticTokenReply",
-
 			"RegistrationMetadata",
-
 			"LegendOf",
 		],
 	);
@@ -25,9 +19,7 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Language/LanguageFeatureProvider",
 		),
-
 		"LanguageFeatureProvider.rs",
-
 		&["Metadata::RegistrationMetadata"],
 	);
 }
@@ -35,7 +27,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
-
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,

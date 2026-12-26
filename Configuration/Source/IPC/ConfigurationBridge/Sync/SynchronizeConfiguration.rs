@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Synchronize configuration between Mountain and Wind
 	///
 	/// # Errors

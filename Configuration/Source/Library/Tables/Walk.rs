@@ -5,6 +5,5 @@
 pub fn Fn<Table:crate::FactTable::Contract::Trait::Trait>(
 	Visit:impl FnMut(&'static Table::Row),
 ) {
-
 	crate::FactTable::Contract::Walk::Fn::<Table>(Visit);
 }

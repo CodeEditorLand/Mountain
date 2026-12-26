@@ -32,7 +32,6 @@
 /// Returns a string error when no IPC server is attached or the
 /// `performance_metrics` lock is poisoned.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
-
 	let Server =
 		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
@@ -61,7 +60,6 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		M!(Take_Ok(Reporter.performance_metrics.lock(), Guard, Error, {
 			return Err(format!(
 				"Failed to access performance metrics: {}",
-
 				Error
 			));
 		}));
@@ -84,11 +82,9 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	dev_log!(
 		"lifecycle",
-
 		"[StatusReporter] Performance metrics updated: {:.2} msg/s, {:.2}ms \
 		 latency",
 		Metrics.messages_per_second,
-
 		Metrics.average_latency_ms
 	);
 

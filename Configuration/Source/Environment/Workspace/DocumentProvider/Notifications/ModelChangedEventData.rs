@@ -15,7 +15,6 @@ pub(crate) fn Fn(
 
 	IsRedoing:bool,
 ) -> Value {
-
 	json!({
 		"changes": Changes,
 		"isDirty": IsDirty,
@@ -32,9 +31,7 @@ use Common::{
 	IPC,
 	IPC::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::dev_log;

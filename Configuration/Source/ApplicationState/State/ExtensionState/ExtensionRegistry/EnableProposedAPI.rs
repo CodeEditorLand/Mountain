@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl Struct {
-
 	/// Appends a proposed API name to an extension's enabled list.
 	///
 	/// Default mode only: synchronous in-place update. Under `ReactorRegistry`
@@ -11,9 +10,7 @@ impl Struct {
 	pub fn EnableProposedAPI(&self, extension_id:String, api_name:String) {
 		let _ = self.EnabledProposedAPIs.update_or_insert(
 			extension_id,
-
 			Vec::new(),
-
 			|_, List, _| {
 				List.push(api_name);
 			},
@@ -25,7 +22,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorRegistry")]
 impl Struct {
-
 	/// Appends a proposed API name to an extension's enabled list.
 	///
 	/// # Reactor mode
@@ -60,10 +56,8 @@ use std::{
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -71,6 +65,5 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
 	dev_log,
 };
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;

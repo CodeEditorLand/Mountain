@@ -6,9 +6,7 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
-
 use serde_json::{Map, Value, json};
 
 use super::{Command::Command, Snapshot::Type as SnapshotMap};
@@ -20,7 +18,6 @@ use super::{Command::Command, Snapshot::Type as SnapshotMap};
 /// map, publishes a new immutable snapshot through `Reactor::Latest`, then
 /// replies so a writer that awaits the reply can immediately observe it.
 pub struct ExtensionMetadataReactor {
-
 	/// The metadata map owned by this actor, keyed by extension id.
 	Metadata:SnapshotMap,
 
@@ -29,7 +26,6 @@ pub struct ExtensionMetadataReactor {
 }
 
 impl ExtensionMetadataReactor {
-
 	/// Creates a reactor owning a copy of `Initial` and publishing snapshots
 	/// to `Snapshot`.
 	pub fn new(
@@ -101,7 +97,6 @@ impl ExtensionMetadataReactor {
 }
 
 impl Reactor for ExtensionMetadataReactor {
-
 	type Command = Command;
 
 	type Event = ();

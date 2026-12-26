@@ -31,7 +31,6 @@ pub(crate) async fn Fn(
 
 	Quiet:bool,
 ) -> bool {
-
 	let mut state_guard = state.lock().await;
 
 	// No child process exists - the monitor loop exits; a respawn starts a
@@ -40,7 +39,6 @@ pub(crate) async fn Fn(
 		if !Quiet {
 			dev_log!(
 				"cocoon",
-
 				"[CocoonHealth] No Cocoon process to monitor - exiting \
 				 monitor loop"
 			);
@@ -74,13 +72,10 @@ pub(crate) async fn Fn(
 
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonHealth] Cocoon process crashed [PID: {}] \
 				 [Exit Code: {}] [Uptime: {}s]",
 				process_id.unwrap_or(0),
-
 				exit_code_num,
-
 				uptime
 			);
 
@@ -99,15 +94,12 @@ pub(crate) async fn Fn(
 
 				health.AddIssue(HealthIssue::Custom(format!(
 					"ProcessCrashed (Exit code: {})",
-
 					exit_code_num
 				)));
 
 				dev_log!(
 					"cocoon",
-
 					"warn: [CocoonHealth] Health score: {}",
-
 					health.HealthScore
 				);
 			}
@@ -122,7 +114,6 @@ pub(crate) async fn Fn(
 			if Suppressed {
 				dev_log!(
 					"cocoon",
-
 					"[CocoonHealth] Restart suppressed for deliberate \
 					 shutdown/close"
 				);
@@ -160,17 +151,13 @@ pub(crate) async fn Fn(
 
 					dev_log!(
 						"cocoon",
-
 						"[CocoonHealth] Scheduling restart attempt {} in {}s",
-
 						RestartCount + 1,
-
 						BackoffSecs
 					);
 				} else {
 					dev_log!(
 						"cocoon",
-
 						"error: [CocoonHealth] Max restarts ({}) reached; \
 						 not restarting",
 						state_guard.RestartCount
@@ -189,9 +176,7 @@ pub(crate) async fn Fn(
 			if !Quiet {
 				dev_log!(
 					"cocoon",
-
 					"[CocoonHealth] Cocoon process is healthy [PID: {}]",
-
 					process_id.unwrap_or(0)
 				);
 			}
@@ -203,9 +188,7 @@ pub(crate) async fn Fn(
 			// Error checking process status
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonHealth] Error checking process status: {}",
-
 				e
 			);
 
@@ -215,7 +198,6 @@ pub(crate) async fn Fn(
 
 				health.AddIssue(HealthIssue::Custom(format!(
 					"ProcessCheckError: {}",
-
 					e
 				)));
 			}

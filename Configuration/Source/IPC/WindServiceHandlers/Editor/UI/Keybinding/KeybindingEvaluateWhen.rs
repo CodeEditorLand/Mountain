@@ -33,7 +33,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Clause = Arguments.first().and_then(|V| V.as_str());
 
 	if let Some(Context) = Arguments.get(1).filter(|V| V.is_object()) {
@@ -64,7 +63,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::{Environment::Requires::Trait as _, Keybinding::Trait as _};
-
 use serde_json::{Value, json};
 
 use crate::{

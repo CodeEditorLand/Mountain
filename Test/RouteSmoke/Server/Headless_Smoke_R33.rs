@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Route = Resolution::From_Pairs::Fn(&[("LandRoute", "Headless")])
 		.expect("headless route");
 
@@ -20,7 +19,6 @@ fn Fn() {
 
 	assert!(
 		Route::Branch::Predicate::Spawns_Cocoon::Fn(&Route),
-
 		"R33 spawns the extension host"
 	);
 

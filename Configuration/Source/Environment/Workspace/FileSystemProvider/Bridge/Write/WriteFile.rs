@@ -10,7 +10,6 @@ pub async fn Fn(
 
 	Options:Value,
 ) -> Result<(), String> {
-
 	RequireWritable::Fn(Registration)?;
 
 	let Create = Options.get("create").and_then(Value::as_bool).unwrap_or(true);
@@ -21,16 +20,13 @@ pub async fn Fn(
 
 	Send::Fn(
 		Registration,
-
 		"fs.writeFile",
-
 		json!({
 			"content": STANDARD.encode(&Content),
 			"handle": Registration.Handle,
 			"options": Options,
 			"resource": Resource,
 		}),
-
 		WriteTimeoutMilliseconds::Const,
 	)
 	.await
@@ -38,9 +34,7 @@ pub async fn Fn(
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::{Value, json};
-
 use Common::FileSystem::DTO::{Stat, Type};
 
 use super::super::{

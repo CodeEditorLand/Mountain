@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Insert or replace the cache entry under `message_id`, stamp it with now
 	/// and refresh `cache_size`.
 	///
@@ -21,7 +20,6 @@ impl Struct {
 
 		cache.cached_messages.insert(
 			message_id.clone(),
-
 			CachedMessage { data, timestamp:M!(Since(SystemTime::now())), ttl },
 		);
 

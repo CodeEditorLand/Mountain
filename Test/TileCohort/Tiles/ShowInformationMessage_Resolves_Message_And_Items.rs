@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Expected = json!({
 		"items":["Open", "Close"],
 		"message":"Saved",
@@ -16,7 +15,6 @@ fn Fn() {
 			&Info_Tile::Effect::Resolve::Fn(r#"["Saved", "Open", "Close"]"#)
 				.expect("array")
 		),
-
 		Expected
 	);
 
@@ -27,7 +25,6 @@ fn Fn() {
 			)
 			.expect("object")
 		),
-
 		Expected
 	);
 
@@ -35,7 +32,6 @@ fn Fn() {
 		Parsed(
 			&Info_Tile::Effect::Resolve::Fn(r#"["Saved"]"#).expect("no items")
 		),
-
 		json!({
 			"provider":Info_Tile::Contract::PROVIDER::Const,
 			"severity":"info",
@@ -49,7 +45,6 @@ fn Fn() {
 		Parsed(
 			&Info_Tile::Effect::Resolve::Fn(r#"[]"#).expect("empty message")
 		),
-
 		json!({
 			"provider":Info_Tile::Contract::PROVIDER::Const,
 			"severity":"info",
@@ -67,7 +62,6 @@ fn Fn() {
 
 	assert_eq!(
 		Info_Tile::Struct::SURFACE,
-
 		"VSCodeAPI/window/showInformationMessage"
 	);
 
@@ -75,7 +69,6 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,

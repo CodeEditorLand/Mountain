@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Concurrent first writes race the lazy actor start as well as each
 	// other's snapshot publications.
 	let State = WorkingCopy::default();

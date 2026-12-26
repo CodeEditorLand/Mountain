@@ -8,7 +8,6 @@ pub(crate) fn Fn(
 
 	TestRunRequest:&Value,
 ) -> String {
-
 	TestRunRequest
 		.get("profileId")
 		.or_else(|| TestRunRequest.get("profileID"))
@@ -42,11 +41,8 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use crate::{

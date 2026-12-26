@@ -6,7 +6,6 @@
 pub(crate) fn Fn(
 	State:Arc<crate::ApplicationState::State::ApplicationState::Struct>,
 ) {
-
 	static Started:std::sync::atomic::AtomicBool =
 		std::sync::atomic::AtomicBool::new(false);
 

@@ -24,7 +24,6 @@ pub fn Fn<R:tauri::Runtime>(
 
 	Payload:Value,
 ) -> Result<(), String> {
-
 	match Active::Fn() {
 		Some(Transport) => Transport.Emit(Channel, Payload),
 
@@ -35,7 +34,6 @@ pub fn Fn<R:tauri::Runtime>(
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Emitter};
 
 use super::{

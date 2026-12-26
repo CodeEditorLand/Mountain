@@ -13,7 +13,6 @@ pub fn Fn(
 
 	Profiles:Option<&Value>,
 ) -> ResolvedProfile {
-
 	if let Some(Path) = LegacyShell.filter(|Each| !Each.is_empty()) {
 		return ResolvedProfile {
 			Args:LegacyShellArgs.map(|Each| Each.to_vec()).unwrap_or_default(),
@@ -60,11 +59,9 @@ pub fn Fn(
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
-
 use super::{
 	super::{
 		Discovery::{

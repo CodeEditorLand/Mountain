@@ -12,18 +12,15 @@
 
 #[test]
 fn Workspace_Folder_Parent_Is_The_Containing_Path() {
-
 	assert_eq!(
 		WorkspaceFolderParent::Fn(
 			&Url::parse("file:///workspace/project").unwrap()
 		),
-
 		Some("/workspace".to_string())
 	);
 
 	assert_eq!(
 		WorkspaceFolderParent::Fn(&Url::parse("file:///project").unwrap()),
-
 		None
 	);
 }

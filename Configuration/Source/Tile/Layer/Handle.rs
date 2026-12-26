@@ -9,7 +9,6 @@
 /// feature sets: the manual tiles' pure decision functions are unconditional;
 /// the RPC family branch exists under `Water_Generated`.
 pub fn Fn(Surface:&str, Args:&str) -> Option<Result<String, String>> {
-
 	#[cfg(feature = "Water_Generated")]
 	match crate::TileSet::First::Fn(Surface) {
 		Some(crate::TileSet::Layer::Enum::Manual) => {

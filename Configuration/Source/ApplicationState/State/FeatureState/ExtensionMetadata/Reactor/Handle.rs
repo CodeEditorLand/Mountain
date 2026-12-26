@@ -6,11 +6,8 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
-
 use serde_json::{Map, Value};
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -36,7 +33,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// commands sent to the owning actor.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the metadata map.
 	Snapshot:Latest<Arc<SnapshotMap>>,
 
@@ -50,7 +46,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty metadata map.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -176,12 +171,12 @@ impl Handle {
 	/// Reads a detached copy of the whole map through the owning actor (typed
 	/// `GetAll` command).
 	pub async fn GetAllAsync(&self) -> Option<SnapshotMap> {
-		self.Dispatch(|reply| Command::GetAll { reply }).await.flatten()
+		self.Dispatch(|reply| Command::GetAll { reply }).await
 	}
 
 	/// Reads the entry count through the owning actor (typed `Len` command).
 	pub async fn LenAsync(&self) -> Option<usize> {
-		self.Dispatch(|reply| Command::Len { reply }).await.flatten()
+		self.Dispatch(|reply| Command::Len { reply }).await
 	}
 
 	/// Reads whether `ID` exists through the owning actor (typed `Contains`
@@ -189,7 +184,6 @@ impl Handle {
 	pub async fn ContainsAsync(&self, ID:&str) -> Option<bool> {
 		self.Dispatch(|reply| Command::Contains { id:ID.to_string(), reply })
 			.await
-			.flatten()
 	}
 
 	/// Serializes one command through the ordering gate, sends the command
@@ -213,7 +207,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionMetadata] Extension metadata reactor is not \
 				 accepting commands; command skipped"
 			);
@@ -238,9 +231,7 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						ExtensionMetadataReactor::new(Initial, ActorSnapshot),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

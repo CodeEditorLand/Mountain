@@ -5,7 +5,6 @@
 /// Default mode: the mutex-guarded map behind the `OnceLock`.
 #[cfg(not(feature = "ReactorExtensionMetadata"))]
 pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Value>> {
-
 	ExtensionMetadataStore.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
@@ -15,11 +14,10 @@ pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Value>> {
 /// first call builds the empty snapshot without spawning a task, so it is safe
 /// outside a Tokio runtime; the actor starts lazily on the first async command.
 #[cfg(feature = "ReactorExtensionMetadata")]
-pub(crate) fn Fn() -> &'static crate::ApplicationState::State::FeatureState::ExtensionMetadata::Reactor::Handle
+pub(crate) fn Fn() -> &'static crate::ApplicationState::State::FeatureState::ExtensionMetadata::Reactor::Handle::Handle
 {
-
 	ExtensionMetadataStore.get_or_init(
-		crate::ApplicationState::State::FeatureState::ExtensionMetadata::Reactor::Handle::new,
+		crate::ApplicationState::State::FeatureState::ExtensionMetadata::Reactor::Handle::Handle::new,
 	)
 }
 

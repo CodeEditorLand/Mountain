@@ -3,7 +3,6 @@
 /// Returns the encoded size of one owner's entries in a plain map, excluding
 /// reserved metadata.
 pub(crate) fn Fn(Map:&HashMap<String, Value>, Owner:&str) -> usize {
-
 	Map.iter()
 		.filter(|(Key, _)| {
 			!IsReservedKey(Key.as_str()) && OwnerOfKey(Key.as_str()) == Owner
@@ -27,24 +26,17 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use bbtree::BBTreeMap;
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::super::{
@@ -55,5 +47,4 @@ use super::super::{
 		OwnerOfKey::Fn as OwnerOfKey,
 	},
 };
-
 use crate::dev_log;

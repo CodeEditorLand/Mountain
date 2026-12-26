@@ -1,7 +1,6 @@
 //! # LibraryMountain::RPC::Service::Terminals::Attach: bind the terminal provider
 
 impl Struct {
-
 	/// Binds the real terminal provider.
 	pub fn Attach(
 		&mut self,

@@ -10,7 +10,6 @@
 
 /// Quick check: should this method pass through to VS Code?
 pub fn Fn(method:&str) -> bool {
-
 	matches!(Decide::Fn(method).0, SwallowAction::Enum::Passthrough)
 }
 

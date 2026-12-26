@@ -6,7 +6,6 @@ pub(crate) fn Fn(
 
 	Context:&Context<'_>,
 ) -> Result<Token, String> {
-
 	match Expression {
 		Expression::Member { Target, Name } => {
 			let Target = Fn(Target, Context)?;
@@ -60,7 +59,6 @@ pub(crate) fn Fn(
 					.ok_or_else(|| {
 						format!(
 							"the record literal has no field `{}`",
-
 							Each.Name
 						)
 					})?;
@@ -258,7 +256,6 @@ pub(crate) fn Fn(
 						"`new {Type}(..)` passes {} arguments but the \
 						 projection declares {} fields",
 						Argument.len(),
-
 						Field.len()
 					));
 				},
@@ -281,7 +278,6 @@ pub(crate) fn Fn(
 }
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
-
 use quote::quote;
 
 use crate::Model::Expression::{
@@ -291,7 +287,6 @@ use crate::Model::Expression::{
 	Intrinsic::Enum as Intrinsic,
 	Logic::Enum as Logic,
 };
-
 use super::super::{
 	Contract::Context::Struct as Context,
 	Operation::Argument::Fn as Argument_,

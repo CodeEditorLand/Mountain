@@ -37,14 +37,10 @@ pub async fn RefreshTreeView(
 
 	ItemsToRefresh:Option<Vec<String>>,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"refreshing tree view '{}', items: {:?}",
-
 		ViewID,
-
 		ItemsToRefresh
 	);
 
@@ -78,9 +74,7 @@ pub async fn RefreshTreeView(
 use std::sync::Arc;
 
 use Common::{TreeView, TreeView::Provider::Trait as _};
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{

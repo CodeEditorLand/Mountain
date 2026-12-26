@@ -9,7 +9,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 
 	mut Manifest:Value,
 ) -> Value {
-
 	let Location = crate::VSCode::base::common::uri::URI::revive::Fn(Some(
 		&Value::String(crate::VSCode::base::common::uri::URI::file::URL::Fn(
 			Directory,
@@ -48,7 +47,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
-
 use serde_json::{Value, json};
 
 use crate::{

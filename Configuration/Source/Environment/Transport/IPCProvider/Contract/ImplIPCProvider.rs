@@ -2,7 +2,6 @@
 
 #[async_trait]
 impl IPC::Provider::Trait for MountainEnvironment {
-
 	/// Sends a fire-and-forget notification to a specified sidecar.
 	async fn SendNotificationToSideCar(
 		&self,
@@ -20,13 +19,10 @@ impl IPC::Provider::Trait for MountainEnvironment {
 			let (Outcome, Answer) =
 				match super::super::ReactorBestEffort::Submit::Fn(
 					SideCarIdentifier.clone(),
-
 					Method.clone(),
-
 					Parameters,
 				) {
 					::Reactor::BestEffort::Outcome::Queued { .. }
-
 					| ::Reactor::BestEffort::Outcome::Delivered { .. } => ("accepted", Ok(())),
 
 					::Reactor::BestEffort::Outcome::Degraded {
@@ -35,7 +31,6 @@ impl IPC::Provider::Trait for MountainEnvironment {
 					} => {
 						(
 							"degraded",
-
 							Err(Error_Common::Enum::IPCError {
 								Description:fallback,
 							}),
@@ -45,7 +40,6 @@ impl IPC::Provider::Trait for MountainEnvironment {
 					::Reactor::BestEffort::Outcome::Dropped { reason } => {
 						(
 							"dropped",
-
 							Err(Error_Common::Enum::IPCError {
 								Description:reason,
 							}),
@@ -55,7 +49,6 @@ impl IPC::Provider::Trait for MountainEnvironment {
 					::Reactor::BestEffort::Outcome::Skipped { reason } => {
 						(
 							"skipped",
-
 							Err(Error_Common::Enum::IPCError {
 								Description:reason,
 							}),
@@ -67,7 +60,6 @@ impl IPC::Provider::Trait for MountainEnvironment {
 					} => {
 						(
 							"error",
-
 							Err(Error_Common::Enum::IPCError {
 								Description:error,
 							}),
@@ -77,14 +69,10 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 			crate::otel_span!(
 				"ipc.sidecar.notify",
-
 				Start,
-
 				&[
 					("sidecar", SideCarIdentifier.as_str()),
-
 					("method", Method.as_str()),
-
 					("outcome", Outcome),
 				]
 			);
@@ -103,9 +91,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 					true => {
 						match Client::Dispatch::SendNotification::Fn(
 							SideCarIdentifier.clone(),
-
 							Method.clone(),
-
 							Parameters,
 						)
 						.await
@@ -115,7 +101,6 @@ impl IPC::Provider::Trait for MountainEnvironment {
 							Err(Error) => {
 								(
 									"error",
-
 									Err(Error_Common::Enum::IPCError {
 										Description:Error.to_string(),
 									}),
@@ -127,19 +112,15 @@ impl IPC::Provider::Trait for MountainEnvironment {
 					false => {
 						let Depth = Queue::Operations::Enqueue::Fn(
 							&SideCarIdentifier,
-
 							Method.clone(),
-
 							Parameters,
 						);
 
 						dev_log!(
 							"ipc",
-
 							"sidecar '{}' not connected; queued notification \
 						 (depth {})",
 							SideCarIdentifier,
-
 							Depth
 						);
 
@@ -149,14 +130,10 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 			crate::otel_span!(
 				"ipc.sidecar.notify",
-
 				Start,
-
 				&[
 					("sidecar", SideCarIdentifier.as_str()),
-
 					("method", Method.as_str()),
-
 					("outcome", Outcome),
 				]
 			);
@@ -184,15 +161,12 @@ impl IPC::Provider::Trait for MountainEnvironment {
 			for (Method, Parameters) in Notifications {
 				let Submitted = super::super::ReactorBestEffort::Submit::Fn(
 					SideCarIdentifier.clone(),
-
 					Method,
-
 					Parameters,
 				);
 
 				if !matches!(
 					&Submitted,
-
 					::Reactor::BestEffort::Outcome::Queued { .. }
 						| ::Reactor::BestEffort::Outcome::Delivered { .. }
 				) {
@@ -225,12 +199,9 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 			crate::otel_span!(
 				"ipc.sidecar.notify.batch",
-
 				Start,
-
 				&[
 					("sidecar", SideCarIdentifier.as_str()),
-
 					("outcome", Outcome),
 				]
 			);
@@ -252,9 +223,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 						if let Err(Error) =
 							Client::Dispatch::SendNotification::Fn(
 								SideCarIdentifier.clone(),
-
 								Method,
-
 								Parameters,
 							)
 							.await
@@ -277,17 +246,14 @@ impl IPC::Provider::Trait for MountainEnvironment {
 				false => {
 					let Depth = Queue::Operations::EnqueueBatch::Fn(
 						&SideCarIdentifier,
-
 						Notifications,
 					);
 
 					dev_log!(
 						"ipc",
-
 						"sidecar '{}' not connected; queued notification batch \
 					 (depth {})",
 						SideCarIdentifier,
-
 						Depth
 					);
 
@@ -303,12 +269,9 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 			crate::otel_span!(
 				"ipc.sidecar.notify.batch",
-
 				Start,
-
 				&[
 					("sidecar", SideCarIdentifier.as_str()),
-
 					("outcome", Outcome),
 				]
 			);
@@ -333,11 +296,8 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 		let Answer = SendRequestRaw(
 			&SideCarIdentifier,
-
 			Method.clone(),
-
 			Parameters,
-
 			TimeoutMilliseconds,
 		)
 		.await;
@@ -347,11 +307,8 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 		RecordRequestSpan(
 			&SideCarIdentifier,
-
 			&Method,
-
 			Start,
-
 			match &Answer {
 				Ok(_) => "ok",
 
@@ -382,13 +339,9 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 		let (Answer, Outcome) = SendRequestCancellableRaw(
 			&SideCarIdentifier,
-
 			Method.clone(),
-
 			Parameters,
-
 			TimeoutMilliseconds,
-
 			CancelSignal,
 		)
 		.await;
@@ -421,13 +374,9 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 		let Answer = SendRequestWithPriority(
 			&SideCarIdentifier,
-
 			Method.clone(),
-
 			Parameters,
-
 			TimeoutMilliseconds,
-
 			Priority,
 		)
 		.await;
@@ -437,11 +386,8 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 		RecordRequestSpan(
 			&SideCarIdentifier,
-
 			&Method,
-
 			Start,
-
 			match &Answer {
 				Ok(_) => "ok",
 
@@ -472,13 +418,9 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 		let Answer = SendRequestDeduplicated(
 			SideCarIdentifier.clone(),
-
 			Method.clone(),
-
 			Parameters,
-
 			TimeoutMilliseconds,
-
 			DeduplicationKey,
 		)
 		.await;
@@ -488,11 +430,8 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 		RecordRequestSpan(
 			&SideCarIdentifier,
-
 			&Method,
-
 			Start,
-
 			match &Answer {
 				Ok(_) => "ok",
 
@@ -517,13 +456,9 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
-
 use Vine::Client;
 
 use super::super::{
@@ -538,5 +473,4 @@ use super::super::{
 		WarnIfSlow::Fn as WarnIfSlow,
 	},
 };
-
 use crate::dev_log;

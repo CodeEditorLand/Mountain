@@ -10,7 +10,6 @@
 //! - Constant only.
 
 impl Struct {
-
 	/// Keyring entry name for CA certificate
 	pub(crate) const KeyringCACertificate:&'static str = "ca_certificate";
 }

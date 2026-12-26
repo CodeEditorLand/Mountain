@@ -2,7 +2,6 @@
 
 /// Build one fixture tree.
 pub(crate) fn Fn(Name:&str, Step:&str, Declining:bool) -> PathBuf {
-
 	let Root = Scratch(Name);
 
 	let Base =
@@ -12,7 +11,6 @@ pub(crate) fn Fn(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 		&Root.join(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest.rs",
 		),
-
 		&Dispatcher(Step),
 	);
 
@@ -31,13 +29,11 @@ pub(crate) fn Fn(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 
 	Write(
 		&Base.join("LanguageFeatures").join("Registration.rs"),
-
 		REGISTRATION_MODULE,
 	);
 
 	Write(
 		&Root.join("Configuration/Generated/Rest/EffectClaims.rs"),
-
 		CLAIMS_MODULE,
 	);
 
@@ -52,7 +48,6 @@ use super::{
 	Scratch::Fn as Scratch,
 	Write::Fn as Write,
 };
-
 use crate::TrackTest::Support::Contract::{
 	ClaimsModule::Const as CLAIMS_MODULE,
 	MatchesModule::Const as MATCHES_MODULE,

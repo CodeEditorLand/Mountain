@@ -20,23 +20,16 @@
 /// EffectClaims domains served by the extension host.
 pub const EXT_HOST_DOMAINS:&[&str] = &[
 	"Authentication",
-
 	"Debug",
-
 	"Git",
-
 	"LanguageFeatures",
-
 	"Languages",
-
 	"SCM",
-
 	"Task",
 ];
 
 /// The EffectClaims domain claiming `command`, if any.
 pub fn Domain(command:&str) -> Option<&'static str> {
-
 	if let Some(domain) = crate::EffectClaims::Domain(command) {
 		return Some(domain);
 	}
@@ -64,7 +57,6 @@ pub fn Domain(command:&str) -> Option<&'static str> {
 
 /// Whether an ext-host-owned EffectClaims domain claims `command`.
 pub fn IsExtHostOwned(command:&str) -> bool {
-
 	match Domain(command) {
 		Some(domain) => EXT_HOST_DOMAINS.contains(&domain),
 

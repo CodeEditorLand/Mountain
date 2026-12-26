@@ -11,7 +11,6 @@
 
 /// The active renderer transport, when one is installed.
 pub fn Fn() -> Option<Arc<dyn RendererTransport::Trait>> {
-
 	PortSlot::Fn().read().clone()
 }
 

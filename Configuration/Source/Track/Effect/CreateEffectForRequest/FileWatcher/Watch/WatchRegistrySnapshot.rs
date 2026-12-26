@@ -4,7 +4,6 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(
 	run_time:&crate::RunTime::ApplicationRunTime::Struct,
 ) -> (Vec<String>, Vec<(String, String)>) {
-
 	let State = WatcherState::Get(run_time.Environment.as_ref());
 
 	let Primaries:Vec<String> = State

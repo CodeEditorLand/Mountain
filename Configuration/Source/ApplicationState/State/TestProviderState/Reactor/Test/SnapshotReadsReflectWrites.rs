@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -22,12 +21,9 @@ fn Fn() {
 		Handle
 			.InsertController(
 				"rust-analyzer".to_string(),
-
 				Controller(
 					"rust-analyzer",
-
 					"Rust Analyzer",
-
 					Some("cocoon-main"),
 				),
 			)
@@ -39,7 +35,6 @@ fn Fn() {
 			Handle
 				.Controller("rust-analyzer")
 				.map(|Controller| Controller.Label),
-
 			Some("Rust Analyzer".to_string())
 		);
 
@@ -47,7 +42,6 @@ fn Fn() {
 
 		assert!(
 			Before.Controllers.is_empty(),
-
 			"a previously published snapshot must stay immutable"
 		);
 
@@ -60,14 +54,12 @@ fn Fn() {
 		Handle
 			.InsertRun(
 				"test-run-1".to_string(),
-
 				Run("test-run-1", "rust-analyzer"),
 			)
 			.await;
 
 		assert_eq!(
 			Handle.Run("test-run-1").map(|Run| Run.Status),
-
 			Some(TestRunStatus::Enum::Queued)
 		);
 
@@ -87,13 +79,11 @@ fn Fn() {
 
 		assert_eq!(
 			Handle.Run("test-run-1").map(|Run| Run.Status),
-
 			Some(TestRunStatus::Enum::Running)
 		);
 
 		assert_eq!(
 			AfterRun.ActiveRuns.get("test-run-1").map(|Run| Run.Status),
-
 			Some(TestRunStatus::Enum::Queued)
 		);
 
@@ -101,7 +91,6 @@ fn Fn() {
 			Handle
 				.StoreTestResults(
 					"test-run-1",
-
 					vec![ResultRecord("test-a", TestRunStatus::Enum::Failed)],
 				)
 				.await
@@ -109,7 +98,6 @@ fn Fn() {
 
 		assert_eq!(
 			Handle.Run("test-run-1").map(|Run| Run.Results.len()),
-
 			Some(1)
 		);
 
@@ -118,7 +106,6 @@ fn Fn() {
 				.Run("test-run-1")
 				.and_then(|Run| Run.Results.get("test-a").cloned())
 				.map(|Result| Result.Status),
-
 			Some(TestRunStatus::Enum::Failed)
 		);
 
@@ -129,7 +116,6 @@ fn Fn() {
 					.get("test-run-1")
 					.map(|Run| Run.Results.len())
 			}),
-
 			Some(1)
 		);
 

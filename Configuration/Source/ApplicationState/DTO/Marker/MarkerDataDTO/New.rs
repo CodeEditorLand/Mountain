@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Marker::MarkerDataDTO::New: New
 
 impl Struct {
-
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -33,7 +32,6 @@ impl Struct {
 		if Message.len() > MaxMarkerMessageLength {
 			return Err(format!(
 				"Message exceeds maximum length of {} bytes",
-
 				MaxMarkerMessageLength
 			));
 		}
@@ -70,7 +68,6 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Marker::{

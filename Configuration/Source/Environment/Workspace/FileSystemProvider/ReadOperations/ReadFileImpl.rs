@@ -11,7 +11,6 @@ pub(crate) async fn Fn(
 
 	path:&PathBuf,
 ) -> Result<Vec<u8>, Error_Common::Enum> {
-
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	// Validate that the path exists and is a file, not a directory
@@ -21,14 +20,11 @@ pub(crate) async fn Fn(
 		.map_err(|error| {
 			Error_Common::Enum::FromStandardIOError(
 				error,
-
 				path.clone(),
-
 				"ReadFile.Stat",
 			)
 		})?
 		.is_dir()
-
 	{
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Path".to_string(),
@@ -47,7 +43,6 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::DTO::{Stat, Type},
 };
-
 use tokio::fs;
 
 use super::super::super::super::{

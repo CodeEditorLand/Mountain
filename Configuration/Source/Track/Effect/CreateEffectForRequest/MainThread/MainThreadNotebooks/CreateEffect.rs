@@ -47,6 +47,7 @@ pub fn Fn<R:Runtime>(
 				let Path = format!("/Untitled-{}.ipynb", ID);
 
 				let URI = json!({ "path": Path, "scheme": "untitled" });
+
 				crate::MainThreadWrite!(
 					State.Documents,
 					Insert(
@@ -240,6 +241,7 @@ pub fn Fn<R:Runtime>(
 					.get("selections")
 					.cloned()
 					.unwrap_or_else(|| json!([]));
+
 				crate::MainThreadWrite!(
 					State.Editors,
 					Insert(
@@ -432,6 +434,7 @@ pub fn Fn<R:Runtime>(
 					} else {
 						Payload = json!({ "handle": Handle });
 					}
+
 					crate::MainThreadWrite!(
 						State.Kernels,
 						Insert(Handle, Entry)
@@ -520,11 +523,14 @@ pub fn Fn<R:Runtime>(
 								.map(str::to_string)
 						})
 						.unwrap_or_default();
+
 					crate::MainThreadWrite!(State.Kernels, Remove(&Handle));
+
 					crate::MainThreadWrite!(
 						State.KernelMessages,
 						Remove(&Handle)
 					);
+
 					crate::MainThreadWrite!(
 						State.KernelSourceActions,
 						Remove(&Handle)
@@ -627,6 +633,7 @@ pub fn Fn<R:Runtime>(
 					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.KernelDetectionTasks,
 					Remove(&Handle)
@@ -689,22 +696,27 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				let ProviderHandle = KeyAt(&Parameters, 1);
+
 				crate::MainThreadWrite!(
 					State.KernelSourceActionProviders,
 					Remove(&Handle)
 				);
+
 				crate::MainThreadWrite!(
 					State.KernelSourceActionProviders,
 					Remove(&ProviderHandle)
 				);
+
 				crate::MainThreadWrite!(
 					State.KernelSourceActions,
 					Remove(&ProviderHandle)
 				);
+
 				crate::MainThreadWrite!(
 					State.KernelSourceActions,
 					Remove(&Handle)
 				);
+
 				crate::MainThreadWrite!(
 					State.KernelSourceActions,
 					Remove(&format!("events:{}", ProviderHandle))
@@ -917,6 +929,7 @@ pub fn Fn<R:Runtime>(
 					// The reactor command closure owns its captures; the
 					// projection below still reads `Updates`.
 					let UpdatesForExecutions = Updates.clone();
+
 					crate::MainThreadWrite!(
 						State.Executions,
 						UpdateEntry(&Handle, move |Execution| {
@@ -1138,6 +1151,7 @@ pub fn Fn<R:Runtime>(
 					// The reactor command closure owns its captures; the
 					// completion check below still reads `Completion`.
 					let CompletionForUpdate = Completion.clone();
+
 					crate::MainThreadWrite!(
 						State.Executions,
 						UpdateEntry(&Handle, move |Execution| {
@@ -1264,6 +1278,7 @@ pub fn Fn<R:Runtime>(
 					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.NotebookExecutions,
 					UpdateEntry(&Handle, |Execution| {
@@ -1290,6 +1305,7 @@ pub fn Fn<R:Runtime>(
 					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
+
 				crate::MainThreadWrite!(
 					State.NotebookExecutions,
 					UpdateEntry(&Handle, |Execution| {
@@ -1458,6 +1474,7 @@ pub fn Fn<R:Runtime>(
 					} else {
 						RendererID.clone()
 					};
+
 					crate::MainThreadWrite!(
 						State.RendererMessages,
 						Append(
@@ -1516,6 +1533,7 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Notebooks;
+
 				crate::MainThreadWrite!(
 					State.Serializers,
 					Remove(&KeyAt(&Parameters, 0))
@@ -1570,14 +1588,17 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				let EventHandle = KeyAt(&Parameters, 1);
+
 				crate::MainThreadWrite!(
 					State.CellStatusBarProviders,
 					Remove(&Handle)
 				);
+
 				crate::MainThreadWrite!(
 					State.CellStatusBarProviders,
 					Remove(&EventHandle)
 				);
+
 				crate::MainThreadWrite!(
 					State.CellStatusBarEvents,
 					Remove(&EventHandle)

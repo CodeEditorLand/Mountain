@@ -23,7 +23,6 @@
 /// Returns an error string when `cloneUrl` or `targetPath` is empty, when
 /// `git` cannot run, or when `git clone` exits non-zero.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let OperationID = ArgString(&Arguments, 0);
 
 	let CloneURL = ArgString(&Arguments, 1);

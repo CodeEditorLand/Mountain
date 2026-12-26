@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Initialize default roles and permissions
 	pub async fn InitializeDefaults(&self) {
 		crate::IPC::TauriIPCServer::InitializeDefaults::Fn(self).await

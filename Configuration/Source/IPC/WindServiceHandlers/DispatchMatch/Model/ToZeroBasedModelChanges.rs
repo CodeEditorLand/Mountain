@@ -5,7 +5,6 @@
 pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 	Changes:&[Value],
 ) -> Value {
-
 	Value::Array(
 		Changes
 			.iter()

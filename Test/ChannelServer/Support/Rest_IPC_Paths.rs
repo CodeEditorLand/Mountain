@@ -2,7 +2,6 @@
 
 /// Finds Rest's compiled `ipc.js` and `buffer.js` (cwd or exe relative).
 pub fn Fn() -> Option<(PathBuf, PathBuf)> {
-
 	let mut Roots:Vec<PathBuf> = Vec::new();
 
 	if let Ok(Cwd) = std::env::current_dir() {
@@ -42,7 +41,6 @@ use std::{
 };
 
 use serde_json::json;
-
 use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,

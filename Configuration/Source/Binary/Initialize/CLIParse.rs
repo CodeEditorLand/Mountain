@@ -46,7 +46,6 @@ pub mod WalkUpToProjectRoot;
 /// Non-existent / non-directory entries are dropped with a warning;
 /// canonicalisation is best-effort and falls back to the raw path.
 pub fn Fn(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
-
 	let mut Collected:Vec<PathBuf> = Explicit;
 
 	if Collected.is_empty() {
@@ -100,9 +99,7 @@ pub fn Fn(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
 		if std::env::var("Walk")
 			.map(|Value| matches!(Value.as_str(), "1" | "true" | "yes" | "on"))
 			.unwrap_or(true)
-
 			&& let Ok(Cwd) = std::env::current_dir()
-
 		{
 			if !Cwd.parent().is_none() {
 				Collected.push(WalkUpToProjectRoot::Fn(&Cwd));
@@ -119,11 +116,8 @@ pub fn Fn(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
 	// Folder"; this just ensures something visible is there on first
 	// launch.
 	if Collected.is_empty()
-
 		&& let Some(Home) = dirs::home_dir()
-
 		&& Home.is_dir()
-
 	{
 		Collected.push(Home);
 	}
@@ -134,7 +128,6 @@ pub fn Fn(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
 			if !Path.is_dir() {
 				crate::debug_log!(
 					"workspace",
-
 					"[LandFix:WsInit] Skipping non-directory workspace \
 					 folder: {}",
 					Path.display()
