@@ -2,7 +2,8 @@
 //!
 //! Leaves: `CanonicalShape`, `VscodeApiCoverage`, `VscodeDtsCoverage`,
 //! `EffectClaimsCoverage`, `RpcCoverage` (`Water_Generated`),
-//! `DescriptorCoverage` (`ReactorCommands`) and the `Support` helpers.
+//! `DescriptorCoverage` (`ReactorCommands`), `DomainCoverage`
+//! (`ReactorDomainCommands`), `ReverseCoverage` and the `Support` helpers.
 //!
 //! ## Contract
 //!
@@ -17,6 +18,10 @@
 mod CanonicalShape;
 
 mod EffectClaimsCoverage;
+
+mod DomainCoverage;
+
+mod ReverseCoverage;
 
 mod Support;
 

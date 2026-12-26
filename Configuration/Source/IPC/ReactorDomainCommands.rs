@@ -1,0 +1,220 @@
+//! # LibraryMountain::IPC::ReactorDomainCommands: typed non-file IPC domain descriptors
+//!
+//! ## Contract
+//!
+//! - Opt-in slice behind the `ReactorDomainCommands` feature: runtime
+//!   descriptors for 120 non-file wires, a typed `Command`, descriptor-driven
+//!   `Decode`, a typed `ExecutionContext`, and a completion-driven
+//!   `DomainProactor`.
+//! - Covered families:
+//!   - commands: `commands:execute`, `commands:executeCommand`,
+//!     `commands:getAll`, `commands:getCommands`;
+//!   - configuration: `configuration:get`, `configuration:getValue`,
+//!     `configuration:inspect`, `configuration:lookup`,
+//!     `configuration:onDidChange`, `configuration:update`,
+//!     `configuration:updateValue`, `workbench:getConfiguration`;
+//!   - debug: `debug:addBreakpoints`, `debug:getBreakpoints`,
+//!     `debug:removeBreakpoints`;
+//!   - decorations: `decorations:clear`, `decorations:getMany`,
+//!     `decorations:set`;
+//!   - environment: `environment:get`;
+//!   - keybinding: `keybinding:add`, `keybinding:evaluateWhen`,
+//!     `keybinding:getAll`, `keybinding:lookup`, `keybinding:remove`,
+//!     `keybinding:resolve`;
+//!   - localPty: `localPty:acknowledgeDataEvent`, `:attachToProcess`,
+//!     `:createProcess`, `:detachFromProcess`, `:dispose`, `:getBackendOS`,
+//!     `:getDefaultSystemShell`, `:getEnvironment`, `:getLatency`,
+//!     `:getPerformanceMarks`, `:getProfiles`, `:getRevivedPtyNewId`,
+//!     `:getTerminalLayoutInfo`, `:input`, `:installAutoReply`,
+//!     `:listProcesses`, `:orphanQuestionReply`, `:processBinary`,
+//!     `:reduceConnectionGraceTime`, `:refreshProperty`, `:resize`,
+//!     `:serializeTerminalState`, `:setTerminalLayoutInfo`, `:shutdown`,
+//!     `:spawn`, `:uninstallAllAutoReplies`, `:updateIcon`, `:updateTitle`,
+//!     `:write`;
+//!   - notification: `notification:endProgress`, `notification:show`,
+//!     `notification:showProgress`, `notification:updateProgress`;
+//!   - output: `output:appendLine`, `output:clear`, `output:create`,
+//!     `output:dispose`, `output:replace`, `output:show`;
+//!   - process: `process:getArch`, `process:getCpuInfo`, `process:getExecPath`,
+//!     `process:getMemoryInfo`, `process:getPid`, `process:getPlatform`;
+//!   - progress: `progress:begin`, `progress:end`;
+//!   - scm: `scm:getSourceControls`, `scm:setActiveProvider`;
+//!   - search: `search:cancel`, `search:clearCache`, `search:fileSearch`,
+//!     `search:findFiles`, `search:findInFiles`, `search:onDidChangeResult`,
+//!     `search:searchFile`, `search:searchText`, `search:textSearch`;
+//!   - storage: `storage:close`, `storage:delete`, `storage:get`,
+//!     `storage:getItems`, `storage:isUsed`, `storage:keys`,
+//!     `storage:logStorage`, `storage:onDidChangeItems`, `storage:optimize`,
+//!     `storage:set`, `storage:updateItems`;
+//!   - terminal: `terminal:create`, `terminal:dispose`, `terminal:hide`,
+//!     `terminal:sendText`, `terminal:show`;
+//!   - themes: `themes:getActive`, `themes:list`, `themes:set`;
+//!   - window: `window:getActiveWindowCount`, `window:setTitle`;
+//!   - workingCopy: `workingCopy:getAllDirty`, `workingCopy:getDirtyCount`,
+//!     `workingCopy:isDirty`, `workingCopy:setDirty`;
+//!   - workspaces: `workspaces:addFolder`, `workspaces:addWorkSpaceFolders`,
+//!     `workspaces:getDirtyWorkspaces`, `workspaces:getFolders`,
+//!     `workspaces:getName`, `workspaces:getRecentlyOpened`,
+//!     `workspaces:getWorkSpaceName`, `workspaces:getWorkspace`,
+//!     `workspaces:getWorkspaceFolders`, `workspaces:getWorkspaceIdentifier`,
+//!     `workspaces:removeFolder`, `workspaces:removeWorkSpaceFolders`.
+//! - Every descriptor row declares its wire constant, Common channel, typed
+//!   arguments, result layout, scheduling lane derived from
+//!   `Common::IPC::Channel::Priority`, executing handler target, feature gate,
+//!   stable capability id, fallback policy, context need
+//!   (`Descriptor::Context::Enum`: `Detached`, `Runtime`, `ApplicationHandle`
+//!   or `RuntimeAndHandle`) and `Reactor::Routing::Contract`
+//!   (`ReadOnlyRequest`, `Request`, `Event` or `Notification`). The rows are
+//!   derived from the existing `Store::Foundation::Vocabulary::IPC` wire
+//!   constants, the `Common::IPC::Channel` registry and the native handler
+//!   routers in `IPC::WindServiceHandlers`.
+//! - `Plan::Requirements::Fn()` maps every descriptor row to a
+//!   `Reactor::Capability::Requirement { capability, fallback }`;
+//!   `Plan::Available::Fn()` lists the capability ids whose implementations are
+//!   compiled into `Runtime::Execute`; `Plan::Current::Fn()` assembles the
+//!   process-wide plan once from those rows.
+//! - `Dispatch::Try::Fn(wire, arguments) -> Option<Result<Value, String>>`
+//!   dispatches under `Plan::Current::Fn()` in detached mode;
+//!   `Dispatch::TryWithPlan::Fn(wire, arguments, plan)` accepts a
+//!   caller-assembled plan and `Dispatch::TryWithContext::Fn(wire, arguments,
+//!   plan, context)` threads a typed `ExecutionContext::Struct` carrying
+//!   `Arc<ApplicationRunTime>` and `AppHandle<Wry>`. A wire whose capability
+//!   resolves to `Route::Native` and whose descriptor `context` need the
+//!   context satisfies decodes and dispatches through `Runtime::Dispatch::Fn`;
+//!   `Fallback::Legacy` returns `None` when the capability is absent, and a
+//!   native row whose context need is not satisfied also returns `None`, so the
+//!   caller keeps the existing Echo dispatcher; `Route::Unavailable` and
+//!   `Route::Degraded` return structured `Some(Err(..))` values naming the wire
+//!   and capability; an unsupported wire returns `None`; a decode error returns
+//!   `Some(Err(error))` without dispatching.
+//! - `MUST` keep result shapes and error strings identical to the existing
+//!   handlers: acknowledgements go through
+//!   `Store::Foundation::Discard::Ack::Fn` (`Value::Null`), `environment:get`
+//!   reads the process environment exactly like
+//!   `Configuration::EnvironmentGet::Fn` (and calls that handler when a runtime
+//!   is threaded in), `search:clearCache` calls the shared
+//!   `WorkspaceProvider::Cache::ClearFindFilesCache::Fn`, the storage event
+//!   wires emit `sky://storage/changed` when an `ApplicationHandle` is threaded
+//!   in and always acknowledge `null`, and `workspaces:getRecentlyOpened` calls
+//!   `Path::RecentlyOpened::Read::Fn` directly. The runtime-free `process:*`,
+//!   `window:getActiveWindowCount` and detached `localPty:*` rows replicate the
+//!   existing inline arms or call the runtime-free `LocalPTY*` handlers
+//!   directly; runtime-dependent `localPty:*` and `terminal:*` rows call the
+//!   existing `LocalPTY*` / `Session::Terminal*` handler with the carried
+//!   runtime, or mirror the `TerminalRouter` inline storage/process-scan logic
+//!   verbatim; the remaining native `localPty:*` rows call the existing
+//!   `AttachToProcess` / `DetachFromProcess` handlers or
+//!   `TerminalRouter::route` verbatim; `commands:execute` / `:executeCommand`
+//!   and `themes:set` call their existing handlers verbatim; the six
+//!   `keybinding:*` rows call their existing handlers; the cache-only
+//!   `decorations:*` rows call their existing handlers. The handle-only
+//!   `output:*`, `notification:*`, `progress:*` and `window:setTitle` rows call
+//!   their existing `Output*` / `Notification*` / `Progress*` handler with the
+//!   carried application handle or mirror the `MountainIPCInvoke` inline
+//!   `window:setTitle` arm; the runtime-dependent `commands:*`, `debug:*`,
+//!   `scm:*`, `themes:*` and `workingCopy:*` rows call their existing handler
+//!   or mirror the `Debug::route` / `MountainIPCInvoke` inline logic verbatim;
+//!   see `Runtime::Execute`.
+//! - `MUST` initialize the bounded domain proactor lazily on the current Tokio
+//!   runtime on first dispatch and keep its mailbox bounded
+//!   (`Runtime::Capacity::Const`, 256), mirroring `ReactorCommands`.
+//!
+//! ## Limits
+//!
+//! - Uncovered non-file wires stay on the existing dispatcher: the remaining
+//!   `localPty:*` wires (`:start`, `:setActive`, `:setShellIntegrationActive`,
+//!   `:setInteracted`, `:setCwd`, `:updateProperty`, `:shellExecutionStart`,
+//!   `:shellExecutionEnd`, `:freePortKillProcess`, `:reviveTerminalProcesses`,
+//!   `:getCwd`, `:getInitialCwd`, `:clearBuffer`, `:sendSignal`,
+//!   `:shutdownAll`, `:setParentWindow`, `:setNextCommandId`,
+//!   `:setUnicodeVersion`, `:requestDetachInstance`,
+//!   `:acceptDetachInstanceReply`, `:getWslPath` - they emit Tauri events,
+//!   notify Cocoon, drive external processes or have no Vocabulary/Channel
+//!   constant, and stay on `TerminalRouter`); `decorations:get` (a cache miss
+//!   queries a Cocoon provider); `terminal:layoutInfo` is only a storage key,
+//!   not a wire; `workspaces:enterWorkspace`,
+//!   `workspaces:createUntitledWorkspace` and
+//!   `workspaces:deleteUntitledWorkspace` (workspace lifecycle with window
+//!   events and on-disk `.code-workspace` mutations); and
+//!   `workspaces:addRecentlyOpened`, `:removeRecentlyOpened`,
+//!   `:clearRecentlyOpened` (runtime-free router rows that mutate
+//!   `<home>/.fcd/workspaces/RecentlyOpened.json` through a home-directory path
+//!   that cannot be redirected for tests, so they are excluded to keep
+//!   verification from writing user data).
+//!   `storage:getFallbackApplicationStorageItems` is not a
+//!   `Store::Foundation::Vocabulary::IPC` / `Common::IPC::Channel` wire and
+//!   stays inline in the storage router. Provider-relay wires (`tasks:*`,
+//!   `auth:*`, `git:*`, `scm:createSourceControl`, `debug:startDebugging`,
+//!   `debug:stopDebugging`, `debug:getSessions`), `decorations:get` and the
+//!   high-frequency short-circuited wires (`output:append`, `progress:report`,
+//!   `themes:getColorTheme`,
+//!   `commands:registerCommand`/`unregisterCommand`/`onDidRegisterCommand`/
+//!   `onDidExecuteCommand`, `logger:*`, `log:*`) have no descriptor row and
+//!   stay on the default dispatcher.
+//! - The 26 `Detached` rows (the original eight plus 18 runtime-free
+//!   `process:*`, `window:*` and `localPty:*` rows) run from
+//!   `Dispatch::Try::Fn`; the other 94 rows require an
+//!   `ExecutionContext::Struct::Create(runtime, application_handle)` passed to
+//!   `Dispatch::TryWithContext::Fn` and return `None` from the detached
+//!   entries: 73 need only the runtime, 13 need only an application handle (the
+//!   six output rows, four notification rows, two progress rows and
+//!   `window:setTitle`) and eight need both handles.
+//!   `Configuration::Router::route::Fn` (inspect), `Storage::Router::route`
+//!   (optimize) and `Workspaces::WorkSpacesRouter::route` (identifier, dirty
+//!   workspaces) take an `AppHandle` in their signatures even where the arm
+//!   ignores it, so those rows declare `RuntimeAndHandle`;
+//!   `localPty:getRevivedPtyNewId`, `localPty:installAutoReply`,
+//!   `localPty:refreshProperty` and `localPty:uninstallAllAutoReplies` call
+//!   `TerminalRouter::route`, whose signature takes both handles, so they also
+//!   declare `RuntimeAndHandle`.
+//! - `CancelPolicy::None` for every row: none of these wires is registered with
+//!   `IPC::Cancellation` on this opt-in path.
+//! - `DomainProactor::Event::Enum` has no observers yet; the runner's sink is a
+//!   no-op and completions fulfil their oneshot replies.
+//! - This slice adds descriptor rows only and does not edit the
+//!   `MountainIPCInvoke` hook. That hook consults
+//!   `Dispatch::TryWithContext::Fn` only for wires admitted by its
+//!   `DomainFastPathApplies` prefix/tier gate (currently `configuration:`,
+//!   `environment:`, `search:`, `storage:` and `workspaces:`). The new
+//!   `process:*`, `window:*`, `localPty:*`, `terminal:*`, `commands:*`,
+//!   `debug:*`, `scm:*`, `themes:*`, `workingCopy:*`, `output:*`,
+//!   `notification:*` and `progress:*` rows are reachable through
+//!   `Dispatch::Try::Fn`, `Dispatch::TryWithPlan::Fn` and
+//!   `Dispatch::TryWithContext::Fn` directly; they are intercepted by
+//!   `MountainIPCInvoke` only once that gate admits their prefixes and mirrors
+//!   the matching tier gates (`TierTerminal`, `TierOutputChannel`,
+//!   `TierDebug`).
+//! - `Remaining::Decode` holds the decode rules for the 18 rows added after the
+//!   original match (`commands:execute*`, `themes:set`, `keybinding:*`,
+//!   `localPty:attachToProcess` / `:detachFromProcess` / `:getRevivedPtyNewId`
+//!   / `:installAutoReply` / `:refreshProperty` / `:uninstallAllAutoReplies`
+//!   and `decorations:clear` / `:getMany` / `:set`). `Decode::Fn::Fn` must call
+//!   `Remaining::Decode` before its descriptor lookup so those wires decode
+//!   through the fast path; until that one-line hook is added, they are
+//!   reachable through `Remaining::Decode` and the descriptor/plan tables only.
+//! - No degraded alternate handler is registered for `Fallback::Degraded`;
+//!   every row in this slice declares `Fallback::Legacy`.
+//!
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
+
+pub mod Command;
+
+pub mod Decode;
+
+pub mod Descriptor;
+
+pub mod Dispatch;
+
+pub mod DomainProactor;
+
+pub mod ExecutionContext;
+
+pub mod Plan;
+
+pub mod Remaining;
+
+pub mod Runtime;
+
+#[cfg(all(test, feature = "ReactorDomainCommands"))]
+mod Test;

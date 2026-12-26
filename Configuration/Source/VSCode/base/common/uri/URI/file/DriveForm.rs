@@ -3,7 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Text) -> Option<String>`: on Windows, when `Text` is the URI drive
-//!   form `/C:/...`, returns the native `C:\...` spelling; otherwise `None`.
+//!   form `/C:/...`, returns the native `c:\...` spelling with the drive letter
+//!   lowercased, matching VS Code's `uriToFsPath` (`uri.ts:649-667`); otherwise
+//!   `None`.
 
 /// Converts a Windows URI drive-form path to its native spelling.
 pub(crate) fn Fn(Text:&str) -> Option<String> {
@@ -16,7 +18,13 @@ pub(crate) fn Fn(Text:&str) -> Option<String> {
 			&& Bytes[1].is_ascii_alphabetic()
 			&& Bytes[2] == b':'
 		{
-			return Some(Text[1..].replace('/', "\\"));
+			let mut Native = String::with_capacity(Text.len() - 1);
+
+			Native.push((Bytes[1] as char).to_ascii_lowercase());
+
+			Native.push_str(&Text[2..].replace('/', "\\"));
+
+			return Some(Native);
 		}
 	}
 

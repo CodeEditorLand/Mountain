@@ -3,21 +3,22 @@
 //! ## Contract
 //!
 //! - `Emit(<Channel>, <Payload>)`: forwards the event through
-//!   `Transport::RendererAdapter::Operations::EmitOn::Fn`.
+//!   `IPC::SkyEmit::LogSkyEmit`, which emits via
+//!   `Transport::RendererAdapter::Operations::EmitOn::Fn` and logs/accounts the
+//!   outcome (`ReactorBestEffort` counters and bounded failed-emit gaps).
 //!
 //! ## Limits
 //!
-//! - Discards the transport emit result because the `RendererEmitter` trait
-//!   returns `()`.
+//! - Returns `()` because the `RendererEmitter` trait returns `()`, so the
+//!   `Result` is dropped after `LogSkyEmit` has logged and accounted for it.
 
 impl Vine::Host::RendererEmitter::Trait for Struct {
 	/// Emits an event on the given Tauri channel with the provided payload.
 	fn Emit(&self, Channel:&str, Payload:Value) {
-		let _ = EmitOn::Fn(&self.Handle, Channel, Payload);
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(&self.Handle, Channel, Payload);
 	}
 }
 
 use serde_json::Value;
 
 use super::Struct;
-use crate::Transport::RendererAdapter::Operations::EmitOn;

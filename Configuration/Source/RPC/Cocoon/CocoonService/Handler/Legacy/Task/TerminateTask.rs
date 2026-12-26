@@ -19,6 +19,9 @@
 //!
 //! - Does not report emission failures: the result is discarded.
 //! - Does not confirm that the task existed or stopped.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Emits `sky://task/terminate` for `Request.task_id` and returns `Empty`.
 pub async fn Fn(
@@ -32,10 +35,11 @@ pub async fn Fn(
 		Request.task_id
 	);
 
-	let _ = Service
-		.Environment
-		.ApplicationHandle
-		.emit("sky://task/terminate", json!({ "id": Request.task_id }));
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
+		"sky://task/terminate",
+		json!({ "id": Request.task_id }),
+	);
 
 	// A terminated run is no longer active: drop it from the registry so the
 	// execution lookup stops returning its definition.
@@ -60,7 +64,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, TerminateTaskRequest};
 

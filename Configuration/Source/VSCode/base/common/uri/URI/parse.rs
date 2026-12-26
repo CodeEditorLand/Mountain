@@ -3,79 +3,118 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(URL:&str) -> Value`: splits `URL` into `{scheme, authority, path,
-//!   query: "", fragment: ""}` and stamps `$mid: 1`; a `file://` prefix takes
-//!   the rest as authority plus path, any other `scheme:path` splits at the
-//!   first `:` and strips leading `//` from the path part. Percent escapes in
-//!   `path` are decoded, matching VS Code's URI `path` (which stores the
-//!   decoded path).
-//! - `MUST` return a tagged object for every input (mechanism: every arm ends
+//! - `Fn(URL:&str) -> Value`: splits `URL` following VS Code's `URI.parse`
+//!   regexp (`uri.ts:84`, `uri.ts:271-284`):
+//!   `^(([^:/?#]+?):)?(\/\/([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?`. The scheme
+//!   is the text before the first `:` only when no `/`, `?` or `#` precedes it;
+//!   an authority exists only after `//`; the path stops at the first `?` or
+//!   `#`; the query runs from `?` to the next `#`; the fragment is the rest
+//!   after `#`.
+//! - `authority`, `path`, `query` and `fragment` are percent-decoded with
+//!   `percentDecode::Fn`; the scheme is kept verbatim.
+//! - A missing scheme falls back to `file` (VS Code's non-strict `_schemeFix`).
+//!   For `http`, `https` and `file` an empty path becomes `/` and a non-empty
+//!   path without a leading `/` gains one (VS Code's `_referenceResolution`);
+//!   other schemes keep their path verbatim (`foo:api/files/test` -> authority
+//!   `""`, path `api/files/test`).
+//! - `MUST` return a tagged object for every input (mechanism: every path ends
 //!   in `toJSON::Fn`).
 //! - `Decode::Fn(Path) -> String`: decodes percent escapes in a URI path.
 //! - `Surface::Const`: `VSCode/base/common/uri/URI/parse`.
 //!
 //! ## Limits
 //!
-//! - Always returns an empty `query` and `fragment`; a query or fragment in
-//!   `URL` stays in `path` (and is decoded with it).
-//! - `file://host` with no following `/` yields `path: ""` instead of `"host"`.
-//! - A string without `:` becomes `{scheme: "file", path: <URL>}`; it is not
-//!   rejected.
+//! - Does not throw on inputs VS Code's `_validateUri` rejects: an illegal
+//!   scheme or a path beginning with `//` while the authority is empty (for
+//!   example `file:////shares/files/p.cs`) still yields a payload.
+//! - A fragment stops at a line terminator (`\n`, `\r`, U+2028, U+2029), as JS
+//!   `.` does; any trailing text is ignored.
 
 /// Splits `URL` into a tagged URI payload.
 pub fn Fn(URL:&str) -> Value {
-	match URL.strip_prefix("file://") {
-		Some(Rest) => {
-			let (Authority, Path) = match Rest.find('/') {
-				Some(0) => ("", Rest),
+	let mut Rest = URL;
 
-				Some(Index) => (&Rest[..Index], &Rest[Index..]),
+	// Optional scheme: `(([^:/?#]+?):)?`. The scheme must be followed by the
+	// first `:` before any `/`, `?` or `#`.
+	let mut Scheme = "";
 
-				None => ("", ""),
-			};
+	if let Some(Index) =
+		Rest.bytes().position(|Byte| matches!(Byte, b':' | b'/' | b'?' | b'#'))
+	{
+		if Rest.as_bytes()[Index] == b':' && Index > 0 {
+			Scheme = &Rest[..Index];
 
-			return toJSON::Fn(json!({
-				"authority": Authority,
-				"fragment": "",
-				"path": Decode::Fn(Path),
-				"query": "",
-				"scheme": "file",
-			}));
-		},
-
-		None => {},
+			Rest = &Rest[Index + 1..];
+		}
 	}
 
-	match URL.split_once(':') {
-		Some((Scheme, PathPart)) => {
-			let Trimmed = PathPart.trim_start_matches("//");
+	// Optional authority: `(\/\/([^/?#]*))?`.
+	let mut Authority = "";
 
-			let (Authority, Path) = match Trimmed.find('/') {
-				Some(0) => ("", Trimmed),
+	if let Some(After_Slashes) = Rest.strip_prefix("//") {
+		let End = After_Slashes
+			.bytes()
+			.position(|Byte| matches!(Byte, b'/' | b'?' | b'#'))
+			.unwrap_or(After_Slashes.len());
 
-				Some(Index) => (&Trimmed[..Index], &Trimmed[Index..]),
+		Authority = &After_Slashes[..End];
 
-				None => ("", Trimmed),
-			};
+		Rest = &After_Slashes[End..];
+	}
 
-			return toJSON::Fn(json!({
-				"authority": Authority,
-				"fragment": "",
-				"path": Decode::Fn(Path),
-				"query": "",
-				"scheme": Scheme,
-			}));
-		},
+	// Path: `([^?#]*)`.
+	let Path_End = Rest
+		.bytes()
+		.position(|Byte| matches!(Byte, b'?' | b'#'))
+		.unwrap_or(Rest.len());
 
-		_ => {},
+	let Raw_Path = &Rest[..Path_End];
+
+	Rest = &Rest[Path_End..];
+
+	// Optional query: `(\?([^#]*))?`.
+	let mut Query = "";
+
+	if let Some(After_Question) = Rest.strip_prefix('?') {
+		let End = After_Question.find('#').unwrap_or(After_Question.len());
+
+		Query = &After_Question[..End];
+
+		Rest = &After_Question[End..];
+	}
+
+	// Optional fragment: `(#(.*))?`.
+	let mut Fragment = "";
+
+	if let Some(After_Hash) = Rest.strip_prefix('#') {
+		Fragment = After_Hash;
+
+		if let Some(End) = After_Hash
+			.find(|Ch:char| matches!(Ch, '\n' | '\r' | '\u{2028}' | '\u{2029}'))
+		{
+			Fragment = &After_Hash[..End];
+		}
+	}
+
+	let Scheme = if Scheme.is_empty() { "file" } else { Scheme };
+
+	let mut Path = Decode::Fn(Raw_Path);
+
+	// `_referenceResolution` for the hierarchical schemes.
+	if matches!(Scheme, "http" | "https" | "file") {
+		if Path.is_empty() {
+			Path = "/".to_string();
+		} else if !Path.starts_with('/') {
+			Path.insert(0, '/');
+		}
 	}
 
 	toJSON::Fn(json!({
-		"authority": "",
-		"fragment": "",
-		"path": Decode::Fn(URL),
-		"query": "",
-		"scheme": "file",
+		"authority": Decode::Fn(Authority),
+		"fragment": Decode::Fn(Fragment),
+		"path": Path,
+		"query": Decode::Fn(Query),
+		"scheme": Scheme,
 	}))
 }
 
@@ -86,6 +125,10 @@ pub mod Decode;
 /// Surface id constant.
 #[path = "parse/Surface.rs"]
 pub mod Surface;
+
+#[cfg(test)]
+#[path = "parse/Test.rs"]
+mod Test;
 
 use serde_json::{Value, json};
 

@@ -453,11 +453,14 @@ pub async fn Fn(
 	// Tauri handle are threaded through the typed execution context so the
 	// mutating commands still execute their existing native handlers with
 	// Cocoon notifications and will-file-operation participants. This
-	// intentionally bypasses Echo submission,
-	// cooperative cancellation registration and the OTel span for these
-	// commands (the high-frequency classification above already skips
-	// tracing). With the feature off this block is absent and the existing
-	// Echo path below is unchanged. Respect the existing `TierFileSystem`
+	// intentionally bypasses Echo submission and cooperative cancellation
+	// registration for these commands. The outcome returned here never
+	// reaches the tail OTLP emission of `Fn`, so `EmitFastPathSpan` emits the
+	// call's one OTLP span at the early return instead: only with `Telemetry`
+	// on and the command not high-frequency (the high-frequency
+	// classification above already skips tracing). With the feature off this
+	// block is absent and the existing Echo path below is unchanged. Respect
+	// the existing `TierFileSystem`
 	// routing gate so a Node-tier file command still reaches Cocoon. The
 	// runtime capability plan is consulted before decoding: only a `Native`
 	// route is intercepted here, while a missing capability whose descriptor
@@ -483,6 +486,102 @@ pub async fn Fn(
 			)
 			.await
 		{
+			#[cfg(feature = "Telemetry")]
+			EmitFastPathSpan(
+				command.as_str(),
+				OTLPStart,
+				Outcome.is_ok(),
+				IsHighFrequencyCommand,
+			);
+
+			return Outcome;
+		}
+	}
+
+	// Opt-in `ReactorDomainCommands` fast path. Descriptor-backed non-file
+	// domain commands (configuration:*, environment:*, search:*, storage:*,
+	// workspaces:*, process:*, window:*, terminal:*, localPty:* and the
+	// output:*, debug:*, scm:*, commands:*, workingCopy:* and themes:*
+	// families as their descriptor rows land) decode through typed descriptors
+	// and complete through the bounded domain proactor, mirroring the
+	// `ReactorCommands` file fast path above. The application runtime and
+	// Tauri handle are threaded through the typed execution context so
+	// runtime-dependent handlers execute natively; the runtime capability plan
+	// is consulted before decoding: `Route::Native` is intercepted here,
+	// `Route::Legacy` (or an unplanned capability) returns `None` and falls
+	// through to the existing Echo dispatcher below, and `Route::Unavailable`,
+	// `Route::Degraded` or a decode error answers a structured `Some(Err(..))`.
+	// Like the file fast path this intentionally bypasses Echo submission and
+	// cooperative cancellation registration for these commands, and it
+	// returns before the per-invocation observation token below is created:
+	// the wrapper's `Record::Invoke` sees no coverage receipt and records the
+	// outcome exactly once as native. The early-returned outcome never
+	// reaches the tail OTLP emission, so `EmitFastPathSpan` emits the call's
+	// one OTLP span here with the labels projected for that same native
+	// observation (`Record::SpanLabelsForOutcome`, no fallback attributes),
+	// only with `Telemetry` on and the command not high-frequency. A wire that
+	// falls through keeps the existing token/receipt/span flow unchanged.
+	//
+	// Tier routing is mirrored per family from the Echo dispatcher below:
+	// `storage:*` is never intercepted when `TierStorage` routes to Node,
+	// `search:*` when `TierSearch` does, `terminal:*`/`localPty:*` when
+	// `TierTerminal` does, `output:*` when `TierOutputChannel` does and
+	// `debug:*` when `TierDebug` does, so the existing forward-to-Cocoon arms
+	// keep ownership. `configuration:*`, `environment:*`, `workspaces:*`,
+	// `commands:*`, `process:*`, `workingCopy:*`, `themes:*`, `window:*` and
+	// the native `scm:*` reads/mutations have no `Tier*` gate on the Echo
+	// path, so they stay native here exactly as they do there;
+	// `scm:createSourceControl` is the one `scm:*` wire Echo forwards to
+	// Cocoon unconditionally and is excluded from the fast path. Note that the
+	// high-frequency acknowledgement short-circuit above already returns for
+	// `configuration:onDidChange`, `output:append`, `themes:getColorTheme`,
+	// the command registry stubs and the native-tier `storage:*` event wires;
+	// this hook serves the remaining reachable domain wires and any future
+	// descriptor-backed row in the same families. With the feature off this
+	// block is absent and the existing Echo path below is unchanged.
+	#[cfg(feature = "ReactorDomainCommands")]
+	if DomainFastPathApplies(
+		command.as_str(),
+		DomainFastPathTier {
+			StorageToNode:TierRoutesToNode(TierStorage, "TierStorage"),
+
+			SearchToNode:TierRoutesToNode(TierSearch, "TierSearch"),
+
+			TerminalToNode:TierRoutesToNode(TierTerminal, "TierTerminal"),
+
+			OutputToNode:TierRoutesToNode(
+				TierOutputChannel,
+				"TierOutputChannel",
+			),
+
+			DebugToNode:TierRoutesToNode(TierDebug, "TierDebug"),
+		},
+	) {
+		let Plan = crate::IPC::ReactorDomainCommands::Plan::Current::Fn();
+
+		let Context =
+			crate::IPC::ReactorDomainCommands::ExecutionContext::Struct::Create(
+				RunTime.clone(),
+				ApplicationHandle.clone(),
+			);
+
+		if let Some(Outcome) =
+			crate::IPC::ReactorDomainCommands::Dispatch::TryWithContext::Fn(
+				command.as_str(),
+				&Arguments,
+				Plan,
+				&Context,
+			)
+			.await
+		{
+			#[cfg(feature = "Telemetry")]
+			EmitFastPathSpan(
+				command.as_str(),
+				OTLPStart,
+				Outcome.is_ok(),
+				IsHighFrequencyCommand,
+			);
+
 			return Outcome;
 		}
 	}
@@ -527,6 +626,18 @@ pub async fn Fn(
 	let DispatchRuntime = RunTime.clone();
 
 	let DispatchCommand = command.clone();
+
+	// Per-invocation handoff for the opt-in observation unification: the
+	// spawned dispatch task marks this token when the coverage fallback
+	// actually handled the command, and the caller's task publishes one
+	// receipt after the result arrives so the wrapper's `Record::Invoke`
+	// records a native arm only when no fallback observation was recorded.
+	#[cfg(all(feature = "ReactorObservation", feature = "ReactorCoverage"))]
+	let ObservationToken =
+		crate::IPC::ReactorObservation::Invocation::Token::New(&command);
+
+	#[cfg(all(feature = "ReactorObservation", feature = "ReactorCoverage"))]
+	let DispatchObservationToken = ObservationToken.clone();
 
 	// Bound to a name so the cancellation scope can wrap it without
 	// re-indenting the match below.
@@ -4430,19 +4541,44 @@ pub async fn Fn(
 				// NodeDeferred/unhandled fallback unchanged. With the feature
 				// off this block is absent and the label is inert.
 				#[cfg(feature = "ReactorCoverage")]
-				if let Some(Result) =
-					crate::IPC::ReactorCoverage::Dispatch::Fallback::Fn(
-						&command,
-
-						&Arguments,
-
-						&RunTime,
-
-						&ApplicationHandle,
-					)
-					.await
 				{
-					break 'ReactorCoverageFallback Result;
+					let CoverageOutcome = {
+						#[cfg(feature = "ReactorObservation")]
+						{
+							crate::IPC::ReactorObservation::Invocation::Scope::Fn(
+								DispatchObservationToken.clone(),
+
+								crate::IPC::ReactorCoverage::Dispatch::Fallback::Fn(
+									&command,
+
+									&Arguments,
+
+									&RunTime,
+
+									&ApplicationHandle,
+								),
+							)
+							.await
+						}
+
+						#[cfg(not(feature = "ReactorObservation"))]
+						{
+							crate::IPC::ReactorCoverage::Dispatch::Fallback::Fn(
+								&command,
+
+								&Arguments,
+
+								&RunTime,
+
+								&ApplicationHandle,
+							)
+							.await
+						}
+					};
+
+					if let Some(Result) = CoverageOutcome {
+						break 'ReactorCoverageFallback Result;
+					}
 				}
 
 				use std::{str::FromStr, sync::OnceLock};
@@ -4582,7 +4718,16 @@ pub async fn Fn(
 	#[cfg(not(feature = "ReactorLanes"))]
 	RunTime.Scheduler.clone().Submit(Dispatch, CommandPriority);
 
-	let Result = M!(Take_Ok_Or(ResultReceiver.await, Dispatched, _, {
+	let DispatchedResult = ResultReceiver.await;
+
+	// Publish the per-invocation coverage receipt on the caller's task: when
+	// the spawned dispatch task marked the token, the wrapper's
+	// `Record::Invoke` consumes it and skips the native observation because
+	// the fallback already recorded the call once under its own route.
+	#[cfg(all(feature = "ReactorObservation", feature = "ReactorCoverage"))]
+	crate::IPC::ReactorObservation::Invocation::Publish(&ObservationToken);
+
+	let Result = M!(Take_Ok_Or(DispatchedResult, Dispatched, _, {
 		dev_log!(
 			"ipc",
 			"error: [WindServiceHandlers] IPC task cancelled before producing \
@@ -4607,6 +4752,33 @@ pub async fn Fn(
 			false => format!("land:mountain:ipc:{}", command),
 		};
 
+		// The wrapper's `Record::Invoke` runs after this function returns, so
+		// the latest retained attributes still describe the previous call.
+		// Attach this call's own unified observation labels instead: a
+		// coverage-fallback call carries the attributes the fallback recorded
+		// on its per-invocation token before delivering the result, and a
+		// native call projects the labels `Record::Invoke` is about to record
+		// from the same classification and parity catalog. Only built when
+		// Telemetry actually emits the span.
+		#[cfg(all(feature = "ReactorObservation", feature = "Telemetry"))]
+		let Attributes = {
+			#[cfg(feature = "ReactorCoverage")]
+			let ObservedFallback = ObservationToken.ObservedAttributes();
+
+			#[cfg(not(feature = "ReactorCoverage"))]
+			let ObservedFallback = None;
+
+			crate::IPC::ReactorObservation::Record::SpanLabelsForOutcome(
+				command.as_str(),
+				Result.is_ok(),
+				ObservedFallback,
+			)
+		};
+
+		#[cfg(feature = "ReactorObservation")]
+		otel_span!(&SpanName, OTLPStart, &Attributes);
+
+		#[cfg(not(feature = "ReactorObservation"))]
 		otel_span!(&SpanName, OTLPStart, &[("ipc.command", command.as_str())]);
 	}
 
@@ -4983,6 +5155,69 @@ fn BestEffortNotifyDetail(Submitted:&Outcome<()>) -> Option<String> {
 	}
 }
 
+/// OTLP span name for one IPC invocation outcome: the shared
+/// `land:mountain:ipc:{command}` convention with an `:error` suffix on failure.
+///
+/// Used by the early-return Reactor fast paths, which never reach the tail
+/// emission of `Fn`; the tail builds the same name. Only the wire method name
+/// enters the name - arguments and error text never do.
+#[cfg(any(feature = "Telemetry", test))]
+fn IpcSpanName(command:&str, OutcomeOk:bool) -> String {
+	match OutcomeOk {
+		true => format!("land:mountain:ipc:{}", command),
+
+		false => format!("land:mountain:ipc:{}:error", command),
+	}
+}
+
+/// Emit the one OTLP span for an outcome returned by a Reactor fast path
+/// before the tail emission of `Fn` is reached.
+///
+/// Mirrors the tail emission: the span is named `land:mountain:ipc:{command}`
+/// (`:error` on failure) and carries the labels of the native observation the
+/// entry wrapper's `Record::Invoke` is about to record for this same outcome
+/// (`Record::SpanLabelsForOutcome(command, ok, None)` - a fast-path outcome
+/// has no coverage receipt or fallback attributes). With `ReactorObservation`
+/// off but `Telemetry` on, only the static `ipc.command` label is attached.
+///
+/// High-frequency commands return before emitting anything: the caller's
+/// `OTLPStart` is zero for them and the dispatcher never traces them. This
+/// helper never records an observation, consumes a receipt or changes the
+/// caller's result; it is compiled only when `Telemetry` is on (the
+/// `otel_span!` macro compiles out otherwise) and at least one Reactor fast
+/// path is compiled in.
+#[cfg(all(
+	feature = "Telemetry",
+	any(feature = "ReactorCommands", feature = "ReactorDomainCommands")
+))]
+fn EmitFastPathSpan(
+	Command:&str,
+
+	StartNano:u64,
+
+	OutcomeOk:bool,
+
+	IsHighFrequency:bool,
+) {
+	if IsHighFrequency {
+		return;
+	}
+
+	let SpanName = IpcSpanName(Command, OutcomeOk);
+
+	#[cfg(feature = "ReactorObservation")]
+	otel_span!(
+		&SpanName,
+		StartNano,
+		&crate::IPC::ReactorObservation::Record::SpanLabelsForOutcome(
+			Command, OutcomeOk, None,
+		)
+	);
+
+	#[cfg(not(feature = "ReactorObservation"))]
+	otel_span!(&SpanName, StartNano, &[("ipc.command", Command)]);
+}
+
 #[cfg(all(test, feature = "ReactorBestEffort"))]
 mod Test {
 	use ::Reactor::BestEffort::Outcome;
@@ -5032,6 +5267,475 @@ mod Test {
 				<= NOTIFY_DETAIL_LIMIT
 					+ '…'.len_utf8()
 					+ " (kind=failed)".len()
+		);
+	}
+}
+
+/// The tier gate each domain family follows on the Echo dispatcher below.
+/// `Ungated` families have no `Tier*` prefix guard there, so their native
+/// arms are reached regardless of tier routing.
+#[cfg(feature = "ReactorDomainCommands")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DomainFamilyTier {
+	/// No `Tier*` gate on the Echo path: `configuration:`, `environment:`,
+	/// `workspaces:`, `commands:`, `process:`, `workingCopy:`, `themes:`,
+	/// `window:` and the native `scm:*` reads/mutations.
+	Ungated,
+
+	/// Gated by `TierStorage` (`storage:*`).
+	Storage,
+
+	/// Gated by `TierSearch` (`search:*`).
+	Search,
+
+	/// Gated by `TierTerminal` (`terminal:*` and `localPty:*`).
+	Terminal,
+
+	/// Gated by `TierOutputChannel` (`output:*`).
+	Output,
+
+	/// Gated by `TierDebug` (`debug:*`).
+	Debug,
+}
+
+/// Resolved `TierRoutesToNode` flags the domain fast path mirrors from the
+/// Echo dispatcher: `true` when the named family's tier routes to Node and
+/// its Echo arm forwards the whole family to Cocoon.
+#[cfg(feature = "ReactorDomainCommands")]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct DomainFastPathTier {
+	/// `TierStorage` routes to Node.
+	StorageToNode:bool,
+
+	/// `TierSearch` routes to Node.
+	SearchToNode:bool,
+
+	/// `TierTerminal` routes to Node.
+	TerminalToNode:bool,
+
+	/// `TierOutputChannel` routes to Node.
+	OutputToNode:bool,
+
+	/// `TierDebug` routes to Node.
+	DebugToNode:bool,
+}
+
+/// Classify `Wire` into the domain family tier gate it follows, or `None`
+/// when the domain fast path does not own the wire at all.
+///
+/// The prefix list matches the domain families of the Echo dispatcher below.
+/// The one exception is `scm:createSourceControl`: its Echo arm forwards to
+/// Cocoon unconditionally (a provider roundtrip), so it stays there even
+/// though the rest of `scm:*` has no tier gate.
+#[cfg(feature = "ReactorDomainCommands")]
+fn DomainFamilyTierOf(Wire:&str) -> Option<DomainFamilyTier> {
+	if Wire == Store::Foundation::Vocabulary::IPC::Scm_Create_Source_Control {
+		return None;
+	}
+
+	let Family = if Wire.starts_with("configuration:")
+		|| Wire.starts_with("environment:")
+		|| Wire.starts_with("workbench:")
+		|| Wire.starts_with("workspaces:")
+		|| Wire.starts_with("commands:")
+		|| Wire.starts_with("process:")
+		|| Wire.starts_with("workingCopy:")
+		|| Wire.starts_with("themes:")
+		|| Wire.starts_with("window:")
+		|| Wire.starts_with("scm:")
+	{
+		DomainFamilyTier::Ungated
+	} else if Wire.starts_with("storage:") {
+		DomainFamilyTier::Storage
+	} else if Wire.starts_with("search:") {
+		DomainFamilyTier::Search
+	} else if Wire.starts_with("terminal:") || Wire.starts_with("localPty:") {
+		DomainFamilyTier::Terminal
+	} else if Wire.starts_with("output:") {
+		DomainFamilyTier::Output
+	} else if Wire.starts_with("debug:") {
+		DomainFamilyTier::Debug
+	} else {
+		return None;
+	};
+
+	Some(Family)
+}
+
+/// Whether the Echo dispatcher leaves `Family` native under `Tier`: `true`
+/// when the family's tier does not route to Node (or the family has no gate).
+#[cfg(feature = "ReactorDomainCommands")]
+fn DomainFamilyStaysNative(
+	Family:DomainFamilyTier,
+
+	Tier:DomainFastPathTier,
+) -> bool {
+	match Family {
+		DomainFamilyTier::Ungated => true,
+
+		DomainFamilyTier::Storage => !Tier.StorageToNode,
+
+		DomainFamilyTier::Search => !Tier.SearchToNode,
+
+		DomainFamilyTier::Terminal => !Tier.TerminalToNode,
+
+		DomainFamilyTier::Output => !Tier.OutputToNode,
+
+		DomainFamilyTier::Debug => !Tier.DebugToNode,
+	}
+}
+
+/// Whether the opt-in `ReactorDomainCommands` fast path may intercept `Wire`
+/// under the current tier routing `Tier`.
+///
+/// Only descriptor-backed wires in the domain families this hook owns
+/// (`configuration:`, `environment:`, `workbench:`, `search:`, `storage:`,
+/// `workspaces:`, `terminal:`, `localPty:`, `output:`, `debug:`, `scm:`,
+/// `commands:`, `process:`, `workingCopy:`, `themes:` and `window:`) are
+/// eligible; every other wire returns `false` and keeps the existing Echo
+/// dispatcher. A wire in one of those families is still only eligible when
+/// `Descriptor::Find::Fn` has a row for it, so a prefix without descriptor
+/// rows is never intercepted.
+///
+/// Within those families the helper mirrors the per-family tier gates of the
+/// Echo dispatcher: `storage:*` is skipped when `TierStorage` routes to Node,
+/// `search:*` when `TierSearch` does, `terminal:*`/`localPty:*` when
+/// `TierTerminal` does, `output:*` when `TierOutputChannel` does and
+/// `debug:*` when `TierDebug` does. No `TierConfiguration`,
+/// `TierEnvironment`, `TierWorkspace`, `TierCommands`, `TierProcess`,
+/// `TierWorkingCopy`, `TierThemes` or `TierWindow` gate exists in this
+/// dispatcher, so those families are not tier-gated here either. `scm:*` has
+/// no tier gate for its native reads/mutations (`TierSCM` gates `git:*`),
+/// and the unconditionally forwarded `scm:createSourceControl` is never
+/// admitted.
+#[cfg(feature = "ReactorDomainCommands")]
+fn DomainFastPathApplies(Wire:&str, Tier:DomainFastPathTier) -> bool {
+	let Some(Family) = DomainFamilyTierOf(Wire) else {
+		return false;
+	};
+
+	if crate::IPC::ReactorDomainCommands::Descriptor::Find::Fn(Wire).is_none() {
+		return false;
+	}
+
+	DomainFamilyStaysNative(Family, Tier)
+}
+
+#[cfg(all(test, feature = "ReactorDomainCommands"))]
+mod DomainFastPathTest {
+	use Store::Foundation::Vocabulary::IPC as Wire;
+
+	use super::{
+		DomainFamilyStaysNative,
+		DomainFamilyTier,
+		DomainFamilyTierOf,
+		DomainFastPathApplies,
+		DomainFastPathTier,
+	};
+
+	/// Every gated family on its Mountain baseline (nothing routes to Node).
+	const Native:DomainFastPathTier = DomainFastPathTier {
+		StorageToNode:false,
+		SearchToNode:false,
+		TerminalToNode:false,
+		OutputToNode:false,
+		DebugToNode:false,
+	};
+
+	#[test]
+	fn storage_wires_follow_the_storage_tier_gate() {
+		for StorageWire in [
+			Wire::Storage_Close,
+			Wire::Storage_Log_Storage,
+			Wire::Storage_On_Did_Change_Items,
+		] {
+			assert!(
+				DomainFastPathApplies(StorageWire, Native),
+				"{StorageWire} is interceptable when TierStorage is native"
+			);
+
+			assert!(
+				DomainFastPathApplies(
+					StorageWire,
+					DomainFastPathTier {
+						SearchToNode:true,
+						TerminalToNode:true,
+						OutputToNode:true,
+						DebugToNode:true,
+						..Native
+					}
+				),
+				"{StorageWire} ignores every tier but TierStorage"
+			);
+
+			assert!(
+				!DomainFastPathApplies(
+					StorageWire,
+					DomainFastPathTier { StorageToNode:true, ..Native }
+				),
+				"{StorageWire} must reach Cocoon when TierStorage routes to Node"
+			);
+		}
+	}
+
+	#[test]
+	fn search_wires_follow_the_search_tier_gate() {
+		for SearchWire in
+			[Wire::Search_Clear_Cache, Wire::Search_On_Did_Change_Result]
+		{
+			assert!(DomainFastPathApplies(SearchWire, Native));
+
+			assert!(DomainFastPathApplies(
+				SearchWire,
+				DomainFastPathTier {
+					StorageToNode:true,
+					TerminalToNode:true,
+					OutputToNode:true,
+					DebugToNode:true,
+					..Native
+				}
+			));
+
+			assert!(!DomainFastPathApplies(
+				SearchWire,
+				DomainFastPathTier { SearchToNode:true, ..Native }
+			));
+		}
+	}
+
+	#[test]
+	fn terminal_and_local_pty_wires_follow_the_terminal_tier_gate() {
+		for TerminalWire in [
+			Wire::Terminal_Create,
+			Wire::Terminal_Dispose,
+			Wire::Terminal_Hide,
+			Wire::Terminal_Send_Text,
+			Wire::Terminal_Show,
+			Wire::Local_PTY_Acknowledge_Data_Event,
+			Wire::Local_PTY_Get_Profiles,
+			Wire::Local_PTY_Get_Terminal_Layout_Info,
+		] {
+			assert!(
+				DomainFastPathApplies(TerminalWire, Native),
+				"{TerminalWire} is interceptable when TierTerminal is native"
+			);
+
+			assert!(
+				DomainFastPathApplies(
+					TerminalWire,
+					DomainFastPathTier {
+						StorageToNode:true,
+						SearchToNode:true,
+						OutputToNode:true,
+						DebugToNode:true,
+						..Native
+					}
+				),
+				"{TerminalWire} ignores every tier but TierTerminal"
+			);
+
+			assert!(
+				!DomainFastPathApplies(
+					TerminalWire,
+					DomainFastPathTier { TerminalToNode:true, ..Native }
+				),
+				"{TerminalWire} must reach Cocoon when TierTerminal routes to Node"
+			);
+
+			assert!(!DomainFastPathApplies(
+				TerminalWire,
+				DomainFastPathTier {
+					StorageToNode:true,
+					SearchToNode:true,
+					TerminalToNode:true,
+					OutputToNode:true,
+					DebugToNode:true,
+				}
+			));
+		}
+	}
+
+	#[test]
+	fn output_and_debug_families_follow_their_tier_gates() {
+		// The `output:*` and `debug:*` descriptor rows are landing separately,
+		// so exercise the pure family/tier decision here; the end-to-end
+		// `DomainFastPathApplies` path composes it with the descriptor check.
+		let OutputFamily = DomainFamilyTierOf("output:create")
+			.expect("output:create belongs to the output family");
+
+		assert_eq!(OutputFamily, DomainFamilyTier::Output);
+
+		assert!(DomainFamilyStaysNative(OutputFamily, Native));
+
+		assert!(DomainFamilyStaysNative(
+			OutputFamily,
+			DomainFastPathTier {
+				StorageToNode:true,
+				SearchToNode:true,
+				TerminalToNode:true,
+				DebugToNode:true,
+				..Native
+			}
+		));
+
+		assert!(!DomainFamilyStaysNative(
+			OutputFamily,
+			DomainFastPathTier { OutputToNode:true, ..Native }
+		));
+
+		let DebugFamily = DomainFamilyTierOf("debug:getBreakpoints")
+			.expect("debug:getBreakpoints belongs to the debug family");
+
+		assert_eq!(DebugFamily, DomainFamilyTier::Debug);
+
+		assert!(DomainFamilyStaysNative(DebugFamily, Native));
+
+		assert!(DomainFamilyStaysNative(
+			DebugFamily,
+			DomainFastPathTier {
+				StorageToNode:true,
+				SearchToNode:true,
+				TerminalToNode:true,
+				OutputToNode:true,
+				..Native
+			}
+		));
+
+		assert!(!DomainFamilyStaysNative(
+			DebugFamily,
+			DomainFastPathTier { DebugToNode:true, ..Native }
+		));
+	}
+
+	#[test]
+	fn ungated_domain_families_stay_native() {
+		for UngatedWire in [
+			Wire::Configuration_On_Did_Change,
+			Wire::Environment_Get,
+			Wire::Workspaces_Get_Recently_Opened,
+			Wire::Process_Get_Platform,
+			Wire::Window_Get_Active_Window_Count,
+		] {
+			for Mask in 0..32u8 {
+				let Tier = DomainFastPathTier {
+					StorageToNode:Mask & 1 != 0,
+
+					SearchToNode:Mask & 2 != 0,
+
+					TerminalToNode:Mask & 4 != 0,
+
+					OutputToNode:Mask & 8 != 0,
+
+					DebugToNode:Mask & 16 != 0,
+				};
+
+				assert!(
+					DomainFastPathApplies(UngatedWire, Tier),
+					"{UngatedWire} has no Node tier gate in this dispatcher"
+				);
+			}
+		}
+	}
+
+	#[test]
+	fn ungated_families_are_classified_without_a_tier_gate() {
+		for UngatedWire in [
+			"configuration:get",
+			"environment:get",
+			"workbench:getConfiguration",
+			"workspaces:getRecentlyOpened",
+			"commands:getAll",
+			"commands:getCommands",
+			"process:getPlatform",
+			"workingCopy:isDirty",
+			"themes:getActive",
+			"window:getActiveWindowCount",
+			"scm:getSourceControls",
+			"scm:setActiveProvider",
+		] {
+			assert_eq!(
+				DomainFamilyTierOf(UngatedWire),
+				Some(DomainFamilyTier::Ungated),
+				"{UngatedWire} has no tier gate on the Echo path"
+			);
+		}
+	}
+
+	#[test]
+	fn unconditionally_forwarded_scm_mutation_is_never_admitted() {
+		assert_eq!(
+			DomainFamilyTierOf(Wire::Scm_Create_Source_Control),
+			None,
+			"scm:createSourceControl always forwards to Cocoon on the Echo path"
+		);
+
+		assert!(!DomainFastPathApplies(
+			Wire::Scm_Create_Source_Control,
+			Native
+		));
+	}
+
+	#[test]
+	fn uncovered_and_unknown_wires_are_not_intercepted() {
+		assert!(!DomainFastPathApplies("", Native));
+
+		assert!(!DomainFastPathApplies("unknown:wire", Native));
+
+		assert!(!DomainFastPathApplies("file:stat", Native));
+
+		// `terminal:layoutInfo` is only the storage key used by
+		// `localPty:get/setTerminalLayoutInfo`; it has no descriptor row and
+		// must never be intercepted.
+		assert!(!DomainFastPathApplies("terminal:layoutInfo", Native));
+
+		// `localPty:start` is an uncovered provider-dependent wire with no
+		// descriptor row, so the family prefix alone does not admit it.
+		assert!(!DomainFastPathApplies("localPty:start", Native));
+
+		// Families this hook does not own stay on the Echo dispatcher even
+		// when their tiers are native.
+		assert!(!DomainFastPathApplies("git:status", Native));
+
+		assert!(!DomainFastPathApplies("tasks:getTasks", Native));
+
+		assert!(!DomainFastPathApplies("auth:getSessions", Native));
+
+		assert!(!DomainFastPathApplies("debug:startDebugging", Native));
+	}
+}
+
+#[cfg(test)]
+mod FastPathSpanTest {
+	use super::IpcSpanName;
+
+	#[test]
+	fn span_name_matches_the_ipc_convention() {
+		assert_eq!(
+			IpcSpanName("file:readFile", true),
+			"land:mountain:ipc:file:readFile"
+		);
+
+		assert_eq!(
+			IpcSpanName("environment:get", true),
+			"land:mountain:ipc:environment:get"
+		);
+	}
+
+	#[test]
+	fn only_failed_outcomes_carry_the_error_suffix() {
+		assert_eq!(
+			IpcSpanName("file:readFile", false),
+			"land:mountain:ipc:file:readFile:error"
+		);
+
+		assert_eq!(
+			IpcSpanName("environment:get", false),
+			"land:mountain:ipc:environment:get:error"
+		);
+
+		assert!(
+			!IpcSpanName("environment:get", true).ends_with(":error"),
+			"successful fast-path spans keep the plain command name"
 		);
 	}
 }

@@ -16,6 +16,9 @@
 //! - A missing or non-boolean `includeUntitled` defaults to `false` (mechanism:
 //!   `Flagged` + `Or` / `Parameters::Flag::Fn`).
 //! - Delivery only: does not wait for documents to be written.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
 
 /// Emit `sky://editor/saveAll` with the include-untitled flag.
 pub fn Fn(
@@ -25,19 +28,19 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	match Environment.ApplicationHandle.emit(
+	match crate::IPC::SkyEmit::LogSkyEmit(
+		&Environment.ApplicationHandle,
 		"sky://editor/saveAll",
-
 		json!({ "includeUntitled": super::super::super::Parameters::Flag::Fn(&Params, "includeUntitled", 0) }),
 	) {
-		Ok(()) => super::super::super::FileSystem::Ok::Fn(RequestID, &json!(true)),
+		Ok(()) => {
+			super::super::super::FileSystem::Ok::Fn(RequestID, &json!(true))
+		},
 
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("editor.saveAll: {}", Error),
 			)
 		},
@@ -45,7 +48,6 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-use tauri::Emitter;
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 

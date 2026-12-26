@@ -6,10 +6,11 @@ impl Struct {
 	/// Default mode removes from the shared concurrent map. `ReactorMementos`
 	/// sends a typed `ClearValue` command to the workspace memento actor and
 	/// awaits the published snapshot; the signature is `async fn` under that
-	/// feature.
+	/// feature. Both modes publish the scoped change event through
+	/// `ClearMementoValue`.
 	#[cfg(not(feature = "ReactorMementos"))]
 	pub fn ClearWorkSpaceMementoValue(&self, key:&str) {
-		self.MementoWorkSpaceStorage.remove(key);
+		self.ApplyClearMementoValue(MementoScope::WorkSpace, key, false);
 
 		dev_log!(
 			"config",
@@ -22,7 +23,7 @@ impl Struct {
 	/// memento reactor.
 	#[cfg(feature = "ReactorMementos")]
 	pub async fn ClearWorkSpaceMementoValue(&self, key:&str) {
-		self.MementoWorkSpaceStorage.ClearValue(key).await;
+		self.ClearMementoValue(MementoScope::WorkSpace, key, false).await;
 
 		dev_log!(
 			"config",
@@ -32,4 +33,10 @@ impl Struct {
 	}
 }
 
-use crate::{ApplicationState::State::ConfigurationState::Struct, dev_log};
+use crate::{
+	ApplicationState::State::ConfigurationState::{
+		MementoChange::Scope::Enum as MementoScope,
+		Struct,
+	},
+	dev_log,
+};

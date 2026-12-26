@@ -19,6 +19,9 @@
 //!
 //! - Does not report emission failures: the result is discarded.
 //! - Does not validate or allow-list the URI scheme.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Emits `sky://native/openExternal` with `Request.uri` and returns `Empty`.
 pub async fn Fn(
@@ -28,16 +31,16 @@ pub async fn Fn(
 ) -> Result<Response<Empty>, Status> {
 	dev_log!("cocoon", "[CocoonService] open_external: {}", Request.uri);
 
-	let _ = Service
-		.Environment
-		.ApplicationHandle
-		.emit("sky://native/openExternal", json!({ "url": Request.uri }));
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
+		"sky://native/openExternal",
+		json!({ "url": Request.uri }),
+	);
 
 	Ok(Response::new(Empty {}))
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, OpenExternalRequest};
 

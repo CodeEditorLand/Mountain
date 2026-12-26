@@ -1,13 +1,16 @@
 //! # LibraryMountain::IPC::ReactorObservation::Test: ReactorObservation unit tests
 //!
-//! Leaves: `CountersAndNotifications`, `NotificationClassification`,
-//! `UnlistedCommand`, `BoundedState`, `SnapshotAndReset`, `DiagnosticsReport`
-//! and `Discards`.
+//! Leaves: `AttributesSnapshot`, `CountersAndNotifications`,
+//! `NotificationClassification`, `UnlistedCommand`, `BoundedState`,
+//! `SnapshotAndReset`, `SpanLabelsForOutcome`, `DiagnosticsReport`, `Discards`
+//! and `UnifiedObservation`.
 //!
 //! All tests are pure observation checks: no Tauri application, Cocoon sidecar
 //! or network connection is required.
 
 use std::sync::{Mutex, MutexGuard};
+
+mod AttributesSnapshot;
 
 mod BoundedState;
 
@@ -20,6 +23,10 @@ mod Discards;
 mod NotificationClassification;
 
 mod SnapshotAndReset;
+
+mod SpanLabelsForOutcome;
+
+mod UnifiedObservation;
 
 mod UnlistedCommand;
 

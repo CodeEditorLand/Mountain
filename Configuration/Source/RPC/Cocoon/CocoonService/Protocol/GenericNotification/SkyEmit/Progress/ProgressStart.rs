@@ -11,7 +11,8 @@
 //! ## Limits
 //!
 //! - Does not validate the report id or retain report state.
-//! - Ignores the result of `emit_to`.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Open a progress report by emitting `sky://progress/start`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
@@ -21,13 +22,23 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let Location = M!(Params |> Key("location") |> Clone);
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 
 		"sky://progress/start",
 
 		json!({ "cancellable": M!(Params |> Key("cancellable") |> Flagged |> Or(false)), "id": ID, "location": Location, "title": Title }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+
+			"[SkyEmit] fail target=main channel={} error={}",
+
+			"sky://progress/start",
+
+			Error
+		);
+	}
 }
 
 use serde_json::{Value, json};

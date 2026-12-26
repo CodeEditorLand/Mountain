@@ -212,19 +212,27 @@ pub(crate) async fn Fn(
 			let Parsed:Value =
 				serde_json::from_slice(&Body).unwrap_or(Value::Null);
 
-			let _ = PipeReaderHandle.emit(
+			if let Err(Error) = PipeReaderHandle.emit(
 				"sky://debug/dap-message",
 				json!({
 					"message": Parsed,
 					"sessionId": PipeReaderSessionID,
 					"sidecarId": PipeReaderSidecar,
 				}),
-			);
+			) {
+				dev_log!(
+					"exthost",
+					"warn: [DebugAdapter/pipe] dap-message emit failed for \
+					 session {}: {}",
+					PipeReaderSessionID,
+					Error
+				);
+			}
 
 			if Parsed.get("event").and_then(Value::as_str) == Some("output") {
 				let OutputBody = Parsed.get("body");
 
-				let _ = PipeReaderHandle.emit(
+				if let Err(Error) = PipeReaderHandle.emit(
 					"sky://debug/consoleAppend",
 					json!({
 						"category": OutputBody
@@ -237,7 +245,15 @@ pub(crate) async fn Fn(
 					.unwrap_or(""),
 						"sessionId": PipeReaderSessionID,
 					}),
-				);
+				) {
+					dev_log!(
+						"exthost",
+						"warn: [DebugAdapter/pipe] consoleAppend emit failed \
+						 for session {}: {}",
+						PipeReaderSessionID,
+						Error
+					);
+				}
 			}
 
 			// Route every adapter message through the shared observer so

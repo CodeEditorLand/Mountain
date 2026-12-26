@@ -164,12 +164,14 @@ impl Notebook::Trait for MountainEnvironment {
 			.await;
 		}
 
-		let _ = self.ApplicationHandle.emit(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
+			&self.ApplicationHandle,
 			SkyEvent::Enum::EditorOpenDocument.AsStr(),
 			json!({ "uri": Key.clone(), "viewColumn": Value::Null }),
 		);
 
-		let _ = self.ApplicationHandle.emit(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
+			&self.ApplicationHandle,
 			SkyEvent::Enum::NotebookOpened.AsStr(),
 			json!({
 				"cells": State
@@ -722,7 +724,6 @@ use Common::{
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
 use url::Url;
 
 use super::{MountainEnvironment, SubscriptionProvider};

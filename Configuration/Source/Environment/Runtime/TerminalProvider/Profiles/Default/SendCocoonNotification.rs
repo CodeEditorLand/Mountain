@@ -1,6 +1,16 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::SendCocoonNotification: leaf
 
 /// Sends one reverse notification to Cocoon through the IPC provider.
+///
+/// `ReactorProviders` classification: a fire-and-forget notification (for
+/// example `$acceptTerminalOpened`, `$acceptProcessInput`,
+/// `$acceptProcessShutdown`, `$acceptTerminalDimensions`,
+/// `$acceptProcessResize`, `$closeTerminal`,
+/// `$initEnvironmentVariableCollections`), never a request. It goes through
+/// `IPC::Provider::Trait::SendNotificationToSideCar`, which is reactor-backed
+/// under `ReactorBestEffort` (bounded per-sidecar best-effort submit) and keeps
+/// the direct/offline-queue path otherwise; a non-accepted outcome is logged
+/// below, never silently discarded.
 pub(crate) async fn Fn(
 	Provider:&Arc<dyn IPC::Provider::Trait>,
 

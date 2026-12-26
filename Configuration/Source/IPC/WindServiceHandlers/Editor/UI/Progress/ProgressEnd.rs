@@ -13,6 +13,9 @@
 //! - A missing or non-string id becomes the empty string (mechanism:
 //!   `ArgString`).
 //! - Does not verify that the id belongs to an active progress report.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
 
 /// Emits the progress-end event for the id in argument 0.
 ///
@@ -26,8 +29,11 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let ID = ArgString(&Arguments, 0);
 
-	let _ = ApplicationHandle
-		.emit(SkyEvent::Enum::ProgressEnd.AsStr(), json!({ "id": ID }));
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&ApplicationHandle,
+		SkyEvent::Enum::ProgressEnd.AsStr(),
+		json!({ "id": ID }),
+	);
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New("UI:ProgressEnd"),
@@ -36,7 +42,7 @@ pub async fn Fn(
 
 use serde_json::{Value, json};
 
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 
 use Common::IPC::SkyEvent;
 

@@ -15,6 +15,8 @@
 //! - Emits two renderer events, not one: the clear is observable before the
 //!   append.
 //! - A missing channel defaults to `""` and the events still fire.
+//! - A failed `emit_to` is logged under `sky-emit` and is not reported to the
+//!   caller.
 
 /// Replace an output channel's contents with one text block.
 #[cfg(not(feature = "ReactorOutput"))]
@@ -54,17 +56,31 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	super::OutputAppend::RecordAppend::Fn(Environment, &Channel, &Text);
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/clear",
 		json!({ "channel": Channel }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/clear",
+			Error
+		);
+	}
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/append",
 		json!({ "channel": Channel, "text": Text }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/append",
+			Error
+		);
+	}
 }
 
 /// `ReactorOutput` mode: awaits the typed `ClearContent` and `RecordAppend`
@@ -107,17 +123,31 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	super::OutputAppend::RecordAppend::Fn(Environment, &Channel, &Text).await;
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/clear",
 		json!({ "channel": Channel }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/clear",
+			Error
+		);
+	}
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/append",
 		json!({ "channel": Channel, "text": Text }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/append",
+			Error
+		);
+	}
 }
 
 use serde_json::{Value, json};

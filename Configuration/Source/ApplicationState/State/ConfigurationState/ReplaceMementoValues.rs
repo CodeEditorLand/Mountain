@@ -1,0 +1,70 @@
+//! # LibraryMountain::ApplicationState::State::ConfigurationState::ReplaceMementoValues: ReplaceMementoValues
+
+impl Struct {
+	/// Default-mode synchronous core: replaces the scope map and records the
+	/// per-key change events and target metadata.
+	#[cfg(not(feature = "ReactorMementos"))]
+	pub(crate) fn ApplyReplaceMementoValues(
+		&self,
+
+		Scope:MementoScope,
+
+		Storage:HashMap<String, Value>,
+
+		External:bool,
+	) {
+		let Map = self.MementoMap(Scope);
+
+		let Old:HashMap<String, Value> =
+			Map.range_cloned::<String, _>(..).collect();
+
+		ReplaceMemento::Fn(Map, Storage.clone());
+
+		self.MementoChangeRegistry
+			.RecordReplaceAll(Scope, &Old, &Storage, External);
+	}
+
+	/// Replaces every entry of `Scope` with `Storage` and publishes per-key
+	/// `Set`/`Clear` events for keys whose presence or value changed.
+	///
+	/// Target metadata is replaced from a `TARGET_KEY` entry in `Storage`
+	/// when present, otherwise cleared. Under `ReactorMementos` the owning
+	/// actor's reply is awaited before events are published.
+	pub async fn ReplaceMementoValues(
+		&self,
+
+		Scope:MementoScope,
+
+		Storage:HashMap<String, Value>,
+
+		External:bool,
+	) {
+		#[cfg(not(feature = "ReactorMementos"))]
+		{
+			self.ApplyReplaceMementoValues(Scope, Storage, External);
+		}
+
+		#[cfg(feature = "ReactorMementos")]
+		{
+			let Handle = self.MementoHandle(Scope);
+
+			let Old = Handle.GetAll();
+
+			Handle.ReplaceAll(Storage.clone()).await;
+
+			self.MementoChangeRegistry
+				.RecordReplaceAll(Scope, &Old, &Storage, External);
+		}
+	}
+}
+
+use std::collections::HashMap;
+
+use serde_json::Value;
+
+#[cfg(not(feature = "ReactorMementos"))]
+use crate::ApplicationState::State::ConfigurationState::ReplaceMemento::Fn as ReplaceMemento;
+use crate::ApplicationState::State::ConfigurationState::{
+	MementoChange::Scope::Enum as MementoScope,
+	Struct,
+};

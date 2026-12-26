@@ -26,9 +26,23 @@ pub fn Fn(
 		}
 	}
 
-	let _ = Environment
+	// `sky://comments/threads-changed` is a Tauri renderer event for Sky, not
+	// a Cocoon protocol wire: there is no protocol descriptor or best-effort
+	// sidecar lane for it, so it stays on the direct `emit` path. A failed emit
+	// is logged instead of silently discarded.
+	if let Err(Error) = Environment
 		.ApplicationHandle
-		.emit("sky://comments/threads-changed", Payload);
+		.emit("sky://comments/threads-changed", Payload)
+	{
+		crate::dev_log!(
+			"comments",
+			"warn: [CommentsProvider] sky://comments/threads-changed emit \
+			 failed for action '{}' thread '{}': {}",
+			Action,
+			ThreadHandle,
+			Error
+		);
+	}
 }
 
 use std::sync::Arc;

@@ -17,11 +17,19 @@ fn Fn() {
 
 	let Rpc_Suite = crate::IPC::ReactorConformance::Rpc::Fn();
 
+	let VSCode_Suites = crate::IPC::ReactorConformance::VSCode::Suites();
+
+	let DomainCommands_Suite =
+		crate::IPC::ReactorConformance::DomainCommands::Fn();
+
 	let First:Report = crate::IPC::ReactorConformance::Report::Fn();
 
 	let Second:Report = crate::IPC::ReactorConformance::Report::Fn();
 
-	assert_eq!(First.suites().len(), 2 + Families.len() + 2);
+	assert_eq!(
+		First.suites().len(),
+		2 + Families.len() + VSCode_Suites.len() + 3
+	);
 
 	assert_eq!(
 		First.suite("FileSystem::Differential").map(|Suite| Suite.len()),
@@ -39,10 +47,34 @@ fn Fn() {
 		assert_eq!(First.suites()[2 + Index], State_Suites[Index]);
 	}
 
-	// Providers and Rpc suites are appended after the state families.
-	assert_eq!(First.suites()[2 + Families.len()], Providers_Suite);
+	// VS Code-derived oracle suites follow the state families.
+	for (Index, Suite) in VSCode_Suites.iter().enumerate() {
+		assert_eq!(First.suites()[2 + Families.len() + Index], *Suite);
+	}
 
-	assert_eq!(First.suites()[2 + Families.len() + 1], Rpc_Suite);
+	// DomainCommands, Providers and Rpc suites are appended after the oracle
+	// suites.
+	assert_eq!(
+		First.suites()[2 + Families.len() + VSCode_Suites.len()],
+		DomainCommands_Suite
+	);
+
+	assert_eq!(
+		First.suites()[2 + Families.len() + VSCode_Suites.len() + 1],
+		Providers_Suite
+	);
+
+	assert_eq!(
+		First.suites()[2 + Families.len() + VSCode_Suites.len() + 2],
+		Rpc_Suite
+	);
+
+	assert_eq!(
+		DomainCommands_Suite.name,
+		"DomainCommands::DescriptorsAndProactor"
+	);
+
+	assert_eq!(DomainCommands_Suite.family, "DomainCommands");
 
 	assert_eq!(Providers_Suite.name, "Providers::CatalogAndProactor");
 
@@ -51,6 +83,8 @@ fn Fn() {
 	assert_eq!(Rpc_Suite.name, "Rpc::InboundSafety");
 
 	assert_eq!(Rpc_Suite.family, "Rpc");
+
+	assert!(DomainCommands_Suite.is_behavioural());
 
 	assert!(Providers_Suite.is_behavioural());
 
@@ -124,6 +158,9 @@ fn Fn() {
 
 	let Routing_Certificates = First.certificates_for_family("Routing");
 
+	let DomainCommands_Certificates =
+		First.certificates_for_family("DomainCommands");
+
 	let State_Certificates:Vec<_> = Certificates
 		.iter()
 		.filter(|Certificate| Families.contains(&Certificate.family.as_str()))
@@ -134,10 +171,18 @@ fn Fn() {
 
 	let Rpc_Certificates = First.certificates_for_family("Rpc");
 
+	let VSCode_Certificates:Vec<_> = Certificates
+		.iter()
+		.filter(|Certificate| Certificate.family.starts_with("VSCode::"))
+		.cloned()
+		.collect();
+
 	assert_eq!(
 		FileSystem_Certificates.len()
 			+ Routing_Certificates.len()
+			+ DomainCommands_Certificates.len()
 			+ State_Certificates.len()
+			+ VSCode_Certificates.len()
 			+ Providers_Certificates.len()
 			+ Rpc_Certificates.len(),
 		Certificates.len()
@@ -156,6 +201,12 @@ fn Fn() {
 	);
 
 	assert!(
+		DomainCommands_Certificates
+			.iter()
+			.all(|Certificate| Certificate.family == "DomainCommands")
+	);
+
+	assert!(
 		Providers_Certificates
 			.iter()
 			.all(|Certificate| Certificate.family == "Providers")
@@ -163,6 +214,12 @@ fn Fn() {
 
 	assert!(
 		Rpc_Certificates.iter().all(|Certificate| Certificate.family == "Rpc")
+	);
+
+	assert!(
+		VSCode_Certificates
+			.iter()
+			.all(|Certificate| Certificate.family.starts_with("VSCode::"))
 	);
 
 	assert!(First.certificates_for_family("Missing").is_empty());
@@ -191,6 +248,7 @@ fn Fn() {
 	#[cfg(feature = "ReactorBackend")]
 	{
 		for Family in [
+			"DomainCommands",
 			"LifecyclePhase",
 			"TestProviderState",
 			"TreeViews",
@@ -220,9 +278,11 @@ fn Fn() {
 
 	// Providers and Rpc certificates are behavioural and either fully exact or
 	// explicitly unsupported when their reactor feature is not compiled.
-	for (Family, Suite) in
-		[("Providers", &Providers_Suite), ("Rpc", &Rpc_Suite)]
-	{
+	for (Family, Suite) in [
+		("DomainCommands", &DomainCommands_Suite),
+		("Providers", &Providers_Suite),
+		("Rpc", &Rpc_Suite),
+	] {
 		let Family_Certificates = First.certificates_for_family(Family);
 
 		assert!(!Family_Certificates.is_empty());
@@ -272,9 +332,11 @@ fn Fn() {
 
 	#[cfg(feature = "ReactorBackend")]
 	{
-		for (Family, Suite) in
-			[("Providers", &Providers_Suite), ("Rpc", &Rpc_Suite)]
-		{
+		for (Family, Suite) in [
+			("DomainCommands", &DomainCommands_Suite),
+			("Providers", &Providers_Suite),
+			("Rpc", &Rpc_Suite),
+		] {
 			assert!(
 				Suite.certifies(),
 				"{Family} must certify under ReactorBackend"

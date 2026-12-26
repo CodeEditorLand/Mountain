@@ -19,6 +19,9 @@
 //! - A missing or non-string/non-number `handle` defaults to `0`.
 //! - A missing `html` defaults to `""` (mechanism: `Or`).
 //! - Delivery only: does not check that the handle exists.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
 
 /// Emit `sky://webview/set-html` for the requested handle and HTML.
 pub fn Fn(
@@ -41,15 +44,14 @@ pub fn Fn(
 			_ => Value::Number(0.into()),
 		};
 
-	match Environment.ApplicationHandle.emit(
+	match crate::IPC::SkyEmit::LogSkyEmit(
+		&Environment.ApplicationHandle,
 		"sky://webview/set-html",
-
 		json!({ "handle": Handle, "html": super::super::super::Parameters::Text::Fn(&Params, "html", 1) }),
 	) {
 		Ok(()) => {
 			super::super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "success": true }),
 			)
 		},
@@ -57,9 +59,7 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("webview.setHtml: {}", Error),
 			)
 		},
@@ -67,7 +67,6 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-use tauri::Emitter;
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 

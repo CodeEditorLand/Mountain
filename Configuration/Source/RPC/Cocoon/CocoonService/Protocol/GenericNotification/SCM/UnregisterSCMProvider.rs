@@ -17,6 +17,9 @@
 //!   `scmId`.
 //! - A `DisposeSourceControl` failure is ignored; the renderer event still
 //!   fires.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is not returned to the caller.
 
 /// Unregister an SCM provider from legacy notification parameters.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
@@ -53,9 +56,11 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.DisposeSourceControl(Handle).await;
 
-	let _ = Environment
-		.ApplicationHandle
-		.emit("sky://scm/unregister", json!({ "scmId": SCMID }));
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Environment.ApplicationHandle,
+		"sky://scm/unregister",
+		json!({ "scmId": SCMID }),
+	);
 
 	dev_log!(
 		"provider-register",
@@ -67,7 +72,6 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 use Common::SourceControlManagement::Provider::Trait as _;
 use serde_json::{Value, json};
-use tauri::Emitter;
 
 use super::Helper::{
 	HandleFor::Fn as HandleFor,

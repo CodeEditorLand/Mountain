@@ -1,0 +1,350 @@
+//! # LibraryMountain::IPC::ReactorConformance::VSCode::Storage: VS Code storage/memento oracles
+//!
+//! ## Contract
+//!
+//! - Suite name and family are `VSCode::Storage`.
+//! - With `ReactorMementos`, exercises the real `ConfigurationState` global and
+//!   workspace memento handles against expected value/default/removal/scope
+//!   behaviour copied from
+//!   `Dependency/Microsoft/Dependency/Editor/src/vs/platform/storage/test/
+//!   common/storageService.test.ts` (cited per check).
+//! - Without `ReactorMementos`, the suite holds one `Unsupported` check naming
+//!   the missing feature.
+//!
+//! ## Limits
+//!
+//! - Mountain mementos store typed `serde_json::Value`s; VS Code's storage
+//!   service coerces values to strings and offers typed getters with defaults.
+//!   The checks assert JSON type preservation and explicit `None` absence; the
+//!   caller supplies defaults with `unwrap_or`.
+//! - Storage targets (`StorageTarget.MACHINE`/`USER`), target-filtered keys and
+//!   change events are not implemented by the memento handles and live in
+//!   `VSCode::StorageGaps`.
+//! - Each check uses a fresh `ConfigurationState::default()` and unique keys,
+//!   so no state leaks between checks.
+
+use Reactor::Conformance::{Check, Suite};
+
+/// Builds the `VSCode::Storage` behavioural suite.
+pub fn Fn() -> Suite {
+	let Family = "VSCode::Storage";
+
+	#[cfg(feature = "ReactorMementos")]
+	{
+		use serde_json::json;
+
+		use crate::{
+			ApplicationState::State::ConfigurationState::Struct as ConfigurationState,
+			IPC::ReactorConformance::Runtime::Run,
+		};
+		use super::Check::Fn as Verify;
+
+		let Get_Surface = "VSCode::Storage::Memento.Get";
+
+		let Set_Surface = "VSCode::Storage::Memento.Set";
+
+		let Remove_Surface = "VSCode::Storage::Memento.Remove";
+
+		let Keys_Surface = "VSCode::Storage::Memento.Keys";
+
+		let mut Checks:Vec<Check> = Vec::new();
+
+		// Oracle: storageService.test.ts:95-103, 139-142 (get/getNumber/
+		// getBoolean/getObject return the supplied default when absent).
+		Checks.push(Verify(
+			"missing-key-falls-back-to-default",
+			Get_Surface,
+			Family,
+			|| {
+				let State = ConfigurationState::default();
+
+				assert_eq!(State.GetGlobalMementoValue("test.get"), None);
+
+				assert_eq!(
+					State
+						.GetGlobalMementoValue("test.get")
+						.unwrap_or(json!("foobar")),
+					json!("foobar")
+				);
+
+				assert_eq!(
+					State
+						.GetGlobalMementoValue("test.getNumber")
+						.unwrap_or(json!(5)),
+					json!(5)
+				);
+
+				assert_eq!(
+					State
+						.GetGlobalMementoValue("test.getBoolean")
+						.unwrap_or(json!(true)),
+					json!(true)
+				);
+
+				assert_eq!(
+					State
+						.GetGlobalMementoValue("test.getObject")
+						.unwrap_or(json!({ "foo":"bar" })),
+					json!({ "foo":"bar" })
+				);
+			},
+		));
+
+		// Oracle: storageService.test.ts:95-116 (a stored string round-trips
+		// and an empty string is a stored value, not an absent key).
+		Checks.push(Verify(
+			"string-roundtrip-including-empty",
+			Set_Surface,
+			Family,
+			|| {
+				let State = ConfigurationState::default();
+
+				Run(async {
+					State
+						.SetGlobalMementoValue(
+							"test.get".to_string(),
+							json!("foobar"),
+						)
+						.await;
+
+					assert_eq!(
+						State.GetGlobalMementoValue("test.get"),
+						Some(json!("foobar"))
+					);
+
+					State
+						.SetGlobalMementoValue(
+							"test.get".to_string(),
+							json!(""),
+						)
+						.await;
+
+					assert_eq!(
+						State.GetGlobalMementoValue("test.get"),
+						Some(json!(""))
+					);
+				});
+			},
+		));
+
+		// Oracle: storageService.test.ts:97-100, 118-128 (numbers and booleans,
+		// including 0 and false, round-trip without truthiness coercion).
+		Checks.push(Verify(
+			"number-and-boolean-preserved",
+			Set_Surface,
+			Family,
+			|| {
+				let State = ConfigurationState::default();
+
+				Run(async {
+					for (Key, Value_) in [
+						("test.getNumber", json!(5)),
+						("test.getNumberZero", json!(0)),
+						("test.getBoolean", json!(true)),
+						("test.getBooleanFalse", json!(false)),
+					] {
+						State
+							.SetGlobalMementoValue(
+								Key.to_string(),
+								Value_.clone(),
+							)
+							.await;
+
+						assert_eq!(
+							State.GetGlobalMementoValue(Key),
+							Some(Value_),
+							"stored value for {Key}"
+						);
+					}
+				});
+			},
+		));
+
+		// Oracle: storageService.test.ts:101-103, 130-137 (empty object,
+		// arrays and nested objects round-trip as structured values).
+		Checks.push(Verify(
+			"object-and-array-preserved",
+			Set_Surface,
+			Family,
+			|| {
+				let State = ConfigurationState::default();
+
+				Run(async {
+					for (Key, Value_) in [
+						("test.getObject", json!({})),
+						("test.getArray", json!([42])),
+						("test.getNested", json!({ "foo": {} })),
+					] {
+						State
+							.SetGlobalMementoValue(
+								Key.to_string(),
+								Value_.clone(),
+							)
+							.await;
+
+						assert_eq!(
+							State.GetGlobalMementoValue(Key),
+							Some(Value_),
+							"stored value for {Key}"
+						);
+					}
+				});
+			},
+		));
+
+		// Oracle: storageService.test.ts:26-36, 66-76 (application and
+		// workspace scopes hold independent data and clearing one scope does
+		// not touch the other).
+		Checks.push(Verify(
+			"global-and-workspace-scopes-are-independent",
+			Get_Surface,
+			Family,
+			|| {
+				let State = ConfigurationState::default();
+
+				Run(async {
+					State
+						.SetGlobalMementoValue(
+							"test.get".to_string(),
+							json!("application"),
+						)
+						.await;
+
+					State
+						.SetWorkSpaceMementoValue(
+							"test.get".to_string(),
+							json!("workspace"),
+						)
+						.await;
+
+					assert_eq!(
+						State.GetGlobalMementoValue("test.get"),
+						Some(json!("application"))
+					);
+
+					assert_eq!(
+						State.GetWorkSpaceMementoValue("test.get"),
+						Some(json!("workspace"))
+					);
+
+					assert_eq!(
+						State.GetWorkSpaceMementoValue("application-only"),
+						None
+					);
+
+					State.ClearGlobalMemento().await;
+
+					assert_eq!(State.GetGlobalMementoValue("test.get"), None);
+
+					assert_eq!(
+						State.GetWorkSpaceMementoValue("test.get"),
+						Some(json!("workspace"))
+					);
+				});
+			},
+		));
+
+		// Oracle: storageService.test.ts:167-179 (remove clears the value)
+		// and :195-236 (keys count tracks added and removed values).
+		Checks.push(Verify(
+			"remove-key-clears-only-that-key",
+			Remove_Surface,
+			Family,
+			|| {
+				let State = ConfigurationState::default();
+
+				Run(async {
+					State
+						.SetWorkSpaceMementoValue(
+							"test.remove".to_string(),
+							json!("foobar"),
+						)
+						.await;
+
+					State
+						.SetWorkSpaceMementoValue(
+							"test.sibling".to_string(),
+							json!(42),
+						)
+						.await;
+
+					assert_eq!(
+						State.GetWorkSpaceMementoValue("test.remove"),
+						Some(json!("foobar"))
+					);
+
+					State.ClearWorkSpaceMementoValue("test.remove").await;
+
+					assert_eq!(
+						State.GetWorkSpaceMementoValue("test.remove"),
+						None
+					);
+
+					assert_eq!(
+						State.GetWorkSpaceMementoValue("test.sibling"),
+						Some(json!(42))
+					);
+
+					assert_eq!(State.GetWorkSpaceMemento().len(), 1);
+				});
+			},
+		));
+
+		// Oracle: storageService.test.ts:195-236 (keys reflect the stored
+		// values) and :181-193 (removing every value leaves no keys).
+		Checks.push(Verify(
+			"keys-track-stored-values",
+			Keys_Surface,
+			Family,
+			|| {
+				let State = ConfigurationState::default();
+
+				Run(async {
+					assert!(State.GetGlobalMemento().is_empty());
+
+					for Index in 0..3u32 {
+						State
+							.SetGlobalMementoValue(
+								format!("test.key{Index}"),
+								json!(Index),
+							)
+							.await;
+					}
+
+					assert_eq!(State.GetGlobalMemento().len(), 3);
+
+					for Index in 0..3u32 {
+						assert_eq!(
+							State.GetGlobalMementoValue(&format!(
+								"test.key{Index}"
+							)),
+							Some(json!(Index))
+						);
+					}
+
+					State.ClearGlobalMemento().await;
+
+					assert!(State.GetGlobalMemento().is_empty());
+
+					assert_eq!(State.GetGlobalMementoValue("test.key0"), None);
+				});
+			},
+		));
+
+		Suite::new("VSCode::Storage", Family, Checks)
+	}
+
+	#[cfg(not(feature = "ReactorMementos"))]
+	{
+		Suite::new(
+			"VSCode::Storage",
+			Family,
+			vec![Check::Unsupported(
+				"VSCode::Storage/feature-off",
+				"VSCode::Storage::Memento",
+				Family,
+				"ReactorMementos not compiled: no memento storage handle is available to exercise",
+			)],
+		)
+	}
+}

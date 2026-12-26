@@ -1,0 +1,241 @@
+//! # LibraryMountain::IPC::ReactorSchema::Test::DomainCoverage: every domain command descriptor is covered
+//!
+//! ## Contract
+//!
+//! - Every row of `ReactorDomainCommands::Descriptor::All::Fn()` resolves under
+//!   its `wire` with plane `Wind`, mechanism `Descriptor`, split
+//!   namespace/name, no signature, the descriptor's contract, capability and
+//!   fallback, empty provider and source `ReactorDomainCommands::Descriptor`.
+//! - No wire appears twice; a wire already claimed by an earlier source keeps
+//!   the earlier descriptor and adds nothing.
+//! - Domain rows record no routing provenance, so the routing catalog stays
+//!   inbound-only; every domain-owned descriptor is a live row with no extras.
+//! - With `ReactorDomainCommands` disabled the source contributes zero
+//!   descriptors and the `Descriptor` mechanism and capability counts match
+//!   only the remaining sources.
+//!
+//! ## Limits
+//!
+//! - Declared metadata only; no domain handler is invoked and no signature is
+//!   fabricated (typed arguments belong to `ReactorDomainCommands::Decode` and
+//!   `ReactorCodecs::DescriptorCodec`).
+
+#[cfg(feature = "ReactorDomainCommands")]
+use std::collections::BTreeSet;
+
+#[cfg(feature = "ReactorDomainCommands")]
+use Reactor::{
+	Routing::Kind,
+	Schema::{Mechanism, Plane},
+};
+
+#[cfg(feature = "ReactorDomainCommands")]
+use crate::IPC::ReactorDomainCommands::Descriptor::All;
+#[cfg(feature = "ReactorDomainCommands")]
+use super::{
+	super::{
+		Canonical::Canonical,
+		DomainDescriptors::{Collect, Split_Wire},
+	},
+	Support,
+};
+
+#[cfg(feature = "ReactorDomainCommands")]
+#[test]
+fn Every_Live_Row_Is_Mapped() {
+	let Current = Canonical::Current();
+
+	let Provenance = Canonical::Provenance();
+
+	let Rows = All::Fn();
+
+	assert!(!Rows.is_empty());
+
+	let Earlier = Support::Earlier_Than_Domain();
+
+	let mut Seen:BTreeSet<String> = BTreeSet::new();
+
+	let mut New = 0usize;
+
+	let mut Events = 0usize;
+
+	for Command in Rows {
+		assert!(
+			Seen.insert(Command.wire.to_string()),
+			"duplicate domain wire {}",
+			Command.wire
+		);
+
+		let Descriptor = Current.find(Command.wire).unwrap_or_else(|| {
+			panic!("missing domain descriptor {}", Command.wire)
+		});
+
+		if Earlier.contains(Command.wire) {
+			// An earlier source owns the descriptor; the domain row adds
+			// nothing and must not overwrite it.
+			assert_ne!(Descriptor.source, "ReactorDomainCommands::Descriptor");
+
+			continue;
+		}
+
+		New += 1;
+
+		if Command.contract.kind == Kind::Event {
+			Events += 1;
+		}
+
+		let (Namespace, Name) = Split_Wire(Command.wire);
+
+		assert_eq!(Descriptor.id, Command.wire);
+
+		assert_eq!(Descriptor.plane, Plane::Wind);
+
+		assert_eq!(Descriptor.mechanism, Mechanism::Descriptor);
+
+		assert_eq!(Descriptor.namespace, Namespace);
+
+		assert_eq!(Descriptor.name, Name);
+
+		assert!(Descriptor.signature.is_none());
+
+		assert_eq!(Descriptor.contract, Command.contract);
+
+		assert_eq!(Descriptor.capability, Some(Command.capability));
+
+		assert_eq!(Descriptor.fallback, Some(Command.fallback));
+
+		assert_eq!(Descriptor.provider, "");
+
+		assert_eq!(Descriptor.source, "ReactorDomainCommands::Descriptor");
+
+		assert_eq!(
+			Provenance.get(Command.wire),
+			None,
+			"domain wire {} must not enter the routing catalog",
+			Command.wire
+		);
+	}
+
+	assert_eq!(Seen, Support::Domain_Wires());
+
+	// No extras: every domain-owned descriptor is a live row not claimed by an
+	// earlier source.
+	let mut Owned = 0usize;
+
+	for Descriptor in Current.iter() {
+		if Descriptor.source == "ReactorDomainCommands::Descriptor" {
+			assert!(
+				Seen.contains(&Descriptor.id),
+				"extra domain descriptor {}",
+				Descriptor.id
+			);
+
+			assert!(
+				!Earlier.contains(&Descriptor.id),
+				"domain descriptor {} shadows an earlier source",
+				Descriptor.id
+			);
+
+			Owned += 1;
+		}
+	}
+
+	assert_eq!(Owned, New);
+
+	assert_eq!(New, Support::New_Domain_Wires().len());
+
+	// Mechanism and capability counts include the new domain rows and agree
+	// with the independently derived expectations.
+	assert_eq!(
+		Current.by_mechanism(Mechanism::Descriptor).count(),
+		Support::New_Descriptor_Wires().len()
+	);
+
+	assert_eq!(
+		Current.summary().descriptors_with_capability,
+		Support::Expected_Capability_Count()
+	);
+
+	assert_eq!(
+		Events,
+		Support::Expected_Events() - Support::Expected_Api_Events()
+	);
+}
+
+#[cfg(feature = "ReactorDomainCommands")]
+#[test]
+fn Existing_Ids_Are_Not_Overwritten() {
+	use std::collections::BTreeMap;
+
+	use Reactor::{Routing::Contract, Schema::Descriptor};
+
+	let Rows = All::Fn();
+
+	let First = &Rows[0];
+
+	let Sentinel = Descriptor {
+		id:First.wire.to_string(),
+
+		plane:Plane::Unknown,
+
+		mechanism:Mechanism::Unknown,
+
+		namespace:"Sentinel".to_string(),
+
+		name:"Keep".to_string(),
+
+		signature:None,
+
+		contract:Contract::Notification(),
+
+		capability:None,
+
+		fallback:None,
+
+		provider:"sentinel".to_string(),
+
+		source:"sentinel".to_string(),
+	};
+
+	let mut Into:BTreeMap<String, Descriptor> = BTreeMap::new();
+
+	Into.insert(First.wire.to_string(), Sentinel.clone());
+
+	Collect(&mut Into);
+
+	// The pre-existing descriptor wins; every other live row is inserted.
+	assert_eq!(Into.get(First.wire), Some(&Sentinel));
+
+	assert_eq!(Into.len(), Rows.len());
+}
+
+#[cfg(not(feature = "ReactorDomainCommands"))]
+#[test]
+fn Domain_Descriptors_Are_Absent_Without_Feature() {
+	use Reactor::Schema::Mechanism;
+
+	use super::{super::Canonical::Canonical, Support};
+
+	let Current = Canonical::Current();
+
+	assert!(
+		Current.iter().all(|Descriptor| {
+			Descriptor.source != "ReactorDomainCommands::Descriptor"
+		}),
+		"domain descriptors must be absent without ReactorDomainCommands"
+	);
+
+	assert!(Support::Domain_Wires().is_empty());
+
+	assert_eq!(
+		Current.by_mechanism(Mechanism::Descriptor).count(),
+		Support::New_Descriptor_Wires().len()
+	);
+
+	assert_eq!(
+		Current.summary().descriptors_with_capability,
+		Support::Expected_Capability_Count()
+	);
+
+	assert_eq!(Current.summary().events, Support::Expected_Events());
+}

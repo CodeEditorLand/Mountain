@@ -254,22 +254,22 @@ pub(crate) async fn Fn(
 
 	let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
-	match IPCProvider
-		.SendRequestToSideCar(
-			TargetSidecar,
-			SendDapMethod,
-			json!([{
-				"handle": Environment
-					.ApplicationState
-					.Feature
-					.Debug
-					.GetDebugAdapterHandle(&SessionID),
-				"request": DapRequest,
-				"sessionId": SessionID,
-			}]),
-			15000,
-		)
-		.await
+	match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
+		&IPCProvider,
+		&TargetSidecar,
+		&SendDapMethod,
+		json!([{
+			"handle": Environment
+				.ApplicationState
+				.Feature
+				.Debug
+				.GetDebugAdapterHandle(&SessionID),
+			"request": DapRequest,
+			"sessionId": SessionID,
+		}]),
+		15000,
+	)
+	.await
 	{
 		Ok(Response) => Ok(Response),
 

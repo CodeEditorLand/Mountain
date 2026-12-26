@@ -26,7 +26,7 @@ impl Progress::Trait for MountainEnvironment {
 			)
 		);
 
-		let _ = self.ApplicationHandle.emit_to(
+		if let Err(Error) = self.ApplicationHandle.emit_to(
 			"main",
 			"sky://progress/start",
 			json!({
@@ -39,7 +39,14 @@ impl Progress::Trait for MountainEnvironment {
 				"location": Location,
 				"title": Options.get("title").and_then(Value::as_str).unwrap_or(""),
 			}),
-		);
+		) {
+			crate::dev_log!(
+				"progress",
+				"warn: [Progress] sky://progress/start emit failed handle={}: {}",
+				Handle,
+				Error
+			);
+		}
 
 		Ok(Handle)
 	}
@@ -72,7 +79,7 @@ impl Progress::Trait for MountainEnvironment {
 		);
 
 		if Known {
-			let _ = self.ApplicationHandle.emit_to(
+			if let Err(Error) = self.ApplicationHandle.emit_to(
 				"main",
 
 				"sky://notification/progress-update",
@@ -82,7 +89,17 @@ impl Progress::Trait for MountainEnvironment {
 					"increment": Report.get("increment").and_then(Value::as_f64).unwrap_or(0.0),
 					"message": Message,
 				}),
-			);
+			) {
+				crate::dev_log!(
+					"progress",
+
+					"warn: [Progress] sky://notification/progress-update \
+					 emit failed handle={}: {}",
+					Handle,
+
+					Error
+				);
+			}
 		}
 
 		Ok(())
@@ -97,11 +114,19 @@ impl Progress::Trait for MountainEnvironment {
 		.is_some();
 
 		if Removed {
-			let _ = self.ApplicationHandle.emit_to(
+			if let Err(Error) = self.ApplicationHandle.emit_to(
 				"main",
 				"sky://notification/progress-end",
 				json!({ "id": Handle.to_string() }),
-			);
+			) {
+				crate::dev_log!(
+					"progress",
+					"warn: [Progress] sky://notification/progress-end emit \
+					 failed handle={}: {}",
+					Handle,
+					Error
+				);
+			}
 		}
 
 		Ok(())

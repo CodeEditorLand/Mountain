@@ -10,11 +10,12 @@
 //! ## Limits
 //!
 //! - Does not track or validate the report id.
-//! - Ignores the result of `emit_to`; a failed emit is not reported.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Close a progress report through `sky://notification/progress-end`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://notification/progress-end",
 		json!({ "id": M!(Params
@@ -26,7 +27,14 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		|> Or("")
 
 		|> Genic) }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://notification/progress-end",
+			Error
+		);
+	}
 }
 
 use serde_json::{Value, json};

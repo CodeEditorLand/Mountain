@@ -30,6 +30,9 @@
 //!   is ignored.
 //! - Does not validate `debug_type` or `extension_id`; empty values are
 //!   registered as given.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Registers a debug adapter provider and emits `sky://debug/register`.
 ///
@@ -110,9 +113,9 @@ pub async fn Fn(
 		Ok(_) => {},
 	}
 
-	let _ = Service.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
 		"sky://debug/register",
-
 		json!({ "debugType": Request.debug_type, "extensionId": Request.extension_id }),
 	);
 
@@ -120,7 +123,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::{Debug::Trait as _, LanguageFeature::DTO::ProviderType};
 use Vine::Generated::{Empty, RegisterDebugAdapterRequest};

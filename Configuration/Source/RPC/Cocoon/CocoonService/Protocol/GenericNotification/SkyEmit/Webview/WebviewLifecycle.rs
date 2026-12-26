@@ -16,7 +16,8 @@
 //! - Does not canonicalise positional `[handle, value]` arrays; the Sky bridge
 //!   reads named keys, and the request path reshapes arrays in
 //!   `Track/Effect/CreateEffectForRequest/Webview/CreateEffect.rs`.
-//! - Ignores the result of `emit_to`; a failed emit is not reported.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Forward a `webview.*` lifecycle notification to its Sky channel.
 pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
@@ -53,7 +54,16 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 		})
 	);
 
-	let _ = Environment.ApplicationHandle.emit_to("main", &EventName, &Params);
+	if let Err(Error) =
+		Environment.ApplicationHandle.emit_to("main", &EventName, &Params)
+	{
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			&EventName,
+			Error
+		);
+	}
 }
 
 use serde_json::Value;

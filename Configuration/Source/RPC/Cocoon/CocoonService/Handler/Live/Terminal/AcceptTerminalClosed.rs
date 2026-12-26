@@ -20,6 +20,9 @@
 //!
 //! - Does not report emission failures: the result is discarded.
 //! - Does not track terminal state.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Emits `sky://terminal/exit` for `Request.terminal_id` and returns `Empty`.
 pub async fn Fn(
@@ -33,16 +36,16 @@ pub async fn Fn(
 		Request.terminal_id
 	);
 
-	let _ = Service
-		.Environment
-		.ApplicationHandle
-		.emit("sky://terminal/exit", json!({ "id": Request.terminal_id }));
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
+		"sky://terminal/exit",
+		json!({ "id": Request.terminal_id }),
+	);
 
 	Ok(Response::new(Empty {}))
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, TerminalClosedNotification};
 

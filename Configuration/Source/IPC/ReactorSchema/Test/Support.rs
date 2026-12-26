@@ -3,12 +3,16 @@
 //! ## Contract
 //!
 //! - `Api_Rows`, `Api_Keys`, `Dts_Pairs`, `Dts_Ids`, `Dts_Only_Ids`,
-//!   `Effect_Methods` and `Rpc_Surfaces`/`Descriptor_Wires` read the live
-//!   embedded facts and generated tables.
-//! - `Earlier_Than_Effect`, `Earlier_Than_Rpc` and `Earlier_Than_Descriptors`
-//!   return the id sets registered by earlier sources in precedence order.
+//!   `Effect_Methods`, `Rpc_Surfaces`/`Descriptor_Wires`, `Domain_Wires` and
+//!   `Reverse_Ids` read the live embedded facts and generated tables.
+//! - `Earlier_Than_Effect`, `Earlier_Than_Rpc`, `Earlier_Than_Descriptors`,
+//!   `Earlier_Than_Domain` and `Earlier_Than_Reverse` return the id sets
+//!   registered by earlier sources in precedence order.
+//! - `New_Domain_Wires` and `New_Descriptor_Wires` are the live domain and file
+//!   command descriptor wires not already claimed by an earlier source.
 //! - `Expected_Total`, `Expected_Events` and `Expected_Capability_Count`
-//!   compute the independent expectations the summary must match.
+//!   compute the independent expectations the summary must match, including the
+//!   `ReactorDomainCommands` source when its feature is enabled.
 //!
 //! ## Limits
 //!
@@ -164,12 +168,84 @@ pub fn Descriptor_Wires() -> BTreeSet<String> {
 		.collect()
 }
 
+/// Every compiled domain command descriptor wire, or the empty set when
+/// `ReactorDomainCommands` is disabled.
+pub fn Domain_Wires() -> BTreeSet<String> {
+	#[cfg(feature = "ReactorDomainCommands")]
+	{
+		crate::IPC::ReactorDomainCommands::Descriptor::All::Fn()
+			.iter()
+			.map(|Command| Command.wire.to_string())
+			.collect()
+	}
+
+	#[cfg(not(feature = "ReactorDomainCommands"))]
+	{
+		BTreeSet::new()
+	}
+}
+
 /// Ids registered before the descriptor source.
 pub fn Earlier_Than_Descriptors() -> BTreeSet<String> {
 	let mut Ids = Earlier_Than_Rpc();
 
 	#[cfg(feature = "Water_Generated")]
 	Ids.extend(Rpc_Surfaces());
+
+	Ids
+}
+
+/// Ids registered before the domain descriptor source: every earlier source,
+/// including compiled file command descriptors.
+pub fn Earlier_Than_Domain() -> BTreeSet<String> {
+	let mut Ids = Earlier_Than_Descriptors();
+
+	#[cfg(feature = "ReactorCommands")]
+	Ids.extend(Descriptor_Wires());
+
+	Ids
+}
+
+/// Domain command descriptor wires not claimed by an earlier source.
+pub fn New_Domain_Wires() -> BTreeSet<String> {
+	let Earlier = Earlier_Than_Domain();
+
+	Domain_Wires().into_iter().filter(|Wire| !Earlier.contains(Wire)).collect()
+}
+
+/// File and domain command descriptor wires not claimed by an earlier source.
+pub fn New_Descriptor_Wires() -> BTreeSet<String> {
+	let mut Ids = New_Domain_Wires();
+
+	#[cfg(feature = "ReactorCommands")]
+	{
+		let Earlier = Earlier_Than_Descriptors();
+
+		Ids.extend(
+			Descriptor_Wires()
+				.into_iter()
+				.filter(|Wire| !Earlier.contains(Wire)),
+		);
+	}
+
+	Ids
+}
+
+/// Every manifest row id of a generated reverse transport route.
+pub fn Reverse_Ids() -> BTreeSet<String> {
+	crate::Generated_Transport::Entries()
+		.into_iter()
+		.filter(|Entry| Entry.ID.starts_with("Reverse/"))
+		.map(|Entry| Entry.ID)
+		.collect()
+}
+
+/// Ids registered before the reverse transport source: every earlier source,
+/// including compiled file and domain command descriptors.
+pub fn Earlier_Than_Reverse() -> BTreeSet<String> {
+	let mut Ids = Earlier_Than_Domain();
+
+	Ids.extend(Domain_Wires());
 
 	Ids
 }
@@ -184,11 +260,15 @@ pub fn Expected_Total() -> usize {
 	#[cfg(feature = "ReactorCommands")]
 	Ids.extend(Descriptor_Wires());
 
+	Ids.extend(Domain_Wires());
+
+	Ids.extend(Reverse_Ids());
+
 	Ids.len()
 }
 
-/// Expected count of descriptors whose contract kind is `Event`.
-pub fn Expected_Events() -> usize {
+/// Expected `Event` contract count of the API and dts facts alone.
+pub fn Expected_Api_Events() -> usize {
 	let mut Events = Api_Event_Ids().len();
 
 	for Id in Dts_Only_Ids() {
@@ -200,23 +280,33 @@ pub fn Expected_Events() -> usize {
 	Events
 }
 
-/// Expected count of descriptors carrying a capability (new descriptor wires).
-pub fn Expected_Capability_Count() -> usize {
-	#[cfg(feature = "ReactorCommands")]
-	{
-		let Earlier = Earlier_Than_Descriptors();
+/// Expected count of descriptors whose contract kind is `Event`, including
+/// domain command descriptors carrying an `Event` contract. Reverse routes use
+/// `Contract::Notification()` for `/Notification` rows, so they do not
+/// contribute here.
+pub fn Expected_Events() -> usize {
+	let mut Events = Expected_Api_Events();
 
-		Descriptor_Wires()
-			.iter()
-			.filter(|Wire| !Earlier.contains(*Wire))
-			.count()
+	#[cfg(feature = "ReactorDomainCommands")]
+	{
+		let Earlier = Earlier_Than_Domain();
+
+		for Command in crate::IPC::ReactorDomainCommands::Descriptor::All::Fn()
+		{
+			if Command.contract.kind == Reactor::Routing::Kind::Event
+				&& !Earlier.contains(Command.wire)
+			{
+				Events += 1;
+			}
+		}
 	}
 
-	#[cfg(not(feature = "ReactorCommands"))]
-	{
-		0
-	}
+	Events
 }
+
+/// Expected count of descriptors carrying a capability (new file and domain
+/// descriptor wires).
+pub fn Expected_Capability_Count() -> usize { New_Descriptor_Wires().len() }
 
 /// The conservative unknown contract, restated independently of the builder.
 pub fn Expected_Unknown_Contract() -> Reactor::Routing::Contract {

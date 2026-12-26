@@ -13,7 +13,8 @@
 //! ## Limits
 //!
 //! - Does not create a channel entry when `channel` is absent.
-//! - Ignores the result of `emit_to`.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Mark an output channel visible and ask the renderer to show it.
 #[cfg(not(feature = "ReactorOutput"))]
@@ -43,11 +44,18 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		},
 	);
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/show",
 		json!({ "channel": Channel }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/show",
+			Error
+		);
+	}
 }
 
 /// `ReactorOutput` mode: awaits the typed `SetVisibility { visible: true }`
@@ -80,11 +88,18 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		.SetVisibility(&Channel, true)
 		.await;
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/show",
 		json!({ "channel": Channel }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/show",
+			Error
+		);
+	}
 }
 
 use serde_json::{Value, json};

@@ -333,6 +333,8 @@ fn Every_Declared_Reactor_Feature_Is_Reported_By_Gates() {
 		"ReactorExtensionState",
 		"ReactorMainThread",
 		"ReactorExtensionMetadata",
+		"ReactorMementos",
+		"ReactorDomainCommands",
 	] {
 		assert!(
 			Declared.iter().any(|Each| Each == Required),

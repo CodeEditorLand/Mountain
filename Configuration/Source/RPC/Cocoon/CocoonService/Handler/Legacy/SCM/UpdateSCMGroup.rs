@@ -24,6 +24,9 @@
 //! - Does not carry group label or metadata; `update_scm_group` only carries
 //!   resource states.
 //! - Does not report emission failure to the caller.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Emits a `sky://scm/updateGroup` event with the request's resource states
 /// and replies `Empty`.
@@ -51,9 +54,11 @@ pub async fn Fn(
 		.collect();
 
 	// update_scm_group carries resource states, not group metadata.
-	// Emit directly to Sky so the SCM panel shows changed files.
+	// Emit to Sky through the logged wrapper so the SCM panel shows changed
+	// files.
 	// scmID + providerID both set so Sky's ResolveSCMShim finds the shim.
-	let _ = Service.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
 		"sky://scm/updateGroup",
 		json!({
 			"groupId": Request.group_id,
@@ -67,7 +72,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, UpdateScmGroupRequest};
 

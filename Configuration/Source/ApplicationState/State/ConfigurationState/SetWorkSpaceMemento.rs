@@ -6,7 +6,8 @@ impl Struct {
 	/// Default mode replaces the entries of the shared concurrent map in
 	/// place. `ReactorMementos` sends a typed `ReplaceAll` command to the
 	/// workspace memento actor and awaits the published snapshot; the
-	/// signature is `async fn` under that feature.
+	/// signature is `async fn` under that feature. Both modes publish per-key
+	/// change events through `ReplaceMementoValues`.
 	#[cfg(not(feature = "ReactorMementos"))]
 	pub fn SetWorkSpaceMemento(
 		&self,
@@ -15,7 +16,7 @@ impl Struct {
 	) {
 		let Count = storage.len();
 
-		ReplaceMemento(&self.MementoWorkSpaceStorage, storage);
+		self.ApplyReplaceMementoValues(MementoScope::WorkSpace, storage, false);
 
 		dev_log!(
 			"config",
@@ -34,7 +35,8 @@ impl Struct {
 	) {
 		let Count = storage.len();
 
-		self.MementoWorkSpaceStorage.ReplaceAll(storage).await;
+		self.ReplaceMementoValues(MementoScope::WorkSpace, storage, false)
+			.await;
 
 		dev_log!(
 			"config",
@@ -46,6 +48,10 @@ impl Struct {
 
 use std::collections::HashMap;
 
-#[cfg(not(feature = "ReactorMementos"))]
-use crate::ApplicationState::State::ConfigurationState::ReplaceMemento::Fn as ReplaceMemento;
-use crate::{ApplicationState::State::ConfigurationState::Struct, dev_log};
+use crate::{
+	ApplicationState::State::ConfigurationState::{
+		MementoChange::Scope::Enum as MementoScope,
+		Struct,
+	},
+	dev_log,
+};

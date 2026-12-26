@@ -13,6 +13,8 @@
 //! ## Limits
 //!
 //! - `SendRequest` maps errors to `Vine::Error::VineError::Enum::RPCError`.
+//! - With `ReactorBestEffort` off the spawned direct send is preserved and a
+//!   failed send is logged with its error instead of being silently discarded.
 
 impl Vine::Host::IPCProvider::Trait for Struct {
 	fn SendRequest(
@@ -80,10 +82,19 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 			let Method = Method.to_string();
 
 			tauri::async_runtime::spawn(async move {
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					Channel, Method, Payload,
-				)
-				.await;
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						Channel, Method, Payload,
+					)
+					.await
+				{
+					crate::dev_log!(
+						"ipc",
+						"warn: [VineIPCProvider] direct notification \
+						 failed: {:?}",
+						Error
+					);
+				}
 			});
 		}
 	}

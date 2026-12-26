@@ -1,4 +1,17 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::CreateEffect: language-model effect constructor
+//!
+//! Reverse requests (`startChatRequest`, `provideLanguageModelChatInfo`,
+//! `provideTokenLength`, `countTokensForInvocation`, `isFileIgnored`,
+//! `invokeTool`, `provideAiEmbeddingVector`, `provideEmbeddings`,
+//! `provideAiRelatedInformation`) go through `ReverseRequest`, which under
+//! `ReactorProviders` is the shared protocol proactor helper
+//! (`Protocols::Language_Model_Request`) and otherwise the original
+//! `Utilities::ReverseRequest`; both keep the caller's timeout and error text.
+//! `acceptResponsePart` and `acceptResponseDone` are manifest notifications:
+//! under `ReactorProviders` + `ReactorBestEffort` they are submitted through
+//! `Protocols::Notify_Best_Effort` with non-accepted outcomes logged; otherwise
+//! they stay on the direct `SendNotification` route with transport failures
+//! logged instead of silently discarded.
 
 /// Builds the language-model effect for `MethodName`, or `None` when not
 /// matched.
@@ -238,14 +251,65 @@ pub fn Fn<R:Runtime>(
 					// Deliver the chunk to the requesting extension:
 					// `ExtHostChatProvider.$acceptResponsePart(requestId,
 					// chunk)`; `ChunkRaw` keeps the `{ value, buffers }`
-					// envelope when the ext host sent one.
-					let _ = ReverseRequest(
-						&run_time,
-						"ExtHostChatProvider$acceptResponsePart",
-						json!([HandleValue(&RequestID), ChunkRaw]),
-						5000,
-					)
-					.await;
+					// envelope when the ext host sent one. A manifest
+					// notification, never a request: under `ReactorProviders`
+					// + `ReactorBestEffort` submit it verbatim to the bounded
+					// best-effort notification proactor and log a non-accepted
+					// outcome; otherwise keep the direct `SendNotification`
+					// and log a failure.
+					let AcceptWire = "ExtHostChatProvider$acceptResponsePart";
+
+					let AcceptPayload =
+						json!([HandleValue(&RequestID), ChunkRaw]);
+
+					#[cfg(all(
+						feature = "ReactorProviders",
+						feature = "ReactorBestEffort"
+					))]
+					{
+						let Submitted =
+							crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
+								AcceptWire,
+								AcceptPayload,
+							);
+
+						if let Some(Detail) =
+							crate::Environment::Language::ReactorProviders::Protocols::Notify_Detail(
+								&Submitted,
+							)
+						{
+							crate::dev_log!(
+								"cocoon",
+								"warn: [MainThreadLanguageModels] {} \
+								 notification not accepted: {}",
+								AcceptWire,
+								Detail
+							);
+						}
+					}
+
+					#[cfg(not(all(
+						feature = "ReactorProviders",
+						feature = "ReactorBestEffort"
+					)))]
+					{
+						if let Err(Error) =
+							crate::Vine::Client::Dispatch::SendNotification::Fn(
+								"cocoon-main".to_string(),
+								AcceptWire.to_string(),
+								AcceptPayload,
+							)
+							.await
+						{
+							crate::dev_log!(
+								"cocoon",
+								"warn: [MainThreadLanguageModels] {} \
+								 notification failed: {:?}",
+								AcceptWire,
+								Error
+							);
+						}
+					}
 				}
 
 				Ok(json!(null))
@@ -308,14 +372,63 @@ pub fn Fn<R:Runtime>(
 
 					// Resolve/reject the requesting extension's stream:
 					// `ExtHostChatProvider.$acceptResponseDone(requestId,
-					// error)`.
-					let _ = ReverseRequest(
-						&run_time,
-						"ExtHostChatProvider$acceptResponseDone",
-						json!([HandleValue(&RequestID), Error]),
-						5000,
-					)
-					.await;
+					// error)`. A manifest notification, never a request: under
+					// `ReactorProviders` + `ReactorBestEffort` submit it
+					// verbatim to the bounded best-effort notification proactor
+					// and log a non-accepted outcome; otherwise keep the direct
+					// `SendNotification` and log a failure.
+					let DoneWire = "ExtHostChatProvider$acceptResponseDone";
+
+					let DonePayload = json!([HandleValue(&RequestID), Error]);
+
+					#[cfg(all(
+						feature = "ReactorProviders",
+						feature = "ReactorBestEffort"
+					))]
+					{
+						let Submitted =
+							crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
+								DoneWire,
+								DonePayload,
+							);
+
+						if let Some(Detail) =
+							crate::Environment::Language::ReactorProviders::Protocols::Notify_Detail(
+								&Submitted,
+							)
+						{
+							crate::dev_log!(
+								"cocoon",
+								"warn: [MainThreadLanguageModels] {} \
+								 notification not accepted: {}",
+								DoneWire,
+								Detail
+							);
+						}
+					}
+
+					#[cfg(not(all(
+						feature = "ReactorProviders",
+						feature = "ReactorBestEffort"
+					)))]
+					{
+						if let Err(Error) =
+							crate::Vine::Client::Dispatch::SendNotification::Fn(
+								"cocoon-main".to_string(),
+								DoneWire.to_string(),
+								DonePayload,
+							)
+							.await
+						{
+							crate::dev_log!(
+								"cocoon",
+								"warn: [MainThreadLanguageModels] {} \
+								 notification failed: {:?}",
+								DoneWire,
+								Error
+							);
+						}
+					}
 				}
 
 				Ok(json!(null))
@@ -1797,7 +1910,9 @@ pub fn Fn<R:Runtime>(
 }
 
 use Common::LanguageModel::Trait as _;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Runtime};
 
 use crate::Track::Effect::{
@@ -1806,8 +1921,13 @@ use crate::Track::Effect::{
 		KeyAt::Fn as KeyAt,
 		KeyText::Fn as KeyText,
 		NowMillis::Fn as NowMillis,
-		ReverseRequest::Fn as ReverseRequest,
 		ValueAt::Fn as ValueAt,
 	},
 	MappedEffectType::MappedEffect::Type as MappedEffect,
 };
+
+#[cfg(feature = "ReactorProviders")]
+use crate::Environment::Language::ReactorProviders::Protocols::Language_Model_Request as ReverseRequest;
+
+#[cfg(not(feature = "ReactorProviders"))]
+use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::ReverseRequest::Fn as ReverseRequest;

@@ -967,12 +967,65 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			// Notify Cocoon so vscode.window.terminals removes the entry.
 			// Cocoon's NotificationHandler maps `$acceptTerminalClosed` →
 			// filters `__terminals` by id.
-			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-				"cocoon-main".to_string(),
-				"$acceptTerminalClosed".to_string(),
-				serde_json::json!({ "id": TermIDForExit }),
-			)
-			.await;
+			//
+			// `$acceptTerminalClosed` is a bare manifest Notification (no
+			// `<protocol>$` prefix and no reply). With `ReactorProviders` and
+			// `ReactorBestEffort` compiled it is submitted verbatim to the
+			// bounded best-effort notification proactor and a non-accepted
+			// outcome is logged through `Notify_Detail`; otherwise it stays on
+			// the direct `SendNotification` route and a transport failure is
+			// logged instead of silently discarded. The wire name and the
+			// `{ "id": <u64> }` payload are unchanged in both branches.
+			let ClosedPayload = serde_json::json!({ "id": TermIDForExit });
+
+			#[cfg(all(
+				feature = "ReactorProviders",
+				feature = "ReactorBestEffort"
+			))]
+			{
+				let Submitted =
+					crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
+						"$acceptTerminalClosed",
+						ClosedPayload,
+					);
+
+				if let Some(Detail) =
+					crate::Environment::Language::ReactorProviders::Protocols::Notify_Detail(
+						&Submitted,
+					)
+				{
+					dev_log!(
+						"terminal",
+						"warn: [TerminalProvider] $acceptTerminalClosed notify \
+						 not accepted for ID {}: {}",
+						TermIDForExit,
+						Detail
+					);
+				}
+			}
+
+			#[cfg(not(all(
+				feature = "ReactorProviders",
+				feature = "ReactorBestEffort"
+			)))]
+			{
+				if let Err(Error) =
+					crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"$acceptTerminalClosed".to_string(),
+						ClosedPayload,
+					)
+					.await
+				{
+					dev_log!(
+						"terminal",
+						"warn: [TerminalProvider] $acceptTerminalClosed notify \
+						 failed for ID {}: {:?}",
+						TermIDForExit,
+						Error
+					);
+				}
+			}
 		});
 
 		// Let Sky render the new terminal panel without waiting for Cocoon

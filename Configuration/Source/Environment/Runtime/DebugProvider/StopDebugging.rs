@@ -99,15 +99,12 @@ pub(crate) async fn Fn(
 			Target::Enum::ExtHostDebugService.GetTargetPrefix()
 		);
 
-		match {
-			let Eliminated:Arc<dyn IPC::Provider::Trait> =
-				Environment.Require();
+		let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
-			Eliminated
-		}
-		.SendRequestToSideCar(
-			TargetSidecar,
-			StopMethod,
+		match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
+			&IPCProvider,
+			&TargetSidecar,
+			&StopMethod,
 			json!([AdapterHandle]),
 			5000,
 		)
@@ -201,10 +198,20 @@ pub(crate) async fn Fn(
 		Ok(_) => {},
 	}
 
-	let _ = Environment.ApplicationHandle.emit(
+	// Sky renderer event (not a Cocoon protocol wire): stays on the direct
+	// `emit` path and a failed emit is logged rather than silently discarded.
+	if let Err(Error) = Environment.ApplicationHandle.emit(
 		"sky://debug/sessionEnd",
 		json!({ "sessionId": SessionID.clone() }),
-	);
+	) {
+		dev_log!(
+			"exthost",
+			"warn: [DebugProvider] sky://debug/sessionEnd emit failed for \
+			 '{}': {}",
+			SessionID,
+			Error
+		);
+	}
 
 	Ok(())
 }

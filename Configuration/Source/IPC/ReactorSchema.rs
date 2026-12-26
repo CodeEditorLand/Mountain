@@ -38,6 +38,20 @@
 //!      verb starts with `read`, `stat`, `exists` or `realpath`, otherwise
 //!      `Request`, capability/fallback from the descriptor, provider = handler
 //!      `target`, source `ReactorCommands::Descriptor`.
+//!   6. `ReactorDomainCommands::Descriptor::All::Fn()`
+//!      (`ReactorDomainCommands`): id = `wire`, plane `Wind`, mechanism
+//!      `Descriptor`, namespace/name split at the first `:` (or last `.`), no
+//!      signature (arguments are declared for `ReactorDomainCommands::Decode`,
+//!      not as a parsed schema signature), contract/capability/fallback copied
+//!      verbatim from the descriptor, empty provider and source
+//!      `ReactorDomainCommands::Descriptor`.
+//!   7. `Generated_Transport::Entries()` reverse rows (always compiled): id =
+//!      manifest row `ID` (`Reverse/<Key>/<Request|Notification>`), plane
+//!      `ExtHostRpc`, mechanism `ExtHostRpc`, namespace = row `Shape.Name`,
+//!      name = row `Handler.Wire`, no signature, contract `Request` for
+//!      `/Request` rows and `Notification` for `/Notification` rows (the
+//!      conservative unknown contract otherwise), provider = row `Proxy.ID`,
+//!      source `Generated_Transport::Manifest`.
 //! - `Canonical::Current()` builds once per process behind `OnceLock`;
 //!   `Canonical::summary()` and `Canonical::find(id)` delegate to it.
 //! - `Canonical::Provenance()` returns the routing fact provenance compiled in
@@ -46,7 +60,12 @@
 //!   capability/contract under its id, even when an earlier source owns the
 //!   descriptor. `ReactorParity::Catalog` projects its entries from `Current()`
 //!   plus `Provenance()`, so this plane is the single source of surface
-//!   descriptors.
+//!   descriptors. Reverse transport rows record no provenance, so the catalog
+//!   stays inbound-only and its counts are unchanged. Domain command descriptor
+//!   rows record no provenance either: they describe native Wind handlers
+//!   already reachable through the default dispatcher, not inbound generated
+//!   surfaces, so `ReactorParity::Catalog` and its counts stay unchanged when
+//!   `ReactorDomainCommands` is enabled.
 //! - `MUST NOT` hand-maintain a method list: every descriptor comes from an
 //!   embedded Rest fact, a generated table or a compiled descriptor.
 //!
@@ -56,12 +75,22 @@
 //!   own provenance text is not unioned. For example an effect claim whose
 //!   method equals a `vscode.d.ts` id keeps the `VscodeApi` descriptor; the
 //!   routing tables that named it are still recorded in `Provenance`.
-//! - RPC facts compile only with `Water_Generated`; descriptors only with
-//!   `ReactorCommands`. Without them those sources contribute zero rows.
+//! - RPC facts compile only with `Water_Generated`; file descriptors only with
+//!   `ReactorCommands`; domain descriptors only with `ReactorDomainCommands`.
+//!   Without them those sources contribute zero rows.
+//! - Domain descriptor signatures are absent, not synthesized: their typed
+//!   arguments live in `ReactorDomainCommands::Descriptor` and are consumed by
+//!   `ReactorCodecs::DescriptorCodec`, so `ReactorCodecs::Codecs` derives no
+//!   canonical method codec from them.
+//! - Reverse transport rows need no feature beyond `ReactorSchema`: the
+//!   generated transport manifest is always compiled. Their manifest `Kind`
+//!   (`ChannelCall`/`ChannelEvent`) is transport metadata; the schema contract
+//!   follows the id suffix (`Request`/`Notification`).
 //! - Malformed embedded JSON or table rows yield zero rows from that source
 //!   rather than panicking; the `Test` children pin the live row counts.
-//! - Descriptor signatures are synthesized metadata (typed argument names and
-//!   kinds from generated `ArgSpec` rows), not verbatim `vscode.d.ts` text.
+//! - `ReactorCommands` descriptor signatures are synthesized metadata (typed
+//!   argument names and kinds from generated `ArgSpec` rows), not verbatim
+//!   `vscode.d.ts` text. Domain descriptor signatures stay absent.
 //! - Declared metadata is not behavioural proof; see `Reactor::Schema` limits.
 //!
 //! Schema index: this file declares its children and holds no definition of its
@@ -81,11 +110,16 @@ pub mod VscodeDts;
 
 pub mod EffectClaim;
 
+pub mod Reverse;
+
 #[cfg(feature = "Water_Generated")]
 pub mod Rpc;
 
 #[cfg(feature = "ReactorCommands")]
 pub mod Descriptors;
+
+#[cfg(feature = "ReactorDomainCommands")]
+pub mod DomainDescriptors;
 
 #[cfg(test)]
 mod Test;

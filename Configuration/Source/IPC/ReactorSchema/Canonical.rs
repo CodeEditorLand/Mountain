@@ -4,12 +4,15 @@
 //!
 //! - `Build()` MUST register every source in the root precedence order
 //!   (`VscodeApi`, `VscodeDts`, `EffectClaim`, then `Rpc` under
-//!   `Water_Generated` and `Descriptors` under `ReactorCommands`) into one
-//!   id-keyed map and return `Schema::new` over its values, which sorts by id
-//!   and keeps one descriptor per id.
+//!   `Water_Generated`, `Descriptors` under `ReactorCommands`,
+//!   `DomainDescriptors` under `ReactorDomainCommands` and `Reverse` last) into
+//!   one id-keyed map and return `Schema::new` over its values, which sorts by
+//!   id and keeps one descriptor per id.
 //! - The same compilation pass records routing fact provenance for every
 //!   `EffectClaim`, `Rpc` and `Descriptors` row, including rows whose id is
-//!   already owned by an earlier schema source.
+//!   already owned by an earlier schema source. `Reverse` rows record no
+//!   provenance, and `DomainDescriptors` rows record none either, so the
+//!   routing catalog keeps its inbound surface set.
 //! - `Current()` MUST build once per process and return the shared reference;
 //!   `Provenance()` MUST return the provenance map of that same compilation.
 //! - `summary()` MUST return `Current().summary()`; `find(id)` MUST look up
@@ -61,6 +64,11 @@ impl Canonical {
 
 		#[cfg(feature = "ReactorCommands")]
 		super::Descriptors::Collect(&mut Entries, &mut Provenance);
+
+		#[cfg(feature = "ReactorDomainCommands")]
+		super::DomainDescriptors::Collect(&mut Entries);
+
+		super::Reverse::Collect(&mut Entries);
 
 		(Schema::new(Entries.into_values().collect()), Provenance)
 	}

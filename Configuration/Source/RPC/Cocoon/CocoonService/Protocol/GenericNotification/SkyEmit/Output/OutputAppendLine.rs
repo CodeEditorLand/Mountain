@@ -15,6 +15,8 @@
 //! - An empty `channel` is not recorded; the event is still emitted.
 //! - Retained text is capped by `OutputChannelStateDTO::Append`; an append
 //!   error is ignored.
+//! - A failed `emit_to` is logged under `sky-emit` and is not reported to the
+//!   caller.
 
 /// Append one newline-terminated line to an output channel.
 #[cfg(not(feature = "ReactorOutput"))]
@@ -61,11 +63,18 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		}
 	}
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/append",
 		json!({ "channel": Channel, "text": Text }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/append",
+			Error
+		);
+	}
 }
 
 /// `ReactorOutput` mode: awaits the typed retention command before offering
@@ -114,11 +123,18 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		}
 	}
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/append",
 		json!({ "channel": Channel, "text": Text }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/append",
+			Error
+		);
+	}
 }
 
 use serde_json::{Value, json};

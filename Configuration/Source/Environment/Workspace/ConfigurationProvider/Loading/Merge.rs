@@ -4,6 +4,8 @@ pub mod ApplySettingsWrite;
 
 pub mod InsertDottedEntry;
 
+pub mod MergeChanges;
+
 pub mod MergeSettingsTrees;
 
 pub mod MergeValues;
@@ -15,3 +17,6 @@ pub mod RemoveDottedRecursive;
 pub mod RemoveDottedValue;
 
 pub mod SetDottedValue;
+
+#[cfg(test)]
+mod Test;

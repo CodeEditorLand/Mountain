@@ -3,7 +3,9 @@
 /// Normalizes a raw settings object into the nested configuration tree:
 /// dotted top-level keys (`editor.fontSize`) and dotted keys inside
 /// `[<language>]` blocks are split into nested objects. Map-valued settings
-/// such as `files.exclude` keep their literal keys.
+/// such as `files.exclude` keep their literal keys. A dotted key whose
+/// intermediate node is `null` or a scalar is ignored, mirroring vanilla
+/// `addToValueTree` (`configuration.ts:278-313`).
 pub(crate) fn Fn(Raw:&Map<String, Value>) -> Map<String, Value> {
 	let mut Tree = Map::new();
 

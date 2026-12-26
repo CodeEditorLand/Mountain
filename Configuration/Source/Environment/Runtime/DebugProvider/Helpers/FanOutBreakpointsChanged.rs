@@ -15,10 +15,18 @@ pub(crate) async fn Fn(
 		"removed": Removed,
 	});
 
-	let _ = Environment.ApplicationHandle.emit(
+	// Sky renderer event (not a Cocoon protocol wire): stays on the direct
+	// `emit` path and a failed emit is logged rather than silently discarded.
+	if let Err(Error) = Environment.ApplicationHandle.emit(
 		Common::IPC::SkyEvent::Enum::DebugBreakpointsChanged.AsStr(),
 		Delta.clone(),
-	);
+	) {
+		dev_log!(
+			"debug",
+			"warn: [DebugProvider] breakpointsChanged Sky emit failed: {}",
+			Error
+		);
+	}
 
 	if let Err(Error) = {
 		let Eliminated:Arc<dyn IPC::Provider::Trait> = Environment.Require();

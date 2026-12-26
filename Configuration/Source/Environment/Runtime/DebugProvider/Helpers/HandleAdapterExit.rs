@@ -28,8 +28,17 @@ pub(crate) async fn Fn(
 		return;
 	};
 
-	let _ = Handle
-		.emit("sky://debug/sessionEnd", json!({ "sessionId": SessionID }));
+	if let Err(Error) =
+		Handle.emit("sky://debug/sessionEnd", json!({ "sessionId": SessionID }))
+	{
+		dev_log!(
+			"exthost",
+			"warn: [DebugProvider] sky://debug/sessionEnd emit failed for \
+			 '{}': {}",
+			SessionID,
+			Error
+		);
+	}
 
 	if let Err(Error) = IPCProvider
 		.SendNotificationToSideCar(

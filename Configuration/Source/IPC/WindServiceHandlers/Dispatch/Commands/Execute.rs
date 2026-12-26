@@ -12,6 +12,12 @@
 //! - `MUST` emit and notify after a successful execution with `{ "arguments":
 //!   <remaining args>, "command": <id> }` (mechanism: `?` early return on
 //!   execution error).
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit` (logged, and
+//!   counted with a bounded gap under `ReactorBestEffort`). The Cocoon
+//!   notification is submitted to the bounded best-effort proactor under
+//!   `ReactorBestEffort` (non-accepted outcomes logged with detail and kind);
+//!   with the feature off the original awaited `SendNotification::Fn` call is
+//!   preserved.
 //! - Refuses a missing or non-string command id with `"commands:execute
 //!   requires string command_id as first argument"` (mechanism: explicit
 //!   refusal before the tile call).
@@ -20,7 +26,10 @@
 //!
 //! ## Limits
 //!
-//! - Does not surface emit or Cocoon notification failures; both are ignored.
+//! - Does not surface renderer emit or Cocoon notification failures to the
+//!   caller: the emit result is logged/accounted by `LogSkyEmit` and the Cocoon
+//!   notification outcome is recorded by the best-effort proactor under
+//!   `ReactorBestEffort` (or ignored with the feature off).
 //! - Passes the post-id arguments as one JSON array (`Value::Array`); a
 //!   single-argument call therefore reaches `ExecuteCommand` as a one-element
 //!   array rather than the bare value. Callers that need the positional scalar
@@ -83,7 +92,8 @@ pub async fn Fn(
 		.await
 		|> Context("commands:execute failed"));
 
-	let _ = RunTime.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&RunTime.Environment.ApplicationHandle,
 		"sky://commands/executed",
 		json!({ "arguments": CommandArgs, "command": CommandID }),
 	);
@@ -97,10 +107,21 @@ pub async fn Fn(
 	// which the `Commands/Namespace.ts` `onDidExecuteCommand` subscriber
 	// listens to. Fire-and-forget; failure is non-fatal (the Tauri-emit
 	// already reached the renderer-side observers).
+	let CocoonPayload =
+		json!({ "arguments": CommandArgs, "command": CommandID });
+
+	#[cfg(feature = "ReactorBestEffort")]
+	crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+		"cocoon-main",
+		"$acceptCommandExecuted",
+		CocoonPayload,
+	);
+
+	#[cfg(not(feature = "ReactorBestEffort"))]
 	let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"$acceptCommandExecuted".to_string(),
-		json!({ "arguments": CommandArgs, "command": CommandID }),
+		CocoonPayload,
 	)
 	.await;
 
@@ -112,7 +133,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-use tauri::Emitter;
 
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

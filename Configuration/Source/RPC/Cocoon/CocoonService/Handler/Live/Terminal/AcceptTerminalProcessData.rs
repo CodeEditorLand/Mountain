@@ -21,6 +21,9 @@
 //! - Invalid UTF-8 is replaced with U+FFFD, not rejected.
 //! - Does not report emission failures: the result is discarded.
 //! - Does not preserve raw bytes or chunk boundaries.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Emits lossy-decoded terminal output on `sky://terminal/data`.
 pub async fn Fn(
@@ -35,9 +38,9 @@ pub async fn Fn(
 		Request.data.len()
 	);
 
-	let _ = Service.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
 		"sky://terminal/data",
-
 		json!({ "data": String::from_utf8_lossy(&Request.data).to_string(), "id": Request.terminal_id }),
 	);
 
@@ -45,7 +48,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, TerminalDataNotification};
 

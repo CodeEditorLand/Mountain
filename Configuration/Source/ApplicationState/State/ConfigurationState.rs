@@ -68,6 +68,33 @@
 //!   actor on the first async write, so `ConfigurationState::default()` is
 //!   valid outside a Tokio runtime. The actor is the sole mutator of its map
 //!   after start; its initial state is the handle's snapshot at start.
+//! - Memento change events (`OnDidChangeMementoValue`): every mutation through
+//!   the memento writers (`SetMementoValue`, `ClearMementoValue`,
+//!   `ReplaceMementoValues`, `ClearAllMementoValues`, the target-aware
+//!   `Set*MementoValueWithTarget`/`ClearGlobalMementoValue` helpers,
+//!   `StoreImmediately*`, and the existing `Set*Memento*`/`Clear*Memento*`
+//!   writers) publishes a typed event from a per-state
+//!   `MementoChange::Registry` after the write is applied, in both default and
+//!   `ReactorMementos` modes. Events carry scope, key (`None` for clear-all),
+//!   target metadata, external flag, old/new values and kind. Subscribers
+//!   filter by scope and optional key and receive a
+//!   `MementoChange::Subscription::Struct` guard that unsubscribes on drop.
+//!   Same-value writes emit no value event, clearing a missing key emits no
+//!   event, whole-map replacement emits per-key `Set`/`Clear` events for keys
+//!   whose presence or value changed, and clear-all emits one event with `Key:
+//!   None` when the scope had entries (VS Code storageService semantics).
+//! - Storage-target metadata (`MementoChange::Target::Enum::{Machine, User}`)
+//!   lives in a sidecar in the same registry, keyed by scope and memento key,
+//!   so the `BBTreeMap<String, Value>` snapshot shape is unchanged.
+//!   `GetMementoKeys` is unfiltered; `GetMementoKeysForTarget` returns only
+//!   keys whose recorded target matches and that are still present. Targeted
+//!   writes record metadata, legacy untargeted writes drop it, and a raw write
+//!   of `TARGET_KEY` (`__$__targetStorageMarker`) parses VS Code's JSON marker
+//!   map and resets metadata, emitting `OnDidChangeMementoTarget`.
+//! - `StoreImmediately*` writes a value with target metadata (or removes the
+//!   key when passed `None`) and awaits `FlushMemento`, which awaits registered
+//!   persistence flush hooks (`RegisterMementoFlushHook`) in registration
+//!   order.
 //!
 //! ## Reactor-mode signature changes
 //!
@@ -95,6 +122,17 @@
 //! - Reactor mode starts one Tokio task per scope at most, on the first async
 //!   write through that scope's handle; a scope that is only read never starts
 //!   a task.
+//! - Memento change events and target metadata cover mutations made through
+//!   `ConfigurationState` memento APIs. Direct mutations of the public
+//!   `MementoGlobalStorage`/`MementoWorkSpaceStorage` maps or
+//!   `ReactorMemento::Handle` commands (including StorageProvider's debounced
+//!   writes) bypass the registry; StorageProvider keeps emitting its own
+//!   `sky://storage/changed` notifications.
+//! - `FlushMemento` only awaits registered hooks; `ConfigurationState` owns no
+//!   disk paths. The boot/shutdown owner wires persistence (`MementoSaver` or
+//!   the StorageProvider debouncer flush) through `RegisterMementoFlushHook`.
+//! - Listener callbacks run synchronously on the mutating thread after the
+//!   write; a slow callback delays the writer that published the event.
 //!
 //! Implementation detail: `ReplaceMemento` is a private helper used only by the
 //! default-mode `Struct` memento methods in this module.
@@ -173,10 +211,25 @@ pub struct Struct {
 	/// reactor's latest immutable snapshot and sending it typed commands.
 	#[cfg(feature = "ReactorMementos")]
 	pub MementoWorkSpaceStorage:ReactorMemento::Handle::Handle,
+
+	/// Per-state memento change listeners, storage-target metadata sidecars
+	/// and persistence flush hooks shared by both storage modes.
+	pub MementoChangeRegistry:Arc<MementoChange::Registry::Struct>,
 }
 
 #[cfg(not(feature = "ReactorMementos"))]
 mod ReplaceMemento;
+
+/// Scoped memento change events, target metadata and flush hooks.
+pub mod MementoChange;
+
+#[cfg(not(feature = "ReactorMementos"))]
+mod MementoMap;
+
+#[cfg(feature = "ReactorMementos")]
+mod MementoHandle;
+
+mod MementoEntries;
 
 pub mod ImplDefault;
 
@@ -223,6 +276,46 @@ pub mod ClearWorkSpaceMementoValue;
 pub mod ClearGlobalMemento;
 
 pub mod ClearWorkSpaceMemento;
+
+pub mod OnDidChangeMementoValue;
+
+pub mod OnDidChangeMementoTarget;
+
+pub mod RegisterMementoFlushHook;
+
+pub mod FlushMemento;
+
+pub mod GetMementoKeys;
+
+pub mod GetMementoKeysForTarget;
+
+pub mod GetGlobalMementoKeys;
+
+pub mod GetGlobalMementoKeysForTarget;
+
+pub mod GetWorkSpaceMementoKeys;
+
+pub mod GetWorkSpaceMementoKeysForTarget;
+
+pub mod SetMementoValue;
+
+pub mod ClearMementoValue;
+
+pub mod ReplaceMementoValues;
+
+pub mod ClearAllMementoValues;
+
+pub mod SetGlobalMementoValueWithTarget;
+
+pub mod SetWorkSpaceMementoValueWithTarget;
+
+pub mod ClearGlobalMementoValue;
+
+pub mod StoreImmediatelyMementoValue;
+
+pub mod StoreImmediatelyGlobalMementoValue;
+
+pub mod StoreImmediatelyWorkSpaceMementoValue;
 
 /// Per-scope typed configuration reactors (only compiled under
 /// `ReactorConfiguration`).

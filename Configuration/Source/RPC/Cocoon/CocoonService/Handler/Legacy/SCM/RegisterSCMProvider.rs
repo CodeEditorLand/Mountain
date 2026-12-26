@@ -28,6 +28,9 @@
 //!   `Ok(Empty)`.
 //! - Does not validate `Request.scm_id`; an empty id hashes to handle 0.
 //! - Does not deduplicate providers.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Registers an SCM provider in `ApplicationState` and materialises it through
 /// `CreateSourceControl`, falling back to a Sky event on failure.
@@ -100,7 +103,8 @@ pub async fn Fn(
 				Error
 			);
 
-			let _ = Service.Environment.ApplicationHandle.emit(
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&Service.Environment.ApplicationHandle,
 				"sky://scm/register",
 				json!({ "extensionId": Request.extension_id, "scmId": Request.scm_id }),
 			);
@@ -111,7 +115,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::{
 	LanguageFeature::DTO::ProviderType,

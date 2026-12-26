@@ -23,6 +23,9 @@
 //!
 //! - Does not report trait or emit failures to the caller: always returns `Ok`.
 //! - Does not validate the HTML or check that the handle exists.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Sets the HTML content of the webview panel identified by `Request.handle`.
 pub async fn Fn(
@@ -51,7 +54,8 @@ pub async fn Fn(
 				Error
 			);
 
-			let _ = Service.Environment.ApplicationHandle.emit(
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&Service.Environment.ApplicationHandle,
 				"sky://webview/set-html",
 				json!({ "handle": Request.handle, "html": Request.html }),
 			);
@@ -62,7 +66,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::{Webview, Webview::Provider::Trait as _};
 use Vine::Generated::{Empty, SetWebviewHtmlRequest};

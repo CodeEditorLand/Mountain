@@ -12,7 +12,12 @@
 //!
 //! - Does not write the file; `TextfileWrite` owns the write.
 //! - Ignores the notification result and passes the raw
-//!   `ResourceArg.to_string()` rendering as the `uri` field.
+//!   `ResourceArg.to_string()` rendering as the `uri` field. Under
+//!   `ReactorBestEffort` the notification is submitted to the bounded
+//!   best-effort proactor through `Shared::Utilities::ReactorNotify::Notify`
+//!   (non-accepted outcomes logged with their bounded detail and kind); with
+//!   the feature off the original direct `SendNotification::Fn` call is
+//!   preserved.
 
 /// Stats a saved text file and returns its `IStat`-shaped metadata.
 ///
@@ -43,6 +48,16 @@ pub async fn Fn(
 		Ok(Meta) => {
 			// Notify Cocoon that the model on disk matches the editor buffer,
 			// firing `onDidSaveTextDocument` for extensions.
+			#[cfg(feature = "ReactorBestEffort")]
+			crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+				"cocoon-main",
+
+				"$acceptModelSaved",
+
+				json!({ "uri": URI }),
+			);
+
+			#[cfg(not(feature = "ReactorBestEffort"))]
 			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
 				"$acceptModelSaved".to_string(),

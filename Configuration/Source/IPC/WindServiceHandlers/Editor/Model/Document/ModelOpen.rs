@@ -21,7 +21,12 @@
 //!
 //! ## Limits
 //!
-//! - Does not wait for the Cocoon notification and ignores its error.
+//! - Does not wait for the Cocoon notification and ignores its error. Under
+//!   `ReactorBestEffort` the notification is submitted to the bounded
+//!   best-effort proactor through `Shared::Utilities::ReactorNotify::Notify`
+//!   (non-accepted outcomes logged with their bounded detail and kind); with
+//!   the feature off the original spawned awaited `SendNotification::Fn` call
+//!   is preserved.
 //! - Stored `Lines` come from `str::lines()` while the returned `content` is
 //!   the verbatim file read, so a trailing newline is not represented in
 //!   `Lines`.
@@ -170,11 +175,24 @@ pub async fn Fn(
 
 	// Fire-and-forget: notify Cocoon so its `window.activeTextEditor` shim
 	// updates. The notification is cheap (~gRPC framing + 1 JSON field); if
-	// Cocoon isn't connected yet the `SendNotification` error is swallowed.
+	// Cocoon isn't connected yet the notification error is swallowed. Under
+	// `ReactorBestEffort` it is submitted synchronously to the bounded
+	// best-effort proactor through `ReactorNotify::Notify` (accepted outcomes
+	// are silent, any other outcome is logged with its bounded detail and
+	// kind); with the feature off the original spawned awaited
+	// `SendNotification::Fn` call is preserved.
 	let NotifyURI = URI.clone();
 
 	let NotifyLang = LanguageID.clone();
 
+	#[cfg(feature = "ReactorBestEffort")]
+	crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+		"cocoon-main",
+		"window.didChangeActiveTextEditor",
+		serde_json::json!({ "languageId": NotifyLang, "uri": NotifyURI, "version": Version }),
+	);
+
+	#[cfg(not(feature = "ReactorBestEffort"))]
 	tokio::spawn(async move {
 		let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),

@@ -26,6 +26,10 @@ impl Default for Struct {
 			MementoWorkSpaceStorage:super::ReactorMemento::Handle::Handle::new(
 			),
 
+			MementoChangeRegistry:Arc::new(
+				super::MementoChange::Registry::Struct::new(),
+			),
+
 			MemoryConfiguration:Arc::new(Mutex::new(
 				serde_json::Value::Object(serde_json::Map::new()),
 			)),
@@ -63,6 +67,10 @@ impl Default for Struct {
 
 			#[cfg(feature = "ReactorMementos")]
 			MementoWorkSpaceStorage:super::ReactorMemento::Handle::Handle::new(
+			),
+
+			MementoChangeRegistry:Arc::new(
+				super::MementoChange::Registry::Struct::new(),
 			),
 
 			MemoryConfiguration:super::Reactor::Handle::Handle::new(),

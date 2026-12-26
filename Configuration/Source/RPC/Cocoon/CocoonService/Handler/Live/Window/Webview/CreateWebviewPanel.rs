@@ -29,6 +29,9 @@
 //!   handle format.
 //! - Does not pass `Request.icon_path` to the trait; it is only sent in the
 //!   fallback emit.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Creates a webview panel and returns its numeric handle.
 pub async fn Fn(
@@ -70,7 +73,9 @@ pub async fn Fn(
 				.map(|D| D.as_millis() as u32)
 				.unwrap_or(0);
 
-			let _ = Service.Environment.ApplicationHandle.emit(
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&Service.Environment.ApplicationHandle,
+
 				"sky://webview/create",
 
 				json!({
@@ -100,7 +105,6 @@ pub async fn Fn(
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::{Webview, Webview::Provider::Trait as _};
 use Vine::Generated::{CreateWebviewPanelRequest, CreateWebviewPanelResponse};

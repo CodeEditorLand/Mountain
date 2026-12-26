@@ -13,11 +13,12 @@
 //!
 //! - Does not coalesce updates; the Vine-side `ProgressReport` atom owns the
 //!   batch window, so each legacy call emits immediately.
-//! - Ignores the result of `emit_to`; a failed emit is not reported.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Advance a progress report through `sky://notification/progress-update`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://notification/progress-update",
 		json!({
@@ -30,7 +31,14 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			"increment": M!(Option_Float(Params, "increment")),
 			"message": M!(Params |> Key("message") |> Texted |> Or("") |> Genic),
 		}),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://notification/progress-update",
+			Error
+		);
+	}
 }
 
 use serde_json::{Value, json};

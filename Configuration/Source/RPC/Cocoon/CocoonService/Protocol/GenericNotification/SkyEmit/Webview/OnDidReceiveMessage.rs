@@ -14,7 +14,8 @@
 //!
 //! - A `bytesMessage` that is neither a base64 string nor a JSON number array
 //!   is dropped (no buffer entry); the sender must encode the bytes.
-//! - Ignores the result of `emit_to`; a failed emit is not reported.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Relay a webview message as a `sky://webview/post-message` event.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
@@ -43,11 +44,18 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		_ => json!([]),
 	};
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		SkyEvent::Enum::WebviewPostMessage.AsStr(),
 		json!({ "buffers": Buffers, "handle": Handle, "message": Message }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			SkyEvent::Enum::WebviewPostMessage.AsStr(),
+			Error
+		);
+	}
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};

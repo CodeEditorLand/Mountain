@@ -66,6 +66,17 @@
 //! - The active-session and custom-event fan-out notifications use the vanilla
 //!   `ExtHostDebugService` method names; Cocoon's reverse dispatcher must map
 //!   them to the ext-host proxy for delivery.
+//! - `ReactorProviders` classification: every `ExtHostDebugService$*` and
+//!   `ExtHostDebug$*` reverse request (configuration resolution, variable
+//!   substitution, adapter descriptor, session start/stop, legacy DAP request
+//!   and configuration enumeration) goes through `SendDebugRequest::Fn` ->
+//!   `ReactorProviders::Protocols::Sidecar_Request` under `ReactorProviders`,
+//!   keeping the owning sidecar, timeout, wire and payload. The
+//!   `$accept*`/`$onDidChangeBreakpoints` notifications go through
+//!   `IPC::Provider::Trait::SendNotificationToSideCar`, which is reactor-backed
+//!   under `ReactorBestEffort`, and log non-accepted outcomes. `sky://debug/*`
+//!   events are Tauri renderer emits, not Cocoon protocol wires, and stay
+//!   direct with explicit error logging.
 //! - `FetchDebugTasks` returns every stored task definition; it does not filter
 //!   by debug-configuration task references.
 //! - `MainThread.Services.DebugTrackerFactories` is bookkeeping only: Mountain
@@ -100,6 +111,9 @@ pub mod RegisterDebugConfigurationProvider;
 
 /// Forwards a DAP command to an active debug adapter session.
 pub mod SendCommand;
+
+/// Sends one debug provider reverse request through the protocol proactor.
+pub mod SendDebugRequest;
 
 /// Spawns a debug adapter as a child process from a configured executable.
 pub mod SpawnExecutableAdapter;

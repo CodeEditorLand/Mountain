@@ -11,7 +11,10 @@
 //!
 //! ## Limits
 //!
-//! - Ignores the window `emit` result; delivery is not guaranteed.
+//! - Ignores the window-gated emit result; delivery is not guaranteed. While
+//!   the `main` window is present the emit goes through
+//!   `IPC::SkyEmit::LogSkyEmit`, which logs the outcome and counts a failed
+//!   emit as a bounded gap under `ReactorBestEffort`.
 //! - Does not validate or deduplicate the channel name.
 
 /// Creates an output channel from slot 0 (default `"Output"`), emits
@@ -31,8 +34,9 @@ pub async fn Fn(
 
 	// Notify Sky to register the channel in the Output panel.
 	match ApplicationHandle.get_webview_window("main") {
-		Some(Window) => {
-			let _ = Window.emit(
+		Some(_) => {
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&ApplicationHandle,
 				"sky://output/create",
 				json!({ "id": ChannelName, "name": ChannelName }),
 			);
@@ -45,6 +49,6 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Manager};
 
 use crate::dev_log;

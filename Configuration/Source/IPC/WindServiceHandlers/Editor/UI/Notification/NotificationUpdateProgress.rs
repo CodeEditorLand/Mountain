@@ -14,6 +14,9 @@
 //! - Missing or mistyped arguments default to `""` (id, message) and `0.0`
 //!   (increment) (mechanism: `ArgString`/`ArgF64`).
 //! - Does not verify that the id belongs to an active progress item.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
 
 /// Emits a progress-update event for the id in argument 0.
 ///
@@ -31,7 +34,8 @@ pub async fn Fn(
 
 	let Message = ArgString(&Arguments, 2);
 
-	let _ = ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&ApplicationHandle,
 		SkyEvent::Enum::NotificationProgressUpdate.AsStr(),
 		json!({
 			"id": ID,
@@ -49,7 +53,7 @@ pub async fn Fn(
 
 use serde_json::{Value, json};
 
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 
 use Common::IPC::SkyEvent;
 

@@ -19,6 +19,9 @@
 //!
 //! - Does not report emission failures: the result is discarded.
 //! - Does not validate the PID against a live process.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Emits `sky://terminal/processId` with the terminal ID and resolved PID.
 pub async fn Fn(
@@ -33,7 +36,8 @@ pub async fn Fn(
 		Request.terminal_id
 	);
 
-	let _ = Service.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
 		"sky://terminal/processId",
 		json!({ "id": Request.terminal_id, "pid": Request.process_id }),
 	);
@@ -42,7 +46,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, TerminalProcessIdNotification};
 

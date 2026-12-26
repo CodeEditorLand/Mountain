@@ -13,6 +13,9 @@
 //!
 //! - Does not verify the window was actually maximized before unmaximizing.
 //! - An `emit` failure is ignored.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
 
 /// Unmaximizes the `main` window and emits `sky://window/maximize-changed`.
 ///
@@ -28,7 +31,11 @@ pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 		None => {},
 	}
 
-	let _ = ApplicationHandle.emit("sky://window/maximize-changed", false);
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&ApplicationHandle,
+		"sky://window/maximize-changed",
+		false,
+	);
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New(
@@ -38,6 +45,6 @@ pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 }
 
 use serde_json::Value;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Manager};
 
 use crate::dev_log;

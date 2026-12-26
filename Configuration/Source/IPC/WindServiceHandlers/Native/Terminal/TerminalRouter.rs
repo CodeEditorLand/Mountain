@@ -37,6 +37,43 @@
 //! - `localPty:installAutoReply` does not model the workbench `ownerId`: a rule
 //!   belongs to the session and `uninstallAllAutoReplies` clears every rule.
 //! - `route` returns `Option`, so an unknown command is not an error here.
+//! - Under `ReactorBestEffort` the fire-and-forget Cocoon notifications are
+//!   submitted to the bounded best-effort proactor
+//!   (`Shared::Utilities::ReactorNotify::Notify`) and a non-accepted outcome is
+//!   logged with its bounded detail and kind; with the feature off the original
+//!   awaited `SendNotification::Fn` calls are preserved.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
+
+/// Notify a Cocoon sidecar without letting delivery block the caller.
+///
+/// With `ReactorBestEffort` enabled the notification is submitted to the
+/// bounded best-effort proactor through `ReactorNotify::Notify`, which is
+/// synchronous and non-blocking; accepted outcomes (`Queued`/`Delivered`) are
+/// silent and any other outcome is logged with its bounded detail and kind.
+/// With the feature off the original direct
+/// `SendNotification::Fn(...).await` call is preserved and its result is
+/// ignored, exactly like the `let _ =` sites it replaces.
+macro_rules! NotifyCocoon {
+
+	($Method:expr, $Payload:expr) => {{
+		#[cfg(feature = "ReactorBestEffort")]
+		{
+			crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify("cocoon-main", $Method, $Payload);
+		}
+
+		#[cfg(not(feature = "ReactorBestEffort"))]
+		let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+			"cocoon-main".to_string(),
+
+			$Method.to_string(),
+
+			$Payload,
+		)
+		.await;
+	}};
+}
 
 /// Routes terminal and localPty commands. Returns Some(result) for handled
 /// commands, None otherwise.
@@ -593,7 +630,7 @@ pub(crate) async fn route(
 								PropValue
 							);
 
-							let _ = ApplicationHandle.emit(
+							let _ = crate::IPC::SkyEmit::LogSkyEmit(&ApplicationHandle,
 								SkyEvent::Enum::TerminalPropertyChanged.AsStr(),
 								json!({
 									"id": TermID,
@@ -602,12 +639,10 @@ pub(crate) async fn route(
 								}),
 							);
 
-							let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-								"cocoon-main".to_string(),
-								"$acceptTerminalTitleChange".to_string(),
-								json!({ "id": TermID, "name": &PropValue }),
-							)
-							.await;
+							NotifyCocoon!(
+								"$acceptTerminalTitleChange",
+								json!({ "id": TermID, "name": &PropValue })
+							);
 						},
 
 						// ShellType (5): store and forward to Cocoon so the
@@ -642,12 +677,10 @@ pub(crate) async fn route(
 								PropValue
 							);
 
-							let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-								"cocoon-main".to_string(),
-								"$acceptTerminalShellType".to_string(),
-								json!({ "id": TermID, "shellType": &PropValue }),
-							)
-							.await;
+							NotifyCocoon!(
+								"$acceptTerminalShellType",
+								json!({ "id": TermID, "shellType": &PropValue })
+							);
 						},
 
 						Other => {
@@ -785,12 +818,7 @@ pub(crate) async fn route(
 					None => serde_json::json!({ "id": null }),
 				};
 
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$acceptActiveTerminalChanged".to_string(),
-					Payload,
-				)
-				.await;
+				NotifyCocoon!("$acceptActiveTerminalChanged", Payload);
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))
 			},
@@ -802,12 +830,10 @@ pub(crate) async fn route(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Shell_Integration_Active => {
 				let TermID = M!(Arguments |> First |> Signed |> Default) as u64;
 
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$acceptTerminalShellIntegrationActivated".to_string(),
-					serde_json::json!({ "id": TermID }),
-				)
-				.await;
+				NotifyCocoon!(
+					"$acceptTerminalShellIntegrationActivated",
+					serde_json::json!({ "id": TermID })
+				);
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))
 			},
@@ -821,12 +847,7 @@ pub(crate) async fn route(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Interacted => {
 				let Payload = ArgVal(&Arguments, 0);
 
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$acceptTerminalStateChanged".to_string(),
-					Payload,
-				)
-				.await;
+				NotifyCocoon!("$acceptTerminalStateChanged", Payload);
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))
 			},
@@ -869,12 +890,10 @@ pub(crate) async fn route(
 						)
 						.await;
 
-					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$acceptTerminalCwdChange".to_string(),
-						serde_json::json!({ "id": TermID, "cwd": Cwd }),
-					)
-					.await;
+					NotifyCocoon!(
+						"$acceptTerminalCwdChange",
+						serde_json::json!({ "id": TermID, "cwd": Cwd })
+					);
 				}
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))
@@ -1044,12 +1063,7 @@ pub(crate) async fn route(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Shell_Execution_Start => {
 				let Payload = ArgVal(&Arguments, 0);
 
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$acceptTerminalShellExecutionStart".to_string(),
-					Payload,
-				)
-				.await;
+				NotifyCocoon!("$acceptTerminalShellExecutionStart", Payload);
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))
 			},
@@ -1067,19 +1081,9 @@ pub(crate) async fn route(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Shell_Execution_End => {
 				let Payload = ArgVal(&Arguments, 0);
 
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$acceptTerminalShellExecutionEnd".to_string(),
-					Payload.clone(),
-				)
-				.await;
+				NotifyCocoon!("$acceptTerminalShellExecutionEnd", Payload.clone());
 
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$acceptExecutedTerminalCommand".to_string(),
-					Payload,
-				)
-				.await;
+				NotifyCocoon!("$acceptExecutedTerminalCommand", Payload);
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))
 			},
@@ -1127,7 +1131,7 @@ pub(crate) async fn route(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-use tauri::{Emitter, Manager};
+use tauri::Manager;
 use Common::{
 	Environment::Requires::Trait as _,
 	Storage,

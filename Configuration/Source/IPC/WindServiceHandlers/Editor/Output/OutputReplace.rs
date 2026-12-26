@@ -10,7 +10,9 @@
 //!
 //! ## Limits
 //!
-//! - Ignores the `emit` result; delivery is not guaranteed.
+//! - Ignores the `emit` result; delivery is not guaranteed. The emit goes
+//!   through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome and counts a
+//!   failed emit as a bounded gap under `ReactorBestEffort`.
 //! - Does not check that the channel exists.
 
 /// Emits `sky://output/replace` with `{ channel, text }` from slots 0 and 1 and
@@ -26,7 +28,8 @@ pub async fn Fn(
 
 	let Text = ArgString(&Arguments, 1);
 
-	let _ = ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&ApplicationHandle,
 		SkyEvent::Enum::OutputReplace.AsStr(),
 		json!({ "channel": ChannelName, "text": Text }),
 	);
@@ -40,6 +43,6 @@ use Common::IPC::SkyEvent;
 
 use serde_json::{Value, json};
 
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString;

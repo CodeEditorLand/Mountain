@@ -10,7 +10,8 @@
 //! ## Limits
 //!
 //! - Does not validate the payload shape (`message`, `severity`, `items`).
-//! - Ignores the result of `emit_to`; a failed emit is not reported.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 //!
 //! Because: `window.showMessage` is the fire-and-forget toast; the
 //! capitalised `Window.ShowMessage` round-trip request stays on the request
@@ -18,11 +19,18 @@
 
 /// Show a fire-and-forget notification through `sky://notification/show`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://notification/show",
 		&Params,
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://notification/show",
+			Error
+		);
+	}
 }
 
 use serde_json::Value;

@@ -13,6 +13,9 @@
 //!
 //! - A missing `uri` defaults to `""` (mechanism: `Text_Nested`).
 //! - Delivery only: does not wait for the editor to apply the edits.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
 
 /// Emit `sky://editor/applyEdits` for the requested URI and edit list.
 pub fn Fn(
@@ -24,7 +27,8 @@ pub fn Fn(
 ) -> Response<GenericResponse> {
 	let URI = M!(Text_Nested(Params, "uri")).to_string();
 
-	match Environment.ApplicationHandle.emit(
+	match crate::IPC::SkyEmit::LogSkyEmit(
+		&Environment.ApplicationHandle,
 		"sky://editor/applyEdits",
 		json!({ "edits": M!(
 		Params
@@ -52,7 +56,6 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-use tauri::Emitter;
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 

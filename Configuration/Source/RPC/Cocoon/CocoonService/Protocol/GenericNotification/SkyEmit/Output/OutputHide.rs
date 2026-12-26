@@ -15,7 +15,8 @@
 //! - Does not create a channel entry when `channel` is absent.
 //! - Does not remove buffered content; use `OutputDispose` to remove the
 //!   channel.
-//! - Ignores the result of `emit_to`.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Mark an output channel hidden and ask the renderer to dismiss it.
 #[cfg(not(feature = "ReactorOutput"))]
@@ -45,11 +46,18 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		},
 	);
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/hide",
 		json!({ "channel": Channel }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/hide",
+			Error
+		);
+	}
 }
 
 /// `ReactorOutput` mode: awaits the typed `SetVisibility { visible: false }`
@@ -82,11 +90,18 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		.SetVisibility(&Channel, false)
 		.await;
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/hide",
 		json!({ "channel": Channel }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/hide",
+			Error
+		);
+	}
 }
 
 use serde_json::{Value, json};

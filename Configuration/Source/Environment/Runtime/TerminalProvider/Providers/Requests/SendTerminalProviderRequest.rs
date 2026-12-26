@@ -2,6 +2,17 @@
 
 /// Sends one terminal provider callback request to `cocoon-main` and awaits
 /// the ext host's reply.
+///
+/// `ReactorProviders` classification: the provider callbacks
+/// (`$provideLinks`, `$provideTerminalCompletions`,
+/// `$provideTerminalQuickFixes`, `$createContributedProfileTerminal`) are
+/// manifest requests on `ExtHostTerminalService` sent as bare wires. Under
+/// `ReactorProviders` the request is admitted by the shared protocol proactor
+/// through `Protocols::Sidecar_Request`, which resolves the bare wire to the
+/// derived `ExtHostTerminalService` method while forwarding the original wire
+/// verbatim with the same `cocoon-main` sidecar, 30 s timeout and payload. A
+/// transport failure keeps the direct `IPCError` text. With the feature off
+/// the original `SendRequestToSideCar` call is unchanged.
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
@@ -9,16 +20,35 @@ pub(crate) async fn Fn(
 
 	Parameters:Value,
 ) -> Result<Value, Error_Common::Enum> {
-	let Provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+	#[cfg(feature = "ReactorProviders")]
+	{
+		let _ = Environment;
 
-	Provider
-		.SendRequestToSideCar(
-			"cocoon-main".to_string(),
-			Method.to_string(),
+		crate::Environment::Language::ReactorProviders::Protocols::Sidecar_Request(
+			"cocoon-main",
+
+			Method,
+
 			Parameters,
+
 			30_000,
 		)
 		.await
+	}
+
+	#[cfg(not(feature = "ReactorProviders"))]
+	{
+		let Provider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
+
+		Provider
+			.SendRequestToSideCar(
+				"cocoon-main".to_string(),
+				Method.to_string(),
+				Parameters,
+				30_000,
+			)
+			.await
+	}
 }
 
 use std::{

@@ -17,6 +17,9 @@
 //!   environment decides what an unknown handle means.
 //! - A `UpdateSourceControlGroup` failure is logged and does not stop the
 //!   renderer emit.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is not returned to the caller.
 
 /// Register an SCM resource group from legacy notification parameters.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
@@ -61,7 +64,8 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		);
 	}
 
-	let _ = Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Environment.ApplicationHandle,
 		"sky://scm/registerGroup",
 		json!({
 			"groupHandle": &GroupHandle,
@@ -82,7 +86,6 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 use Common::SourceControlManagement::Provider::Trait as _;
 use serde_json::{Value, json};
-use tauri::Emitter;
 
 use super::Helper::{
 	OptionalNumberField::Fn as OptionalNumberField,

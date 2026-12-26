@@ -13,7 +13,8 @@
 //! ## Limits
 //!
 //! - Does not remove anything when the channel is absent.
-//! - Ignores the result of `emit_to`.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Remove an output channel and tell the renderer it was disposed.
 #[cfg(not(feature = "ReactorOutput"))]
@@ -38,11 +39,18 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	Environment.ApplicationState.Feature.OutputChannels.Remove(&Channel);
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/dispose",
 		json!({ "channel": Channel }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/dispose",
+			Error
+		);
+	}
 }
 
 /// `ReactorOutput` mode: awaits the typed `Remove` command before emitting
@@ -69,11 +77,18 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	Environment.ApplicationState.Feature.OutputChannels.Remove(&Channel).await;
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/dispose",
 		json!({ "channel": Channel }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/dispose",
+			Error
+		);
+	}
 }
 
 use serde_json::{Value, json};

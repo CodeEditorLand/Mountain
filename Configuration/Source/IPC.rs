@@ -75,3 +75,7 @@ pub mod ReactorCodecs;
 /// Opt-in native-arm parity observations and outcome accounting.
 #[cfg(feature = "ReactorObservation")]
 pub mod ReactorObservation;
+
+/// Opt-in typed descriptors and proactors for non-file IPC domains.
+#[cfg(feature = "ReactorDomainCommands")]
+pub mod ReactorDomainCommands;

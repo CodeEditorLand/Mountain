@@ -51,6 +51,18 @@
 //!   process-wide registry with unique method names and monotonic bounds.
 //!   Without their features, `Providers` and `Rpc` each emit one `Unsupported`
 //!   check.
+//! - `DomainCommands::Fn()` builds one behavioural suite named
+//!   `"DomainCommands::DescriptorsAndProactor"` for family `"DomainCommands"`
+//!   when `ReactorDomainCommands` is compiled. Every check derives from the
+//!   live `Descriptor::All::Fn()` table: descriptor metadata, feature gate,
+//!   `Fallback::Legacy`, contract, strict wire order and channel/lane
+//!   consistency; `Plan::Available`/`Requirements`/`Current` coverage and cache
+//!   stability; valid and malformed decode shapes; detached-row dispatch,
+//!   acknowledgement and context parity; runtime-row detached fall-through and
+//!   context gate; `Legacy` fall-through, structured `Unavailable`/`Degraded`
+//!   errors and unknown-wire fall-through; and `DomainProactor` completion
+//!   ordering, concurrent reply isolation and detached completion parity.
+//!   Without `ReactorDomainCommands` it emits one `Unsupported` check.
 //! - `Routing::Fn()` is a structural suite (`OracleKind::Structural`) over
 //!   family `"Routing"`: strict `Policy::Parity()` resolves every descriptor
 //!   wire to `Native`/`reactor-commands:native`/`Exact`; removing a
@@ -118,11 +130,17 @@
 //!   Cocoon sidecar or gRPC connection; process-wide ledger/gap-ring totals are
 //!   asserted only with monotonic bounds and per-call unique method names
 //!   isolate per-method statistics from concurrent report runs.
+//! - `DomainCommands` checks never construct an execution context carrying a
+//!   runtime or Tauri handle and never call runtime-dependent handlers; only
+//!   runtime-free (`Detached`) rows are dispatched for real. Row counts and
+//!   wire lists are derived from `Descriptor::All::Fn()` and are never pinned.
 //! - `Report::Current()` is a per-process snapshot of the first run. The
 //!   exported manifest persists that snapshot's evidence for the compiled
 //!   feature set; it is not an independent oracle and does not upgrade any
 //!   certificate. A manifest refreshed in one feature configuration does not
 //!   match a report compiled with different features.
+
+pub mod DomainCommands;
 
 pub mod Filesystem;
 
@@ -137,6 +155,8 @@ pub mod Rpc;
 pub mod Runtime;
 
 pub mod State;
+
+pub mod VSCode;
 
 #[cfg(test)]
 mod Test;

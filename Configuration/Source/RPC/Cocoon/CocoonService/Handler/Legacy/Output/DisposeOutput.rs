@@ -18,8 +18,10 @@
 //!
 //! ## Limits
 //!
-//! - Does not report emission failure: the `emit` error is discarded with `let
-//!   _ =` and `Ok` is always returned.
+//! - Does not report emission failure: the emit goes through
+//!   `IPC::SkyEmit::LogSkyEmit`, which logs the outcome and counts it with a
+//!   bounded failed-emit gap under `ReactorBestEffort`; its result is discarded
+//!   with `let _ =` and `Ok` is always returned.
 
 /// Emits `sky://output/dispose` for the requested channel and returns `Empty`.
 ///
@@ -31,16 +33,16 @@ pub async fn Fn(
 
 	Request:DisposeOutputRequest,
 ) -> Result<Response<Empty>, Status> {
-	let _ = Service
-		.Environment
-		.ApplicationHandle
-		.emit("sky://output/dispose", json!({ "channel": Request.channel_id }));
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
+		"sky://output/dispose",
+		json!({ "channel": Request.channel_id }),
+	);
 
 	Ok(Response::new(Empty {}))
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{DisposeOutputRequest, Empty};
 

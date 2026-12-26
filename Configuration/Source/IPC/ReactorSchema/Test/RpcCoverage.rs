@@ -8,7 +8,8 @@
 //!   lists them, in `METHODS`, `DISPATCH`, `HANDLERS`, `GAPS` order, with no
 //!   signature and the conservative unknown contract.
 //! - The count of `ExtHostRpc` descriptors equals the number of generated
-//!   surfaces not claimed by earlier sources.
+//!   surfaces not claimed by earlier sources plus the generated reverse
+//!   transport rows not claimed by an earlier source or an RPC table.
 //!
 //! ## Limits
 //!
@@ -161,5 +162,16 @@ fn Fn() {
 		}
 	}
 
-	assert_eq!(Current.by_mechanism(Mechanism::ExtHostRpc).count(), New);
+	// Reverse transport rows share the `ExtHostRpc` mechanism but have their
+	// own `Reverse/` ids; count only those not claimed by an earlier source or
+	// an RPC table.
+	let Reverse_New = Support::Reverse_Ids()
+		.iter()
+		.filter(|Id| !Earlier.contains(*Id) && !First.contains_key(*Id))
+		.count();
+
+	assert_eq!(
+		Current.by_mechanism(Mechanism::ExtHostRpc).count(),
+		New + Reverse_New
+	);
 }

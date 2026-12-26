@@ -21,8 +21,10 @@
 //!
 //! ## Limits
 //!
-//! - Does not report emission failure: the `emit` error is discarded with `let
-//!   _ =` and `Ok` is always returned.
+//! - Does not report emission failure: the emit goes through
+//!   `IPC::SkyEmit::LogSkyEmit`, which logs the outcome and counts it with a
+//!   bounded failed-emit gap under `ReactorBestEffort`; its result is discarded
+//!   with `let _ =` and `Ok` is always returned.
 //!
 //! Because: Sky's `InstallEditorAndOutput.ts` destructures `{ id, name }`.
 
@@ -43,7 +45,8 @@ pub async fn Fn(
 	);
 
 	// Sky's InstallEditorAndOutput.ts destructures { id, name }.
-	let _ = Service.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
 		"sky://output/create",
 		json!({ "id": Request.name, "name": Request.name }),
 	);
@@ -54,7 +57,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{
 	CreateOutputChannelRequest,

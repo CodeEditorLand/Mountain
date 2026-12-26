@@ -27,6 +27,9 @@
 //!   defaults to `false` (mechanism: `Or`).
 //! - A missing `viewColumn` is sent as JSON `null`.
 //! - Does not validate `options`; a missing value is sent as `{}`.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
 
 /// Emit `sky://webview/create` and return the time-based handle.
 pub fn Fn(
@@ -127,7 +130,8 @@ pub fn Fn(
 		false => Params.get("options").cloned().unwrap_or(Value::Null),
 	};
 
-	match Environment.ApplicationHandle.emit(
+	match crate::IPC::SkyEmit::LogSkyEmit(
+		&Environment.ApplicationHandle,
 		"sky://webview/create",
 		json!({
 				"extension": Extension,
@@ -162,7 +166,6 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-use tauri::Emitter;
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 

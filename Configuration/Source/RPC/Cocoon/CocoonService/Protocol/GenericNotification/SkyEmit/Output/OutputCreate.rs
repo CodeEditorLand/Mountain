@@ -17,7 +17,8 @@
 //! - An empty `id` skips registration but the event is still emitted.
 //! - Does not validate name length; `OutputChannelStateDTO::Create` is not used
 //!   here.
-//! - Ignores the result of `emit_to`.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Register an output channel and tell the renderer it exists.
 #[cfg(not(feature = "ReactorOutput"))]
@@ -83,11 +84,18 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			);
 	}
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/create",
 		json!({ "id": ID, "name": Name }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/create",
+			Error
+		);
+	}
 }
 
 /// `ReactorOutput` mode: awaits the typed `Register` command before emitting
@@ -148,11 +156,18 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			.await;
 	}
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/create",
 		json!({ "id": ID, "name": Name }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/create",
+			Error
+		);
+	}
 }
 
 use serde_json::{Value, json};

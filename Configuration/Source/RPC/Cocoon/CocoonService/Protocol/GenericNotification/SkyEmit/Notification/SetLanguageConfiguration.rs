@@ -10,15 +10,23 @@
 //! ## Limits
 //!
 //! - Does not validate the configuration shape.
-//! - Ignores the result of `emit_to`.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Forward the language-configuration parameters to the renderer.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://language/configure",
 		&Params,
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://language/configure",
+			Error
+		);
+	}
 }
 
 use serde_json::Value;

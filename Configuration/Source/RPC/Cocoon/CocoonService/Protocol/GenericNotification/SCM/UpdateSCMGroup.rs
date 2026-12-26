@@ -19,6 +19,9 @@
 //!   persisting.
 //! - Does not persist when only `providerId` is present and no numeric
 //!   `scmHandle` resolves; the renderer event is still emitted.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is not returned to the caller.
 
 /// Update an SCM group's resource states from legacy notification parameters.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
@@ -90,7 +93,8 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			.await;
 	}
 
-	let _ = Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Environment.ApplicationHandle,
 		"sky://scm/updateGroup",
 		json!({
 			"groupHandle": &GroupHandle,
@@ -111,7 +115,6 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 }
 
 use serde_json::{Value, json};
-use tauri::Emitter;
 
 use super::Helper::{
 	OptionalNumberField::Fn as OptionalNumberField,

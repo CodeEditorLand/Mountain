@@ -17,7 +17,13 @@
 //! ## Limits
 //!
 //! - Emit and Cocoon notification failures are ignored; the handler still
-//!   returns `null`.
+//!   returns `null`. The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`,
+//!   which logs the outcome and counts a failed emit as a bounded gap under
+//!   `ReactorBestEffort`. Under `ReactorBestEffort` the Cocoon notification is
+//!   submitted to the bounded best-effort proactor through
+//!   `Shared::Utilities::ReactorNotify::Notify` (non-accepted outcomes logged
+//!   with their bounded detail and kind); with the feature off the original
+//!   awaited `SendNotification::Fn` call is preserved.
 //! - The kind is inferred from the id's substrings, not from theme metadata; an
 //!   id containing neither `light` nor `high` is reported as Dark (2).
 //! - Does not verify that the Cocoon host consumes `$acceptActiveColorTheme`.
@@ -56,7 +62,8 @@ pub async fn Fn(
 		.await
 		|> Context("themes:set failed"))?;
 
-	let _ = RunTime.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&RunTime.Environment.ApplicationHandle,
 		SkyEvent::Enum::ThemeChange.AsStr(),
 		json!({ "themeId": ThemeID }),
 	);
@@ -73,6 +80,14 @@ pub async fn Fn(
 		2i32
 	};
 
+	#[cfg(feature = "ReactorBestEffort")]
+	crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+		"cocoon-main",
+		"$acceptActiveColorTheme",
+		json!({ "id": ThemeID, "kind": ThemeKind }),
+	);
+
+	#[cfg(not(feature = "ReactorBestEffort"))]
 	let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"$acceptActiveColorTheme".to_string(),
@@ -88,7 +103,6 @@ pub async fn Fn(
 		},
 		IPC::SkyEvent,
 	};
-	use tauri::Emitter;
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New("UI:ThemesSet"),

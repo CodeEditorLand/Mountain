@@ -16,6 +16,9 @@
 //! - The `text:open`/`workspace:openTextDocument` relay only emits a Tauri
 //!   event; it does not open a document itself.
 //! - `textFile:save` is forwarded without a debug log.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
 
 /// Routes model and textFile commands.
 pub(crate) async fn route(
@@ -120,7 +123,7 @@ pub(crate) async fn route(
 
 							Fields.get("payload").cloned(),
 						) {
-							let _ = ApplicationHandle.emit(Event, Payload);
+							let _ = crate::IPC::SkyEmit::LogSkyEmit(&ApplicationHandle, Event, Payload);
 						}
 					}
 				}
@@ -142,7 +145,6 @@ pub(crate) async fn route(
 use std::sync::Arc;
 
 use serde_json::Value;
-use tauri::Emitter;
 
 use crate::{
 	IPC::WindServiceHandlers::Editor::Model::{

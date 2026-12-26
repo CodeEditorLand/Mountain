@@ -86,10 +86,11 @@ pub(crate) async fn Fn(
 
 		ResolveCalled = true;
 
-		let Resolved = IPCProvider
-			.SendRequestToSideCar(
-				Registration.SideCarIdentifier.clone(),
-				format!(
+		let Resolved =
+			crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
+				&IPCProvider,
+				&Registration.SideCarIdentifier,
+				&format!(
 					"{}$resolveDebugConfiguration",
 					Target::Enum::ExtHostDebugService.GetTargetPrefix()
 				),
@@ -152,10 +153,11 @@ pub(crate) async fn Fn(
 	// Substitute variables exactly like the workbench does between the two
 	// configuration-provider passes. Best effort: a missing resolver must not
 	// block a session whose configuration has no variables.
-	let SubstitutedConfig = match IPCProvider
-		.SendRequestToSideCar(
-			ActiveSideCar.clone(),
-			format!(
+	let SubstitutedConfig =
+		match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
+			&IPCProvider,
+			&ActiveSideCar,
+			&format!(
 				"{}$substituteVariables",
 				Target::Enum::ExtHostDebugService.GetTargetPrefix()
 			),
@@ -163,40 +165,48 @@ pub(crate) async fn Fn(
 			15000,
 		)
 		.await
-	{
-		Ok(Substituted) if !Substituted.is_null() => Substituted,
+		{
+			Ok(Substituted) if !Substituted.is_null() => Substituted,
 
-		Ok(_) => ResolvedConfig.clone(),
+			Ok(_) => ResolvedConfig.clone(),
 
-		Err(Error) => {
-			dev_log!(
-				"exthost",
-				"warn: [DebugProvider] $substituteVariables failed for type \
+			Err(Error) => {
+				dev_log!(
+					"exthost",
+					"warn: [DebugProvider] $substituteVariables failed for type \
 				 '{}' - using the unsubstituted configuration: {:?}",
-				DebugType,
-				Error
-			);
+					DebugType,
+					Error
+				);
 
-			ResolvedConfig.clone()
-		},
-	};
+				ResolvedConfig.clone()
+			},
+		};
 
 	// Second provider pass, only when the registration advertised
 	// `resolveDebugConfigurationWithSubstitutedVariables` (`hasResolve2`).
 	let ResolvedConfig = match ActiveProvider.as_ref() {
 		Some(Registration) if Registration.HasResolve2Method => {
-			let Resolved = IPCProvider
-				.SendRequestToSideCar(
-					ActiveSideCar.clone(),
-					format!(
+			let Resolved =
+				crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
+					&IPCProvider,
+
+					&ActiveSideCar,
+
+					&format!(
 						"{}$resolveDebugConfigurationWithSubstitutedVariables",
+
 						Target::Enum::ExtHostDebugService.GetTargetPrefix()
 					),
+
 					json!([
 						Registration.ProviderHandle,
+
 						FolderURIValue,
+
 						SubstitutedConfig.clone(),
 					]),
+
 					5000,
 				)
 				.await?;
@@ -276,17 +286,17 @@ pub(crate) async fn Fn(
 
 	let Descriptor = match FactoryRegistration.as_ref() {
 		Some(Registration) => {
-			IPCProvider
-				.SendRequestToSideCar(
-					TargetSideCar.clone(),
-					format!(
-						"{}$provideDebugAdapter",
-						Target::Enum::ExtHostDebugService.GetTargetPrefix()
-					),
-					json!([Registration.FactoryHandle, SessionDTO.clone()]),
-					5000,
-				)
-				.await?
+			crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
+				&IPCProvider,
+				&TargetSideCar,
+				&format!(
+					"{}$provideDebugAdapter",
+					Target::Enum::ExtHostDebugService.GetTargetPrefix()
+				),
+				json!([Registration.FactoryHandle, SessionDTO.clone()]),
+				5000,
+			)
+			.await?
 		},
 
 		None => {
@@ -408,26 +418,33 @@ pub(crate) async fn Fn(
 				);
 			}
 
-			match IPCProvider
-				.SendRequestToSideCar(
-					TargetSideCar.clone(),
-					format!(
-						"{}$startDASession",
-						Target::Enum::ExtHostDebugService.GetTargetPrefix()
-					),
-					json!([AdapterHandle, SessionDTO.clone()]),
-					10000,
-				)
-				.await
+			match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
+				&IPCProvider,
+
+				&TargetSideCar,
+
+				&format!(
+					"{}$startDASession",
+
+					Target::Enum::ExtHostDebugService.GetTargetPrefix()
+				),
+
+				json!([AdapterHandle, SessionDTO.clone()]),
+
+				10000,
+			)
+			.await
 			{
 				Ok(_) => {},
 
 				Err(Error) => {
 					dev_log!(
 						"exthost",
+
 						"warn: [DebugProvider] $startDASession failed for \
 						 session '{}': {:?}",
 						SessionID,
+
 						Error
 					);
 
@@ -598,14 +615,24 @@ pub(crate) async fn Fn(
 	// the typed `DebugService::ActiveSessions` snapshot. Mirrors
 	// `WebviewLifecycle.rs`'s pattern of dual-emitting to Cocoon
 	// (typed RPC) and Sky (renderer event).
-	let _ = Environment.ApplicationHandle.emit(
+	// Sky renderer event (not a Cocoon protocol wire): stays on the direct
+	// `emit` path and a failed emit is logged rather than silently discarded.
+	if let Err(Error) = Environment.ApplicationHandle.emit(
 		"sky://debug/sessionStart",
 		json!({
 			"configuration": ResolvedConfig.clone(),
 			"sessionId": SessionID.clone(),
 			"type": ResolvedType.clone(),
 		}),
-	);
+	) {
+		dev_log!(
+			"exthost",
+			"warn: [DebugProvider] sky://debug/sessionStart emit failed for \
+			 '{}': {}",
+			SessionID,
+			Error
+		);
+	}
 
 	dev_log!(
 		"exthost",

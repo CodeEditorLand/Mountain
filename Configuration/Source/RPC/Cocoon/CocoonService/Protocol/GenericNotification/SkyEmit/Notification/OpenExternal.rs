@@ -9,20 +9,22 @@
 //! ## Limits
 //!
 //! - Does not open the URL itself; the renderer hands it to the platform.
-//! - Ignores the result of `emit`; a failed emit is not reported.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts it with a bounded failed-emit gap under `ReactorBestEffort`;
+//!   the emit result is not returned to the caller.
 //!
 //! Because: the renderer owns the platform hand-off rather than the extension
 //! shelling out.
 
 /// Ask the renderer to open `url` in the system browser.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let _ = Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Environment.ApplicationHandle,
 		"sky://native/openExternal",
 		json!({ "url": M!(Params |> Key("url") |> Texted |> Or("") |> Genic) }),
 	);
 }
 
 use serde_json::{Value, json};
-use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

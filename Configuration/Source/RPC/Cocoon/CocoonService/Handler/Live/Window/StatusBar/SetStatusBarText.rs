@@ -28,6 +28,9 @@
 //!   to left and extension ID to empty.
 //! - Does not report trait or emit failures to the caller: always returns `Ok`.
 //! - Does not verify that the item was created first.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Re-issues the status-bar entry for `Request.item_id` with new text.
 pub async fn Fn(
@@ -82,7 +85,8 @@ pub async fn Fn(
 				Error
 			);
 
-			let _ = Service.Environment.ApplicationHandle.emit(
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&Service.Environment.ApplicationHandle,
 				"sky://statusbar/update",
 				json!({ "id": Request.item_id, "text": Request.text }),
 			);
@@ -93,7 +97,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _};
 use Vine::Generated::{Empty, SetStatusBarTextRequest};

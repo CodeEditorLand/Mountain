@@ -2,6 +2,12 @@
 
 /// Collects the current ext-host chat model identifiers across every
 /// registered vendor (`ExtHostChatProvider$provideLanguageModelChatInfo`).
+///
+/// `ReverseRequest` is the original `Utilities::ReverseRequest` when
+/// `ReactorProviders` is off; under the feature it is
+/// `ReactorProviders::Protocols::Language_Model_Request`, which routes the
+/// manifest request through the shared proactor with the same 15 s timeout and
+/// skips a vendor whose request fails, exactly as before.
 pub(in super::super::super) async fn Fn(
 	run_time:&Arc<ApplicationRunTime>,
 ) -> Vec<String> {
@@ -62,4 +68,8 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
 
+#[cfg(feature = "ReactorProviders")]
+use crate::Environment::Language::ReactorProviders::Protocols::Language_Model_Request as ReverseRequest;
+
+#[cfg(not(feature = "ReactorProviders"))]
 use crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::ReverseRequest::Fn as ReverseRequest;

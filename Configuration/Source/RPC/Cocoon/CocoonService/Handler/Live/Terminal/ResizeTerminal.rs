@@ -17,6 +17,9 @@
 //! - Casts clamped dimensions to `u16`, truncating values above 65535.
 //! - Does not report provider resize or emit failures to the caller.
 //! - Does not verify that the terminal exists.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Resizes the PTY and emits `sky://terminal/resize` for the Sky panel.
 pub async fn Fn(
@@ -62,7 +65,8 @@ pub async fn Fn(
 	}
 
 	// Notify Sky so xterm.js reflows its viewport.
-	let _ = Service.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
 		"sky://terminal/resize",
 		json!({ "cols": Cols, "id": TerminalID, "rows": Rows }),
 	);
@@ -71,7 +75,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::{
 	Environment::Requires::Trait as _,

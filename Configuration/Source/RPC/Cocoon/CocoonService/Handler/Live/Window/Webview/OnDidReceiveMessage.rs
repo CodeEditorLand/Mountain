@@ -24,6 +24,9 @@
 //! - Does not validate the handle or message size.
 //! - A `stringMessage` is forwarded as the JSON string the caller sent; the
 //!   base64 buffer list is empty for that variant.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Emits a webview-to-extension message on `sky://webview/post-message`.
 pub async fn Fn(
@@ -49,7 +52,8 @@ pub async fn Fn(
 		None => (serde_json::Value::Null, json!([])),
 	};
 
-	let _ = Service.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
 		"sky://webview/post-message",
 		json!({ "buffers": Buffers, "handle": Request.handle, "message": Payload }),
 	);
@@ -59,7 +63,6 @@ pub async fn Fn(
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{
 	Empty,

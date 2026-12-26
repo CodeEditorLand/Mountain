@@ -18,7 +18,8 @@
 //! ## Limits
 //!
 //! - Does not await the fan-back; a queued or failed send is invisible here.
-//! - Ignores the result of `emit_to`; a failed emit is not reported.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Forward a `debug.*` notification to its Sky channel.
 pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
@@ -30,17 +31,32 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 		| "sessionEnd" | "start" | "stop" | "register" | "stopped" => {
 			let EventName = format!("sky://debug/{}", Suffix);
 
-			let _ = Environment
+			if let Err(Error) = Environment
 				.ApplicationHandle
-				.emit_to("main", &EventName, &Params);
+				.emit_to("main", &EventName, &Params)
+			{
+				crate::dev_log!(
+					"sky-emit",
+					"[SkyEmit] fail target=main channel={} error={}",
+					&EventName,
+					Error
+				);
+			}
 		},
 
 		"session.stopped" => {
-			let _ = Environment.ApplicationHandle.emit_to(
+			if let Err(Error) = Environment.ApplicationHandle.emit_to(
 				"main",
 				"sky://debug/stopped",
 				&Params,
-			);
+			) {
+				crate::dev_log!(
+					"sky-emit",
+					"[SkyEmit] fail target=main channel={} error={}",
+					"sky://debug/stopped",
+					Error
+				);
+			}
 		},
 
 		Other => {

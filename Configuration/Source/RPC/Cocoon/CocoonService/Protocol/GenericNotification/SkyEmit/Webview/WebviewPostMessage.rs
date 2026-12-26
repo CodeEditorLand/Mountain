@@ -16,7 +16,8 @@
 //! ## Limits
 //!
 //! - Does not deliver the message to the panel itself; Sky owns the iframe.
-//! - Ignores the result of `emit_to`.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Post a method call into a webview panel via `sky://webview/message`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
@@ -64,7 +65,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		.cloned()
 		.unwrap_or_else(|| Value::Array(Vec::new()));
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://webview/message",
 		json!({
@@ -73,13 +74,27 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			"panelId": PanelID,
 			"params": ParamsValue,
 		}),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://webview/message",
+			Error
+		);
+	}
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://webview/post-message",
 		json!({ "buffers": Buffers, "handle": Handle, "message": Message }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://webview/post-message",
+			Error
+		);
+	}
 }
 
 use serde_json::{Value, json};

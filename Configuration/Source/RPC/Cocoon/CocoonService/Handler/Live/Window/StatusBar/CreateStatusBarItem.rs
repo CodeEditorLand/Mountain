@@ -25,6 +25,9 @@
 //! - Does not report trait or emit failures to the caller: always returns `Ok`.
 //! - Sets `IsAlignedLeft` true and leaves colour, command, priority and
 //!   accessibility fields `None`.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Registers a status-bar entry and returns its ID as `item_id`.
 pub async fn Fn(
@@ -82,9 +85,9 @@ pub async fn Fn(
 				Error
 			);
 
-			let _ = Service.Environment.ApplicationHandle.emit(
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&Service.Environment.ApplicationHandle,
 				"sky://statusbar/create",
-
 				json!({ "id": Request.id, "text": Request.text, "tooltip": Request.tooltip }),
 			);
 		},
@@ -96,7 +99,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _};
 use Vine::Generated::{

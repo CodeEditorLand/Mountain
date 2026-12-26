@@ -20,8 +20,9 @@
 //!
 //! ## Limits
 //!
-//! - Emission errors are discarded silently; the caller cannot tell whether Sky
-//!   received the clear.
+//! - Emission failures are logged and accounted by `IPC::SkyEmit::LogSkyEmit`
+//!   but its result is discarded with `let _ =`; the caller cannot tell whether
+//!   Sky received the clear.
 //! - Never returns `Err`.
 
 /// Emit `sky://output/clear` and reply `Empty`.
@@ -30,16 +31,16 @@ pub async fn Fn(
 
 	Request:ClearOutputRequest,
 ) -> Result<Response<Empty>, Status> {
-	let _ = Service
-		.Environment
-		.ApplicationHandle
-		.emit("sky://output/clear", json!({ "channel": Request.channel_id }));
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
+		"sky://output/clear",
+		json!({ "channel": Request.channel_id }),
+	);
 
 	Ok(Response::new(Empty {}))
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{ClearOutputRequest, Empty};
 

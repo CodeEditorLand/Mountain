@@ -13,11 +13,12 @@
 //! ## Limits
 //!
 //! - Does not maintain test state; the Sky `ITestService` bridge owns it.
-//! - Ignores the result of `emit_to`; a failed emit is not reported.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Forward a `tests.*` notification to its Sky channel.
 pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		match Method {
 			"tests.controller_created" => "sky://tests/controller-created",
@@ -39,7 +40,32 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 			},
 		},
 		&Params,
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			match Method {
+				"tests.controller_created" => "sky://tests/controller-created",
+
+				"tests.run_started" => "sky://tests/run-started",
+
+				"tests.run_ended" => "sky://tests/run-ended",
+
+				"tests.result" => "sky://tests/result",
+
+				Other => {
+					dev_log!(
+						"grpc",
+						"warn: [SkyEmit::TestsLifecycle] unknown tests method '{}'",
+						Other
+					);
+
+					return;
+				},
+			},
+			Error
+		);
+	}
 }
 
 use serde_json::Value;

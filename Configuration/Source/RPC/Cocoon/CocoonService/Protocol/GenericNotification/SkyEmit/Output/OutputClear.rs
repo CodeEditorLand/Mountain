@@ -13,7 +13,8 @@
 //! ## Limits
 //!
 //! - Does not create a channel entry when `channel` is absent.
-//! - Ignores the result of `emit_to`.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Clear a stored output channel and tell the renderer.
 #[cfg(not(feature = "ReactorOutput"))]
@@ -43,11 +44,18 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		},
 	);
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/clear",
 		json!({ "channel": Channel }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/clear",
+			Error
+		);
+	}
 }
 
 /// `ReactorOutput` mode: awaits the typed `ClearContent` command before
@@ -80,11 +88,18 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		.ClearContent(&Channel)
 		.await;
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/clear",
 		json!({ "channel": Channel }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://output/clear",
+			Error
+		);
+	}
 }
 
 use serde_json::{Value, json};

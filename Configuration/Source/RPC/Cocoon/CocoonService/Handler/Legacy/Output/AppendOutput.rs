@@ -20,8 +20,9 @@
 //!
 //! ## Limits
 //!
-//! - Emission errors are discarded silently; the caller cannot tell whether Sky
-//!   received the text.
+//! - Emission failures are logged and accounted by `IPC::SkyEmit::LogSkyEmit`
+//!   but its result is discarded with `let _ =`; the caller cannot tell whether
+//!   Sky received the text.
 //! - Never returns `Err`.
 
 /// Emit `sky://output/append` and reply `Empty`.
@@ -30,7 +31,8 @@ pub async fn Fn(
 
 	Request:AppendOutputRequest,
 ) -> Result<Response<Empty>, Status> {
-	let _ = Service.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
 		"sky://output/append",
 		json!({ "channel": Request.channel_id, "text": Request.value }),
 	);
@@ -39,7 +41,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{AppendOutputRequest, Empty};
 

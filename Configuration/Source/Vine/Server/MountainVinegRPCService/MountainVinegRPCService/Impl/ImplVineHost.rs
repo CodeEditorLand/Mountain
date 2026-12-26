@@ -11,8 +11,10 @@
 //!
 //! ## Limits
 //!
-//! - `EmitToRenderer` discards the emit result; `RegisterLanguageProvider`
-//!   answers `false` for an unknown provider type.
+//! - `EmitToRenderer` routes through `IPC::SkyEmit::LogSkyEmit` (which emits
+//!   through `EmitOn::Fn` and logs/accounts the outcome) and drops the `Result`
+//!   because the host trait returns `()`; `RegisterLanguageProvider` answers
+//!   `false` for an unknown provider type.
 
 impl Vine::Host::VineHost::Trait for Struct {
 	fn ApplicationState(
@@ -22,7 +24,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 	}
 
 	fn EmitToRenderer(&self, Channel:&str, Payload:serde_json::Value) {
-		let _ = crate::Transport::RendererAdapter::Operations::EmitOn::Fn(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&self.ApplicationHandle,
 			Channel,
 			Payload,

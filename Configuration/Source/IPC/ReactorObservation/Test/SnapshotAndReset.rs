@@ -39,6 +39,12 @@ fn Fn() {
 
 	let After = Snapshot::Fn();
 
+	let AttributesAfter = Snapshot::Attributes();
+
+	assert_eq!(AttributesAfter.total, 0);
+
+	assert!(AttributesAfter.entries.is_empty());
+
 	assert_eq!(After.notifications, 0);
 
 	assert_eq!(After.failure_gaps, 0);

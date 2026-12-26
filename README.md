@@ -707,7 +707,8 @@ Element/Mountain/
 ├── permissions/
 │   └── default.toml                # Tauri permission set
 ├── gen/                            # Tauri project scaffolds: apple/, android/, schemas/
-├── app-icon.svg                    # One app-icon source; Maintain renders variants
+├── app-icon.svg                    # Shared app-icon template; Maintain renders variants
+├── app-icon-reactor.svg            # Reactor tri-arc reticle variant derived from the same rectangles
 ├── icons/                          # Checked-in baseline icon set
 ├── scripts/
 │   └── shell-integration/          # bash.rc, zsh.zsh, fish.fish, powershell.ps1
@@ -728,12 +729,17 @@ Element/Mountain/
 └── README.md
 ```
 
-`app-icon.svg` is the one Land-local art input. `Maintain Icon` renders a
-variant's accent into the SVG's `data-icon-role="accent"` slots, then rasterises
-the PNG, ICO and ICNS files. `Maintain Build` generates the resolved variant
-under `Target/Icon/<key>/` and passes those paths to Tauri through the effective
-`--config` override. The checked-in `icons/` set remains the baseline for
-`Maintain Run`, `tauri dev` and plain Cargo builds.
+`app-icon.svg` is the shared Land-local art template. `Maintain Icon` fills a
+variant's accent and mark recipes into its `data-icon-role="accent"`, `"mark"`
+and `"accent-stroke"` slots, then rasterises the PNG, ICO and ICNS files.
+`app-icon-reactor.svg` is the Reactor identity source: it keeps the two rounded
+rectangles from the template at their original scale and overlays them with
+three equal thick arcs of a smaller circle. The arcs cross the rectangles and
+carry no straight crosshair lines. `Maintain Build` generates the resolved
+variant under `Target/Icon/<key>/` and passes those paths to Tauri through the effective
+`--config` override. A Reactor feature in `CargoFeatures` (or the `Reactor`
+flavor) selects the `reactor` icon automatically. The checked-in `icons/` set
+remains the baseline for `Maintain Run`, `tauri dev` and plain Cargo builds.
 
 ---
 

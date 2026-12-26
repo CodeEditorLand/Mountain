@@ -6,9 +6,16 @@ impl Struct {
 	/// Default mode inserts into the shared concurrent map. `ReactorMementos`
 	/// sends a typed `SetValue` command to the global memento actor and awaits
 	/// the published snapshot; the signature is `async fn` under that feature.
+	/// Both modes publish the scoped change event through `SetMementoValue`.
 	#[cfg(not(feature = "ReactorMementos"))]
 	pub fn SetGlobalMementoValue(&self, key:String, value:serde_json::Value) {
-		let _ = self.MementoGlobalStorage.insert(key.clone(), value);
+		self.ApplySetMementoValue(
+			MementoScope::Global,
+			key.clone(),
+			value,
+			None,
+			false,
+		);
 
 		dev_log!(
 			"config",
@@ -27,7 +34,14 @@ impl Struct {
 
 		value:serde_json::Value,
 	) {
-		self.MementoGlobalStorage.SetValue(key.clone(), value).await;
+		self.SetMementoValue(
+			MementoScope::Global,
+			key.clone(),
+			value,
+			None,
+			false,
+		)
+		.await;
 
 		dev_log!(
 			"config",
@@ -37,4 +51,10 @@ impl Struct {
 	}
 }
 
-use crate::{ApplicationState::State::ConfigurationState::Struct, dev_log};
+use crate::{
+	ApplicationState::State::ConfigurationState::{
+		MementoChange::Scope::Enum as MementoScope,
+		Struct,
+	},
+	dev_log,
+};

@@ -117,6 +117,21 @@
 //!   `InvalidArgument`.
 //! - `MUST` treat `DisposeTerminal` as idempotent: an unknown id returns
 //!   `Ok(())` (mechanism: `match` on the removed entry).
+//! - `ReactorProviders` classification: the reverse requests
+//!   (`$startExtensionTerminal`, `$provideLinks`,
+//!   `$provideTerminalCompletions`, `$provideTerminalQuickFixes`,
+//!   `$createContributedProfileTerminal`) are admitted by the shared protocol
+//!   proactor through `ReactorProviders::Protocols::Sidecar_Request` under
+//!   `ReactorProviders`, forwarding the original bare wire, sidecar, timeout
+//!   and payload unchanged. `$acceptTerminalClosed` is submitted verbatim to
+//!   the bounded best-effort notification proactor under `ReactorProviders` +
+//!   `ReactorBestEffort` with non-accepted outcomes logged. The other
+//!   `$accept*`/`$closeTerminal` notifications go through
+//!   `IPC::Provider::Trait::SendNotificationToSideCar`, which is itself
+//!   reactor-backed under `ReactorBestEffort`; `$activateLink` keeps the direct
+//!   notification path because its caller requires the transport refusal as a
+//!   `Result`. `sky://terminal/*` events are Tauri renderer emits, not Cocoon
+//!   protocol wires, and stay direct with explicit error logging.
 //!
 //! ## Limits
 //!

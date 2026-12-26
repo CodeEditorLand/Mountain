@@ -77,10 +77,27 @@ pub async fn Fn(
 	};
 
 	// Notify Cocoon so `onDidChangeTextDocument` fires with the new content.
+	// Under `ReactorBestEffort` the notification is submitted synchronously to
+	// the bounded best-effort proactor through `ReactorNotify::Notify`
+	// (non-accepted outcomes logged with their bounded detail and kind); with
+	// the feature off the original spawned awaited `SendNotification::Fn` call
+	// is preserved.
 	let URIForCocoon = URI.clone();
 
 	let ContentForCocoon = NewContent.clone();
 
+	#[cfg(feature = "ReactorBestEffort")]
+	crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+		"cocoon-main",
+		"$acceptModelChanged",
+		serde_json::json!([
+			{ "$mid": 1, "external": URIForCocoon },
+
+			ContentReplacedEventData(&ContentForCocoon, NewVersion, IsDirty)
+		]),
+	);
+
+	#[cfg(not(feature = "ReactorBestEffort"))]
 	tokio::spawn(async move {
 		let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),

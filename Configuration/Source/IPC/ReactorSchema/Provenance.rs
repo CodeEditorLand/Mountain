@@ -21,6 +21,13 @@
 //!   one flag.
 //! - `VscodeApi` rows (`vscode-api.json`, `vscode.d.ts`) are canonical
 //!   descriptors but not routing-catalog sources, so they record no entry here.
+//! - Reverse transport rows (`Reverse/<Key>/<Request|Notification>`) are
+//!   canonical descriptors but not routing-catalog sources, so they record no
+//!   entry here and `ReactorParity::Catalog` counts stay unchanged.
+//! - Domain command descriptor rows (`ReactorDomainCommands::Descriptor`)
+//!   describe native Wind handlers already reachable through the default
+//!   dispatcher, not inbound generated surfaces, so they record no entry here
+//!   and `ReactorParity::Catalog` counts stay unchanged.
 //! - The map is declared metadata compiled from the generated tables, not
 //!   behavioural proof.
 

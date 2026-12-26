@@ -21,6 +21,9 @@
 //! - A missing or non-string title becomes the empty string.
 //! - The numeric suffix is shared with every other `NewID` caller, so it is
 //!   unique but not contiguous per prefix.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
 
 /// Emits a progress-begin notification event and returns the minted id.
 ///
@@ -38,7 +41,8 @@ pub async fn Fn(
 
 	let ID = NewID::Fn::Fn("progress");
 
-	let _ = ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&ApplicationHandle,
 		SkyEvent::Enum::NotificationProgressBegin.AsStr(),
 		json!({
 			"cancellable": Cancellable,
@@ -51,7 +55,7 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 use Common::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::{

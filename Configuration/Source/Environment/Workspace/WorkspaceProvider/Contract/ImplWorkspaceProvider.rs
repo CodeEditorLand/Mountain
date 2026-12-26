@@ -827,21 +827,14 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	}
 
 	/// Returns the single workspace folder's native path, if there is exactly
-	/// one folder.
+	/// one folder. The folder is selected through `GetWorkspaceScope` with no
+	/// configuration, so the single-folder scope rule lives in one place.
 	async fn GetRootPath(&self) -> Result<Option<String>, Error_Common::Enum> {
 		let Folders = self.ApplicationState.Workspace.GetWorkSpaceFolders();
 
-		match Folders.as_slice() {
-			[Single] => {
-				Ok(Single
-					.URI
-					.to_file_path()
-					.ok()
-					.map(|Path| Path.to_string_lossy().into_owned()))
-			},
-
-			_ => Ok(None),
-		}
+		Ok(crate::Environment::Workspace::WorkspaceProvider::GetRootPath::Fn(
+			&Folders,
+		))
 	}
 
 	/// Returns the open documents from the document mirror as JSON values.

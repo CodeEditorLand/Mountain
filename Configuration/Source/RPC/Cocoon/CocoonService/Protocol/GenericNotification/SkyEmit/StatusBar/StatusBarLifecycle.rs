@@ -14,7 +14,8 @@
 //!
 //! - Logs and ignores an unknown suffix instead of emitting a channel Sky has
 //!   no listener for (mechanism: `match` arm `Other`).
-//! - Ignores the result of `emit_to`; a failed emit is not reported.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Emit `sky://statusbar/<suffix>` for `statusBar.update`/`statusBar.dispose`.
 pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
@@ -62,7 +63,16 @@ pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
 
 	let EventName = format!("sky://statusbar/{}", ChannelSuffix);
 
-	let _ = Environment.ApplicationHandle.emit_to("main", &EventName, &Params);
+	if let Err(Error) =
+		Environment.ApplicationHandle.emit_to("main", &EventName, &Params)
+	{
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			&EventName,
+			Error
+		);
+	}
 }
 
 use serde_json::Value;

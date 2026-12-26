@@ -43,6 +43,12 @@
 //!   registers through `RegisterFilteredWatcher` with the caller's per-kind
 //!   ignore flags, and `UpdateWorkspaceFolders` replaces a folder range through
 //!   `WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify`.
+//! - `GetRootPath` selects the single-folder scope through
+//!   `GetWorkspaceScope::Fn(None, <folder URIs>)` before converting the URI to
+//!   a native path: an empty or multi-root list answers `None`, and a single
+//!   non-`file` folder has no native path. The configuration is deliberately
+//!   not passed, so a workspace file with exactly one folder still answers that
+//!   folder's path.
 //! - `RegisterFileSystemProvider` delegates to
 //!   `FileSystem::Provider::Trait::RegisterFileSystemProvider`, which records
 //!   the scheme → handle/capabilities entry in
@@ -165,6 +171,10 @@ pub mod Contract;
 
 pub mod Documents;
 
+pub mod GetRootPath;
+
+pub mod GetWorkspaceScope;
+
 pub mod Methods;
 
 pub mod Operations;
@@ -172,6 +182,8 @@ pub mod Operations;
 pub mod Registration;
 
 pub mod Search;
+
+pub mod ToWorkspaceFolders;
 
 pub mod Trust;
 

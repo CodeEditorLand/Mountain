@@ -3,10 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn()` builds a fresh `Reactor::Conformance::Report` from
-//!   `Filesystem::Fn()`, `Routing::Fn()` and every state-reactor suite from
-//!   `State::Suites()`, then `Providers::Fn()` and `Rpc::Fn()`, in that order.
-//!   Each call reruns the suites, so filesystem checks always observe a new
-//!   temporary directory and state checks always observe fresh reactor handles.
+//!   `Filesystem::Fn()`, `Routing::Fn()`, every state-reactor suite from
+//!   `State::Suites()` and the VS Code-derived oracle suites from
+//!   `VSCode::Suites()`, then `DomainCommands::Fn()`, `Providers::Fn()` and
+//!   `Rpc::Fn()`, in that order. Each call reruns the suites, so filesystem
+//!   checks always observe a new temporary directory and state checks always
+//!   observe fresh reactor handles. `VSCode::GapSuites()` is intentionally
+//!   excluded: it reports known divergences as `Failed`/`Gap` diagnostics and
+//!   is not a certification.
 //! - `Current()` builds that report once per process behind `OnceLock` and
 //!   returns the shared reference.
 //! - `Certificates::Fn()` returns `Current().certificates()`;
@@ -37,12 +41,16 @@ pub mod ExactSurfaces;
 
 pub mod Export;
 
-/// Builds a fresh conformance report from the filesystem, routing and
-/// state-reactor suites.
+/// Builds a fresh conformance report from the filesystem, routing,
+/// state-reactor, VS Code oracle, domain-command, provider and RPC suites.
 pub fn Fn() -> Conformance_Report {
 	let mut Suites = vec![super::Filesystem::Fn(), super::Routing::Fn()];
 
 	Suites.extend(super::State::Suites());
+
+	Suites.extend(super::VSCode::Suites());
+
+	Suites.push(super::DomainCommands::Fn());
 
 	Suites.push(super::Providers::Fn());
 

@@ -25,5 +25,9 @@ pub mod Path;
 
 pub mod Wire;
 
+/// Best-effort sidecar notification submission under `ReactorBestEffort`.
+#[cfg(feature = "ReactorBestEffort")]
+pub mod ReactorNotify;
+
 pub use Path::*;
 pub use Wire::*;

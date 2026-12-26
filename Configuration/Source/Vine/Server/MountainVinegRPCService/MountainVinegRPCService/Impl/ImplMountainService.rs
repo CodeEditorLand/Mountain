@@ -438,7 +438,7 @@ impl MountainService for Struct {
 						// Emit sky://webview/ready so the workbench can react.
 						let Payload = serde_json::json!({ "handle": Handle, "viewType": ViewType });
 
-						let _ = crate::Transport::RendererAdapter::Operations::EmitOn::Fn(
+						let _ = crate::IPC::SkyEmit::LogSkyEmit(
 							&self.ApplicationHandle,
 
 							"sky://webview/ready",
@@ -1246,12 +1246,26 @@ impl MountainService for Struct {
 								ActivationEvent
 							);
 
+							let ActivationPayload = serde_json::json!({
+								"activationEvent": ActivationEvent
+							});
+
+							#[cfg(feature = "ReactorBestEffort")]
+							crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+								"cocoon-main",
+
+								"$activateByEvent",
+
+								ActivationPayload,
+							);
+
+							#[cfg(not(feature = "ReactorBestEffort"))]
 							let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 								"cocoon-main".to_string(),
 
 								"$activateByEvent".to_string(),
 
-								serde_json::json!({ "activationEvent": ActivationEvent }),
+								ActivationPayload,
 							)
 							.await;
 						}
@@ -1373,7 +1387,7 @@ impl MountainService for Struct {
 					},
 
 					"languageClient.status" | "languageServer.status" => {
-						let _ = crate::Transport::RendererAdapter::Operations::EmitOn::Fn(
+						let _ = crate::IPC::SkyEmit::LogSkyEmit(
 							&self.ApplicationHandle,
 
 							"sky://language/server-status",
@@ -1416,7 +1430,7 @@ impl MountainService for Struct {
 							.Remove(TaskID)
 							.await;
 
-						let _ = crate::Transport::RendererAdapter::Operations::EmitOn::Fn(
+						let _ = crate::IPC::SkyEmit::LogSkyEmit(
 							&self.ApplicationHandle,
 
 							"sky://task/completed",
@@ -1447,7 +1461,7 @@ impl MountainService for Struct {
 								.await;
 						}
 
-						let _ = crate::Transport::RendererAdapter::Operations::EmitOn::Fn(
+						let _ = crate::IPC::SkyEmit::LogSkyEmit(
 							&self.ApplicationHandle,
 
 							"sky://debug/stopped",

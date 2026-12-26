@@ -12,7 +12,8 @@
 //!
 //! - Does not validate the task id; a missing id becomes `0` and removes
 //!   nothing.
-//! - Ignores the result of `emit_to`; a failed emit is not reported.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Remove a finished task execution and tell the renderer.
 #[cfg(not(feature = "ReactorTasks"))]
@@ -23,11 +24,18 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		.Tasks
 		.Remove(M!(Params |> Key("id") |> Numbered |> Or(0)));
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://task/completed",
 		&Params,
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://task/completed",
+			Error
+		);
+	}
 }
 
 /// Remove a finished task execution and tell the renderer.
@@ -45,11 +53,18 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		.Remove(M!(Params |> Key("id") |> Numbered |> Or(0)))
 		.await;
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://task/completed",
 		&Params,
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+			"[SkyEmit] fail target=main channel={} error={}",
+			"sky://task/completed",
+			Error
+		);
+	}
 }
 
 use serde_json::Value;

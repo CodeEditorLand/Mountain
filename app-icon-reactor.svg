@@ -1,0 +1,20 @@
+<!--
+	Land-local Reactor app icon source.
+	Derived from app-icon.svg: the same two rounded rectangles at their original
+	scale, overlaid by three equal thick arcs. The arcs share a compact circle
+	that crosses both rectangles; there are no straight crosshair lines.
+	Maintain::Icon fills the accent, mark and accent-stroke roles for the
+	Reactor variant; this file is not read from Asset at build time.
+-->
+<svg width="1880" height="1880" viewBox="0 0 1880 1880" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<rect data-icon-role="accent" width="1005.28" height="620.771" rx="91.3889"
+		transform="matrix(-0.93358 0.358368 0 1 940 141)" fill="#151515" fill-opacity="0.21" />
+	<rect data-icon-role="mark" width="1005.28" height="620.771" rx="91.3889"
+		transform="matrix(-0.93358 0.358368 0 1 1880 758.963)" fill="#151515" fill-opacity="0.21" />
+	<g data-icon-role="accent-stroke" fill="none" stroke="#06B6D4" stroke-width="112"
+		stroke-linecap="round" stroke-opacity="0.8">
+		<path d="M1380 940A440 440 0 0 1 940 1380" />
+		<path d="M720 1321.05A440 440 0 0 1 558.95 720" />
+		<path d="M720 558.95A440 440 0 0 1 1321.05 720" />
+	</g>
+</svg>

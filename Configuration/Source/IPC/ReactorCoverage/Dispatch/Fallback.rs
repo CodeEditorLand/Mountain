@@ -13,11 +13,20 @@
 //!   - `Generic` or `Unavailable` -> `Some(Unavailable::Fn(...))`.
 //! - `None` MUST mean the caller keeps its existing fallback logic; `Some`
 //!   carries the complete `Result<Value, String>`.
+//! - With `ReactorObservation` enabled, a handled fallback outcome is recorded
+//!   once through `ReactorObservation::Record::Fallback` (or
+//!   `Record::FallbackOpen` for a circuit-open gap) and the active
+//!   per-invocation token is marked through `Invocation::Mark`, so the
+//!   dispatcher can hand the wrapper's `Record::Invoke` a receipt and no second
+//!   native observation is added for the same call.
 //!
 //! ## Limits
 //!
 //! - The runtime and application handle are accepted for signature stability
 //!   with the dispatcher call site but are not used by the current routes.
+//! - Without `ReactorObservation`, handled outcomes are recorded only by
+//!   `ReactorParity::Runtime::Observe`/`ObserveOpen` when `ReactorParity` is
+//!   enabled.
 
 use std::sync::Arc;
 
@@ -60,6 +69,16 @@ pub async fn Fn(
 			"Coverage:CircuitOpen",
 		);
 
+		#[cfg(feature = "ReactorObservation")]
+		{
+			crate::IPC::ReactorObservation::Record::FallbackOpen(
+				command, decision,
+			);
+
+			crate::IPC::ReactorObservation::Invocation::Mark(command);
+		}
+
+		#[cfg(not(feature = "ReactorObservation"))]
 		crate::IPC::ReactorParity::Runtime::ObserveOpen(command, decision);
 
 		return Some(Err(format!(
@@ -90,7 +109,19 @@ pub async fn Fn(
 		},
 	};
 
-	#[cfg(feature = "ReactorParity")]
+	#[cfg(feature = "ReactorObservation")]
+	if let Some(result) = &outcome {
+		crate::IPC::ReactorObservation::Record::Fallback(
+			command,
+			decision,
+			flags.contains(Flags::NOTIFICATION),
+			result.is_ok(),
+		);
+
+		crate::IPC::ReactorObservation::Invocation::Mark(command);
+	}
+
+	#[cfg(all(not(feature = "ReactorObservation"), feature = "ReactorParity"))]
 	if let Some(result) = &outcome {
 		crate::IPC::ReactorParity::Runtime::Observe(
 			command,

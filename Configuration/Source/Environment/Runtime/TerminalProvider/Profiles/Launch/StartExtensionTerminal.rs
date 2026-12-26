@@ -1,20 +1,51 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::StartExtensionTerminal: leaf
 
 /// Sends `$startExtensionTerminal` and awaits the ext host's acknowledgement.
+///
+/// `ReactorProviders` classification: the transport manifest declares the bare
+/// wire `Reverse/$startExtensionTerminal/Request` on `ExtHostTerminalService`,
+/// so under `ReactorProviders` the request is admitted by the shared protocol
+/// proactor through `Protocols::Sidecar_Request` with the existing direct
+/// `SendRequest` as the invoker, the same `cocoon-main` sidecar, the same 5 s
+/// timeout and the same `[TerminalID]` payload. A transport failure keeps the
+/// direct `IPCError` text and is logged below. With the feature off the
+/// original `SendRequestToSideCar` call is unchanged.
 pub(crate) async fn Fn(
 	Provider:&Arc<dyn IPC::Provider::Trait>,
 
 	TerminalID:u64,
 ) {
-	if let Err(Error) = Provider
-		.SendRequestToSideCar(
-			"cocoon-main".to_string(),
-			"$startExtensionTerminal".to_string(),
-			json!([TerminalID]),
-			5000,
-		)
-		.await
-	{
+	let Result_ = {
+		#[cfg(feature = "ReactorProviders")]
+		{
+			let _ = Provider;
+
+			crate::Environment::Language::ReactorProviders::Protocols::Sidecar_Request(
+				"cocoon-main",
+
+				"$startExtensionTerminal",
+
+				json!([TerminalID]),
+
+				5000,
+			)
+			.await
+		}
+
+		#[cfg(not(feature = "ReactorProviders"))]
+		{
+			Provider
+				.SendRequestToSideCar(
+					"cocoon-main".to_string(),
+					"$startExtensionTerminal".to_string(),
+					json!([TerminalID]),
+					5000,
+				)
+				.await
+		}
+	};
+
+	if let Err(Error) = Result_ {
 		dev_log!(
 			"terminal",
 			"warn: [TerminalProvider] $startExtensionTerminal failed ID={}: {}",

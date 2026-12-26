@@ -25,6 +25,9 @@
 //! - Does not report provider or emit failures: they are logged and `Ok(Empty)`
 //!   is returned on every path.
 //! - Does not verify that the session id exists or is active.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 //!
 //! Because: Sky listens on `sky://debug/sessionEnd`, not `sky://debug/stop`.
 
@@ -56,7 +59,8 @@ pub async fn Fn(
 
 			// The provider owns session teardown; fall back to the renderer
 			// notification so Sky still clears its debug view.
-			let _ = Service.Environment.ApplicationHandle.emit(
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&Service.Environment.ApplicationHandle,
 				"sky://debug/sessionEnd",
 				json!({ "sessionId": Request.session_id }),
 			);
@@ -69,7 +73,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::Debug::Trait as _;
 use Vine::Generated::{Empty, StopDebuggingRequest};

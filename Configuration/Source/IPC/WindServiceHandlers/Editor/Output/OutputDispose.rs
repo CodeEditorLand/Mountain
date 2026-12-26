@@ -8,7 +8,9 @@
 //!
 //! ## Limits
 //!
-//! - Ignores the `emit` result; delivery is not guaranteed.
+//! - Ignores the `emit` result; delivery is not guaranteed. The emit goes
+//!   through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome and counts a
+//!   failed emit as a bounded gap under `ReactorBestEffort`.
 //! - Does not check that the channel exists.
 
 /// Emits `sky://output/dispose` with `{ channel }` from slot 0 and returns
@@ -22,7 +24,8 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let ChannelName = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
-	let _ = ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&ApplicationHandle,
 		SkyEvent::Enum::OutputDispose.AsStr(),
 		json!({ "channel": ChannelName }),
 	);
@@ -34,4 +37,4 @@ pub async fn Fn(
 
 use Common::IPC::SkyEvent;
 use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;

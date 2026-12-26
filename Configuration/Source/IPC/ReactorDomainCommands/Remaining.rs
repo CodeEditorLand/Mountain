@@ -1,0 +1,287 @@
+//! # LibraryMountain::IPC::ReactorDomainCommands::Remaining: typed decode for the remaining native command, keybinding, decoration and localPty wires
+//!
+//! ## Contract
+//!
+//! - `Decode(Wire, Arguments) -> Result<Option<Command::Enum>, String>` decodes
+//!   the 18 descriptor rows that are not mapped by the original `Decode::Fn`
+//!   match; every other wire returns `Ok(None)` unchanged.
+//! - `commands:execute` and `commands:executeCommand` read the required string
+//!   `command_id` at position 0 (a missing or non-string value reproduces the
+//!   handler's own `"commands:execute requires string command_id as first
+//!   argument"` error) and carry every post-id positional argument verbatim in
+//!   `arguments`.
+//! - `themes:set` reads the required string `themeId` at position 0 (missing or
+//!   non-string -> `"themes:set requires themeId as first argument"`).
+//! - `keybinding:add` reads the required string `commandId` at position 0
+//!   (missing or non-string -> `"keybinding:add requires commandId"`), the
+//!   required string `keybinding` at position 1 (missing or non-string ->
+//!   `"keybinding:add requires keybinding"`) and the optional string `when` at
+//!   position 2 (`None` when absent or not a string, matching `Texted`).
+//! - `keybinding:remove` and `keybinding:lookup` read the required string
+//!   `commandId` at position 0 (missing or non-string -> `"keybinding:remove
+//!   requires commandId"` / `"keybinding:lookup requires commandId"`).
+//! - `keybinding:getAll` takes no arguments and ignores extras.
+//! - `keybinding:resolve` reads the required string key expression at position
+//!   0 (missing or non-string -> `"keybinding:resolve requires a key
+//!   expression"`) and the optional object context at position 1 (absent or
+//!   non-object -> `{}`).
+//! - `keybinding:evaluateWhen` reads the optional string clause at position 0
+//!   (`None` when absent or not a string) and the optional object context at
+//!   position 1 (`None` when absent or not an object, selecting the provider's
+//!   live context in the handler).
+//! - `localPty:attachToProcess`, `localPty:detachFromProcess` and
+//!   `localPty:installAutoReply` carry the full positional argument vector
+//!   verbatim because their handlers accept both the numeric/object and the
+//!   object/positional shapes; the descriptors declare the leading optional
+//!   JSON slots.
+//! - `localPty:refreshProperty` reads the optional unsigned `terminal_id` and
+//!   `property_id` with the handler's `ArgU64` defaults (`0` when absent or not
+//!   representable as `u64`).
+//! - `localPty:getRevivedPtyNewId` reads the optional unsigned `old_id` at
+//!   position 1 with the handler's `ArgU64` default (`0` when absent or not
+//!   representable as `u64`); the ignored workspace id at position 0 stays a
+//!   descriptor-only slot.
+//! - `localPty:uninstallAllAutoReplies` takes no arguments and ignores extras.
+//! - `decorations:getMany` reads the string elements of the optional URI array
+//!   at position 0 (absent, non-array and non-string elements are ignored like
+//!   the handler); `decorations:set` reads the required string URI at position
+//!   0 (missing or non-string -> `"decorations:set requires uri"`) and the
+//!   optional decoration at position 1 (`Value::Null` when absent);
+//!   `decorations:clear` reads the required string URI at position 0 (missing
+//!   or non-string -> `"decorations:clear requires uri"`).
+//!
+//! ## Limits
+//!
+//! - Only the 18 wires in this slice are mapped; any other wire returns
+//!   `Ok(None)`.
+//! - The decode rules above deliberately follow the existing handlers' coercers
+//!   (`Texted`, `Numbered`, `ArgVal`, `Flagged`) rather than the stricter
+//!   generic `Decode::Fn` validation, so the handler's own error strings and
+//!   defaults are preserved exactly.
+
+/// Decodes one of the remaining native wires into a typed `Command`.
+///
+/// # Errors
+///
+/// Returns the existing handler's own error string when a required string
+/// argument is missing or not a string.
+pub fn Decode(
+	Wire:&str,
+
+	Arguments:&[Value],
+) -> Result<Option<Command::Enum>, String> {
+	let Decoded = match Wire {
+		Ipc::Commands_Execute => {
+			Some(Command::Enum::CommandsExecute {
+				command_id:RequiredText(
+					Arguments,
+					0,
+					"commands:execute requires string command_id as first argument",
+				)?,
+
+				arguments:Rest(Arguments),
+			})
+		},
+
+		Ipc::Commands_Execute_Command => {
+			Some(Command::Enum::CommandsExecuteCommand {
+				command_id:RequiredText(
+					Arguments,
+					0,
+					"commands:execute requires string command_id as first argument",
+				)?,
+
+				arguments:Rest(Arguments),
+			})
+		},
+
+		Ipc::Decorations_Clear => {
+			Some(Command::Enum::DecorationsClear {
+				uri:RequiredText(
+					Arguments,
+					0,
+					"decorations:clear requires uri",
+				)?,
+			})
+		},
+
+		Ipc::Decorations_Get_Many => {
+			Some(Command::Enum::DecorationsGetMany { uris:Uris(Arguments) })
+		},
+
+		Ipc::Decorations_Set => {
+			Some(Command::Enum::DecorationsSet {
+				uri:RequiredText(Arguments, 0, "decorations:set requires uri")?,
+
+				decoration:Arguments.get(1).cloned().unwrap_or(Value::Null),
+			})
+		},
+
+		Ipc::Keybinding_Add => {
+			Some(Command::Enum::KeybindingAdd {
+				command_id:RequiredText(
+					Arguments,
+					0,
+					"keybinding:add requires commandId",
+				)?,
+
+				keybinding:RequiredText(
+					Arguments,
+					1,
+					"keybinding:add requires keybinding",
+				)?,
+
+				when:Arguments
+					.get(2)
+					.and_then(Value::as_str)
+					.map(str::to_owned),
+			})
+		},
+
+		Ipc::Keybinding_Evaluate_When => {
+			Some(Command::Enum::KeybindingEvaluateWhen {
+				clause:Arguments
+					.first()
+					.and_then(Value::as_str)
+					.map(str::to_owned),
+
+				context:Arguments
+					.get(1)
+					.filter(|Value| Value.is_object())
+					.cloned(),
+			})
+		},
+
+		Ipc::Keybinding_Get_All => Some(Command::Enum::KeybindingGetAll),
+
+		Ipc::Keybinding_Lookup => {
+			Some(Command::Enum::KeybindingLookup {
+				command_id:RequiredText(
+					Arguments,
+					0,
+					"keybinding:lookup requires commandId",
+				)?,
+			})
+		},
+
+		Ipc::Keybinding_Remove => {
+			Some(Command::Enum::KeybindingRemove {
+				command_id:RequiredText(
+					Arguments,
+					0,
+					"keybinding:remove requires commandId",
+				)?,
+			})
+		},
+
+		Ipc::Keybinding_Resolve => {
+			Some(Command::Enum::KeybindingResolve {
+				key_expression:RequiredText(
+					Arguments,
+					0,
+					"keybinding:resolve requires a key expression",
+				)?,
+
+				context:match Arguments.get(1) {
+					Some(Value) if Value.is_object() => Value.clone(),
+
+					_ => json!({}),
+				},
+			})
+		},
+
+		Ipc::Local_PTY_Attach_To_Process => {
+			Some(Command::Enum::LocalPtyAttachToProcess {
+				arguments:Arguments.to_vec(),
+			})
+		},
+
+		Ipc::Local_PTY_Detach_From_Process => {
+			Some(Command::Enum::LocalPtyDetachFromProcess {
+				arguments:Arguments.to_vec(),
+			})
+		},
+
+		Ipc::Local_PTY_Get_Revived_PTY_New_ID => {
+			Some(Command::Enum::LocalPtyGetRevivedPtyNewId {
+				old_id:U64At(Arguments, 1),
+			})
+		},
+
+		Ipc::Local_PTY_Install_Auto_Reply => {
+			Some(Command::Enum::LocalPtyInstallAutoReply {
+				arguments:Arguments.to_vec(),
+			})
+		},
+
+		Ipc::Local_PTY_Refresh_Property => {
+			Some(Command::Enum::LocalPtyRefreshProperty {
+				terminal_id:U64At(Arguments, 0),
+
+				property_id:U64At(Arguments, 1),
+			})
+		},
+
+		Ipc::Local_PTY_Uninstall_All_Auto_Replies => {
+			Some(Command::Enum::LocalPtyUninstallAllAutoReplies)
+		},
+
+		Ipc::Themes_Set => {
+			Some(Command::Enum::ThemesSet {
+				theme_id:RequiredText(
+					Arguments,
+					0,
+					"themes:set requires themeId as first argument",
+				)?,
+			})
+		},
+
+		_ => None,
+	};
+
+	Ok(Decoded)
+}
+
+/// The required string at `Index`, or `Error` when absent or not a string.
+fn RequiredText(
+	Arguments:&[Value],
+
+	Index:usize,
+
+	Error:&str,
+) -> Result<String, String> {
+	Arguments
+		.get(Index)
+		.and_then(Value::as_str)
+		.map(str::to_owned)
+		.ok_or_else(|| Error.to_string())
+}
+
+/// Every positional argument after the leading command id, verbatim.
+fn Rest(Arguments:&[Value]) -> Vec<Value> {
+	Arguments.iter().skip(1).cloned().collect()
+}
+
+/// The unsigned integer at `Index`, or `0` when absent or not a `u64`.
+fn U64At(Arguments:&[Value], Index:usize) -> u64 {
+	Arguments.get(Index).and_then(Value::as_u64).unwrap_or(0)
+}
+
+/// The string elements of the URI array at position 0; anything else is empty.
+fn Uris(Arguments:&[Value]) -> Vec<String> {
+	Arguments
+		.first()
+		.and_then(Value::as_array)
+		.map(|Items| {
+			Items
+				.iter()
+				.filter_map(|Item| Item.as_str().map(str::to_owned))
+				.collect()
+		})
+		.unwrap_or_default()
+}
+
+use serde_json::{Value, json};
+use Store::Foundation::Vocabulary::IPC as Ipc;
+
+use super::Command;

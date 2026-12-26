@@ -5,21 +5,32 @@
 //! - `Fn(ApplicationHandle: AppHandle, RunTime: Arc<ApplicationRunTime>,
 //!   Arguments: Vec<Value>) -> Result<Value, String>`: extracts the workspace
 //!   path from `{path}`, `{_formatted}` or a string, reads the
-//!   `.code-workspace` JSON, resolves each `folders[].path` relative to the
-//!   file's directory, replaces the workspace folders, emits
-//!   `sky://workspace/enter` and returns `null`.
-//! - `MUST` resolve relative folder paths against the workspace file's parent
-//!   directory.
+//!   `.code-workspace` JSON, resolves its `folders` through
+//!   `WorkspaceProvider::ToWorkspaceFolders::Fn` against the workspace file's
+//!   `file:` URL, replaces the workspace folders, emits `sky://workspace/enter`
+//!   and returns `null`.
+//! - `MUST` record the workspace file through
+//!   `WorkspaceState::SetConfigurationPath(Some(<path>))` before replacing the
+//!   folders and broadcasting, so the workspace identifier and
+//!   `GetConfigurationPath`/`GetWorkSpaceFile` reflect the file.
+//! - Folder resolution (relative/drive paths against the workspace file's
+//!   directory, `{uri}` entries, duplicate removal, basename name fallback and
+//!   sequential indexes) is owned by `ToWorkspaceFolders`; each resolved folder
+//!   becomes `WorkSpaceFolderStateDTO::New(URI, Name, Index)` and is dropped if
+//!   the DTO rejects it (mechanism: `filter_map`/`ok()`). A workspace file path
+//!   that cannot become a `file:` URL yields no folders.
 //! - Refuses a missing path, read failure or JSON parse failure by logging and
-//!   returning `Ok(Value::Null)` (mechanism: `match`); skips folder entries
-//!   without a text `path` or whose resolved path is not a valid `file://`
-//!   URL (mechanism: `filter_map`/`ok()`).
+//!   returning `Ok(Value::Null)` (mechanism: `match`).
 //!
 //! ## Limits
 //!
 //! - Does not surface read or parse failures to the caller; it returns `null`
 //!   in every case.
 //! - Does not validate that resolved folder paths exist.
+//! - Folder entries without a text `path`/`uri`, with malformed URIs or with
+//!   duplicate resolved URIs are dropped by `ToWorkspaceFolders`; a folder
+//!   whose name exceeds the DTO limit or whose index reaches the DTO cap is
+//!   dropped silently.
 //! - An emit failure is logged and not returned.
 
 /// Loads a `.code-workspace` file, replaces the workspace folders and emits
@@ -116,72 +127,53 @@ pub async fn Fn(
 						Eliminated
 					} {
 						Ok(Workspace) => {
-							let Folders:Vec<WorkSpaceFolderStateDTO> = {
-								let Eliminated:Vec<WorkSpaceFolderStateDTO> = M!(Workspace
-								|> Key("folders")
+							let Folders:Vec<WorkSpaceFolderStateDTO> =
+								match url::Url::from_file_path(&FilePathBuf) {
+									Ok(ConfigURI) => {
+										let Configured = Workspace
+											.get("folders")
+											.and_then(Value::as_array)
+											.map(Vec::as_slice)
+											.unwrap_or(&[]);
 
-								|> Listed
-								|> Map(|Array| {
-									Array
-										.iter()
-										.enumerate()
-										.filter_map(|(Index, Entry)| {
-											let FolderPath = M!(Entry
-												|> Key("path")
-												|> Texted)?;
-
-											// Resolve relative paths
-											// against the directory that
-											// contains the .code-workspace
-											// file.
-											let Resolved =
-												if std::path::Path::new(
-													FolderPath,
-												)
-												.is_absolute()
-
-												{
-													std::path::PathBuf::from(
-														FolderPath,
-													)
-												} else {
-													FilePathBuf
-														.parent()
-														.unwrap_or_else(
-															|| {
-																std::path::Path::new(
-																	"/",
-																)
-															},
-														)
-														.join(FolderPath)
-												};
-
-											// `URL::from_file_path` gives a
-											// Windows drive path the canonical
-											// `file:///C:/...` form; the literal
-											// prefix produced `file://C:\...`,
-											// which parses to the wrong path.
-											let URI =
-												url::Url::from_file_path(&Resolved)
-													.ok()?;
-
-											let Name =
-												M!(Entry |> Key("name") |> Texted |> Or(""))
-													.to_string();
-
+										ToWorkspaceFolders::Fn(
+											Configured, &ConfigURI,
+										)
+										.into_iter()
+										.filter_map(|Folder| {
 											WorkSpaceFolderStateDTO::New(
-												URI, Name, Index,
+												Folder.URI,
+												Folder.Name,
+												Folder.Index,
 											)
 											.ok()
 										})
 										.collect()
-								})
+									},
 
-								|> Default);
+									// A workspace path that is not absolute
+									// cannot be turned into a `file:` URL, so
+									// no folder can be resolved against it.
+									Err(_) => Vec::new(),
+								};
 
-								Eliminated
-							};
+							// Record the configuration file before replacing
+							// folders: the broadcast derives the workspace wire
+							// identifier from `GetConfigurationPath`, and
+							// `GetConfigurationPath`/`GetWorkSpaceFile` must
+							// already reflect this file.
+							#[cfg(not(feature = "ReactorWorkspaceState"))]
+							(&RunTime.Environment.ApplicationState)
+								.Workspace
+								.SetConfigurationPath(Some(
+									FilePathBuf.clone(),
+								));
+
+							#[cfg(feature = "ReactorWorkspaceState")]
+							(&RunTime.Environment.ApplicationState)
+								.Workspace
+								.SetConfigurationPath(Some(FilePathBuf.clone()))
+								.await;
 
 							#[cfg(not(feature = "ReactorWorkspaceState"))]
 							UpdateWorkSpaceFoldersAndBroadcast(
@@ -276,6 +268,7 @@ use crate::{
 		DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 		State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast::Fn as UpdateWorkSpaceFoldersAndBroadcast,
 	},
+	Environment::Workspace::WorkspaceProvider::ToWorkspaceFolders,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };

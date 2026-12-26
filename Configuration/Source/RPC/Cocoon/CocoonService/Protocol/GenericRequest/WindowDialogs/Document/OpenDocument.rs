@@ -17,6 +17,9 @@
 //!   `Parameters::URI_At::Fn`).
 //! - A missing or non-integer `viewColumn` is sent as JSON `null` (mechanism:
 //!   `Signed`).
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
 
 /// Emit `sky://editor/openDocument` for the requested URI and view column.
 pub fn Fn(
@@ -28,7 +31,8 @@ pub fn Fn(
 ) -> Response<GenericResponse> {
 	let Positional = Params.is_array();
 
-	match Environment.ApplicationHandle.emit(
+	match crate::IPC::SkyEmit::LogSkyEmit(
+		&Environment.ApplicationHandle,
 		"sky://editor/openDocument",
 		json!({ "uri": (match Positional {
 		true => super::super::super::Parameters::URI_At::Fn(&Params, 0),
@@ -61,7 +65,6 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-use tauri::Emitter;
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 

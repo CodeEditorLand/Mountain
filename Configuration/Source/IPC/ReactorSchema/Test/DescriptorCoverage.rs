@@ -135,12 +135,22 @@ fn Fn() {
 	let Expected_New =
 		Seen.iter().filter(|Wire| !Earlier.contains(*Wire)).count();
 
+	// Domain command descriptors (`ReactorDomainCommands`) share the
+	// `Descriptor` mechanism and carry capabilities; count them separately so
+	// this test still pins the `ReactorCommands` contribution.
+	let Expected_Descriptor_Total = Support::New_Descriptor_Wires().len();
+
 	assert_eq!(
 		Current.by_mechanism(Mechanism::Descriptor).count(),
-		Expected_New
+		Expected_Descriptor_Total
 	);
 
-	assert_eq!(Current.summary().descriptors_with_capability, Expected_New);
+	assert!(Expected_New <= Expected_Descriptor_Total);
+
+	assert_eq!(
+		Current.summary().descriptors_with_capability,
+		Expected_Descriptor_Total
+	);
 
 	assert_eq!(
 		Current.summary().descriptors_with_capability,

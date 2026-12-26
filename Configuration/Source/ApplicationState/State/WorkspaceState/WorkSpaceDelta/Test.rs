@@ -5,3 +5,9 @@ mod WorkspaceWireIsNullWithoutFolders;
 
 #[cfg(test)]
 mod WorkspaceWireCarriesFullWorkspaceShape;
+
+#[cfg(test)]
+mod WorkspaceWireIdentifierPrefersConfigurationPath;
+
+#[cfg(test)]
+mod WorkspaceWireIdentifierFallsBackToFirstFolderWithoutConfiguration;

@@ -20,6 +20,9 @@
 //!
 //! - Does not report emission failures: the result is discarded.
 //! - Does not track progress state or validate the increment.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Emits `sky://progress/update` with the handle, increment and message.
 pub async fn Fn(
@@ -33,7 +36,8 @@ pub async fn Fn(
 		Request.handle
 	);
 
-	let _ = Service.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
 		"sky://progress/update",
 		json!({
 			"handle": Request.handle,
@@ -46,7 +50,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, ReportProgressRequest};
 

@@ -19,6 +19,9 @@
 //!   handlers.
 //! - Ignores the `sky://storage/changed` emit result; `:optimize` logs and
 //!   awaits `FlushPendingWrites` without returning a failure.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
 
 /// Routes a storage command and returns `Some` with the handler result, or
 /// `None` when the command is not handled.
@@ -120,7 +123,7 @@ pub(crate) async fn route(
 				// receives storage events for reactive consumers.
 				let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
-				let _ = ApplicationHandle.emit("sky://storage/changed", &Payload);
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(&ApplicationHandle, "sky://storage/changed", &Payload);
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Storage:Router")))
 			},
@@ -142,7 +145,6 @@ pub(crate) async fn route(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-use tauri::Emitter;
 
 use crate::{
 	Environment::Transport::StorageProvider::Debouncer::FlushPendingWrites::Fn as FlushPendingWrites,

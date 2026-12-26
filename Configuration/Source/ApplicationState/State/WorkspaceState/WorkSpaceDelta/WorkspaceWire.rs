@@ -31,6 +31,9 @@ pub(crate) fn Fn(
 
 	// Same stable identifier as `ApplicationState::GetWorkSpaceIdentifier`:
 	// the configuration path when present, else the first folder URI.
+	// Deliberately not `GetWorkspaceScope`: a multi-root window without a
+	// workspace file has no scope there, while this identifier still falls
+	// back to the first folder URI so it stays stable.
 	let Identifier = {
 		let mut Hasher = std::collections::hash_map::DefaultHasher::new();
 

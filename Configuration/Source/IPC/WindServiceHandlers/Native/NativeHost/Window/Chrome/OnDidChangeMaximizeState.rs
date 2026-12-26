@@ -15,6 +15,9 @@
 //! - Does not validate the payload shape.
 //! - Does not confirm any listener received the event; always `null` and never
 //!   `Err`.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
 
 /// Forwards the maximize-state payload to `sky://window/maximize-changed`.
 pub fn Fn(
@@ -24,7 +27,11 @@ pub fn Fn(
 ) -> Result<Value, String> {
 	let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
-	let _ = ApplicationHandle.emit("sky://window/maximize-changed", &Payload);
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&ApplicationHandle,
+		"sky://window/maximize-changed",
+		&Payload,
+	);
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New(
@@ -34,4 +41,4 @@ pub fn Fn(
 }
 
 use serde_json::Value;
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;

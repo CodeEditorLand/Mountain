@@ -22,6 +22,9 @@
 //!   event.
 //! - Does not report emission failures: the result is discarded.
 //! - Does not verify that the panel exists.
+//! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
+//!   outcome and counts it with a bounded failed-emit gap under
+//!   `ReactorBestEffort`; the emit result is discarded with `let _ =`.
 
 /// Emits `sky://webview/dispose` for `Request.handle` and returns `Empty`.
 pub async fn Fn(
@@ -35,16 +38,16 @@ pub async fn Fn(
 		Request.handle
 	);
 
-	let _ = Service
-		.Environment
-		.ApplicationHandle
-		.emit("sky://webview/dispose", json!({ "panelId": Request.handle }));
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
+		"sky://webview/dispose",
+		json!({ "panelId": Request.handle }),
+	);
 
 	Ok(Response::new(Empty {}))
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{DisposeWebviewPanelRequest, Empty};
 

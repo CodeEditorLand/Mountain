@@ -19,6 +19,9 @@
 //!   unique but not contiguous per prefix.
 //! - A missing or non-string title becomes the empty string.
 //! - Does not verify that an earlier progress item with the same id has ended.
+//! - The emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the outcome
+//!   and counts a failed emit as a bounded gap under `ReactorBestEffort`; the
+//!   emit result is still not returned to the caller.
 
 /// Emits a progress-begin event and returns the derived id.
 ///
@@ -38,7 +41,8 @@ pub async fn Fn(
 
 	let ID = NewID::Fn::Fn("progress");
 
-	let _ = ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&ApplicationHandle,
 		SkyEvent::Enum::ProgressBegin.AsStr(),
 		json!({
 			"cancellable": Cancellable,
@@ -52,7 +56,7 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 use Common::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::{

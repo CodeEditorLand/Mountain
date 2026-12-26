@@ -598,18 +598,26 @@ impl Debug::Trait for MountainEnvironment {
 				continue;
 			}
 
-			let Resolved = IPCProvider
-				.SendRequestToSideCar(
-					Registration.SideCarIdentifier.clone(),
-					format!(
+			let Resolved =
+				crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
+					&IPCProvider,
+
+					&Registration.SideCarIdentifier,
+
+					&format!(
 						"{}$resolveDebugConfiguration",
+
 						Target::Enum::ExtHostDebugService.GetTargetPrefix()
 					),
+
 					json!([
 						Registration.ProviderHandle,
+
 						FolderURIValue,
+
 						Configuration,
 					]),
+
 					5000,
 				)
 				.await?;
@@ -687,17 +695,22 @@ impl Debug::Trait for MountainEnvironment {
 
 			Called = true;
 
-			match IPCProvider
-				.SendRequestToSideCar(
-					Registration.SideCarIdentifier.clone(),
-					format!(
-						"{}$provideDebugConfigurations",
-						Target::Enum::ExtHostDebugService.GetTargetPrefix()
-					),
-					json!([Registration.ProviderHandle, FolderURIValue]),
-					5000,
-				)
-				.await?
+			match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
+				&IPCProvider,
+
+				&Registration.SideCarIdentifier,
+
+				&format!(
+					"{}$provideDebugConfigurations",
+
+					Target::Enum::ExtHostDebugService.GetTargetPrefix()
+				),
+
+				json!([Registration.ProviderHandle, FolderURIValue]),
+
+				5000,
+			)
+			.await?
 			{
 				Value::Null => {},
 

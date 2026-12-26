@@ -4,6 +4,15 @@
 /// counts as JSON.
 ///
 /// Always returns `Ok`; emit failures are ignored and not reported as `Err`.
+///
+/// ## Limits
+///
+/// - Emits whose `.is_ok()` result increments a returned replay count stay
+///   direct Tauri emits so the counts reflect accepted deliveries. The
+///   non-counting buffered `sky://terminal/data`, `sky://output/replace` and
+///   `sky://output/show` emits go through `IPC::SkyEmit::LogSkyEmit`, which
+///   logs the outcome and counts a failed emit as a bounded gap under
+///   `ReactorBestEffort`.
 #[Rail::gated]
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
@@ -410,9 +419,9 @@ pub async fn Fn(
 	for (TerminalID, Bytes) in BufferedTerminalOutput {
 		TerminalDataBytes += Bytes.len();
 
-		let _ = ApplicationHandle.emit(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
+			&ApplicationHandle,
 			"sky://terminal/data",
-
 			serde_json::json!({ "data": String::from_utf8_lossy(&Bytes).to_string(), "id": TerminalID }),
 		);
 	}
@@ -464,13 +473,15 @@ pub async fn Fn(
 
 		OutputReplayBytes += Tail.len();
 
-		let _ = ApplicationHandle.emit(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
+			&ApplicationHandle,
 			"sky://output/replace",
 			serde_json::json!({ "channel": ChannelID, "value": Tail }),
 		);
 
 		if DTO.IsVisible {
-			let _ = ApplicationHandle.emit(
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&ApplicationHandle,
 				"sky://output/show",
 				serde_json::json!({ "channel": ChannelID }),
 			);

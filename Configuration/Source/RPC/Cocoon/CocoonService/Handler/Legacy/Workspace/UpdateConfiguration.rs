@@ -20,7 +20,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not guarantee the workbench refreshed: emission errors are ignored.
+//! - Does not guarantee the workbench refreshed: emission errors are logged and
+//!   accounted by `IPC::SkyEmit::LogSkyEmit` but its result is discarded with
+//!   `let _ =`.
 //! - Does not carry setting values, only the changed key names. The provider
 //!   path emits the same shape for its own writes; this RPC handler is the
 //!   single emitter for the Cocoon-originated update path and does not send a
@@ -39,7 +41,8 @@ pub async fn Fn(
 		Request.changed_keys.len()
 	);
 
-	let _ = Service.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Service.Environment.ApplicationHandle,
 		"sky://configuration/changed",
 		json!({ "keys": Request.changed_keys }),
 	);
@@ -48,7 +51,6 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-use tauri::Emitter;
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, UpdateConfigurationRequest};
 

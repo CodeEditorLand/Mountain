@@ -11,7 +11,8 @@
 //! ## Limits
 //!
 //! - Does not validate the text or the hide delay.
-//! - Ignores the result of `emit_to`; a failed emit is not reported.
+//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
+//!   and is not reported to the caller.
 
 /// Show a transient status-bar message through `sky://statusbar/set-message`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
@@ -23,13 +24,23 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		false => Text,
 	};
 
-	let _ = Environment.ApplicationHandle.emit_to(
+	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 
 		"sky://statusbar/set-message",
 
 		json!({ "hideAfter": M!(Params |> Key("hideAfter") |> Numbered), "text": Text }),
-	);
+	) {
+		crate::dev_log!(
+			"sky-emit",
+
+			"[SkyEmit] fail target=main channel={} error={}",
+
+			"sky://statusbar/set-message",
+
+			Error
+		);
+	}
 }
 
 use serde_json::{Value, json};
