@@ -13,14 +13,23 @@
 //!   "file"` is present); multi-line and named patterns keep only their
 //!   explicit fields.
 //! - `Matcher::Struct`: a resolved matcher definition (`owner`, `name`,
-//!   `source`, default `severity`, compiled `patterns`). `Resolve` accepts a
-//!   named matcher string (`$tsc`), an inline object, or an inline object with
-//!   `base` and/or a `pattern` string/object/array reference.
+//!   `source`, default `severity`, compiled `patterns`, optional
+//!   `background`/`watching` monitor). `Resolve` accepts a named matcher string
+//!   (`$tsc`), an inline object, or an inline object with `base` and/or a
+//!   `pattern` string/object/array reference.
 //! - `Builtins::NamedMatcher::Fn` / `Builtins::NamedPattern::Fn`: the built-in
 //!   matcher and pattern table VS Code ships in `problemMatcher.ts` and the
 //!   TypeScript extension (`tsc`, `tsc-watch`, `tsgo-watch`, `msCompile`,
 //!   `lessCompile`, `gulp-tsc`, `jshint`, `jshint-stylish`, `eslint-compact`,
 //!   `eslint-stylish`, `go` and the named patterns `cpp`, `csc`, `vb`).
+//! - `Contributions::Struct::FromContributes(&[Value]) -> Struct`: collects
+//!   extension-contributed named `problemMatchers` and `problemPatterns` from
+//!   extension manifest `contributes` objects. Contributed definitions override
+//!   built-in names (last writer wins) and may use `base` and `pattern`
+//!   references to other contributed or built-in names.
+//! - `ResolveAll::With(&[Value], &str, &Contributions::Struct)`: resolves
+//!   declarations against the built-in table plus extension contributions;
+//!   `ResolveAll::Fn` keeps the built-in-only behaviour.
 //! - `ResolveAll::Fn(&[Value], &str) -> Vec<Matcher::Struct>`: resolves every
 //!   declared matcher at spawn, logging and skipping invalid or unknown
 //!   definitions. An empty input yields an empty engine.
@@ -30,17 +39,26 @@
 //!   accumulates `Problem::Struct` markers. `HasErrors()` is true once any
 //!   emitted problem has severity `Error`. `Report()` serializes `{ hasErrors,
 //!   matchers, problems }`.
+//! - `Watching::Struct`: a matcher's background/watching monitor
+//!   (`activeOnStart`, compiled `beginsPattern`/`endsPattern`). The engine
+//!   tracks each watching matcher's active phase: a line that transitions a
+//!   matcher inactive->active (begin) or active->inactive (end) is consumed and
+//!   not scanned as a problem candidate, matching VS Code's
+//!   `WatchingProblemCollector`. `Report()` adds `active` to each watching
+//!   matcher's stored definition.
 //!
 //! ## Limits
 //!
-//! - `background`/`watching` matcher phases are not tracked; every line is
-//!   scanned as a candidate problem.
 //! - `applyTo` and `fileLocation` are stored only implicitly: captured file
 //!   text is reported verbatim and is not resolved against the workspace or
 //!   filtered by open/closed documents.
-//! - Extension-contributed named matchers/patterns are not available (Land does
-//!   not run the `problemMatchers`/`problemPatterns` extension-point handlers);
-//!   only the built-in table resolves by name.
+//! - Extension-contributed named matchers/patterns resolve only when the caller
+//!   supplies the scanned manifests' `contributes` values; this module does not
+//!   read extension directories itself.
+//! - A watching matcher's active phase drives line consumption and the reported
+//!   `active` flag only; it does not gate problem scanning while inactive,
+//!   clean previously published markers, or use the begin/end pattern's `file`
+//!   capture.
 //! - JavaScript-only regex features unsupported by the Rust `regex` crate
 //!   (backreferences, look-around) make that pattern invalid and the matcher is
 //!   skipped with a warning.
@@ -77,6 +95,14 @@ pub mod Engine;
 /// Built-in matcher and pattern table.
 #[path = "ProblemMatchers/Builtins.rs"]
 pub mod Builtins;
+
+/// Extension-contributed named matcher and pattern table.
+#[path = "ProblemMatchers/Contributions.rs"]
+pub mod Contributions;
+
+/// Background/watching matcher phase definitions.
+#[path = "ProblemMatchers/Watching.rs"]
+pub mod Watching;
 
 /// Matcher-list resolver.
 #[path = "ProblemMatchers/ResolveAll.rs"]

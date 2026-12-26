@@ -31,10 +31,11 @@ use super::{Catalog::Catalog, Gap::Gap};
 /// Counts and gaps derived from one provider catalog.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Summary {
-	/// Provider kind descriptors derived from the Track registration tables.
+	/// Provider kind descriptors derived from the Track registration tables
+	/// plus manifest-validated relay-only kinds.
 	pub provider_kinds:usize,
 
-	/// Registration wires across both Track tables.
+	/// Registration wires across both Track tables plus relay-derived wires.
 	pub registration_wires:usize,
 
 	/// Derived non-`ProviderType` ExtHost protocol descriptors.

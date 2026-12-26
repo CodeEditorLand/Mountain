@@ -7,11 +7,19 @@
 //!   its run id and pid, and wires the task lifecycle notifications.
 //! - Resolves and stores the task's problem-matcher definitions at spawn, scans
 //!   every stdout/stderr line through the streaming matcher engine, and
-//!   accumulates problem markers. `hasErrors` on the end notification is true
+//!   accumulates problem markers. Named matchers/patterns contributed by
+//!   scanned extensions (`ApplicationState.Extension.ScannedExtensions`
+//!   `contributes.problemMatchers`/`contributes.problemPatterns`) resolve
+//!   alongside the built-in table. `hasErrors` on the end notification is true
 //!   when any emitted problem has severity `Error` or the process exit code is
 //!   nonzero. When the task declares matchers, `sky://task/completed` carries
 //!   `hasErrors` and `problems`, and the execution state entry carries
 //!   `hasErrors`, `problems` and `resolvedProblemMatchers`.
+//! - Each newly emitted problem is also published while the task runs:
+//!   `TaskProblemDiagnostics::Entries` converts the run's current markers for
+//!   the affected file URIs into `(owner, entries)` pairs and
+//!   `Diagnostic::Manager::Trait::SetDiagnostics` writes them to diagnostics
+//!   state and emits `sky://diagnostics/changed` (the Problems panel channel).
 //!
 //! ## Limits
 //!
@@ -19,17 +27,77 @@
 //!   the spawn.
 //! - A task with no `problemMatchers` keeps the exit-code-only behavior: no
 //!   matcher notifications and no extra completion/state fields.
-//! - Matcher `background`/`watching` phases are not tracked and captured file
-//!   paths are reported verbatim (not resolved against the workspace).
-//!   Extension-contributed named matchers cannot be resolved; only the built-in
-//!   table resolves by name, and unknown/invalid definitions are logged and
-//!   skipped. Provider/custom tasks still get no matcher engine or matcher
-//!   notifications from Mountain.
+//! - Captured file paths are reported verbatim in the task result (not resolved
+//!   against the workspace); streaming diagnostics resolve relative paths
+//!   against the task's cwd only. Watching phases are tracked by the engine,
+//!   but published markers are not cleaned when a watching phase begins/ends or
+//!   a new run starts. Unknown/invalid definitions are logged and skipped.
+//!   Provider/custom tasks still get no matcher engine or matcher notifications
+//!   from Mountain.
 //! - stdout and stderr are scanned in arrival order (interleaving between the
 //!   two pipes is not deterministic). When matchers are declared, the end
 //!   report waits up to 500 ms for both reader tasks to drain so buffered lines
 //!   are scanned; a descendant that keeps a pipe open delays the report by at
 //!   most that grace period.
+
+/// Feeds one output line through the run's matcher engine and publishes any
+/// newly emitted problems to the diagnostics provider.
+async fn MatchAndPublish(
+	Diagnostics:&Option<Arc<dyn Diagnostic::Manager::Trait>>,
+
+	BaseDir:Option<&std::path::Path>,
+
+	Engine:&Arc<Mutex<super::super::ProblemMatchers::Engine::Struct>>,
+
+	PublishedCount:&Arc<AtomicUsize>,
+
+	Line:&str,
+) {
+	let Publish = match Engine.lock() {
+		Ok(mut Matcher) => {
+			Matcher.PushLine(Line);
+
+			let Problems = Matcher.Problems();
+
+			let Previous = PublishedCount.load(AtomicOrdering::Acquire);
+
+			if Problems.len() > Previous {
+				PublishedCount.store(Problems.len(), AtomicOrdering::Release);
+
+				Some((Problems[Previous..].to_vec(), Problems.to_vec()))
+			} else {
+				None
+			}
+		},
+
+		Err(_) => None,
+	};
+
+	let Some((NewProblems, AllProblems)) = Publish else {
+		return;
+	};
+
+	let Affected:HashSet<String> = NewProblems
+		.iter()
+		.filter_map(|Problem| {
+			super::TaskProblemDiagnostics::URIOf(BaseDir, &Problem.File)
+		})
+		.collect();
+
+	if Affected.is_empty() {
+		return;
+	}
+
+	let Some(Diagnostics) = Diagnostics.as_ref() else {
+		return;
+	};
+
+	for (Owner, Entries) in
+		super::TaskProblemDiagnostics::Entries(BaseDir, &AllProblems, &Affected)
+	{
+		let _ = Diagnostics.SetDiagnostics(Owner, Entries).await;
+	}
+}
 
 /// Spawns `Spec` locally, streams its output and wires lifecycle events.
 pub(super) async fn Fn(
@@ -156,14 +224,74 @@ pub(super) async fn Fn(
 
 	let HasProblemMatchers = !ProblemMatchers.is_empty();
 
-	let ResolvedMatchers = super::super::ProblemMatchers::ResolveAll::Fn(
+	// Extension-contributed named matchers/patterns come from the scanned
+	// manifests' `contributes` objects. Sort by identifier so duplicate names
+	// resolve deterministically (later keys win, matching registry order).
+	let Contributions = {
+		let Scanned = RunTime
+			.Environment
+			.ApplicationState
+			.Extension
+			.ScannedExtensions
+			.GetAll();
+
+		let mut Keys:Vec<String> = Scanned.keys().cloned().collect();
+
+		Keys.sort();
+
+		let Contributes:Vec<Value> = Keys
+			.iter()
+			.filter_map(|Key| {
+				Scanned
+					.get(Key)
+					.and_then(|Description| Description.Contributes.clone())
+			})
+			.collect();
+
+		super::super::ProblemMatchers::Contributions::Struct::FromContributes(
+			&Contributes,
+		)
+	};
+
+	let ResolvedMatchers = super::super::ProblemMatchers::ResolveAll::With(
 		&ProblemMatchers,
 		&Spec.Source,
+		&Contributions,
 	);
 
 	let Engine = Arc::new(Mutex::new(
 		super::super::ProblemMatchers::Engine::Struct::New(ResolvedMatchers),
 	));
+
+	// Base directory for resolving captured relative file paths when
+	// publishing streaming markers to diagnostics.
+	let BaseDir:Option<PathBuf> = Spec.Cwd.as_ref().map(|Cwd| {
+		let Path = PathBuf::from(Cwd);
+
+		if Path.is_absolute() {
+			Path
+		} else {
+			std::env::current_dir().map(|Dir| Dir.join(&Path)).unwrap_or(Path)
+		}
+	});
+
+	// Diagnostics provider used to publish markers while the task runs. It
+	// writes `ApplicationState.Feature.Diagnostics` and emits
+	// `sky://diagnostics/changed`, the same channel extension diagnostics use.
+	// Resolved only when the task declares matchers so a matcher-less task
+	// keeps its exit-code-only behavior and needs no diagnostics provider.
+	let Diagnostics:Option<Arc<dyn Diagnostic::Manager::Trait>> =
+		if HasProblemMatchers {
+			let Provider:Arc<dyn Diagnostic::Manager::Trait> =
+				RunTime.Environment.Require();
+
+			Some(Provider)
+		} else {
+			None
+		};
+
+	// Number of problems already published by either reader task.
+	let PublishedCount = Arc::new(AtomicUsize::new(0));
 
 	// Reader tasks: one line per append keeps the channel payload small and
 	// preserves line boundaries for problem matchers and the output panel. Each
@@ -175,6 +303,12 @@ pub(super) async fn Fn(
 
 		let StdoutEngine = Arc::clone(&Engine);
 
+		let StdoutDiagnostics = Diagnostics.clone();
+
+		let StdoutPublished = Arc::clone(&PublishedCount);
+
+		let StdoutBaseDir = BaseDir.clone();
+
 		Some(tokio::spawn(async move {
 			let mut Lines = BufReader::new(Stdout).lines();
 
@@ -183,9 +317,14 @@ pub(super) async fn Fn(
 					.Append(StdoutChannel.clone(), format!("{}\n", Line))
 					.await;
 
-				if let Ok(mut Matcher) = StdoutEngine.lock() {
-					Matcher.PushLine(&Line);
-				}
+				MatchAndPublish(
+					&StdoutDiagnostics,
+					StdoutBaseDir.as_deref(),
+					&StdoutEngine,
+					&StdoutPublished,
+					&Line,
+				)
+				.await;
 			}
 		}))
 	} else {
@@ -199,6 +338,12 @@ pub(super) async fn Fn(
 
 		let StderrEngine = Arc::clone(&Engine);
 
+		let StderrDiagnostics = Diagnostics.clone();
+
+		let StderrPublished = Arc::clone(&PublishedCount);
+
+		let StderrBaseDir = BaseDir.clone();
+
 		Some(tokio::spawn(async move {
 			let mut Lines = BufReader::new(Stderr).lines();
 
@@ -207,9 +352,14 @@ pub(super) async fn Fn(
 					.Append(StderrChannel.clone(), format!("{}\n", Line))
 					.await;
 
-				if let Ok(mut Matcher) = StderrEngine.lock() {
-					Matcher.PushLine(&Line);
-				}
+				MatchAndPublish(
+					&StderrDiagnostics,
+					StderrBaseDir.as_deref(),
+					&StderrEngine,
+					&StderrPublished,
+					&Line,
+				)
+				.await;
 			}
 		}))
 	} else {
@@ -586,11 +736,19 @@ pub(super) async fn Fn(
 }
 
 use std::{
+	collections::HashSet,
+	path::PathBuf,
 	process::Stdio,
-	sync::{Arc, Mutex},
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicUsize, Ordering as AtomicOrdering},
+	},
 };
 
 use Common::{
+	Diagnostic,
+	Diagnostic::Manager::Trait as _,
 	Environment::Requires::Trait as _,
 	IPC::{DTO::Target, Provider::Trait as _},
 	Output,

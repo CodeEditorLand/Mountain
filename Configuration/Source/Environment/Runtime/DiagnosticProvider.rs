@@ -33,6 +33,34 @@
 //!   `InvalidArgument`); a bad URI or malformed marker entry is skipped with a
 //!   warning while the rest of the batch is kept (mechanism: `match`
 //!   `continue`); emit failures are logged.
+//! - `GetAllDiagnostics` keeps its historic return shape: a JSON array of
+//!   `[uri, [MarkerDataDTO...]]` pairs in ascending URI order. The optional
+//!   filter is either the legacy resource URI or an object parsed by
+//!   `Filter::Spec::Parse`; alongside `uri`, `severity`/`minSeverity` it
+//!   supports `owner`, `source`, `code`, `tag`/`tags`, `scheme`,
+//!   `authority`/`remoteAuthority`, `workspaceFolder`/`under` scoping and
+//!   `suppress`/`applySuppression` (query-time suppression via
+//!   `Suppression::RulesOf`; `SetDiagnostics` storage and the changed-event
+//!   fan-out still carry every marker).
+//! - Query modes: a filter with `export` (`true`/`json`/`summary`/`sarif`)
+//!   returns an `Export::Fn` envelope instead of the pair array; a filter with
+//!   `history` (`true` or `{ limit?, sinceSequence? }`) returns `{ count,
+//!   history: [Entry...] }` from the bounded in-memory history
+//!   (`History::StoreQuery`). Plain queries are cached by `Cache::KeyOf`
+//!   (content fingerprint of the state snapshot + canonical filter +
+//!   suppression registry revision + generation); every mutating provider
+//!   method calls `Cache::Invalidate`.
+//! - History: `SetDiagnostics` records each changed URI's post-update markers,
+//!   `ClearDiagnostics` and `DisposeDiagnosticCollection` record each cleared
+//!   URI's prior markers (`kind: "clear"`); the store is bounded (256 entries
+//!   total, 64 per owner, oldest evicted first).
+//! - Telemetry: `SetDiagnostics`, `ClearDiagnostics`, history reads, exports
+//!   and non-zero suppression counts emit `otel_event!` events
+//!   (`mountain:diagnostics:set`, `mountain:diagnostics:cleared`,
+//!   `mountain:diagnostics:history`, `mountain:diagnostics:export`,
+//!   `mountain:diagnostics:suppressed`) through the existing gated
+//!   `Diagnostics::Emit::EmitEvent` pipe; they compile out without the
+//!   `Telemetry` feature and never carry marker messages or URIs.
 //!
 //! ## Limits
 //!
@@ -40,9 +68,24 @@
 //!   markers keep their `code`/`source` for matching, and quick fixes are
 //!   served by the LanguageFeatures code-action provider route
 //!   (`language:provideCodeActions`, `MountainProvideCodeActions`, Track
-//!   `provideCodeActions` -> `Registry::ProvideCodeActions`). Inline messages,
-//!   history, export, suppression comments, telemetry, remote diagnostics and
-//!   caching are not implemented.
+//!   `provideCodeActions` -> `Registry::ProvideCodeActions`).
+//! - Inline messages are rendered by the workbench from the marker payloads
+//!   already fanned out on `sky://diagnostics/changed`; the provider owns no
+//!   inline-message state and emits no inline-message IPC. Suppression comments
+//!   in source files are not parsed here.
+//! - Remote diagnostics are not relayed by this provider: markers arrive
+//!   through the same `SetDiagnostics` path with full remote URI keys, and
+//!   `scheme`/`authority`/`workspaceFolder` filters scope them at query time.
+//!   No dedicated remote channel, host resolution or cross-host sync exists.
+//! - Suppression is a query-time view only and there is no RPC/config route for
+//!   the process-wide suppression registry yet; inline `suppress` rules in the
+//!   `GetAllDiagnostics` filter are the usable surface.
+//! - History is in-memory only (resets on process exit, not persisted or
+//!   synced) and is read through the `history` filter key because
+//!   `Common::Diagnostic::Manager::Trait` has no history/export method; no
+//!   undo/redo action is wired to it.
+//! - Export returns a deterministic JSON value (no file writes, no timestamp)
+//!   and is only reachable through the `export` filter key.
 //! - Emit failures are logged and not propagated.
 //! - Propagates `isTruncated` from vanilla `$changeMany` (or a `truncated`
 //!   object field): each `sky://diagnostics/changed` `changedURIs` entry
@@ -55,15 +98,22 @@
 //! - `OnDidChangeDiagnostics` records its listener handle in the reserved
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
 //!   nothing; diagnostic changes fan out through `sky://diagnostics/changed`.
+//! - Query cache entries are best-effort 64-bit fingerprints, bounded to 64
+//!   results, and are invalidated by the provider's own mutations; history and
+//!   export queries bypass the cache.
 
 // Quick fixes/code actions are not part of diagnostics storage: they are
 // served by the LanguageFeatures code-action provider route
-// (`language:provideCodeActions`, `MountainProvideCodeActions`). Still
-// pending: diagnostic inline messages, history/undo-redo, export, suppression
-// comments, telemetry, remote diagnostics, caching. Implemented below:
-// per-owner storage, clear, URI filtering and minimum-severity filtering (an
-// object filter carrying `severity`, or `minSeverity`, keeps markers at or
-// below that level).
+// (`language:provideCodeActions`, `MountainProvideCodeActions`). Implemented
+// below: per-owner storage, clear, URI/owner/source/code/tag/scheme/
+// authority/workspace-folder filtering, minimum-severity filtering (an object
+// filter carrying `severity`, or `minSeverity`, keeps markers at or below that
+// level), query-time suppression, bounded history, deterministic
+// JSON/summary/SARIF export, content-addressed query caching with explicit
+// invalidation, and gated telemetry events. Still pending: workbench-side
+// inline messages, source-file suppression comments, a config/RPC route for
+// the suppression registry, a dedicated history/export contract method and
+// remote-host relay.
 
 #[async_trait]
 impl Diagnostic::Manager::Trait for MountainEnvironment {
@@ -229,18 +279,54 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			}
 		}
 
+		// Every mutation invalidates cached query results; the content
+		// fingerprint in `Cache::KeyOf` is the second line of defence for
+		// state written outside the provider.
+		Cache::Invalidate();
+
 		// Build the fan-out from the post-update state so every changed URI
 		// carries its exact full marker DTOs (and `[]` for a cleared URI),
 		// never a stale partial delta.
 		let OwnerMarkers =
 			self.ApplicationState.Feature.Diagnostics.GetByOwner(&Owner);
 
-		let ChangedEntries:Vec<serde_json::Value> = ChangedURIKeys
+		let ChangedSnapshots:Vec<(String, Vec<MarkerDataDTO>, bool)> =
+			ChangedURIKeys
+				.iter()
+				.map(|URIKey| {
+					let Markers =
+						OwnerMarkers.get(URIKey).cloned().unwrap_or_default();
+
+					let Truncated = TruncatedURIKeys.contains(URIKey);
+
+					(URIKey.clone(), Markers, Truncated)
+				})
+				.collect();
+
+		// Bounded history: record the post-update snapshot of every changed
+		// URI (empty markers become a `"clear"` entry).
+		for (URIKey, Markers, Truncated) in &ChangedSnapshots {
+			let Kind = match Markers.is_empty() {
+				true => "clear",
+
+				false => "set",
+			};
+
+			History::StoreRecord(
+				&Owner,
+				URIKey,
+				Markers.clone(),
+				*Truncated,
+				Kind,
+			);
+		}
+
+		let ChangedEntries:Vec<serde_json::Value> = ChangedSnapshots
 			.iter()
-			.map(|URIKey| {
+			.map(|(URIKey, Markers, Truncated)| {
 				json!({
-					"markers": OwnerMarkers.get(URIKey).cloned().unwrap_or_default(),
-					"truncated": TruncatedURIKeys.contains(URIKey),
+					"markers": Markers,
+					"truncated": Truncated,
 					"uri": URIKey,
 				})
 			})
@@ -282,6 +368,19 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			Ok(_) => {},
 		}
 
+		let ChangedCount = ChangedURIKeys.len().to_string();
+
+		let EntryCount = Entries.len().to_string();
+
+		crate::otel_event!(
+			"mountain:diagnostics:set",
+			&[
+				("diagnostics.owner", Owner.as_str()),
+				("diagnostics.entries", EntryCount.as_str()),
+				("diagnostics.changed_uris", ChangedCount.as_str()),
+			]
+		);
+
 		dev_log!(
 			"extensions",
 			"[DiagnosticProvider] Emitted diagnostics changed for {} URI(s)",
@@ -302,6 +401,11 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			"[DiagnosticProvider] Clearing all diagnostics for owner: {}",
 			Owner
 		);
+
+		// Snapshot the owner's prior markers before clearing so history can
+		// record what was removed (the event fan-out only carries empties).
+		let PriorMarkers =
+			self.ApplicationState.Feature.Diagnostics.GetByOwner(&Owner);
 
 		#[cfg(not(feature = "ReactorDiagnostics"))]
 		let (ClearedCount, ChangedURIKeys):(usize, Vec<String>) = self
@@ -327,6 +431,14 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			.await
 			.map(|Keys| (Keys.len(), Keys))
 			.unwrap_or((0, vec![]));
+
+		Cache::Invalidate();
+
+		for URIKey in &ChangedURIKeys {
+			let Markers = PriorMarkers.get(URIKey).cloned().unwrap_or_default();
+
+			History::StoreRecord(&Owner, URIKey, Markers, false, "clear");
+		}
 
 		if !ChangedURIKeys.is_empty() {
 			dev_log!(
@@ -372,13 +484,23 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			}
 		}
 
+		let ClearedUris = ChangedURIKeys.len().to_string();
+
+		crate::otel_event!(
+			"mountain:diagnostics:cleared",
+			&[
+				("diagnostics.owner", Owner.as_str()),
+				("diagnostics.cleared_uris", ClearedUris.as_str()),
+			]
+		);
+
 		Ok(())
 	}
 
-	/// Retrieves all diagnostics, optionally filtered by a resource URI.
-	/// Returns diagnostics aggregated from all owners for the specified
-	/// resource(s). An object filter may also carry `severity` or
-	/// `minSeverity`.
+	/// Retrieves diagnostics for the current state, or a history/export view
+	/// when the filter asks for one. The historic filter is a resource URI or
+	/// an object with `uri`/`severity`/`minSeverity`; the additional filter
+	/// keys are documented on `Filter::Spec` and the module header.
 	async fn GetAllDiagnostics(
 		&self,
 
@@ -390,124 +512,145 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			ResourceURIFilterOption
 		);
 
-		// Clone only the data needed for aggregation, then release the lock
-		// immediately so concurrent SetDiagnostics/ClearDiagnostics calls
-		// are not blocked during the (potentially large) serialize step.
-		//
-		// The filter is either a URI (the historic form) or an object
-		// `{ uri?, severity?, minSeverity? }`: a severity threshold keeps
-		// only markers whose level is at or below it (8 Error, 4 Warning,
-		// 2 Info, 1 Hint).
-		let SeverityCap:Option<u32> = ResourceURIFilterOption
-			.as_ref()
-			.and_then(|V| V.as_object())
-			.and_then(|Map| {
-				Map.get("severity")
-					.or_else(|| Map.get("minSeverity"))
-					.and_then(Value::as_u64)
-					.map(|Level| Level.min(8) as u32)
-			});
+		let Spec = Filter::Spec::Parse(ResourceURIFilterOption.as_ref())?;
 
-		let URIInput:Option<Value> = match ResourceURIFilterOption.as_ref() {
-			Some(Value::Object(Map)) => Map.get("uri").cloned(),
+		// History reads bypass the current-state cache and snapshot: history
+		// changes independently of the diagnostics map.
+		if let Some(HistoryQuery) = &Spec.History {
+			let Limit = HistoryQuery.Limit.unwrap_or(50).min(500);
 
-			Other => Other.cloned(),
-		};
+			let Entries = History::StoreQuery(
+				Spec.Owners.as_deref(),
+				Spec.UriKey.as_deref(),
+				HistoryQuery.SinceSequence,
+				Limit,
+			);
 
-		let FilterURIKey = URIInput
-			.as_ref()
-			.map(|V| {
-				crate::VSCode::base::common::uri::URI::from::Fn(V)
-					.map(|U| U.to_string())
-			})
-			.transpose()?;
+			let Count = Entries.len();
 
-		#[cfg(not(feature = "ReactorDiagnostics"))]
-		let Snapshot:Vec<
-			std::collections::HashMap<String, Vec<MarkerDataDTO>>,
-		> = self
-			.ApplicationState
-			.Feature
-			.Diagnostics
-			.DiagnosticsMap
-			.range_cloned::<String, _>(..)
-			.map(|(_, OwnerMap)| OwnerMap)
-			.collect();
+			let CountText = Count.to_string();
 
-		#[cfg(feature = "ReactorDiagnostics")]
-		let Snapshot:Vec<
-			std::collections::HashMap<String, Vec<MarkerDataDTO>>,
-		> = self.ApplicationState.Feature.Diagnostics.DiagnosticsMap.Read(
-			|Owners| {
-				Owners
-					.iter()
-					.map(|(_, Resources)| {
-						Resources
-							.iter()
-							.map(|(URIKey, Markers)| {
-								(URIKey.clone(), (**Markers).clone())
-							})
-							.collect()
-					})
-					.collect()
-			},
-		);
+			crate::otel_event!(
+				"mountain:diagnostics:history",
+				&[("diagnostics.history_entries", CountText.as_str())]
+			);
 
-		let mut ResultMap:std::collections::HashMap<
-			String,
-			Vec<MarkerDataDTO>,
-		> = std::collections::HashMap::new();
-
-		let Keep = |Markers:&Vec<MarkerDataDTO>| -> Vec<MarkerDataDTO> {
-			match SeverityCap {
-				Some(Cap) => {
-					Markers
-						.iter()
-						.filter(|Each| Each.Severity <= Cap)
-						.cloned()
-						.collect()
-				},
-
-				None => Markers.clone(),
-			}
-		};
-
-		match FilterURIKey {
-			Some(FilterKey) => {
-				for OwnerMap in &Snapshot {
-					match OwnerMap.get(&FilterKey) {
-						Some(Markers) => {
-							ResultMap
-								.entry(FilterKey.clone())
-								.or_default()
-								.extend(Keep(Markers));
-						},
-
-						None => {},
-					}
-				}
-			},
-
-			None => {
-				for OwnerMap in &Snapshot {
-					for (URIKey, Markers) in OwnerMap.iter() {
-						let Kept = Keep(Markers);
-
-						if Kept.is_empty() {
-							continue;
-						}
-
-						ResultMap
-							.entry(URIKey.clone())
-							.or_default()
-							.extend(Kept);
-					}
-				}
-			},
+			return Ok(json!({ "count": Count, "history": Entries }));
 		}
 
-		let ResultList:Vec<(String, Vec<MarkerDataDTO>)> =
+		// Clone the state snapshot once, owner-sorted (the same ascending
+		// owner order the state map uses) so marker aggregation is
+		// deterministic and no state lock is held during filtering or
+		// serialization.
+		let mut Snapshot:Vec<(String, HashMap<String, Vec<MarkerDataDTO>>)> =
+			self.ApplicationState
+				.Feature
+				.Diagnostics
+				.GetAll()
+				.into_iter()
+				.collect();
+
+		Snapshot.sort_by(|Left, Right| Left.0.cmp(&Right.0));
+
+		// Plain current-state queries are content-addressed cached. Export
+		// queries bypass the cache so their telemetry always reports live
+		// counts.
+		let Cacheable = Spec.Export.is_none();
+
+		let CacheKey = match Cacheable {
+			true => {
+				Some(Cache::KeyOf(
+					&Snapshot,
+					ResourceURIFilterOption.as_ref(),
+					Suppression::Revision(),
+					Cache::Generation(),
+				))
+			},
+
+			false => None,
+		};
+
+		if let Some(Key) = CacheKey {
+			if let Some(Cached) = Cache::Get(Key) {
+				return Ok(Cached);
+			}
+		}
+
+		let mut ResultMap:HashMap<String, Vec<MarkerDataDTO>> = HashMap::new();
+
+		let mut SuppressedCount = 0usize;
+
+		for (Owner, OwnerMap) in &Snapshot {
+			for (URIKey, Markers) in OwnerMap.iter() {
+				if !Spec.UriMatches(Owner, URIKey) {
+					continue;
+				}
+
+				let mut Kept:Vec<MarkerDataDTO> = Vec::new();
+
+				for Marker in Markers.iter() {
+					if Spec.IsSuppressed(Owner, URIKey, Marker) {
+						SuppressedCount += 1;
+
+						continue;
+					}
+
+					if Spec.MarkerMatches(Owner, URIKey, Marker) {
+						Kept.push(Marker.clone());
+					}
+				}
+
+				if Kept.is_empty() {
+					// Legacy: an explicit `uri` filter reported the resource
+					// even when severity filtering removed every marker; keep
+					// that behavior unless a new predicate/suppression is on.
+					if Spec.UriKey.is_some() && !Spec.DropsEmptyResources() {
+						ResultMap.entry(URIKey.clone()).or_default();
+					}
+
+					continue;
+				}
+
+				ResultMap.entry(URIKey.clone()).or_default().extend(Kept);
+			}
+		}
+
+		let mut ResultList:Vec<(String, Vec<MarkerDataDTO>)> =
 			ResultMap.into_iter().collect();
+
+		ResultList.sort_by(|Left, Right| Left.0.cmp(&Right.0));
+
+		if SuppressedCount > 0 {
+			let SuppressedText = SuppressedCount.to_string();
+
+			crate::otel_event!(
+				"mountain:diagnostics:suppressed",
+				&[("diagnostics.suppressed_markers", SuppressedText.as_str())]
+			);
+		}
+
+		if let Some(Format) = &Spec.Export {
+			let Exported = Export::Fn(&ResultList, Format);
+
+			let ResourcesText = ResultList.len().to_string();
+
+			crate::otel_event!(
+				"mountain:diagnostics:export",
+				&[
+					("diagnostics.export_format", Format.AsStr()),
+					("diagnostics.export_resources", ResourcesText.as_str()),
+				]
+			);
+
+			return Ok(Exported);
+		}
+
+		let Serialized = serde_json::to_value(&ResultList)
+			.map_err(|Error| Error_Common::Enum::from(Error))?;
+
+		if let Some(Key) = CacheKey {
+			Cache::Put(Key, Serialized.clone());
+		}
 
 		dev_log!(
 			"extensions",
@@ -515,8 +658,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			ResultList.len()
 		);
 
-		serde_json::to_value(ResultList)
-			.map_err(|Error| Error_Common::Enum::from(Error))
+		Ok(Serialized)
 	}
 
 	/// Creates a named diagnostic collection and returns its handle.
@@ -575,6 +717,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		if let Some(Entry) = Removed {
 			if let Some(Name) = Entry.get("name").and_then(Value::as_str) {
+				let PriorMarkers =
+					self.ApplicationState.Feature.Diagnostics.GetByOwner(Name);
+
 				#[cfg(not(feature = "ReactorDiagnostics"))]
 				self.ApplicationState.Feature.Diagnostics.ClearByOwner(Name);
 
@@ -584,6 +729,19 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 					.Diagnostics
 					.ClearByOwner(Name)
 					.await;
+
+				let mut PriorURIs:Vec<&String> = PriorMarkers.keys().collect();
+
+				PriorURIs.sort();
+
+				for URIKey in PriorURIs {
+					let Markers =
+						PriorMarkers.get(URIKey).cloned().unwrap_or_default();
+
+					History::StoreRecord(Name, URIKey, Markers, false, "clear");
+				}
+
+				Cache::Invalidate();
 			}
 		} else {
 			dev_log!(
@@ -681,6 +839,24 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 /// DiagnosticEntryOf.
 pub mod DiagnosticEntryOf;
+
+/// Filter: parsed `GetAllDiagnostics` query filter.
+pub mod Filter;
+
+/// Suppression: query-time diagnostic suppression rules and registry.
+pub mod Suppression;
+
+/// History: bounded in-memory diagnostic history.
+pub mod History;
+
+/// Export: deterministic JSON/summary/SARIF export helpers.
+pub mod Export;
+
+/// Cache: content-addressed diagnostics query cache.
+pub mod Cache;
+
+#[cfg(test)]
+mod Test;
 
 use std::collections::{HashMap, HashSet};
 

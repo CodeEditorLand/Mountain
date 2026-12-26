@@ -4,11 +4,13 @@
 /// count for a numeric badge or numeric string, the label for a non-numeric
 /// string, and clears both when the badge is absent, `null`, or unusable.
 ///
-/// On Windows the count (or a dot for a non-numeric label) is rendered as a
-/// 32x32 RGBA taskbar overlay icon through `WebviewWindow::set_overlay_icon`;
-/// `<= 0` or an empty label removes the overlay. On macOS the count and label
-/// go through `set_badge_count`/`set_badge_label`; other Unix hosts use
-/// `set_badge_count` only.
+/// On Windows the count is rendered as a 32x32 RGBA taskbar overlay icon
+/// through `WebviewWindow::set_overlay_icon`; a non-numeric label is drawn
+/// with the built-in pixel font when every character has a glyph (digits,
+/// ASCII letters and common symbols) and otherwise falls back to a white
+/// centre dot. `<= 0` or an empty label removes the overlay. On macOS the
+/// count and label go through `set_badge_count`/`set_badge_label`; other Unix
+/// hosts use `set_badge_count` only.
 ///
 /// Returns `null` without touching the badge when there is no `main` window;
 /// the `options` argument is ignored.
@@ -90,7 +92,7 @@ pub fn Fn(
 						match Label {
 							Some(Text) if !Text.is_empty() => {
 								let (Rgba, Width, Height) =
-									super::Badge_Overlay::Dot();
+									super::Badge_Overlay::Text(Text);
 
 								Some(tauri::image::Image::new_owned(
 									Rgba, Width, Height,

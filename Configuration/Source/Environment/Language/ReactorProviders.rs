@@ -5,9 +5,11 @@
 //! - `Providers::Catalog` derives one `Descriptor` per provider kind from the
 //!   existing Track registration tables (`MainRegistration::Const` and
 //!   `Registration::Const`), the generated Water provider maps
-//!   (`ILanguageFeaturesService`, `Provide_Method`, `RPC::METHODS`) and the
-//!   Rest registration facts (`vscode-api.json` / `vscode-dts.json` rows whose
-//!   member is `register*Provider`). It also derives non-`ProviderType`
+//!   (`ILanguageFeaturesService`, `Provide_Method`, `RPC::METHODS`), the
+//!   manifest-declared relay-only invocations (`Relay_Providers`, for example
+//!   `FileDecoration`'s `$provideFileDecoration` on `ExtHostDecorations`) and
+//!   the Rest registration facts (`vscode-api.json` / `vscode-dts.json` rows
+//!   whose member is `register*Provider`). It also derives non-`ProviderType`
 //!   protocol descriptors from the generated Rest `Proxies` table, the
 //!   transport manifest reverse routes and Water `RPC::METHODS`.
 //!   `Providers::Summary` reports the counts and every derivable structural
@@ -52,15 +54,15 @@
 //! - Descriptors are declared metadata derived from facts, not proof that a
 //!   provider kind behaves equivalently to VS Code; generated routes stay
 //!   `Fidelity::Unverified`.
-//! - Only `InvokeProvider::Dispatch::Fn` (single-method provider invocations)
-//!   and the `Forward` missing-provider branches are hooked for `ProviderType`
-//!   kinds. Explicit-method hierarchy invocations (`InvokeProviderMethod`),
-//!   resolve/release callbacks and the `ProvideRawValue` direct arm still use
-//!   their existing paths. For non-`ProviderType` protocols only
-//!   request/response wires are admitted by the proactor; fire-and-forget
-//!   notifications keep their notification semantics (direct `SendNotification`
-//!   with explicit error/log handling, or the bounded `ReactorBestEffort`
-//!   notification proactor when compiled).
+//! - `InvokeProvider::Dispatch::Fn` (single-method provider invocations),
+//!   `InvokeProviderMethod` (explicit-method calls such as hierarchy callbacks
+//!   and `$provideFileDecoration`) and the `Forward` missing-provider branches
+//!   are hooked for `ProviderType` kinds; resolve/release callbacks and the
+//!   `ProvideRawValue` direct arm still use their existing paths. For
+//!   non-`ProviderType` protocols only request/response wires are admitted by
+//!   the proactor; fire-and-forget notifications keep their notification
+//!   semantics (direct `SendNotification` with explicit error/log handling, or
+//!   the bounded `ReactorBestEffort` notification proactor when compiled).
 //! - Cancellation is cooperative at await points: dropping the `Invoke` future
 //!   or the `Pending` handle cancels the operation and drops the provider
 //!   future, which triggers the existing `CancelOnDrop` forward cancellation; a

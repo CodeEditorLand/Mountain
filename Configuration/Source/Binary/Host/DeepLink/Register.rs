@@ -12,8 +12,11 @@
 //!   step, no new crate and no registry write happens by default.
 //! - On Linux it writes `$XDG_DATA_HOME/applications/land-url-handler.desktop`
 //!   and runs `xdg-mime default` for each scheme (`RegisterLinux`). On macOS
-//!   `CFBundleURLTypes` needs bundler support, so registration is reported as
-//!   not implemented and skipped.
+//!   runtime registration is a no-op: the schemes are declared statically in
+//!   the app bundle's `Info.plist` as `CFBundleURLTypes`; the pure
+//!   fragment/merge builder for those schemes lives in
+//!   `Binary::Build::Support::BundleInfoPlist` (`Url_Types`, `Merge_Into`,
+//!   `Configured`).
 //!
 //! ## Limits
 //!
@@ -149,8 +152,10 @@ pub fn Fn() {
 
 		dev_log!(
 			"lifecycle",
-			"warn: [DeepLink] [RegisterProtocol] OS protocol registration is \
-			 not implemented on this platform (schemes: {})",
+			"warn: [DeepLink] [RegisterProtocol] runtime OS protocol \
+			 registration is not performed on this platform; macOS declares \
+			 the schemes ({}) through CFBundleURLTypes in the app bundle \
+			 Info.plist (Binary::Build::Support::BundleInfoPlist)",
 			Schemes.join(", ")
 		);
 	}

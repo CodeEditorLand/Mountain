@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `MUST` declare `DNSCommands` (only with the `MistDNS` feature),
-//!   `CertificateManager`, `Telemetry`, `AppMenu` and `WebviewNative`.
+//!   `CertificateManager`, `Telemetry`, `AppMenu`, `WebviewNative` and
+//!   `BundleInfoPlist`.
 //!
 //! ## Limits
 //!
@@ -27,3 +28,7 @@ pub mod AppMenu;
 /// Native WebView shell policy - disables browser accelerators, context menus,
 /// zoom hotkeys and gates DevTools so VS Code owns every shortcut and menu.
 pub mod WebviewNative;
+
+/// macOS app-bundle `Info.plist` `CFBundleURLTypes` fragment and merge helper
+/// for the configured deep-link schemes.
+pub mod BundleInfoPlist;

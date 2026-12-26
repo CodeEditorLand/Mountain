@@ -83,20 +83,9 @@ pub(crate) fn Fn(
 	))
 }
 
-use std::collections::{HashMap, HashSet};
+use serde_json::Value;
 
-use Common::{
-	Diagnostic,
-	Diagnostic::{DTO::DiagnosticCollection, Manager::Trait as _},
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-
-use super::super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
 	ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO,
-	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };

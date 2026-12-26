@@ -37,11 +37,13 @@
 //!   `sky://language/configure`.
 //! - `ProvideInlineEdits` and `ProvideMappedEdits` refuse with the honest
 //!   `Error_Common::Enum::NotImplemented` because the compiled extension host
-//!   has no `$provideInlineEdits`/`$provideMappedEdits` protocol method
-//!   (`ExtHostLanguageFeatures` only implements the provider kinds in the
-//!   generated `Provide_Method` table; mapped edits are served through
-//!   `ExtHostCodeMapper.$mapCode` from the chat main thread); `Match` scores a
-//!   selector through `ProviderRegistrationDTO::MatchesSelector` (1/0);
+//!   has no `$provideInlineEdits`/`$provideMappedEdits` protocol method and
+//!   Cocoon has no reverse route for either (`ExtHostLanguageFeatures` only
+//!   implements the provider kinds in the generated `Provide_Method` table;
+//!   both wires are explicitly retired in Cocoon's reverse table, and mapped
+//!   edits use the workbench-only `ExtHostCodeMapper.$mapCode` callback with
+//!   its own request shape and handle registry); `Match` scores a selector
+//!   through `ProviderRegistrationDTO::MatchesSelector` (1/0);
 //!   `ComputeFullSyntaxHighlighting` returns one token covering the whole
 //!   source with the default foreground.
 //! - `CreateLanguageStatusItem`/`UpdateLanguageStatusItem`/
@@ -133,11 +135,14 @@
 //!   field), so metadata is only as complete as the payload that supplied it.
 //! - `ProvideInlineEdits`/`ProvideMappedEdits` cannot forward: no vanilla
 //!   `ExtHostLanguageFeatures` method exists for either provider kind in the
-//!   compiled Rest extension host, so Mountain stops sending the non-existent
-//!   `$provideInlineEdits`/`$provideMappedEdits` requests and refuses instead
-//!   of returning a silent `Ok(None)`. A real mapped-edits path would adapt the
-//!   chat `MainThreadCodeMapper` `$mapCode` request shape and its separate
-//!   provider-handle registry.
+//!   compiled Rest extension host, the transport manifest declares no
+//!   `Reverse/$provideInlineEdits/Request` or `Reverse/$provideMappedEdits/
+//!   Request` route, and Cocoon retires both wires, so Mountain stops sending
+//!   the non-existent requests and refuses instead of returning a silent
+//!   `Ok(None)`. A real mapped-edits path would first need a Cocoon
+//!   `ExtHostCodeMapper$mapCode` reverse route and an adapter for the chat
+//!   `MainThreadCodeMapper` `$mapCode` request shape and its separate
+//!   `CodeMapperProviders` handle registry.
 //! - `OnDidChangeLanguageStatus`, `OnDidChangeSyntaxHighlighting` and
 //!   `OnDidChangeLanguages` record listener handles in the reserved
 //!   `SubscriptionProvider` registry, which is bookkeeping only; real event

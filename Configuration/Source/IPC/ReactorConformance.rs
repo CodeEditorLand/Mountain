@@ -35,7 +35,7 @@
 //! - `Providers::Fn()` builds one behavioural suite named
 //!   `"Providers::CatalogAndProactor"` for family `"Providers"` when
 //!   `ReactorProviders` is compiled. It checks the fact-derived provider
-//!   catalog (37 kinds, 72 registration wires, 35 non-`ProviderType` protocols,
+//!   catalog (38 kinds, 73 registration wires, 36 non-`ProviderType` protocols,
 //!   49/49 mapped registration APIs and 7 structural gaps when
 //!   `Water_Generated` and `ReactorSchema` are compiled), the kind/protocol API
 //!   mappings and routing plan coverage, and exercises fresh kind/protocol

@@ -6,16 +6,88 @@
 //!   string from slot 0 and the payload from slot 1 (defaulting to `Null`),
 //!   waits up to 5 s for `cocoon-main` to connect, then sends a request with a
 //!   30 s reply timeout.
+//! - MUST bind the admitted IPC request's cooperative cancel token to the
+//!   in-flight gRPC call: when the call arrived through a correlated invoke
+//!   (`IPC::Cancellation::Scoped`), a Sky/Wind `Cancel` envelope flips the
+//!   token, a watcher task mirrors it into a `watch` signal, and
+//!   `Vine::Client::Dispatch::SendRequest::Cancellable::Fn` races the call
+//!   against that signal and sends `CancelOperation` for the request id instead
+//!   of waiting for the 30 s reply timeout. An uncorrelated call keeps the
+//!   plain `SendRequest::Fn` path.
 //! - Refuses a missing or non-string method in slot 0 with `"cocoon:request
 //!   requires method string in slot 0"` (mechanism: `match` on `Option`).
-//! - Refuses a failed request with `"cocoon:request <method> failed: <error>"`
-//!   using the debug-formatted error (mechanism: `Result` / `map_err`).
+//! - Refuses a failed or cancelled request with `"cocoon:request <method>
+//!   failed: <error>"` using the debug-formatted error (mechanism: `Result` /
+//!   `map_err`).
 //!
 //! ## Limits
 //!
 //! - Does not fail when the 5 s connection wait times out; it proceeds to send
 //!   anyway (the wait result is discarded).
 //! - Does not interpret the reply payload.
+//! - The cancel token is read from the
+//!   `IPC::Cancellation::State::CurrentRequest` task-local at handler entry.
+//!   Outside a correlated invoke (direct router tests, gRPC paths) there is no
+//!   token and the call is not cancellable.
+//! - The IPC token is an `AtomicBool`, not a `watch` channel, so a watcher task
+//!   polls it every `CANCEL_POLL_MILLIS` while the call is in flight and exits
+//!   when the token flips or the call settles.
+
+/// Poll interval used to mirror the atomic IPC cancel token into a watch
+/// signal.
+const CANCEL_POLL_MILLIS:u64 = 5;
+
+/// Reads the admitted request's cooperative cancel token from the task-local.
+///
+/// Returns `None` outside a correlated invoke or when the in-flight entry has
+/// already been removed.
+fn CurrentCancelToken() -> Option<Arc<AtomicBool>> {
+	CurrentRequest::Const
+		.try_with(|(ID, Registry)| {
+			Registry.read(ID.as_str(), |_, Entry| Entry.Cancelled.clone())
+		})
+		.ok()
+		.flatten()
+}
+
+/// Builds a `watch` cancel signal mirroring `Token`.
+///
+/// An already-flipped token yields a receiver that observes `true`
+/// immediately; otherwise a watcher task copies the flip into the channel
+/// until it happens or the receiver is dropped.
+fn CancelSignal(Token:Arc<AtomicBool>) -> watch::Receiver<bool> {
+	let Cancelled = Token.load(Ordering::Acquire);
+
+	let (Sender, Receiver) = watch::channel(Cancelled);
+
+	if Cancelled {
+		return Receiver;
+	}
+
+	tokio::spawn(async move {
+		let mut Interval =
+			tokio::time::interval(Duration::from_millis(CANCEL_POLL_MILLIS));
+
+		Interval
+			.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+
+		loop {
+			Interval.tick().await;
+
+			if Token.load(Ordering::Acquire) {
+				let _ = Sender.send(true);
+
+				return;
+			}
+
+			if Sender.is_closed() {
+				return;
+			}
+		}
+	});
+
+	Receiver
+}
 
 /// Sends the method in slot 0 to `cocoon-main` with slot 1 as payload and
 /// returns the reply.
@@ -23,7 +95,7 @@
 /// # Errors
 ///
 /// Returns an error when slot 0 is missing or is not a string, or when the
-/// request fails or times out.
+/// request fails, is cancelled or times out.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	dev_log!("ipc", "cocoon:request method={:?}", Arguments.first());
 
@@ -33,6 +105,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 
 		Some(Method) => {
+			let CancelToken = CurrentCancelToken();
+
 			// Boot-race guard: the renderer can dispatch `cocoon:request`
 			// before Cocoon's gRPC handshake completes. 5000 ms
 			// chosen because the bundled-electron boot trace shows
@@ -45,21 +119,120 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				)
 				.await;
 
-			crate::Vine::Client::Dispatch::SendRequest::Fn(
-				"cocoon-main",
-				Method.clone(),
-				(Arguments)
-					.get(1)
-					.cloned()
-					.unwrap_or(::serde_json::Value::Null),
-				30_000,
-			)
-			.await
-			.map_err(|Error| {
+			let Payload =
+				Arguments.get(1).cloned().unwrap_or(::serde_json::Value::Null);
+
+			let Outcome = match CancelToken {
+				Some(Token) => {
+					Vine::Client::Dispatch::SendRequest::Cancellable::Fn(
+						"cocoon-main",
+						Method.clone(),
+						Payload,
+						30_000,
+						CancelSignal(Token),
+					)
+					.await
+				},
+
+				None => {
+					crate::Vine::Client::Dispatch::SendRequest::Fn(
+						"cocoon-main",
+						Method.clone(),
+						Payload,
+						30_000,
+					)
+					.await
+				},
+			};
+
+			Outcome.map_err(|Error| {
 				format!("cocoon:request {} failed: {:?}", Method, Error)
 			})
 		},
 	}
 }
 
-use serde_json::Value;
+#[cfg(test)]
+mod Test {
+	/// A token that is already flipped yields a cancelled watch signal.
+	#[test]
+	fn AlreadyCancelledTokenYieldsCancelledSignal() {
+		let Token = Arc::new(AtomicBool::new(true));
+
+		let Signal = CancelSignal(Token);
+
+		assert!(*Signal.borrow());
+	}
+
+	/// Flipping the atomic token after the signal is built reaches the watch
+	/// receiver.
+	#[tokio::test]
+	async fn FlippedTokenReachesWatchSignal() {
+		let Token = Arc::new(AtomicBool::new(false));
+
+		let mut Signal = CancelSignal(Token.clone());
+
+		assert!(!*Signal.borrow());
+
+		Token.store(true, Ordering::Release);
+
+		let Changed =
+			tokio::time::timeout(Duration::from_secs(1), Signal.changed())
+				.await;
+
+		assert!(Changed.is_ok());
+
+		assert!(Changed.unwrap().is_ok());
+
+		assert!(*Signal.borrow());
+	}
+
+	/// Outside a correlated invoke there is no task-local and therefore no
+	/// cancel token.
+	#[test]
+	fn CurrentCancelTokenIsAbsentOutsideCorrelatedInvoke() {
+		assert!(CurrentCancelToken().is_none());
+	}
+
+	/// Inside a correlated invoke the token is read from the in-flight entry
+	/// the `Cancel` envelope flips.
+	#[tokio::test]
+	async fn CurrentCancelTokenReadsRegistryEntry() {
+		let Token = Arc::new(AtomicBool::new(false));
+
+		let Registry:crate::IPC::Cancellation::State::Registry::Type =
+			Arc::new(bbtree::BBTreeMap::new());
+
+		let _ = Registry.insert(
+			"wind-1".to_string(),
+			crate::IPC::Cancellation::State::InFlight::Struct {
+				AdmittedAt:std::time::Instant::now(),
+
+				Bound:Arc::new(std::sync::Mutex::new(
+					crate::IPC::Cancellation::State::Target::Enum::Unbound,
+				)),
+
+				Cancelled:Token.clone(),
+
+				Channel:"wind".to_string(),
+
+				Command:"cocoon:request".to_string(),
+
+				Sequence:0,
+			},
+		);
+
+		let Found = CurrentRequest::Const
+			.scope(("wind-1".to_string(), Registry), async {
+				CurrentCancelToken()
+			})
+			.await;
+
+		let Found =
+			Found.expect("correlated invoke must expose its cancel token");
+
+		assert!(Arc::ptr_eq(&Found, &Token));
+	}
+
+	use super::*;
+}

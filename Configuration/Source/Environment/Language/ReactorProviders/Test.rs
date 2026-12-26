@@ -51,7 +51,11 @@ use super::{
 		Runtime::Runtime,
 		Shared,
 	},
-	Providers::{Catalog::Catalog, Gap::Gap},
+	Providers::{
+		Catalog::Catalog,
+		Gap::Gap,
+		RegistrationWire::RegistrationWire,
+	},
 };
 
 /// Build one invocation for a derived provider method.
@@ -121,9 +125,9 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert!(std::ptr::eq(summary, catalog.summary()));
 
-	assert_eq!(summary.provider_kinds, 37);
+	assert_eq!(summary.provider_kinds, 38);
 
-	assert_eq!(summary.registration_wires, 72);
+	assert_eq!(summary.registration_wires, 73);
 
 	assert_eq!(summary.protocols, 36);
 
@@ -133,19 +137,19 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(summary.apis_mapped, 49);
 
-	assert_eq!(summary.apis_kind_mapped, 32);
+	assert_eq!(summary.apis_kind_mapped, 33);
 
-	assert_eq!(summary.apis_protocol_mapped, 17);
+	assert_eq!(summary.apis_protocol_mapped, 16);
 
 	assert_eq!(summary.apis_unmapped, 0);
 
 	assert_eq!(summary.apis_with_water_surface, 49);
 
-	assert_eq!(summary.kinds_with_invocation, 35);
+	assert_eq!(summary.kinds_with_invocation, 36);
 
-	assert_eq!(summary.kinds_with_feature_surface, 35);
+	assert_eq!(summary.kinds_with_feature_surface, 36);
 
-	assert_eq!(summary.kinds_in_schema, 32);
+	assert_eq!(summary.kinds_in_schema, 33);
 
 	assert_eq!(summary.water_invocations, 42);
 
@@ -329,9 +333,9 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert!(mcp.gaps.is_empty());
 
-	assert_eq!(summary.capability_coverage.total, 37);
+	assert_eq!(summary.capability_coverage.total, 38);
 
-	assert_eq!(summary.capability_coverage.available, 35);
+	assert_eq!(summary.capability_coverage.available, 36);
 
 	assert_eq!(summary.capability_coverage.missing, 2);
 
@@ -343,13 +347,13 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(summary.capability_coverage.fallback, 2);
 
-	assert_eq!(summary.compatible.total, 37);
+	assert_eq!(summary.compatible.total, 38);
 
-	assert_eq!(summary.compatible.unverified, 35);
+	assert_eq!(summary.compatible.unverified, 36);
 
 	assert_eq!(summary.compatible.gaps, 2);
 
-	assert_eq!(summary.parity.gaps, 37);
+	assert_eq!(summary.parity.gaps, 38);
 
 	let compatible = catalog.resolve("$provideHover", &Policy::Compatible());
 
@@ -360,6 +364,80 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 	let strict = catalog.resolve("$provideHover", &Policy::Parity());
 
 	assert!(strict.is_gap());
+}
+
+/// `FileDecoration` is a relay-derived provider kind: its invocation
+/// `$provideFileDecoration` is declared on `ExtHostDecorations` by the
+/// generated transport manifest rather than on Water's
+/// `ExtHostLanguageFeaturesShape` table, its registration wire is derived
+/// from the generated `window` API surface, and the registration API row maps
+/// to the kind.
+#[test]
+fn catalog_derives_file_decoration_relay_kind() {
+	let catalog = Catalog::Current();
+
+	let decoration = catalog
+		.descriptor(ProviderType::Enum::FileDecoration)
+		.expect("file decoration descriptor");
+
+	assert_eq!(decoration.label, "FileDecoration");
+
+	assert_eq!(decoration.primary_invocation, Some("$provideFileDecoration"));
+
+	assert_eq!(decoration.invocation_methods, vec!["$provideFileDecoration"]);
+
+	assert!(decoration.water_invocations.is_empty());
+
+	assert_eq!(
+		decoration.feature_surface,
+		Some("VSCodeAPI/window/registerFileDecorationProvider")
+	);
+
+	assert_eq!(
+		decoration.api_key.as_deref(),
+		Some("window.registerFileDecorationProvider")
+	);
+
+	assert!(decoration.schema_present);
+
+	assert!(decoration.gaps.is_empty());
+
+	assert_eq!(
+		decoration.registration_wires,
+		vec![RegistrationWire {
+			wire:"registerFileDecorationProvider",
+			table:"GeneratedProviderSurface",
+			water_surface:None,
+		}]
+	);
+
+	let api = catalog
+		.api("window.registerFileDecorationProvider")
+		.expect("file decoration API row");
+
+	assert_eq!(api.provider_kind, Some(ProviderType::Enum::FileDecoration));
+
+	assert_eq!(api.protocol, None);
+
+	assert_eq!(api.invocation_method, Some("$provideFileDecoration"));
+
+	assert_eq!(
+		api.feature_surface,
+		Some("VSCodeAPI/window/registerFileDecorationProvider")
+	);
+
+	assert!(api.gaps.is_empty());
+
+	let decorations = catalog
+		.protocol("ExtHostDecorations")
+		.expect("ExtHostDecorations protocol descriptor");
+
+	assert!(decorations.has_method("$provideFileDecoration"));
+
+	assert_eq!(
+		catalog.resolve("$provideFileDecoration", &Policy::Compatible()).route,
+		Some(RoutingRoute::Native)
+	);
 }
 
 /// A registration API whose snake-case wire ends in lowercase `_provider`
@@ -432,8 +510,11 @@ fn catalog_maps_range_formatting_and_water_feature_fallback() {
 	);
 }
 
-/// Every non-language-feature registration API maps to a derived protocol
-/// descriptor rather than staying unmapped.
+/// Every registration API outside the provider kinds maps to a derived
+/// protocol descriptor rather than staying unmapped. `FileDecoration` is a
+/// relay-derived kind covered by
+/// `catalog_derives_file_decoration_relay_kind`, so its API row is not listed
+/// here.
 #[test]
 fn catalog_maps_non_provider_apis_to_protocols() {
 	let catalog = Catalog::Current();
@@ -452,7 +533,6 @@ fn catalog_maps_non_provider_apis_to_protocols() {
 		),
 		("tasks.registerTaskProvider", "ExtHostTask"),
 		("window.registerCustomEditorProvider", "ExtHostCustomEditors"),
-		("window.registerFileDecorationProvider", "ExtHostDecorations"),
 		("window.registerTerminalLinkProvider", "ExtHostTerminalService"),
 		("window.registerTerminalProfileProvider", "ExtHostTerminalService"),
 		("window.registerTreeDataProvider", "ExtHostTreeViews"),
@@ -1478,6 +1558,80 @@ fn missing_provider_and_ext_host_are_structured_or_delegated() {
 			Outcome::Gap(ProviderGap::MissingProvider {
 				kind:"Hover".to_string()
 			})
+		);
+	});
+}
+
+/// `FileDecoration` is admitted for `$provideFileDecoration` under both
+/// `Fallback::Unavailable` and the default `Legacy` policy instead of being
+/// rejected as `ProviderGap::Unsupported`; the invoker runs and delivers, and
+/// a missing provider under `Unavailable` is reported as `MissingProvider`.
+#[test]
+fn file_decoration_is_admitted_under_unavailable_and_legacy() {
+	Shared::Get().block_on(async {
+		for policy in [Fallback::Unavailable, Fallback::Legacy] {
+			let runtime = Runtime::New(Config::default().With_Fallback(policy));
+
+			let calls = Arc::new(AtomicUsize::new(0));
+
+			let invoker:Invoker = {
+				let calls = calls.clone();
+
+				Arc::new(move |_invocation:Invocation| -> InvokerFuture {
+					let calls = calls.clone();
+
+					Box::pin(async move {
+						calls.fetch_add(1, Ordering::SeqCst);
+
+						Ok(json!({ "badge":"!", "propagate":true }))
+					})
+				})
+			};
+
+			let invocation = Kind_Invocation(
+				ProviderType::Enum::FileDecoration,
+				"$provideFileDecoration",
+			);
+
+			let pending = runtime
+				.Submit(invocation.clone(), invoker.clone())
+				.expect("file decoration invocation admitted");
+
+			assert_eq!(
+				pending.Wait().await,
+				Outcome::Delivered(json!({ "badge":"!", "propagate":true }))
+			);
+
+			assert_eq!(calls.load(Ordering::SeqCst), 1);
+
+			assert_eq!(runtime.Metrics().gaps, 0);
+
+			let outcome = runtime.Invoke(invocation, invoker).await;
+
+			assert_eq!(
+				outcome,
+				Outcome::Delivered(json!({ "badge":"!", "propagate":true }))
+			);
+
+			assert_eq!(calls.load(Ordering::SeqCst), 2);
+		}
+
+		let unavailable = Runtime::New(
+			Config::default().With_Fallback(Fallback::Unavailable),
+		);
+
+		assert_eq!(
+			unavailable
+				.ReportMissingProvider(ProviderType::Enum::FileDecoration),
+			Outcome::Gap(ProviderGap::MissingProvider {
+				kind:"FileDecoration".to_string()
+			})
+		);
+
+		assert!(
+			unavailable
+				.MissingProvider(ProviderType::Enum::FileDecoration)
+				.is_err()
 		);
 	});
 }

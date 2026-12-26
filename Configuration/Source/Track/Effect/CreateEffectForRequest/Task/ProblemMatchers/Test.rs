@@ -14,9 +14,10 @@
 use serde_json::json;
 
 use super::{
+	Contributions::Struct as Contributions,
 	Engine::Struct as Engine,
 	Matcher::Struct as Matcher,
-	ResolveAll::Fn as ResolveAll,
+	ResolveAll::{Fn as ResolveAll, With as ResolveAllWith},
 	Severity::Enum as Severity,
 };
 
@@ -540,4 +541,366 @@ fn CompilesEveryBuiltinMatcherAndPattern() {
 
 		assert!(Resolved.is_some(), "built-in pattern ${} must resolve", Name);
 	}
+}
+
+/// Extension-contributed named matchers and patterns resolve through
+/// `Contributions`/`ResolveAll::With`, including a contributed multi-line
+/// pattern and a `base` reference to another contributed matcher.
+#[test]
+fn ResolvesExtensionContributedMatchersAndPatterns() {
+	let Contributions = Contributions::FromContributes(&[json!({
+		"problemMatchers": [
+			{
+				"name": "acme",
+				"owner": "acme",
+				"source": "acme",
+				"pattern": "$acme-lint",
+				"severity": "warning"
+			},
+			{
+				"name": "acme-multi-matcher",
+				"owner": "acme-multi",
+				"pattern": "$acme-multi"
+			},
+			{
+				"name": "acme-derived",
+				"base": "$acme",
+				"owner": "acme-derived"
+			}
+		],
+		"problemPatterns": [
+			{
+				"name": "acme-lint",
+				"regexp": r"^(.+):(\d+):(\d+): (\w+): (.+)$",
+				"file": 1,
+				"line": 2,
+				"character": 3,
+				"severity": 4,
+				"message": 5
+			},
+			{
+				"name": "acme-multi",
+				"patterns": [
+					{
+						"regexp": r"^FILE (.+)$",
+						"file": 1,
+						"kind": "location"
+					},
+					{
+						"regexp": r"^AT (\d+):(\d+) (.+)$",
+						"line": 1,
+						"character": 2,
+						"message": 3
+					}
+				]
+			}
+		]
+	})]);
+
+	// Without the contribution table the names stay unresolved.
+	assert!(ResolveAll(&[json!("$acme")], "workspace").is_empty());
+
+	let Matchers = ResolveAllWith(
+		&[json!("$acme"), json!("$acme-multi-matcher"), json!("$acme-derived")],
+		"workspace",
+		&Contributions,
+	);
+
+	assert_eq!(Matchers.len(), 3);
+
+	assert_eq!(Matchers[0].Owner, "acme");
+
+	assert_eq!(Matchers[0].Name, "acme");
+
+	assert_eq!(Matchers[0].Source.as_deref(), Some("acme"));
+
+	assert_eq!(Matchers[0].Severity, Severity::Warning);
+
+	assert_eq!(Matchers[1].Patterns.len(), 2);
+
+	assert_eq!(Matchers[2].Owner, "acme-derived");
+
+	assert_eq!(Matchers[2].Source.as_deref(), Some("acme"));
+
+	assert_eq!(Matchers[2].Severity, Severity::Warning);
+
+	assert_eq!(Matchers[2].Patterns.len(), 1);
+
+	let mut Engine = Engine::New(Matchers);
+
+	Engine.PushLine("src/a.ts:7:2: warning: something odd");
+
+	// Both `$acme` and `$acme-derived` (its base override) match.
+	assert_eq!(Engine.Problems().len(), 2);
+
+	let Direct = &Engine.Problems()[0];
+
+	assert_eq!(Direct.Owner, "acme");
+
+	assert_eq!(Direct.File, "src/a.ts");
+
+	assert_eq!(Direct.Line, 7);
+
+	assert_eq!(Direct.Column, 2);
+
+	assert_eq!(Direct.Severity, Severity::Warning);
+
+	assert_eq!(Direct.Message, "something odd");
+
+	let Derived = &Engine.Problems()[1];
+
+	assert_eq!(Derived.Owner, "acme-derived");
+
+	assert_eq!(Derived.Source.as_deref(), Some("acme"));
+
+	assert_eq!(Derived.Severity, Severity::Warning);
+
+	Engine.PushLine("FILE b.rs");
+
+	Engine.PushLine("AT 4:2 boom");
+
+	assert_eq!(Engine.Problems().len(), 3);
+
+	let Multi = &Engine.Problems()[2];
+
+	assert_eq!(Multi.Owner, "acme-multi");
+
+	assert_eq!(Multi.File, "b.rs");
+
+	assert_eq!(Multi.Line, 4);
+
+	assert_eq!(Multi.Column, 2);
+
+	assert_eq!(Multi.Message, "boom");
+
+	// Duplicate contribution names are last-writer-wins.
+	let Overridden = Contributions::FromContributes(&[
+		json!({
+			"problemPatterns": [{
+				"name": "dup",
+				"regexp": r"^FIRST (.+)$",
+				"message": 1
+			}]
+		}),
+		json!({
+			"problemPatterns": [{
+				"name": "dup",
+				"regexp": r"^SECOND (.+)$",
+				"message": 1
+			}]
+		}),
+	]);
+
+	let Winner = ResolveAllWith(
+		&[json!({ "owner": "dup", "pattern": "$dup" })],
+		"workspace",
+		&Overridden,
+	);
+
+	assert_eq!(Winner.len(), 1);
+
+	let mut WinnerEngine = Engine::New(Winner);
+
+	WinnerEngine.PushLine("FIRST ignored");
+
+	assert!(WinnerEngine.Problems().is_empty());
+
+	WinnerEngine.PushLine("SECOND kept");
+
+	assert_eq!(WinnerEngine.Problems().len(), 1);
+
+	assert_eq!(WinnerEngine.Problems()[0].Message, "kept");
+}
+
+/// Watching matchers start per `activeOnStart`, consume begin/end transition
+/// lines and report their current phase; the deprecated `watching` alias,
+/// legacy watched-task regexps and `base` inheritance parse too.
+#[test]
+fn TracksBackgroundWatchingPhases() {
+	let Matchers = ResolveAll(
+		&[json!({
+			"owner": "watch",
+			"pattern": {
+				"regexp": r"^(.+):(\d+):(\d+): (.+)$",
+				"file": 1,
+				"line": 2,
+				"column": 3,
+				"message": 4
+			},
+			"background": {
+				"activeOnStart": false,
+				"beginsPattern": "^BEGIN$",
+				"endsPattern": "^END$"
+			}
+		})],
+		"workspace",
+	);
+
+	assert_eq!(Matchers.len(), 1);
+
+	assert!(Matchers[0].Watching.is_some());
+
+	let mut Engine = Engine::New(Matchers);
+
+	assert_eq!(Engine.Report()["matchers"][0]["active"], false);
+
+	assert_eq!(
+		Engine.Report()["matchers"][0]["background"]["beginsPattern"]["regexp"],
+		"^BEGIN$"
+	);
+
+	// The begin transition line is consumed and activates the matcher.
+	Engine.PushLine("BEGIN");
+
+	assert!(Engine.Problems().is_empty());
+
+	assert_eq!(Engine.Report()["matchers"][0]["active"], true);
+
+	// Problem lines are scanned while active.
+	Engine.PushLine("a.ts:1:2: first");
+
+	assert_eq!(Engine.Problems().len(), 1);
+
+	// The end transition line is consumed and deactivates the matcher.
+	Engine.PushLine("END");
+
+	assert_eq!(Engine.Problems().len(), 1);
+
+	assert_eq!(Engine.Report()["matchers"][0]["active"], false);
+
+	// A second cycle re-activates and scans again.
+	Engine.PushLine("BEGIN");
+
+	assert_eq!(Engine.Report()["matchers"][0]["active"], true);
+
+	Engine.PushLine("b.ts:2:3: second");
+
+	assert_eq!(Engine.Problems().len(), 2);
+
+	assert_eq!(Engine.Problems()[1].File, "b.ts");
+
+	// Deprecated `watching` alias with activeOnStart true.
+	let Aliased = ResolveAll(
+		&[json!({
+			"owner": "alias",
+			"pattern": {
+				"regexp": r"^(.+):(\d+): (.+)$",
+				"file": 1,
+				"line": 2,
+				"message": 3
+			},
+			"watching": {
+				"activeOnStart": true,
+				"beginsPattern": "S",
+				"endsPattern": "E"
+			}
+		})],
+		"workspace",
+	);
+
+	assert_eq!(Aliased.len(), 1);
+
+	assert!(Aliased[0].Watching.is_some());
+
+	let mut AliasEngine = Engine::New(Aliased);
+
+	assert_eq!(AliasEngine.Report()["matchers"][0]["active"], true);
+
+	AliasEngine.PushLine("E");
+
+	assert_eq!(AliasEngine.Report()["matchers"][0]["active"], false);
+
+	// Legacy watchedTaskBeginsRegExp/watchedTaskEndsRegExp pair.
+	let Legacy = ResolveAll(
+		&[json!({
+			"owner": "legacy",
+			"pattern": {
+				"regexp": r"^(.+):(\d+): (.+)$",
+				"file": 1,
+				"line": 2,
+				"message": 3
+			},
+			"watchedTaskBeginsRegExp": "^start$",
+			"watchedTaskEndsRegExp": "^stop$"
+		})],
+		"workspace",
+	);
+
+	assert_eq!(Legacy.len(), 1);
+
+	assert!(Legacy[0].Watching.is_some());
+
+	let mut LegacyEngine = Engine::New(Legacy);
+
+	assert_eq!(LegacyEngine.Report()["matchers"][0]["active"], false);
+
+	LegacyEngine.PushLine("start");
+
+	assert_eq!(LegacyEngine.Report()["matchers"][0]["active"], true);
+
+	// An inline override of a built-in watching matcher inherits its monitor.
+	let Inherited = ResolveAll(
+		&[json!({ "base": "$tsc-watch", "owner": "inherited-watch" })],
+		"workspace",
+	);
+
+	assert_eq!(Inherited.len(), 1);
+
+	assert_eq!(Inherited[0].Owner, "inherited-watch");
+
+	assert!(Inherited[0].Watching.is_some());
+
+	// A partial background monitor is ignored rather than half-compiled.
+	let Partial = ResolveAll(
+		&[json!({
+			"owner": "partial",
+			"pattern": {
+				"regexp": r"^(.+):(\d+): (.+)$",
+				"file": 1,
+				"line": 2,
+				"message": 3
+			},
+			"background": { "beginsPattern": "^only-begin$" }
+		})],
+		"workspace",
+	);
+
+	assert_eq!(Partial.len(), 1);
+
+	assert!(Partial[0].Watching.is_none());
+}
+
+/// The built-in `$tsc-watch` matcher carries its background monitor and
+/// consumes realistic TypeScript watch begin/end lines.
+#[test]
+fn BuiltinTscWatchTracksBackgroundPhase() {
+	let Matchers = ResolveAll(&[json!("$tsc-watch")], "workspace");
+
+	assert_eq!(Matchers.len(), 1);
+
+	assert!(Matchers[0].Watching.is_some());
+
+	let mut Engine = Engine::New(Matchers);
+
+	assert_eq!(Engine.Report()["matchers"][0]["active"], true);
+
+	Engine.PushLine("src/app.ts(3,1): error TS1005: ';' expected.");
+
+	assert_eq!(Engine.Problems().len(), 1);
+
+	Engine.PushLine(
+		"[3:14:27 PM] Compilation complete. Watching for file changes.",
+	);
+
+	assert_eq!(Engine.Problems().len(), 1);
+
+	assert_eq!(Engine.Report()["matchers"][0]["active"], false);
+
+	Engine.PushLine(
+		"[3:14:27 PM] File change detected. Starting incremental compilation...",
+	);
+
+	assert_eq!(Engine.Problems().len(), 1);
+
+	assert_eq!(Engine.Report()["matchers"][0]["active"], true);
 }

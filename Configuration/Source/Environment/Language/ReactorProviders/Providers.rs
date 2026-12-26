@@ -5,9 +5,12 @@
 //! - `Catalog::Build()` derives every provider kind descriptor from the two
 //!   existing Track registration tables (`MainRegistration::Const` for the
 //!   camelCase `$register*` wires and `Registration::Const` for the snake-case
-//!   notification wires), then enriches each kind from the generated Water
-//!   facts (`ILanguageFeaturesService`, `Provide_Method`, `RPC::METHODS`) and
-//!   the canonical `ReactorSchema` plane where those features are compiled.
+//!   notification wires), plus relay-only kinds (`FileDecoration`) whose
+//!   invocation is a manifest `Reverse/<wire>/Request` handler that Water's
+//!   `RPC::METHODS` table does not list, then enriches each kind from the
+//!   generated Water facts (`ILanguageFeaturesService`, `Provide_Method`,
+//!   `RPC::METHODS`) and the canonical `ReactorSchema` plane where those
+//!   features are compiled.
 //! - `Catalog::Build()` derives registration API descriptors from the
 //!   `vscode-api.json` rows and `vscode-dts.json` surface pairs whose member is
 //!   `register*Provider`. A row maps to a provider kind when its normalized
@@ -41,9 +44,11 @@
 //! - Registration API rows require the `ReactorSchema` feature (embedded Rest
 //!   facts); invocation and feature surfaces require `Water_Generated`. Missing
 //!   features contribute zero rows rather than panicking.
-//! - Kinds are enumerated from the registration tables, so a provider kind that
-//!   appears in neither Track table is not listed even if a generated table
-//!   knows it.
+//! - Kinds are enumerated from the registration tables plus the hand-declared
+//!   `Relay_Providers` wires that the generated transport manifest declares as
+//!   reverse requests and Water's RPC table does not list, so a provider kind
+//!   absent from both Track tables and the relay table is not listed even if a
+//!   generated table knows it.
 //! - Descriptors are declared metadata, not behavioural proof.
 
 pub mod ApiDescriptor;

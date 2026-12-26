@@ -46,6 +46,10 @@ pub mod AuthenticationProvider;
 /// `SecretProvider`: implements `Secret::Provider::Trait`.
 pub mod SecretProvider;
 
+/// Detached embedding model-set refresh scheduled after a synchronous
+/// `EmbeddingProviders` prune.
+pub mod EmbeddingProviderRefresh;
+
 /// Opt-in provider/language-feature operation proactors and coverage.
 #[cfg(feature = "ReactorProviders")]
 pub mod ReactorProviders;

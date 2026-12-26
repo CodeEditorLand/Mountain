@@ -9,7 +9,9 @@ pub struct RegistrationWire {
 
 	/// Registration table / shape that owns the wire:
 	/// `MainThreadLanguageFeaturesShape` for the camelCase `$register*`
-	/// methods, `LegacyNotification` for the snake-case notification table.
+	/// methods, `LegacyNotification` for the snake-case notification table,
+	/// `GeneratedProviderSurface` for a relay-derived kind's camelCase wire
+	/// retained from a generated `VSCodeAPI` surface.
 	pub table:&'static str,
 
 	/// Exact Water method surface

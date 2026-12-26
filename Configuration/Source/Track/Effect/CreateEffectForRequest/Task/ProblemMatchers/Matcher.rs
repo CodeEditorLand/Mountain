@@ -3,20 +3,26 @@
 //! ## Contract
 //!
 //! - `Struct`: a resolved matcher definition (`owner`, `name`, `source`,
-//!   default `severity` and compiled `patterns`).
+//!   default `severity`, compiled `patterns` and optional background/watching
+//!   monitor).
 //! - `Resolve(&Value, &str) -> Option<Struct>`: accepts a named matcher string
 //!   (`$tsc`/`tsc`), an inline object with `pattern`, or an inline object with
 //!   `base` that inherits a named matcher and optionally overrides `owner`,
 //!   `name`, `source`, `severity` and `pattern`.
-//! - `ToJSON(&self) -> Value`: `{ owner, name, source, severity, patterns }`
-//!   stored as the resolved definition.
+//! - `ResolveWith(&Value, &str, &Contributions::Struct) -> Option<Struct>`: the
+//!   same resolution with extension-contributed named matchers and patterns
+//!   available; `Resolve` is `ResolveWith` over an empty contribution table.
+//! - `ToJSON(&self) -> Value`: `{ owner, name, source, severity, patterns,
+//!   background }` stored as the resolved definition (`background` is `null`
+//!   for a matcher without a watching monitor).
 //!
 //! ## Limits
 //!
 //! - Unknown named matchers/patterns, invalid regexps and a missing `pattern`
 //!   return `None` (skipped with a warning by `ResolveAll`).
 //! - Base chains are bounded to eight levels.
-//! - `applyTo`, `fileLocation`, `background` and `watched` are not modelled.
+//! - `applyTo` and `fileLocation` are not modelled; `background`/`watching`
+//!   monitors are inherited from `base` when the inline object defines none.
 
 /// A resolved problem matcher definition.
 #[derive(Clone)]
@@ -42,6 +48,10 @@ struct Struct
 	/// Compiled pattern sequence (one entry for single-line matchers).
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Patterns:
 		Vec<super::Pattern::Struct>,
+
+	/// Optional background/watching phase monitor.
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Watching:
+		Option<super::Watching::Struct>,
 }
 
 impl Struct {
@@ -51,7 +61,23 @@ impl Struct {
 
 		FallbackOwner:&str,
 	) -> Option<Self> {
-		Self::ResolveDepth(Value, FallbackOwner, 0)
+		Self::ResolveWith(
+			Value,
+			FallbackOwner,
+			&super::Contributions::Struct::default(),
+		)
+	}
+
+	/// Resolves one declared matcher definition against the built-in table
+	/// plus extension contributions.
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn ResolveWith(
+		Value:&Value,
+
+		FallbackOwner:&str,
+
+		Contributions:&super::Contributions::Struct,
+	) -> Option<Self> {
+		Self::ResolveDepth(Value, FallbackOwner, 0, Contributions)
 	}
 
 	fn ResolveDepth(
@@ -60,6 +86,8 @@ impl Struct {
 		FallbackOwner:&str,
 
 		Depth:usize,
+
+		Contributions:&super::Contributions::Struct,
 	) -> Option<Self> {
 		if Depth > 8 {
 			return None;
@@ -67,26 +95,38 @@ impl Struct {
 
 		match Value {
 			Value::String(Name) => {
-				let Definition = super::Builtins::NamedMatcher::Fn(Name)?;
+				let Definition = Contributions
+					.NamedMatcher(Name)
+					.or_else(|| super::Builtins::NamedMatcher::Fn(Name))?;
 
-				Self::ResolveDepth(&Definition, FallbackOwner, Depth + 1)
+				Self::ResolveDepth(
+					&Definition,
+					FallbackOwner,
+					Depth + 1,
+					Contributions,
+				)
 			},
 
 			Value::Object(Map) => {
 				let Base = Map
 					.get("base")
 					.and_then(Value::as_str)
-					.and_then(super::Builtins::NamedMatcher::Fn)
+					.and_then(|Name| {
+						Contributions
+							.NamedMatcher(Name)
+							.or_else(|| super::Builtins::NamedMatcher::Fn(Name))
+					})
 					.and_then(|Definition| {
 						Self::ResolveDepth(
 							&Definition,
 							FallbackOwner,
 							Depth + 1,
+							Contributions,
 						)
 					});
 
 				let Patterns = if let Some(PatternValue) = Map.get("pattern") {
-					Self::CompilePatterns(PatternValue)?
+					Self::CompilePatterns(PatternValue, Contributions)?
 				} else {
 					Base.as_ref()?.Patterns.clone()
 				};
@@ -131,11 +171,16 @@ impl Struct {
 					.or_else(|| Base.as_ref().map(|Base| Base.Severity))
 					.unwrap_or(super::Severity::Enum::Error);
 
+				let Watching = super::Watching::Struct::FromMatcher(Map)
+					.or_else(|| {
+						Base.as_ref().and_then(|Base| Base.Watching.clone())
+					});
+
 				if Patterns.is_empty() {
 					return None;
 				}
 
-				Some(Self { Name, Owner, Patterns, Severity, Source })
+				Some(Self { Name, Owner, Patterns, Severity, Source, Watching })
 			},
 
 			_ => None,
@@ -144,10 +189,16 @@ impl Struct {
 
 	/// Compiles the `pattern` field: a named pattern string, one inline
 	/// object, or an array of inline pattern objects.
-	fn CompilePatterns(Value:&Value) -> Option<Vec<super::Pattern::Struct>> {
+	fn CompilePatterns(
+		Value:&Value,
+
+		Contributions:&super::Contributions::Struct,
+	) -> Option<Vec<super::Pattern::Struct>> {
 		match Value {
 			Value::String(Name) => {
-				let Definition = super::Builtins::NamedPattern::Fn(Name)?;
+				let Definition = Contributions
+					.NamedPattern(Name)
+					.or_else(|| super::Builtins::NamedPattern::Fn(Name))?;
 
 				match Definition {
 					Value::Array(Entries) => {
@@ -203,6 +254,7 @@ impl Struct {
 		&self,
 	) -> Value {
 		json!({
+			"background": self.Watching.as_ref().map(super::Watching::Struct::ToJSON),
 			"name": self.Name,
 			"owner": self.Owner,
 			"patterns": self.Patterns.iter().map(super::Pattern::Struct::ToJSON).collect::<Vec<_>>(),

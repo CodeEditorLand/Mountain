@@ -4,10 +4,23 @@ impl MountainEnvironment {
 	/// Provides mapped edits for `CodeBlocks` in the document at
 	/// `DocumentURI`.
 	///
-	/// Refuses with `NotImplemented`: mapped edits are served by the chat
-	/// `ExtHostCodeMapper.$mapCode` protocol, which has a different request
-	/// shape and provider-handle registry, so this provider-kind path cannot
-	/// forward.
+	/// Refuses with `NotImplemented`: no vanilla `$provideMappedEdits` reverse
+	/// route exists to forward through. The compiled Rest/Water facts list no
+	/// `ExtHostLanguageFeaturesShape.$provideMappedEdits` method, the
+	/// generated transport manifest has no
+	/// `Reverse/$provideMappedEdits/Request` entry, and Cocoon's reverse table
+	/// explicitly retires the method (`Protocol/Reverse.ts` "retired" note and
+	/// `Protocol/Reverse/Route/Value/ReverseNotifications.ts`). Upstream
+	/// mapped edits use `ExtHostCodeMapper.$mapCode` on
+	/// `ExtHostCodeMapperShape`, which has a different request shape and its
+	/// own provider-handle registry (`MainThread.Services.CodeMapperProviders`
+	/// and `CodeMapperProgress`, fed by `registerCodeMapperProvider`, not by
+	/// the `ProviderRegistration` `MappedEdits` handle); Cocoon classifies
+	/// `mainThreadChatCodeMapper.js.$mapCode` as a workbench-only callback, not
+	/// a reverse route (`Protocol/Generated/ReversePolicy.ts`), so no Cocoon
+	/// sender exists for Mountain to call. A real path would first need a
+	/// Cocoon `ExtHostCodeMapper$mapCode` reverse route and an adapter for that
+	/// request/handle shape.
 	pub(crate) async fn ProvideMappedEditsImpl(
 		&self,
 

@@ -28,6 +28,15 @@
 //!   `Environment::SearchProvider::Helpers::PruneSearchProviders::Fn`:
 //!   file/text search rows whose entry carries the handle (or whose key is the
 //!   payload scheme) and the AI text-search row keyed by the handle string.
+//! - After pruning `EmbeddingProviders`, `MUST` schedule the detached
+//!   embedding model-set refresh through
+//!   `Environment::Language::EmbeddingProviderRefresh::Schedule::Fn`, which
+//!   spawns
+//!   `MainThread::Families::MainThreadLanguageModels::RefreshEmbeddingModelSetForEnvironment::Fn`
+//!   on the current Tokio runtime when one is available, so the ext host
+//!   receives `ExtHostEmbeddings$acceptEmbeddingModels` when the remaining
+//!   model-id set changed (mechanism: `tokio::runtime::Handle::try_current` +
+//!   `Handle::spawn`).
 //!
 //! ## Limits
 //!
@@ -44,6 +53,10 @@
 //! - The reply carries no provider details beyond `removed`; pruning is keyed
 //!   by the string form of the handle and does not report how many sibling
 //!   registrations were removed.
+//! - The embedding refresh is detached and fire-and-forget: outside a Tokio
+//!   runtime it is not scheduled (the prune still applies), and a failed
+//!   `$acceptEmbeddingModels` notification is logged, not reported in the
+//!   reply.
 
 /// Removes the provider registration and acknowledges it.
 pub fn Fn(
@@ -106,6 +119,15 @@ pub fn Fn(
 		crate::MainThreadWriteSync!(
 			Models.EmbeddingProviders,
 			Remove(&HandleText)
+		);
+
+		// The prune above is synchronous while the model-set refresh is async;
+		// schedule the same refresh the dedicated `unregisterEmbeddingProvider`
+		// effect awaits so the ext host learns about the removed model set
+		// through `$acceptEmbeddingModels`.
+		crate::Environment::Language::EmbeddingProviderRefresh::Schedule::Fn(
+			Environment,
+			&HandleText,
 		);
 
 		crate::MainThreadWriteSync!(

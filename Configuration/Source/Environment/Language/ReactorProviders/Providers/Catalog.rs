@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Build()` reads the Track registration tables, the generated Water
-//!   provider tables (under `Water_Generated`) and the embedded Rest
-//!   registration facts (under `ReactorSchema`) and returns one sorted
-//!   descriptor per provider kind, one descriptor per derived non-
-//!   `ProviderType` ExtHost protocol and one descriptor per `register*Provider`
-//!   API row.
+//!   provider tables (under `Water_Generated`), the generated transport
+//!   manifest and the embedded Rest registration facts (under `ReactorSchema`)
+//!   and returns one sorted descriptor per provider kind, one descriptor per
+//!   derived non-`ProviderType` ExtHost protocol and one descriptor per
+//!   `register*Provider` API row.
 //! - Registration API rows map to a provider kind through normalized wire
 //!   tokens first (strip `register` and a trailing `provider`/`support`
 //!   case-insensitively after normalization); unmatched rows map to a protocol
@@ -22,13 +22,28 @@
 //!   `Unverified`); kinds without an invocation declare no candidate and
 //!   resolve as structured gaps.
 //! - No provider kind, API key or protocol method is listed by hand: every row
-//!   comes from a fact table or generated function. The only hand-declared wire
-//!   table is `Providers::Protocols::Provider_Reverse_Request_Wires`, which can
-//!   only retain a wire already derived as a manifest request.
+//!   comes from a fact table or generated function. The hand-declared wire
+//!   tables are `Providers::Protocols::Provider_Reverse_Request_Wires` and
+//!   `Relay_Providers`, and each can only retain a wire the generated facts
+//!   already declare (a manifest request, and a reverse request handler not
+//!   listed by Water's RPC method table).
+//! - Relay-only provider kinds (for example `FileDecoration`, whose reverse
+//!   invocation `$provideFileDecoration` lives on `ExtHostDecorations` and is
+//!   not listed by Water's `RPC::METHODS` table) come from `Relay_Providers`:
+//!   the invocation is retained only when the generated transport manifest
+//!   declares `Reverse/<invocation>/Request` with that handler wire, the
+//!   provider kind is parsed from the invocation token through the
+//!   `ProviderType` serde name, and the camelCase registration wire is retained
+//!   only when a generated `VSCodeAPI` surface lists it. A declared relay
+//!   invocation listed by Water's `RPC::METHODS` table is not treated as
+//!   relay-only, and a manifest-declared relay invocation is not reported as
+//!   `Gap::InvocationNotListedInWater`.
 //! - A kind without an `ILanguageFeaturesService` surface falls back to an
-//!   exact normalized-token match against Water `VSCodeAPI/languages/
-//!   register*Provider` surface rows; InlineEdit and MappedEdits have no such
-//!   Water surface and stay gaps.
+//!   exact normalized-token match against Water
+//!   `VSCodeAPI/<namespace>/register*Provider` surface rows (so
+//!   `FileDecoration` resolves
+//!   `VSCodeAPI/window/registerFileDecorationProvider`); InlineEdit and
+//!   MappedEdits have no such Water surface and stay gaps.
 //! - Protocol descriptors are retained when they expose a provider-style
 //!   callback, are referenced by a mapped registration API row, or carry a
 //!   manifest-declared request wire listed in
@@ -40,8 +55,12 @@
 //!
 //! - API rows need `ReactorSchema`; invocation/feature surfaces need
 //!   `Water_Generated`. Missing features contribute zero rows.
-//! - Kind enumeration comes from the Track registration tables; generated
-//!   tables alone cannot enumerate `ProviderType` variants.
+//! - Kind enumeration comes from the Track registration tables plus the
+//!   manifest-validated `Relay_Providers` entries; generated tables alone
+//!   cannot enumerate `ProviderType` variants.
+//! - Without `Water_Generated` the relay invocation is still admitted from the
+//!   manifest, but the relay kind has no derived feature surface or Water
+//!   method surface.
 
 use std::{collections::BTreeMap, sync::OnceLock};
 
@@ -66,6 +85,17 @@ use super::{
 	RegistrationWire::RegistrationWire,
 	Summary::Summary,
 };
+
+/// Relay-level provider invocations and their camelCase registration wires,
+/// declared once by the provider handlers themselves. An entry is retained
+/// only when the generated transport manifest declares the invocation as a
+/// reverse request and Water's RPC table does not list it; under
+/// `Water_Generated` the registration wire must also be listed by a generated
+/// `VSCodeAPI` surface.
+const Relay_Providers:&[(&str, &str)] = &[(
+	crate::Environment::Language::LanguageFeatureProvider::FeatureMethods::Provide::Code::ProvideFileDecoration::INVOCATION_METHOD,
+	crate::Environment::Language::LanguageFeatureProvider::FeatureMethods::Provide::Code::ProvideFileDecoration::REGISTRATION_WIRE,
+)];
 
 /// Facts-derived provider descriptor catalog.
 pub struct Catalog {
@@ -154,6 +184,23 @@ impl Catalog {
 			});
 		}
 
+		// Relay-only provider kinds whose invocation lives on a non-
+		// `ExtHostLanguageFeaturesShape` proxy (for example `FileDecoration`
+		// on `ExtHostDecorations`) and whose registration wire is not in the
+		// Track tables. Every row is gated by the generated manifest and
+		// Water's RPC table.
+		for (kind, wire) in Relay_Kinds() {
+			let builder = kinds
+				.entry(kind as u8)
+				.or_insert_with(|| KindBuilder { kind, wires:Vec::new() });
+
+			builder.wires.push(RegistrationWire {
+				wire,
+				table:"GeneratedProviderSurface",
+				water_surface:None,
+			});
+		}
+
 		let mut descriptors = Vec::with_capacity(kinds.len());
 
 		for builder in kinds.into_values() {
@@ -170,9 +217,8 @@ impl Catalog {
 		let protocols:Vec<ProtocolDescriptor> = all_protocols
 			.into_iter()
 			.filter(|protocol| {
-				// `ExtHostLanguageFeatures` is catalogued as the 37
-				// `ProviderType` kind descriptors above, not as a second
-				// protocol descriptor.
+				// `ExtHostLanguageFeatures` is catalogued as the provider kind
+				// descriptors above, not as a second protocol descriptor.
 				protocol.key != "ExtHostLanguageFeatures"
 					&& (protocol.has_provider_callback()
 						|| referenced_protocols.contains(&protocol.key)
@@ -364,6 +410,28 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 		}
 	}
 
+	if invocation_methods.is_empty() {
+		// Relay-only kinds have no `Provide_Method` or
+		// `ExtHostLanguageFeaturesShape` row; derive their invocation from the
+		// manifest-declared `Relay_Providers` wire whose token names the kind.
+		let token = Normalize(&label);
+
+		for &(wire, _) in Relay_Providers {
+			if !Relay_Invocation_Is_Declared(wire) {
+				continue;
+			}
+
+			if Normalize(wire).contains(token.as_str()) {
+				invocation_methods.push(wire);
+			}
+		}
+
+		invocation_methods
+			.sort_by_key(|method| (!method.starts_with("$provide"), *method));
+
+		invocation_methods.dedup();
+	}
+
 	let primary_invocation = invocation_methods.first().copied();
 
 	if primary_invocation.is_none() {
@@ -379,6 +447,17 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 			Some(surface) => water_invocations.push(surface),
 
 			None => {
+				// A manifest-declared relay invocation is listed by the
+				// generated transport manifest rather than Water's
+				// `ExtHostLanguageFeaturesShape` table, so it is not a gap.
+				if Relay_Providers
+					.iter()
+					.any(|(declared, _)| *declared == *method)
+					&& Relay_Invocation_Is_Declared(method)
+				{
+					continue;
+				}
+
 				gaps.push(Gap::InvocationNotListedInWater {
 					kind:label.clone(),
 
@@ -673,10 +752,89 @@ pub(crate) fn Normalize(text:&str) -> String {
 		.collect()
 }
 
+/// Provider kinds and camelCase registration wires derived from the
+/// manifest-declared relay invocations in `Relay_Providers`.
+fn Relay_Kinds() -> Vec<(ProviderType::Enum, &'static str)> {
+	let mut kinds = Vec::new();
+
+	for &(wire, registration_wire) in Relay_Providers {
+		if !Relay_Invocation_Is_Declared(wire) {
+			continue;
+		}
+
+		let Some(token) = wire
+			.strip_prefix("$provide")
+			.or_else(|| wire.strip_prefix("$prepare"))
+		else {
+			continue;
+		};
+
+		let Ok(kind) =
+			serde_json::from_str::<ProviderType::Enum>(&format!("\"{token}\""))
+		else {
+			continue;
+		};
+
+		if Relay_Registration_Wire_Is_Declared(registration_wire) {
+			kinds.push((kind, registration_wire));
+		}
+	}
+
+	kinds
+}
+
+/// Whether the generated transport manifest declares `wire` as a reverse
+/// request handler and, under `Water_Generated`, no Water RPC method row lists
+/// it (so the wire is a relay-level invocation rather than a Water
+/// `ExtHostLanguageFeaturesShape` method).
+fn Relay_Invocation_Is_Declared(wire:&str) -> bool {
+	let expected = format!("Reverse/{wire}/Request");
+
+	let declared = crate::Generated_Transport::Entries()
+		.iter()
+		.any(|entry| entry.ID == expected && entry.Handler.Wire == wire);
+
+	if !declared {
+		return false;
+	}
+
+	#[cfg(feature = "Water_Generated")]
+	{
+		!crate::Generated::RPC::METHODS.iter().any(|row| row.Method == wire)
+	}
+
+	#[cfg(not(feature = "Water_Generated"))]
+	{
+		true
+	}
+}
+
+/// Whether a generated `VSCodeAPI/<namespace>/<registration_wire>` surface
+/// lists the relay kind's camelCase registration wire.
+fn Relay_Registration_Wire_Is_Declared(wire:&str) -> bool {
+	#[cfg(feature = "Water_Generated")]
+	{
+		crate::Generated::Index::Surfaces::SURFACES.iter().any(|row| {
+			row.Surface
+				.strip_prefix("VSCodeAPI/")
+				.and_then(|rest| rest.split_once('/'))
+				.is_some_and(|(_, member)| member == wire)
+		})
+	}
+
+	#[cfg(not(feature = "Water_Generated"))]
+	{
+		let _ = wire;
+
+		true
+	}
+}
+
 /// Generated feature tile surface for a provider kind, when compiled: the
 /// `ILanguageFeaturesService` map first, then an exact normalized-token match
-/// against Water `VSCodeAPI/languages/register*Provider` surface rows for
-/// kinds the map omits (CallHierarchy, TypeHierarchy, WorkspaceSymbol).
+/// against Water `VSCodeAPI/<namespace>/register*Provider` surface rows for
+/// kinds the map omits (CallHierarchy, TypeHierarchy, WorkspaceSymbol,
+/// FileDecoration).
 fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
 	#[cfg(feature = "Water_Generated")]
 	{
@@ -688,9 +846,11 @@ fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
 		let token = Normalize(&format!("{kind:?}"));
 
 		for row in crate::Generated::Index::Surfaces::SURFACES {
-			let Some(member) =
-				row.Surface.strip_prefix("VSCodeAPI/languages/register")
-			else {
+			let Some(rest) = row.Surface.strip_prefix("VSCodeAPI/") else {
+				continue;
+			};
+
+			let Some((_, member)) = rest.split_once("/register") else {
 				continue;
 			};
 
@@ -735,7 +895,10 @@ fn Water_Surface(namespace:&str, name:&str) -> Option<&'static str> {
 	}
 }
 
-/// Exact Water method surface for an invocation method, when listed.
+/// Exact Water `ExtHostLanguageFeaturesShape` method surface for an
+/// invocation method, when listed. Relay-only invocations are admitted from
+/// the generated transport manifest instead (see
+/// `Relay_Invocation_Is_Declared`).
 fn Water_Invocation_Surface(method:&str) -> Option<String> {
 	#[cfg(feature = "Water_Generated")]
 	{

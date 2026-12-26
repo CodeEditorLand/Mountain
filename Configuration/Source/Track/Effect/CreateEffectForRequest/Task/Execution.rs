@@ -21,6 +21,9 @@
 //! - `TaskProblemResultsStorage::Static` and `TaskProblemResults::Fn`: the
 //!   process-wide map of per-run problem-matcher results (resolved matcher
 //!   definitions stored at spawn, final markers and `hasErrors` at end).
+//! - `TaskProblemDiagnostics::URIOf`/`Entries`: convert emitted problem markers
+//!   into `Diagnostic::Manager::Trait::SetDiagnostics` payloads for streaming
+//!   publication to diagnostics state/events.
 //!
 //! ## Limits
 //!
@@ -65,3 +68,7 @@ pub mod TaskProblemResultsStorage;
 /// Task problem-matcher results accessor.
 #[path = "Execution/TaskProblemResults.rs"]
 pub mod TaskProblemResults;
+
+/// Streaming task problem markers to diagnostics payloads.
+#[path = "Execution/TaskProblemDiagnostics.rs"]
+pub mod TaskProblemDiagnostics;

@@ -15,12 +15,15 @@ pub struct Descriptor {
 
 	/// Registration wires grouped under this kind, in Track table order
 	/// (camelCase `MainThreadLanguageFeaturesShape` wires first, then
-	/// snake-case `LegacyNotification` wires).
+	/// snake-case `LegacyNotification` wires, then any relay-derived
+	/// `GeneratedProviderSurface` wire).
 	pub registration_wires:Vec<RegistrationWire>,
 
 	/// ExtHost invocation methods derived from `Provide_Method` (or, for
 	/// hierarchy kinds with no single method, from Water's
-	/// `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*` rows).
+	/// `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*` rows; relay-only
+	/// kinds such as `FileDecoration` use the manifest-declared
+	/// `Reverse/<method>/Request` wire).
 	pub invocation_methods:Vec<&'static str>,
 
 	/// First invocation method in deterministic order (`$provide*` before
@@ -32,7 +35,10 @@ pub struct Descriptor {
 	pub water_invocations:Vec<String>,
 
 	/// Generated `ILanguageFeaturesService` tile surface, for example
-	/// `VSCodeAPI/languages/registerHoverProvider`.
+	/// `VSCodeAPI/languages/registerHoverProvider`, or a generated
+	/// `VSCodeAPI/<namespace>/register*Provider` surface matched by normalized
+	/// kind token (for example
+	/// `VSCodeAPI/window/registerFileDecorationProvider`).
 	pub feature_surface:Option<&'static str>,
 
 	/// `feature_surface` with the `VSCodeAPI/` prefix removed and its single

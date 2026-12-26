@@ -29,8 +29,10 @@
 //!   when the script cannot run. On Windows it reads the per-user
 //!   `CapabilityAccessManager\ConsentStore` `Value` (`microphone` or `webcam`
 //!   for camera; `Allow` -> `granted`, `Deny` -> `denied`, absent -> `granted`)
-//!   and answers `granted` for screen. On Linux it answers `granted` (no
-//!   per-app capture gate).
+//!   and first consults the per-application
+//!   `ConsentStore\<type>\NonPackaged\<exe with '\' replaced by '#'>` `Value`
+//!   for the current executable, which wins when present; it answers `granted`
+//!   for screen. On Linux it answers `granted` (no per-app capture gate).
 //! - `Get_App_Windows(Arguments)`: on Windows enumerates visible top-level
 //!   application windows through `EnumWindows` (front-to-back z-order,
 //!   excluding the host process) in `powershell` and answers `{ "kind":
@@ -63,17 +65,22 @@
 //! - `Read_Proxy_Config_With_Package()`: on macOS runs `scutil --proxy`; on
 //!   Windows reads the per-user IE/WinINET registry settings (`ProxyEnable`,
 //!   `ProxyServer`, `ProxyOverride`, `AutoConfigURL`, `AutoDetect`). Answers `{
-//!   environment: {}, autoDetect, wpadDhcp: {}, wpadDns: {}, configuredPac: {},
-//!   pac: null|{content,url}, staticRules: [], platform: { http, https, socks,
-//!   pac, ... } }`; refuses a `scutil` failure and is unsupported on other
-//!   hosts.
+//!   environment: {}, autoDetect, wpadDhcp: {state:"unsupported"}, wpadDns:
+//!   {state:"unsupported"}, configuredPac: {enabled, kind, state, url}, pac:
+//!   null|{content,kind,source,url}, staticRules: [], platform: { http, https,
+//!   socks, pac, ... } }`; enabled Windows endpoint entries add
+//!   `username`/`password` when the selected `ProxyServer` value embedded
+//!   `user:pass@` credentials. `AutoConfigURL` is classified as `none`, `http`,
+//!   `https`, `file` or `invalid` but never downloaded or evaluated; refuses a
+//!   `scutil` failure and is unsupported on other hosts.
 //! - `Resolve_Proxy_With_Package(Arguments)`: on macOS parses `scutil --proxy`;
-//!   on Windows resolves proxy environment variables first and then the
-//!   IE/WinINET registry settings (honouring `ProxyOverride`). Answers the
-//!   Chromium-style proxy list for the URL in `Arguments[0]`: `[{ kind:
-//!   "PROXY", host: "host:port" }]`/`[{ kind: "SOCKS", host }]` or `[{ kind:
-//!   "DIRECT" }]`; refuses a `scutil` failure and is unsupported on other
-//!   hosts.
+//!   on Windows resolves proxy environment variables first (honouring
+//!   `NO_PROXY`/`no_proxy`), then the IE/WinINET registry settings (honouring
+//!   `ProxyOverride`). Answers the Chromium-style proxy list for the URL in
+//!   `Arguments[0]`: `[{ kind: "PROXY", host: "host:port" }]`/`[{ kind:
+//!   "SOCKS", host }]` or `[{ kind: "DIRECT" }]`; credentials embedded in
+//!   `ProxyServer` are stripped from the resolved host; refuses a `scutil`
+//!   failure and is unsupported on other hosts.
 //! - `MUST` return `{ "supported": true, "clicked": false }` without invoking
 //!   the platform notification helper when `title` is empty on macOS, Windows
 //!   or Linux (mechanism: early return on `Title.is_empty()`).
@@ -121,10 +128,16 @@
 //! - Proxy parsing on macOS covers the `scutil --proxy` keys (HTTP/HTTPS/SOCKS
 //!   enable, host, port, PAC enable/URL, auto-discovery enable). On Windows it
 //!   covers the per-user IE/WinINET registry values through `reg query` and
-//!   proxy environment variables; PAC scripts are reported but never downloaded
-//!   or evaluated, and WPAD discovery results are not reported.
-//! - Windows camera/microphone status reads only the per-user consent-store
-//!   `Value`; per-application `NonPackaged` entries are not inspected.
+//!   proxy environment variables; PAC scripts are detected and reported by URL
+//!   kind but never downloaded or evaluated (no JavaScript engine dependency
+//!   exists in this crate to run `FindProxyForURL`), and no DHCP/DNS WPAD probe
+//!   runs, so `wpadDhcp`/`wpadDns` answer `{ "state": "unsupported" }`. Windows
+//!   credentials are read only from `ProxyServer` userinfo, not from Credential
+//!   Manager.
+//! - Windows camera/microphone status reads the per-application
+//!   `ConsentStore\<type>\NonPackaged\<encoded current exe>` `Value` first and
+//!   falls back to the per-user consent-store `Value`; packaged-app entries and
+//!   the Windows 11 desktop-app toggle history are not inspected.
 //!
 //! Cohesive mechanism: HostMisc groups the remaining nativeHost atoms and
 //! their private toast state (`Live_Toasts`) and script/path helpers

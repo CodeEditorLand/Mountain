@@ -10,6 +10,9 @@
 //!   `http_proxy`, `ALL_PROXY`, `all_proxy`.
 //! - `NO_PROXY`/`no_proxy` patterns are honoured through `Proxy_Bypass`: a
 //!   matching host answers `"DIRECT"` before any proxy variable is read.
+//! - `Bypassed(Url, Env) -> bool`: reports whether `NO_PROXY`/`no_proxy`
+//!   excludes `Url`'s host; callers that also consult OS settings use this to
+//!   stop before a static registry proxy is selected.
 //! - Credentials (`user:pass@`) and trailing paths are stripped from the proxy
 //!   value; `socks*://` values answer `SOCKS`, every other value answers
 //!   `PROXY`.
@@ -29,16 +32,11 @@ pub(crate) fn Fn(
 
 	Env:&std::collections::BTreeMap<String, String>,
 ) -> String {
-	let (Scheme, Host, Port) = Parse_Url(Url);
-
-	let Bypass = ["NO_PROXY", "no_proxy"]
-		.iter()
-		.filter_map(|Name| Env.get(*Name))
-		.any(|Patterns| super::Proxy_Bypass::Fn(Patterns, &Host, Some(Port)));
-
-	if Bypass {
+	if Bypassed(Url, Env) {
 		return String::from("DIRECT");
 	}
+
+	let (Scheme, ..) = Parse_Url(Url);
 
 	let Secure = matches!(Scheme.as_str(), "https" | "wss");
 
@@ -57,6 +55,20 @@ pub(crate) fn Fn(
 	}
 
 	String::from("DIRECT")
+}
+
+/// Reports whether `NO_PROXY`/`no_proxy` in `Env` excludes `Url`'s host.
+pub(crate) fn Bypassed(
+	Url:&str,
+
+	Env:&std::collections::BTreeMap<String, String>,
+) -> bool {
+	let (_, Host, Port) = Parse_Url(Url);
+
+	["NO_PROXY", "no_proxy"]
+		.iter()
+		.filter_map(|Name| Env.get(*Name))
+		.any(|Patterns| super::Proxy_Bypass::Fn(Patterns, &Host, Some(Port)))
 }
 
 /// Converts one proxy environment value into a PAC entry.

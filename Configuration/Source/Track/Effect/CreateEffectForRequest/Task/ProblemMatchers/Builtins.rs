@@ -16,8 +16,10 @@
 //!
 //! - Mirrors the `fillDefaults` tables in VS Code's `problemMatcher.ts` and the
 //!   TypeScript extension's `problemPatterns` contribution; a matcher
-//!   contributed by another installed extension is not available here.
-//! - `background`/`watching` phases of `$tsc-watch`/`$tsgo-watch` are omitted.
+//!   contributed by another installed extension is not available here (see
+//!   `ProblemMatchers::Contributions` for scanned extension manifests).
+//! - `$tsc-watch`/`$tsgo-watch` carry their `background` monitor
+//!   (`activeOnStart: true` with begin/end patterns).
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

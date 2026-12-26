@@ -61,6 +61,14 @@
 //!   nonzero. The emitted markers and resolved definitions are exposed in the
 //!   execution state entry (`problems`, `resolvedProblemMatchers`) and in
 //!   `sky://task/completed` (`hasErrors`, `problems`).
+//! - Matcher resolution uses the built-in table plus named matchers/patterns
+//!   contributed by scanned extensions (`contributes.problemMatchers` /
+//!   `contributes.problemPatterns` in `ApplicationState.Extension.
+//!   ScannedExtensions`); contributed names may `base`/reference each other.
+//!   Watching matchers track `background.activeOnStart` and consume begin/end
+//!   transition lines. Newly emitted problems are also published to diagnostics
+//!   state/events (`SetDiagnostics` -> `sky://diagnostics/changed`) while the
+//!   task runs, resolving relative captured paths against the task's cwd.
 //! - `Task.Execute` MUST fall back to the Cocoon proxy when the payload is not
 //!   a locally spawnable task (extension-provided, custom execution or no
 //!   command); Cocoon resolves the provider from the payload list or its Relay
@@ -102,11 +110,13 @@
 //!   matchers declared on the task definition; Mountain's engine runs only for
 //!   locally spawned tasks, so no `$onDidStartTaskProblemMatchers` fires for
 //!   provider/custom tasks. The engine resolves the built-in named matchers and
-//!   inline definitions; extension-contributed named matchers cannot be
-//!   resolved and are skipped with a warning. Background/watching matcher
-//!   phases and workspace resolution of captured file paths are not
-//!   implemented, and a matcher list where every definition is unresolved
-//!   behaves as an empty engine (`hasErrors` stays the exit code).
+//!   inline definitions plus extension-contributed named matchers/patterns from
+//!   scanned manifests; unknown/invalid definitions are skipped with a warning.
+//!   Background/watching phases are tracked for line consumption and reporting,
+//!   but marker cleanup across phases/runs and workspace
+//!   (`fileLocation`/`applyTo`) resolution of captured paths are not
+//!   implemented; a matcher list where every definition is unresolved behaves
+//!   as an empty engine (`hasErrors` stays the exit code).
 //!
 //! Cohesive mechanism: `Matches::Fn` and `CreateEffect::Fn` form one `Try!`
 //! domain arm.

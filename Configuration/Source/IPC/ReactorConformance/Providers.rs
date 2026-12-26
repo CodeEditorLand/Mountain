@@ -5,12 +5,11 @@
 //! - With `ReactorProviders`, builds one behavioural suite named
 //!   `"Providers::CatalogAndProactor"` for family `"Providers"`.
 //! - `Providers::Catalog` checks derive the live provider catalog and pin the
-//!   fact-derived counts (37 provider kinds, 72 registration wires, 35
+//!   fact-derived counts (38 provider kinds, 73 registration wires, 36
 //!   non-`ProviderType` protocols, 49 registration APIs with 49 mapped and 0
 //!   unmapped, 7 structural gaps), the kind/protocol API mappings and the
 //!   routing plan coverage when `Water_Generated` and `ReactorSchema` are
-//!   compiled; without them only the Track-derived kind and wire counts are
-//!   asserted.
+//!   compiled; without them only the base kind and wire counts are asserted.
 //! - `Providers::KindProactor` and `Providers::ProtocolProactor` exercise a
 //!   fresh `Proactor::Runtime::Runtime` with fake invokers on the shared
 //!   conformance runtime: admission and delivery, structured pre-admission
@@ -227,11 +226,11 @@ mod Active {
 
 					assert!(std::ptr::eq(Summary, Catalog.summary()));
 
-					// Track-table derived facts hold in every feature
-					// combination.
-					assert_eq!(Summary.provider_kinds, 37);
+					// Track-table facts plus the manifest-validated relay kind
+					// hold in every feature combination.
+					assert_eq!(Summary.provider_kinds, 38);
 
-					assert_eq!(Summary.registration_wires, 72);
+					assert_eq!(Summary.registration_wires, 73);
 
 					assert_eq!(
 						Catalog.descriptors().len(),
@@ -256,19 +255,19 @@ mod Active {
 
 						assert_eq!(Summary.apis_mapped, 49);
 
-						assert_eq!(Summary.apis_kind_mapped, 32);
+						assert_eq!(Summary.apis_kind_mapped, 33);
 
-						assert_eq!(Summary.apis_protocol_mapped, 17);
+						assert_eq!(Summary.apis_protocol_mapped, 16);
 
 						assert_eq!(Summary.apis_unmapped, 0);
 
 						assert_eq!(Summary.apis_with_water_surface, 49);
 
-						assert_eq!(Summary.kinds_with_invocation, 35);
+						assert_eq!(Summary.kinds_with_invocation, 36);
 
-						assert_eq!(Summary.kinds_with_feature_surface, 35);
+						assert_eq!(Summary.kinds_with_feature_surface, 36);
 
-						assert_eq!(Summary.kinds_in_schema, 32);
+						assert_eq!(Summary.kinds_in_schema, 33);
 
 						assert_eq!(Summary.water_invocations, 42);
 
@@ -666,6 +665,27 @@ mod Active {
 								}
 							));
 
+							let Decoration = Catalog
+								.descriptor(ProviderType::Enum::FileDecoration)
+								.expect("file decoration descriptor");
+
+							assert_eq!(
+								Decoration.primary_invocation,
+								Some("$provideFileDecoration")
+							);
+
+							assert!(Decoration.has_invocation());
+
+							assert_eq!(
+								Decoration.feature_surface,
+								Some(
+									"VSCodeAPI/window/\
+									 registerFileDecorationProvider"
+								)
+							);
+
+							assert!(Decoration.gaps.is_empty());
+
 							let Hover_Api = Catalog
 								.api("languages.registerHoverProvider")
 								.expect("hover API row");
@@ -827,9 +847,9 @@ mod Active {
 
 							assert_eq!(Api_Keys.len(), 49);
 
-							assert_eq!(Kind_Mapped, 32);
+							assert_eq!(Kind_Mapped, 33);
 
-							assert_eq!(Protocol_Mapped, 17);
+							assert_eq!(Protocol_Mapped, 16);
 
 							assert_eq!(Kind_Mapped + Protocol_Mapped, 49);
 
@@ -871,7 +891,7 @@ mod Active {
 					|| {
 						let Catalog = Catalog::Current();
 
-						assert_eq!(Catalog.descriptors().len(), 37);
+						assert_eq!(Catalog.descriptors().len(), 38);
 
 						#[cfg(all(
 							feature = "Water_Generated",
@@ -880,11 +900,11 @@ mod Active {
 						{
 							let Summary = Catalog.summary();
 
-							assert_eq!(Summary.capability_coverage.total, 37);
+							assert_eq!(Summary.capability_coverage.total, 38);
 
 							assert_eq!(
 								Summary.capability_coverage.available,
-								35
+								36
 							);
 
 							assert_eq!(Summary.capability_coverage.missing, 2);
@@ -900,13 +920,13 @@ mod Active {
 
 							assert_eq!(Summary.capability_coverage.fallback, 2);
 
-							assert_eq!(Summary.compatible.total, 37);
+							assert_eq!(Summary.compatible.total, 38);
 
-							assert_eq!(Summary.compatible.unverified, 35);
+							assert_eq!(Summary.compatible.unverified, 36);
 
 							assert_eq!(Summary.compatible.gaps, 2);
 
-							assert_eq!(Summary.parity.gaps, 37);
+							assert_eq!(Summary.parity.gaps, 38);
 
 							let Compatible = Catalog.resolve(
 								"$provideHover",
@@ -1097,7 +1117,7 @@ mod Active {
 								33
 							);
 
-							assert_eq!(Summary.apis_protocol_mapped, 17);
+							assert_eq!(Summary.apis_protocol_mapped, 16);
 
 							let Authentication = Catalog
 								.protocol("ExtHostAuthentication")
@@ -1218,10 +1238,6 @@ mod Active {
 									"ExtHostCustomEditors",
 								),
 								(
-									"window.registerFileDecorationProvider",
-									"ExtHostDecorations",
-								),
-								(
 									"window.registerTerminalLinkProvider",
 									"ExtHostTerminalService",
 								),
@@ -1261,7 +1277,7 @@ mod Active {
 								),
 							];
 
-							assert_eq!(Expected_Protocols.len(), 17);
+							assert_eq!(Expected_Protocols.len(), 16);
 
 							for (Key, Protocol) in Expected_Protocols {
 								let Api =
@@ -1290,6 +1306,36 @@ mod Active {
 									"{Key} protocol {Protocol} must be in the catalog"
 								);
 							}
+
+							// `FileDecoration` is derived as a relay-only
+							// provider kind from the manifest reverse request
+							// `$provideFileDecoration`, so its registration API
+							// maps to the kind instead of the protocol.
+							let Decoration_Api = Catalog
+								.api("window.registerFileDecorationProvider")
+								.expect("file decoration API row");
+
+							assert_eq!(
+								Decoration_Api.provider_kind,
+								Some(ProviderType::Enum::FileDecoration)
+							);
+
+							assert_eq!(Decoration_Api.protocol, None);
+
+							assert_eq!(
+								Decoration_Api.invocation_method,
+								Some("$provideFileDecoration")
+							);
+
+							assert_eq!(
+								Decoration_Api.feature_surface,
+								Some(
+									"VSCodeAPI/window/\
+									 registerFileDecorationProvider"
+								)
+							);
+
+							assert!(Decoration_Api.gaps.is_empty());
 						}
 					},
 				),

@@ -2,22 +2,26 @@
 //!
 //! ## Contract
 //!
-//! - `SwitchTrayIcon(<App>, <IsDarkMode>)`: `#[tauri::command]` that looks up
-//!   the configured tray by id `Tray` (falling back to legacy `tray`) and sets
-//!   its icon to a theme-aware monochrome silhouette of the icon embedded by
-//!   the effective Tauri config: white pixels for dark mode, near-black pixels
-//!   for light mode, original alpha preserved (`Tint::Fn`).
+//! - `SwitchTrayIcon(<App>, <IsDarkMode>, <PreserveColors>)`:
+//!   `#[tauri::command]` that looks up the configured tray by id `Tray`
+//!   (falling back to legacy `tray`) and sets its icon to a theme-aware
+//!   monochrome silhouette of the icon embedded by the effective Tauri config:
+//!   white pixels for dark mode, near-black pixels for light mode, original
+//!   alpha preserved (`Tint::Fn`). When the optional `PreserveColors` argument
+//!   is `true` the original RGBA colours are kept instead (`Tint::Optional`).
 //! - `MUST NOT` panic: a missing tray, icon or failed `set_icon` is logged as a
 //!   warning or error and the command returns (mechanism: `match` arms log and
 //!   fall through).
-//! - `IsDarkMode` selects the silhouette colour.
+//! - `IsDarkMode` selects the silhouette colour; `PreserveColors` (camelCase
+//!   `preserveColors` from the renderer) is optional and defaults to `false`.
 //!
 //! ## Limits
 //!
 //! - Does not report failure to the caller: the command returns `()` and only
 //!   logs.
-//! - The silhouette drops the icon's colours; the startup icon from
-//!   `tauri.conf.json` stays in colour until this command runs.
+//! - The default silhouette drops the icon's colours; the startup icon from
+//!   `tauri.conf.json` stays in colour until this command runs, and colour is
+//!   preserved only when the caller opts in with `preserveColors: true`.
 
 /// Theme-aware monochrome tint for the tray icon.
 mod Tint;
@@ -28,11 +32,16 @@ mod Tint;
 /// silhouette of the embedded app icon. A missing tray or icon, or a failed
 /// `set_icon`, is logged and does not panic.
 #[tauri::command]
-pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
+pub fn SwitchTrayIcon(
+	App:AppHandle,
+	IsDarkMode:bool,
+	PreserveColors:Option<bool>,
+) {
 	dev_log!(
 		"window",
-		"[UI] [Tray] Switching icon. IsDarkMode: {}",
-		IsDarkMode
+		"[UI] [Tray] Switching icon. IsDarkMode: {}, PreserveColors: {}",
+		IsDarkMode,
+		PreserveColors.unwrap_or(false)
 	);
 
 	let Icon = match Source_Icon(&App) {
@@ -48,7 +57,11 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 		},
 	};
 
-	let Tinted = Tint::Fn(Icon.rgba(), IsDarkMode);
+	let Tinted = Tint::Optional(
+		Icon.rgba(),
+		IsDarkMode,
+		PreserveColors.unwrap_or(false),
+	);
 
 	let Themed =
 		tauri::image::Image::new_owned(Tinted, Icon.width(), Icon.height());

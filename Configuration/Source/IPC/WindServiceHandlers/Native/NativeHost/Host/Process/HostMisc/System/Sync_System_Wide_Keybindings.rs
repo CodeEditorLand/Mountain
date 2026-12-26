@@ -2,6 +2,12 @@
 
 /// `nativeHost:syncSystemWideKeybindings(keybindings)`: this host registers no
 /// global shortcuts, so every requested binding is reported as failed.
+///
+/// A global hotkey would need a renderer event channel that the workbench
+/// bridge does not define (no `sky://` shortcut channel exists in
+/// `Element/Sky`'s generated channel table), so registering one would swallow
+/// the key system-wide without an action. Every non-empty `userSettingsLabel`
+/// (or `accelerator` when the label is empty) is returned in `failed`.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	let mut Failed:Vec<Value> = Vec::new();
 
@@ -41,3 +47,31 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
+
+#[cfg(test)]
+mod Test {
+	use serde_json::json;
+
+	use super::Fn as Sync;
+
+	#[test]
+	fn Reports_Every_Requested_Binding_As_Failed() {
+		let Result_ = Sync(&[json!([
+			{ "userSettingsLabel": "Show Land", "accelerator": "CmdOrCtrl+Shift+L" },
+			{ "accelerator": "Alt+Space" },
+			{ "userSettingsLabel": "" }
+		])])
+		.unwrap();
+
+		assert_eq!(Result_, json!({ "failed": ["Show Land", "Alt+Space"] }));
+	}
+
+	#[test]
+	fn Empty_Or_Missing_List_Reports_No_Failures() {
+		assert_eq!(Sync(&[]).unwrap(), json!({ "failed": [] }));
+
+		assert_eq!(Sync(&[json!([])]).unwrap(), json!({ "failed": [] }));
+
+		assert_eq!(Sync(&[json!({})]).unwrap(), json!({ "failed": [] }));
+	}
+}

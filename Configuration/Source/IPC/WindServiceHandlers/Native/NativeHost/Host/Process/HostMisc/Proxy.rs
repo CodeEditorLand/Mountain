@@ -9,11 +9,20 @@
 //! - Windows system proxy resolution reads the per-user IE/WinINET settings
 //!   (`HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`)
 //!   through `reg query`, so `Read_Proxy_Config_With_Package` and
-//!   `Resolve_Proxy_With_Package` answer real Windows proxy data.
+//!   `Resolve_Proxy_With_Package` answer real Windows proxy data. Proxy
+//!   environment variables (and `NO_PROXY`/`no_proxy`) win over the registry;
+//!   `ProxyServer` userinfo credentials are stripped from resolved entries and
+//!   reported as `username`/`password` on enabled `platform` endpoints.
+//! - `AutoConfigURL` is classified (`none`/`http`/`https`/`file`/`invalid`) and
+//!   reported; it is never fetched or evaluated. WPAD discovery reports `{
+//!   "state": "unsupported" }` because no DHCP/DNS probe runs.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; the children own each helper.
+//! - No PAC JavaScript engine and no WPAD probe: evaluating `FindProxyForURL`
+//!   would need a JavaScript runtime or a network/DHCP dependency that this
+//!   crate does not carry.
 
 pub mod Read_Proxy_Config_With_Package;
 

@@ -7,6 +7,8 @@
 //! - `ManifestFacts::Struct`: publisher, name and version facts from a
 //!   manifest.
 //! - `InstallError::Enum`: distinct install failure shapes.
+//! - `SignatureReport::Struct`: evidence from a verified VSIX signature and
+//!   the signer's trust state.
 //!
 //! ## Limits
 //!
@@ -20,3 +22,6 @@ pub mod ManifestFacts;
 
 /// Distinct install error shapes.
 pub mod InstallError;
+
+/// Evidence from a verified VSIX signature and its signer trust state.
+pub mod SignatureReport;

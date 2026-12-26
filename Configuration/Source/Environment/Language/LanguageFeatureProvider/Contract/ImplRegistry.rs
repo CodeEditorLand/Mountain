@@ -731,7 +731,8 @@ impl Registry::Trait for MountainEnvironment {
 
 	/// Provides inline edits for the range at `DocumentURI` (trait override of
 	/// the `Ok(None)` default; refuses with `NotImplemented` because the
-	/// compiled extension host has no inline-edits protocol method).
+	/// compiled extension host has no inline-edits protocol method and Cocoon
+	/// has no `$provideInlineEdits` reverse route).
 	async fn ProvideInlineEdits(
 		&self,
 
@@ -747,7 +748,8 @@ impl Registry::Trait for MountainEnvironment {
 	/// Provides mapped edits for `CodeBlocks` in the document at
 	/// `DocumentURI` (trait override of the `Ok(None)` default; refuses with
 	/// `NotImplemented` because mapped edits use the chat
-	/// `ExtHostCodeMapper.$mapCode` protocol).
+	/// `ExtHostCodeMapper.$mapCode` protocol, which has no Cocoon reverse
+	/// route and a different request/handle shape).
 	async fn ProvideMappedEdits(
 		&self,
 

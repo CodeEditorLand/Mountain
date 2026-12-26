@@ -3,8 +3,17 @@
 impl MountainEnvironment {
 	/// Provides inline edits for the range at `DocumentURI`.
 	///
-	/// Refuses with `NotImplemented`: the compiled extension host exposes no
-	/// `$provideInlineEdits` protocol method, so there is no backend to call.
+	/// Refuses with `NotImplemented`: no Cocoon reverse route exists for
+	/// `$provideInlineEdits`, so there is no backend this provider-kind path
+	/// can safely forward to. The compiled Rest/Water facts list no
+	/// `ExtHostLanguageFeaturesShape.$provideInlineEdits` method, the
+	/// generated transport manifest has no
+	/// `Reverse/$provideInlineEdits/Request` entry, and Cocoon's reverse table
+	/// explicitly retires the method (`Protocol/Reverse.ts` "retired" note and
+	/// `Protocol/Reverse/Route/Value/ReverseNotifications.ts`). Adding a route
+	/// here would fabricate a protocol method the extension host does not
+	/// implement; a real path first needs the upstream ext-host method and a
+	/// matching Cocoon reverse handler.
 	pub(crate) async fn ProvideInlineEditsImpl(
 		&self,
 

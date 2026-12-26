@@ -104,9 +104,13 @@
 //!   send.
 //! - The bare `unregisterProvider` pruning path in
 //!   `RPC/CocoonService/GenericRequest/FileSystem/UnregisterProvider.rs`
-//!   removes `EmbeddingProviders` entries without sending
-//!   `$acceptEmbeddingModels`; the ext-host disposal path calls the dedicated
-//!   `unregisterEmbeddingProvider` effect, which does notify.
+//!   removes `EmbeddingProviders` entries and then schedules the detached
+//!   embedding model-set refresh through
+//!   `Environment::Language::EmbeddingProviderRefresh::Schedule::Fn`, so it
+//!   sends `$acceptEmbeddingModels` when the remaining model-id set changed,
+//!   just like the ext-host disposal path's dedicated
+//!   `unregisterEmbeddingProvider` effect. Outside a Tokio runtime the refresh
+//!   is not scheduled (the prune still applies).
 
 #[async_trait]
 impl LanguageModel::Trait for MountainEnvironment {

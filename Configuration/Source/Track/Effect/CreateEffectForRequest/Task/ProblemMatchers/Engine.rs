@@ -3,20 +3,29 @@
 //! ## Contract
 //!
 //! - `Struct`: per-run engine holding the resolved `Matchers`, one multi-line
-//!   state per matcher, the accumulated `Problems` and `HasErrors`.
+//!   state per matcher, the background/watching active phase per matcher, the
+//!   accumulated `Problems` and `HasErrors`.
 //! - `New(Vec<Matcher::Struct>) -> Struct`: builds an engine; an empty matcher
-//!   list is a no-op engine that reports no problems and `hasErrors: false`.
+//!   list is a no-op engine that reports no problems and `hasErrors: false`. A
+//!   watching matcher starts active when its `background.activeOnStart` is
+//!   true, otherwise inactive.
 //! - `PushLine(&str)`: runs every matcher against one output line. Single-line
 //!   matchers emit at most one problem per line; multi-line matchers advance
 //!   through their pattern sequence, emit when the last pattern matches and
 //!   keep the base captures for a looped last pattern so every subsequent
 //!   matching line emits another problem for the same file. A non-matching
 //!   continuation line resets the state and is retried as a fresh first
-//!   pattern.
+//!   pattern. Background/watching phases run first: a line matching a watching
+//!   matcher's `beginsPattern` while inactive flips it active, and a line
+//!   matching its `endsPattern` while active flips it inactive; either
+//!   transition consumes the line (no problem matcher scans it), matching VS
+//!   Code's `WatchingProblemCollector`. A line that matches while the matcher
+//!   is already in that phase does not transition and is scanned normally.
 //! - `HasErrors() -> bool`: true once an emitted problem has severity `Error`.
 //! - `Report() -> Value`: `{ hasErrors, matchers, problems }` where `matchers`
 //!   are the resolved definitions stored at spawn and `problems` are the
-//!   emitted markers in output order.
+//!   emitted markers in output order. A watching matcher's reported definition
+//!   additionally carries its current `active` phase flag.
 //!
 //! ## Limits
 //!
@@ -28,6 +37,9 @@
 //! - A looped pattern stays active until a non-matching line or the stream
 //!   ends; `Report` does not need a final flush because every loop match emits
 //!   immediately.
+//! - Watching `active` drives line consumption and reporting only; problem
+//!   patterns are still scanned while a watching matcher is inactive, and the
+//!   begin/end pattern's captured `file` group is not used for marker cleanup.
 
 use serde_json::{Value, json};
 
@@ -53,6 +65,8 @@ struct State {
 	Next:usize,
 
 	Data:Data::Struct,
+
+	WatchingActive:bool,
 }
 
 impl Struct {
@@ -60,7 +74,20 @@ impl Struct {
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn New(
 		Matchers:Vec<Matcher::Struct>,
 	) -> Self {
-		let States = Matchers.iter().map(|_| State::default()).collect();
+		let States = Matchers
+			.iter()
+			.map(|Matcher| {
+				State {
+					WatchingActive:Matcher
+						.Watching
+						.as_ref()
+						.map(|Watching| Watching.ActiveOnStart)
+						.unwrap_or(false),
+
+					..State::default()
+				}
+			})
+			.collect();
 
 		Self { HasErrors:false, Matchers, Problems:Vec::new(), States }
 	}
@@ -93,6 +120,10 @@ impl Struct {
 
 		Line:&str,
 	) {
+		if self.AdvanceWatching(Line) {
+			return;
+		}
+
 		let mut Emitted:Vec<Problem::Struct> = Vec::new();
 
 		for Index in 0..self.Matchers.len() {
@@ -193,13 +224,84 @@ impl Struct {
 		}
 	}
 
+	/// Advances background/watching phases for one line. Returns `true` when a
+	/// matcher transitioned phase, in which case the line is consumed.
+	fn AdvanceWatching(&mut self, Line:&str) -> bool {
+		let mut Began = false;
+
+		for Index in 0..self.Matchers.len() {
+			let Matcher = &self.Matchers[Index];
+
+			let Some(Watching) = &Matcher.Watching else {
+				continue;
+			};
+
+			if !Watching.Begins.Match(Line) {
+				continue;
+			}
+
+			let State = &mut self.States[Index];
+
+			if State.WatchingActive {
+				continue;
+			}
+
+			State.WatchingActive = true;
+
+			Began = true;
+		}
+
+		if Began {
+			return true;
+		}
+
+		let mut Ended = false;
+
+		for Index in 0..self.Matchers.len() {
+			let Matcher = &self.Matchers[Index];
+
+			let Some(Watching) = &Matcher.Watching else {
+				continue;
+			};
+
+			if !Watching.Ends.Match(Line) {
+				continue;
+			}
+
+			let State = &mut self.States[Index];
+
+			if !State.WatchingActive {
+				continue;
+			}
+
+			State.WatchingActive = false;
+
+			Ended = true;
+		}
+
+		Ended
+	}
+
 	/// Serializes the matcher definitions, emitted problems and error flag.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Report(
 		&self,
 	) -> Value {
 		json!({
 			"hasErrors": self.HasErrors,
-			"matchers": self.Matchers.iter().map(Matcher::Struct::ToJSON).collect::<Vec<_>>(),
+			"matchers": self.Matchers.iter().enumerate().map(|(Index, Matcher)| {
+				let mut Definition = Matcher.ToJSON();
+
+				if Matcher.Watching.is_some() {
+					if let Some(Object) = Definition.as_object_mut() {
+						Object.insert(
+							"active".to_string(),
+							json!(self.States[Index].WatchingActive),
+						);
+					}
+				}
+
+				Definition
+			}).collect::<Vec<_>>(),
 			"problems": self.Problems.iter().map(Problem::Struct::ToJSON).collect::<Vec<_>>(),
 		})
 	}

@@ -10,7 +10,9 @@
 //! ## Limits
 //!
 //! - Returns `None` for extension-contributed or unknown matcher names.
-//! - Background/watching patterns are omitted; matchers are always scanned.
+//! - `$tsc-watch` and `$tsgo-watch` carry the TypeScript extension's
+//!   `background` monitor (`activeOnStart: true` plus begin/end patterns);
+//!   other built-ins have no watching monitor.
 
 /// Returns the JSON definition of a built-in named matcher.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(
@@ -19,12 +21,48 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 	let Key = Name.strip_prefix('$').unwrap_or(Name);
 
 	match Key {
-		"tsc" | "tsc-watch" | "tsgo-watch" => {
+		"tsc" => {
 			Some(json!({
 				"name": Key,
 				"owner": "typescript",
 				"pattern": "$tsc",
 				"source": "ts",
+			}))
+		},
+
+		"tsc-watch" => {
+			Some(json!({
+				"name": "tsc-watch",
+				"owner": "typescript",
+				"pattern": "$tsc",
+				"source": "ts",
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": {
+						"regexp": r"^\s*(?:message TS6032:|\[?\D*.{1,2}[:.].{1,2}[:.].{1,2}\D*(├\D*\d{1,2}\D+┤)?(?:\]| -)) (Starting compilation in watch mode|File change detected\. Starting incremental compilation)\.\.\.",
+					},
+					"endsPattern": {
+						"regexp": r"^\s*(?:message TS6042:|\[?\D*.{1,2}[:.].{1,2}[:.].{1,2}\D*(├\D*\d{1,2}\D+┤)?(?:\]| -)) (?:Compilation complete\.|Found \d+ errors?\.) Watching for file changes\.",
+					},
+				},
+			}))
+		},
+
+		"tsgo-watch" => {
+			Some(json!({
+				"name": "tsgo-watch",
+				"owner": "typescript",
+				"pattern": "$tsc",
+				"source": "ts",
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": {
+						"regexp": r"^build starting at .*$",
+					},
+					"endsPattern": {
+						"regexp": r"^build finished in .*$",
+					},
+				},
 			}))
 		},
 
