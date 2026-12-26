@@ -247,9 +247,9 @@ pub fn Fn() -> Suite {
 						.Insert(
 							7,
 							json!({
+								"pid": 4242,
 								"state": "running",
-								"taskId": "npm: build",
-								"pid": 4242
+								"taskId": "npm: build"
 							}),
 						)
 						.await;
@@ -375,10 +375,10 @@ pub fn Fn() -> Suite {
 
 				Run(async {
 					let Fetched = json!({
-						"name": "build",
-						"type": "npm",
 						"definition": { "script": "build" },
-						"problemMatchers": ["$tsc"]
+						"name": "build",
+						"problemMatchers": ["$tsc"],
+						"type": "npm"
 					});
 
 					State.StoreTask(4, Fetched.clone()).await;
@@ -388,11 +388,11 @@ pub fn Fn() -> Suite {
 					assert_eq!(State.GetTask(5), None);
 
 					let Resolved = json!({
-						"name": "build",
-						"type": "npm",
 						"definition": { "script": "build" },
+						"detail": "resolved",
+						"name": "build",
 						"problemMatchers": ["$tsc"],
-						"detail": "resolved"
+						"type": "npm"
 					});
 
 					State.StoreTask(4, Resolved.clone()).await;

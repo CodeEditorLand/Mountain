@@ -413,10 +413,10 @@ pub fn Fn() -> Suite {
 						2,
 						&json!([{
 							"range": {
-								"startLineNumber": 1,
-								"startColumn": 0,
+								"endColumn": 4,
 								"endLineNumber": 1,
-								"endColumn": 4
+								"startColumn": 0,
+								"startLineNumber": 1
 							},
 							"text": "BETA"
 						}]),
@@ -443,10 +443,10 @@ pub fn Fn() -> Suite {
 						3,
 						&json!([{
 							"range": {
-								"startLineNumber": 0,
-								"startColumn": 5,
+								"endColumn": 5,
 								"endLineNumber": 0,
-								"endColumn": 5
+								"startColumn": 5,
+								"startLineNumber": 0
 							},
 							"text": "\ninserted"
 						}]),

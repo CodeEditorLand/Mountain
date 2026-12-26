@@ -55,8 +55,11 @@ fn Fn() {
 			let Event = Events.first().expect("legacy event");
 
 			assert_eq!(Event.Key.as_deref(), Some("legacy"));
+
 			assert_eq!(Event.Target, None);
+
 			assert_eq!(Event.NewValue, Some(json!(1)));
+
 			assert_eq!(Event.Kind, Kind::Set);
 		}
 
@@ -116,6 +119,7 @@ fn Fn() {
 			let Event = Events.first().expect("clear event");
 
 			assert_eq!(Event.Kind, Kind::ClearAll);
+
 			assert_eq!(Event.Key, None);
 		}
 
@@ -146,9 +150,13 @@ fn Fn() {
 			let Events = WorkspaceEvents.lock().expect("events lock");
 
 			assert_eq!(Events.len(), 3);
+
 			assert_eq!(Events[0].Kind, Kind::Set);
+
 			assert_eq!(Events[1].Kind, Kind::Set);
+
 			assert_eq!(Events[2].Kind, Kind::Clear);
+
 			assert_eq!(Events[2].OldValue, Some(json!("value2")));
 		}
 
@@ -180,10 +188,15 @@ fn Fn() {
 			let Events = WorkspaceEvents.lock().expect("events lock");
 
 			assert_eq!(Events.len(), 2);
+
 			assert_eq!(Events[0].Kind, Kind::Set);
+
 			assert_eq!(Events[0].OldValue, Some(json!("value")));
+
 			assert_eq!(Events[0].NewValue, Some(json!("replaced")));
+
 			assert_eq!(Events[1].Kind, Kind::ClearAll);
+
 			assert_eq!(Events[1].Key, None);
 		}
 	});

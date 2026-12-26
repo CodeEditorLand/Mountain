@@ -63,17 +63,26 @@ pub fn Fn() -> Suite {
 		let mut Checks:Vec<Check> = Vec::new();
 
 		let SourceBreakpoint = |Identifier:&str,
+
 		                        Line:u64,
+
 		                        Enabled:bool,
+
 		                        Raw:serde_json::Value|
 		 -> BreakpointEntry {
 			BreakpointEntry {
 				id:Identifier.to_string(),
+
 				kind:"source".to_string(),
+
 				uri:"file:///myfolder/myfile.js".to_string(),
+
 				line:Line,
+
 				column:None,
+
 				enabled:Enabled,
+
 				raw:Raw,
 			}
 		};
@@ -92,16 +101,16 @@ pub fn Fn() -> Suite {
 				assert!(State.GetBreakpoints().is_empty());
 
 				let Source = json!({
-					"id":"bp-1",
 					"enabled":true,
+					"id":"bp-1",
 					"lineNumber":5,
 					"uri":"file:///myfolder/myfile.js"
 				});
 
 				let Function = json!({
-					"id":"bp-2",
 					"enabled":true,
-					"functionName":"fooUpdated"
+					"functionName":"fooUpdated",
+					"id":"bp-2"
 				});
 
 				Run(async {
@@ -144,23 +153,23 @@ pub fn Fn() -> Suite {
 				let State = DebugState::default();
 
 				let First = json!({
-					"id":"bp-1",
 					"enabled":true,
+					"id":"bp-1",
 					"lineNumber":5
 				});
 
 				let Second = json!({
-					"id":"bp-2",
 					"enabled":false,
+					"id":"bp-2",
 					"lineNumber":10
 				});
 
 				let Conditional = json!({
-					"id":"bp-3",
-					"enabled":true,
-					"lineNumber":12,
 					"condition":"i < 5",
-					"hitCondition":"17"
+					"enabled":true,
+					"hitCondition":"17",
+					"id":"bp-3",
+					"lineNumber":12
 				});
 
 				Run(async {
@@ -212,14 +221,14 @@ pub fn Fn() -> Suite {
 				let State = DebugState::default();
 
 				let Before = json!({
-					"id":"bp-1",
 					"enabled":true,
+					"id":"bp-1",
 					"lineNumber":5
 				});
 
 				let After = json!({
-					"id":"bp-1",
 					"enabled":true,
+					"id":"bp-1",
 					"lineNumber":100
 				});
 

@@ -91,7 +91,7 @@ pub fn Fn() -> Suite {
 				PortMapping:None,
 
 				LocalResourceRoots:Some(
-					json!([{ "scheme": "file", "path": "/workspace" }]),
+					json!([{ "path": "/workspace", "scheme": "file" }]),
 				),
 			}
 		};
@@ -114,6 +114,7 @@ pub fn Fn() -> Suite {
 			};
 
 		let Registration = |Handle:u32,
+
 		                    Options:Option<serde_json::Value>|
 		 -> WebviewProviderRegistration {
 			WebviewProviderRegistration {

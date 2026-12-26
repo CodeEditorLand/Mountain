@@ -72,7 +72,9 @@ pub fn Fn() -> Suite {
 		let mut Checks:Vec<Check> = Vec::new();
 
 		let Provider = |Handle:u32,
+
 		                Type:ProviderType::Enum,
+
 		                Selector:Value|
 		 -> ProviderRegistrationDTO {
 			ProviderRegistrationDTO::New(

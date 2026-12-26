@@ -36,5 +36,5 @@ mod Test;
 
 use url::Url;
 
-use super::GetWorkspaceScope::Fn as GetWorkspaceScope;
+use super::GetWorkspaceScope;
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;

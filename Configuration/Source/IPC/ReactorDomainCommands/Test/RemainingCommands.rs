@@ -223,6 +223,7 @@ fn Fn() {
 			] {
 				assert_eq!(
 					Remaining::Decode(WireName, &Arguments),
+
 					Err(
 						"commands:execute requires string command_id as first argument"
 							.to_string()

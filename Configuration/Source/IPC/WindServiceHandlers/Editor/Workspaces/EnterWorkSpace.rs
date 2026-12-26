@@ -214,7 +214,9 @@ pub async fn Fn(
 
 									let _ = crate::Binary::Main::AppLifecycle::MementoWorkSpace::Fn(
 										&RunTime.Environment.ApplicationState,
+
 										&AppDataDir,
+
 										&Identifier,
 									)
 									.await;

@@ -55,7 +55,7 @@ impl Struct {
 use std::collections::HashMap;
 
 #[cfg(not(feature = "ReactorMementos"))]
-use crate::ApplicationState::State::ConfigurationState::ReplaceMemento::Fn as ReplaceMemento;
+use crate::ApplicationState::State::ConfigurationState::ReplaceMemento;
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::Scope::Enum as MementoScope,
 	Struct,

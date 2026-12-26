@@ -25,15 +25,13 @@
 //!   diagnostics suite.
 
 use Reactor::Conformance::{Check, Suite};
-
 use serde_json::json;
-
 use url::Url;
 
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-
-use crate::Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderContainingResource::Fn as FolderContainingResource;
-
+use crate::{
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderContainingResource,
+};
 use super::Check::Fn as Verify;
 
 /// Builds one workspace-folder DTO rooted at `file:///src/<Name>`.

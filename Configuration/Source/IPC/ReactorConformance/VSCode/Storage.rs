@@ -338,8 +338,11 @@ pub fn Fn() -> Suite {
 		// requested target).
 		Checks.push(Verify(
 			"target-filtered-keys",
+
 			"VSCode::Storage::StorageService.TargetKeys",
+
 			Family,
+
 			|| {
 				use crate::ApplicationState::State::ConfigurationState::MementoChange::Target::Enum as Target;
 
@@ -349,7 +352,9 @@ pub fn Fn() -> Suite {
 					State
 						.SetGlobalMementoValueWithTarget(
 							"test.machine".to_string(),
+
 							json!(1),
+
 							Target::Machine,
 						)
 						.await;
@@ -357,23 +362,28 @@ pub fn Fn() -> Suite {
 					State
 						.SetGlobalMementoValueWithTarget(
 							"test.user".to_string(),
+
 							json!(2),
+
 							Target::User,
 						)
 						.await;
 
 					assert_eq!(
 						State.GetGlobalMementoKeysForTarget(Target::Machine),
+
 						vec!["test.machine".to_string()]
 					);
 
 					assert_eq!(
 						State.GetGlobalMementoKeysForTarget(Target::User),
+
 						vec!["test.user".to_string()]
 					);
 
 					assert_eq!(
 						State.GetGlobalMementoKeys(),
+
 						vec!["test.machine".to_string(), "test.user".to_string()]
 					);
 
@@ -387,6 +397,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetGlobalMementoKeysForTarget(Target::User),
+
 						vec!["test.user".to_string()]
 					);
 				});
@@ -467,8 +478,11 @@ pub fn Fn() -> Suite {
 		// removes a value in every scope and flushes).
 		Checks.push(Verify(
 			"store-immediately",
+
 			"VSCode::Storage::StorageService.StoreImmediately",
+
 			Family,
+
 			|| {
 				use std::{
 					future::Future,
@@ -501,18 +515,22 @@ pub fn Fn() -> Suite {
 					State
 						.StoreImmediatelyGlobalMementoValue(
 							"test.immediate".to_string(),
+
 							Some(json!(42)),
+
 							Target::Machine,
 						)
 						.await;
 
 					assert_eq!(
 						State.GetGlobalMementoValue("test.immediate"),
+
 						Some(json!(42))
 					);
 
 					assert_eq!(
 						State.GetGlobalMementoKeysForTarget(Target::Machine),
+
 						vec!["test.immediate".to_string()]
 					);
 
@@ -521,13 +539,16 @@ pub fn Fn() -> Suite {
 					State
 						.StoreImmediatelyGlobalMementoValue(
 							"test.immediate".to_string(),
+
 							None,
+
 							Target::Machine,
 						)
 						.await;
 
 					assert_eq!(
 						State.GetGlobalMementoValue("test.immediate"),
+
 						None
 					);
 

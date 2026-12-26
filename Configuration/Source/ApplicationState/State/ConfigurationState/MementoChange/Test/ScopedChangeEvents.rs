@@ -127,11 +127,17 @@ fn Fn() {
 			let Event = Events.first().expect("matching event");
 
 			assert_eq!(Event.Scope, Scope::WorkSpace);
+
 			assert_eq!(Event.Key.as_deref(), Some("testChange"));
+
 			assert_eq!(Event.Target, Some(Target::Machine));
+
 			assert_eq!(Event.External, false);
+
 			assert_eq!(Event.OldValue, Some(json!("foobar")));
+
 			assert_eq!(Event.NewValue, Some(json!("changed")));
+
 			assert_eq!(Event.Kind, Kind::Set);
 		}
 
@@ -223,6 +229,7 @@ fn Fn() {
 				.expect("synced event");
 
 			assert_eq!(Added.Kind, Kind::Set);
+
 			assert_eq!(Added.NewValue, Some(json!(1)));
 		}
 
@@ -262,10 +269,15 @@ fn Fn() {
 			let Event = Events.first().expect("clear event");
 
 			assert_eq!(Event.Kind, Kind::Clear);
+
 			assert_eq!(Event.Key.as_deref(), Some("removable"));
+
 			assert_eq!(Event.Target, None);
+
 			assert_eq!(Event.External, false);
+
 			assert_eq!(Event.OldValue, Some(json!(1)));
+
 			assert_eq!(Event.NewValue, None);
 		}
 
@@ -307,9 +319,13 @@ fn Fn() {
 			let Event = Events.first().expect("clear-all event");
 
 			assert_eq!(Event.Kind, Kind::ClearAll);
+
 			assert_eq!(Event.Key, None);
+
 			assert_eq!(Event.Target, None);
+
 			assert_eq!(Event.OldValue, None);
+
 			assert_eq!(Event.NewValue, None);
 		}
 

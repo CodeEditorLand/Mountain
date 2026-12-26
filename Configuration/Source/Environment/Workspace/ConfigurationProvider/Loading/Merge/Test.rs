@@ -202,7 +202,7 @@ fn Merge_Default_Overwrites_And_Replaces_Arrays() {
 /// Oracle: configuration.test.ts:149-152.
 #[test]
 fn MergeChanges_Only_Keys() {
-	let Actual = MergeChanges(&[
+	let Actual = MergeChanges::Fn(&[
 		json!({ "keys": ["a", "b"], "overrides": [] }),
 		json!({ "keys": ["c", "d"], "overrides": [] }),
 	]);
@@ -216,7 +216,7 @@ fn MergeChanges_Only_Keys() {
 /// Oracle: configuration.test.ts:154-157.
 #[test]
 fn MergeChanges_Only_Keys_With_Duplicates() {
-	let Actual = MergeChanges(&[
+	let Actual = MergeChanges::Fn(&[
 		json!({ "keys": ["a", "b"], "overrides": [] }),
 		json!({ "keys": ["c", "d"], "overrides": [] }),
 		json!({ "keys": ["a", "d", "e"], "overrides": [] }),
@@ -231,7 +231,7 @@ fn MergeChanges_Only_Keys_With_Duplicates() {
 /// Oracle: configuration.test.ts:159-162.
 #[test]
 fn MergeChanges_Only_Overrides() {
-	let Actual = MergeChanges(&[
+	let Actual = MergeChanges::Fn(&[
 		json!({ "keys": [], "overrides": [["a", ["1", "2"]]] }),
 		json!({ "keys": [], "overrides": [["b", ["3", "4"]]] }),
 	]);
@@ -250,7 +250,7 @@ fn MergeChanges_Only_Overrides() {
 /// order).
 #[test]
 fn MergeChanges_Only_Overrides_With_Duplicates() {
-	let Actual = MergeChanges(&[
+	let Actual = MergeChanges::Fn(&[
 		json!({ "keys": [], "overrides": [["a", ["1", "2"]], ["b", ["5", "4"]]] }),
 		json!({ "keys": [], "overrides": [["b", ["3", "4"]]] }),
 		json!({ "keys": [], "overrides": [["c", ["1", "4"]], ["a", ["2", "3"]]] }),
@@ -272,7 +272,7 @@ fn MergeChanges_Only_Overrides_With_Duplicates() {
 /// Oracle: configuration.test.ts:169-172.
 #[test]
 fn MergeChanges_Merges_Keys_And_Overrides() {
-	let Actual = MergeChanges(&[
+	let Actual = MergeChanges::Fn(&[
 		json!({
 			"keys": ["b", "b"],
 			"overrides": [["a", ["1", "2"]], ["b", ["5", "4"]]]
@@ -306,7 +306,7 @@ fn MergeChanges_Single_Change_Is_Returned_As_Is() {
 		"overrides": [["a", ["1", "2"]], ["b", ["5", "4"]]]
 	});
 
-	let Actual = MergeChanges(&[Change.clone()]);
+	let Actual = MergeChanges::Fn(&[Change.clone()]);
 
 	assert_eq!(Actual, Change);
 }
@@ -314,13 +314,13 @@ fn MergeChanges_Single_Change_Is_Returned_As_Is() {
 /// Oracle: configuration.test.ts:179-182.
 #[test]
 fn MergeChanges_No_Changes_Is_Empty() {
-	assert_eq!(MergeChanges(&[]), json!({ "keys": [], "overrides": [] }));
+	assert_eq!(MergeChanges::Fn(&[]), json!({ "keys": [], "overrides": [] }));
 }
 
 use serde_json::{Value, json};
 
 use super::{
-	MergeChanges::Fn as MergeChanges,
-	MergeValues::{Fn as MergeValues, Fn_With as MergeValues_With},
-	NormalizeSettingsTree::Fn as NormalizeSettingsTree,
+	MergeChanges,
+	MergeValues::{self, Fn_With as MergeValues_With},
+	NormalizeSettingsTree,
 };

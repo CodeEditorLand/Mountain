@@ -102,10 +102,15 @@ fn Fn() {
 					.expect("value event");
 
 				assert_eq!(Event.Scope, CurrentScope);
+
 				assert_eq!(Event.Target, Some(Target::Machine));
+
 				assert_eq!(Event.External, false);
+
 				assert_eq!(Event.OldValue, None);
+
 				assert_eq!(Event.NewValue, Some(json!("value1")));
+
 				assert_eq!(Event.Kind, Kind::Set);
 			}
 
@@ -144,7 +149,9 @@ fn Fn() {
 					.expect("value event");
 
 				assert_eq!(Event.Target, Some(Target::Machine));
+
 				assert_eq!(Event.OldValue, Some(json!("value1")));
+
 				assert_eq!(Event.NewValue, Some(json!("otherValue1")));
 			}
 
@@ -352,8 +359,11 @@ fn Fn() {
 					.expect("removal event");
 
 				assert_eq!(Event.Kind, Kind::Clear);
+
 				assert_eq!(Event.Target, None);
+
 				assert_eq!(Event.OldValue, Some(json!("value1")));
+
 				assert_eq!(Event.NewValue, None);
 			}
 

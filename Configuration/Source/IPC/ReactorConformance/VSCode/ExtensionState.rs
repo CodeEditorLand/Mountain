@@ -70,6 +70,7 @@ pub fn Fn() -> Suite {
 		let Proxied = |CommandIdentifier:&str| -> CommandHandler<Wry> {
 			CommandHandler::Proxied {
 				SideCarIdentifier:"cocoon-test".to_string(),
+
 				CommandIdentifier:CommandIdentifier.to_string(),
 			}
 		};

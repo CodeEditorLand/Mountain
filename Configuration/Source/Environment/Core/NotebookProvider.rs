@@ -724,6 +724,7 @@ use Common::{
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
+use tauri::Manager;
 use url::Url;
 
 use super::{MountainEnvironment, SubscriptionProvider};

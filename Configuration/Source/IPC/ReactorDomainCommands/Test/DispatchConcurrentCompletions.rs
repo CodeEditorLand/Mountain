@@ -8,11 +8,13 @@ fn Fn() {
 
 		use super::super::Dispatch;
 
+		let LogArgs = [json!({ "n": 1 })];
+
 		let (A, B, C, D) = tokio::join!(
 			Dispatch::Try::Fn(Wire::Configuration_On_Did_Change, &[]),
 			Dispatch::Try::Fn(Wire::Storage_Close, &[]),
 			Dispatch::Try::Fn(Wire::Search_On_Did_Change_Result, &[]),
-			Dispatch::Try::Fn(Wire::Storage_Log_Storage, &[json!({ "n": 1 })]),
+			Dispatch::Try::Fn(Wire::Storage_Log_Storage, &LogArgs),
 		);
 
 		assert_eq!(A, Some(Ok(Value::Null)));
