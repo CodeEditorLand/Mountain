@@ -76,6 +76,7 @@ impl Handle {
 
 		Access({
 			let Eliminated:&SessionSnapshot = &*Snapshot;
+
 			Eliminated
 		})
 	}

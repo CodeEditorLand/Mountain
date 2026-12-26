@@ -619,6 +619,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 					)))
 				},
 			};
+
 			Eliminated
 		} {
 			let ErrorForUpdate = Error.clone();

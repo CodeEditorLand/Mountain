@@ -86,6 +86,7 @@ impl Reactor for WorkspaceStateReactor {
 						})
 						.cloned()
 						.collect();
+
 					Eliminated
 				}));
 			},

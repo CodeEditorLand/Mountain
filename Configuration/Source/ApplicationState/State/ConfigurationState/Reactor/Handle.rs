@@ -62,6 +62,7 @@ impl Handle {
 
 		Access({
 			let Eliminated:&Value = &**Snapshot;
+
 			Eliminated
 		})
 	}
@@ -96,6 +97,7 @@ impl Handle {
 
 		self.ReplaceOrdered(Transform({
 			let Eliminated:&Value = &Current;
+
 			Eliminated
 		}))
 		.await;

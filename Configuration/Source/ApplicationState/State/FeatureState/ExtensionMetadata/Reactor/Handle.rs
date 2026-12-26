@@ -70,6 +70,7 @@ impl Handle {
 
 		Access({
 			let Eliminated:&SnapshotMap = &**Snapshot;
+
 			Eliminated
 		})
 	}

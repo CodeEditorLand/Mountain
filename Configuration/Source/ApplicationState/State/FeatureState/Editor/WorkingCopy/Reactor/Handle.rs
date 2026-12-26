@@ -69,6 +69,7 @@ impl Handle {
 	pub fn len(&self) -> usize {
 		{
 			let Eliminated:&HashSet<String> = &**self.Snapshot.borrow();
+
 			Eliminated
 		}
 		.len()
@@ -78,6 +79,7 @@ impl Handle {
 	pub fn is_empty(&self) -> bool {
 		{
 			let Eliminated:&HashSet<String> = &**self.Snapshot.borrow();
+
 			Eliminated
 		}
 		.is_empty()

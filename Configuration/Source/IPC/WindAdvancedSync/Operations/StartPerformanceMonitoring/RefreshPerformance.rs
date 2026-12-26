@@ -28,6 +28,7 @@ pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartPerformanceMonitori
 
 			serde_json::to_value(&*StatsGuard).ok()
 		};
+
 		Eliminated
 	} {
 		Some(Payload) => {

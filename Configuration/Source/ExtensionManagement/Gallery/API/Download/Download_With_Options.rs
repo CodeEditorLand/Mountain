@@ -107,6 +107,7 @@ pub async fn Fn(
 			let Eliminated:Value = Response.json().await.map_err(|Error| {
 				format!("gallery: metadata unreadable: {Error}")
 			})?;
+
 			Eliminated
 		},
 		Publisher,

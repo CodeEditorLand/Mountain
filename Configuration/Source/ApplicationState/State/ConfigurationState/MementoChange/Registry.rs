@@ -457,6 +457,7 @@ impl Struct {
 		let TargetsChanged = {
 			let Eliminated:HashMap<String, Target> =
 				self.Targets.read().get(&Scope).cloned().unwrap_or_default();
+
 			Eliminated
 		} != NewTargets
 			|| (New.contains_key(TargetKey::Const)

@@ -267,6 +267,7 @@ where
 				"viewId": ViewIdentifier,
 			})
 		});
+
 		Eliminated
 	} {
 		Some(Payload) => {

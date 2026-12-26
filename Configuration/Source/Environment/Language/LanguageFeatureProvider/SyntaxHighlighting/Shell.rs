@@ -303,6 +303,7 @@ fn LexWord(
 	if Scan::ContainsWord(
 		{
 			let Eliminated:&[&str] = &["true", "false"];
+
 			Eliminated
 		},
 		Word,
@@ -322,6 +323,7 @@ fn LexWord(
 				"local", "export", "readonly", "declare", "typeset", "unset",
 				"shift", "trap", "set", "eval", "exec", "source", "alias",
 			];
+
 			Eliminated
 		},
 		Word,
@@ -340,6 +342,7 @@ fn LexWord(
 				"true", "false", "umask", "ulimit", "wait", "jobs", "fg", "bg",
 				"kill", "getopts",
 			];
+
 			Eliminated
 		},
 		Word,

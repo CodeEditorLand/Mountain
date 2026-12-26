@@ -30,6 +30,7 @@ pub fn Fn() -> Vec<String> {
 			.into_iter()
 			.map(|Certificate| Certificate.surface)
 			.collect();
+
 		Eliminated
 	}
 	.into_iter()

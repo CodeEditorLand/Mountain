@@ -312,31 +312,37 @@ pub fn Fn(
 		== {
 			let Eliminated:&[u8] =
 				&[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01];
+
 			Eliminated
 		} {
 		(&ring::digest::SHA256, &ring::signature::RSA_PKCS1_2048_8192_SHA256, {
 			let Eliminated:&[u8] =
 				&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0B];
+
 			Eliminated
 		})
 	} else if DigestOID.Content == {
 		let Eliminated:&[u8] =
 			&[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x02];
+
 		Eliminated
 	} {
 		(&ring::digest::SHA384, &ring::signature::RSA_PKCS1_2048_8192_SHA384, {
 			let Eliminated:&[u8] =
 				&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0C];
+
 			Eliminated
 		})
 	} else if DigestOID.Content == {
 		let Eliminated:&[u8] =
 			&[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x03];
+
 		Eliminated
 	} {
 		(&ring::digest::SHA512, &ring::signature::RSA_PKCS1_2048_8192_SHA512, {
 			let Eliminated:&[u8] =
 				&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0D];
+
 			Eliminated
 		})
 	} else {
@@ -376,6 +382,7 @@ pub fn Fn(
 	if SignatureOID.Content != {
 		let Eliminated:&[u8] =
 			&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01];
+
 		Eliminated
 	} && SignatureOID.Content != ExpectedSignatureOID
 	{
@@ -448,6 +455,7 @@ pub fn Fn(
 			if AttributeType.Content == {
 				let Eliminated:&[u8] =
 					&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x09, 0x04];
+
 				Eliminated
 			} {
 				if FirstValue.Tag != 0x04 {
@@ -466,6 +474,7 @@ pub fn Fn(
 			} else if AttributeType.Content == {
 				let Eliminated:&[u8] =
 					&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x09, 0x03];
+
 				Eliminated
 			} {
 				if FirstValue.Tag != 0x06 {
@@ -536,6 +545,7 @@ pub fn Fn(
 			ring::signature::UnparsedPublicKey::new(SignatureAlgorithm, {
 				let Eliminated:&[u8] =
 					&Certificate.public_key().subject_public_key.data;
+
 				Eliminated
 			})
 			.verify(&MessageToVerify, SignatureValue.Content)

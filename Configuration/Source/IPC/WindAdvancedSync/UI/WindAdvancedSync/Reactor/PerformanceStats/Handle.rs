@@ -81,6 +81,7 @@ impl Handle {
 
 		Access({
 			let Eliminated:&PerformanceStats = &**Snapshot;
+
 			Eliminated
 		})
 	}

@@ -251,6 +251,7 @@ fn LexWord(
 				"NotImplemented",
 				"Ellipsis",
 			];
+
 			Eliminated
 		},
 		Word,
@@ -270,6 +271,7 @@ fn LexWord(
 				"nonlocal", "not", "or", "pass", "raise", "return", "try",
 				"while", "with", "yield",
 			];
+
 			Eliminated
 		},
 		Word,
@@ -341,6 +343,7 @@ fn LexWord(
 				"tuple",
 				"type",
 			];
+
 			Eliminated
 		},
 		Word,

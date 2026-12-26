@@ -108,6 +108,7 @@ impl Handle {
 
 		Access({
 			let Eliminated:&UIStateSynchronization = &**Snapshot;
+
 			Eliminated
 		})
 	}

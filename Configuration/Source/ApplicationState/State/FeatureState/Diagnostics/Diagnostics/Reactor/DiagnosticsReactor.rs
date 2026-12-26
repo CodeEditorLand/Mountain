@@ -59,6 +59,7 @@ impl Reactor for DiagnosticsReactor {
 								(Resource, Arc::new(Markers))
 							})
 							.collect();
+
 						Eliminated
 					}),
 				);

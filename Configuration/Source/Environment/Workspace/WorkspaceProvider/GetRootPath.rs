@@ -26,6 +26,7 @@ pub fn Fn(Folders:&[WorkSpaceFolderStateDTO]) -> Option<String> {
 	GetWorkspaceScope::Fn(None, &{
 		let Eliminated:Vec<Url> =
 			Folders.iter().map(|Folder| Folder.URI.clone()).collect();
+
 		Eliminated
 	})
 	.and_then(|URI| URI.to_file_path().ok())

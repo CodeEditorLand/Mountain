@@ -76,6 +76,7 @@ impl Reactor for MementoReactor {
 				let _ = reply.send({
 					let Eliminated:HashMap<String, Value> =
 						self.Map.range_cloned::<String, _>(..).collect();
+
 					Eliminated
 				});
 			},

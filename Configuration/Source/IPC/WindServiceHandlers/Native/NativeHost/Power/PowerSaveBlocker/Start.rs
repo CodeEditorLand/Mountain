@@ -93,10 +93,12 @@ pub fn Fn() -> Result<Value, String> {
 						ES_CONTINUOUS
 							| {
 								let Eliminated:u32 = 0x0000_0001;
+
 								Eliminated
 							}
 							| {
 								let Eliminated:u32 = 0x0000_0002;
+
 								Eliminated
 							},
 					);

@@ -20,6 +20,7 @@ where
 
 				json!({ "channel": ChannelIdentifier, "content": Value })
 			});
+
 		Eliminated
 	} {
 		Some(Payload) => {
@@ -62,6 +63,7 @@ where
 			Channels.ReplaceContent(ChannelIdentifier, Value).await.map(
 				|()| json!({ "channel": ChannelIdentifier, "content": Value }),
 			);
+
 		Eliminated
 	} {
 		Some(Payload) => {

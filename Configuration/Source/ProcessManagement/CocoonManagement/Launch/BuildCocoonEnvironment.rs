@@ -317,6 +317,7 @@ fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 			Each.join({
 				let Eliminated:&str =
 					"vs/workbench/api/node/extensionHostProcess.js";
+
 				Eliminated
 			})
 			.is_file()

@@ -55,6 +55,7 @@ impl Handle {
 
 		Access({
 			let Eliminated:&Snapshot = &**Current;
+
 			Eliminated
 		})
 	}

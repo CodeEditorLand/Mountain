@@ -57,6 +57,7 @@ impl TasksHandle {
 
 		Access({
 			let Eliminated:&TasksSnapshot = &**Snapshot;
+
 			Eliminated
 		})
 	}

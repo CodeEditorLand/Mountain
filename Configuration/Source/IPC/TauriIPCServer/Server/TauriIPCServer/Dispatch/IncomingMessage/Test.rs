@@ -84,6 +84,7 @@ mod SharedPayload {
 
 						Ok(())
 					});
+
 				Eliminated
 			});
 		}
@@ -140,6 +141,7 @@ mod SharedPayload {
 									channel_listeners.push({
 										let Eliminated:ListenerCallback =
 											Arc::new(|_| Ok(()));
+
 										Eliminated
 									});
 								},
@@ -165,6 +167,7 @@ mod SharedPayload {
 
 					Ok(())
 				});
+
 			Eliminated
 		});
 
@@ -210,6 +213,7 @@ mod SharedPayload {
 
 					Err("boom".to_string())
 				});
+
 			Eliminated
 		});
 
@@ -224,6 +228,7 @@ mod SharedPayload {
 
 					Ok(())
 				});
+
 			Eliminated
 		});
 
@@ -280,6 +285,7 @@ mod SharedPayload {
 		register(&listeners, "diag-listener-failure", {
 			let Eliminated:ListenerCallback =
 				Arc::new(|_:Arc<Value>| Err("boom-diag".to_string()));
+
 			Eliminated
 		});
 
@@ -353,6 +359,7 @@ mod SharedPayload {
 
 		register(&listeners, "diag-delivered-channel", {
 			let Eliminated:ListenerCallback = Arc::new(|_:Arc<Value>| Ok(()));
+
 			Eliminated
 		});
 

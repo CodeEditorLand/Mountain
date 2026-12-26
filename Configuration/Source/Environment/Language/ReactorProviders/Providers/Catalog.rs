@@ -289,6 +289,7 @@ impl Catalog {
 								|| Protocols::Serves_Provider_Request(protocol))
 					})
 					.collect();
+
 				Eliminated
 			},
 

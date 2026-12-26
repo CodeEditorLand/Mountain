@@ -18,6 +18,7 @@ where
 
 				json!({ "channel": ChannelIdentifier })
 			});
+
 		Eliminated
 	} {
 		Some(Payload) => {
@@ -59,6 +60,7 @@ where
 			.ClearContent(ChannelIdentifier)
 			.await
 			.map(|()| json!({ "channel": ChannelIdentifier }));
+
 		Eliminated
 	} {
 		Some(Payload) => {

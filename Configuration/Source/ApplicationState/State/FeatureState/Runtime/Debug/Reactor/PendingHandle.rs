@@ -62,6 +62,7 @@ impl Handle {
 
 		Access({
 			let Eliminated:&PendingSnapshot = &*Snapshot;
+
 			Eliminated
 		})
 	}

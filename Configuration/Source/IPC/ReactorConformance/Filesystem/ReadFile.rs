@@ -27,6 +27,7 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 	std::fs::write(&File, &{
 		let Eliminated:Vec<u8> =
 			vec![0, 1, 2, 3, 250, 251, 252, b'h', b'i', 255];
+
 		Eliminated
 	})
 	.expect("write readFile fixture");

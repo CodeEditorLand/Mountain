@@ -83,6 +83,7 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> WhenExpression {
 				{
 					let Eliminated:Vec<WhenExpression> =
 						Parts.iter().map(Fn).collect();
+
 					Eliminated
 				},
 				true,

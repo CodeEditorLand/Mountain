@@ -994,6 +994,7 @@ fn protocol_proactor_cancellation_routes_protocol_completion() {
 				})
 			})
 					};
+
 				Eliminated
 			})
 			.expect("protocol admitted");
@@ -1280,6 +1281,7 @@ fn cancellation_by_key_and_future_drop_is_structured() {
 						})
 					})
 				};
+
 				Eliminated
 			})
 			.expect("second admitted");

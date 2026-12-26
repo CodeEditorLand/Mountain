@@ -79,6 +79,7 @@ impl Handle {
 
 		Access({
 			let Eliminated:&RealTimeUpdateManager = &**Snapshot;
+
 			Eliminated
 		})
 	}

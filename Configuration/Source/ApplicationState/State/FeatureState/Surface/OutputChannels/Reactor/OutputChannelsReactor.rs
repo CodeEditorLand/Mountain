@@ -50,6 +50,7 @@ impl OutputChannelsReactor {
 				let Eliminated:usize = MaxBufferSize
 					.saturating_sub(Value.len())
 					.saturating_sub(1_048_576);
+
 				Eliminated
 			});
 

@@ -181,6 +181,7 @@ fn VersionParts(Version:&str) -> Vec<u64> {
 					.chars()
 					.take_while(|Character| Character.is_ascii_digit())
 					.collect();
+
 				Eliminated
 			}
 			.parse::<u64>()

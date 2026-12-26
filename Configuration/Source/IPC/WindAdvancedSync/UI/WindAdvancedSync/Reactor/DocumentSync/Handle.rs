@@ -96,6 +96,7 @@ impl Handle {
 
 		Access({
 			let Eliminated:&DocumentSynchronization = &**Snapshot;
+
 			Eliminated
 		})
 	}

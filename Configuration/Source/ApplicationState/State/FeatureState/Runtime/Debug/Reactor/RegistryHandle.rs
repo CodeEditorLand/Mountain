@@ -75,6 +75,7 @@ impl Handle {
 
 		Access({
 			let Eliminated:&RegistrySnapshot = &*Snapshot;
+
 			Eliminated
 		})
 	}

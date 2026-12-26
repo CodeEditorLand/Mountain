@@ -35,6 +35,7 @@ pub fn Std(Program:impl AsRef<OsStr>) -> std::process::Command {
 
 		Command.creation_flags({
 			let Eliminated:u32 = 0x08000000;
+
 			Eliminated
 		});
 	}
@@ -50,6 +51,7 @@ pub fn Tokio(Program:impl AsRef<OsStr>) -> tokio::process::Command {
 	{
 		Command.creation_flags({
 			let Eliminated:u32 = 0x08000000;
+
 			Eliminated
 		});
 	}

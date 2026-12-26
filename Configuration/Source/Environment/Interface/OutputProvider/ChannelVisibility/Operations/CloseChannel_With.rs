@@ -27,6 +27,7 @@ where
 					"visible": false,
 				})
 			});
+
 		Eliminated
 	} {
 		Some(Payload) => {
@@ -76,6 +77,7 @@ where
 					"visible": false,
 				})
 			});
+
 		Eliminated
 	} {
 		Some(Payload) => {

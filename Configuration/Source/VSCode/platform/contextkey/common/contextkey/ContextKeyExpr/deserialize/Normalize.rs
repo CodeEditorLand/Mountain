@@ -52,6 +52,7 @@ pub(crate) fn Fn(Expression:WhenExpression) -> WhenExpression {
 				{
 					let Eliminated:Vec<WhenExpression> =
 						Parts.into_iter().map(Fn).collect();
+
 					Eliminated
 				},
 				true,
@@ -63,6 +64,7 @@ pub(crate) fn Fn(Expression:WhenExpression) -> WhenExpression {
 				{
 					let Eliminated:Vec<WhenExpression> =
 						Parts.into_iter().map(Fn).collect();
+
 					Eliminated
 				},
 				true,
@@ -144,6 +146,7 @@ pub(crate) fn NormalizeAnd(
 						)
 					})
 					.collect();
+
 				Eliminated
 			},
 			Expr.is_empty(),

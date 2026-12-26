@@ -54,6 +54,7 @@ impl Handle {
 
 		Access({
 			let Eliminated:&HashSet<String> = &*Snapshot;
+
 			Eliminated
 		})
 	}

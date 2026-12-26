@@ -67,6 +67,7 @@ impl CommandRegistryHandle {
 		Access({
 			let Eliminated:&BBTreeMap<String, CommandHandler<Wry>> =
 				&**Snapshot;
+
 			Eliminated
 		})
 	}
