@@ -2,6 +2,8 @@
 
 #[test]
 fn Fn() {
+	let _Guard = ExtensionMetadata::TestGuard();
+
 	// A local handle can be built and read outside any Tokio runtime: no task
 	// is spawned until the first async command.
 	let State = Handle::new();

@@ -2,18 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Enum` has one variant per descriptor row (133): the runtime-free
+//! - `Enum` has one variant per descriptor row (145): the runtime-free
 //!   acknowledgements/reads (`ConfigurationOnDidChange`, `EnvironmentGet`,
 //!   `StorageClose`, `StorageLogStorage`, `StorageOnDidChangeItems`,
 //!   `SearchClearCache`, `SearchOnDidChangeResult`,
 //!   `WorkspacesGetRecentlyOpened`, the six `ProcessGet*` reads,
 //!   `WindowGetActiveWindowCount` and the eleven detached `LocalPty*` reads and
-//!   acks), the runtime-dependent configuration, storage, workspace and search
-//!   rows, the runtime-dependent `LocalPty*` and `Terminal*` rows, the
-//!   application-handle-only `Output*`, `Notification*`, `Progress*` and
-//!   `WindowSetTitle` rows, and the runtime-dependent native `CommandsGet*`,
-//!   `Debug*`, `Scm*`, `Themes*` and `WorkingCopy*` rows, plus the remaining
-//!   runtime-dependent native rows (`CommandsExecute`,
+//!   acks, plus the eight wave-8 detached rows `DebugAsDebugSourceUri`,
+//!   `LocalPtyAcceptDetachInstanceReply`, `LocalPtyClearBuffer`,
+//!   `LocalPtyGetWslPath`, `LocalPtyRequestDetachInstance`,
+//!   `LocalPtySetNextCommandId`, `LocalPtySetParentWindow` and
+//!   `LocalPtySetUnicodeVersion`), the runtime-dependent configuration,
+//!   storage, workspace and search rows, the runtime-dependent `LocalPty*` and
+//!   `Terminal*` rows, the application-handle-only `Output*`, `Notification*`,
+//!   `Progress*` and `WindowSetTitle` rows, and the runtime-dependent native
+//!   `CommandsGet*`, `Debug*`, `Scm*`, `Themes*` and `WorkingCopy*` rows, plus
+//!   the remaining runtime-dependent native rows (`CommandsExecute`,
 //!   `CommandsExecuteCommand`, `ThemesSet`, the six `Keybinding*` rows,
 //!   `LocalPtyAttachToProcess`, `LocalPtyDetachFromProcess`,
 //!   `LocalPtyGetRevivedPtyNewId`, `LocalPtyInstallAutoReply`,
@@ -22,7 +26,9 @@
 //!   runtime-dependent native provider-relay rows (`GitCancel`, `GitCheckout`,
 //!   `GitClone`, `GitExec`, `GitFetch`, `GitIsAvailable`, `GitPull`, `GitPush`,
 //!   `GitRevListCount`, `GitRevParse`, `TasksExecuteTask`,
-//!   `TasksGetTaskExecution` and `TasksGetTasks`)).
+//!   `TasksGetTaskExecution` and `TasksGetTasks`) and the four wave-8
+//!   runtime-dependent literal `localPty` rows (`LocalPtyGetCwd`,
+//!   `LocalPtyGetInitialCwd`, `LocalPtySendSignal` and `LocalPtyShutdownAll`)).
 //! - `wire()` returns the matching `Store::Foundation::Vocabulary::IPC`
 //!   constant and `descriptor()` returns the static descriptor for that wire.
 //!
@@ -133,6 +139,22 @@
 //!   decoration }` carries the decoded URI and the optional decoration
 //!   (`Value::Null` when absent); `DecorationsClear { uri }` carries the
 //!   decoded URI.
+//! - `DebugAsDebugSourceUri { source, session_id }` carries the normalized DAP
+//!   source (`arguments[0].source` when it is an object, otherwise the whole
+//!   first argument, `null` when absent) and the session id from
+//!   `arguments[0].sessionId` / `arguments[0].session` or the string at
+//!   position 1 (`""` when absent or not a string).
+//! - `LocalPtyGetCwd`, `LocalPtyGetInitialCwd` and `LocalPtyClearBuffer` carry
+//!   the optional unsigned `terminal_id` (`0` when absent or not representable
+//!   as `u64`, matching `ID_From_Args`). `LocalPtySendSignal { terminal_id,
+//!   signal }` carries the same `terminal_id` default and the signal text: a
+//!   string verbatim, an unsigned number as its decimal text and `""` for
+//!   anything else (absent, `null`, negative/fractional numbers, other JSON
+//!   kinds), matching `Send_Signal`. `LocalPtyShutdownAll`,
+//!   `LocalPtySetParentWindow`, `LocalPtySetNextCommandId`,
+//!   `LocalPtySetUnicodeVersion`, `LocalPtyRequestDetachInstance`,
+//!   `LocalPtyAcceptDetachInstanceReply` and `LocalPtyGetWslPath` take no
+//!   arguments.
 //! - `GitCancel`, `GitCheckout`, `GitClone`, `GitExec`, `GitFetch`,
 //!   `GitIsAvailable`, `GitPull`, `GitPush`, `GitRevListCount` and
 //!   `GitRevParse` carry the full positional argument vector verbatim
@@ -194,6 +216,10 @@ pub enum Enum {
 	/// `debug:addBreakpoints` - add the optional breakpoint list and return
 	/// `null` (or the empty-list acknowledgement).
 	DebugAddBreakpoints { breakpoints:serde_json::Value },
+
+	/// `debug:asDebugSourceUri` - resolve a DAP `Source` and optional session
+	/// id to a `file:` URI, a `debug:sourceReference` URI or `null`.
+	DebugAsDebugSourceUri { source:serde_json::Value, session_id:String },
 
 	/// `debug:getBreakpoints` - list the stored breakpoints.
 	DebugGetBreakpoints,
@@ -288,9 +314,17 @@ pub enum Enum {
 	/// acknowledged with `null`.
 	LocalPtyAcknowledgeDataEvent,
 
+	/// `localPty:acceptDetachInstanceReply` - detached-instance reply
+	/// acknowledged with `null`.
+	LocalPtyAcceptDetachInstanceReply,
+
 	/// `localPty:attachToProcess` - report the live `{ id, pid }` for a
 	/// terminal from the verbatim argument vector, or `null`.
 	LocalPtyAttachToProcess { arguments:Vec<serde_json::Value> },
+
+	/// `localPty:clearBuffer` - drop the replay buffer for the terminal id and
+	/// return `null`.
+	LocalPtyClearBuffer { terminal_id:u64 },
 
 	/// `localPty:createProcess` - spawn a terminal from the verbatim positional
 	/// create arguments and return its bare positive integer id.
@@ -308,12 +342,20 @@ pub enum Enum {
 	/// `2` = Linux, `3` = Windows).
 	LocalPtyGetBackendOS,
 
+	/// `localPty:getCwd` - current working directory of the terminal process
+	/// (live `lsof` on Unix with recorded fallback), or `null`.
+	LocalPtyGetCwd { terminal_id:u64 },
+
 	/// `localPty:getDefaultSystemShell` - default shell path as a JSON string.
 	LocalPtyGetDefaultSystemShell,
 
 	/// `localPty:getEnvironment` - snapshot of the process environment as a
 	/// JSON object.
 	LocalPtyGetEnvironment,
+
+	/// `localPty:getInitialCwd` - recorded working directory of the terminal
+	/// state, or `null`.
+	LocalPtyGetInitialCwd { terminal_id:u64 },
 
 	/// `localPty:getLatency` - PTY host latency measurements (always `[]`).
 	LocalPtyGetLatency,
@@ -333,6 +375,9 @@ pub enum Enum {
 	/// `localPty:getTerminalLayoutInfo` - read the persisted terminal layout
 	/// snapshot, or `null` when absent or unreadable.
 	LocalPtyGetTerminalLayoutInfo,
+
+	/// `localPty:getWslPath` - WSL path translation acknowledged with `null`.
+	LocalPtyGetWslPath,
 
 	/// `localPty:input` - write text to the stdin of a terminal and return
 	/// `null`.
@@ -358,6 +403,10 @@ pub enum Enum {
 	/// = process id number) or `null`.
 	LocalPtyRefreshProperty { terminal_id:u64, property_id:u64 },
 
+	/// `localPty:requestDetachInstance` - detached-instance request
+	/// acknowledged with `null`.
+	LocalPtyRequestDetachInstance,
+
 	/// `localPty:reduceConnectionGraceTime` - grace-time hint acknowledged
 	/// with `null`.
 	LocalPtyReduceConnectionGraceTime,
@@ -366,16 +415,36 @@ pub enum Enum {
 	/// arguments and return `null`.
 	LocalPtyResize { arguments:Vec<serde_json::Value> },
 
+	/// `localPty:sendSignal` - send a signal name or number to the terminal's
+	/// process (Unix `kill -s`; no-op elsewhere) and return `null`.
+	LocalPtySendSignal { terminal_id:u64, signal:String },
+
 	/// `localPty:serializeTerminalState` - snapshot active terminals as
 	/// `ISerializedTerminalState` JSON objects.
 	LocalPtySerializeTerminalState,
+
+	/// `localPty:setNextCommandId` - next-command id hint acknowledged with
+	/// `null`.
+	LocalPtySetNextCommandId,
+
+	/// `localPty:setParentWindow` - parent-window hint acknowledged with
+	/// `null`.
+	LocalPtySetParentWindow,
 
 	/// `localPty:setTerminalLayoutInfo` - persist the optional terminal layout
 	/// payload and return `null`.
 	LocalPtySetTerminalLayoutInfo { payload:serde_json::Value },
 
+	/// `localPty:setUnicodeVersion` - Unicode version hint acknowledged with
+	/// `null`.
+	LocalPtySetUnicodeVersion,
+
 	/// `localPty:shutdown` - dispose the terminal id and return `null`.
 	LocalPtyShutdown { terminal_id:u64 },
+
+	/// `localPty:shutdownAll` - dispose every active terminal and return
+	/// `null`.
+	LocalPtyShutdownAll,
 
 	/// `localPty:spawn` - spawn a terminal from the optional options object
 	/// and return the provider response.

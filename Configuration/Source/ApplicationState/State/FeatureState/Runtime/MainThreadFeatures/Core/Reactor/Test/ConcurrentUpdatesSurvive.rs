@@ -106,7 +106,8 @@ fn Fn() {
 
 		assert_eq!(Log.as_array().map(Vec::len), Some(32));
 
-		assert_eq!(State.Len(), 5);
+		// 32 distinct keys plus "shared", "counter" and "log".
+		assert_eq!(State.Len(), 35);
 	});
 }
 

@@ -234,28 +234,32 @@ fn Fn() {
 			);
 		}
 
-		// 94 rows need the runtime: 76 need only the runtime (the original 46
+		// 98 rows need the runtime: 80 need only the runtime (the original 46
 		// plus 13 native commands/debug/SCM/theme/working-copy rows, the two
 		// execute rows, themes:set, six keybinding rows, two localPty handlers
 		// and three cache-only decoration rows, plus the three tasks:* rows
-		// that call the Task router) and 18 call a router function whose
-		// signature also needs an application handle
+		// that call the Task router, plus the four wave-8 literal localPty
+		// rows getCwd/getInitialCwd/sendSignal/shutdownAll) and 18 call a
+		// router function whose signature also needs an application handle
 		// (configuration:inspect, storage:optimize,
 		// workspaces:getWorkspaceIdentifier, workspaces:getDirtyWorkspaces,
 		// localPty:getRevivedPtyNewId, localPty:installAutoReply,
 		// localPty:refreshProperty, localPty:uninstallAllAutoReplies and the
 		// ten git:* rows that call Git::Router::route).
 		// 13 rows need only an application handle (six output, four
-		// notification, two progress and window:setTitle). The other 26 rows
-		// are detached: the original eight runtime-free rows plus 18 process,
-		// window and localPty rows.
-		assert_eq!(RuntimeRows, 94);
+		// notification, two progress and window:setTitle). The other 34 rows
+		// are detached: the original eight runtime-free rows, 18 process,
+		// window and localPty rows, and eight wave-8 runtime-free rows
+		// (debug:asDebugSourceUri, localPty:acceptDetachInstanceReply,
+		// :clearBuffer, :getWslPath, :requestDetachInstance,
+		// :setNextCommandId, :setParentWindow and :setUnicodeVersion).
+		assert_eq!(RuntimeRows, 98);
 
 		assert_eq!(HandleRows, 18);
 
 		assert_eq!(ApplicationHandleRows, 13);
 
-		assert_eq!(All::Fn().len(), RuntimeRows + ApplicationHandleRows + 26);
+		assert_eq!(All::Fn().len(), RuntimeRows + ApplicationHandleRows + 34);
 
 		// Contexts carrying a runtime and an application handle are built by
 		// `ExecutionContext::Struct::Create(runtime, application_handle)` in

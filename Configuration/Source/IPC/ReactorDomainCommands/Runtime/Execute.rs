@@ -155,6 +155,36 @@
 //!     non-empty lists call `AddBreakpoints` / `RemoveBreakpoints` and map
 //!     success to `json!(null)` and failures to `"debug:addBreakpoints: {:?}"`
 //!     / `"debug:removeBreakpoints: {:?}"`;
+//!   - `DebugAsDebugSourceUri { source, session_id }` replicates the pure
+//!     `SourceControl::Debug::route` `debug:asDebugSourceUri` arm and its
+//!     `SourceURI::Fn` helper verbatim (`debug:sourceReference?sourceReference=
+//!     <n>[&session=<id>]` for a positive `sourceReference`, the path verbatim
+//!     when it already contains `://`, a `url::Url::from_file_path` URI or the
+//!     `file://` slash-normalized fallback for a non-empty path, and `null`
+//!     otherwise); the route arm ignores its runtime and handle, so the row
+//!     runs detached;
+//!   - `LocalPtyAcceptDetachInstanceReply`, `LocalPtyGetWslPath`,
+//!     `LocalPtyRequestDetachInstance`, `LocalPtySetNextCommandId`,
+//!     `LocalPtySetParentWindow` and `LocalPtySetUnicodeVersion` call
+//!     `Session::PTYMisc::Acknowledge::Fn()` verbatim (`Ok(Value::Null)` with
+//!     reason `"Terminal:PTYMisc"`), exactly like the router's literal
+//!     `PTYMisc` arms;
+//!   - `LocalPtyClearBuffer { terminal_id }` calls
+//!     `Session::PTYMisc::Clear_Buffer::Fn(&[terminal_id])` verbatim (awaited
+//!     under `ReactorTerminal` where that handler is async); the handler itself
+//!     drops the replay buffer for a positive id and acknowledges
+//!     `"Terminal:PTYMisc"`, and the row is runtime-free;
+//!   - `LocalPtyGetCwd { terminal_id }` and `LocalPtyGetInitialCwd {
+//!     terminal_id }` call `Session::PTYMisc::Get_Cwd::Fn(RunTime,
+//!     &[terminal_id])` and `Get_Initial_Cwd::Fn(RunTime, &[terminal_id])`
+//!     verbatim with the carried runtime;
+//!   - `LocalPtySendSignal { terminal_id, signal }` calls
+//!     `Session::PTYMisc::Send_Signal::Fn(RunTime, &[terminal_id, signal])`
+//!     verbatim with the carried runtime (the handler itself acknowledges
+//!     `"Terminal:PTYMisc"` when the id or signal is empty and only spawns
+//!     `kill -s <signal> <pid>` on Unix for a live terminal pid);
+//!   - `LocalPtyShutdownAll` calls `Session::PTYMisc::Shutdown_All::Fn(
+//!     RunTime)` verbatim with the carried runtime;
 //!   - `ScmGetSourceControls` resolves the runtime's
 //!     `Common::SourceControlManagement::Provider::Trait`, returns
 //!     `json!(providers)` and maps failures with `Error.to_string()`;
@@ -200,14 +230,9 @@
 //! - The remaining `localPty:*` wires (`:start`, `:setActive`,
 //!   `:setShellIntegrationActive`, `:setInteracted`, `:setCwd`,
 //!   `:updateProperty`, `:shellExecutionStart`, `:shellExecutionEnd`,
-//!   `:freePortKillProcess`, `:reviveTerminalProcesses`, plus the literal
-//!   `PTYMisc` wires `:getCwd`, `:getInitialCwd`, `:clearBuffer`,
-//!   `:sendSignal`, `:shutdownAll`, `:setParentWindow`, `:setNextCommandId`,
-//!   `:setUnicodeVersion`, `:requestDetachInstance`,
-//!   `:acceptDetachInstanceReply` and `:getWslPath` that have no
-//!   Vocabulary/Channel constant), the workspace lifecycle wires and the
-//!   recently-opened mutations are not descriptor-backed in this slice; they
-//!   stay on the default dispatcher.
+//!   `:freePortKillProcess`, `:reviveTerminalProcesses`), the workspace
+//!   lifecycle wires and the recently-opened mutations are not
+//!   descriptor-backed in this slice; they stay on the default dispatcher.
 //! - Provider-relay wires that cannot be served purely natively stay on the
 //!   default dispatcher: `auth:*` forwards to Cocoon unconditionally;
 //!   `scm:createSourceControl` forwards unconditionally; `debug:startDebugging`
@@ -356,6 +381,10 @@ pub async fn Fn(
 						format!("debug:addBreakpoints: {:?}", Error)
 					})
 			}
+		},
+
+		Command::Enum::DebugAsDebugSourceUri { source, session_id } => {
+			Ok(DebugSourceURI(&source, &session_id))
 		},
 
 		Command::Enum::DebugGetBreakpoints => {
@@ -537,11 +566,32 @@ pub async fn Fn(
 		| Command::Enum::LocalPtyUpdateIcon
 		| Command::Enum::LocalPtyUpdateTitle => Ack("Terminal:TerminalRouter"),
 
+		Command::Enum::LocalPtyAcceptDetachInstanceReply
+		| Command::Enum::LocalPtyGetWslPath
+		| Command::Enum::LocalPtyRequestDetachInstance
+		| Command::Enum::LocalPtySetNextCommandId
+		| Command::Enum::LocalPtySetParentWindow
+		| Command::Enum::LocalPtySetUnicodeVersion => PTYAcknowledge(),
+
 		Command::Enum::LocalPtyAttachToProcess { arguments } => {
 			let RunTime =
 				RequireRuntime(&Context, Wire::Local_PTY_Attach_To_Process)?;
 
 			AttachToProcess(RunTime, arguments).await
+		},
+
+		Command::Enum::LocalPtyClearBuffer { terminal_id } => {
+			let Arguments = [json!(terminal_id)];
+
+			#[cfg(not(feature = "ReactorTerminal"))]
+			{
+				PTYClearBuffer(&Arguments)
+			}
+
+			#[cfg(feature = "ReactorTerminal")]
+			{
+				PTYClearBuffer(&Arguments).await
+			}
 		},
 
 		Command::Enum::LocalPtyCreateProcess { arguments } => {
@@ -578,11 +628,24 @@ pub async fn Fn(
 			}))
 		},
 
+		Command::Enum::LocalPtyGetCwd { terminal_id } => {
+			let RunTime = RequireRuntime(&Context, Wire::Local_PTY_Get_Cwd)?;
+
+			PTYGetCwd(RunTime, &[json!(terminal_id)])
+		},
+
 		Command::Enum::LocalPtyGetDefaultSystemShell => {
 			LocalPTYGetDefaultShell().await
 		},
 
 		Command::Enum::LocalPtyGetEnvironment => LocalPTYGetEnvironment().await,
+
+		Command::Enum::LocalPtyGetInitialCwd { terminal_id } => {
+			let RunTime =
+				RequireRuntime(&Context, Wire::Local_PTY_Get_Initial_Cwd)?;
+
+			PTYGetInitialCwd(RunTime, &[json!(terminal_id)])
+		},
 
 		Command::Enum::LocalPtyGetLatency
 		| Command::Enum::LocalPtyGetPerformanceMarks => Ok(json!([])),
@@ -775,6 +838,16 @@ pub async fn Fn(
 			}
 		},
 
+		Command::Enum::LocalPtySendSignal { terminal_id, signal } => {
+			let RunTime = RequireRuntime(&Context, Wire::Local_PTY_Send_Signal)?;
+
+			PTYSendSignal(
+				RunTime,
+
+				&[json!(terminal_id), Value::String(signal)],
+			)
+		},
+
 		Command::Enum::LocalPtyResize { arguments } => {
 			let RunTime = RequireRuntime(&Context, Wire::Local_PTY_Resize)?;
 
@@ -789,6 +862,12 @@ pub async fn Fn(
 			)?;
 
 			SerializeTerminalState(RunTime).await
+		},
+
+		Command::Enum::LocalPtyShutdownAll => {
+			let RunTime = RequireRuntime(&Context, Wire::Local_PTY_Shutdown_All)?;
+
+			PTYShutdownAll(RunTime).await
 		},
 
 		Command::Enum::LocalPtySetTerminalLayoutInfo { payload } => {
@@ -1484,6 +1563,45 @@ fn Ack(Reason:&'static str) -> Result<Value, String> {
 	)
 }
 
+/// Replicates `SourceControl::Debug::SourceURI::Fn` verbatim: resolves a DAP
+/// `Source` and session id to a `debug:sourceReference` URI, a `file:` URI or
+/// `null` (the `debug:asDebugSourceUri` route arm is pure and ignores its
+/// runtime and handle, so the row is detached).
+fn DebugSourceURI(Source:&Value, SessionID:&str) -> Value {
+	let SourceReference =
+		Source.get("sourceReference").and_then(Value::as_u64).unwrap_or(0);
+
+	if SourceReference > 0 {
+		return json!(format!(
+			"debug:sourceReference?sourceReference={}{}",
+			SourceReference,
+			(match SessionID.is_empty() {
+				true => String::new(),
+
+				false => format!("&session={}", SessionID),
+			})
+		));
+	}
+
+	let Some(Path) = Source
+		.get("path")
+		.and_then(Value::as_str)
+		.filter(|Text| !Text.is_empty())
+	else {
+		return Value::Null;
+	};
+
+	if Path.contains("://") {
+		return json!(Path);
+	}
+
+	match url::Url::from_file_path(Path) {
+		Ok(URL) => json!(URL.as_str()),
+
+		Err(_) => json!(format!("file://{}", Path.replace('\\', "/"))),
+	}
+}
+
 /// Routes one `git:*` command through the existing Git router verbatim.
 async fn GitCommand(
 	Context:&ExecutionContext::Struct,
@@ -1648,6 +1766,14 @@ use crate::{
 				LocalPTYResize::Fn as LocalPTYResize,
 			},
 			Session::{
+				PTYMisc::{
+					Acknowledge::Fn as PTYAcknowledge,
+					Clear_Buffer::Fn as PTYClearBuffer,
+					Get_Cwd::Fn as PTYGetCwd,
+					Get_Initial_Cwd::Fn as PTYGetInitialCwd,
+					Send_Signal::Fn as PTYSendSignal,
+					Shutdown_All::Fn as PTYShutdownAll,
+				},
 				SerializeTerminalState::Fn as SerializeTerminalState,
 				TerminalCreate::Fn as TerminalCreate,
 				TerminalDispose::Fn as TerminalDispose,

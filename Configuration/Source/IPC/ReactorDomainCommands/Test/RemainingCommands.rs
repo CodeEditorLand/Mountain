@@ -24,7 +24,7 @@ fn Fn() {
 		};
 
 		// --- typed decode for every new wire ---
-		let Cases:[(&str, Vec<Value>, Command::Enum); 31] = [
+		let Cases:[(&str, Vec<Value>, Command::Enum); 43] = [
 			(
 				Wire::Commands_Execute,
 				vec![
@@ -307,11 +307,77 @@ fn Fn() {
 					filter:json!({ "filter":{ "type":"npm" } }),
 				},
 			),
+			(
+				Wire::Debug_As_Debug_Source_URI,
+				vec![json!({ "path":"/tmp/land/a.rs" })],
+				Command::Enum::DebugAsDebugSourceUri {
+					source:json!({ "path":"/tmp/land/a.rs" }),
+					session_id:String::new(),
+				},
+			),
+			(
+				Wire::Local_PTY_Accept_Detach_Instance_Reply,
+				Vec::new(),
+				Command::Enum::LocalPtyAcceptDetachInstanceReply,
+			),
+			(
+				Wire::Local_PTY_Clear_Buffer,
+				vec![json!(7)],
+				Command::Enum::LocalPtyClearBuffer { terminal_id:7 },
+			),
+			(
+				Wire::Local_PTY_Get_Cwd,
+				vec![json!(7)],
+				Command::Enum::LocalPtyGetCwd { terminal_id:7 },
+			),
+			(
+				Wire::Local_PTY_Get_Initial_Cwd,
+				vec![json!(7)],
+				Command::Enum::LocalPtyGetInitialCwd { terminal_id:7 },
+			),
+			(
+				Wire::Local_PTY_Get_WSL_Path,
+				Vec::new(),
+				Command::Enum::LocalPtyGetWslPath,
+			),
+			(
+				Wire::Local_PTY_Request_Detach_Instance,
+				Vec::new(),
+				Command::Enum::LocalPtyRequestDetachInstance,
+			),
+			(
+				Wire::Local_PTY_Send_Signal,
+				vec![json!(7), json!("SIGINT")],
+				Command::Enum::LocalPtySendSignal {
+					terminal_id:7,
+					signal:"SIGINT".to_string(),
+				},
+			),
+			(
+				Wire::Local_PTY_Set_Next_Command_ID,
+				Vec::new(),
+				Command::Enum::LocalPtySetNextCommandId,
+			),
+			(
+				Wire::Local_PTY_Set_Parent_Window,
+				Vec::new(),
+				Command::Enum::LocalPtySetParentWindow,
+			),
+			(
+				Wire::Local_PTY_Set_Unicode_Version,
+				Vec::new(),
+				Command::Enum::LocalPtySetUnicodeVersion,
+			),
+			(
+				Wire::Local_PTY_Shutdown_All,
+				Vec::new(),
+				Command::Enum::LocalPtyShutdownAll,
+			),
 		];
 
 		let Current = CommandPlan::Current::Fn();
 
-		assert_eq!(All::Fn().len(), 133);
+		assert_eq!(All::Fn().len(), 145);
 
 		for (WireName, Arguments, Expected) in Cases {
 			let Decoded = DecodeOk(WireName, &Arguments);
@@ -540,6 +606,157 @@ fn Fn() {
 			Command::Enum::TasksGetTasks { filter:Value::Null }
 		);
 
+		// The literal localPty atoms default their id and signal exactly like
+		// `ID_From_Args` / `Send_Signal`, and the debug source row normalizes
+		// its payload exactly like the `asDebugSourceUri` route arm.
+		for WireName in [
+			Wire::Local_PTY_Get_Cwd,
+			Wire::Local_PTY_Get_Initial_Cwd,
+			Wire::Local_PTY_Clear_Buffer,
+		] {
+			for Arguments in [
+				Vec::new(),
+				vec![json!("7")],
+				vec![json!(-1)],
+				vec![json!(1.5)],
+				vec![json!(null)],
+			] {
+				let Expected = match WireName {
+					Wire::Local_PTY_Get_Cwd => {
+						Command::Enum::LocalPtyGetCwd { terminal_id:0 }
+					},
+
+					Wire::Local_PTY_Get_Initial_Cwd => {
+						Command::Enum::LocalPtyGetInitialCwd { terminal_id:0 }
+					},
+
+					_ => Command::Enum::LocalPtyClearBuffer { terminal_id:0 },
+				};
+
+				assert_eq!(DecodeOk(WireName, &Arguments), Expected);
+			}
+		}
+
+		assert_eq!(
+			DecodeOk(Wire::Local_PTY_Get_Cwd, &[json!(7), json!("ignored")]),
+			Command::Enum::LocalPtyGetCwd { terminal_id:7 }
+		);
+
+		assert_eq!(
+			DecodeOk(Wire::Local_PTY_Send_Signal, &[]),
+			Command::Enum::LocalPtySendSignal {
+				terminal_id:0,
+				signal:String::new(),
+			}
+		);
+
+		assert_eq!(
+			DecodeOk(Wire::Local_PTY_Send_Signal, &[json!(7), json!(2)]),
+			Command::Enum::LocalPtySendSignal {
+				terminal_id:7,
+				signal:"2".to_string(),
+			}
+		);
+
+		for Signal in
+			[json!(-2), json!(1.5), json!(null), json!(true), json!([])]
+		{
+			assert_eq!(
+				DecodeOk(Wire::Local_PTY_Send_Signal, &[json!(7), Signal]),
+				Command::Enum::LocalPtySendSignal {
+					terminal_id:7,
+					signal:String::new(),
+				}
+			);
+		}
+
+		assert_eq!(
+			DecodeOk(
+				Wire::Local_PTY_Send_Signal,
+				&[json!("7"), json!("SIGTERM")]
+			),
+			Command::Enum::LocalPtySendSignal {
+				terminal_id:0,
+				signal:"SIGTERM".to_string(),
+			}
+		);
+
+		for (WireName, Expected) in [
+			(
+				Wire::Local_PTY_Accept_Detach_Instance_Reply,
+				Command::Enum::LocalPtyAcceptDetachInstanceReply,
+			),
+			(Wire::Local_PTY_Get_WSL_Path, Command::Enum::LocalPtyGetWslPath),
+			(
+				Wire::Local_PTY_Request_Detach_Instance,
+				Command::Enum::LocalPtyRequestDetachInstance,
+			),
+			(
+				Wire::Local_PTY_Set_Next_Command_ID,
+				Command::Enum::LocalPtySetNextCommandId,
+			),
+			(
+				Wire::Local_PTY_Set_Parent_Window,
+				Command::Enum::LocalPtySetParentWindow,
+			),
+			(
+				Wire::Local_PTY_Set_Unicode_Version,
+				Command::Enum::LocalPtySetUnicodeVersion,
+			),
+			(Wire::Local_PTY_Shutdown_All, Command::Enum::LocalPtyShutdownAll),
+		] {
+			assert_eq!(DecodeOk(WireName, &[]), Expected);
+
+			assert_eq!(
+				DecodeOk(WireName, &[json!("ignored"), json!(7)]),
+				Expected
+			);
+		}
+
+		assert_eq!(
+			DecodeOk(Wire::Debug_As_Debug_Source_URI, &[]),
+			Command::Enum::DebugAsDebugSourceUri {
+				source:Value::Null,
+				session_id:String::new(),
+			}
+		);
+
+		assert_eq!(
+			DecodeOk(
+				Wire::Debug_As_Debug_Source_URI,
+				&[json!({
+					"source":{ "path":"/tmp/a.rs" },
+					"sessionId":"s1",
+				})]
+			),
+			Command::Enum::DebugAsDebugSourceUri {
+				source:json!({ "path":"/tmp/a.rs" }),
+				session_id:"s1".to_string(),
+			}
+		);
+
+		assert_eq!(
+			DecodeOk(
+				Wire::Debug_As_Debug_Source_URI,
+				&[json!({ "source":"not-an-object", "session":"s2" })]
+			),
+			Command::Enum::DebugAsDebugSourceUri {
+				source:json!({ "source":"not-an-object", "session":"s2" }),
+				session_id:"s2".to_string(),
+			}
+		);
+
+		assert_eq!(
+			DecodeOk(
+				Wire::Debug_As_Debug_Source_URI,
+				&[json!({ "sourceReference":5 }), json!("s3")]
+			),
+			Command::Enum::DebugAsDebugSourceUri {
+				source:json!({ "sourceReference":5 }),
+				session_id:"s3".to_string(),
+			}
+		);
+
 		// Wires outside this slice are left to the original decoder.
 		assert_eq!(Remaining::Decode(Wire::Commands_Get_All, &[]), Ok(None));
 
@@ -549,6 +766,7 @@ fn Fn() {
 		for (CapabilityId, WireName) in [
 			("commands.execute", Wire::Commands_Execute),
 			("commands.executeCommand", Wire::Commands_Execute_Command),
+			("debug.asDebugSourceUri", Wire::Debug_As_Debug_Source_URI),
 			("decorations.clear", Wire::Decorations_Clear),
 			("decorations.getMany", Wire::Decorations_Get_Many),
 			("decorations.set", Wire::Decorations_Set),
@@ -568,14 +786,31 @@ fn Fn() {
 			("keybinding.lookup", Wire::Keybinding_Lookup),
 			("keybinding.remove", Wire::Keybinding_Remove),
 			("keybinding.resolve", Wire::Keybinding_Resolve),
+			(
+				"localPty.acceptDetachInstanceReply",
+				Wire::Local_PTY_Accept_Detach_Instance_Reply,
+			),
 			("localPty.attachToProcess", Wire::Local_PTY_Attach_To_Process),
+			("localPty.clearBuffer", Wire::Local_PTY_Clear_Buffer),
 			("localPty.detachFromProcess", Wire::Local_PTY_Detach_From_Process),
+			("localPty.getCwd", Wire::Local_PTY_Get_Cwd),
+			("localPty.getInitialCwd", Wire::Local_PTY_Get_Initial_Cwd),
 			(
 				"localPty.getRevivedPtyNewId",
 				Wire::Local_PTY_Get_Revived_PTY_New_ID,
 			),
+			("localPty.getWslPath", Wire::Local_PTY_Get_WSL_Path),
 			("localPty.installAutoReply", Wire::Local_PTY_Install_Auto_Reply),
 			("localPty.refreshProperty", Wire::Local_PTY_Refresh_Property),
+			(
+				"localPty.requestDetachInstance",
+				Wire::Local_PTY_Request_Detach_Instance,
+			),
+			("localPty.sendSignal", Wire::Local_PTY_Send_Signal),
+			("localPty.setNextCommandId", Wire::Local_PTY_Set_Next_Command_ID),
+			("localPty.setParentWindow", Wire::Local_PTY_Set_Parent_Window),
+			("localPty.setUnicodeVersion", Wire::Local_PTY_Set_Unicode_Version),
+			("localPty.shutdownAll", Wire::Local_PTY_Shutdown_All),
 			(
 				"localPty.uninstallAllAutoReplies",
 				Wire::Local_PTY_Uninstall_All_Auto_Replies,
@@ -634,6 +869,10 @@ fn Fn() {
 			),
 			(Wire::Local_PTY_Refresh_Property, vec![json!(1), json!(0)]),
 			(Wire::Local_PTY_Uninstall_All_Auto_Replies, Vec::new()),
+			(Wire::Local_PTY_Get_Cwd, vec![json!(1)]),
+			(Wire::Local_PTY_Get_Initial_Cwd, vec![json!(1)]),
+			(Wire::Local_PTY_Send_Signal, vec![json!(1), json!("SIGINT")]),
+			(Wire::Local_PTY_Shutdown_All, Vec::new()),
 			(Wire::Decorations_Clear, vec![json!("file:///tmp/land/a.rs")]),
 			(
 				Wire::Decorations_Get_Many,
@@ -694,6 +933,44 @@ fn Fn() {
 					WireName
 				)),
 				"{WireName} executed detached reports the missing runtime"
+			);
+		}
+
+		// --- detached literal localPty atoms and debug:asDebugSourceUri run
+		// without a runtime or handle ---
+		for (WireName, Arguments, Expected) in [
+			(
+				Wire::Local_PTY_Accept_Detach_Instance_Reply,
+				Vec::new(),
+				Value::Null,
+			),
+			(Wire::Local_PTY_Clear_Buffer, vec![json!(7)], Value::Null),
+			(Wire::Local_PTY_Get_WSL_Path, Vec::new(), Value::Null),
+			(Wire::Local_PTY_Request_Detach_Instance, Vec::new(), Value::Null),
+			(Wire::Local_PTY_Set_Next_Command_ID, Vec::new(), Value::Null),
+			(Wire::Local_PTY_Set_Parent_Window, Vec::new(), Value::Null),
+			(Wire::Local_PTY_Set_Unicode_Version, Vec::new(), Value::Null),
+			(
+				Wire::Debug_As_Debug_Source_URI,
+				vec![json!({ "sessionId":"s1", "sourceReference":7 })],
+				json!("debug:sourceReference?sourceReference=7&session=s1"),
+			),
+		] {
+			assert_eq!(
+				Dispatch::TryWithContext::Fn(
+					WireName, &Arguments, FullPlan, &Detached
+				)
+				.await,
+				Some(Ok(Expected.clone())),
+				"{WireName} runs detached with its native acknowledgement"
+			);
+
+			let Command = DecodeOk(WireName, &Arguments);
+
+			assert_eq!(
+				Runtime::Execute::Fn(Command, Detached.clone()).await,
+				Ok(Expected),
+				"{WireName} executes detached without a runtime"
 			);
 		}
 	});

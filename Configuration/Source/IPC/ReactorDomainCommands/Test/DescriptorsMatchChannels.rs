@@ -20,7 +20,7 @@ fn Fn() {
 
 	let Descriptors = All::Fn();
 
-	assert_eq!(Descriptors.len(), 133);
+	assert_eq!(Descriptors.len(), 145);
 
 	// The table MUST be strictly sorted by wire so `Find::Fn` can
 	// binary-search.
@@ -248,6 +248,24 @@ fn Fn() {
 			Contract::Request(),
 
 			Context::Enum::Runtime,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Debug_As_Debug_Source_URI,
+
+			Channel::DebugAsDebugSourceURI,
+
+			"debug:asDebugSourceUri",
+
+			"IPC::WindServiceHandlers::SourceControl::Debug::route::Fn",
+
+			Lane::Enum::Normal,
+
+			"debug.asDebugSourceUri",
+
+			Contract::ReadOnlyRequest(),
+
+			Context::Enum::Detached,
 		),
 
 		(
@@ -647,6 +665,24 @@ fn Fn() {
 		),
 
 		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Accept_Detach_Instance_Reply,
+
+			Channel::LocalPTYAcceptDetachInstanceReply,
+
+			"localPty:acceptDetachInstanceReply",
+
+			"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
+
+			Lane::Enum::Normal,
+
+			"localPty.acceptDetachInstanceReply",
+
+			Contract::Notification(),
+
+			Context::Enum::Detached,
+		),
+
+		(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Acknowledge_Data_Event,
 
 			Channel::LocalPTYAcknowledgeDataEvent,
@@ -680,6 +716,24 @@ fn Fn() {
 			Contract::ReadOnlyRequest(),
 
 			Context::Enum::Runtime,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Clear_Buffer,
+
+			Channel::LocalPTYClearBuffer,
+
+			"localPty:clearBuffer",
+
+			"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Clear_Buffer::Fn",
+
+			Lane::Enum::Normal,
+
+			"localPty.clearBuffer",
+
+			Contract::Request(),
+
+			Context::Enum::Detached,
 		),
 
 		(
@@ -755,6 +809,24 @@ fn Fn() {
 		),
 
 		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Cwd,
+
+			Channel::LocalPTYGetCwd,
+
+			"localPty:getCwd",
+
+			"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_Cwd::Fn",
+
+			Lane::Enum::Normal,
+
+			"localPty.getCwd",
+
+			Contract::ReadOnlyRequest(),
+
+			Context::Enum::Runtime,
+		),
+
+		(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Default_System_Shell,
 
 			Channel::LocalPTYGetDefaultSystemShell,
@@ -788,6 +860,24 @@ fn Fn() {
 			Contract::ReadOnlyRequest(),
 
 			Context::Enum::Detached,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Initial_Cwd,
+
+			Channel::LocalPTYGetInitialCwd,
+
+			"localPty:getInitialCwd",
+
+			"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_Initial_Cwd::Fn",
+
+			Lane::Enum::Normal,
+
+			"localPty.getInitialCwd",
+
+			Contract::ReadOnlyRequest(),
+
+			Context::Enum::Runtime,
 		),
 
 		(
@@ -878,6 +968,24 @@ fn Fn() {
 			Contract::ReadOnlyRequest(),
 
 			Context::Enum::Runtime,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Get_WSL_Path,
+
+			Channel::LocalPTYGetWSLPath,
+
+			"localPty:getWslPath",
+
+			"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
+
+			Lane::Enum::Normal,
+
+			"localPty.getWslPath",
+
+			Contract::ReadOnlyRequest(),
+
+			Context::Enum::Detached,
 		),
 
 		(
@@ -1007,6 +1115,24 @@ fn Fn() {
 		),
 
 		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Request_Detach_Instance,
+
+			Channel::LocalPTYRequestDetachInstance,
+
+			"localPty:requestDetachInstance",
+
+			"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
+
+			Lane::Enum::Normal,
+
+			"localPty.requestDetachInstance",
+
+			Contract::Notification(),
+
+			Context::Enum::Detached,
+		),
+
+		(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Resize,
 
 			Channel::LocalPTYResize,
@@ -1018,6 +1144,24 @@ fn Fn() {
 			Lane::Enum::Normal,
 
 			"localPty.resize",
+
+			Contract::Request(),
+
+			Context::Enum::Runtime,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Send_Signal,
+
+			Channel::LocalPTYSendSignal,
+
+			"localPty:sendSignal",
+
+			"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Send_Signal::Fn",
+
+			Lane::Enum::Normal,
+
+			"localPty.sendSignal",
 
 			Contract::Request(),
 
@@ -1043,6 +1187,42 @@ fn Fn() {
 		),
 
 		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Next_Command_ID,
+
+			Channel::LocalPTYSetNextCommandID,
+
+			"localPty:setNextCommandId",
+
+			"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
+
+			Lane::Enum::Normal,
+
+			"localPty.setNextCommandId",
+
+			Contract::Notification(),
+
+			Context::Enum::Detached,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Parent_Window,
+
+			Channel::LocalPTYSetParentWindow,
+
+			"localPty:setParentWindow",
+
+			"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
+
+			Lane::Enum::Normal,
+
+			"localPty.setParentWindow",
+
+			Contract::Notification(),
+
+			Context::Enum::Detached,
+		),
+
+		(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Terminal_Layout_Info,
 
 			Channel::LocalPTYSetTerminalLayoutInfo,
@@ -1061,6 +1241,24 @@ fn Fn() {
 		),
 
 		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Unicode_Version,
+
+			Channel::LocalPTYSetUnicodeVersion,
+
+			"localPty:setUnicodeVersion",
+
+			"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
+
+			Lane::Enum::Normal,
+
+			"localPty.setUnicodeVersion",
+
+			Contract::Notification(),
+
+			Context::Enum::Detached,
+		),
+
+		(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Shutdown,
 
 			Channel::LocalPTYShutdown,
@@ -1072,6 +1270,24 @@ fn Fn() {
 			Lane::Enum::Normal,
 
 			"localPty.shutdown",
+
+			Contract::Request(),
+
+			Context::Enum::Runtime,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Shutdown_All,
+
+			Channel::LocalPTYShutdownAll,
+
+			"localPty:shutdownAll",
+
+			"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Shutdown_All::Fn",
+
+			Lane::Enum::Normal,
+
+			"localPty.shutdownAll",
 
 			Contract::Request(),
 
@@ -2738,6 +2954,8 @@ fn Fn() {
 
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Acknowledge_Data_Event,
 
+		Store::Foundation::Vocabulary::IPC::Local_PTY_Accept_Detach_Instance_Reply,
+
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Backend_OS,
 
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Default_System_Shell,
@@ -2752,13 +2970,25 @@ fn Fn() {
 
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Terminal_Layout_Info,
 
+		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_WSL_Path,
+
 		Store::Foundation::Vocabulary::IPC::Local_PTY_List_Processes,
 
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Orphan_Question_Reply,
 
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Reduce_Connection_Grace_Time,
 
+		Store::Foundation::Vocabulary::IPC::Local_PTY_Request_Detach_Instance,
+
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Serialize_Terminal_State,
+
+		Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Next_Command_ID,
+
+		Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Parent_Window,
+
+		Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Unicode_Version,
+
+		Store::Foundation::Vocabulary::IPC::Local_PTY_Shutdown_All,
 
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Icon,
 
@@ -2902,6 +3132,63 @@ fn Fn() {
 	assert_eq!(Layout.args[0].kind, ArgKind::Enum::Json);
 
 	assert!(!Layout.args[0].required);
+
+	// Literal localPty atoms and debug:asDebugSourceUri argument shapes.
+	for Wire in [
+		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Cwd,
+		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Initial_Cwd,
+		Store::Foundation::Vocabulary::IPC::Local_PTY_Clear_Buffer,
+	] {
+		let Descriptor = ByWire(Wire);
+
+		assert_eq!(Descriptor.args.len(), 1);
+
+		assert_eq!(Descriptor.args[0].name, "terminal_id");
+
+		assert_eq!(Descriptor.args[0].source, ArgSource::Enum::Positional(0));
+
+		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::Json);
+
+		assert!(!Descriptor.args[0].required);
+	}
+
+	let SendSignal =
+		ByWire(Store::Foundation::Vocabulary::IPC::Local_PTY_Send_Signal);
+
+	assert_eq!(SendSignal.args.len(), 2);
+
+	assert_eq!(SendSignal.args[0].name, "terminal_id");
+
+	assert_eq!(SendSignal.args[0].kind, ArgKind::Enum::Json);
+
+	assert!(!SendSignal.args[0].required);
+
+	assert_eq!(SendSignal.args[1].name, "signal");
+
+	assert_eq!(SendSignal.args[1].source, ArgSource::Enum::Positional(1));
+
+	assert_eq!(SendSignal.args[1].kind, ArgKind::Enum::Json);
+
+	assert!(!SendSignal.args[1].required);
+
+	let SourceUri =
+		ByWire(Store::Foundation::Vocabulary::IPC::Debug_As_Debug_Source_URI);
+
+	assert_eq!(SourceUri.args.len(), 2);
+
+	assert_eq!(SourceUri.args[0].name, "source");
+
+	assert_eq!(SourceUri.args[0].kind, ArgKind::Enum::Json);
+
+	assert!(!SourceUri.args[0].required);
+
+	assert_eq!(SourceUri.args[1].name, "session");
+
+	assert_eq!(SourceUri.args[1].source, ArgSource::Enum::Positional(1));
+
+	assert_eq!(SourceUri.args[1].kind, ArgKind::Enum::Json);
+
+	assert!(!SourceUri.args[1].required);
 
 	// Application-handle-only output, notification, progress and window rows.
 	for Wire in [
@@ -3187,17 +3474,6 @@ fn Fn() {
 		"localPty:shellExecutionEnd",
 		"localPty:freePortKillProcess",
 		"localPty:reviveTerminalProcesses",
-		"localPty:getCwd",
-		"localPty:getInitialCwd",
-		"localPty:clearBuffer",
-		"localPty:sendSignal",
-		"localPty:shutdownAll",
-		"localPty:setParentWindow",
-		"localPty:setNextCommandId",
-		"localPty:setUnicodeVersion",
-		"localPty:requestDetachInstance",
-		"localPty:acceptDetachInstanceReply",
-		"localPty:getWslPath",
 		"decorations:get",
 		"output:append",
 		"progress:report",
@@ -3206,12 +3482,10 @@ fn Fn() {
 		"commands:unregisterCommand",
 		"commands:onDidRegisterCommand",
 		"commands:onDidExecuteCommand",
-		"tasks:executeTask",
 		"auth:getSessions",
 		"scm:createSourceControl",
 		"debug:startDebugging",
 		"debug:getSessions",
-		"debug:asDebugSourceUri",
 		"git:status",
 		"file:readFile",
 		"file:writeFile",

@@ -763,15 +763,47 @@ mod Active {
 						)
 						.await;
 
-						assert_eq!(
-							Direct, WithPlan,
-							"{Wire}: Try must agree with TryWithPlan"
-						);
+						// Process memory counters move between calls, so
+						// byte-equality across three dispatches is not a
+						// valid oracle for that wire; its shape and keys are
+						// compared instead.
+						if Wire == "process:getMemoryInfo" {
+							for (Label, Outcome) in [
+								("Try", &Direct),
+								("TryWithPlan", &WithPlan),
+								("TryWithContext", &WithContext),
+							] {
+								let Some(Ok(Value::Object(Map))) = Outcome
+								else {
+									panic!(
+										"{Wire}: {Label} must return a memory object"
+									)
+								};
 
-						assert_eq!(
-							Direct, WithContext,
-							"{Wire}: TryWithContext(detached) must agree with Try"
-						);
+								for Key in [
+									"workingSetSize",
+									"peakWorkingSetSize",
+									"privateBytes",
+									"sharedBytes",
+								] {
+									assert!(
+										Map.get(Key)
+											.is_some_and(Value::is_number),
+										"{Wire}: {Label} missing numeric {Key}"
+									);
+								}
+							}
+						} else {
+							assert_eq!(
+								Direct, WithPlan,
+								"{Wire}: Try must agree with TryWithPlan"
+							);
+
+							assert_eq!(
+								Direct, WithContext,
+								"{Wire}: TryWithContext(detached) must agree with Try"
+							);
+						}
 
 						match &Direct {
 							Some(Ok(_)) => {},

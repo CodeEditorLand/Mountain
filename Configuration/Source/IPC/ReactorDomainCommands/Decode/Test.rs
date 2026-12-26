@@ -88,6 +88,40 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 		Err("keybinding:add requires keybinding".to_string())
 	);
 
+	// Literal localPty atoms and debug:asDebugSourceUri keep their handler
+	// defaults in both feature configurations.
+	assert_eq!(
+		Decode::Fn::Fn(Wire::Local_PTY_Get_Cwd, &[json!(7)]),
+		Ok(Some(Command::Enum::LocalPtyGetCwd { terminal_id:7 }))
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(Wire::Local_PTY_Send_Signal, &[json!(7), json!(2)]),
+		Ok(Some(Command::Enum::LocalPtySendSignal {
+			terminal_id:7,
+			signal:"2".to_string(),
+		}))
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(
+			Wire::Local_PTY_Set_Unicode_Version,
+			&[json!("ignored")]
+		),
+		Ok(Some(Command::Enum::LocalPtySetUnicodeVersion))
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(
+			Wire::Debug_As_Debug_Source_URI,
+			&[json!({ "source":{ "path":"/tmp/a.rs" }, "sessionId":"s1" })]
+		),
+		Ok(Some(Command::Enum::DebugAsDebugSourceUri {
+			source:json!({ "path":"/tmp/a.rs" }),
+			session_id:"s1".to_string(),
+		}))
+	);
+
 	assert_eq!(
 		Decode::Fn::Fn("configuration:notACommand", &[json!(42)]),
 		Ok::<Option<Command::Enum>, String>(None)

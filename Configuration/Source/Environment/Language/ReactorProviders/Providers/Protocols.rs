@@ -100,6 +100,7 @@ pub(crate) const Provider_Reverse_Request_Wires:&[&str] = &[
 	"ExtHostEmbeddings$provideEmbeddings",
 	"ExtHostAiEmbeddingVector$provideAiEmbeddingVector",
 	"ExtHostAiSettingsSearch$startSearch",
+	"ExtHostDebug$sendDAPRequest",
 ];
 
 /// Whether `protocol` carries a manifest-declared request method that a

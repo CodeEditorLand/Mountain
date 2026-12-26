@@ -33,7 +33,6 @@ fn Fn() {
 			"scm:createSourceControl",
 			"debug:startDebugging",
 			"debug:getSessions",
-			"debug:asDebugSourceUri",
 			"git:status",
 			"file:readFile",
 			"file:writeFile",

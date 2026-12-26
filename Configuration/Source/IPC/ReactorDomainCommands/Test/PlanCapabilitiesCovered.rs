@@ -10,7 +10,7 @@ fn Fn() {
 
 	assert_eq!(Available.len(), All::Fn().len());
 
-	assert_eq!(Available.len(), 133);
+	assert_eq!(Available.len(), 145);
 
 	let Current = CommandPlan::Current::Fn();
 
@@ -18,9 +18,9 @@ fn Fn() {
 
 	let Coverage = Current.coverage();
 
-	assert_eq!(Coverage.total, 133);
+	assert_eq!(Coverage.total, 145);
 
-	assert_eq!(Coverage.available, 133);
+	assert_eq!(Coverage.available, 145);
 
 	assert_eq!(Coverage.missing, 0);
 
@@ -75,7 +75,10 @@ fn Fn() {
 
 	assert_eq!(Current.resolve(Capability::new("localPty.start")), None);
 
-	assert_eq!(Current.resolve(Capability::new("localPty.getCwd")), None);
+	assert_eq!(
+		Current.resolve(Capability::new("localPty.getCwd")),
+		Some(Route::Native)
+	);
 
 	assert_eq!(Current.resolve(Capability::new("localPty.setCwd")), None);
 
@@ -91,6 +94,7 @@ fn Fn() {
 		"commands.getCommands",
 		"commands.execute",
 		"commands.executeCommand",
+		"debug.asDebugSourceUri",
 		"decorations.clear",
 		"decorations.getMany",
 		"decorations.set",
@@ -110,11 +114,22 @@ fn Fn() {
 		"keybinding.lookup",
 		"keybinding.remove",
 		"keybinding.resolve",
+		"localPty.acceptDetachInstanceReply",
 		"localPty.attachToProcess",
+		"localPty.clearBuffer",
 		"localPty.detachFromProcess",
+		"localPty.getCwd",
+		"localPty.getInitialCwd",
 		"localPty.getRevivedPtyNewId",
+		"localPty.getWslPath",
 		"localPty.installAutoReply",
 		"localPty.refreshProperty",
+		"localPty.requestDetachInstance",
+		"localPty.sendSignal",
+		"localPty.setNextCommandId",
+		"localPty.setParentWindow",
+		"localPty.setUnicodeVersion",
+		"localPty.shutdownAll",
 		"localPty.uninstallAllAutoReplies",
 		"themes.set",
 		"debug.addBreakpoints",
@@ -189,7 +204,7 @@ fn Fn() {
 	// Every compiled capability id is listed once, sorted by the set.
 	let Ids:Vec<Capability> = Available.iter().collect();
 
-	assert_eq!(Ids.len(), 133);
+	assert_eq!(Ids.len(), 145);
 
 	for Pair in Ids.windows(2) {
 		assert!(

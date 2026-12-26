@@ -31,13 +31,15 @@
 //!   id.
 //! - Under the separate `ReactorCodecs` feature, `Decode::Fn::Fn` also runs
 //!   `Decode::Validate::Fn` after a successful manual decode (whether by
-//!   `Remaining::Decode` or the descriptor-driven match below): a
-//!   `ReactorCodecs::DescriptorCodec` for the wire (the `DescriptorCodec::For`
-//!   table codec when present, otherwise the equivalent codec derived from the
-//!   `ReactorDomainCommands` descriptor row) validates the raw arguments in
-//!   decode-compatible mode (`Validate_Args_For_Decode`). Manual decode stays
-//!   authoritative for acceptance, coercion and error strings; without
-//!   `ReactorCodecs` the hook is not compiled and behavior is unchanged.
+//!   `Remaining::Decode` or the descriptor-driven match below): the codec for
+//!   the wire is resolved from the central
+//!   `ReactorCodecs::DescriptorCodec::For` table, which derives every compiled
+//!   `ReactorDomainCommands` descriptor row (and, when `ReactorCommands` is
+//!   also enabled, the twelve `file:*` rows) with no local fallback. That codec
+//!   validates the raw arguments in decode-compatible mode
+//!   (`Validate_Args_For_Decode`). Manual decode stays authoritative for
+//!   acceptance, coercion and error strings; without `ReactorCodecs` the hook
+//!   is not compiled and behavior is unchanged.
 //!
 //! ## Limits
 //!

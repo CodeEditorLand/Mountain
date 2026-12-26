@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Decode(Wire, Arguments) -> Result<Option<Command::Enum>, String>` decodes
-//!   the 31 descriptor rows that are not mapped by the original `Decode::Fn`
+//!   the 43 descriptor rows that are not mapped by the original `Decode::Fn`
 //!   match; every other wire returns `Ok(None)` unchanged.
 //! - `commands:execute` and `commands:executeCommand` read the required string
 //!   `command_id` at position 0 (a missing or non-string value reproduces the
@@ -29,11 +29,29 @@
 //!   (`None` when absent or not a string) and the optional object context at
 //!   position 1 (`None` when absent or not an object, selecting the provider's
 //!   live context in the handler).
+//! - `debug:asDebugSourceUri` carries the normalized DAP source object at
+//!   position 0 (`arguments[0].source` when it is an object, otherwise the
+//!   whole first argument, `null` when absent) and the session id string from
+//!   `arguments[0].sessionId` / `arguments[0].session` or the string at
+//!   position 1 (`""` when neither is a string), exactly like the
+//!   `SourceControl::Debug::route` arm.
 //! - `localPty:attachToProcess`, `localPty:detachFromProcess` and
 //!   `localPty:installAutoReply` carry the full positional argument vector
 //!   verbatim because their handlers accept both the numeric/object and the
 //!   object/positional shapes; the descriptors declare the leading optional
 //!   JSON slots.
+//! - `localPty:getCwd`, `localPty:getInitialCwd` and `localPty:clearBuffer`
+//!   read the optional unsigned `terminal_id` at position 0 with the
+//!   `ID_From_Args` default (`0` when absent or not representable as `u64`).
+//! - `localPty:sendSignal` reads the optional unsigned `terminal_id` at
+//!   position 0 (default `0`) and the `signal` at position 1: a string is
+//!   carried verbatim, an unsigned number as its decimal text, and anything
+//!   else (absent, `null`, negative or fractional number, other JSON kinds)
+//!   becomes `""`, exactly like `Send_Signal`.
+//! - `localPty:shutdownAll`, `localPty:setParentWindow`,
+//!   `localPty:setNextCommandId`, `localPty:setUnicodeVersion`,
+//!   `localPty:requestDetachInstance`, `localPty:acceptDetachInstanceReply` and
+//!   `localPty:getWslPath` take no arguments and ignore extras.
 //! - `localPty:refreshProperty` reads the optional unsigned `terminal_id` and
 //!   `property_id` with the handler's `ArgU64` defaults (`0` when absent or not
 //!   representable as `u64`).
@@ -65,7 +83,7 @@
 //!
 //! ## Limits
 //!
-//! - Only the 31 wires in this slice are mapped; any other wire returns
+//! - Only the 43 wires in this slice are mapped; any other wire returns
 //!   `Ok(None)`.
 //! - The decode rules above deliberately follow the existing handlers' coercers
 //!   (`Texted`, `Numbered`, `ArgVal`, `Flagged`) rather than the stricter
@@ -105,6 +123,34 @@ pub fn Decode(
 				)?,
 
 				arguments:Rest(Arguments),
+			})
+		},
+
+		Ipc::Debug_As_Debug_Source_URI => {
+			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
+
+			let Source = Payload
+				.get("source")
+				.filter(|Inner| Inner.is_object())
+				.cloned()
+				.unwrap_or(Payload);
+
+			let SessionID = Arguments
+				.first()
+				.and_then(|First| {
+					First.get("sessionId").or_else(|| First.get("session"))
+				})
+				.and_then(Value::as_str)
+				.map(str::to_string)
+				.or_else(|| {
+					Arguments.get(1).and_then(Value::as_str).map(str::to_string)
+				})
+				.unwrap_or_default();
+
+			Some(Command::Enum::DebugAsDebugSourceUri {
+				source:Source,
+
+				session_id:SessionID,
 			})
 		},
 
@@ -251,9 +297,31 @@ pub fn Decode(
 			})
 		},
 
+		Ipc::Local_PTY_Accept_Detach_Instance_Reply => {
+			Some(Command::Enum::LocalPtyAcceptDetachInstanceReply)
+		},
+
+		Ipc::Local_PTY_Clear_Buffer => {
+			Some(Command::Enum::LocalPtyClearBuffer {
+				terminal_id:U64At(Arguments, 0),
+			})
+		},
+
 		Ipc::Local_PTY_Detach_From_Process => {
 			Some(Command::Enum::LocalPtyDetachFromProcess {
 				arguments:Arguments.to_vec(),
+			})
+		},
+
+		Ipc::Local_PTY_Get_Cwd => {
+			Some(Command::Enum::LocalPtyGetCwd {
+				terminal_id:U64At(Arguments, 0),
+			})
+		},
+
+		Ipc::Local_PTY_Get_Initial_Cwd => {
+			Some(Command::Enum::LocalPtyGetInitialCwd {
+				terminal_id:U64At(Arguments, 0),
 			})
 		},
 
@@ -262,6 +330,8 @@ pub fn Decode(
 				old_id:U64At(Arguments, 1),
 			})
 		},
+
+		Ipc::Local_PTY_Get_WSL_Path => Some(Command::Enum::LocalPtyGetWslPath),
 
 		Ipc::Local_PTY_Install_Auto_Reply => {
 			Some(Command::Enum::LocalPtyInstallAutoReply {
@@ -276,6 +346,32 @@ pub fn Decode(
 				property_id:U64At(Arguments, 1),
 			})
 		},
+
+		Ipc::Local_PTY_Request_Detach_Instance => {
+			Some(Command::Enum::LocalPtyRequestDetachInstance)
+		},
+
+		Ipc::Local_PTY_Send_Signal => {
+			Some(Command::Enum::LocalPtySendSignal {
+				terminal_id:U64At(Arguments, 0),
+
+				signal:SignalAt(Arguments, 1),
+			})
+		},
+
+		Ipc::Local_PTY_Set_Next_Command_ID => {
+			Some(Command::Enum::LocalPtySetNextCommandId)
+		},
+
+		Ipc::Local_PTY_Set_Parent_Window => {
+			Some(Command::Enum::LocalPtySetParentWindow)
+		},
+
+		Ipc::Local_PTY_Set_Unicode_Version => {
+			Some(Command::Enum::LocalPtySetUnicodeVersion)
+		},
+
+		Ipc::Local_PTY_Shutdown_All => Some(Command::Enum::LocalPtyShutdownAll),
 
 		Ipc::Local_PTY_Uninstall_All_Auto_Replies => {
 			Some(Command::Enum::LocalPtyUninstallAllAutoReplies)
@@ -338,6 +434,20 @@ fn Rest(Arguments:&[Value]) -> Vec<Value> {
 /// The unsigned integer at `Index`, or `0` when absent or not a `u64`.
 fn U64At(Arguments:&[Value], Index:usize) -> u64 {
 	Arguments.get(Index).and_then(Value::as_u64).unwrap_or(0)
+}
+
+/// The signal text at `Index`: a string verbatim, an unsigned number as its
+/// decimal text, anything else empty, matching `Send_Signal`.
+fn SignalAt(Arguments:&[Value], Index:usize) -> String {
+	match Arguments.get(Index) {
+		Some(Value::String(Text)) => Text.clone(),
+
+		Some(Value::Number(Number)) => {
+			Number.as_u64().map(|Each| Each.to_string()).unwrap_or_default()
+		},
+
+		_ => String::new(),
+	}
 }
 
 /// The string elements of the URI array at position 0; anything else is empty.

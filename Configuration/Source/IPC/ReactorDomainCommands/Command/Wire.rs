@@ -52,6 +52,10 @@ impl super::Enum {
 				Store::Foundation::Vocabulary::IPC::Debug_Add_Breakpoints
 			},
 
+			Self::DebugAsDebugSourceUri { .. } => {
+				Store::Foundation::Vocabulary::IPC::Debug_As_Debug_Source_URI
+			},
+
 			Self::DebugGetBreakpoints => {
 				Store::Foundation::Vocabulary::IPC::Debug_Get_Breakpoints
 			},
@@ -144,8 +148,16 @@ impl super::Enum {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Acknowledge_Data_Event
 			},
 
+			Self::LocalPtyAcceptDetachInstanceReply => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Accept_Detach_Instance_Reply
+			},
+
 			Self::LocalPtyAttachToProcess { .. } => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Attach_To_Process
+			},
+
+			Self::LocalPtyClearBuffer { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Clear_Buffer
 			},
 
 			Self::LocalPtyCreateProcess { .. } => {
@@ -164,12 +176,20 @@ impl super::Enum {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Backend_OS
 			},
 
+			Self::LocalPtyGetCwd { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Cwd
+			},
+
 			Self::LocalPtyGetDefaultSystemShell => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Default_System_Shell
 			},
 
 			Self::LocalPtyGetEnvironment => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Environment
+			},
+
+			Self::LocalPtyGetInitialCwd { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Initial_Cwd
 			},
 
 			Self::LocalPtyGetLatency => {
@@ -190,6 +210,10 @@ impl super::Enum {
 
 			Self::LocalPtyGetTerminalLayoutInfo => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Terminal_Layout_Info
+			},
+
+			Self::LocalPtyGetWslPath => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Get_WSL_Path
 			},
 
 			Self::LocalPtyInput { .. } => {
@@ -216,6 +240,10 @@ impl super::Enum {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Refresh_Property
 			},
 
+			Self::LocalPtyRequestDetachInstance => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Request_Detach_Instance
+			},
+
 			Self::LocalPtyReduceConnectionGraceTime => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Reduce_Connection_Grace_Time
 			},
@@ -224,16 +252,36 @@ impl super::Enum {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Resize
 			},
 
+			Self::LocalPtySendSignal { .. } => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Send_Signal
+			},
+
 			Self::LocalPtySerializeTerminalState => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Serialize_Terminal_State
+			},
+
+			Self::LocalPtySetNextCommandId => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Next_Command_ID
+			},
+
+			Self::LocalPtySetParentWindow => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Parent_Window
 			},
 
 			Self::LocalPtySetTerminalLayoutInfo { .. } => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Terminal_Layout_Info
 			},
 
+			Self::LocalPtySetUnicodeVersion => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Unicode_Version
+			},
+
 			Self::LocalPtyShutdown { .. } => {
 				Store::Foundation::Vocabulary::IPC::Local_PTY_Shutdown
+			},
+
+			Self::LocalPtyShutdownAll => {
+				Store::Foundation::Vocabulary::IPC::Local_PTY_Shutdown_All
 			},
 
 			Self::LocalPtySpawn { .. } => {

@@ -25,7 +25,9 @@ fn Fn() {
 
 		for _ in 0..200 {
 			if State.Get("key") == Some(json!(2))
+
 				&& State.Get("list") == Some(json!(["a", "b"]))
+
 			{
 				Settled = true;
 
@@ -35,7 +37,17 @@ fn Fn() {
 			tokio::task::yield_now().await;
 		}
 
-		assert!(Settled, "detached writes must be applied in call order");
+		assert!(
+			Settled,
+
+			"detached writes must be applied in call order: keys={:?} key={:?} list={:?}",
+
+			State.Keys(),
+
+			State.Get("key"),
+
+			State.Get("list")
+		);
 
 		State.UpdateEntryDetached("object", move |Object| {
 			Object.insert("flag".to_string(), json!(true));

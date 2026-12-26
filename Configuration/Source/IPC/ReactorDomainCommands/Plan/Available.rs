@@ -8,13 +8,17 @@
 //!
 //! ## Limits
 //!
-//! - Under `ReactorDomainCommands` all 133 descriptor rows are registered, so
-//!   the set holds the 26 runtime-free capability ids
+//! - Under `ReactorDomainCommands` all 145 descriptor rows are registered, so
+//!   the set holds the 34 runtime-free capability ids
 //!   (`configuration.onDidChange`, `environment.get`, `search.clearCache`,
 //!   `search.onDidChangeResult`, `storage.close`, `storage.logStorage`,
 //!   `storage.onDidChangeItems`, `workspaces.getRecentlyOpened`,
 //!   `window.getActiveWindowCount`, the six `process.*` ids and the eleven
-//!   detached `localPty.*` ids) plus the runtime-dependent configuration,
+//!   detached `localPty.*` ids, plus `debug.asDebugSourceUri`,
+//!   `localPty.acceptDetachInstanceReply`, `localPty.clearBuffer`,
+//!   `localPty.getWslPath`, `localPty.requestDetachInstance`,
+//!   `localPty.setNextCommandId`, `localPty.setParentWindow` and
+//!   `localPty.setUnicodeVersion`) plus the runtime-dependent configuration,
 //!   storage, workspace, search, `localPty.*`, `terminal.*`, `commands.*`,
 //!   `debug.*`, `decorations.*`, `keybinding.*`, `scm.*`, `themes.*`,
 //!   `workingCopy.*`, `git.*` and `tasks.*` capability ids and the

@@ -34,8 +34,6 @@ pub fn Fn() -> Suite {
 			ops::ControlFlow,
 			sync::{
 				Arc,
-				Mutex as StdMutex,
-				MutexGuard,
 				atomic::{AtomicU64, Ordering},
 			},
 		};
@@ -56,10 +54,8 @@ pub fn Fn() -> Suite {
 
 		/// Serializes every global-store check in this process so `Clear`
 		/// cannot race another conformance run's seeded entries.
-		fn GlobalGuard() -> MutexGuard<'static, ()> {
-			static LOCK:StdMutex<()> = StdMutex::new(());
-
-			LOCK.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner())
+		fn GlobalGuard() -> parking_lot::MutexGuard<'static, ()> {
+			ExtensionMetadata::TestGuard()
 		}
 
 		/// Returns a fresh extension identifier for one check.

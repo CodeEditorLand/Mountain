@@ -5,7 +5,7 @@
 //! - Compiled only with `ReactorCodecs` and `ReactorDomainCommands` (the
 //!   adapter module exists only under `ReactorCodecs`).
 //! - `Validate::Fn` validates every compiled domain wire (the 102
-//!   descriptor-match rows plus the 31 `Remaining::Decode` rows) through the
+//!   descriptor-match rows plus the 43 `Remaining::Decode` rows) through the
 //!   central `ReactorCodecs::DescriptorCodec` table: `Codec_For(wire)` is
 //!   exactly `DescriptorCodec::For(wire)`, which derives every domain row from
 //!   `ReactorDomainCommands::Descriptor::All::Fn()` with no local fallback.
@@ -295,7 +295,7 @@ fn Adapter_Validates_All_Domain_Wires_With_Structured_Errors() {
 	let Commands = All::Fn();
 
 	assert!(
-		Commands.len() >= 133,
+		Commands.len() >= 145,
 		"domain descriptor table unexpectedly shrank: {}",
 		Commands.len()
 	);
@@ -352,6 +352,13 @@ fn Adapter_Validates_All_Domain_Wires_With_Structured_Errors() {
 			let Some(Bad) = Invalid_Value(Spec.kind) else {
 				continue;
 			};
+
+			// Decode-mode validation intentionally coerces a present
+			// non-boolean optional flag to `false`, matching the manual
+			// decoder, so a wrong-typed optional Bool is not an error here.
+			if matches!(Spec.kind, ArgKind::Enum::Bool) && !Spec.required {
+				continue;
+			}
 
 			let mut Bad_Args = Args.clone();
 
@@ -505,7 +512,7 @@ fn Central_Descriptor_Table_Covers_Every_Domain_Wire() {
 	let Commands = All::Fn();
 
 	assert!(
-		Commands.len() >= 133,
+		Commands.len() >= 145,
 		"domain descriptor table unexpectedly shrank: {}",
 		Commands.len()
 	);
@@ -1127,6 +1134,83 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 		Accepts(Wire::Themes_Set, &[json!("Default Dark+")]),
 		Command::Enum::ThemesSet { theme_id:"Default Dark+".to_string() }
 	);
+
+	// Literal localPty atoms and debug:asDebugSourceUri: lenient ids, signals
+	// and source/session payloads stay optional Json slots, so every handler
+	// form passes validation while the manual decode owns the defaults.
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Get_Cwd, &[json!(-1), json!("ignored")]),
+		Command::Enum::LocalPtyGetCwd { terminal_id:0 }
+	);
+
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Get_Initial_Cwd, &[json!("7")]),
+		Command::Enum::LocalPtyGetInitialCwd { terminal_id:0 }
+	);
+
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Clear_Buffer, &[json!(1.5)]),
+		Command::Enum::LocalPtyClearBuffer { terminal_id:0 }
+	);
+
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Send_Signal, &[json!(7), json!(2)]),
+		Command::Enum::LocalPtySendSignal {
+			terminal_id:7,
+			signal:"2".to_string(),
+		}
+	);
+
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Send_Signal, &[json!(7), json!(-2)]),
+		Command::Enum::LocalPtySendSignal {
+			terminal_id:7,
+			signal:String::new(),
+		}
+	);
+
+	for (WireName, Expected) in [
+		(
+			Wire::Local_PTY_Accept_Detach_Instance_Reply,
+			Command::Enum::LocalPtyAcceptDetachInstanceReply,
+		),
+		(Wire::Local_PTY_Get_WSL_Path, Command::Enum::LocalPtyGetWslPath),
+		(
+			Wire::Local_PTY_Request_Detach_Instance,
+			Command::Enum::LocalPtyRequestDetachInstance,
+		),
+		(
+			Wire::Local_PTY_Set_Next_Command_ID,
+			Command::Enum::LocalPtySetNextCommandId,
+		),
+		(
+			Wire::Local_PTY_Set_Parent_Window,
+			Command::Enum::LocalPtySetParentWindow,
+		),
+		(
+			Wire::Local_PTY_Set_Unicode_Version,
+			Command::Enum::LocalPtySetUnicodeVersion,
+		),
+		(Wire::Local_PTY_Shutdown_All, Command::Enum::LocalPtyShutdownAll),
+	] {
+		assert_eq!(Accepts(WireName, &[]), Expected);
+
+		assert_eq!(Accepts(WireName, &[json!("ignored"), json!(7)]), Expected);
+	}
+
+	assert_eq!(
+		Accepts(
+			Wire::Debug_As_Debug_Source_URI,
+			&[json!({
+				"source":{ "path":"/tmp/a.rs" },
+				"sessionId":"s1",
+			})]
+		),
+		Command::Enum::DebugAsDebugSourceUri {
+			source:json!({ "path":"/tmp/a.rs" }),
+			session_id:"s1".to_string(),
+		}
+	);
 }
 
 #[test]
@@ -1206,7 +1290,7 @@ fn Codec_Accepted_Is_A_Superset_Of_Manual_Decode_For_Every_Domain_Wire() {
 	let Commands = All::Fn();
 
 	assert!(
-		Commands.len() >= 133,
+		Commands.len() >= 145,
 		"domain descriptor table unexpectedly shrank: {}",
 		Commands.len()
 	);

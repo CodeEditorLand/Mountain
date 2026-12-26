@@ -50,3 +50,11 @@ pub(crate) use Clear::Fn as Clear;
 pub(crate) use Get::Fn as Get;
 pub(crate) use Merge::Fn as Merge;
 pub(crate) use Remove::Fn as Remove;
+
+/// Serializes tests that mutate or clear the process-global metadata store.
+#[cfg(test)]
+pub(crate) fn TestGuard() -> parking_lot::MutexGuard<'static, ()> {
+	static LOCK:parking_lot::Mutex<()> = parking_lot::Mutex::new(());
+
+	LOCK.lock()
+}

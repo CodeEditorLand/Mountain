@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Opt-in slice behind the `ReactorDomainCommands` feature: runtime
-//!   descriptors for 120 non-file wires, a typed `Command`, descriptor-driven
+//!   descriptors for 145 non-file wires, a typed `Command`, descriptor-driven
 //!   `Decode`, a typed `ExecutionContext`, and a completion-driven
 //!   `DomainProactor`.
 //! - Covered families:
@@ -13,24 +13,27 @@
 //!     `configuration:inspect`, `configuration:lookup`,
 //!     `configuration:onDidChange`, `configuration:update`,
 //!     `configuration:updateValue`, `workbench:getConfiguration`;
-//!   - debug: `debug:addBreakpoints`, `debug:getBreakpoints`,
-//!     `debug:removeBreakpoints`;
+//!   - debug: `debug:addBreakpoints`, `debug:asDebugSourceUri`,
+//!     `debug:getBreakpoints`, `debug:removeBreakpoints`;
 //!   - decorations: `decorations:clear`, `decorations:getMany`,
 //!     `decorations:set`;
 //!   - environment: `environment:get`;
 //!   - keybinding: `keybinding:add`, `keybinding:evaluateWhen`,
 //!     `keybinding:getAll`, `keybinding:lookup`, `keybinding:remove`,
 //!     `keybinding:resolve`;
-//!   - localPty: `localPty:acknowledgeDataEvent`, `:attachToProcess`,
-//!     `:createProcess`, `:detachFromProcess`, `:dispose`, `:getBackendOS`,
-//!     `:getDefaultSystemShell`, `:getEnvironment`, `:getLatency`,
-//!     `:getPerformanceMarks`, `:getProfiles`, `:getRevivedPtyNewId`,
-//!     `:getTerminalLayoutInfo`, `:input`, `:installAutoReply`,
-//!     `:listProcesses`, `:orphanQuestionReply`, `:processBinary`,
-//!     `:reduceConnectionGraceTime`, `:refreshProperty`, `:resize`,
-//!     `:serializeTerminalState`, `:setTerminalLayoutInfo`, `:shutdown`,
-//!     `:spawn`, `:uninstallAllAutoReplies`, `:updateIcon`, `:updateTitle`,
-//!     `:write`;
+//!   - localPty: `localPty:acceptDetachInstanceReply`, `:acknowledgeDataEvent`,
+//!     `:attachToProcess`, `:clearBuffer`, `:createProcess`,
+//!     `:detachFromProcess`, `:dispose`, `:getBackendOS`, `:getCwd`,
+//!     `:getDefaultSystemShell`, `:getEnvironment`, `:getInitialCwd`,
+//!     `:getLatency`, `:getPerformanceMarks`, `:getProfiles`,
+//!     `:getRevivedPtyNewId`, `:getTerminalLayoutInfo`, `:getWslPath`,
+//!     `:input`, `:installAutoReply`, `:listProcesses`, `:orphanQuestionReply`,
+//!     `:processBinary`, `:reduceConnectionGraceTime`, `:refreshProperty`,
+//!     `:requestDetachInstance`, `:resize`, `:sendSignal`,
+//!     `:serializeTerminalState`, `:setNextCommandId`, `:setParentWindow`,
+//!     `:setTerminalLayoutInfo`, `:setUnicodeVersion`, `:shutdown`,
+//!     `:shutdownAll`, `:spawn`, `:uninstallAllAutoReplies`, `:updateIcon`,
+//!     `:updateTitle`, `:write`;
 //!   - notification: `notification:endProgress`, `notification:show`,
 //!     `notification:showProgress`, `notification:updateProgress`;
 //!   - output: `output:appendLine`, `output:clear`, `output:create`,
@@ -114,7 +117,13 @@
 //!   `window:setTitle` arm; the runtime-dependent `commands:*`, `debug:*`,
 //!   `scm:*`, `themes:*` and `workingCopy:*` rows call their existing handler
 //!   or mirror the `Debug::route` / `MountainIPCInvoke` inline logic verbatim;
-//!   see `Runtime::Execute`.
+//!   the literal `localPty:getCwd`, `:getInitialCwd`, `:clearBuffer`,
+//!   `:sendSignal`, `:shutdownAll`, `:setParentWindow`, `:setNextCommandId`,
+//!   `:setUnicodeVersion`, `:requestDetachInstance`,
+//!   `:acceptDetachInstanceReply` and `:getWslPath` rows call their existing
+//!   `Session::PTYMisc::*` handlers verbatim, and `debug:asDebugSourceUri`
+//!   replicates the pure `SourceControl::Debug::SourceURI::Fn` helper and its
+//!   route arm verbatim; see `Runtime::Execute`.
 //! - `MUST` initialize the bounded domain proactor lazily on the current Tokio
 //!   runtime on first dispatch and keep its mailbox bounded
 //!   (`Runtime::Capacity::Const`, 256), mirroring `ReactorCommands`.
@@ -124,16 +133,11 @@
 //! - Uncovered non-file wires stay on the existing dispatcher: the remaining
 //!   `localPty:*` wires (`:start`, `:setActive`, `:setShellIntegrationActive`,
 //!   `:setInteracted`, `:setCwd`, `:updateProperty`, `:shellExecutionStart`,
-//!   `:shellExecutionEnd`, `:freePortKillProcess`, `:reviveTerminalProcesses`,
-//!   `:getCwd`, `:getInitialCwd`, `:clearBuffer`, `:sendSignal`,
-//!   `:shutdownAll`, `:setParentWindow`, `:setNextCommandId`,
-//!   `:setUnicodeVersion`, `:requestDetachInstance`,
-//!   `:acceptDetachInstanceReply`, `:getWslPath` - they emit Tauri events,
-//!   notify Cocoon, drive external processes or have no Vocabulary/Channel
-//!   constant, and stay on `TerminalRouter`); `decorations:get` (a cache miss
-//!   queries a Cocoon provider); `terminal:layoutInfo` is only a storage key,
-//!   not a wire; `workspaces:enterWorkspace`,
-//!   `workspaces:createUntitledWorkspace` and
+//!   `:shellExecutionEnd`, `:freePortKillProcess`, `:reviveTerminalProcesses`)
+//!   emit Tauri events, notify Cocoon or drive external processes, and stay on
+//!   `TerminalRouter`; `decorations:get` (a cache miss queries a Cocoon
+//!   provider); `terminal:layoutInfo` is only a storage key, not a wire;
+//!   `workspaces:enterWorkspace`, `workspaces:createUntitledWorkspace` and
 //!   `workspaces:deleteUntitledWorkspace` (workspace lifecycle with window
 //!   events and on-disk `.code-workspace` mutations); and
 //!   `workspaces:addRecentlyOpened`, `:removeRecentlyOpened`,
@@ -151,14 +155,17 @@
 //!   `commands:registerCommand`/`unregisterCommand`/`onDidRegisterCommand`/
 //!   `onDidExecuteCommand`, `logger:*`, `log:*`) have no descriptor row and
 //!   stay on the default dispatcher.
-//! - The 26 `Detached` rows (the original eight plus 18 runtime-free
-//!   `process:*`, `window:*` and `localPty:*` rows) run from
-//!   `Dispatch::Try::Fn`; the other 94 rows require an
+//! - The 34 `Detached` rows (the original eight, 18 runtime-free `process:*`,
+//!   `window:*` and `localPty:*` rows, and eight runtime-free rows
+//!   `debug:asDebugSourceUri`, `localPty:acceptDetachInstanceReply`,
+//!   `:clearBuffer`, `:getWslPath`, `:requestDetachInstance`,
+//!   `:setNextCommandId`, `:setParentWindow` and `:setUnicodeVersion`) run from
+//!   `Dispatch::Try::Fn`; the other 111 rows require an
 //!   `ExecutionContext::Struct::Create(runtime, application_handle)` passed to
 //!   `Dispatch::TryWithContext::Fn` and return `None` from the detached
-//!   entries: 73 need only the runtime, 13 need only an application handle (the
+//!   entries: 80 need only the runtime, 13 need only an application handle (the
 //!   six output rows, four notification rows, two progress rows and
-//!   `window:setTitle`) and eight need both handles.
+//!   `window:setTitle`) and 18 need both handles.
 //!   `Configuration::Router::route::Fn` (inspect), `Storage::Router::route`
 //!   (optimize) and `Workspaces::WorkSpacesRouter::route` (identifier, dirty
 //!   workspaces) take an `AppHandle` in their signatures even where the arm
@@ -184,11 +191,16 @@
 //!   `MountainIPCInvoke` only once that gate admits their prefixes and mirrors
 //!   the matching tier gates (`TierTerminal`, `TierOutputChannel`,
 //!   `TierDebug`).
-//! - `Remaining::Decode` holds the decode rules for the 18 rows added after the
-//!   original match (`commands:execute*`, `themes:set`, `keybinding:*`,
-//!   `localPty:attachToProcess` / `:detachFromProcess` / `:getRevivedPtyNewId`
-//!   / `:installAutoReply` / `:refreshProperty` / `:uninstallAllAutoReplies`
-//!   and `decorations:clear` / `:getMany` / `:set`). `Decode::Fn::Fn` calls
+//! - `Remaining::Decode` holds the decode rules for the 43 rows not mapped by
+//!   the original `Decode::Fn` match (`commands:execute*`, `themes:set`,
+//!   `keybinding:*`, `localPty:attachToProcess` / `:detachFromProcess` /
+//!   `:getRevivedPtyNewId` / `:installAutoReply` / `:refreshProperty` /
+//!   `:uninstallAllAutoReplies`, the literal `localPty:getCwd` /
+//!   `:getInitialCwd` / `:clearBuffer` / `:sendSignal` / `:shutdownAll` /
+//!   `:setParentWindow` / `:setNextCommandId` / `:setUnicodeVersion` /
+//!   `:requestDetachInstance` / `:acceptDetachInstanceReply` / `:getWslPath`,
+//!   `decorations:clear` / `:getMany` / `:set`, `debug:asDebugSourceUri`, the
+//!   ten `git:*` rows and the three `tasks:*` rows). `Decode::Fn::Fn` calls
 //!   `Remaining::Decode` as its first statement, before its descriptor lookup
 //!   and generic argument validation, so those wires decode through the fast
 //!   path with the handlers' own defaults and errors.
