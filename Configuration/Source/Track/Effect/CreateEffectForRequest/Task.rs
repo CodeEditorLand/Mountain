@@ -53,8 +53,14 @@
 //! - A local task whose definition carries a non-empty `problemMatchers` list
 //!   reports `hasDefinedMatchers: true` with that list on the start DTO and
 //!   sends `$onDidStartTaskProblemMatchers` after `$onDidStartTaskProcess` and
-//!   `$onDidEndTaskProblemMatchers` (with `hasErrors: exitCode != 0`) after
-//!   `$onDidEndTaskProcess`; a task with no matchers sends neither.
+//!   `$onDidEndTaskProblemMatchers` after `$onDidEndTaskProcess`; a task with
+//!   no matchers sends neither. Matcher definitions are resolved and stored at
+//!   spawn (`ProblemMatchers::ResolveAll`), every stdout/stderr line is scanned
+//!   through the streaming engine as it arrives, and `hasErrors` is true when
+//!   any emitted problem has severity `Error` or the process exit code is
+//!   nonzero. The emitted markers and resolved definitions are exposed in the
+//!   execution state entry (`problems`, `resolvedProblemMatchers`) and in
+//!   `sky://task/completed` (`hasErrors`, `problems`).
 //! - `Task.Execute` MUST fall back to the Cocoon proxy when the payload is not
 //!   a locally spawnable task (extension-provided, custom execution or no
 //!   command); Cocoon resolves the provider from the payload list or its Relay
@@ -93,10 +99,14 @@
 //! - A task whose type has no registered provider and no local command is
 //!   refused with an explicit error; no local shell spawn is attempted.
 //! - Problem matcher notifications only report the start/end markers for
-//!   matchers declared on the task definition; Mountain does not run a matcher
-//!   engine, so no `$onDidStartTaskProblemMatchers` fires for provider/custom
-//!   tasks, and `hasErrors` is the process exit code rather than a scan of the
-//!   task output.
+//!   matchers declared on the task definition; Mountain's engine runs only for
+//!   locally spawned tasks, so no `$onDidStartTaskProblemMatchers` fires for
+//!   provider/custom tasks. The engine resolves the built-in named matchers and
+//!   inline definitions; extension-contributed named matchers cannot be
+//!   resolved and are skipped with a warning. Background/watching matcher
+//!   phases and workspace resolution of captured file paths are not
+//!   implemented, and a matcher list where every definition is unresolved
+//!   behaves as an empty engine (`hasErrors` stays the exit code).
 //!
 //! Cohesive mechanism: `Matches::Fn` and `CreateEffect::Fn` form one `Try!`
 //! domain arm.
@@ -131,3 +141,7 @@ pub mod Registry;
 /// Task execution lifecycle helpers.
 #[path = "Task/Execution.rs"]
 pub mod Execution;
+
+/// Task problem-matcher engine and built-in definitions.
+#[path = "Task/ProblemMatchers.rs"]
+pub mod ProblemMatchers;

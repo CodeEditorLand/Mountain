@@ -447,6 +447,59 @@ mod Test {
 		assert_eq!(ProviderHandleOf(&json!({ "handle": "x" })), None);
 	}
 
+	/// Problem matchers are read from the task DTO or its definition, including
+	/// the singular `problemMatcher` spelling and a single non-array value.
+	#[test]
+	fn ParsesProblemMatchers() {
+		let ArraySpec = ParseTask(
+			&json!({
+				"definition": { "command": "npm", "type": "shell" },
+				"name": "build",
+				"problemMatchers": ["$tsc", { "owner": "custom" }],
+				"source": "workspace"
+			}),
+			1,
+		)
+		.expect("shell task must parse");
+
+		assert_eq!(ArraySpec.ProblemMatchers.len(), 2);
+
+		assert_eq!(ArraySpec.ProblemMatchers[0], json!("$tsc"));
+
+		assert_eq!(ArraySpec.ProblemMatchers[1]["owner"], "custom");
+
+		let SingularSpec = ParseTask(
+			&json!({
+				"definition": {
+					"command": "npm",
+					"problemMatcher": "$eslint-stylish",
+					"type": "shell"
+				},
+				"name": "lint",
+				"source": "workspace"
+			}),
+			2,
+		)
+		.expect("shell task must parse");
+
+		assert_eq!(
+			SingularSpec.ProblemMatchers,
+			vec![json!("$eslint-stylish")]
+		);
+
+		let EmptySpec = ParseTask(
+			&json!({
+				"definition": { "command": "npm", "type": "shell" },
+				"name": "plain",
+				"source": "workspace"
+			}),
+			3,
+		)
+		.expect("shell task must parse");
+
+		assert!(EmptySpec.ProblemMatchers.is_empty());
+	}
+
 	use serde_json::json;
 
 	use super::super::{

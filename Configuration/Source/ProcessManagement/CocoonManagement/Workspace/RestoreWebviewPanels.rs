@@ -61,7 +61,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 							RestorePayload(
 								Entry,
 								uuid::Uuid::new_v4().to_string(),
-								ViewType.clone(),
+								ViewType.to_string(),
 							),
 							5_000,
 						)

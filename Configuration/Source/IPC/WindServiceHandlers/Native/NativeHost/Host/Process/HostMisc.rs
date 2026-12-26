@@ -20,14 +20,17 @@
 //!   window's maximize state. `Set_Window_Ignore_Mouse_Events` forwards
 //!   `ArgBool(Arguments, 0)` to the main window's cursor-event toggle.
 //! - `Get_Media_Access_Status(Arguments)`: validates `Arguments[0]` as
-//!   `microphone`, `camera` or `screen` (refuses anything else) and answers
-//!   `"granted"` on non-macOS hosts (no per-app capture gate). On macOS it asks
-//!   `AVCaptureDevice.authorizationStatusForMediaType` for camera and
+//!   `microphone`, `camera` or `screen` (refuses anything else). On macOS it
+//!   asks `AVCaptureDevice.authorizationStatusForMediaType` for camera and
 //!   microphone through `osascript -l JavaScript` (JXA ObjC bridge), falling
 //!   back to an `osascript -e` AppleScript ObjC-bridge call when JXA fails, and
 //!   `CGPreflightScreenCaptureAccess` for screen, mapping `0/1/2/3` to
 //!   `not-determined`/`restricted`/`denied`/`granted` and answering `unknown`
-//!   when the script cannot run.
+//!   when the script cannot run. On Windows it reads the per-user
+//!   `CapabilityAccessManager\ConsentStore` `Value` (`microphone` or `webcam`
+//!   for camera; `Allow` -> `granted`, `Deny` -> `denied`, absent -> `granted`)
+//!   and answers `granted` for screen. On Linux it answers `granted` (no
+//!   per-app capture gate).
 //! - `Get_App_Windows(Arguments)`: on Windows enumerates visible top-level
 //!   application windows through `EnumWindows` (front-to-back z-order,
 //!   excluding the host process) in `powershell` and answers `{ "kind":
@@ -57,16 +60,20 @@
 //!   progress).
 //! - `Profile_Renderer(Arguments)`: refuses with an explicit unsupported error
 //!   (no V8 CPU-profiling backend is attached to the webview).
-//! - `Read_Proxy_Config_With_Package()`: on macOS runs `scutil --proxy` and
-//!   answers `{ environment: {}, autoDetect, wpadDhcp: {}, wpadDns: {},
-//!   configuredPac: {}, pac: null, staticRules: [], platform: { http, https,
-//!   socks, pac } }`; refuses a `scutil` failure and is unsupported on other
+//! - `Read_Proxy_Config_With_Package()`: on macOS runs `scutil --proxy`; on
+//!   Windows reads the per-user IE/WinINET registry settings (`ProxyEnable`,
+//!   `ProxyServer`, `ProxyOverride`, `AutoConfigURL`, `AutoDetect`). Answers `{
+//!   environment: {}, autoDetect, wpadDhcp: {}, wpadDns: {}, configuredPac: {},
+//!   pac: null|{content,url}, staticRules: [], platform: { http, https, socks,
+//!   pac, ... } }`; refuses a `scutil` failure and is unsupported on other
 //!   hosts.
-//! - `Resolve_Proxy_With_Package(Arguments)`: parses `scutil --proxy` and
-//!   answers the Chromium-style proxy list for the URL in `Arguments[0]`: `[{
-//!   kind: "PROXY", host: "host:port" }]` (HTTPS/HTTP/SOCKS by scheme and
-//!   availability) or `[{ kind: "DIRECT" }]`; refuses a `scutil` failure and is
-//!   unsupported on other hosts.
+//! - `Resolve_Proxy_With_Package(Arguments)`: on macOS parses `scutil --proxy`;
+//!   on Windows resolves proxy environment variables first and then the
+//!   IE/WinINET registry settings (honouring `ProxyOverride`). Answers the
+//!   Chromium-style proxy list for the URL in `Arguments[0]`: `[{ kind:
+//!   "PROXY", host: "host:port" }]`/`[{ kind: "SOCKS", host }]` or `[{ kind:
+//!   "DIRECT" }]`; refuses a `scutil` failure and is unsupported on other
+//!   hosts.
 //! - `MUST` return `{ "supported": true, "clicked": false }` without invoking
 //!   the platform notification helper when `title` is empty on macOS, Windows
 //!   or Linux (mechanism: early return on `Title.is_empty()`).
@@ -106,12 +113,18 @@
 //!   when the process path is unavailable, the process exited, or the icon
 //!   cannot be decoded; icon extraction runs once per window and is not cached.
 //! - System-wide keybindings are never registered: every requested binding is
-//!   reported as failed rather than silently accepted.
+//!   reported as failed rather than silently accepted. The workbench contract
+//!   has no event channel back into the renderer for a global hotkey, so
+//!   registering one would swallow the key without an action.
 //! - Folder locations and assignment contexts are process-local and are not
 //!   persisted across an application restart.
-//! - Proxy parsing covers the `scutil --proxy` keys (HTTP/HTTPS/SOCKS enable,
-//!   host, port, PAC enable/URL, auto-discovery enable); environment proxy
-//!   variables and WPAD discovery results are not reported.
+//! - Proxy parsing on macOS covers the `scutil --proxy` keys (HTTP/HTTPS/SOCKS
+//!   enable, host, port, PAC enable/URL, auto-discovery enable). On Windows it
+//!   covers the per-user IE/WinINET registry values through `reg query` and
+//!   proxy environment variables; PAC scripts are reported but never downloaded
+//!   or evaluated, and WPAD discovery results are not reported.
+//! - Windows camera/microphone status reads only the per-user consent-store
+//!   `Value`; per-application `NonPackaged` entries are not inspected.
 //!
 //! Cohesive mechanism: HostMisc groups the remaining nativeHost atoms and
 //! their private toast state (`Live_Toasts`) and script/path helpers

@@ -53,7 +53,7 @@ pub fn Fn_With(Components:&Value, KeepDriveLetterCasing:bool) -> String {
 				Value_ = Path[1..].to_string();
 			} else {
 				Value_ = format!(
-					"{}:{}",
+					"{}{}",
 					(Bytes[1] as char).to_ascii_lowercase(),
 					&Path[2..]
 				);

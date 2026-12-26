@@ -4,7 +4,11 @@
 /// `Feature.ExternalURIOpeners` index. `URIOpeners` stays the multi-opener
 /// source of truth; the mirror keeps older readers working (last registration
 /// per scheme wins there).
-pub(crate) fn Fn(
+///
+/// Async because the mirror is actor-owned under `ReactorMainThread`; the
+/// additive `InsertExternalURIOpener` helper has the same signature in both
+/// storage modes.
+pub(crate) async fn Fn(
 	RunTime:&Arc<ApplicationRunTime>,
 
 	Schemes:&[String],
@@ -16,18 +20,21 @@ pub(crate) fn Fn(
 	use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
 
 	for Scheme in Schemes {
-		let _ =
-			(&RunTime.Environment.ApplicationState.Feature.ExternalURIOpeners)
-				.insert(
-					Scheme.to_string(),
-					ExternalURIOpenerRegistration {
-						Scheme:Scheme.to_string(),
+		RunTime
+			.Environment
+			.ApplicationState
+			.Feature
+			.InsertExternalURIOpener(
+				Scheme.to_string(),
+				ExternalURIOpenerRegistration {
+					Scheme:Scheme.to_string(),
 
-						ExtensionID:ExtensionID.to_string(),
+					ExtensionID:ExtensionID.to_string(),
 
-						OpenerID:OpenerID.to_string(),
-					},
-				);
+					OpenerID:OpenerID.to_string(),
+				},
+			)
+			.await;
 	}
 }
 

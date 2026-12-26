@@ -4,6 +4,12 @@
 /// count for a numeric badge or numeric string, the label for a non-numeric
 /// string, and clears both when the badge is absent, `null`, or unusable.
 ///
+/// On Windows the count (or a dot for a non-numeric label) is rendered as a
+/// 32x32 RGBA taskbar overlay icon through `WebviewWindow::set_overlay_icon`;
+/// `<= 0` or an empty label removes the overlay. On macOS the count and label
+/// go through `set_badge_count`/`set_badge_label`; other Unix hosts use
+/// `set_badge_count` only.
+///
 /// Returns `null` without touching the badge when there is no `main` window;
 /// the `options` argument is ignored.
 pub fn Fn(
@@ -61,14 +67,45 @@ pub fn Fn(
 		}
 	});
 
-	match Badge {
+	match &Badge {
 		Some((Count, Label)) => {
-			let _ = Window.set_badge_count(Count);
+			let _ = Window.set_badge_count(*Count);
 
 			#[cfg(target_os = "macos")]
-			let _ = Window.set_badge_label(Label);
+			let _ = Window.set_badge_label(Label.clone());
 
-			#[cfg(not(target_os = "macos"))]
+			#[cfg(target_os = "windows")]
+			{
+				let Overlay = match Count {
+					Some(Number) if *Number > 0 => {
+						let (Rgba, Width, Height) =
+							super::Badge_Overlay::Count(*Number);
+
+						Some(tauri::image::Image::new_owned(
+							Rgba, Width, Height,
+						))
+					},
+
+					_ => {
+						match Label {
+							Some(Text) if !Text.is_empty() => {
+								let (Rgba, Width, Height) =
+									super::Badge_Overlay::Dot();
+
+								Some(tauri::image::Image::new_owned(
+									Rgba, Width, Height,
+								))
+							},
+
+							_ => None,
+						}
+					},
+				};
+
+				let _ = Window.set_overlay_icon(Overlay);
+			}
+
+			#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 			let _ = Label;
 		},
 
@@ -77,6 +114,9 @@ pub fn Fn(
 
 			#[cfg(target_os = "macos")]
 			let _ = Window.set_badge_label(None);
+
+			#[cfg(target_os = "windows")]
+			let _ = Window.set_overlay_icon(None);
 		},
 	}
 

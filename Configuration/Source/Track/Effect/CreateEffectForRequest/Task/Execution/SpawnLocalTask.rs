@@ -5,13 +5,31 @@
 //! - `Fn(&RunTime, TaskSpec::Struct) -> Result<Value, String>`: spawns `Spec`
 //!   locally, streams its output line-by-line into an output channel, registers
 //!   its run id and pid, and wires the task lifecycle notifications.
+//! - Resolves and stores the task's problem-matcher definitions at spawn, scans
+//!   every stdout/stderr line through the streaming matcher engine, and
+//!   accumulates problem markers. `hasErrors` on the end notification is true
+//!   when any emitted problem has severity `Error` or the process exit code is
+//!   nonzero. When the task declares matchers, `sky://task/completed` carries
+//!   `hasErrors` and `problems`, and the execution state entry carries
+//!   `hasErrors`, `problems` and `resolvedProblemMatchers`.
 //!
 //! ## Limits
 //!
 //! - Best-effort lifecycle notifications: a disconnected sidecar does not fail
 //!   the spawn.
-//! - Does not run a problem-matcher engine; matcher notifications report the
-//!   start/end markers and `hasErrors` is the process exit code.
+//! - A task with no `problemMatchers` keeps the exit-code-only behavior: no
+//!   matcher notifications and no extra completion/state fields.
+//! - Matcher `background`/`watching` phases are not tracked and captured file
+//!   paths are reported verbatim (not resolved against the workspace).
+//!   Extension-contributed named matchers cannot be resolved; only the built-in
+//!   table resolves by name, and unknown/invalid definitions are logged and
+//!   skipped. Provider/custom tasks still get no matcher engine or matcher
+//!   notifications from Mountain.
+//! - stdout and stderr are scanned in arrival order (interleaving between the
+//!   two pipes is not deterministic). When matchers are declared, the end
+//!   report waits up to 500 ms for both reader tasks to drain so buffered lines
+//!   are scanned; a descendant that keeps a pipe open delays the report by at
+//!   most that grace period.
 
 /// Spawns `Spec` locally, streams its output and wires lifecycle events.
 pub(super) async fn Fn(
@@ -134,46 +152,94 @@ pub(super) async fn Fn(
 		let _ = Map.insert(TaskID, PID);
 	}
 
+	let ProblemMatchers = Spec.ProblemMatchers.clone();
+
+	let HasProblemMatchers = !ProblemMatchers.is_empty();
+
+	let ResolvedMatchers = super::super::ProblemMatchers::ResolveAll::Fn(
+		&ProblemMatchers,
+		&Spec.Source,
+	);
+
+	let Engine = Arc::new(Mutex::new(
+		super::super::ProblemMatchers::Engine::Struct::New(ResolvedMatchers),
+	));
+
 	// Reader tasks: one line per append keeps the channel payload small and
-	// preserves line boundaries for problem matchers and the output panel.
-	if let Some(Stdout) = Stdout {
+	// preserves line boundaries for problem matchers and the output panel. Each
+	// line is also pushed through the run's matcher engine as it arrives.
+	let StdoutReader = if let Some(Stdout) = Stdout {
 		let StdoutOutput = OutputManager.clone();
 
 		let StdoutChannel = ChannelID.clone();
 
-		tokio::spawn(async move {
+		let StdoutEngine = Arc::clone(&Engine);
+
+		Some(tokio::spawn(async move {
 			let mut Lines = BufReader::new(Stdout).lines();
 
 			while let Ok(Some(Line)) = Lines.next_line().await {
 				let _ = StdoutOutput
 					.Append(StdoutChannel.clone(), format!("{}\n", Line))
 					.await;
-			}
-		});
-	}
 
-	if let Some(Stderr) = Stderr {
+				if let Ok(mut Matcher) = StdoutEngine.lock() {
+					Matcher.PushLine(&Line);
+				}
+			}
+		}))
+	} else {
+		None
+	};
+
+	let StderrReader = if let Some(Stderr) = Stderr {
 		let StderrOutput = OutputManager.clone();
 
 		let StderrChannel = ChannelID.clone();
 
-		tokio::spawn(async move {
+		let StderrEngine = Arc::clone(&Engine);
+
+		Some(tokio::spawn(async move {
 			let mut Lines = BufReader::new(Stderr).lines();
 
 			while let Ok(Some(Line)) = Lines.next_line().await {
 				let _ = StderrOutput
 					.Append(StderrChannel.clone(), format!("{}\n", Line))
 					.await;
+
+				if let Ok(mut Matcher) = StderrEngine.lock() {
+					Matcher.PushLine(&Line);
+				}
 			}
-		});
-	}
+		}))
+	} else {
+		None
+	};
 
 	let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> =
 		RunTime.Environment.Require();
 
-	let ProblemMatchers = Spec.ProblemMatchers.clone();
+	// Store the resolved matcher definitions at spawn so the run's matcher
+	// state is observable before the process ends.
+	{
+		let InitialReport =
+			Engine.lock().map(|Guard| Guard.Report()).unwrap_or_else(
+				|_| json!({ "hasErrors": false, "matchers": [], "problems": [] }),
+			);
 
-	let HasProblemMatchers = !ProblemMatchers.is_empty();
+		if let Ok(mut Results) = super::TaskProblemResults::Fn().lock() {
+			let _ = Results.insert(
+				TaskID,
+				json!({
+					"exitCode": Value::Null,
+					"hasErrors": false,
+					"matchers": InitialReport["matchers"].clone(),
+					"problems": [],
+					"state": "running",
+				}),
+			);
+		}
+	}
 
 	let ExecutionDTO = json!({
 		"id": super::super::Commands::TaskEventID::Fn(TaskID),
@@ -294,6 +360,8 @@ pub(super) async fn Fn(
 
 	let MonitorExecution = ExecutionDTO.clone();
 
+	let MonitorEngine = Arc::clone(&Engine);
+
 	tokio::spawn(async move {
 		let ExitCode = match Child.wait().await {
 			Ok(Status) => Status.code().unwrap_or(-1),
@@ -310,8 +378,100 @@ pub(super) async fn Fn(
 			},
 		};
 
+		// Give both readers a bounded grace period to drain buffered lines
+		// before the matcher report is computed. A descendant that inherited a
+		// pipe can keep it open past the parent's exit; it must not delay the
+		// task end notifications indefinitely.
+		if HasProblemMatchers {
+			if let Some(Reader) = StdoutReader {
+				let _ = tokio::time::timeout(
+					std::time::Duration::from_millis(500),
+					Reader,
+				)
+				.await;
+			}
+
+			if let Some(Reader) = StderrReader {
+				let _ = tokio::time::timeout(
+					std::time::Duration::from_millis(500),
+					Reader,
+				)
+				.await;
+			}
+		}
+
+		let Report =
+			MonitorEngine.lock().map(|Guard| Guard.Report()).unwrap_or_else(
+				|_| json!({ "hasErrors": false, "matchers": [], "problems": [] }),
+			);
+
+		let MatcherHasErrors = Report["hasErrors"].as_bool().unwrap_or(false);
+
+		let HasErrors = ExitCode != 0 || MatcherHasErrors;
+
+		let Problems = Report["problems"].clone();
+
+		let Matchers = Report["matchers"].clone();
+
+		if let Ok(mut Results) = super::TaskProblemResults::Fn().lock() {
+			let _ = Results.insert(
+				TaskID,
+				json!({
+					"exitCode": ExitCode,
+					"hasErrors": HasErrors,
+					"matchers": Matchers.clone(),
+					"problems": Problems.clone(),
+					"state": "ended",
+				}),
+			);
+
+			if Results.len() > 256 {
+				let Excess = Results.len() - 256;
+
+				let mut Keys:Vec<u64> = Results.keys().copied().collect();
+
+				Keys.sort_unstable();
+
+				for Key in Keys.into_iter().take(Excess) {
+					let _ = Results.remove(&Key);
+				}
+			}
+		}
+
 		if let Ok(mut Map) = super::RunningTaskMap::Fn().lock() {
 			let _ = Map.remove(&TaskID);
+		}
+
+		if HasProblemMatchers {
+			if let Some(mut Entry) =
+				MonitorEnvironment.ApplicationState.Feature.Tasks.Get(TaskID)
+			{
+				if let Some(Object) = Entry.as_object_mut() {
+					Object.insert("hasErrors".to_string(), json!(HasErrors));
+
+					Object.insert("problems".to_string(), Problems.clone());
+
+					Object.insert(
+						"resolvedProblemMatchers".to_string(),
+						Matchers.clone(),
+					);
+				}
+
+				#[cfg(not(feature = "ReactorTasks"))]
+				MonitorEnvironment
+					.ApplicationState
+					.Feature
+					.Tasks
+					.Insert(TaskID, Entry);
+
+				#[cfg(feature = "ReactorTasks")]
+				MonitorEnvironment
+					.ApplicationState
+					.Feature
+					.Tasks
+					.Insert(TaskID, Entry)
+					.await;
+			}
 		}
 
 		#[cfg(not(feature = "ReactorTasks"))]
@@ -329,16 +489,26 @@ pub(super) async fn Fn(
 			.Finish(TaskID, Some(i64::from(ExitCode)))
 			.await;
 
+		let mut Completion = json!({
+			"exitCode": ExitCode,
+			"id": TaskID,
+			"name": MonitorName,
+			"state": "ended",
+			"taskId": super::super::Commands::TaskEventID::Fn(TaskID),
+		});
+
+		if HasProblemMatchers {
+			if let Some(Object) = Completion.as_object_mut() {
+				Object.insert("hasErrors".to_string(), json!(HasErrors));
+
+				Object.insert("problems".to_string(), Problems.clone());
+			}
+		}
+
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&MonitorHandle,
 			"sky://task/completed",
-			json!({
-				"exitCode": ExitCode,
-				"id": TaskID,
-				"name": MonitorName,
-				"state": "ended",
-				"taskId": super::super::Commands::TaskEventID::Fn(TaskID),
-			}),
+			Completion,
 		);
 
 		let EndPrefix = Target::Enum::ExtHostTaskService.GetTargetPrefix();
@@ -383,7 +553,7 @@ pub(super) async fn Fn(
 					format!("{}$onDidEndTaskProblemMatchers", EndPrefix),
 					json!([{
 						"execution": MonitorExecution,
-						"hasErrors": ExitCode != 0,
+						"hasErrors": HasErrors,
 					}]),
 				)
 				.await
@@ -415,7 +585,10 @@ pub(super) async fn Fn(
 	}))
 }
 
-use std::{process::Stdio, sync::Arc};
+use std::{
+	process::Stdio,
+	sync::{Arc, Mutex},
+};
 
 use Common::{
 	Environment::Requires::Trait as _,

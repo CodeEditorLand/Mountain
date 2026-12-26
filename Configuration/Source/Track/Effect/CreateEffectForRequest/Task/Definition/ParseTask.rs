@@ -7,6 +7,10 @@
 //!   to Cocoon.
 //! - Accepts `{ task: {...} }` and a bare task DTO; a bare DTO may carry both
 //!   `definition` and `execution`.
+//! - Reads the task's problem matchers from `problemMatchers` (array or single
+//!   value) and falls back to the task definition's `problemMatchers` or the
+//!   singular `problemMatcher` spelling (a single string/object becomes a
+//!   one-element list).
 //!
 //! ## Limits
 //!
@@ -147,13 +151,51 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 			Eliminated
 		},
 		Name,
-		ProblemMatchers:Task
-			.get("problemMatchers")
-			.filter(|Matchers| Matchers.is_array())
-			.or_else(|| Definition.get("problemMatchers"))
-			.and_then(Value::as_array)
-			.cloned()
-			.unwrap_or_default(),
+		ProblemMatchers:{
+			let Candidates = [
+				Task.get("problemMatchers"),
+				Task.get("problemMatcher"),
+				Definition.get("problemMatchers"),
+				Definition.get("problemMatcher"),
+			];
+
+			let Arrays:Vec<&Value> = Candidates
+				.iter()
+				.flatten()
+				.filter(|Matchers| Matchers.is_array())
+				.copied()
+				.collect();
+
+			let RawMatchers = Arrays
+				.iter()
+				.find(|Matchers| {
+					Matchers
+						.as_array()
+						.map(|List| !List.is_empty())
+						.unwrap_or(false)
+				})
+				.copied()
+				.or_else(|| Arrays.first().copied())
+				.or_else(|| {
+					Candidates
+						.iter()
+						.flatten()
+						.find(|Matchers| {
+							Matchers.is_string() || Matchers.is_object()
+						})
+						.copied()
+				});
+
+			match RawMatchers {
+				Some(Value::Array(Matchers)) => Matchers.clone(),
+
+				Some(Matcher @ (Value::String(_) | Value::Object(_))) => {
+					vec![Matcher.clone()]
+				},
+
+				_ => Vec::new(),
+			}
+		},
 		RunID,
 		Shell,
 		Source,

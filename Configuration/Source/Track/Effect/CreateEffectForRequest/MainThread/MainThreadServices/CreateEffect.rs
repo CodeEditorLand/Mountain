@@ -2764,7 +2764,8 @@ pub fn Fn<R:Runtime>(
 						&Schemes,
 						&ExtensionID,
 						&ID,
-					);
+					)
+					.await;
 				}
 
 				Ok(json!(null))
@@ -2784,33 +2785,12 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(State.URIOpeners, Remove(&ID));
 
-				{
-					use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
-
-					let Openers = &run_time
-						.Environment
-						.ApplicationState
-						.Feature
-						.ExternalURIOpeners;
-
-					let mut StaleSchemes:Vec<String> = Vec::new();
-
-					Openers.scan::<String, ()>(
-						..,
-
-						|Scheme, Registration:&ExternalURIOpenerRegistration| {
-							if Registration.OpenerID == ID {
-								StaleSchemes.push(Scheme.to_string());
-							}
-
-							std::ops::ControlFlow::Continue(())
-						},
-					);
-
-					for Scheme in StaleSchemes {
-						Openers.remove(&Scheme);
-					}
-				}
+				run_time
+					.Environment
+					.ApplicationState
+					.Feature
+					.RemoveExternalURIOpenersByOpenerID(&ID)
+					.await;
 
 				Ok(json!(null))
 			})

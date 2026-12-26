@@ -103,6 +103,7 @@ pub async fn Fn(
 
 	// Mint a stable search_id for this call so `search:cancel` can
 	// abort the in-flight task without a race against future searches.
+	#[cfg(not(feature = "ReactorSearch"))]
 	let SearchID = RunTime
 		.Environment
 		.ApplicationState
@@ -110,20 +111,33 @@ pub async fn Fn(
 		.SearchIDCounter
 		.fetch_add(1, AtomicOrdering::Relaxed);
 
+	#[cfg(feature = "ReactorSearch")]
+	let SearchID =
+		RunTime.Environment.ApplicationState.Feature.Search.NextID().await;
+
 	// Register the cooperative cancellation flag and thread the id into
 	// the options payload (`__searchId`). The provider's synchronous
 	// ripgrep walk polls the flag per entry - the task-level abort below
 	// only lands at an await point, which the walk never reaches.
 
-	let CancellationFlags = RunTime
+	let CancellationFlag = Arc::new(std::sync::atomic::AtomicBool::new(false));
+
+	#[cfg(not(feature = "ReactorSearch"))]
+	let _ = RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.SearchCancellationFlags
-		.clone();
+		.insert(SearchID, CancellationFlag);
 
-	let _ = CancellationFlags
-		.insert(SearchID, Arc::new(std::sync::atomic::AtomicBool::new(false)));
+	#[cfg(feature = "ReactorSearch")]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Search
+		.RegisterFlag(SearchID, CancellationFlag)
+		.await;
 
 	// Publish the internal id so a `Cancel` envelope naming this request's
 	// correlation id can flip the flag the ripgrep walk polls per entry - and
@@ -169,21 +183,49 @@ pub async fn Fn(
 	// Clone what the spawned task needs before moving into the closure.
 	let Environment = RunTime.Environment.clone();
 
-	let ActiveSearches =
-		RunTime.Environment.ApplicationState.Feature.ActiveSearches.clone();
-
 	let Handle = tokio::task::spawn(async move {
 		Environment.TextSearch(QueryValue, OptionsValue).await
 	});
 
-	let _ = ActiveSearches.insert(SearchID, Handle.abort_handle());
+	#[cfg(not(feature = "ReactorSearch"))]
+	let _ = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.ActiveSearches
+		.insert(SearchID, Handle.abort_handle());
+
+	#[cfg(feature = "ReactorSearch")]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Search
+		.RegisterActive(SearchID, Handle.abort_handle())
+		.await;
 
 	let Result = Handle.await;
 
 	// Clean up regardless of outcome.
-	ActiveSearches.remove(&SearchID);
+	#[cfg(not(feature = "ReactorSearch"))]
+	{
+		let _ = RunTime
+			.Environment
+			.ApplicationState
+			.Feature
+			.ActiveSearches
+			.remove(&SearchID);
 
-	CancellationFlags.remove(&SearchID);
+		let _ = RunTime
+			.Environment
+			.ApplicationState
+			.Feature
+			.SearchCancellationFlags
+			.remove(&SearchID);
+	}
+
+	#[cfg(feature = "ReactorSearch")]
+	RunTime.Environment.ApplicationState.Feature.Search.Finish(SearchID).await;
 
 	use Common::{Search, Search::Trait as _};
 

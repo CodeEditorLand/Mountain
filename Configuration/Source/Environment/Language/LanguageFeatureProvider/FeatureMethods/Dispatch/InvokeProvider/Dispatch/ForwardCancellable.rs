@@ -19,7 +19,12 @@ pub(crate) async fn Fn(
 
 	Arguments:Value,
 
-	Cancellations:Arc<BBTreeMap<String, watch::Sender<bool>>>,
+	#[cfg(not(feature = "ReactorProviders"))] Cancellations:Arc<
+		BBTreeMap<String, watch::Sender<bool>>,
+	>,
+
+	#[cfg(feature = "ReactorProviders")]
+	Cancellations:crate::ApplicationState::State::FeatureState::State::LanguageProviderCancellations::Handle::Handle,
 
 	RequestIdentifier:Option<String>,
 ) -> Result<Value, Error_Common::Enum> {
@@ -29,7 +34,11 @@ pub(crate) async fn Fn(
 	// so that `language:cancelRequest` can trigger cancellation externally.
 	match RequestIdentifier {
 		Some(ref ID) => {
+			#[cfg(not(feature = "ReactorProviders"))]
 			let _ = Cancellations.insert(ID.clone(), CancelSender.clone());
+
+			#[cfg(feature = "ReactorProviders")]
+			Cancellations.Register(ID.clone(), CancelSender.clone()).await;
 		},
 
 		None => {},
@@ -58,7 +67,11 @@ pub(crate) async fn Fn(
 	// Remove the cancellation entry now that the forward has finished.
 	match RequestIdentifier {
 		Some(ref ID) => {
+			#[cfg(not(feature = "ReactorProviders"))]
 			Cancellations.remove(ID);
+
+			#[cfg(feature = "ReactorProviders")]
+			let _ = Cancellations.Take(ID.clone()).await;
 		},
 
 		None => {},

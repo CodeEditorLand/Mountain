@@ -2,7 +2,6 @@
 
 /// The string value `Name` of a `reg query` output, when its type is
 /// `REG_SZ` or `REG_EXPAND_SZ`.
-#[cfg(windows)]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	Text:&str,
 

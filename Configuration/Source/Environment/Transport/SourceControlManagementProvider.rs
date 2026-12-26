@@ -114,9 +114,24 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		// the entry isn't there, and every group update warns
 		// "Received group update for unknown provider handle: <H>" while
 		// the SCM viewlet stays empty.
-		let Handle = ProviderData.Handle.unwrap_or_else(|| {
-			self.ApplicationState.GetNextSourceControlManagementProviderHandle()
-		});
+		let Handle = match ProviderData.Handle {
+			Some(Handle) => Handle,
+
+			None => {
+				#[cfg(not(feature = "ReactorDiagnostics"))]
+				{
+					self.ApplicationState
+						.GetNextSourceControlManagementProviderHandle()
+				}
+
+				#[cfg(feature = "ReactorDiagnostics")]
+				{
+					self.ApplicationState
+						.GetNextSourceControlManagementProviderHandle()
+						.await
+				}
+			},
+		};
 
 		dev_log!(
 			"extensions",

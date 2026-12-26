@@ -3,6 +3,11 @@
 /// `nativeHost:getMediaAccessStatus(mediaType)`: validates the media type and
 /// reports the platform's capture permission status.
 ///
+/// On macOS it asks AVFoundation/CoreGraphics; on Windows it reads the
+/// per-user `CapabilityAccessManager\ConsentStore` value for microphone and
+/// camera (`webcam`) and answers `"granted"` for screen; on Linux it answers
+/// `"granted"` (no per-app capture gate).
+///
 /// # Errors
 ///
 /// Returns `Err` when `Arguments[0]` is not `microphone`, `camera` or
@@ -26,10 +31,15 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 		Ok(json!(super::Mac_Media_Access_Status::Fn(&MediaType)))
 	}
 
-	#[cfg(not(target_os = "macos"))]
+	#[cfg(target_os = "windows")]
 	{
-		// Windows and Linux have no per-app screen/microphone capture gate; the
-		// OS handles capture without an application-level permission.
+		Ok(json!(super::Windows_Media_Access_Status::Fn(&MediaType)))
+	}
+
+	#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+	{
+		// Linux has no per-app screen/microphone capture gate; the OS handles
+		// capture without an application-level permission.
 		let _ = MediaType;
 
 		Ok(json!("granted"))

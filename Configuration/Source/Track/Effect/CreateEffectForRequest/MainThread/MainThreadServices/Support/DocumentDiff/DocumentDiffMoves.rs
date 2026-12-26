@@ -37,20 +37,20 @@ pub(crate) fn Fn(
 
 	Deadline:Option<std::time::Instant>,
 ) -> (Vec<Value>, bool) {
-	let Hunks = Hunks::Fn(Pairs, Original.len(), Modified.len());
+	let Regions = Hunks::Fn(Pairs, Original.len(), Modified.len());
 
 	let mut Candidates:Vec<Candidate> = Vec::new();
 
 	let mut Spent = 0usize;
 
-	for (FromIndex, From) in Hunks.iter().enumerate() {
+	for (FromIndex, From) in Regions.iter().enumerate() {
 		if From.OriginalEnd <= From.OriginalStart {
 			continue;
 		}
 
 		let Rows = From.OriginalEnd - From.OriginalStart;
 
-		for (ToIndex, To) in Hunks.iter().enumerate() {
+		for (ToIndex, To) in Regions.iter().enumerate() {
 			if FromIndex == ToIndex || To.ModifiedEnd <= To.ModifiedStart {
 				continue;
 			}
@@ -154,7 +154,7 @@ impl Hunks {
 
 		ModifiedLen:usize,
 	) -> Vec<Hunk> {
-		let mut Hunks:Vec<Hunk> = Vec::new();
+		let mut Result:Vec<Hunk> = Vec::new();
 
 		let mut OriginalStart = 0usize;
 
@@ -162,7 +162,7 @@ impl Hunks {
 
 		for &(OriginalMatch, ModifiedMatch) in Pairs {
 			if OriginalStart < OriginalMatch || ModifiedStart < ModifiedMatch {
-				Hunks.push(Hunk {
+				Result.push(Hunk {
 					OriginalStart,
 					OriginalEnd:OriginalMatch,
 					ModifiedStart,
@@ -176,7 +176,7 @@ impl Hunks {
 		}
 
 		if OriginalStart < OriginalLen || ModifiedStart < ModifiedLen {
-			Hunks.push(Hunk {
+			Result.push(Hunk {
 				OriginalStart,
 				OriginalEnd:OriginalLen,
 				ModifiedStart,
@@ -184,7 +184,7 @@ impl Hunks {
 			});
 		}
 
-		Hunks
+		Result
 	}
 }
 

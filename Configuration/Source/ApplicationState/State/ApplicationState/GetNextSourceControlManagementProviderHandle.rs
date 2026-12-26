@@ -1,9 +1,23 @@
 //! # LibraryMountain::ApplicationState::State::ApplicationState::GetNextSourceControlManagementProviderHandle: GetNextSourceControlManagementProviderHandle
 
+#[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
 	/// Gets the next available unique identifier for an SCM provider.
 	pub fn GetNextSourceControlManagementProviderHandle(&self) -> u32 {
 		self.Feature.GetNextSourceControlManagementProviderHandle()
+	}
+}
+
+#[cfg(feature = "ReactorDiagnostics")]
+impl Struct {
+	/// Gets the next available unique identifier for an SCM provider.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorDiagnostics` this is an `async fn` delegating to the
+	/// feature-state handle counter reactor.
+	pub async fn GetNextSourceControlManagementProviderHandle(&self) -> u32 {
+		self.Feature.GetNextSourceControlManagementProviderHandle().await
 	}
 }
 

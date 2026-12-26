@@ -3,13 +3,17 @@
 //! ## Contract
 //!
 //! - MUST declare the children listed below; each child owns one proxy helper.
+//! - `Proxy_Bypass`, `Env_Proxy`, `Reg_Query_Rows` and `Windows_Proxy_Settings`
+//!   are pure parsing/matching helpers (unit-tested on every host);
+//!   `Reg_Query_Key` is the Windows `reg query` runner.
+//! - Windows system proxy resolution reads the per-user IE/WinINET settings
+//!   (`HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`)
+//!   through `reg query`, so `Read_Proxy_Config_With_Package` and
+//!   `Resolve_Proxy_With_Package` answer real Windows proxy data.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; the children own each helper.
-//!
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
 
 pub mod Read_Proxy_Config_With_Package;
 
@@ -24,3 +28,14 @@ pub mod Resolve_Proxy_With_Package;
 pub mod Reg_Query_Value;
 
 pub mod Windows_Get_String_Reg_Key;
+
+pub mod Proxy_Bypass;
+
+pub mod Env_Proxy;
+
+pub mod Reg_Query_Rows;
+
+pub mod Windows_Proxy_Settings;
+
+#[cfg(windows)]
+pub mod Reg_Query_Key;

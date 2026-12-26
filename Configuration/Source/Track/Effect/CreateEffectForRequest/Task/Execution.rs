@@ -13,10 +13,14 @@
 //!   execution is forwarded to Cocoon's reverse `terminateTask`.
 //! - `SpawnLocalTask::Fn(&RunTime, TaskSpec::Struct) -> Result<Value, String>`:
 //!   spawns a task locally, streams its output and wires lifecycle events.
-//! - `KillProcess::Fn(u32)`: kills a Mountain-spawned process by pid,
-//!   best-effort.
+//! - `KillProcess::Fn(u32)`: kills a Mountain-spawned process by pid, returning
+//!   `Ok(())` only when the killer command succeeded and an explicit error
+//!   otherwise.
 //! - `RunningTasks::Static` and `RunningTaskMap::Fn`: the process-wide map of
 //!   live Mountain-spawned task processes (run id → OS pid).
+//! - `TaskProblemResultsStorage::Static` and `TaskProblemResults::Fn`: the
+//!   process-wide map of per-run problem-matcher results (resolved matcher
+//!   definitions stored at spawn, final markers and `hasErrors` at end).
 //!
 //! ## Limits
 //!
@@ -53,3 +57,11 @@ pub mod RunningTasks;
 /// Live spawned-task map accessor.
 #[path = "Execution/RunningTaskMap.rs"]
 pub mod RunningTaskMap;
+
+/// Task problem-matcher results storage.
+#[path = "Execution/TaskProblemResultsStorage.rs"]
+pub mod TaskProblemResultsStorage;
+
+/// Task problem-matcher results accessor.
+#[path = "Execution/TaskProblemResults.rs"]
+pub mod TaskProblemResults;

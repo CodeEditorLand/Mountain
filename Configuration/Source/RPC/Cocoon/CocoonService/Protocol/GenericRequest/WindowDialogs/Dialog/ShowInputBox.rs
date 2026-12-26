@@ -7,7 +7,8 @@
 //!   `Environment.ShowInputBox`, and returns the entered text or `null`.
 //! - `MUST` forward every ext-host `InputBoxOptions` field: `title`,
 //!   `ignoreFocusOut`, `password`/`isPassword`, `placeHolder`/`placeholder`,
-//!   `prompt` and `value` (mechanism: `Options_Of` + `Flag_Of`/`Text_Of`).
+//!   `prompt`, `value` and `valueSelection` (mechanism: `Options_Of` +
+//!   `Flag_Of`/`Text_Of`/`Selection_Of`).
 //! - State machine: `Requested` -> `OptionsMapped` -> `Shown` ->
 //!   `Selected`/`Cancelled`; a cancelled input box answers `null` (mechanism:
 //!   `match` on the provider's `Ok(None)`).
@@ -20,7 +21,8 @@
 //!   present; `IgnoreFocusOut` and `Title` stay `None` when absent.
 //! - Absent or empty text fields stay `None` rather than becoming `""`
 //!   (mechanism: `Text_Of`).
-//! - `valueSelection` is not part of `InputBox::Struct` and is not forwarded.
+//! - Malformed or out-of-range `valueSelection` pairs are ignored rather than
+//!   rejected.
 //! - A missing first parameter leaves every text field `None`.
 
 /// Show an input box built from the first parameter and return its text.
@@ -54,6 +56,8 @@ pub async fn Fn(
 
 			Value:Text_Of(Options, "value")
 				.or_else(|| Text_Of(Options, "Value")),
+
+			ValueSelection:Selection_Of(Options),
 		}))
 		.await
 	{
@@ -73,6 +77,25 @@ pub async fn Fn(
 			)
 		},
 	}
+}
+
+/// Reads an optional `[start, end]` character-offset pair from the options
+/// object; malformed or out-of-range pairs are ignored.
+fn Selection_Of(Options:&Value) -> Option<(u32, u32)> {
+	let Pair = Options
+		.get("valueSelection")
+		.or_else(|| Options.get("ValueSelection"))?
+		.as_array()?;
+
+	if Pair.len() != 2 {
+		return None;
+	}
+
+	let Start = u32::try_from(Pair[0].as_u64()?).ok()?;
+
+	let End = u32::try_from(Pair[1].as_u64()?).ok()?;
+
+	Some((Start, End))
 }
 
 use serde_json::{Value, json};

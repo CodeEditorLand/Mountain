@@ -1,5 +1,7 @@
 //! # LibraryMountain::RPC::Service::Commands::CommandValidation::Validate: command argument validation
 
+use super::Struct;
+
 impl Struct {
 	/// Validates the argument shape of a native command before execution.
 	///
@@ -12,7 +14,9 @@ impl Struct {
 	/// Returns the validator's message naming the command and expected shape.
 	pub fn Validate(
 		&self,
+
 		CommandName:&str,
+
 		Argument:&Value,
 	) -> Result<(), String> {
 		crate::Command::Bootstrap::Validation::ValidateCommandParameters::Fn(

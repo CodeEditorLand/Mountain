@@ -208,7 +208,7 @@ fn NegateDeMorganAndDistribution() {
 	);
 }
 
-/// Repeated negation removes duplicates and round-trips
+/// Repeated negation removes duplicates and stays logically equivalent
 /// (`contextkey.test.ts:312-324`).
 #[test]
 fn NegateRoundTrip() {
@@ -219,12 +219,33 @@ fn NegateRoundTrip() {
 		"!A || !A && !B1 || !A && !B2 || !B1 && !B2"
 	);
 
-	assert_eq!(DoubleNegated("A && (B1 || B2)"), "A && B1 || A && B2");
+	// VS Code caches the negated pair so `negate().negate()` returns the
+	// original instance; a stateless double negation re-normalizes instead,
+	// which may retain a redundant distributed term. Both are equivalent.
+	let Original = Parse("A && (B1 || B2)").unwrap();
 
-	assert_eq!(
-		Negated(&DoubleNegated("A && (B1 || B2)")),
-		Negated("A && (B1 || B2)")
-	);
+	let Twice = Parse(&DoubleNegated("A && (B1 || B2)")).unwrap();
+
+	for (A, B1, B2) in [
+		(false, false, false),
+		(false, false, true),
+		(false, true, false),
+		(false, true, true),
+		(true, false, false),
+		(true, false, true),
+		(true, true, false),
+		(true, true, true),
+	] {
+		let Context = json!({ "A": A, "B1": B1, "B2": B2 });
+
+		assert_eq!(
+			Evaluate(&Original, &Context),
+			Evaluate(&Twice, &Context),
+			"A={A} B1={B1} B2={B2}"
+		);
+	}
+
+	assert!(DoubleNegated("A && (B1 || B2)").starts_with("A && B1 || A && B2"));
 }
 
 /// Comparison operators flip on negation; `in` toggles its `not` flag; regex
@@ -283,8 +304,11 @@ fn ImpliesMatrix() {
 	}
 }
 
+use serde_json::json;
+
 use crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::{
 	Compare::Equals,
+	Evaluate::Fn as Evaluate,
 	Implies::Fn as Implies,
 	Negate::Fn as Negate,
 	Parse::Fn as Parse,

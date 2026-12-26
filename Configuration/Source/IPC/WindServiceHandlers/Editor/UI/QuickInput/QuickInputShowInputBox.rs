@@ -4,9 +4,9 @@
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
 //!   `quickInput:showInputBox`; builds `InputBox::Struct` from the object in
-//!   argument 0 (`prompt`, `placeholder`, `password`, `value`, `title`,
-//!   `ignoreFocusOut`), calls `ShowInputBox` and returns the entered string, or
-//!   `null` when cancelled.
+//!   argument 0 (`prompt`, `placeholder`, `password`, `value`,
+//!   `valueSelection`, `title`, `ignoreFocusOut`), calls `ShowInputBox` and
+//!   returns the entered string, or `null` when cancelled.
 //! - `MUST` treat a missing or non-string option as `None`, with `password`
 //!   defaulting to `false` (mechanism: `M!`/`Texted`/`Flagged`/`Default`).
 //! - Refuses a provider failure by returning `"quickInput:showInputBox failed:
@@ -26,6 +26,8 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+	let ValueSelection = Selection_Of(&Arguments);
+
 	let Result = RunTime
 		.Environment
 		.ShowInputBox(Some(InputBox::Struct {
@@ -76,6 +78,8 @@ pub async fn Fn(
 					|> Texted
 					|> Map(|S| S.to_string())
 			),
+
+			ValueSelection,
 		}))
 		.await
 		.map_err(|Error| {
@@ -85,6 +89,22 @@ pub async fn Fn(
 	use Common::UserInterface::{DTO::InputBox, Provider::Trait as _};
 
 	Ok(Result.map(|S| json!(S)).unwrap_or(Value::Null))
+}
+
+/// Reads an optional `[start, end]` character-offset pair from the first
+/// argument object; malformed or out-of-range pairs are ignored.
+fn Selection_Of(Arguments:&[Value]) -> Option<(u32, u32)> {
+	let Pair = Arguments.first()?.get("valueSelection")?.as_array()?;
+
+	if Pair.len() != 2 {
+		return None;
+	}
+
+	let Start = u32::try_from(Pair[0].as_u64()?).ok()?;
+
+	let End = u32::try_from(Pair[1].as_u64()?).ok()?;
+
+	Some((Start, End))
 }
 
 use std::sync::Arc;

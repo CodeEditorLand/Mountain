@@ -240,29 +240,10 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 			},
 
 			_ => {
-				if Character.is_ascii_digit()
-					|| (Character == '-'
-						&& Characters
-							.get(Index + 1)
-							.is_some_and(|C| C.is_ascii_digit()))
-				{
-					let Start = Index;
-
-					let mut End = Index + 1;
-
-					while End < Characters.len()
-						&& (Characters[End].is_ascii_digit()
-							|| Characters[End] == '.')
-					{
-						End += 1;
-					}
-
-					let Text:String = Characters[Start..End].iter().collect();
-
-					Tokens.push(Token::Number(Text));
-
-					Index = End;
-				} else if IsWordStart(Character) {
+				// VS Code's scanner has no number token: digits, signs and dots
+				// are ordinary string characters and are coerced only by the
+				// parser (`_value` -> `withFloatOrStr`).
+				if IsWordStart(Character) {
 					let Start = Index;
 
 					let mut End = Index;

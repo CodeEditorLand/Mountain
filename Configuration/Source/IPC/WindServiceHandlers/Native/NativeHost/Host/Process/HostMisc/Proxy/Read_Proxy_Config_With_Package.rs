@@ -1,12 +1,16 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Read_Proxy_Config_With_Package::Fn: Read_Proxy_Config_With_Package
 
-/// `nativeHost:readProxyConfigWithPackage`: reads the macOS system proxy
-/// configuration through `scutil --proxy` and answers the
-/// `@vscode/os-proxy-resolver` config shape.
+/// `nativeHost:readProxyConfigWithPackage`: reads the system proxy
+/// configuration and answers the `@vscode/os-proxy-resolver` config shape.
+///
+/// On macOS it runs `scutil --proxy`; on Windows it reads the per-user
+/// IE/WinINET settings (`ProxyEnable`, `ProxyServer`, `ProxyOverride`,
+/// `AutoConfigURL`, `AutoDetect`) from the registry.
 ///
 /// # Errors
 ///
-/// Returns `Err` when `scutil` fails or this host is not macOS.
+/// Returns `Err` when `scutil` fails or this host is neither macOS nor
+/// Windows.
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
@@ -50,10 +54,24 @@ pub fn Fn() -> Result<Value, String> {
 		}))
 	}
 
-	#[cfg(not(target_os = "macos"))]
+	#[cfg(target_os = "windows")]
+	{
+		let Rows = super::Reg_Query_Key::Fn(
+			"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet \
+			 Settings",
+		)
+		.unwrap_or_default();
+
+		let Settings = super::Windows_Proxy_Settings::Settings_From_Rows(&Rows);
+
+		Ok(super::Windows_Proxy_Settings::Config(&Settings))
+	}
+
+	#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 	{
 		Err(String::from(
-			"nativeHost:readProxyConfigWithPackage is only supported on macOS",
+			"nativeHost:readProxyConfigWithPackage is only supported on macOS \
+			 and Windows",
 		))
 	}
 }

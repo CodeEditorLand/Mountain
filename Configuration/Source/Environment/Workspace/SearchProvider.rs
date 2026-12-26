@@ -8,9 +8,10 @@
 //!   `WalkBuilder` (`.gitignore`/`.ignore` aware), searches each file with a
 //!   sink, and returns `FileMatch` objects (`resource`, 1-based `lineNumber`,
 //!   `preview` capped at 512 bytes, `columns` as 0-based character ranges).
-//! - `MUST` honour cancellation flags from `Feature::SearchCancellationFlags`,
-//!   include/exclude globs, hidden files, symlinks, context lines, max file
-//!   size, timeout, `max_results`, `offset` and progressive
+//! - `MUST` honour cancellation flags from `Feature::SearchCancellationFlags`
+//!   (default mode) or `Feature::Search`'s snapshot-backed handle
+//!   (`ReactorSearch`), include/exclude globs, hidden files, symlinks, context
+//!   lines, max file size, timeout, `max_results`, `offset` and progressive
 //!   `sky://search/progress` batches keyed by `clientId` (mechanism: walker
 //!   predicate and `PerFileSink`).
 //! - Refuses an invalid regex with `InvalidArgument` and propagates query

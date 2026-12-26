@@ -2819,15 +2819,14 @@ pub async fn Fn(
 						}),
 					));
 
-	use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
+					use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
 
 					for Scheme in &Schemes {
-						let _ = RunTime
+						RunTime
 							.Environment
 							.ApplicationState
 							.Feature
-							.ExternalURIOpeners
-							.insert(
+							.InsertExternalURIOpener(
 								Scheme.to_string(),
 
 								ExternalURIOpenerRegistration {
@@ -2835,7 +2834,8 @@ pub async fn Fn(
 									ExtensionID:ExtensionID.clone(),
 									OpenerID:OpenerID.clone(),
 								},
-							);
+							)
+							.await;
 					}
 				}
 
@@ -4212,14 +4212,24 @@ pub async fn Fn(
 
 				match RequestID.is_empty() {
 					false => {
-						match RunTime
+						#[cfg(not(feature = "ReactorProviders"))]
+						let Cancelled = RunTime
 							.Environment
 							.ApplicationState
 							.Feature
 							.LanguageProviderCancellations
-							.remove(RequestID)
+							.remove(RequestID);
 
-						{
+						#[cfg(feature = "ReactorProviders")]
+						let Cancelled = RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.LanguageProviderCancellations
+							.Take(RequestID.to_string())
+							.await;
+
+						match Cancelled {
 							Some(Sender) => {
 								let _ = Sender.send(true);
 

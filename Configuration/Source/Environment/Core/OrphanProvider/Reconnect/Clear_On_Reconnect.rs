@@ -13,22 +13,7 @@ pub async fn Fn(Environment:&MountainEnvironment) {
 
 	crate::MainThreadWrite!(Services.URIOpeners, Clear());
 
-	{
-		let LegacyOpeners =
-			&Environment.ApplicationState.Feature.ExternalURIOpeners;
-
-		let mut LegacySchemes:Vec<String> = Vec::new();
-
-		let _ = LegacyOpeners.scan::<String, ()>(.., |Scheme, _| {
-			LegacySchemes.push(Scheme.to_string());
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		for Scheme in LegacySchemes {
-			LegacyOpeners.remove(&Scheme);
-		}
-	}
+	Environment.ApplicationState.Feature.ClearExternalURIOpeners().await;
 
 	crate::MainThreadWrite!(Services.ProgressReports, Clear());
 

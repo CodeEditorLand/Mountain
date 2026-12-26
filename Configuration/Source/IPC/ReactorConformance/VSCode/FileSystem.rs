@@ -5,9 +5,9 @@
 //! - Suite name and family are `VSCode::FileSystem`.
 //! - URI checks assert Mountain's public
 //!   `VSCode::base::common::uri::URI::{percentDecode, parse, file,
-//!   file::ToPath, toJSON, revive}` helpers against expected values copied from
-//!   `Dependency/Microsoft/Dependency/Editor/src/vs/base/test/common/uri.test.
-//!   ts` (cited per check).
+//!   file::ToPath, toString, fsPath, toJSON, revive}` helpers against expected
+//!   values copied from `Dependency/Microsoft/Dependency/Editor/src/vs/base/
+//!   test/common/uri.test.ts` and `vs/base/common/uri.ts` (cited per check).
 //! - Windows path-spelling checks follow the vendored test's `isWindows` branch
 //!   and report `Unsupported` on other platforms.
 //! - File-service checks exercise `ReactorCommands::Dispatch::Try::Fn` for
@@ -19,12 +19,17 @@
 //!
 //! ## Limits
 //!
-//! - Only the decoded URI payload fields are asserted; Mountain's canonical URL
-//!   renderer does not percent-encode a drive colon the way VS Code's
-//!   `toString()` does, so that surface is not asserted here.
-//! - Known divergences (query/fragment parsing, malformed percent escapes,
-//!   relative path leading slash, drive-letter lowercasing) live in
-//!   `VSCode::FileSystemGaps`, not in this parity suite.
+//! - `URI::toString::{Fn, Fn_With}` is asserted for the decoded payloads the
+//!   parser and `URI.file` produce (drive colon encoded as `%3A`, authority
+//!   userinfo/port/IPv6 handling, minimal `toString(true)` encoding); it does
+//!   not hold VS Code's cached `external` string. `URI::fsPath::{Fn, Fn_With}`
+//!   asserts the platform-native path spelling; the Windows separator cases
+//!   report `Unsupported` on other platforms. Lone UTF-16 surrogates from the
+//!   upstream minimal-encoding table cannot be represented in Rust `str` and
+//!   are omitted.
+//! - The diagnostic entries in `VSCode::FileSystemGaps` are excluded from this
+//!   parity suite; this suite asserts the realised VS Code expectations
+//!   directly.
 //! - The file-service checks assert observable filesystem side effects and
 //!   coarse success/error outcomes, not every metadata field; full wire-shape
 //!   parity belongs to `FileSystem::Differential`.
@@ -39,6 +44,14 @@ pub fn Fn() -> Suite {
 	let Family = "VSCode::FileSystem";
 
 	let mut Checks:Vec<Check> = Vec::new();
+
+	use crate::VSCode::base::common::uri::URI::{
+		file,
+		fsPath,
+		parse,
+		revive,
+		toString,
+	};
 
 	// ------------------------------------------------------------------
 	// URI.percentDecode
@@ -567,6 +580,774 @@ pub fn Fn() -> Suite {
 			assert_eq!(Revived["query"], json!(""));
 
 			assert_eq!(Revived["fragment"], json!(""));
+		},
+	));
+
+	// Oracle: vs/base/test/common/uri.test.ts:576-581 (`URI.revive({
+	// scheme: '' }).scheme === ''`; revival skips validation) and
+	// vs/base/common/uri.ts:161-181 (`new Uri(components)` defaults every
+	// missing or falsy component with `|| _empty`).
+	Checks.push(Verify(
+		"revive-empty-scheme-stays-empty",
+		"VSCode::FileSystem::URI.revive",
+		Family,
+		|| {
+			let Empty = revive::Fn(Some(&json!({ "scheme": "" })));
+
+			assert_eq!(Empty["scheme"], json!(""));
+
+			assert_eq!(Empty["authority"], json!(""));
+
+			assert_eq!(Empty["path"], json!(""));
+
+			assert_eq!(Empty["query"], json!(""));
+
+			assert_eq!(Empty["fragment"], json!(""));
+		},
+	));
+
+	// Oracle: vs/base/common/uri.ts:161-181 (`this.authority =
+	// schemeOrData.authority || _empty`, ...): missing components and falsy
+	// JSON values (null, false, 0) become the empty string while a truthy
+	// non-string value is kept verbatim.
+	Checks.push(Verify(
+		"revive-defaults-missing-and-falsy-components",
+		"VSCode::FileSystem::URI.revive",
+		Family,
+		|| {
+			let Missing = revive::Fn(Some(&json!({
+				"path": "/x",
+				"scheme": "file"
+			})));
+
+			assert_eq!(
+				Missing,
+				json!({
+					"$mid": 1,
+					"scheme": "file",
+					"authority": "",
+					"path": "/x",
+					"query": "",
+					"fragment": ""
+				})
+			);
+
+			let Falsy = revive::Fn(Some(&json!({
+				"authority": null,
+				"fragment": 7,
+				"path": false,
+				"query": 0,
+				"scheme": "file"
+			})));
+
+			assert_eq!(Falsy["authority"], json!(""));
+
+			assert_eq!(Falsy["path"], json!(""));
+
+			assert_eq!(Falsy["query"], json!(""));
+
+			assert_eq!(Falsy["fragment"], json!(7));
+		},
+	));
+
+	// Oracle: vs/base/common/uri.ts:404-419 (`URI.revive` clones the
+	// components and `new Uri(components)` keeps extra fields; the cached
+	// `external`, `fsPath` and `_sep` renderer state survives revival and an
+	// existing `$mid` is preserved).
+	Checks.push(Verify(
+		"revive-preserves-cached-renderer-fields",
+		"VSCode::FileSystem::URI.revive",
+		Family,
+		|| {
+			let Tagged = json!({
+				"$mid": 1,
+				"_sep": 1,
+				"authority": "",
+				"external": "file:///c%3A/win/path",
+				"fragment": "",
+				"fsPath": "c:\\win\\path",
+				"path": "/c:/win/path",
+				"query": "",
+				"scheme": "file"
+			});
+
+			let Revived = revive::Fn(Some(&Tagged));
+
+			assert_eq!(Revived, Tagged);
+
+			assert_eq!(Revived["external"], json!("file:///c%3A/win/path"));
+
+			assert_eq!(Revived["fsPath"], json!("c:\\win\\path"));
+
+			assert_eq!(Revived["_sep"], json!(1));
+		},
+	));
+
+	// ------------------------------------------------------------------
+	// URI.toString
+	// ------------------------------------------------------------------
+
+	let ToString = "VSCode::FileSystem::URI.toString";
+
+	// Oracle: vs/base/test/common/uri.test.ts:14-19 (`file#toString`),
+	// :343-358 (`URI.file` keeps the argument as a path and always emits a
+	// leading slash), :367-380 (query-only scheme, upper-case percent
+	// escapes and non-HTTP drive-letter lowercasing), :402-406 (reserved and
+	// non-ASCII escapes), :481-498 (`file:foo/bar` renders with an
+	// authority-less slash) and :583-586 (malformed escapes re-encode as
+	// `%25`); `uri.ts:673-742` `_asFormatted`.
+	Checks.push(Verify(
+		"toString-file-and-scheme-rendering",
+
+		ToString,
+
+		Family,
+
+		|| {
+			for (Input, Expected) in [
+				("c:/win/path", "file:///c%3A/win/path"),
+				("C:/win/path", "file:///c%3A/win/path"),
+				("c:/win/path/", "file:///c%3A/win/path/"),
+				("/c:/win/path", "file:///c%3A/win/path"),
+				("a.file", "file:///a.file"),
+			] {
+				assert_eq!(
+					toString::Fn(&file::Fn(Input)),
+
+					Expected,
+
+					"{Input}"
+				);
+			}
+
+			assert_eq!(
+				toString::Fn(&file::Fn("file://path/to/file")),
+
+				"file:///file%3A//path/to/file"
+			);
+
+			assert_eq!(
+				toString::Fn(&file::Fn(
+					"/Users/jrieken/Code/_samples/18500/Mödel + Other Thîngß/model.js"
+				)),
+
+				"file:///Users/jrieken/Code/_samples/18500/M%C3%B6del%20%2B%20Other%20Th%C3%AEng%C3%9F/model.js"
+			);
+
+			assert_eq!(
+				toString::Fn(&parse::Fn("stuff:?qüery")),
+
+				"stuff:?q%C3%BCery"
+			);
+
+			assert_eq!(
+				toString::Fn(&parse::Fn("file://sh%c3%a4res/path")),
+
+				"file://sh%C3%A4res/path"
+			);
+
+			assert_eq!(
+				toString::Fn(&parse::Fn(
+					"untitled:c:/Users/jrieken/Code/abc.txt"
+				)),
+
+				"untitled:c%3A/Users/jrieken/Code/abc.txt"
+			);
+
+			assert_eq!(
+				toString::Fn(&parse::Fn(
+					"untitled:C:/Users/jrieken/Code/abc.txt"
+				)),
+
+				"untitled:c%3A/Users/jrieken/Code/abc.txt"
+			);
+
+			assert_eq!(
+				toString::Fn(&parse::Fn("file:foo/bar")),
+
+				"file:///foo/bar"
+			);
+
+			assert_eq!(
+				toString::Fn(&parse::Fn("file://some/%.txt")),
+
+				"file://some/%25.txt"
+			);
+
+			assert_eq!(
+				toString::Fn(&parse::Fn("file://some/%A0.txt")),
+
+				"file://some/%25A0.txt"
+			);
+		},
+	));
+
+	// Oracle: vs/base/test/common/uri.test.ts:408-437 (port kept, userinfo
+	// encoded per component, colon in password encoded as `%3A`) and
+	// :710-715 (IPv6 literals keep `[`/`]`/`:` while the host is lowercased).
+	Checks.push(Verify(
+		"toString-authority-userinfo-port-ipv6",
+		ToString,
+		Family,
+		|| {
+			assert_eq!(
+				toString::Fn(&parse::Fn("http://localhost:8080/far")),
+				"http://localhost:8080/far"
+			);
+
+			assert_eq!(
+				toString::Fn(&json!({
+					"scheme": "http",
+					"authority": "löcalhost:8080",
+					"path": "/far"
+				})),
+				"http://l%C3%B6calhost:8080/far"
+			);
+
+			for (Input, Expected) in [
+				(
+					"http://foo:bar@localhost/far",
+					"http://foo:bar@localhost/far",
+				),
+				("http://foo@localhost/far", "http://foo@localhost/far"),
+				(
+					"http://foo:bAr@localhost:8080/far",
+					"http://foo:bAr@localhost:8080/far",
+				),
+				(
+					"http://foo@localhost:8080/far",
+					"http://foo@localhost:8080/far",
+				),
+			] {
+				assert_eq!(
+					toString::Fn(&parse::Fn(Input)),
+					Expected,
+					"{Input}"
+				);
+			}
+
+			assert_eq!(
+				toString::Fn(&json!({
+					"scheme": "http",
+					"authority": "föö:bör@löcalhost:8080",
+					"path": "/far"
+				})),
+				"http://f%C3%B6%C3%B6:b%C3%B6r@l%C3%B6calhost:8080/far"
+			);
+
+			assert_eq!(
+				toString::Fn(&parse::Fn("http://foo:pa:ss@localhost/far")),
+				"http://foo:pa%3Ass@localhost/far"
+			);
+
+			assert_eq!(
+				parse::Fn(&toString::Fn(&parse::Fn(
+					"http://foo:pa:ss@localhost/far"
+				)))["authority"],
+				json!("foo:pa:ss@localhost")
+			);
+
+			for (Input, Expected) in [
+				(
+					"http://[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html",
+					"http://[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html",
+				),
+				(
+					"http://user@[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html",
+					"http://user@[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html",
+				),
+				(
+					"http://us[er@[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html",
+					"http://us%5Ber@[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html",
+				),
+			] {
+				assert_eq!(
+					toString::Fn(&parse::Fn(Input)),
+					Expected,
+					"{Input}"
+				);
+			}
+		},
+	));
+
+	// Oracle: vs/base/test/common/uri.test.ts:377-400 (`http`/`https` keep
+	// drive-like path case in normal and minimal form; other schemes
+	// lowercase the drive letter).
+	Checks.push(Verify(
+		"toString-drive-letter-normalization",
+		ToString,
+		Family,
+		|| {
+			for Scheme in ["http", "https", "HtTp", "HTTPS"] {
+				let Parsed =
+					parse::Fn(&format!("{Scheme}://example.test/C:/Secret"));
+
+				let Normal = format!("{Scheme}://example.test/C%3A/Secret");
+
+				let Minimal = format!("{Scheme}://example.test/C:/Secret");
+
+				assert_eq!(toString::Fn(&Parsed), Normal, "{Scheme}");
+
+				assert_eq!(
+					toString::Fn_With(&Parsed, true),
+					Minimal,
+					"{Scheme}"
+				);
+
+				assert_eq!(
+					toString::Fn_With(&parse::Fn(&toString::Fn(&Parsed)), true),
+					Minimal,
+					"{Scheme}"
+				);
+			}
+
+			for Scheme in ["file", "untitled", "vscode-remote", "custom"] {
+				assert_eq!(
+					toString::Fn_With(
+						&parse::Fn(&format!("{Scheme}://server/C:/Secret")),
+						true
+					),
+					format!("{Scheme}://server/c:/Secret"),
+					"{Scheme}"
+				);
+			}
+		},
+	));
+
+	// Oracle: vs/base/test/common/uri.test.ts:93-121 (minimal encoding
+	// escapes only `?` and `#` and preserves unchanged runs) and :123-143
+	// (minimal and normal serialization are independent of cached forms).
+	// Lone UTF-16 surrogates from the upstream table are not representable
+	// in a Rust `str` and are omitted.
+	Checks.push(Verify(
+		"toString-minimal-encoding",
+
+		ToString,
+
+		Family,
+
+		|| {
+			let Suffix = "segment/".repeat(32);
+
+			for (Path, Expected) in [
+				("", ""),
+				("a", "a"),
+				("plain/path", "plain/path"),
+				("?", "%3F"),
+				("#", "%23"),
+				("?#", "%3F%23"),
+				("#?", "%23%3F"),
+				("??##", "%3F%3F%23%23"),
+				("?tail", "%3Ftail"),
+				("#tail", "%23tail"),
+				("head?", "head%3F"),
+				("head#", "head%23"),
+				("before?between#after", "before%3Fbetween%23after"),
+				("before#between?after", "before%23between%3Fafter"),
+				("before??##after", "before%3F%3F%23%23after"),
+				("%23/%3F?raw#", "%23/%3F%3Fraw%23"),
+				("é/🐱?終#", "é/🐱%3F終%23"),
+			] {
+				assert_eq!(
+					toString::Fn_With(
+						&json!({ "scheme": "test", "path": Path }),
+
+						true
+					),
+
+					format!("test:{Expected}"),
+
+					"{Path}"
+				);
+			}
+
+			let Long = format!("prefix?{Suffix}#tail");
+
+			assert_eq!(
+				toString::Fn_With(
+					&json!({ "scheme": "test", "path": Long }),
+
+					true
+				),
+
+				format!("test:prefix%3F{Suffix}%23tail")
+			);
+
+			let Components = json!({
+				"authority": "us?er:pa#ss@EXAMPLE.com:8080",
+				"fragment": "fragment?#",
+				"path": "/path#before?after",
+				"query": "query#part?more",
+				"scheme": "foo"
+			});
+
+			let Minimal = "foo://us%3Fer:pa%23ss@example.com:8080/path%23before%3Fafter?query%23part%3Fmore#fragment?#";
+
+			let Normal = "foo://us%3Fer:pa%23ss@example.com:8080/path%23before%3Fafter?query%23part%3Fmore#fragment%3F%23";
+
+			assert_eq!(toString::Fn_With(&Components, true), Minimal);
+
+			assert_eq!(toString::Fn(&Components), Normal);
+
+			assert_eq!(toString::Fn_With(&Components, true), Minimal);
+
+			assert_eq!(toString::Fn(&Components), Normal);
+		},
+	));
+
+	// Oracle: vs/base/test/common/uri.test.ts:62-91 (`http#toString` and
+	// `encode=FALSE`), :455-478 (query encoding and parse(toString()) round
+	// trip), :500-508 (`toString(true)` keeps hash/query delimiters) and
+	// :616-644 (parse -> toString -> parse preserves every component).
+	Checks.push(Verify(
+		"toString-http-query-fragment-and-roundtrip",
+
+		ToString,
+
+		Family,
+
+		|| {
+			assert_eq!(
+				toString::Fn(&json!({
+					"scheme": "http",
+					"authority": "www.example.com",
+					"path": "/my/path"
+				})),
+
+				"http://www.example.com/my/path"
+			);
+
+			assert_eq!(
+				toString::Fn(&json!({
+					"scheme": "http",
+					"authority": "www.EXAMPLE.com",
+					"path": "/my/path"
+				})),
+
+				"http://www.example.com/my/path"
+			);
+
+			// `URI.from({ scheme: 'http', authority: '', path: 'my/path' })`
+			// applies `_referenceResolution` in the constructor (uri.ts:175)
+			// before rendering; `parse` performs the same resolution for the
+			// decoded payload the renderer receives.
+			assert_eq!(toString::Fn(&parse::Fn("http:/my/path")), "http:/my/path");
+
+			assert_eq!(
+				toString::Fn(&json!({
+					"scheme": "http",
+					"authority": "",
+					"path": "/my/path"
+				})),
+
+				"http:/my/path"
+			);
+
+			let Query = json!({
+				"authority": "example.com",
+				"path": "/",
+				"query": "test=true",
+				"scheme": "http"
+			});
+
+			assert_eq!(toString::Fn(&Query), "http://example.com/?test%3Dtrue");
+
+			assert_eq!(
+				toString::Fn_With(&Query, true),
+
+				"http://example.com/?test=true"
+			);
+
+			let Fragment = json!({
+				"authority": "example.com",
+				"fragment": "test=true",
+				"path": "/",
+				"query": "",
+				"scheme": "http"
+			});
+
+			assert_eq!(toString::Fn(&Fragment), "http://example.com/#test%3Dtrue");
+
+			assert_eq!(
+				toString::Fn_With(&Fragment, true),
+
+				"http://example.com/#test=true"
+			);
+
+			assert_eq!(
+				toString::Fn_With(
+					&json!({
+						"scheme": "http",
+						"path": "/api/files/test.me",
+						"query": "t=1234"
+					}),
+
+					true
+				),
+
+				"http:/api/files/test.me?t=1234"
+			);
+
+			let Parsed = parse::Fn("file://shares/pröjects/c%23/#l12");
+
+			assert_eq!(
+				toString::Fn(&Parsed),
+
+				"file://shares/pr%C3%B6jects/c%23/#l12"
+			);
+
+			assert_eq!(
+				toString::Fn_With(&Parsed, true),
+
+				"file://shares/pröjects/c%23/#l12"
+			);
+
+			let Minimal_Again = parse::Fn(&toString::Fn_With(&Parsed, true));
+
+			let Normal_Again = parse::Fn(&toString::Fn(&Parsed));
+
+			for Field in ["authority", "path", "query", "fragment"] {
+				assert_eq!(
+					Minimal_Again[Field], Normal_Again[Field],
+
+					"{Field}"
+				);
+			}
+
+			let Uri = parse::Fn("https://go.microsoft.com/fwlink/?LinkId=518008");
+
+			assert_eq!(
+				toString::Fn_With(&Uri, true),
+
+				"https://go.microsoft.com/fwlink/?LinkId=518008"
+			);
+
+			assert_eq!(
+				toString::Fn(&Uri),
+
+				"https://go.microsoft.com/fwlink/?LinkId%3D518008"
+			);
+
+			assert_eq!(parse::Fn(&toString::Fn(&Uri))["query"], Uri["query"]);
+
+			let Uri = parse::Fn(
+				"https://go.microsoft.com/fwlink/?LinkId=518008&foö&ké¥=üü",
+			);
+
+			assert_eq!(
+				toString::Fn_With(&Uri, true),
+
+				"https://go.microsoft.com/fwlink/?LinkId=518008&foö&ké¥=üü"
+			);
+
+			assert_eq!(
+				toString::Fn(&Uri),
+
+				"https://go.microsoft.com/fwlink/?LinkId%3D518008%26fo%C3%B6%26k%C3%A9%C2%A5%3D%C3%BC%C3%BC"
+			);
+
+			assert_eq!(
+				parse::Fn(&toString::Fn(&Uri))["query"],
+
+				json!("LinkId=518008&foö&ké¥=üü")
+			);
+
+			assert_eq!(
+				toString::Fn_With(
+					&parse::Fn(
+						"https://twitter.com/search?src=typd&q=%23tag"
+					),
+
+					true
+				),
+
+				"https://twitter.com/search?src=typd&q=%23tag"
+			);
+
+			for Input in [
+				"http://localhost:3000/#/foo?bar=baz",
+				"http://localhost:3000/foo?bar=baz",
+			] {
+				assert_eq!(
+					toString::Fn_With(&parse::Fn(Input), true),
+
+					Input,
+
+					"{Input}"
+				);
+			}
+
+			for Value in [
+				parse::Fn("http://localhost:8080/far"),
+				file::Fn("c:\\test with %25\\c#code"),
+				file::Fn("\\\\shäres\\path\\c#\\plugin.json"),
+				parse::Fn("http://api/files/test.me?t=1234"),
+				parse::Fn("http://api/files/test.me?t=1234#fff"),
+				parse::Fn("http://api/files/test.me#fff"),
+			] {
+				let Rendered = toString::Fn(&Value);
+
+				let Again = parse::Fn(&Rendered);
+
+				for Field in ["scheme", "authority", "path", "query", "fragment"] {
+					assert_eq!(
+						Again[Field], Value[Field],
+
+						"{Field} of {Rendered}"
+					);
+				}
+			}
+		},
+	));
+
+	// ------------------------------------------------------------------
+	// URI.fsPath
+	// ------------------------------------------------------------------
+
+	let FsPath = "VSCode::FileSystem::URI.fsPath";
+
+	// Oracle: vs/base/test/common/uri.test.ts:32-48 (`file#fsPath
+	// (win-special)`), :51-60 (authority-only root), :207-215 (`parse`
+	// fsPath for drive and UNC URIs), :338-341 (`_:` is not a drive letter),
+	// :439-453 (`correctFileUriToFilePath2`) and :717-724 (apostrophes in
+	// user directory names). Windows separators follow the vendored
+	// `isWindows` branch; `uri.ts:643-668` `uriToFsPath`.
+	Checks.push(Windows_Only(
+		"fs-path-windows-spelling",
+
+		FsPath,
+
+		Family,
+
+		|| {
+			for (Input, Expected) in [
+				("c:\\win\\path", "c:\\win\\path"),
+				("c:\\win/path", "c:\\win\\path"),
+				("c:/win/path", "c:\\win\\path"),
+				("c:/win/path/", "c:\\win\\path\\"),
+				("C:/win/path", "c:\\win\\path"),
+				("/c:/win/path", "c:\\win\\path"),
+				("./c/win/path", "\\.\\c\\win\\path"),
+			] {
+				assert_eq!(fsPath::Fn(&file::Fn(Input)), Expected, "{Input}");
+			}
+
+			for (Input, Expected) in [
+				("file:///c:/test/me", "c:\\test\\me"),
+				(
+					"file://shares/files/c%23/p.cs",
+
+					"\\\\shares\\files\\c#\\p.cs"
+				),
+				(
+					"file:///c:/Source/Z%C3%BCrich%20or%20Zurich%20(%CB%88zj%CA%8A%C9%99r%C9%AAk,/Code/resources/app/plugins",
+
+					"c:\\Source\\Zürich or Zurich (ˈzjʊərɪk,\\Code\\resources\\app\\plugins"
+				),
+				(
+					"file://monacotools/folder/isi.txt",
+
+					"\\\\monacotools\\folder\\isi.txt"
+				),
+				(
+					"file://monacotools1/certificates/SSL/",
+
+					"\\\\monacotools1\\certificates\\SSL\\"
+				),
+				("file:///_:/path", "\\_:\\path"),
+				(
+					"file:///C:/Users/Abd-al-Haseeb's_Dell/Studio/w3mage/wp-content/database.ht.sqlite",
+
+					"c:\\Users\\Abd-al-Haseeb's_Dell\\Studio\\w3mage\\wp-content\\database.ht.sqlite"
+				),
+			] {
+				assert_eq!(fsPath::Fn(&parse::Fn(Input)), Expected, "{Input}");
+			}
+
+			let Authority_Only = parse::Fn(
+				"file://%2Fhome%2Fticino%2Fdesktop%2Fcpluscplus%2Ftest.cpp",
+			);
+
+			assert_eq!(fsPath::Fn(&Authority_Only), "\\");
+		},
+	));
+
+	// Oracle: vs/base/common/uri.ts:643-668 (`uriToFsPath(uri,
+	// keepDriveLetterCasing)`: when the flag is true the drive letter keeps
+	// its case and the leading slash is still dropped; the default
+	// lowercases it).
+	Checks.push(Windows_Only(
+		"fs-path-keep-drive-letter-casing",
+		FsPath,
+		Family,
+		|| {
+			assert_eq!(
+				fsPath::Fn_With(&file::Fn("C:/win/path"), true),
+				"C:\\win\\path"
+			);
+
+			assert_eq!(
+				fsPath::Fn_With(&parse::Fn("file:///C:/alex.txt"), true),
+				"C:\\alex.txt"
+			);
+
+			assert_eq!(
+				fsPath::Fn_With(&parse::Fn("file:///c:/alex.txt"), true),
+				"c:\\alex.txt"
+			);
+
+			assert_eq!(
+				fsPath::Fn(&parse::Fn("file:///C:/alex.txt")),
+				"c:\\alex.txt"
+			);
+
+			// The UNC branch precedes the drive-letter branch.
+			assert_eq!(
+				fsPath::Fn_With(
+					&parse::Fn("file://shares/files/c%23/p.cs"),
+					true
+				),
+				"\\\\shares\\files\\c#\\p.cs"
+			);
+		},
+	));
+
+	// Oracle: vs/base/common/uri.ts:643-668 (only `file` URIs with a
+	// non-empty authority and a path longer than one code unit take the UNC
+	// branch; other schemes keep the drive-letter/separator rules) and
+	// uri.test.ts:51-60, :338-341.
+	Checks.push(Windows_Only(
+		"fs-path-non-file-schemes-and-root",
+		FsPath,
+		Family,
+		|| {
+			assert_eq!(
+				fsPath::Fn(&parse::Fn("untitled:Untitled-1")),
+				"Untitled-1"
+			);
+
+			assert_eq!(
+				fsPath::Fn(&parse::Fn("git:/c:/repo/file.ts")),
+				"c:\\repo\\file.ts"
+			);
+
+			assert_eq!(
+				fsPath::Fn(&json!({
+					"scheme": "inmemory",
+					"authority": "server",
+					"path": "/a/b"
+				})),
+				"\\a\\b"
+			);
+
+			assert_eq!(
+				fsPath::Fn(&json!({
+					"scheme": "file",
+					"authority": "server",
+					"path": "/"
+				})),
+				"\\"
+			);
 		},
 	));
 

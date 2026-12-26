@@ -7,7 +7,12 @@
 //! - `Show_Window(&AppHandle) -> Result<Value, String>`: shows and focuses the
 //!   `main` window and returns `null`.
 //! - `Set_Application_Badge(&AppHandle, &[Value]) -> Result<Value, String>`:
-//!   sets the dock badge count or label from slot 0 and returns `null`.
+//!   sets the dock badge count or label from slot 0 and returns `null`. On
+//!   Windows the count is drawn into a 32x32 RGBA taskbar overlay icon
+//!   (`Badge_Overlay::Count`, `99+` above two digits) and applied through
+//!   `WebviewWindow::set_overlay_icon`; a non-numeric label shows a red disc
+//!   with a white dot (`Badge_Overlay::Dot`); `<= 0`, empty or absent clears
+//!   the overlay.
 //! - `Get_Active_Window_Position(&AppHandle) -> Result<Value, String>`: returns
 //!   the `main` window outer rectangle as `{ x, y, width, height }`.
 //! - `Set_Zoom(&AppHandle, &Arc<ApplicationRunTime>, &[Value]) -> Result<Value,
@@ -50,7 +55,9 @@
 //! - Window show/hide/focus and badge errors are ignored (`let _ =`);
 //!   `Hide_Window`, `Show_Window`, `Set_Application_Badge` and
 //!   `Get_Active_Window_Position` always return `Ok`.
-//! - `Set_Application_Badge` ignores `options` and reads only slot 0.
+//! - `Set_Application_Badge` ignores `options` and reads only slot 0. On
+//!   Windows a non-numeric label renders as a dot (the tiny overlay font only
+//!   covers digits and `+`), and Tauri's `set_badge_count` is a no-op there.
 //! - `Get_Free_Disk_Space` matches mount points by string prefix, returns `0`
 //!   when none matches, and treats an empty path as matching every disk.
 //! - `Open_Window` creates no window itself; `OpenAuxiliaryWindow::Fn::Fn` owns

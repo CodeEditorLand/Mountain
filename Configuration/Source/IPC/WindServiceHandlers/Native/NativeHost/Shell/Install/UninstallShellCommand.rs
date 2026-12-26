@@ -6,7 +6,8 @@
 //!   `/usr/local/bin/land` and returns `true`, including when the symlink is
 //!   already absent; on macOS a `PermissionDenied` error retries with
 //!   `osascript` and administrator privileges, passing the path through
-//!   `SH_TARGET`.
+//!   `SH_TARGET`. On Windows it removes `land.cmd` from the per-user shim
+//!   directory and drops that directory from the user `Path`.
 //! - `MUST` pass the target to `osascript` through the environment and quote it
 //!   with `quoted form of` (mechanism: `.env("SH_TARGET", ...)` and the
 //!   AppleScript expression).

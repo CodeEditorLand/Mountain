@@ -48,7 +48,13 @@ fn From_Real(
 
 	Family:&str,
 ) -> Check {
-	match Real.checks().iter().find(|Check| Check.name == Real_Name) {
+	let Suffix = format!("/{Real_Name}");
+
+	match Real
+		.checks()
+		.iter()
+		.find(|Check| Check.name == Real_Name || Check.name.ends_with(&Suffix))
+	{
 		Some(Found) => Check::new(Name, Surface, Family, Found.verdict.clone()),
 
 		None => {

@@ -7,16 +7,17 @@
 //!   constants flip; `Defined` -> `!key`; `Equals` <-> `NotEquals`; `Matches`
 //!   <-> `!(key =~ /pattern/flags)`; `Compare` flips the operator (`>` <->
 //!   `<=`, `>=` <-> `<`); `In` flips the `not` flag; `And` negates every part
-//!   into a normalized `Or`; `Or` negates every part into a normalized `And`
-//!   (which distributes the `And` over the `Or` terminals, matching
-//!   `ContextKeyOrExpr.negate`).
+//!   into a normalized `Or`; `Or` negates every part and distributes the `And`
+//!   over the `Or` terminals pairwise, exactly like `ContextKeyOrExpr.negate`.
 //! - `MUST` produce a normalized expression (`Not` only around a leaf, `Or`
 //!   distributed out of `And`).
 //!
 //! ## Limits
 //!
-//! - Double negation of a normalized expression returns the same normalized
-//!   expression only up to VS Code's normalization (which is idempotent).
+//! - Stateless: VS Code caches the negated counterpart on each node, so
+//!   `expr.negate().negate()` returns the original instance; calling this
+//!   function twice re-normalizes and may keep a redundant distributed term
+//!   (logically equivalent, e.g. `A && B1 || A && B2 || A && B1 && B2`).
 
 /// Returns the normalized negation of `Expression`.
 pub(crate) fn Fn(Expression:&WhenExpression) -> WhenExpression {
@@ -84,9 +85,45 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> WhenExpression {
 		},
 
 		WhenExpression::Or(Parts) => {
-			let Negated:Vec<WhenExpression> = Parts.iter().map(Fn).collect();
+			// `ContextKeyOrExpr.negate`: distribute the AND over the OR
+			// terminals pairwise (take the first two results each round),
+			// then normalize the combined OR with the redundant-term check.
+			let mut Result:Vec<WhenExpression> = Parts.iter().map(Fn).collect();
 
-			Normalize::NormalizeAnd(Negated, true)
+			while Result.len() > 1 {
+				let Left = Result.remove(0);
+
+				let Right = Result.remove(0);
+
+				let LeftTerms = match Left {
+					WhenExpression::Or(Items) => Items,
+
+					Other => vec![Other],
+				};
+
+				let RightTerms = match Right {
+					WhenExpression::Or(Items) => Items,
+
+					Other => vec![Other],
+				};
+
+				let mut All:Vec<WhenExpression> = Vec::new();
+
+				for LeftTerm in &LeftTerms {
+					for RightTerm in &RightTerms {
+						All.push(Normalize::NormalizeAnd(
+							vec![LeftTerm.clone(), RightTerm.clone()],
+							false,
+						));
+					}
+				}
+
+				let Combined = Normalize::NormalizeOr(All, false);
+
+				Result.insert(0, Combined);
+			}
+
+			Normalize::NormalizeOr(Result, true)
 		},
 	}
 }

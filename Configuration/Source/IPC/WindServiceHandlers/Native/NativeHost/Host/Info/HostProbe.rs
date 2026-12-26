@@ -11,9 +11,14 @@
 //!   `set_always_on_top`, and returns it.
 //! - `Thermal_State() -> Result<Value, String>`: on macOS parses `pmset -g
 //!   therm` `CPU_Speed_Limit` (`100` -> `"nominal"`, `90..=99` -> `"fair"`,
-//!   otherwise `"serious"`); other hosts return `"nominal"`.
+//!   otherwise `"serious"`); on Windows maps the `GetSystemPowerStatus`
+//!   battery-saver flag (on -> `"fair"`, off -> `"nominal"`); on Linux maps the
+//!   hottest `/sys/class/thermal/thermal_zone*/temp` reading (`< 70 °C`
+//!   nominal, `70..85` fair, `85..95` serious, `>= 95` critical); other hosts
+//!   return `"nominal"`.
 //! - `Is_Admin() -> Result<Value, String>`: on Unix returns whether `id -u`
-//!   prints `0`; other hosts return `false`.
+//!   prints `0`; on Windows returns `IsUserAnAdmin()` (membership in the
+//!   built-in Administrators group); other hosts return `false`.
 //! - `MUST` return the safe default (`1`, `"nominal"`, `false`) when a platform
 //!   command fails or is absent (mechanism: `unwrap_or` and `match` arms).
 //! - Refuses a missing `main` window when toggling when ... the flag still
@@ -26,7 +31,9 @@
 //! - `AlwaysOnTop` is process-local and not reconciled with the real window
 //!   state.
 //! - Thermal values outside `90..=100` map to `"serious"`.
-//! - `Is_Admin` checks only the Unix effective UID, not Windows elevation.
+//! - `Is_Admin` checks only the Unix effective UID on Unix; on Windows
+//!   `IsUserAnAdmin` reports group membership, not whether the token is
+//!   currently elevated (UAC).
 //! - A failed platform command is indistinguishable from a negative answer.
 //!
 //! Cohesive mechanism: `AlwaysOnTop` is shared by `Toggle_Always_On_Top` and

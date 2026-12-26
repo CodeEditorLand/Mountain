@@ -17,11 +17,11 @@
 #[test]
 fn LooseEquality() {
 	let Context = json!({
-		"num": 5,
 		"flag": true,
-		"off": false,
-		"nothing": null,
 		"list": [5],
+		"nothing": null,
+		"num": 5,
+		"off": false,
 		"text": "5"
 	});
 
@@ -88,15 +88,15 @@ fn LooseEquality() {
 fn StrictMembership() {
 	let Context = json!({
 		"a": 3,
+		"arrstr": ["x"],
 		"b": [3, 2, 1],
 		"c": ["3"],
-		"s": "xyz",
+		"flag": true,
 		"item": "x",
 		"o": { "x": false },
-		"p": { "missing": true },
-		"flag": true,
 		"obj": { "true": true },
-		"arrstr": ["x"]
+		"p": { "missing": true },
+		"s": "xyz"
 	});
 
 	assert!(EvaluateClause(Some("a in b"), &Context));
@@ -148,10 +148,10 @@ fn StrictMembership() {
 #[test]
 fn RegexSubjectAndFlags() {
 	let Context = json!({
-		"nothing": null,
+		"lines": "one\ntwo",
 		"list": [1, 2],
-		"object": { "a": 1 },
-		"lines": "one\ntwo"
+		"nothing": null,
+		"object": { "a": 1 }
 	});
 
 	assert!(EvaluateClause(Some("missing =~ /undefined/"), &Context));
@@ -186,11 +186,12 @@ fn RegexSubjectAndFlags() {
 #[test]
 fn NumericComparisonsAndTextOperands() {
 	let Context = json!({
+		"flag": true,
+		"list": [3],
+		"neg": -3,
 		"num": 3,
 		"str": "2",
 		"trailing": "2abc",
-		"flag": true,
-		"list": [3],
 		"word": "b"
 	});
 
@@ -215,6 +216,15 @@ fn NumericComparisonsAndTextOperands() {
 	assert!(!EvaluateClause(Some("flag > 0"), &Context));
 
 	assert!(EvaluateClause(Some("list > 2"), &Context));
+
+	// Negative operands and negative values.
+	assert!(EvaluateClause(Some("neg < -2"), &Context));
+
+	assert!(!EvaluateClause(Some("neg > -2"), &Context));
+
+	assert!(EvaluateClause(Some("num >= -2"), &Context));
+
+	assert!(!EvaluateClause(Some("num < -2"), &Context));
 
 	// Non-numeric operand: parses, serializes and negates but is always false.
 	assert!(!EvaluateClause(Some("word > b"), &Context));

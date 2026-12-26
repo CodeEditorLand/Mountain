@@ -1,8 +1,14 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::PowerSaveBlocker::On_Battery::Fn: On_Battery
+//!
+//! ## Contract
+//!
+//! - `nativeHost:isOnBatteryPower`: on macOS the answer is `pmset -g batt`
+//!   naming `Battery Power`; on Windows it is `GetSystemPowerStatus` reporting
+//!   AC line offline on a machine that has a battery; on Linux it is the
+//!   `/sys/class/power_supply` probe (`Linux_Power::On_Battery`); elsewhere
+//!   `false`.
 
-/// `nativeHost:isOnBatteryPower`: on macOS the answer is `pmset -g batt`
-/// naming `Battery Power`; on Windows it is `GetSystemPowerStatus` reporting
-/// AC line offline on a machine that has a battery; elsewhere `false`.
+/// `nativeHost:isOnBatteryPower`.
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
@@ -75,12 +81,19 @@ pub fn Fn() -> Result<Value, String> {
 		))
 	}
 
-	#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+	#[cfg(target_os = "linux")]
+	{
+		Ok(json!(super::Linux_Power::On_Battery()))
+	}
+
+	#[cfg(not(any(
+		target_os = "macos",
+		target_os = "windows",
+		target_os = "linux"
+	)))]
 	{
 		Ok(json!(false))
 	}
 }
-
-use std::sync::{Mutex, OnceLock};
 
 use serde_json::{Value, json};

@@ -23,7 +23,7 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	match Removed {
 		Some(Each) => {
 			match Each {
-				#[cfg(target_os = "macos")]
+				#[cfg(any(target_os = "macos", target_os = "linux"))]
 				super::Blocker::Child(mut Child) => {
 					let _ = Child.kill();
 
@@ -37,7 +37,11 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 					let _ = Thread.join();
 				},
 
-				#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+				#[cfg(not(any(
+					target_os = "macos",
+					target_os = "linux",
+					target_os = "windows"
+				)))]
 				super::Blocker::Unsupported => {},
 			}
 

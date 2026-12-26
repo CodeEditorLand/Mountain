@@ -56,34 +56,55 @@ pub(crate) async fn route(
 		Store::Foundation::Vocabulary::IPC::Search_Cancel => {
 			match Arguments.first().and_then(|V| V.as_u64()) {
 				Some(SearchID) => {
-					let Flag = (&RunTime
+					#[cfg(not(feature = "ReactorSearch"))]
+					let AbortFound = {
+						let Flag = (&RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.SearchCancellationFlags)
+							.read(&SearchID, |_, Flag| Flag.clone());
+
+						match Flag {
+							Some(Flag) => {
+								Flag.store(
+									true,
+									std::sync::atomic::Ordering::Relaxed,
+								);
+							},
+
+							None => {},
+						}
+
+						match (&RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.ActiveSearches)
+							.remove(&SearchID)
+						{
+							Some(Handle) => {
+								Handle.abort();
+
+								true
+							},
+
+							_ => false,
+						}
+					};
+
+					#[cfg(feature = "ReactorSearch")]
+					let AbortFound = RunTime
 						.Environment
 						.ApplicationState
 						.Feature
-						.SearchCancellationFlags)
-						.read(&SearchID, |_, Flag| Flag.clone());
+						.Search
+						.Cancel(SearchID)
+						.await
+						.AbortFound;
 
-					match Flag {
-						Some(Flag) => {
-							Flag.store(
-								true,
-								std::sync::atomic::Ordering::Relaxed,
-							);
-						},
-
-						None => {},
-					}
-
-					match (&RunTime
-						.Environment
-						.ApplicationState
-						.Feature
-						.ActiveSearches)
-						.remove(&SearchID)
-					{
-						Some(Handle) => {
-							Handle.abort();
-
+					match AbortFound {
+						true => {
 							dev_log!(
 								"search",
 								"search:cancel aborted id={}",
@@ -91,7 +112,7 @@ pub(crate) async fn route(
 							);
 						},
 
-						_ => {
+						false => {
 							dev_log!(
 								"search",
 								"search:cancel id={} not found (already done?)",

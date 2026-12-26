@@ -531,7 +531,7 @@ fn Fn() {
 	for (Arguments, ExpectedTerminal, ExpectedCwd) in [
 		(Vec::new(), 0i64, String::new()),
 		(vec![json!(-1)], -1, String::new()),
-		(vec![json!("7"), json!("/tmp")], 0, String::new()),
+		(vec![json!("7"), json!("/tmp")], 0, "/tmp".to_string()),
 		(vec![json!(7), json!(42)], 7, String::new()),
 		(
 			vec![json!(7), json!("/tmp/land"), json!("ignored")],
@@ -603,7 +603,12 @@ fn Fn() {
 		(vec![json!(7)], 7, 0, String::new()),
 		(vec![json!(7), json!(2)], 7, 2, String::new()),
 		(vec![json!(7), json!(2), json!(42)], 7, 2, String::new()),
-		(vec![json!(-1), json!("2"), json!("build")], 0, 0, String::new()),
+		(
+			vec![json!(-1), json!("2"), json!("build")],
+			0,
+			0,
+			"build".to_string(),
+		),
 		(
 			vec![json!(7), json!(2), json!("build"), json!("ignored")],
 			7,

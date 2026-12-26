@@ -140,7 +140,4 @@ fn Utf16ColumnsToByteOffsets() {
 	assert_eq!(LinePosToOffset::Fn(&Offsets, Source, 1, 1), 8);
 }
 
-use super::{
-	ComputeLineOffsets::Fn as ComputeLineOffsets,
-	LinePosToOffset::Fn as LinePosToOffset,
-};
+use super::{ComputeLineOffsets, LinePosToOffset};

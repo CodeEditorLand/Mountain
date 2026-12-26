@@ -1591,6 +1591,8 @@ fn shared_runtime_is_process_wide() {
 	assert!(std::ptr::eq(first, second));
 
 	Shared::Get().block_on(async {
+		let delivered_before = first.Metrics().delivered;
+
 		let outcome = first
 			.Invoke(
 				Kind_Invocation(ProviderType::Enum::Hover, "$provideHover"),
@@ -1600,10 +1602,8 @@ fn shared_runtime_is_process_wide() {
 
 		assert_eq!(outcome, Outcome::Delivered(json!({ "shared":true })));
 
-		let delivered = first.Metrics().delivered;
+		Eventually(|| first.Metrics().delivered > delivered_before).await;
 
-		Eventually(|| first.Metrics().delivered >= delivered).await;
-
-		assert!(first.Metrics().delivered >= 1);
+		assert!(first.Metrics().delivered > delivered_before);
 	});
 }

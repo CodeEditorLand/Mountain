@@ -12,5 +12,8 @@ pub mod Show_Window;
 #[path = "Set_Application_Badge.rs"]
 pub mod Set_Application_Badge;
 
+#[path = "Badge_Overlay.rs"]
+pub mod Badge_Overlay;
+
 #[path = "Get_Active_Window_Position.rs"]
 pub mod Get_Active_Window_Position;

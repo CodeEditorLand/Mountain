@@ -161,10 +161,7 @@ impl Search::Trait for MountainEnvironment {
 		// await points).
 		let CancelFlag:Option<Arc<AtomicBool>> =
 			Options.search_id.and_then(|ID| {
-				self.ApplicationState
-					.Feature
-					.SearchCancellationFlags
-					.read(&ID, |_, F| F.clone())
+				self.ApplicationState.Feature.Search.CancellationFlag(ID)
 			});
 
 		#[cfg(feature = "ReactorBestEffort")]

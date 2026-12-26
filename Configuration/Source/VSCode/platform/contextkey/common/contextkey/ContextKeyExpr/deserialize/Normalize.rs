@@ -66,6 +66,7 @@ pub(crate) fn Fn(Expression:WhenExpression) -> WhenExpression {
 /// `ContextKeyAndExpr._normalizeArr`: normalize the terms of a conjunction.
 pub(crate) fn NormalizeAnd(
 	Arr:Vec<WhenExpression>,
+
 	ExtraRedundantCheck:bool,
 ) -> WhenExpression {
 	let mut Expr:Vec<WhenExpression> = Vec::new();
@@ -190,6 +191,7 @@ pub(crate) fn NormalizeAnd(
 /// `ContextKeyOrExpr._normalizeArr`: normalize the terms of a disjunction.
 pub(crate) fn NormalizeOr(
 	Arr:Vec<WhenExpression>,
+
 	ExtraRedundantCheck:bool,
 ) -> WhenExpression {
 	let mut Expr:Vec<WhenExpression> = Vec::new();

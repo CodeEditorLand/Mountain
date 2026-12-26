@@ -1,44 +1,112 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Shell::Install::UninstallShellCommand::Fn::Fn: removes the CLI link
+//!
+//! ## Contract
+//!
+//! - `Fn::Fn(_Arguments) -> Result<Value, String>`: removes the installed
+//!   `land` CLI wrapper and returns `true`, including when it is already
+//!   absent. On Unix it removes `/usr/local/bin/land`; on macOS a
+//!   `PermissionDenied` error retries with `osascript` and administrator
+//!   privileges, passing the path through `SH_TARGET`. On Windows it removes
+//!   `land.cmd` from the per-user shim directory and drops that directory from
+//!   the user `Path`.
+//! - `MUST` pass the target to `osascript` through the environment and quote it
+//!   with `quoted form of` (mechanism: `.env("SH_TARGET", ...)` and the
+//!   AppleScript expression).
+//! - Refuses a permission error that cannot be elevated and any other removal
+//!   failure when `Err` carries a formatted message (mechanism: `Result` and
+//!   `match` arms).
+//!
+//! ## Limits
+//!
+//! - Does not verify that the target is a symlink before removing it.
+//! - `_Arguments` is ignored; the CLI name and directory are fixed constants.
+//! - On Windows the `Path` cleanup is best-effort: a PowerShell failure is
+//!   logged and the answer is still `true` once the shim is gone.
 
-/// Removes the installed `land` CLI symlink.
+/// Removes the installed `land` CLI wrapper.
 ///
 /// # Errors
 ///
 /// Returns `Err` when removal fails with a permission error that cannot be
 /// elevated, when `osascript` fails to spawn, or on any other removal error.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-	let Target = PathBuf::from(SymlinkDirectory).join(CLIName);
+	#[cfg(target_os = "windows")]
+	{
+		let Directory = super::super::Windows::Target_Dir();
 
-	dev_log!(
-		"shell-cmd",
-		"uninstallShellCommand: removing {}",
-		Target.display()
-	);
+		let Target = Directory.join(format!("{}.cmd", CLIName));
 
-	match std::fs::remove_file(&Target) {
-		Ok(()) => {
-			dev_log!("shell-cmd", "uninstallShellCommand: removed");
+		dev_log!(
+			"shell-cmd",
+			"uninstallShellCommand: removing {}",
+			Target.display()
+		);
 
-			Ok(Value::Bool(true))
-		},
+		match std::fs::remove_file(&Target) {
+			Ok(()) => {
+				if let Err(Error) =
+					super::super::Windows::Remove_From_User_Path(&Directory)
+				{
+					dev_log!(
+						"shell-cmd",
+						"warn: uninstallShellCommand: {}",
+						Error
+					);
+				}
 
-		Err(E) if E.kind() == std::io::ErrorKind::NotFound => {
-			Ok(Value::Bool(true))
-		},
+				dev_log!("shell-cmd", "uninstallShellCommand: removed");
 
-		Err(E) if E.kind() == std::io::ErrorKind::PermissionDenied => {
-			#[cfg(target_os = "macos")]
-			{
-				// Pass path via env var; use AppleScript's `quoted form of` for
-				// safe shell quoting - no interpolation into script source.
+				Ok(Value::Bool(true))
+			},
 
-				if crate::ProcessManagement::HiddenCommand::Tokio("osascript")
+			Err(E) if E.kind() == std::io::ErrorKind::NotFound => {
+				let _ =
+					super::super::Windows::Remove_From_User_Path(&Directory);
+
+				Ok(Value::Bool(true))
+			},
+
+			Err(E) => Err(format!("uninstallShellCommand: {E}")),
+		}
+	}
+
+	#[cfg(not(target_os = "windows"))]
+	{
+		let Target = PathBuf::from(SymlinkDirectory).join(CLIName);
+
+		dev_log!(
+			"shell-cmd",
+			"uninstallShellCommand: removing {}",
+			Target.display()
+		);
+
+		match std::fs::remove_file(&Target) {
+			Ok(()) => {
+				dev_log!("shell-cmd", "uninstallShellCommand: removed");
+
+				Ok(Value::Bool(true))
+			},
+
+			Err(E) if E.kind() == std::io::ErrorKind::NotFound => {
+				Ok(Value::Bool(true))
+			},
+
+			Err(E) if E.kind() == std::io::ErrorKind::PermissionDenied => {
+				#[cfg(target_os = "macos")]
+				{
+					// Pass path via env var; use AppleScript's `quoted form of`
+					// for safe shell quoting - no interpolation into script
+					// source.
+
+					if crate::ProcessManagement::HiddenCommand::Tokio(
+						"osascript",
+					)
 					.env("SH_TARGET", Target.as_os_str())
 					.args([
 						"-e",
-						"do shell script (\"rm -f \" & quoted form of (system \
-						 attribute \"SH_TARGET\")) with administrator \
-						 privileges",
+						"do shell script (\"rm -f \" & quoted form of \
+							 (system attribute \"SH_TARGET\")) with \
+							 administrator privileges",
 					])
 					.status()
 					.await
@@ -46,22 +114,27 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 						format!("uninstallShellCommand: osascript failed: {E}")
 					})?
 					.success()
-				{
-					return Ok(Value::Bool(true));
+					{
+						return Ok(Value::Bool(true));
+					}
 				}
-			}
 
-			Err(format!("uninstallShellCommand: permission denied"))
-		},
+				Err(format!("uninstallShellCommand: permission denied"))
+			},
 
-		Err(E) => Err(format!("uninstallShellCommand: {E}")),
+			Err(E) => Err(format!("uninstallShellCommand: {E}")),
+		}
 	}
 }
 
+#[cfg(not(target_os = "windows"))]
 use std::path::PathBuf;
 
 use serde_json::Value;
 
+#[cfg(target_os = "windows")]
+use super::CLIName::Const as CLIName;
+#[cfg(not(target_os = "windows"))]
 use super::{
 	CLIName::Const as CLIName,
 	SymlinkDirectory::Const as SymlinkDirectory,

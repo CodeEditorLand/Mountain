@@ -187,10 +187,6 @@ fn MinimalEncodingPreservesDelimitersAndRuns() {
 		("before??##after", "before%3F%3F%23%23after"),
 		("%23/%3F?raw#", "%23/%3F%3Fraw%23"),
 		("é/🐱?終#", "é/🐱%3F終%23"),
-		(
-			&format!("prefix?{Suffix}#tail"),
-			&format!("prefix%3F{Suffix}%23tail"),
-		),
 	] {
 		assert_eq!(
 			Fn_With(&json!({ "scheme": "test", "path": Path }), true),
@@ -198,6 +194,13 @@ fn MinimalEncodingPreservesDelimitersAndRuns() {
 			"path {Path}"
 		);
 	}
+
+	let Long = format!("prefix?{Suffix}#tail");
+
+	assert_eq!(
+		Fn_With(&json!({ "scheme": "test", "path": Long }), true),
+		format!("test:prefix%3F{Suffix}%23tail")
+	);
 }
 
 /// Normal and minimal serialization are independent of each other

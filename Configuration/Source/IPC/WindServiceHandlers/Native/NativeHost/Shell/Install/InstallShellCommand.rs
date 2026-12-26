@@ -9,7 +9,10 @@
 //!   real file and stays valid when the app is replaced or moved. On macOS a
 //!   `PermissionDenied` write retries through `osascript` with administrator
 //!   privileges, installing the same wrapper with `install -m 755` using
-//!   `SH_SRC`/`SH_DST` environment variables and `quoted form of`.
+//!   `SH_SRC`/`SH_DST` environment variables and `quoted form of`. On Windows
+//!   it writes `land.cmd` (`@echo off` + quoted executable + `%*`) into
+//!   `%LOCALAPPDATA%\Programs\Land\bin` and appends that directory to the user
+//!   `Path` when missing (via `Install::Windows`).
 //! - `MUST` pass paths to AppleScript through environment variables, never
 //!   interpolated into script source.
 //! - `MUST NOT` treat a failed elevation as success.
@@ -25,9 +28,12 @@
 //! ## Limits
 //!
 //! - `_Arguments` is ignored.
-//! - Writes a POSIX shell wrapper under `/usr/local/bin`, so it is Unix-only.
-//! - Removes whatever exists at `/usr/local/bin/land` (including a regular
-//!   file) before writing and does not verify the wrapper runs.
+//! - Unix writes a POSIX shell wrapper under `/usr/local/bin`; Linux has no
+//!   elevation fallback when that directory is not writable. Windows writes a
+//!   per-user `.cmd` shim and updates the user `Path` only (already-open shells
+//!   keep their old `PATH` until restarted).
+//! - Removes whatever exists at the target path (including a regular file)
+//!   before writing and does not verify the wrapper runs.
 //! - Always returns `true` or `Err`, never `false`.
 //!
 //! Implementation detail: `Contract::CLIName`, `Contract::CommandDirectory`,

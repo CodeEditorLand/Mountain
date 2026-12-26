@@ -1,0 +1,215 @@
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Task::ProblemMatchers::Matcher: resolved problem matcher
+//!
+//! ## Contract
+//!
+//! - `Struct`: a resolved matcher definition (`owner`, `name`, `source`,
+//!   default `severity` and compiled `patterns`).
+//! - `Resolve(&Value, &str) -> Option<Struct>`: accepts a named matcher string
+//!   (`$tsc`/`tsc`), an inline object with `pattern`, or an inline object with
+//!   `base` that inherits a named matcher and optionally overrides `owner`,
+//!   `name`, `source`, `severity` and `pattern`.
+//! - `ToJSON(&self) -> Value`: `{ owner, name, source, severity, patterns }`
+//!   stored as the resolved definition.
+//!
+//! ## Limits
+//!
+//! - Unknown named matchers/patterns, invalid regexps and a missing `pattern`
+//!   return `None` (skipped with a warning by `ResolveAll`).
+//! - Base chains are bounded to eight levels.
+//! - `applyTo`, `fileLocation`, `background` and `watched` are not modelled.
+
+/// A resolved problem matcher definition.
+#[derive(Clone)]
+pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task)
+struct Struct
+{
+	/// Diagnostics owner (matcher `owner`, fallback to the task source).
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Owner:
+		String,
+
+	/// Matcher name (matcher `name`, fallback to the owner).
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Name:
+		String,
+
+	/// Optional diagnostic source label (`source`).
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Source:
+		Option<String>,
+
+	/// Default severity when a pattern captures no severity.
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Severity:
+		super::Severity::Enum,
+
+	/// Compiled pattern sequence (one entry for single-line matchers).
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Patterns:
+		Vec<super::Pattern::Struct>,
+}
+
+impl Struct {
+	/// Resolves one declared matcher definition.
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Resolve(
+		Value:&Value,
+
+		FallbackOwner:&str,
+	) -> Option<Self> {
+		Self::ResolveDepth(Value, FallbackOwner, 0)
+	}
+
+	fn ResolveDepth(
+		Value:&Value,
+
+		FallbackOwner:&str,
+
+		Depth:usize,
+	) -> Option<Self> {
+		if Depth > 8 {
+			return None;
+		}
+
+		match Value {
+			Value::String(Name) => {
+				let Definition = super::Builtins::NamedMatcher::Fn(Name)?;
+
+				Self::ResolveDepth(&Definition, FallbackOwner, Depth + 1)
+			},
+
+			Value::Object(Map) => {
+				let Base = Map
+					.get("base")
+					.and_then(Value::as_str)
+					.and_then(super::Builtins::NamedMatcher::Fn)
+					.and_then(|Definition| {
+						Self::ResolveDepth(
+							&Definition,
+							FallbackOwner,
+							Depth + 1,
+						)
+					});
+
+				let Patterns = if let Some(PatternValue) = Map.get("pattern") {
+					Self::CompilePatterns(PatternValue)?
+				} else {
+					Base.as_ref()?.Patterns.clone()
+				};
+
+				let Owner = Map
+					.get("owner")
+					.and_then(Value::as_str)
+					.filter(|Text| !Text.is_empty())
+					.map(str::to_string)
+					.or_else(|| Base.as_ref().map(|Base| Base.Owner.clone()))
+					.unwrap_or_else(|| {
+						let Trimmed = FallbackOwner.trim();
+
+						if Trimmed.is_empty() {
+							"task".to_string()
+						} else {
+							Trimmed.to_string()
+						}
+					});
+
+				let Name = Map
+					.get("name")
+					.and_then(Value::as_str)
+					.filter(|Text| !Text.is_empty())
+					.map(str::to_string)
+					.or_else(|| Base.as_ref().map(|Base| Base.Name.clone()))
+					.unwrap_or_else(|| Owner.clone());
+
+				let Source = Map
+					.get("source")
+					.and_then(Value::as_str)
+					.filter(|Text| !Text.is_empty())
+					.map(str::to_string)
+					.or_else(|| {
+						Base.as_ref().and_then(|Base| Base.Source.clone())
+					});
+
+				let Severity = Map
+					.get("severity")
+					.and_then(Value::as_str)
+					.and_then(super::Severity::Enum::FromText)
+					.or_else(|| Base.as_ref().map(|Base| Base.Severity))
+					.unwrap_or(super::Severity::Enum::Error);
+
+				if Patterns.is_empty() {
+					return None;
+				}
+
+				Some(Self { Name, Owner, Patterns, Severity, Source })
+			},
+
+			_ => None,
+		}
+	}
+
+	/// Compiles the `pattern` field: a named pattern string, one inline
+	/// object, or an array of inline pattern objects.
+	fn CompilePatterns(Value:&Value) -> Option<Vec<super::Pattern::Struct>> {
+		match Value {
+			Value::String(Name) => {
+				let Definition = super::Builtins::NamedPattern::Fn(Name)?;
+
+				match Definition {
+					Value::Array(Entries) => {
+						let Compiled:Vec<super::Pattern::Struct> = Entries
+							.iter()
+							.filter_map(|Entry| {
+								super::Pattern::Struct::Compile(Entry, false)
+							})
+							.collect();
+
+						if Compiled.len() == Entries.len()
+							&& !Compiled.is_empty()
+						{
+							Some(Compiled)
+						} else {
+							None
+						}
+					},
+
+					Other => {
+						super::Pattern::Struct::Compile(&Other, false)
+							.map(|Pattern| vec![Pattern])
+					},
+				}
+			},
+
+			Value::Array(Entries) => {
+				let Compiled:Vec<super::Pattern::Struct> = Entries
+					.iter()
+					.filter_map(|Entry| {
+						super::Pattern::Struct::Compile(Entry, false)
+					})
+					.collect();
+
+				if Compiled.len() == Entries.len() && !Compiled.is_empty() {
+					Some(Compiled)
+				} else {
+					None
+				}
+			},
+
+			Value::Object(_) => {
+				super::Pattern::Struct::Compile(Value, true)
+					.map(|Pattern| vec![Pattern])
+			},
+
+			_ => None,
+		}
+	}
+
+	/// Serializes the resolved matcher definition.
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn ToJSON(
+		&self,
+	) -> Value {
+		json!({
+			"name": self.Name,
+			"owner": self.Owner,
+			"patterns": self.Patterns.iter().map(super::Pattern::Struct::ToJSON).collect::<Vec<_>>(),
+			"severity": self.Severity.AsText(),
+			"source": self.Source,
+		})
+	}
+}
+
+use serde_json::{Value, json};

@@ -4,6 +4,8 @@
 //!
 //! - `MUST` declare the shell command install handlers: `InstallShellCommand`
 //!   and `UninstallShellCommand`.
+//! - `Windows` holds the per-user `land.cmd` shim and user `Path` helpers used
+//!   by both handlers on Windows.
 //!
 //! ## Limits
 //!
@@ -15,3 +17,6 @@
 pub mod InstallShellCommand;
 
 pub mod UninstallShellCommand;
+
+#[cfg(any(target_os = "windows", test))]
+pub mod Windows;

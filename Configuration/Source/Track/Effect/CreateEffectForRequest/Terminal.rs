@@ -79,9 +79,16 @@
 //! - Does not reject missing resize dimensions; they default to 80 columns and
 //!   24 rows.
 //! - Provider callback arms do not implement `$acceptProcessAckDataEvent` or
-//!   `$acceptProcessRequestLatency` (the Sky bridge sends the ack for
-//!   custom-PTY extension terminals; the latency callback has no workbench
-//!   caller). Completion and quick-fix phases stop at `Reply`; only link
+//!   `$acceptProcessRequestLatency`: these are ext-host → main-thread process
+//!   callbacks already routed by Cocoon's reverse terminal table
+//!   (`Protocol/Reverse/Terminal/Route/TerminalNotifications.ts` and
+//!   `TerminalRequests.ts` forward them to `ExtHostTerminalService`), and
+//!   Mountain's `Terminal::Provider::Trait` exposes no ack or latency method to
+//!   back them. The compiled workbench has no caller for
+//!   `$acceptProcessRequestLatency`, and the Sky terminal bridge sends
+//!   `$acceptProcessAckDataEvent` directly to Cocoon for custom-PTY extension
+//!   terminals; adding an effect arm here would have no caller or provider
+//!   contract. Completion and quick-fix phases stop at `Reply`; only link
 //!   activation and profile creation record `Activated`.
 //! - Legacy snake_case `register_terminal_profile_provider` registrations store
 //!   no provider id, so `Terminal.GetProviders` omits those profiles; the

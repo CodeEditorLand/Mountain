@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Suites()` builds twenty-three behavioural suites in fixed order:
+//! - `Suites()` builds twenty-five behavioural suites in fixed order:
 //!   `VSCode::FileSystem`, `VSCode::Configuration`, `VSCode::Workspace`,
 //!   `VSCode::Storage`, `VSCode::Diagnostics`, `VSCode::WorkingCopy`,
 //!   `VSCode::NavigationHistory`, `VSCode::Keybindings`,
@@ -12,13 +12,15 @@
 //!   `VSCode::ProviderRegistration`, followed by `VSCode::TreeViews` and
 //!   `VSCode::Webviews`, followed by `VSCode::Decorations`,
 //!   `VSCode::LifecyclePhases`, `VSCode::WhenClauses`,
-//!   `VSCode::WorkspaceFolders` and `VSCode::WorkspaceTrust`. Every expected
+//!   `VSCode::WorkspaceFolders` and `VSCode::WorkspaceTrust`, followed by
+//!   `VSCode::LanguageDetection` and `VSCode::TextPositions`. Every expected
 //!   value is taken from vendored VS Code tests or source under
 //!   `Dependency/Microsoft/Dependency/Editor/src/vs/**` and cited at the check;
 //!   no expected value is copied from Mountain's implementation.
 //! - `VSCode::FileSystem` exercises Mountain's public
 //!   `VSCode::base::common::uri::URI::{percentDecode, parse, file,
-//!   file::ToPath}` helpers against `base/test/common/uri.test.ts`, plus
+//!   file::ToPath, toString, fsPath, revive}` helpers against
+//!   `base/test/common/uri.test.ts` and `base/common/uri.ts`, plus
 //!   `ReactorCommands` file-service wires (`file:writeFile`, `file:readFile`,
 //!   `file:exists`, `file:delete`, `file:realpath`, `file:mkdir`,
 //!   `file:readdir`) against
@@ -162,11 +164,17 @@
 //!   is compiled; otherwise it reports one `Unsupported` check.
 //! - `VSCode::WhenClauses` exercises
 //!   `VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::
-//!   deserialize::Evaluate::EvaluateClause::Fn` against
-//!   `platform/contextkey/test/common/contextkey.test.ts` (bare-key truthiness,
-//!   equality/negation, regex matching, boolean precedence, `in`/`not in`
-//!   membership, numeric comparisons and true/false normalization). No reactor
-//!   feature is required.
+//!   deserialize::{Evaluate::EvaluateClause::Fn, Parse::Fn, Serialize::Fn,
+//!   Negate::Fn, Implies::Fn, Normalize::Fn, Compare::Equals}` against
+//!   `platform/contextkey/test/common/contextkey.test.ts` and the semantics in
+//!   `platform/contextkey/common/contextkey.ts`: bare-key truthiness,
+//!   equality/negation, loose equality, regex matching (including the
+//!   `"undefined"`/`"null"` subjects and `i`/`m`/`s` flags), boolean
+//!   precedence, strict `in`/`not in` membership (with the Windows
+//!   case-insensitive `file:///` branch), numeric/text comparisons,
+//!   true/false normalization, canonical `serialize()`, `negate()`,
+//!   `implies()` and normalization/distribution. No reactor feature is
+//!   required.
 //! - `VSCode::WorkspaceFolders` exercises the real `WorkSpaceFolderStateDTO`
 //!   raw helpers (`ExtractFolderName`, `GetDisplayName`, `IsRoot`, `New`)
 //!   against `platform/workspace/common/workspace.ts` and
@@ -180,6 +188,21 @@
 //!   `Unsupported` check. Initial untrusted state, grant/revoke transitions,
 //!   repeated-write idempotence, cloned-handle sharing and independence from
 //!   folder/configuration/active-document/window writes are covered.
+//! - `VSCode::LanguageDetection` exercises
+//!   `VSCode::workbench::services::languageDetection::browser::
+//!   languageDetectionWorkerServiceImpl::LanguageDetectionService::
+//!   getLanguageId::Fn` against the vendored built-in language contributions
+//!   under `extensions/*/package.json` and
+//!   `editor/common/services/languagesAssociations.ts`: extension associations,
+//!   exact filename associations, longest-suffix matching, lowercased paths and
+//!   the `"plaintext"` fallback. No reactor feature is required.
+//! - `VSCode::TextPositions` exercises
+//!   `VSCode::editor::common::core::text::positionToOffsetImpl::
+//!   PositionOffsetTransformer::getOffset::{ComputeLineOffsets::Fn,
+//!   LinePosToOffset::Fn}` against
+//!   `editor/common/core/text/positionToOffsetImpl.ts`: line starts after every
+//!   `\n`, CRLF line text ending before `\r`, trailing terminators and UTF-16
+//!   columns mapped to UTF-8 byte offsets. No reactor feature is required.
 //! - `GapSuites()` builds separate gap-inventory suites for VS Code behaviours
 //!   that Mountain currently does not implement or that diverge from the
 //!   vendored oracle. They use `Verdict::Failed` for an implemented path that
@@ -230,14 +253,17 @@
 //!   `phase` setter throws `'Lifecycle cannot go backwards'` while Mountain
 //!   ignores lower and equal requests. `when(phase)` barriers, `PhaseNotify`,
 //!   startup kind and shutdown events are outside the suite.
-//! - `VSCode::WhenClauses` asserts evaluation only: serialization, `negate`,
-//!   `implies`, boolean distribution and key-expression
-//!   normalization/specificity are separate helpers. Key names containing `<`
-//!   or `>` (`contextkey.test.ts:425-434`, issue #111899), regex flags other
-//!   than `i`, non-literal or array/object operands, regex on a missing key
-//!   (Mountain returns `false`; VS Code's `RegExp.test(undefined)` coerces to
-//!   `"undefined"`) and the Windows case-insensitive file-URI membership
-//!   branches (`contextkey.test.ts:188-199`, `:216-221`) are not asserted.
+//! - `VSCode::WhenClauses` asserts evaluation, `serialize`, `negate`, `implies`
+//!   and normalization; `Key::SpecificityOf` and `Key::NormalizeKeyExpression`
+//!   are keybinding helpers and are not asserted. Regex flags other than
+//!   `i`/`m`/`s` are dropped by the tokenizer, backreferences/look-around do
+//!   not compile with Rust's regex engine, and array/object literal operands
+//!   are not expressible in the clause grammar. Constant platform keys
+//!   (`isMac`, `isWindows`, ...) are not substituted at parse time and evaluate
+//!   from the context snapshot. The Windows case-insensitive file-URI
+//!   membership branches (`contextkey.test.ts:188-199`, `:216-221`) are
+//!   asserted only on Windows; other platforms report one `Unsupported` check
+//!   for that entry.
 //! - `VSCode::WorkspaceFolders` asserts naming and identity only. Mountain's
 //!   folder-name byte cap, folder-index cap, `FromPath` directory probe and
 //!   `UpdateName` are Mountain validation or mutation helpers, not VS Code
@@ -260,10 +286,20 @@
 //!   `TextSearchMatches` flattens batches without the per-resource merge
 //!   asserted at `:132-157`. Those divergences belong in gap diagnostics, not
 //!   `Suites()`.
-//! - `VSCode::FileSystem` URI checks assert the decoded URI payload fields; VS
-//!   Code's canonical `toString()` percent-encoding (for example `%3A` for a
-//!   Windows drive colon) is not encoded by Mountain's `URI::file::URL`, so
-//!   that surface is not asserted here.
+//! - `VSCode::FileSystem` URI checks assert the decoded payload fields and the
+//!   `URI::toString::{Fn, Fn_With}` / `URI::fsPath::{Fn, Fn_With}` renderers
+//!   over those payloads. `URI::toString` does not hold VS Code's cached
+//!   `external` string, and lone UTF-16 surrogates from the upstream minimal
+//!   encoding table cannot be represented in Rust `str` and are omitted.
+//!   `URI::fsPath` Windows separator cases report one `Unsupported` check on
+//!   other platforms.
+//! - `VSCode::LanguageDetection` asserts built-in associations only;
+//!   `filenamePatterns` globs, first-line/shebang detection, file content and
+//!   runtime-registered languages are not modelled by the helper.
+//! - `VSCode::TextPositions` asserts line-start offsets and position-to-offset
+//!   resolution only. Mountain returns UTF-8 byte offsets while VS Code returns
+//!   UTF-16 code-unit offsets, so non-ASCII cases assert the byte equivalent of
+//!   the same position.
 //! - The gap suites are diagnostics, not certifications: a `Failed` or `Gap`
 //!   check means Mountain does not match the cited VS Code expectation today.
 //! - Expected values that are platform-specific follow the vendored test's
@@ -290,6 +326,8 @@ mod Gaps;
 
 mod Keybindings;
 
+mod LanguageDetection;
+
 mod LifecyclePhases;
 
 mod NavigationHistory;
@@ -305,6 +343,8 @@ mod Storage;
 mod Tasks;
 
 mod TerminalState;
+
+mod TextPositions;
 
 mod TreeViews;
 
@@ -322,7 +362,7 @@ mod WorkspaceTrust;
 
 use Reactor::Conformance::Suite;
 
-/// Builds the twenty-three VS Code-derived parity suites in fixed report order.
+/// Builds the twenty-five VS Code-derived parity suites in fixed report order.
 pub fn Suites() -> Vec<Suite> {
 	vec![
 		FileSystem::Fn(),
@@ -348,6 +388,8 @@ pub fn Suites() -> Vec<Suite> {
 		WhenClauses::Fn(),
 		WorkspaceFolders::Fn(),
 		WorkspaceTrust::Fn(),
+		LanguageDetection::Fn(),
+		TextPositions::Fn(),
 	]
 }
 

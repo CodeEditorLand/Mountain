@@ -6,22 +6,24 @@
 //!   milliseconds - the minimum of the key-down and left-mouse-down intervals,
 //!   truncated to `u64`; on Windows returns the system-wide idle time in
 //!   milliseconds from `GetLastInputInfo` (`GetTickCount - dwTime`, wrapping);
-//!   other hosts return `0`.
+//!   on Linux returns the X11 idle time in milliseconds from `xprintidle` or
+//!   `XScreenSaverQueryInfo` (libX11/libXss loaded at runtime); other hosts
+//!   return `0`.
 //! - `MUST` use the minimum of the key-down and left-mouse-down idle intervals
-//!   (mechanism: `Key.min(Mouse)`).
+//!   on macOS (mechanism: `Key.min(Mouse)`).
 //! - `MUST` return `0` when `GetLastInputInfo` fails (mechanism: `Ok == 0`
-//!   early return) and on hosts other than macOS and Windows (mechanism:
-//!   `#[cfg(not(any(target_os = "macos", target_os = "windows")))]`).
+//!   early return) and on hosts other than macOS, Windows and Linux.
 //!
 //! ## Limits
 //!
-//! - Queries only key-down and left-mouse-down; right mouse, scroll and other
-//!   input do not reset the interval.
+//! - Queries only key-down and left-mouse-down on macOS; right mouse, scroll
+//!   and other input do not reset the interval.
 //! - Truncates fractional milliseconds.
 //! - On Windows the interval covers every input device (keyboard, mouse, touch,
 //!   pen) reported by the desktop session, not just key/left-mouse.
-//! - On hosts other than macOS and Windows, `0` is indistinguishable from
-//!   immediate input.
+//! - On Linux a Wayland session without XWayland, or an X server without the
+//!   XScreenSaver extension, has no readable idle timer: `Fn` answers `0` and
+//!   `GetSystemIdleState` answers `"unknown"` for that case.
 //! - Always `Ok`, never `Err`.
 
 /// Returns the platform idle time in milliseconds, or `0` where unsupported.
@@ -63,46 +65,230 @@ pub fn Fn() -> Result<Value, String> {
 		Ok(json!((Idle * 1000.0) as u64))
 	}
 
-	#[cfg(not(target_os = "macos"))]
+	#[cfg(target_os = "windows")]
 	{
-		#[cfg(target_os = "windows")]
-		{
-			#[repr(C)]
-			struct LastInputInfo {
-				cb_size:u32,
+		#[repr(C)]
+		struct LastInputInfo {
+			cb_size:u32,
 
-				dw_time:u32,
-			}
-
-			#[link(name = "user32")]
-			unsafe extern "system" {
-				fn GetLastInputInfo(plii:*mut LastInputInfo) -> i32;
-			}
-
-			#[link(name = "kernel32")]
-			unsafe extern "system" {
-				fn GetTickCount() -> u32;
-			}
-
-			let mut Info = LastInputInfo {
-				cb_size:std::mem::size_of::<LastInputInfo>() as u32,
-
-				dw_time:0,
-			};
-
-			let Succeeded = unsafe { GetLastInputInfo(&mut Info) };
-
-			if Succeeded == 0 {
-				return Ok(json!(0));
-			}
-
-			let Idle = unsafe { GetTickCount().wrapping_sub(Info.dw_time) };
-
-			Ok(json!(Idle as u64))
+			dw_time:u32,
 		}
 
-		#[cfg(not(target_os = "windows"))]
+		#[link(name = "user32")]
+		unsafe extern "system" {
+			fn GetLastInputInfo(plii:*mut LastInputInfo) -> i32;
+		}
+
+		#[link(name = "kernel32")]
+		unsafe extern "system" {
+			fn GetTickCount() -> u32;
+		}
+
+		let mut Info = LastInputInfo {
+			cb_size:std::mem::size_of::<LastInputInfo>() as u32,
+
+			dw_time:0,
+		};
+
+		let Succeeded = unsafe { GetLastInputInfo(&mut Info) };
+
+		if Succeeded == 0 {
+			return Ok(json!(0));
+		}
+
+		let Idle = unsafe { GetTickCount().wrapping_sub(Info.dw_time) };
+
+		Ok(json!(Idle as u64))
+	}
+
+	#[cfg(target_os = "linux")]
+	{
+		Ok(json!(Linux_Idle_Ms().unwrap_or(0)))
+	}
+
+	#[cfg(not(any(
+		target_os = "macos",
+		target_os = "windows",
+		target_os = "linux"
+	)))]
+	{
 		Ok(json!(0))
+	}
+}
+
+/// Returns the X11 idle time in milliseconds, or `None` when no idle timer can
+/// be read.
+///
+/// Tries `xprintidle` first, then dynamically loads `libX11.so.6` and
+/// `libXss.so.1` to call `XScreenSaverQueryInfo`.
+#[cfg(any(target_os = "linux", test))]
+pub(super) fn Linux_Idle_Ms() -> Option<u64> {
+	#[cfg(target_os = "linux")]
+	{
+		if let Ok(Output) =
+			crate::ProcessManagement::HiddenCommand::Std("xprintidle").output()
+		{
+			if Output.status.success() {
+				if let Ok(Idle) = String::from_utf8_lossy(&Output.stdout)
+					.trim()
+					.parse::<u64>()
+				{
+					return Some(Idle);
+				}
+			}
+		}
+
+		X11::Idle_Ms()
+	}
+
+	#[cfg(not(target_os = "linux"))]
+	{
+		None
+	}
+}
+
+#[cfg(target_os = "linux")]
+mod X11 {
+	use std::ffi::{c_char, c_int, c_ulong, c_void};
+
+	/// `XScreenSaverInfo` from `<X11/extensions/scrnsaver.h>`.
+	#[repr(C)]
+	pub(super) struct ScreenSaverInfo {
+		pub window:c_ulong,
+
+		pub state:c_int,
+
+		pub kind:c_int,
+
+		pub til_or_since:c_ulong,
+
+		pub idle:c_ulong,
+
+		pub event_mask:c_ulong,
+	}
+
+	type OpenDisplayFn = unsafe extern "C" fn(*const c_char) -> *mut c_void;
+
+	type DefaultRootWindowFn = unsafe extern "C" fn(*mut c_void) -> c_ulong;
+
+	type AllocInfoFn = unsafe extern "C" fn() -> *mut ScreenSaverInfo;
+
+	type QueryInfoFn = unsafe extern "C" fn(
+		*mut c_void,
+		c_ulong,
+		*mut ScreenSaverInfo,
+	) -> c_int;
+
+	type CloseDisplayFn = unsafe extern "C" fn(*mut c_void) -> c_int;
+
+	type FreeFn = unsafe extern "C" fn(*mut c_void);
+
+	#[link(name = "dl")]
+	unsafe extern "C" {
+		fn dlopen(filename:*const c_char, flag:c_int) -> *mut c_void;
+
+		fn dlsym(handle:*mut c_void, symbol:*const c_char) -> *mut c_void;
+
+		fn dlclose(handle:*mut c_void) -> c_int;
+	}
+
+	pub(super) fn Idle_Ms() -> Option<u64> {
+		const RTLD_LAZY:c_int = 1;
+
+		unsafe {
+			let X11 = dlopen(c"libX11.so.6".as_ptr(), RTLD_LAZY);
+
+			if X11.is_null() {
+				return None;
+			}
+
+			let Xss = dlopen(c"libXss.so.1".as_ptr(), RTLD_LAZY);
+
+			if Xss.is_null() {
+				dlclose(X11);
+
+				return None;
+			}
+
+			let Outcome = Probe(X11, Xss);
+
+			dlclose(Xss);
+
+			dlclose(X11);
+
+			Outcome
+		}
+	}
+
+	/// Queries one `XScreenSaverInfo` and releases every handle it obtained.
+	///
+	/// # Safety
+	///
+	/// `X11` and `Xss` must be live handles returned by `dlopen`.
+	unsafe fn Probe(X11:*mut c_void, Xss:*mut c_void) -> Option<u64> {
+		unsafe {
+			let Open:Option<OpenDisplayFn> =
+				std::mem::transmute(dlsym(X11, c"XOpenDisplay".as_ptr()));
+
+			let Root:Option<DefaultRootWindowFn> =
+				std::mem::transmute(dlsym(X11, c"XDefaultRootWindow".as_ptr()));
+
+			let Alloc:Option<AllocInfoFn> = std::mem::transmute(dlsym(
+				Xss,
+				c"XScreenSaverAllocInfo".as_ptr(),
+			));
+
+			let Query:Option<QueryInfoFn> = std::mem::transmute(dlsym(
+				Xss,
+				c"XScreenSaverQueryInfo".as_ptr(),
+			));
+
+			let Close:Option<CloseDisplayFn> =
+				std::mem::transmute(dlsym(X11, c"XCloseDisplay".as_ptr()));
+
+			let Free:Option<FreeFn> =
+				std::mem::transmute(dlsym(X11, c"XFree".as_ptr()));
+
+			let (
+				Some(Open),
+				Some(Root),
+				Some(Alloc),
+				Some(Query),
+				Some(Close),
+				Some(Free),
+			) = (Open, Root, Alloc, Query, Close, Free)
+			else {
+				return None;
+			};
+
+			let Display = Open(std::ptr::null());
+
+			if Display.is_null() {
+				return None;
+			}
+
+			let Info = Alloc();
+
+			if Info.is_null() {
+				Close(Display);
+
+				return None;
+			}
+
+			let Root_Window = Root(Display);
+
+			let Idle = if Query(Display, Root_Window, Info) != 0 {
+				Some((*Info).idle as u64)
+			} else {
+				None
+			};
+
+			Free(Info as *mut c_void);
+
+			Close(Display);
+
+			Idle
+		}
 	}
 }
 

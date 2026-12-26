@@ -3,20 +3,24 @@
 //! ## Contract
 //!
 //! - `Fn(Arguments) -> Result<Value, String>`: reads the URL from argument 0,
-//!   selects `HTTPS_PROXY`/`https_proxy` when it starts with `https` else
+//!   selects `HTTPS_PROXY`/`https_proxy` when its scheme is `https`/`wss` else
 //!   `HTTP_PROXY`/`http_proxy`, falls back to `ALL_PROXY`/`all_proxy`, and
 //!   returns `"PROXY <host>"`, `"SOCKS <host>"` or `"DIRECT"`.
-//! - `MUST` return `"DIRECT"` when no proxy variable is set or the value is
-//!   empty (mechanism: `match` arm `_ => Ok(json!("DIRECT"))`).
-//! - `MUST` strip the `socks5://`/`socks4://`/`socks://` or `http://`/`https://`
-//!   prefix before answering.
+//! - `MUST` return `"DIRECT"` when no proxy variable is set, every value is
+//!   empty, or `NO_PROXY`/`no_proxy` bypasses the URL host (mechanism:
+//!   `Env_Proxy::Fn`).
+//! - `MUST` strip the `socks5://`/`socks5h://`/`socks4://`/`socks4a://`/ `socks://`
+//!   or `http://`/`https://` prefix, embedded credentials and any trailing path
+//!   before answering.
+//! - `NO_PROXY`/`no_proxy` supports `*`, `<local>`, domain suffixes, globs and
+//!   IPv4 CIDR blocks through `HostMisc::Proxy::Proxy_Bypass`.
 //!
 //! ## Limits
 //!
-//! - Does not parse `no_proxy` or test connectivity.
-//! - Only checks whether the URL starts with `https`; other schemes use the
-//!   HTTP variables.
-//! - A missing or non-string argument yields `"DIRECT"`.
+//! - Does not query the Windows registry, macOS `scutil`, PAC scripts or WPAD
+//!   (`readProxyConfigWithPackage`/`resolveProxyWithPackage` own those).
+//! - Does not test connectivity.
+//! - A missing or non-string argument is treated as an `http` URL.
 
 /// Resolves the proxy for argument 0 from the process environment.
 ///
@@ -24,35 +28,69 @@
 pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let URL = M!(Arguments |> Key(0) |> Texted |> Or(""));
 
-	let Scheme = if URL.starts_with("https") { "HTTPS" } else { "HTTP" };
+	let Env:std::collections::BTreeMap<String, String> =
+		std::env::vars().collect();
 
-	match std::env::var(format!("{}_PROXY", Scheme))
-		.or_else(|_| std::env::var(format!("{}_proxy", Scheme.to_lowercase())))
-		.or_else(|_| std::env::var("ALL_PROXY"))
-		.or_else(|_| std::env::var("all_proxy"))
-	{
-		Ok(P) if !P.is_empty() => {
-			let Lower = P.to_lowercase();
+	Ok(json!(crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Env_Proxy::Fn(&URL, &Env)))
+}
 
-			let (Keyword, Host) = if Lower.starts_with("socks") {
-				(
-					"SOCKS",
-					P.trim_start_matches("socks5://")
-						.trim_start_matches("socks4://")
-						.trim_start_matches("socks://"),
-				)
-			} else {
-				(
-					"PROXY",
-					P.trim_start_matches("http://")
-						.trim_start_matches("https://"),
-				)
-			};
+#[cfg(test)]
+mod Test {
+	use std::collections::BTreeMap;
 
-			Ok(json!(format!("{} {}", Keyword, Host)))
-		},
+	use crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Env_Proxy::Fn as Env_Proxy;
 
-		_ => Ok(json!("DIRECT")),
+	#[test]
+	fn Https_Uses_Https_Variable_And_Strips_Scheme() {
+		let Env:BTreeMap<String, String> = [
+			("HTTP_PROXY".to_string(), "http://10.0.0.1:3128".to_string()),
+			(
+				"HTTPS_PROXY".to_string(),
+				"http://user:secret@10.0.0.2:8443/".to_string(),
+			),
+		]
+		.into_iter()
+		.collect();
+
+		assert_eq!(
+			Env_Proxy("https://example.com/path", &Env),
+			"PROXY 10.0.0.2:8443"
+		);
+
+		assert_eq!(
+			Env_Proxy("http://example.com", &Env),
+			"PROXY 10.0.0.1:3128"
+		);
+	}
+
+	#[test]
+	fn All_Proxy_Fallback_Supports_Socks() {
+		let Env:BTreeMap<String, String> =
+			[("ALL_PROXY".to_string(), "socks5://127.0.0.1:1080".to_string())]
+				.into_iter()
+				.collect();
+
+		assert_eq!(
+			Env_Proxy("https://example.com", &Env),
+			"SOCKS 127.0.0.1:1080"
+		);
+	}
+
+	#[test]
+	fn No_Proxy_Makes_Resolved_Result_Direct() {
+		let Env:BTreeMap<String, String> = [
+			("HTTPS_PROXY".to_string(), "http://10.0.0.2:8443".to_string()),
+			("no_proxy".to_string(), "localhost, .corp.internal".to_string()),
+		]
+		.into_iter()
+		.collect();
+
+		assert_eq!(Env_Proxy("https://git.corp.internal", &Env), "DIRECT");
+
+		assert_eq!(
+			Env_Proxy("https://example.com", &Env),
+			"PROXY 10.0.0.2:8443"
+		);
 	}
 }
 

@@ -44,3 +44,7 @@ pub mod URIPathToNative;
 /// `file://` URI conversion.
 #[path = "to/URIToPath.rs"]
 pub mod URIToPath;
+
+#[cfg(test)]
+#[path = "to/Test.rs"]
+mod Test;

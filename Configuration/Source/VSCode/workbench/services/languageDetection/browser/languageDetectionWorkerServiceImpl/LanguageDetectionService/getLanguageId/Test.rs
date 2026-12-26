@@ -44,10 +44,50 @@ fn CaseInsensitiveAndMultiDot() {
 	assert_eq!(Fn(Path::new("file.JsOn")), "json");
 }
 
+/// Built-in exact filenames and longest-suffix extensions match VS Code's
+/// `languagesAssociations.ts` rules.
+#[test]
+fn BuiltInAssociations() {
+	// Exact filename associations win over extension suffixes.
+	assert_eq!(Fn(Path::new("Dockerfile")), "dockerfile");
+
+	assert_eq!(Fn(Path::new("deploy/Makefile")), "makefile");
+
+	assert_eq!(Fn(Path::new("project/.env")), "dotenv");
+
+	assert_eq!(Fn(Path::new("Makefile.bak")), "plaintext");
+
+	// Longest registered extension suffix wins.
+	assert_eq!(Fn(Path::new("notes.agent.md")), "chatagent");
+
+	assert_eq!(Fn(Path::new("plain.md")), "markdown");
+
+	assert_eq!(Fn(Path::new("my.bashrc")), "shellscript");
+
+	// Built-in language extensions beyond the previous short list.
+	assert_eq!(Fn(Path::new("main.py")), "python");
+
+	assert_eq!(Fn(Path::new("main.go")), "go");
+
+	assert_eq!(Fn(Path::new("Program.cs")), "csharp");
+
+	assert_eq!(Fn(Path::new("main.cpp")), "cpp");
+
+	assert_eq!(Fn(Path::new("config.yaml")), "yaml");
+
+	assert_eq!(Fn(Path::new("config.yml")), "yaml");
+
+	assert_eq!(Fn(Path::new("query.sql")), "sql");
+
+	assert_eq!(Fn(Path::new("run.sh")), "shellscript");
+}
+
 /// Missing or unknown extensions fall back to `"plaintext"`.
 #[test]
 fn UnknownExtensionsFallBackToPlaintext() {
-	assert_eq!(Fn(Path::new("Makefile")), "plaintext");
+	assert_eq!(Fn(Path::new("Makefile")), "makefile");
+
+	assert_eq!(Fn(Path::new("src/unknown")), "plaintext");
 
 	assert_eq!(Fn(Path::new("src/unknown.xyz")), "plaintext");
 

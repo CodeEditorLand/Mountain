@@ -64,7 +64,7 @@ fn UncAuthorityFsPath() {
 	);
 
 	assert_eq!(
-		FsPath(&file::Fn("\\\\localhost\\c$\\GitDevelopment\\express")),
+		FsPath(&parse::Fn("file://localhost/c%24/GitDevelopment/express")),
 		Native("//localhost/c$/GitDevelopment/express")
 	);
 }

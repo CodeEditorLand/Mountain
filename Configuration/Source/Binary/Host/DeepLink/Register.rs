@@ -10,9 +10,10 @@
 //!   executable with `"%1"`.
 //! - `MUST` run only at runtime and only when explicitly enabled: no build
 //!   step, no new crate and no registry write happens by default.
-//! - On non-Windows platforms the function logs that registration is not
-//!   implemented and returns; macOS `CFBundleURLTypes` and Linux `.desktop`
-//!   MIME registration need bundler support and are reported, not attempted.
+//! - On Linux it writes `$XDG_DATA_HOME/applications/land-url-handler.desktop`
+//!   and runs `xdg-mime default` for each scheme (`RegisterLinux`). On macOS
+//!   `CFBundleURLTypes` needs bundler support, so registration is reported as
+//!   not implemented and skipped.
 //!
 //! ## Limits
 //!
@@ -42,6 +43,10 @@ pub mod RegisterWindows;
 /// Run one `reg.exe add` invocation (Windows only).
 #[cfg(target_os = "windows")]
 pub mod RunReg;
+
+/// Write the per-user XDG desktop entry and `xdg-mime default` handlers.
+#[cfg(any(target_os = "linux", test))]
+pub mod RegisterLinux;
 
 /// Registers the OS URI schemes when `RegisterProtocol` is explicitly enabled.
 pub fn Fn() {
@@ -99,7 +104,46 @@ pub fn Fn() {
 		}
 	}
 
-	#[cfg(not(target_os = "windows"))]
+	#[cfg(target_os = "linux")]
+	{
+		let Exe = match std::env::current_exe() {
+			Ok(Exe) => Exe,
+
+			Err(Error) => {
+				dev_log!(
+					"lifecycle",
+					"warn: [DeepLink] [RegisterProtocol] current_exe \
+					 unavailable: {}",
+					Error
+				);
+
+				return;
+			},
+		};
+
+		match RegisterLinux::Fn(&Schemes, &Exe) {
+			Ok(()) => {
+				dev_log!(
+					"lifecycle",
+					"[DeepLink] [RegisterProtocol] Registered {}:// -> {}",
+					Schemes.join("://, "),
+					Exe.display()
+				);
+			},
+
+			Err(Error) => {
+				dev_log!(
+					"lifecycle",
+					"warn: [DeepLink] [RegisterProtocol] Failed to register \
+					 {}://: {}",
+					Schemes.join("://, "),
+					Error
+				);
+			},
+		}
+	}
+
+	#[cfg(not(any(target_os = "windows", target_os = "linux")))]
 	{
 		let _ = &Schemes;
 

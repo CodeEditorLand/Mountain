@@ -17,6 +17,8 @@ pub mod Run_Osascript_AppleScript;
 
 pub mod Mac_Media_Access_Status;
 
+pub mod Windows_Media_Access_Status;
+
 pub mod Get_Media_Access_Status;
 
 pub mod Windows_App_Windows;

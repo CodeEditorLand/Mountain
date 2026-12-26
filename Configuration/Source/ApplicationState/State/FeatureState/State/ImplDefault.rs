@@ -8,7 +8,11 @@ impl Default for Struct {
 		);
 
 		Self {
+			#[cfg(not(feature = "ReactorSearch"))]
 			ActiveSearches:Arc::new(BBTreeMap::new()),
+
+			#[cfg(feature = "ReactorSearch")]
+			Search:super::SearchReactor::Handle::Handle::new(),
 
 			Debug:Default::default(),
 
@@ -18,11 +22,21 @@ impl Default for Struct {
 
 			Documents:Default::default(),
 
+			#[cfg(not(feature = "ReactorMainThread"))]
 			ExternalURIOpeners:Arc::new(BBTreeMap::new()),
+
+			#[cfg(feature = "ReactorMainThread")]
+			ExternalURIOpeners:
+				super::ExternalURIOpenersReactor::Handle::Handle::new(),
 
 			Keybindings:Default::default(),
 
+			#[cfg(not(feature = "ReactorProviders"))]
 			LanguageProviderCancellations:Arc::new(BBTreeMap::new()),
+
+			#[cfg(feature = "ReactorProviders")]
+			LanguageProviderCancellations:
+				super::LanguageProviderCancellations::Handle::Handle::new(),
 
 			Lifecycle:Default::default(),
 
@@ -34,10 +48,16 @@ impl Default for Struct {
 
 			OutputChannels:Default::default(),
 
+			#[cfg(not(feature = "ReactorDiagnostics"))]
 			SCMHandleCounter:Arc::new(AtomicU32::new(1)),
 
+			#[cfg(feature = "ReactorDiagnostics")]
+			SCMHandleCounter:super::SCMHandleCounter::Handle::Handle::new(),
+
+			#[cfg(not(feature = "ReactorSearch"))]
 			SearchCancellationFlags:Arc::new(BBTreeMap::new()),
 
+			#[cfg(not(feature = "ReactorSearch"))]
 			SearchIDCounter:Arc::new(AtomicU64::new(1)),
 
 			Tasks:Default::default(),

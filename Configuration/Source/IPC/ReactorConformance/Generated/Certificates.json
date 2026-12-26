@@ -20697,6 +20697,19 @@
       "unsupported": 0
     },
     {
+      "checks": 3,
+      "exact": true,
+      "failed": 0,
+      "family": "VSCode::FileSystem",
+      "fidelity": "Exact",
+      "gaps": 0,
+      "oracle": "Behavioural",
+      "passed": 3,
+      "suite": "VSCode::FileSystem",
+      "surface": "VSCode::FileSystem::URI.fsPath",
+      "unsupported": 0
+    },
+    {
       "checks": 11,
       "exact": true,
       "failed": 0,
@@ -20723,16 +20736,29 @@
       "unsupported": 0
     },
     {
-      "checks": 1,
+      "checks": 4,
       "exact": true,
       "failed": 0,
       "family": "VSCode::FileSystem",
       "fidelity": "Exact",
       "gaps": 0,
       "oracle": "Behavioural",
-      "passed": 1,
+      "passed": 4,
       "suite": "VSCode::FileSystem",
       "surface": "VSCode::FileSystem::URI.revive",
+      "unsupported": 0
+    },
+    {
+      "checks": 5,
+      "exact": true,
+      "failed": 0,
+      "family": "VSCode::FileSystem",
+      "fidelity": "Exact",
+      "gaps": 0,
+      "oracle": "Behavioural",
+      "passed": 5,
+      "suite": "VSCode::FileSystem",
+      "surface": "VSCode::FileSystem::URI.toString",
       "unsupported": 0
     },
     {
@@ -20811,6 +20837,19 @@
       "passed": 6,
       "suite": "VSCode::Keybindings",
       "surface": "VSCode::Keybindings::Registry",
+      "unsupported": 0
+    },
+    {
+      "checks": 3,
+      "exact": true,
+      "failed": 0,
+      "family": "VSCode::LanguageDetection",
+      "fidelity": "Exact",
+      "gaps": 0,
+      "oracle": "Behavioural",
+      "passed": 3,
+      "suite": "VSCode::LanguageDetection",
+      "surface": "VSCode::LanguageDetection::getLanguageId",
       "unsupported": 0
     },
     {
@@ -21100,6 +21139,32 @@
       "unsupported": 0
     },
     {
+      "checks": 1,
+      "exact": true,
+      "failed": 0,
+      "family": "VSCode::TextPositions",
+      "fidelity": "Exact",
+      "gaps": 0,
+      "oracle": "Behavioural",
+      "passed": 1,
+      "suite": "VSCode::TextPositions",
+      "surface": "VSCode::TextPositions::ComputeLineOffsets",
+      "unsupported": 0
+    },
+    {
+      "checks": 1,
+      "exact": true,
+      "failed": 0,
+      "family": "VSCode::TextPositions",
+      "fidelity": "Exact",
+      "gaps": 0,
+      "oracle": "Behavioural",
+      "passed": 1,
+      "suite": "VSCode::TextPositions",
+      "surface": "VSCode::TextPositions::LinePosToOffset",
+      "unsupported": 0
+    },
+    {
       "checks": 2,
       "exact": true,
       "failed": 0,
@@ -21178,6 +21243,32 @@
       "unsupported": 0
     },
     {
+      "checks": 2,
+      "exact": true,
+      "failed": 0,
+      "family": "VSCode::WhenClauses",
+      "fidelity": "Exact",
+      "gaps": 0,
+      "oracle": "Behavioural",
+      "passed": 2,
+      "suite": "VSCode::WhenClauses",
+      "surface": "VSCode::WhenClauses::Comparisons",
+      "unsupported": 0
+    },
+    {
+      "checks": 7,
+      "exact": true,
+      "failed": 0,
+      "family": "VSCode::WhenClauses",
+      "fidelity": "Exact",
+      "gaps": 0,
+      "oracle": "Behavioural",
+      "passed": 7,
+      "suite": "VSCode::WhenClauses",
+      "surface": "VSCode::WhenClauses::Evaluate",
+      "unsupported": 0
+    },
+    {
       "checks": 1,
       "exact": true,
       "failed": 0,
@@ -21187,20 +21278,20 @@
       "oracle": "Behavioural",
       "passed": 1,
       "suite": "VSCode::WhenClauses",
-      "surface": "VSCode::WhenClauses::Comparisons",
+      "surface": "VSCode::WhenClauses::Implies",
       "unsupported": 0
     },
     {
-      "checks": 5,
+      "checks": 4,
       "exact": true,
       "failed": 0,
       "family": "VSCode::WhenClauses",
       "fidelity": "Exact",
       "gaps": 0,
       "oracle": "Behavioural",
-      "passed": 5,
+      "passed": 4,
       "suite": "VSCode::WhenClauses",
-      "surface": "VSCode::WhenClauses::Evaluate",
+      "surface": "VSCode::WhenClauses::Membership",
       "unsupported": 0
     },
     {
@@ -21213,7 +21304,33 @@
       "oracle": "Behavioural",
       "passed": 2,
       "suite": "VSCode::WhenClauses",
-      "surface": "VSCode::WhenClauses::Membership",
+      "surface": "VSCode::WhenClauses::Negate",
+      "unsupported": 0
+    },
+    {
+      "checks": 1,
+      "exact": true,
+      "failed": 0,
+      "family": "VSCode::WhenClauses",
+      "fidelity": "Exact",
+      "gaps": 0,
+      "oracle": "Behavioural",
+      "passed": 1,
+      "suite": "VSCode::WhenClauses",
+      "surface": "VSCode::WhenClauses::Normalize",
+      "unsupported": 0
+    },
+    {
+      "checks": 3,
+      "exact": true,
+      "failed": 0,
+      "family": "VSCode::WhenClauses",
+      "fidelity": "Exact",
+      "gaps": 0,
+      "oracle": "Behavioural",
+      "passed": 3,
+      "suite": "VSCode::WhenClauses",
+      "surface": "VSCode::WhenClauses::Serialize",
       "unsupported": 0
     },
     {
@@ -30136,10 +30253,10 @@
     }
   ],
   "counts": {
-    "certificates": 2318,
-    "exactCertificates": 296,
-    "exactSurfaces": 296,
-    "families": 59
+    "certificates": 2327,
+    "exactCertificates": 305,
+    "exactSurfaces": 305,
+    "families": 61
   },
   "exactSurfaces": [
     "ChatState::Agents",
@@ -30346,15 +30463,18 @@
     "VSCode::ExtensionState::ProposedAPI",
     "VSCode::FileSystem::URI.file",
     "VSCode::FileSystem::URI.file.ToPath",
+    "VSCode::FileSystem::URI.fsPath",
     "VSCode::FileSystem::URI.parse",
     "VSCode::FileSystem::URI.percentDecode",
     "VSCode::FileSystem::URI.revive",
+    "VSCode::FileSystem::URI.toString",
     "VSCode::FileSystem::file:exists",
     "VSCode::FileSystem::file:mkdir",
     "VSCode::FileSystem::file:readFile",
     "VSCode::FileSystem::file:realpath",
     "VSCode::FileSystem::file:writeFile",
     "VSCode::Keybindings::Registry",
+    "VSCode::LanguageDetection::getLanguageId",
     "VSCode::LifecyclePhases::Labels",
     "VSCode::LifecyclePhases::Transitions",
     "VSCode::LifecyclePhases::Values",
@@ -30377,6 +30497,8 @@
     "VSCode::Tasks::Signatures",
     "VSCode::TerminalState::Registry",
     "VSCode::TerminalState::Replay",
+    "VSCode::TextPositions::ComputeLineOffsets",
+    "VSCode::TextPositions::LinePosToOffset",
     "VSCode::TreeViews::Presentation",
     "VSCode::TreeViews::Registry",
     "VSCode::TreeViews::Visibility",
@@ -30385,7 +30507,11 @@
     "VSCode::Webviews::Registrations",
     "VSCode::WhenClauses::Comparisons",
     "VSCode::WhenClauses::Evaluate",
+    "VSCode::WhenClauses::Implies",
     "VSCode::WhenClauses::Membership",
+    "VSCode::WhenClauses::Negate",
+    "VSCode::WhenClauses::Normalize",
+    "VSCode::WhenClauses::Serialize",
     "VSCode::WorkingCopy::Dirty",
     "VSCode::Workspace::WorkspaceState",
     "VSCode::Workspace::getFolder",
@@ -30481,6 +30607,7 @@
     "VSCode::ExtensionState",
     "VSCode::FileSystem",
     "VSCode::Keybindings",
+    "VSCode::LanguageDetection",
     "VSCode::LifecyclePhases",
     "VSCode::NavigationHistory",
     "VSCode::OutputChannels",
@@ -30489,6 +30616,7 @@
     "VSCode::Storage",
     "VSCode::Tasks",
     "VSCode::TerminalState",
+    "VSCode::TextPositions",
     "VSCode::TreeViews",
     "VSCode::Webviews",
     "VSCode::WhenClauses",
@@ -30502,13 +30630,13 @@
   ],
   "generator": "Mountain::IPC::ReactorConformance::Report::Export",
   "report": {
-    "checks": 2617,
+    "checks": 2645,
     "exact": true,
     "failed": 0,
     "fidelity": "Exact",
     "gaps": 0,
-    "passed": 2617,
-    "suites": 59,
+    "passed": 2645,
+    "suites": 61,
     "unsupported": 0
   },
   "schemaVersion": 1
