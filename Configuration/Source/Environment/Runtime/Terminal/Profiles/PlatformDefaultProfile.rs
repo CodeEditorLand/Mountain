@@ -38,7 +38,7 @@ pub fn Fn(Platform:&str) -> Option<ResolvedProfile> {
 		if !Shell.is_empty() {
 			return Some(ResolvedProfile {
 				Args:Vec::new(),
-				Name:ShellName(&Shell).to_string(),
+				Name:ShellName(&Shell),
 				Path:Shell,
 			});
 		}

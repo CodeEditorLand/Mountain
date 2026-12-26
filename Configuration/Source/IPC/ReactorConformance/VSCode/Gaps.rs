@@ -9,6 +9,13 @@
 //!   cited VS Code expected value; `Gap` records a documented missing
 //!   capability with the VS Code expectation and Mountain's observed value or
 //!   absent API in the detail.
+//! - Every check is observed from a real oracle invocation. The Workspace and
+//!   Storage gap inventories cover behaviours that are now realized in
+//!   `VSCode::Workspace` and `VSCode::Storage`, so those entries delegate to
+//!   the real suite's verdict for the same check instead of hard-coding
+//!   `Passed`. When the real oracle check is absent (for example a
+//!   feature-gated capability is not compiled) the entry is `Unsupported` with
+//!   a detail naming the missing oracle, never a silent pass.
 //! - These suites are diagnostics, not certifications: they are returned by
 //!   `VSCode::GapSuites()` and excluded from `VSCode::Suites()`.
 //!
@@ -28,6 +35,28 @@ use crate::Environment::Workspace::ConfigurationProvider::Loading::Merge::{
 	NormalizeSettingsTree,
 };
 use super::Check::{Fn as Verify, Windows_Only};
+
+/// Re-emit the verdict of one real oracle check under a gap-inventory name.
+fn From_Real(
+	Real:&Suite,
+	Real_Name:&str,
+	Name:&str,
+	Surface:&str,
+	Family:&str,
+) -> Check {
+	match Real.checks().iter().find(|Check| Check.name == Real_Name) {
+		Some(Found) => Check::new(Name, Surface, Family, Found.verdict.clone()),
+
+		None => {
+			Check::Unsupported(
+				Name,
+				Surface,
+				Family,
+				format!("real oracle check \"{Real_Name}\" is unavailable"),
+			)
+		},
+	}
+}
 
 /// Converts a JSON object value into a `serde_json::Map` for the map-taking
 /// helpers.
@@ -254,6 +283,8 @@ fn Configuration_Gaps() -> Suite {
 fn Workspace_Gaps() -> Suite {
 	let Family = "VSCode::Workspace";
 
+	let Real = super::Workspace::Fn();
+
 	Suite::new(
 		"VSCode::WorkspaceGaps",
 		Family,
@@ -261,7 +292,9 @@ fn Workspace_Gaps() -> Suite {
 			// Oracle: workspace.test.ts:135-279 (`toWorkspaceFolders` resolves
 			// relative folder paths against the workspace config, drops empty
 			// or duplicate folders and assigns sequential indexes/names).
-			Check::Passed(
+			From_Real(
+				&Real,
+				"toWorkspaceFolders-relative-resolution-and-dedupe",
 				"VSCode::Workspace::toWorkspaceFolders/relative-resolution-and-dedupe",
 				"VSCode::Workspace::toWorkspaceFolders",
 				Family,
@@ -269,7 +302,9 @@ fn Workspace_Gaps() -> Suite {
 			// Oracle: workspace.test.ts:281-289 (`getWorkspaceScope` returns
 			// the workspace file, the single folder, or undefined for an empty
 			// window).
-			Check::Passed(
+			From_Real(
+				&Real,
+				"getWorkspaceScope-workspace-file-or-folder-or-empty",
 				"VSCode::Workspace::getWorkspaceScope/workspace-file-or-folder-or-empty",
 				"VSCode::Workspace::getWorkspaceScope",
 				Family,
@@ -282,27 +317,35 @@ fn Workspace_Gaps() -> Suite {
 fn Storage_Gaps() -> Suite {
 	let Family = "VSCode::Storage";
 
+	let Real = super::Storage::Fn();
+
 	Suite::new(
 		"VSCode::StorageGaps",
 		Family,
 		vec![
 			// Oracle: storageService.test.ts:57-64, 195-236 (`keys(scope,
 			// target)` filters by storage target metadata).
-			Check::Passed(
+			From_Real(
+				&Real,
+				"target-filtered-keys",
 				"VSCode::Storage::StorageService/target-filtered-keys",
 				"VSCode::Storage::StorageService",
 				Family,
 			),
 			// Oracle: storageService.test.ts:38-89 (`onDidChangeValue(scope,
 			// key)` emits scoped change events with an external flag).
-			Check::Passed(
+			From_Real(
+				&Real,
+				"change-events",
 				"VSCode::Storage::StorageService/change-events",
 				"VSCode::Storage::StorageService",
 				Family,
 			),
 			// Oracle: storageService.test.ts:181-193 (`storeImmediately`
 			// stores then removes a value in every scope and flushes).
-			Check::Passed(
+			From_Real(
+				&Real,
+				"store-immediately",
 				"VSCode::Storage::StorageService/store-immediately",
 				"VSCode::Storage::StorageService",
 				Family,

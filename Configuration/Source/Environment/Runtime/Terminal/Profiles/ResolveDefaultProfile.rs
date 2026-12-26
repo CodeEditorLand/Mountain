@@ -17,7 +17,7 @@ pub fn Fn(
 		return ResolvedProfile {
 			Args:LegacyShellArgs.map(|Each| Each.to_vec()).unwrap_or_default(),
 
-			Name:ShellName(Path).to_string(),
+			Name:ShellName(Path),
 
 			Path:Path.to_string(),
 		};

@@ -9,7 +9,7 @@
 //!   every parameter and return shape; `named_refs` is the total number of
 //!   `Shape::UnknownNamed` nodes.
 //! - `descriptor_codecs` is `DescriptorCodec::All().len()`: the twelve
-//!   `ReactorCommands` file wires when that feature is enabled plus the 133
+//!   `ReactorCommands` file wires when that feature is enabled plus the 145
 //!   `ReactorDomainCommands` wires when that feature is enabled (zero without
 //!   both).
 //! - `lines()` renders sorted `key=value` lines for reports and tests.

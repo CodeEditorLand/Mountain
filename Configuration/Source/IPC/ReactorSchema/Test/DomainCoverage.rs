@@ -4,8 +4,13 @@
 //!
 //! - Every row of `ReactorDomainCommands::Descriptor::All::Fn()` resolves under
 //!   its `wire` with plane `Wind`, mechanism `Descriptor`, split
-//!   namespace/name, no signature, the descriptor's contract, capability and
-//!   fallback, empty provider and source `ReactorDomainCommands::Descriptor`.
+//!   namespace/name, a synthesized signature, the descriptor's contract,
+//!   capability and fallback, empty provider and source
+//!   `ReactorDomainCommands::Descriptor`.
+//! - The synthesized signature lists one parameter per declared `ArgSpec` in
+//!   declaration order with the argument's name, declared kind label and
+//!   optional flag, the `result_layout` as return text and its classified
+//!   return kind; it round-trips through `Signature::Parse`.
 //! - No wire appears twice; a wire already claimed by an earlier source keeps
 //!   the earlier descriptor and adds nothing.
 //! - Domain rows record no routing provenance, so the routing catalog stays
@@ -16,9 +21,9 @@
 //!
 //! ## Limits
 //!
-//! - Declared metadata only; no domain handler is invoked and no signature is
-//!   fabricated (typed arguments belong to `ReactorDomainCommands::Decode` and
-//!   `ReactorCodecs::DescriptorCodec`).
+//! - Declared metadata only; no domain handler is invoked. The synthesized
+//!   signature does not encode `ArgSource` positions; wire validation remains
+//!   with `ReactorDomainCommands::Decode` and `ReactorCodecs::DescriptorCodec`.
 
 #[cfg(feature = "ReactorDomainCommands")]
 use std::collections::BTreeSet;
@@ -26,7 +31,7 @@ use std::collections::BTreeSet;
 #[cfg(feature = "ReactorDomainCommands")]
 use Reactor::{
 	Routing::Kind,
-	Schema::{Mechanism, Plane},
+	Schema::{Mechanism, Plane, ReturnKind, Signature},
 };
 
 #[cfg(feature = "ReactorDomainCommands")]
@@ -35,7 +40,7 @@ use crate::IPC::ReactorDomainCommands::Descriptor::All;
 use super::{
 	super::{
 		Canonical::Canonical,
-		DomainDescriptors::{Collect, Split_Wire},
+		DomainDescriptors::{Arg_Type, Collect, Split_Wire},
 	},
 	Support,
 };
@@ -96,7 +101,36 @@ fn Every_Live_Row_Is_Mapped() {
 
 		assert_eq!(Descriptor.name, Name);
 
-		assert!(Descriptor.signature.is_none());
+		let Signature = Descriptor.signature.as_ref().unwrap_or_else(|| {
+			panic!("no synthesized signature for {}", Command.wire)
+		});
+
+		assert_eq!(Signature.params.len(), Command.args.len());
+
+		for (Param, Argument) in
+			Signature.params.iter().zip(Command.args.iter())
+		{
+			assert_eq!(Param.name, Argument.name);
+
+			assert_eq!(Param.ty, Arg_Type(Argument.kind));
+
+			assert_eq!(Param.optional, !Argument.required);
+
+			assert!(!Param.rest);
+		}
+
+		assert_eq!(Signature.returns, Command.result_layout);
+
+		assert_eq!(
+			Signature.return_kind,
+			ReturnKind::Classify(Command.result_layout)
+		);
+
+		assert!(Signature.raw.starts_with(&format!("{}(", Command.wire)));
+
+		assert!(Signature.raw.ends_with(Command.result_layout));
+
+		assert_eq!(Signature, &Signature::Parse(&Signature.raw));
 
 		assert_eq!(Descriptor.contract, Command.contract);
 

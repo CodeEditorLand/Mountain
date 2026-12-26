@@ -21,6 +21,11 @@
 //! - Positional only for `Validate_Args`; named arguments are validated by
 //!   `Validate_Named_Args` and are not accepted by `Validate_Args`.
 //! - Shapes are structural: opaque named types accept any JSON value.
+//! - Synthesized command parameters (`ReactorCommands` and
+//!   `ReactorDomainCommands` descriptors) take their shape from the declared
+//!   `ArgKind`, not from the type-label text, and their return shape is parsed
+//!   tolerantly from the informal `result_layout`; `DescriptorCodec` remains
+//!   authoritative for wire arguments and results.
 
 use Reactor::{
 	Codec::{CodecError, Shape},
@@ -270,6 +275,20 @@ fn Param_Shape(Descriptor:&Descriptor, Index:usize, Param:&Param) -> Shape {
 				) {
 				if let Some(Spec) = Command.args.get(Index) {
 					return super::Shape_For_ArgKind(Spec.kind);
+				}
+			}
+		}
+	}
+
+	#[cfg(feature = "ReactorDomainCommands")]
+	{
+		if Descriptor.mechanism == Reactor::Schema::Mechanism::Descriptor {
+			if let Some(Command) =
+				crate::IPC::ReactorDomainCommands::Descriptor::Find::Fn(
+					&Descriptor.id,
+				) {
+				if let Some(Spec) = Command.args.get(Index) {
+					return super::Shape_For_Domain_ArgKind(Spec.kind);
 				}
 			}
 		}

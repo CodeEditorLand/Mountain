@@ -1,11 +1,13 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::PowerSaveBlocker::Start::Fn: Start
 
-/// `nativeHost:startPowerSaveBlocker`: spawns `caffeinate` and answers its
-/// blocker id (or `null` where the platform has no `caffeinate`).
+/// `nativeHost:startPowerSaveBlocker`: spawns `caffeinate` on macOS or starts a
+/// `SetThreadExecutionState` thread on Windows and answers its blocker id (or
+/// `null` where the platform has no blocker backend).
 ///
 /// # Errors
 ///
-/// Returns `Err` when `caffeinate` cannot be spawned on macOS.
+/// Returns `Err` when `caffeinate` cannot be spawned on macOS or the
+/// execution-state thread cannot be started on Windows.
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
@@ -30,12 +32,82 @@ pub fn Fn() -> Result<Value, String> {
 
 		super::Prune::Fn(&mut Guard);
 
-		Guard.push((ID, Child));
+		Guard.push((ID, super::Blocker::Child(Child)));
 
 		Ok(json!(ID))
 	}
 
-	#[cfg(not(target_os = "macos"))]
+	#[cfg(target_os = "windows")]
+	{
+		#[link(name = "kernel32")]
+		unsafe extern "system" {
+			fn SetThreadExecutionState(esFlags:u32) -> u32;
+		}
+
+		const ES_CONTINUOUS:u32 = 0x8000_0000;
+
+		const ES_SYSTEM_REQUIRED:u32 = 0x0000_0001;
+
+		const ES_DISPLAY_REQUIRED:u32 = 0x0000_0002;
+
+		let (StopSender, StopReceiver) = std::sync::mpsc::channel::<()>();
+
+		let Thread = std::thread::Builder::new()
+			.name(String::from("land-power-save-blocker"))
+			.spawn(move || {
+				unsafe {
+					SetThreadExecutionState(
+						ES_CONTINUOUS
+							| ES_SYSTEM_REQUIRED
+							| ES_DISPLAY_REQUIRED,
+					);
+				}
+
+				loop {
+					match StopReceiver
+						.recv_timeout(std::time::Duration::from_millis(250))
+					{
+						Ok(()) => break,
+
+						Err(
+							std::sync::mpsc::RecvTimeoutError::Disconnected,
+						) => break,
+
+						Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
+							continue;
+						},
+					}
+				}
+
+				// Restore the thread's default execution state.
+				unsafe {
+					SetThreadExecutionState(ES_CONTINUOUS);
+				}
+			})
+			.map_err(|Error| {
+				format!(
+					"startPowerSaveBlocker: execution-state thread failed to \
+					 start: {Error}"
+				)
+			})?;
+
+		let ID = super::NextBlocker::Const
+			.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+
+		let mut Guard = match super::Table::Fn().lock() {
+			Ok(Guard) => Guard,
+
+			Err(Poisoned) => Poisoned.into_inner(),
+		};
+
+		super::Prune::Fn(&mut Guard);
+
+		Guard.push((ID, super::Blocker::Thread { Stop:StopSender, Thread }));
+
+		Ok(json!(ID))
+	}
+
+	#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 	{
 		Store::Foundation::Discard::Ack::Fn(
 			Store::Foundation::Discard::Reason::Struct::New(

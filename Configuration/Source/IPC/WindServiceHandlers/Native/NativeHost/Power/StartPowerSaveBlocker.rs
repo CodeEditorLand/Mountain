@@ -1,26 +1,22 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::StartPowerSaveBlocker: allocates an id
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::StartPowerSaveBlocker: starts a blocker
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Result<Value, String>`: increments the function-local
-//!   `NextBlockerID` counter and returns the new id as a JSON number.
-//! - `MUST` answer `Ok` always (mechanism: no fallible branch).
+//! - `Fn() -> Result<Value, String>`: delegates to
+//!   `PowerSaveBlocker::Start::Fn()`, so the same backend table is used as the
+//!   `nativeHost:startPowerSaveBlocker` route: macOS spawns `caffeinate`,
+//!   Windows starts a `SetThreadExecutionState` thread, and both return the
+//!   registered blocker id.
+//! - Refuses a backend start failure with the delegate's `Err` text.
 //!
 //! ## Limits
 //!
-//! - Does not start any power-save blocker or spawn a child process; the id is
-//!   not registered with `PowerSaveBlocker`.
-//! - The counter is process-local and resets on restart.
+//! - Hosts other than macOS and Windows answer `null` and register nothing.
+//! - Blocker ids are process-local and reset on restart.
 
-/// Returns a fresh blocker id without starting a blocker.
+/// Starts a power-save blocker and returns its registered id.
 ///
-/// Always returns `Ok`.
-pub fn Fn() -> Result<Value, String> {
-	static NextBlockerID:AtomicU64 = AtomicU64::new(1);
-
-	Ok(json!(NextBlockerID.fetch_add(1, Ordering::Relaxed)))
-}
-
-use std::sync::atomic::{AtomicU64, Ordering};
-
-use serde_json::{Value, json};
+/// # Errors
+///
+/// Returns the delegate's error when the platform backend cannot start.
+pub fn Fn() -> Result<Value, String> { super::PowerSaveBlocker::Start::Fn() }

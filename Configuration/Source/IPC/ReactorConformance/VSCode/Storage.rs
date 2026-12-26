@@ -24,6 +24,9 @@
 //!   the boot/shutdown owner; direct map mutations bypass the registry.
 //! - Each check uses a fresh `ConfigurationState::default()` and unique keys,
 //!   so no state leaks between checks.
+//! - `VSCode::StorageGaps` is an excluded diagnostics suite whose entries
+//!   re-emit the real target-filtered-keys, change-events and store-immediately
+//!   checks from this suite.
 
 use Reactor::Conformance::{Check, Suite};
 

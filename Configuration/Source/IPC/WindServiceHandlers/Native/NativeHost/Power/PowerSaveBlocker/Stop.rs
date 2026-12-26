@@ -1,23 +1,45 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::PowerSaveBlocker::Stop::Fn: Stop
 
-/// `nativeHost:stopPowerSaveBlocker`: kills the blocker child named by
-/// argument 0 and answers whether one was running.
+/// `nativeHost:stopPowerSaveBlocker`: stops the blocker named by argument 0
+/// and answers whether one was running.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
-	let mut Guard = match super::Table::Fn().lock() {
-		Ok(Guard) => Guard,
+	let Removed = {
+		let mut Guard = match super::Table::Fn().lock() {
+			Ok(Guard) => Guard,
 
-		Err(Poisoned) => Poisoned.into_inner(),
+			Err(Poisoned) => Poisoned.into_inner(),
+		};
+
+		match Guard.iter().position(|(Known, _)| {
+			*Known
+				== Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(0)
+		}) {
+			Some(Index) => Some(Guard.remove(Index).1),
+
+			None => None,
+		}
 	};
 
-	match Guard.iter().position(|(Known, _)| {
-		*Known == Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(0)
-	}) {
-		Some(Index) => {
-			let (_, mut Child) = Guard.remove(Index);
+	match Removed {
+		Some(Each) => {
+			match Each {
+				#[cfg(target_os = "macos")]
+				super::Blocker::Child(mut Child) => {
+					let _ = Child.kill();
 
-			let _ = Child.kill();
+					let _ = Child.wait();
+				},
 
-			let _ = Child.wait();
+				#[cfg(target_os = "windows")]
+				super::Blocker::Thread { Stop, Thread } => {
+					let _ = Stop.send(());
+
+					let _ = Thread.join();
+				},
+
+				#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+				super::Blocker::Unsupported => {},
+			}
 
 			Ok(json!(true))
 		},

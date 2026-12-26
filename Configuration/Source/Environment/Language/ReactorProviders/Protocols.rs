@@ -159,7 +159,7 @@ pub fn Is_Protocol_Wire(wire:&str) -> bool {
 	let method = format!("${method}");
 
 	Catalog::Current()
-		.protocol(protocol)
+		.protocol(Resolve_Protocol(protocol))
 		.is_some_and(|descriptor| descriptor.has_method(&method))
 }
 
@@ -178,9 +178,22 @@ pub fn Is_Protocol_Notification(wire:&str) -> bool {
 	let method = format!("${method}");
 
 	Catalog::Current()
-		.protocol(protocol)
+		.protocol(Resolve_Protocol(protocol))
 		.and_then(|descriptor| descriptor.method(&method))
 		.is_some_and(|descriptor| !descriptor.request)
+}
+
+/// Maps a manifest handler-wire prefix that differs from the proxy target key
+/// onto the catalogued protocol. `ExtHostDebug$*` reverse rows are proxied by
+/// `ExtHostDebugService`; senders use both prefixes.
+fn Resolve_Protocol(Protocol:&str) -> &str {
+	if Catalog::Current().protocol(Protocol).is_some() {
+		Protocol
+	} else if Protocol == "ExtHostDebug" {
+		"ExtHostDebugService"
+	} else {
+		Protocol
+	}
 }
 
 /// Proactor deadline for a transport call whose own timeout is `Timeout`
@@ -268,6 +281,8 @@ fn Protocol_Target(Wire:&str) -> Option<(String, String)> {
 	if let Some((Protocol, Method)) = Wire.split_once('$') {
 		if !Protocol.is_empty() && !Method.is_empty() {
 			let Method = format!("${Method}");
+
+			let Protocol = Resolve_Protocol(Protocol);
 
 			let Descriptor = Catalog::Current().protocol(Protocol)?;
 
@@ -824,7 +839,11 @@ mod Test {
 				"ExtHostDebugService",
 				"$provideDebugConfigurations",
 			),
-			("ExtHostDebug$sendDAPRequest", "ExtHostDebug", "$sendDAPRequest"),
+			(
+				"ExtHostDebug$sendDAPRequest",
+				"ExtHostDebugService",
+				"$sendDAPRequest",
+			),
 		] {
 			assert_eq!(
 				super::Protocol_Target(wire),

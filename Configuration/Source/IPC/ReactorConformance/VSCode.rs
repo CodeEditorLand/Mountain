@@ -184,10 +184,12 @@
 //!   that Mountain currently does not implement or that diverge from the
 //!   vendored oracle. They use `Verdict::Failed` for an implemented path that
 //!   disagrees with VS Code and `Verdict::Gap` for a documented missing
-//!   capability. `Suites()` deliberately excludes them so registering
-//!   `Suites()` in the report keeps the report's zero-failure, zero-gap
-//!   invariant; register `GapSuites()` separately when the gaps should be
-//!   visible in the report.
+//!   capability. Entries whose behaviour is now realized in `Suites()` (the
+//!   workspace-folder and storage gap inventories) delegate to the real oracle
+//!   check and re-emit its verdict, so no entry is a hard-coded pass.
+//!   `Suites()` deliberately excludes them so registering `Suites()` in the
+//!   report keeps the report's zero-failure, zero-gap invariant; register
+//!   `GapSuites()` separately when the gaps should be visible in the report.
 //! - Every check runs in isolation; a panic becomes `Failed` with the panic
 //!   message. Filesystem fixtures live in a fresh unique `Runtime::TempDir`
 //!   removed when the suite finishes; storage checks use fresh

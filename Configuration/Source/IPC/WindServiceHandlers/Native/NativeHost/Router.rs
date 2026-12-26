@@ -20,6 +20,9 @@
 //!   `stopTracing`, `profileRenderer`) forward the command arguments to
 //!   `NativeHost::Host::Process::HostMisc`, which answers real platform data
 //!   where available and refuses unsupported backends explicitly.
+//! - `nativeHost:getCursorScreenPoint` returns the desktop cursor position in
+//!   DIP screen coordinates on Windows (`GetCursorPos` divided by the `main`
+//!   window's scale factor) and `{ "x": 0, "y": 0 }` on other hosts.
 //! - Refuses an unknown command with `None` (mechanism: `Fallback: None`).
 //!
 //! ## Limits
@@ -139,7 +142,7 @@ pub(crate) async fn route(
 			Store::Foundation::Vocabulary::IPC::Native_Host_Get_Cursor_Screen_Point => {
 				dev_log!("window", "nativeHost:getCursorScreenPoint");
 
-				Some(Ok(json!({ "x": 0, "y": 0 })))
+				Some(Ok(CursorScreenPoint(&ApplicationHandle)))
 			},
 
 			#[Rail::when("Capability/Window")]
@@ -649,3 +652,48 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
+/// Returns the desktop cursor position in DIP screen coordinates.
+///
+/// On Windows the physical `GetCursorPos` point is divided by the `main`
+/// window's scale factor (1.0 when no window or scale factor is available).
+/// Other hosts keep the historical `{ x: 0, y: 0 }` answer.
+#[cfg(target_os = "windows")]
+fn CursorScreenPoint(ApplicationHandle:&tauri::AppHandle) -> Value {
+	#[repr(C)]
+	struct Point {
+		x:i32,
+		y:i32,
+	}
+
+	#[link(name = "user32")]
+	unsafe extern "system" {
+		fn GetCursorPos(lpPoint:*mut Point) -> i32;
+	}
+
+	let mut Cursor = Point { x:0, y:0 };
+
+	if unsafe { GetCursorPos(&mut Cursor) } == 0 {
+		return json!({ "x": 0, "y": 0 });
+	}
+
+	let Scale = {
+		use tauri::Manager;
+
+		ApplicationHandle
+			.get_webview_window("main")
+			.and_then(|Window| Window.scale_factor().ok())
+			.filter(|Factor| Factor.is_finite() && *Factor > 0.0)
+			.unwrap_or(1.0)
+	};
+
+	json!({
+		"x": (Cursor.x as f64 / Scale).round() as i64,
+		"y": (Cursor.y as f64 / Scale).round() as i64,
+	})
+}
+
+#[cfg(not(target_os = "windows"))]
+fn CursorScreenPoint(_ApplicationHandle:&tauri::AppHandle) -> Value {
+	json!({ "x": 0, "y": 0 })
+}

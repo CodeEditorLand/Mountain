@@ -29,10 +29,17 @@ fn Fn() {
 
 	assert_eq!(Global.Get("publisher.global-outside"), None);
 
-	let Runtime = tokio::runtime::Builder::new_current_thread()
-		.enable_all()
-		.build()
-		.expect("tokio runtime");
+	// The process-global metadata actor is started on this runtime by the
+	// global free-function calls below. Keep the runtime alive for the rest of
+	// the test process so later tests sharing the global handle still reach a
+	// live actor.
+	let Runtime = Box::leak(Box::new(
+		tokio::runtime::Builder::new_multi_thread()
+			.worker_threads(1)
+			.enable_all()
+			.build()
+			.expect("tokio runtime"),
+	));
 
 	Runtime.block_on(async {
 		// The first async write lazily starts the local actor.

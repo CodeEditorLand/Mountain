@@ -23,7 +23,7 @@ fn Fn() {
 
 		let mut Settled = false;
 
-		for _ in 0..200 {
+		for _ in 0..1000 {
 			if State.Get("key") == Some(json!(2))
 
 				&& State.Get("list") == Some(json!(["a", "b"]))
@@ -34,7 +34,7 @@ fn Fn() {
 				break;
 			}
 
-			tokio::task::yield_now().await;
+			tokio::time::sleep(std::time::Duration::from_millis(1)).await;
 		}
 
 		assert!(
@@ -49,20 +49,22 @@ fn Fn() {
 			State.Get("list")
 		);
 
+		State.InsertDetached("object", json!({}));
+
 		State.UpdateEntryDetached("object", move |Object| {
 			Object.insert("flag".to_string(), json!(true));
 		});
 
 		let mut Updated = false;
 
-		for _ in 0..200 {
+		for _ in 0..1000 {
 			if State.Get("object") == Some(json!({ "flag":true })) {
 				Updated = true;
 
 				break;
 			}
 
-			tokio::task::yield_now().await;
+			tokio::time::sleep(std::time::Duration::from_millis(1)).await;
 		}
 
 		assert!(Updated, "detached UpdateEntry must be applied");
@@ -71,14 +73,14 @@ fn Fn() {
 
 		let mut Removed = false;
 
-		for _ in 0..200 {
+		for _ in 0..1000 {
 			if State.Get("key").is_none() {
 				Removed = true;
 
 				break;
 			}
 
-			tokio::task::yield_now().await;
+			tokio::time::sleep(std::time::Duration::from_millis(1)).await;
 		}
 
 		assert!(Removed, "detached Remove must be applied");

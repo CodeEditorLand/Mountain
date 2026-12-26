@@ -2,33 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `NotAsUnixTimestamp(<Asn1Time>) -> Option<i64>`: parses the X.509 time
-//!   string in `%Y%m%d%H%M%SZ` or `%Y%m%d%H%M%S` form (or zero-padded) and
-//!   returns its Unix timestamp, or `None` when unparseable.
+//! - `NotAsUnixTimestamp(<Asn1Time>) -> Option<i64>`: returns the Unix
+//!   timestamp of the parsed X.509 time directly through
+//!   `ASN1Time::timestamp()` (UTC seconds since the epoch).
 //!
 //! ## Limits
 //!
-//! - Compatibility fallback for x509_parser versions; no timezone conversion.
+//! - Keeps the `Option` return for callers that treat an absent timestamp as
+//!   unparseable; a valid `ASN1Time` always yields `Some`.
 
 /// Helper function to convert ASN1Time to Unix timestamp
 pub(super) fn Fn(not_after:&x509_parser::time::ASN1Time) -> Option<i64> {
-	// Try to use the to_unix() method if available
-	// This is a compatibility layer for different x509_parser versions
-	let time_str = not_after.to_string();
-
-	// Parse manually for now as fallback
-	// Format is typically YYYYMMDDHHMMSSZ or similar
-	let dt = chrono::NaiveDateTime::parse_from_str(&time_str, "%Y%m%d%H%M%SZ")
-		.or_else(|_| {
-			chrono::NaiveDateTime::parse_from_str(&time_str, "%Y%m%d%H%M%S")
-		})
-		.or_else(|_| {
-			chrono::NaiveDateTime::parse_from_str(
-				&format!("{}000000", time_str),
-				"%Y%m%d%H%M%S",
-			)
-		})
-		.ok()?;
-
-	Some(dt.and_utc().timestamp())
+	Some(not_after.timestamp())
 }

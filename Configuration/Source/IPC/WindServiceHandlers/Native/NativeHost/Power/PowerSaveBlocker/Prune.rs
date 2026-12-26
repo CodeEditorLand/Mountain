@@ -1,8 +1,19 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Power::PowerSaveBlocker::Prune::Fn: Prune
 
-/// Drop children that have already exited.
-pub(super) fn Fn(Guard:&mut Vec<(u64, std::process::Child)>) {
-	Guard.retain_mut(|(_, Child)| !matches!(Child.try_wait(), Ok(Some(_))));
+/// Drop blockers that have already exited or finished.
+pub(super) fn Fn(Guard:&mut Vec<(u64, super::Blocker)>) {
+	Guard.retain_mut(|(_, Each)| {
+		match Each {
+			#[cfg(target_os = "macos")]
+			super::Blocker::Child(Child) => !matches!(Child.try_wait(), Ok(Some(_))),
+
+			#[cfg(target_os = "windows")]
+			super::Blocker::Thread { Thread, .. } => !Thread.is_finished(),
+
+			#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+			super::Blocker::Unsupported => false,
+		}
+	});
 }
 
 use std::sync::{Mutex, OnceLock};

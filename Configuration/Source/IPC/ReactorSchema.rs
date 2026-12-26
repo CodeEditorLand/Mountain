@@ -40,11 +40,12 @@
 //!      `target`, source `ReactorCommands::Descriptor`.
 //!   6. `ReactorDomainCommands::Descriptor::All::Fn()`
 //!      (`ReactorDomainCommands`): id = `wire`, plane `Wind`, mechanism
-//!      `Descriptor`, namespace/name split at the first `:` (or last `.`), no
-//!      signature (arguments are declared for `ReactorDomainCommands::Decode`,
-//!      not as a parsed schema signature), contract/capability/fallback copied
-//!      verbatim from the descriptor, empty provider and source
-//!      `ReactorDomainCommands::Descriptor`.
+//!      `Descriptor`, namespace/name split at the first `:` (or last `.`), a
+//!      signature synthesized from the declared `ArgSpec` rows (parameter name
+//!      verbatim, type = declared `ArgKind` label, optional = not required) and
+//!      `result_layout` (return kind classified from that layout), contract/
+//!      capability/fallback copied verbatim from the descriptor, empty provider
+//!      and source `ReactorDomainCommands::Descriptor`.
 //!   7. `Generated_Transport::Entries()` reverse rows (always compiled): id =
 //!      manifest row `ID` (`Reverse/<Key>/<Request|Notification>`), plane
 //!      `ExtHostRpc`, mechanism `ExtHostRpc`, namespace = row `Shape.Name`,
@@ -78,10 +79,13 @@
 //! - RPC facts compile only with `Water_Generated`; file descriptors only with
 //!   `ReactorCommands`; domain descriptors only with `ReactorDomainCommands`.
 //!   Without them those sources contribute zero rows.
-//! - Domain descriptor signatures are absent, not synthesized: their typed
-//!   arguments live in `ReactorDomainCommands::Descriptor` and are consumed by
-//!   `ReactorCodecs::DescriptorCodec`, so `ReactorCodecs::Codecs` derives no
-//!   canonical method codec from them.
+//! - Domain descriptor signatures are synthesized metadata, not verbatim
+//!   TypeScript: they list the declared arguments in declaration order without
+//!   encoding `ArgSource` positions and use the human-readable `result_layout`
+//!   as return text. `ReactorCodecs::MethodCodec` therefore offers positional
+//!   validation in declaration order and advisory return validation, while
+//!   `ReactorCodecs::DescriptorCodec` remains authoritative for wire arguments
+//!   and keeps results as `Any`.
 //! - Reverse transport rows need no feature beyond `ReactorSchema`: the
 //!   generated transport manifest is always compiled. Their manifest `Kind`
 //!   (`ChannelCall`/`ChannelEvent`) is transport metadata; the schema contract
@@ -90,7 +94,8 @@
 //!   rather than panicking; the `Test` children pin the live row counts.
 //! - `ReactorCommands` descriptor signatures are synthesized metadata (typed
 //!   argument names and kinds from generated `ArgSpec` rows), not verbatim
-//!   `vscode.d.ts` text. Domain descriptor signatures stay absent.
+//!   `vscode.d.ts` text; domain descriptor signatures are synthesized the same
+//!   way from `ReactorDomainCommands::Descriptor` rows.
 //! - Declared metadata is not behavioural proof; see `Reactor::Schema` limits.
 //!
 //! Schema index: this file declares its children and holds no definition of its

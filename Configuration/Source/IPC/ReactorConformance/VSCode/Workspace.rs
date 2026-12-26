@@ -22,7 +22,7 @@
 //!   `getWorkspaceScope` are covered against
 //!   `Environment::Workspace::WorkspaceProvider::{ToWorkspaceFolders,
 //!   GetWorkspaceScope}`; `VSCode::WorkspaceGaps` is kept as an excluded
-//!   diagnostics suite.
+//!   diagnostics suite whose entries re-emit these real checks' verdicts.
 
 use Reactor::Conformance::{Check, Suite};
 use serde_json::json;

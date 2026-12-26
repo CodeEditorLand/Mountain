@@ -100,7 +100,6 @@ pub(crate) const Provider_Reverse_Request_Wires:&[&str] = &[
 	"ExtHostEmbeddings$provideEmbeddings",
 	"ExtHostAiEmbeddingVector$provideAiEmbeddingVector",
 	"ExtHostAiSettingsSearch$startSearch",
-	"ExtHostDebug$sendDAPRequest",
 ];
 
 /// Whether `protocol` carries a manifest-declared request method that a
@@ -218,9 +217,9 @@ pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
 
 		let name = format!("${suffix}");
 
-		let wire = format!("{target}${suffix}");
-
 		let request = entry.ID.ends_with("/Request");
+
+		let wire = format!("{target}${suffix}");
 
 		manifest_methods
 			.entry(target.to_string())

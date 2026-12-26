@@ -4,8 +4,10 @@
 //!
 //! - `MountainCreateCollaborationSession::MountainCreateCollaborationSession(app_handle, session_data) ->
 //!   Result<Value, String>`: reads string `session_id` from `session_data`,
-//!   creates a session with edit/view/comment/share permissions and returns `{
-//!   "sessionId": <id> }`.
+//!   reads the optional `permissions` object (`can_edit`/`canEdit`,
+//!   `can_view`/`canView`, `can_comment`/`canComment`,
+//!   `can_share`/`canShare`; each defaults to `true`), creates a session with
+//!   those permissions and returns `{ "sessionId": <id> }`.
 //! - `MountainGetCollaborationSessions::MountainGetCollaborationSessions(app_handle) -> Result<Value, String>`:
 //!   serialises the existing session list.
 //! - Refuses a missing or non-string `session_id` with `"Missing or invalid
@@ -14,8 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - Always grants all four default permissions; custom permission sets are not
-//!   accepted from `session_data`.
+//! - Missing or non-boolean flags default to `true`; a non-object `permissions`
+//!   value grants all four permissions.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

@@ -28,7 +28,8 @@
 //! - The static-asset cache keeps at most `Cache::MaxCacheEntries::Const`
 //!   responses, expires entries after `Cache::CacheTTL::Const`, and evicts the
 //!   oldest entry when full; a cache hit past its TTL is removed and refetched.
-//! - `Entry::Scheme::Fn()` is a no-op placeholder.
+//! - `Entry::Scheme::Fn()` idempotently initializes the static-asset cache and
+//!   installs an empty default service registry only when none is present.
 //!
 //! Cohesive mechanism: the global service `Registry::Registry::Static`,
 //! static-asset `Cache::Cache::Static`, URI parser, response builders and

@@ -6,7 +6,8 @@
 //!   the expected plane, mechanism, namespace, name, parsed signature,
 //!   contract, provider, source and no capability/fallback.
 //! - Summary signature and thenable counts agree with the facts (plus
-//!   synthesized descriptor signatures when `ReactorCommands` is enabled).
+//!   synthesized file and domain descriptor signatures when their features are
+//!   enabled).
 //!
 //! ## Limits
 //!
@@ -123,16 +124,28 @@ fn Fn() {
 
 	assert_eq!(Summary.thenables, Expected_Thenables);
 
-	#[cfg(feature = "ReactorCommands")]
-	let Synthesized = crate::IPC::ReactorCommands::Descriptor::All::Fn()
-		.iter()
-		.filter(|Command| {
-			!Support::Earlier_Than_Descriptors().contains(Command.wire)
-		})
-		.count();
+	#[allow(unused_mut)]
+	let mut Synthesized = 0usize;
 
-	#[cfg(not(feature = "ReactorCommands"))]
-	let Synthesized = 0usize;
+	#[cfg(feature = "ReactorCommands")]
+	{
+		Synthesized += crate::IPC::ReactorCommands::Descriptor::All::Fn()
+			.iter()
+			.filter(|Command| {
+				!Support::Earlier_Than_Descriptors().contains(Command.wire)
+			})
+			.count();
+	}
+
+	#[cfg(feature = "ReactorDomainCommands")]
+	{
+		Synthesized += crate::IPC::ReactorDomainCommands::Descriptor::All::Fn()
+			.iter()
+			.filter(|Command| {
+				!Support::Earlier_Than_Domain().contains(Command.wire)
+			})
+			.count();
+	}
 
 	assert_eq!(Summary.with_signature, Signatures + Synthesized);
 

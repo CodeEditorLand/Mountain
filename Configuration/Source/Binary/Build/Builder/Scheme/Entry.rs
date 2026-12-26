@@ -14,7 +14,8 @@
 //! - `VSCodeWebviewSchemeHandler::Fn(<AppHandle>, <Request>) -> Response`:
 //!   catches panics from `VSCodeWebviewSchemeHandlerInner::Fn` as `500`
 //!   responses.
-//! - `Scheme::Fn()`: no-op placeholder.
+//! - `Scheme::Fn()`: idempotently initializes the static-asset cache and a
+//!   default service registry when none is installed.
 //!
 //! ## Limits
 //!
@@ -43,6 +44,6 @@ pub mod VSCodeFileSchemeHandler;
 #[path = "Entry/VSCodeWebviewSchemeHandler.rs"]
 pub mod VSCodeWebviewSchemeHandler;
 
-/// No-op scheme initialization placeholder.
+/// Idempotent scheme state initialization.
 #[path = "Entry/Scheme.rs"]
 pub mod Scheme;

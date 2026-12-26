@@ -13,8 +13,12 @@
 //! - Refuses `LAND_SHELL_INTEGRATION=0`, a missing script, an unsupported shell
 //!   or a temp-dir/`.zshrc` write failure with `None` (mechanism: `Option`).
 //! - `MUST NOT` return an `Injection` for a shell other than `bash`, `zsh`,
-//!   `fish`, `powershell.exe`, `powershell`, `pwsh.exe` or `pwsh` (mechanism:
+//!   `fish`, `powershell` or `pwsh` after `ShellName` normalization (mechanism:
 //!   `match` default arm).
+//! - `ShellName(<ShellPath>) -> String`: the binary file name with a trailing
+//!   `.exe` (any case) stripped and ASCII-lowercased, so `bash.exe`,
+//!   `PowerShell.EXE` and `pwsh` all resolve to the same family name; a path
+//!   without a file name yields an empty string.
 //! - `PlatformKey() -> &'static str`: `windows`, `osx` or `linux` for the
 //!   terminal platform-suffixed settings (`terminal.integrated.*.<platform>`).
 //! - `FindExecutable(<Name>) -> Option<String>`: resolves an executable on
@@ -41,8 +45,8 @@
 //!   this module.
 //! - `ScriptPath` reads the bundled resource dir only; a missing resource dir
 //!   or script yields `None`.
-//! - `ShellName` matches the exact file name, so `bash.exe` or versioned names
-//!   do not match.
+//! - `ShellName` only strips a trailing `.exe` and folds case; versioned names
+//!   such as `bash-5.2` or `python3.12` still do not match a shell family.
 //! - Shell resolution only probes the filesystem (`PATH`, `PATHEXT`, absolute
 //!   paths); it never executes a candidate shell to validate it, so a broken
 //!   executable still resolves. A configured profile `path` is returned as

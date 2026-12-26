@@ -4,13 +4,16 @@
 //!
 //! - `MountainCreateCollaborationSession(app_handle, session_data) ->
 //!   Result<Value, String>`: reads string `session_id` from `session_data`,
-//!   creates a session with edit/view/comment/share permissions and returns `{
+//!   reads the optional `permissions` object (`can_edit`/`canEdit`,
+//!   `can_view`/`canView`, `can_comment`/`canComment`, `can_share`/`canShare`;
+//!   each boolean flag defaults to `true` when the object or flag is absent or
+//!   not a bool), creates a session with those permissions and returns `{
 //!   "sessionId": <id> }`.
 //!
 //! ## Limits
 //!
-//! - Always grants all four default permissions; custom permission sets are not
-//!   accepted from `session_data`.
+//! - A non-object `permissions` value is ignored and all four flags default to
+//!   `true`; unknown permission keys are ignored.
 
 /// Creates a collaboration session with full default permissions and returns
 /// `{ "sessionId": <id> }`.
@@ -32,22 +35,40 @@ pub async fn MountainCreateCollaborationSession(
 		|> Require("Missing or invalid session_id in session_data"))?
 	.to_string();
 
-	// For now, use default permissions
+	let Permissions = match session_data.get("permissions") {
+		Some(Value::Object(Object)) => {
+			let Flag = |Snake:&str, Camel:&str| -> bool {
+				Object
+					.get(Snake)
+					.or_else(|| Object.get(Camel))
+					.and_then(Value::as_bool)
+					.unwrap_or(true)
+			};
+
+			crate::IPC::AdvancedFeatures::CollaborationPermissions::Struct {
+				can_comment:Flag("can_comment", "canComment"),
+				can_edit:Flag("can_edit", "canEdit"),
+				can_share:Flag("can_share", "canShare"),
+				can_view:Flag("can_view", "canView"),
+			}
+		},
+
+		_ => {
+			crate::IPC::AdvancedFeatures::CollaborationPermissions::Struct {
+				can_comment:true,
+				can_edit:true,
+				can_share:true,
+				can_view:true,
+			}
+		},
+	};
 
 	crate::IPC::AdvancedFeatures::Create::mountain_create_collaboration_session(
 		app_handle,
 
 		session_id.clone(),
 
-		crate::IPC::AdvancedFeatures::CollaborationPermissions::Struct {
-			can_comment:true,
-
-			can_edit:true,
-
-			can_share:true,
-
-			can_view:true,
-		},
+		Permissions,
 	)
 	.await?;
 

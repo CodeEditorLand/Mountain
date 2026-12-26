@@ -9,8 +9,9 @@
 //!   `Rpc::Fn()`, in that order. Each call reruns the suites, so filesystem
 //!   checks always observe a new temporary directory and state checks always
 //!   observe fresh reactor handles. `VSCode::GapSuites()` is intentionally
-//!   excluded: it reports known divergences as `Failed`/`Gap` diagnostics and
-//!   is not a certification.
+//!   excluded: it reports known divergences as `Failed`/`Gap` diagnostics (and
+//!   delegates realized entries to the real oracle checks) and is not a
+//!   certification.
 //! - `Current()` builds that report once per process behind `OnceLock` and
 //!   returns the shared reference.
 //! - `Certificates::Fn()` returns `Current().certificates()`;

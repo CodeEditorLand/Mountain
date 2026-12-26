@@ -7,10 +7,12 @@
 //!   optional/rest flags and parsed `Shape`; the return shape is
 //!   `Shape::Parse(signature.returns)` and `return_kind` is copied from the
 //!   signature. No per-method validator is hand-authored.
-//! - For canonical descriptors synthesized from `ReactorCommands` argument
-//!   specs (mechanism `Descriptor`), each parameter shape is derived from the
-//!   declared `ArgKind` of the matching `ArgSpec`; every other descriptor
-//!   parses its parameter type text with `Reactor::Codec::Shape::Parse`.
+//! - For canonical descriptors synthesized from `ReactorCommands` or
+//!   `ReactorDomainCommands` argument specs (mechanism `Descriptor`), each
+//!   parameter shape is derived from the declared `ArgKind` of the matching
+//!   `ArgSpec` through the shared `Shape_For_ArgKind` /
+//!   `Shape_For_Domain_ArgKind` mapping; every other descriptor parses its
+//!   parameter type text with `Reactor::Codec::Shape::Parse`.
 //! - `Codecs::Build()` builds from `ReactorSchema::Canonical::Current()` when
 //!   the `ReactorSchema` feature is compiled in and returns an empty set
 //!   otherwise; `Codecs::Current()` is the process-wide lazy instance.
@@ -28,9 +30,9 @@
 //!   shape at the root path.
 //! - `DescriptorCodec::For(wire)` / `All()` derive argument codecs from every
 //!   compiled command descriptor table: the twelve `ReactorCommands` file wires
-//!   when `ReactorCommands` is enabled and all 133 `ReactorDomainCommands`
+//!   when `ReactorCommands` is enabled and all 145 `ReactorDomainCommands`
 //!   wires when `ReactorDomainCommands` is enabled (`All()` merges both tables
-//!   in ascending wire order, so 145 rows with both features). `path`/`string`
+//!   in ascending wire order, so 157 rows with both features). `path`/`string`
 //!   -> `String`, `path` accepts a path string or URI-like object, `json` ->
 //!   `Any`, `bool` -> `Boolean`, `number` -> `Number`, `content` -> every
 //!   `BufferBytes` payload (`string | any[] | { buffer?: string | any[] }`).
@@ -62,23 +64,26 @@
 //! - Descriptor codecs validate declared arguments only; undeclared extra
 //!   positional arguments are ignored, matching `Decode::Fn`.
 //! - For synthesized command descriptors whose `ArgSpec` uses `Field` or
-//!   `Named` sources (currently the optional `recursive` flag of
-//!   `file:delete`), the canonical signature lists parameters in declaration
+//!   `Named` sources (for example the optional `recursive` flag of
+//!   `file:delete`, and many domain rows such as `terminal:show`'s
+//!   `preserve_focus`), the canonical signature lists parameters in declaration
 //!   order and does not encode the source position:
 //!   `MethodCodec::Validate_Args` validates positionally in declaration order,
 //!   while `DescriptorCodec::Validate_Args` follows `ArgSource`. Use
 //!   `DescriptorCodec` for wire arguments.
 //! - Synthesized command return layouts are informal: `file:readdir`'s `[[name:
 //!   string, fileType: 1|2|64]]` parses with TypeScript tuple syntax as a
-//!   one-element tuple whose element is a pair, not as an array of pairs.
-//!   `DescriptorCodec` therefore keeps results as `Any`; canonical command
-//!   method return validation is advisory for such layouts.
+//!   one-element tuple whose element is a pair, not as an array of pairs, and
+//!   domain `result_layout` text is prose such as `"null"`, `"boolean"` or
+//!   `"string[] of matching URIs"` that the tolerant parser maps to a scalar
+//!   shape or to `Unknown`. `DescriptorCodec` therefore keeps results as `Any`;
+//!   canonical command method return validation is advisory for such layouts.
 //! - Without `ReactorSchema` the canonical method set is empty; without both
 //!   `ReactorCommands` and `ReactorDomainCommands` the descriptor codec set is
 //!   empty (`For` returns `None`, `All` returns an empty vector). Only rows
 //!   compiled under the matching feature are visible: `ReactorCommands` alone
-//!   yields the twelve file wires, `ReactorDomainCommands` alone yields the 133
-//!   domain wires, and both together yield 145. `ReactorCodecs`,
+//!   yields the twelve file wires, `ReactorDomainCommands` alone yields the 145
+//!   domain wires, and both together yield 157. `ReactorCodecs`,
 //!   `ReactorCommands` and `ReactorDomainCommands` are all enabled by
 //!   `ReactorBackend`.
 //! - Named/opaque shapes (`Uri`, `TextDocument`, `Partial<T>`, `Thenable<T>`,

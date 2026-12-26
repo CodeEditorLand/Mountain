@@ -5,9 +5,11 @@
 //! (`ReactorSchema`: every signed canonical descriptor), `DescriptorCodecs`
 //! (`ReactorCommands`: the twelve file command wires, URI/path and
 //! `BufferBytes` shapes and the decode-compatible validation mode),
-//! `DomainDescriptorCodecs` (`ReactorDomainCommands`: all 133 domain command
-//! wires, the shared `ArgKind` shape mapping and the merged central table) and
-//! the `Support` sample generator.
+//! `DomainDescriptorCodecs` (`ReactorDomainCommands`: all 145 domain command
+//! wires, the shared `ArgKind` shape mapping and the merged central table),
+//! `DomainCanonicalCodecs` (`ReactorDomainCommands` + `ReactorSchema`: the
+//! canonical method codecs derived from synthesized domain signatures) and the
+//! `Support` sample generator.
 //!
 //! ## Contract
 //!
@@ -33,5 +35,8 @@ mod DescriptorCodecs;
 
 #[cfg(feature = "ReactorDomainCommands")]
 mod DomainDescriptorCodecs;
+
+#[cfg(all(feature = "ReactorSchema", feature = "ReactorDomainCommands"))]
+mod DomainCanonicalCodecs;
 
 mod Support;

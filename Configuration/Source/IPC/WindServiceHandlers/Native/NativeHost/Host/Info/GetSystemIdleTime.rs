@@ -4,18 +4,24 @@
 //!
 //! - `Fn() -> Result<Value, String>`: on macOS returns the idle time in
 //!   milliseconds - the minimum of the key-down and left-mouse-down intervals,
-//!   truncated to `u64`; other hosts return `0`.
+//!   truncated to `u64`; on Windows returns the system-wide idle time in
+//!   milliseconds from `GetLastInputInfo` (`GetTickCount - dwTime`, wrapping);
+//!   other hosts return `0`.
 //! - `MUST` use the minimum of the key-down and left-mouse-down idle intervals
 //!   (mechanism: `Key.min(Mouse)`).
-//! - Refuses non-macOS hosts when ... returns `0` (mechanism:
-//!   `#[cfg(not(target_os = "macos"))]`).
+//! - `MUST` return `0` when `GetLastInputInfo` fails (mechanism: `Ok == 0`
+//!   early return) and on hosts other than macOS and Windows (mechanism:
+//!   `#[cfg(not(any(target_os = "macos", target_os = "windows")))]`).
 //!
 //! ## Limits
 //!
 //! - Queries only key-down and left-mouse-down; right mouse, scroll and other
 //!   input do not reset the interval.
 //! - Truncates fractional milliseconds.
-//! - On non-macOS, `0` is indistinguishable from immediate input.
+//! - On Windows the interval covers every input device (keyboard, mouse, touch,
+//!   pen) reported by the desktop session, not just key/left-mouse.
+//! - On hosts other than macOS and Windows, `0` is indistinguishable from
+//!   immediate input.
 //! - Always `Ok`, never `Err`.
 
 /// Returns the platform idle time in milliseconds, or `0` off macOS.
@@ -58,7 +64,44 @@ pub fn Fn() -> Result<Value, String> {
 	}
 
 	#[cfg(not(target_os = "macos"))]
-	Ok(json!(0))
+	{
+		#[cfg(target_os = "windows")]
+		{
+			#[repr(C)]
+			struct LastInputInfo {
+				cb_size:u32,
+				dw_time:u32,
+			}
+
+			#[link(name = "user32")]
+			unsafe extern "system" {
+				fn GetLastInputInfo(plii:*mut LastInputInfo) -> i32;
+			}
+
+			#[link(name = "kernel32")]
+			unsafe extern "system" {
+				fn GetTickCount() -> u32;
+			}
+
+			let mut Info = LastInputInfo {
+				cb_size:std::mem::size_of::<LastInputInfo>() as u32,
+				dw_time:0,
+			};
+
+			let Succeeded = unsafe { GetLastInputInfo(&mut Info) };
+
+			if Succeeded == 0 {
+				return Ok(json!(0));
+			}
+
+			let Idle = unsafe { GetTickCount().wrapping_sub(Info.dw_time) };
+
+			Ok(json!(Idle as u64))
+		}
+
+		#[cfg(not(target_os = "windows"))]
+		Ok(json!(0))
+	}
 }
 
 use serde_json::{Value, json};

@@ -24,7 +24,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 		ShellPath
 	);
 
-	match Shell {
+	match Shell.as_str() {
 		"bash" => {
 			let Script = ScriptPath(AppHandle, "bash.rc")?;
 
@@ -120,7 +120,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			})
 		},
 
-		"powershell.exe" | "powershell" | "pwsh.exe" | "pwsh" => {
+		"powershell" | "pwsh" => {
 			let Script = ScriptPath(AppHandle, "powershell.ps1")?;
 
 			dev_log!(
